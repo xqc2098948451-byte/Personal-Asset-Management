@@ -18,7 +18,8 @@
 长期方向正确 ≠ 当前价格正确
 技术革命真实 ≠ 资产价格合理
 泡沫 ≈ 时间错配 + 价格错配 + 融资错配
-系统性危机 ≈ 泡沫 + 杠杆 + 期限错配 + 流动性错配 + 强制清算
+系统性危机 ≈ 泡沫 + 杠杆 + 期限错配 + 流动性错配
+周期不是日历：历史提供机制，不提供固定时点 + 强制清算
 ```
 
 ## 文件索引
@@ -28,6 +29,7 @@
 - [03-ai-financial-cycle.md](./03-ai-financial-cycle.md)：AI 从技术革命到信用周期的演化
 - [04-risk-monitoring.md](./04-risk-monitoring.md)：需要长期跟踪的领先指标
 - [05-current-theses.md](./05-current-theses.md)：当前阶段性判断与待验证假设
+- [06-macro-cycle-framework.md](./06-macro-cycle-framework.md)：工业化、资本、库存、金融与全球周期的通用分析框架
 - [AGENTS.md](./AGENTS.md)：以后由 Codex/GPT 维护本目录时遵循的规则
 
 ## 总体投资路径
