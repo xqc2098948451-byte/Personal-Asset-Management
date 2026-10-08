@@ -30,6 +30,7 @@
 - [04-risk-monitoring.md](./04-risk-monitoring.md)：需要长期跟踪的领先指标
 - [05-current-theses.md](./05-current-theses.md)：当前阶段性判断与待验证假设
 - [06-macro-cycle-framework.md](./06-macro-cycle-framework.md)：工业化、资本、库存、金融与全球周期的通用分析框架
+- [07-wudaokou-2026-policy-cycle-notes.md](./07-wudaokou-2026-policy-cycle-notes.md)：2026 五道口首席经济学家论坛逐人讨论、宏观信用闭环、阶段性判断与待验证问题
 - [AGENTS.md](./AGENTS.md)：以后由 Codex/GPT 维护本目录时遵循的规则
 
 ## 总体投资路径
