@@ -31,7 +31,13 @@
 - [05-current-theses.md](./05-current-theses.md)：当前阶段性判断与待验证假设
 - [06-macro-cycle-framework.md](./06-macro-cycle-framework.md)：工业化、资本、库存、金融与全球周期的通用分析框架
 - [07-wudaokou-2026-policy-cycle-notes.md](./07-wudaokou-2026-policy-cycle-notes.md)：2026 五道口首席经济学家论坛逐人讨论、宏观信用闭环、阶段性判断与待验证问题
+- [08-industry-innovation-lifecycles.md](./08-industry-innovation-lifecycles.md)：互联网、AI、新能源汽车、医药、航空航天的产业生命周期与投资分析
+- [09-openai-vertical-focus-and-ecosystem.md](./09-openai-vertical-focus-and-ecosystem.md)：OpenAI 纵向研发优先、通用平台和“卫星城市”合作生态的战略争论
 - [AGENTS.md](./AGENTS.md)：以后由 Codex/GPT 维护本目录时遵循的规则
+
+## 2026-10-08 最新增量
+
+本轮新增两条研究方向：其一，将**行业增长与股东回报分离**，按产业组织类型比较互联网、AI、汽车、医药和航空航天；其二，将 **OpenAI 的模型研发 vs 平台/行业生态扩张** 作为可证伪的资本配置假说。详见 08 与 09 专题，并已同步更新 02、03、04、05。
 
 ## 总体投资路径
 
