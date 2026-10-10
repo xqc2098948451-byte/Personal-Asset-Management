@@ -1,0 +1,83 @@
+# 数据库逻辑设计
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+
+<a id="db-01"></a>
+## DB-01 存储边界与数值
+
+Requirement IDs: SYS-008、SYS-009、SYS-010、HIST-003、OPS-001、OPS-007。
+
+选择 SQLite + Django ORM，v1 使用 rollback journal DELETE，单机本地磁盘，不用共享网络磁盘、分布式 DB 或 WAL。短读/写事务、busy_timeout 初始 5 秒（运维可调整）、有界重试与幂等键；远端请求/大批解析/QuantLib 计算不能放在写事务中。选择及并发代价见 [ADR-003](adr/ADR-003-database.md)。
+
+逻辑 ID 使用 UUID，金额按币种 minor unit 存整数，份额/NAV/利率/权重按 schema 指定 scale 存整数或规范十进制字符串。进入 Python 后用 Decimal，禁止 SQLite REAL 对金额做可信金融运算；聚合和比较在域层计算。率的内部单位为 fraction，API 明确 unit，界面百分比不反向写浮点。展示舍入与计算精度分离，overflow/非有限数拒绝。
+
+timestamp UTC 保存；as_of_date 保留业务日期、source_timezone / calendar_id。数据状态采用显式四态和 reason；不可评估数值允许 null。主要 facts 分表，审计与快照 JSON 都有版本化 schema，不建万能无来源 facts 表或 transaction ledger。
+
+<a id="db-02"></a>
+## DB-02 实体与关系
+
+Requirement IDs: EQ-003、EQ-004、EQ-006、EQ-008、BOND-002、BOND-005、GOLD-003、CASH-001、CASH-002、UI-006、GOAL-001、HIST-001、HIST-004、RISK-007、OPS-001。
+
+以下是逻辑模型，非已创建的 schema、DDL 或 migration。
+
+| 实体 | 核心字段 / 外键 | 不变量 |
+| --- | --- | --- |
+| Asset | id、asset_class、display_name、archived_at | 类别四选一，归档不删除历史 |
+| FundInstrument | asset_id、fund_code、share_class、currency、manager、benchmark、otc_eligible | 同 share class/币种唯一；全市场元数据不等于个人持仓 |
+| BondInstrumentRevision | instrument_id、code、issuer/type、face_unit、coupon/schedule、maturity、conventions、source_id、evidence_id、as_of_date | 公共合同元数据修订追加，历史保留原版本 |
+| InstrumentMetadataRevision | instrument_id、source、as_of_date、created_at、schema_version、payload/status | 身份和基金元数据修订可追踪 |
+| Holding / HoldingRevision | owner、instrument_id、bucket、archived_at；revision: units/face、cost、in_transit、confirmation_id、old_revision_id | 身份唯一；当前事实只追加 revision |
+| CashPosition / CashPositionRevision | owner、cash_kind；revision: amount、currency、intended_asset、confirmation_id、parent_revision_id | emergency/investment/pending 互斥；intended 不是实际资产分类 |
+| DCAPlan / DCAPlanRevision | instrument_id、amount、frequency、active、effective_at、source confirmation | 仅当前计划与修订历史，非逐笔成交 |
+| AccountConfirmation | owner、module、period、as_of_date、confirmed_at、source_kind、carry_from_id、payload_hash | 四模块独立确认，carry-forward 必须人确认 |
+| AccountChangeAudit | entity/revisions、old/new、timestamp、confirmation challenge ID | 与写事实同事务；不记录交易事件 |
+| StrategyVersion / StrategyParameter | version metadata；version_id、key、typed value、unit、schema | 发布后禁止更新/删除；key 在 version 内唯一 |
+| StrategyActivation | strategy_version_id、effective_at、created_at、previous_activation_id | 追加事件；同一时点唯一生效选择 |
+| GoalDefinition | strategy_version_id、target_age/date、age_reference、assets、expense、return/contribution assumptions、enabled | 与策略版本同属不可变参数，未知假设为 null |
+| MarketSource | source identifier、approved host/type、terms_review、calendar、adapter_version、enabled | 未验证适配器不能标 VALIDATED |
+| RawMarketEvidence | source_id、request fingerprint、as_of/fetched_at、content_hash、relative_path、response metadata | immutable、path 不由用户 arbitrary URL 指定 |
+| PublicMarketObservation | instrument_id、source_id、as_of_date、published/fetched/created_at、schema、evidence_id、revision、status/reason | 市场事实父表，无账户余额/金融凭证 |
+| NAVObservation | observation_id、unit_nav、cumulative_nav（可空）、currency、share_class、nav_date | 对应唯一父 observation；单位/累计净值不混用 |
+| FXObservation | observation_id、base/counter currency、rate、quoted_unit、rate_date、reference_type | 条件估值依赖，保留单位/日期；中间价非可成交价 |
+| BondQuote | observation_id、client buy/sell price/YTM、price_type、face_unit、quote_at、availability | 两侧各有缺失/状态，禁止互相填补或交换 |
+| IndexObservation / PurchaseConstraintObservation | observation_id、index identity/return type/value；constraint scope/limit/status | 不把 ETF 价格充当指数；约束不改策略 |
+| FundUniverseSnapshot | universe_date、source revisions、eligible member IDs、coverage status、manifest hash | S&P/Nasdaq 全市场覆盖状态独立于来源成功 |
+| ValuationRun / CalculatedMetric | run metadata/input manifest/generation/strategy/calculation version；metric scope/value/unit/status/as_of/calculated_at | calc facts 与 market/account 分离；同 run 一致 |
+| RiskAssessment / RiskFinding | run_id、strategy_version_id、investment/data status、rule version；finding scope、current/target/reason/date | 两种状态分字段，不用单一综合枚举 |
+| ResolvedRiskEvent | finding_id、from/to assessment、resolved_at、resolution_reason | 事件追加，保留历史 |
+| MonthlySnapshot / SnapshotItem | period/captured_at/version/input IDs/status；item asset/value/weights | 原始冻结快照 immutable；不复制为逐笔交易账本 |
+| HistoricalReport | kind、period、snapshot IDs、strategy references、generated_at、payload/hash | 半年/年度明确输入；不同历史策略不混为当前策略 |
+| SnapshotAmendment / ReportAmendment | original_id、previous amendment、old/new、corrected_at、optional reason、correction_run_id | 只能追加，原件不可覆盖 |
+| BackgroundJobDefinition / BackgroundJobRun | stable key/schedule/config version；run key、status、attempt、start/end、last success/error | 任务重试幂等；失败不更新 market as_of |
+| SchedulerLease / Heartbeat | owner token、fencing generation、expires_at、heartbeat_at | 单实例和抢占防重，短 CAS 事务 |
+| BackupRecord / RestoreTestRecord | package hash、DB/schema/version、status、created_at；restore checks/results | 备份成功不等于恢复 PASS |
+| MaintenanceRecord / SystemSetting | explicitly entered maintenance timestamp/release；ops config versions | 不根据运行状态臆造 Codex 维护记录 |
+| Owner / Session / LoginAttempt | Django Auth 与 session，失效/限速字段 | 只一个 owner；无公开注册，无金融凭证 |
+
+<a id="db-03"></a>
+## DB-03 事务、约束、索引与不可变性
+
+Requirement IDs: SYS-010、UI-006、HIST-003、HIST-004、RISK-007、OPS-003。
+
+主要外键使用 RESTRICT / PROTECT；不能级联删除历史策略、持仓、observation 或 evidence。应用服务禁止更新/删除策略正文、原 snapshot/report、已接受 market observation；后续实施时配套 DB 不可变性约束与测试，不能只靠 UI 隐藏按钮。
+
+确认事务保存确认记录、revision、old/new audit 和 generation；策略事务保存新版本/参数/goal 和激活事件；snapshot 事务写冻结 run 引用与 payload/hash。独立读取输入后计算，写入时进行 generation/lease fencing 校验，不依赖 SQLite 不支持的行级 select_for_update。
+
+唯一键：source/instrument/as_of/payload_hash；strategy_version/key；confirmation request idempotency key；job_key/scheduled_slot；snapshot period/initial kind。源更正作为 revision 追加而不是覆盖；当前源解析器按证据选择有效 revision。索引覆盖 instrument/as_of、module/confirmation date、period、job/status、risk scope和 version。
+
+所有金额/比例校验在服务层及 DB 可表达约束两层执行。foreign_keys 每连接启用。大池更新分小批事务，最终用一个 universe manifest 指针发布；失败批次不能宣称完整基金池成功。
+
+<a id="db-04"></a>
+## DB-04 历史一致性、容量与迁移
+
+Requirement IDs: HIST-002、HIST-003、HIST-004、OPS-DEPLOY-001。
+
+snapshots/report 引用原 strategy_version_id、instrument conventions revision、input market/account IDs 和 calculator version。修正追加 amendment，不用新策略重算覆盖；原件与更正视图均可恢复。
+
+市场观测随历史窗口累积，raw evidence 采用 hash 命名文件并由 DB 引用；被历史引用的证据禁止因日志清理删除。保留策略与备份保留策略分别配置，不静默删除业务历史。容量、DB锁等待和慢查询作为健康数据，不以事前未测得规模声称性能 PASS。
+
+未来迁移 PostgreSQL 属于技术架构变更，先独立 review、备份恢复、数值尺度与外键/不可变性回归；不是本轮创建迁移。Django ORM 降低迁移难度，但 SQLite 数值和锁语义不能假设与 PostgreSQL 一致。

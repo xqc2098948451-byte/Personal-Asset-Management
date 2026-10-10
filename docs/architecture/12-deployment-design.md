@@ -1,0 +1,86 @@
+# 本地优先运行与未来部署
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+
+<a id="deploy-01"></a>
+## DEPLOY-01 用户选择与本地拓扑
+
+Requirement IDs: OPS-007、OPS-DEPLOY-001、SYS-007、UI-007。
+
+本轮用户已明确选择原生Python/Node、本地密码及未来Linux服务。选择不要求Docker Desktop/Compose/WSL2/Redis，当前不安装任何软件或创建服务。Native packaging见 [ADR-006](adr/ADR-006-native-runtime.md)。
+
+| 本地完整组件 | 未来运行形态 | production-like验证 |
+| --- | --- | --- |
+| Frontend | Node24 LTS构建Vue静态产物，由Caddy2 serve | 使用build产物，非Vite dev/mocks |
+| Backend/API | Python3.13 venv，Django5.2/DRF3.16/Waitress3，loopback | DEBUG=False、登录/CSRF、实际API |
+| Database | 本地SQLite文件、rollback DELETE、相同schema | 真磁盘、重启保存、完整性/权限 |
+| Scheduler | 同venv独立APScheduler单实例 | 实际job/lease/heartbeat/恢复 |
+| Collectors | 同scheduler/域适配器访问批准匿名公开sources | 真实NAV/QDII/ABC/contract，不把fixtures当live |
+| Reverse proxy/TLS | 原生Caddy；推荐https localhost:8443、后端127.0.0.1 | user-approved本地CA/可信certificate、安全场景 |
+| Backup/restore | Online Backup + evidence/config + age独立副本 | 新目录真实restore |
+
+Node只参与build，运行时前端静态服务与Python独立，不需要Node守护进程。Python/Node/Caddy/age版本及文件hash在实施时锁定，Win/Linux使用相同应用依赖/算法/产物协议，平台binary分别验证；不要误称不同OS的binary hash相同。
+
+本地启动/停止/状态管理是未来原生operator入口：一次启动backend、scheduler与Caddy，日志各自保存，失败明确返回；Windows可使用用户批准的Task Scheduler/原生服务管理常驻与restart。未来Linux采用systemd。运行与服务进程都不能依赖Codex Desktop是否打开，不把Codex终端生命期当守护服务。
+
+<a id="deploy-02"></a>
+## DEPLOY-02 配置一致性与持久数据
+
+Requirement IDs: OPS-007、OPS-001、HIST-003、OPS-DEPLOY-001。
+
+三类环境共享同模块/DB逻辑/params schema/来源适配/算法：development仅用于迭代；local-production-like用真实完整系统；future-server用相同build与生产应用设置。差异只限host/path、TLS trust、secret、service manager、网络资源；所有差异进入config manifest并测试。
+
+未来release package含source commit、dependency locks/hashes、frontend dist hash、calculator/schema/source-adapter版本、配置schema与手动部署记录。用户账户DB、immutable市场证据、backup、日志和secret放独立data根，禁止覆盖代码release时删除data。路径来源受限，不接受浏览器任意文件路径。
+
+生产启动不得自动执行未授权migration/改写DB；后续schema变更在独立review、备份、restore与明确维护授权后执行。当前阶段没有schema或migration文件。
+
+未获本地CA信任决定时loopback HTTP仅用于debug，不把它等同HTTPS安全验收；这不阻止本轮设计candidate，但阻止未来相应Gate声称通过。
+
+<a id="deploy-03"></a>
+## DEPLOY-03 未来Linux服务与发布
+
+Requirement IDs: SYS-006、SYS-007、OPS-007、OPS-DEPLOY-001。
+
+未来部署候选为单台用户授权Linux主机：Caddy2静态/HTTPS入口；Waitress Web和APScheduler独立systemd units；同一专用service owner使用本地SQLite/evidence目录；age备份按批准路径输出。DB/scheduler/backend不得直接公网监听；无容器平台、DB开放端口、交易/账户连接/Push服务。
+
+Choice适合单用户小规模，代价是手动维护OS/runtime和服务定义；以后若容量/多用户需要其他DB或queue，应先技术架构review并验证迁移。主机规格、provider、public/private入口、域名/证书和费用尚未由用户授权，不承诺“零服务器成本”，本轮无server access。
+
+未来手动发布操作顺序：锁定release与配置→完成九Gate→取得该release/主机范围明确授权→维护窗口与pre-release backup→stage release→经批准schema维护（若有）→切换web/scheduler→health/安全/来源date/关键UI核对→记录release/last maintenance。发生异常优先代码/配置回退；若schema已变，按获批restore/forward修复方案处理，不直接降级库导致数据损坏。
+
+本设计不设push-to-main自动部署、未经人确认的CI/CD发布或“tests绿即上线”流程。部署前任一Gate/用户决策未满足，或release/关键配置/依赖变更使证据失效，必须重新验证受影响Gate，不能复用不对应的PASS。
+
+<a id="deploy-04"></a>
+## DEPLOY-04 SERVER DEPLOYMENT HARD GATE
+
+Requirement IDs: OPS-DEPLOY-001。
+
+必须按如下顺序取得全部真实证据：
+
+1. AUTOMATED_TESTS_PASS
+2. LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS
+3. REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS
+4. LOCAL_DATABASE_PERSISTENCE_PASS
+5. BACKUP_RESTORE_PASS
+6. FULL_UI_WORKFLOW_ACCEPTANCE_PASS
+7. FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS
+8. USER_ACCEPTANCE_PASS
+9. EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION
+
+Automated tests alone must never authorize server deployment.
+
+第8项只能由用户本人实际使用本地系统后确认，Codex/GPT/E2E不能代替；第9项是针对服务器部署的独立明确授权，不能从架构review或用户选择原生环境推导。门槛证据规格见 [TEST-03](10-testing-strategy.md#test-03)，冻结authority见 [Product Boundaries](../PRODUCT_BOUNDARIES.md#server-deployment-hard-gate)。
+
+当前所有部署Gate为NOT RUN / NOT AUTHORIZED，本轮只完成架构文档；没有启动Frontend/Backend/Database/Scheduler/Collector，也没有访问服务器。
+
+<a id="deploy-05"></a>
+## DEPLOY-05 用户决策与退出条件
+
+Requirement IDs: SYS-001、SYS-004、OPS-DEPLOY-001。
+
+需要用户决定的内容见 [架构索引](README.md#arch-user-decisions)：本机TLS trust、backup key/介质和恢复目标、未来host/入口/费用，必要付费data source仅条件事项。框架/library/数据库等由Codex/GPT技术判断，不将普通技术选项转给用户。
+
+本candidate推送后停止，等待GPT独立review。完成架构review也不自动授予实现或server access；后续Implementation Work Unit需明确授权。没有隐含“架构完成顺便开写代码”的流程。

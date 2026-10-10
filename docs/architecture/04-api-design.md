@@ -1,0 +1,81 @@
+# 逻辑 API 契约
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+
+<a id="api-01"></a>
+## API-01 协议、认证与错误
+
+Requirement IDs: SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、RISK-001、RISK-003、OPS-001。
+
+以下为未来逻辑 contract，未创建 endpoint 或 OpenAPI executable spec。API 前缀 /api/v1，同源 cookie session + CSRF，不使用浏览器持久化 bearer token。所有资产/策略/健康 API 要求单 owner 登录；Django 标准 login view 在匿名登录时也校验 CSRF。权限在服务端实施，不能靠前端 route guard。
+
+通用查询结果包含 data、request_id、run_id（如有）、strategy_version_id、calculated_at、input dates、字段级 provenance/validity。每项 metric 为 value（规范 decimal 字符串或 null）、unit、as_of_date、source kind/reference、data_status、not_evaluated_reason。Investment Risk 和 Data Status 分开；不得用“无错误”推定 GREEN，null 不转 0。
+
+写请求包含 base_revision/data_generation、Idempotency-Key，策略或高影响操作包含 preview_id/content_hash/challenge。分页使用稳定 id/date 排序；列表响应不能隐含全市场 coverage 已完成。
+
+错误 envelope 为 code/message/field_errors/request_id，无账户余额/秘密日志。400 输入非法，403 未登录或权限/CSRF失败（使用可区分机器 code，客户端不无限登录跳转），404 不存在，409 revision/version/内容冲突，429 限速，503 系统暂不可用。个别数据缺失通常返回 200 + MISSING/NOT_EVALUATED，不把正常降级变成全页崩溃。
+
+<a id="api-02"></a>
+## API-02 只读资源
+
+Requirement IDs: UI-004、EQ-005、BOND-004、BOND-005、GOLD-002、CASH-003、RISK-006、GOAL-002、HIST-002、UI-007。
+
+| Contract | 核心响应 / 查询 | 约束 |
+| --- | --- | --- |
+| GET /overview | 总资产、日期向量、四资产权重及现金拆分、两种状态、目标、待关注、月度趋势 | 同 run/strategy；不将资产增长标收益 |
+| GET /holdings | 当前各模块人工持仓、成本、确认日期、revision、归档筛选 | 不返回交易流水 |
+| GET /equity | 三桶、持仓、DCA、实际/目标/偏离、执行影响、NAV、日期 | 完整 FE-03 展示字段 |
+| GET /equity/fund-pool?bucket= | S&P/Nasdaq 场外全市场候选与 metadata、QDII约束、coverage/source | 中国低波红利拒绝全市场模式 |
+| GET /bonds | 持仓、估值、YTM、duration、DV01、期限/贡献、再平衡检查 | 字段逐项可降级，不展示税务 |
+| GET /bonds/quotes | 农行两侧 price/YTM、11 字段、报价日期/类型与来源 | client buy/sell 不反转，无交易入口 |
+| GET /bonds/cashflows | 按 instrument/日期的预计票息和本金、输入合同版本、coverage | 预测现金流不是成交记录 |
+| GET /gold | 当前投资基金的 FE-05 全部字段、NAV/确认日期、状态 | 不提供全市场黄金池 |
+| GET /cash | 三类现金、计划用途、覆盖月数、确认日期、历史 | 月度事实；intended 不变成实际持仓 |
+| GET /strategies, /strategies/current, /strategies/{id} | 不可变版本、完整 typed parameters、change summary | 新版本不覆盖旧版本 |
+| GET /risk?current_or_resolved= | 两种状态、最严重已知等级、coverage、六字段 finding、resolved history | RED/YELLOW/INFO 排序 |
+| GET /goals?strategy_version_id= | 目标定义、当前/目标资产、完成度、剩余时间、规划路径/假设/状态 | 当前或明确历史版本，不能建议增加风险 |
+| GET /history, /history/snapshots/{id}, /history/reports/{id} | monthly/semiannual/annual、当时策略和状态、原件/更正链 | 原件 immutable，不重算覆盖 |
+| GET /system/health | DB/scheduler/collectors/refresh/confirmation/snapshot/backup/maintenance | 登录保护，缺失记录显示“尚无记录” |
+| GET /system/settings | 生效运维配置摘要、source验证状态、软件/数据版本 | 不返回 secret，策略修改走 versions |
+
+/auth/login、/auth/logout、/auth/session 和 CSRF 引导为应用登录流程；注销只用 POST + CSRF。/health/live 仅可返回进程 alive，无详细数据库/账户/collector信息。无 Bank/Broker/Fund-account API、导入、交易、主动通知或完整 ledger resource。
+
+<a id="api-03"></a>
+## API-03 人工确认与审计
+
+Requirement IDs: SYS-008、SYS-010、EQ-006、GOLD-003、CASH-001、OPS-003。
+
+| Contract | Request / Response | 行为 |
+| --- | --- | --- |
+| GET /manual-confirmations/context?module&period | 上月/当前事实、revision、确认日期、carry-forward可用项 | 只读，不刷新确认日期 |
+| POST /manual-confirmations/preview | module、period、as_of、changed fields、carry_forward、base revisions | 返回完整 old/new、校验、high-impact项、payload hash、preview ID/有效期 |
+| POST /manual-confirmations/commit | preview ID、exact hash、base revisions、high-impact challenge response、idempotency key | 有高影响项须完成独立确认；一个短事务写新 facts/audit/confirmation |
+| POST /holdings/{id}/archive/preview 与 /commit | holding revision、摘要及确认 challenge | 归档不物理删除历史，不创建卖出成交 |
+
+股票/黄金输入代码、份额、总成本、在途资料；债券输入 instrument code、面额/份数、成本、确认日期；现金输入分类/金额/计划用途。公开报价/NAV 和 coupon conventions 不通过这些账户命令伪装成市场事实。DCA 当前计划可在股票/黄金模块同一人工事实流程更新，不保存逐笔成交。
+
+carry-forward 复制草稿并显式显示所有沿用字段；用户本人 commit 后才标新确认。客户端重试使用同 idempotency key；相同 key 不同内容返回 409，不重复审计或扣减余额（本系统不执行资金扣减）。过期 preview、旧 revision、被归档资产、合计冲突均重新预览。
+
+<a id="api-04"></a>
+## API-04 策略、目标、快照更正
+
+Requirement IDs: UI-005、UI-006、GOAL-001、HIST-003、HIST-004。
+
+POST /strategies/preview 输入完整候选参数及 base_version，返回单位/区间/可行性校验、旧新差异和 change summary。POST /strategies 创建新 immutable version 与 activation；没有更新旧版本正文的 PUT/PATCH/DELETE。goal/freshness/rebalance 的修改都是策略版本的一部分，/goals 不独立覆盖当前定义。
+
+POST /history/snapshots/{id}/amendments/preview 与 /commit（报告同理）绑定原件和最新 amendment revision，返回 original/corrected/corrected_at/optional reason 及原历史 strategy_version_id。不可直接 PUT 原 snapshot/report。修正要保留旧数据，并明确派生报告是否另需新 amendment；不得自动用当前策略回写。
+
+系统管理仅可修改运维允许项（调度/保留参数等版本化配置），不能任意提供 URL、上传 PDF/CSV、覆盖数据库、设置金融凭证或绕过 source 验证。Restore 是离线运维过程，不设浏览器备份文件导入接口。
+
+<a id="api-05"></a>
+## API-05 展示字段完整性与契约测试
+
+Requirement IDs: EQ-005、BOND-004、BOND-005、GOLD-002、CASH-003、GOAL-002、HIST-002、RISK-006。
+
+API DTO 使用冻结 FE-03/04/05/06 对应字段清单作为契约测试输入；缺失字段必须显式 null/reason，不静默删掉冻结页面项目。Optional low-reliability metric 可以标不可用，不能误报 FRESH 或改变基本导航。接口 schema version、units、quote side、as_of_date、strategy_version 和 immutable history 都有正反向测试。
+
+实际接口契约、序列化器、响应样例和测试代码只在之后获得实施授权的 Work Unit 创建。本架构不声称 endpoint 已可调用。

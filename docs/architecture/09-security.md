@@ -1,0 +1,60 @@
+# 认证、秘密与安全
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+
+<a id="sec-01"></a>
+## SEC-01 单用户本地密码
+
+Requirement IDs: SYS-007、UI-007、OPS-007。
+
+用户已选择本地密码登录，不依赖第三方账户。用Django Auth单owner、Argon2id密码哈希、DB-backed opaque session；没有公开注册、邮件找回、社交登录或金融账户接入。首次owner创建/遗忘密码恢复只允许本机受控运维命令交互输入，不把明文密码写入CLI参数、Git、日志或配置备份。
+
+密码策略/登录限速采用维护的Django能力及受审查的服务端attempt表，单账户+来源IP双维度有界限速/临时cooldown、统一错误，避免永久锁死合法owner。参数部署前基于本地验证设置；不自制密码哈希。[Django password management](https://docs.djangoproject.com/en/5.2/topics/auth/passwords/)支持所选Argon2id方向。
+
+session_id只在HttpOnly cookie，SameSite=Lax，HTTPS模式Secure；登录轮换session，注销/密码变更失效旧sessions，session具有空闲与绝对有效期且受服务端检查。单用户不意味着所有route公开或只靠隐藏URL保护。
+
+<a id="sec-02"></a>
+## SEC-02 Web 边界
+
+Requirement IDs: SYS-006、SYS-007、SYS-008、SYS-010。
+
+同源Caddy静态+API，CORS默认禁用跨源。POST/PUT/PATCH/DELETE必须CSRF，匿名login也用Django标准保护，不能只依赖DRF已认证请求的CSRF检查。[DRF SessionAuthentication](https://www.django-rest-framework.org/api-guide/authentication/)。
+
+server permissions覆盖所有详细health/history/assets/config API；公开live只返回alive。统一输入schema/长度/数值/单位检查；Vue文本转义，禁止无审查HTML；CSP限制self资源、不引第三方脚本；frame-ancestors、content-type与referrer policy配置，浏览器cache的账户响应no-store。依赖更新有security review及回归，不开放Django debug/admin公网入口。
+
+高影响与策略preview token短时一次性，绑定owner/session/内容hash/旧revision；并发重放或伪造confirmed布尔不能保存。归档不物理删除。没有account-import/upload任意URL、交易、金融API或notification endpoint。
+
+<a id="sec-03"></a>
+## SEC-03 HTTPS、本机与服务器
+
+Requirement IDs: OPS-007、OPS-DEPLOY-001。
+
+本地production-like推荐Caddy的localhost HTTPS、Waitress只绑定127.0.0.1，scheduler无监听端口，SQLite本地文件。其本地CA的信任须用户明确决定，不自动写入系统全局root trust。可使用隔离测试profile/当前用户专用信任方式；用户未接受证书信任前仅允许loopback HTTP调试，不能据此宣称HTTPS安全场景已PASS。
+
+未来Linux采用Caddy公网/用户授权私有入口HTTPS，后端loopback，DB与raw/backup不在web根目录；systemd非root专用service owner，Caddy只给必要bind权限，指定ALLOWED_HOSTS/CSRF origins和可信proxy header来源，拒绝直接访问backend和伪造转发头。[Caddy HTTPS说明](https://caddyserver.com/docs/automatic-https)是配置方向；实际DNS/主机/证书验证在未来授权阶段完成。
+
+公网访问需要独立服务器入口授权与必要网络限制，登录保护不等于任意开放主机权限。TLS/会话/CSRF、本机端口及备份权限在local acceptance测试，不以安装Caddy本身宣称通过。
+
+<a id="sec-04"></a>
+## SEC-04 Configuration / Secrets 与采集安全
+
+Requirement IDs: SYS-007、SYS-008、OPS-001、OPS-002。
+
+分层：immutable策略参数（DB versions）、非秘密运维配置（typed版本文件/DB配置）、秘密（Django secret key、owner凭据哈希、备份加密密钥）。秘密以当前用户/专用service owner受限文件注入，不入Git、不出API、不在运行日志，server secret独立于local。
+
+绝对不保存金融账户密码、OTP、Cookie/Token、银行/券商/基金账户凭证。公开collector仅允许review后的anonymous host，拒绝任意用户URL、防SSRF/本地网络访问/重定向到非允许host；过滤cookie/auth header，不绕过认证/反爬，不从银行App调用隐藏API。
+
+raw market evidence是不可执行公开文件，采用hash命名、安全路径、size/MIME限制；PDF仅为公共合同/披露解析，不是账户PDF导入。加密备份密钥不与备份包同介质明文存放；本地DB/原始证据与密码hash同样视为私有系统资料。
+
+<a id="sec-05"></a>
+## SEC-05 恢复与安全验证边界
+
+Requirement IDs: SYS-010、HIST-003、OPS-DEPLOY-001。
+
+restore在隔离目录执行，禁外网采集、scheduler与发布任务，恢复后轮换/清除session；灾难恢复若secret丢失可新建Django key并重新登录，不将session有效性作为必须恢复资产的前提。策略/事实/历史证据必须恢复完整。
+
+本轮不生成用户密码/secret、证书、系统信任、数据库或安全配置。登录选择已确认；本机CA信任、备份保管、未来服务器成本/入口为README中列出的重大用户决策，未决项不能静默假设已批准。

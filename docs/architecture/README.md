@@ -1,0 +1,102 @@
+# 架构基线候选索引
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+
+<a id="arch-scope"></a>
+## ARCH-SCOPE 阶段与输入
+
+Requirement IDs: SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、OPS-DEPLOY-001。
+
+ARCHITECTURE_BASELINE_V1为候选设计，Status=READY_FOR_REVIEW，尚未通过GPT架构独立review，不是已经冻结的架构或实施授权。本轮用户明确说明PRODUCT_BASELINE_V1已获GPT独立核验，授权只形成架构文档；本轮不重新声称完成该独立核验，也不修改旧冻结文档的阶段记录。
+
+输入：[PROJECT_GOVERNANCE](../PROJECT_GOVERNANCE.md)、[BUSINESS_BASELINE](../BUSINESS_BASELINE.md)、[PRODUCT_BOUNDARIES](../PRODUCT_BOUNDARIES.md)、[FRONTEND_BASELINE](../FRONTEND_BASELINE.md)、[73条需求](../REQUIREMENTS_TRACEABILITY.md)、[产品manifest](../BASELINE_MANIFEST.md)、[DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md)。private repository ID1403500640，main，pre-work HEAD=15f1875d262234c2c550d40d114c54c40b546dd8。
+
+本轮只修改docs/architecture/**及DEVELOPMENT_STATUS。Frozen baseline五文件、产品manifest、根README、.gpt-codex及全部investment-framework原样保留；Framework暂停门禁，不修改STATE或制造授权对象。普通实现不得改冻结规则，冲突STOP，变更走独立BCR。
+
+<a id="arch-stack"></a>
+## ARCH-STACK 技术候选与核心取舍
+
+Requirement IDs: UI-001、UI-005、SYS-007、SYS-008、OPS-007。
+
+| 层 | Choice |
+| --- | --- |
+| Web Frontend | Vue3 + TypeScript + Vite + Element Plus2，九项固定导航 |
+| Backend/API | Python3.13 + Django5.2 LTS + DRF3.16 + Waitress3 |
+| Domain/Calculation | Decimal数值协议、QuantLib受控债券适配、纯规则输入 |
+| Database | SQLite / Django ORM，v1 rollback journal DELETE，短事务 |
+| Public Data | HTTPX同步client、逐官方source adapter、immutable raw evidence |
+| Background | APScheduler3.11独立单实例，DB job records/lease/恢复 |
+| Risk/History | 独立两状态、区间+tolerance、不可变strategy/snapshot/amendment |
+| Authentication | 本地密码、Django Argon2id、DB session、同源CSRF |
+| Runtime | 原生Python venv / Node24 LTS build / Caddy2，未来Linux systemd |
+| Backup | SQLite Online Backup API、证据/配置manifest、age加密独立副本 |
+| Tests | pytest/pytest-django、Vitest/Vue Test Utils、Playwright、真实local人工验收 |
+
+这些是review候选的选型线，不是安装清单已经执行或依赖lock已经生成。选择稳定受支持版本的维护补丁，实施时核对支持窗口/漏洞/Win-Linux兼容并锁定hash；现在不声称某个未安装runtime已满足兼容测试。特别是Django5.2支持窗口和QuantLib binding需要维护复核，技术版本变化须架构review，不改产品规则。
+
+单用户模块化单体避免额外DB/queue/容器平台的安装维护；前端/API与scheduler职责分开，财务事实有来源。具体Alternatives/Why/Trade-offs/Migration difficulty见各ADR。
+
+<a id="arch-docs"></a>
+## ARCH-DOCS 文档清单
+
+| 文档 | 核心内容 |
+| --- | --- |
+| [01-system-architecture](01-system-architecture.md) | 授权、十二层、拓扑、模块、数据一致性 |
+| [02-domain-model](02-domain-model.md) | 三类事实、cash/pending、人工确认、版本/历史 |
+| [03-database-design](03-database-design.md) | 逻辑实体、精度、事务、约束、索引、迁移边界 |
+| [04-api-design](04-api-design.md) | 同源contract、查询、确认/摘要、高影响、更正 |
+| [05-market-data-architecture](05-market-data-architecture.md) | Tier矩阵、source/cadence/freshness/failure/许可、真实验证 |
+| [06-risk-calculation-engine](06-risk-calculation-engine.md) | 估值、区间、双状态、债券/目标、执行与生命周期 |
+| [07-frontend-architecture](07-frontend-architecture.md) | 九路由、shell/cards/status/charts/forms/history |
+| [08-background-jobs](08-background-jobs.md) | 单实例、幂等、cadence、snapshot cutoffs、全部health |
+| [09-security](09-security.md) | 密码/session/CSRF/HTTPS、secret、source访问边界 |
+| [10-testing-strategy](10-testing-strategy.md) | 完整金字塔、真实本地验收、九Gate与证据 |
+| [11-backup-recovery](11-backup-recovery.md) | consistent package、密钥/副本、真实restore流程 |
+| [12-deployment-design](12-deployment-design.md) | 原生local、future Linux、配置差异、手动发布九Gate |
+| [13-requirements-mapping](13-requirements-mapping.md) | 73/73稳定需求到component/具体section，Implementation=TBD |
+
+<a id="arch-adr"></a>
+## ARCH-ADR 重大决策
+
+ADR状态均为PROPOSED（架构独立review待完成），用户明确选项另有confirmed记录：
+
+- [ADR-001 Backend/API/WSGI](adr/ADR-001-backend.md)
+- [ADR-002 Frontend](adr/ADR-002-frontend.md)
+- [ADR-003 Database](adr/ADR-003-database.md)
+- [ADR-004 Scheduler](adr/ADR-004-scheduler.md)
+- [ADR-005 Charting](adr/ADR-005-charting.md)
+- [ADR-006 Native runtime / packaging](adr/ADR-006-native-runtime.md)
+- [ADR-007 Authentication](adr/ADR-007-authentication.md)
+- [ADR-008 Calculation](adr/ADR-008-calculation.md)
+- [ADR-009 Public-data adapters](adr/ADR-009-public-data.md)
+
+<a id="arch-user-decisions"></a>
+## ARCH-USER-DECISIONS 仅重大用户选择
+
+| ID / 状态 | 用户影响 / 候选 | 何时需要决定 |
+| --- | --- | --- |
+| PREF-001 CONFIRMED | 用户已选择本机Python/Node、未来Linux服务；不要求Docker/WSL | 已在本轮明确答复，无需重复确认 |
+| PREF-002 CONFIRMED | 用户已选择本地密码，无第三方账户依赖 | 已在本轮明确答复 |
+| UDR-001 USER_DECISION_REQUIRED | 本地production-like HTTPS需要接受受限本地CA信任（当前用户/独立测试profile），或指定自己已有可信TLS路径；不会自动导入系统全局CA | TLS/local真实验收前；拒绝时须明确可验证HTTPS替代设计 |
+| UDR-002 USER_DECISION_REQUIRED | 备份独立介质/密钥保管、候选daily7/weekly4/monthly12、RPO24h/RTO4h；可能需要已有外置盘/存储容量 | backup/restore实施与承诺恢复目标前 |
+| UDR-003 USER_DECISION_REQUIRED | 未来Linux主机/public-private入口/域名/网络及潜在运行费用；未选provider或购买资源 | 未来部署前，且独立第9级明确授权不可替代 |
+| COND-001 CONDITIONAL | 仅当关键public source确需第三方付费数据：费用、许可、外部依赖须独立用户决策；当前没有选付费源 | source验证遇此条件时；不得默默订购 |
+
+未决项不是请求本轮安装/部署批准；不阻止提交可复核candidate，但相应未来操作/Gate不可宣称已获批准或PASS。普通framework/library/database细节由技术判断承担。
+
+<a id="arch-review"></a>
+## ARCH-REVIEW 未验证事项与停止点
+
+Requirement IDs: OPS-002、OPS-DEPLOY-001、SYS-004。
+
+已知待真实验证：农行匿名双边及全部11字段的稳定性/日期/净全价；官方S&P/Nasdaq场外全市场目录覆盖；各实际基金/Share Class/QDII披露周期；指数数据使用许可；Win/Linux金融binding与运行一致性；SQLite写锁/实际规模；真实restore耗时和副本可用性。
+
+这些是实施/真实验收的具体准入条件，不表示已通过，也不能删掉冻结需求来规避。任何确认的需求冲突必须STOP并走BCR。架构文档自检验证覆盖/链接/单位/门槛/Git范围，不能代替系统测试。
+
+当前：NO business/frontend/backend implementation、NO DB/migration/API/collector executable、NO Docker/CI-CD、NO deployment/server access/trading。本candidate提交push后停止。
+
+Next action: Return ARCHITECTURE_BASELINE_V1 to GPT for independent review.

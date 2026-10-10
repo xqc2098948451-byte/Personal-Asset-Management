@@ -1,0 +1,33 @@
+# ADR-009 Public-source adapters
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `PROPOSED`（候选选型，等待GPT独立review；不是实施授权）
+
+Requirement IDs: EQ-003、EQ-004、GOLD-004、BOND-003、BOND-005、OPS-001、OPS-002。
+
+## Choice
+
+官方匿名公开源优先，逐source适配，HTTPX同步client（timeout/资源限制）、typed observations、immutable raw evidence/版本化source registry；不依赖第三方付费源或金融登录。
+
+## Alternatives considered
+
+第三方聚合/AKShare作为唯一权威；付费数据SaaS；统一无来源数据表。
+
+## Why chosen
+
+来源日期/份额/单位/许可/冲突可逐项核查，数据故障不会污染账户facts。HTTPX提供可隔离transport方向适合contract fixtures，但来源稳定性必须额外live验证。
+
+## Trade-offs
+
+逐官网维护和全市场目录coverage成本高；农行11字段匿名可得性与指数许可尚未验证，不能承诺稳定API。可能缺增强数据，按可靠性优先降级；核心缺失阻止相应Gate。
+
+## Migration difficulty
+
+低到中。新source通过相同observations/evidence contract，不覆盖旧证据；换HTTP client较低成本，换数据许可/provider需要独立验证，付费/外部依赖需用户决策。
+
+## Evidence and validation boundary
+
+[HTTPX官方](https://www.python-httpx.org/)、[基金披露渠道](https://www.csrc.gov.cn/csrc/c106256/c1653985/content.shtml)、[农行匿名公开入口](https://ewealth.abchina.com/Bond/)。
+
+官方资料仅支持技术候选方向，本阶段未安装依赖、验证整套兼容性或通过运行验收；未来锁定维护版本并完成[测试与本地Gate](../10-testing-strategy.md)。产品规则、历史事实和服务器九级Gate不随技术选择改变。

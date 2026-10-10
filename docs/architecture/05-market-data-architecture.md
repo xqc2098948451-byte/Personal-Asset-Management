@@ -1,0 +1,75 @@
+# 公开市场数据架构
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+
+<a id="md-01"></a>
+## MD-01 分级、来源证据与边界
+
+Requirement IDs: OPS-001、OPS-002、SYS-007、EQ-003、EQ-004、GOLD-004、BOND-003。
+
+Tier 1 为账户估值/关键风险/冻结核心展示必需的可靠数据；Tier 2 为可选增强；Tier 3 为 v1 不做的困难、低可靠/低价值数据。Tier 是业务重要性，不代表适配器已通过稳定性验证。本轮只验证官网/文档来源存在，未写或运行 collector，所有数据类别的运行验证状态均为 NOT_VALIDATED。
+
+优先选择管理人/托管人/监管披露、发行人和农行自身公开数据。证监会说明披露渠道包括基金管理人、托管人与电子披露网站；这是候选来源的依据，不是公开批量 API/自动采集许可保证。[证监会信息披露规则](https://www.csrc.gov.cn/csrc/c106256/c1653985/content.shtml)、[基金电子披露网站说明](https://www.csrc.gov.cn/csrc/c101877/c1029541/1029541/files/%E9%99%84%E4%BB%B6%EF%BC%9A%E3%80%8A%E5%85%B3%E4%BA%8E%E5%AE%9E%E6%96%BD%E3%80%88%E5%85%AC%E5%BC%80%E5%8B%9F%E9%9B%86%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E4%BF%A1%E6%81%AF%E6%8A%AB%E9%9C%B2%E7%AE%A1%E7%90%86%E5%8A%9E%E6%B3%95%E3%80%89%E6%9C%89%E5%85%B3%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%84%E5%AE%9A%E3%80%8B.pdf)。
+
+只允许匿名公开信息，不接入账户、金融登录、OTP、金融 Cookie/Token；拒绝绕过 CAPTCHA、反爬、认证或使用私有 App 接口。网站公开可见不等于可批量采集；未来逐源检查条款、许可、限速、数据日期与访问稳定性，记录来源审批结果。无付费数据源依赖；若关键数据最终只能付费获取，须单独用户决策，不能默认订购。
+
+<a id="md-02"></a>
+## MD-02 数据类别设计矩阵
+
+Requirement IDs: EQ-003、EQ-004、EQ-009、GOLD-004、BOND-003、BOND-005、OPS-004、OPS-006。
+
+表中“保留前次”只保留明确日期的 stale 数据，不生成新的 observation/as_of_date。交易日与披露时刻来自对应 source/instrument calendar，不按 HTTP 抓取日期判最新。
+
+| 类别 / Tier | Preferred source | Fallback source | Update cadence / freshness | Failure behavior | Legal / stability consideration |
+| --- | --- | --- | --- | --- | --- |
+| mainland fund unit NAV / T1 | 实际基金管理人官网、对应份额官方净值披露 | 托管人或 CSRC 同份额/同 NAV date 披露；无可靠替代则保留前次 | 披露后日更，失败有界重试；股票约3有效交易日可配置 | STALE/MISSING，无法可靠估值时 NOT_EVALUATED | 逐管理人适配，HTML/API格式、份额/币种核对，不能用累计净值代单位净值 |
+| QDII NAV / T1 | 管理人 QDII 官方净值与公告 | 托管人/监管同日期披露 | 按本基金正常 NAV 披露周期、境内/境外休市及披露滞后；不机械要求今天 | 保留 nav_date，区分正常滞后与超期；不推算未公布 NAV | 各基金周期分别配置/验证，不承诺共同 T+n；公告与净值版本关联 |
+| FX reference / conditional T1 | 实际非CNY持仓需要时，CFETS/中国货币网官方人民币汇率中间价 | 人民银行同口径公开披露；无可靠替代则保留前次 | 银行间交易日披露后，valuation使用不晚于NAV/估值日期的rate并保留日期向量/单位 | 无rate/报价单位不明使相关合计NOT_EVALUATED；不默认为1 | [官方中间价说明](https://www.chinamoney.com.cn/chinese/bkccpr/)仅支持参考方向，批量访问/条款仍待验证；不代表可成交换汇价 |
+| fund metadata + mainland OTC universe / T1 | CSRC 基金披露目录及管理人产品/招募说明书，逐份额记录跟踪标的、场外资格 | 官方托管人/管理人交叉核对；无完整源则 coverage MISSING | 每日增量、每周全面比对、重大公告触发；metadata 独立阈值 | 保留旧版本和不完整原因；不能把局部列表标“全市场已覆盖” | S&P/Nasdaq 全市场池必须证实覆盖；指数名称相似不能替代招募说明书关联 |
+| S&P 500 index reference / T2 | [S&P DJI 官方指数页](https://www.spglobal.com/spdji/en/indices/equity/sp-500/)的可使用公开收盘参考 | 有合法许可且标明原指数/日期的其他公开官方披露；否则不展示 | 美股收盘后日更、美国交易日/时间区判断 | 省略增强参考或 STALE，不用 ETF/基金 NAV 冒充指数 | 价格/总回报 index variant 和许可需核查；官网可见不证明历史数据重分发权限 |
+| Nasdaq 100 index reference / T2 | [Nasdaq NDX 官方页](https://indexes.nasdaq.com/Index/Overview/NDX) | 同标的、合法使用的公开官方参考；否则不展示 | 收盘后日更，正常披露时差，阈值可配置 | 同上；不能把 Nasdaq Composite 当 NDX | 保存 index identifier/return type/currency，许可/限速验证 |
+| China low-vol dividend relevant reference / T1 NAV、T2 benchmark | 仅当前投资基金管理人 NAV；该基金招募说明书明确的真实 benchmark 发布机构 | 官方托管/监管同基金 NAV；benchmark 无可靠源则不展示 | NAV 日更、约3有效交易日；benchmark 按其披露周期 | 不扫描全市场，不推定所有低波红利跟踪同一指数 | 用户具体基金代码尚未提供，实施时逐只登记来源和确切 benchmark |
+| current gold fund NAV / T1 | 仅当前黄金基金管理人官方 NAV | 托管人/CSRC同份额披露 | NAV日更、约3有效交易日可配置 | STALE/MISSING，不用金价直接代替基金 NAV | 黄金参考价为 T2；仅持有基金，不建立黄金全市场池 |
+| ABC Bond Market Treasure quotes / T1 | [农行公开债券入口](https://ewealth.abchina.com/Bond/)及允许匿名访问的对应报价/披露页 | 农行自身其他匿名公开渠道；无可用渠道时仅保留原农行旧报价 | 农行营业交易日内低频刷新，初始计划每60分钟及收盘校验；超过约2交易日STALE，均可配置 | 单侧缺失不从另一侧填；停牌/无报价/失败显式标注；重要输入不足 NOT_EVALUATED | 已确认公开债券入口存在，未确认全部11字段能稳定匿名取得；必须验证实际源日期、净/全价、双边口径；不登录银行 |
+| bond basic information / T1 | 发行人官方发行/付息公告、财政部/地方财政、三家政策性银行；农行官方资料辅助 | 合法公开的登记托管机构（中债登等）同券合同信息 | 初始登记+每周变化检查，付息/条款修订校验；静态合同不按报价日阈值判过期 | 缺失现金流/日计数/付息惯例时相应指标NOT_EVALUATED，不虚构惯例 | 公告 PDF 可作为公开市场证据解析，区别于禁止的账户 PDF 导入；不未经许可调用付费估值数据 |
+
+Tier 3：全市场中国低波红利池、全市场黄金池、逐笔行情/盘口、登录后金融账户数据、受限付费数据、低稳定性的复杂增强指标。市场中位 YTM 的同类可比样本是 YTM MARKET_MEDIAN 的必要输入，属于 T1 条件依赖；参考收益率曲线仅在可合法稳定取得时用作 T2，不能当成农行自身报价。无法取得中位样本时，该模式不可评估，不自动切到 FIXED_RANGE 或 DISABLED。
+
+基金元数据目录不是仅按名称匹配的列表：S&P/Nasdaq pool 必须覆盖中国大陆可投资场外份额（含符合条件联接份额），对 benchmark/份额/渠道资格逐项证据化并去重。任一完整性验证失败保持 coverage 未通过，真实数据 Gate 不得 PASS；不缩小冻结需求。
+
+<a id="md-03"></a>
+## MD-03 数据处理与质量协议
+
+Requirement IDs: OPS-001、OPS-002、RISK-001、RISK-003、BOND-006。
+
+流程：approved source registry → 小量请求 → 原始响应 hash/evidence → schema/日期/单位/范围验证 → typed observation staging → 冲突检查 → 原子发布 source/universe manifest → 数据状态/风险重评。
+
+HTTPX同步客户端采用匿名公开 GET，auth为空、禁用金融Cookie/Token持久化，连接/读取超时、重试上限、指数退避/jitter、429 Retry-After、每 host rate budget，禁用无界重试。initial cadence 是可调运维选项，不是写死策略。
+
+观测唯一键含 instrument/source/as_of/payload hash；源对同日期更正以 revision 追加。同日期冲突不“最后抓到覆盖所有”，保存双方证据并标 CONFLICT，经过定义好的官方 source priority / correction lineage 才消解。fallback 必须同 instrument/share class/currency/date/quote side，不一致则不拼接出虚假全套数据。
+
+原始证据存公开响应内容及必要请求 metadata，过滤响应 secrets/cookies；内容寻址、限制 MIME/大小、无执行、source allowlist，不接受浏览器任意 URL。market importer 不具有更新 Holding/CashPosition 的权限。
+
+<a id="md-04"></a>
+## MD-04 Freshness 与失败语义
+
+Requirement IDs: OPS-004、OPS-005、OPS-006、RISK-001、RISK-002、RISK-003。
+
+有效数据状态规则：无有效记录=MISSING；未解决来源/单位/归属矛盾=CONFLICT；有效记录超配置阈值=STALE；有效且在正常披露窗口=FRESH。多项汇总保留 counts/reasons，显示优先 CONFLICT > MISSING > STALE > FRESH（只用于 Data Status，不是投资风险严重度）。
+
+新鲜度采用业务 as_of_date 与具体 calendar/disclosure window；股票/黄金约3有效交易日、农行约2交易日、人工持仓/现金约40天按策略配置。QDII 考虑正常披露周期，不硬编码固定滞后。calendar 数据本身需要来源/版本；无法判断交易日时不能宣称 FRESH。
+
+Job failure 保留已接受观测与原日期，更新 JobRun/collector health；last_attempt 与 last_success 分离。HTTP 200/重抓到旧 NAV 只说明访问成功，不能刷新 last_success_data_date。STALE 不自动提高投资风险；如果数据仍可靠可显示有日期的估算，否则 dependent calculations NOT_EVALUATED。
+
+<a id="md-05"></a>
+## MD-05 未来真实数据验证准入
+
+Requirement IDs: EQ-003、BOND-003、OPS-002、OPS-DEPLOY-001。
+
+后续 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS 至少验证每个 T1 实际 source/份额/日期/单位，包含多个正常披露周期、周末/休市/QDII滞后、农行两侧及11字段、完整基金池、source conflict 和断网。fixtures 通过不代表 live source PASS；记录原始证据、解析版本、人工与官网核对结果、访问条款检查。
+
+当前未执行上述验证。已知 source integration risk：农行匿名报价完整性、官方全市场目录批量覆盖、指数使用许可，以及具体用户基金来源/披露周期。它们阻止未来相关验收/部署，不是本架构遗漏需求，也不能通过购买付费源或金融登录默默解决。[农行官网数据说明与业务规则公告](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm)是来源核查参考，不代替机器采集验证。

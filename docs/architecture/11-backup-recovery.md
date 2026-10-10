@@ -1,0 +1,64 @@
+# 备份与恢复设计
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+
+<a id="br-01"></a>
+## BR-01 范围、目标与介质
+
+Requirement IDs: OPS-007、OPS-DEPLOY-001、HIST-003、HIST-004、SYS-010。
+
+备份范围：SQLite数据库（账户facts、不可变策略、历史、amendments、risk/audit/jobs）、schema/version与release/dependency metadata、非秘密运维配置、被DB引用的公开raw evidence、source registry/版本。服务secret按独立受控密钥恢复策略保存；不备份金融凭证（系统本来不存储）。
+
+本地和未来server使用同一备份格式与流程。候选频率每日及维护/发布前，保留daily7/weekly4/monthly12；候选RPO≤24小时、RTO≤4小时，需用户确认并通过真实演练测量后才能承诺。它们是运维候选，不是修改产品规则；磁盘容量及副本费用尚未确认。
+
+同盘备份便于操作恢复，不能单独抵御磁盘故障。至少另有用户批准的独立介质加密副本（外置盘/已有私有存储）；本阶段不采购或连接任何server/云存储。密钥保管人、介质、保留策略/RPO/RTO属于重大USER_DECISION_REQUIRED。
+
+<a id="br-02"></a>
+## BR-02 一致性 package 创建
+
+Requirement IDs: OPS-001、HIST-003、OPS-DEPLOY-001。
+
+使用Python sqlite3 Online Backup API生成独立一致性DB副本，不能在live DB写入时直接copy主文件当备份。[SQLite Online Backup API](https://www.sqlite.org/backup.html)。
+
+程序候选流程（本轮未实现/执行）：
+
+1. 获取backup lease，检查空间与目标权限，创建隔离临时package目录。
+2. Online Backup获得DB副本，读取此副本的schema/release/config和所有raw evidence引用；后续live DB变化不进入这个package。
+3. 按副本引用复制immutable evidence与所需非秘密配置版本；GC在backup lease期间不得删除被引用证据。DB引用之前raw文件必须已atomic rename完整写入。
+4. 校验DB完整性/外键、每个文件content hash及manifest count，记录snapshot cutoff、version、row counts、策略/历史payload hashes。
+5. 写package manifest，完成后atomic rename为READY，再写BackupRecord；任何步骤失败只有FAILED/partial记录，不能提前标成功。
+6. local受限权限副本 + age加密独立介质副本；记录encryption recipient指纹、encrypted/plain manifest hashes，不包含解密私钥。
+
+选age CLI（X25519 recipient）作独立副本加密，替代方案Python cryptography封装（依赖更少但需自行定义安全格式/密钥管理）或GPG（配置更复杂）；选现成审计格式减小自制加密风险，代价为额外原生binary/密钥保管，迁移难度中（历史包需保留旧解密工具）。[age官方项目](https://github.com/FiloSottile/age)。系统运行不需要持有解密私钥才能加密备份；用户/受控restore operator另行保管private identity。
+
+配置/secret备份不能在public web根目录，不经浏览器提供下载restore。日志可以单独轮转，不以保留debug日志代替原始业务证据。
+
+<a id="br-03"></a>
+## BR-03 真正恢复与完整性
+
+Requirement IDs: HIST-002、HIST-003、HIST-004、RISK-007、OPS-DEPLOY-001。
+
+1. 选择指定BackupRecord和release/schema；在全新隔离目录解密，验证package/文件hash、schema支持与证据完整性。
+2. 启动隔离恢复实例，默认collector/scheduler对外访问和snapshot/backup发布全部禁用，不能在验证时污染运行库或远端资料。
+3. SQLite integrity_check、foreign_key_check、关键row counts、strategy/parameter hash、所有snapshot原件/报告/amendment链、risk lineage核对；不在本轮执行这些PRAGMA。
+4. 读取典型持仓/现金/确认、旧策略、原历史、更正、公开证据，复现已保存同version计算；允许session重新登录，不将secret丢失变成资产不可恢复。
+5. 测试重启持久化、缺证据/损坏/无密钥/版本不兼容的失败行为，记录恢复耗时与明确RestoreTestRecord；“能打开DB文件”不足以PASS。
+6. 用户授权实际恢复后，停止web/scheduler写入，先保留现运行库回退副本，在受控位置atomic切换、校验启动，清session、恢复job lease与源状态，不重复发布旧任务。
+7. 若校验/启动失败，回到原运行目录；任何迁移或算法升级须独立授权与新备份，不在restore中自动做。
+
+恢复试验在副本上进行，当前架构阶段不能触碰真实数据库、执行restore或访问服务器。
+
+<a id="br-04"></a>
+## BR-04 本地、服务器与验收
+
+Requirement IDs: OPS-DEPLOY-001、OPS-007。
+
+local Gate5必须真实从备份恢复到新目录并验证UI与业务历史，不能仅检测file exists；server未来部署前也必须有可恢复的local证据和已批准的server备份路径。server运行后周期演练与维护前备份继续使用同协议，失败只显示健康问题，不主动通知。
+
+备份成功和恢复成功独立状态；metadata明确last_backup、last_restore_test、key availability review以及副本位置类别，不公开私有路径/secret。保留策略的清理只处理已批准过期备份，不删除活跃DB引用的source evidence或历史。
+
+当前BackupRecord/RestoreTestRecord只是逻辑模型，实际备份、密钥和restore test都为NOT RUN。

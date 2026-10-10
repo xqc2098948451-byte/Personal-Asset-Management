@@ -1,0 +1,33 @@
+# ADR-006 Native runtime / packaging
+
+Baseline: `ARCHITECTURE_BASELINE_V1`
+
+Status: `PROPOSED`（候选选型，等待GPT独立review；不是实施授权）
+
+Requirement IDs: OPS-007、OPS-DEPLOY-001。
+
+## Choice
+
+用户已选择原生Python/Node；Python3.13 venv、Node24 LTS build、Caddy2静态/同源代理，Web/scheduler独立native processes；未来Linux systemd。没有Docker/Redis/强制WSL2。
+
+## Alternatives considered
+
+Docker Compose；全原生开发但未来Docker；Django dev server直接承担生产。
+
+## Why chosen
+
+服从明确用户选择，Waitress/Caddy/API/domain/schema可跨本机与Linux复用；Node仅构建，运行依赖少，production-like在用户电脑直接可验证。
+
+## Trade-offs
+
+OS安装路径/服务管理不同，需版本lock、原生binary与权限核对；Windows进程监督不能依赖Codex terminal。Caddy local TLS trust与独立backup介质是重大用户选择。
+
+## Migration difficulty
+
+中。以后改容器可封装相同协议，但需要重新验证持久目录、backup、秘密/TLS和全部受影响Gate；不以部署packaging变化绕过用户授权。
+
+## Evidence and validation boundary
+
+[Node release线](https://nodejs.org/en/about/previous-releases)、[Waitress](https://docs.pylonsproject.org/projects/waitress/en/stable/)、[Caddy HTTPS](https://caddyserver.com/docs/automatic-https)。
+
+官方资料仅支持技术候选方向，本阶段未安装依赖、验证整套兼容性或通过运行验收；未来锁定维护版本并完成[测试与本地Gate](../10-testing-strategy.md)。产品规则、历史事实和服务器九级Gate不随技术选择改变。
