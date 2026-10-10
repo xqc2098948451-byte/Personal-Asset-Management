@@ -28,11 +28,22 @@ Requirement IDs: PORT-002、PORT-003、PORT-004、RISK-001、RISK-002、RISK-003
 
 策略初始化使用冻结产品的可修改参考区间，容忍带由配置提供；front/backend 共享参数 schema，不复制隐藏目标。YTM DISABLED 时仅对应 YTM 规则不适用，久期/流动性/配置风险仍评价。
 
-输出单独的 investment_risk_status、data_status、worst_known_risk、evaluation_coverage、findings、data_issues。完整且可靠的适用关键规则按最严重已知 GREEN/YELLOW/RED 汇总，不平均；关键规则无法可靠评估时 overall=NOT_EVALUATED，仍显示已知 RED/YELLOW finding，不能因为不可评估隐藏已知风险。非关键增强数据缺失可使 Data Status=MISSING 而不影响可可靠评估的投资风险。
+overall Investment Risk 使用以下有序决策，命中即停止；只考虑当前适用、可可靠评估的已知 finding，不纳入已解除或历史 finding：
+
+1. 如果存在任何可可靠评估的 RED finding：overall Investment Risk = RED。
+2. 否则，如果任何适用的关键规则无法可靠评估：overall Investment Risk = NOT_EVALUATED。
+3. 否则，如果存在任何 YELLOW：overall Investment Risk = YELLOW。
+4. 否则：overall Investment Risk = GREEN。
+
+这是决策顺序，不是四级严重度排序。NOT_EVALUATED 不是风险严重度；已知严重度仅按 RED > YELLOW > GREEN，不平均。未知关键规则不能遮蔽已经确认的 RED；总体为 RED 时仍必须明确披露未评估的关键规则及不完整 coverage。没有可靠 RED 时，关键未知阻止总体被归为 YELLOW 或 GREEN；未知数据不能伪造 GREEN。
+
+分别输出 investment_risk_status、data_status（Data Status）、evaluation_coverage、unknown_rules、known_findings、worst_known_risk、data_issues。evaluation_coverage 保留当前适用/可靠可评估/未知关键规则的计数和 rule IDs，不把总体 RED 当作覆盖完整；unknown_rules 含 rule_id/version、critical 标志、缺失或不可靠的依赖及原因；known_findings 保留可靠已知事项的等级、证据和日期。非关键增强数据缺失可使 Data Status=MISSING 而不影响可可靠评估的投资风险。
+
+与 RISK-001 / RISK-002 / RISK-003 一致：投资风险与 Data Status 永久分离，可靠 RED 按当前有效问题最严重等级优先汇总，关键未知独立披露且绝不假装 GREEN。各依赖数据不足的规则或指标仍为 NOT_EVALUATED，即使另一条可靠 RED 已使总体为 RED。
 
 持仓为空或规则明确DISABLED时记为not applicable并保留原因，不将无敞口强行判NOT_EVALUATED；存在适用敞口但关键输入缺失才按不可评估规则处理。所有分母为零的指标返回null/reason，不用0或除零异常伪装评估。
 
-Data Status 不转换成风险严重度。允许 GREEN + STALE，但必须满足 stale 输入仍可可靠用于该计算并显示日期；失去可靠性则 NOT_EVALUATED。INFO 是解释事项，不作为第四个投资风险等级；列表按 RED、YELLOW、INFO，NOT_EVALUATED 数据问题独立展示。
+Data Status 不转换成风险严重度。允许 GREEN + STALE，但必须满足所有适用关键规则仍可可靠评估并显示日期；输入失去可靠性时相应规则为 NOT_EVALUATED，总体继续按上述四步决策，可靠 RED 不被未知遮蔽。INFO 是解释事项，不作为第四个投资风险等级；列表按 RED、YELLOW、INFO，NOT_EVALUATED 数据问题独立展示。
 
 每条 finding 提供 level/module/current/target-or-threshold/reason/data_date 及输入证据。配置、债券/利率、执行约束、流动性分别评价；风险表达只要求人工检查，不发买卖指令或通知。
 

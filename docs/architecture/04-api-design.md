@@ -9,11 +9,13 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit 
 <a id="api-01"></a>
 ## API-01 协议、认证与错误
 
-Requirement IDs: SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、RISK-001、RISK-003、OPS-001。
+Requirement IDs: SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、RISK-001、RISK-002、RISK-003、OPS-001。
 
 以下为未来逻辑 contract，未创建 endpoint 或 OpenAPI executable spec。API 前缀 /api/v1，同源 cookie session + CSRF，不使用浏览器持久化 bearer token。所有资产/策略/健康 API 要求单 owner 登录；Django 标准 login view 在匿名登录时也校验 CSRF。权限在服务端实施，不能靠前端 route guard。
 
 通用查询结果包含 data、request_id、run_id（如有）、strategy_version_id、calculated_at、input dates、字段级 provenance/validity。每项 metric 为 value（规范 decimal 字符串或 null）、unit、as_of_date、source kind/reference、data_status、not_evaluated_reason。Investment Risk 和 Data Status 分开；不得用“无错误”推定 GREEN，null 不转 0。
+
+所有返回 overall Investment Risk 的资源共用 [RC-02 聚合契约](06-risk-calculation-engine.md#rc-02)：可靠 RED 优先；否则适用关键规则未知为 NOT_EVALUATED；否则有 YELLOW 为 YELLOW；否则 GREEN。NOT_EVALUATED 不是严重度，不能覆盖可靠 RED。响应同时分别包含 data_status、evaluation_coverage、unknown_rules、known_findings；worst_known_risk 是补充信息，不替代总体状态，不能只返回它而隐藏未知关键规则。总体 RED 也须保留部分覆盖及具体未知原因。
 
 写请求包含 base_revision/data_generation、Idempotency-Key，策略或高影响操作包含 preview_id/content_hash/challenge。分页使用稳定 id/date 排序；列表响应不能隐含全市场 coverage 已完成。
 
@@ -26,7 +28,7 @@ Requirement IDs: UI-004、EQ-005、BOND-004、BOND-005、GOLD-002、CASH-003、R
 
 | Contract | 核心响应 / 查询 | 约束 |
 | --- | --- | --- |
-| GET /overview | 总资产、日期向量、四资产权重及现金拆分、两种状态、目标、待关注、月度趋势 | 同 run/strategy；不将资产增长标收益 |
+| GET /overview | 总资产、日期向量、四资产权重及现金拆分、两种状态、evaluation_coverage、unknown_rules、known_findings、目标、待关注、月度趋势 | 同 run/strategy；总体按 RC-02；不将资产增长标收益 |
 | GET /holdings | 当前各模块人工持仓、成本、确认日期、revision、归档筛选 | 不返回交易流水 |
 | GET /equity | 三桶、持仓、DCA、实际/目标/偏离、执行影响、NAV、日期 | 完整 FE-03 展示字段 |
 | GET /equity/fund-pool?bucket= | S&P/Nasdaq 场外全市场候选与 metadata、QDII约束、coverage/source | 中国低波红利拒绝全市场模式 |
@@ -36,7 +38,7 @@ Requirement IDs: UI-004、EQ-005、BOND-004、BOND-005、GOLD-002、CASH-003、R
 | GET /gold | 当前投资基金的 FE-05 全部字段、NAV/确认日期、状态 | 不提供全市场黄金池 |
 | GET /cash | 三类现金、计划用途、覆盖月数、确认日期、历史 | 月度事实；intended 不变成实际持仓 |
 | GET /strategies, /strategies/current, /strategies/{id} | 不可变版本、完整 typed parameters、change summary | 新版本不覆盖旧版本 |
-| GET /risk?current_or_resolved= | 两种状态、最严重已知等级、coverage、六字段 finding、resolved history | RED/YELLOW/INFO 排序 |
+| GET /risk?current_or_resolved= | 两种状态、worst_known_risk、evaluation_coverage、unknown_rules、known_findings（每项保留六字段）、resolved history | 总体按 RC-02；RED/YELLOW/INFO 排序；resolved 不进入当前聚合 |
 | GET /goals?strategy_version_id= | 目标定义、当前/目标资产、完成度、剩余时间、规划路径/假设/状态 | 当前或明确历史版本，不能建议增加风险 |
 | GET /history, /history/snapshots/{id}, /history/reports/{id} | monthly/semiannual/annual、当时策略和状态、原件/更正链 | 原件 immutable，不重算覆盖 |
 | GET /system/health | DB/scheduler/collectors/refresh/confirmation/snapshot/backup/maintenance | 登录保护，缺失记录显示“尚无记录” |

@@ -36,7 +36,9 @@ Requirement IDs: UI-002、UI-004、RISK-001、RISK-002、RISK-003、RISK-005、G
 
 InvestmentRiskBadge 只接受 GREEN/YELLOW/RED/NOT_EVALUATED；DataStatusBadge 只接受 FRESH/STALE/MISSING/CONFLICT；GoalPathBadge 使用 AHEAD/ON_TRACK/BEHIND/NOT_EVALUATED。三者 TypeScript 类型与视觉组件分开，不能用同一个颜色字段推断多个含义。
 
-日期/status 为 metric 的一部分，STALE 必须同时显示真实 date；NOT_EVALUATED 显示“无法可靠评估”及原因，不画绿色、不给0值。COLOR 之外用文字/图标/aria labels 表达含义。保留已知严重风险，即使总体不可评估，仍明确展示 worst_known finding。
+日期/status 为 metric 的一部分，STALE 必须同时显示真实 date；NOT_EVALUATED 显示“无法可靠评估”及原因，不画绿色、不给0值。COLOR 之外用文字/图标/aria labels 表达含义。总体严格展示服务端 [RC-02](06-risk-calculation-engine.md#rc-02) 结果：可靠 RED 优先；否则有适用关键未知为 NOT_EVALUATED；否则有 YELLOW 为 YELLOW；否则 GREEN。NOT_EVALUATED 不是严重度，前端不得把可靠 RED 改画成不可评估状态。
+
+Data Status、evaluation coverage、unknown rules、known findings 单独显示；总体 RED 且 coverage 不完整时，红色状态旁继续展示未知关键规则/原因和已知 finding。总体 NOT_EVALUATED 时保留已知 YELLOW finding；worst_known_risk 不能用来遮蔽 unknown rules，也不能把部分可评估当作全覆盖。
 
 图表：总资产月度 line、四资产及权益桶 weight、债券期限/久期/DV01 contribution、未来合同现金流、目标假设路径。图例标口径/单位/策略/date；缺失为 gap/null，不补零、不画无根据连续线；不同日期输入标注。目标规划与真实月度资产分别标示，不标“预测保证”。历史趋势名为资产变化，不称精确收益率。
 

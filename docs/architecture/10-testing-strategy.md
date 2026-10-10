@@ -38,11 +38,25 @@ Emergency含personal_total而默认排除战略分母；pending只物理计一�
 QDII受限不改目标/DCA战略分离/无自动替代或订单；
 农行用户buy/sell侧不反转，净全价和应计息不重复、quantity面额/份数单位明确；跨币种金额不能直接相加，FX rate/每单位及日期缺失不能假设1；
 部分债券数据缺失不重归一伪装完整组合；
-GREEN+STALE、MISSING关键导致NOT_EVALUATED、已知RED仍展示、worst severity不平均；
+GREEN+STALE仅在适用关键规则可可靠评估时成立；总体按 [RC-02](06-risk-calculation-engine.md#rc-02) 有序决策，可靠RED不被关键未知遮蔽、已知严重度不平均；
 INFO及goal路径不能成投资风险；
 目标缺假设/r=0/日期边界，BEHIND不产生增加风险建议；
 新策略不能重算覆盖snapshot，amendment不覆写原件，resolved历史区分策略变更；
 UI全部固定字段、九导航且无数据记录/导入/金融账户/交易/通知入口。
+
+RISK-001 / RISK-002 / RISK-003 的总体状态回归至少覆盖以下矩阵，并在域聚合、API、前端组件和 E2E 层验证同一结果；以下是后续测试设计，本轮没有创建或运行业务测试：
+
+| 输入 | 预期 overall Investment Risk | 必须同时检查 |
+| --- | --- | --- |
+| RED + critical unknown | RED | Data Status 独立；coverage 不完整；unknown_rules 与可靠 RED known_findings 均保留 |
+| YELLOW + critical unknown（无可靠 RED） | NOT_EVALUATED | YELLOW known_findings 仍可见；未知不是严重度 |
+| YELLOW + no critical unknown（无可靠 RED） | YELLOW | 所有适用关键规则可可靠评估；不平均为 GREEN |
+| all GREEN/evaluable | GREEN | 适用关键规则全部可靠，unknown_rules 无关键未知 |
+| unknown data must never fabricate GREEN | NOT_EVALUATED（适用关键未知且无可靠 RED） | 不把 null/MISSING/CONFLICT 当0或成功，不用空结果推断 GREEN |
+| RED + YELLOW + no critical unknown | RED | 当前有效可靠 RED 为最严重已知风险；resolved/历史 RED 不参与当前聚合 |
+| GREEN + STALE（输入仍可靠） | GREEN | Data Status=STALE，日期真实；若关键输入不再可靠且无 RED，则 NOT_EVALUATED |
+
+每个用例还核对 evaluation_coverage、unknown_rules、known_findings 的计数/ID/原因/证据；不可评估的单项规则不因总体 RED 被伪造为可评估，optional missing 或明确 not applicable 不冒充 critical unknown。
 
 跨系统“禁用能力”通过无路由/无依赖/权限、contract review及negative tests验证，不为被禁止能力写实现。
 
@@ -61,7 +75,7 @@ Gate顺序不可跳过，任何失败停在该Gate，改变release/关键配置�
 | 4 LOCAL_DATABASE_PERSISTENCE_PASS | 保存后重启，账户/策略/审计/历史保持，外键与immutable约束有效 |
 | 5 BACKUP_RESTORE_PASS | 新目录真实restore，完整性/hash/业务重现，原始证据与配置，损坏/缺密钥失败测试 |
 | 6 FULL_UI_WORKFLOW_ACCEPTANCE_PASS | 冻结九页及共享确认、策略摘要、归档、高影响、历史更正、健康全流程记录 |
-| 7 FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS | 离线/429/parse/partial/conflict/stale/DB/job故障，日期不伪造，关键缺失NOT_EVALUATED |
+| 7 FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS | 离线/429/parse/partial/conflict/stale/DB/job故障，日期不伪造；单项关键缺失不可评估，总体遵循 RC-02，可靠 RED 优先且未知/coverage 继续披露 |
 | 8 USER_ACCEPTANCE_PASS | 用户本人实际使用本地系统后明确确认，记录release和用户结论 |
 | 9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION | 用户针对该release、主机/入口/费用/部署范围独立明确授权 |
 

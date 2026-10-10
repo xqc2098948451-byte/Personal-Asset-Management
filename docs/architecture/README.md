@@ -25,7 +25,7 @@ Requirement IDs: UI-001、UI-005、SYS-007、SYS-008、OPS-007。
 | 层 | Choice |
 | --- | --- |
 | Web Frontend | Vue3 + TypeScript + Vite + Element Plus2，九项固定导航 |
-| Backend/API | Python3.13 + Django5.2 LTS + DRF3.16 + Waitress3 |
+| Backend/API | Python3.13 + Django5.2 LTS + current maintained DRF 3.x compatible with Django 5.2 / Python 3.13 + Waitress3 |
 | Domain/Calculation | Decimal数值协议、QuantLib受控债券适配、纯规则输入 |
 | Database | SQLite / Django ORM，v1 rollback journal DELETE，短事务 |
 | Public Data | HTTPX同步client、逐官方source adapter、immutable raw evidence |
@@ -36,7 +36,20 @@ Requirement IDs: UI-001、UI-005、SYS-007、SYS-008、OPS-007。
 | Backup | SQLite Online Backup API、证据/配置manifest、age加密独立副本 |
 | Tests | pytest/pytest-django、Vitest/Vue Test Utils、Playwright、真实local人工验收 |
 
-这些是review候选的选型线，不是安装清单已经执行或依赖lock已经生成。选择稳定受支持版本的维护补丁，实施时核对支持窗口/漏洞/Win-Linux兼容并锁定hash；现在不声称某个未安装runtime已满足兼容测试。特别是Django5.2支持窗口和QuantLib binding需要维护复核，技术版本变化须架构review，不改产品规则。
+DRF 版本策略（详见 [ADR-001](adr/ADR-001-backend.md)）：
+
+```text
+Django 5.2 LTS
++
+current maintained DRF 3.x compatible with Django 5.2 / Python 3.13
+
+Review-time reference: DRF 3.18.x
+
+Exact dependency versions / hashes are locked at implementation start
+after compatibility/security verification.
+```
+
+这些是review候选的选型线，不是安装清单已经执行或依赖lock已经生成。选择稳定受支持版本，实施开始时核对支持窗口/漏洞/Win-Linux兼容并锁定精确版本与hash；现在不声称某个未安装runtime已满足兼容测试。DRF 3.18.x 仅为本次评审参考，不是唯一架构版本；维护中的兼容 DRF 3.x 更新按此策略核验和锁定，不改变 Django5.2 LTS / Python3.13。改变主要技术线或架构边界须架构review，特别是Django5.2支持窗口和QuantLib binding需要维护复核，不改产品规则。
 
 单用户模块化单体避免额外DB/queue/容器平台的安装维护；前端/API与scheduler职责分开，财务事实有来源。具体Alternatives/Why/Trade-offs/Migration difficulty见各ADR。
 

@@ -16,14 +16,27 @@ Requirement IDs: OPS-007、OPS-DEPLOY-001、SYS-007、UI-007。
 | 本地完整组件 | 未来运行形态 | production-like验证 |
 | --- | --- | --- |
 | Frontend | Node24 LTS构建Vue静态产物，由Caddy2 serve | 使用build产物，非Vite dev/mocks |
-| Backend/API | Python3.13 venv，Django5.2/DRF3.16/Waitress3，loopback | DEBUG=False、登录/CSRF、实际API |
+| Backend/API | Python3.13 venv，Django5.2 LTS / 维护中且兼容 Django5.2 与 Python3.13 的 DRF3.x / Waitress3，loopback | DEBUG=False、登录/CSRF、实际API |
 | Database | 本地SQLite文件、rollback DELETE、相同schema | 真磁盘、重启保存、完整性/权限 |
 | Scheduler | 同venv独立APScheduler单实例 | 实际job/lease/heartbeat/恢复 |
 | Collectors | 同scheduler/域适配器访问批准匿名公开sources | 真实NAV/QDII/ABC/contract，不把fixtures当live |
 | Reverse proxy/TLS | 原生Caddy；推荐https localhost:8443、后端127.0.0.1 | user-approved本地CA/可信certificate、安全场景 |
 | Backup/restore | Online Backup + evidence/config + age独立副本 | 新目录真实restore |
 
-Node只参与build，运行时前端静态服务与Python独立，不需要Node守护进程。Python/Node/Caddy/age版本及文件hash在实施时锁定，Win/Linux使用相同应用依赖/算法/产物协议，平台binary分别验证；不要误称不同OS的binary hash相同。
+后端依赖采用 [ADR-001](adr/ADR-001-backend.md) 的维护与兼容策略，本地和未来 Linux 使用相同已验证 lock，不把 DRF 评审参考版本当作永久唯一选择：
+
+```text
+Django 5.2 LTS
++
+current maintained DRF 3.x compatible with Django 5.2 / Python 3.13
+
+Review-time reference: DRF 3.18.x
+
+Exact dependency versions / hashes are locked at implementation start
+after compatibility/security verification.
+```
+
+Node只参与build，运行时前端静态服务与Python独立，不需要Node守护进程。Python/DRF/Node/Caddy/age精确版本及文件hash在实施开始、兼容/安全核验后锁定，Win/Linux使用相同应用依赖/算法/产物协议，平台binary分别验证；不要误称不同OS的binary hash相同。
 
 本地启动/停止/状态管理是未来原生operator入口：一次启动backend、scheduler与Caddy，日志各自保存，失败明确返回；Windows可使用用户批准的Task Scheduler/原生服务管理常驻与restart。未来Linux采用systemd。运行与服务进程都不能依赖Codex Desktop是否打开，不把Codex终端生命期当守护服务。
 

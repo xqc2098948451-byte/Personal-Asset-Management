@@ -47,7 +47,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-006、EQ-008、BOND-002、BOND-005、GOLD-
 | IndexObservation / PurchaseConstraintObservation | observation_id、index identity/return type/value；constraint scope/limit/status | 不把 ETF 价格充当指数；约束不改策略 |
 | FundUniverseSnapshot | universe_date、source revisions、eligible member IDs、coverage status、manifest hash | S&P/Nasdaq 全市场覆盖状态独立于来源成功 |
 | ValuationRun / CalculatedMetric | run metadata/input manifest/generation/strategy/calculation version；metric scope/value/unit/status/as_of/calculated_at | calc facts 与 market/account 分离；同 run 一致 |
-| RiskAssessment / RiskFinding | run_id、strategy_version_id、investment/data status、rule version；finding scope、current/target/reason/date | 两种状态分字段，不用单一综合枚举 |
+| RiskAssessment / RiskFinding | run_id、strategy_version_id、investment/data status、rule version、evaluation_coverage、unknown_rules、known_findings；finding scope、current/target/reason/date | 两种状态分字段；保存 RC-02 有序聚合及其评估证据，总体 RED 不代表覆盖完整 |
 | ResolvedRiskEvent | finding_id、from/to assessment、resolved_at、resolution_reason | 事件追加，保留历史 |
 | MonthlySnapshot / SnapshotItem | period/captured_at/version/input IDs/status；item asset/value/weights | 原始冻结快照 immutable；不复制为逐笔交易账本 |
 | HistoricalReport | kind、period、snapshot IDs、strategy references、generated_at、payload/hash | 半年/年度明确输入；不同历史策略不混为当前策略 |
