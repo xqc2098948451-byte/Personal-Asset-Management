@@ -1,0 +1,143 @@
+# 需求追踪
+
+项目：Personal-Asset-Management
+
+Baseline: `PRODUCT_BASELINE_V1`
+
+Status: `FROZEN`
+
+本表为冻结需求建立稳定 ID；来源为本版本冻结的业务、前端、产品边界和治理文档。前端来源版本为 `FRONTEND_BASELINE_V1`，纳入 `PRODUCT_BASELINE_V1`。来源的章节编号与字段定义共同约束需求，表中摘要不替代来源正文。
+
+Architecture Mapping 和 Implementation Mapping 全部为 `TBD`，表示架构与实现尚未开始，不包含技术方案。后续经授权建立映射时仍须遵守 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)，普通开发不得修改本冻结正文；允许在独立的架构 / 实现文档中引用这些稳定 ID。
+
+ID 在冻结版本内固定，不重新编号，不复用已删除或已废止的 ID。研究知识库不是产品需求来源。
+
+## SYS
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| SYS-001 | 治理采用 MANUAL_GIT_GOVERNANCE；暂停 Framework 执行门禁，当前权威由 private main、冻结基线、产品边界、需求追踪、用户批准和 GPT 独立复核共同确定。 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) §GOV-01 / GOV-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-002 | .gpt-codex/** 保留为 ARCHIVED_BOOTSTRAP_GOVERNANCE_EVIDENCE，不删除、不修改、不继续同步、不制造授权对象，不伪造 SYNCED / AUTHORIZED / COMPLETE。 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) §GOV-01 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-003 | 冻结基线只能通过独立 Baseline Change Request 修改：原因、旧规则、新规则、docs-only、不混合实现、用户明确批准、GPT 独立复核及提升 baseline version。 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) §GOV-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-004 | 普通 architecture / implementation commit 不得修改冻结正文；本次冻结后的独立核验完成前，不开始架构、技术选择或实现。 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) §GOV-03 / GOV-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-005 | 投资研究属于 EVOLVING_RESEARCH_KNOWLEDGE_BASE，不是 PRODUCT_REQUIREMENTS_AUTHORITY，不进入 PRODUCT_BASELINE_V1；改变产品规则必须走 Baseline Change Request。 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) §GOV-05 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-006 | 系统只做资产状态、风险、配置偏离、再平衡检查和历史展示，禁止买入、卖出、申购、赎回、自动交易或自动调仓。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §1 / 10；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 1–2 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-007 | 禁止登录银行、券商、基金账户及其账户 API，禁止保存金融账户密码、验证码、Cookie、Token。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §1 / 2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 3–4 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-008 | 全部账户事实由用户通过 Web UI 人工确认；第一版不开发 Excel、CSV、PDF、OCR 导入。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-009 | 不保存完整交易流水，不展示 XIRR、依赖完整流水的精确绩效归因或组合年化收益率；总资产增长不能称为投资收益。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §1 / 13；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 / FE-09 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-010 | 普通账户事实修改保存 old、new、timestamp；持仓份额归零、大幅改成本或现金、归档持仓等高影响操作须二次确认；优先归档 / 停用，不物理删除历史资产。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §2.1 / 2.3 / 2.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-11 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## UI
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| UI-001 | Desktop-first，左侧固定深色 / 深蓝导航、浅色主内容、现代金融 Dashboard、卡片式布局、较充分留白、蓝色强调。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-01 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| UI-002 | 统一 GREEN / YELLOW / RED 语义，强调状态、风险、目标、偏离及数据日期；不做交易终端、高密度盘口，不突出 Buy / Sell / Trade，无自动交易入口。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-01 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| UI-003 | 导航顺序固定为总览、股票、债券、黄金、现金、策略设置、风险提示、历史报告、系统设置；没有独立“数据记录”页面。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-01；[BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §14 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| UI-004 | 总览展示当前总资产、数据日期、四大投资资产配置、Investment Risk Status、Data Status、长期目标、待关注事项和总资产月度趋势。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| UI-005 | 策略设置集中管理顶层配置、权益内部区间、债券久期 / YTM、黄金、投资现金、风险容忍、新鲜度、再平衡、长期目标。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-07 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| UI-006 | 策略修改先显示 change summary，保存创建新版本，不覆盖历史版本。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-07；[BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §2.2 / 7 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| UI-007 | 系统设置不隐含账户连接、导入、主动通知或其他未冻结能力。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-01 / FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## PORT
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| PORT-001 | 四大投资资产为股票、债券、黄金、投资现金；Emergency Cash 计入个人总资产，默认不进入战略投资资产比例分母。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §6 / 7；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| PORT-002 | 顶层默认参考区间为股票 55%–65%、债券 15%–25%、黄金 10%–20%、投资现金 0%–10%；全部前端可配置、版本化，不硬编码。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §7；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-07 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| PORT-003 | 股票总配置、权益内部配置、债券久期 / YTM、黄金、现金均采用目标区间 + 风险容忍带，阈值由生效策略参数决定。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §7.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-07 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| PORT-004 | 目标区间内通常 GREEN，超区间但在容忍带内通常 YELLOW，超容忍带通常 RED；RED 只要求人工检查，不要求交易。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §7.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-07 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| PORT-005 | 再平衡默认半年一次，4 月和 10 月检查；周期和月份前端可修改。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §10；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-07 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| PORT-006 | 再平衡检查按新增资金、票息和自然到期资金、最后出售已有资产的顺序考虑；系统只做 Rebalance Assessment，不自动调仓。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §10；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-07 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## EQ
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| EQ-001 | 股票页面包含总览、持仓基金、定投状态、基金池、执行约束、风险分析；主要使用场外指数基金定投。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.1 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-002 | 权益战略桶默认 S&P 500 35%–45%、Nasdaq 100 45%–50%、中国低波红利 10%–20%，口径为权益资产；全部可配置、版本化，不硬编码。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-003 | S&P 500 与 Nasdaq 100 各自覆盖指数数据、中国大陆可投资场外基金全市场池、当前持仓、当前定投计划、QDII 限额 / 申购状态。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-004 | 中国低波红利只跟踪实际投资基金的当前持仓、当前定投和官方基金净值，不建立全市场池。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-005 | 股票展示 current market value、total cost、unrealized P/L、unrealized return、bucket weight、target range、distance from target、DCA plan、QDII execution status、purchase suspension、Pending Allocation、execution constraint impact、data date。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-006 | 月度人工确认基金代码、份额、当前总成本、在途金额或份额（若存在）、确认日期。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.3；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-007 | 可计算当前市值、浮动盈亏、浮动收益率、权重、配置偏离及可可靠计算的最大回撤，不要求完整交易流水、不展示 XIRR。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.4 / 13；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-008 | 只保存当前定投计划，不保存逐笔定投成交；定投计划与战略资产目标永久分离。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.5；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-009 | QDII 限购只影响 Execution Status，不改变战略目标、不自动替换基金、不自动产生买入指令。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.5；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## BOND
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| BOND-001 | 债券页面包含总览、持仓债券、农行债市宝行情、期限结构、现金流、风险分析、再平衡检查。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| BOND-002 | 第一版范围为国债、地方政府债、国家开发银行债、中国农业发展银行债、中国进出口银行债，暂不重点支持信用债。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| BOND-003 | 核心数据为农行债市宝公开行情与必要债券基础资料；稳定可靠公开参考数据可辅助，其他字段只有稳定可靠获取才展示。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| BOND-004 | 组合展示 market value、portfolio YTM、Modified Duration、DV01、maturity structure、duration contribution、DV01 contribution、coupon/principal cashflow、liquidity status、data date。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.3；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| BOND-005 | 债市宝展示 code、name、type、coupon、maturity、remaining maturity、client buy price、client buy YTM、client sell price、client sell YTM、quote date。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| BOND-006 | client buy 表示用户向农行买债；client sell 表示用户把债卖给农行；仅为公开报价字段，不构成交易执行入口。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| BOND-007 | Duration target、Duration tolerance、YTM mode、YTM target/reference、YTM tolerance、rebalance schedule 全部可配置，不硬编码历史讨论数值。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| BOND-008 | YTM modes 为 MARKET_MEDIAN、FIXED_RANGE、DISABLED；风险约束优先于收益目标，第一版不展示税务。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## GOLD
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| GOLD-001 | 黄金页面只跟踪当前投资黄金基金，以定投为主要方式，不建立全市场黄金基金池。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §5；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-05 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| GOLD-002 | 展示 fund、units、total cost、market value、unrealized P/L、unrealized return、current weight、target range、DCA、latest NAV、NAV date、data status、last confirmation。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-05 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| GOLD-003 | 每月人工确认基金代码、份额、当前总成本、在途资金（若存在）。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §5；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-05 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| GOLD-004 | 自动获取当前基金官方净值及必要、稳定可获取的黄金参考行情。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §5；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-05 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## CASH
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| CASH-001 | 现金仅月度人工确认，不实时更新；分类为 Emergency Cash、Investment Cash、Pending Allocation Cash。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §6；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-06 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| CASH-002 | Pending Allocation Cash 可以记录 intended asset / 计划用途，不构成自动配置或交易授权。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §6；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-06 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| CASH-003 | 展示 total cash、emergency cash、expense coverage months、investment cash、pending allocation、intended asset、confirmation date、data status、monthly history。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-06 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| CASH-004 | 应急现金计入总资产，默认排除于战略投资资产配置比例；展示生活费覆盖月数。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §6 / 7；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 / FE-06 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## RISK
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| RISK-001 | Investment Risk 为 GREEN、YELLOW、RED、NOT_EVALUATED；Data Status 为 FRESH、STALE、MISSING、CONFLICT，两者永久分离。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| RISK-002 | 综合投资风险按当前有效问题最严重等级汇总，不简单平均；STALE 不自动等于投资风险高，可以与 GREEN 同时存在。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| RISK-003 | 关键数据不足以可靠计算风险或分析时必须 NOT_EVALUATED，不能假装 GREEN；NOT_EVALUATED 是不可评估状态，不是风险等级。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.1 / 8.2 / 8.5；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 / FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| RISK-004 | 投资风险覆盖配置、债券 / 利率、执行约束、流动性；数据问题通过独立 Data Status 展示，不自动转成投资风险等级。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.3；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-08 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| RISK-005 | 风险页面按 RED、YELLOW、INFO 排序；INFO 是信息提示，不是投资风险等级。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.6；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-08 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| RISK-006 | 每个风险事项展示 level、module、current value、target/threshold、reason、data date，解释现状和主要来源，不直接发出买卖指令。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.6；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-08 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| RISK-007 | 解除风险可标记 resolved 或移出当前风险，并保留历史用于半年 / 年度报告。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.6；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-08 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| RISK-008 | 风险只在用户打开系统时展示；不开发 email、SMS、app push、WeChat push 等主动通知。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.6；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-08；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 13 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## GOAL
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| GOAL-001 | 目标年龄、目标资产、当前生活费、长期收益率规划假设、年度新增投入假设、启用开关均可修改；历史用户背景及 40 岁 / 200 万元不能固定。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §11；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| GOAL-002 | 长期目标展示 current assets、target assets、completion %、remaining time、path status。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §11；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| GOAL-003 | 同时设置长期收益率与年度新增投入假设时可生成规划路径，状态为 AHEAD、ON_TRACK、BEHIND、NOT_EVALUATED；关键参数缺失必须不可评估，不伪造精确预测。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §11；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| GOAL-004 | 目标路径状态与投资风险等级永久分离；目标落后不得自动导致提高投资风险的建议。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §11；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## HIST
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| HIST-001 | 保存 Monthly Snapshot、Semiannual Rebalance Report、Annual Report，不保存完整交易流水。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §12；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-09 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| HIST-002 | 历史内容包含总资产、四类资产权重、权益桶权重、债券 YTM、duration、DV01、gold、cash、investment risk、data status、long-term goal、strategy version。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §12；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-09 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| HIST-003 | 历史报告使用当时生效策略版本，未来策略不得回写历史判断。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §12；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-09 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| HIST-004 | 历史快照不得直接覆盖，更正使用 correction / amendment，保存 original、corrected、corrected_at、optional reason。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §2.4 / 12；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-09 / FE-11 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| HIST-005 | 允许展示当前成本、市值、浮动盈亏、浮动收益率和总资产历史变化；资产增长不直接认定为投资收益。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §13；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+## OPS
+
+| Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- | --- |
+| OPS-001 | 公开数据采集必须标注来源与数据日期；旧数据不得伪装最新，允许在业务范围内明确标注 STALE 后用于估算。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.5 / 15；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 6–7 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-002 | 数据可靠性优先于指标数量；获取困难、来源不稳定、业务价值低的数据可以不展示。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §15；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 8–9 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-003 | 月度确认默认每月 1–5 日，允许沿用上月并只修改变化；重要债券买卖后可立即人工更新；逾期确认提示数据问题，不直接判投资风险 RED。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §2 / 9；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-004 | 股票 / 黄金市场数据新鲜度默认约 3 个有效交易日，农行债市宝约 2 个交易日；阈值前端可配置，不硬编码。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-005 | 人工持仓与现金确认新鲜度默认约 40 天；阈值前端可配置，陈旧显示 STALE 和数据日期。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-006 | QDII 净值按正常 NAV 披露周期判断，判断参数可配置，不机械要求当天数据。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-007 | 所有投资策略参数必须可配置；生产系统未来必须在 Codex Desktop 不运行时独立工作，Codex Desktop 仅用于开发、测试、维护、部署及未来每周远程维护。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §15；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 10–12 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-DEPLOY-001 | 服务器部署需要完成全部本地真实环境验收 Gate，必须依次完成 AUTOMATED_TESTS_PASS → LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS → REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS → LOCAL_DATABASE_PERSISTENCE_PASS → BACKUP_RESTORE_PASS → FULL_UI_WORKFLOW_ACCEPTANCE_PASS → FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS → USER_ACCEPTANCE_PASS → EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION。Automated tests alone must never authorize server deployment. 本地真实环境测试是服务器部署硬门槛；USER_ACCEPTANCE_PASS 只能由用户本人实际使用本地系统后确认，Codex/GPT/自动测试不能代替。 | [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) §SERVER DEPLOYMENT HARD GATE | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+
+需求总数：73。

@@ -1,0 +1,147 @@
+# 前端基线
+
+项目：Personal-Asset-Management
+Baseline: `FRONTEND_BASELINE_V1`
+Status: `FROZEN`
+Product Baseline: `PRODUCT_BASELINE_V1`
+
+本文件冻结已经确认的页面范围、展示字段和交互规则，补充 [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) 的既有业务含义。它不选择前端框架、不设计组件或技术架构、不创建前端代码。改变冻结规则必须遵循 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)。
+
+## FE-01 视觉与导航
+
+- Desktop-first；左侧固定导航，深色 / 深蓝导航区域，浅色主内容区域。
+- 现代金融 Dashboard、卡片式布局、较充分留白，蓝色为主要强调色。
+- `GREEN / YELLOW / RED` 状态语义统一，重点突出状态、风险、目标、偏离和数据日期。
+- 不做交易终端，不构建高密度盘口界面，不突出 Buy / Sell / Trade，不出现自动交易入口。
+
+主导航及顺序固定为：
+
+1. 总览
+2. 股票
+3. 债券
+4. 黄金
+5. 现金
+6. 策略设置
+7. 风险提示
+8. 历史报告
+9. 系统设置
+
+没有独立“数据记录”页面。系统设置不隐含金融账户连接、导入、主动通知或其他未冻结能力。
+
+## FE-02 总览与长期目标
+
+总览展示当前总资产、数据日期、四大投资资产配置、Investment Risk Status、Data Status、长期目标、待关注事项及总资产月度趋势。
+
+四大投资资产为股票、债券、黄金、投资现金。Emergency Cash 计入个人总资产，但默认不进入战略投资资产比例分母。
+
+Investment Risk 为 `GREEN / YELLOW / RED / NOT_EVALUATED`；Data Status 为 `FRESH / STALE / MISSING / CONFLICT`。两者永久分离；`NOT_EVALUATED` 表示无法可靠评估，不是风险等级。综合投资风险按当前有效问题中最严重等级汇总，不做简单平均；数据陈旧不自动等于投资风险高。
+
+长期目标展示 current assets、target assets、completion %、remaining time、path status。目标年龄、资产、生活费、长期收益率规划假设、年度新增投入假设及是否启用均可配置。40 岁 / 200 万元和其他历史用户背景只是示例，不成为固定值。
+
+规划路径状态为 `AHEAD / ON_TRACK / BEHIND / NOT_EVALUATED`；关键假设缺失时不可评估，不伪造精确预测。路径状态与投资风险分离，目标落后不得自动导致提高投资风险的建议。
+
+## FE-03 股票
+
+Sections：总览、持仓基金、定投状态、基金池、执行约束、风险分析。
+
+| 权益战略桶 | 当前默认范围 | 比例口径 |
+| --- | --- | --- |
+| S&P 500 | 35%–45% | 权益资产 |
+| Nasdaq 100 | 45%–50% | 权益资产 |
+| 中国低波红利 | 10%–20% | 权益资产 |
+
+以上全部可配置、版本化，不硬编码。股票主要通过场外指数基金与定投投资。
+
+S&P 500、Nasdaq 100 分别展示指数数据、中国大陆可投资场外基金全市场池、当前持仓、当前定投计划以及 QDII 限额 / 申购状态。中国低波红利只跟踪当前投资基金，不建立全市场基金池。
+
+展示 current market value、total cost、unrealized P/L、unrealized return、bucket weight、target range、distance from target、DCA plan、QDII execution status、purchase suspension、Pending Allocation、execution constraint impact、data date。
+
+月度人工确认基金代码、份额、总成本、在途金额或份额（若存在）及确认日期。只保存当前定投计划，不保存逐笔定投成交；定投计划与战略资产目标永久分离。QDII 限购只能影响 Execution Status，不能改变战略目标，不自动替换基金，不产生买入指令。
+
+不展示 XIRR，不要求完整交易流水，不展示依赖完整流水的组合年化收益率。允许当前成本、市值、浮动盈亏、浮动收益率，以及可可靠计算的最大回撤等指标；总资产增长不能直接称为投资收益。
+
+## FE-04 债券
+
+Sections：总览、持仓债券、农行债市宝行情、期限结构、现金流、风险分析、再平衡检查。
+
+第一版范围：国债、地方政府债、国家开发银行债、中国农业发展银行债、中国进出口银行债；暂不重点支持信用债。
+
+核心展示 market value、portfolio YTM、Modified Duration、DV01、maturity structure、duration contribution、DV01 contribution、coupon/principal cashflow、liquidity status、data date。
+
+农行债市宝行情展示 code、name、type、coupon、maturity、remaining maturity、client buy price、client buy YTM、client sell price、client sell YTM、quote date：
+
+- client buy = 用户向农行买债。
+- client sell = 用户把债卖给农行。
+- 这些是公开报价字段，不是系统交易执行入口。
+
+债市宝公开行情与必要债券基础资料为核心数据；稳定可靠的公开市场参考数据可作辅助。其他字段只有稳定可靠获取时才展示。
+
+Duration target、Duration tolerance、YTM mode、YTM target/reference、YTM tolerance、rebalance schedule 全部可配置。YTM modes 为 `MARKET_MEDIAN / FIXED_RANGE / DISABLED`；不硬编码历史讨论数值。风险约束优先于收益目标。第一版不展示税务。
+
+## FE-05 黄金
+
+只跟踪当前投资黄金基金，不建立全市场黄金基金池。
+
+展示 fund、units、total cost、market value、unrealized P/L、unrealized return、current weight、target range、DCA、latest NAV、NAV date、data status、last confirmation。
+
+用户月度确认基金代码、份额、总成本和在途资金（若存在）。自动获取当前投资基金官方净值，以及必要且稳定可获取的黄金参考行情。
+
+## FE-06 现金
+
+只做月度人工确认，不实时更新。分类为 Emergency Cash、Investment Cash、Pending Allocation Cash；Pending Allocation 可记录 intended asset。
+
+展示 total cash、emergency cash、expense coverage months、investment cash、pending allocation、intended asset、confirmation date、data status、monthly history。记录计划用途不构成自动配置或交易授权。
+
+## FE-07 策略设置与再平衡
+
+所有策略参数集中可配置，包括 top-level allocation ranges、equity internal ranges、bond duration target/tolerance、YTM mode/target/tolerance、gold range、investment cash range、risk tolerance、freshness thresholds、rebalance schedule、long-term goal。
+
+顶层当前默认区间沿用 BUSINESS_BASELINE §7：股票 55%–65%、债券 15%–25%、黄金 10%–20%、投资现金 0%–10%。这些是可配置、版本化参考值，不是固定业务常量。
+
+所有策略采用“目标区间 + 风险容忍带”：目标区间内通常 GREEN，超区间但在容忍带内通常 YELLOW，超容忍带通常 RED；具体阈值由生效策略决定。RED 只表示人工检查，不要求执行交易。
+
+策略修改先显示 change summary，保存后创建新版本，不覆盖历史版本。
+
+再平衡默认半年一次，4 月 / 10 月检查，周期和月份可配置。检查优先考虑新增资金，其次票息和自然到期资金，最后出售已有资产；系统只做 Rebalance Assessment，不自动调仓。
+
+## FE-08 风险提示
+
+排序固定为 RED、YELLOW、INFO。INFO 是信息提示，不是投资风险等级。
+
+每项展示 level、module、current value、target/threshold、reason、data date；覆盖配置、债券 / 利率、执行约束和流动性风险，数据问题通过独立 Data Status 展示。
+
+解除事项可标记 resolved 或移出当前风险，并保留历史供半年 / 年度报告使用。风险仅在用户打开系统时显示，解释现状和来源，不直接发出买卖指令。
+
+没有主动通知，禁止 email、SMS、app push、WeChat push。
+
+## FE-09 历史报告
+
+保存 Monthly Snapshot、Semiannual Rebalance Report、Annual Report，不保存完整交易流水。
+
+历史内容包含 total assets、four-asset weights、equity bucket weights、bond YTM、duration、DV01、gold、cash、investment risk、data status、long-term goal、strategy version。
+
+历史报告使用当时策略版本；未来策略不得回写历史判断。历史快照不允许直接覆盖，使用 correction / amendment，记录 original、corrected、corrected_at 和 optional reason。
+
+## FE-10 数据输入、确认与新鲜度
+
+全部账户事实通过 Web UI 手工填写。第一版禁止 Excel import、CSV import、PDF import、OCR import、bank login/API、broker login/API、fund account login/API。
+
+月度确认默认 1–5 日，支持沿用上月数据，只修改变化项目；重要债券买卖后允许立即人工更新。逾期确认显示数据状态问题，不直接把投资风险判为 RED。
+
+| 数据类别 | 默认参考 | 配置规则 |
+| --- | --- | --- |
+| 股票 / 黄金市场数据 | 约 3 个有效交易日 | 可配置 |
+| 农行债市宝报价 | 约 2 个交易日 | 可配置 |
+| 人工持仓确认 | 约 40 天 | 可配置 |
+| 现金确认 | 约 40 天 | 可配置 |
+| QDII 净值 | 按正常 NAV 披露周期判断 | 判断参数可配置，不机械要求当天数据 |
+
+公开数据注明来源和数据日期；数据陈旧显示 STALE 和日期，不伪装实时。旧数据可在业务允许范围内用于估算；关键数据不足以可靠判断时显示 NOT_EVALUATED，不能假装 GREEN。数据可靠性优先于指标数量，获取困难、来源不稳定或业务价值低的数据可以不展示。
+
+## FE-11 修改与历史更正
+
+普通账户事实修改保存 old、new、timestamp。策略修改使用 change summary 和新版本。
+
+高影响操作要求二次确认，例如 units -> 0、大幅修改成本、大幅修改现金、archive holding。资产优先归档 / 停用，普通操作不物理删除历史资产。
+
+历史快照更正遵循 FE-09，不直接覆盖，不被新策略回写。
