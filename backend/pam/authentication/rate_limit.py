@@ -1,0 +1,61 @@
+"""SQLite-persisted owner-account and REMOTE_ADDR limits, serialized across processes."""
+
+from datetime import timedelta
+import math
+
+from django.conf import settings
+from django.contrib.auth import authenticate
+from django.db import transaction
+from django.utils.crypto import salted_hmac
+from django.views.decorators.debug import sensitive_variables
+
+from pam.authentication.models import LoginAttempt
+from pam.authentication.owner import is_owner
+
+
+@sensitive_variables("password")
+def authenticate_attempt(request, username, password, current):
+    source_key = salted_hmac("pam.authentication.source-ip", request.META.get("REMOTE_ADDR", ""),
+                             algorithm="sha256").hexdigest()
+    # One owner-account bucket includes unknown usernames: aliases cannot bypass the limit.
+    dimensions = [("account", "owner", settings.PAM_LOGIN_ACCOUNT_LIMIT),
+                  ("ip", source_key, settings.PAM_LOGIN_IP_LIMIT)]
+    with transaction.atomic():
+        # Keep only useful IP records. Never prune an active cooldown, even with long overrides.
+        retention = current - timedelta(seconds=max(86400, settings.PAM_LOGIN_FAILURE_WINDOW_SECONDS))
+        LoginAttempt.objects.filter(dimension="ip", last_attempt_at__lt=retention).filter(
+            cooldown_until__isnull=True,
+        ).delete()
+        LoginAttempt.objects.filter(dimension="ip", last_attempt_at__lt=retention,
+                                    cooldown_until__lte=current).delete()
+        buckets = []
+        for dimension, identifier, limit in dimensions:
+            bucket, _ = LoginAttempt.objects.get_or_create(
+                dimension=dimension, identifier=identifier,
+                defaults={"last_attempt_at": current},
+            )
+            if bucket.cooldown_until is not None and bucket.cooldown_until > current:
+                # Account is checked first: blocked traffic cannot grow the IP table.
+                return None, math.ceil((bucket.cooldown_until - current).total_seconds())
+            elif (bucket.cooldown_until is not None
+                  or (current - bucket.last_attempt_at).total_seconds() >= settings.PAM_LOGIN_FAILURE_WINDOW_SECONDS):
+                bucket.failures = 0
+                bucket.cooldown_until = None
+                bucket.save(update_fields=["failures", "cooldown_until"])
+            buckets.append((bucket, limit))
+
+        # Argon2 stays inside BEGIN IMMEDIATE: attempts cannot concurrently pass a stale threshold.
+        # This is deliberately simple for one owner, with a bounded SQLite busy timeout.
+        user = authenticate(request=request, username=username, password=password)
+        accepted = user is not None and is_owner(user)
+        for bucket, limit in buckets:
+            bucket.last_attempt_at = current
+            if accepted:
+                bucket.failures = 0
+                bucket.cooldown_until = None
+            else:
+                bucket.failures = min(limit, bucket.failures + 1)
+                if bucket.failures >= limit:
+                    bucket.cooldown_until = current + timedelta(seconds=settings.PAM_LOGIN_COOLDOWN_SECONDS)
+            bucket.save(update_fields=["failures", "last_attempt_at", "cooldown_until"])
+        return user if accepted else None, 0

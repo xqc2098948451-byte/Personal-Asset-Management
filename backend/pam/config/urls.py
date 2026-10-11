@@ -1,9 +1,10 @@
-"""One constant smoke endpoint; no business routes."""
+"""Constant anonymous liveness and authentication shell; no business routes."""
 
 from django.urls import path
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from pam.authentication import views
 
 
 @api_view(["GET"])
@@ -15,4 +16,10 @@ def alive(request):
     return response
 
 
-urlpatterns = [path("alive/", alive, name="alive")]
+urlpatterns = [
+    path("alive/", alive, name="alive"),
+    path("auth/csrf/", views.csrf, name="csrf"),
+    path("auth/login/", views.login, name="login"),
+    path("auth/logout/", views.logout, name="logout"),
+    path("auth/session/", views.session, name="session"),
+]

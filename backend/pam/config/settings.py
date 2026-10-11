@@ -1,6 +1,7 @@
 """Development/test bootstrap. Production configuration is not authorized."""
 
 import os
+from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
@@ -9,25 +10,88 @@ ENVIRONMENT = os.environ.get("PAM_ENVIRONMENT", "development")
 if ENVIRONMENT not in {"development", "test"}:
     raise ImproperlyConfigured("WU-001 supports development/test only.")
 
+PAM_AUTH_KEY_CONFIGURED = bool(os.environ.get("PAM_SECRET_KEY"))
 SECRET_KEY = os.environ.get("PAM_SECRET_KEY") or get_random_secret_key()
 DEBUG = False
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 ROOT_URLCONF = "pam.config.urls"
 WSGI_APPLICATION = "pam.config.wsgi.application"
-INSTALLED_APPS = ["rest_framework"]
+BASE_DIR = Path(__file__).resolve().parents[2]
+INSTALLED_APPS = [
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "rest_framework",
+    "pam.authentication.apps.AuthenticationConfig",
+]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "pam.authentication.middleware.SecurityHeadersMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "pam.authentication.middleware.AuthenticationSessionMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "pam.authentication.middleware.OwnerSessionMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-# No application database or migrations in WU-001. SQLite smoke uses temporary files.
-DATABASES = {"default": {"ENGINE": "django.db.backends.dummy"}}
+# Only authentication persistence. Directory creation/migration is an explicit operator step.
+DATABASES = {"default": {
+    "ENGINE": "django.db.backends.sqlite3",
+    "NAME": os.environ.get("PAM_AUTH_DB_PATH", str(BASE_DIR.parent / "ops/local/.artifacts/auth.sqlite3")),
+    "OPTIONS": {
+        "timeout": 5,
+        "transaction_mode": "IMMEDIATE",
+        "init_command": "PRAGMA journal_mode=DELETE;",
+    },
+    "TEST": {"NAME": str(BASE_DIR.parent / "ops/local/.artifacts/auth-test.scratch.sqlite3")},
+}}
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_FAILURE_VIEW = "pam.authentication.errors.csrf_failure"
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+
+# HTTPS cookie behavior is configurable; this is not a production runtime or HTTPS Gate.
+PAM_TRANSPORT_MODE = os.environ.get("PAM_TRANSPORT_MODE", "loopback_http")
+if PAM_TRANSPORT_MODE not in {"loopback_http", "https"}:
+    raise ImproperlyConfigured("PAM_TRANSPORT_MODE must be loopback_http or https.")
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PAM_TRANSPORT_MODE == "https"
+
+
+def positive_security_value(name, default):
+    try:
+        value = int(os.environ.get(name, default))
+    except ValueError as exc:
+        raise ImproperlyConfigured(f"{name} must be a positive integer.") from exc
+    if value <= 0:
+        raise ImproperlyConfigured(f"{name} must be a positive integer.")
+    return value
+
+
+# Development/test defaults, not final production policy.
+PAM_SESSION_IDLE_SECONDS = positive_security_value("PAM_SESSION_IDLE_SECONDS", 1800)
+PAM_SESSION_ABSOLUTE_SECONDS = positive_security_value("PAM_SESSION_ABSOLUTE_SECONDS", 28800)
+SESSION_COOKIE_AGE = PAM_SESSION_ABSOLUTE_SECONDS
+PAM_LOGIN_ACCOUNT_LIMIT = positive_security_value("PAM_LOGIN_ACCOUNT_LIMIT", 5)
+PAM_LOGIN_IP_LIMIT = positive_security_value("PAM_LOGIN_IP_LIMIT", 10)
+PAM_LOGIN_COOLDOWN_SECONDS = positive_security_value("PAM_LOGIN_COOLDOWN_SECONDS", 300)
+PAM_LOGIN_FAILURE_WINDOW_SECONDS = positive_security_value("PAM_LOGIN_FAILURE_WINDOW_SECONDS", 900)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 8192
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["pam.authentication.permissions.IsOwner"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
-    "UNAUTHENTICATED_USER": None,
     "UNAUTHENTICATED_TOKEN": None,
+    "EXCEPTION_HANDLER": "pam.authentication.errors.api_exception_handler",
 }
 USE_TZ = True
 TIME_ZONE = "Asia/Shanghai"
