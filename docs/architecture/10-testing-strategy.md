@@ -1,8 +1,12 @@
 # 测试与本地验收设计
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -73,7 +77,7 @@ Gate顺序不可跳过，任何失败停在该Gate，改变release/关键配置�
 | 2 LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | 原生完整Frontend/Backend/DB/scheduler/collectors启动，进程重启、Codex关闭独立运行，production settings |
 | 3 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | T1实际公开来源、多个披露周期、全市场基金池、NAV/QDII/ABC/合同，官网人工核对/来源使用许可与真实失败数据 |
 | 4 LOCAL_DATABASE_PERSISTENCE_PASS | 保存后重启，账户/策略/审计/历史保持，外键与immutable约束有效 |
-| 5 BACKUP_RESTORE_PASS | 新目录真实restore，完整性/hash/业务重现，原始证据与配置，损坏/缺密钥失败测试 |
+| 5 BACKUP_RESTORE_PASS | GC 后 retained/pinned/current 状态的新目录真实 restore；历史 hash/策略/amendment 可校验，必要证据与配置；合法过期缺席允许，required/PRESENT 缺失拒绝；损坏/缺密钥失败测试 |
 | 6 FULL_UI_WORKFLOW_ACCEPTANCE_PASS | 冻结九页及共享确认、策略摘要、归档、高影响、历史更正、健康全流程记录 |
 | 7 FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS | 离线/429/parse/partial/conflict/stale/DB/job故障，日期不伪造；单项关键缺失不可评估，总体遵循 RC-02，可靠 RED 优先且未知/coverage 继续披露 |
 | 8 USER_ACCEPTANCE_PASS | 用户本人实际使用本地系统后明确确认，记录release和用户结论 |
@@ -92,7 +96,7 @@ contract fixtures覆盖旧NAV重复抓取、源改版、份额币种误匹配、
 
 job restart、lease丢失、双scheduler、重复slot/请求、写锁、disk full、进程中断、snapshot错过cutoff与backup部分包验证“不伪造新日期、不覆盖历史、不重复提交”。local真实DB中保存并重启，不用tests内in-memory DB冒充persistence Gate。
 
-restore使用真实用户形状的脱敏/私有数据包、隔离运行，核对strategy hashes、snapshot originals/amendment链、风险重现、missing证据与schema版本。按保管设计真实演练，不只检查备份文件存在。
+restore使用真实用户形状的脱敏/私有数据包、隔离运行，核对strategy hashes、snapshot originals/amendment链、冻结风险值/证据契约、必要输入/pins、body lifecycle 与 schema版本。完整旧计算 replay 只在必要输入仍存在/显式 pin 时验证，不能因合法 GC 缺席而否定历史 integrity；PRESENT/required 缺失仍失败。按保管设计真实演练，不只检查备份文件存在。
 
 <a id="test-05"></a>
 ## TEST-05 性能与发布范围
@@ -102,3 +106,31 @@ Requirement IDs: OPS-007、OPS-DEPLOY-001。
 性能目标先在本地实际用户规模测量：页面时延、基金池增量/全量、SQLite lock wait、原始证据/备份增长、scheduler资源和restore耗时；不在设计阶段宣称容量达标。安全/功能/可靠性先于展示数量。
 
 架构candidate只做文档链接、Requirement IDs、覆盖、来源/公式/单位、Git scope和冻结blob检查。真实test scripts、collector fixtures、运行配置、service definitions和实施计划均等待独立review及后续明确授权。
+
+<a id="test-06"></a>
+## TEST-06 Rolling retention / safe GC 未来测试矩阵
+
+Requirement IDs: SYS-010、UI-006、UI-007、EQ-003、EQ-004、EQ-007、EQ-009、BOND-003、BOND-005、BOND-006、GOLD-004、RISK-001、RISK-002、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001。
+
+以下是后续实现必须具备的测试设计，本次未写或运行 GC 测试，未宣称 Gate PASS。使用真实 SQLite DELETE mode、受控 body 文件和实际事务/服务，跨 unit/database/integration/backup 层验证；预期依据 [ACR](changes/ACR-001-market-data-rolling-retention.md)，不能只测试 cutoff 查询。
+
+| ID | 输入/故障 | 必须验证的结果 |
+| --- | --- | --- |
+| A | 旧无引用公开 observation，所有保护均不适用 | eligible；retention 能删，非 GC 调用被拒绝；业务历史不变 |
+| B | 日期未早于 cutoff 的 observation | retained，含恰等于 cutoff 的边界 |
+| C | 500 天 latest accepted NAV，无新有效值 | retained，source/semantic key/date 不变，STALE 不变 MISSING |
+| D | 活动 drawdown/NAV/index window 及前置边界样本 | retained，序列/完整性不被 GC 改变 |
+| E | 显式 pin，含 durable 和临时 owner 仍活跃 | retained；到期不能绕过引用，释放后重查其他 pin |
+| F | unresolved conflict/correction 双方及 lineage/body | retained，不因年龄或单侧 accepted 误删 |
+| G | 独立 body 期限已过且无任何有效 body 引用/pin | pruned；必要 metadata/hash 留存，availability=PRUNED |
+| H | 两个记录共享 content-addressed body，一个到期 | 任一 retained body reference 存在时不能物理删；显式 metadata-only 后按全部资格重查 |
+| I | 相同 cleanup rerun/checkpoint | 幂等；不重复删除/计数或伪造 source freshness |
+| J | 批次中断、PRUNING 各文件/DB 步骤崩溃 | 未提交回滚、已安全提交不破坏当前状态，retry/协调后无 FK/body 悬空或 false PRESENT |
+| K | 删除权限/锁/磁盘/IO 失败 | 数据留存，maintenance warning only；不直接触发 RED/MISSING/CONFLICT/NOT_EVALUATED |
+| L | GC 后读取 snapshot/report/risk originals 与 amendment | 展示/原策略/版本/date/source/payload/root/hash 不变且可校验；缺旧输入 replay 明确 unavailable |
+| M | GC 后 backup + 新目录 restore | retained/pinned/current/fallback/window/config/metadata 恢复；合法过期不要求；required/PRESENT 缺席必须 FAIL |
+| N | policy 比活动 window 激进 | 拒绝删 protected rows、显示配置问题；不缩短 window/停用规则 |
+
+补充：未知 policy/日期/保护解析 fail closed；新持仓/新 pin/窗口/来源 revision 在选候选后变化使 generation 校验失败并重查；FX as-of floor、quote side/price basis/currency、最新 universe 完整依赖；backup lease 与 GC/同 hash collector 同时运行；PRESENT 意外缺失与正常 PRUNED 区分；原 manifest 缺自足字段时保留 legacy 引用；误删必要输入必须报 integrity failure；较短 body TTL 不能消除 SOURCE_VALIDATION 或精确 replay pin；可选压缩必须独立维护，不在 GC 测试中隐式执行。
+
+Gate3 验证证据按独立有效窗口保护，Gate4 验证权限/FK/persistence，Gate5 覆盖 M，Gate7 覆盖 J/K/N。自动测试不能替代实际 source/restore/user acceptance 或部署授权。

@@ -1,8 +1,12 @@
 # 后台任务与健康观测
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -39,6 +43,7 @@ Requirement IDs: EQ-003、EQ-009、GOLD-004、BOND-003、OPS-004、OPS-005、OPS
 | system-health | 约60秒heartbeat/DB轻量检查 | 健康日志/状态，只在系统打开时显示 |
 | backup | 每日及发布/维护前 | 一致性备份package + BackupRecord，失败不写SUCCESS |
 | restore-verification | 周期隔离演练及部署前 | RestoreTestRecord；不覆盖运行DB，不激活collector |
+| MarketDataRetentionJob（candidate） | 经验证独立 retention policy/cadence、required-history/pins、有限批次/预算 | 合法旧行 GC、body prune、checkpoint/summary、maintenance health；不改账户/历史/刷新日期 |
 
 snapshot 按 period_end 选择市场as_of≤cutoff及用户明确确认as_of≤cutoff的账户revision，confirmed_at必须≤captured_at；1–5日用户可明确确认上月末事实，系统保留真实确认时间，不假装月底已提交。missed slot重启只能使用已有、明确针对该历史日期的事实，不能将今天余额自动倒填上月。未确认模块保留旧确认日期与状态；捕获后再收到更正只能新增amendment。新策略生效事件决定cutoff策略，不能使用cutoff之后生效的版本。
 
@@ -68,5 +73,17 @@ Requirement IDs: UI-007、OPS-001、OPS-007、RISK-008。
 | last snapshot | persisted snapshot/cutoff/coverage | failed/partial明确区分 |
 | last backup | BackupRecord成功且包完整 | backup≠restore test PASS |
 | last Codex maintenance | 运维明确记录的maintenance事件/release ref | 无记录显示未知，不自动猜测Codex使用时间 |
+| market retention maintenance（candidate） | last run/start/end/status、policy/cutoff、candidate/deleted counts、pruned body count/bytes、protected/skipped reasons、oldest retained date by category/scope、DB/body storage、failure/checkpoint | 未运行/计数未确认显示 UNKNOWN；仅 maintenance/storage，独立于 Investment Risk |
 
 JSON structured logs使用request/run/job/source IDs、耗时和错误分类，屏蔽账户数值、密码、session/CSRF、secret和raw敏感header。native日志按容量/天数轮转，本地文件+System Settings即可；不用外部telemetry/SaaS或告警推送。未审查完整健康报告不宣称生产服务通过验收。
+
+<a id="job-05"></a>
+## JOB-05 MarketDataRetentionJob 候选执行合同
+
+Requirement IDs: OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、UI-007、RISK-001、RISK-002、RISK-003、HIST-003、HIST-004。
+
+未来流程：加载/验证 policy → 固定 run time 计算分类 cutoff → 完整解析所有 pins/窗口/fallback/引用与 backup/read lease → 确定排序候选 → 删前重查 generation/lease/FK 并 bounded batches 删除 → 独立资格剪除无有效引用 body → 检查受影响 FK/integrity/availability → 记录 actual summary/checkpoint → 发布 maintenance health。精确资格、并发和文件 PRUNING 协调见 [ACR-03](changes/ACR-001-market-data-rolling-retention.md#acr-03-确定性-gc-资格与并发保护)、[ACR-07](changes/ACR-001-market-data-rolling-retention.md#acr-07-raw-evidence-metadatabody-与内容寻址)、[ACR-08](changes/ACR-001-market-data-rolling-retention.md#acr-08-配置后台任务与失败)。
+
+使用现有单 scheduler/JobRun/fencing，不另设 scheduler。幂等、有界、retry-safe、短事务；每批主动让出 writer，不把网络/全库检查或文件 IO 放在长写事务。部分已验证提交可保留，未提交批次回滚；失败不误报整体 SUCCEEDED，不修改 market as_of/last-success-data-date。保护变化必须重查，缺配置/未知保护跳过或停止。
+
+删不掉意味着数据仍保留，只发布 maintenance/storage warning，不直接产生 Investment Risk RED、Data Status MISSING/CONFLICT 或 valuation NOT_EVALUATED。误删必要输入/证据、FK/hash 损坏才是 correctness/integrity failure，停止受影响 GC/发布并处理恢复。无每轮 VACUUM；压缩是独立 [DEPLOY-06](12-deployment-design.md#deploy-06) 维护。此处没有 job/scheduler 实现。

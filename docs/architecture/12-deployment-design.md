@@ -1,8 +1,12 @@
 # 本地优先运行与未来部署
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -47,7 +51,7 @@ Requirement IDs: OPS-007、OPS-001、HIST-003、OPS-DEPLOY-001。
 
 三类环境共享同模块/DB逻辑/params schema/来源适配/算法：development仅用于迭代；local-production-like用真实完整系统；future-server用相同build与生产应用设置。差异只限host/path、TLS trust、secret、service manager、网络资源；所有差异进入config manifest并测试。
 
-未来release package含source commit、dependency locks/hashes、frontend dist hash、calculator/schema/source-adapter版本、配置schema与手动部署记录。用户账户DB、immutable市场证据、backup、日志和secret放独立data根，禁止覆盖代码release时删除data。路径来源受限，不接受浏览器任意文件路径。
+未来release package含source commit、dependency locks/hashes、frontend dist hash、calculator/schema/source-adapter版本、配置schema与手动部署记录。用户账户DB、retained市场证据metadata/body、pins/lifecycle、retention配置、backup、日志和secret放独立data根，禁止覆盖代码release时删除data。retention是版本化运维配置，不是投资策略；分别配置observation/body/universe期限、batch size/cadence/预算与可选维护阈值，本ACR不确定最终天数。路径来源受限，不接受浏览器任意文件路径。
 
 生产启动不得自动执行未授权migration/改写DB；后续schema变更在独立review、备份、restore与明确维护授权后执行。当前阶段没有schema或migration文件。
 
@@ -96,4 +100,13 @@ Requirement IDs: SYS-001、SYS-004、OPS-DEPLOY-001。
 
 需要用户决定的内容见 [架构索引](README.md#arch-user-decisions)：本机TLS trust、backup key/介质和恢复目标、未来host/入口/费用，必要付费data source仅条件事项。框架/library/数据库等由Codex/GPT技术判断，不将普通技术选项转给用户。
 
-本次冻结发布推送后停止，返回GPT核验。完成架构review也不自动授予实现或server access；后续Implementation Work Unit需明确授权。没有隐含“架构完成顺便开写代码”的流程。
+本次ACR候选工作提交仅推送feature branch后停止，返回GPT独立review；不发布manifest或V2，不合并main，不开始WU-010。完成候选或架构review不自动授予实现或server access；后续publication/Implementation Plan amendment/Work Unit均需另行授权。
+
+<a id="deploy-06"></a>
+## DEPLOY-06 Retention operational maintenance 候选
+
+Requirement IDs: UI-007、OPS-001、OPS-007、HIST-003、HIST-004、OPS-DEPLOY-001。
+
+Win/local与future Linux共享policy/schema和GC保护语义，路径/权限/磁盘测量按平台验证。未配置或冲突不删保护数据，System Health记录maintenance warning；retention schedule依附单scheduler，无新守护依赖或部署权限。backup/restore携带policy/pins/lifecycle，代码发布和日志轮转不能替代retention删除边界。
+
+SQLite row delete释放可重用页，不保证文件立即缩小。可选VACUUM/物理压缩独立于每轮GC，只有明确健康/磁盘阈值、可恢复backup与integrity前置条件、维护窗口/写入协调、足够临时磁盘和失败回退时才可执行；不改DELETE journal/WAL/DB线，不自动执行压缩或migration。见 [DB-05](03-database-design.md#db-05)、[ACR-09](changes/ACR-001-market-data-rolling-retention.md#acr-09-sqlite迁移备份与回退)。本轮仅文档，无维护命令、配置文件或service实现。

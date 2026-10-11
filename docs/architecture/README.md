@@ -1,8 +1,12 @@
-# 架构基线冻结索引
+# 架构索引与 ACR-001 候选
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -11,11 +15,11 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit 
 
 Requirement IDs: SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、OPS-DEPLOY-001。
 
-ARCHITECTURE_BASELINE_V1的GPT最终独立架构review已通过，Status=FROZEN。本轮仅发布架构冻结，冻结发布仍须返回GPT核验；不表示implementation已完成、dependency已安装、runtime已验证或server deployment已授权。PRODUCT_BASELINE_V1已获GPT独立核验，本轮不修改旧冻结文档的阶段记录。
+已发布ARCHITECTURE_BASELINE_V1保留原manifest和immutable Git引用。当前工作副本为 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) / ARCHITECTURE_BASELINE_V2 candidate，Status=CANDIDATE / NOT PUBLISHED；未独立review、未发布或冻结V2，不表示retention/GC已实现。WU-009已集成，WU-010～WU-044未授权；不修改旧产品冻结阶段记录。
 
-输入：[PROJECT_GOVERNANCE](../PROJECT_GOVERNANCE.md)、[BUSINESS_BASELINE](../BUSINESS_BASELINE.md)、[PRODUCT_BOUNDARIES](../PRODUCT_BOUNDARIES.md)、[FRONTEND_BASELINE](../FRONTEND_BASELINE.md)、[73条需求](../REQUIREMENTS_TRACEABILITY.md)、[产品manifest](../BASELINE_MANIFEST.md)、[DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md)。private repository ID1403500640，main，pre-work HEAD=15f1875d262234c2c550d40d114c54c40b546dd8。
+输入：[PROJECT_GOVERNANCE](../PROJECT_GOVERNANCE.md)、[BUSINESS_BASELINE](../BUSINESS_BASELINE.md)、[PRODUCT_BOUNDARIES](../PRODUCT_BOUNDARIES.md)、[FRONTEND_BASELINE](../FRONTEND_BASELINE.md)、[73条需求](../REQUIREMENTS_TRACEABILITY.md)、[产品manifest](../BASELINE_MANIFEST.md)、[DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md)。private repository ID1403500640；本轮starting main=234d0888aad8786b2e1f024b87d15e8736566f2c。
 
-本轮只修改docs/architecture/**及DEVELOPMENT_STATUS。Frozen baseline五文件、产品manifest、根README、.gpt-codex及全部investment-framework原样保留；Framework暂停门禁，不修改STATE或制造授权对象。普通实现不得改冻结规则，冲突STOP，变更走独立BCR。
+本轮只修改docs/architecture/**内实际受影响文档并新增ACR。Frozen Product文件、两类manifest、DEVELOPMENT_STATUS、docs/implementation/**、根README、.gpt-codex、investment-framework、code/tests/locks原样保留；Framework暂停门禁，不修改STATE或制造授权对象。普通实现不得改冻结规则，冲突STOP，变更走独立BCR。
 
 <a id="arch-stack"></a>
 ## ARCH-STACK 技术候选与核心取舍
@@ -71,6 +75,7 @@ after compatibility/security verification.
 | [11-backup-recovery](11-backup-recovery.md) | consistent package、密钥/副本、真实restore流程 |
 | [12-deployment-design](12-deployment-design.md) | 原生local、future Linux、配置差异、手动发布九Gate |
 | [13-requirements-mapping](13-requirements-mapping.md) | 73/73稳定需求到component/具体section，Implementation=TBD |
+| [ACR-001 Rolling retention](changes/ACR-001-market-data-rolling-retention.md) | CANDIDATE / NOT PUBLISHED；资格/pins/fallback/window、历史独立、body GC、backup/test/plan影响 |
 
 <a id="arch-adr"></a>
 ## ARCH-ADR 重大决策
@@ -110,6 +115,6 @@ Requirement IDs: OPS-002、OPS-DEPLOY-001、SYS-004。
 
 这些是实施/真实验收的具体准入条件，不表示已通过，也不能删掉冻结需求来规避。任何确认的需求冲突必须STOP并走BCR。架构文档自检验证覆盖/链接/单位/门槛/Git范围，不能代替系统测试。
 
-当前：NO business/frontend/backend implementation、NO DB/migration/API/collector executable、NO Docker/CI-CD、NO deployment/server access/trading。本次冻结发布提交push后停止，返回GPT核验。
+本轮新增工作为DOCS ONLY：无应用/model/migration/collector/scheduler/cleanup job实现、无依赖变更或部署。只做一笔候选work commit并push feature branch；不合并main、不发布V2/manifest，不改Implementation Plan。
 
-Next action: Return ARCHITECTURE_BASELINE_V1 freeze publication to GPT for verification. After verification, begin Implementation Planning.
+Next action: Return ACR candidate to GPT for independent review. Do not merge main. Do not begin WU-010.

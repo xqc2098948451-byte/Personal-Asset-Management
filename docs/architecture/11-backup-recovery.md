@@ -1,8 +1,12 @@
 # 备份与恢复设计
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -11,7 +15,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit 
 
 Requirement IDs: OPS-007、OPS-DEPLOY-001、HIST-003、HIST-004、SYS-010。
 
-备份范围：SQLite数据库（账户facts、不可变策略、历史、amendments、risk/audit/jobs）、schema/version与release/dependency metadata、非秘密运维配置、被DB引用的公开raw evidence、source registry/版本。服务secret按独立受控密钥恢复策略保存；不备份金融凭证（系统本来不存储）。
+备份范围：SQLite数据库（账户facts、不可变策略、历史、amendments、risk/audit/jobs、当前 retained market observations）、schema/version与release/dependency metadata、非秘密运维/retention policy配置、必要/pinned raw evidence body与来源/完整性 metadata、source/calendar/reference版本、pins/protection/lifecycle metadata。备份 cutoff 前合法 GC 的公开行/body 不要求复活；包 manifest 区分 PRESENT/PRUNED 与必要保留集合。服务secret按独立受控密钥恢复策略保存；不备份金融凭证（系统本来不存储）。
 
 本地和未来server使用同一备份格式与流程。候选频率每日及维护/发布前，保留daily7/weekly4/monthly12；候选RPO≤24小时、RTO≤4小时，需用户确认并通过真实演练测量后才能承诺。它们是运维候选，不是修改产品规则；磁盘容量及副本费用尚未确认。
 
@@ -26,10 +30,10 @@ Requirement IDs: OPS-001、HIST-003、OPS-DEPLOY-001。
 
 程序候选流程（本轮未实现/执行）：
 
-1. 获取backup lease，检查空间与目标权限，创建隔离临时package目录。
-2. Online Backup获得DB副本，读取此副本的schema/release/config和所有raw evidence引用；后续live DB变化不进入这个package。
-3. 按副本引用复制immutable evidence与所需非秘密配置版本；GC在backup lease期间不得删除被引用证据。DB引用之前raw文件必须已atomic rename完整写入。
-4. 校验DB完整性/外键、每个文件content hash及manifest count，记录snapshot cutoff、version、row counts、策略/历史payload hashes。
+1. 获取backup lease，在 DB snapshot 之前协调 body PRUNING 与引用变化并阻止相关剪除；检查空间与目标权限，创建隔离临时package目录。
+2. Online Backup获得DB副本，读取副本的schema/release/config、retention/pin/lifecycle及全部 evidence metadata/body引用；后续live DB变化不进入这个package。
+3. 从副本确定并保护 PRESENT/required/pinned body 集合，复制 immutable body和所需非秘密配置版本，直到复制/hash验证完成才释放保护。副本中 PRUNED 不要求文件存在；未协调 PRUNING 不允许包 READY。GC不能按live引用代替副本保护；DB引用之前raw文件必须已atomic rename完整写入。
+4. 校验DB完整性/外键、每个应有文件content hash及manifest count，记录snapshot cutoff、version、retained row counts、pins/lifecycle、策略/历史payload/input-root/manifest hashes。
 5. 写package manifest，完成后atomic rename为READY，再写BackupRecord；任何步骤失败只有FAILED/partial记录，不能提前标成功。
 6. local受限权限副本 + age加密独立介质副本；记录encryption recipient指纹、encrypted/plain manifest hashes，不包含解密私钥。
 
@@ -45,7 +49,7 @@ Requirement IDs: HIST-002、HIST-003、HIST-004、RISK-007、OPS-DEPLOY-001。
 1. 选择指定BackupRecord和release/schema；在全新隔离目录解密，验证package/文件hash、schema支持与证据完整性。
 2. 启动隔离恢复实例，默认collector/scheduler对外访问和snapshot/backup发布全部禁用，不能在验证时污染运行库或远端资料。
 3. SQLite integrity_check、foreign_key_check、关键row counts、strategy/parameter hash、所有snapshot原件/报告/amendment链、risk lineage核对；不在本轮执行这些PRAGMA。
-4. 读取典型持仓/现金/确认、旧策略、原历史、更正、公开证据，复现已保存同version计算；允许session重新登录，不将secret丢失变成资产不可恢复。
+4. 读取典型持仓/现金/确认、旧策略、原历史/更正、retained/pinned公开证据，验证当前 valuation/risk/活动窗口输入、latest STALE fallback真实日期和source/semantic key、自足历史manifest/hash、pins与policy/lifecycle一致；完整同version replay只在全输入仍在/显式pin时验证。合法GC缺席不导致FAIL，PRESENT/required意外缺失仍必须失败；允许session重新登录，不将secret丢失变成资产不可恢复。
 5. 测试重启持久化、缺证据/损坏/无密钥/版本不兼容的失败行为，记录恢复耗时与明确RestoreTestRecord；“能打开DB文件”不足以PASS。
 6. 用户授权实际恢复后，停止web/scheduler写入，先保留现运行库回退副本，在受控位置atomic切换、校验启动，清session、恢复job lease与源状态，不重复发布旧任务。
 7. 若校验/启动失败，回到原运行目录；任何迁移或算法升级须独立授权与新备份，不在restore中自动做。
@@ -59,6 +63,15 @@ Requirement IDs: OPS-DEPLOY-001、OPS-007。
 
 local Gate5必须真实从备份恢复到新目录并验证UI与业务历史，不能仅检测file exists；server未来部署前也必须有可恢复的local证据和已批准的server备份路径。server运行后周期演练与维护前备份继续使用同协议，失败只显示健康问题，不主动通知。
 
-备份成功和恢复成功独立状态；metadata明确last_backup、last_restore_test、key availability review以及副本位置类别，不公开私有路径/secret。保留策略的清理只处理已批准过期备份，不删除活跃DB引用的source evidence或历史。
+备份成功和恢复成功独立状态；metadata明确last_backup、last_restore_test、key availability review以及副本位置类别，不公开私有路径/secret。备份包保留策略只处理已批准过期包，不清理live市场数据或历史；live市场GC只能走retention service。READY包独立immutable文件不随live GC变化。
 
 当前BackupRecord/RestoreTestRecord只是逻辑模型，实际备份、密钥和restore test都为NOT RUN。
+
+<a id="br-05"></a>
+## BR-05 GC 后恢复、预期缺席与回退候选
+
+Requirement IDs: OPS-001、OPS-007、OPS-DEPLOY-001、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、SYS-010。
+
+Restore PASS证明当前保留集合及必要输入完整、latest STALE语义保持、历史原件/报告/策略/算法/date/source/hash/amendment仍可读可验证、pinned evidence和retention metadata一致。原有来源缺口仍可显示原有降级，不能伪造完整窗口；清理不能新增必要输入缺口。意图过期的market row或PRUNED body缺席允许，required/PRESENT/pinned缺席或FK/hash不一致拒绝。HISTORICAL ARTIFACT INTEGRITY不是默认完整旧行情重执行保证，详见 [ACR-05](changes/ACR-001-market-data-rolling-retention.md#acr-05-历史产物独立证据契约)。
+
+未来上线前增加 [TEST-06 / M](10-testing-strategy.md#test-06) 和backup/GC并发、PRUNING协调失败、损坏/缺pin/config场景。退回旧代码前检查旧强引用假设是否兼容；先禁用GC保留数据，不能靠配置回退复活已删公开内容。恢复仅能使用确实含该数据的可验证旧包或另外授权可靠重新采集，不能保证当时原响应重现；不自动schema downgrade。完整备份/迁移/回退边界见 [ACR-09](changes/ACR-001-market-data-rolling-retention.md#acr-09-sqlite迁移备份与回退)。

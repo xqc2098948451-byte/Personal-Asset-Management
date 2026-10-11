@@ -1,8 +1,12 @@
 # 计算与风险引擎
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -18,6 +22,8 @@ CalculationContext 明确 strategy_version、account revision IDs、market obser
 基金 market_value=settled units×官方 unit NAV；unrealized P/L=当前市值−用户确认的对应已持有份额成本；unrealized return 在成本>0时为 P/L÷cost。成本为0/缺失不能分母除零；在途归属不明确按 [DM-03](02-domain-model.md#dm-03) 降级。权重按同一投资资产分母，equity bucket 权重分母为权益实际市值，黄金同时给个人总资产与战略权重并明确口径。
 
 最大回撤仅在完整可靠的相应 NAV/指数历史、分红/拆分调整规则和观察窗口可确认时展示；不从资产总额时间序列推断个人回撤。不计算 XIRR、完整流水依赖指标或组合精确年化；资产增长和 P/L 标签分离。
+
+calculator 显式声明 required-history horizon/window（rule/version、instrument/source/semantic scope、起止、calendar、完整性、前置/边界样本及调整依赖），retention 必须消费该声明并保护当前/in-flight CalculationContext 输入，不自行设金融期限。窗口与 retention 冲突时拒删保护数据并报告维护配置问题；窗口扩大但原数据已 GC 时显式检查覆盖并降级，不能伪造完整历史。见 [ACR-04](changes/ACR-001-market-data-rolling-retention.md#acr-04-latest-stale-fallback-与活动窗口)。
 
 <a id="rc-02"></a>
 ## RC-02 区间、容忍带与双状态
@@ -116,4 +122,6 @@ Requirement IDs: RISK-007、RISK-008、HIST-003、HIST-004。
 
 每次评估追加 assessment，current finding 按 rule/scope 稳定标识并保留版本。问题解除追加 ResolvedRiskEvent（MARKET_RECOVERED、ACCOUNT_UPDATED、STRATEGY_SUPERSEDED 等明确原因），风险页可查看历史，半年/年度报告引用原记录。不建邮件/SMS/App/微信推送。
 
-输入 manifest+strategy+calculator version 相同必须可复现；源修正或算法修正生成新 run/amendment，不删除旧评估。计算错误只影响对应 metric/dependency，记录健康错误与 NOT_EVALUATED，不回退到隐藏GREEN。
+完整实际输入、manifest、strategy 和 calculator/rule version 相同且可取得时，纯计算结果必须可复现。历史产物 integrity 则由自足 payload/manifest/hash 保证，普通 GC 后不保证每条旧行情/body 仍可用于完整 replay；需要精确重放必须显式 pin 全部依赖。缺原输入时标 replay unavailable，不替换历史输入。源修正或算法修正生成新 run/amendment，不删除旧评估。计算错误只影响对应 metric/dependency，记录健康错误与 NOT_EVALUATED，不回退到隐藏GREEN。
+
+cleanup 不能触碰 RiskAssessment/ResolvedRiskEvent 或 snapshot/report/amendment 历史。删除旧无用数据失败只改变 maintenance health，不直接改变双状态；误删必要依赖则是 integrity failure，按 [ACR-08](changes/ACR-001-market-data-rolling-retention.md#acr-08-配置后台任务与失败) 停止受影响清理/发布并处理。

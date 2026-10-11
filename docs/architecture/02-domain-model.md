@@ -1,8 +1,12 @@
 # 领域模型与账户确认
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -19,7 +23,7 @@ Requirement IDs: SYS-008、OPS-001、OPS-003、RISK-001、RISK-003。
 
 created_at / fetched_at 不能冒充市场数据日期或账户确认日期。CalculatedFact 的 as_of_date 为输入日期的保守摘要，还必须保留各输入日期向量，不声称异步市场价格是在同一时点采样。数值未知用 null + reason，不用 0。
 
-每个重要事实可从页面 metric → run → 输入 revision/observation → source/raw evidence 追踪。当前数据状态随时钟和生效 freshness 配置重评，历史快照保存生成时状态。原始证据公开且只读，不含金融账户信息。
+每个重要事实可从页面 metric → run → 输入 revision/observation identity → source/evidence metadata/hash 追踪。当前计算所需输入受保护；历史产物保存自足 manifest，GC 后旧市场 identity 可只剩固化摘要，body availability 明确 PRESENT/PRUNING/PRUNED，不假装能打开已剪除原文。当前数据状态随时钟和生效 freshness 配置重评，历史快照保存生成时状态。原始证据公开且不可静默改写，不含金融账户信息；生命周期见 [MD-06～MD-08](05-market-data-architecture.md#md-06)。
 
 <a id="dm-02"></a>
 ## DM-02 资产、权益、债券、黄金与定投
@@ -83,6 +87,10 @@ Requirement IDs: HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、RISK-007
 
 MonthlySnapshot 保存 period、captured_at、strategy_version_id、calculation_version、input_manifest 和冻结展示 payload。SemiannualRebalanceReport/AnnualReport 引用明确 snapshot IDs 和当时判断；新策略不触发历史重算覆盖。
 
+历史产物在普通市场 GC 后必须仍可读、不可变、绑定原策略/算法/date/source、hash 可校验且 amendment-safe。manifest 至少固化计算值/status/reason/coverage、原策略和calculator/rule version、业务日期向量、source/provenance identities、normalized input 叶摘要/root、输出与manifest hash、适用窗口元信息；历史市场身份不强制 live row/body 留存。完整契约见 [ACR-05](changes/ACR-001-market-data-rolling-retention.md#acr-05-历史产物独立证据契约)。
+
 SnapshotAmendment 追加 original_snapshot_id、previous_amendment_id（若有）、原值/更正值、corrected_at、optional reason、输入证据以及所用原历史策略。需要重算时形成独立 correction run，并记录算法版本；旧 payload 永久保留。报告更正也是新增 amendment，不覆盖原报告，页面区分原始/更正视图。
 
 ResolvedRiskEvent 引用旧 finding 和 assessment，记录解除时间与原因；策略变更导致不适用与市场恢复使用不同原因，不伪装为行情改善。历史数据日期和当时 Data Status 是历史事实，不由今天的 freshness 配置回写。
+
+历史 artifact integrity 与完整重执行旧计算分开：精确 replay 需要显式 pin 全部必要输入/证据与版本；GC 后缺原输入就标明 unavailable，不使用新数据或新策略填旧 run。更正若需重算但原输入不可取得，只有明确可验证更正输入时才追加 correction run/amendment，否则说明不能重算。原件及其 hash 不改；pin 不属于个人业务历史清理授权。

@@ -1,8 +1,12 @@
 # 数据库逻辑设计
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -39,7 +43,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-006、EQ-008、BOND-002、BOND-005、GOLD-
 | StrategyActivation | strategy_version_id、effective_at、created_at、previous_activation_id | 追加事件；同一时点唯一生效选择 |
 | GoalDefinition | strategy_version_id、target_age/date、age_reference、assets、expense、return/contribution assumptions、enabled | 与策略版本同属不可变参数，未知假设为 null |
 | MarketSource | source identifier、approved host/type、terms_review、calendar、adapter_version、enabled | 未验证适配器不能标 VALIDATED |
-| RawMarketEvidence | source_id、request fingerprint、as_of/fetched_at、content_hash、relative_path、response metadata | immutable、path 不由用户 arbitrary URL 指定 |
+| RawMarketEvidence metadata / body lifecycle | source_id、request fingerprint、as_of/fetched_at、content_hash、MIME/type、size、adapter/parser version；独立 body identity/path/availability | 来源/hash 不可变；body 状态 PRESENT/PRUNING/PRUNED 可审计，短期剪除不伪装可用；内容寻址共享 body |
 | PublicMarketObservation | instrument_id、source_id、as_of_date、published/fetched/created_at、schema、evidence_id、revision、status/reason | 市场事实父表，无账户余额/金融凭证 |
 | NAVObservation | observation_id、unit_nav、cumulative_nav（可空）、currency、share_class、nav_date | 对应唯一父 observation；单位/累计净值不混用 |
 | FXObservation | observation_id、base/counter currency、rate、quoted_unit、rate_date、reference_type | 条件估值依赖，保留单位/日期；中间价非可成交价 |
@@ -49,7 +53,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-006、EQ-008、BOND-002、BOND-005、GOLD-
 | ValuationRun / CalculatedMetric | run metadata/input manifest/generation/strategy/calculation version；metric scope/value/unit/status/as_of/calculated_at | calc facts 与 market/account 分离；同 run 一致 |
 | RiskAssessment / RiskFinding | run_id、strategy_version_id、investment/data status、rule version、evaluation_coverage、unknown_rules、known_findings；finding scope、current/target/reason/date | 两种状态分字段；保存 RC-02 有序聚合及其评估证据，总体 RED 不代表覆盖完整 |
 | ResolvedRiskEvent | finding_id、from/to assessment、resolved_at、resolution_reason | 事件追加，保留历史 |
-| MonthlySnapshot / SnapshotItem | period/captured_at/version/input IDs/status；item asset/value/weights | 原始冻结快照 immutable；不复制为逐笔交易账本 |
+| MonthlySnapshot / SnapshotItem | period/captured_at/version/input identity/hash manifest/status；item asset/value/weights | 自足 immutable payload/manifest；历史市场身份不强制 live FK；不复制为逐笔交易账本 |
 | HistoricalReport | kind、period、snapshot IDs、strategy references、generated_at、payload/hash | 半年/年度明确输入；不同历史策略不混为当前策略 |
 | SnapshotAmendment / ReportAmendment | original_id、previous amendment、old/new、corrected_at、optional reason、correction_run_id | 只能追加，原件不可覆盖 |
 | BackgroundJobDefinition / BackgroundJobRun | stable key/schedule/config version；run key、status、attempt、start/end、last success/error | 任务重试幂等；失败不更新 market as_of |
@@ -63,7 +67,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-006、EQ-008、BOND-002、BOND-005、GOLD-
 
 Requirement IDs: SYS-010、UI-006、HIST-003、HIST-004、RISK-007、OPS-003。
 
-主要外键使用 RESTRICT / PROTECT；不能级联删除历史策略、持仓、observation 或 evidence。应用服务禁止更新/删除策略正文、原 snapshot/report、已接受 market observation；后续实施时配套 DB 不可变性约束与测试，不能只靠 UI 隐藏按钮。
+主要外键使用 RESTRICT / PROTECT，不能由普通业务删除级联清除历史策略、持仓、observation 或 evidence。账户/策略/审计/历史原件继续不可变且不受市场 GC；accepted observation/evidence 在存在期间不可静默改写，只有 retention service 验证 [全部资格](changes/ACR-001-market-data-rolling-retention.md#acr-03-确定性-gc-资格与并发保护) 后可删除滚动公开数据。无普通 UI/API delete 或 collector delete 权限。限制 FK 保护真正要求原件的引用，历史 provenance identity/hash 则存入自足 manifest，不建立要求旧行情永存的 live FK。后续实施须配套 DB 不可变性/受控删除约束与测试，不能只靠 UI 隐藏按钮；本轮不创建或修改 schema/DB guards。
 
 确认事务保存确认记录、revision、old/new audit 和 generation；策略事务保存新版本/参数/goal 和激活事件；snapshot 事务写冻结 run 引用与 payload/hash。独立读取输入后计算，写入时进行 generation/lease fencing 校验，不依赖 SQLite 不支持的行级 select_for_update。
 
@@ -76,8 +80,19 @@ Requirement IDs: SYS-010、UI-006、HIST-003、HIST-004、RISK-007、OPS-003。
 
 Requirement IDs: HIST-002、HIST-003、HIST-004、OPS-DEPLOY-001。
 
-snapshots/report 引用原 strategy_version_id、instrument conventions revision、input market/account IDs 和 calculator version。修正追加 amendment，不用新策略重算覆盖；原件与更正视图均可恢复。
+snapshots/report 保留原 strategy_version_id/hash、必要 instrument conventions revision、account IDs、calculator/rule version 及自足 input identity/date/source/hash manifest。市场 ID 是可追溯逻辑身份，普通 GC 后可只剩 manifest 摘要；历史读取/完整性验证不要求旧 observation/body 存在。要求原件或精确 replay 的 durable 引用必须显式 pin。修正追加 amendment，不用新策略重算覆盖；原件与更正视图均可恢复。
 
-市场观测随历史窗口累积，raw evidence 采用 hash 命名文件并由 DB 引用；被历史引用的证据禁止因日志清理删除。保留策略与备份保留策略分别配置，不静默删除业务历史。容量、DB锁等待和慢查询作为健康数据，不以事前未测得规模声称性能 PASS。
+市场观测按独立运维 retention policy 滚动保留，raw body 内容寻址去重并有独立较短保留策略；最新 accepted fallback、当前估值/风险、required-history 窗口、conflict、pins、source validation、原件依赖与 backup/read lease 全部保护。metadata/hash 与 body 可用性分离。日志轮转无权删除市场证据；只有 retention service 可 GC，备份包清理策略另行配置，不静默删除业务历史。容量、DB锁等待和慢查询作为健康数据，不以事前未测得规模声称性能 PASS。
 
 未来迁移 PostgreSQL 属于技术架构变更，先独立 review、备份恢复、数值尺度与外键/不可变性回归；不是本轮创建迁移。Django ORM 降低迁移难度，但 SQLite 数值和锁语义不能假设与 PostgreSQL 一致。
+
+<a id="db-05"></a>
+## DB-05 Retention 保护、迁移与物理容量候选
+
+Requirement IDs: SYS-010、UI-006、EQ-003、EQ-004、EQ-007、EQ-009、BOND-003、BOND-005、BOND-006、GOLD-004、RISK-001、RISK-002、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001。
+
+`IMMUTABLE != PERMANENTLY RETAINED`，数据 A/B/C 分类、精确资格和 pin 元信息见 [ACR-02～ACR-06](changes/ACR-001-market-data-rolling-retention.md#acr-02-数据分类)。保护是逻辑/未来持久化一等概念；未知依赖 fail closed。每批短事务重查 policy/protection/data generation 与 lease/fencing，限制 FK 必须持续有效；整个逻辑 observation 及专属从属行原子删除，共享 body 不级联。SQLite/file 剪除采用可恢复 intent，未完成 PRUNING 不宣称 body 存在或清理成功。
+
+既有历史若仍依赖旧市场 live FK/body，在自足证据验证前全部保留/pin；可追加兼容封套，不能改写原 payload/hash。将来模型/迁移需独立授权，不放宽已实现账户/策略守卫。
+
+删除控制逻辑数据量并使 SQLite 空闲页面可重用，文件不一定即时缩小。不每轮 VACUUM，不改 DELETE journal/WAL 或 auto_vacuum。可选压缩是独立维护，需磁盘/健康阈值、可恢复备份和 integrity 前置条件、维护窗口、足够临时空间及失败回退，详见 [ACR-09](changes/ACR-001-market-data-rolling-retention.md#acr-09-sqlite迁移备份与回退) 与 [SQLite 官方说明](https://www.sqlite.org/lang_vacuum.html)。

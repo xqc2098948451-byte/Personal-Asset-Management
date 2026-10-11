@@ -1,8 +1,12 @@
 # 公开市场数据架构
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -52,7 +56,7 @@ HTTPX同步客户端采用匿名公开 GET，auth为空、禁用金融Cookie/Tok
 
 观测唯一键含 instrument/source/as_of/payload hash；源对同日期更正以 revision 追加。同日期冲突不“最后抓到覆盖所有”，保存双方证据并标 CONFLICT，经过定义好的官方 source priority / correction lineage 才消解。fallback 必须同 instrument/share class/currency/date/quote side，不一致则不拼接出虚假全套数据。
 
-原始证据存公开响应内容及必要请求 metadata，过滤响应 secrets/cookies；内容寻址、限制 MIME/大小、无执行、source allowlist，不接受浏览器任意 URL。market importer 不具有更新 Holding/CashPosition 的权限。
+原始证据分 immutable 来源/完整性 metadata 与内容寻址大响应 body，过滤响应 secrets/cookies；限制 MIME/大小、无执行、source allowlist，不接受浏览器任意 URL。相同内容可共享 body，不合并不同 source/date/semantic 事实。body availability 明确 PRESENT/PRUNING/PRUNED，剪除后保留所需 metadata/hash，不假装 body 可用。market importer 不具有更新 Holding/CashPosition 或删除 accepted observation/evidence 的权限；GC 只通过 retention service。
 
 <a id="md-04"></a>
 ## MD-04 Freshness 与失败语义
@@ -73,3 +77,34 @@ Requirement IDs: EQ-003、BOND-003、OPS-002、OPS-DEPLOY-001。
 后续 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS 至少验证每个 T1 实际 source/份额/日期/单位，包含多个正常披露周期、周末/休市/QDII滞后、农行两侧及11字段、完整基金池、source conflict 和断网。fixtures 通过不代表 live source PASS；记录原始证据、解析版本、人工与官网核对结果、访问条款检查。
 
 当前未执行上述验证。已知 source integration risk：农行匿名报价完整性、官方全市场目录批量覆盖、指数使用许可，以及具体用户基金来源/披露周期。它们阻止未来相关验收/部署，不是本架构遗漏需求，也不能通过购买付费源或金融登录默默解决。[农行官网数据说明与业务规则公告](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm)是来源核查参考，不代替机器采集验证。
+
+Gate3/source-validation/contract fixture 的证据按独立 release/validation 有效窗口建立 SOURCE_VALIDATION pin，包含所需 observation、metadata/body、source/parser versions 与人工核对资料。由 validation owner 明确释放，不用普通行情保留天数替代验证证据周期；本候选不宣称真实源 PASS。
+
+<a id="md-06"></a>
+## MD-06 滚动保留、资格与安全兜底
+
+Requirement IDs: EQ-003、EQ-004、EQ-007、EQ-009、BOND-003、BOND-005、BOND-006、GOLD-004、RISK-001、RISK-002、RISK-003、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006。
+
+公开市场 `IMMUTABLE != PERMANENTLY RETAINED`：记录存在时不能静默变更，合法 retention GC 可移除不再需要的旧公开观测。账户事实、策略、审计、风险历史、snapshots/reports/amendments 为非市场 GC 历史；instrument identity、bond terms/conventions、source/calendar versions 为长期低频资料，不套用高频行情期限。分类见 [ACR-02](changes/ACR-001-market-data-rolling-retention.md#acr-02-数据分类)。
+
+删除须同时满足：允许管理的数据类别、严格早于分类 cutoff、不需要于当前 valuation/risk 或 in-flight run、不属于任一 required-history window/边界依赖、不是活跃 instrument/source/semantic key latest accepted fallback、不参与 unresolved conflict/correction、无有效 pin、不需要于 active source validation、不被要求原件的 durable object/backup/read lease 引用，且保护解析完整确定。日期/保护未知不删，事务内重查版本与 FK；精确合同见 [ACR-03](changes/ACR-001-market-data-rolling-retention.md#acr-03-确定性-gc-资格与并发保护)。
+
+保护 key 区分 share class/currency、quote side/basis/unit、FX pair/reference type、index variant、constraint scope；只保护当前全局“最新一行”不足以保留有效语义。最后 accepted NAV 500 天且无新有效值仍保留，避免 GC 把 STALE 变 MISSING。FX as-of floor/当前 universe/快照捕获窗口依赖也保护。窗口由 calculator 明确 scope/horizon/calendar/完整性及前置样本；retention 不发明金融期限。策略过激时拒删保护行、显示维护配置问题，不截短窗口或关闭风险规则。
+
+<a id="md-07"></a>
+## MD-07 Pin 与原始证据生命周期
+
+Requirement IDs: OPS-001、OPS-002、HIST-003、HIST-004、OPS-DEPLOY-001。
+
+Pin classes 为 CURRENT_CALCULATION、REQUIRED_HISTORY_WINDOW、LATEST_ACCEPTED_FALLBACK、UNRESOLVED_CONFLICT、SOURCE_VALIDATION、EXPLICIT_HISTORICAL_EVIDENCE。target/scope、reason/class、owner/reference、created time、optional expiry、durable/temporary、所需 row/body 依赖都明确；到期不自动释放仍有 owner/引用的保护，不确定 fail closed。本轮不实现模型。完整语义见 [ACR-06](changes/ACR-001-market-data-rolling-retention.md#acr-06-retention-pin-语义)。
+
+body 独立期限到期后，也仅当全部关联保留条件满足、无 retained body reference/pin/backup/read lease 时可物理剪除。metadata-only 身份引用须明确不再要求 body；一个 observation 到期不影响共享 body 的其他有效引用。来源/hash metadata 保留于仍需追溯的记录/历史 manifest，PRUNED 明确表示内容不在，PRESENT 意外缺失必须报 integrity failure。持久 prune intent 与并发同 hash 重建契约见 [ACR-07](changes/ACR-001-market-data-rolling-retention.md#acr-07-raw-evidence-metadatabody-与内容寻址)。
+
+<a id="md-08"></a>
+## MD-08 Retention configuration 与失败边界
+
+Requirement IDs: UI-007、OPS-001、OPS-004、OPS-005、OPS-006、OPS-007、RISK-001、RISK-002、RISK-003。
+
+期限为运维/system 配置，独立于投资策略参数与 freshness。分别支持 observation、raw body、universe version retention、batch size、cadence/预算、可选维护阈值，保存 policy version/cutoff 依据。无效/未配置禁删；不在 ACR 确定任意最终天数，WU-012 执行前决定默认值。未来 job/health 见 [JOB-05](08-background-jobs.md#job-05)，历史 GC 后证据契约见 [ACR-05](changes/ACR-001-market-data-rolling-retention.md#acr-05-历史产物独立证据契约)。
+
+普通 cleanup 失败意味着存储继续保留与 maintenance warning，不直接产生 RED、MISSING/CONFLICT 或 NOT_EVALUATED；实际误删必要数据是独立 system integrity failure，必须停止受影响清理/发布并走恢复。保留过多可告警，不能以磁盘目标绕过保护。
