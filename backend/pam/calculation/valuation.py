@@ -123,8 +123,8 @@ class FXReference:
             require_date(self.as_of_date)
         if self.observation_ref is not None and (not isinstance(self.observation_ref, EntityRef) or self.observation_ref.entity_type != "fx_observation"):
             raise TypeError("Typed FX observation required.")
-        if self.source_ref is not None and not isinstance(self.source_ref, SourceRef):
-            raise TypeError("Typed FX source required.")
+        if self.source_ref is not None and (not isinstance(self.source_ref, SourceRef) or self.source_ref.entity_type != "market_source"):
+            raise TypeError("Typed FX market source required.")
         require_bool(self.reliable)
 
     def reason_for(self, nav_currency):
@@ -180,8 +180,8 @@ class FundValuationInput:
             require_date(self.nav_as_of_date)
         if self.nav_observation_ref is not None and (not isinstance(self.nav_observation_ref, EntityRef) or self.nav_observation_ref.entity_type != "nav_observation"):
             raise TypeError("NAV observation reference required.")
-        if self.nav_source_ref is not None and not isinstance(self.nav_source_ref, SourceRef):
-            raise TypeError("NAV source required.")
+        if self.nav_source_ref is not None and (not isinstance(self.nav_source_ref, SourceRef) or self.nav_source_ref.entity_type != "market_source"):
+            raise TypeError("NAV market source required.")
         require_bool(self.nav_reliable)
         if self.fx is not None and not isinstance(self.fx, FXReference):
             raise TypeError("Typed FX input required.")
@@ -213,7 +213,8 @@ def value_fund(context: CalculationContext, item: FundValuationInput) -> FundVal
     if item.nav_as_of_date is not None and item.nav_observation_ref is not None:
         dates.append(InputDate("nav", item.nav_observation_ref, item.nav_as_of_date))
     if item.in_transit is not None and item.in_transit.accounting_owner_ref is not None:
-        refs.append(item.in_transit.accounting_owner_ref)
+        # Ownership affects aggregate eligibility, not settled fund valuation.
+        context.require_ref(item.in_transit.accounting_owner_ref)
 
     def metric(value, unit, reason=None):
         return make_metric(context, value, unit, tuple(dates), tuple(refs), inputs=item, reason=reason)

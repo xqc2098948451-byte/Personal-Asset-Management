@@ -327,6 +327,13 @@ class CalculatedMetric:
     def __post_init__(self):
         if not isinstance(self.state, EvaluationState) or not isinstance(self.context, CalculationContext):
             raise TypeError("Typed evaluation state and context required.")
+        provenance = ordered_refs(self.provenance, limit=MAX_PROVENANCE_REFERENCES)
+        if self.provenance != provenance:
+            raise ValueError("Canonical deduplicated provenance required.")
+        if self.context.strategy_version_ref not in provenance:
+            raise ValueError("Metric provenance must include its context strategy version.")
+        for ref in provenance:
+            self.context.require_ref(ref)
         if (self.value is None) != (self.state == EvaluationState.NOT_EVALUATED):
             raise ValueError("Null must mean NOT_EVALUATED.")
         if (self.value is None) != (isinstance(self.not_evaluated_reason, Reason)):
@@ -339,6 +346,8 @@ class CalculatedMetric:
             raise ValueError("Explicit unit required.")
         if self.input_dates != ordered_dates(self.input_dates) or self.as_of_date != min((d.as_of_date for d in self.input_dates), default=None):
             raise ValueError("Canonical dates and conservative as_of summary required.")
+        if any(item.reference not in provenance for item in self.input_dates):
+            raise ValueError("Metric provenance must include its actual date dependencies.")
         if self.input_hash != digest(self.input_manifest):
             raise ValueError("Metric hash does not match manifest.")
 
@@ -357,8 +366,9 @@ def make_metric(context, value, unit, dates, refs, *, inputs, reason=None):
         context.require_ref(ref)
     if any(item.as_of_date > context.valuation_date for item in dates):
         value, reason = None, Reason.INPUT_AFTER_VALUATION
-    provenance = ordered_refs(tuple(set((context.strategy_version_ref, *context.account_revision_refs,
-                               *context.market_observation_refs, *refs))), limit=MAX_PROVENANCE_REFERENCES)
+    # The full run stays in context/manifest; field provenance is its actual refs.
+    provenance = ordered_refs(tuple(set((context.strategy_version_ref, *refs,
+                                        *(item.reference for item in dates)))), limit=MAX_PROVENANCE_REFERENCES)
     manifest = canonical_json({"context": context.manifest, "inputs": inputs, "unit": unit})
     return CalculatedMetric(value, unit, min((d.as_of_date for d in dates), default=None), dates, provenance,
                             EvaluationState.NOT_EVALUATED if value is None else EvaluationState.EVALUATED,

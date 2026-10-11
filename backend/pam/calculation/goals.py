@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, DecimalException
 
+from pam.core.references import EntityRef
+
 from .allocation import AllocationResult
 from .context import (CalculationContext, CalculatedMetric, InputDate, Reason, YEAR_DAYS, MAX_YEARS,
                       arithmetic, display_cny, evaluate_decimal, make_metric, require_bool, require_date, require_decimal)
@@ -13,6 +15,7 @@ ZERO, ONE = Decimal(0), Decimal(1)
 
 @dataclass(frozen=True)
 class GoalDefinition:
+    strategy_version_ref: EntityRef
     enabled: bool
     target_assets: Decimal | None
     monthly_living_expense: Decimal | None
@@ -25,6 +28,8 @@ class GoalDefinition:
     currency: str
 
     def __post_init__(self):
+        if not isinstance(self.strategy_version_ref, EntityRef) or self.strategy_version_ref.entity_type != "strategy_version":
+            raise TypeError("Explicit goal strategy version required.")
         require_bool(self.enabled)
         if self.currency != "CNY":
             raise ValueError("Goal currency must be explicit CNY.")
@@ -76,7 +81,15 @@ def _metric(context, goal, value, unit, sources=(), *, reason=None, purpose, ext
     return make_metric(context, value, unit, dates, refs, inputs=payload, reason=reason)
 
 
+def _require_goal_strategy(context, goal):
+    if not isinstance(context, CalculationContext) or not isinstance(goal, GoalDefinition):
+        raise TypeError("Typed calculation context and goal required.")
+    if goal.strategy_version_ref != context.strategy_version_ref:
+        raise ValueError("Goal strategy differs from context strategy.")
+
+
 def remaining_years(context: CalculationContext, goal: GoalDefinition) -> CalculatedMetric:
+    _require_goal_strategy(context, goal)
     target, reason = resolve_target_date(goal)
     years = None
     if reason is None:
@@ -133,6 +146,7 @@ class GoalAssessment:
 
 
 def assess_goal(context: CalculationContext, allocation: AllocationResult, goal: GoalDefinition) -> GoalAssessment:
+    _require_goal_strategy(context, goal)
     if not isinstance(goal, GoalDefinition) or not isinstance(allocation, AllocationResult):
         raise TypeError("Typed goal and allocation required.")
     current, emergency = allocation.personal_total, allocation.emergency_cash

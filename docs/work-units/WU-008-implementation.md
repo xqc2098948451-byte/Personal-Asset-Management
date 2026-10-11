@@ -205,3 +205,133 @@ Result: **902 passed in 937.44s (0:15:37), exit 0**. No skips, xfails, warnings 
 After the run, three trailing empty EOF lines were removed to satisfy staged `git diff --check`: calculation/__init__.py, tests/calculation/helpers.py and test_context.py. ASTs including every source location were verified identical before/after; no statement, algorithm or test assertion changed. The standalone suite was freshly rerun on those final bytes: **152 passed in 2.77s, exit0**. Django migration/check commands were also rerun, without warnings: `No changes detected` and `System check identified no issues (0 silenced).`, both exit0.
 
 All implementation/test/authority gates are satisfied. This document belongs to the single candidate commit and cannot bind its own SHA or record a push before it occurs. The external final handoff supplies exact candidate/parent/remote SHA and final clean statuses. The authorized final action is one feature-branch-only push; no PR, main merge, deployment, framework state write or WU-009 action is performed. Preserve the branch/worktree for GPT's independent candidate review.
+
+## Review correction of published candidate ba68d26
+
+The preceding sections preserve the original candidate's execution evidence. This
+section records the user's subsequent WU-008 correction request and supersedes the
+original provenance and goal identity contracts where stated below.
+
+Old published candidate: `ba68d26f4e26d0a0d0508633fb330e1109d8157f`.
+Authoritative main remains `c504023cea93169ee32acf197af9e444fe209ab7`.
+The correction is one normal child commit on `wu-008-pure-calculations`; its exact
+SHA, parent, remote HEAD and clean statuses are supplied by the external final
+handoff after commit/push. No amend, rebase, force push, main merge or WU-009 work.
+
+### Corrected contracts
+
+- Pure `GoalDefinition` requires an explicit typed `strategy_version_ref` with
+  entity type `strategy_version`. Both `assess_goal` and `remaining_years` reject
+  a different UUID or version before calculating, including disabled/missing-time
+  goals. Full goal identity/content remains naturally encoded in each goal metric
+  manifest; path points use the same version and exact assumptions.
+- `make_metric` provenance is the canonical unique union of context strategy,
+  actual passed dependency/source refs and actual dated input refs. Full run refs
+  remain in `metric.context` and the context/metric manifests and hashes.
+  Unrelated context accounts/observations are never copied into field provenance.
+- `CalculatedMetric` direct construction requires a typed immutable tuple of at
+  most 4096 refs, already sorted and deduplicated without contradictory versions.
+  Its context strategy is mandatory, every non-source ref belongs to context, and
+  every actual dated dependency must be represented. SourceRef's global supported
+  kinds are unchanged.
+- Settled fund fields depend on holding/NAV/market source and reporting FX facts
+  when used. A cash owner affects aggregate eligibility, not settled fund value;
+  its membership is still validated. Aggregates/weights explicitly retain actual
+  independent and embedded in-transit revision/owner refs. Category amounts keep
+  their own members' dependencies. Goal completion inherits actual personal-total
+  dependencies; coverage inherits actual emergency cash; drawdown retains its
+  actual series/source.
+- Supplied NAV and FX source refs must be `SourceRef(market_source)`; manual and
+  calculation sources are rejected at market input construction. Observation
+  types remain `nav_observation` and `fx_observation`; absent inputs retain existing
+  NOT_EVALUATED semantics. No global reference, model or persistence change.
+
+### Regression and review evidence
+
+New regression module: `backend/tests/calculation/test_review_correction.py`,
+38 cases covering goal matching/mismatch/version/hash/path assumptions, exact fund,
+allocation, goal and drawdown field dependencies, permutation/dedup, malformed
+direct construction, missing dated refs, independent transit and market source types.
+The existing goal fixture supplies its strategy identity; its numeric vectors and
+all existing financial algorithms/conventions are preserved.
+
+RED before correction: 26 failures/4 passes in the initial 30-case module, including
+the expected missing goal input and accepted malformed/source provenance. Focused
+portfolio reproductions failed at `ValuedPosition.from_fund` for both 512 and 1024
+positions: old per-fund refs were respectively 1026 and 2050. Focused independent
+transit regressions subsequently failed 3/3, and dated-reference regressions 2/2;
+each passed after its corresponding minimal dependency fix.
+
+Corrected full fund-to-adapter-to-allocation path supports 512 and 1024 positions
+without changing the declared 1024 limit. Each synthetic CNY fund field carries
+4 actual refs. Aggregated unique refs are respectively 1026 and 2050, and personal
+totals are 12800 and 25600 CNY. The 4096 unique output-ref and bounded canonical
+input-tree contracts still apply; there is no N-times-whole-context provenance.
+
+Fresh read-only implementation review identified the independent-transit and dated
+dependency omissions; both were reproduced, fixed and rechecked. Final review
+found no remaining must-fix issue. It does not replace GPT's independent review.
+The final regression uses a SHA-256 snapshot of all 116 backend Python input files
+to verify that no source/test edits occur during complete validation.
+
+### Exact correction files
+
+1. `backend/pam/calculation/README.md`
+2. `backend/pam/calculation/allocation.py`
+3. `backend/pam/calculation/context.py`
+4. `backend/pam/calculation/goals.py`
+5. `backend/pam/calculation/valuation.py`
+6. `backend/tests/calculation/test_goals.py`
+7. `backend/tests/calculation/test_review_correction.py`
+8. `docs/work-units/WU-008-implementation.md`
+
+The correction changes no dependencies/locks, frontend, frozen authority, archived
+`.gpt-codex`, investment-framework, DB/model/migration/API, collector or risk engine.
+All calculations continue to use the existing Decimal, ACT/365.25, valuation, FX,
+in-transit, Cp, totals/weights, distance, goal and drawdown behavior.
+
+### Final correction validation
+
+Standalone command (feature worktree backend):
+
+```powershell
+& '.\.venv-current\Scripts\python.exe' -m pytest -q -c tests/calculation/pytest.ini --confcutdir=tests/calculation -p no:django tests/calculation --tb=short --durations=3
+```
+
+Result: **190 passed in 61.98s (0:01:01), exit 0**. All 152 original calculation
+tests plus 38 correction regressions are included; no skips, xfails or warnings.
+The complete pure flow/import boundary remains covered without Django/site packages.
+512/1024 full fund pipeline cases took 11.78s/45.38s in this standalone run.
+
+Complete backend command:
+
+```powershell
+& '.\.venv-current\Scripts\python.exe' -m pytest -q --durations=10
+```
+
+Result: **940 passed in 1014.73s (0:16:54), exit 0**. This includes all 750 inherited
+backend cases and all 190 pure-calculation cases. No failures, skips, xfails or
+warnings. The final 116/116 Python source/test snapshot matched exactly; no Python
+source or test was modified during the run.
+
+Final post-regression checks, all exit 0:
+
+- `manage.py makemigrations --check --dry-run`: `No changes detected`.
+- `manage.py check`: `System check identified no issues (0 silenced).`
+- `python -m pip check`: `No broken requirements found.`
+- Frozen HEAD blobs and working-file hashes: Product 5/5, Architecture 23/23,
+  Implementation Plan 8/8 matched their original manifests.
+- Backend requirements.lock / requirements-test.lock and frontend package-lock.json
+  unchanged; no dependency or configuration change. Frontend, `.gpt-codex` and
+  investment-framework match both the published candidate and main.
+- Correction scope is exactly the eight files above; no DB/model/migration/ORM/API,
+  market collector, risk engine or WU-009 implementation. `git diff --check` passes.
+- Local main, origin/main and live remote main remain the authoritative
+  `c504023cea93169ee32acf197af9e444fe209ab7`; main checkout is clean.
+
+The containing correction commit cannot self-reference its own SHA or record the
+push before it occurs. The external final handoff reports exact correction/new HEAD,
+parent/remote SHA and final `git status --short`. The correction is ready for GPT's
+independent review after the authorized normal feature-only push.
+
+next_action: Return corrected WU-008 to GPT. Do not merge main. Do not begin WU-009.

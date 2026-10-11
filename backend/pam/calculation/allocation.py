@@ -196,6 +196,9 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
                 represented_cash[p.revision_ref] = p.value
         if p.in_transit is not None and p.in_transit not in transit:
             transit.append(p.in_transit)
+    # These facts determine aggregate availability even when supplied separately
+    # from positions. Category amounts do not depend on this ownership check.
+    refs += tuple(ref for item in transit for ref in (item.revision_ref, item.accounting_owner_ref) if ref is not None)
     transit_reason = validate_in_transit(context, tuple(transit), represented_cash)
     reason = reason or transit_reason
     for key, values in category_values.items():

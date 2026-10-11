@@ -3,13 +3,13 @@ from datetime import date
 
 import pytest
 
-from .helpers import ACCOUNT, DAY, D, context
+from .helpers import ACCOUNT, DAY, D, STRATEGY, context
 from .test_allocation import vector
 
 
 def goal(**changes):
     from pam.calculation.goals import GoalDefinition
-    return GoalDefinition(**(dict(enabled=True, target_assets=D("150"), monthly_living_expense=D("2"),
+    return GoalDefinition(**(dict(strategy_version_ref=STRATEGY, enabled=True, target_assets=D("150"), monthly_living_expense=D("2"),
                                    planning_return=D("0"), annual_contribution=D("10"),
                                    target_date=date(2031, 1, 10), target_age=None,
                                    age_reference_age=None, age_reference_date=None, currency="CNY") | changes))

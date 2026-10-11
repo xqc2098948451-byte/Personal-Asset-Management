@@ -38,6 +38,14 @@ are sorted and packed as canonical `date:value` strings within the node budget.
 
 Every metric carries value/null, unit, as_of_date, full input_dates, provenance,
 EVALUATED/NOT_EVALUATED, stable typed reason, context, input_manifest and input_hash.
+Field provenance is the canonical unique union of the explicit strategy version
+and that field's actual dependency/source refs, including all actual dated input
+refs. Unrelated run-wide account/market
+refs remain in the attached context and its hash, without entering field provenance.
+Direct CalculatedMetric construction requires a bounded immutable typed tuple,
+already sorted and deduplicated, including the context strategy; every non-source
+ref must belong to that context, and actual dated inputs must be represented.
+The factory canonicalizes actual passed and dated refs.
 `as_of_date` is the minimum dependency date; it does not represent synchronous
 sampling. Null never means zero. Facts dated after valuation_date are not evaluated.
 One immutable account/observation cannot carry conflicting fact dates. A series
@@ -67,6 +75,9 @@ are normalized before hashing. Created/fetched/calculated timestamps are not inp
   Decimal representation only; it never fills missing values or targets.
 
 ## Fund, FX and in-transit
+
+NAV/FX sources must be SourceRef with entity_type=market_source; manual_source and
+calculation_source are rejected here without changing the global SourceRef contract.
 
 Native settled value = settled_units × official_unit_nav. CNY conversion is the
 identity. Foreign conversion requires matching base NAV currency/counter CNY,
@@ -107,11 +118,19 @@ blocks full totals/weights; no known subset is renormalized. Category metrics re
 independently reliable Emergency Cash for goal coverage when an unrelated invested
 position is missing. Duplicated identities invalidate every affected category,
 even when the contradictory copies claim different classifications.
+Aggregate field provenance includes actual independently supplied in-transit
+revisions/owners because ownership validation determines aggregate availability.
+Category amounts keep their own member dependencies; settled fund valuation does
+not take a cash owner's balance as a dependency.
 
 distance_to_interval computes 0, lower−current, or current−upper in fraction units.
 It does not emit tolerance decisions, risk findings or risk levels.
 
 ## Goals and drawdown
+
+GoalDefinition carries its explicit strategy_version_ref. assess_goal and
+remaining_years reject a different context strategy before evaluating availability.
+The goal identity and all assumptions are included in every goal metric manifest.
 
 Current goal assets are personal_total. Completion = current/positive target;
 emergency coverage months = reliable Ce/positive monthly_living_expense. Missing
@@ -153,6 +172,7 @@ From the worktree backend, use the existing ignored `.venv-current` runtime:
 & '.\.venv-current\Scripts\python.exe' -m pytest -q --durations=10
 & '.\.venv-current\Scripts\python.exe' manage.py makemigrations --check --dry-run
 & '.\.venv-current\Scripts\python.exe' manage.py check
+& '.\.venv-current\Scripts\python.exe' -m pip check
 ```
 
 The first command excludes Django's pytest plugin and parent conftest. The fresh
