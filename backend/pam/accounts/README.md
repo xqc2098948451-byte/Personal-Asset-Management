@@ -186,3 +186,61 @@ the migration fail for reviewed forward repair; it is never silently rewritten. 
 startup never migrates. Data recovery is a reviewed forward repair preserving accepted history,
 not destructive reverse/drop. Unit tests verify upgrade from actual WU-004 schema, existing
 auth/session/rate-limit/core/strategy preservation and process-restart reads/idempotent replay.
+
+# WU-006 bond extension
+
+Bond account facts use separate `BondInstrument`, `BondHolding` and append-only
+`BondHoldingRevision` tables. Code is a bounded `[A-Z0-9][A-Z0-9._-]{0,31}` account
+identity, with no inferred issuer, type, term, price or market availability.
+Owner+instrument remains a stable identity after archival. All FKs use PROTECT.
+
+The existing five manual-confirmation/archive routes accept `module=bond`.
+CREATE carries `operation`, `holding_id`, `bond_code`, `quantity`, `total_cost`;
+REVISE omits `bond_code`. The shared envelope still requires `dca_changes=[]`;
+carry selections require `include_dca=false` and bases require `dca_revision=null`.
+Unknown fields at every level are rejected. No other write routes exist.
+
+Quantity is one of the following closed schemas (synthetic examples):
+
+```json
+{"basis":"DIRECT_FACE_AMOUNT","face_amount":{"value":"1250","unit":"CNY","scale":2}}
+```
+
+```json
+{"basis":"UNITS_CONVERSION","face_amount":{"value":"1250","unit":"CNY","scale":2},"original_units":{"value":"2.5","unit":"bond_units","scale":6},"face_value_per_unit":{"value":"500","unit":"CNY","scale":2},"unit_source":{"kind":"USER_MANUAL"}}
+```
+
+Face amount, total cost and per-unit face value are nonnegative signed-int64 cents,
+scale 2: maximum CNY `92233720368547758.07`. Original units are nonnegative
+signed-int64 millionths, scale 6: maximum `9223372036854.775807`. Fractional
+original pieces are allowed. Float/nonfinite/overflow and unrepresentable extra
+precision are rejected; representable trailing zeros do not require rounding.
+The conversion product must equal canonical face exactly; subcent results are
+rejected. Python uses integer products; SQL decomposes the product into bounded
+integer terms so legal large values never rely on SQLite REAL. Face/cost are
+balance facts; neither is a price or an input to valuation calculations.
+
+Direct input stores NULL original units, per-unit value and source. Conversion
+requires explicit USER_MANUAL basis plus `unit_source_confirmation` PROTECT FK;
+that confirmation identifies the owner and when the unit was supplied. Explicit
+manual changes reference the new confirmation; carry/archive preserve the original
+unit-source confirmation and previous-revision chain. No default CNY 100 exists.
+
+All modules share the existing 600-second owner/session HMAC binding, challenge,
+persistent idempotency/preview consumption, reference-only CoreAudit and exactly
+one transactional generation CAS. Zero face, archival and any existing total-cost
+change require challenge. Initial cost alone does not. Monthly confirmation and
+multiple immediate balance revisions within the same period are supported.
+Multi-source carry chooses the greatest-generation actual carried confirmation;
+context and preview stay read-only. Current resolution is the unique chain leaf.
+
+Forward migration `0004_bond_manual_facts` performs one transactional rebuild of
+AccountConfirmation to expand the CHECK to equity/gold/bond, preserving every
+column of every old row. It requires the published guards, captures/restores all
+SQLite triggers (including custom/cross-table triggers) and custom indexes, then
+verifies rows, generation, trigger definitions, integrity and FKs. The existing
+0003 source invariant is now also represented by the rebuilt CHECK. `0005_bond_guards`
+protects new identities/chains/conversions/archives. Failed restore rolls back the
+entire migration. Published 0001/0002/0003 remain unchanged. Startup never migrates.
+
+Public bond names/contracts/quotes and financial calculations belong to later WUs.

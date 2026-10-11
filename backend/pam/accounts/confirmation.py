@@ -1,4 +1,4 @@
-"""Shared manual domain protocol, scoped to equity/gold account facts in WU-005."""
+"""Shared manual protocol for independent equity, gold and bond account facts."""
 
 from dataclasses import dataclass
 from datetime import date
@@ -11,11 +11,12 @@ from pam.core.audit import record_audit
 from pam.core.references import EntityRef
 from pam.core.transactions import bump_generation, read_generation, run_short_write
 from pam.core.values import utc_now, utc_text
-from . import challenge
+from . import challenge, bonds
 from .errors import ConfirmationError
 from .funds import (HASH, KEY, MONEY, UNITS, conflict_status, digest, encoded, module_period,
                     normalize_bases, normalize_candidate, scaled, uuid_text)
-from .models import AccountConfirmation, DCAPlan, DCAPlanRevision, FundInstrument, Holding, HoldingRevision
+from .models import (AccountConfirmation, DCAPlan, DCAPlanRevision, FundInstrument, Holding, HoldingRevision,
+                     BondInstrument, BondHolding, BondHoldingRevision)
 
 MANUAL = "MANUAL_CONFIRMATION_V1"
 ARCHIVE = "HOLDING_ARCHIVE_V1"
@@ -50,6 +51,8 @@ def dca_fact(revision):
 
 
 def serialize_holding(revision):
+    if isinstance(revision, BondHoldingRevision):
+        return bonds.serialize_holding(revision)
     holding = revision.holding
     return {"holding_id": str(holding.pk), "revision_id": str(revision.pk),
         "previous_revision": str(revision.previous_revision_id) if revision.previous_revision_id else None,
@@ -75,7 +78,8 @@ def serialize_confirmation(record, *, facts=True):
         "preview_id": str(record.preview_id), "purpose": record.purpose,
         "published_generation": record.published_generation}
     if facts:
-        result.update(holdings=[serialize_holding(r) for r in record.holding_revisions.select_related("holding__fund").order_by("holding_id")],
+        revisions = record.bond_holding_revisions.select_related("holding__instrument") if record.module == "bond" else record.holding_revisions.select_related("holding__fund")
+        result.update(holdings=[serialize_holding(r) for r in revisions.order_by("holding_id")],
             dca_plans=[serialize_dca(r) for r in record.dca_revisions.select_related("plan").order_by("plan__holding_id")])
     return result
 
@@ -85,13 +89,16 @@ def context(*, module, period, actor):
     if not is_owner(actor):
         raise ConfirmationError("OWNER_REQUIRED", 403)
     with transaction.atomic():
-        identities = Holding.objects.filter(owner=actor, module=module).select_related("fund").order_by("id")
+        is_bond = module == "bond"
+        revision_model = BondHoldingRevision if is_bond else HoldingRevision
+        identities = (BondHolding.objects.filter(owner=actor).select_related("instrument") if is_bond else
+            Holding.objects.filter(owner=actor, module=module).select_related("fund")).order_by("id")
         holdings, plans, bases, candidates, historical = [], [], {}, [], []
         start = date.fromisoformat(period + "-01")
         previous_period = f"{start.year - 1:04d}-12" if start.month == 1 else f"{start.year:04d}-{start.month - 1:02d}"
         for holding in identities:
-            revision = current_revision(holding, HoldingRevision, "holding")
-            plan = DCAPlan.objects.filter(holding=holding).first()
+            revision = current_revision(holding, revision_model, "holding")
+            plan = None if is_bond else DCAPlan.objects.filter(holding=holding).first()
             dca = current_revision(plan, DCAPlanRevision, "plan") if plan else None
             if revision:
                 holdings.append(serialize_holding(revision))
@@ -121,6 +128,8 @@ def _holding(identity, actor, module):
 
 def resolve(candidate, bases, actor, *, check_current):
     """Resolve explicit operations against immutable base facts; omissions are UNCHANGED."""
+    if candidate["module"] == "bond":
+        return bonds.resolve(candidate, bases, actor, check_current=check_current)
     creates = {c["holding_id"]: c for c in candidate["changes"] if c["operation"] == "CREATE"}
     ids = {c["holding_id"] for collection in ("changes", "carry_forward", "dca_changes") for c in candidate[collection]}
     if set(bases) != ids - set(creates):
@@ -301,10 +310,18 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
             holding = identities[identity]
             if change["operation"] == "CREATE":
                 source = next(item for item in normalized["changes"] if item["holding_id"] == identity)
-                fund, _ = FundInstrument.objects.get_or_create(fund_code=source["fund_code"])
-                holding = Holding.objects.create(id=identity, owner=actor, fund=fund, module=normalized["module"], bucket=source["bucket"])
+                if normalized["module"] == "bond":
+                    instrument, _ = BondInstrument.objects.get_or_create(bond_code=source["bond_code"])
+                    holding = BondHolding.objects.create(id=identity, owner=actor, instrument=instrument)
+                else:
+                    fund, _ = FundInstrument.objects.get_or_create(fund_code=source["fund_code"])
+                    holding = Holding.objects.create(id=identity, owner=actor, fund=fund, module=normalized["module"], bucket=source["bucket"])
                 identities[identity] = holding
-            revision = _write_holding(holding, old_holdings[identity], change["new"], confirmation, change["operation"])
+            if normalized["module"] == "bond":
+                revision = bonds.write_revision(holding, old_holdings[identity], change["new"], confirmation,
+                    change["operation"], carry=change.get("carry_forward", False))
+            else:
+                revision = _write_holding(holding, old_holdings[identity], change["new"], confirmation, change["operation"])
             new_facts.append((holding.reference, old_holdings[identity], revision, change["operation"]))
         for change in summary["dca_plans"]:
             identity = change["holding_id"]
@@ -317,7 +334,8 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
                 challenge=EntityRef("confirmation_challenge", UUID(preview_id)) if high else None, timestamp=confirmation.confirmed_at)
         for change in summary["holdings"]:
             if change["operation"] == "ARCHIVE":
-                Holding.objects.filter(pk=change["holding_id"], archived_at__isnull=True).update(archived_at=confirmation.confirmed_at)
+                model = BondHolding if normalized["module"] == "bond" else Holding
+                model.objects.filter(pk=change["holding_id"], archived_at__isnull=True).update(archived_at=confirmation.confirmed_at)
         return CommitResult(confirmation, False)
 
     return run_short_write(mutate, idempotent=True, max_attempts=3)

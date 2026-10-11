@@ -124,8 +124,10 @@ def test_dca_revision_and_confirmation_audit_never_change_strategy(strategy_brow
     assert list(StrategyParameter.objects.values_list("id", "canonical_value")) == parameters
     tables = set(connection.introspection.table_names())
     assert {t for t in tables if t.startswith("accounts_")} == {"accounts_fundinstrument", "accounts_holding",
-        "accounts_holdingrevision", "accounts_dcaplan", "accounts_dcaplanrevision", "accounts_accountconfirmation"}
-    assert not any(any(word in table.lower() for word in ("order", "fill", "transaction", "bondholding", "cashposition", "navobservation")) for table in tables)
+        "accounts_holdingrevision", "accounts_dcaplan", "accounts_dcaplanrevision", "accounts_accountconfirmation",
+        "accounts_bondinstrument", "accounts_bondholding", "accounts_bondholdingrevision"}
+    assert not any(any(word in table.lower() for word in ("order", "fill", "transaction", "cashposition", "navobservation",
+        "bondquote", "marketobservation", "cashflow", "calculator")) for table in tables)
 
 
 def test_dca_linear_chain_and_raw_integer_guards(strategy_browser):

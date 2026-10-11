@@ -13,7 +13,8 @@ from .errors import ConfirmationError
 
 UNITS = ValueUnit("fund_units", 6)
 MONEY = ValueUnit.currency("CNY", minor_unit_scale=2)
-MODULES = ("equity", "gold")
+FUND_MODULES = ("equity", "gold")
+MODULES = FUND_MODULES + ("bond",)
 BUCKETS = ("sp500", "nasdaq100", "china_low_vol_dividend")
 CADENCES = ("DAILY", "WEEKLY", "MONTHLY")
 FLAGS = ("YES", "NO", "UNKNOWN")
@@ -121,6 +122,8 @@ def normalize_candidate(value, *, archive=False):
     for collection in ("changes", "carry_forward", "dca_changes"):
         if not isinstance(value[collection], list) or len(value[collection]) > 100:
             raise ConfirmationError()
+    if value["module"] == "bond" and value["dca_changes"]:
+        raise ConfirmationError("BOND_DCA_NOT_SUPPORTED")
     holdings, plans, new_funds = set(), set(), set()
     for change in value["changes"]:
         if not isinstance(change, dict):
@@ -131,6 +134,13 @@ def normalize_candidate(value, *, archive=False):
             if operation != "ARCHIVE":
                 raise ConfirmationError()
             normalized = dict(change)
+        elif value["module"] == "bond":
+            from .bonds import normalize_change
+            normalized = normalize_change(change)
+            if operation == "CREATE":
+                if change["bond_code"] in new_funds:
+                    raise ConfirmationError("HOLDING_IDENTITY_CONFLICT", 409)
+                new_funds.add(change["bond_code"])
         else:
             keys = {"operation", "holding_id", "units", "total_cost", "in_transit"}
             if operation == "CREATE":
@@ -158,7 +168,7 @@ def normalize_candidate(value, *, archive=False):
         exact_keys(selection, ("holding_id", "confirmation_id", "include_dca"))
         identity = uuid_text(selection["holding_id"])
         uuid_text(selection["confirmation_id"])
-        if identity in holdings or type(selection["include_dca"]) is not bool or archive:
+        if identity in holdings or type(selection["include_dca"]) is not bool or archive or (value["module"] == "bond" and selection["include_dca"]):
             raise ConfirmationError()
         holdings.add(identity)
         result["carry_forward"].append(dict(selection))

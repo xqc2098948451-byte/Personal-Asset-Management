@@ -7,7 +7,7 @@ from django.db import models
 from pam.core.models import AcceptedRevision, BusinessDateField, ImmutableModel, UTCDateTimeField
 from pam.core.references import EntityRef, require_uuid
 from pam.core.values import INT64_MAX, utc_now
-from .funds import ATTRIBUTIONS, BUCKETS, CADENCES, CODE, FLAGS, HASH, KEY, MODULES
+from .funds import ATTRIBUTIONS, BUCKETS, CADENCES, CODE, FLAGS, HASH, KEY, MODULES, FUND_MODULES
 
 
 def choices(values):
@@ -49,7 +49,7 @@ class Holding(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     fund = models.ForeignKey(FundInstrument, on_delete=models.PROTECT)
-    module = models.CharField(max_length=6, choices=choices(MODULES))
+    module = models.CharField(max_length=6, choices=choices(FUND_MODULES))
     bucket = models.CharField(max_length=32, null=True, blank=True, choices=choices(BUCKETS))
     created_at = UTCDateTimeField(default=utc_now, editable=False)
     archived_at = UTCDateTimeField(null=True, blank=True)
@@ -210,3 +210,89 @@ class DCAPlanRevision(ExactRevision):
         holding = self.plan.holding
         if (self.confirmation.owner_id, self.confirmation.module) != (holding.owner_id, holding.module) or self.as_of_date != self.confirmation.as_of_date:
             raise ValidationError("Confirmation and DCA identity must agree.")
+
+
+class BondInstrument(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    bond_code = models.CharField(max_length=32, unique=True)
+    created_at = UTCDateTimeField(default=utc_now, editable=False)
+
+    def clean(self):
+        super().clean()
+        require_uuid(self.id)
+        if not CODE.fullmatch(self.bond_code):
+            raise ValidationError("Invalid account bond identity.")
+
+
+class BondHolding(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    instrument = models.ForeignKey(BondInstrument, on_delete=models.PROTECT)
+    created_at = UTCDateTimeField(default=utc_now, editable=False)
+    archived_at = UTCDateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("owner", "instrument"), name="accounts_unique_bond_holding")]
+
+    @property
+    def reference(self):
+        return EntityRef("bond_holding", self.pk)
+
+    def save(self, *args, **kwargs):
+        from pam.core.errors import ImmutableRecord
+        if not self._state.adding:
+            raise ImmutableRecord()
+        self.full_clean()
+        require_uuid(self.id)
+        kwargs["force_insert"] = True
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        from pam.core.errors import ImmutableRecord
+        raise ImmutableRecord()
+
+
+class BondHoldingRevision(ExactRevision):
+    reference_type = "bond_holding_revision"
+    entity_fk = "holding"
+    exact_fields = ("face_amount_minor", "original_units_scaled", "face_value_per_unit_minor", "total_cost_minor")
+    holding = models.ForeignKey(BondHolding, on_delete=models.PROTECT, related_name="revisions")
+    confirmation = models.ForeignKey(AccountConfirmation, on_delete=models.PROTECT, related_name="bond_holding_revisions")
+    face_amount_minor = models.BigIntegerField()
+    quantity_basis = models.CharField(max_length=18, choices=choices(("DIRECT_FACE_AMOUNT", "UNITS_CONVERSION")))
+    original_units_scaled = models.BigIntegerField(null=True, blank=True)
+    face_value_per_unit_minor = models.BigIntegerField(null=True, blank=True)
+    unit_source_kind = models.CharField(max_length=11, null=True, blank=True, choices=choices(("USER_MANUAL",)))
+    unit_source_confirmation = models.ForeignKey(AccountConfirmation, on_delete=models.PROTECT, null=True, blank=True, related_name="bond_unit_sources")
+    total_cost_minor = models.BigIntegerField()
+    operation = models.CharField(max_length=7, choices=choices(("CREATE", "REVISE", "ARCHIVE")))
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("holding",), condition=models.Q(previous_revision__isnull=True), name="accounts_bond_root"),
+            models.UniqueConstraint(fields=("previous_revision",), condition=models.Q(previous_revision__isnull=False), name="accounts_bond_linear"),
+            models.CheckConstraint(condition=bounds("face_amount_minor") & bounds("total_cost_minor"), name="accounts_bond_values"),
+            models.CheckConstraint(condition=models.Q(logical_entity_type="bond_holding"), name="accounts_bond_ref_type"),
+            models.CheckConstraint(condition=(models.Q(operation="CREATE", previous_revision__isnull=True)
+                | models.Q(operation__in=("REVISE", "ARCHIVE"), previous_revision__isnull=False)), name="accounts_bond_operation"),
+            models.CheckConstraint(condition=(models.Q(quantity_basis="DIRECT_FACE_AMOUNT", original_units_scaled__isnull=True,
+                face_value_per_unit_minor__isnull=True, unit_source_kind__isnull=True, unit_source_confirmation__isnull=True)
+                | (models.Q(quantity_basis="UNITS_CONVERSION", original_units_scaled__isnull=False,
+                    face_value_per_unit_minor__isnull=False, unit_source_kind="USER_MANUAL", unit_source_kind__isnull=False,
+                    unit_source_confirmation__isnull=False) & bounds("original_units_scaled") & bounds("face_value_per_unit_minor"))),
+                name="accounts_bond_quantity_shape"),
+        ]
+
+    def clean(self):
+        super().clean()
+        from .bonds import UNIT_FACTOR
+        if self.confirmation.module != "bond" or self.confirmation.owner_id != self.holding.owner_id or self.as_of_date != self.confirmation.as_of_date:
+            raise ValidationError("Bond confirmation and identity must agree.")
+        if self.quantity_basis == "UNITS_CONVERSION":
+            if self.original_units_scaled is None or self.face_value_per_unit_minor is None or self.unit_source_confirmation_id is None:
+                raise ValidationError("Explicit original units and manual unit source required.")
+            if self.original_units_scaled * self.face_value_per_unit_minor != self.face_amount_minor * UNIT_FACTOR:
+                raise ValidationError("Exact quantity conversion required.")
+            source = self.unit_source_confirmation
+            if source.module != "bond" or source.owner_id != self.holding.owner_id or source.published_generation > self.confirmation.published_generation:
+                raise ValidationError("Invalid protected unit source.")
