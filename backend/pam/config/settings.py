@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "rest_framework",
     "pam.authentication.apps.AuthenticationConfig",
+    "pam.core.apps.CoreConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -34,14 +35,20 @@ MIDDLEWARE = [
     "pam.authentication.middleware.OwnerSessionMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-# Only authentication persistence. Directory creation/migration is an explicit operator step.
+# Single auth/core database. Keep the WU-002 default filename; no implicit move/copy/migration.
+# PAM_DB_PATH is canonical; PAM_AUTH_DB_PATH is a legacy environment compatibility name.
+_canonical_db_path = os.environ.get("PAM_DB_PATH")
+_legacy_db_path = os.environ.get("PAM_AUTH_DB_PATH")
+if _canonical_db_path and _legacy_db_path and Path(_canonical_db_path).resolve() != Path(_legacy_db_path).resolve():
+    raise ImproperlyConfigured("PAM_DB_PATH and PAM_AUTH_DB_PATH conflict.")
+PAM_DB_PATH = _canonical_db_path or _legacy_db_path or str(BASE_DIR.parent / "ops/local/.artifacts/auth.sqlite3")
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.sqlite3",
-    "NAME": os.environ.get("PAM_AUTH_DB_PATH", str(BASE_DIR.parent / "ops/local/.artifacts/auth.sqlite3")),
+    "NAME": PAM_DB_PATH,
     "OPTIONS": {
         "timeout": 5,
         "transaction_mode": "IMMEDIATE",
-        "init_command": "PRAGMA journal_mode=DELETE;",
+        "init_command": "PRAGMA journal_mode=DELETE; PRAGMA recursive_triggers=ON;",
     },
     "TEST": {"NAME": str(BASE_DIR.parent / "ops/local/.artifacts/auth-test.scratch.sqlite3")},
 }}

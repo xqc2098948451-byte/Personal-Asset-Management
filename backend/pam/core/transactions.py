@@ -1,0 +1,116 @@
+"""Small DB-only callbacks. Fetch/parse/calculate/download before entering this boundary."""
+
+import sqlite3
+import time
+
+from django.db import connections, transaction, OperationalError
+from django.db.models import F
+
+from .errors import GenerationOverflow, PersistenceBusy, PersistenceError, StaleGeneration
+from .values import INT64_MAX
+
+MAX_WRITE_ATTEMPTS = 3
+
+
+def _connection(using):
+    if using != "default":
+        raise ValueError("Core persistence uses the single default database.")
+    return connections[using]
+
+
+def _validate_generation(expected):
+    if type(expected) is not int or not 0 <= expected <= INT64_MAX:
+        raise ValueError("Invalid generation.")
+
+
+def _is_lock_error(error):
+    code = getattr(error.__cause__, "sqlite_errorcode", None)
+    return code is not None and (code & 0xFF) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
+
+
+def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0.01, using="default"):
+    """Root BEGIN IMMEDIATE transaction, rollback before retry, at most 3 attempts.
+
+    A retry opt-in is an assertion by the caller that the callback is DB-only and
+    replay-safe after a full rollback. Commit hooks are prohibited: execute follow-up
+    work after this function returns. No retry on CAS/validation/non-lock errors.
+    Each attempt uses the configured busy timeout (5s by default); delay <= 0.1s.
+    Persist business idempotency keys in the owning WU; this is not request deduplication.
+    """
+    conn = _connection(using)
+    if conn.in_atomic_block:
+        raise ValueError("Short write requires an outermost transaction boundary.")
+    if type(idempotent) is not bool or type(max_attempts) is not int or not 1 <= max_attempts <= MAX_WRITE_ATTEMPTS:
+        raise ValueError("Invalid retry boundary.")
+    if max_attempts > 1 and not idempotent:
+        raise ValueError("Retry requires explicit idempotent mutation.")
+    if type(retry_delay) not in {int, float} or not 0 <= retry_delay <= 0.1:
+        raise ValueError("Invalid bounded retry delay.")
+    name = str(conn.settings_dict["NAME"])
+    if conn.vendor != "sqlite" or name == ":memory:" or "mode=memory" in name:
+        raise ValueError("Core requires disk SQLite.")
+    if conn.settings_dict.get("OPTIONS", {}).get("transaction_mode") != "IMMEDIATE":
+        raise ValueError("Core requires BEGIN IMMEDIATE.")
+    for attempt in range(max_attempts):
+        try:
+            with transaction.atomic(using=using, durable=True):
+                result = mutation()
+                if conn.run_on_commit:
+                    # An on_commit exception occurs AFTER commit, so retrying it would
+                    # replay a committed mutation. Reject hooks before committing.
+                    raise ValueError("Short write callbacks must not schedule commit hooks.")
+                return result
+        except OperationalError as exc:
+            if not _is_lock_error(exc):
+                raise
+            if attempt + 1 == max_attempts:
+                raise PersistenceBusy() from None
+            time.sleep(retry_delay)
+
+
+def read_generation(*, using="default"):
+    from .models import SystemState, SYSTEM_STATE_ID
+    _connection(using)
+    try:
+        return SystemState.objects.using(using).values_list("data_generation", flat=True).get(pk=SYSTEM_STATE_ID)
+    except SystemState.DoesNotExist:
+        # Never silently reset a missing generation and make old calculations look current.
+        raise PersistenceError() from None
+
+
+def compare_generation(expected, *, using="default"):
+    """Use inside the saving short transaction; outside it this check cannot fence a write."""
+    _validate_generation(expected)
+    if not _connection(using).in_atomic_block:
+        raise ValueError("Generation comparison requires the saving transaction.")
+    if read_generation(using=using) != expected:
+        raise StaleGeneration()
+
+
+def bump_generation(expected=None, *, using="default"):
+    from .models import SystemState, SYSTEM_STATE_ID
+    if expected is not None:
+        _validate_generation(expected)
+
+    def bump():
+        rows = SystemState.objects.using(using).filter(pk=SYSTEM_STATE_ID, data_generation__lt=INT64_MAX)
+        if expected is not None:
+            rows = rows.filter(data_generation=expected)
+        if rows.update(data_generation=F("data_generation") + 1) != 1:
+            current = read_generation(using=using)
+            if expected is not None and current != expected:
+                raise StaleGeneration()
+            raise GenerationOverflow()
+        return read_generation(using=using)
+
+    return bump() if _connection(using).in_atomic_block else run_short_write(bump, using=using)
+
+
+def publish(expected_generation, mutation, *, using="default"):
+    """Claim expected generation and commit the DB-only result together, or roll back both."""
+    _validate_generation(expected_generation)
+
+    def save():
+        bump_generation(expected_generation, using=using)
+        return mutation()
+    return run_short_write(save, using=using)

@@ -8,6 +8,8 @@
 
 在仓库根目录的 PowerShell 中运行。使用已核验 Python 3.13.16 环境，数据库默认位于
 Git 忽略目录 `ops/local/.artifacts/auth.sqlite3`，不在静态 Web 根目录。
+WU-003 继续在同一文件扩展 core schema。`PAM_DB_PATH` 为 canonical 数据库配置；
+`PAM_AUTH_DB_PATH` 兼容旧环境变量，同时指定不同路径时拒绝启动。默认文件不改名、不自动移动。
 首先通过受控本机秘密渠道向进程环境注入稳定 `PAM_SECRET_KEY`；真实 key 不放在命令参数或 Git 中。
 迁移必须显式执行；应用启动不会自动迁移。
 
@@ -63,7 +65,8 @@ DRF 默认 `SessionAuthentication` + `IsOwner`；全局 middleware 同时保护�
 ## 持久化限速与会话
 
 SQLite `journal_mode=DELETE`、foreign keys、5 秒 busy timeout、`transaction_mode=IMMEDIATE`；不启用 WAL。
-仅 Django auth/contenttypes/session migrations 和 `authentication/0001_initial.py`。
+认证部分仍为 Django auth/contenttypes/session migrations 和 `authentication/0001_initial.py`；
+WU-003 增加同库 core migration，见 [core 持久化协议](../core/README.md)。
 `LoginAttempt` 每个维度/key 一个唯一计数行：failures、last_attempt_at、cooldown_until；不是逐次日志。
 account 单 bucket 包含所有用户名尝试，避免换用户名/IP 绕过单 owner 限制。
 IP 仅取真实 `REMOTE_ADDR`，存储带 secret 的 HMAC-SHA256，不保存原始 IP、输入用户名或密码。
