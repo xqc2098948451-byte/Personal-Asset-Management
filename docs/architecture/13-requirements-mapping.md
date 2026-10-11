@@ -2,14 +2,14 @@
 
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
-Status: `READY_FOR_REVIEW`
+Status: `FROZEN`
 
 <a id="map-01"></a>
 ## MAP-01 覆盖与权威
 
 Requirement IDs: SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、UI-001、UI-002、UI-003、UI-004、UI-005、UI-006、UI-007、PORT-001、PORT-002、PORT-003、PORT-004、PORT-005、PORT-006、EQ-001、EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-007、EQ-008、EQ-009、BOND-001、BOND-002、BOND-003、BOND-004、BOND-005、BOND-006、BOND-007、BOND-008、GOLD-001、GOLD-002、GOLD-003、GOLD-004、CASH-001、CASH-002、CASH-003、CASH-004、RISK-001、RISK-002、RISK-003、RISK-004、RISK-005、RISK-006、RISK-007、RISK-008、GOAL-001、GOAL-002、GOAL-003、GOAL-004、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、OPS-001、OPS-002、OPS-003、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001。
 
-本表引用[冻结73条需求](../REQUIREMENTS_TRACEABILITY.md)，不修改该冻结表里的Architecture Mapping或Implementation Mapping。架构映射保存在本独立候选目录；所有Implementation Mapping仍为TBD，表示未实施。
+本表引用[冻结73条需求](../REQUIREMENTS_TRACEABILITY.md)，不修改该冻结表里的Architecture Mapping或Implementation Mapping。架构映射保存在本独立冻结架构目录；所有Implementation Mapping仍为TBD，表示未实施。
 
 覆盖73/73，unmapped requirements=NONE。映射不是测试PASS或实现完成声明，每行所指section必须有实际设计内容；整体约束还适用于所有模块。
 
@@ -96,4 +96,4 @@ SYS-006/007/008/009的禁交易、禁金融凭证/账户API、人工输入和绩
 
 验证应解析冻结ID集合与本表集合相等、无重复/未知ID，链接目标section存在且包含该ID，Implementation全TBD；并审阅对应section是否完整满足原需求，不仅计算表格覆盖率。该结构不改写冻结需求。
 
-当前本表与其section为architecture design，下一步GPT独立review，不能直接生成实现映射或业务代码。
+当前本表与其section为FROZEN architecture design，下一步返回GPT核验冻结发布，不能直接生成实现映射或业务代码。

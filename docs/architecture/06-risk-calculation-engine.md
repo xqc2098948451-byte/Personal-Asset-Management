@@ -2,7 +2,7 @@
 
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
-Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+Status: `FROZEN`（架构基线已冻结，尚未实施）
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 

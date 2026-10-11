@@ -2,7 +2,7 @@
 
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
-Status: `PROPOSED`（候选选型，等待GPT独立review；不是实施授权）
+Status: `ACCEPTED`（ARCHITECTURE_BASELINE_V1的选择已通过架构评审；不表示implementation已完成、dependency已安装、runtime已验证或server deployment已授权）
 
 Requirement IDs: EQ-003、EQ-004、GOLD-004、BOND-003、BOND-005、OPS-001、OPS-002。
 

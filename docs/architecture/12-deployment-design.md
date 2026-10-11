@@ -2,7 +2,7 @@
 
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
-Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+Status: `FROZEN`（架构基线已冻结，尚未实施）
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -96,4 +96,4 @@ Requirement IDs: SYS-001、SYS-004、OPS-DEPLOY-001。
 
 需要用户决定的内容见 [架构索引](README.md#arch-user-decisions)：本机TLS trust、backup key/介质和恢复目标、未来host/入口/费用，必要付费data source仅条件事项。框架/library/数据库等由Codex/GPT技术判断，不将普通技术选项转给用户。
 
-本candidate推送后停止，等待GPT独立review。完成架构review也不自动授予实现或server access；后续Implementation Work Unit需明确授权。没有隐含“架构完成顺便开写代码”的流程。
+本次冻结发布推送后停止，返回GPT核验。完成架构review也不自动授予实现或server access；后续Implementation Work Unit需明确授权。没有隐含“架构完成顺便开写代码”的流程。

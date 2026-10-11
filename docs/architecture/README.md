@@ -1,8 +1,8 @@
-# 架构基线候选索引
+# 架构基线冻结索引
 
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
-Status: `READY_FOR_REVIEW`（候选设计，尚未冻结或实施）
+Status: `FROZEN`（架构基线已冻结，尚未实施）
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -11,7 +11,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit 
 
 Requirement IDs: SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、OPS-DEPLOY-001。
 
-ARCHITECTURE_BASELINE_V1为候选设计，Status=READY_FOR_REVIEW，尚未通过GPT架构独立review，不是已经冻结的架构或实施授权。本轮用户明确说明PRODUCT_BASELINE_V1已获GPT独立核验，授权只形成架构文档；本轮不重新声称完成该独立核验，也不修改旧冻结文档的阶段记录。
+ARCHITECTURE_BASELINE_V1的GPT最终独立架构review已通过，Status=FROZEN。本轮仅发布架构冻结，冻结发布仍须返回GPT核验；不表示implementation已完成、dependency已安装、runtime已验证或server deployment已授权。PRODUCT_BASELINE_V1已获GPT独立核验，本轮不修改旧冻结文档的阶段记录。
 
 输入：[PROJECT_GOVERNANCE](../PROJECT_GOVERNANCE.md)、[BUSINESS_BASELINE](../BUSINESS_BASELINE.md)、[PRODUCT_BOUNDARIES](../PRODUCT_BOUNDARIES.md)、[FRONTEND_BASELINE](../FRONTEND_BASELINE.md)、[73条需求](../REQUIREMENTS_TRACEABILITY.md)、[产品manifest](../BASELINE_MANIFEST.md)、[DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md)。private repository ID1403500640，main，pre-work HEAD=15f1875d262234c2c550d40d114c54c40b546dd8。
 
@@ -75,7 +75,7 @@ after compatibility/security verification.
 <a id="arch-adr"></a>
 ## ARCH-ADR 重大决策
 
-ADR状态均为PROPOSED（架构独立review待完成），用户明确选项另有confirmed记录：
+九份ADR状态均为ACCEPTED，表示ARCHITECTURE_BASELINE_V1的选择已经通过架构评审；不表示implementation已完成、dependency已安装、runtime已验证或server deployment已授权。用户明确选项另有confirmed记录：
 
 - [ADR-001 Backend/API/WSGI](adr/ADR-001-backend.md)
 - [ADR-002 Frontend](adr/ADR-002-frontend.md)
@@ -99,7 +99,7 @@ ADR状态均为PROPOSED（架构独立review待完成），用户明确选项另
 | UDR-003 USER_DECISION_REQUIRED | 未来Linux主机/public-private入口/域名/网络及潜在运行费用；未选provider或购买资源 | 未来部署前，且独立第9级明确授权不可替代 |
 | COND-001 CONDITIONAL | 仅当关键public source确需第三方付费数据：费用、许可、外部依赖须独立用户决策；当前没有选付费源 | source验证遇此条件时；不得默默订购 |
 
-未决项不是请求本轮安装/部署批准；不阻止提交可复核candidate，但相应未来操作/Gate不可宣称已获批准或PASS。普通framework/library/database细节由技术判断承担。
+未决项不是请求本轮安装/部署批准；不阻止发布冻结基线，但相应未来操作/Gate不可宣称已获批准或PASS。普通framework/library/database细节由技术判断承担。
 
 <a id="arch-review"></a>
 ## ARCH-REVIEW 未验证事项与停止点
@@ -110,6 +110,6 @@ Requirement IDs: OPS-002、OPS-DEPLOY-001、SYS-004。
 
 这些是实施/真实验收的具体准入条件，不表示已通过，也不能删掉冻结需求来规避。任何确认的需求冲突必须STOP并走BCR。架构文档自检验证覆盖/链接/单位/门槛/Git范围，不能代替系统测试。
 
-当前：NO business/frontend/backend implementation、NO DB/migration/API/collector executable、NO Docker/CI-CD、NO deployment/server access/trading。本candidate提交push后停止。
+当前：NO business/frontend/backend implementation、NO DB/migration/API/collector executable、NO Docker/CI-CD、NO deployment/server access/trading。本次冻结发布提交push后停止，返回GPT核验。
 
-Next action: Return ARCHITECTURE_BASELINE_V1 to GPT for independent review.
+Next action: Return ARCHITECTURE_BASELINE_V1 freeze publication to GPT for verification. After verification, begin Implementation Planning.
