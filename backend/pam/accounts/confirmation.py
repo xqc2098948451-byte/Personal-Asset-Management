@@ -149,7 +149,7 @@ def resolve(candidate, bases, actor, *, check_current):
             if current is None or current.pk != old.pk or (str(current_dca.pk) if current_dca else None) != bases[identity]["dca_revision"]:
                 raise ConfirmationError("STALE_REVISION", 409)
         old_holdings[identity], old_plans[identity] = old, dca
-    changes, dca_changes, high, carry_sources = [], [], [], set()
+    changes, dca_changes, high, carry_sources = [], [], [], {}
     for change in candidate["changes"]:
         identity = change["holding_id"]
         old = old_holdings[identity]
@@ -180,7 +180,7 @@ def resolve(candidate, bases, actor, *, check_current):
         source = old.confirmation
         if str(source.pk) != selection["confirmation_id"] or source.period >= candidate["period"]:
             raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
-        carry_sources.add(source.pk)
+        carry_sources[source.pk] = source
         fact = holding_fact(old)
         classification = {"fund_code": identities[identity].fund.fund_code, "module": candidate["module"],
             "bucket": identities[identity].bucket, "archived": False}
@@ -192,7 +192,7 @@ def resolve(candidate, bases, actor, *, check_current):
             dca = old_plans[identity]
             if dca is None or dca.confirmation.period >= candidate["period"]:
                 raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
-            carry_sources.add(dca.confirmation_id)
+            carry_sources[dca.confirmation_id] = dca.confirmation
             fact = dca_fact(dca)
             dca_changes.append({"holding_id": identity, "operation": "REVISE", "old": fact, "new": fact, "carry_forward": True})
     for change in candidate["dca_changes"]:
@@ -203,7 +203,9 @@ def resolve(candidate, bases, actor, *, check_current):
         new = {key: change[key] for key in ("amount", "frequency", "active", "effective_date")}
         dca_changes.append({"holding_id": identity, "operation": change["operation"], "old": dca_fact(old) if old else None, "new": new})
     summary = {"holdings": sorted(changes, key=lambda c: c["holding_id"]), "dca_plans": sorted(dca_changes, key=lambda c: c["holding_id"])}
-    return summary, high, next(iter(carry_sources)) if len(carry_sources) == 1 else None, identities, old_holdings, old_plans
+    # Only actual carried facts participate; exact per-fact provenance stays in each revision chain.
+    carry_parent = max(carry_sources.values(), key=lambda source: (source.published_generation, source.pk.int)).pk if carry_sources else None
+    return summary, high, carry_parent, identities, old_holdings, old_plans
 
 
 def _binding(candidate, bases, generation, preview_id, content_hash, high, actor, session_key, purpose):

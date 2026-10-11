@@ -99,7 +99,7 @@ class AccountConfirmation(ImmutableModel):
             models.CheckConstraint(condition=models.Q(schema_version=1), name="accounts_confirmation_v1"),
             models.CheckConstraint(condition=bounds("published_generation"), name="accounts_confirmation_generation"),
             models.CheckConstraint(condition=(models.Q(source_kind="USER_MANUAL", carry_from__isnull=True)
-                | models.Q(source_kind="USER_CARRY_FORWARD_CONFIRMATION")), name="accounts_confirmation_source"),
+                | models.Q(source_kind="USER_CARRY_FORWARD_CONFIRMATION", carry_from__isnull=False)), name="accounts_confirmation_source"),
             models.CheckConstraint(condition=models.Q(purpose__in=("MANUAL_CONFIRMATION_V1", "HOLDING_ARCHIVE_V1")), name="accounts_confirmation_purpose"),
         ]
         indexes = [models.Index(fields=("owner", "module", "period"), name="accounts_confirmation_period")]
@@ -117,6 +117,10 @@ class AccountConfirmation(ImmutableModel):
             require_uuid(self.preview_id)
             module_period(self.module, self.period)
             if not HASH.fullmatch(self.content_hash) or not HASH.fullmatch(self.request_hash) or not KEY.fullmatch(self.idempotency_key):
+                raise ValueError()
+            if self.source_kind not in {"USER_MANUAL", "USER_CARRY_FORWARD_CONFIRMATION"} or (
+                (self.source_kind == "USER_CARRY_FORWARD_CONFIRMATION") != (self.carry_from_id is not None)
+            ):
                 raise ValueError()
             if self.carry_from_id:
                 previous = self.carry_from

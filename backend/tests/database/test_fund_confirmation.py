@@ -80,19 +80,27 @@ def test_each_equity_bucket_accepts_multiple_execution_products(strategy_browser
 
 
 def test_carry_multiple_previous_confirmations_retains_each_source_via_protected_chain(strategy_browser):
-    from pam.accounts.models import HoldingRevision
+    from pam.accounts.models import AccountConfirmation, HoldingRevision, DCAPlanRevision
     one, _ = accept(strategy_browser, candidate(code="SYNTH-A"))
     two, _ = accept(strategy_browser, candidate(code="SYNTH-B"), key="second")
+    accept(strategy_browser, candidate(code="SYNTH-UNSELECTED"), key="unselected")
+    accept(strategy_browser, candidate("gold", code="SYNTH-G"), key="unrelated-module")
     value, one_base = revise(one)
     _, two_base = revise(two)
     value["changes"] = []
     value["carry_forward"] = [{"holding_id": item["holdings"][0]["holding_id"],
-        "confirmation_id": item["id"], "include_dca": True} for item in (one, two)]
+        "confirmation_id": item["id"], "include_dca": True} for item in (two, one)]
     third, _ = accept(strategy_browser, value, one_base | two_base, key="carry-both")
-    assert third["source_kind"] == "USER_CARRY_FORWARD_CONFIRMATION" and third["carry_from"] is None
+    selected = AccountConfirmation.objects.filter(pk__in=(one["id"], two["id"]))
+    expected_parent = selected.order_by("-published_generation").first()
+    assert third["source_kind"] == "USER_CARRY_FORWARD_CONFIRMATION"
+    assert third["carry_from"] in {one["id"], two["id"]}
+    assert third["carry_from"] == str(expected_parent.pk) == two["id"]
     assert len(third["holdings"]) == len(third["dca_plans"]) == 2
     sources = {str(r.previous_revision.confirmation_id) for r in HoldingRevision.objects.filter(confirmation_id=third["id"])}
     assert sources == {one["id"], two["id"]}
+    dca_sources = {str(r.previous_revision.confirmation_id) for r in DCAPlanRevision.objects.filter(confirmation_id=third["id"])}
+    assert dca_sources == sources
 
 
 def test_gold_first_then_equity_keeps_all_gold_dates_and_revisions_unchanged(strategy_browser):

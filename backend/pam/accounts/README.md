@@ -96,9 +96,11 @@ current DCA, archive status and draft-only carry candidates. No confirmation/rev
 refresh or generation bump occurs. Equity and gold have independent history.
 
 Explicit carry commit appends confirmation and selected holding/DCA revisions even when
-values match. A common source is stored in protected AccountConfirmation.carry_from.
-For multiple sources carry_from is null; each protected previous_revision chain preserves
-its own confirmation source. The request content hash binds all explicit selections.
+values match. USER_MANUAL requires null carry_from; USER_CARRY_FORWARD_CONFIRMATION requires
+a protected non-null parent from the actual selected holding/DCA source confirmations.
+Choose the selected source with greatest published_generation (UUID breaks a generation tie
+deterministically); never substitute an unrelated latest module confirmation. Each protected
+previous_revision chain preserves its exact confirmation source. The request content hash binds all explicit selections.
 Mixed manual changes and carry are accepted with USER_CARRY_FORWARD_CONFIRMATION source_kind.
 
 Preview returns canonical candidate, bases/generation, full old/new summary, high_impact,
@@ -176,7 +178,11 @@ challenge conflict, invalid carry source, idempotency conflict, consumed/expired
 415 non-JSON input; 503 persistence/auth unavailable.
 
 Migrations: accounts.0001_initial creates exactly the six account tables and constraints;
-accounts.0002_account_guards installs SQLite immutable/type/chain/archive guards. Application
+accounts.0002_account_guards installs SQLite immutable/type/chain/archive guards.
+accounts.0003_confirmation_carry_guard adds the manual/null and carry/non-null insert guard,
+retaining all original tables, rows and triggers. Its migration state uses the equivalent
+strict check; SQLite tables are not rebuilt. Existing inconsistent accepted history makes
+the migration fail for reviewed forward repair; it is never silently rewritten. Application
 startup never migrates. Data recovery is a reviewed forward repair preserving accepted history,
 not destructive reverse/drop. Unit tests verify upgrade from actual WU-004 schema, existing
 auth/session/rate-limit/core/strategy preservation and process-restart reads/idempotent replay.
