@@ -152,4 +152,6 @@ def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
         "auth_permission", "auth_group_permissions", "auth_user_groups", "auth_user_user_permissions",
         "django_session", "authentication_loginattempt",
         "core_systemstate", "core_coreaudit",
+        "strategy_strategyversion", "strategy_strategyparameter",
+        "strategy_strategyactivation", "strategy_goaldefinition",
     }

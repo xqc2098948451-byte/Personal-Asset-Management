@@ -2,6 +2,40 @@
 
 import pytest
 
+pytest_plugins = ["tests.strategy_conftest"]
+
+
+def pytest_collection_modifyitems(items):
+    # WU-002 transaction tests flush only their original authentication tables.
+    # Immutable WU-004 seed rows must never be deleted, even by test teardown.
+    auth_apps = ["django.contrib.auth", "django.contrib.contenttypes",
+                 "django.contrib.sessions", "pam.authentication"]
+    for item in items:
+        marker = item.get_closest_marker("django_db")
+        if (item.path.parent.name == "security" and marker is not None
+                and marker.kwargs.get("transaction") and "available_apps" not in marker.kwargs):
+            item.add_marker(pytest.mark.django_db(**{**marker.kwargs, "available_apps": auth_apps}), append=False)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_teardown(item):
+    marker = item.get_closest_marker("django_db")
+    if item.path.parent.name != "security" or marker is None or not marker.kwargs.get("available_apps"):
+        return (yield)
+    from unittest.mock import patch
+    from django.db.backends.sqlite3.operations import DatabaseOperations
+
+    original_flush = DatabaseOperations.sql_flush
+
+    def flush_auth_tables(self, style, tables, *, reset_sequences=False, allow_cascade=False):
+        # Django subset teardown requests allow_cascade=True. SQLite expands that
+        # by schema FKs, including immutable tables even when created_by is NULL.
+        # Only these auth tests opt out; all original auth tables are still flushed.
+        return original_flush(self, style, tables, reset_sequences=reset_sequences, allow_cascade=False)
+
+    with patch.object(DatabaseOperations, "sql_flush", flush_auth_tables):
+        return (yield)
+
 
 @pytest.fixture(autouse=True)
 def synthetic_auth_key(settings):

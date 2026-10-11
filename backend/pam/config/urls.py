@@ -1,6 +1,6 @@
-"""Constant anonymous liveness and authentication shell; no business routes."""
+"""Anonymous liveness, authentication shell and authorized strategy routes."""
 
-from django.urls import path
+from django.urls import include, path
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -17,6 +17,7 @@ def alive(request):
 
 
 urlpatterns = [
+    path("api/v1/strategies/", include("pam.strategy.api")),
     path("alive/", alive, name="alive"),
     path("auth/csrf/", views.csrf, name="csrf"),
     path("auth/login/", views.login, name="login"),

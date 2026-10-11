@@ -619,7 +619,8 @@ def test_upgrade_existing_wu002_file_keeps_auth_sessions_and_rate_limits(tmp_pat
     legacy_code = """
 import django
 from django.conf import settings
-settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS if app != 'pam.core.apps.CoreConfig']
+settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS
+                          if app not in {'pam.core.apps.CoreConfig', 'pam.strategy.apps.StrategyConfig'}]
 django.setup()
 from django.core.management import call_command
 call_command('migrate', interactive=False, verbosity=0)

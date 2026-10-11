@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "pam.authentication.apps.AuthenticationConfig",
     "pam.core.apps.CoreConfig",
+    "pam.strategy.apps.StrategyConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -92,7 +93,7 @@ PAM_LOGIN_ACCOUNT_LIMIT = positive_security_value("PAM_LOGIN_ACCOUNT_LIMIT", 5)
 PAM_LOGIN_IP_LIMIT = positive_security_value("PAM_LOGIN_IP_LIMIT", 10)
 PAM_LOGIN_COOLDOWN_SECONDS = positive_security_value("PAM_LOGIN_COOLDOWN_SECONDS", 300)
 PAM_LOGIN_FAILURE_WINDOW_SECONDS = positive_security_value("PAM_LOGIN_FAILURE_WINDOW_SECONDS", 900)
-DATA_UPLOAD_MAX_MEMORY_SIZE = 8192
+DATA_UPLOAD_MAX_MEMORY_SIZE = 32768  # Bounded complete typed strategy + preview binding.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["pam.authentication.permissions.IsOwner"],

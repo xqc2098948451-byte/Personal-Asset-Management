@@ -1,0 +1,221 @@
+"""One-time PRODUCT_BASELINE_V1 seed; no runtime default lookup."""
+
+from datetime import datetime, timezone
+import json
+from uuid import UUID, uuid5
+
+from django.db import migrations
+
+INITIAL_ID = UUID("ec2e96e1-4503-5e47-b6db-b3f43e40df28")
+INITIAL_ACTIVATION_ID = UUID("8b6c7f8c-312b-5ef7-94b9-e74eac474be4")
+CONFIGURATION = {'goal': {'age_reference_age': None,
+          'age_reference_date': None,
+          'annual_contribution': None,
+          'currency': 'CNY',
+          'enabled': False,
+          'monthly_living_expense': None,
+          'planning_return': None,
+          'target_age': None,
+          'target_assets': None,
+          'target_date': None},
+ 'parameters': {'allocation.bond.lower': {'type': 'decimal', 'unit': 'fraction', 'value': '0.15'},
+                'allocation.bond.lower_tolerance': {'type': 'decimal',
+                                                    'unit': 'fraction',
+                                                    'value': None},
+                'allocation.bond.upper': {'type': 'decimal', 'unit': 'fraction', 'value': '0.25'},
+                'allocation.bond.upper_tolerance': {'type': 'decimal',
+                                                    'unit': 'fraction',
+                                                    'value': None},
+                'allocation.equity.lower': {'type': 'decimal', 'unit': 'fraction', 'value': '0.55'},
+                'allocation.equity.lower_tolerance': {'type': 'decimal',
+                                                      'unit': 'fraction',
+                                                      'value': None},
+                'allocation.equity.upper': {'type': 'decimal', 'unit': 'fraction', 'value': '0.65'},
+                'allocation.equity.upper_tolerance': {'type': 'decimal',
+                                                      'unit': 'fraction',
+                                                      'value': None},
+                'allocation.gold.lower': {'type': 'decimal', 'unit': 'fraction', 'value': '0.1'},
+                'allocation.gold.lower_tolerance': {'type': 'decimal',
+                                                    'unit': 'fraction',
+                                                    'value': None},
+                'allocation.gold.upper': {'type': 'decimal', 'unit': 'fraction', 'value': '0.2'},
+                'allocation.gold.upper_tolerance': {'type': 'decimal',
+                                                    'unit': 'fraction',
+                                                    'value': None},
+                'allocation.investment_cash.lower': {'type': 'decimal',
+                                                     'unit': 'fraction',
+                                                     'value': '0'},
+                'allocation.investment_cash.lower_tolerance': {'type': 'decimal',
+                                                               'unit': 'fraction',
+                                                               'value': None},
+                'allocation.investment_cash.upper': {'type': 'decimal',
+                                                     'unit': 'fraction',
+                                                     'value': '0.1'},
+                'allocation.investment_cash.upper_tolerance': {'type': 'decimal',
+                                                               'unit': 'fraction',
+                                                               'value': None},
+                'bond.duration.lower': {'type': 'decimal', 'unit': 'years', 'value': None},
+                'bond.duration.lower_tolerance': {'type': 'decimal',
+                                                  'unit': 'years',
+                                                  'value': None},
+                'bond.duration.target': {'type': 'decimal', 'unit': 'years', 'value': None},
+                'bond.duration.upper': {'type': 'decimal', 'unit': 'years', 'value': None},
+                'bond.duration.upper_tolerance': {'type': 'decimal',
+                                                  'unit': 'years',
+                                                  'value': None},
+                'bond.ytm.lower': {'type': 'decimal', 'unit': 'fraction', 'value': None},
+                'bond.ytm.lower_tolerance': {'type': 'decimal', 'unit': 'fraction', 'value': None},
+                'bond.ytm.mode': {'type': 'enum', 'unit': 'mode', 'value': None},
+                'bond.ytm.reference.bond_types': {'type': 'enum_list',
+                                                  'unit': 'bond_type',
+                                                  'value': None},
+                'bond.ytm.reference.currency': {'type': 'currency',
+                                                'unit': 'currency_code',
+                                                'value': None},
+                'bond.ytm.reference.maturity_lower': {'type': 'decimal',
+                                                      'unit': 'years',
+                                                      'value': None},
+                'bond.ytm.reference.maturity_upper': {'type': 'decimal',
+                                                      'unit': 'years',
+                                                      'value': None},
+                'bond.ytm.reference.minimum_sample_size': {'type': 'integer',
+                                                           'unit': 'count',
+                                                           'value': None},
+                'bond.ytm.upper': {'type': 'decimal', 'unit': 'fraction', 'value': None},
+                'bond.ytm.upper_tolerance': {'type': 'decimal', 'unit': 'fraction', 'value': None},
+                'cash.emergency.include_in_strategic_denominator': {'type': 'boolean',
+                                                                    'unit': 'boolean',
+                                                                    'value': False},
+                'equity.china_low_vol_dividend.lower': {'type': 'decimal',
+                                                        'unit': 'fraction',
+                                                        'value': '0.1'},
+                'equity.china_low_vol_dividend.lower_tolerance': {'type': 'decimal',
+                                                                  'unit': 'fraction',
+                                                                  'value': None},
+                'equity.china_low_vol_dividend.upper': {'type': 'decimal',
+                                                        'unit': 'fraction',
+                                                        'value': '0.2'},
+                'equity.china_low_vol_dividend.upper_tolerance': {'type': 'decimal',
+                                                                  'unit': 'fraction',
+                                                                  'value': None},
+                'equity.nasdaq100.lower': {'type': 'decimal', 'unit': 'fraction', 'value': '0.45'},
+                'equity.nasdaq100.lower_tolerance': {'type': 'decimal',
+                                                     'unit': 'fraction',
+                                                     'value': None},
+                'equity.nasdaq100.upper': {'type': 'decimal', 'unit': 'fraction', 'value': '0.5'},
+                'equity.nasdaq100.upper_tolerance': {'type': 'decimal',
+                                                     'unit': 'fraction',
+                                                     'value': None},
+                'equity.sp500.lower': {'type': 'decimal', 'unit': 'fraction', 'value': '0.35'},
+                'equity.sp500.lower_tolerance': {'type': 'decimal',
+                                                 'unit': 'fraction',
+                                                 'value': None},
+                'equity.sp500.upper': {'type': 'decimal', 'unit': 'fraction', 'value': '0.45'},
+                'equity.sp500.upper_tolerance': {'type': 'decimal',
+                                                 'unit': 'fraction',
+                                                 'value': None},
+                'freshness.abc_quote.basis': {'type': 'enum',
+                                              'unit': 'freshness_basis',
+                                              'value': 'TRADING_DAYS'},
+                'freshness.abc_quote.calendar': {'type': 'identifier',
+                                                 'unit': 'calendar_id',
+                                                 'value': None},
+                'freshness.abc_quote.max_age': {'type': 'integer', 'unit': 'days', 'value': 2},
+                'freshness.cash.basis': {'type': 'enum',
+                                         'unit': 'freshness_basis',
+                                         'value': 'CALENDAR_DAYS'},
+                'freshness.cash.calendar': {'type': 'identifier',
+                                            'unit': 'calendar_id',
+                                            'value': None},
+                'freshness.cash.max_age': {'type': 'integer', 'unit': 'days', 'value': 40},
+                'freshness.equity_market.basis': {'type': 'enum',
+                                                  'unit': 'freshness_basis',
+                                                  'value': 'TRADING_DAYS'},
+                'freshness.equity_market.calendar': {'type': 'identifier',
+                                                     'unit': 'calendar_id',
+                                                     'value': None},
+                'freshness.equity_market.max_age': {'type': 'integer', 'unit': 'days', 'value': 3},
+                'freshness.gold_market.basis': {'type': 'enum',
+                                                'unit': 'freshness_basis',
+                                                'value': 'TRADING_DAYS'},
+                'freshness.gold_market.calendar': {'type': 'identifier',
+                                                   'unit': 'calendar_id',
+                                                   'value': None},
+                'freshness.gold_market.max_age': {'type': 'integer', 'unit': 'days', 'value': 3},
+                'freshness.manual_holdings.basis': {'type': 'enum',
+                                                    'unit': 'freshness_basis',
+                                                    'value': 'CALENDAR_DAYS'},
+                'freshness.manual_holdings.calendar': {'type': 'identifier',
+                                                       'unit': 'calendar_id',
+                                                       'value': None},
+                'freshness.manual_holdings.max_age': {'type': 'integer',
+                                                      'unit': 'days',
+                                                      'value': 40},
+                'freshness.qdii_nav.basis': {'type': 'enum',
+                                             'unit': 'freshness_basis',
+                                             'value': 'DISCLOSURE_CADENCE'},
+                'freshness.qdii_nav.calendar': {'type': 'identifier',
+                                                'unit': 'calendar_id',
+                                                'value': None},
+                'freshness.qdii_nav.disclosure_reference': {'type': 'identifier',
+                                                            'unit': 'disclosure_rule_id',
+                                                            'value': None},
+                'freshness.qdii_nav.max_age': {'type': 'integer', 'unit': 'days', 'value': None},
+                'rebalance.interval_months': {'type': 'integer', 'unit': 'months', 'value': 6},
+                'rebalance.months': {'type': 'integer_list',
+                                     'unit': 'month_of_year',
+                                     'value': [4, 10]}},
+ 'schema_version': 1}
+CONTENT_HASH = '9d9af10b83e0f986612da4478f5752977524db8a3e07be7cd69fba6c13d2629a'
+SCALED_VALUES = {'allocation.bond.lower': 150000,
+ 'allocation.bond.upper': 250000,
+ 'allocation.equity.lower': 550000,
+ 'allocation.equity.upper': 650000,
+ 'allocation.gold.lower': 100000,
+ 'allocation.gold.upper': 200000,
+ 'allocation.investment_cash.lower': 0,
+ 'allocation.investment_cash.upper': 100000,
+ 'equity.china_low_vol_dividend.lower': 100000,
+ 'equity.china_low_vol_dividend.upper': 200000,
+ 'equity.nasdaq100.lower': 450000,
+ 'equity.nasdaq100.upper': 500000,
+ 'equity.sp500.lower': 350000,
+ 'equity.sp500.upper': 450000}
+
+
+def seed_strategy(apps, schema_editor):
+    alias = schema_editor.connection.alias
+    Version = apps.get_model("strategy", "StrategyVersion")
+    Parameter = apps.get_model("strategy", "StrategyParameter")
+    Goal = apps.get_model("strategy", "GoalDefinition")
+    Activation = apps.get_model("strategy", "StrategyActivation")
+    if Version.objects.using(alias).filter(pk=INITIAL_ID).exists():
+        version = Version.objects.using(alias).get(pk=INITIAL_ID)
+        parameters = list(Parameter.objects.using(alias).filter(strategy_version_id=INITIAL_ID))
+        actual = {p.key: {"type": p.value_type, "unit": p.unit, "value": json.loads(p.canonical_value)} for p in parameters}
+        if (version.content_hash != CONTENT_HASH or actual != CONFIGURATION["parameters"]
+                or not Goal.objects.using(alias).filter(strategy_version_id=INITIAL_ID).exists()
+                or not Activation.objects.using(alias).filter(pk=INITIAL_ACTIVATION_ID, strategy_version_id=INITIAL_ID).exists()):
+            raise RuntimeError("INCONSISTENT_INITIAL_STRATEGY")
+        return
+    if Version.objects.using(alias).exists() or Activation.objects.using(alias).exists():
+        raise RuntimeError("INITIAL_STRATEGY_REQUIRES_EMPTY_STRATEGY_TABLES")
+    now = datetime.now(timezone.utc)
+    Version.objects.using(alias).create(id=INITIAL_ID, schema_version=1,
+        parent_version_id=None, content_hash=CONTENT_HASH, created_at=now, effective_at=now,
+        change_summary={"kind": "INITIAL PRODUCT_BASELINE_V1", "changes": []},
+        source="INITIAL", authority="PRODUCT_BASELINE_V1", published_generation=0)
+    for key, entry in CONFIGURATION["parameters"].items():
+        Parameter.objects.using(alias).create(id=uuid5(INITIAL_ID, key), strategy_version_id=INITIAL_ID,
+            key=key, value_type=entry["type"], unit=entry["unit"],
+            canonical_value=json.dumps(entry["value"], sort_keys=True, separators=(",", ":")),
+            scaled_value=SCALED_VALUES.get(key))
+    Goal.objects.using(alias).create(id=uuid5(INITIAL_ID, "goal"), strategy_version_id=INITIAL_ID,
+                                   enabled=False, currency="CNY")
+    Activation.objects.using(alias).create(id=INITIAL_ACTIVATION_ID, strategy_version_id=INITIAL_ID,
+                                         effective_at=now, created_at=now, previous_activation_id=None)
+
+
+class Migration(migrations.Migration):
+    dependencies = [("strategy", "0001_initial"), ("core", "0001_initial")]
+    operations = [migrations.RunPython(seed_strategy)]
