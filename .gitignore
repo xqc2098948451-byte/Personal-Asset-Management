@@ -16,3 +16,20 @@
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# WU-001 local runtime and smoke artifacts
+.venv/
+.venv-*/
+node_modules/
+dist/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+playwright-report/
+test-results/
+coverage/
+.coverage
+htmlcov/
+ops/local/.artifacts/
+*.scratch.sqlite3
+.env.local
