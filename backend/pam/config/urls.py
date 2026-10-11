@@ -17,6 +17,7 @@ def alive(request):
 
 
 urlpatterns = [
+    path("api/v1/", include("pam.accounts.api")),
     path("api/v1/strategies/", include("pam.strategy.api")),
     path("alive/", alive, name="alive"),
     path("auth/csrf/", views.csrf, name="csrf"),

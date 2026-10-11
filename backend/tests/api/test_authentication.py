@@ -76,7 +76,7 @@ def test_production_route_inventory_contains_shell_and_authorized_strategies():
 
     assert {str(pattern.pattern) for pattern in get_resolver().url_patterns} == {
         "alive/", "auth/csrf/", "auth/login/", "auth/logout/", "auth/session/",
-        "api/v1/strategies/",
+        "api/v1/strategies/", "api/v1/",
     }
 
 

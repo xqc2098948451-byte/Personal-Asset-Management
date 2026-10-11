@@ -1,0 +1,126 @@
+"""Account confirmation behavior, not trades or market facts."""
+
+import pytest
+from tests.account_fixtures import accept, candidate, commit_body, post, preview, revise
+
+
+def test_empty_context_is_read_only_and_module_specific(strategy_browser):
+    from pam.core.transactions import read_generation
+    before = read_generation()
+    for module in ("equity", "gold"):
+        response = strategy_browser.get(f"/api/v1/manual-confirmations/context/?module={module}&period=2026-09")
+        assert response.status_code == 200
+        data = response.json()["data"]
+        assert data["holdings"] == [] and data["dca_plans"] == [] and data["last_confirmation"] is None
+    assert read_generation() == before
+
+
+def test_create_exact_facts_and_independent_module_dates(strategy_browser):
+    from pam.accounts.models import AccountConfirmation, HoldingRevision, DCAPlanRevision
+    from pam.core.models import CoreAudit
+    from pam.core.transactions import read_generation
+    first, binding = accept(strategy_browser, candidate())
+    assert binding["high_impact"] == [] and binding["challenge"] is None
+    assert first["published_generation"] == 1
+    revision = HoldingRevision.objects.get(pk=first["holdings"][0]["revision_id"])
+    assert revision.units_scaled == 12345678 and revision.total_cost_minor == 100025
+    assert DCAPlanRevision.objects.get().amount_minor == 5025
+    gold, _ = accept(strategy_browser, candidate("gold", code="SYNTH-G"), key="gold-create")
+    assert read_generation() == 2 and CoreAudit.objects.count() == 4
+    assert AccountConfirmation.objects.get(pk=first["id"]).confirmed_at.isoformat().replace("+00:00", "Z") == first["confirmed_at"]
+    assert gold["module"] == "gold" and gold["holdings"][0]["bucket"] is None
+    context = strategy_browser.get("/api/v1/manual-confirmations/context/?module=equity&period=2026-10").json()["data"]
+    assert context["last_confirmation"]["id"] == first["id"]
+    assert context["previous_period_facts"][0]["revision_id"] == str(revision.pk)
+    assert len(context["carry_forward_candidates"]) == 1
+
+
+def test_preview_does_not_persist_business_facts(strategy_browser):
+    from pam.accounts.models import AccountConfirmation, Holding, DCAPlan
+    from pam.core.transactions import read_generation
+    response = preview(strategy_browser, candidate())
+    assert response.status_code == 200
+    assert Holding.objects.count() == DCAPlan.objects.count() == AccountConfirmation.objects.count() == 0
+    assert read_generation() == 0
+
+
+def test_omitted_holding_remains_unchanged(strategy_browser):
+    from pam.accounts.models import HoldingRevision
+    first, _ = accept(strategy_browser, candidate(code="SYNTH-A", dca=False))
+    accept(strategy_browser, candidate(code="SYNTH-B", dca=False), key="second")
+    assert HoldingRevision.objects.filter(holding_id=first["holdings"][0]["holding_id"]).count() == 1
+    context = strategy_browser.get("/api/v1/manual-confirmations/context/?module=equity&period=2026-09").json()["data"]
+    assert len(context["holdings"]) == 2
+
+
+def test_explicit_carry_same_values_creates_new_confirmation_and_revisions(strategy_browser):
+    from pam.accounts.models import AccountConfirmation, HoldingRevision, DCAPlanRevision
+    from pam.core.transactions import read_generation
+    first, _ = accept(strategy_browser, candidate())
+    value, bases = revise(first)
+    value["changes"] = []
+    value["carry_forward"] = [{"holding_id": first["holdings"][0]["holding_id"],
+        "confirmation_id": first["id"], "include_dca": True}]
+    binding = preview(strategy_browser, value, bases).json()["data"]
+    assert AccountConfirmation.objects.count() == HoldingRevision.objects.count() == DCAPlanRevision.objects.count() == 1
+    assert read_generation() == 1
+    response = post(strategy_browser, "/api/v1/manual-confirmations/commit/", commit_body(binding), "carry")
+    assert response.status_code == 201, response.content
+    second = AccountConfirmation.objects.get(pk=response.json()["data"]["id"])
+    assert second.source_kind == "USER_CARRY_FORWARD_CONFIRMATION" and str(second.carry_from_id) == first["id"]
+    assert HoldingRevision.objects.count() == DCAPlanRevision.objects.count() == 2 and read_generation() == 2
+
+
+@pytest.mark.parametrize("bucket", ["sp500", "nasdaq100", "china_low_vol_dividend"])
+def test_each_equity_bucket_accepts_multiple_execution_products(strategy_browser, bucket):
+    accept(strategy_browser, candidate(bucket=bucket, dca=False, code="SYNTH-A"))
+    accept(strategy_browser, candidate(bucket=bucket, dca=False, code="SYNTH-C"), key="second-product")
+    from pam.accounts.models import Holding
+    assert Holding.objects.filter(bucket=bucket).count() == 2
+
+
+def test_carry_multiple_previous_confirmations_retains_each_source_via_protected_chain(strategy_browser):
+    from pam.accounts.models import HoldingRevision
+    one, _ = accept(strategy_browser, candidate(code="SYNTH-A"))
+    two, _ = accept(strategy_browser, candidate(code="SYNTH-B"), key="second")
+    value, one_base = revise(one)
+    _, two_base = revise(two)
+    value["changes"] = []
+    value["carry_forward"] = [{"holding_id": item["holdings"][0]["holding_id"],
+        "confirmation_id": item["id"], "include_dca": True} for item in (one, two)]
+    third, _ = accept(strategy_browser, value, one_base | two_base, key="carry-both")
+    assert third["source_kind"] == "USER_CARRY_FORWARD_CONFIRMATION" and third["carry_from"] is None
+    assert len(third["holdings"]) == len(third["dca_plans"]) == 2
+    sources = {str(r.previous_revision.confirmation_id) for r in HoldingRevision.objects.filter(confirmation_id=third["id"])}
+    assert sources == {one["id"], two["id"]}
+
+
+def test_gold_first_then_equity_keeps_all_gold_dates_and_revisions_unchanged(strategy_browser):
+    from pam.accounts.models import AccountConfirmation, HoldingRevision, DCAPlanRevision
+    gold, _ = accept(strategy_browser, candidate("gold", code="SYNTH-G"))
+    before = list(HoldingRevision.objects.filter(holding__module="gold").values())
+    dca_before = list(DCAPlanRevision.objects.filter(plan__holding__module="gold").values())
+    accept(strategy_browser, candidate(code="SYNTH-E"), key="equity")
+    assert list(HoldingRevision.objects.filter(holding__module="gold").values()) == before
+    assert list(DCAPlanRevision.objects.filter(plan__holding__module="gold").values()) == dca_before
+    assert AccountConfirmation.objects.filter(module="gold").count() == 1
+    record = AccountConfirmation.objects.get(pk=gold["id"])
+    assert record.as_of_date.isoformat() == "2026-09-30" and record.period == "2026-09"
+
+
+def test_dca_only_change_does_not_refresh_holding_revision(strategy_browser):
+    from pam.accounts.models import HoldingRevision, DCAPlanRevision
+    first, _ = accept(strategy_browser, candidate())
+    value, bases = revise(first, dca=True)
+    value["changes"] = []
+    second, _ = accept(strategy_browser, value, bases, key="dca-only")
+    assert second["holdings"] == [] and len(second["dca_plans"]) == 1
+    assert HoldingRevision.objects.count() == 1 and DCAPlanRevision.objects.count() == 2
+
+
+def test_period_as_of_and_server_confirmation_timestamp_are_independent(strategy_browser):
+    data = candidate()
+    data["as_of"] = "2026-10-01"
+    result, _ = accept(strategy_browser, data)
+    assert result["period"] == "2026-09" and result["as_of_date"] == "2026-10-01"
+    assert result["confirmed_at"].endswith("Z")

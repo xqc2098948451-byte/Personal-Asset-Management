@@ -1,0 +1,208 @@
+"""Six account tables. Accepted revisions inherit WU-003 audit/immutability contracts."""
+
+from uuid import uuid4
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from pam.core.models import AcceptedRevision, BusinessDateField, ImmutableModel, UTCDateTimeField
+from pam.core.references import EntityRef, require_uuid
+from pam.core.values import INT64_MAX, utc_now
+from .funds import ATTRIBUTIONS, BUCKETS, CADENCES, CODE, FLAGS, HASH, KEY, MODULES
+
+
+def choices(values):
+    return [(value, value) for value in values]
+
+
+def bounds(field):
+    return models.Q(**{field + "__gte": 0, field + "__lte": INT64_MAX})
+
+
+class ExactRevision(AcceptedRevision):
+    exact_fields = ()
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        # Django IntegerField.full_clean() would coerce a float to int before clean().
+        for field in self.exact_fields:
+            value = getattr(self, field)
+            if value is not None and (type(value) is not int or not 0 <= value <= INT64_MAX):
+                raise ValidationError("Exact nonnegative scaled integer required; floats prohibited.")
+        return super().save(*args, **kwargs)
+
+
+class FundInstrument(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    fund_code = models.CharField(max_length=32, unique=True)
+    created_at = UTCDateTimeField(default=utc_now, editable=False)
+
+    def clean(self):
+        super().clean()
+        if not CODE.fullmatch(self.fund_code):
+            raise ValidationError("Invalid account fund identity.")
+        require_uuid(self.id)
+
+
+class Holding(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    fund = models.ForeignKey(FundInstrument, on_delete=models.PROTECT)
+    module = models.CharField(max_length=6, choices=choices(MODULES))
+    bucket = models.CharField(max_length=32, null=True, blank=True, choices=choices(BUCKETS))
+    created_at = UTCDateTimeField(default=utc_now, editable=False)
+    archived_at = UTCDateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("owner", "fund", "module"), name="accounts_unique_holding"),
+            models.CheckConstraint(condition=(models.Q(module="equity", bucket__in=BUCKETS) & models.Q(bucket__isnull=False)
+                | models.Q(module="gold", bucket__isnull=True)), name="accounts_holding_classification"),
+        ]
+
+    @property
+    def reference(self):
+        return EntityRef("holding", self.id)
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        from pam.core.errors import ImmutableRecord
+        raise ImmutableRecord()
+
+
+class AccountConfirmation(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    module = models.CharField(max_length=6, choices=choices(MODULES))
+    period = models.CharField(max_length=7)
+    as_of_date = BusinessDateField()
+    confirmed_at = UTCDateTimeField(default=utc_now, editable=False)
+    source_kind = models.CharField(max_length=32, choices=choices(("USER_MANUAL", "USER_CARRY_FORWARD_CONFIRMATION")))
+    carry_from = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True)
+    schema_version = models.PositiveSmallIntegerField(default=1)
+    content_hash = models.CharField(max_length=64)
+    preview_id = models.UUIDField(unique=True)
+    idempotency_key = models.CharField(max_length=128)
+    request_hash = models.CharField(max_length=64)
+    published_generation = models.BigIntegerField()
+    purpose = models.CharField(max_length=24, choices=choices(("MANUAL_CONFIRMATION_V1", "HOLDING_ARCHIVE_V1")))
+
+    class Meta:
+        ordering = ("-published_generation",)
+        constraints = [
+            models.UniqueConstraint(fields=("owner", "idempotency_key"), name="accounts_confirmation_key"),
+            models.CheckConstraint(condition=models.Q(module__in=MODULES), name="accounts_confirmation_module"),
+            models.CheckConstraint(condition=models.Q(schema_version=1), name="accounts_confirmation_v1"),
+            models.CheckConstraint(condition=bounds("published_generation"), name="accounts_confirmation_generation"),
+            models.CheckConstraint(condition=(models.Q(source_kind="USER_MANUAL", carry_from__isnull=True)
+                | models.Q(source_kind="USER_CARRY_FORWARD_CONFIRMATION")), name="accounts_confirmation_source"),
+            models.CheckConstraint(condition=models.Q(purpose__in=("MANUAL_CONFIRMATION_V1", "HOLDING_ARCHIVE_V1")), name="accounts_confirmation_purpose"),
+        ]
+        indexes = [models.Index(fields=("owner", "module", "period"), name="accounts_confirmation_period")]
+
+    @property
+    def reference(self):
+        return EntityRef("account_confirmation", self.id, self.schema_version)
+
+    def clean(self):
+        super().clean()
+        from .funds import module_period
+        from .errors import ConfirmationError
+        try:
+            require_uuid(self.id)
+            require_uuid(self.preview_id)
+            module_period(self.module, self.period)
+            if not HASH.fullmatch(self.content_hash) or not HASH.fullmatch(self.request_hash) or not KEY.fullmatch(self.idempotency_key):
+                raise ValueError()
+            if self.carry_from_id:
+                previous = self.carry_from
+                if (previous.owner_id, previous.module) != (self.owner_id, self.module) or previous.period >= self.period:
+                    raise ValueError()
+        except (ValueError, TypeError, ConfirmationError) as exc:
+            raise ValidationError("Invalid confirmation binding.") from exc
+
+
+class HoldingRevision(ExactRevision):
+    reference_type = "holding_revision"
+    entity_fk = "holding"
+    exact_fields = ("units_scaled", "total_cost_minor", "pending_amount_minor", "pending_units_scaled")
+    holding = models.ForeignKey(Holding, on_delete=models.PROTECT, related_name="revisions")
+    confirmation = models.ForeignKey(AccountConfirmation, on_delete=models.PROTECT, related_name="holding_revisions")
+    units_scaled = models.BigIntegerField()
+    total_cost_minor = models.BigIntegerField()
+    pending_kind = models.CharField(max_length=6, choices=choices(("NONE", "AMOUNT", "UNITS")))
+    pending_amount_minor = models.BigIntegerField(null=True, blank=True)
+    pending_units_scaled = models.BigIntegerField(null=True, blank=True)
+    included_in_total_cost = models.CharField(max_length=7, null=True, blank=True, choices=choices(FLAGS))
+    included_in_cash = models.CharField(max_length=7, null=True, blank=True, choices=choices(FLAGS))
+    attribution = models.CharField(max_length=8, null=True, blank=True, choices=choices(ATTRIBUTIONS))
+    conflict_status = models.CharField(max_length=8, choices=choices(("CLEAR", "CONFLICT")))
+    operation = models.CharField(max_length=7, choices=choices(("CREATE", "REVISE", "ARCHIVE")))
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("holding",), condition=models.Q(previous_revision__isnull=True), name="accounts_holding_root"),
+            models.UniqueConstraint(fields=("previous_revision",), condition=models.Q(previous_revision__isnull=False), name="accounts_holding_linear"),
+            models.CheckConstraint(condition=bounds("units_scaled") & bounds("total_cost_minor"), name="accounts_holding_values"),
+            models.CheckConstraint(condition=models.Q(logical_entity_type="holding"), name="accounts_holding_ref_type"),
+            models.CheckConstraint(condition=(models.Q(pending_kind="NONE", pending_amount_minor__isnull=True, pending_units_scaled__isnull=True,
+                included_in_total_cost__isnull=True, included_in_cash__isnull=True, attribution__isnull=True, conflict_status="CLEAR")
+                | ((models.Q(pending_kind="AMOUNT", pending_units_scaled__isnull=True, pending_amount_minor__isnull=False) & bounds("pending_amount_minor")
+                   | models.Q(pending_kind="UNITS", pending_amount_minor__isnull=True, pending_units_scaled__isnull=False) & bounds("pending_units_scaled"))
+                   & models.Q(included_in_total_cost__in=FLAGS, included_in_cash__in=FLAGS, attribution__in=ATTRIBUTIONS,
+                       included_in_total_cost__isnull=False, included_in_cash__isnull=False, attribution__isnull=False,
+                       conflict_status__in=("CLEAR", "CONFLICT")))), name="accounts_pending_shape"),
+            models.CheckConstraint(condition=(models.Q(operation="CREATE", previous_revision__isnull=True)
+                | models.Q(operation__in=("REVISE", "ARCHIVE"), previous_revision__isnull=False)), name="accounts_holding_operation"),
+        ]
+
+    def clean(self):
+        super().clean()
+        from .confirmation import holding_fact
+        from .funds import conflict_status
+        if (self.confirmation.owner_id, self.confirmation.module) != (self.holding.owner_id, self.holding.module) or self.as_of_date != self.confirmation.as_of_date:
+            raise ValidationError("Confirmation and holding must agree.")
+        if self.conflict_status != conflict_status(holding_fact(self)["in_transit"]):
+            raise ValidationError("Uncertain pending attribution must remain conflict.")
+
+
+class DCAPlan(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    holding = models.OneToOneField(Holding, on_delete=models.PROTECT, related_name="dca_plan")
+    created_at = UTCDateTimeField(default=utc_now, editable=False)
+
+    @property
+    def reference(self):
+        return EntityRef("dca_plan", self.id)
+
+
+class DCAPlanRevision(ExactRevision):
+    reference_type = "dca_plan_revision"
+    entity_fk = "plan"
+    exact_fields = ("amount_minor",)
+    plan = models.ForeignKey(DCAPlan, on_delete=models.PROTECT, related_name="revisions")
+    confirmation = models.ForeignKey(AccountConfirmation, on_delete=models.PROTECT, related_name="dca_revisions")
+    amount_minor = models.BigIntegerField()
+    frequency_kind = models.CharField(max_length=7, choices=choices(CADENCES))
+    frequency_schema_version = models.PositiveSmallIntegerField(default=1)
+    active = models.BooleanField()
+    effective_date = BusinessDateField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("plan",), condition=models.Q(previous_revision__isnull=True), name="accounts_dca_root"),
+            models.UniqueConstraint(fields=("previous_revision",), condition=models.Q(previous_revision__isnull=False), name="accounts_dca_linear"),
+            models.CheckConstraint(condition=bounds("amount_minor"), name="accounts_dca_amount"),
+            models.CheckConstraint(condition=models.Q(frequency_kind__in=CADENCES, frequency_schema_version=1), name="accounts_dca_frequency"),
+            models.CheckConstraint(condition=models.Q(logical_entity_type="dca_plan"), name="accounts_dca_ref_type"),
+        ]
+
+    def clean(self):
+        super().clean()
+        holding = self.plan.holding
+        if (self.confirmation.owner_id, self.confirmation.module) != (holding.owner_id, holding.module) or self.as_of_date != self.confirmation.as_of_date:
+            raise ValidationError("Confirmation and DCA identity must agree.")

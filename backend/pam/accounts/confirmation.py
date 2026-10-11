@@ -1,0 +1,321 @@
+"""Shared manual domain protocol, scoped to equity/gold account facts in WU-005."""
+
+from dataclasses import dataclass
+from datetime import date
+import hmac
+from uuid import UUID, uuid4
+
+from django.db import transaction
+from pam.authentication.owner import is_owner
+from pam.core.audit import record_audit
+from pam.core.references import EntityRef
+from pam.core.transactions import bump_generation, read_generation, run_short_write
+from pam.core.values import utc_now, utc_text
+from . import challenge
+from .errors import ConfirmationError
+from .funds import (HASH, KEY, MONEY, UNITS, conflict_status, digest, encoded, module_period,
+                    normalize_bases, normalize_candidate, scaled, uuid_text)
+from .models import AccountConfirmation, DCAPlan, DCAPlanRevision, FundInstrument, Holding, HoldingRevision
+
+MANUAL = "MANUAL_CONFIRMATION_V1"
+ARCHIVE = "HOLDING_ARCHIVE_V1"
+
+
+@dataclass(frozen=True)
+class CommitResult:
+    confirmation: AccountConfirmation
+    replayed: bool
+
+
+def current_revision(identity, model, field):
+    # Immutable unique root/successor constraints ensure a single leaf.
+    chain = model.objects.filter(**{field: identity})
+    return chain.exclude(pk__in=chain.exclude(previous_revision__isnull=True).values("previous_revision_id")).first()
+
+
+def holding_fact(revision):
+    pending = {"kind": revision.pending_kind}
+    if revision.pending_kind != "NONE":
+        pending.update(value=encoded(revision.pending_amount_minor, MONEY) if revision.pending_kind == "AMOUNT" else encoded(revision.pending_units_scaled, UNITS),
+            included_in_total_cost=revision.included_in_total_cost, included_in_cash=revision.included_in_cash,
+            attribution=revision.attribution)
+    return {"units": encoded(revision.units_scaled, UNITS), "total_cost": encoded(revision.total_cost_minor, MONEY),
+            "in_transit": pending, "conflict_status": revision.conflict_status}
+
+
+def dca_fact(revision):
+    return {"amount": encoded(revision.amount_minor, MONEY),
+        "frequency": {"schema_version": revision.frequency_schema_version, "kind": revision.frequency_kind},
+        "active": revision.active, "effective_date": revision.effective_date.isoformat()}
+
+
+def serialize_holding(revision):
+    holding = revision.holding
+    return {"holding_id": str(holding.pk), "revision_id": str(revision.pk),
+        "previous_revision": str(revision.previous_revision_id) if revision.previous_revision_id else None,
+        "fund_id": str(holding.fund_id), "fund_code": holding.fund.fund_code, "module": holding.module,
+        "bucket": holding.bucket, "archived": revision.operation == "ARCHIVE",
+        "archived_at": utc_text(revision.created_at) if revision.operation == "ARCHIVE" else None,
+        "operation": revision.operation, "confirmation_id": str(revision.confirmation_id),
+        "as_of_date": revision.as_of_date.isoformat(), "created_at": utc_text(revision.created_at), **holding_fact(revision)}
+
+
+def serialize_dca(revision):
+    return {"plan_id": str(revision.plan_id), "holding_id": str(revision.plan.holding_id),
+        "revision_id": str(revision.pk), "previous_revision": str(revision.previous_revision_id) if revision.previous_revision_id else None,
+        "confirmation_id": str(revision.confirmation_id), "as_of_date": revision.as_of_date.isoformat(),
+        "created_at": utc_text(revision.created_at), **dca_fact(revision)}
+
+
+def serialize_confirmation(record, *, facts=True):
+    result = {"id": str(record.pk), "module": record.module, "period": record.period,
+        "as_of_date": record.as_of_date.isoformat(), "confirmed_at": utc_text(record.confirmed_at),
+        "source_kind": record.source_kind, "carry_from": str(record.carry_from_id) if record.carry_from_id else None,
+        "schema_version": record.schema_version, "content_hash": record.content_hash,
+        "preview_id": str(record.preview_id), "purpose": record.purpose,
+        "published_generation": record.published_generation}
+    if facts:
+        result.update(holdings=[serialize_holding(r) for r in record.holding_revisions.select_related("holding__fund").order_by("holding_id")],
+            dca_plans=[serialize_dca(r) for r in record.dca_revisions.select_related("plan").order_by("plan__holding_id")])
+    return result
+
+
+def context(*, module, period, actor):
+    module_period(module, period)
+    if not is_owner(actor):
+        raise ConfirmationError("OWNER_REQUIRED", 403)
+    with transaction.atomic():
+        identities = Holding.objects.filter(owner=actor, module=module).select_related("fund").order_by("id")
+        holdings, plans, bases, candidates, historical = [], [], {}, [], []
+        start = date.fromisoformat(period + "-01")
+        previous_period = f"{start.year - 1:04d}-12" if start.month == 1 else f"{start.year:04d}-{start.month - 1:02d}"
+        for holding in identities:
+            revision = current_revision(holding, HoldingRevision, "holding")
+            plan = DCAPlan.objects.filter(holding=holding).first()
+            dca = current_revision(plan, DCAPlanRevision, "plan") if plan else None
+            if revision:
+                holdings.append(serialize_holding(revision))
+                bases[str(holding.pk)] = {"holding_revision": str(revision.pk), "dca_revision": str(dca.pk) if dca else None}
+                if holding.archived_at is None and revision.confirmation.period < period:
+                    candidates.append({"holding_id": str(holding.pk), "confirmation_id": str(revision.confirmation_id),
+                        "include_dca_available": dca is not None and dca.confirmation.period < period,
+                        "draft_only": True})
+            if dca:
+                plans.append(serialize_dca(dca))
+            old = holding.revisions.filter(confirmation__period=previous_period).order_by("-confirmation__published_generation").first()
+            if old:
+                historical.append(serialize_holding(old))
+        last = AccountConfirmation.objects.filter(owner=actor, module=module).first()
+        return {"schema_version": 1, "module": module, "period": period, "holdings": holdings, "dca_plans": plans,
+            "base_revisions": bases, "last_confirmation": serialize_confirmation(last, facts=False) if last else None,
+            "previous_period": previous_period, "previous_period_facts": historical,
+            "carry_forward_candidates": candidates, "data_generation": read_generation()}
+
+
+def _holding(identity, actor, module):
+    try:
+        return Holding.objects.select_related("fund").get(pk=identity, owner=actor, module=module)
+    except Holding.DoesNotExist:
+        raise ConfirmationError("NOT_FOUND", 404) from None
+
+
+def resolve(candidate, bases, actor, *, check_current):
+    """Resolve explicit operations against immutable base facts; omissions are UNCHANGED."""
+    creates = {c["holding_id"]: c for c in candidate["changes"] if c["operation"] == "CREATE"}
+    ids = {c["holding_id"] for collection in ("changes", "carry_forward", "dca_changes") for c in candidate[collection]}
+    if set(bases) != ids - set(creates):
+        raise ConfirmationError("INVALID_BASE_REVISIONS")
+    old_holdings, old_plans, identities = {}, {}, {}
+    for identity in sorted(ids):
+        if identity in creates:
+            if check_current and Holding.objects.filter(pk=identity).exists():
+                raise ConfirmationError("STALE_REVISION", 409)
+            old_holdings[identity] = old_plans[identity] = None
+            identities[identity] = None
+            continue
+        holding = _holding(identity, actor, candidate["module"])
+        identities[identity] = holding
+        try:
+            old = holding.revisions.get(pk=bases[identity]["holding_revision"])
+            dca = DCAPlanRevision.objects.select_related("plan").get(pk=bases[identity]["dca_revision"], plan__holding=holding) if bases[identity]["dca_revision"] else None
+        except (HoldingRevision.DoesNotExist, DCAPlanRevision.DoesNotExist):
+            raise ConfirmationError("STALE_REVISION", 409) from None
+        if check_current:
+            if holding.archived_at is not None:
+                raise ConfirmationError("HOLDING_ARCHIVED", 409)
+            current = current_revision(holding, HoldingRevision, "holding")
+            plan = DCAPlan.objects.filter(holding=holding).first()
+            current_dca = current_revision(plan, DCAPlanRevision, "plan") if plan else None
+            if current is None or current.pk != old.pk or (str(current_dca.pk) if current_dca else None) != bases[identity]["dca_revision"]:
+                raise ConfirmationError("STALE_REVISION", 409)
+        old_holdings[identity], old_plans[identity] = old, dca
+    changes, dca_changes, high, carry_sources = [], [], [], set()
+    for change in candidate["changes"]:
+        identity = change["holding_id"]
+        old = old_holdings[identity]
+        operation = change["operation"]
+        if operation == "CREATE":
+            if check_current and Holding.objects.filter(owner=actor, module=candidate["module"], fund__fund_code=change["fund_code"]).exists():
+                raise ConfirmationError("HOLDING_IDENTITY_CONFLICT", 409)
+        new = holding_fact(old) if operation == "ARCHIVE" else {key: change[key] for key in ("units", "total_cost", "in_transit")}
+        new = {**new, "conflict_status": conflict_status(new["in_transit"])}
+        classification = {"fund_code": change["fund_code"] if operation == "CREATE" else identities[identity].fund.fund_code,
+            "module": candidate["module"], "bucket": change["bucket"] if operation == "CREATE" else identities[identity].bucket}
+        changes.append({"holding_id": identity, "operation": operation,
+            "old_revision": str(old.pk) if old else None,
+            "old": {**holding_fact(old), **classification, "archived": False} if old else None,
+            "new": {**new, **classification, "archived": operation == "ARCHIVE"}})
+        if operation == "ARCHIVE":
+            high.append({"holding_id": identity, "reason": "ARCHIVE"})
+            if old_plans[identity]:
+                old_dca = dca_fact(old_plans[identity])
+                dca_changes.append({"holding_id": identity, "operation": "REVISE", "old": old_dca, "new": {**old_dca, "active": False}})
+        elif scaled(new["units"], UNITS) == 0:
+            high.append({"holding_id": identity, "reason": "UNITS_ZERO"})
+        if old and new["total_cost"] != holding_fact(old)["total_cost"]:
+            high.append({"holding_id": identity, "reason": "TOTAL_COST_CHANGE_REVIEW_REQUIRED"})
+    for selection in candidate["carry_forward"]:
+        identity = selection["holding_id"]
+        old = old_holdings[identity]
+        source = old.confirmation
+        if str(source.pk) != selection["confirmation_id"] or source.period >= candidate["period"]:
+            raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
+        carry_sources.add(source.pk)
+        fact = holding_fact(old)
+        classification = {"fund_code": identities[identity].fund.fund_code, "module": candidate["module"],
+            "bucket": identities[identity].bucket, "archived": False}
+        changes.append({"holding_id": identity, "operation": "REVISE", "old_revision": str(old.pk),
+            "old": {**fact, **classification}, "new": {**fact, **classification}, "carry_forward": True})
+        if old.units_scaled == 0:
+            high.append({"holding_id": identity, "reason": "UNITS_ZERO"})
+        if selection["include_dca"]:
+            dca = old_plans[identity]
+            if dca is None or dca.confirmation.period >= candidate["period"]:
+                raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
+            carry_sources.add(dca.confirmation_id)
+            fact = dca_fact(dca)
+            dca_changes.append({"holding_id": identity, "operation": "REVISE", "old": fact, "new": fact, "carry_forward": True})
+    for change in candidate["dca_changes"]:
+        identity = change["holding_id"]
+        old = old_plans[identity]
+        if (change["operation"] == "CREATE") != (old is None):
+            raise ConfirmationError("STALE_REVISION", 409)
+        new = {key: change[key] for key in ("amount", "frequency", "active", "effective_date")}
+        dca_changes.append({"holding_id": identity, "operation": change["operation"], "old": dca_fact(old) if old else None, "new": new})
+    summary = {"holdings": sorted(changes, key=lambda c: c["holding_id"]), "dca_plans": sorted(dca_changes, key=lambda c: c["holding_id"])}
+    return summary, high, next(iter(carry_sources)) if len(carry_sources) == 1 else None, identities, old_holdings, old_plans
+
+
+def _binding(candidate, bases, generation, preview_id, content_hash, high, actor, session_key, purpose):
+    return {"purpose": purpose, "preview_id": preview_id, "module": candidate["module"], "period": candidate["period"],
+        "as_of": candidate["as_of"], "schema_version": 1, "content_hash": content_hash,
+        "base_revisions_hash": digest(bases), "base_generation": generation, "high_impact_hash": digest(high),
+        **challenge.identity(actor, session_key)}
+
+
+def preview(*, candidate, base_revisions, base_generation, actor, session_key, purpose=MANUAL):
+    normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
+    bases = normalize_bases(base_revisions, base_generation)
+    with transaction.atomic():
+        summary, high, _, _, _, _ = resolve(normalized, bases, actor, check_current=True)
+        if read_generation() != base_generation:
+            from pam.core.errors import StaleGeneration
+            raise StaleGeneration()
+    preview_id, content_hash = str(uuid4()), digest(normalized)
+    binding = _binding(normalized, bases, base_generation, preview_id, content_hash, high, actor, session_key, purpose)
+    binding["expires_at"] = int(challenge.utc_now().timestamp()) + challenge.PREVIEW_SECONDS
+    return {"candidate": normalized, "base_revisions": bases, "base_generation": base_generation,
+        "preview_id": preview_id, "content_hash": content_hash, "change_summary": summary,
+        "high_impact": high, "expires_at": binding["expires_at"],
+        "preview_binding": challenge.token(binding, "account-preview-v1"),
+        "challenge": challenge.token(binding, "account-high-impact-v1") if high else None}
+
+
+def _write_holding(identity, old, fact, confirmation, operation):
+    pending = fact["in_transit"]
+    values = {"pending_kind": pending["kind"], "pending_amount_minor": None, "pending_units_scaled": None,
+        "included_in_total_cost": None, "included_in_cash": None, "attribution": None}
+    if pending["kind"] != "NONE":
+        values.update({key: pending[key] for key in ("included_in_total_cost", "included_in_cash", "attribution")})
+        field = "pending_amount_minor" if pending["kind"] == "AMOUNT" else "pending_units_scaled"
+        values[field] = scaled(pending["value"], MONEY if pending["kind"] == "AMOUNT" else UNITS)
+    return HoldingRevision.objects.create(holding=identity, logical_entity_type="holding", logical_entity_id=identity.pk,
+        previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
+        source_timezone="Asia/Shanghai", units_scaled=scaled(fact["units"], UNITS), total_cost_minor=scaled(fact["total_cost"], MONEY),
+        conflict_status=fact["conflict_status"], operation=operation, **values)
+
+
+def _write_dca(plan, old, fact, confirmation):
+    return DCAPlanRevision.objects.create(plan=plan, logical_entity_type="dca_plan", logical_entity_id=plan.pk,
+        previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
+        source_timezone="Asia/Shanghai", amount_minor=scaled(fact["amount"], MONEY), frequency_kind=fact["frequency"]["kind"],
+        frequency_schema_version=1, active=fact["active"], effective_date=date.fromisoformat(fact["effective_date"]))
+
+
+def commit(*, candidate, base_revisions, base_generation, preview_id, content_hash, preview_binding,
+           challenge: str | None, idempotency_key, actor, session_key, purpose=MANUAL):
+    normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
+    bases = normalize_bases(base_revisions, base_generation)
+    uuid_text(preview_id)
+    if not isinstance(idempotency_key, str) or not KEY.fullmatch(idempotency_key):
+        raise ConfirmationError("INVALID_IDEMPOTENCY_KEY")
+    computed = digest(normalized)
+    if not isinstance(content_hash, str) or not HASH.fullmatch(content_hash) or not hmac.compare_digest(computed, content_hash):
+        raise ConfirmationError("CONTENT_HASH_MISMATCH", 409)
+    summary, high, carry_from, _, _, _ = resolve(normalized, bases, actor, check_current=False)
+    binding = _binding(normalized, bases, base_generation, preview_id, computed, high, actor, session_key, purpose)
+    from . import challenge as security
+    verified = security.verify(preview_binding, binding, "account-preview-v1")
+    if high:
+        if challenge is None:
+            raise ConfirmationError("CHALLENGE_REQUIRED", 409)
+        if security.verify(challenge, binding, "account-high-impact-v1") != verified:
+            raise ConfirmationError("INVALID_CHALLENGE", 409)
+    elif challenge is not None:
+        raise ConfirmationError("INVALID_CHALLENGE", 409)
+    request_hash = digest({"preview_id": preview_id, "content_hash": computed, "base_revisions": bases,
+        "base_generation": base_generation, "owner": actor.pk, "purpose": purpose})
+
+    def mutate():
+        replay = AccountConfirmation.objects.filter(owner=actor, idempotency_key=idempotency_key).first()
+        if replay:
+            if replay.request_hash != request_hash:
+                raise ConfirmationError("IDEMPOTENCY_CONFLICT", 409)
+            return CommitResult(replay, True)
+        if AccountConfirmation.objects.filter(preview_id=preview_id).exists():
+            raise ConfirmationError("PREVIEW_CONSUMED", 409)
+        # Recheck expiry after waiting for the SQLite writer lock; no silent refresh.
+        security.verify(preview_binding, binding, "account-preview-v1")
+        summary, _, carry_from, identities, old_holdings, old_plans = resolve(normalized, bases, actor, check_current=True)
+        generation = bump_generation(base_generation)
+        confirmation = AccountConfirmation.objects.create(owner=actor, module=normalized["module"], period=normalized["period"],
+            as_of_date=date.fromisoformat(normalized["as_of"]), confirmed_at=utc_now(),
+            source_kind="USER_CARRY_FORWARD_CONFIRMATION" if normalized["carry_forward"] else "USER_MANUAL", carry_from_id=carry_from,
+            content_hash=computed, preview_id=preview_id, idempotency_key=idempotency_key, request_hash=request_hash,
+            published_generation=generation, purpose=purpose)
+        new_facts = []
+        for change in summary["holdings"]:
+            identity = change["holding_id"]
+            holding = identities[identity]
+            if change["operation"] == "CREATE":
+                source = next(item for item in normalized["changes"] if item["holding_id"] == identity)
+                fund, _ = FundInstrument.objects.get_or_create(fund_code=source["fund_code"])
+                holding = Holding.objects.create(id=identity, owner=actor, fund=fund, module=normalized["module"], bucket=source["bucket"])
+                identities[identity] = holding
+            revision = _write_holding(holding, old_holdings[identity], change["new"], confirmation, change["operation"])
+            new_facts.append((holding.reference, old_holdings[identity], revision, change["operation"]))
+        for change in summary["dca_plans"]:
+            identity = change["holding_id"]
+            old = old_plans[identity]
+            plan = old.plan if old else DCAPlan.objects.create(holding=identities[identity])
+            revision = _write_dca(plan, old, change["new"], confirmation)
+            new_facts.append((plan.reference, old, revision, change["operation"]))
+        for reference, old, new, operation in new_facts:
+            record_audit(reference, actor, old, new, operation, confirmation=confirmation.reference,
+                challenge=EntityRef("confirmation_challenge", UUID(preview_id)) if high else None, timestamp=confirmation.confirmed_at)
+        for change in summary["holdings"]:
+            if change["operation"] == "ARCHIVE":
+                Holding.objects.filter(pk=change["holding_id"], archived_at__isnull=True).update(archived_at=confirmation.confirmed_at)
+        return CommitResult(confirmation, False)
+
+    return run_short_write(mutate, idempotent=True, max_attempts=3)

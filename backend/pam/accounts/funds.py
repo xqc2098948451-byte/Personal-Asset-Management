@@ -1,0 +1,197 @@
+"""Closed v1 account schema. Public metadata and executable schedules are absent."""
+
+from datetime import date
+from decimal import DecimalException
+import hashlib
+import json
+import re
+from uuid import UUID
+
+from pam.core.references import require_uuid
+from pam.core.values import DecimalValue, ScaledInteger, ValueUnit, INT64_MAX
+from .errors import ConfirmationError
+
+UNITS = ValueUnit("fund_units", 6)
+MONEY = ValueUnit.currency("CNY", minor_unit_scale=2)
+MODULES = ("equity", "gold")
+BUCKETS = ("sp500", "nasdaq100", "china_low_vol_dividend")
+CADENCES = ("DAILY", "WEEKLY", "MONTHLY")
+FLAGS = ("YES", "NO", "UNKNOWN")
+ATTRIBUTIONS = ("HOLDING", "CASH", "UNKNOWN", "CONFLICT")
+CODE = re.compile(r"[A-Z0-9][A-Z0-9._-]{0,31}\Z")
+KEY = re.compile(r"[A-Za-z0-9._:-]{1,128}\Z")
+HASH = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+
+
+def digest(value):
+    return hashlib.sha256(canonical(value).encode("ascii")).hexdigest()
+
+
+def exact_keys(value, keys):
+    if not isinstance(value, dict) or set(value) != set(keys):
+        raise ConfirmationError()
+
+
+def uuid_text(value):
+    try:
+        parsed = UUID(value) if isinstance(value, str) else None
+        require_uuid(parsed)
+        if str(parsed) != value:
+            raise ValueError()
+        return value
+    except (ValueError, TypeError, AttributeError):
+        raise ConfirmationError() from None
+
+
+def business_date(value):
+    try:
+        if not isinstance(value, str) or len(value) != 10:
+            raise ValueError()
+        result = date.fromisoformat(value)
+        if result.isoformat() != value:
+            raise ValueError()
+        return value
+    except ValueError:
+        raise ConfirmationError() from None
+
+
+def module_period(module, period):
+    if module not in MODULES or not isinstance(period, str) or not re.fullmatch(r"[0-9]{4}-(?:0[1-9]|1[0-2])", period):
+        raise ConfirmationError()
+    business_date(period + "-01")
+    return module, period
+
+
+def number(value, unit):
+    exact_keys(value, ("value", "unit", "scale"))
+    if value["unit"] != (unit.currency_code or unit.kind) or type(value["scale"]) is not int or value["scale"] != unit.scale:
+        raise ConfirmationError()
+    try:
+        parsed = DecimalValue(value["value"], unit)
+        if parsed.value < 0:
+            raise ValueError()
+        return {"value": parsed.canonical, "unit": value["unit"], "scale": unit.scale}
+    except (ValueError, TypeError, DecimalException):
+        raise ConfirmationError("INVALID_EXACT_VALUE") from None
+
+
+def scaled(value, unit):
+    return DecimalValue(value["value"], unit).to_scaled().integer
+
+
+def encoded(integer, unit):
+    return {"value": ScaledInteger(integer, unit).to_decimal().canonical,
+            "unit": unit.currency_code or unit.kind, "scale": unit.scale}
+
+
+def pending(value):
+    if not isinstance(value, dict):
+        raise ConfirmationError()
+    if value.get("kind") == "NONE":
+        exact_keys(value, ("kind",))
+        return {"kind": "NONE"}
+    exact_keys(value, ("kind", "value", "included_in_total_cost", "included_in_cash", "attribution"))
+    if value["kind"] not in ("AMOUNT", "UNITS") or value["included_in_total_cost"] not in FLAGS or value["included_in_cash"] not in FLAGS or value["attribution"] not in ATTRIBUTIONS:
+        raise ConfirmationError()
+    return {**value, "value": number(value["value"], MONEY if value["kind"] == "AMOUNT" else UNITS)}
+
+
+def conflict_status(value):
+    if value["kind"] == "NONE":
+        return "CLEAR"
+    uncertain = (value["attribution"] in ("UNKNOWN", "CONFLICT")
+        or "UNKNOWN" in (value["included_in_total_cost"], value["included_in_cash"])
+        or value["included_in_total_cost"] == value["included_in_cash"] == "YES"
+        or value["attribution"] == "HOLDING" and value["included_in_cash"] == "YES"
+        or value["attribution"] == "CASH" and value["included_in_total_cost"] == "YES")
+    return "CONFLICT" if uncertain else "CLEAR"
+
+
+def normalize_candidate(value, *, archive=False):
+    exact_keys(value, ("schema_version", "module", "period", "as_of", "changes", "carry_forward", "dca_changes"))
+    if type(value["schema_version"]) is not int or value["schema_version"] != 1:
+        raise ConfirmationError()
+    module_period(value["module"], value["period"])
+    business_date(value["as_of"])
+    result = {**value, "changes": [], "carry_forward": [], "dca_changes": []}
+    for collection in ("changes", "carry_forward", "dca_changes"):
+        if not isinstance(value[collection], list) or len(value[collection]) > 100:
+            raise ConfirmationError()
+    holdings, plans, new_funds = set(), set(), set()
+    for change in value["changes"]:
+        if not isinstance(change, dict):
+            raise ConfirmationError()
+        operation = change.get("operation")
+        if archive:
+            exact_keys(change, ("operation", "holding_id"))
+            if operation != "ARCHIVE":
+                raise ConfirmationError()
+            normalized = dict(change)
+        else:
+            keys = {"operation", "holding_id", "units", "total_cost", "in_transit"}
+            if operation == "CREATE":
+                keys |= {"fund_code", "bucket"}
+            elif operation != "REVISE":
+                raise ConfirmationError()
+            exact_keys(change, keys)
+            normalized = {**change, "units": number(change["units"], UNITS), "total_cost": number(change["total_cost"], MONEY),
+                "in_transit": pending(change["in_transit"])}
+            if operation == "CREATE":
+                if not isinstance(change["fund_code"], str) or not CODE.fullmatch(change["fund_code"]):
+                    raise ConfirmationError("INVALID_FUND_IDENTITY")
+                if change["fund_code"] in new_funds:
+                    raise ConfirmationError("HOLDING_IDENTITY_CONFLICT", 409)
+                new_funds.add(change["fund_code"])
+                if (value["module"] == "equity" and change["bucket"] not in BUCKETS
+                        or value["module"] == "gold" and change["bucket"] is not None):
+                    raise ConfirmationError("INVALID_CLASSIFICATION")
+        identity = uuid_text(change["holding_id"])
+        if identity in holdings:
+            raise ConfirmationError()
+        holdings.add(identity)
+        result["changes"].append(normalized)
+    for selection in value["carry_forward"]:
+        exact_keys(selection, ("holding_id", "confirmation_id", "include_dca"))
+        identity = uuid_text(selection["holding_id"])
+        uuid_text(selection["confirmation_id"])
+        if identity in holdings or type(selection["include_dca"]) is not bool or archive:
+            raise ConfirmationError()
+        holdings.add(identity)
+        result["carry_forward"].append(dict(selection))
+        if selection["include_dca"]:
+            plans.add(identity)
+    for change in value["dca_changes"]:
+        exact_keys(change, ("operation", "holding_id", "amount", "frequency", "active", "effective_date"))
+        identity = uuid_text(change["holding_id"])
+        exact_keys(change["frequency"], ("schema_version", "kind"))
+        if change["operation"] not in ("CREATE", "REVISE") or identity in plans or archive or type(change["active"]) is not bool:
+            raise ConfirmationError()
+        frequency = change["frequency"]
+        if type(frequency["schema_version"]) is not int or frequency["schema_version"] != 1 or frequency["kind"] not in CADENCES:
+            raise ConfirmationError("INVALID_DCA_FREQUENCY")
+        business_date(change["effective_date"])
+        plans.add(identity)
+        result["dca_changes"].append({**change, "amount": number(change["amount"], MONEY), "frequency": dict(frequency)})
+    if not holdings and not plans or archive and (len(holdings) != 1 or plans):
+        raise ConfirmationError("EMPTY_CONFIRMATION")
+    for key in ("changes", "carry_forward", "dca_changes"):
+        result[key].sort(key=lambda item: item["holding_id"])
+    return result
+
+
+def normalize_bases(value, generation):
+    if not isinstance(value, dict) or len(value) > 200 or type(generation) is not int or not 0 <= generation <= INT64_MAX:
+        raise ConfirmationError()
+    result = {}
+    for key, revisions in value.items():
+        uuid_text(key)
+        exact_keys(revisions, ("holding_revision", "dca_revision"))
+        uuid_text(revisions["holding_revision"])
+        if revisions["dca_revision"] is not None:
+            uuid_text(revisions["dca_revision"])
+        result[key] = dict(revisions)
+    return result
