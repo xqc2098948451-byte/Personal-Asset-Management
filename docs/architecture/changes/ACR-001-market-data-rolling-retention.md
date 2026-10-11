@@ -10,6 +10,8 @@ Repository: `xqc2098948451-byte/Personal-Asset-Management`
 
 Starting main: `234d0888aad8786b2e1f024b87d15e8736566f2c`
 
+Previous candidate / correction parent: `5e97dac0590ed8b099d11ce6644493d48017680e`；本轮独立评审修正只新增一笔普通 child commit。
+
 Current published baseline: `ARCHITECTURE_BASELINE_V1`
 
 Target: `ARCHITECTURE_BASELINE_V2 candidate`；本文件不发布或冻结 V2。
@@ -65,20 +67,34 @@ InstrumentMetadataRevision 的分类按语义确定：身份/合同/惯例属于
 
 ## ACR-05 历史产物独立证据契约
 
-MonthlySnapshot、HistoricalReport、RiskAssessment/ResolvedRiskEvent 及其 amendment 在发布时保存自足、版本化 immutable payload/manifest，至少包括：
+MonthlySnapshot、HistoricalReport、RiskAssessment/ResolvedRiskEvent 及其 amendment 在发布时保存自足、版本化 immutable payload/manifest。正常契约必须紧凑，历史 integrity 不要求把完整旧 public-market time series 复制进每份 snapshot/report；至少包括：
 
 - 原计算值、单位、状态、reason、coverage、unknown_rules/known_findings 和冻结展示内容；历史报告引用明确 snapshot/assessment IDs。
-- 原 StrategyVersion ID/hash、calculator/rule/schema/canonicalization/hash algorithm versions。
-- source identities/必要 source registry revision、instrument/share class/currency/quote semantic、业务输入日期向量、captured_at/calculated_at。
+- 原 StrategyVersion ID/hash、strategy/calculator/rule/schema/canonicalization/hash algorithm versions。
+- source/provenance identities、必要 source registry revision、instrument/share class/currency/quote semantic/unit information、业务输入日期向量、captured_at/calculated_at。
 - account/convention revision IDs 与必要长期资料；market observation/evidence/revision/content-hash 等 provenance identities 作为逻辑身份，GC 后不要求相同 live row 存在。
-- 固化所用 normalized input 叶摘要、输入集合 root/hash、输出 payload hash，以及可独立重算的 manifest hash；hash 包含身份/日期/语义/单位/原版本与数值，不只保存易变 URL。
+- 固化 compact canonical leaf digests/summaries、input-set root/hash、输出 payload hash，以及可独立重算的 manifest hash；digest 绑定原输入的身份/日期/语义/单位/版本与数值，不只绑定易变 URL，但不要求保存完整 normalized row 或 full historical sequence。
 - 如适用，窗口起止、calendar/完整性、调整规则、序列样本数/输入 root；原件与 amendment 链各自 hash 和 original/previous 引用。
 
 发布必须先证明 manifest 自足、引用分类明确，再解除仅为构建产物建立的临时保护。历史读取和完整性验证不联表要求旧市场行/body；保存的叶摘要和 manifest 可核对 input root、输出/manifest hash 以及仍保留的来源/业务绑定，可信根由不可变发布记录和一致性备份 manifest 交叉保护。hash 能检测与保留可信根不一致的变化，不凭单一可改 hash 声称可验证已不存在 body 的内容或证明来源真实。
 
+默认 snapshot/report storage 不为 exact replay 复制整段 NAV/index series，也不把每条完整旧 normalized row 当成必备历史字段。完整 normalized rows / complete series / raw bodies 仅在 EXPLICIT_HISTORICAL_EVIDENCE 或其他有效 pin/active requirement 明确要求时保留于受保护输入/证据集合；不由普通 artifact integrity 隐式恢复无限期 full-series 留存。
+
 `HISTORICAL ARTIFACT INTEGRITY` 是硬要求：GC 后仍可读、不可变、绑定原策略/算法/日期/source、可校验、可追加更正。`FULL RE-EXECUTION FROM EVERY OLD PUBLIC MARKET ROW` 是另一种能力，默认不要求永久留存全部输入。精确重放需要显式 `EXPLICIT_HISTORICAL_EVIDENCE` pin，覆盖全部 normalized rows、必要 raw body、参考版本和算法/规则资料；仅 pin 一条行情或一个 hash 不保证重放。GC 后缺原输入时标明 replay/evidence unavailable，禁止拿新行情、新策略或零值补旧输入。
 
 更正仍保存 original、corrected、corrected_at、optional reason 和原历史策略，独立 correction run 记录输入与算法。旧输入不全时只在有明确可验证更正证据/输入时形成新 amendment；否则说明无法重算，不覆盖原产物。生命周期可用性在独立 metadata 中体现，不能回写原 manifest/hash。
+
+<a id="acr-run-lifecycle"></a>
+### ValuationRun / CalculatedMetric 引用生命周期
+
+| 阶段 | 必须满足的 reference/protection 语义 |
+| --- | --- |
+| A CURRENT / IN-FLIGHT RUN | run及所属CalculatedMetric的全部market inputs有强逻辑保护；输入解析与登记保护保持一致性，GC不能删所需行/证据 |
+| B RUN PUBLISHED INTO DURABLE HISTORY | snapshot/report/risk历史artifact先完成durable publication并校验自足紧凑manifest/hash；之后才可解除仅为构建/旧run存在的临时live-input保护。run仍current或其他owner/window/pin有效时继续保护 |
+| C SUPERSEDED NON-HISTORICAL RUN | 旧run完成/放弃且不再current/in-flight、无durable owner要求原件时，经owner/generation重查释放临时边；若保留run/metric，market provenance只需逻辑identities/hashes，不因run行存在永久pin每条旧行情，不要求live FK；只有显式durable owner/pin要求原件时保留强依赖 |
+| D run/metric行自身生命周期 | 未来是否清理这些行属于独立决策，本ACR不实施或授权run/CalculatedMetric行清理 |
+
+immutable input manifest 从初始设计即区分逻辑provenance identity 与独立temporary required-input边；解除边要协调版本/lease、审计，不改写run/历史payload/hash。旧run既不能无条件阻止market GC，也不能在GC后留下dangling required FK。仍有真实原件依赖时必须保留，不得用关闭FK/删除必要边绕过保护；legacy强FK无法分类时先fail closed，待无损转换验证。此契约对每个CalculatedMetric的market依赖同样适用；精确replay pin单独覆盖完整输入。
 
 ## ACR-06 Retention pin 语义
 
@@ -93,7 +109,7 @@ Pin 是一等保护概念；本候选不创建表/model。逻辑或未来持久�
 | SOURCE_VALIDATION | Gate3/来源校验/contract fixture 所需行、metadata/body及来源核对资料；release/validation owner 明确其有效窗口结束后释放 |
 | EXPLICIT_HISTORICAL_EVIDENCE | 指定历史审计或精确重放证据集合；默认 durable，无隐式 TTL，显式解除且无其他依赖后才可 GC |
 
-临时 pin 的到期只是释放候选：owner 仍运行、持久对象仍引用或状态不明时继续保护。durable pin 不随进程退出消失；自动逻辑保护与显式 pin 取并集。任何未知 target、expiry/owner 或保护查询错误均 fail closed；不能借超时清除保护。
+临时 pin 的到期只是释放候选：owner 仍运行、持久对象仍要求原件或状态不明时继续保护；已按 ACR-05 固化的逻辑 provenance identity/hash 不自动延长旧run临时pin。durable pin 不随进程退出消失；自动逻辑保护与显式 pin 取并集。任何未知 target、expiry/owner 或保护查询错误均 fail closed；不能借超时清除保护。
 
 ## ACR-07 Raw evidence metadata/body 与内容寻址
 
@@ -147,7 +163,7 @@ Restore PASS 须证明：当前估值/风险/声明窗口有必要保留输入�
 
 Gate3/source-validation artifact 和 archived contract fixtures 是 release/validation 证据，按 owner 的独立有效窗口保护，不等于普通行情保留期。SOURCE_VALIDATION pin 覆盖所需 row、metadata/body、parser/source versions 与人工核对资料；owner 明确不再需要后才进入普通 GC 资格检查。本候选不声明真实源或部署 Gate PASS。
 
-未来 A～N 必测矩阵及补充并发/恢复用例见 [TEST-06](../10-testing-strategy.md#test-06)：旧无引用删、近期保留、500 天 fallback 保留、窗口/pin/conflict 保留、旧无 body 引用剪除、共享 body 保留、幂等/中断安全、失败仅健康告警、GC 后历史不变、GC 后备份恢复、激进策略拒删保护行。还须覆盖 backup/GC 同时运行、新 pin/新持仓/窗口变化、文件 prune 各崩溃点、未知保护和 cutoff 边界。
+未来 A～T 必测矩阵及补充并发/恢复用例见 [TEST-06](../10-testing-strategy.md#test-06)：A～N覆盖旧无引用删、近期保留、500 天 fallback、窗口/pin/conflict、body剪除/共享、幂等/中断、维护失败、GC后历史/恢复、激进策略拒删；O～T补充current/in-flight run保护、superseded逻辑引用不永久pin且无dangling required FK、普通manifest无full-series复制、精确replay pin保留完整依赖、合法PRUNED restore允许与required/PRESENT意外缺失拒绝。还须覆盖 backup/GC 同时运行、新 pin/新持仓/窗口变化、文件 prune 各崩溃点、未知保护和 cutoff 边界。
 
 System Health 暴露 last retention run/start/end/status、policy/cutoff、candidate count、deleted observation count、pruned body count/bytes、protected/skipped count/reasons、按类别/semantic scope 的 oldest retained date、current DB/body storage usage、cleanup failure/reason/checkpoint。计数必须来自实际提交与文件结果，未知显示 UNKNOWN；maintenance/storage 与 Investment Risk 分离，不增加导航或通知。
 
@@ -157,17 +173,20 @@ System Health 暴露 last retention run/start/end/status、policy/cutoff、candi
 | --- | --- |
 | [README / ARCH-SCOPE](../README.md#arch-scope) | 明确 V1 仍发布、当前工作副本只是 V2 candidate，ACR 入口及停止点 |
 | [01 / AS-06](../01-system-architecture.md#as-06) | retention 唯一 GC 服务与 health 边界，计算/backup 的保护依赖 |
-| [02 / DM-01、DM-06](../02-domain-model.md#dm-06) | 原 metric→raw 强追溯改为可用性明确的身份/hash 追溯，历史自足 |
-| [03 / DB-02～DB-05](../03-database-design.md#db-05) | metadata/body、限制 FK、GC 权限、历史引用、迁移/物理容量 |
+| [02 / DM-01、DM-06、DM-07](../02-domain-model.md#dm-07) | 身份/hash追溯、紧凑历史契约、ValuationRun/CalculatedMetric生命周期 |
+| [03 / DB-02～DB-06](../03-database-design.md#db-06) | metadata/body、限制 FK/GC权限、紧凑历史引用、run保护/释放、迁移/物理容量 |
 | [05 / MD-03、MD-05～MD-08](../05-market-data-architecture.md#md-06) | 统一资格、fallback/window/pins、证据生命周期、配置/验证保护 |
 | [06 / RC-01、RC-07](../06-risk-calculation-engine.md#rc-07) | required-history 声明与确定性重放适用条件，历史 integrity 独立 |
 | [08 / JOB-02、JOB-04、JOB-05](../08-background-jobs.md#job-05) | 未来 retention job、安全 retry 与 maintenance 指标 |
-| [10 / TEST-03、TEST-04、TEST-06](../10-testing-strategy.md#test-06) | A～N、并发/文件中断、Gate3/4/5/7 保留边界 |
+| [09 / SEC-04、SEC-05](../09-security.md#sec-04) | 私有证据safe-path/唯一retention删除边界；[SEC-05](../09-security.md#sec-05)区分合法PRUNED与必要/PRESENT意外缺失的restore语义 |
+| [10 / TEST-03、TEST-04、TEST-06](../10-testing-strategy.md#test-06) | A～T、并发/文件中断、compact/run lifecycle、Gate3/4/5/7边界 |
 | [11 / BR-01～BR-05](../11-backup-recovery.md#br-05) | GC 后一致包、预期缺席、保护/历史/当前状态恢复 |
 | [12 / DEPLOY-02、DEPLOY-05～DEPLOY-06](../12-deployment-design.md#deploy-06) | 运维配置/持久目录、独立可选压缩与候选停止点 |
 | [13 / MAP-03](../13-requirements-mapping.md#map-03) | 73/73 原映射保留，新增 retention 横向影响映射 |
 
 确切受影响 Requirement IDs（29 个）：SYS-003、SYS-004、SYS-008、SYS-010、UI-006、UI-007、EQ-003、EQ-004、EQ-007、EQ-009、BOND-003、BOND-005、BOND-006、GOLD-004、RISK-001、RISK-002、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001。均为满足现有需求的存储/正确性架构变化，不新增或修改产品 ID。
+
+本轮SEC修正保持原有私有资料/安全路径/禁金融凭证规则，仅补齐现有OPS-001/002、SYS-010、HIST-003、OPS-DEPLOY-001所需的retention/restore边界；compact/run生命周期和health/runtime影响也落在上述既有集合。显式核对仍为同29个affected IDs、原73行主映射不变，没有新增冻结产品需求。
 
 ADR-003 的 SQLite/并发选择与 ADR-009 的 immutable/source adapter 选择无需改变：immutability 不等于永久留存，实际生命周期在本 ACR 定义；没有技术决策冲突，不修改 ADR。实现计划中的旧引用/rollback/replay 要求留给后续 amendment，不能据候选擅自实施。
 
@@ -185,18 +204,21 @@ ADR-003 的 SQLite/并发选择与 ADR-009 的 immutable/source adapter 选择�
 | [WU-018](../../implementation/WORK_UNITS.md#wu-018) bond contract/conventions | 低频长期资料不套报价期限；当前/历史合同 revision、必要公告证据不可被误剪 |
 | [WU-019](../../implementation/WORK_UNITS.md#wu-019) scheduler | future MarketDataRetentionJob 运行记录、fencing/checkpoint、保护版本协调与短事务预算；具体 job 接入责任由计划修订确定 |
 | [WU-020](../../implementation/WORK_UNITS.md#wu-020) refresh jobs | 发布/新 pin 与 GC 同步，body hash 去重/重建协调；collector 无删除权限，刷新失败保留 fallback |
-| [WU-021](../../implementation/WORK_UNITS.md#wu-021) valuation/risk publication | 显式输入保护和 required-history horizon、窗口前置样本、发布前版本校验；risk 历史自足，维护失败不改变双状态 |
+| [WU-021](../../implementation/WORK_UNITS.md#wu-021) valuation/risk publication | 显式输入保护/required-history、窗口边界和发布前版本校验；ValuationRun/CalculatedMetric current/in-flight强保护，durable history先发布compact manifest/hash再释放临时边；superseded非历史run保留逻辑identities/hashes而不永久pin或产生dangling required FK；回归O/P，run行自身清理另决；维护失败不改双状态 |
 | [WU-022](../../implementation/WORK_UNITS.md#wu-022) monthly snapshot | cutoff/确认窗口输入保护；自足 manifest/input root/hash，发布后按引用类型释放临时 pin，GC 后原件不变 |
 | [WU-023](../../implementation/WORK_UNITS.md#wu-023) reports/amendments | 原策略/算法/date/source/hash 绑定与 original/amendment chain；GC 后可读校验、缺输入 replay 显式受限，不能覆盖 |
+| [WU-026](../../implementation/WORK_UNITS.md#wu-026) History Read / Amendment APIs | 需收紧数据访问/验收测试，不需新增HTTP资源或业务schema：HistoryDTO读取WU-022/023已自足的compact artifact/原件/amendment链，不live-join已GC市场行/body；GC后GET/hash/原策略不变，更正缺replay输入时明确限制、不拿新行情补旧输入；加入L/Q/S/T相关API回归 |
 | [WU-027](../../implementation/WORK_UNITS.md#wu-027) system health/settings | 运维 retention config、实际 cleanup metrics、policy/window conflict 和 integrity failure 区分；不新增产品导航/通知 |
+| [WU-038](../../implementation/WORK_UNITS.md#wu-038) Frontend System Settings & Health | 必须amend原八类JOB-04字段假设：既有系统设置页及component/E2E测试消费扩展SystemHealthDTO/AllowedSettingsDTO的retention maintenance/storage/config health、实际counts/unknown/skipped/failure；与WU-027联验、不暴露raw路径/secret，不产生投资风险或新导航/通知 |
 | [WU-039](../../implementation/WORK_UNITS.md#wu-039) backup/restore | backup lease/PRUNING 协调、retained/pinned/config/metadata 一致包、PRUNED 预期缺席、限定 replay 测试、GC 后 restore 场景 |
-| [WU-041](../../implementation/WORK_UNITS.md#wu-041) automated RC | A～N 及并发/中断自动矩阵；73 条回归/权限/锁/历史与恢复证据仍绑定同 RC，不能 fixture 代 live |
+| [WU-040](../../implementation/WORK_UNITS.md#wu-040) Local Production-like Native Runtime | 必须amend DEPLOY-02/06的持久data-root/retention config/pins/lifecycle与maintenance runtime验收：完整retention-capable单scheduler安全start/stop/status、PRUNING/checkpoint恢复、backup/read lease协调，release切换保留这些数据区域；锁/权限/Windows路径/失败回退在同local RC联验，不自动migration或VACUUM |
+| [WU-041](../../implementation/WORK_UNITS.md#wu-041) automated RC | A～T 及并发/中断自动矩阵；73 条回归/权限/锁/历史与恢复证据仍绑定同 RC，不能 fixture 代 live |
 | [WU-042](../../implementation/WORK_UNITS.md#wu-042) Gates 2–7 | Gate2 实际单 scheduler retention；Gate3 独立证据保护；Gate4 FK/持久化；Gate5 GC 后真实 restore；Gate6 health/history 展示；Gate7 retry/degraded 行为；受影响旧证据须重验 |
 
 ## ACR-13 未决项与交付停止点
 
 无已识别 Product Baseline 冲突或本轮文档阻断。待后续决定：各类期限/默认值、预算/cadence；semantic schema 与窗口声明接口；pin 持久化及 owner 协调；canonical input/manifest/hash schema 和历史兼容封套；精确 replay 的显式保留范围；Gate3 证据有效窗口；压缩阈值/维护入口/磁盘预算。架构安全不变量已固定，具体 schema/参数须在相应 WU 执行前落实，尤其 WU-012；不能将未决期限当无限制删除许可。
 
-候选完成仅返回 `ARCHITECTURE_RETENTION_CHANGE_READY_FOR_REVIEW`。独立 review、后续架构 publication/manifest 与 Implementation Plan amendment 均另行授权；本候选不声称 V2 FROZEN/VERIFIED、计划已更新、retention/GC 已实现。
+初稿候选已返回 `ARCHITECTURE_RETENTION_CHANGE_READY_FOR_REVIEW`；本轮独立评审修正完成仅返回 `ARCHITECTURE_RETENTION_CORRECTION_READY_FOR_REVIEW`，仍待GPT复核。后续架构 publication/manifest 与 Implementation Plan amendment 均另行授权；本候选不声称 V2 FROZEN/VERIFIED、计划已更新、retention/GC 已实现。
 
-next_action: Return ACR candidate to GPT for independent review. Do not merge main. Do not begin WU-010.
+next_action: Return corrected ACR candidate to GPT. Do not merge main. Do not publish V2. Do not begin WU-010.

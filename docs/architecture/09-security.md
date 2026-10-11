@@ -1,8 +1,12 @@
 # 认证、秘密与安全
 
-Baseline: `ARCHITECTURE_BASELINE_V1`
+Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Status: `FROZEN`（架构基线已冻结，尚未实施）
+Target: `ARCHITECTURE_BASELINE_V2 candidate`
+
+Status: `CANDIDATE / NOT PUBLISHED`
+
+本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -48,13 +52,19 @@ Requirement IDs: SYS-007、SYS-008、OPS-001、OPS-002。
 
 绝对不保存金融账户密码、OTP、Cookie/Token、银行/券商/基金账户凭证。公开collector仅允许review后的anonymous host，拒绝任意用户URL、防SSRF/本地网络访问/重定向到非允许host；过滤cookie/auth header，不绕过认证/反爬，不从银行App调用隐藏API。
 
-raw market evidence是不可执行公开文件，采用hash命名、安全路径、size/MIME限制；PDF仅为公共合同/披露解析，不是账户PDF导入。加密备份密钥不与备份包同介质明文存放；本地DB/原始证据与密码hash同样视为私有系统资料。
+raw market evidence是来自公开来源的不可执行私有系统文件，采用hash命名、安全路径、size/MIME限制；PDF仅为公共合同/披露解析，不是账户PDF导入。加密备份密钥不与备份包同介质明文存放；本地DB/原始证据与密码hash同样视为私有系统资料。
+
+公开来源不使已保存 raw evidence 成为公开系统文件；metadata/body 仍为私有系统资料，只能使用受控 evidence 根目录内由 body identity/hash 解析的安全路径。retention service 是唯一授权 market observation/evidence 删除边界，须验证资格、pins、body references 与 backup/read lease；没有 UI/API/collector 任意删除能力，也不接受用户任意路径或文件删除。路径解析必须验证实际目标仍在受控根内，不能用路径穿越或链接逃逸扩大删除范围。完整权限与生命周期合同见 [ACR-03](changes/ACR-001-market-data-rolling-retention.md#acr-03-确定性-gc-资格与并发保护)、[ACR-07](changes/ACR-001-market-data-rolling-retention.md#acr-07-raw-evidence-metadatabody-与内容寻址)。
 
 <a id="sec-05"></a>
 ## SEC-05 恢复与安全验证边界
 
 Requirement IDs: SYS-010、HIST-003、OPS-DEPLOY-001。
 
-restore在隔离目录执行，禁外网采集、scheduler与发布任务，恢复后轮换/清除session；灾难恢复若secret丢失可新建Django key并重新登录，不将session有效性作为必须恢复资产的前提。策略/事实/历史证据必须恢复完整。
+restore在隔离目录执行，禁外网采集、scheduler与发布任务，恢复后轮换/清除session；灾难恢复若secret丢失可新建Django key并重新登录，不将session有效性作为必须恢复资产的前提。
+
+恢复完整性要求覆盖账户/业务事实、strategy/audit、snapshots/reports/amendments、自足紧凑历史 artifact manifests、当前 retained market inputs、pinned/required evidence、所有标记 PRESENT 的 evidence body，以及 retention/pin/lifecycle metadata；按备份包 manifest 核对 hash/FK、业务绑定、所需输入与可用性，不能只检查 DB 可打开。具体一致性保护和验证见 [BR-02](11-backup-recovery.md#br-02)、[BR-05](11-backup-recovery.md#br-05)。
+
+备份 cutoff 前按 retention 合同合法 GC 的 market observation/body 或显式 PRUNED body 为预期缺席，不因该缺席单独判 restore FAIL；必须同时证明历史 artifact/current/pinned 要求仍完整且 lifecycle 与包一致。PRESENT / required / pinned evidence 意外缺失、hash 损坏或保护 metadata 不一致仍是 restore/integrity failure；不能将丢失的必要证据改标 PRUNED 来通过恢复。历史完整性不要求普通 snapshot/report 复制全部旧行情序列，精确 replay 只对显式保留完整输入的范围验收。
 
 本轮不生成用户密码/secret、证书、系统信任、数据库或安全配置。登录选择已确认；本机CA信任、备份保管、未来服务器成本/入口为README中列出的重大用户决策，未决项不能静默假设已批准。

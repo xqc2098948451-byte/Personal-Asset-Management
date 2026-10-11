@@ -87,10 +87,19 @@ Requirement IDs: HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、RISK-007
 
 MonthlySnapshot 保存 period、captured_at、strategy_version_id、calculation_version、input_manifest 和冻结展示 payload。SemiannualRebalanceReport/AnnualReport 引用明确 snapshot IDs 和当时判断；新策略不触发历史重算覆盖。
 
-历史产物在普通市场 GC 后必须仍可读、不可变、绑定原策略/算法/date/source、hash 可校验且 amendment-safe。manifest 至少固化计算值/status/reason/coverage、原策略和calculator/rule version、业务日期向量、source/provenance identities、normalized input 叶摘要/root、输出与manifest hash、适用窗口元信息；历史市场身份不强制 live row/body 留存。完整契约见 [ACR-05](changes/ACR-001-market-data-rolling-retention.md#acr-05-历史产物独立证据契约)。
+历史产物在普通市场 GC 后必须仍可读、不可变、绑定原策略/算法/date/source、hash 可校验且 amendment-safe。正常紧凑 manifest 固化输出值/status/reason/coverage、strategy/calculator/rule/schema versions、业务日期、source/provenance identities、semantic/unit information、compact canonical leaf digests/summaries、input-set root/hash、输出/manifest hash，以及适用窗口边界/样本数/调整元信息。叶 digest 可绑定原值，不等于保存完整 normalized row 或历史序列；普通 snapshot/report 默认不得为 exact replay 复制整段 NAV/index time series。历史市场身份不强制 live row/body 留存；完整 normalized rows/series/raw bodies 仅在 EXPLICIT_HISTORICAL_EVIDENCE 或其他有效 pin/active requirement 要求时保留。完整契约见 [ACR-05](changes/ACR-001-market-data-rolling-retention.md#acr-05-历史产物独立证据契约)。
 
 SnapshotAmendment 追加 original_snapshot_id、previous_amendment_id（若有）、原值/更正值、corrected_at、optional reason、输入证据以及所用原历史策略。需要重算时形成独立 correction run，并记录算法版本；旧 payload 永久保留。报告更正也是新增 amendment，不覆盖原报告，页面区分原始/更正视图。
 
 ResolvedRiskEvent 引用旧 finding 和 assessment，记录解除时间与原因；策略变更导致不适用与市场恢复使用不同原因，不伪装为行情改善。历史数据日期和当时 Data Status 是历史事实，不由今天的 freshness 配置回写。
 
 历史 artifact integrity 与完整重执行旧计算分开：精确 replay 需要显式 pin 全部必要输入/证据与版本；GC 后缺原输入就标明 unavailable，不使用新数据或新策略填旧 run。更正若需重算但原输入不可取得，只有明确可验证更正输入时才追加 correction run/amendment，否则说明不能重算。原件及其 hash 不改；pin 不属于个人业务历史清理授权。
+
+<a id="dm-07"></a>
+## DM-07 ValuationRun / CalculatedMetric 引用生命周期候选
+
+Requirement IDs: OPS-001、RISK-001、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004。
+
+CURRENT / IN-FLIGHT run 的全部 market inputs 有强逻辑保护。发布进 snapshot/report/risk 历史时，durable artifact 必须先提交并验证 DM-06 紧凑 manifest/hash，之后才可释放仅服务于旧 run 的临时 live-input 保护；若 run 仍是 current 或另有窗口/pin，保护继续。
+
+SUPERSEDED NON-HISTORICAL run 及所属 CalculatedMetric 即使保留，也只需逻辑 market provenance identities/hashes，不因 run/metric 行存在永久 pin 每个旧行情。immutable manifest 从一开始将 provenance identity 与临时 required-input 边分开；经一致性校验/审计解除临时保护不得改原 payload/hash。仅明确 durable owner/pin 需要原件时保留 required live FK，否则不得留下要求已 GC 行的悬空 FK。run/metric 行本身的未来清理是独立生命周期决策，本 ACR 不实现。见 [ACR run lifecycle](changes/ACR-001-market-data-rolling-retention.md#acr-run-lifecycle)。

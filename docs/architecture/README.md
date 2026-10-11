@@ -15,7 +15,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit 
 
 Requirement IDs: SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、OPS-DEPLOY-001。
 
-已发布ARCHITECTURE_BASELINE_V1保留原manifest和immutable Git引用。当前工作副本为 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) / ARCHITECTURE_BASELINE_V2 candidate，Status=CANDIDATE / NOT PUBLISHED；未独立review、未发布或冻结V2，不表示retention/GC已实现。WU-009已集成，WU-010～WU-044未授权；不修改旧产品冻结阶段记录。
+已发布ARCHITECTURE_BASELINE_V1保留原manifest和immutable Git引用。当前工作副本为 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) / ARCHITECTURE_BASELINE_V2 candidate，Status=CANDIDATE / NOT PUBLISHED；已收到独立评审修正要求，修正候选仍待GPT复核，未发布或冻结V2，不表示retention/GC已实现。WU-009已集成，WU-010～WU-044未授权；不修改旧产品冻结阶段记录。
 
 输入：[PROJECT_GOVERNANCE](../PROJECT_GOVERNANCE.md)、[BUSINESS_BASELINE](../BUSINESS_BASELINE.md)、[PRODUCT_BOUNDARIES](../PRODUCT_BOUNDARIES.md)、[FRONTEND_BASELINE](../FRONTEND_BASELINE.md)、[73条需求](../REQUIREMENTS_TRACEABILITY.md)、[产品manifest](../BASELINE_MANIFEST.md)、[DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md)。private repository ID1403500640；本轮starting main=234d0888aad8786b2e1f024b87d15e8736566f2c。
 
@@ -63,15 +63,15 @@ after compatibility/security verification.
 | 文档 | 核心内容 |
 | --- | --- |
 | [01-system-architecture](01-system-architecture.md) | 授权、十二层、拓扑、模块、数据一致性 |
-| [02-domain-model](02-domain-model.md) | 三类事实、cash/pending、人工确认、版本/历史 |
-| [03-database-design](03-database-design.md) | 逻辑实体、精度、事务、约束、索引、迁移边界 |
+| [02-domain-model](02-domain-model.md) | 三类事实、人工确认、紧凑历史manifest、run/metric引用生命周期（candidate） |
+| [03-database-design](03-database-design.md) | 逻辑实体/精度/事务、retention权限/FK、compact manifest、current/旧run边界（candidate） |
 | [04-api-design](04-api-design.md) | 同源contract、查询、确认/摘要、高影响、更正 |
 | [05-market-data-architecture](05-market-data-architecture.md) | Tier矩阵、source/cadence/freshness/failure/许可、真实验证 |
 | [06-risk-calculation-engine](06-risk-calculation-engine.md) | 估值、区间、双状态、债券/目标、执行与生命周期 |
 | [07-frontend-architecture](07-frontend-architecture.md) | 九路由、shell/cards/status/charts/forms/history |
 | [08-background-jobs](08-background-jobs.md) | 单实例、幂等、cadence、snapshot cutoffs、全部health |
-| [09-security](09-security.md) | 密码/session/CSRF/HTTPS、secret、source访问边界 |
-| [10-testing-strategy](10-testing-strategy.md) | 完整金字塔、真实本地验收、九Gate与证据 |
+| [09-security](09-security.md) | 密码/session/CSRF/HTTPS、secret；SEC-04/05私有证据safe-path/唯一GC、PRUNED与必要缺席restore（candidate） |
+| [10-testing-strategy](10-testing-strategy.md) | 完整金字塔/本地九Gate、retention未来A～T与run/compact/restore回归（candidate） |
 | [11-backup-recovery](11-backup-recovery.md) | consistent package、密钥/副本、真实restore流程 |
 | [12-deployment-design](12-deployment-design.md) | 原生local、future Linux、配置差异、手动发布九Gate |
 | [13-requirements-mapping](13-requirements-mapping.md) | 73/73稳定需求到component/具体section，Implementation=TBD |
@@ -115,6 +115,8 @@ Requirement IDs: OPS-002、OPS-DEPLOY-001、SYS-004。
 
 这些是实施/真实验收的具体准入条件，不表示已通过，也不能删掉冻结需求来规避。任何确认的需求冲突必须STOP并走BCR。架构文档自检验证覆盖/链接/单位/门槛/Git范围，不能代替系统测试。
 
-本轮新增工作为DOCS ONLY：无应用/model/migration/collector/scheduler/cleanup job实现、无依赖变更或部署。只做一笔候选work commit并push feature branch；不合并main、不发布V2/manifest，不改Implementation Plan。
+本轮新增工作为DOCS ONLY：无应用/model/migration/collector/scheduler/cleanup job实现、无依赖变更或部署。在初稿之上新增一笔普通correction commit并push feature branch；不合并main、不发布V2/manifest，不改Implementation Plan。
 
-Next action: Return ACR candidate to GPT for independent review. Do not merge main. Do not begin WU-010.
+独立评审修正在初稿commit 5e97dac0590ed8b099d11ce6644493d48017680e之上仅新增一笔普通child correction commit；feature history共两笔候选提交，不amend/rebase/force push。09-security已纳入候选范围；affected IDs仍29个，原73/73主映射不变；WU-026/038/040后续评估只记录于ACR。
+
+Next action: Return corrected ACR candidate to GPT. Do not merge main. Do not publish V2. Do not begin WU-010.

@@ -50,7 +50,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-006、EQ-008、BOND-002、BOND-005、GOLD-
 | BondQuote | observation_id、client buy/sell price/YTM、price_type、face_unit、quote_at、availability | 两侧各有缺失/状态，禁止互相填补或交换 |
 | IndexObservation / PurchaseConstraintObservation | observation_id、index identity/return type/value；constraint scope/limit/status | 不把 ETF 价格充当指数；约束不改策略 |
 | FundUniverseSnapshot | universe_date、source revisions、eligible member IDs、coverage status、manifest hash | S&P/Nasdaq 全市场覆盖状态独立于来源成功 |
-| ValuationRun / CalculatedMetric | run metadata/input manifest/generation/strategy/calculation version；metric scope/value/unit/status/as_of/calculated_at | calc facts 与 market/account 分离；同 run 一致 |
+| ValuationRun / CalculatedMetric | run metadata/compact input identity-digest manifest/generation/strategy/calculation version；metric scope/value/unit/status/as_of/calculated_at；独立 required-input protection lifecycle | calc facts 与 market/account 分离；同 run 一致；current/in-flight 强保护，durable publication 后或 superseded 非历史 run 可解除临时边，非必要 provenance 不强制 live market FK；见 DB-06 |
 | RiskAssessment / RiskFinding | run_id、strategy_version_id、investment/data status、rule version、evaluation_coverage、unknown_rules、known_findings；finding scope、current/target/reason/date | 两种状态分字段；保存 RC-02 有序聚合及其评估证据，总体 RED 不代表覆盖完整 |
 | ResolvedRiskEvent | finding_id、from/to assessment、resolved_at、resolution_reason | 事件追加，保留历史 |
 | MonthlySnapshot / SnapshotItem | period/captured_at/version/input identity/hash manifest/status；item asset/value/weights | 自足 immutable payload/manifest；历史市场身份不强制 live FK；不复制为逐笔交易账本 |
@@ -82,6 +82,8 @@ Requirement IDs: HIST-002、HIST-003、HIST-004、OPS-DEPLOY-001。
 
 snapshots/report 保留原 strategy_version_id/hash、必要 instrument conventions revision、account IDs、calculator/rule version 及自足 input identity/date/source/hash manifest。市场 ID 是可追溯逻辑身份，普通 GC 后可只剩 manifest 摘要；历史读取/完整性验证不要求旧 observation/body 存在。要求原件或精确 replay 的 durable 引用必须显式 pin。修正追加 amendment，不用新策略重算覆盖；原件与更正视图均可恢复。
 
+正常历史 manifest 是紧凑证据：output values/statuses/reasons、strategy/calculator/rule/schema versions、source/provenance identities、business dates、semantic/units、canonical leaf digests/summaries、input-set root/hash、output/manifest hash、适用 window boundaries/sample count/adjustment metadata。leaf digest 绑定原输入值，不要求复制完整 normalized row 或 full NAV/index sequence。普通 snapshot/report 不为 replay 默认存完整旧市场时序；完整 rows/series/raw bodies 只由 EXPLICIT_HISTORICAL_EVIDENCE 或其他有效 pin/active requirement 保留，不把时序复制到每份产物。
+
 市场观测按独立运维 retention policy 滚动保留，raw body 内容寻址去重并有独立较短保留策略；最新 accepted fallback、当前估值/风险、required-history 窗口、conflict、pins、source validation、原件依赖与 backup/read lease 全部保护。metadata/hash 与 body 可用性分离。日志轮转无权删除市场证据；只有 retention service 可 GC，备份包清理策略另行配置，不静默删除业务历史。容量、DB锁等待和慢查询作为健康数据，不以事前未测得规模声称性能 PASS。
 
 未来迁移 PostgreSQL 属于技术架构变更，先独立 review、备份恢复、数值尺度与外键/不可变性回归；不是本轮创建迁移。Django ORM 降低迁移难度，但 SQLite 数值和锁语义不能假设与 PostgreSQL 一致。
@@ -96,3 +98,17 @@ Requirement IDs: SYS-010、UI-006、EQ-003、EQ-004、EQ-007、EQ-009、BOND-003
 既有历史若仍依赖旧市场 live FK/body，在自足证据验证前全部保留/pin；可追加兼容封套，不能改写原 payload/hash。将来模型/迁移需独立授权，不放宽已实现账户/策略守卫。
 
 删除控制逻辑数据量并使 SQLite 空闲页面可重用，文件不一定即时缩小。不每轮 VACUUM，不改 DELETE journal/WAL 或 auto_vacuum。可选压缩是独立维护，需磁盘/健康阈值、可恢复备份和 integrity 前置条件、维护窗口、足够临时空间及失败回退，详见 [ACR-09](changes/ACR-001-market-data-rolling-retention.md#acr-09-sqlite迁移备份与回退) 与 [SQLite 官方说明](https://www.sqlite.org/lang_vacuum.html)。
+
+<a id="db-06"></a>
+## DB-06 Calculation run 的 market reference 生命周期候选
+
+Requirement IDs: OPS-001、RISK-001、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-DEPLOY-001。
+
+| Run / 所属 CalculatedMetric 阶段 | Market reference / GC 约束 |
+| --- | --- |
+| CURRENT / IN-FLIGHT | 全部 market inputs 必须有强逻辑保护，解析输入与登记保护在同一一致性边界；GC 不能删除 |
+| PUBLISHED INTO DURABLE HISTORY | snapshot/report/risk artifact 先原子提交自足紧凑 manifest/hash并校验绑定；之后才释放只为构建/旧run建立的临时 required-input 边；current、窗口或其他owner保护仍有效 |
+| SUPERSEDED NON-HISTORICAL | 完成/放弃的旧run不再current/in-flight且无durable owner要求原件时，经generation/owner重查解除临时边；保留run/metric只保存逻辑provenance identities/hashes，不自动永久pin旧行情，不设要求原件的live FK |
+| run/metric 行本身 | 是否清理、保留多久为独立后续生命周期决策；本ACR不授权或实现run/metric行清理 |
+
+required live FK 只对应仍要求原件的明确owner/pin；解除临时边与版本/lease校验协调并审计，immutable run/历史manifest 不因GC改写。durable artifact保留run_id/metric_id不自动传递为全部market行的强引用，仍按artifact紧凑manifest及明确原件owner判断。非历史旧run保留不阻止其他条件均满足的market GC，也不得产生dangling required FK；不能关闭FK或删必要边绕过真实引用。旧schema若仅有无法区分用途的强market FK，须先证明并转换为上述逻辑identity/独立临时保护结构，未验证前fail closed保留，不能直接强删。精确重放pin继续保护完整依赖。见 [ACR run lifecycle](changes/ACR-001-market-data-rolling-retention.md#acr-run-lifecycle)、[TEST-06 / O～T](10-testing-strategy.md#test-06)。

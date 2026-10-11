@@ -114,8 +114,10 @@ SYS-006/007/008/009的禁交易、禁金融凭证/账户API、人工输入和绩
 | UI-007、OPS-007 | [DEPLOY-06](12-deployment-design.md#deploy-06)、[JOB-05](08-background-jobs.md#job-05) | 既有System Health运维字段/配置，无新导航/通知；独立可选压缩 |
 | EQ-003、EQ-004、EQ-007、EQ-009、BOND-003、BOND-005、BOND-006、GOLD-004 | [MD-06](05-market-data-architecture.md#md-06)、[DB-05](03-database-design.md#db-05) | 原公开源/范围/份额/quote side与估值不变；rolling分类/当前universe/reference保护 |
 | RISK-001、RISK-002、RISK-003 | [MD-06](05-market-data-architecture.md#md-06)、[JOB-05](08-background-jobs.md#job-05) | latest STALE及required-history保护；普通cleanup失败只维护告警，双状态不改 |
-| RISK-007、HIST-001、HIST-002、HIST-003、HIST-004 | [DB-05](03-database-design.md#db-05)、[BR-05](11-backup-recovery.md#br-05) | 冻结风险/历史自足hash/原策略/算法/date/source、amendment与GC后可验证性 |
-| OPS-001、OPS-002、OPS-004、OPS-005、OPS-006 | [MD-06](05-market-data-architecture.md#md-06)、[TEST-06](10-testing-strategy.md#test-06) | 来源/date/reliability/freshness，pins/body生命周期、A～N及并发恢复 |
-| OPS-DEPLOY-001 | [TEST-06](10-testing-strategy.md#test-06)、[BR-05](11-backup-recovery.md#br-05) | 独立Gate3证据保护、GC后restore、真实Gate与授权不被候选代替 |
+| RISK-007、HIST-001、HIST-002、HIST-003、HIST-004 | [DM-07](02-domain-model.md#dm-07)、[DB-06](03-database-design.md#db-06)、[DB-05](03-database-design.md#db-05)、[BR-05](11-backup-recovery.md#br-05)、[SEC-05](09-security.md#sec-05) | 冻结历史紧凑digests/root/hash/原策略与amendment；current/run发布/旧run逻辑引用边界，合法PRUNED与意外缺席区分 |
+| OPS-001、OPS-002、OPS-004、OPS-005、OPS-006 | [MD-06](05-market-data-architecture.md#md-06)、[SEC-04](09-security.md#sec-04)、[TEST-06](10-testing-strategy.md#test-06) | 来源/date/reliability/freshness；私有证据safe-path/唯一GC，pins/body生命周期、A～T及并发恢复 |
+| OPS-DEPLOY-001 | [TEST-06](10-testing-strategy.md#test-06)、[BR-05](11-backup-recovery.md#br-05)、[SEC-05](09-security.md#sec-05) | 独立Gate3保护、完整retained/pinned/PRESENT restore及合法PRUNED预期缺席，真实Gate/授权不被候选代替 |
+
+独立评审修正显式核对affected集合与上一候选相同29个ID，SEC-04/05补齐同一存储/恢复要求，未新增冻结需求；原73行主映射逐行保持。后续WU-026/038/040影响已补入ACR-12，仍不改Implementation Plan。
 
 Implementation Plan影响仅记录于 [ACR-12](changes/ACR-001-market-data-rolling-retention.md#acr-12-后续-implementation-plan-影响表)。docs/implementation/**不修改，涉及WU均不因本表获得执行权限。

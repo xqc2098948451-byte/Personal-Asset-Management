@@ -130,7 +130,13 @@ Requirement IDs: SYS-010、UI-006、UI-007、EQ-003、EQ-004、EQ-007、EQ-009�
 | L | GC 后读取 snapshot/report/risk originals 与 amendment | 展示/原策略/版本/date/source/payload/root/hash 不变且可校验；缺旧输入 replay 明确 unavailable |
 | M | GC 后 backup + 新目录 restore | retained/pinned/current/fallback/window/config/metadata 恢复；合法过期不要求；required/PRESENT 缺席必须 FAIL |
 | N | policy 比活动 window 激进 | 拒绝删 protected rows、显示配置问题；不缩短 window/停用规则 |
+| O | current/in-flight ValuationRun及CalculatedMetric的market输入 | 全部强逻辑保护，GC不能删；输入解析/登记保护并发安全，durable history发布前不得释放 |
+| P | superseded非历史run/metric只保留逻辑provenance | run存在不永久pin otherwise eligible market row；GC可完成且无dangling required FK，run/manifest hash不被改写；显式owner/pin另行保护 |
+| Q | 普通snapshot/report使用历史NAV/index窗口 | 自足紧凑manifest保存digests/summaries/root/output/hash和窗口元信息；不为exact replay复制完整normalized rows/full series/raw bodies，GC后仍可读校验 |
+| R | EXPLICIT_HISTORICAL_EVIDENCE精确replay pin | 完整所需normalized rows/series/raw bodies及版本保持，普通retention不能剪除；单hash/单行pin不足以冒充完整replay范围 |
+| S | backup前旧body合法GC且标PRUNED，artifact/current/pinned要求完整 | 在隔离restore核对manifest/hash/FK/policy/pins/lifecycle后PASS；不要求复活该body，明确预期缺席 |
+| T | backup包要求required/pinned或标PRESENT的body意外缺失 | restore/integrity FAIL；不得重标PRUNED或忽略hash/保护不一致求PASS |
 
 补充：未知 policy/日期/保护解析 fail closed；新持仓/新 pin/窗口/来源 revision 在选候选后变化使 generation 校验失败并重查；FX as-of floor、quote side/price basis/currency、最新 universe 完整依赖；backup lease 与 GC/同 hash collector 同时运行；PRESENT 意外缺失与正常 PRUNED 区分；原 manifest 缺自足字段时保留 legacy 引用；误删必要输入必须报 integrity failure；较短 body TTL 不能消除 SOURCE_VALIDATION 或精确 replay pin；可选压缩必须独立维护，不在 GC 测试中隐式执行。
 
-Gate3 验证证据按独立有效窗口保护，Gate4 验证权限/FK/persistence，Gate5 覆盖 M，Gate7 覆盖 J/K/N。自动测试不能替代实际 source/restore/user acceptance 或部署授权。
+Gate3 验证证据按独立有效窗口保护，Gate4 验证权限/FK/persistence及O/P生命周期，Gate5 覆盖M/S/T，Gate7 覆盖J/K/N；历史/HistoryDTO与amendment回归L/Q/R，并发发布/释放覆盖O/P。自动测试不能替代实际 source/restore/user acceptance 或部署授权。
