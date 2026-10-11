@@ -199,6 +199,7 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
     # These facts determine aggregate availability even when supplied separately
     # from positions. Category amounts do not depend on this ownership check.
     refs += tuple(ref for item in transit for ref in (item.revision_ref, item.accounting_owner_ref) if ref is not None)
+    dates += tuple(InputDate("account", item.revision_ref, item.account_as_of_date) for item in transit)
     transit_reason = validate_in_transit(context, tuple(transit), represented_cash)
     reason = reason or transit_reason
     for key, values in category_values.items():

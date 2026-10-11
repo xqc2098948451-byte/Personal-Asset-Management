@@ -23,6 +23,7 @@ def currency(value):
 @dataclass(frozen=True)
 class InTransitInput:
     revision_ref: RevisionRef
+    account_as_of_date: date
     kind: str
     value: Decimal
     attribution: str
@@ -33,6 +34,7 @@ class InTransitInput:
     def __post_init__(self):
         if not isinstance(self.revision_ref, RevisionRef):
             raise TypeError("In-transit account revision required.")
+        require_date(self.account_as_of_date)
         if self.kind not in ("AMOUNT", "UNITS") or self.attribution not in ("HOLDING", "CASH", "UNKNOWN", "CONFLICT"):
             raise ValueError("Explicit in-transit kind and attribution required.")
         if any(flag not in ("YES", "NO", "UNKNOWN") for flag in (self.included_in_cash, self.included_in_total_cost)):
@@ -188,6 +190,8 @@ class FundValuationInput:
         if self.in_transit is not None:
             if not isinstance(self.in_transit, InTransitInput) or self.in_transit.revision_ref != self.holding_revision_ref:
                 raise ValueError("In-transit fact must belong to this holding revision.")
+            if self.in_transit.account_as_of_date != self.account_as_of_date:
+                raise ValueError("In-transit date must match holding account date.")
 
 
 @dataclass(frozen=True)

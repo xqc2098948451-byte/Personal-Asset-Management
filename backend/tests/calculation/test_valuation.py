@@ -26,7 +26,7 @@ def fx(**changes):
 
 def pending(**changes):
     from pam.calculation.valuation import InTransitInput
-    return InTransitInput(**(dict(revision_ref=ACCOUNT, kind="UNITS", value=D("100"),
+    return InTransitInput(**(dict(revision_ref=ACCOUNT, account_as_of_date=date(2026, 1, 8), kind="UNITS", value=D("100"),
                                  attribution="CASH", included_in_cash="YES", included_in_total_cost="NO",
                                  accounting_owner_ref=CASH) | changes))
 

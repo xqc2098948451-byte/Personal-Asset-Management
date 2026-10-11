@@ -93,6 +93,12 @@ invalidates value and dependent P/L/return; cost is never a price substitute.
 
 Pending units are never settled units. A declared CASH owner must be one explicit
 cash revision included once in the allocation vector; inclusion flags must agree.
+InTransitInput requires an explicit calendar account_as_of_date for its revision.
+Fund-attached transit must have the same revision and date as the holding fact.
+Independent transit dates enter every affected aggregate/weight input-date vector;
+as_of_date remains the minimum real dependency date, and future transit dates yield
+null/INPUT_AFTER_VALUATION. Represented owners supply their own actual position
+dates. No transit or owner date is fabricated from valuation_date.
 Pending monetary claims cannot exceed that owner's cash value. Cash-owned pending
 is already in Ce/Ci/Cp and is never added again. HOLDING attribution of nonzero
 pending value is conservatively IN_TRANSIT_NOT_REPRESENTED: cost inclusion does
@@ -151,6 +157,10 @@ even when future return/contribution assumptions are absent. Compare CNY display
 values to label AHEAD/ON_TRACK/BEHIND; these statuses carry no investment advice.
 Paths use T=0 and annual elapsed-year milestones plus a fractional final point,
 all with the same context/assumptions and an explicit planning-approximation label.
+
+Eligible series construction requires a nonempty provenance tuple containing at
+least one SourceRef(market_source). Other valid typed refs may coexist; empty or
+manual/calculation-only provenance is rejected without changing global SourceRef.
 
 Drawdown requires explicit INVESTMENT_NAV/INVESTMENT_INDEX, complete/reliable
 history and window, confirmed dividend/split or total-return adjustment, adjusted

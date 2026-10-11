@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from pam.core.references import EntityRef
+from pam.core.references import EntityRef, SourceRef
 from .context import (CalculationContext, CalculatedMetric, InputDate, Reason, MAX_POINTS,
                       arithmetic, make_metric, ordered_refs, require_bool, require_date, require_decimal)
 
@@ -49,6 +49,9 @@ class DrawdownSeries:
         for value in (self.complete, self.reliable, self.window_complete):
             require_bool(value)
         object.__setattr__(self, "provenance", ordered_refs(self.provenance))
+        if self.series_kind in ("INVESTMENT_NAV", "INVESTMENT_INDEX") and not any(
+                isinstance(ref, SourceRef) and ref.entity_type == "market_source" for ref in self.provenance):
+            raise ValueError("Eligible investment series requires market source provenance.")
         object.__setattr__(self, "points", tuple(sorted(self.points, key=lambda p: (p.as_of_date, str(p.value)))))
 
 

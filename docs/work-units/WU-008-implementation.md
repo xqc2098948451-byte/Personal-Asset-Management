@@ -335,3 +335,123 @@ parent/remote SHA and final `git status --short`. The correction is ready for GP
 independent review after the authorized normal feature-only push.
 
 next_action: Return corrected WU-008 to GPT. Do not merge main. Do not begin WU-009.
+
+## Second review correction of published candidate 3cb5272
+
+Previous feature HEAD: `3cb52727317b616ba8804ca5f50ef84ed1eeca47`; its parent is the
+original candidate `ba68d26f4e26d0a0d0508633fb330e1109d8157f`. Both published commits
+remain intact. Main remains `c504023cea93169ee32acf197af9e444fe209ab7`. This correction
+is one normal child commit on the same feature branch, followed by a normal push.
+Its exact SHA/parent/remote HEAD and final status belong to the external handoff.
+
+### Date and market-source contracts
+
+`InTransitInput.account_as_of_date` is required and validated as an explicit
+calendar date. It belongs to the supplied immutable account revision; no current
+clock, valuation-date fallback, ORM or other lookup is used. A fund-attached fact
+must match both the holding revision and holding account date. The synthetic
+pending fixture now explicitly supplies its existing holding date, 2026-01-08.
+
+Allocation collects both independently supplied and position-attached transit
+facts. Every aggregate/weight whose availability depends on the ownership check
+includes `InputDate(account, fact.revision_ref, fact.account_as_of_date)`. Existing
+canonical date handling removes exact duplicates, rejects conflicting dates for
+the same immutable revision, and retains the minimum actual dependency date.
+Accounting-owner dates come from actual represented positions; no unrelated or
+fabricated owner date is introduced. Independent transit does not affect category
+amounts, so their date vectors remain limited to actual category members.
+
+Future transit dates propagate null/INPUT_AFTER_VALUATION through personal_total,
+strategic_base, top-level and bucket weights, and set coverage_complete=False.
+The existing date guard also takes precedence when the future fact is unresolved.
+The full transit input, including its date, is naturally bound into metric manifests
+and hashes; repeating explicit inputs produces identical complete results.
+
+Eligible `DrawdownSeries` kinds INVESTMENT_NAV/INVESTMENT_INDEX require at least
+one typed SourceRef(market_source) at construction, hence nonempty provenance.
+Empty, manual-only, calculation-only, mixed nonmarket-only, source-free and plain
+EntityRef-imitation inputs are rejected. Other valid typed refs may coexist with
+market sources and remain canonical. Global SourceRef rules are unchanged.
+Ineligible series remain NOT_EVALUATED; complete/reliable/window/adjustment/return,
+positive-value/duplicate-date requirements and the drawdown algorithm are preserved.
+
+### Second correction regressions
+
+New `backend/tests/calculation/test_second_review_correction.py` contains 31 cases.
+RED on the published predecessor: **23 failed / 8 passed**, exposing missing
+required dates, absent date propagation and accepted nonmarket provenance.
+GREEN after the minimal implementation: **31 passed in 0.14s**, exit 0.
+
+The dated tests prove positions dated 2026-01-10 plus independent transit dated
+2025-12-01 give aggregate as_of_date=2025-12-01; an owner actually dated 2025-11-01
+sets the still-earlier minimum. Future 2026-01-11 transit under a 2026-01-10 context
+invalidates affected aggregates. Attached-date mismatches reject; matching attached
+dates appear exactly once through the fund adapter. Date-only changes alter hashes,
+identical inputs remain deterministic, and conflicting immutable dates reject.
+
+Both eligible drawdown kinds reject every nonmarket shape above, accept market
+and mixed typed-source provenance, and retain the literal loss .25 with peak
+2026-01-02/trough 2026-01-03. Existing invalid-history cases remain covered.
+
+Standalone final command uses the existing ignored feature-worktree runtime:
+
+```powershell
+& '.\.venv-current\Scripts\python.exe' -m pytest -q -c tests/calculation/pytest.ini --confcutdir=tests/calculation -p no:django tests/calculation --tb=short --durations=3
+```
+
+Result: **221 passed in 60.28s (0:01:00), exit 0**, with no skips, xfails or warnings.
+All previous 190 cases, including all 38 first-correction regressions and the
+512/1024-position fund pipeline, remain green; 31 second-correction cases are added.
+
+### Exact second correction files
+
+1. `backend/pam/calculation/README.md`
+2. `backend/pam/calculation/allocation.py`
+3. `backend/pam/calculation/drawdown.py`
+4. `backend/pam/calculation/valuation.py`
+5. `backend/tests/calculation/test_second_review_correction.py`
+6. `backend/tests/calculation/test_valuation.py`
+7. `docs/work-units/WU-008-implementation.md`
+
+No DB/model/migration/ORM/API/frontend/network/collector/risk implementation or
+dependency change; WU-009 remains NOT STARTED. Previous calculation conventions,
+financial formulas and the complete first-correction provenance contract remain.
+
+Fresh read-only implementation review found no remaining must-fix issue. Independent
+short probes covered transit/owner dates, missing owner, future owner, category
+isolation, duplicate/conflicting attached dates, all drawdown eligibility guards and
+mixed sources. This review does not replace GPT's independent review. The complete
+regression freezes all 117 backend Python source/test inputs by SHA-256.
+
+### Final second correction verification and publication boundary
+
+Complete backend command (feature-worktree runtime):
+
+```powershell
+& '.\.venv-current\Scripts\python.exe' -m pytest -q --durations=10
+```
+
+Result: **971 passed in 1033.78s (0:17:13), exit 0**, with no failures, skips, xfails
+or warnings: all 750 inherited backend cases plus all 221 calculation cases.
+Final 117/117 Python source/test hashes matched the pre-run snapshot exactly.
+
+Final post-regression checks, all exit 0:
+
+- `manage.py makemigrations --check --dry-run`: `No changes detected`.
+- `manage.py check`: `System check identified no issues (0 silenced).`
+- `python -m pip check`: `No broken requirements found.`
+- Product 5/5, Architecture 23/23, Implementation Plan 8/8: frozen HEAD blob and
+  working-file hashes matched every original manifest entry.
+- Backend requirements.lock / requirements-test.lock, frontend package-lock.json,
+  frontend tree, archived `.gpt-codex` and investment-framework unchanged from both
+  the previous published candidate and main. No new dependency or configuration.
+- Exact scope is the seven files listed above; no DB/model/migration/API or WU-009
+  implementation; `git diff --check` passes. Main checkout is clean and local,
+  origin-tracking and live remote main remain the authoritative c504023 SHA.
+
+The containing normal second-correction commit cannot self-reference its SHA or
+record its push in advance. Exact new HEAD, parent, remote SHA and final clean
+statuses are bound in the external handoff after the authorized normal feature-only
+push. Original and first-correction commits are not amended, rebased or rewritten.
+
+next_action: Return corrected WU-008 to GPT. Do not merge main. Do not begin WU-009.
