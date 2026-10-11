@@ -1,4 +1,4 @@
-"""Six account tables. Accepted revisions inherit WU-003 audit/immutability contracts."""
+"""Manual account facts. Accepted revisions inherit WU-003 audit/immutability contracts."""
 
 from uuid import uuid4
 from django.conf import settings
@@ -116,6 +116,8 @@ class AccountConfirmation(ImmutableModel):
             require_uuid(self.id)
             require_uuid(self.preview_id)
             module_period(self.module, self.period)
+            if self.module == "cash" and self.purpose != "MANUAL_CONFIRMATION_V1":
+                raise ValueError("Cash identity has no archive operation.")
             if not HASH.fullmatch(self.content_hash) or not HASH.fullmatch(self.request_hash) or not KEY.fullmatch(self.idempotency_key):
                 raise ValueError()
             if self.source_kind not in {"USER_MANUAL", "USER_CARRY_FORWARD_CONFIRMATION"} or (
@@ -296,3 +298,68 @@ class BondHoldingRevision(ExactRevision):
             source = self.unit_source_confirmation
             if source.module != "bond" or source.owner_id != self.holding.owner_id or source.published_generation > self.confirmation.published_generation:
                 raise ValidationError("Invalid protected unit source.")
+
+
+class CashPosition(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    cash_kind = models.CharField(max_length=18, choices=choices(("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")))
+    created_at = UTCDateTimeField(default=utc_now, editable=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("owner", "cash_kind"), name="accounts_unique_cash_kind"),
+            models.CheckConstraint(condition=models.Q(cash_kind__in=("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")),
+                name="accounts_cash_kind"),
+        ]
+
+    @property
+    def reference(self):
+        return EntityRef("cash_position", self.id)
+
+    def clean(self):
+        super().clean()
+        require_uuid(self.id)
+
+
+class CashPositionRevision(ExactRevision):
+    reference_type = "cash_position_revision"
+    entity_fk = "position"
+    exact_fields = ("amount_minor",)
+    position = models.ForeignKey(CashPosition, on_delete=models.PROTECT, related_name="revisions")
+    confirmation = models.ForeignKey(AccountConfirmation, on_delete=models.PROTECT, related_name="cash_position_revisions")
+    amount_minor = models.BigIntegerField()
+    currency = models.CharField(max_length=3, choices=choices(("CNY",)))
+    intended_asset_class = models.CharField(max_length=6, null=True, blank=True, choices=choices(("equity", "bond", "gold")))
+    intended_equity_bucket = models.CharField(max_length=32, null=True, blank=True, choices=choices(BUCKETS))
+    operation = models.CharField(max_length=6, choices=choices(("CREATE", "REVISE")))
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("position",), condition=models.Q(previous_revision__isnull=True), name="accounts_cash_root"),
+            models.UniqueConstraint(fields=("previous_revision",), condition=models.Q(previous_revision__isnull=False), name="accounts_cash_linear"),
+            models.CheckConstraint(condition=bounds("amount_minor"), name="accounts_cash_amount"),
+            models.CheckConstraint(condition=models.Q(currency="CNY"), name="accounts_cash_currency"),
+            models.CheckConstraint(condition=models.Q(logical_entity_type="cash_position"), name="accounts_cash_ref_type"),
+            models.CheckConstraint(condition=(models.Q(operation="CREATE", previous_revision__isnull=True)
+                | models.Q(operation="REVISE", previous_revision__isnull=False)), name="accounts_cash_operation"),
+            models.CheckConstraint(condition=(models.Q(intended_asset_class__isnull=True, intended_equity_bucket__isnull=True)
+                | models.Q(intended_asset_class="equity", intended_asset_class__isnull=False,
+                    intended_equity_bucket__in=BUCKETS, intended_equity_bucket__isnull=False)
+                | models.Q(intended_asset_class__in=("bond", "gold"), intended_asset_class__isnull=False,
+                    intended_equity_bucket__isnull=True)), name="accounts_cash_intended_shape"),
+        ]
+
+    def clean(self):
+        super().clean()
+        accepted = self.confirmation
+        if (accepted.module != "cash" or accepted.owner_id != self.position.owner_id
+            or accepted.purpose != "MANUAL_CONFIRMATION_V1" or self.as_of_date != accepted.as_of_date
+            or self.created_at != accepted.confirmed_at or self.source_timezone != "Asia/Shanghai"
+            or self.calendar_id is not None or self.source_reference is not None or self.evidence_reference is not None):
+            raise ValidationError("Cash confirmation, identity and date metadata must agree.")
+        if self.position.cash_kind != "PENDING_ALLOCATION" and (
+            self.intended_asset_class is not None or self.intended_equity_bucket is not None):
+            raise ValidationError("Intended asset is allowed only for pending allocation cash.")
+        if self.previous_revision_id is not None and self.previous_revision.confirmation.published_generation >= accepted.published_generation:
+            raise ValidationError("Cash revision must advance its confirmation generation.")

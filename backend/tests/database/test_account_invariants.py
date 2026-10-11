@@ -125,8 +125,9 @@ def test_dca_revision_and_confirmation_audit_never_change_strategy(strategy_brow
     tables = set(connection.introspection.table_names())
     assert {t for t in tables if t.startswith("accounts_")} == {"accounts_fundinstrument", "accounts_holding",
         "accounts_holdingrevision", "accounts_dcaplan", "accounts_dcaplanrevision", "accounts_accountconfirmation",
-        "accounts_bondinstrument", "accounts_bondholding", "accounts_bondholdingrevision"}
-    assert not any(any(word in table.lower() for word in ("order", "fill", "transaction", "cashposition", "navobservation",
+        "accounts_bondinstrument", "accounts_bondholding", "accounts_bondholdingrevision",
+        "accounts_cashposition", "accounts_cashpositionrevision"}
+    assert not any(any(word in table.lower() for word in ("order", "fill", "transaction", "navobservation",
         "bondquote", "marketobservation", "cashflow", "calculator")) for table in tables)
 
 

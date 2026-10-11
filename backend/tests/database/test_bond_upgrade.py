@@ -83,7 +83,7 @@ def test_wu005_upgrade_retains_rows_triggers_and_restart_replay(tmp_path, django
                 cursor.execute("SELECT sql FROM sqlite_master WHERE name='synthetic_confirmation_index'")
                 assert cursor.fetchone()[0] == 'CREATE INDEX synthetic_confirmation_index ON accounts_accountconfirmation(as_of_date,content_hash)'
             old = AccountConfirmation.objects.filter(module="equity", source_kind="USER_MANUAL").first()
-            for changes in ({"module": "cash"}, {"source_kind": "USER_CARRY_FORWARD_CONFIRMATION", "carry_from_id": None}):
+            for changes in ({"module": "crypto"}, {"source_kind": "USER_CARRY_FORWARD_CONFIRMATION", "carry_from_id": None}):
                 with pytest.raises(IntegrityError):
                     raw_clone("accounts_accountconfirmation", "id", old.pk, id=uuid4().hex, preview_id=uuid4().hex,
                         idempotency_key="invalid-"+uuid4().hex, published_generation=generation, **changes)

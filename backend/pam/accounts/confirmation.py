@@ -1,4 +1,4 @@
-"""Shared manual protocol for independent equity, gold and bond account facts."""
+"""Shared manual protocol for independent equity, gold, bond and cash account facts."""
 
 from dataclasses import dataclass
 from datetime import date
@@ -11,7 +11,7 @@ from pam.core.audit import record_audit
 from pam.core.references import EntityRef
 from pam.core.transactions import bump_generation, read_generation, run_short_write
 from pam.core.values import utc_now, utc_text
-from . import challenge, bonds
+from . import challenge, bonds, cash
 from .errors import ConfirmationError
 from .funds import (HASH, KEY, MONEY, UNITS, conflict_status, digest, encoded, module_period,
                     normalize_bases, normalize_candidate, scaled, uuid_text)
@@ -78,6 +78,10 @@ def serialize_confirmation(record, *, facts=True):
         "preview_id": str(record.preview_id), "purpose": record.purpose,
         "published_generation": record.published_generation}
     if facts:
+        if record.module == "cash":
+            result["cash_positions"] = [cash.serialize_position(revision) for revision in
+                record.cash_position_revisions.select_related("position").order_by("position_id")]
+            return result
         revisions = record.bond_holding_revisions.select_related("holding__instrument") if record.module == "bond" else record.holding_revisions.select_related("holding__fund")
         result.update(holdings=[serialize_holding(r) for r in revisions.order_by("holding_id")],
             dca_plans=[serialize_dca(r) for r in record.dca_revisions.select_related("plan").order_by("plan__holding_id")])
@@ -89,6 +93,8 @@ def context(*, module, period, actor):
     if not is_owner(actor):
         raise ConfirmationError("OWNER_REQUIRED", 403)
     with transaction.atomic():
+        if module == "cash":
+            return cash.context(period=period, actor=actor)
         is_bond = module == "bond"
         revision_model = BondHoldingRevision if is_bond else HoldingRevision
         identities = (BondHolding.objects.filter(owner=actor).select_related("instrument") if is_bond else
@@ -128,6 +134,8 @@ def _holding(identity, actor, module):
 
 def resolve(candidate, bases, actor, *, check_current):
     """Resolve explicit operations against immutable base facts; omissions are UNCHANGED."""
+    if candidate["module"] == "cash":
+        return cash.resolve(candidate, bases, actor, check_current=check_current)
     if candidate["module"] == "bond":
         return bonds.resolve(candidate, bases, actor, check_current=check_current)
     creates = {c["holding_id"]: c for c in candidate["changes"] if c["operation"] == "CREATE"}
@@ -226,7 +234,7 @@ def _binding(candidate, bases, generation, preview_id, content_hash, high, actor
 
 def preview(*, candidate, base_revisions, base_generation, actor, session_key, purpose=MANUAL):
     normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
-    bases = normalize_bases(base_revisions, base_generation)
+    bases = normalize_bases(base_revisions, base_generation, module=normalized["module"])
     with transaction.atomic():
         summary, high, _, _, _, _ = resolve(normalized, bases, actor, check_current=True)
         if read_generation() != base_generation:
@@ -266,7 +274,7 @@ def _write_dca(plan, old, fact, confirmation):
 def commit(*, candidate, base_revisions, base_generation, preview_id, content_hash, preview_binding,
            challenge: str | None, idempotency_key, actor, session_key, purpose=MANUAL):
     normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
-    bases = normalize_bases(base_revisions, base_generation)
+    bases = normalize_bases(base_revisions, base_generation, module=normalized["module"])
     uuid_text(preview_id)
     if not isinstance(idempotency_key, str) or not KEY.fullmatch(idempotency_key):
         raise ConfirmationError("INVALID_IDEMPOTENCY_KEY")
@@ -305,25 +313,33 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
             content_hash=computed, preview_id=preview_id, idempotency_key=idempotency_key, request_hash=request_hash,
             published_generation=generation, purpose=purpose)
         new_facts = []
-        for change in summary["holdings"]:
-            identity = change["holding_id"]
+        is_cash = normalized["module"] == "cash"
+        identity_field = "position_id" if is_cash else "holding_id"
+        fact_field = "cash_positions" if is_cash else "holdings"
+        for change in summary[fact_field]:
+            identity = change[identity_field]
             holding = identities[identity]
             if change["operation"] == "CREATE":
-                source = next(item for item in normalized["changes"] if item["holding_id"] == identity)
-                if normalized["module"] == "bond":
+                source = next(item for item in normalized["changes"] if item[identity_field] == identity)
+                if is_cash:
+                    from .models import CashPosition
+                    holding = CashPosition.objects.create(id=identity, owner=actor, cash_kind=source["cash_kind"])
+                elif normalized["module"] == "bond":
                     instrument, _ = BondInstrument.objects.get_or_create(bond_code=source["bond_code"])
                     holding = BondHolding.objects.create(id=identity, owner=actor, instrument=instrument)
                 else:
                     fund, _ = FundInstrument.objects.get_or_create(fund_code=source["fund_code"])
                     holding = Holding.objects.create(id=identity, owner=actor, fund=fund, module=normalized["module"], bucket=source["bucket"])
                 identities[identity] = holding
-            if normalized["module"] == "bond":
+            if is_cash:
+                revision = cash.write_revision(holding, old_holdings[identity], change["new"], confirmation, change["operation"])
+            elif normalized["module"] == "bond":
                 revision = bonds.write_revision(holding, old_holdings[identity], change["new"], confirmation,
                     change["operation"], carry=change.get("carry_forward", False))
             else:
                 revision = _write_holding(holding, old_holdings[identity], change["new"], confirmation, change["operation"])
             new_facts.append((holding.reference, old_holdings[identity], revision, change["operation"]))
-        for change in summary["dca_plans"]:
+        for change in summary.get("dca_plans", []):
             identity = change["holding_id"]
             old = old_plans[identity]
             plan = old.plan if old else DCAPlan.objects.create(holding=identities[identity])
@@ -332,7 +348,7 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
         for reference, old, new, operation in new_facts:
             record_audit(reference, actor, old, new, operation, confirmation=confirmation.reference,
                 challenge=EntityRef("confirmation_challenge", UUID(preview_id)) if high else None, timestamp=confirmation.confirmed_at)
-        for change in summary["holdings"]:
+        for change in summary.get("holdings", []):
             if change["operation"] == "ARCHIVE":
                 model = BondHolding if normalized["module"] == "bond" else Holding
                 model.objects.filter(pk=change["holding_id"], archived_at__isnull=True).update(archived_at=confirmation.confirmed_at)

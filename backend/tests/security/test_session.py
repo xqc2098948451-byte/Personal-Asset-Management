@@ -157,4 +157,5 @@ def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
         "accounts_fundinstrument", "accounts_holding", "accounts_holdingrevision",
         "accounts_dcaplan", "accounts_dcaplanrevision", "accounts_accountconfirmation",
         "accounts_bondinstrument", "accounts_bondholding", "accounts_bondholdingrevision",
+        "accounts_cashposition", "accounts_cashpositionrevision",
     }

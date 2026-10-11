@@ -14,7 +14,7 @@ from .errors import ConfirmationError
 UNITS = ValueUnit("fund_units", 6)
 MONEY = ValueUnit.currency("CNY", minor_unit_scale=2)
 FUND_MODULES = ("equity", "gold")
-MODULES = FUND_MODULES + ("bond",)
+MODULES = FUND_MODULES + ("bond", "cash")
 BUCKETS = ("sp500", "nasdaq100", "china_low_vol_dividend")
 CADENCES = ("DAILY", "WEEKLY", "MONTHLY")
 FLAGS = ("YES", "NO", "UNKNOWN")
@@ -122,6 +122,11 @@ def normalize_candidate(value, *, archive=False):
     for collection in ("changes", "carry_forward", "dca_changes"):
         if not isinstance(value[collection], list) or len(value[collection]) > 100:
             raise ConfirmationError()
+    if value["module"] == "cash":
+        from .cash import normalize_candidate as normalize_cash
+        if archive:
+            raise ConfirmationError("CASH_ARCHIVE_NOT_SUPPORTED")
+        return normalize_cash(value)
     if value["module"] == "bond" and value["dca_changes"]:
         raise ConfirmationError("BOND_DCA_NOT_SUPPORTED")
     holdings, plans, new_funds = set(), set(), set()
@@ -193,9 +198,12 @@ def normalize_candidate(value, *, archive=False):
     return result
 
 
-def normalize_bases(value, generation):
+def normalize_bases(value, generation, *, module=None):
     if not isinstance(value, dict) or len(value) > 200 or type(generation) is not int or not 0 <= generation <= INT64_MAX:
         raise ConfirmationError()
+    if module == "cash":
+        from .cash import normalize_bases as normalize_cash_bases
+        return normalize_cash_bases(value)
     result = {}
     for key, revisions in value.items():
         uuid_text(key)

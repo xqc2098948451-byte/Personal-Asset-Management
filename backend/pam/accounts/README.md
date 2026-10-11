@@ -1,7 +1,8 @@
 # WU-005 account facts contract
 
-Only equity/gold manual holdings and current DCA are implemented. This protocol saves
-ACCOUNT FACT, with no public metadata, NAV, valuation, transaction ledger, orders or scheduler.
+WU-005 introduced equity/gold manual holdings and current DCA. The bond and cash
+extensions are documented below. This protocol saves ACCOUNT FACT, with no public
+metadata, NAV, valuation, transaction ledger, orders or scheduler.
 All data examples in the tests are synthetic.
 
 ## Exact values and identity
@@ -244,3 +245,52 @@ protects new identities/chains/conversions/archives. Failed restore rolls back t
 entire migration. Published 0001/0002/0003 remain unchanged. Startup never migrates.
 
 Public bond names/contracts/quotes and financial calculations belong to later WUs.
+
+## WU-007 cash facts
+
+CashPosition is a completely immutable UUID/owner/cash_kind/created_at identity.
+Owner + cash_kind is unique in the database. The closed kinds are EMERGENCY (Ce),
+INVESTMENT (Ci), and PENDING_ALLOCATION (Cp). No archive or deletion exists;
+an explicitly confirmed zero balance describes an empty category.
+
+CashPositionRevision appends amount, currency, intended asset, business date,
+confirmation and previous revision. Amount uses the existing exact nonnegative
+CNY scale 2 protocol, stored as signed-int64 integer cents; zero is allowed.
+Currency is explicitly required and currently only CNY is accepted. No FX or
+minor-unit semantics for another currency are inferred.
+
+Only Pending may have intended_asset. It is null or the closed structure
+`{asset_class: equity|bond|gold, equity_bucket: sp500|nasdaq100|china_low_vol_dividend|null}`.
+Equity requires one bucket; bond/gold require null. It is a description of planned
+use: Pending remains physical cash, without holding/strategy/DCA changes or deductions.
+Fund in-transit attribution is neither inferred nor automatically reconciled.
+
+The three existing manual-confirmation routes accept module=cash. CREATE requires
+operation, position_id, cash_kind, amount, currency and intended_asset; REVISE
+omits cash_kind. The shared outer envelope is unchanged and dca_changes must be [].
+Bases use `{position_id: {cash_revision: UUID}}`; carry selections use
+`{position_id, confirmation_id}`. Responses name cash_positions and do not disguise
+cash as a holding or DCA plan. Both holdings archive routes reject module=cash
+before resolving an identity, including UUID collisions with other modules.
+
+Context and preview are read-only. Explicit monthly carry commits create a new
+confirmation/revision even for unchanged balances. Confirmation-level carry_from
+is the greatest-generation actually selected source; the revision chain preserves
+each precise source. Other modules keep their dates and revisions.
+
+Every existing amount change, including a reduction to zero, requires
+CASH_AMOUNT_CHANGE_REVIEW_REQUIRED through the existing owner/session-bound,
+600-second HMAC challenge. Initial CREATE (including zero) and amount-unchanged
+intended-only edits do not acquire a fabricated amount threshold. The shared
+short transaction retains persistent idempotency, preview consumption, generation
+CAS and reference-only CoreAudit; it does not contain amount or intended-use details.
+
+Forward migrations 0006/0007 extend AccountConfirmation to equity/gold/bond/cash,
+create the two cash tables, and add immutability/chain/classification guards.
+No prior migration is edited. The SQLite rebuild preserves every old table's
+columns and rows, every trigger (including operator/cross-table triggers), every
+explicit index, and generation; failures roll back the migration.
+
+No total, strategic weight, allocation, coverage-month or data-status calculation
+is provided here. Those consumers belong to later WUs. No banking, credentials,
+imports, automatic confirmation, transfers, orders or notifications exist.
