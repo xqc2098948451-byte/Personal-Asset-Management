@@ -6,7 +6,7 @@ from .rules import (
     Applicability, DataEvaluation, DataIssue, DataStatus, DependencyInput, ExecutionInput,
     ExecutionPolicy, ExecutionRule, ExecutionState, FindingLifecycle,
     InfoItem, IntervalRule, IntervalTarget, InvestmentRiskStatus, RiskDomain, RiskLevel,
-    RuleDefinition, RuleEvaluation, RuleKey, YTMMode, evaluate_execution, evaluate_interval,
+    RuleDefinition, RuleEvaluation, RuleKey, YTMMode, aggregate_data_status, evaluate_execution, evaluate_interval,
 )
 
 __all__ = [
@@ -14,5 +14,5 @@ __all__ = [
     "EvaluationCoverage", "ExecutionInput", "ExecutionPolicy", "ExecutionRule", "ExecutionState",
     "FindingLifecycle", "InfoItem", "IntervalRule", "IntervalTarget",
     "InvestmentRiskStatus", "RiskDomain", "RiskEvaluation", "RiskLevel", "RuleDefinition",
-    "RuleEvaluation", "RuleKey", "YTMMode", "aggregate_risk", "evaluate_execution", "evaluate_interval", "evaluation_coverage",
+    "RuleEvaluation", "RuleKey", "YTMMode", "aggregate_data_status", "aggregate_risk", "evaluate_execution", "evaluate_interval", "evaluation_coverage",
 ]

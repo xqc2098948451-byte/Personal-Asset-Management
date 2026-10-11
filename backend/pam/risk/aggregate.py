@@ -6,7 +6,7 @@ from pam.calculation.context import canonical_json, digest
 from pam.core.references import EntityRef
 from .coverage import EvaluationCoverage, current_rules, evaluation_coverage
 from .rules import (DataEvaluation, DataIssue, DataStatus, InfoItem, InvestmentRiskStatus,
-                    MAX_ITEMS, RiskLevel, RuleEvaluation, _strategy, _vector)
+                    MAX_ITEMS, RiskLevel, RuleEvaluation, _strategy, _vector, aggregate_data_status)
 
 
 @dataclass(frozen=True)
@@ -53,16 +53,18 @@ def aggregate_risk(results: tuple[RuleEvaluation, ...], *, strategy_version_ref:
     else:
         status, reason = InvestmentRiskStatus.NOT_EVALUATED, "NO_KNOWN_EVALUATION"
     issues = list(data_evaluation.data_issues)
+    data_status = data_evaluation.data_status
     for result in current:
         for dep in result.dependencies:
+            data_status = aggregate_data_status((data_status, dep.data_status))
             if dep.data_status != DataStatus.FRESH or not dep.reliable_for_rule:
                 issues.append(DataIssue(dep.dependency_id, dep.data_status,
                     dep.reason or ("INPUT_UNRELIABLE" if not dep.reliable_for_rule else dep.data_status.value), (result.definition.key,),
                     dep.input_dates, dep.provenance, dep.reliable_for_rule))
                 if len(issues) > MAX_ITEMS:
                     raise ValueError("Data issue vector exceeds technical bound.")
-    data = DataEvaluation(data_evaluation.data_status, tuple(issues))
-    manifest = canonical_json({"aggregator_version": "wu-009.v1", "strategy_version_ref": strategy_version_ref,
+    data = DataEvaluation(data_status, tuple(issues))
+    manifest = canonical_json({"aggregator_version": "wu-009.v2", "strategy_version_ref": strategy_version_ref,
         "current_rules": tuple((r.definition.key, r.input_hash, r.status, r.current,
             r.missing_dependency_ids, r.applicable) for r in current),
         "data_evaluation": data, "info_items": infos})

@@ -14,7 +14,7 @@ from pam.core.values import require_identifier
 MAX_RULES = MAX_REFERENCES
 MAX_DEPENDENCIES = 64
 MAX_ITEMS = MAX_PROVENANCE_REFERENCES
-RULE_EVALUATOR_VERSION = "wu-009.v1"
+RULE_EVALUATOR_VERSION = "wu-009.v2"
 
 
 class RiskLevel(StrEnum):
@@ -87,6 +87,16 @@ def _vector(items, kind, *, limit=MAX_ITEMS):
     if any(not isinstance(item, kind) for item in items):
         raise TypeError("Typed tuple items required.")
     return items
+
+
+def aggregate_data_status(statuses: tuple[DataStatus, ...]) -> DataStatus:
+    """MD-04 priority over explicit data classifications, independent of risk."""
+    _vector(statuses, DataStatus, limit=MAX_ITEMS + 1)
+    if not statuses:
+        raise ValueError("At least one explicit data status required.")
+    priority = {DataStatus.FRESH: 0, DataStatus.STALE: 1,
+                DataStatus.MISSING: 2, DataStatus.CONFLICT: 3}
+    return max(statuses, key=priority.__getitem__)
 
 
 def _ids(items):
@@ -319,6 +329,8 @@ class DataEvaluation:
         _enum(self.data_status, DataStatus)
         _vector(self.data_issues, DataIssue)
         object.__setattr__(self, "data_issues", tuple(sorted(set(self.data_issues), key=canonical_json)))
+        object.__setattr__(self, "data_status", aggregate_data_status(
+            (self.data_status, *(issue.data_status for issue in self.data_issues))))
 
 
 @dataclass(frozen=True)
@@ -520,6 +532,9 @@ def _interval_values(rule: IntervalRule, *, strategy_version_ref: EntityRef,
     if metric is not None and metric.unit != definition.unit:
         raise ValueError("Metric/rule unit mismatch.")
     missing, reasons = _missing(definition, dependencies, rule.configuration_dependency_id)
+    if definition.module == RiskDomain.BOND_YTM and ytm_mode is None:
+        missing.append(rule.configuration_dependency_id)
+        reasons.append("YTM_MODE_MISSING")
     if target is None or not target.complete:
         missing.append(rule.configuration_dependency_id)
         reasons.append("TARGET_OR_TOLERANCE_MISSING")

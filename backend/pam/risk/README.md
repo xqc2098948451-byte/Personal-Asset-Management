@@ -9,8 +9,11 @@ No infrastructure services or runtime state are consulted.
 - `RiskLevel`: GREEN, YELLOW, RED only. Known severity is RED > YELLOW > GREEN.
 - `InvestmentRiskStatus`: those three values plus NOT_EVALUATED. Unknown is an
   evaluation state, never a fourth severity. `InfoItem` is a separate explanation.
-- `DataStatus`: FRESH, STALE, MISSING, CONFLICT. Overall status is a required
-  caller-supplied `DataEvaluation`; the package defines no global data ordering.
+- `DataStatus`: FRESH, STALE, MISSING, CONFLICT. MD-04 defines the independent
+  data priority CONFLICT > MISSING > STALE > FRESH. `aggregate_data_status`
+  aggregates explicit classifications; `DataEvaluation` combines its supplied
+  base status and every issue. `aggregate_risk` also includes every current rule
+  dependency status and generated issue. This ordering never assigns a RiskLevel.
   Issues preserve dependencies, consuming rule keys, actual dates, references,
   and explicit reliability. Freshness is evaluated upstream.
 - `RuleDefinition`: stable rule ID/version, domain, scope, critical flag, required
@@ -48,7 +51,11 @@ unreliable. Unknown values remain null; unavailable current values are never rep
 
 Explicit DISABLED/NO_EXPOSURE records are not applicable, with null status and reason.
 `YTMMode.DISABLED` affects only BOND_YTM. Duration, liquidity, allocation and execution
-remain independent. Complete portfolio bond metrics must be supplied upstream; this
+remain independent. Applicable BOND_YTM with no configured mode returns NOT_EVALUATED
+with `YTM_MODE_MISSING` and its configuration dependency ID. FIXED_RANGE and
+MARKET_MEDIAN evaluate only explicit reliable required inputs; missing or unreliable
+declared median reference/sample dependencies remain unknown without mode fallback.
+Complete portfolio bond metrics must be supplied upstream; this
 package performs no bond analytics or subset normalization.
 
 ## Execution, liquidity and allocation
@@ -98,7 +105,8 @@ construction re-derives all fields and rejects contradictions. Rule manifests in
 evaluator version, explicit strategy, rule/configuration, reliability and input evidence.
 Metric input/context hashes are referenced without copying WU-008's large manifests.
 Aggregate manifests include aggregator version and the actual contributing evaluation
-states. Hashes are SHA-256 of canonical JSON.
+states. Evaluator and aggregator versions are `wu-009.v2` for the corrected contracts.
+Hashes are SHA-256 of canonical JSON.
 
 Technical limits: 1,024 input results/rules; 64 dependencies per rule; 1,024 dates per
 evidence vector; 4,096 provenance references, data issues or explanation items. Canonical

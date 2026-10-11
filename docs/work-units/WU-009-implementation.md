@@ -24,7 +24,8 @@ Implementation plan, derived from the authorized request and frozen RC-02/RC-05/
 Actual commit/push bindings and clean post-publication statuses are verified in the final
 external handoff after this evidence file is committed; they cannot be self-recorded here.
 
-Design decisions: overall Data Status is explicit input (no invented global ordering).
+Design decisions (corrected after review): Data Status classifications are explicit
+inputs, aggregated by frozen MD-04 priority CONFLICT > MISSING > STALE > FRESH.
 QDII levels are explicit policy input (no invented severity mapping).
 Empty/all-not-applicable scopes return NOT_EVALUATED with no known level because no frozen
 scope-specific vacuous GREEN contract exists. Known GREEN remains possible alongside noncritical unknown.
@@ -32,7 +33,8 @@ No new dependency, persistence, API, frontend or future WU work is planned.
 
 ## Exact file inventory
 
-All changes are new files. Existing WU-001–008 source/tests are unchanged.
+Original candidate inventory: all 14 changes were new files. Existing WU-001–008
+source/tests remain unchanged. The separate review correction inventory is below.
 
 ```text
 backend/pam/risk/__init__.py
@@ -56,7 +58,8 @@ docs/work-units/WU-009-implementation.md
 1. `RiskLevel` is exactly GREEN/YELLOW/RED. `InvestmentRiskStatus` adds
    NOT_EVALUATED, which is never placed in the known severity map. `InfoItem` is separate.
 2. `DataStatus` is exactly FRESH/STALE/MISSING/CONFLICT. Overall `DataEvaluation`
-   must be supplied explicitly; no global severity/ranking is invented. Issues retain
+   must be supplied explicitly; frozen MD-04 supplies its independent data ranking.
+   Base, caller issues, current dependencies and generated issues all contribute. Issues retain
    affected dependency IDs, consuming `RuleKey`s, actual dates/provenance, reasons and
    `reliable_for_rule` where supplied. Confirmation freshness is upstream input.
 3. `RuleKey` binds rule ID/version/module/scope; `RuleDefinition` adds critical,
@@ -71,6 +74,9 @@ docs/work-units/WU-009-implementation.md
    Null remains null; optional missing dependencies never become critical by inference.
 6. Explicit DISABLED/NO_EXPOSURE returns `applicable=False`, `status=None`, reason;
    it is not unknown. `YTMMode.DISABLED` only excludes BOND_YTM. Other domains still evaluate.
+   Applicable BOND_YTM with mode=None is NOT_EVALUATED with YTM_MODE_MISSING and
+   its configuration dependency ID. Declared median references/samples must be reliable;
+   no MARKET_MEDIAN to FIXED_RANGE fallback exists.
 7. `RuleEvaluation` retains its source rule, dependencies and YTM mode. Public result
    construction re-derives and checks every derived field against those explicit inputs,
    rejecting null-as-GREEN, altered known levels, unreliable-as-known, disabled-as-known,
@@ -163,7 +169,7 @@ evidence vector; 4,096 provenance refs/issues/INFO items; WU-008 canonical tree 
 Invalid typed identity, duplicate current scope/version, contradictory strategy contexts,
 invalid numerics, references and oversized vectors are rejected.
 
-## Verification record
+## Original candidate verification record
 
 Final runtime: worktree-local
 `D:\Asset Manage\Personal-Asset-Management-wu-009\backend\.venv-current\Scripts\python.exe`.
@@ -231,7 +237,7 @@ Changes are restricted to the exact 14 new files listed above.
 No unresolved implementation blocker or known deferred review issue remains.
 The only execution deviation was worktree-local runtime setup after the inherited path
 tests rejected the reused external executable. Existing product/source/test/launcher files
-were unchanged. Scope-specific all-not-applicable GREEN and any implicit data/QDII business
+were unchanged. Scope-specific all-not-applicable GREEN and implicit QDII severity
 mapping remain deliberately undefined rather than invented; callers use the explicit
 contracts described above. No WU-010 work was started.
 
@@ -246,3 +252,123 @@ WU-010 work is authorized. Worktree is retained for GPT review.
 
 next_action: Return WU-009 candidate to GPT for independent review. Do not merge main.
 Do not begin WU-010.
+
+## WU-009 review correction
+
+Authorization: one normal child correction commit on `wu-009-pure-risk-rules`, followed
+by a normal push. Original published candidate remains
+`c429b8cb6b5e0a9ef65a855b95c3de662398c584`; its parent and authoritative main remain
+`6d761e24041dac9316d5ffb209155480b1e17e06`. No amend, rebase, force push or main merge.
+The correction commit's SHA, parent and remote HEAD are bound in the external final
+handoff after publication, since a commit cannot contain its own SHA.
+
+The subsequent independent review identified two contract errors in that candidate:
+the overall data status ignored frozen MD-04 aggregation, and an unconfigured YTM mode
+implicitly evaluated an interval. The original no-data-ordering interpretation was
+incorrect; this correction implements the existing frozen authority without changing it.
+
+Exact correction files (five modifications and one new regression module):
+
+```text
+backend/pam/risk/README.md
+backend/pam/risk/__init__.py
+backend/pam/risk/aggregate.py
+backend/pam/risk/rules.py
+backend/tests/risk/test_review_correction.py
+docs/work-units/WU-009-implementation.md
+```
+
+### Corrected contracts and direct evidence
+
+`aggregate_data_status` is a pure reduction over a nonempty, bounded tuple of typed
+DataStatus values. Its dedicated map is FRESH=0, STALE=1, MISSING=2, CONFLICT=3.
+RiskLevel, InvestmentRiskStatus and untyped strings are rejected. It neither computes
+freshness nor reads a clock. `DataEvaluation` combines its base and caller issue
+statuses; `aggregate_risk` also combines all current rule dependency statuses, then
+all generated issues. Noncurrent dependency evidence is excluded as before. Lower
+priority issues retain IDs, consuming keys, dates, provenance, reasons and reliability.
+The independent RC-02 known-risk severity map and decision sequence are unchanged.
+
+| Explicit status inputs | Result |
+| --- | --- |
+| FRESH only | FRESH |
+| FRESH + STALE | STALE |
+| STALE + MISSING | MISSING |
+| MISSING + CONFLICT | CONFLICT |
+| FRESH + STALE + MISSING + CONFLICT | CONFLICT |
+| base FRESH + current dependency STALE | STALE |
+| base FRESH + caller issue MISSING | MISSING |
+| base STALE + generated CONFLICT issue | CONFLICT |
+| base MISSING + dependencies FRESH | MISSING |
+
+All 24 status permutations give CONFLICT; all 36 combinations of rule/issue
+permutations produce equal results, canonical manifests and SHA-256 hashes, retaining
+all five issues in the fixture (including STALE and MISSING evidence under CONFLICT).
+Reliable GREEN+STALE stays GREEN/STALE; known GREEN plus noncritical missing stays
+GREEN/MISSING; reliable RED+CONFLICT stays RED/CONFLICT. Critical unreliable inputs
+remain NOT_EVALUATED under RC-02 even when their DataStatus is FRESH.
+
+Applicable BOND_YTM with `ytm_mode=None` now returns NOT_EVALUATED with
+`YTM_MODE_MISSING` and the configuration dependency ID, preserving other unavailable
+IDs and input reasons. Values that previously produced GREEN, YELLOW or RED all remain
+unknown in this state. DISABLED returns applicable=false, status=null, YTM_DISABLED.
+FIXED_RANGE and MARKET_MEDIAN with complete reliable explicit inputs retain normal
+interval evaluation, including GREEN/YELLOW/RED boundary behavior. Missing, absent or
+unreliable declared median reference/sample inputs give NOT_EVALUATED with their IDs;
+the mode remains MARKET_MEDIAN and never falls back to FIXED_RANGE. Unconfigured or
+disabled YTM mode leaves duration, liquidity, allocation and explicit execution policy
+evaluation independent.
+
+Evaluator and aggregator manifest versions advance to `wu-009.v2`, so hashes identify
+the corrected semantics. Immutable result consistency checks and purity boundaries
+remain in place. No dependency, persistent state, API or future-WU behavior is added.
+
+### Correction verification
+
+Before the implementation fixes, the initial 40-case correction module produced
+**15 failed, 25 passed**: failures directly exposed the wrong data status and implicit
+YTM mode. After the DataStatus correction, its 18 MD-04 cases passed. The completed
+correction module contains 44 cases, including typed/bounded status reduction and
+additional unavailable YTM evidence. One additional test assertion was corrected to
+respect the existing metric-level INPUT_MISSING reason while retaining the caller's
+dependency reason; no extra product behavior changed for that assertion.
+
+Standalone risk suite: **150 passed in 0.86s, exit 0**, including all original 106
+cases and 44 correction cases; no failures, skips, xfails or warnings.
+Management checks with `PAM_DB_PATH=:memory:` all exit 0: `No changes detected`;
+`System check identified no issues (0 silenced).`; `No broken requirements found.`
+Product 5/5, Architecture 23/23 and Implementation Plan 8/8 blobs match the frozen
+manifests. Main is clean; correction diff is restricted to the six files above.
+
+Independent read-only correction review: no Critical, Important or Minor findings.
+The reviewer independently ran **150 passed in 0.95s**, accepted the maximum 4,097
+explicit statuses and 4,096 issues, and verified configuration dependency status
+aggregation. Current HEAD and index were untouched. Deferred review judgments are
+the final full-backend/management/frozen-manifest verification and publication bindings
+(handled by the main execution), upstream median sample selection/calculation and
+undeclared input generation, and original-candidate redesign/runtime integration or
+future WUs/market-retention changes (outside this correction's scope).
+
+Complete correction backend regression, using the same worktree-local runtime and
+`python -m pytest -q --durations=10`: **1121 passed in 1156.37s (0:19:16), exit 0**.
+No failures, skips, xfails or warnings. Counts are all 971 inherited WU-001–008 cases
+plus 150 risk cases. All 128 Python source/test paths and raw SHA-256 fingerprints
+match their pre-run snapshot (**128/128**), including the complete file set.
+
+Post-regression management checks again returned the three exact success outputs
+above, all exit 0. Frozen blobs again match Product **5/5**, Architecture **23/23**,
+Implementation Plan **8/8**. Protected-path diff is empty: dependency locks,
+`.gpt-codex/**`, investment-framework, all frozen bodies/manifests, frontend,
+calculation/core/accounts/strategy/authentication/config source, old tests and local
+launcher files are unchanged. No DB/model/migration/ORM/API/collector/scheduler/
+notification/transaction code or rolling-retention architecture change exists.
+Main remains clean at the authoritative SHA. WU-010 has not been started.
+
+No outstanding correction blocker or scope deviation remains. The manifest version
+increment records the corrected semantics; the original published commit is preserved.
+The ordinary child commit and normal push are authorized; actual correction/parent/
+remote HEAD and clean post-publication statuses are verified in the external handoff.
+
+Conclusion: `WU-009_CORRECTION_READY_FOR_REVIEW`.
+
+next_action: Return corrected WU-009 to GPT. Do not merge main. Do not begin WU-010.
