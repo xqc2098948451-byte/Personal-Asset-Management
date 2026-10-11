@@ -1,0 +1,256 @@
+# Dependency DAG
+
+Plan: `IMPLEMENTATION_PLAN_V1`
+
+Status: `READY_FOR_REVIEW`
+
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V1`
+
+本文件仅为实施规划；所有未来WU均为PLANNED / NOT AUTHORIZED / NOT STARTED。本轮不创建或执行应用、schema、migration、collector、测试、依赖锁、运行环境、服务或部署。
+
+## 依赖语义
+
+表中Dependencies是直接技术前置；传递前置仍有效。前置必须已测试、GPT review并进入稳定main，而不仅有文件或branch。编号是稳定ID，不表示只能数值顺序串行。source checkpoints、用户决策、Gate evidence和独立WU授权是另外的准入条件，不能由DAG边代替。
+
+不存在循环；44节点全部可从WU-001到达。所有前置在同一reviewed接口版本下消费，跨branch需要共享核心文件/migration命名时先串行集成，不在同一working tree堆积多个WU。
+
+| WU | Name | Direct dependencies |
+| --- | --- | --- |
+| [WU-001](WORK_UNITS.md#wu-001) | Project Skeleton、Dependency Lock 与早期兼容性 | — |
+| [WU-002](WORK_UNITS.md#wu-002) | Authentication & Security Shell | [WU-001](WORK_UNITS.md#wu-001) |
+| [WU-003](WORK_UNITS.md#wu-003) | Persistence、Revision & Audit Primitives | [WU-002](WORK_UNITS.md#wu-002) |
+| [WU-004](WORK_UNITS.md#wu-004) | Strategy Versioning & Configuration | [WU-003](WORK_UNITS.md#wu-003) |
+| [WU-005](WORK_UNITS.md#wu-005) | Fund Manual Facts & Shared Confirmation | [WU-004](WORK_UNITS.md#wu-004) |
+| [WU-006](WORK_UNITS.md#wu-006) | Bond Manual Facts | [WU-005](WORK_UNITS.md#wu-005) |
+| [WU-007](WORK_UNITS.md#wu-007) | Cash Manual Facts | [WU-005](WORK_UNITS.md#wu-005) |
+| [WU-008](WORK_UNITS.md#wu-008) | Pure Valuation、Allocation & Goal Calculation | [WU-004](WORK_UNITS.md#wu-004) |
+| [WU-009](WORK_UNITS.md#wu-009) | Pure Risk Rules & Ordered Aggregation | [WU-008](WORK_UNITS.md#wu-008) |
+| [WU-010](WORK_UNITS.md#wu-010) | Single Bond QuantLib Adapter | [WU-008](WORK_UNITS.md#wu-008) |
+| [WU-011](WORK_UNITS.md#wu-011) | Bond Portfolio Metrics & Controls | [WU-010](WORK_UNITS.md#wu-010)、[WU-009](WORK_UNITS.md#wu-009) |
+| [WU-012](WORK_UNITS.md#wu-012) | Public Market Data Foundation | [WU-003](WORK_UNITS.md#wu-003)、[WU-004](WORK_UNITS.md#wu-004) |
+| [WU-013](WORK_UNITS.md#wu-013) | Current Fund NAV、Metadata & QDII Disclosure | [WU-012](WORK_UNITS.md#wu-012) |
+| [WU-014](WORK_UNITS.md#wu-014) | S&P 500 / Nasdaq 100 Mainland OTC Universe | [WU-012](WORK_UNITS.md#wu-012) |
+| [WU-015](WORK_UNITS.md#wu-015) | Index / Gold Reference & Conditional FX | [WU-012](WORK_UNITS.md#wu-012) |
+| [WU-016](WORK_UNITS.md#wu-016) | QDII Purchase Constraints | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014) |
+| [WU-017](WORK_UNITS.md#wu-017) | ABC Bond Market Treasure Quotes | [WU-012](WORK_UNITS.md#wu-012) |
+| [WU-018](WORK_UNITS.md#wu-018) | Bond Contract Information & Conventions | [WU-012](WORK_UNITS.md#wu-012) |
+| [WU-019](WORK_UNITS.md#wu-019) | Scheduler Lease、JobRun & Health Foundation | [WU-003](WORK_UNITS.md#wu-003) |
+| [WU-020](WORK_UNITS.md#wu-020) | Public Refresh Jobs | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014)、[WU-015](WORK_UNITS.md#wu-015)、[WU-016](WORK_UNITS.md#wu-016)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018)、[WU-019](WORK_UNITS.md#wu-019) |
+| [WU-021](WORK_UNITS.md#wu-021) | Valuation / Risk Publication、Rebalance & Lifecycle | [WU-005](WORK_UNITS.md#wu-005)、[WU-006](WORK_UNITS.md#wu-006)、[WU-007](WORK_UNITS.md#wu-007)、[WU-008](WORK_UNITS.md#wu-008)、[WU-009](WORK_UNITS.md#wu-009)、[WU-011](WORK_UNITS.md#wu-011)、[WU-020](WORK_UNITS.md#wu-020) |
+| [WU-022](WORK_UNITS.md#wu-022) | Monthly Snapshot & Cutoff | [WU-021](WORK_UNITS.md#wu-021)、[WU-019](WORK_UNITS.md#wu-019) |
+| [WU-023](WORK_UNITS.md#wu-023) | Historical Reports & Amendments | [WU-022](WORK_UNITS.md#wu-022) |
+| [WU-024](WORK_UNITS.md#wu-024) | Current Asset Read APIs | [WU-021](WORK_UNITS.md#wu-021)、[WU-014](WORK_UNITS.md#wu-014)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018) |
+| [WU-025](WORK_UNITS.md#wu-025) | Risk & Goal Read APIs | [WU-021](WORK_UNITS.md#wu-021)、[WU-024](WORK_UNITS.md#wu-024) |
+| [WU-026](WORK_UNITS.md#wu-026) | History Read / Amendment APIs | [WU-023](WORK_UNITS.md#wu-023)、[WU-024](WORK_UNITS.md#wu-024) |
+| [WU-027](WORK_UNITS.md#wu-027) | System Health / Settings APIs | [WU-019](WORK_UNITS.md#wu-019)、[WU-020](WORK_UNITS.md#wu-020)、[WU-022](WORK_UNITS.md#wu-022)、[WU-024](WORK_UNITS.md#wu-024) |
+| [WU-028](WORK_UNITS.md#wu-028) | Frontend Shell、Login & Common Components | [WU-002](WORK_UNITS.md#wu-002) |
+| [WU-029](WORK_UNITS.md#wu-029) | Frontend Strategy Settings | [WU-028](WORK_UNITS.md#wu-028)、[WU-004](WORK_UNITS.md#wu-004) |
+| [WU-030](WORK_UNITS.md#wu-030) | Frontend Shared Manual Confirmation Forms | [WU-028](WORK_UNITS.md#wu-028)、[WU-005](WORK_UNITS.md#wu-005)、[WU-006](WORK_UNITS.md#wu-006)、[WU-007](WORK_UNITS.md#wu-007) |
+| [WU-031](WORK_UNITS.md#wu-031) | Frontend Overview | [WU-028](WORK_UNITS.md#wu-028)、[WU-024](WORK_UNITS.md#wu-024)、[WU-025](WORK_UNITS.md#wu-025)、[WU-022](WORK_UNITS.md#wu-022) |
+| [WU-032](WORK_UNITS.md#wu-032) | Frontend Equity | [WU-028](WORK_UNITS.md#wu-028)、[WU-024](WORK_UNITS.md#wu-024)、[WU-030](WORK_UNITS.md#wu-030) |
+| [WU-033](WORK_UNITS.md#wu-033) | Frontend Bonds | [WU-028](WORK_UNITS.md#wu-028)、[WU-024](WORK_UNITS.md#wu-024)、[WU-030](WORK_UNITS.md#wu-030) |
+| [WU-034](WORK_UNITS.md#wu-034) | Frontend Gold | [WU-028](WORK_UNITS.md#wu-028)、[WU-024](WORK_UNITS.md#wu-024)、[WU-030](WORK_UNITS.md#wu-030) |
+| [WU-035](WORK_UNITS.md#wu-035) | Frontend Cash | [WU-028](WORK_UNITS.md#wu-028)、[WU-024](WORK_UNITS.md#wu-024)、[WU-030](WORK_UNITS.md#wu-030) |
+| [WU-036](WORK_UNITS.md#wu-036) | Frontend Risk | [WU-028](WORK_UNITS.md#wu-028)、[WU-025](WORK_UNITS.md#wu-025) |
+| [WU-037](WORK_UNITS.md#wu-037) | Frontend History | [WU-028](WORK_UNITS.md#wu-028)、[WU-026](WORK_UNITS.md#wu-026) |
+| [WU-038](WORK_UNITS.md#wu-038) | Frontend System Settings & Health | [WU-028](WORK_UNITS.md#wu-028)、[WU-027](WORK_UNITS.md#wu-027) |
+| [WU-039](WORK_UNITS.md#wu-039) | Backup / Restore & Encrypted Independent Copy | [WU-023](WORK_UNITS.md#wu-023)、[WU-027](WORK_UNITS.md#wu-027) |
+| [WU-040](WORK_UNITS.md#wu-040) | Local Production-like Native Runtime | [WU-024](WORK_UNITS.md#wu-024)、[WU-025](WORK_UNITS.md#wu-025)、[WU-026](WORK_UNITS.md#wu-026)、[WU-027](WORK_UNITS.md#wu-027)、[WU-029](WORK_UNITS.md#wu-029)、[WU-030](WORK_UNITS.md#wu-030)、[WU-031](WORK_UNITS.md#wu-031)、[WU-032](WORK_UNITS.md#wu-032)、[WU-033](WORK_UNITS.md#wu-033)、[WU-034](WORK_UNITS.md#wu-034)、[WU-035](WORK_UNITS.md#wu-035)、[WU-036](WORK_UNITS.md#wu-036)、[WU-037](WORK_UNITS.md#wu-037)、[WU-038](WORK_UNITS.md#wu-038)、[WU-039](WORK_UNITS.md#wu-039) |
+| [WU-041](WORK_UNITS.md#wu-041) | Full Release Automated Test Suite | [WU-040](WORK_UNITS.md#wu-040) |
+| [WU-042](WORK_UNITS.md#wu-042) | Local Real Environment Acceptance | [WU-041](WORK_UNITS.md#wu-041) |
+| [WU-043](WORK_UNITS.md#wu-043) | User Acceptance | [WU-042](WORK_UNITS.md#wu-042) |
+| [WU-044](WORK_UNITS.md#wu-044) | Server Deployment — Conditional / NOT AUTHORIZED | [WU-043](WORK_UNITS.md#wu-043) |
+
+## 完整DAG
+
+```mermaid
+flowchart TD
+    W001["WU-001"]
+    W002["WU-002"]
+    W003["WU-003"]
+    W004["WU-004"]
+    W005["WU-005"]
+    W006["WU-006"]
+    W007["WU-007"]
+    W008["WU-008"]
+    W009["WU-009"]
+    W010["WU-010"]
+    W011["WU-011"]
+    W012["WU-012"]
+    W013["WU-013"]
+    W014["WU-014"]
+    W015["WU-015"]
+    W016["WU-016"]
+    W017["WU-017"]
+    W018["WU-018"]
+    W019["WU-019"]
+    W020["WU-020"]
+    W021["WU-021"]
+    W022["WU-022"]
+    W023["WU-023"]
+    W024["WU-024"]
+    W025["WU-025"]
+    W026["WU-026"]
+    W027["WU-027"]
+    W028["WU-028"]
+    W029["WU-029"]
+    W030["WU-030"]
+    W031["WU-031"]
+    W032["WU-032"]
+    W033["WU-033"]
+    W034["WU-034"]
+    W035["WU-035"]
+    W036["WU-036"]
+    W037["WU-037"]
+    W038["WU-038"]
+    W039["WU-039"]
+    W040["WU-040"]
+    W041["WU-041"]
+    W042["WU-042"]
+    W043["WU-043"]
+    W044["WU-044"]
+    W001 --> W002
+    W002 --> W003
+    W003 --> W004
+    W004 --> W005
+    W005 --> W006
+    W005 --> W007
+    W004 --> W008
+    W008 --> W009
+    W008 --> W010
+    W010 --> W011
+    W009 --> W011
+    W003 --> W012
+    W004 --> W012
+    W012 --> W013
+    W012 --> W014
+    W012 --> W015
+    W013 --> W016
+    W014 --> W016
+    W012 --> W017
+    W012 --> W018
+    W003 --> W019
+    W013 --> W020
+    W014 --> W020
+    W015 --> W020
+    W016 --> W020
+    W017 --> W020
+    W018 --> W020
+    W019 --> W020
+    W005 --> W021
+    W006 --> W021
+    W007 --> W021
+    W008 --> W021
+    W009 --> W021
+    W011 --> W021
+    W020 --> W021
+    W021 --> W022
+    W019 --> W022
+    W022 --> W023
+    W021 --> W024
+    W014 --> W024
+    W017 --> W024
+    W018 --> W024
+    W021 --> W025
+    W024 --> W025
+    W023 --> W026
+    W024 --> W026
+    W019 --> W027
+    W020 --> W027
+    W022 --> W027
+    W024 --> W027
+    W002 --> W028
+    W028 --> W029
+    W004 --> W029
+    W028 --> W030
+    W005 --> W030
+    W006 --> W030
+    W007 --> W030
+    W028 --> W031
+    W024 --> W031
+    W025 --> W031
+    W022 --> W031
+    W028 --> W032
+    W024 --> W032
+    W030 --> W032
+    W028 --> W033
+    W024 --> W033
+    W030 --> W033
+    W028 --> W034
+    W024 --> W034
+    W030 --> W034
+    W028 --> W035
+    W024 --> W035
+    W030 --> W035
+    W028 --> W036
+    W025 --> W036
+    W028 --> W037
+    W026 --> W037
+    W028 --> W038
+    W027 --> W038
+    W023 --> W039
+    W027 --> W039
+    W024 --> W040
+    W025 --> W040
+    W026 --> W040
+    W027 --> W040
+    W029 --> W040
+    W030 --> W040
+    W031 --> W040
+    W032 --> W040
+    W033 --> W040
+    W034 --> W040
+    W035 --> W040
+    W036 --> W040
+    W037 --> W040
+    W038 --> W040
+    W039 --> W040
+    W040 --> W041
+    W041 --> W042
+    W042 --> W043
+    W043 --> W044
+```
+
+## 可并行窗口
+
+| 条件满足后 | 可并行WU | 集成约束 |
+| --- | --- | --- |
+| WU-002已review | WU-003与028 | 认证/CSRF contract固定；前端只做shell/占位 |
+| WU-003/004已review | WU-005、008、012、019；WU-029在028/004后 | 数据协议与配置schema一致；005负责共享确认foundation |
+| WU-005完成 | WU-006与007 | 仅扩展不同模块，不能各自重写challenge协议 |
+| WU-008完成 | WU-009与010 | 两者纯typed输入，无外网；011等二者 |
+| WU-012完成 | WU-013、014、015、017、018 | 不同source/观测模型各自scope；共享schema/migrations冲突则串行review；016等013/014 |
+| WU-021/022/024完成 | WU-025与027；023可同时开发；026等023/024 | serializer共享字段不得各复制一套，分resource ownership |
+| 所属API及028/030完成 | WU-031至038中前置已满足的页面 | 每页独立文件，固定router由028一次定义，无导航重排 |
+| WU-023/027完成 | WU-039与已就绪前端页 | 备份只读引用/隔离restore，禁止与原库故障演练同时写 |
+
+WU-020等待全部source adapters及019；WU-021等待人工facts、计算/风险/债券与市场刷新；WU-040汇合全部页面/API/备份。WU-041→042→043→044必须串行。WU-042内部Gate2→3→4→5→6→7不能并行签PASS，Gate8和Gate9分别由用户给出。
+
+## 用户建议22阶段到最终WU
+
+| 原建议阶段 | 最终WU |
+| --- | --- |
+| 001 Project Skeleton & Dependency Lock | [WU-001](WORK_UNITS.md#wu-001) |
+| 002 Authentication & Security Shell | [WU-002](WORK_UNITS.md#wu-002) |
+| 003 Core Database & Audit Foundation | [WU-003](WORK_UNITS.md#wu-003) |
+| 004 Strategy Versioning & Configuration | [WU-004](WORK_UNITS.md#wu-004) |
+| 005 Manual Account Facts | [WU-005](WORK_UNITS.md#wu-005)、[WU-006](WORK_UNITS.md#wu-006)、[WU-007](WORK_UNITS.md#wu-007) |
+| 006 Calculation & Valuation Foundation | [WU-008](WORK_UNITS.md#wu-008) |
+| 007 Risk Engine | [WU-009](WORK_UNITS.md#wu-009)、[WU-021](WORK_UNITS.md#wu-021) |
+| 008 Bond Calculation Engine | [WU-010](WORK_UNITS.md#wu-010)、[WU-011](WORK_UNITS.md#wu-011) |
+| 009 Public Market Data Foundation | [WU-012](WORK_UNITS.md#wu-012) |
+| 010 Fund / NAV Public Data | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014)、[WU-015](WORK_UNITS.md#wu-015)、[WU-016](WORK_UNITS.md#wu-016) |
+| 011 Bond Public Data | [WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018) |
+| 012 Background Scheduler & Health | [WU-019](WORK_UNITS.md#wu-019)、[WU-020](WORK_UNITS.md#wu-020)、[WU-021](WORK_UNITS.md#wu-021) |
+| 013 Snapshot / History / Reports | [WU-022](WORK_UNITS.md#wu-022)、[WU-023](WORK_UNITS.md#wu-023) |
+| 014 Backend API Completion | [WU-024](WORK_UNITS.md#wu-024)、[WU-025](WORK_UNITS.md#wu-025)、[WU-026](WORK_UNITS.md#wu-026)、[WU-027](WORK_UNITS.md#wu-027) |
+| 015 Frontend Shell | [WU-028](WORK_UNITS.md#wu-028) |
+| 016 Frontend Business Pages | [WU-029](WORK_UNITS.md#wu-029)、[WU-030](WORK_UNITS.md#wu-030)、[WU-031](WORK_UNITS.md#wu-031)、[WU-032](WORK_UNITS.md#wu-032)、[WU-033](WORK_UNITS.md#wu-033)、[WU-034](WORK_UNITS.md#wu-034)、[WU-035](WORK_UNITS.md#wu-035)、[WU-036](WORK_UNITS.md#wu-036)、[WU-037](WORK_UNITS.md#wu-037)、[WU-038](WORK_UNITS.md#wu-038) |
+| 017 Backup / Restore | [WU-039](WORK_UNITS.md#wu-039) |
+| 018 Local Production-like Runtime | [WU-040](WORK_UNITS.md#wu-040) |
+| 019 Automated Release Test Suite | [WU-041](WORK_UNITS.md#wu-041) |
+| 020 Local Real Environment Acceptance | [WU-042](WORK_UNITS.md#wu-042) |
+| 021 User Acceptance | [WU-043](WORK_UNITS.md#wu-043) |
+| 022 Server Deployment | [WU-044](WORK_UNITS.md#wu-044) |
+
+拆分保持全部建议阶段与冻结能力。API完成按resource边界分四WU；前端共用shell/forms后逐页独立review；公开源、债券单券/组合、scheduler基础/业务接入、原snapshot/报告更正各自可测。原编号不继续当执行ID，执行授权必须使用本计划WU-001至044。
