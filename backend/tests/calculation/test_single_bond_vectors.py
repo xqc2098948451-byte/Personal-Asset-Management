@@ -1,5 +1,7 @@
 from datetime import date
 from decimal import Decimal, localcontext
+from uuid import UUID
+from pam.core.references import RevisionRef
 
 import QuantLib as ql
 import pytest
@@ -83,6 +85,7 @@ def _calc(*, price, basis=PriceBasis.DIRTY, side=QuoteSide.CLIENT_SELL,
         ),
         settlement_date=settlement,
         evaluation_date=date(2026, 1, 1),
+        conventions_revision_ref=RevisionRef("bond_instrument_revision", UUID(int=101), 1),
     )
 
 
@@ -108,7 +111,7 @@ def test_zero_coupon_hand_vector_matches_price_yield_duration_and_symmetric_dv01
     _assert_close(result.dv01.value, expected_dv01, "2e-9")
     assert result.official_ytm.value == D("0.047")
     assert result.official_ytm.value != result.calculated_ytm.value
-    assert result.calculator_version.startswith("WU010-1.0.0;QuantLib-")
+    assert result.calculator_version.startswith("WU010-1.0.1;QuantLib-")
 
 
 def test_coupon_bond_uses_independent_cashflow_price_vector():
@@ -346,3 +349,84 @@ def test_nonfinite_and_extreme_numeric_inputs_are_rejected_before_quantlib():
         _calc(price="1000001")
     with pytest.raises(ValueError):
         _calc(price="100", face="1e19")
+
+
+@pytest.mark.parametrize("basis", [PriceBasis.CLEAN, PriceBasis.DIRTY])
+@pytest.mark.parametrize("schedule", [
+    (date(2026, 1, 1), date(2026, 3, 1), date(2026, 9, 1), date(2027, 3, 1)),
+    (date(2026, 1, 1), date(2026, 10, 1), date(2027, 4, 1)),
+])
+def test_actual_actual_bond_without_nominal_reference_periods_never_guesses_coupon(schedule, basis):
+    # A 6% semiannual short first coupon is 3*59/181, not 1.0; a long
+    # first coupon is 3+3*90/182, not 4.5. Yield frequency does not supply
+    # the missing contractual nominal reference periods.
+    terms = _terms(coupon="0.06", schedule=schedule, maturity=schedule[-1])
+    calculation = _calc(price="100", terms=terms, basis=basis, face="1000", official="0.06",
+                        conventions=_conventions(day_count=DayCountConvention.ACTUAL_ACTUAL_BOND,
+                                                 frequency=YieldFrequency.SEMIANNUAL))
+    result = calculate_single_bond(calculation)
+    assert result.official_ytm.value == D("0.06")
+    assert result.accrued_per_100.value is None
+    assert result.accrued_per_100.reason.value == "ACTUAL_ACTUAL_REFERENCE_PERIOD_MISSING"
+    assert result.calculated_ytm.value is None
+    assert result.modified_duration.value is None
+    assert result.dv01.value is None
+    if basis is PriceBasis.DIRTY:
+        assert result.market_value.value == D("1000")
+        assert result.dirty_price_per_100.value == D("100")
+    else:
+        assert result.clean_price_per_100.value == D("100")
+        assert result.market_value.value is None
+    from pam.calculation.bonds.quantlib_adapter import QuantLibAdapterError
+    with pytest.raises(QuantLibAdapterError, match="reference period"):
+        normalized_cashflows(calculation)
+
+
+def test_adjusted_redemption_payment_remains_valued_after_unadjusted_maturity():
+    maturity = date(2027, 1, 2)  # Saturday; TARGET Following pays Jan 4.
+    terms = _terms(coupon="0.06", schedule=(date(2026, 1, 1), maturity), maturity=maturity)
+    conventions = _conventions(calendar=PaymentCalendar.TARGET, bdc=BusinessDayConvention.FOLLOWING)
+    result = calculate_single_bond(_calc(price="100", terms=terms, conventions=conventions,
+                                        settlement=date(2027, 1, 3), face="1000"))
+    assert result.market_value.value == D("1000")
+    assert result.calculated_ytm.value is not None
+    expired = calculate_single_bond(_calc(price="100", terms=terms, conventions=conventions,
+                                         settlement=date(2027, 1, 5)))
+    assert expired.market_value.value is None
+    assert expired.market_value.reason is BondMetricReason.SETTLEMENT_AFTER_MATURITY
+
+
+def test_normalized_cashflows_ignore_ambient_decimal_precision():
+    calculation = _calc(price="100", terms=_terms(coupon="0.05"))
+    baseline = normalized_cashflows(calculation)
+    with localcontext() as ambient:
+        ambient.prec = 1
+        assert normalized_cashflows(calculation) == baseline
+    _assert_close(baseline[-1][1], D("105"), "1e-12")
+
+
+def test_input_manifest_binds_original_conventions_revision():
+    from dataclasses import replace
+    from uuid import UUID
+    from pam.core.references import RevisionRef
+    calculation = _calc(price="100")
+    assert '"conventions_revision_ref"' in calculation.canonical_manifest
+    original = calculation.conventions_revision_ref
+    changed = replace(calculation, conventions_revision_ref=replace(original, version=2))
+    assert calculation.input_hash != changed.input_hash
+    for invalid in (None, RevisionRef("holding_revision", UUID(int=9), 1),
+                    RevisionRef("bond_instrument_revision", UUID(int=9), None)):
+        with pytest.raises((ValueError, TypeError)):
+            replace(calculation, conventions_revision_ref=invalid)
+
+
+def test_final_payment_day_honors_exclusion_of_settlement_cashflows():
+    maturity = date(2027, 1, 2)
+    result = calculate_single_bond(_calc(
+        price="100", terms=_terms(schedule=(date(2026, 1, 1), maturity), maturity=maturity),
+        conventions=_conventions(calendar=PaymentCalendar.TARGET,
+                                 bdc=BusinessDayConvention.FOLLOWING, include_settlement=False),
+        settlement=date(2027, 1, 4),
+    ))
+    assert result.market_value.value is None
+    assert result.market_value.reason is BondMetricReason.SETTLEMENT_AFTER_MATURITY

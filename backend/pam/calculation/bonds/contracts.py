@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from pam.core.references import RevisionRef
 from enum import StrEnum
 import re
 
@@ -65,6 +66,7 @@ class BusinessDayConvention(StrEnum):
 
 
 class BondMetricReason(StrEnum):
+    ACTUAL_ACTUAL_REFERENCE_PERIOD_MISSING = "ACTUAL_ACTUAL_REFERENCE_PERIOD_MISSING"
     OFFICIAL_YTM_MISSING = "OFFICIAL_YTM_MISSING"
     SELL_QUOTE_REQUIRED = "SELL_QUOTE_REQUIRED"
     PRICE_MISSING = "PRICE_MISSING"
@@ -205,8 +207,13 @@ class BondCalculationInput:
     quote: BondQuote
     settlement_date: date
     evaluation_date: date
+    conventions_revision_ref: RevisionRef
 
     def __post_init__(self):
+        if (not isinstance(self.conventions_revision_ref, RevisionRef)
+                or self.conventions_revision_ref.entity_type != "bond_instrument_revision"
+                or self.conventions_revision_ref.version is None):
+            raise ValueError("Explicit versioned bond instrument conventions revision required.")
         _bounded_nonnegative(self.face_amount, name="face_amount", maximum=MAX_FACE_AMOUNT)
         if self.face_amount == 0:
             raise ValueError("face_amount must be positive.")
