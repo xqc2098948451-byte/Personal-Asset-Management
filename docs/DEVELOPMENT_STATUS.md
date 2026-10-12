@@ -49,13 +49,16 @@ Nine business routes are explicit placeholders; complete business pages remain p
 Execution authorization mode:
 STANDING USER AUTHORIZATION TO PROCEED ACCORDING TO THE FROZEN PLAN
 Effective per current WU only after its predecessor review/integration conditions are satisfied.
-Stop conditions: prominent boundary/governance issue, or the same error class recurring 3 or more times.
+Stop conditions: material frozen boundary/governance issue, or the same implementation root cause failing three times. Repeated 503/412 from unchanged external sources is an external-state block, not implementation failure counting or a reason to brute-force access.
 This standing authorization does not waive WU scope, tests, review, integration discipline, user decisions, or deployment Gates.
 
 Current work under standing authorization:
 WU-030 is reviewed, integrated and validated on main.
 WU-013 / WU-014 / WU-015 / WU-017 have started isolated real-source assessment. The original ten-host DNS block is resolved; remaining access, permission, date/unit and coverage gaps keep the affected source checkpoints unvalidated.
 WU-018 has started isolated contract-source assessment after the user supplied six bond identifiers and explicitly resolved two code/name conflicts.
+The user's 2026-10-13 CURRENT DECISION resolves DNS for all four bond-source hosts and prohibits further Clash/DNS retries or modification. SOURCE-06 remains NOT_VALIDATED for access/evidence, while new anonymous official HTTPS documents discovered through authorized pages may be assessed through unchanged PublicHTTP. Source failure is not proof that the issuer publishes no data.
+Independent 44-node/100-edge DAG revalidation identifies WU-013, WU-014, WU-015, WU-017 and WU-018 as the only unfinished WUs with completed technical predecessors. They remain independently eligible for permitted work; SOURCE-06 does not become a dependency of the other four. No additional non-source WU currently has all predecessors complete.
+Decision record: docs/decisions/SOURCE-06-access-continuation-20261013.md.
 The minimal WU-012 exact public GET request-target supplement is independently reviewed and integrated; SOURCE-01's actual endpoint/content/permission assessment remains separate and unvalidated.
 
 WU-011:
@@ -117,7 +120,9 @@ Actual anonymous official fund HTML, Morgan NAV XML and some official disclosure
 After the user's exact CDN-host DNS change, both E Fund public product-summary PDFs were fetched through the unchanged client and checked for their A-class/RMB identity and stated benchmark. They do not establish NAV publication deadlines or all source acceptance conditions. Actual CDN DIRECT routing was not independently observed; no agent routing change or verified-DIRECT claim is made.
 After WU-013 fast-forwarded to reviewed main 1706784, one South fixed historical-NAV GET returned HTTP 200 and a 97,280-byte body with SHA-256 ba43f551199d85be04379b295f0ab9cffc1ac166b234326a6be9244d3a06e5f9. The actual URL/raw target matched the literal allowlist exactly; this one response does not close permission, date/unit/calendar or repeated-cycle validation.
 The South file has a legacy OLE Excel container; no available read-only BIFF parser was established, so its NAV rows/date/units remain pending. No dependency, macro, formula evaluation or external-link execution was introduced to this assessment.
+Independently eligible WU-013 completed a six-fund, 72-field offline admission matrix with exact original-body hashes, page/field locators and dated document versions. All 32 unique original body hashes and 35 preserved file hashes were verified; no new request, dependency, code, database or pin was added. Its 32 corroborated fields are dated facts, while 34 partial, three unknown and three unparsed fields remain; this is not SOURCE-01 PASS or WU-013 completion. Morgan week/month XML links occur in a commented JavaScript section, so accessible XML resources do not prove the current site's active NAV channel. Historical rows are not multiple actual collection cycles; fund-specific workday/valuation-day rules remain distinct. Evidence: WU-013 ops/local/.artifacts/wu-013/SOURCE01-admission-matrix-20261013-v2.md and .json.
 Actual CSRC directory XLSX contains product codes, names and establishment dates, but lacks share class, currency, benchmark and OTC eligibility. Its 2026-06-30 directory date and name-search matches do not prove either complete current fund universe.
+WU-014 made one new linked official guide/container discovery request through unchanged PublicHTTP, with observed HTTP 200 and a 152,427-byte hashed HTML body. It supplied no newly verified complete eligible fund directory, so SOURCE-02 coverage remains unresolved.
 The user supplied all six fund codes/classes. No holdings, quantities, balances, financial credentials, business database, accepted observations or business-source registry entry was created.
 Evidence: docs/work-units/SOURCE-network-assessment.md. Access success, historical rows and runtime installation are not source checkpoint PASS.
 
@@ -133,7 +138,9 @@ WU-018:
 ISOLATED SOURCE ASSESSMENT / SOURCE-06 NOT_VALIDATED / AFFECTED IMPLEMENTATION STOPPED
 The user supplied 250420, 230407, 250220, 269953, 2604106 and 260016, explicitly confirming the latter code/name corrections for 25国开20 and 26附息国债16. These identifiers do not create holdings or amounts; official contracts, precise conventions and five-category coverage still require verification.
 After the user appended/reloaded four exact issuer hosts, an initial recheck still returned fake IPs; a later separate check resolved all four wholly publicly. Actual guarded access then returned ADBC 503, CDB robots 404/home 412, MOF robots 404 and a rejected treasury-site redirect. One MOF notification-directory HTML body succeeded; no complete six-bond contract or convention was accepted. Original failures remain preserved and there is no TLS, anti-bot or redirect bypass.
-A later one-request header diagnostic identified the treasury redirect as HTTP 302 to http://www.mof.gov.cn/404.htm. No downgrade/follow-up was made; eleven cumulative calls still yielded only that one directory body, with no full contract. ADBC/CDB/treasury affected stops remain in force.
+A later one-request header diagnostic identified the treasury redirect as HTTP 302 to http://www.mof.gov.cn/404.htm. No downgrade/follow-up was made; the first three phases' eleven calls yielded only that one directory body, with no full contract. Those original failed paths remain stopped; this does not prohibit newly discovered authorized official HTTPS documents.
+Under the current decision, three new anonymous official treasury HTTPS notice paths returned bounded raw HTML: the fifty-third discount issue notice, sixteenth coupon issue notice and its actual auction-result announcement. Fourteen cumulative calls have now retained one directory and three notices. Some issue terms are corroborated, but neither user code appears in these raw notices; official code binding, full conventions/schedule, permission and five-category coverage remain pending. SOURCE-06 and evidence-dependent WU-018 acceptance stay NOT_VALIDATED/incomplete.
+Evidence correction: the directory/notice helpers wrote success status=200 as a constant, while the original wrapper does not retain exact successful status. Only accepted 2xx/body/MIME/hash/fetched-at is supported there; exact status is unknown. Original records are preserved with an append-only correction, without repeat requests. The independently observed treasury 302 and South/CSRC transport 200 remain valid.
 
 Other WU-013 through WU-044, except those explicitly listed above:
 PLANNED / BLOCKED BY PREDECESSORS / NOT STARTED
@@ -159,5 +166,5 @@ Server deployment:
 NOT AUTHORIZED
 
 Next action:
-Continue only permitted source assessments through the reviewed exact GET and existing security boundaries. The agent's bounded CDN configuration attempt stopped without writing; the user subsequently applied the exact-host change and both official summaries were fetched. Resolve the remaining access, permission, calendar, coverage and precise-convention gaps before affected source implementation commits or dependent WUs. ADBC/CDB/treasury access and ABC legacy TLS failures remain affected stops; no licence, trust change or source substitution is assumed.
+Continue independently eligible WU-013/014/015/017/018 work within each frozen scope and checkpoint, including permitted discovery of new official HTTPS documents. Bond-host DNS is RESOLVED; do not repeat Clash/DNS work or the original 503/412/downgrade paths. Resolve each source's remaining access, permission, calendar, coverage and precise-convention gaps without inferring completion or propagating SOURCE-06 to independent WUs. T2 may remain explicitly unavailable; conditional FX must not be invented. ABC legacy TLS remains an affected boundary; no licence, trust change, unofficial/different-class source or checkpoint substitution is assumed.
 Do not interpret standing execution authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
