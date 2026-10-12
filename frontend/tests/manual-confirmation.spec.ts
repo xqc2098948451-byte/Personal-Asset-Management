@@ -1,5 +1,5 @@
 import { expect, test as base } from '@playwright/test'
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Page, TestInfo } from '@playwright/test'
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -98,9 +98,10 @@ async function open(page: Page, module: ManualModule) {
   await page.getByRole('button', { name: '打开人工确认', exact: true }).click()
   await expect(page.getByRole('button', { name: '预览变更', exact: true })).toBeEnabled()
 }
-async function save(page: Page, high = false) {
+async function save(page: Page, high = false, info?: TestInfo) {
   await page.getByRole('button', { name: '预览变更', exact: true }).click()
   await expect(page.getByRole('heading', { name: '变更摘要：原值与新值' })).toBeVisible()
+  if (info) await page.locator('.manual-preview').screenshot({ path: info.outputPath('preview-old-new.png'), animations: 'disabled' })
   await page.getByRole('button', { name: '确认保存', exact: true }).click()
   if (high) await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
@@ -138,7 +139,7 @@ for (const module of ['equity', 'gold', 'bond', 'cash'] as const) test(`${module
     await expect(page.getByText(/待配置资金仍计入现金/)).toBeVisible()
     await expect(page.getByRole('button', { name: '归档', exact: true })).toHaveCount(0)
   }
-  await save(page)
+  await save(page, false, info)
   const result = await context(request, module)
   expect(result.last_confirmation?.as_of_date).toBe('2026-10-12')
   expect(result.last_confirmation?.id).not.toBe(original.id)
@@ -162,6 +163,7 @@ test('real high-impact archive requires independent action and preserves inactiv
   await page.getByRole('button', { name: '确认保存', exact: true }).click()
   await expect(page.getByRole('dialog', { name: '高影响修改：请再次确认' })).toBeVisible()
   expect((await context(request, 'gold')).holdings![0]!.archived).toBe(false)
+  await page.getByRole('dialog', { name: '高影响修改：请再次确认' }).screenshot({ path: info.outputPath('archive-independent-confirmation.png'), animations: 'disabled' })
   await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).dblclick()
   await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
   const result = await context(request, 'gold')
@@ -173,6 +175,11 @@ test('real high-impact archive requires independent action and preserves inactiv
   await expect(page.getByText('已归档 · 只读')).toBeVisible()
   await expect(page.getByRole('button', { name: '编辑事实', exact: true })).toHaveCount(0)
   await page.setViewportSize({ width: 390, height: 844 })
+  const drawer = page.locator('.el-drawer').filter({ hasText: '已归档 · 只读' })
+  await expect.poll(async () => (await drawer.boundingBox())?.x ?? -1000).toBeGreaterThanOrEqual(0)
+  await expect.poll(async () => (await drawer.boundingBox())?.width ?? 1000).toBeLessThanOrEqual(390)
+  await expect.poll(async () => { const box = await drawer.boundingBox(); return box ? box.x + box.width : 1000 }).toBeLessThanOrEqual(390.1)
+  await page.evaluate(() => window.getSelection()?.removeAllRanges())
   await page.screenshot({ path: info.outputPath('archive-narrow.png'), fullPage: true })
 })
 

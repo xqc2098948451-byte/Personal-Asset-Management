@@ -10,7 +10,7 @@ function check(condition: unknown): asserts condition { if (!condition) throw ne
 function row(value: unknown): Row { check(value && typeof value === 'object' && !Array.isArray(value)); return value as Row }
 function keys(value: Row, expected: string[]) { check(Object.keys(value).length === expected.length && expected.every(key => Object.hasOwn(value, key))) }
 function date(value: unknown) {
-  check(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value)
+  check(typeof value === 'string' && /^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value)
 }
 
 /** Decimal spelling only: no floating-point account amounts or financial calculations. */
@@ -209,8 +209,24 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
       check(equal(entry.old, expected.old) && equal(entry.new, expected.next))
     }
   }
+  const reasons = new Map<string, Set<string>>()
   for (const impact of preview.high_impact) {
     const item = row(impact); keys(item, [idField, 'reason'])
-    check(expected.has(String(item[idField])) && ['ARCHIVE', 'UNITS_ZERO', 'FACE_AMOUNT_ZERO', 'TOTAL_COST_CHANGE_REVIEW_REQUIRED', 'CASH_AMOUNT_CHANGE_REVIEW_REQUIRED'].includes(String(item.reason)))
+    const id = String(item[idField]), selected = expected.get(id), reason = String(item.reason)
+    check(selected && ['ARCHIVE', 'UNITS_ZERO', 'FACE_AMOUNT_ZERO', 'TOTAL_COST_CHANGE_REVIEW_REQUIRED', 'CASH_AMOUNT_CHANGE_REVIEW_REQUIRED'].includes(reason))
+    // Mandatory archive / exact zero are closed v1 rules. Cost and amount
+    // thresholds remain the server's calculation, bound to this selection.
+    if (reason === 'ARCHIVE') check(selected.operation === 'ARCHIVE')
+    if (reason === 'UNITS_ZERO') check(['equity', 'gold'].includes(module) && selected.operation !== 'ARCHIVE' && row(selected.next.units).value === '0')
+    if (reason === 'FACE_AMOUNT_ZERO') check(module === 'bond' && selected.operation !== 'ARCHIVE' && row(row(selected.next.quantity).face_amount).value === '0')
+    if (reason === 'TOTAL_COST_CHANGE_REVIEW_REQUIRED') check(module !== 'cash')
+    if (reason === 'CASH_AMOUNT_CHANGE_REVIEW_REQUIRED') check(module === 'cash')
+    const selectedReasons = reasons.get(id) ?? new Set<string>(); check(!selectedReasons.has(reason))
+    selectedReasons.add(reason); reasons.set(id, selectedReasons)
+  }
+  for (const [id, selected] of expected) {
+    const required = selected.operation === 'ARCHIVE' ? 'ARCHIVE' : ['equity', 'gold'].includes(module) && row(selected.next.units).value === '0'
+      ? 'UNITS_ZERO' : module === 'bond' && row(row(selected.next.quantity).face_amount).value === '0' ? 'FACE_AMOUNT_ZERO' : null
+    if (required) check(reasons.get(id)?.has(required))
   }
 }

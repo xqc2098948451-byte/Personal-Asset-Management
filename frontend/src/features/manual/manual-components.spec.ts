@@ -76,6 +76,9 @@ describe('shared manual drawer interactions', () => {
     await button(wrapper, '我已核对，确认此修改').trigger('click'); await flushPromises()
     expect(client.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(1)
     expect(wrapper.text()).toContain('人工确认已保存')
+    expect(wrapper.text()).not.toContain('未保存草稿')
+    expect(wrapper.find('form').exists()).toBe(false)
+    expect(wrapper.text()).toContain('上次确认：2026-10-12T08:00:00Z')
   })
   it('never infers a bond CNY100 face unit or offers bond DCA', async () => {
     const { wrapper } = drawer('bond')

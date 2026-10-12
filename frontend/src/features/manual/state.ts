@@ -64,7 +64,7 @@ export function basesForDraft(context: ManualContext, draft: ManualCandidate): B
 /** One module/period/purpose per instance. Only explicit UI decisions create writes. */
 export class ManualSession {
   readonly state: { context: ManualContext | null; latestContext: ManualContext | null; draft: ManualCandidate;
-    preview: ConfirmationPreview | null; phase: Phase; busy: boolean; message: string; saved: ConfirmationRecord | null }
+    preview: ConfirmationPreview | null; phase: Phase; busy: boolean; queryOnly: boolean; message: string; saved: ConfirmationRecord | null }
   private pending: Pending | null = null
   private operationKey: string | null = null
   private editGeneration = 0
@@ -82,7 +82,9 @@ export class ManualSession {
       changes: options.archiveHoldingId ? [{ operation: 'ARCHIVE', holding_id: options.archiveHoldingId }] : [],
       carry_forward: [], dca_changes: [],
     }, preview: this.pending ? copy(this.pending.preview) : null,
-      phase: this.pending ? 'uncertain' : 'editing', busy: false, message: '', saved: null })
+      phase: this.pending ? 'uncertain' : 'editing', busy: false,
+      queryOnly: !!this.pending && (!isExpirySeconds(this.pending.preview.expires_at) || this.pending.preview.expires_at * 1000 <= this.dependencies.now()),
+      message: '', saved: null })
   }
   private remember() { draftMemory.set(this.memoryKey, copy({ draft: this.state.draft, pending: this.pending, context: this.state.context })) }
   private async context(): Promise<ManualContext> {
@@ -266,7 +268,12 @@ export class ManualSession {
       if (latest.last_confirmation?.preview_id === this.pending.body.preview_id && latest.last_confirmation.content_hash === this.pending.body.content_hash) {
         this.accepted(latest.last_confirmation); return
       }
-      if (!this.validPreview()) { this.pending = null; this.remember(); return }
+      if (!isExpirySeconds(this.pending.preview.expires_at) || this.pending.preview.expires_at * 1000 <= this.dependencies.now()) {
+        // A latest receipt cannot prove an earlier unknown operation absent.
+        // Expiry must never discard or rebind its original body/key.
+        this.state.phase = 'uncertain'; this.state.queryOnly = true
+        this.state.message = '保存结果仍未知，预览已过期。原操作保留，仅查询保存结果，不再发送过期操作。'; return
+      }
       await this.sendPending()
     } catch { this.state.phase = 'uncertain'; this.state.message = '查询保存结果失败。原草稿与操作仍保留，请稍后重试。' }
     finally { this.state.busy = false }

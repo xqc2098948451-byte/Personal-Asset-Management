@@ -37,7 +37,7 @@ function fixture(module: ManualModule = 'equity', high = false) {
     if (path.includes('/context/')) return { data: structuredClone(latest) }
     if (path.endsWith('/preview/')) return { data: { ...(options.body as object), ...fixturePreview((options.body as { candidate: ManualCandidate }).candidate, latest), preview_id: previewId,
       content_hash: 'a'.repeat(64), preview_binding: 'fixture.preview.binding', challenge: high ? 'fixture.challenge.binding' : null,
-      high_impact: high ? [{ holding_id: holdingId, reason: (options.body as { candidate: ManualCandidate }).candidate.changes[0]?.operation === 'ARCHIVE' ? 'ARCHIVE' : 'UNITS_ZERO' }] : [],
+      high_impact: high ? [{ [module === 'cash' ? 'position_id' : 'holding_id']: holdingId, reason: (options.body as { candidate: ManualCandidate }).candidate.changes[0]?.operation === 'ARCHIVE' ? 'ARCHIVE' : module === 'cash' ? 'CASH_AMOUNT_CHANGE_REVIEW_REQUIRED' : 'TOTAL_COST_CHANGE_REVIEW_REQUIRED' }] : [],
       expires_at: currentTime / 1000 + 600 } }
     return { data: { id: confirmationId, module, period: '2026-10', as_of_date: '2026-10-12',
       preview_id: previewId, content_hash: 'a'.repeat(64), confirmed_at: '2026-10-12T12:00:00Z', published_generation: latest.data_generation + 1 } }
@@ -368,5 +368,83 @@ describe('shared manual confirmation protocol', () => {
     })
     await f.session.preparePreview()
     expect(f.session.state.preview?.expires_at).toBe(253402300799)
+  })
+  it('rejects business-date year zero in both facts and confirmation metadata', async () => {
+    for (const target of ['fact', 'confirmation'] as const) {
+      const f = fixture(), malformed = context()
+      if (target === 'fact') malformed.holdings![0]!.as_of_date = '0000-01-01'
+      else malformed.last_confirmation!.as_of_date = '0000-01-01'
+      f.latest(malformed); await f.session.load()
+      expect(f.session.state.context).toBeNull(); expect(f.session.state.saved).toBeNull()
+    }
+  })
+  it.each(['archive', 'fund-zero', 'bond-zero', 'carry-zero'] as const)('refuses missing known required high-impact reason: %s', async kind => {
+    const module = kind === 'bond-zero' ? 'bond' : 'equity'
+    const f = fixture(module)
+    const session = kind === 'archive' ? new ManualSession({ request: f.request } as ManualTransport,
+      { module, period: '2026-10', asOf: '2026-10-12', archiveHoldingId: holdingId },
+      { now: () => currentTime, key: () => 'archive-boundary' }) : f.session
+    if (kind === 'carry-zero') {
+      const latest = context(); (latest.holdings![0]!.units as { value: string }).value = '0'; f.latest(latest)
+    }
+    await session.load()
+    if (kind === 'carry-zero') session.carry(holdingId)
+    else if (kind !== 'archive') {
+      session.selectCurrent(holdingId); session.edit(draft => {
+        const change = draft.changes[0] as unknown as { units: { value: string }; quantity: { face_amount: { value: string } } }
+        if (kind === 'bond-zero') change.quantity.face_amount.value = '0'; else change.units.value = '0'
+      })
+    }
+    await session.preparePreview(); await session.requestSave(); await session.confirmHighImpact()
+    expect(session.state.preview).toBeNull(); expect(session.state.saved).toBeNull()
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(0)
+  })
+  it('keeps an expired unknown operation and its exact body/key locked after an inconclusive read', async () => {
+    const f = fixture(); let time = currentTime
+    const session = new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'equity', period: '2026-10', asOf: '2026-10-12' }, { now: () => time, key: () => 'original-expired-unknown' })
+    await session.load(); session.carry(holdingId); await session.preparePreview()
+    f.request.mockImplementationOnce(async () => { throw new TypeError('controlled unknown response') })
+    await session.requestSave()
+    const original = JSON.parse(JSON.stringify(draftMemory.get(session.memoryKey)))
+    time += 601000
+    await session.retrySave(); await session.retrySave()
+    expect(session.state.phase).toBe('uncertain'); expect(session.state.saved).toBeNull()
+    expect(draftMemory.get(session.memoryKey)).toEqual(original)
+    expect(() => session.edit(draft => { draft.as_of = '2026-10-11' })).toThrow()
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(1)
+    expect(f.request.mock.calls.at(-1)![0]).toContain('/context/')
+    expect(session.state.message).toContain('预览已过期')
+    const reopened = new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'equity', period: '2026-10', asOf: '2026-10-12' }, { now: () => time, key: () => 'must-not-rebind' })
+    await reopened.load(); await reopened.retrySave()
+    expect(reopened.state.phase).toBe('uncertain'); expect(draftMemory.get(session.memoryKey)).toEqual(original)
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(1)
+  })
+  it.each(['fund-zero', 'bond-zero', 'carry-zero'] as const)('admits the bound required zero reason but still waits for a separate confirmation: %s', async kind => {
+    const f = fixture(kind === 'bond-zero' ? 'bond' : 'equity')
+    if (kind === 'carry-zero') {
+      const latest = context(); (latest.holdings![0]!.units as { value: string }).value = '0'; f.latest(latest)
+    }
+    await f.session.load()
+    if (kind === 'carry-zero') f.session.carry(holdingId)
+    else {
+      f.session.selectCurrent(holdingId); f.session.edit(draft => {
+        const change = draft.changes[0] as unknown as { units: { value: string }; quantity: { face_amount: { value: string } } }
+        if (kind === 'bond-zero') change.quantity.face_amount.value = '0'; else change.units.value = '0'
+      })
+    }
+    const originalRequest = f.request.getMockImplementation()!
+    f.request.mockImplementationOnce(async (path, options) => {
+      const response = await originalRequest(path, options) as { data: Record<string, unknown> }
+      response.data.high_impact = [{ holding_id: holdingId, reason: kind === 'bond-zero' ? 'FACE_AMOUNT_ZERO' : 'UNITS_ZERO' }]
+      response.data.challenge = 'required-zero-bound-challenge'; return response
+    })
+    await f.session.preparePreview(); await f.session.requestSave()
+    expect(f.session.state.phase).toBe('high-impact')
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(0)
+    await f.session.confirmHighImpact()
+    expect(f.session.state.phase).toBe('saved')
+    expect(f.calls.at(-1)!.options.body).toMatchObject({ challenge: 'required-zero-bound-challenge' })
   })
 })

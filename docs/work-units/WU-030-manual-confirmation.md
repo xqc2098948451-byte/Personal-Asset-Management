@@ -31,8 +31,11 @@ Branch: `wu-030-manual-confirmation-ui`; starting main
 ## 共享接口所有权
 
 WU-029 独立作者拥有 `src/api/client.ts` 的最小 `idempotencyKey` 选项及固定 `/api/v1/` loopback
-proxy；本 WU 只声明消费表面，不修改或复制未审 WU-029 实现。浏览器 GREEN 必须在该共享增量
-被独立审查认定稳定后执行。`playwright.config.ts` 保留 app 项目原断言，并增加 source-only manual
+proxy；本 WU 没有修改或复制未审 WU-029 实现。根任务认定 dc5 的独立复审 PASS 并普通集成
+为已审主线 `b55778009e4b52be0cbae9e6f8c4b919df79e354` 后，明确授权本分支普通合入该主线。
+合入提交 `a7810a2bd398571eb0ee3780fa24d141a5f4339f` 的 parents 为原候选 `9d4eb61382e515efd097164b33a145a0563d06e3`
+与 `b55778009e4b52be0cbae9e6f8c4b919df79e354`，没有 amend/rebase；client/vite/backend 相对该主线 diff 为空。
+`playwright.config.ts` 保留 app 项目原断言，并增加 source-only manual
 项目（4174），使标准 `npm run test:e2e` 不遗漏本 WU 的 8 项验证；独立 manual 配置（4173）供诊断。
 
 ## TDD 与当前验证证据
@@ -48,12 +51,16 @@ proxy；本 WU 只声明消费表面，不修改或复制未审 WU-029 实现。
 | 合法 JSON 属性顺序、科学记数/int64 边界 | 正控与负控保留；属性顺序 RED 后 GREEN |
 | 409 最新资料 GET 失败后显式重读 | 1 failed / 27 passed RED；34 目标 state/component GREEN |
 | UTC confirmation / preview expiry 边界预审 | 核实后端 utc_text 后，10 failed / 35 passed RED；51 state/component GREEN（3.48s） |
-| `npm test -- --run` | 日期修复后 6 files、64 passed，5.68s，exit 0；原 jsdom canvas 警告保留 |
+| 业务 year 0 / 必需 high reason / expired unknown 预审 | 6 failed / 45 passed RED；57 目标 GREEN（3.18s），另保留 3 项合法 zero challenge 正控 |
+| 已接受后保存回执 | 实际 browser 截图发现旧草稿标签；component 1 failed / 5 passed RED，最小隐藏已接受 form 后 6 PASS |
+| `npm test -- --run` | 合入已审主线及全部补修后 8 files、126 passed，6.08s，exit 0；原 jsdom canvas 警告保留 |
 | `npm run build` | vue-tsc + Vite build PASS，exit 0；既有大 chunk 提示未作为失败隐藏 |
 | `npx vue-tsc --noEmit -p tsconfig.manual.json` | source-only fixture 也完成类型检查，exit 0 |
-| 真实隔离 SQLite/API DTO 接合 | 六组 context/preview 返回均 200，FK/integrity OK；日期修复后独立 admission 1 test PASS（413ms） |
+| 真实隔离 SQLite/API DTO 接合 | 六组 context/preview 返回均 200，FK/integrity OK；预审补修后独立 admission 1 test PASS（386ms） |
 | 真实 browser harness 初始 RED | 真实 owner/API seed 成功；未实现 harness heading 时失败，原日志保留 |
-| 8 项真实 browser GREEN | 待共享 client/proxy 独立审查稳定后执行；尚未完成 |
+| 8 项真实 browser GREEN | 已审共享接口合入后 8 passed（59.7s），session 70571、exit 0 |
+| 标准 `npm run test:e2e` | app 原 7 项 + manual 8 项，共 15 passed（1.4m），session 53097、exit 0，无 retries |
+| 稳定 element 截图检查 | 仅将截图定位为 preview/dialog 元素并关闭拍摄时 animation，未改业务断言；bond + archive 2 passed（16.8s），session 73281、exit 0 |
 
 真实 wire 六组为 fund CREATE、equity edit/in-transit/DCA、gold carry/DCA、bond units-conversion、
 Pending cash intent 与 gold archive/inactive DCA。Python 脚本仅用 TEMP scratch SQLite，经真实
@@ -63,16 +70,37 @@ FK/integrity，不迁移实际数据库，不终止其他 WU 的 listener。
 
 ## 诊断与限制
 
-尚无必须由用户重新决策的阻塞。当前浏览器证据依赖 WU-029 共享接口审查完成；本 WU 单元、
-构建或真实 wire 通过都不能替代浏览器 GREEN、独立 review 或 production Gate。
+尚无必须由用户重新决策的阻塞。上述结果是 synthetic owner 的实现 candidate 证据，
+不是实际账户输入、生产环境验收或 release Gate；候选仍交由根任务集中独立 review 与集成。
 
 正常 TDD 初次 RED 与 fixture 修正分别记录，未弱化原断言。真实 wire 脚本首次诊断出现 script
 sys.path 设置问题，随后出现 DjangoClient 默认 testserver Host 不在既有允许列表的问题；
 修正为自身 backend 路径、既有允许的 127.0.0.1，并在 finally 关闭 SQLite connections，
-没有修改 Host/CSRF policy。暂无同一实现根因第三次修复失败；若触发用户约定阈值将停止受影响范围。
+没有修改 Host/CSRF policy。
 
 日期预审修复只收紧现有响应范围：真实 UTC `Z`、实际日历/时钟、0001..9999 年及最多六位
 fraction。后端 microseconds 原文保留，不以 JS milliseconds 重写；Feb 30、非 UTC offset、
 hour 24、year 0000 均拒绝。preview expiry 必须是正安全整数 seconds，且不超过既有四位
 UTC 年范围的最后一秒；10000 年和 MAX_SAFE_INTEGER 拒绝。合法 leap day、秒/微秒时间戳与
 9999 最后一秒正控保留。
+
+同根因修复计数按保守口径保留：date guard 第一轮 UTC/expiry 修复后，独立预审发现遗漏 business
+date year 0，计一次修复后残余失败，不重新起算；第二轮补齐 Python date 的 1..9999 年范围，
+本轮目标与浏览器 GREEN。必需高影响闭包、expired unknown 各为首次复现后的第一轮修复 GREEN；
+未触发同根因第三次修复失败。所有原断言保留，没有通过跳过/放宽预期获取 GREEN。
+
+已知 ARCHIVE / 精确零 units / 精确零 face 必须有该选中对象的对应 reason，且等待独立第二确认。
+每个 reason 绑定对应选择；金额/成本阈值仍由服务器决定。expiry 后的 unknown write 不以 latest
+不匹配推断未保存，原 pending body/key/binding 保留、意图锁定、只能只读查询；未改后端 expiry
+先于 replay 的契约，也未新增查询 API。
+
+视觉检查保留 desktop receipt、old/new typed preview、独立第二确认与 390px archive 图。初始 narrow
+截图位于抽屉 transition 中，本次增加真实 bounding-box 范围断言后正常；已接受状态显示完整回执
+与新确认日期，不继续显示“未保存草稿”。截图只为测试 synthetic 数据，不打包到生产产物。
+
+最终命令与忽略日志：`npm test -- --run` → `.venv/wu030-all-unit-final.log`；`npm run build` →
+`.venv/wu030-build-final.log`；`npx vue-tsc --noEmit -p tsconfig.manual.json` →
+`.venv/wu030-harness-typecheck-final.log`；`npm run test:e2e` → `.venv/wu030-standard-e2e-final.log`；
+最后截图定向命令 `npx playwright test --config playwright.manual.config.ts --grep '(bond:|real high-impact archive)'`
+→ `.venv/wu030-visual-e2e-final.log`。完整 15 项后最后变更只涉及测试截图拍摄，原 15 项所有行为断言
+保留；相关两项已定向复验。各测试自有 listener 结束，4173/4174/8000 只读核对为空。

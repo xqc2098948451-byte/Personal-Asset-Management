@@ -13,6 +13,7 @@ const props = defineProps<{ modelValue: boolean; module: ManualModule; period: s
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; saved: [id: string]; 'archive-request': [holdingId: string] }>()
 const session = shallowRef<ManualSession | null>(null)
 const state = computed(() => session.value?.state)
+const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const current = computed(() => state.value?.context ? facts(state.value.context) : [])
 const titles = { equity: '股票', gold: '黄金', bond: '债券', cash: '现金' }
 const cashNames = { EMERGENCY: '应急备用金', INVESTMENT: '投资现金', PENDING_ALLOCATION: '待配置资金' }
@@ -77,14 +78,14 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
     @close="emit('update:modelValue', false)" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel">
       <p class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
-      <p>上次确认：{{ state.context?.last_confirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ state.context?.last_confirmation?.as_of_date ?? '尚无记录' }}。</p>
+      <p>上次确认：{{ lastConfirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ lastConfirmation?.as_of_date ?? '尚无记录' }}。</p>
       <details><summary>上月（{{ state.context?.previous_period ?? '尚无记录' }}）已确认值</summary>
         <p v-if="!state.context?.previous_period_facts.length">尚无上月确认记录。</p>
         <ul><li v-for="row in state.context?.previous_period_facts" :key="rowId(row)">{{ rowTitle(row) }} · {{ amount(balance(row)) }} · 截至 {{ row.as_of_date }}</li></ul>
       </details>
       <p v-if="state.message" :role="state.phase === 'saved' ? 'status' : 'alert'" :class="state.phase === 'saved' ? 'manual-success' : 'manual-message'">{{ state.message }}</p>
       <p v-if="state.saved">本次确认：{{ state.saved.confirmed_at }}；事实截至 {{ state.saved.as_of_date }}。</p>
-      <form @submit.prevent="session.preparePreview()">
+      <form v-if="!state.saved" @submit.prevent="session.preparePreview()">
         <fieldset :disabled="locked"><legend>本次 {{ period }} 确认</legend>
           <label class="manual-date">本模块事实截至日期<input v-model="state.draft.as_of" type="date" aria-label="本模块事实截至日期" required @input="session.changed()"></label>
           <p v-if="archiveHoldingId" class="manual-message">归档将保留历史事实，并停用该持仓的当前定投计划；不产生卖出成交或现金收入。</p>
@@ -131,7 +132,7 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
       </section>
       <button v-else-if="state.phase === 'conflict'" type="button" :disabled="state.busy" @click="session.load()">重试读取最新事实以比较</button>
       <ChangePreview v-if="state.preview" :preview="state.preview" :labels="labels" />
-      <button v-if="state.phase === 'uncertain'" type="button" :disabled="state.busy" @click="session.retrySave()">查询保存结果，再使用相同操作重试</button>
+      <button v-if="state.phase === 'uncertain'" type="button" :disabled="state.busy" @click="session.retrySave()">{{ state.queryOnly ? '查询保存结果（预览已过期，结果仍未知）' : '查询保存结果，再使用相同操作重试' }}</button>
       <button v-if="state.phase !== 'saved'" type="button" class="manual-primary" :disabled="!state.preview || locked" @click="session.requestSave()">确认保存</button>
       <HighImpactDialog v-if="state.phase === 'high-impact' && state.preview" :model-value="true" :preview="state.preview" :labels="labels"
         @cancel="session.cancelHighImpact()" @confirm="session.confirmHighImpact()" />
