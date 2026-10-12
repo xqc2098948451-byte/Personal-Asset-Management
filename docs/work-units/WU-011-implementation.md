@@ -81,8 +81,40 @@ precision independence and contract cashflows versus received cash.
 
 Runtime: worktree-local Python 3.13.16, Windows AMD64, locked dependencies.
 Broader calculation/risk/entrypoint regression and independent review are pending
-at this evidence commit; complete backend regression and integration are also
-pending. Logs are retained locally below ignored `.venv/wu011-*.log`.
+at the original evidence commit. That pre-seal broader run ended with 421 passed
+in 117.67s, but source changed during that run, so it is not exact final full
+evidence. Complete backend regression and integration remain pending.
+Logs are retained locally below ignored `.venv/wu011-*.log`.
+
+## Independent review corrections
+
+The first independent 23-case rerun passed, but adversarial review found three
+admission defects: a rebound manifest could pair unknown source quote facts
+with known derived metrics; different discount/yield conventions could be
+aggregated; and a market median cohort could be incompatible with the holdings
+or use a non-market source. No candidate was integrated or full run started.
+
+Eleven added regressions first failed, then passed after the minimum corrections.
+Known derived metrics now require the actual price, unit, side and basis;
+contradictory typed inputs are rejected while truthful unknown WU-010 results
+still retain nominal face. Aggregated yield, duration and DV01 require a common
+explicit day-count, compounding, frequency, settlement and settlement-flow
+inclusion basis. Incompatibility leaves dirty market value and contractual
+cashflows available and makes the affected aggregate metrics unavailable; no
+yield convention conversion or coupon-tenor inference occurs. Original single
+inputs and calculated YTM comparisons remain preserved.
+
+Market reference inputs now require market source identity and every applicable
+holding to belong to the stated currency/type/term cohort. Incompatible scope
+returns reference/control NOT_EVALUATED with
+`PORTFOLIO_REFERENCE_SCOPE_MISMATCH`, while preserving the calculated weighted
+YTM fact and original mode. The original positive median fixture now uses
+holdings of its declared cohort; its numeric expectations and excluded-sample
+assertions remain unchanged. No target or benchmark fallback was introduced.
+An additional actual-settlement-date regression checks the same basis boundary.
+Each review root received its first correction; no third-failure condition has
+been reached. Final target result and independent rereview are recorded after
+the supplementary candidate is sealed; full validation remains pending.
 
 ## Rollback and remaining boundaries
 

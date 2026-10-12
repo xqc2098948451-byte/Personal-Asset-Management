@@ -133,8 +133,8 @@ class MedianSample:
 
     def __post_init__(self):
         _version(self.observation_ref, 'bond_quote_observation')
-        if not isinstance(self.source_ref, SourceRef):
-            raise TypeError('Explicit market source required.')
+        if not isinstance(self.source_ref, SourceRef) or self.source_ref.entity_type != 'market_source':
+            raise ValueError('Explicit market source required.')
         currency(self.currency)
         if self.bond_type not in BOND_TYPES or not isinstance(self.data_status, DataStatus):
             raise ValueError('Known bond type and typed freshness required.')
@@ -210,6 +210,12 @@ class BondPosition:
         if (self.metrics.input_hash != self.calculation.input_hash
                 or self.metrics.input_manifest != self.calculation.canonical_manifest):
             raise ValueError('Single metrics do not bind the stated conventions/quote input.')
+        quote = self.calculation.quote
+        if any(getattr(self.metrics, name).value is not None for name in
+                ('market_value', 'dirty_price_per_100', 'calculated_ytm', 'modified_duration', 'dv01')) and (
+                quote.price_per_100 is None or quote.basis is None
+                or quote.price_unit != PRICE_UNIT_PER_100 or quote.side != QuoteSide.CLIENT_SELL):
+            raise ValueError('Known derived metrics contradict necessary source quote facts.')
         for field, unit in (('market_value', self.calculation.terms.currency), ('calculated_ytm', 'DECIMAL_RATE'),
                 ('official_ytm', 'DECIMAL_RATE'), ('modified_duration', 'YEARS'),
                 ('dv01', f'{self.calculation.terms.currency}_PER_1BP')):
@@ -426,7 +432,7 @@ def _compare(p):
 
 
 def _rule(context, name, domain, metric, target, *, mode=None, reliable=True, reason=None,
-          data_status=DataStatus.MISSING, reference=None, active=True):
+          data_status=DataStatus.MISSING, reference=None, active=True, configuration_reason=None):
     ids = ('configuration', 'current', 'market_reference') if reference is not None else ('configuration', 'current')
     definition = RuleDefinition(name, VERSION, domain, 'bond_portfolio', True,
         ids, metric.unit, Applicability.APPLICABLE if active else Applicability.NO_EXPOSURE,
@@ -437,6 +443,9 @@ def _rule(context, name, domain, metric, target, *, mode=None, reliable=True, re
     dependencies = (dependency,) if reference is None else (dependency,
         DependencyInput('market_reference', reference, DataStatus.FRESH, True, None,
             reference.input_dates, reference.provenance))
+    if configuration_reason is not None:
+        dependencies = (*dependencies, DependencyInput('configuration', None, DataStatus.MISSING,
+            False, configuration_reason, (), (context.strategy_version_ref,)))
     return evaluate_interval(rule, strategy_version_ref=context.strategy_version_ref,
         dependencies=dependencies, ytm_mode=mode)
 
@@ -536,6 +545,12 @@ def calculate_bond_portfolio(incoming: BondPortfolioInput) -> BondPortfolioMetri
             return make_metric(context, value, unit, actual_dates, actual_refs,
                 inputs={'portfolio_input_hash': input_hash, 'field': field}, reason=reason if value is None else None)
         comparisons = tuple(_compare(p) for p in incoming.positions)
+        # Contract coupon calendars may differ; the yield discount convention,
+        # settlement and flow inclusion policy must be identical for aggregation.
+        yield_bases = {(p.calculation.conventions.day_count, p.calculation.conventions.compounding,
+            p.calculation.conventions.frequency, p.calculation.settlement_date,
+            p.calculation.conventions.include_settlement_date_flows) for p in incoming.positions}
+        compatible_yield_basis = len(yield_bases) <= 1
         values, yields, durations, dv01s, rows = [], [], [], [], []
         face = {}
         for p, comparison in zip(incoming.positions, comparisons):
@@ -556,6 +571,8 @@ def calculate_bond_portfolio(incoming: BondPortfolioInput) -> BondPortfolioMetri
                 dv = None if dv is None else dv * factor
             if comparison.data_status == DataStatus.CONFLICT:
                 reasons.append(comparison.reason); y = None
+            if not compatible_yield_basis:
+                reasons.append('INCOMPATIBLE_YIELD_BASIS'); y, duration, dv = None, None, None
             values.append(mv); yields.append(y); durations.append(duration); dv01s.append(dv)
             face[p.calculation.terms.currency] = face.get(p.calculation.terms.currency, ZERO) + p.calculation.face_amount
             rows.append(PositionCoverage(p.revision_ref, p.bond_type, p.calculation.terms.currency,
@@ -593,6 +610,14 @@ def calculate_bond_portfolio(incoming: BondPortfolioInput) -> BondPortfolioMetri
         target = incoming.controls.ytm_target
         median = incoming.controls.median
         median_dates, median_refs, valid_samples = [], [context.strategy_version_ref], []
+        cohort_reason = None
+        if incoming.controls.ytm_mode == YTMMode.MARKET_MEDIAN and median is not None:
+            for p in incoming.positions:
+                years = Decimal((p.calculation.terms.maturity_date - context.valuation_date).days) / Decimal('365.25')
+                if (p.calculation.terms.currency != median.currency or p.bond_type not in median.bond_types
+                        or not median.maturity_lower_years <= years <= median.maturity_upper_years):
+                    cohort_reason = 'PORTFOLIO_REFERENCE_SCOPE_MISMATCH'
+                    break
         if incoming.controls.ytm_mode == YTMMode.MARKET_MEDIAN and median is not None:
             for sample in incoming.median_samples:
                 years = Decimal((sample.maturity_date - context.valuation_date).days) / Decimal('365.25')
@@ -604,7 +629,7 @@ def calculate_bond_portfolio(incoming: BondPortfolioInput) -> BondPortfolioMetri
                     median_dates.append(InputDate('median_sample', sample.observation_ref, sample.as_of_date))
                     median_refs.extend((sample.observation_ref, sample.source_ref))
         reference = None
-        if median is not None and len(valid_samples) >= median.minimum_sample_size:
+        if median is not None and cohort_reason is None and len(valid_samples) >= median.minimum_sample_size:
             ordered = sorted(valid_samples); middle = len(ordered) // 2
             reference = ordered[middle] if len(ordered) % 2 else (ordered[middle-1] + ordered[middle]) / Decimal(2)
             target = IntervalTarget(reference, reference, median.lower_tolerance, median.upper_tolerance, 'DECIMAL_RATE')
@@ -617,7 +642,7 @@ def calculate_bond_portfolio(incoming: BondPortfolioInput) -> BondPortfolioMetri
         ytm_control = _rule(context, 'bond_ytm', RiskDomain.BOND_YTM, y_metric, target,
             mode=incoming.controls.ytm_mode, data_status=ytm_status,
             reference=ytm_reference if incoming.controls.ytm_mode == YTMMode.MARKET_MEDIAN else None,
-            active=bool(incoming.positions))
+            active=bool(incoming.positions), configuration_reason=cohort_reason)
         maturity, cashflows = _maturity(incoming), _cashflows(incoming)
         liquidity = _liquidity(incoming, dates, refs)
         rebalance = RebalanceInputs(duration_control, ytm_control, liquidity, cashflows)

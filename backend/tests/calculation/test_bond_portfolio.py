@@ -19,6 +19,7 @@ from pam.calculation.bonds.portfolio import (
     MedianSample, LiquidityEvidence, LiquidityConfiguration, YieldReconciliation,
     calculate_bond_portfolio,
 )
+from pam.calculation.bonds.single import calculate_single_bond
 from pam.core.references import EntityRef, RevisionRef, SourceRef
 from pam.risk.rules import DataStatus, InvestmentRiskStatus, IntervalTarget, YTMMode
 
@@ -178,11 +179,13 @@ def test_market_median_uses_configured_comparable_valid_samples_and_never_switch
     samples = (sample(1, '.05'), sample(2, '.07'), sample(3, '.09'),
         sample(4, '.99', currency='USD'), sample(5, '.99', kind='LOCAL_GOVERNMENT'),
         sample(6, '.99', reliable=False))
-    good = calculate_bond_portfolio(request(two(), controls=config(mode=YTMMode.MARKET_MEDIAN,
+    original = two()
+    cohort_positions = (original[0], replace(original[1], bond_type='GOVERNMENT'))
+    good = calculate_bond_portfolio(request(cohort_positions, controls=config(mode=YTMMode.MARKET_MEDIAN,
         median=median), samples=samples))
     assert good.ytm_reference.value == D('.07')
     assert good.ytm_control.ytm_mode == YTMMode.MARKET_MEDIAN
-    short = calculate_bond_portfolio(request(two(), controls=config(mode=YTMMode.MARKET_MEDIAN,
+    short = calculate_bond_portfolio(request(cohort_positions, controls=config(mode=YTMMode.MARKET_MEDIAN,
         median=median), samples=samples[1:]))
     assert short.ytm_reference.value is None
     assert short.ytm_control.status == InvestmentRiskStatus.NOT_EVALUATED
@@ -308,3 +311,77 @@ def test_empty_exposure_and_invalid_config_do_not_produce_green():
         replace(config(), maturity_boundaries_calendar_days=(730, 365))
     with pytest.raises(ValueError):
         request((position(1), position(1)))
+
+
+@pytest.mark.parametrize('change', [{'basis': None}, {'price_unit': None}, {'price_per_100': None}])
+def test_rebound_unknown_quote_cannot_claim_known_source_metrics(change):
+    p = position(1, duration='2.5')
+    c = replace(p.calculation, quote=replace(p.calculation.quote, **change))
+    forged = replace(p.metrics, input_manifest=c.canonical_manifest, input_hash=c.input_hash)
+    assert calculate_single_bond(c).market_value.value is None
+    with pytest.raises(ValueError, match='source quote'):
+        replace(p, calculation=c, metrics=forged)
+    truthful = replace(p, calculation=c, metrics=calculate_single_bond(c))
+    result = calculate_bond_portfolio(request((truthful,)))
+    assert result.market_value.value is None and result.weighted_ytm.value is None
+    assert result.coverage.total_face.value == D('200')
+
+
+@pytest.mark.parametrize('field,value', [
+    ('frequency', YieldFrequency.SEMIANNUAL),
+    ('compounding', YieldCompounding.CONTINUOUS),
+    ('day_count', DayCountConvention.ACTUAL_360),
+    ('include_settlement_date_flows', True),
+])
+def test_incompatible_real_yield_bases_fail_closed_without_conversion(field, value):
+    a, b = two()
+    ca = replace(a.calculation, quote=replace(a.calculation.quote, price_per_100=D('98')))
+    cb = replace(b.calculation, quote=replace(b.calculation.quote, price_per_100=D('98')),
+        conventions=replace(b.calculation.conventions, **{field: value}))
+    a = replace(a, calculation=ca, metrics=calculate_single_bond(ca))
+    b = replace(b, calculation=cb, metrics=calculate_single_bond(cb))
+    result = calculate_bond_portfolio(request((a, b)))
+    assert result.market_value.value == D('490')
+    assert result.weighted_ytm.value is None and result.modified_duration.value is None
+    assert result.dv01.value is None
+    assert result.ytm_control.status == InvestmentRiskStatus.NOT_EVALUATED
+    assert result.duration_control.status == InvestmentRiskStatus.NOT_EVALUATED
+    assert not result.coverage.complete
+    assert all('INCOMPATIBLE_YIELD_BASIS' in row.reasons for row in result.coverage.positions)
+    assert result.yield_comparisons[0].calculated == a.metrics.calculated_ytm.value
+
+
+@pytest.mark.parametrize('mismatch', ['currency', 'type', 'term'])
+def test_reference_cohort_must_cover_portfolio_positions(mismatch):
+    p = position(1, maturity=date(2056, 1, 1)) if mismatch == 'term' else position(1)
+    c = replace(p.calculation, quote=replace(p.calculation.quote, price_per_100=D('90')))
+    p = replace(p, calculation=c, metrics=calculate_single_bond(c))
+    median = MedianConfiguration('USD' if mismatch == 'currency' else 'CNY',
+        ('LOCAL_GOVERNMENT',) if mismatch == 'type' else ('GOVERNMENT',),
+        D('.5'), D('2'), 1, D('.01'), D('.01'))
+    s = sample(1, '.05', currency=median.currency, kind=median.bond_types[0])
+    s = replace(s, ytm=p.metrics.calculated_ytm.value)
+    result = calculate_bond_portfolio(request((p,), controls=config(mode=YTMMode.MARKET_MEDIAN,
+        median=median), samples=(s,)))
+    assert result.weighted_ytm.value == p.metrics.calculated_ytm.value
+    assert result.ytm_reference.value is None
+    assert result.ytm_control.status == InvestmentRiskStatus.NOT_EVALUATED
+    assert 'PORTFOLIO_REFERENCE_SCOPE_MISMATCH' in result.ytm_control.reason
+    assert result.ytm_control.ytm_mode == YTMMode.MARKET_MEDIAN
+
+
+def test_calculation_source_is_not_a_public_market_median_sample():
+    with pytest.raises(ValueError, match='market source'):
+        replace(sample(1, '.05'), source_ref=SourceRef('calculation_source', UUID(int=901), 1))
+
+
+def test_different_actual_settlement_dates_have_no_common_yield_basis():
+    a, b = two()
+    c = replace(b.calculation, settlement_date=date(2026, 1, 2))
+    b = replace(b, calculation=c, metrics=calculate_single_bond(c))
+    a = replace(a, metrics=calculate_single_bond(a.calculation))
+    result = calculate_bond_portfolio(request((a, b)))
+    assert result.market_value.value == D('500')
+    assert result.weighted_ytm.value is None and result.modified_duration.value is None
+    assert result.dv01.value is None
+    assert result.contract_cashflows.complete
