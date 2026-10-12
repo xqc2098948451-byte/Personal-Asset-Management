@@ -8,7 +8,7 @@
 
 主机锁从实际数据库绝对路径派生，数据库 CAS lease 再提供递增 generation。默认 TTL 30 秒、heartbeat 5 秒；TTL 允许 2–300 秒，heartbeat 必须短于一半 TTL。停机释放自己的 lease，强杀后等待真实 TTL 到期；不得清空 lease/run 表来绕过 fencing。进程重启把旧 owner 的 RUNNING attempt 标成 FAILED/INTERRUPTED，保留原 run、版本、checkpoint 与批次结果。attempt 最多 3 次；有 checkpoint 的中断任务优先恢复。
 
-每次选择 pending 前在有界短事务内整理最多 100 条记录。旧版本 FAILED 保留 checkpoint/result/原 attempt 失败原因，run 标记 VERSION_CHANGED 并排除自动恢复；不得重绑定旧 checkpoint，新版本 slot 可独立执行。已持久但未开始的 QUEUED 再核对 misfire grace/启动 SKIP，过期标 SKIPPED。候选查询同时拒绝有界页外尚未整理的过期行，自动 `begin_run(check_schedule=True)` 在实际开始的短事务内再次核对时限，避免等待期间越过 grace。真正已提交的 JobBatch 是恢复依据，空 cursor 也能恢复；不以 cursor 是否为空猜测提交。
+每次选择 pending 前在有界短事务内整理最多 100 条记录。所选 run 在开始时被拒绝，则在另一个有 fencing 的短事务内只重核该仍 pending 的 run 及当前 definition/settings，避免前页合法 FAILED 长期遮住页外的失效版本。旧版本 FAILED 保留 checkpoint/result/原 attempt 失败原因，run 标记 VERSION_CHANGED 并排除自动恢复；不得重绑定旧 checkpoint，新版本 slot 可独立执行。已持久但未开始的 QUEUED 再核对 misfire grace/启动 SKIP，过期标 SKIPPED。候选查询同时拒绝有界页外尚未整理的过期行，自动 `begin_run(check_schedule=True)` 在实际开始的短事务内再次核对时限，避免等待期间越过 grace。真正已提交的 JobBatch 是恢复依据，空 cursor 也能恢复；不以 cursor 是否为空猜测提交。
 
 `begin_run` 返回 `JobContext`、`JobRunRef`、`FencingToken`，绑定 job config version 和命名的 `SystemSetting` 版本。`SystemSetting` 只容纳非秘密运维参数，不 seed 保留天数、预算或产品策略。JobDefinition 要求的 policy/protection 绑定不能由调用方省略；恢复时显式传入原 run 持久的全部绑定，额外绑定仍有效时可以恢复，并继续核验 definition 必需子集和当前 setting 版本。不存在/已变更的版本、旧 attempt、过期或被替换 lease 均拒绝发布。配置变更须递增版本，不能自动给旧 checkpoint 换版本。
 

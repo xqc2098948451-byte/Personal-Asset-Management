@@ -576,6 +576,72 @@ def test_runtime_preserves_extra_checkpoint_bindings_and_rejects_changed_version
         runtime.close()
 
 
+@pytest.mark.parametrize("history_attempts", [1, 3], ids=["uncommitted", "exhausted"])
+@pytest.mark.parametrize("invalid_kind", ["stale_checkpoint", "unknown_queued"])
+def test_selected_invalid_run_beyond_valid_history_page_is_excluded_without_starvation(disk, history_attempts, invalid_kind):
+    from pam.jobs.lease import acquire, release
+    from pam.jobs.models import JobRun, JobAttempt, JobBatch
+    from pam.jobs.scheduler import set_setting, begin_run, commit_batch, BatchResult, finish_run, SchedulerRuntime, JobOutcome
+    set_setting("policy", {"old": True})
+    now = timezone.now()
+    job = definition(start_at=now-timedelta(minutes=200), version_bindings={})
+    token = acquire("first", ttl_seconds=300)
+    history = []
+    # Real public APIs create immutable failed attempts. These 100 valid rows
+    # remain pending and cannot be removed to make reconciliation advance.
+    for index in range(100):
+        slot = job.start_at+timedelta(minutes=index)
+        for _ in range(history_attempts):
+            context = begin_run(job.pk, slot, token)
+            finish_run(context, succeeded=False, error_category="IO_ERROR")
+        history.append(context.ref.run_id)
+    old = begin_run(job.pk, now-timedelta(minutes=20), token, versions={"policy": 1})
+    commit_batch(old, "one", {"cursor": 1}, lambda: BatchResult(accepted=1))
+    finish_run(old, succeeded=False, error_category="IO_ERROR")
+    release(token)
+    original_batch = JobBatch.objects.get(run_id=old.ref.run_id)
+    original_attempt = JobAttempt.objects.get(run_id=old.ref.run_id, number=1)
+    if invalid_kind == "stale_checkpoint":
+        set_setting("policy", {"new": True}, expected_version=1)
+    seen = []
+    runtime = SchedulerRuntime(handlers={"fixture": lambda context: (seen.append(context.ref.run_id), JobOutcome(complete=True))[1]})
+    runtime.prepare()
+    try:
+        fresh = JobRun.objects.get(definition=job, status="QUEUED")
+        if invalid_kind == "unknown_queued":
+            # An invalid persisted queued input is never treated as a valid
+            # committed checkpoint. Do not bypass immutable setting guards.
+            unknown = JobRun.objects.create(definition=job, scheduled_slot=timezone.now(),
+                config_version=1, version_bindings={"unknown": 1}, status="QUEUED")
+        for _ in range(2 if invalid_kind == "stale_checkpoint" else 3):
+            runtime._execute_pending(job.id)
+        original = JobRun.objects.get(pk=old.ref.run_id)
+        assert original.version_bindings == {"policy": 1} and original.checkpoint == {"cursor": 1}
+        assert original.result == original_batch.result
+        if invalid_kind == "stale_checkpoint":
+            assert original.status == "FAILED" and original.error_category == "VERSION_CHANGED" and original.attempt == 1
+            assert seen == [fresh.id]
+        else:
+            assert original.status == "SUCCEEDED" and original.attempt == 2
+            assert seen == [original.id, fresh.id]
+            unknown.refresh_from_db()
+            assert unknown.status == "SKIPPED" and unknown.error_category == "VERSION_CHANGED" and unknown.attempt == 0
+            assert unknown.version_bindings == {"unknown": 1} and unknown.checkpoint == {}
+            assert not JobAttempt.objects.filter(run=unknown).exists() and not JobBatch.objects.filter(run=unknown).exists()
+        fresh.refresh_from_db()
+        assert fresh.status == "SUCCEEDED" and fresh.version_bindings == {}
+        assert JobRun.objects.filter(pk__in=history, status="FAILED", error_category="IO_ERROR", attempt=history_attempts).count() == 100
+        assert JobAttempt.objects.filter(run_id__in=history, status="FAILED", error_category="IO_ERROR").count() == 100*history_attempts
+        assert not JobBatch.objects.filter(run_id__in=history).exists()
+        original_attempt.refresh_from_db()
+        assert original_attempt.status == "FAILED" and original_attempt.error_category == "IO_ERROR"
+        preserved_batch = JobBatch.objects.get(run=original)
+        assert preserved_batch.pk == original_batch.pk and preserved_batch.committed_at == original_batch.committed_at
+        assert preserved_batch.result == original_batch.result and preserved_batch.checkpoint == {"cursor": 1}
+    finally:
+        runtime.close()
+
+
 @pytest.mark.parametrize("policy", ["SKIP", "LATEST"])
 def test_preexisting_expired_queued_slot_is_skipped_without_handler_or_attempt(disk, policy):
     from pam.jobs.models import JobRun, JobAttempt

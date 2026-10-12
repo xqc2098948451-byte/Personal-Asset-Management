@@ -280,7 +280,7 @@ def reconcile_slots(token, *, now=None, startup=True):
     return count
 
 
-def reconcile_pending(definition_id, token, *, startup=False):
+def reconcile_pending(definition_id, token, *, startup=False, run_id=None):
     """Bounded reconciliation of persisted pending evidence before selection.
 
     A version change closes automatic recovery without changing the old binding,
@@ -291,6 +291,8 @@ def reconcile_pending(definition_id, token, *, startup=False):
         job = JobDefinition.objects.get(pk=definition_id)
         pending = JobRun.objects.filter(definition=job, scheduled_slot__lte=timezone.now(),
             status__in=["QUEUED", "FAILED"]).exclude(error_category="VERSION_CHANGED")
+        if run_id is not None:
+            pending = pending.filter(pk=run_id)
         changed = 0
         now = timezone.now()
         for run in pending.order_by("scheduled_slot")[:100]:
@@ -416,9 +418,11 @@ class SchedulerRuntime:
                 versions=run.version_bindings, check_schedule=True, startup=startup))
         except (VersionChanged, RunUnavailable) as exc:
             # An operator may advance versions between the selection and BEGIN
-            # IMMEDIATE. Persist recovery refusal and defer to the next tick;
+            # IMMEDIATE. Recheck this exact still-pending run under the fence;
+            # earlier valid rows must not hide it behind a bounded page.
+            # Persist recovery refusal and defer to the next tick;
             # one obsolete run must not terminate the entire startup process.
-            self.storage.write(lambda: reconcile_pending(definition_id, self.token, startup=startup))
+            self.storage.write(lambda: reconcile_pending(definition_id, self.token, startup=startup, run_id=run.id))
             log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id), error_category=self.storage.classify(exc))
             return
         log_event(self.logger, "job_started", job_key=job.job_key, run_id=str(run.id), attempt=context.ref.attempt)
