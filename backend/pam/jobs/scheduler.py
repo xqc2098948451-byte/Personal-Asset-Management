@@ -413,7 +413,7 @@ class SchedulerRuntime:
             return
         try:
             context = self.storage.write(lambda: begin_run(job.id, run.scheduled_slot, self.token,
-                check_schedule=True, startup=startup))
+                versions=run.version_bindings, check_schedule=True, startup=startup))
         except (VersionChanged, RunUnavailable) as exc:
             # An operator may advance versions between the selection and BEGIN
             # IMMEDIATE. Persist recovery refusal and defer to the next tick;

@@ -520,6 +520,62 @@ def test_changed_versions_block_only_original_checkpoint_and_allow_fresh_slot(di
         runtime.close()
 
 
+@pytest.mark.parametrize("binding_changed", [False, True])
+def test_runtime_preserves_extra_checkpoint_bindings_and_rejects_changed_versions(disk, binding_changed):
+    from pam.jobs.lease import acquire, release
+    from pam.jobs.models import JobRun, JobAttempt, JobBatch
+    from pam.jobs.scheduler import set_setting, commit_batch, BatchResult, finish_run, SchedulerRuntime, JobOutcome
+    set_setting("policy", {"current": True})
+    job = definition(start_at=timezone.now()-timedelta(minutes=2), version_bindings={})
+    token = acquire("first")
+    old = start(job, token, versions={"policy": 1})
+    commit_batch(old, "one", {"cursor": 1}, lambda: BatchResult(accepted=1))
+    finish_run(old, succeeded=False, error_category="IO_ERROR")
+    release(token)
+    original_batch = JobBatch.objects.get(run_id=old.ref.run_id)
+    original_attempt = JobAttempt.objects.get(run_id=old.ref.run_id, number=1)
+    if binding_changed:
+        set_setting("policy", {"current": False}, expected_version=1)
+    seen = []
+    def handler(context):
+        seen.append(context.ref.run_id)
+        if context.ref.run_id == old.ref.run_id:
+            assert context.version_bindings == {"policy": 1} and context.checkpoint == {"cursor": 1}
+            def forbidden_replay():
+                pytest.fail("Already committed checkpoint batch must not execute again")
+            assert commit_batch(context, "one", context.checkpoint, forbidden_replay).accepted == 1
+        else:
+            assert context.version_bindings == {} and context.checkpoint == {}
+        return JobOutcome(complete=True)
+    runtime = SchedulerRuntime(handlers={"fixture": handler})
+    runtime.prepare()
+    try:
+        runtime._execute_pending(job.id)
+        original = JobRun.objects.get(pk=old.ref.run_id)
+        assert original.version_bindings == {"policy": 1} and original.checkpoint == {"cursor": 1}
+        assert original.result == original_batch.result
+        if binding_changed:
+            assert original.status == "FAILED" and original.error_category == "VERSION_CHANGED" and original.attempt == 1
+            assert len(seen) == 1 and seen[0] != original.id
+        else:
+            assert seen == [original.id] and original.status == "SUCCEEDED" and original.attempt == 2
+            assert JobRun.objects.filter(definition=job, status="QUEUED").count() == 1
+            assert JobAttempt.objects.get(run=original, number=2).status == "SUCCEEDED"
+            runtime._execute_pending(job.id)
+            assert len(seen) == 2 and seen[1] != original.id
+        assert JobRun.objects.get(pk=seen[-1]).status == "SUCCEEDED"
+        runtime._execute_pending(job.id)
+        assert len(seen) == (1 if binding_changed else 2)
+        original_attempt.refresh_from_db()
+        assert original_attempt.status == "FAILED" and original_attempt.error_category == "IO_ERROR"
+        assert original_attempt.finished_at is not None
+        preserved_batch = JobBatch.objects.get(run=original)
+        assert preserved_batch.pk == original_batch.pk and preserved_batch.committed_at == original_batch.committed_at
+        assert preserved_batch.checkpoint == {"cursor": 1} and preserved_batch.result == original_batch.result
+    finally:
+        runtime.close()
+
+
 @pytest.mark.parametrize("policy", ["SKIP", "LATEST"])
 def test_preexisting_expired_queued_slot_is_skipped_without_handler_or_attempt(disk, policy):
     from pam.jobs.models import JobRun, JobAttempt
