@@ -2,5 +2,9 @@ import { createApp } from 'vue'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import App from './App.vue'
+import { createAppRouter } from './router/index'
+import './styles.css'
 
-createApp(App).use(ElementPlus).mount('#app')
+const router = createAppRouter()
+const app = createApp(App).use(ElementPlus).use(router)
+void router.isReady().then(() => app.mount('#app'))
