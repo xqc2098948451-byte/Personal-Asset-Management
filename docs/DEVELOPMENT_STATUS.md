@@ -1,4 +1,4 @@
-Status: ARCHITECTURE_BASELINE_V2_FROZEN
+Status: IMPLEMENTATION_PLAN_V2_FROZEN
 
 Governance mode: MANUAL_GIT_GOVERNANCE
 Framework integration: SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK
@@ -10,34 +10,46 @@ Frontend baseline: FRONTEND_BASELINE_V1 / FROZEN
 Product boundaries: FROZEN
 Requirements traceability: FROZEN
 Architecture baseline: ARCHITECTURE_BASELINE_V2 / FROZEN
-Implementation plan: IMPLEMENTATION_PLAN_V1 / FROZEN
-Implementation Plan amendment: AMENDMENT REQUIRED FOR ARCHITECTURE_BASELINE_V2 BEFORE NEXT WORK UNIT
+Implementation plan: IMPLEMENTATION_PLAN_V2 / FROZEN / PUBLISHED
+IPCR-001: ACCEPTED / INCORPORATED
+Implementation Plan publication verification: PENDING GPT VERIFICATION
 
 Implementation progress:
-WU-001 through WU-009 INTEGRATED
+WU-001 through WU-009 INTEGRATED / COMPLETED
 
-Current authorized Work Unit:
-NONE
+Execution authorization mode:
+STANDING USER AUTHORIZATION TO PROCEED ACCORDING TO THE FROZEN PLAN
+Effective per current WU only after its predecessor review/integration conditions are satisfied.
+Stop conditions: prominent boundary/governance issue, or the same error class recurring 3 or more times.
+This standing authorization does not waive WU scope, tests, review, integration discipline, user decisions, or deployment Gates.
+
+Current authorized Work Unit after Plan V2 publication integration:
+WU-010
 
 WU-010:
-NOT AUTHORIZED
+AUTHORIZED / NOT STARTED
 
 WU-011 through WU-044:
-NOT AUTHORIZED
+PLANNED / BLOCKED BY PREDECESSORS / NOT STARTED
 
-Retention/GC implementation: NOT IMPLEMENTED
-Market collectors: NOT IMPLEMENTED
-本次publication不声明deployment gates已通过，不授权application/model/migration变更。
+UDR-004:
+USER_DECISION_REQUIRED / UNRESOLVED
+Must be resolved before WU-012 destructive retention is enabled; no default retention days have been selected.
+
+Retention/GC implementation:
+NOT IMPLEMENTED
+
+Market collectors:
+NOT IMPLEMENTED
+
+Release/source/deployment Gates:
+NOT RUN
 
 Server deployment:
 NOT AUTHORIZED
 
-Architecture publication verification:
-PENDING GPT VERIFICATION
-
 Next action:
-Return ARCHITECTURE_BASELINE_V2 publication to GPT for verification.
-After verification, prepare a separate reviewed Implementation Plan amendment for ACR-001 impacts before the next Work Unit.
-Do not merge main.
-Do not amend Implementation Plan yet.
-Do not begin WU-010.
+Verify the IMPLEMENTATION_PLAN_V2 publication commit.
+If verification passes, integrate publication to main.
+Then execute WU-010 under the standing user authorization.
+Do not interpret this authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
