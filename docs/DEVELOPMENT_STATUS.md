@@ -18,6 +18,7 @@ Implementation progress:
 WU-001 through WU-012 INTEGRATED / COMPLETED
 WU-019 INTEGRATED / COMPLETED
 WU-028 INTEGRATED / COMPLETED
+WU-029 INTEGRATED / COMPLETED
 
 WU-010 integration evidence:
 Original integration evidence (retained historical record):
@@ -51,7 +52,7 @@ Stop conditions: prominent boundary/governance issue, or the same error class re
 This standing authorization does not waive WU scope, tests, review, integration discipline, user decisions, or deployment Gates.
 
 Current work under standing authorization:
-WU-029 / WU-030 are in implementation and ordinary review correction.
+WU-030 is in implementation and ordinary review correction.
 WU-013 / WU-014 / WU-015 / WU-017 / WU-018 now meet their frozen predecessor conditions.
 
 WU-011:
@@ -81,10 +82,19 @@ Final reviewed legacy-fixture/audit supplement: 57b593bc7069266486f8da1b9edbe6ea
 Final sealed combined backend: 1294 PASSED. Integration merge: 0e20c1a6e8a336e7ddd1d3e3132489b5e5133531.
 Scheduler primitives do not register business collection or production retention jobs.
 
-WU-029 / WU-030:
+WU-029:
+INTEGRATED / COMPLETED
+Reviewed final supplement: dc5a3d1444263ea2c8907c52117d5e5bbd54ccff; original dcd3736 and first supplement f884d14 remain preserved review history.
+Independent final review PASS: scalar/date bounds, complete preview summary, full captured-request semantics, expiry and uncertain same-key save recovery are closed; legal list normalization remains accepted.
+Author 66 unit tests / build / 7 browser tests PASS; main integration 66 unit tests / build / 7 browser tests PASS, including real isolated SQLite lost-response recovery.
+Integration merge: b55778009e4b52be0cbae9e6f8c4b919df79e354. Backend tracked tree remains identical to the sealed 1294-test combination.
+Reviewed minimal idempotency-key client option and fixed loopback API proxy are handed off to WU-030.
+Evidence: docs/work-units/WU029/implementation.md and docs/work-units/WU029/review-repair.md.
+
+WU-030:
 IN IMPLEMENTATION / REVIEW CORRECTION / NOT INTEGRATED
-WU-029 original dcd3736 and supplement f884d14 remain ordinary candidate evidence. Original scalar, preview-summary and uncertain-write findings were revalidated; additional expiry and captured-request binding boundaries are being repaired. Shared transport is not yet handed off as stable.
-WU-030 has isolated unit/type/build and real synthetic SQLite response-admission evidence. Its browser suite still awaits the reviewed shared-client increment; no complete business page or acceptance Gate is claimed.
+WU-030 has isolated unit/type/build and real synthetic SQLite response-admission evidence; no complete business page or acceptance Gate is claimed.
+The shared-client increment is now reviewed and integrated; business-date, required high-impact and expired-unknown-intent pre-review repairs precede its final browser validation.
 
 WU-013 / WU-014 / WU-015 / WU-017 / WU-018:
 ELIGIBLE UNDER STANDING AUTHORIZATION / NOT STARTED
@@ -114,5 +124,5 @@ Server deployment:
 NOT AUTHORIZED
 
 Next action:
-Continue WU-029 ordinary repairs/review, WU-030 validation and eligible WU-013/014/015/017/018 under the frozen DAG. Actual source checkpoints require their own official evidence and validation protection; fixture success is not live-source acceptance.
+Continue WU-030 ordinary repairs/validation and eligible WU-013/014/015/017/018 under the frozen DAG. Actual source checkpoints require their own official evidence and validation protection; fixture success is not live-source acceptance.
 Do not interpret standing execution authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
