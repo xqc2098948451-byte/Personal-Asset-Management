@@ -2,6 +2,24 @@
 
 ## Current assessment — 2026-10-13
 
+The user's later [CURRENT DECISION](../decisions/SOURCE-06-access-continuation-20261013.md)
+marks the four bond-source hosts' DNS RESOLVED. Do not repeat standalone DNS
+probes or modify Clash/DNS for them. SOURCE-06 remains NOT_VALIDATED due to
+official-source access/evidence availability. Original 503/412/HTTP-downgrade
+targets stay stopped; newly discovered anonymous official HTTPS documents on
+already-authorized domains/pages may be assessed under unchanged PublicHTTP.
+Normal per-request public-DNS/security verification remains mandatory.
+Unchanged external 503/412 is an external-state block, not an implementation
+root cause to brute-force three times. Failed attempts prove the checkpoint
+unvalidated, not that the issuer publishes no data. All prior evidence is retained.
+
+Independent frozen-DAG revalidation confirms 44 WUs and 100 matching direct
+edges. WU-013/014/015/017/018 are independently eligible after completed WU-012;
+SOURCE-06 is not a new predecessor of the other four. No additional non-source
+WU currently has all predecessors complete. WU-030 remains completed;
+production cleanup stays disabled and no SOURCE or release/deployment Gate is
+inferred from tests, discovery, DNS or HTTP success.
+
 The user enabled and reloaded DNS overrides. A fresh read-only check at
 `2026-10-12T18:00:40.638284Z` resolved all ten supplied official hosts wholly to
 public addresses. The original DNS block is resolved for those hosts. Every
@@ -18,7 +36,7 @@ private local evidence and are not published in Git.
 | SOURCE-02 / WU-014 | CSRC terms, directory HTML and the linked 2026-06-30 product-index XLSX | Product rows do not provide share class, currency, benchmark or mainland OTC eligibility. Current complete coverage is unproven; name search and directory length cannot prove it. |
 | SOURCE-03 / WU-015 | Seven actual anonymous access attempts; only Nasdaq/PBOC robots bodies succeeded | Reference-value/date/unit evidence is absent; access and use-permission gaps remain. T2 can be unavailable under the frozen contract. Conditional FX applicability is unknown, never inferred not applicable or rate 1. |
 | SOURCE-05 / WU-017 | Five actual failed anonymous requests, retaining per-attempt DNS/TLS outcomes | ABC main site has non-public DNS; the public quote host passes DNS but default TLS rejects unsafe legacy renegotiation before HTTP. All eleven fields, sides, basis, face unit, quote date and stability are unvalidated. |
-| SOURCE-06 / WU-018 | Initial four DNS refusals, then six access attempts and one bounded redirect-header diagnostic; one MOF public notification-directory body succeeded | ADBC 503, CDB home 412 and rejected treasury HTTP/404 redirect stop affected requests. Complete contracts, precise conventions, collection permission and all five categories are unvalidated. |
+| SOURCE-06 / WU-018 | Initial eleven calls, then three newly discovered official HTTPS notice targets returned bounded HTML bodies: one directory plus three notices retained | Original ADBC 503/CDB 412/HTTP-404 redirect paths stay stopped. Partial issue terms do not yet establish official code binding, complete conventions, permission or five-category coverage. Successful exact status codes were not retained by the wrapper. |
 
 SOURCE-01, SOURCE-02, SOURCE-03, SOURCE-05 and SOURCE-06 remain NOT_VALIDATED. There is
 no business-source registry entry, accepted observation, business database,
@@ -43,6 +61,18 @@ no permission was inferred from it. New request records and structure checks are
 under WU-014 `.venv/source02-public-dns-evidence` and
 `.venv/source02-directory-structure-assessment.json`, separate from the initial
 failed phase.
+
+A new discovery-only request followed the directory's official breadcrumb to
+`https://www.csrc.gov.cn/csrc/c101900/zfxxgk_zdgk.shtml`. Unchanged PublicHTTP
+returned a 152,427-byte HTML body at `2026-10-12T19:11:42.946833Z`, SHA-256
+`2c9bf220c5572c1ab9ef8bf57fc6fc4ffd26a72cb51284cb790750252b02dd30`.
+A read-only transport observer independently retained HTTP 200 and the exact
+HTTPS target, with no auth/cookie or redirect. This is a government-information
+guide/container, not a newly verified product universe: bounded visible-text
+and anchor inspection found no fund-directory date/qualification rows. No
+script was executed, fund eligibility inferred or bulk collection licence
+accepted. The new ignored evidence is WU-014
+`.venv/source02-discovery-20261013`; old directory/request files are unchanged.
 
 ### Additional CDN host and bounded user authorization
 
@@ -130,6 +160,42 @@ macro/formula/external link executed or handwritten BIFF parser introduced.
 South NAV rows/date/units/class/currency remain unparsed and pending; MIME or
 container detection cannot substitute for field validation.
 
+### Six-fund offline admission matrix
+
+WU-013 independently continued with existing evidence only. The new ignored
+`ops/local/.artifacts/wu-013/SOURCE01-admission-matrix-20261013-v2.md` and
+`.json` map all six user-supplied funds across twelve fields each, preserving
+original identifiers/names. Every corroborated fact binds its original body
+SHA-256, physical PDF page or exact HTML/JSON/XML locator and dated document
+version. Read-only offline validation checked all 32 unique original body
+hashes and 35 preserved file hashes; the old request records, final addendum,
+index and raw files remain unchanged. There were no new network requests,
+dependencies, implementation edits, databases, observations, replay pins or
+validation windows.
+
+The 72 fields comprise 32 CORROBORATED dated facts, 34 PARTIAL, three UNKNOWN
+and three UNPARSED fields; these assessment labels are not parser/source
+admission. South's three NAV/date fields remain unparsed. Fund-specific
+workday/open-day definitions are retained separately. Morgan 019172's
+half-year/year-end disclosure uses two workdays, whereas 017641 uses two
+valuation days; neither becomes a shared T+n/calendar rule. The saved Morgan
+week/month XML addresses occur in a commented JavaScript section; the current
+application references different, unrequested NAV endpoints. Accessible XML
+and its five/fourteen historical rows do not prove an active current channel,
+accepted parser semantics or multiple real collection cycles. CNY share-class
+metadata does not prove that FX is irrelevant to the underlying assets.
+
+Final JSON SHA-256:
+`0f02b4bda06a5164d9e91b35b16d701333a8ba60481dd12beb2e4708e7744512`;
+Markdown SHA-256:
+`6b6f55a501097b1984ff2f567f795e3b771a1b6af07125b5639cbe9f9ae1908d`.
+Owning source HEAD is `1706784a26be910df90d0a51af2cfc8490149a32`, tracked clean;
+`validate-admission-matrix-20261013-v2.log` / `.exit` record offline checks,
+exit 0. The initial builder's cross-page PDF-text assertion failed before any
+source action; its log remains, followed by a corrected page-specific check.
+Permission, complete current calendars/metadata and actual disclosure/collection
+cycles remain unclosed. SOURCE-01 is NOT_VALIDATED and WU-013 remains incomplete.
+
 ### Bond issuer DNS restoration and actual access
 
 WU-018 now has the user's six identifiers: 250420, 230407, 250220, 269953,
@@ -155,7 +221,9 @@ Post-restoration actual robots attempts at `2026-10-12T18:47:15Z` through
 `18:47:18Z` gave ADBC 503, CDB 404, MOF 404 and a guard-rejected treasury redirect.
 No redirect was followed or TLS setting weakened. Limited public terms
 discovery then gave CDB HTTPS home 412 at `18:48:11Z` and MOF's known public
-notification directory 200 at `18:48:12Z`. The latter is the only successful
+notification directory accepted body at `18:48:12Z`. Its exact successful HTTP
+status was not retained; the old helper's constant `200` is corrected below.
+The latter is the only successful
 body among ten total calls including the initial four DNS refusals:
 20,657 bytes, SHA-256
 `184901af7db4d877312225c9933408fa507aaa53ae79d450f5121b32322196c3`.
@@ -179,13 +247,71 @@ public-DNS guard. It observed HTTP 302 with
 `Mon, 12 Oct 2026 18:58:01 GMT`; the original redirect refusal remained active.
 There was one transport call, no follow-up and no diagnostic body read. Root
 review found no legitimate contract continuation in that HTTP/404 target;
-it was not followed. This makes eleven cumulative calls across all three
-phases, still only one successful directory body and zero full contracts.
+it was not followed. Through those first three phases there were eleven
+cumulative calls, one successful directory body and zero full contracts.
 The separate evidence is WU-018
 `backend/.venv-current/source06-assessment/phase-03-redirect-diagnostic/diagnostic.json`.
 The diagnostic's initial helper import-path error occurred before DNS/network,
 was preserved separately, and was corrected only in the ignored helper. It is
 not a second network attempt or hidden source success.
+
+### New official HTTPS documents under the current decision
+
+Three different notice paths on the same already-authorized treasury host were
+discovered from the retained official directory and bounded official-domain
+search metadata. The HTTPS targets were directly assessed once each under
+unchanged PublicHTTP, rather than following the original HTTP links or repeating
+the blocked robots/home targets. Search metadata remains discovery only; the
+following facts bind actual locally retained bodies.
+
+| New path on `https://zwgls.mof.gov.cn` | Fetched UTC on 2026-10-12 | Bytes / SHA-256 |
+| --- | --- | --- |
+| `/ywgg/202608/t20260819_3995798.htm` — 2026 fifty-third discount issue notice | 19:10:36.048063Z | 19,711 / `651d7756a306971b4df20282997c53adbab525e69e9e0a84c78858ea17b2768f` |
+| `/ywgg/202608/t20260807_3995082.htm` — 2026 sixteenth coupon issue notice | 19:11:26.171015Z | 17,613 / `8ead5dc5f86c2038899b9d969c9d90c9f9d5ef9823936f9597d405184d08d5a3` |
+| `/ywgg/202608/t20260814_3995472.htm` — issue-result announcement 134 | 19:11:34.397528Z | 16,205 / `17c9efbb6bbc91e0049384ae9f41b0c826ba806eb4918bbd574012a95bb5f995` |
+
+All three returned accepted bounded `text/html` bodies through the normal TLS,
+public-address, MIME, size and host-budget checks, with one attempt per target.
+There was no standalone DNS/configuration action, credential, alternate
+fingerprint, HTTP downgrade or different source class. Cumulative requests are
+now fourteen; retained successful bodies are one directory and three notices.
+Exact successful status codes and HTTP Date were not retained by this helper.
+
+The actual issue paragraphs provide some tenor/accrual/coupon-frequency/payment
+dates; the result notice distinguishes the final coupon from the original
+auction-pending plan. Signature date, published date and fetched date are
+separate. None of the three raw documents displays the user codes `269953` or
+`260016`, so official code-to-issue binding remains pending. Tenor is not a
+day-count convention; coupon frequency is not compounding; holiday postponement
+is not a complete named calendar or settlement rule. Face/per-unit, explicit
+currency, precise conventions and the complete calculation schedule remain
+unverified. No normalized contract revision or calculation was published.
+
+Limited ADBC/CDB metadata discovery yielded no qualified matching new document
+in this assessment. Older CDB notices for other issues were excluded and not
+requested. This is a bounded discovery outcome, not proof that matching
+documents do not exist. Five-category coverage, long-term collector permission
+and SOURCE-06 remain unvalidated. New evidence is ignored under WU-018
+`backend/.venv-current/source06-assessment/phase-04-new-official-documents`.
+
+### Successful-status provenance correction
+
+Read-only review found that the phase02 MOF-directory helper and phase04 notice
+helper wrote a constant `status=200` after PublicHTTP returned successfully.
+The original wrapper returns bounded body/MIME/fetched-at but does not expose
+exact successful status; its `raise_for_status` only establishes accepted 2xx.
+Those script constants and prior 200 descriptions are therefore not actual
+status observations. The bodies, hashes, byte counts and fetch times remain
+valid; exact successful status and HTTP Date are explicitly unknown.
+Original request/log/script/assessment bytes stay unchanged, with a separate
+ignored correction addendum at WU-018
+`backend/.venv-current/source06-assessment/status-provenance-correction.md`
+and `.json` (JSON SHA-256
+`0523536d75c35e9c08c2b1f9356701d886a69ed0acdce90fb0878e375e78e646`).
+No repeat network request is made to fill this gap.
+The phase03 independently observed 302 and the new CSRC guide/South query
+transport-observed 200 statuses are unaffected. This is an ordinary evidence
+metadata correction, not a source-checkpoint PASS or a security change.
 
 Source failures stop
 the affected implementation commits/dependencies as required by the frozen
