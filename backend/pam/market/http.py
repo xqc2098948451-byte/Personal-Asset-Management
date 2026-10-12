@@ -1,0 +1,90 @@
+"""Anonymous bounded GET. Redirects are rejected rather than followed."""
+from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
+import ipaddress
+import random
+import socket
+import threading
+import time
+
+import httpx
+
+
+def public_addresses(host):
+    return list({entry[4][0] for entry in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)})
+
+
+@dataclass(frozen=True)
+class PublicResponse:
+    body: bytes
+    headers: dict
+    url: str
+    fetched_at: datetime
+
+
+class PublicHTTP:
+    def __init__(self, registry, *, transport=None, resolve_host=public_addresses, sleep=time.sleep,
+                 max_attempts=3, max_retry_delay=30, clock=time.monotonic):
+        if type(max_attempts) is not int or not 1 <= max_attempts <= 3 or not 0 < max_retry_delay <= 60:
+            raise ValueError("Invalid retry budget.")
+        self.registry, self.transport, self.resolve_host = registry, transport, resolve_host
+        self.sleep, self.max_attempts, self.max_retry_delay, self.clock = sleep, max_attempts, max_retry_delay, clock
+        self.next_request = {}
+        self.lock = threading.Lock()
+
+    def _budget(self, spec):
+        with self.lock:
+            now = self.clock()
+            delay = max(0, self.next_request.get(spec.host, now) - now)
+            if delay > self.max_retry_delay:
+                raise ValueError("Host rate budget is unavailable within the bounded request wait.")
+            self.next_request[spec.host] = now + delay + spec.min_interval_seconds
+        if delay:
+            self.sleep(delay)
+
+    def get(self, identifier, path):
+        spec = self.registry.specs[identifier]
+        url = f"https://{spec.host}{path}"
+        self.registry.resolve(identifier, url)
+        addresses = self.resolve_host(spec.host)
+        if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
+            raise ValueError("Source DNS is not wholly public.")
+        for attempt in range(self.max_attempts):
+            self._budget(spec)
+            try:
+                # Each request has a fresh empty cookie jar; environment proxy/auth is disabled.
+                with httpx.Client(transport=self.transport, auth=None, cookies={}, trust_env=False,
+                                  follow_redirects=False, timeout=httpx.Timeout(10, connect=5),
+                                  limits=httpx.Limits(max_connections=1, max_keepalive_connections=0)) as client:
+                    with client.stream("GET", url, headers={"Accept": ", ".join(spec.mime_types)}) as response:
+                        if response.is_redirect:
+                            raise ValueError("Redirect requires separate source review.")
+                        if response.status_code == 429 or 500 <= response.status_code <= 599:
+                            if attempt + 1 == self.max_attempts:
+                                response.raise_for_status()
+                            retry = response.headers.get("Retry-After", "")
+                            try:
+                                delay = float(retry)
+                            except ValueError:
+                                try:
+                                    delay = (parsedate_to_datetime(retry) - datetime.now(timezone.utc)).total_seconds()
+                                except (ValueError, TypeError):
+                                    delay = 2 ** attempt + random.random()
+                            self.sleep(min(self.max_retry_delay, max(0, delay)))
+                            continue
+                        response.raise_for_status()
+                        mime = response.headers.get("Content-Type", "").split(";", 1)[0].lower().strip()
+                        if mime not in spec.mime_types:
+                            raise ValueError("Unexpected source MIME type.")
+                        body = bytearray()
+                        for chunk in response.iter_bytes():
+                            body.extend(chunk)
+                            if len(body) > spec.max_bytes:
+                                raise ValueError("Source response size exceeded.")
+                        return PublicResponse(bytes(body), {"content-type": mime}, url, datetime.now(timezone.utc))
+            except (httpx.TimeoutException, httpx.NetworkError):
+                if attempt + 1 == self.max_attempts:
+                    raise
+                self.sleep(min(self.max_retry_delay, 2 ** attempt + random.random()))
+        raise RuntimeError("Unreachable request budget.")

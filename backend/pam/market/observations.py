@@ -1,0 +1,83 @@
+"""Typed staging/acceptance and explicit correction lineage; never last-fetch wins."""
+from dataclasses import dataclass
+import hashlib
+
+from pam.core.transactions import run_short_write
+
+from .contracts import canonical
+from .models import Observation, EvidenceParse, BodyReference, SourceValidationRecord
+
+
+@dataclass(frozen=True)
+class Selection:
+    status: str
+    rows: tuple
+
+
+def select_latest(source_id, semantic_key):
+    rows = list(Observation.objects.filter(source_id=source_id, semantic_key=semantic_key).order_by("-as_of_date", "id"))
+    if not rows:
+        return Selection("MISSING", ())
+    rows = [row for row in rows if row.as_of_date == rows[0].as_of_date]
+    superseded = {row.previous_identity for row in rows if row.previous_identity}
+    current = tuple(row for row in rows if row.pk not in superseded)
+    return Selection("ACCEPTED" if len(current) == 1 else "CONFLICT", current)
+
+
+def accept(source, evidence, typed, *, observed_on, body_required=False, correction_of=None):
+    typed.validate(observed_on)
+    if evidence.source_id != source.pk or evidence.as_of_date != typed.as_of_date:
+        raise ValueError("Observation date/source must agree with raw evidence.")
+    payload, key = typed.payload(), typed.semantic_key().serialize()
+    digest = hashlib.sha256(canonical(payload).encode()).hexdigest()
+
+    def save():
+        evidence.body.refresh_from_db()
+        if evidence.body.availability != "PRESENT":
+            raise ValueError("Parsing/publication requires a PRESENT body.")
+        if correction_of:
+            previous = Observation.objects.get(pk=correction_of)
+            if (previous.source_id, previous.semantic_key, previous.as_of_date) != (source.pk, key, typed.as_of_date):
+                raise ValueError("Correction must reference the same source/date/semantic observation.")
+        row = Observation.objects.filter(source=source, semantic_key=key, as_of_date=typed.as_of_date, payload_hash=digest).first()
+        if row is None:
+            row = Observation.objects.create(source=source, evidence=evidence, kind=typed.kind, retention_class="B",
+                semantic_key=key, as_of_date=typed.as_of_date, calendar_id=source.spec["calendar_id"],
+                source_timezone=source.spec["timezone"], payload=payload, payload_hash=digest, previous_identity=correction_of)
+        if not EvidenceParse.objects.filter(evidence=evidence).exists():
+            EvidenceParse.objects.create(evidence=evidence, observation_identity=row.pk)
+        if body_required:
+            BodyReference.objects.create(body=evidence.body, observation=row, evidence=evidence)
+        return row
+    return run_short_write(save)
+
+
+def publish_complete_manifest(*, expected_members, accepted_members):
+    """Foundation completeness contract; WU-014 owns actual universe publication."""
+    expected, accepted = set(expected_members), set(accepted_members)
+    if not expected or expected != accepted or len(accepted_members) != len(accepted):
+        raise ValueError("Partial/duplicate data cannot publish a complete universe manifest.")
+    return tuple(sorted(accepted))
+
+
+def last_success_data_date(source_id):
+    return (SourceValidationRecord.objects.filter(source_id=source_id, new_data_date__isnull=False)
+            .order_by("-new_data_date").values_list("new_data_date", flat=True).first())
+
+
+def record_attempt(source, *, access_success, evidence=None):
+    """HTTP success, parsing and actual new business date have separate immutable events."""
+    if type(access_success) is not bool or (evidence is not None and evidence.source_id != source.pk):
+        raise ValueError("Attempt/source boundary mismatch.")
+    def save():
+        parsed = EvidenceParse.objects.filter(evidence=evidence).first() if evidence and access_success else None
+        new_date = None
+        if parsed:
+            row = Observation.objects.filter(pk=parsed.observation_identity).first()
+            if row and select_latest(row.source_id, row.semantic_key).status == "ACCEPTED":
+                previous = last_success_data_date(source.pk)
+                if previous is None or row.as_of_date > previous:
+                    new_date = row.as_of_date
+        return SourceValidationRecord.objects.create(source=source, evidence=evidence, access_success=access_success,
+            parse_success=parsed is not None, new_data_date=new_date, validation_status="NOT_VALIDATED")
+    return run_short_write(save)

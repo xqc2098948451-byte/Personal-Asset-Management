@@ -1,0 +1,13 @@
+{
+  "sha256": "569019b38c5f23742e7768d72bdf1577cf8804c74160ef80aaa1d19487d9a078",
+  "content_type": [
+    "text/xml"
+  ],
+  "fetched_at": "2026-10-12T14:57:35.0350663Z",
+  "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+  "terms": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
+  "size": 1547,
+  "source_page": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+  "purpose": "SOURCE-00 archived protocol fixture only; not a selected CFETS/PBOC valuation source or live source Gate",
+  "usage": "FIXTURE_ONLY / NOT_BUSINESS_SOURCE / NOT_VALIDATED"
+}
