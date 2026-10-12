@@ -474,3 +474,132 @@ def test_runtime_unknown_or_none_handler_does_not_claim_collector_working(disk):
         assert job.last_success_at is None and job.last_success_data_date is None
     finally:
         runtime.close()
+
+
+@pytest.mark.parametrize("change", ["policy", "config", "unknown"])
+def test_changed_versions_block_only_original_checkpoint_and_allow_fresh_slot(disk, change):
+    from pam.jobs.lease import acquire, release
+    from pam.jobs.models import JobDefinition, JobRun, JobAttempt, JobBatch
+    from pam.jobs.scheduler import set_setting, commit_batch, BatchResult, finish_run, SchedulerRuntime, JobOutcome
+    set_setting("policy", {"old": True})
+    job = definition(start_at=timezone.now()-timedelta(minutes=2), version_bindings={"policy": 1})
+    token = acquire("first")
+    old = start(job, token)
+    commit_batch(old, "one", {"cursor": 1}, lambda: BatchResult(accepted=1))
+    finish_run(old, succeeded=False, error_category="IO_ERROR")
+    release(token)
+    if change == "policy":
+        set_setting("policy", {"new": True}, expected_version=1)
+        job.version_bindings = {"policy": 2}
+    elif change == "unknown":
+        # Existing checkpoint continues to require policy:1; newly reviewed job
+        # explicitly has no such input. It must not rebind the original run.
+        set_setting("policy", {"new": True}, expected_version=1)
+        job.version_bindings = {}
+    else:
+        job.config = {"new": True}
+    job.config_version = 2
+    job.save()
+    seen = []
+    runtime = SchedulerRuntime(handlers={"fixture": lambda context: (seen.append(context.ref.run_id), JobOutcome(complete=True))[1]})
+    runtime.prepare()
+    try:
+        runtime._execute_pending(job.id)
+        original = JobRun.objects.get(pk=old.ref.run_id)
+        assert original.status == "FAILED" and original.error_category == "VERSION_CHANGED"
+        assert original.config_version == 1 and original.version_bindings == {"policy": 1}
+        assert original.checkpoint == {"cursor": 1} and original.result["accepted"] == 1 and original.attempt == 1
+        assert JobAttempt.objects.get(run=original).error_category == "IO_ERROR"
+        assert JobBatch.objects.get(run=original).result["accepted"] == 1
+        assert len(seen) == 1 and seen[0] != original.id
+        fresh = JobRun.objects.get(pk=seen[0])
+        assert fresh.config_version == 2 and fresh.status == "SUCCEEDED"
+        runtime._execute_pending(job.id)
+        assert len(seen) == 1
+    finally:
+        runtime.close()
+
+
+@pytest.mark.parametrize("policy", ["SKIP", "LATEST"])
+def test_preexisting_expired_queued_slot_is_skipped_without_handler_or_attempt(disk, policy):
+    from pam.jobs.models import JobRun, JobAttempt
+    from pam.jobs.scheduler import SchedulerRuntime, JobOutcome
+    now = timezone.now()
+    job = definition(start_at=now-timedelta(hours=1), missed_policy=policy, misfire_grace_seconds=120)
+    old = JobRun.objects.create(definition=job, scheduled_slot=now-timedelta(minutes=20), config_version=1, status="QUEUED")
+    seen = []
+    runtime = SchedulerRuntime(handlers={"fixture": lambda context: (seen.append(context.ref.run_id), JobOutcome(complete=True))[1]})
+    runtime.prepare()
+    try:
+        # Startup LATEST may also create one fresh slot. It must never execute
+        # this already-persisted 20-minute-old unstarted slot.
+        runtime._execute_pending(job.id)
+        old.refresh_from_db()
+        assert old.status == "SKIPPED" and old.error_category == "MISSED_SLOT"
+        assert old.id not in seen and old.attempt == 0 and not JobAttempt.objects.filter(run=old).exists()
+    finally:
+        runtime.close()
+
+
+def test_expired_committed_checkpoint_is_resumed_with_empty_cursor_not_skipped(disk):
+    from pam.jobs.lease import acquire, release
+    from pam.jobs.models import JobRun
+    from pam.jobs.scheduler import commit_batch, BatchResult, finish_run, SchedulerRuntime, JobOutcome
+    job = definition(start_at=timezone.now()-timedelta(minutes=20), missed_policy="SKIP", misfire_grace_seconds=120)
+    token = acquire("first")
+    old = start(job, token)
+    commit_batch(old, "one", {}, lambda: BatchResult(accepted=1))
+    finish_run(old, succeeded=False, error_category="IO_ERROR")
+    release(token)
+    seen = []
+    runtime = SchedulerRuntime(handlers={"fixture": lambda context: (seen.append(context.ref.run_id), JobOutcome(complete=True))[1]})
+    runtime.prepare()
+    try:
+        runtime._execute_pending(job.id)
+        assert seen == [old.ref.run_id]
+        original = JobRun.objects.get(pk=old.ref.run_id)
+        assert original.status == "SUCCEEDED" and original.attempt == 2 and original.result["accepted"] == 1
+    finally:
+        runtime.close()
+
+
+def test_more_than_one_bounded_page_of_expired_queued_slots_never_executes_old_work(disk):
+    from pam.jobs.models import JobRun
+    from pam.jobs.scheduler import SchedulerRuntime, JobOutcome
+    now = timezone.now()
+    job = definition(start_at=now-timedelta(hours=1), missed_policy="SKIP", misfire_grace_seconds=120)
+    JobRun.objects.bulk_create([JobRun(definition=job, scheduled_slot=now-timedelta(minutes=20, seconds=offset),
+        config_version=1, status="QUEUED") for offset in range(105)])
+    seen = []
+    runtime = SchedulerRuntime(handlers={"fixture": lambda context: (seen.append(context.ref.run_id), JobOutcome(complete=True))[1]})
+    runtime.prepare()
+    try:
+        runtime._execute_pending(job.id)
+        assert seen == [] and not JobRun.objects.filter(status="SUCCEEDED").exists()
+        assert JobRun.objects.filter(status="QUEUED").count() == 5
+        runtime._execute_pending(job.id)
+        assert seen == [] and not JobRun.objects.filter(status="QUEUED").exists()
+    finally:
+        runtime.close()
+
+
+def test_runtime_rechecks_grace_inside_start_transaction_after_selection_delay(disk, monkeypatch):
+    from pam.jobs.models import JobRun
+    from pam.jobs import scheduler
+    job = definition(misfire_grace_seconds=2)
+    seen, delays = [], []
+    runtime = scheduler.SchedulerRuntime(handlers={"fixture": lambda context: (seen.append(context.ref.run_id), scheduler.JobOutcome(complete=True))[1]})
+    runtime.prepare()
+    original_begin = scheduler.begin_run
+    def delayed_begin(*args, **kwargs):
+        delays.append(True)
+        time.sleep(2.1)  # real scheduling/lock delay; keep the real DB begin implementation
+        return original_begin(*args, **kwargs)
+    monkeypatch.setattr(scheduler, "begin_run", delayed_begin)
+    try:
+        runtime._execute_pending(job.id)
+        assert delays == [True] and seen == []
+        run = JobRun.objects.get()
+        assert run.status == "SKIPPED" and run.attempt == 0 and run.error_category == "MISSED_SLOT"
+    finally:
+        runtime.close()

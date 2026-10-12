@@ -15,7 +15,9 @@ Branch: `wu-019-scheduler-foundation`。此文件是实现审计记录，不是 
 - 最终目标命令：`backend/.venv-current/Scripts/python.exe -m pytest tests/integration/test_scheduler_lifecycle.py -q`，27 passed / 67.71s，`.venv/wu019-green4.log`。Python 3.13.16，自身 worktree runtime，两个 requirements 均 `--require-hashes` 安装，`pip check` 无损坏依赖。
 - `manage.py check`：0 issues；`manage.py makemigrations --check --dry-run`：No changes detected，使用本 worktree `.venv/wu019-check.scratch.sqlite3` 隔离路径。
 - 首轮完整 backend `python -m pytest -q` 使用上述 3.13.16 runtime，输出 `.venv/wu019-full.log`，完成 exit code 写 `.venv/wu019-full.exit`。已发现既有 schema 精确集合缺少新 jobs 表，单独复现 1 failed / 3.90s，日志 `.venv/wu019-full-failure-probe.log`。仅给该集合追加 8 张新表，保留 set equality、原表全集、DELETE journal 和 FK 断言；修复后单例 1 passed / 3.23s，`.venv/wu019-schema-green.log`。本轮首次完整运行已加载旧断言，不能作为最终 PASS。
-- 修复后的完整 backend 再运行输出 `.venv/wu019-full-final.log`，完成 exit code 写 `.venv/wu019-full-final.exit`。尚未读取最终结果前不声明 full PASS。
+- 第一份完整运行与 `1800f6a` 待修版完整运行均按母任务要求定向停止本 WU 进程树，exit -1，保留 `.venv/wu019-full.log`、`.venv/wu019-full-final.log`、对应 stopped.json 和 exit 文件，仅作诊断，不能作为最终 PASS。未停止其他 WU/reviewer 的进程。
+- 独立 review 两项修复后目标命令同上：35 passed / 102.82s，`.venv/wu019-review-target-green.log`。schema 与三个真实 Windows 开发入口：4 passed / 6.52s，`.venv/wu019-review-schema-runtime-green.log`；check/migration-check 再次通过。
+- 修复后最终完整 backend 输出 `.venv/wu019-full-reviewed.log`，完成 exit code 写 `.venv/wu019-full-reviewed.exit`。尚未读取最终结果前不声明 full PASS。
 
 双进程用例分别验证 OS 锁拒绝和同一 DB live lease 拒绝。expired/replaced token 不能提交任何 publication side effect、batch 或成功状态。真实锁争用与 `max_page_count` 磁盘满均拒绝发布并暴露 DB_LOCKED/DISK_FULL，原 run 未误报成功。计数来自 mutation 的真实 DB 影响结果，与 batch/checkpoint 同事务提交；异常未提交 batch 无计数，已提交 batch 在 retry 不重计。
 
@@ -28,5 +30,7 @@ Branch: `wu-019-scheduler-foundation`。此文件是实现审计记录，不是 
 3. 必需 policy/protection binding 可被显式空映射省略：新 RED 证明未拒绝；校验 definition 必需 binding 子集后目标通过。一次修复。
 4. 新 slot 挤过 interrupted checkpoint：新 RED 对到期新 slot 证明错误优先级；优先恢复已有 checkpoint/INTERRUPTED run、过滤未来 slot 后目标通过。一次修复。
 5. 既有全 schema 集合未接入 8 张 WU-019 表：追加明确表名后保持同样精确断言，单例通过。一次修复。
+6. 独立 review F1：旧 FAILED/checkpoint 在 policy/config 更新后长期优先并导致 startup VersionChanged 退出。reviewer 原隔离 SQLite 脚本和 3 个 policy/config/不可用旧版本用例先 RED；保留原 binding/checkpoint/批次/attempt，run 明确 VERSION_CHANGED，不再进入自动候选，新版本独立 slot 可执行。一次修复，3 passed / 9.55s；原复现修复后新 v2 SUCCEEDED，旧 v1 FAILED/checkpoint 保留。证据 `.venv/wu019-review-repro-red.log`、`wu019-review-repro-green.log`、`wu019-version-review-green.log`。
+7. 独立 review F2：已有 20 分钟前的 QUEUED 绕过 SKIP/grace。SKIP/LATEST 两例先 RED；第一轮 pending 整理使直接案例通过，并确认实际提交空 cursor 不误 skip（3 passed / 7.10s）。随后新增超过 100 条旧记录和选择后真实延迟 2.1 秒的 RED 暴露同一轮有界整理覆盖之外的路径；第二轮修复在查询和 start 短事务补时限检查，35 个目标全部通过。该根因共两轮修复，无第三次修复失败。证据 `.venv/wu019-review-red.log`、`wu019-grace-review-green.log`、`wu019-grace-bounded-red.log`、`wu019-grace-delay-red.log`、`wu019-review-target-green.log`。未弱化任何既有断言。
 
 没有必须由用户决定的新增参数或 scope 冲突。WU-020 须在自己的 review 中提供各类版本/数据 generation/GC 资格与文件 intent 协调，不能把本 foundation 的 fixture PASS 解释成真实来源或 GC PASS。完整 source/release/deployment Gates 未运行，服务器未授权。

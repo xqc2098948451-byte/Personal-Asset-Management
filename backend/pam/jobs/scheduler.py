@@ -132,9 +132,11 @@ def _check_context(context, *, versions=True):
     return run
 
 
-def begin_run(definition_id, scheduled_slot, token, *, versions=None):
+def begin_run(definition_id, scheduled_slot, token, *, versions=None, check_schedule=False, startup=False):
     if timezone.is_naive(scheduled_slot):
         raise ValueError("Scheduled slot must have a timezone.")
+    if type(check_schedule) is not bool or type(startup) is not bool:
+        raise ValueError("Schedule checks require explicit booleans.")
     def begin():
         assert_fence(token)
         job = JobDefinition.objects.get(pk=definition_id)
@@ -156,6 +158,10 @@ def begin_run(definition_id, scheduled_slot, token, *, versions=None):
         if JobRun.objects.filter(definition=job, status="RUNNING").exists():
             raise RunUnavailable("Only one active attempt per job is allowed.")
         now = timezone.now()
+        if (check_schedule and run.status == "QUEUED" and not JobBatch.objects.filter(run=run).exists()
+                and ((now - run.scheduled_slot).total_seconds() > job.misfire_grace_seconds
+                    or (startup and job.missed_policy == "SKIP"))):
+            raise RunUnavailable("Unstarted scheduled slot is no longer eligible.")
         run.attempt += 1
         run.status, run.owner, run.fencing_generation = "RUNNING", token.owner, token.generation
         run.started_at, run.finished_at, run.error_category = now, None, ""
@@ -274,6 +280,44 @@ def reconcile_slots(token, *, now=None, startup=True):
     return count
 
 
+def reconcile_pending(definition_id, token, *, startup=False):
+    """Bounded reconciliation of persisted pending evidence before selection.
+
+    A version change closes automatic recovery without changing the old binding,
+    checkpoint, committed counts or attempt evidence. A newer slot is independent.
+    """
+    def reconcile():
+        assert_fence(token)
+        job = JobDefinition.objects.get(pk=definition_id)
+        pending = JobRun.objects.filter(definition=job, scheduled_slot__lte=timezone.now(),
+            status__in=["QUEUED", "FAILED"]).exclude(error_category="VERSION_CHANGED")
+        changed = 0
+        now = timezone.now()
+        for run in pending.order_by("scheduled_slot")[:100]:
+            try:
+                if (run.config_version != job.config_version or any(
+                        run.version_bindings.get(key) != version for key, version in job.version_bindings.items())):
+                    raise VersionChanged("Persisted run versions differ from its current definition.")
+                _versions(run.version_bindings)
+            except VersionChanged:
+                run.status = "FAILED" if run.attempt else "SKIPPED"
+                run.error_category = "VERSION_CHANGED"
+                if run.finished_at is None:
+                    run.finished_at = timezone.now()
+                run.save(update_fields=["status", "error_category", "finished_at"])
+                changed += 1
+                continue
+            if (run.status == "QUEUED" and not JobBatch.objects.filter(run=run).exists()
+                    and ((now - run.scheduled_slot).total_seconds() > job.misfire_grace_seconds
+                        or (startup and job.missed_policy == "SKIP"))):
+                run.status, run.error_category, run.finished_at = "SKIPPED", "MISSED_SLOT", now
+                run.save(update_fields=["status", "error_category", "finished_at"])
+                changed += 1
+        assert_fence(token)
+        return changed
+    return run_short_write(reconcile, idempotent=True, max_attempts=3)
+
+
 class SchedulerRuntime:
     """No listeners or web hooks. Handlers are explicitly registered reviewed code."""
     def __init__(self, *, handlers=None, ttl_seconds=30, heartbeat_seconds=5, log_path=None):
@@ -345,21 +389,38 @@ class SchedulerRuntime:
         finally:
             connections.close_all()
 
-    def _execute_pending(self, definition_id):
+    def _execute_pending(self, definition_id, *, startup=False):
         from .health import log_event
         job = JobDefinition.objects.get(pk=definition_id)
         handler = self.handlers.get(job.handler_key)
         if handler is None:
             return
+        self.storage.write(lambda: reconcile_pending(definition_id, self.token, startup=startup))
         # Only the most recent eligible interrupted/queued slot, at most one per
         # tick; retries are bounded by max_attempts in begin_run.
         pending = JobRun.objects.filter(definition=job, scheduled_slot__lte=timezone.now(),
-            status__in=["QUEUED", "FAILED"], attempt__lt=job.max_attempts)
-        resume = pending.filter(status="FAILED").filter(Q(error_category="INTERRUPTED") | ~Q(checkpoint={})).order_by("scheduled_slot").first()
+            config_version=job.config_version, status__in=["QUEUED", "FAILED"],
+            attempt__lt=job.max_attempts).exclude(error_category="VERSION_CHANGED")
+        # Eligibility cannot rely only on the first bounded reconciliation page:
+        # later expired rows are deferred, never executed while awaiting marking.
+        pending = pending.filter(~Q(status="QUEUED") | Q(batches__isnull=False)
+            | Q(scheduled_slot__gte=timezone.now()-timedelta(seconds=job.misfire_grace_seconds))).distinct()
+        if startup and job.missed_policy == "SKIP":
+            pending = pending.filter(~Q(status="QUEUED") | Q(batches__isnull=False))
+        resume = pending.filter(status="FAILED").filter(Q(error_category="INTERRUPTED") | Q(batches__isnull=False)).distinct().order_by("scheduled_slot").first()
         run = resume or pending.order_by("-scheduled_slot").first()
         if run is None:
             return
-        context = self.storage.write(lambda: begin_run(job.id, run.scheduled_slot, self.token))
+        try:
+            context = self.storage.write(lambda: begin_run(job.id, run.scheduled_slot, self.token,
+                check_schedule=True, startup=startup))
+        except (VersionChanged, RunUnavailable) as exc:
+            # An operator may advance versions between the selection and BEGIN
+            # IMMEDIATE. Persist recovery refusal and defer to the next tick;
+            # one obsolete run must not terminate the entire startup process.
+            self.storage.write(lambda: reconcile_pending(definition_id, self.token, startup=startup))
+            log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id), error_category=self.storage.classify(exc))
+            return
         log_event(self.logger, "job_started", job_key=job.job_key, run_id=str(run.id), attempt=context.ref.attempt)
         try:
             outcome = handler(context)  # network/parse/work outside write transaction
@@ -384,7 +445,7 @@ class SchedulerRuntime:
         self._heartbeat_thread.start()
         try:
             for job_id in JobDefinition.objects.filter(enabled=True).values_list("id", flat=True):
-                self._execute_pending(job_id)
+                self._execute_pending(job_id, startup=True)
             self.scheduler.start()
         finally:
             self.close()

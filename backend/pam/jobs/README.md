@@ -8,6 +8,8 @@
 
 主机锁从实际数据库绝对路径派生，数据库 CAS lease 再提供递增 generation。默认 TTL 30 秒、heartbeat 5 秒；TTL 允许 2–300 秒，heartbeat 必须短于一半 TTL。停机释放自己的 lease，强杀后等待真实 TTL 到期；不得清空 lease/run 表来绕过 fencing。进程重启把旧 owner 的 RUNNING attempt 标成 FAILED/INTERRUPTED，保留原 run、版本、checkpoint 与批次结果。attempt 最多 3 次；有 checkpoint 的中断任务优先恢复。
 
+每次选择 pending 前在有界短事务内整理最多 100 条记录。旧版本 FAILED 保留 checkpoint/result/原 attempt 失败原因，run 标记 VERSION_CHANGED 并排除自动恢复；不得重绑定旧 checkpoint，新版本 slot 可独立执行。已持久但未开始的 QUEUED 再核对 misfire grace/启动 SKIP，过期标 SKIPPED。候选查询同时拒绝有界页外尚未整理的过期行，自动 `begin_run(check_schedule=True)` 在实际开始的短事务内再次核对时限，避免等待期间越过 grace。真正已提交的 JobBatch 是恢复依据，空 cursor 也能恢复；不以 cursor 是否为空猜测提交。
+
 `begin_run` 返回 `JobContext`、`JobRunRef`、`FencingToken`，绑定 job config version 和命名的 `SystemSetting` 版本。`SystemSetting` 只容纳非秘密运维参数，不 seed 保留天数、预算或产品策略。JobDefinition 要求的 policy/protection 绑定不能由调用方省略；不存在/已变更的版本、旧 attempt、过期或被替换 lease 均拒绝发布。配置变更须递增版本，不能自动给旧 checkpoint 换版本。
 
 `commit_batch(context, batch_key, checkpoint, mutation)` 在同一个 BEGIN IMMEDIATE 短事务内校验 fencing/版本、执行 DB-only mutation、保存批次实际 `BatchResult`、累计实际计数和 checkpoint。mutation 返回实际影响行/已确认结果的计数，不能预测删除或文件 IO 成功；异常或校验失败全部回滚。重复 batch key 不再调用 mutation、不重复计数，复用 key 而更改 checkpoint 被拒绝。checkpoint 限 4096 UTF-8 字节；计数非负、整数、有界。网络、解析、全库扫描和文件 IO 均应在事务外。任务自己的 data generation/FK/资格/pin 比较仍必须在 publication callback 的同一事务内完成，WU-019 不授予行情删除权限。
