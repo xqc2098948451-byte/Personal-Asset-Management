@@ -107,6 +107,43 @@ describe('review F2: complete base/candidate/summary consistency', () => {
     h.model.setParameter('bond.ytm.reference.bond_types', ['LOCAL_GOVERNMENT', 'GOVERNMENT'])
     await h.model.previewChanges(); expect(h.model.state.preview).not.toBeNull()
   })
+  it.each([
+    ['changed requested value', (p: any) => {
+      p.candidate.parameters['allocation.equity.upper'].value = '0.7'
+      p.change_summary.changes[0].new = '0.7'
+    }],
+    ['added unrequested goal value', (p: any) => {
+      p.candidate.goal.target_assets = '3200000'
+      p.change_summary.changes.push({ path: 'goal.target_assets', old: null, new: '3200000', type: 'decimal', unit: 'CNY' })
+    }],
+  ])('rejects a self-consistent summary with %s', async (_name, mutate) => {
+    const h = harness({ mutatePreview: mutate as (p: any) => void }); await ready(h)
+    expect(h.model.state.preview).toBeNull(); expect(h.model.state.error).toContain('未接受')
+    h.model.state.confirmed = true; await h.model.save(); expect(h.writes).toHaveLength(0)
+  })
+  it('accepts integer list sorting while preserving the captured requested values', async () => {
+    const h = harness({ mutatePreview: p => { p.candidate.parameters['rebalance.months'].value = [4, 10] } })
+    await h.model.load(); h.model.setParameter('allocation.equity.upper', '0.6')
+    h.model.setParameter('rebalance.months', [10, 4])
+    await h.model.previewChanges(); expect(h.model.state.preview).not.toBeNull()
+  })
+})
+
+describe('review F1 expiry metadata: positive renderable UTC epoch', () => {
+  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER, 253402300800, 8640000000001])('rejects expiry %s before preview assignment or version POST', async expires_at => {
+    const h = harness({ mutatePreview: p => { p.expires_at = expires_at } }); await ready(h)
+    expect(h.model.state.preview).toBeNull(); expect(h.model.state.error).toContain('未接受')
+    h.model.state.confirmed = true; await h.model.save(); expect(h.writes).toHaveLength(0)
+  })
+  it.each([
+    [1, '1970-01-01T00:00:01.000Z'],
+    [2000000000, '2033-05-18T03:33:20.000Z'],
+    [253402300799, '9999-12-31T23:59:59.000Z'],
+  ])('accepts renderable epoch %s without changing expiry business checks', async (expires_at, expected) => {
+    const h = harness({ mutatePreview: p => { p.expires_at = expires_at } }); await ready(h)
+    expect(h.model.state.preview).not.toBeNull()
+    expect(new Date(h.model.state.preview!.expires_at * 1000).toISOString()).toBe(expected)
+  })
 })
 
 describe('review F3: resolve original unknown intent with query then explicit same-key replay', () => {

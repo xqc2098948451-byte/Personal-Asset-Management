@@ -40,6 +40,11 @@ function utcTimestamp(value: unknown) {
   assert(match); calendarDate(match[1])
   assert(Number(match[2]) < 24 && Number(match[3]) < 60 && Number(match[4]) < 60)
 }
+function previewEpoch(value: unknown) {
+  const seconds = generation(value); assert(seconds > 0)
+  const timestamp = new Date(seconds * 1000)
+  assert(Number.isFinite(timestamp.getTime())); utcTimestamp(timestamp.toISOString())
+}
 function integerValue(value: unknown, spec: FieldSpec) {
   generation(value)
   assert((spec.minimum === null || Number(value) >= spec.minimum) && (spec.maximum === null || Number(value) <= spec.maximum))
@@ -78,9 +83,13 @@ export function parseCandidate(value: unknown): Candidate {
   for (const [key, spec] of Object.entries(goalFields)) validValue(goal[key], spec)
   return copy(data) as unknown as Candidate
 }
-function sameCandidate(a: Candidate, b: Candidate) {
+function sameCandidate(a: Candidate, b: Candidate, sortLists = false) {
   const equal = (left: Value, right: Value) => JSON.stringify(left) === JSON.stringify(right)
-  return Object.keys(parameterFields).every(name => equal(a.parameters[name]!.value, b.parameters[name]!.value))
+  const order = (value: Value) => Array.isArray(value) ? [...value].sort((a, b) => a < b ? -1 : a > b ? 1 : 0) : value
+  return Object.keys(parameterFields).every(name => {
+    const left = a.parameters[name]!.value, right = b.parameters[name]!.value
+    return equal(sortLists ? order(left) as Value : left, sortLists ? order(right) as Value : right)
+  })
     && Object.keys(goalFields).every(name => equal(a.goal[name]!, b.goal[name]!))
 }
 export function parseVersion(value: unknown): Version {
@@ -92,13 +101,14 @@ export function parseVersion(value: unknown): Version {
   assert(typeof data.source === 'string'); object(data.change_summary)
   return { ...data, configuration: parseCandidate(data.configuration) } as unknown as Version
 }
-function parsePreview(value: unknown, before: Candidate): Preview {
+function parsePreview(value: unknown, before: Candidate, requested: Candidate): Preview {
   const data = object(value)
   assert(typeof data.preview_id === 'string' && UUID.test(data.preview_id) && typeof data.content_hash === 'string' && HASH.test(data.content_hash)
     && typeof data.base_version === 'string' && UUID.test(data.base_version) && typeof data.challenge === 'string'
     && data.challenge.length > 0 && data.challenge.length <= 2048)
-  generation(data.base_generation); generation(data.expires_at)
+  generation(data.base_generation); previewEpoch(data.expires_at)
   const candidate = parseCandidate(data.candidate), expected = new Map<string, { old: Value; new: Value; spec: FieldSpec }>()
+  assert(sameCandidate(candidate, parseCandidate(requested), true))
   const equal = (a: Value, b: Value) => JSON.stringify(a) === JSON.stringify(b)
   for (const [name, spec] of Object.entries(parameterFields)) {
     const old = before.parameters[name]!.value, next = candidate.parameters[name]!.value
@@ -205,11 +215,11 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   async function previewChanges() {
     if (state.recovery || state.pending || !state.current || !state.draft || Object.values(state.fieldErrors).some(Boolean)) return
     invalidate(); state.pending = true; state.error = ''; state.notice = ''
-    const captured = JSON.stringify(state.draft), base = state.current.id, baseGeneration = state.generation, before = copy(state.current.configuration)
+    const requested = copy(state.draft), captured = JSON.stringify(requested), base = state.current.id, baseGeneration = state.generation, before = copy(state.current.configuration)
     try {
       const envelope = object(await client.request(ROOT + 'preview/', { method: 'POST',
-        body: { candidate: copy(state.draft), base_version: base, base_generation: baseGeneration } }))
-      const preview = parsePreview(envelope.data, before)
+        body: { candidate: copy(requested), base_version: base, base_generation: baseGeneration } }))
+      const preview = parsePreview(envelope.data, before, requested)
       assert(preview.base_version === base && preview.base_generation === baseGeneration)
       if (JSON.stringify(state.draft) !== captured) { state.notice = '草稿已改变，请重新预览。'; return }
       state.preview = preview; signature = captured; idempotencyKey = key(); remember()
