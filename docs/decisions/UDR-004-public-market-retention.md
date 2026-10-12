@@ -58,6 +58,6 @@ Raw HTTP / HTML / JSON / response body 超过 180 天后，仅在解析结果已
 
 ## Cleanup 执行边界
 
-每周独立 retention job，可配置；collector 不直接删除。backup / restore / collector / publication 并发遵守既定 lease / fencing / generation 保护。普通 cleanup failure 仅产生 maintenance warning；integrity failure 停止受影响 GC。不允许将自动 VACUUM 作为 retention job 的隐含副作用。
+每周独立 retention job，可配置；collector 不直接删除。backup / restore / collector / publication 并发遵守既定 lease / fencing / generation 保护。普通 cleanup failure 仅产生 maintenance warning；integrity failure 停止受影响 GC。retention job 不执行自动 VACUUM；独立 VACUUM 维护不属于本决议授权范围。
 
 上述值将由所属 WU 实现为明确、可版本化的 operational configuration，并按冻结 A–T 测试与 Gate 条件验证。本决议本身不表示 retention 已实现或任何 Gate 已通过。
