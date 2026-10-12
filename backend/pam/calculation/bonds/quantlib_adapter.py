@@ -13,7 +13,7 @@ import threading
 
 import QuantLib as ql
 
-from pam.calculation.context import require_decimal
+from pam.calculation.context import arithmetic, require_decimal
 from .contracts import (
     BondCalculationInput,
     BondConventions,
@@ -27,7 +27,7 @@ from .contracts import (
 )
 
 _QL_LOCK = threading.RLock()
-ADAPTER_VERSION = "WU010-1.0.0"
+ADAPTER_VERSION = "WU010-1.0.1"
 
 
 class QuantLibAdapterError(RuntimeError):
@@ -130,8 +130,25 @@ def _settings_scope(calculation: BondCalculationInput):
 def _schedule(terms: BondTerms, conventions: BondConventions):
     if terms.schedule_dates is None:
         raise QuantLibAdapterError(BondMetricReason.SCHEDULE_MISSING, "Complete contractual schedule is required.")
+    if conventions.day_count is DayCountConvention.ACTUAL_ACTUAL_BOND:
+        # DateVector alone lets QuantLib infer a nominal coupon reference period
+        # from the actual period. It is wrong for stubs; yield compounding
+        # frequency is not evidence of contractual coupon tenor/regularity.
+        raise QuantLibAdapterError(
+            BondMetricReason.ACTUAL_ACTUAL_REFERENCE_PERIOD_MISSING,
+            "Explicit ACT/ACT Bond nominal reference periods are required.",
+        )
     dates = [_ql_date(d) for d in terms.schedule_dates]
     return ql.Schedule(dates, _calendar(conventions.payment_calendar), ql.Unadjusted)
+
+
+def redemption_payment_date(calculation: BondCalculationInput) -> date:
+    """Final principal payment uses the explicit contract payment convention."""
+    with _settings_scope(calculation):
+        return _py_date(_calendar(calculation.conventions.payment_calendar).adjust(
+            _ql_date(calculation.terms.maturity_date),
+            _business_day(calculation.conventions.business_day_convention),
+        ))
 
 
 def _build_bond(calculation: BondCalculationInput):
@@ -276,7 +293,8 @@ def normalized_cashflows(calculation: BondCalculationInput) -> tuple[tuple[date,
                     continue
                 payment_date = _py_date(payment_ql_date)
                 amount = _as_decimal(cashflow.amount(), label="cashflow amount", reason=BondMetricReason.QUANTLIB_ACCRUAL_FAILED)
-                totals[payment_date] = totals.get(payment_date, Decimal("0")) + amount
+                with arithmetic():
+                    totals[payment_date] = totals.get(payment_date, Decimal("0")) + amount
         except RuntimeError as exc:
             raise QuantLibAdapterError(BondMetricReason.QUANTLIB_ACCRUAL_FAILED, str(exc)) from exc
         return tuple(sorted(totals.items()))

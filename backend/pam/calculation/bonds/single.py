@@ -14,7 +14,7 @@ from .contracts import (
 )
 from .quantlib_adapter import (
     QuantLibAdapterError, accrued_amount_per_100, calculator_version, modified_duration,
-    solve_ytm, symmetric_dv01_prices,
+    redemption_payment_date, solve_ytm, symmetric_dv01_prices,
 )
 
 _CALCULATOR = "quantlib-fixed-rate-bond-adapter"
@@ -71,7 +71,10 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
         return _unknown_set(BondMetricReason.PRICE_UNIT_UNSUPPORTED, calculation, quoted=quoted, official=official)
     if quote.basis is None:
         return _unknown_set(BondMetricReason.PRICE_BASIS_MISSING, calculation, quoted=quoted, official=official)
-    if calculation.settlement_date > calculation.terms.maturity_date:
+    payment_date = redemption_payment_date(calculation)
+    if (calculation.settlement_date > payment_date
+            or calculation.settlement_date == payment_date
+            and not calculation.conventions.include_settlement_date_flows):
         return _unknown_set(BondMetricReason.SETTLEMENT_AFTER_MATURITY, calculation, quoted=quoted, official=official)
 
     if calculation.terms.schedule_dates is None:
