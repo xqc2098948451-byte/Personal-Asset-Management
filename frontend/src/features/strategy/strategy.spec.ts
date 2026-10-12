@@ -23,7 +23,7 @@ function setup() {
       preview_id: '911cd1ce-d90f-4505-9c38-a25911194664', content_hash: 'a'.repeat(64),
       candidate: body.candidate, base_version: body.base_version, base_generation: body.base_generation,
       expires_at: 2000000000, challenge: 'synthetic-test-challenge',
-      change_summary: { kind: 'USER_CHANGE', changes: [
+      change_summary: { kind: 'USER_CHANGE', changes: body.candidate.parameters['allocation.equity.upper'].value === current.data.configuration.parameters['allocation.equity.upper']!.value ? [] : [
         { path: 'allocation.equity.upper', old: '0.65', new: '0.6', type: 'decimal', unit: 'fraction' },
       ] },
     }, data_generation: current.data_generation, strategy_version_id: current.data.id, request_id: 'test' }

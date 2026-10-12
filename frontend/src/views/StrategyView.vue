@@ -10,7 +10,7 @@ const props = defineProps<{ client?: ApiClient }>()
 const model = createStrategyModel(props.client ?? api), state = model.state
 const groups = [...new Set(Object.values(parameterFields).map(field => field.group))]
 const groupFields = (group: string) => Object.entries(parameterFields).filter(([, field]) => field.group === group)
-const canPreview = computed(() => !!state.draft && !state.pending && !Object.values(state.fieldErrors).some(Boolean))
+const canPreview = computed(() => !!state.draft && !state.recovery && !state.pending && !Object.values(state.fieldErrors).some(Boolean))
 const specFor = (path: string): FieldSpec => (path.startsWith('goal.') ? goalFields[path.slice(5)] : parameterFields[path])!
 const changeValue = (path: string, value: Value) => displayValue(value, specFor(path))
 onMounted(() => model.load())
@@ -24,6 +24,11 @@ onMounted(() => model.load())
     <p v-if="state.error" class="error-message" role="alert">{{ state.error }}</p>
     <p v-if="state.notice" class="session-message" role="status">{{ state.notice }}</p>
     <div class="strategy-actions"><button type="button" :disabled="state.pending" @click="model.load(true)">查询当前版本并保留草稿</button></div>
+    <section v-if="state.recovery" class="common-card preview-card" aria-label="上次保存结果待确认">
+      <h2>上次保存结果待确认</h2><p>原确认内容已保留在当前内存。先查询当前版本，再决定是否重发原请求；恢复前暂不创建另一份预览。</p>
+      <button type="button" :disabled="state.pending || !state.recoveryReady" @click="model.retryOriginal()">按原确认内容重发请求</button>
+      <p v-if="!state.recoveryReady" class="field-help">请先完成上方查询；查询失败时不能重发。</p>
+    </section>
     <div v-if="state.current" class="common-card version-card">
       <h2>当前生效版本</h2><dl><dt>版本</dt><dd data-current-version>{{ state.current.id }}</dd>
         <dt>当前生效日期（UTC）</dt><dd>{{ state.activationDate }}</dd>
@@ -33,7 +38,7 @@ onMounted(() => model.load())
       <p>百分比表示 fraction；容忍值使用百分点。未配置的容忍或假设不会被填入示例目标。DCA 计划不属于策略目标。</p>
     </div>
     <form v-if="state.draft" @submit.prevent="model.previewChanges()">
-      <fieldset v-for="group in groups" :key="group" class="common-card strategy-group" :disabled="state.pending">
+      <fieldset v-for="group in groups" :key="group" class="common-card strategy-group" :disabled="state.pending || state.recovery">
         <legend>{{ group }}</legend>
         <p v-if="group === '债券控制'" class="field-help">久期选目标或区间。YTM 市场中位数模式不填固定上下限；固定区间模式不填参考样本字段；禁用模式须清空 YTM 控制值。</p>
         <p v-if="group === '数据新鲜度'" class="field-help">交易日口径可指定日历版本；自然日口径不填交易日历。QDII 按披露规则配置，不使用固定日数。</p>
@@ -41,7 +46,7 @@ onMounted(() => model.load())
           :value="state.draft.parameters[name]!.value" :disabled="state.pending" :error="state.fieldErrors[name]"
           @change="model.setParameter(name, $event)" @error="model.fieldError(name, $event)" /></div>
       </fieldset>
-      <fieldset class="common-card strategy-group" :disabled="state.pending"><legend>目标与规划假设</legend>
+      <fieldset class="common-card strategy-group" :disabled="state.pending || state.recovery"><legend>目标与规划假设</legend>
         <p class="field-help">年龄基准与基准日期成对填写，或使用目标日期；无需精确出生日期。目标随策略版本保存，不覆盖历史定义。</p>
         <div class="strategy-fields"><FieldControl v-for="[name, field] in Object.entries(goalFields)" :key="name" :name="'goal.' + name" :spec="field"
           :value="state.draft.goal[name]!" :disabled="state.pending" :error="state.fieldErrors['goal.' + name]"

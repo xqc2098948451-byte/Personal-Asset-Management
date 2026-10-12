@@ -27,23 +27,45 @@ function exact(value: Record<string, unknown>, keys: string[]) {
   assert(Object.keys(value).sort().join('\0') === keys.sort().join('\0'))
 }
 function generation(value: unknown): number { assert(Number.isSafeInteger(value) && Number(value) >= 0); return Number(value) }
+function calendarDate(value: unknown) {
+  assert(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+  const [year, month, day] = value.split('-').map(Number) as [number, number, number]
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  assert(year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1]!)
+}
+function utcTimestamp(value: unknown) {
+  assert(typeof value === 'string')
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,6})?Z$/.exec(value)
+  assert(match); calendarDate(match[1])
+  assert(Number(match[2]) < 24 && Number(match[3]) < 60 && Number(match[4]) < 60)
+}
+function integerValue(value: unknown, spec: FieldSpec) {
+  generation(value)
+  assert((spec.minimum === null || Number(value) >= spec.minimum) && (spec.maximum === null || Number(value) <= spec.maximum))
+}
 function validValue(value: unknown, spec: FieldSpec) {
   if (value === null) { assert(spec.nullable); return }
   if (spec.type === 'decimal') {
-    assert(typeof value === 'string' && /^-?(?:0|[1-9]\d*)(?:\.\d*[1-9])?$/.test(value) && value.length <= 128
-      && (value.split('.')[1]?.length ?? 0) <= (spec.scale ?? 0)); return
+    assert(typeof value === 'string' && value !== '-0' && /^-?(?:0|[1-9]\d*)(?:\.\d*[1-9])?$/.test(value) && value.length <= 128
+      && (value.split('.')[1]?.length ?? 0) <= (spec.scale ?? 0))
+    const scaled = BigInt(value.replace('.', '')) * 10n ** BigInt((spec.scale ?? 0) - (value.split('.')[1]?.length ?? 0))
+    assert(scaled >= -(2n ** 63n) && scaled <= 2n ** 63n - 1n
+      && (spec.minimum === null || scaled >= BigInt(spec.minimum)) && (spec.maximum === null || scaled <= BigInt(spec.maximum)))
+    return
   }
   if (spec.type === 'boolean') { assert(typeof value === 'boolean'); return }
-  if (spec.type === 'integer') { generation(value); return }
+  if (spec.type === 'integer') { integerValue(value, spec); return }
   if (spec.type === 'integer_list' || spec.type === 'enum_list') {
     assert(Array.isArray(value) && value.length > 0 && value.length <= 12 && new Set(value).size === value.length)
-    for (const item of value) spec.type === 'integer_list' ? generation(item) : assert(spec.choices.includes(item))
+    for (const item of value) spec.type === 'integer_list' ? integerValue(item, spec) : assert(spec.choices.includes(item))
     return
   }
   assert(typeof value === 'string')
   if (spec.type === 'enum') assert(spec.choices.includes(value))
   if (spec.type === 'currency') assert(/^[A-Z]{3}$/.test(value))
-  if (spec.type === 'date') assert(/^\d{4}-\d{2}-\d{2}$/.test(value))
+  if (spec.type === 'date') calendarDate(value)
+  if (spec.type === 'identifier') assert(/^[a-z][a-z0-9_]{0,63}$/.test(value))
 }
 export function parseCandidate(value: unknown): Candidate {
   const data = object(value); exact(data, ['schema_version', 'parameters', 'goal']); assert(data.schema_version === 1)
@@ -56,30 +78,47 @@ export function parseCandidate(value: unknown): Candidate {
   for (const [key, spec] of Object.entries(goalFields)) validValue(goal[key], spec)
   return copy(data) as unknown as Candidate
 }
+function sameCandidate(a: Candidate, b: Candidate) {
+  const equal = (left: Value, right: Value) => JSON.stringify(left) === JSON.stringify(right)
+  return Object.keys(parameterFields).every(name => equal(a.parameters[name]!.value, b.parameters[name]!.value))
+    && Object.keys(goalFields).every(name => equal(a.goal[name]!, b.goal[name]!))
+}
 export function parseVersion(value: unknown): Version {
   const data = object(value)
   assert(typeof data.id === 'string' && UUID.test(data.id) && data.schema_version === 1
     && typeof data.content_hash === 'string' && HASH.test(data.content_hash))
-  assert(typeof data.created_at === 'string' && typeof data.effective_at === 'string'
-    && Number.isFinite(Date.parse(data.created_at)) && Number.isFinite(Date.parse(data.effective_at)))
+  utcTimestamp(data.created_at); utcTimestamp(data.effective_at)
   assert(data.parent_version === null || typeof data.parent_version === 'string' && UUID.test(data.parent_version))
   assert(typeof data.source === 'string'); object(data.change_summary)
   return { ...data, configuration: parseCandidate(data.configuration) } as unknown as Version
 }
-function parsePreview(value: unknown): Preview {
+function parsePreview(value: unknown, before: Candidate): Preview {
   const data = object(value)
   assert(typeof data.preview_id === 'string' && UUID.test(data.preview_id) && typeof data.content_hash === 'string' && HASH.test(data.content_hash)
     && typeof data.base_version === 'string' && UUID.test(data.base_version) && typeof data.challenge === 'string'
     && data.challenge.length > 0 && data.challenge.length <= 2048)
   generation(data.base_generation); generation(data.expires_at)
-  const summary = object(data.change_summary); assert(summary.kind === 'USER_CHANGE' && Array.isArray(summary.changes))
-  for (const raw of summary.changes) {
-    const change = object(raw); assert(typeof change.path === 'string')
-    const field = change.path.startsWith('goal.') ? goalFields[change.path.slice(5)] : parameterFields[change.path]
-    assert(field && change.type === field.type && change.unit === (field.unit === 'currency' ? 'CNY' : field.unit))
-    validValue(change.old, field); validValue(change.new, field)
+  const candidate = parseCandidate(data.candidate), expected = new Map<string, { old: Value; new: Value; spec: FieldSpec }>()
+  const equal = (a: Value, b: Value) => JSON.stringify(a) === JSON.stringify(b)
+  for (const [name, spec] of Object.entries(parameterFields)) {
+    const old = before.parameters[name]!.value, next = candidate.parameters[name]!.value
+    if (!equal(old, next)) expected.set(name, { old, new: next, spec })
   }
-  return { ...data, candidate: parseCandidate(data.candidate) } as unknown as Preview
+  for (const [name, spec] of Object.entries(goalFields)) {
+    const old = before.goal[name]!, next = candidate.goal[name]!
+    if (!equal(old, next)) expected.set('goal.' + name, { old, new: next, spec })
+  }
+  const summary = object(data.change_summary); exact(summary, ['kind', 'changes'])
+  assert(summary.kind === 'USER_CHANGE' && Array.isArray(summary.changes) && summary.changes.length === expected.size)
+  for (const raw of summary.changes) {
+    const change = object(raw); exact(change, ['path', 'old', 'new', 'type', 'unit']); assert(typeof change.path === 'string')
+    const entry = expected.get(change.path); assert(entry)
+    assert(change.type === entry.spec.type && change.unit === (entry.spec.unit === 'currency' ? 'CNY' : entry.spec.unit))
+    assert(equal(change.old as Value, entry.old) && equal(change.new as Value, entry.new))
+    expected.delete(change.path)
+  }
+  assert(expected.size === 0)
+  return { ...data, candidate } as unknown as Preview
 }
 function errorText(error: unknown): string {
   if (error instanceof ApiError) {
@@ -92,22 +131,31 @@ function errorText(error: unknown): string {
   return '网络请求未完成；保存结果未知，请查询当前版本，不会自动重复提交。'
 }
 interface Draft { candidate: Candidate; base_version: string }
+interface OriginalIntent {
+  key: string
+  body: { candidate: Candidate; base_version: string; base_generation: number; preview_id: string; content_hash: string; challenge: string }
+}
 export function createStrategyModel(client: ApiClient, options: { now?: () => number; key?: () => string } = {}) {
   const now = options.now ?? Date.now, key = options.key ?? (() => crypto.randomUUID())
+  let originalIntent = copy(draftMemory.get('strategy-original-intent') ?? null) as OriginalIntent | null
   const state = reactive({ current: null as Version | null, draft: null as Candidate | null,
     generation: 0, activationDate: '', lastReadAt: '', history: [] as Version[], detail: null as Version | null,
     count: 0, offset: 0, pending: false, preview: null as Preview | null, confirmed: false,
-    saved: null as Version | null, error: '', notice: '', fieldErrors: {} as Record<string, string> })
+    saved: null as Version | null, error: '', notice: '', fieldErrors: {} as Record<string, string>,
+    recovery: originalIntent !== null, recoveryReady: false })
   let signature = '', idempotencyKey = ''
   const remember = () => {
     if (state.draft && state.current) draftMemory.set('strategy', copy({ candidate: state.draft, base_version: state.current.id }))
   }
   const invalidate = () => { state.preview = null; state.confirmed = false; state.saved = null; signature = ''; idempotencyKey = '' }
+  const clearIntent = () => {
+    originalIntent = null; state.recovery = false; state.recoveryReady = false; draftMemory.delete('strategy-original-intent')
+  }
   async function currentRead(preserve: boolean) {
     const envelope = object(await client.request(ROOT + 'current/')), version = parseVersion(envelope.data)
     assert(envelope.strategy_version_id === version.id)
     const currentGeneration = generation(envelope.data_generation), activation = object(envelope.activation)
-    assert(activation.strategy_version_id === version.id && typeof activation.effective_at === 'string')
+    assert(activation.strategy_version_id === version.id); utcTimestamp(activation.effective_at)
     const retained = draftMemory.get('strategy') as Draft | undefined
     state.current = version; state.generation = currentGeneration; state.activationDate = String(activation.effective_at)
     state.lastReadAt = new Date(now()).toISOString()
@@ -126,8 +174,9 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   async function load(preserve = false) {
     if (state.pending) return
-    state.pending = true; state.error = ''; invalidate()
-    try { await currentRead(preserve); await historyRead(0) } catch (error) { state.error = errorText(error) }
+    state.pending = true; state.error = ''; state.recoveryReady = false; invalidate()
+    try { await currentRead(preserve); await historyRead(0); state.recoveryReady = state.recovery }
+    catch (error) { state.error = errorText(error) }
     finally { state.pending = false }
   }
   async function loadHistory(offset: number) {
@@ -143,24 +192,24 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     catch (error) { state.error = errorText(error) } finally { state.pending = false }
   }
   function setParameter(name: string, value: Value) {
-    if (!state.draft || !parameterFields[name]) return
+    if (state.recovery || !state.draft || !parameterFields[name]) return
     invalidate(); state.draft.parameters[name]!.value = value; remember()
   }
   function setGoal(name: string, value: Value) {
-    if (!state.draft || !goalFields[name]) return
+    if (state.recovery || !state.draft || !goalFields[name]) return
     invalidate(); state.draft.goal[name] = value; remember()
   }
   function fieldError(name: string, message: string) {
     invalidate(); state.fieldErrors[name] = message
   }
   async function previewChanges() {
-    if (state.pending || !state.current || !state.draft || Object.values(state.fieldErrors).some(Boolean)) return
+    if (state.recovery || state.pending || !state.current || !state.draft || Object.values(state.fieldErrors).some(Boolean)) return
     invalidate(); state.pending = true; state.error = ''; state.notice = ''
-    const captured = JSON.stringify(state.draft), base = state.current.id, baseGeneration = state.generation
+    const captured = JSON.stringify(state.draft), base = state.current.id, baseGeneration = state.generation, before = copy(state.current.configuration)
     try {
       const envelope = object(await client.request(ROOT + 'preview/', { method: 'POST',
         body: { candidate: copy(state.draft), base_version: base, base_generation: baseGeneration } }))
-      const preview = parsePreview(envelope.data)
+      const preview = parsePreview(envelope.data, before)
       assert(preview.base_version === base && preview.base_generation === baseGeneration)
       if (JSON.stringify(state.draft) !== captured) { state.notice = '草稿已改变，请重新预览。'; return }
       state.preview = preview; signature = captured; idempotencyKey = key(); remember()
@@ -171,28 +220,46 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       }
     } finally { state.pending = false }
   }
-  async function save() {
-    if (state.pending || !state.preview || !state.confirmed || !state.draft) return
-    if (JSON.stringify(state.draft) !== signature || now() >= state.preview.expires_at * 1000) {
-      invalidate(); state.error = '内容或预览已失效，请重新预览。'; remember(); return
-    }
+  async function sendOriginal() {
+    assert(originalIntent)
+    const operation = copy(originalIntent)
     state.pending = true; state.error = ''; state.saved = null
-    const preview = copy(state.preview), operationKey = idempotencyKey
+    state.recoveryReady = false
     try {
-      const envelope = object(await client.request(ROOT, { method: 'POST', idempotencyKey: operationKey,
-        body: { candidate: preview.candidate, base_version: preview.base_version, base_generation: preview.base_generation,
-          preview_id: preview.preview_id, content_hash: preview.content_hash, challenge: preview.challenge } }))
+      const envelope = object(await client.request(ROOT, { method: 'POST', idempotencyKey: operation.key, body: operation.body }))
       const saved = parseVersion(envelope.data)
-      assert(saved.content_hash === preview.content_hash && saved.parent_version === preview.base_version)
+      assert(saved.content_hash === operation.body.content_hash && saved.parent_version === operation.body.base_version
+        && sameCandidate(saved.configuration, operation.body.candidate))
+      clearIntent()
       invalidate(); state.saved = saved; draftMemory.delete('strategy'); state.draft = copy(saved.configuration)
       try { await currentRead(false); draftMemory.delete('strategy'); await historyRead(0) }
       catch { state.notice = '版本已保存，列表刷新未完成；可查询当前版本。' }
     } catch (error) {
       invalidate(); state.error = errorText(error); remember()
+      const unknown = !(error instanceof ApiError) || error.status === 0 || error.status >= 500 || error.code === 'INVALID_RESPONSE'
+      if (unknown) {
+        state.recovery = true; draftMemory.set('strategy-original-intent', copy(operation))
+        state.error += ' 保存结果未知；原请求已保留，请先查询当前版本，再决定按原请求重发。'
+      } else clearIntent()
       if (error instanceof ApiError && error.status === 409) {
         try { await currentRead(true) } catch { /* No write retry and no draft overwrite. */ }
       }
     } finally { state.pending = false }
   }
-  return { state, load, loadHistory, showVersion, setParameter, setGoal, fieldError, previewChanges, save }
+  async function save() {
+    if (state.recovery || state.pending || !state.preview || !state.confirmed || !state.draft) return
+    if (JSON.stringify(state.draft) !== signature || now() >= state.preview.expires_at * 1000) {
+      invalidate(); state.error = '内容或预览已失效，请重新预览。'; remember(); return
+    }
+    const preview = copy(state.preview)
+    originalIntent = { key: idempotencyKey, body: { candidate: preview.candidate, base_version: preview.base_version,
+      base_generation: preview.base_generation, preview_id: preview.preview_id, content_hash: preview.content_hash, challenge: preview.challenge } }
+    draftMemory.set('strategy-original-intent', copy(originalIntent))
+    await sendOriginal()
+  }
+  async function retryOriginal() {
+    if (state.pending || !state.recovery || !state.recoveryReady || !originalIntent) return
+    await sendOriginal()
+  }
+  return { state, load, loadHistory, showVersion, setParameter, setGoal, fieldError, previewChanges, save, retryOriginal }
 }

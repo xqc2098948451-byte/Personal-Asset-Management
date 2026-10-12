@@ -139,3 +139,46 @@ test('server sum-bound rejection, real stale-generation 409 and expired preview 
   expect(writes).toBe(0)
   await expect(page.getByText('新版本已保存：', { exact: false })).toHaveCount(0)
 })
+
+test('lost accepted response requires query then explicit original same-key replay with no extra version', async ({ page }, info) => {
+  const before = await (await page.request.get('/api/v1/strategies/?limit=20&offset=0')).json()
+  await page.getByLabel('目标资产 (CNY 元)', { exact: true }).fill('3210000')
+  await page.getByRole('button', { name: '预览变更', exact: true }).click()
+  await expect(page.getByRole('region', { name: '变更摘要' })).toBeVisible()
+  const requests: { key: string; body: string }[] = []
+  let acceptedId = ''
+  await page.route('**/api/v1/strategies/', async route => {
+    if (route.request().method() !== 'POST') { await route.continue(); return }
+    requests.push({ key: route.request().headers()['idempotency-key']!, body: route.request().postData()! })
+    if (requests.length === 1) {
+      const accepted = await route.fetch(); expect(accepted.status()).toBe(201)
+      acceptedId = (await accepted.json()).data.id
+      await route.abort('failed') // Only the response is lost; the real SQLite commit has succeeded.
+    } else await route.continue()
+  })
+  await page.getByLabel('我已核对变更摘要，确认创建新的不可变版本').check()
+  await page.getByRole('button', { name: '确认并保存新版本' }).click()
+  await expect(page.getByRole('region', { name: '上次保存结果待确认' })).toBeVisible()
+  await expect(page.getByText('新版本已保存：', { exact: false })).toHaveCount(0)
+  const replayButton = page.getByRole('button', { name: '按原确认内容重发请求', exact: true })
+  await expect(replayButton).toBeDisabled(); await expect(page.getByRole('button', { name: '预览变更', exact: true })).toBeDisabled()
+  expect(requests).toHaveLength(1)
+  await page.getByRole('button', { name: '查询当前版本并保留草稿', exact: true }).click()
+  await expect(page.locator('[data-current-version]')).toHaveText(acceptedId)
+  await expect(replayButton).toBeEnabled(); expect(requests).toHaveLength(1)
+  const replayResponse = page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/v1/strategies/')
+  await replayButton.click()
+  const replay = await replayResponse; expect(replay.status()).toBe(200)
+  const result = await replay.json(); expect(result.replayed).toBe(true); expect(result.data.id).toBe(acceptedId)
+  await expect(page.getByText('新版本已保存：', { exact: false })).toContainText(acceptedId)
+  expect(requests).toHaveLength(2); expect(requests[1]).toEqual(requests[0])
+  const after = await (await page.request.get('/api/v1/strategies/?limit=20&offset=0')).json()
+  expect(after.pagination.count).toBe(before.pagination.count + 1)
+  runPython(`import django; django.setup(); from pam.strategy.models import StrategyVersion,StrategyActivation; assert StrategyVersion.objects.count()==${before.pagination.count + 1}; assert StrategyActivation.objects.count()==${before.pagination.count + 1}`)
+  const evidencePath = info.outputPath('synthetic-same-key-replay-response.json')
+  writeFileSync(evidencePath, JSON.stringify({ usage: 'SYNTHETIC_ISOLATED_TEST_ONLY', result,
+    exactOriginalKeyAndBody: requests[1]!.key === requests[0]!.key && requests[1]!.body === requests[0]!.body,
+    versionCount: after.pagination.count }, null, 2))
+  await info.attach('synthetic-same-key-replay-response', { path: evidencePath, contentType: 'application/json' })
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
+})
