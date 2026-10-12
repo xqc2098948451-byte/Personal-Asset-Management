@@ -40,8 +40,12 @@ WU-012 through WU-044:
 PLANNED / BLOCKED BY PREDECESSORS / NOT STARTED
 
 UDR-004:
-USER_DECISION_REQUIRED / UNRESOLVED
-Must be resolved before WU-012 destructive retention is enabled; no default retention days have been selected.
+APPROVED / RESOLVED (2026-10-12)
+Decision record: docs/decisions/UDR-004-public-market-retention.md
+Ordinary observations: 730 calendar days; raw body: 180 calendar days; unreferenced superseded universe: 365 calendar days from superseded_at.
+Historical exact normalized replay inputs are pinned long-term as specified in the decision; raw body is pinned only when required for that artifact's provenance/replay semantics.
+Cleanup cadence: WEEKLY / CONFIGURABLE. Protection overrides age; unknown ownership/generation/reference/integrity/migration state means DO NOT DELETE / FAIL CLOSED.
+This resolves configuration defaults only; retention implementation and acceptance remain pending.
 
 Retention/GC implementation:
 NOT IMPLEMENTED
