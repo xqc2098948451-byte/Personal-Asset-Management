@@ -158,4 +158,9 @@ def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
         "accounts_dcaplan", "accounts_dcaplanrevision", "accounts_accountconfirmation",
         "accounts_bondinstrument", "accounts_bondholding", "accounts_bondholdingrevision",
         "accounts_cashposition", "accounts_cashpositionrevision",
+        "market_marketsource", "market_retentionpolicy", "market_marketstate",
+        "market_rawbody", "market_rawmarketevidence", "market_observation",
+        "market_evidenceparse", "market_bodyreference", "market_protectionowner",
+        "market_retentionpin", "market_pinrelease", "market_activescope",
+        "market_sourcevalidationrecord",
     }
