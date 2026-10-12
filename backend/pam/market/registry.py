@@ -1,8 +1,7 @@
-"""Only reviewed source identities and exact public paths are requestable."""
+"""Only reviewed source identities and complete literal GET targets are requestable."""
 from dataclasses import asdict, dataclass
 import ipaddress
 import re
-from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 # Real business source adapters are registered by their owning WUs, never by fixtures.
@@ -38,9 +37,18 @@ class SourceSpec:
             raise ValueError("Bounded source resource policy is required.")
         if not 0 < self.min_interval_seconds <= 86400:
             raise ValueError("Invalid host budget.")
-        for path in self.paths:
-            if not path.startswith("/") or path.startswith("//") or any(x in path for x in ("?", "#", "..", "\\", "%")):
-                raise ValueError("Only exact public paths may be reviewed.")
+        for target in self.paths:
+            if not target.startswith("/") or target.startswith("//") or any(x in target for x in ("#", "..", "\\", "%")):
+                raise ValueError("Only exact public targets may be reviewed.")
+            path, separator, query = target.partition("?")
+            if separator:
+                # A query is part of this reviewed literal, never a set of caller
+                # parameters. ASCII unreserved values preserve HTTPX's raw target.
+                keys = [pair.partition("=")[0] for pair in query.split("&")]
+                if (not re.fullmatch(r"/[A-Za-z0-9/._~-]*", path) or "." in path.split("/")
+                        or not re.fullmatch(r"[A-Za-z0-9._~-]+=[A-Za-z0-9._~-]*(?:&[A-Za-z0-9._~-]+=[A-Za-z0-9._~-]*)*", query)
+                        or len(set(keys)) != len(keys)):
+                    raise ValueError("Only complete unambiguous ASCII query targets may be reviewed.")
 
 
 class SourceRegistry:
@@ -51,9 +59,9 @@ class SourceRegistry:
 
     def resolve(self, identifier, url):
         spec = self.specs[identifier]
-        parsed = urlsplit(url)
-        if (parsed.scheme != "https" or parsed.hostname != spec.host or parsed.username or parsed.password
-                or parsed.port not in {None, 443} or parsed.query or parsed.fragment or parsed.path not in spec.paths):
+        # Do not parse/decode/reorder a URL into the allowlist: even harmless URL
+        # normalization must not turn an unreviewed target into an approved one.
+        if url not in (f"https://{spec.host}{target}" for target in spec.paths):
             raise ValueError("Request is outside the approved source boundary.")
         return spec
 
