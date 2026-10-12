@@ -6,6 +6,19 @@ function response(value: unknown, status = 200) { return new Response(JSON.strin
 }) }
 
 describe('same-origin authentication and recoverable memory', () => {
+  it('allows only a validated idempotency key on explicit writes', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(response({ csrfToken: 'test-token' }))
+      .mockResolvedValueOnce(response({ data: 'saved' }))
+    const client = new ApiClient(fetcher)
+    await client.request('/api/v1/strategies/', { method: 'POST', body: {}, idempotencyKey: 'fixture.029:request-1' })
+    expect(fetcher.mock.calls[1][1].headers['Idempotency-Key']).toBe('fixture.029:request-1')
+    for (const key of ['', 'bad\r\nHeader: value', 'x'.repeat(129), 'contains space']) {
+      await expect(client.request('/api/v1/strategies/', { method: 'POST', idempotencyKey: key })).rejects.toThrow(TypeError)
+    }
+    await expect(client.request('/api/v1/strategies/', { idempotencyKey: 'GET-not-write' })).rejects.toThrow(TypeError)
+    await expect(client.request('/api/v1/strategies/', { method: 'POST', idempotencyKey: 123 as unknown as string })).rejects.toThrow(TypeError)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
   it('bootstraps CSRF, rotates it after login and never replays rejected writes', async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(response({ csrfToken: 'before' }))
       .mockResolvedValueOnce(response({ authenticated: true }))
