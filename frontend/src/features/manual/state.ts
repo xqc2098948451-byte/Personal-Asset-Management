@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import { ApiError, draftMemory } from '../../api/client'
 import { admitContext, admitPreview } from './admission'
-import { isExpirySeconds, isUtcText } from './protocol-time'
+import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
 import { copy, facts, fundUnits, identity, money } from './types'
 import type { BaseRevisions, CommitRequest, ConfirmationPreview, ConfirmationRecord, DcaChange,
   Fact, ManualCandidate, ManualChange, ManualContext, ManualModule, ManualTransport, PreviewRequest } from './types'
@@ -31,7 +31,7 @@ function summaryShape(value: unknown): boolean {
 }
 function readContext(value: unknown, module: ManualModule, period: string): ManualContext {
   const data = object(object(value).data)
-  if (data.schema_version !== 1 || data.module !== module || data.period !== period ||
+  if (data.schema_version !== 1 || data.module !== module || data.period !== period || !isBusinessPeriod(data.period) ||
     !Number.isSafeInteger(data.data_generation) || (data.data_generation as number) < 0 ||
     !Array.isArray(data[module === 'cash' ? 'cash_positions' : 'holdings']) ||
     !Array.isArray(data.previous_period_facts) || !Array.isArray(data.carry_forward_candidates)) throw new ApiError(0, 'INVALID_RESPONSE')
@@ -71,8 +71,8 @@ export class ManualSession {
   readonly memoryKey: string
   constructor(private readonly transport: ManualTransport, readonly options: SessionOptions,
     private readonly dependencies: { now: () => number; key: () => string } = { now: () => Date.now(), key: () => crypto.randomUUID() }) {
-    if (!['equity', 'gold', 'bond', 'cash'].includes(options.module) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(options.period) ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(options.asOf) || (options.archiveHoldingId &&
+    if (!['equity', 'gold', 'bond', 'cash'].includes(options.module) || !isBusinessPeriod(options.period) ||
+      !isBusinessDate(options.asOf) || (options.archiveHoldingId &&
         (options.module === 'cash' || !uuid.test(options.archiveHoldingId)))) throw new TypeError('Invalid manual form scope')
     this.memoryKey = `manual:${options.module}:${options.period}:${options.archiveHoldingId ?? 'confirmation'}`
     const saved = draftMemory.get(this.memoryKey) as MemoryDraft | undefined
@@ -232,6 +232,7 @@ export class ManualSession {
   private accepted(result: ConfirmationRecord): void {
     if (!this.pending || result.module !== this.options.module || result.preview_id !== this.pending.body.preview_id ||
       result.content_hash !== this.pending.body.content_hash || typeof result.id !== 'string' || !uuid.test(result.id) ||
+      !isBusinessPeriod(result.period) || !isBusinessDate(result.as_of_date) ||
       result.period !== this.pending.body.candidate.period || result.as_of_date !== this.pending.body.candidate.as_of ||
       !isUtcText(result.confirmed_at) ||
       !Number.isSafeInteger(result.published_generation) || result.published_generation <= this.pending.body.base_generation) throw new ApiError(0, 'INVALID_RESPONSE')

@@ -53,13 +53,13 @@ proxy；本 WU 没有修改或复制未审 WU-029 实现。根任务认定 dc5 �
 | UTC confirmation / preview expiry 边界预审 | 核实后端 utc_text 后，10 failed / 35 passed RED；51 state/component GREEN（3.48s） |
 | 业务 year 0 / 必需 high reason / expired unknown 预审 | 6 failed / 45 passed RED；57 目标 GREEN（3.18s），另保留 3 项合法 zero challenge 正控 |
 | 已接受后保存回执 | 实际 browser 截图发现旧草稿标签；component 1 failed / 5 passed RED，最小隐藏已接受 form 后 6 PASS |
-| `npm test -- --run` | 合入已审主线及全部补修后 8 files、126 passed，6.08s，exit 0；原 jsdom canvas 警告保留 |
+| `npm test -- --run` | 第三轮 period 闭包后 8 files、137 passed，8.43s，exit 0；原 jsdom canvas 警告保留 |
 | `npm run build` | vue-tsc + Vite build PASS，exit 0；既有大 chunk 提示未作为失败隐藏 |
 | `npx vue-tsc --noEmit -p tsconfig.manual.json` | source-only fixture 也完成类型检查，exit 0 |
-| 真实隔离 SQLite/API DTO 接合 | 六组 context/preview 返回均 200，FK/integrity OK；预审补修后独立 admission 1 test PASS（386ms） |
+| 真实隔离 SQLite/API DTO 接合 | 六组 context/preview 返回均 200，FK/integrity OK；第三轮闭包后独立 admission 1 test PASS（662ms） |
 | 真实 browser harness 初始 RED | 真实 owner/API seed 成功；未实现 harness heading 时失败，原日志保留 |
 | 8 项真实 browser GREEN | 已审共享接口合入后 8 passed（59.7s），session 70571、exit 0 |
-| 标准 `npm run test:e2e` | app 原 7 项 + manual 8 项，共 15 passed（1.4m），session 53097、exit 0，无 retries |
+| 标准 `npm run test:e2e` | 第三轮最终 app 原 7 项 + manual 8 项，共 15 passed（1.6m），session 63828、exit 0，无 retries |
 | 稳定 element 截图检查 | 仅将截图定位为 preview/dialog 元素并关闭拍摄时 animation，未改业务断言；bond + archive 2 passed（16.8s），session 73281、exit 0 |
 
 真实 wire 六组为 fund CREATE、equity edit/in-transit/DCA、gold carry/DCA、bond units-conversion、
@@ -98,9 +98,39 @@ date year 0，计一次修复后残余失败，不重新起算；第二轮补齐
 截图位于抽屉 transition 中，本次增加真实 bounding-box 范围断言后正常；已接受状态显示完整回执
 与新确认日期，不继续显示“未保存草稿”。截图只为测试 synthetic 数据，不打包到生产产物。
 
-最终命令与忽略日志：`npm test -- --run` → `.venv/wu030-all-unit-final.log`；`npm run build` →
+第二轮命令与忽略日志（历史保留）：`npm test -- --run` → `.venv/wu030-all-unit-final.log`；`npm run build` →
 `.venv/wu030-build-final.log`；`npx vue-tsc --noEmit -p tsconfig.manual.json` →
 `.venv/wu030-harness-typecheck-final.log`；`npm run test:e2e` → `.venv/wu030-standard-e2e-final.log`；
 最后截图定向命令 `npx playwright test --config playwright.manual.config.ts --grep '(bond:|real high-impact archive)'`
 → `.venv/wu030-visual-e2e-final.log`。完整 15 项后最后变更只涉及测试截图拍摄，原 15 项所有行为断言
 保留；相关两项已定向复验。各测试自有 listener 结束，4173/4174/8000 只读核对为空。
+
+## 第三轮日历闭包（最后允许的修复轮次）
+
+`b211482` 的原三项 P2 经独立审查 60 unit / 4 真实 browser 与原 literal 复现闭合。
+整体 PASS 随后撤回：实际业务 period 年 0 仍能通过 constructor 与 last_confirmation admission，
+而后端 `module_period` 通过 `business_date(period + '-01')` 明确拒绝该值。
+按根任务保守计数，第一轮后 business date 残余失败 1、第二轮后 period 残余失败 2，
+本次是用户规则允许的最后第三轮；若再有同根因修复失败立即停止，不继续第四轮。
+
+第三轮先新增原反例及闭包矩阵：last_confirmation.period、constructor period、constructor as-of
+year 0 / Feb 30、direct current context.period 与 candidate period。原实现结果为
+6 failed / 59 passed RED（`.venv/wu030-period-round3-red.log`）。最小修复用一个
+`isBusinessDate` 复用既有真实 UTC 日历，再以 `isBusinessDate(period + '-01')` 实现
+`isBusinessPeriod`。constructor period/as-of、current context、candidate、last_confirmation
+与 accepted receipt period/as-of 使用同一守卫，不复制 bare regex。
+
+`previous_period` 未收紧：合法 current `0001-01` 仍可显示后端派生的 `0000-12` 哨兵。
+`0001-01` / `9999-12` 与真实业务 date 边界正控保留。own Python 3.13.16 纯函数对照实际打印
+`0000-10 INVALID_REQUEST`、`0001-01` 与 `9999-12` 通过；无数据库迁移或监听进程。
+目标 manual 71 PASS（4.33s），全 frontend 137 PASS（8.43s），build/fixture types PASS，
+六组真实 wire admission 复验 PASS（662ms）。原 challenge/high-impact、unknown key/body、
+receipt、日期独立、SQLite 与 browser 行为断言全部保留。
+
+第三轮最终标准 `npm run test:e2e` 共 15 PASS（1.6m），session 63828、exit 0，
+`.venv/wu030-round3-e2e-final.log` 与 `.venv/wu030-round3-e2e-final.exit=0` 保留。
+最新 unit/build/types/wire 日志依次为 `.venv/wu030-round3-unit-final.log`、
+`.venv/wu030-round3-build-final.log`、`.venv/wu030-round3-harness-types-final.log`、
+`.venv/wu030-round3-wire-final.log`；后端纯函数对照为 `.venv/wu030-period-backend-green.log`。
+本轮实现与验证未再发生同日历根因失败，封口交根任务集中独立 review，尚不把作者 GREEN
+等同于独立 PASS。无用户决策待定、真实账户写入、后台来源工作、主线集成或 push。

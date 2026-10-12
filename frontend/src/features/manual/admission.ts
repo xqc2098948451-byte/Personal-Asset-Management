@@ -1,5 +1,5 @@
 import { ApiError } from '../../api/client'
-import { isUtcText } from './protocol-time'
+import { isBusinessDate, isBusinessPeriod, isUtcText } from './protocol-time'
 import { facts, identity } from './types'
 import type { ConfirmationPreview, ManualCandidate, ManualContext, ManualModule } from './types'
 
@@ -10,7 +10,7 @@ function check(condition: unknown): asserts condition { if (!condition) throw ne
 function row(value: unknown): Row { check(value && typeof value === 'object' && !Array.isArray(value)); return value as Row }
 function keys(value: Row, expected: string[]) { check(Object.keys(value).length === expected.length && expected.every(key => Object.hasOwn(value, key))) }
 function date(value: unknown) {
-  check(typeof value === 'string' && /^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value)
+  check(isBusinessDate(value))
 }
 
 /** Decimal spelling only: no floating-point account amounts or financial calculations. */
@@ -82,7 +82,7 @@ function equal(a: unknown, b: unknown) { return JSON.stringify(normalize(a)) ===
 function candidate(value: ManualCandidate) {
   const v = row(value); keys(v, ['schema_version', 'module', 'period', 'as_of', 'changes', 'carry_forward', 'dca_changes'])
   check(v.schema_version === 1 && ['equity', 'gold', 'bond', 'cash'].includes(value.module)); date(v.as_of)
-  check(/^\d{4}-(0[1-9]|1[0-2])$/.test(value.period))
+  check(isBusinessPeriod(value.period))
   check([value.changes, value.carry_forward, value.dca_changes].every(items => Array.isArray(items) && items.length <= 100))
   const idField = value.module === 'cash' ? 'position_id' : 'holding_id'
   for (const change of value.changes) {
@@ -133,6 +133,7 @@ function completeFact(v: Row, module: ManualModule) {
 }
 
 export function admitContext(context: ManualContext): void {
+  check(isBusinessPeriod(context.period))
   const module = context.module, idField = module === 'cash' ? 'position_id' : 'holding_id'
   const current = facts(context), ids = new Set<string>()
   for (const fact of [...current, ...context.previous_period_facts]) {
@@ -156,7 +157,7 @@ export function admitContext(context: ManualContext): void {
   }
   if (context.last_confirmation) {
     const last = context.last_confirmation
-    check(uuid.test(last.id) && last.module === module && /^\d{4}-(0[1-9]|1[0-2])$/.test(last.period)); date(last.as_of_date)
+    check(uuid.test(last.id) && last.module === module && isBusinessPeriod(last.period)); date(last.as_of_date)
     check(isUtcText(last.confirmed_at) && uuid.test(last.preview_id) && /^[0-9a-f]{64}$/.test(last.content_hash))
     check(Number.isSafeInteger(last.published_generation) && last.published_generation >= 0 && last.published_generation <= context.data_generation)
   }

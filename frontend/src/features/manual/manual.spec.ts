@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, draftMemory } from '../../api/client'
 import { ManualSession } from './state'
 import { fixturePreview } from './manual-fixtures'
+import { admitContext } from './admission'
 import type { ManualCandidate, ManualContext, ManualModule, ManualTransport } from './types'
 
 const holdingId = '11111111-1111-4111-8111-111111111111'
@@ -446,5 +447,45 @@ describe('shared manual confirmation protocol', () => {
     await f.session.confirmHighImpact()
     expect(f.session.state.phase).toBe('saved')
     expect(f.calls.at(-1)!.options.body).toMatchObject({ challenge: 'required-zero-bound-challenge' })
+  })
+  it('rejects the original year-zero last-confirmation period counterexample before editing', async () => {
+    const f = fixture(), malformed = context()
+    malformed.last_confirmation!.period = '0000-10'
+    expect(() => admitContext(malformed)).toThrow(ApiError)
+    f.latest(malformed); await f.session.load()
+    expect(f.session.state.context).toBeNull(); expect(f.session.state.saved).toBeNull()
+  })
+  it.each(['0000-10', '10000-10', '2026-00', '2026-13'])('rejects an invalid actual caller period: %s', period => {
+    const f = fixture()
+    expect(() => new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'equity', period, asOf: '2026-10-12' })).toThrow(TypeError)
+    expect(f.request).not.toHaveBeenCalled()
+  })
+  it.each(['0000-01-01', '2026-02-30'])('rejects an impossible caller as-of: %s', asOf => {
+    const f = fixture()
+    expect(() => new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'equity', period: '2026-10', asOf })).toThrow(TypeError)
+    expect(f.request).not.toHaveBeenCalled()
+  })
+  it('checks the actual current context period even at the direct DTO admission boundary', () => {
+    const malformed = context(); malformed.period = '0000-10'
+    expect(() => admitContext(malformed)).toThrow(ApiError)
+  })
+  it('refuses a year-zero candidate period without creating a confirmation', async () => {
+    const f = fixture(); await f.session.load(); f.session.carry(holdingId)
+    f.session.edit(draft => { draft.period = '0000-10' })
+    await f.session.preparePreview(); await f.session.requestSave()
+    expect(f.session.state.preview).toBeNull(); expect(f.session.state.saved).toBeNull()
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(0)
+  })
+  it.each(['0001-01', '9999-12'])('preserves a legal boundary period and the derived first-year previous sentinel: %s', period => {
+    const legal = context()
+    legal.period = period; legal.previous_period = period === '0001-01' ? '0000-12' : '9999-11'
+    legal.last_confirmation!.period = period
+    expect(() => admitContext(legal)).not.toThrow()
+    const f = fixture()
+    expect(() => new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'equity', period, asOf: `${period}-01` })).not.toThrow()
+    expect(legal.previous_period).toBe(period === '0001-01' ? '0000-12' : '9999-11')
   })
 })
