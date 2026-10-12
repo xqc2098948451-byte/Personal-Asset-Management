@@ -1,16 +1,18 @@
 # Implementation Git Workflow
 
-Plan: `IMPLEMENTATION_PLAN_V2 candidate`
+Plan: `IMPLEMENTATION_PLAN_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
+
+Publication: `PENDING / NOT PUBLISHED`
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
 
-本文件属于 IMPLEMENTATION_PLAN_V2 candidate / CANDIDATE / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
+本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
 ## 当前与未来范围
 
-本次 IPCR-001 从 authoritative main `d5017e0fe9b6244af30391efe2261dc95308c04c` 建立独立 `plan-002-market-data-retention` branch/worktree，只提交9个允许的规划文件；一笔普通候选 commit，subject `docs: align implementation plan with retention architecture`，仅 push feature branch。不得 merge main、amend/rebase/force push、发布 IMPLEMENTATION_MANIFEST、修改 DEVELOPMENT_STATUS 或开始 WU-010。当前候选为 CANDIDATE / NOT PUBLISHED，待 GPT 独立 review/freeze verification；发布另行授权。
+IPCR-001 语义候选从 authoritative main `d5017e0fe9b6244af30391efe2261dc95308c04c` 建立独立 `plan-002-market-data-retention` branch/worktree，以普通 commit `40a65aedbf0175cb2cfb47a55e5b82a3feff18cd`（`docs: align implementation plan with retention architecture`）通过最终独立 review。本次复用该 branch/worktree，以该 reviewed semantic HEAD 为 parent，只转换9个规划正文的状态/发布阶段措辞，创建一笔普通 freeze work commit，subject `docs: finalize implementation plan v2`，仅 push feature branch。不得 merge main、amend/rebase/force push、发布 IMPLEMENTATION_MANIFEST、修改 DEVELOPMENT_STATUS 或开始 WU-010。Plan V2 为 FROZEN / READY FOR PUBLICATION，publication 为 PENDING / NOT PUBLISHED；待 GPT 核验本 freeze work commit 后，发布仍须另行授权。
 
 ## 每个implementation WU的步骤
 
@@ -38,4 +40,4 @@ review修正使用补充普通commit；不amend已published commit。每个WU至
 
 push/merge/测试通过都不是部署授权；server WU只有Gate1–8有效和独立Gate9之后才可获得执行授权。
 
-IPCR 候选只修改独立 planning body；V1 immutable Git history 不被覆盖，本提交不能宣称 V2 FROZEN/VERIFIED 或 retention 已实现。WU-001..009 已集成，WU-010+ 未授权；V2 将来 review/freeze/publication/integration 完成后仍须另行授权 WU-010。正常 per-WU branch/review/merge 纪律不变。
+IPCR freeze work 只转换独立 planning body 的状态/发布阶段措辞；V1 immutable Git history 不被覆盖。Plan V2 为 FROZEN / READY FOR PUBLICATION，本提交不代表 GPT freeze-work verification 或 publication 已完成，也不能宣称 retention 已实现。WU-001..009 已集成，WU-010+ 未授权；V2 后续 freeze verification/publication/integration 完成后仍须另行授权 WU-010。正常 per-WU branch/review/merge 纪律不变。

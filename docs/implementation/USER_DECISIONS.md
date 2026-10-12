@@ -1,12 +1,14 @@
 # User Decision Points
 
-Plan: `IMPLEMENTATION_PLAN_V2 candidate`
+Plan: `IMPLEMENTATION_PLAN_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
+
+Publication: `PENDING / NOT PUBLISHED`
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
 
-本文件属于 IMPLEMENTATION_PLAN_V2 candidate / CANDIDATE / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
+本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
 已确认PREF-001原生Python/Node与未来Linux、PREF-002单owner本地密码，无需重复询问。当前仅标记相关决策，不要求用户现在全部作答；普通框架/版本/文件组织由技术验证承担。
 
@@ -25,7 +27,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 - Gate8 USER_ACCEPTANCE_PASS：WU-043只准备RC、本地启动程序与checklist，用户本人实际使用后明确作出结论；未回复不是PASS，Codex/GPT/E2E不能代签。
 - Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION：Gate1–8有效之后用户独立批准具体release、host、入口、费用、deploy范围；它与UDR-003基础选择、Gate8使用验收都不同。没有Gate9不得创建WU-044执行授权。
 
-所有决策记录最小必要内容、时间与适用release/config；不能将旧决策自动扩大到新费用/主机/信任范围。本轮只规划，Next action仍Return Implementation Plan V2 candidate to GPT for independent review；不发布manifest、不合并main、不开始WU-010。
+所有决策记录最小必要内容、时间与适用release/config；不能将旧决策自动扩大到新费用/主机/信任范围。本轮只做冻结工作，Next action为Return Plan V2 freeze work to GPT for verification；不发布manifest、不合并main、不开始WU-010。
 
 <a id="udr-004"></a>
 ## UDR-004 — Public-market retention defaults

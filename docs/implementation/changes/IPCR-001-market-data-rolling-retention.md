@@ -2,13 +2,21 @@
 
 Type: `IMPLEMENTATION PLAN CHANGE REQUEST / DOCS ONLY`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Decision: `ACCEPTED / INCORPORATED`
 
-Target: `IMPLEMENTATION_PLAN_V2 candidate`
+Status: `FROZEN / READY FOR PUBLICATION`
+
+Publication: `PENDING / NOT PUBLISHED`
+
+Plan: `IMPLEMENTATION_PLAN_V2`
 
 Repository: `xqc2098948451-byte/Personal-Asset-Management` / Repository ID `1403500640`
 
 Authoritative starting main: `d5017e0fe9b6244af30391efe2261dc95308c04c`
+
+Reviewed semantic HEAD: `40a65aedbf0175cb2cfb47a55e5b82a3feff18cd`
+
+Review decision: `IMPLEMENTATION_PLAN_V2 FINAL INDEPENDENT REVIEW PASS`
 
 Branch: `plan-002-market-data-retention`
 
@@ -20,13 +28,13 @@ Governance: `MANUAL_GIT_GOVERNANCE`；Framework integration 仍 `SUSPENDED_DUE_T
 
 当前产品/前端权威为 PRODUCT_BASELINE_V1 / FRONTEND_BASELINE_V1，架构权威为 [ARCHITECTURE_BASELINE_V2](../../architecture/ARCHITECTURE_MANIFEST.md)。[ACR-001](../../architecture/changes/ACR-001-market-data-rolling-retention.md) 为 ACCEPTED / INCORPORATED，规定公开市场滚动保留与 safe GC。原 IMPLEMENTATION_PLAN_V1 尚未将该架构落实到未来 WU，需要独立修改规划，不能夹在应用实现中。
 
-V1 的 immutable 意义及8份冻结正文保留在 Git freeze work `41f1e1aa12b7055e05381bda63bd262f1ff9644f`，原 [IMPLEMENTATION_MANIFEST](../IMPLEMENTATION_MANIFEST.md) 不修改。本候选 V2 继承所有未改变的 V1 scope、primary requirements、DAG、金融合同、per-WU review 与 Gate1→9 纪律，只纳入本 IPCR 的架构实现映射及事实状态更正，不把 V1 历史改称 V2。
+V1 的 immutable 意义及8份冻结正文保留在 Git freeze work `41f1e1aa12b7055e05381bda63bd262f1ff9644f`，原 [IMPLEMENTATION_MANIFEST](../IMPLEMENTATION_MANIFEST.md) 不修改。本冻结 Plan V2 继承所有未改变的 V1 scope、primary requirements、DAG、金融合同、per-WU review 与 Gate1→9 纪律，只纳入本 IPCR 的架构实现映射及事实状态更正，不把 V1 历史改称 V2。
 
-WU-001..009 已 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED。Current authorized Work Unit: NONE。已批准完成 WU 的 scope/实现语义不追加 ACR 义务，后续集成归未来受影响 WU。本候选不增加产品能力、不修改产品或架构，不实现 retention/GC，不开始 WU-010。
+WU-001..009 已 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED。Current authorized Work Unit: NONE。已批准完成 WU 的 scope/实现语义不追加 ACR 义务，后续集成归未来受影响 WU。本计划不增加产品能力、不修改产品或架构，不实现 retention/GC，不开始 WU-010。
 
 ## IPCR-02 旧行为与新行为
 
-| 领域 | V1 规划表达/缺口 | V2 candidate 的责任 |
+| 领域 | V1 规划表达/缺口 | V2 的责任 |
 | --- | --- | --- |
 | accepted observation / evidence | 回退语句容易等同全部永久保留，没有唯一 GC 服务合同 | 存在时 immutable；B 类仅 reviewed retention service 证明全部资格/保护后可删；A 类个人业务历史不属市场 GC，C 类合同/身份不套高频 TTL |
 | stale fallback / 活动窗口 | source/date 失败保留，但未分配完整 retention 保护 | 精确 semantic key 的 latest accepted fallback、current/in-flight、声明窗口及边界/FX floor、current complete universe 必须保护；旧 STALE 不因 GC 变 MISSING |
@@ -107,13 +115,13 @@ UDR-001/002/003 与条件 COND-001 原时机保持，source许可/真实可得�
 
 ## IPCR-09 Rollback implications
 
-候选文档可用普通 revert/forward-fix 撤回；不得 amend/rebase/force push 或改写 V1历史。账户/策略/audit/风险与 snapshot/report/amendment 保持强不可变历史；accepted公开数据仅 retention service 全资格证明后可删。source失败/回退不改原日期，不解除仍有效fallback/window/pins。
+冻结工作文档可用普通 revert/forward-fix 撤回；不得 amend/rebase/force push 或改写 V1历史。账户/策略/audit/风险与 snapshot/report/amendment 保持强不可变历史；accepted公开数据仅 retention service 全资格证明后可删。source失败/回退不改原日期，不解除仍有效fallback/window/pins。
 
 未来可先禁用 GC 并保留 retained 数据、新policy/protection/prune metadata，再核验旧代码对 PRUNED/compact history/引用的兼容性。Git/config回退不能复活已GC市场行/body，只能按明确授权从确实含所需数据的核验备份隔离恢复或 reviewed forward-fix；另行验证重新采集不保证还原当时响应。destructive schema/data rollback 须显式备份/restore/forward-fix方案，禁止无条件schema downgrade或删pin/关FK求回退。
 
 ## IPCR-10 Publication boundary / review package
 
-候选总变更路径严格为9：
+Plan V2 冻结规划正文及本次冻结工作变更路径严格为9；IMPLEMENTATION_MANIFEST 属于 publication metadata，不计入冻结正文：
 
 1. `docs/implementation/README.md`
 2. `docs/implementation/WORK_UNITS.md`
@@ -125,10 +133,10 @@ UDR-001/002/003 与条件 COND-001 原时机保持，source许可/真实可得�
 8. `docs/implementation/USER_DECISIONS.md`
 9. `docs/implementation/changes/IPCR-001-market-data-rolling-retention.md`
 
-Product 5 frozen bodies/BASELINE_MANIFEST、Architecture V2 24 frozen bodies/ARCHITECTURE_MANIFEST、IMPLEMENTATION_MANIFEST、DEVELOPMENT_STATUS、backend/frontend/ops/tests/locks、.gpt-codex、investment-framework 全部保持 starting main 的 blob/tree。V1 manifest 的历史阶段/NOT STARTED文字原样保留，当前事实由候选正文说明，不借本次修改发布索引。
+Product 5 frozen bodies/BASELINE_MANIFEST、Architecture V2 24 frozen bodies/ARCHITECTURE_MANIFEST、IMPLEMENTATION_MANIFEST、DEVELOPMENT_STATUS、backend/frontend/ops/tests/locks、.gpt-codex、investment-framework 全部保持 starting main 的 blob/tree。V1 manifest 的历史阶段/NOT STARTED文字原样保留，当前事实由冻结正文说明，不借本次修改发布索引。
 
-验证包须给 starting main、branch/worktree、candidate/parent/remote feature SHA、exact changed files、44 WU、73/73唯一primary、DAG无cycle/无新edge、WU-001..009仅状态变更、WU-010/011完整语义不变、UDR-004未决、links/anchors与diff-check、protected blob/tree、最终git status及open decisions。所有这些是候选文档一致性证据，不能称 Plan V2 FROZEN/VERIFIED、retention/GC implemented 或部署 Gates PASS。
+冻结工作验证包须给 reviewed semantic HEAD、starting main、branch/worktree、freeze work/parent/remote feature SHA、exact changed files、9份冻结正文的 Git blob SHA、仅状态/发布阶段措辞变更的证明、44 WU、73/73唯一primary、100 direct DAG edges/无cycle/无新edge、WU-001..009仅状态变更、WU-010/011完整语义不变、UDR-004未决、A–T与Gate1→9不变、links/anchors与diff-check、protected blob/tree、最终git status及open decisions。Plan V2 为 FROZEN / READY FOR PUBLICATION；这些一致性证据不代表 GPT freeze-work verification 或 publication 已完成，不能称 IMPLEMENTATION_PLAN_V2 PUBLICATION VERIFIED、retention/GC implemented 或部署 Gates PASS。
 
-发布必须在 GPT 独立 review/freeze verification 后另行执行，本次不修改 IMPLEMENTATION_MANIFEST/DEVELOPMENT_STATUS，不merge main，不授权任何implementation WU。
+最终独立 semantic review 已通过；发布必须在 GPT 核验本 Freeze Work Commit 后另行授权执行，本次不修改 IMPLEMENTATION_MANIFEST/DEVELOPMENT_STATUS，不merge main，不授权任何implementation WU。
 
-Next action: Return Implementation Plan V2 candidate to GPT. Do not merge main. Do not publish plan manifest. Do not begin WU-010.
+Next action: Return Plan V2 freeze work to GPT for verification. Do not merge main. Do not publish plan manifest. Do not begin WU-010.

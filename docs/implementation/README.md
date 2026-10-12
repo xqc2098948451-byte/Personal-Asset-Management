@@ -1,12 +1,14 @@
-# IMPLEMENTATION_PLAN_V2 candidate — Implementation Plan
+# IMPLEMENTATION_PLAN_V2 — Implementation Plan
 
-Plan: `IMPLEMENTATION_PLAN_V2 candidate`
+Plan: `IMPLEMENTATION_PLAN_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
+
+Publication: `PENDING / NOT PUBLISHED`
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
 
-本文件属于 IMPLEMENTATION_PLAN_V2 candidate / CANDIDATE / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
+本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
 **Goal:** 把冻结的个人资产状态、风险、配置偏离、再平衡与历史系统拆成44个可单独测试、提交和review的WU。
 
@@ -14,23 +16,23 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 
 **Tech Stack:** Python3.13、Django5.2 LTS、受维护且兼容的DRF3.x、Waitress3、SQLite DELETE、Vue3/TypeScript/Vite/Element Plus2/ECharts6、APScheduler3.11、HTTPX、QuantLib受控adapter、pytest/Vitest/Playwright、Caddy2、age。WU-001 已集成的精确版本/hash/兼容证据按其 approved commit 保留；后续 WU 消费已 review locks，不在本次调整版本。
 
-**Spec:** 当前权威为 PRODUCT_BASELINE_V1 / FRONTEND_BASELINE_V1 / ARCHITECTURE_BASELINE_V2；ACR-001 已 ACCEPTED / INCORPORATED。产品5份正文与架构24份正文及 manifests 只读核对。本次是独立 IPCR-001 的 Plan V2 候选，不代表 Plan V2 已通过 GPT review/freeze verification。
+**Spec:** 当前权威为 PRODUCT_BASELINE_V1 / FRONTEND_BASELINE_V1 / ARCHITECTURE_BASELINE_V2；ACR-001 已 ACCEPTED / INCORPORATED。产品5份正文与架构24份正文及 manifests 只读核对。Plan V2 的已审查语义候选 `40a65aedbf0175cb2cfb47a55e5b82a3feff18cd` 已获用户结论 `IMPLEMENTATION_PLAN_V2 FINAL INDEPENDENT REVIEW PASS`；本次只做 freeze work，待 GPT 核验本冻结工作提交，publication 仍 PENDING / NOT PUBLISHED。
 
 **Execution constraint:** 规划review通过也不直接执行；每次仅在具体WU得到明确执行授权后进入测试→最小实现→验证→独立commit→GPT review。执行者必须读取该WU和冻结Spec；本轮提交push后停止。
 
 Repository: `xqc2098948451-byte/Personal-Asset-Management`，Repository ID: `1403500640`，Governance: `MANUAL_GIT_GOVERNANCE`。
 
-Authoritative starting main / Pre-work HEAD: `d5017e0fe9b6244af30391efe2261dc95308c04c`
+Authoritative starting main: `d5017e0fe9b6244af30391efe2261dc95308c04c`
 
 Framework integration: `SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK`；.gpt-codex仅历史evidence，不作执行门禁、不修改、不同步、不制造授权对象。
 
-## 候选继承与当前进度
+## 冻结继承与当前进度
 
-IMPLEMENTATION_PLAN_V1 的原正文及冻结意义保留在 immutable Git freeze work `41f1e1aa12b7055e05381bda63bd262f1ff9644f`；[IMPLEMENTATION_MANIFEST](IMPLEMENTATION_MANIFEST.md) 仍只记录 V1 历史权威。本候选 V2 继承 V1 未变规则，纳入 [IPCR-001](changes/IPCR-001-market-data-rolling-retention.md)，合计仍44 WU，无新增/重编号/拆并。
+IMPLEMENTATION_PLAN_V1 的原正文及冻结意义保留在 immutable Git freeze work `41f1e1aa12b7055e05381bda63bd262f1ff9644f`；[IMPLEMENTATION_MANIFEST](IMPLEMENTATION_MANIFEST.md) 仍只记录 V1 历史权威。本冻结 Plan V2 继承 V1 未变规则，纳入 [IPCR-001](changes/IPCR-001-market-data-rolling-retention.md)，合计仍44 WU，无新增/重编号/拆并。
 
-WU-001..009：INTEGRATED / COMPLETED；业务/backend/database基础已有上述集成，不能称全部 NOT STARTED。Current authorized Work Unit: NONE；WU-010..044 均 NOT AUTHORIZED，WU-010/011 scope/dependencies/金融合同不变。V2 最终独立 review/freeze/publication/integration 后，WU-010 才再次成为下一项明确授权候选。
+WU-001..009：INTEGRATED / COMPLETED；业务/backend/database基础已有上述集成，不能称全部 NOT STARTED。Current authorized Work Unit: NONE；WU-010..044 均 NOT AUTHORIZED，WU-010/011 scope/dependencies/金融合同不变。V2 最终独立 review 已通过；freeze work 尚待核验，publication/integration 尚待后续授权完成，之后 WU-010 才再次成为下一项明确授权候选。
 
-Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱化账户/策略/审计/历史 immutable 语义；历史 artifact 以紧凑自足证据保证完整性，默认不复制全量市场序列。UDR-004 在 WU-012 执行前决定保留默认值，本候选不发明天数。
+Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱化账户/策略/审计/历史 immutable 语义；历史 artifact 以紧凑自足证据保证完整性，默认不复制全量市场序列。UDR-004 在 WU-012 执行前决定保留默认值，本计划不发明天数。
 
 ## 文档索引
 
@@ -43,11 +45,11 @@ Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱�
 | [GIT_WORKFLOW](GIT_WORKFLOW.md) | 每WU独立branch/worktree、测试、GPT review、merge |
 | [LOCAL_ACCEPTANCE_PLAN](LOCAL_ACCEPTANCE_PLAN.md) | 早期兼容、逐source checkpoint、本地Gate2–7真实顺序 |
 | [USER_DECISIONS](USER_DECISIONS.md) | UDR-001..004 与条件决策的时机；用户验收和部署授权隔离 |
-| [IPCR-001](changes/IPCR-001-market-data-rolling-retention.md) | ACR-001 责任分配、未变 WU、DAG/测试/验收/回退与候选发布边界 |
+| [IPCR-001](changes/IPCR-001-market-data-rolling-retention.md) | ACR-001 责任分配、未变 WU、DAG/测试/验收/回退与冻结工作/后续发布边界 |
 
 ## Global Constraints
 
-- 本轮仅修改此处索引的8份规划正文及新增 IPCR-001，共9文件；IMPLEMENTATION_MANIFEST 与 DEVELOPMENT_STATUS 原样保留，代码/测试/锁/环境/服务不变。
+- 本轮仅转换此处索引的9份规划正文（含 IPCR-001）的冻结状态与发布阶段措辞；IMPLEMENTATION_MANIFEST 与 DEVELOPMENT_STATUS 原样保留，代码/测试/锁/环境/服务不变。
 - 普通implementation WU不得改五份产品冻结文件、产品manifest、24份架构V2冻结正文或架构manifest；冻结记录里的旧阶段文字按历史保留，新权限来自当前用户指令。
 - 产品业务规则变化STOP并独立Baseline Change Request；架构变化STOP并独立Architecture Change Request/review，不能夹在实现提交中。
 - SYS-001..SYS-009、OPS-007、OPS-DEPLOY-001是全局约束，所有WU均受约束；mapping中的primary/supporting表示落实与验证责任，不豁免其他WU。
@@ -104,6 +106,6 @@ Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱�
 | [docs/architecture/ARCHITECTURE_MANIFEST.md](../architecture/ARCHITECTURE_MANIFEST.md) | 只读；以冻结manifest/当前HEAD核对 |
 | [docs/architecture/README.md](../architecture/README.md) | 只读；以冻结manifest/当前HEAD核对 |
 
-核对目标为五份产品blob与产品manifest5/5一致、架构V2 manifest24/24 blob一致；验收证据由候选提交前独立文档验证产生。公开源可得性、用户具体基金、平台binary、TLS trust、介质/密钥和真实RPO/RTO仍是未来验证/决策，规划不声称已通过。
+核对目标为五份产品blob与产品manifest5/5一致、架构V2 manifest24/24 blob一致；冻结工作一致性证据由提交前独立文档验证产生。公开源可得性、用户具体基金、平台binary、TLS trust、介质/密钥和真实RPO/RTO仍是未来验证/决策，规划不声称已通过。
 
-Next action: Return Implementation Plan V2 candidate to GPT for independent review. Do not merge main. Do not publish plan manifest. Do not begin WU-010.
+Next action: Return Plan V2 freeze work to GPT for verification. Do not merge main. Do not publish plan manifest. Do not begin WU-010.
