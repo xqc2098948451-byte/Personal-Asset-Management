@@ -1,0 +1,255 @@
+import { expect, test as base } from '@playwright/test'
+import type { APIRequestContext, Page, TestInfo } from '@playwright/test'
+import { spawn, spawnSync, execFileSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+import type { ManualCandidate, ManualContext, ManualModule, ConfirmationPreview, ConfirmationRecord } from '../src/features/manual/types'
+
+const root = fileURLToPath(new URL('../../', import.meta.url))
+const backend = 'http://127.0.0.1:8000'
+const password = `Synthetic-only-030-${randomBytes(16).toString('hex')}!`
+const money = (value: string) => ({ value, unit: 'CNY' as const, scale: 2 as const })
+const units = (value: string) => ({ value, unit: 'fund_units' as const, scale: 6 as const })
+
+/** Every case owns a newly migrated disk SQLite and synthetic owner. */
+const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ request, context: browserContext }, use) => {
+  let occupied = false
+  try { await fetch(`${backend}/alive/`); occupied = true } catch { /* refuse unrelated listeners */ }
+  expect(occupied, 'Test port 8000 must be free.').toBe(false)
+  const directory = path.join(root, 'ops/local/.artifacts', `wu-030-manual-${randomUUID()}`)
+  mkdirSync(directory, { recursive: true })
+  const python = path.join(root, 'backend/.venv-current', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
+  const env = { ...process.env, DJANGO_SETTINGS_MODULE: 'pam.config.settings', PAM_ENVIRONMENT: 'test',
+    PAM_DB_PATH: path.join(directory, 'manual.scratch.sqlite3'), PAM_AUTH_DB_PATH: '',
+    PAM_SECRET_KEY: randomBytes(48).toString('hex'), PAM_TRANSPORT_MODE: 'loopback_http' }
+  const setup = spawnSync(python, ['-c', [
+    'import django,getpass', 'django.setup()', 'from django.core.management import call_command',
+    'call_command("migrate",interactive=False,verbosity=0)',
+    `getpass.getpass=lambda prompt: ${JSON.stringify(password)}`, 'call_command("bootstrap_owner",verbosity=0)',
+  ].join('\n')], { cwd: path.join(root, 'backend'), env, windowsHide: true, encoding: 'utf8', timeout: 30000 })
+  expect(setup.status, setup.stderr).toBe(0)
+  const server = spawn(python, ['-m', 'waitress', '--listen=127.0.0.1:8000', 'pam.config.wsgi:application'],
+    { cwd: path.join(root, 'backend'), env, windowsHide: true, stdio: 'ignore' })
+  try {
+    let ready = false
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      try { if ((await fetch(`${backend}/alive/`)).ok) { ready = true; break } } catch { /* bounded startup */ }
+      await new Promise(resolve => setTimeout(resolve, 100))
+    }
+    expect(ready).toBe(true)
+    const csrf = await (await request.get('/auth/csrf/')).json()
+    const login = await request.post('/auth/login/', { data: { username: 'owner', password }, headers: { 'X-CSRFToken': csrf.csrfToken } })
+    expect(login.status()).toBe(200)
+    await browserContext.addCookies((await request.storageState()).cookies)
+    await use()
+  } finally {
+    if (server.pid && server.exitCode === null) {
+      if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(server.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' })
+      else server.kill('SIGTERM')
+      await new Promise<void>(resolve => { if (server.exitCode !== null) resolve(); else server.once('exit', () => resolve()) })
+    }
+    const integrity = spawnSync(python, ['-c', [
+      'import os,sqlite3', 'connection=sqlite3.connect(os.environ["PAM_DB_PATH"])',
+      'assert connection.execute("PRAGMA foreign_key_check").fetchall()==[]',
+      'assert connection.execute("PRAGMA integrity_check").fetchone()==("ok",)', 'connection.close()',
+    ].join('\n')], { cwd: path.join(root, 'backend'), env, windowsHide: true, encoding: 'utf8', timeout: 15000 })
+    expect(integrity.status, integrity.stderr).toBe(0)
+  }
+}, { auto: true }] })
+
+async function context(request: APIRequestContext, module: ManualModule): Promise<ManualContext> {
+  const response = await request.get(`${backend}/api/v1/manual-confirmations/context/?module=${module}&period=2026-10`)
+  expect(response.status()).toBe(200)
+  return (await response.json()).data
+}
+async function post(request: APIRequestContext, endpoint: string, body: unknown, key?: string) {
+  const { csrfToken } = await (await request.get('/auth/csrf/')).json()
+  return request.post(`${backend}${endpoint}`, { data: body,
+    headers: { 'X-CSRFToken': csrfToken, ...(key ? { 'Idempotency-Key': key } : {}) } })
+}
+async function accept(request: APIRequestContext, candidate: ManualCandidate, bases: ManualContext['base_revisions'] = {}) {
+  const current = await context(request, candidate.module)
+  const preview = await post(request, '/api/v1/manual-confirmations/preview/', { candidate, base_revisions: bases, base_generation: current.data_generation })
+  expect(preview.status()).toBe(200)
+  const p: ConfirmationPreview = (await preview.json()).data
+  const { candidate: canonical, base_revisions, base_generation, preview_id, content_hash, preview_binding, challenge } = p
+  const saved = await post(request, '/api/v1/manual-confirmations/commit/', { candidate: canonical, base_revisions,
+    base_generation, preview_id, content_hash, preview_binding, challenge }, randomUUID())
+  expect(saved.status()).toBe(201)
+  return (await saved.json()).data as ConfirmationRecord
+}
+function seed(module: ManualModule): ManualCandidate {
+  const id = randomUUID()
+  const common = { schema_version: 1 as const, module, period: '2026-09', as_of: '2026-09-30', carry_forward: [], dca_changes: [] }
+  if (module === 'cash') return { ...common, changes: [{ operation: 'CREATE', position_id: id,
+    cash_kind: 'PENDING_ALLOCATION', amount: money('75.01'), currency: 'CNY', intended_asset: null }] }
+  if (module === 'bond') return { ...common, changes: [{ operation: 'CREATE', holding_id: id,
+    bond_code: 'SYNTH030-BOND', quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money('1250') }, total_cost: money('1000.25') }] }
+  return { ...common, changes: [{ operation: 'CREATE', holding_id: id, fund_code: `SYNTH030-${module.toUpperCase()}`,
+    bucket: module === 'equity' ? 'sp500' : null, units: units('12.5'), total_cost: money('1234.56'), in_transit: { kind: 'NONE' } }],
+    dca_changes: [{ operation: 'CREATE', holding_id: id, amount: money('100.00'),
+      frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: '2026-09-01' }] }
+}
+async function open(page: Page, module: ManualModule) {
+  await page.goto(`/tests/fixtures/manual.html?module=${module}`)
+  await expect(page.getByRole('heading', { name: '共享人工确认 · 隔离测试夹具' })).toBeVisible()
+  await page.getByRole('button', { name: '打开人工确认', exact: true }).click()
+  await expect(page.getByRole('button', { name: '预览变更', exact: true })).toBeEnabled()
+}
+async function save(page: Page, high = false, info?: TestInfo) {
+  await page.getByRole('button', { name: '预览变更', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '变更摘要：原值与新值' })).toBeVisible()
+  if (info) await page.locator('.manual-preview').screenshot({ path: info.outputPath('preview-old-new.png'), animations: 'disabled' })
+  await page.getByRole('button', { name: '确认保存', exact: true }).click()
+  if (high) await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
+}
+for (const module of ['equity', 'gold', 'bond', 'cash'] as const) test(`${module}: carry stays draft, dates independent, exact module fields`, async ({ page, request }, info) => {
+  const original = await accept(request, seed(module))
+  const other = module === 'gold' ? 'equity' : 'gold'
+  const untouched = await accept(request, seed(other))
+  const initial = await context(request, module)
+  const pageErrors: string[] = []
+  page.on('pageerror', error => pageErrors.push(error.message))
+  await open(page, module)
+  await expect(page.getByText(/上次确认：/)).toContainText(original.confirmed_at)
+  await page.getByRole('button', { name: '沿用为草稿', exact: true }).click()
+  expect((await context(request, module)).last_confirmation?.id).toBe(original.id)
+  await expect(page.getByText('未保存，事实与确认日期未更新。')).toBeVisible()
+  if (module === 'equity') {
+    await page.getByLabel('同时沿用当前定投计划').check()
+    await page.getByRole('button', { name: '改为编辑', exact: true }).click()
+    await page.getByRole('button', { name: '编辑定投计划', exact: true }).last().click()
+    await page.getByLabel('当前定投金额（元）').fill('175.00')
+    await page.getByLabel('当前定投频率').selectOption('WEEKLY')
+    await page.getByLabel('计划生效日期').fill('2026-10-12')
+  } else if (module === 'bond') {
+    await page.getByRole('button', { name: '改为编辑', exact: true }).click()
+    await page.getByLabel('债券余额计量方式').selectOption('UNITS_CONVERSION')
+    await expect(page.getByLabel('每份面值（元）')).toHaveValue('')
+    await page.getByLabel('债券原始份数（份）').fill('2.5')
+    await page.getByLabel('每份面值（元）').fill('500')
+    await expect(page.getByLabel('债券面额（元）')).toHaveValue('1250')
+  } else if (module === 'cash') {
+    await page.getByRole('button', { name: '改为编辑', exact: true }).click()
+    await page.getByLabel('计划用途').selectOption('equity')
+    await page.getByLabel('用途权益桶').selectOption('nasdaq100')
+    await expect(page.getByText(/待配置资金仍计入现金/)).toBeVisible()
+    await expect(page.getByRole('button', { name: '归档', exact: true })).toHaveCount(0)
+  }
+  await save(page, false, info)
+  const result = await context(request, module)
+  expect(result.last_confirmation?.as_of_date).toBe('2026-10-12')
+  expect(result.last_confirmation?.id).not.toBe(original.id)
+  expect((await context(request, other)).last_confirmation).toEqual(expect.objectContaining({ id: untouched.id, as_of_date: untouched.as_of_date, confirmed_at: untouched.confirmed_at }))
+  if (module === 'equity') expect(result.dca_plans?.[0]).toMatchObject({ amount: money('175'), frequency: { kind: 'WEEKLY' } })
+  if (module === 'bond') expect(result.holdings?.[0]?.quantity).toMatchObject({ basis: 'UNITS_CONVERSION', face_value_per_unit: money('500'), original_units: { value: '2.5' } })
+  if (module === 'cash') expect(result.cash_positions?.[0]).toMatchObject({ amount: money('75.01'), intended_asset: { asset_class: 'equity', equity_bucket: 'nasdaq100' } })
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0)
+  expect(pageErrors).toEqual([])
+  await page.screenshot({ path: info.outputPath(`${module}-saved.png`), fullPage: true })
+})
+
+test('real high-impact archive requires independent action and preserves inactive DCA/history', async ({ page, request }, info) => {
+  await accept(request, seed('gold'))
+  const original = await context(request, 'gold')
+  const id = original.holdings![0]!.holding_id!
+  await open(page, 'gold')
+  await page.getByRole('button', { name: '归档', exact: true }).click()
+  await page.getByRole('button', { name: '预览变更', exact: true }).click()
+  await expect(page.getByRole('button', { name: '确认保存', exact: true })).toBeEnabled()
+  await page.getByRole('button', { name: '确认保存', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: '高影响修改：请再次确认' })).toBeVisible()
+  expect((await context(request, 'gold')).holdings![0]!.archived).toBe(false)
+  await page.getByRole('dialog', { name: '高影响修改：请再次确认' }).screenshot({ path: info.outputPath('archive-independent-confirmation.png'), animations: 'disabled' })
+  await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).dblclick()
+  await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
+  const result = await context(request, 'gold')
+  expect(result.holdings![0]).toMatchObject({ holding_id: id, archived: true, units: original.holdings![0]!.units, total_cost: original.holdings![0]!.total_cost })
+  expect(result.dca_plans![0]!.active).toBe(false)
+  expect(result.previous_period_facts[0]!.revision_id).toBe(original.holdings![0]!.revision_id)
+  await page.getByRole('button', { name: 'Close this dialog' }).click()
+  await page.getByRole('button', { name: '打开人工确认', exact: true }).click()
+  await expect(page.getByText('已归档 · 只读')).toBeVisible()
+  await expect(page.getByRole('button', { name: '编辑事实', exact: true })).toHaveCount(0)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const drawer = page.locator('.el-drawer').filter({ hasText: '已归档 · 只读' })
+  await expect.poll(async () => (await drawer.boundingBox())?.x ?? -1000).toBeGreaterThanOrEqual(0)
+  await expect.poll(async () => (await drawer.boundingBox())?.width ?? 1000).toBeLessThanOrEqual(390)
+  await expect.poll(async () => { const box = await drawer.boundingBox(); return box ? box.x + box.width : 1000 }).toBeLessThanOrEqual(390.1)
+  await page.evaluate(() => window.getSelection()?.removeAllRanges())
+  await page.screenshot({ path: info.outputPath('archive-narrow.png'), fullPage: true })
+})
+
+test('real 409 preserves draft, compares latest, and explicitly rebases before fresh preview', async ({ page, request }) => {
+  await accept(request, seed('gold'))
+  await open(page, 'gold')
+  await page.getByRole('button', { name: '编辑事实', exact: true }).click()
+  await page.getByLabel('总成本（元）').fill('1299.99')
+  await page.getByRole('button', { name: '预览变更', exact: true }).click()
+  await expect(page.getByRole('button', { name: '确认保存', exact: true })).toBeEnabled()
+  const latest = await context(request, 'gold'), old = latest.holdings![0]!
+  await accept(request, { schema_version: 1, module: 'gold', period: '2026-10', as_of: '2026-10-11',
+    changes: [{ operation: 'REVISE', holding_id: old.holding_id!, units: units('13.5'), total_cost: money('1400'), in_transit: { kind: 'NONE' } }],
+    carry_forward: [], dca_changes: [] }, latest.base_revisions)
+  await page.getByRole('button', { name: '确认保存', exact: true }).click()
+  await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
+  await expect(page.getByText('最新事实已变化，草稿未覆盖')).toBeVisible()
+  await expect(page.getByLabel('总成本（元）')).toHaveValue('1299.99')
+  await expect(page.locator('.manual-conflict')).toContainText('1400 元')
+  await expect(page.locator('.manual-conflict')).toContainText('1299.99 元')
+  await expect(page.getByRole('button', { name: '确认保存', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: '保留草稿值，采用最新事实基线重新预览' }).click()
+  await save(page, true)
+  expect((await context(request, 'gold')).holdings![0]!.total_cost).toEqual(money('1299.99'))
+})
+
+test('lost real accepted response queries before retry and never duplicates confirmation', async ({ page, request }) => {
+  await accept(request, seed('gold'))
+  await open(page, 'gold')
+  await page.getByRole('button', { name: '沿用为草稿', exact: true }).click()
+  await page.getByRole('button', { name: '预览变更', exact: true }).click()
+  await expect(page.getByRole('button', { name: '确认保存', exact: true })).toBeEnabled()
+  const commits: { body: unknown; key: string | undefined }[] = []
+  await page.route('**/api/v1/manual-confirmations/commit/', async route => {
+    commits.push({ body: route.request().postDataJSON(), key: route.request().headers()['idempotency-key'] })
+    const result = await route.fetch()
+    expect(result.status()).toBe(201)
+    await route.abort('failed') // Lose only the real accepted response, not its write.
+  })
+  await page.getByRole('button', { name: '确认保存', exact: true }).click()
+  await expect(page.getByRole('button', { name: '查询保存结果，再使用相同操作重试' })).toBeVisible()
+  const published = await context(request, 'gold')
+  await page.getByRole('button', { name: '查询保存结果，再使用相同操作重试' }).click()
+  await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
+  expect(commits).toHaveLength(1)
+  expect(commits[0]!.key).toMatch(/^[A-Za-z0-9._:-]{1,128}$/)
+  expect((await context(request, 'gold')).last_confirmation?.id).toBe(published.last_confirmation?.id)
+})
+
+test('offline unaccepted save queries then retries identical key/body only on explicit action', async ({ page, request }) => {
+  const first = await accept(request, seed('gold'))
+  await open(page, 'gold')
+  await page.getByRole('button', { name: '沿用为草稿', exact: true }).click()
+  await page.getByRole('button', { name: '预览变更', exact: true }).click()
+  await expect(page.getByRole('button', { name: '确认保存', exact: true })).toBeEnabled()
+  const writes: { body: unknown; key: string | undefined }[] = []
+  const events: string[] = []
+  page.on('request', request => { if (request.url().includes('/manual-confirmations/context/')) events.push('read') })
+  let online = false
+  await page.route('**/api/v1/manual-confirmations/commit/', async route => {
+    writes.push({ body: route.request().postDataJSON(), key: route.request().headers()['idempotency-key'] })
+    events.push('write')
+    if (!online) await route.abort('internetdisconnected'); else await route.continue()
+  })
+  await page.getByRole('button', { name: '确认保存', exact: true }).click()
+  await expect(page.getByRole('button', { name: '查询保存结果，再使用相同操作重试' })).toBeVisible()
+  expect((await context(request, 'gold')).last_confirmation?.id).toBe(first.id)
+  online = true
+  await page.getByRole('button', { name: '查询保存结果，再使用相同操作重试' }).click()
+  await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
+  expect(writes).toHaveLength(2); expect(writes[1]).toEqual(writes[0])
+  expect(events).toEqual(['write', 'read', 'write'])
+})

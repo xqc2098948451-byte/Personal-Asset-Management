@@ -1,0 +1,62 @@
+/** Reviewed WU-005/006/007 wire contract; monetary values remain exact text. */
+export type ManualModule = 'equity' | 'gold' | 'bond' | 'cash'
+export type EquityBucket = 'sp500' | 'nasdaq100' | 'china_low_vol_dividend'
+export type CashKind = 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION'
+export type ExactValue = { value: string; unit: 'CNY' | 'fund_units' | 'bond_units'; scale: 2 | 6 }
+export type InTransit = { kind: 'NONE' } | { kind: 'AMOUNT' | 'UNITS'; value: ExactValue;
+  included_in_total_cost: 'YES' | 'NO' | 'UNKNOWN'; included_in_cash: 'YES' | 'NO' | 'UNKNOWN';
+  attribution: 'HOLDING' | 'CASH' | 'UNKNOWN' | 'CONFLICT' }
+export type BondQuantity = { basis: 'DIRECT_FACE_AMOUNT'; face_amount: ExactValue } | {
+  basis: 'UNITS_CONVERSION'; face_amount: ExactValue; original_units: ExactValue;
+  face_value_per_unit: ExactValue; unit_source: { kind: 'USER_MANUAL' } }
+export type IntendedAsset = { asset_class: 'equity' | 'bond' | 'gold'; equity_bucket: EquityBucket | null } | null
+export type FundChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; units: ExactValue;
+  total_cost: ExactValue; in_transit: InTransit; fund_code?: string; bucket?: EquityBucket | null }
+export type BondChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; quantity: BondQuantity;
+  total_cost: ExactValue; bond_code?: string }
+export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; amount: ExactValue;
+  currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind }
+export type ArchiveChange = { operation: 'ARCHIVE'; holding_id: string }
+export type ManualChange = FundChange | BondChange | CashChange | ArchiveChange
+export type DcaChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; amount: ExactValue;
+  frequency: { schema_version: 1; kind: 'DAILY' | 'WEEKLY' | 'MONTHLY' }; active: boolean; effective_date: string }
+export type CarrySelection = { holding_id: string; confirmation_id: string; include_dca: boolean } |
+  { position_id: string; confirmation_id: string }
+export interface ManualCandidate {
+  schema_version: 1; module: ManualModule; period: string; as_of: string;
+  changes: ManualChange[]; carry_forward: CarrySelection[]; dca_changes: DcaChange[]
+}
+export type Fact = Record<string, unknown> & { revision_id: string; confirmation_id: string; as_of_date: string;
+  holding_id?: string; position_id?: string; archived?: boolean }
+export interface ConfirmationRecord {
+  id: string; module: ManualModule; period: string; as_of_date: string; confirmed_at: string;
+  preview_id: string; content_hash: string; published_generation: number
+}
+export type BaseRevisions = Record<string, { holding_revision: string; dca_revision: string | null } | { cash_revision: string }>
+export interface ManualContext {
+  schema_version: 1; module: ManualModule; period: string; data_generation: number;
+  holdings?: Fact[]; cash_positions?: Fact[]; dca_plans?: Array<Record<string, unknown> & { holding_id: string }>;
+  base_revisions: BaseRevisions; last_confirmation: ConfirmationRecord | null; previous_period: string;
+  previous_period_facts: Fact[]; carry_forward_candidates: Array<Record<string, unknown> & {
+    confirmation_id: string; holding_id?: string; position_id?: string; include_dca_available?: boolean }>
+}
+export interface PreviewRequest { candidate: ManualCandidate; base_revisions: BaseRevisions; base_generation: number }
+export type ChangeSummary = Record<string, Array<{ holding_id?: string; position_id?: string;
+  operation: string; old: Record<string, unknown> | null; new: Record<string, unknown> | null; carry_forward?: boolean }>>
+export interface ConfirmationPreview extends PreviewRequest {
+  preview_id: string; content_hash: string; preview_binding: string; expires_at: number;
+  change_summary: ChangeSummary; high_impact: Array<{ reason: string; holding_id?: string; position_id?: string }>;
+  challenge: string | null
+}
+export type CommitRequest = PreviewRequest & { preview_id: string; content_hash: string; preview_binding: string; challenge: string | null }
+/** WU-029 owns this minimal client option; consumers never set arbitrary headers. */
+export interface ManualTransport {
+  request<T = unknown>(path: string, options?: { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }): Promise<T>
+}
+export const money = (value = ''): ExactValue => ({ value, unit: 'CNY', scale: 2 })
+export const fundUnits = (value = ''): ExactValue => ({ value, unit: 'fund_units', scale: 6 })
+export function identity(value: ManualChange | CarrySelection): string {
+  return 'position_id' in value ? value.position_id : value.holding_id
+}
+export function facts(context: ManualContext): Fact[] { return context.cash_positions ?? context.holdings ?? [] }
+export function copy<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T }
