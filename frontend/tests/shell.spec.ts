@@ -1,0 +1,78 @@
+import { expect, test } from '@playwright/test'
+
+const labels = ['总览', '股票', '债券', '黄金', '现金', '策略设置', '风险提示', '历史报告', '系统设置']
+
+test('login, fixed nine-route placeholders, keyboard navigation and explicit logout', async ({ page }, testInfo) => {
+  let authenticated = false
+  const requests: string[] = [], errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('request', request => { if (!request.url().startsWith('http://127.0.0.1:4173')) requests.push(request.url()) })
+  await page.route('**/auth/**', async route => {
+    if (route.request().resourceType() !== 'fetch') { await route.continue(); return }
+    const path = new URL(route.request().url()).pathname
+    let value: unknown = { code: 'NOT_FOUND' }, status = 404
+    if (path === '/auth/csrf/') { value = { csrfToken: authenticated ? 'rotated' : 'initial' }; status = 200 }
+    if (path === '/auth/login/') {
+      expect(route.request().headers()['x-csrftoken']).toBe('initial')
+      expect(route.request().postDataJSON()).toEqual({ username: 'test-owner', password: 'fixture-only-password' })
+      authenticated = true; value = { authenticated: true }; status = 200
+    }
+    if (path === '/auth/logout/') {
+      expect(route.request().headers()['x-csrftoken']).toBe('rotated')
+      authenticated = false; value = { authenticated: false }; status = 200
+    }
+    if (path === '/auth/session/') {
+      value = authenticated ? { authenticated: true } : { code: 'AUTH_REQUIRED' }; status = authenticated ? 200 : 403
+    }
+    await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) })
+  })
+  await page.goto('/bonds')
+  await page.getByLabel('用户名').fill('test-owner')
+  await page.getByLabel('密码', { exact: true }).fill('fixture-only-password')
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page).toHaveURL(/\/bonds$/)
+  const nav = page.getByRole('navigation', { name: '主导航' })
+  await expect(nav.getByRole('link')).toHaveText(labels.map((name, i) => `${String(i + 1).padStart(2, '0')}${name}`))
+  await expect(nav.getByRole('link')).toHaveCount(9)
+  for (const label of labels) {
+    await nav.getByRole('link', { name: label }).click()
+    await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '功能尚未开放' })).toBeVisible()
+  }
+  await nav.getByRole('link', { name: '总览' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/overview$/)
+  await expect(nav.getByRole('link', { name: '总览' })).toHaveAttribute('aria-current', 'page')
+  await page.setViewportSize({ width: 1440, height: 950 })
+  await page.screenshot({ path: testInfo.outputPath('shell-desktop.png'), fullPage: true })
+  await page.setViewportSize({ width: 620, height: 850 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.screenshot({ path: testInfo.outputPath('shell-narrow.png'), fullPage: true })
+  await page.getByRole('button', { name: '退出登录' }).click()
+  await expect(page).toHaveURL(/\/auth\/login/)
+  await expect(page.locator('nav')).toHaveCount(0)
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
+  expect(requests).toEqual([]); expect(errors).toEqual([])
+})
+
+test('failed login and CSRF errors retain username, clear password and never show the shell', async ({ page }) => {
+  await page.route('**/auth/session/', route => route.fulfill({ status: 403, contentType: 'application/json', body: '{"code":"AUTH_REQUIRED"}' }))
+  await page.route('**/auth/csrf/', route => route.fulfill({ contentType: 'application/json', body: '{"csrfToken":"initial"}' }))
+  let loginCalls = 0
+  await page.route('**/auth/login/', route => {
+    loginCalls += 1
+    return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: loginCalls === 1 ? 'INVALID_CREDENTIALS' : 'CSRF_FAILED' }) })
+  })
+  await page.goto('/')
+  await page.getByLabel('用户名').fill('test-owner')
+  await page.getByLabel('密码', { exact: true }).fill('fixture-only-password')
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveText('用户名或密码不正确。')
+  await expect(page.getByLabel('用户名')).toHaveValue('test-owner')
+  await expect(page.getByLabel('密码', { exact: true })).toHaveValue('')
+  await page.getByLabel('密码', { exact: true }).fill('fixture-only-password')
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveText('登录验证已失效，请重新提交。')
+  expect(loginCalls).toBe(2)
+  await expect(page.locator('nav')).toHaveCount(0)
+})

@@ -1,0 +1,32 @@
+import { createMemoryHistory } from 'vue-router'
+import { describe, expect, it, vi } from 'vitest'
+import { ApiClient } from '../api/client'
+import { createAppRouter, navigation, nextRoute } from './index'
+
+describe('frozen navigation and server session boundary', () => {
+  it('has exactly the frozen nine routes in order, without a data/goal navigation item', () => {
+    expect(navigation.map(item => [item.path, item.label])).toEqual([
+      ['/overview', '总览'], ['/equity', '股票'], ['/bonds', '债券'], ['/gold', '黄金'],
+      ['/cash', '现金'], ['/strategy', '策略设置'], ['/risk', '风险提示'], ['/history', '历史报告'], ['/settings', '系统设置'],
+    ])
+    expect(nextRoute('https://example.com')).toBe('/overview')
+    expect(nextRoute('//example.com')).toBe('/overview')
+    expect(nextRoute('/bonds')).toBe('/bonds')
+  })
+  it('redirects expired sessions to login preserving only a valid route, and checks again on navigation', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response('{"code":"AUTH_REQUIRED"}', { status: 403 }))
+      .mockResolvedValueOnce(new Response('{"authenticated":true}'))
+      .mockResolvedValueOnce(new Response('{"code":"SESSION_EXPIRED"}', { status: 403 }))
+    const client = new ApiClient(fetcher)
+    const router = createAppRouter(createMemoryHistory(), client)
+    await router.push('/bonds')
+    expect(router.currentRoute.value.path).toBe('/auth/login')
+    expect(router.currentRoute.value.query.next).toBe('/bonds')
+    await router.push('/overview')
+    expect(router.currentRoute.value.path).toBe('/overview')
+    await router.push('/cash')
+    expect(router.currentRoute.value.path).toBe('/auth/login')
+    expect(client.state.expired).toBe(true)
+    expect(fetcher).toHaveBeenCalledTimes(3)
+  })
+})
