@@ -1,0 +1,282 @@
+import { reactive } from 'vue'
+import { ApiError, draftMemory } from '../../api/client'
+import { admitContext, admitPreview } from './admission'
+import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
+import { copy, facts, fundUnits, identity, money } from './types'
+import type { BaseRevisions, CommitRequest, ConfirmationPreview, ConfirmationRecord, DcaChange,
+  Fact, ManualCandidate, ManualChange, ManualContext, ManualModule, ManualTransport, PreviewRequest } from './types'
+
+type Phase = 'editing' | 'preview' | 'high-impact' | 'saving' | 'conflict' | 'uncertain' | 'saved'
+type Pending = { body: CommitRequest; key: string; preview: ConfirmationPreview }
+type MemoryDraft = { draft: ManualCandidate; pending: Pending | null; context: ManualContext | null }
+type SessionOptions = { module: ManualModule; period: string; asOf: string; archiveHoldingId?: string }
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(0, 'INVALID_RESPONSE')
+  return value as Record<string, unknown>
+}
+function sameJson(left: unknown, right: unknown): boolean {
+  if (left === right) return true
+  if (!left || !right || typeof left !== 'object' || typeof right !== 'object' || Array.isArray(left) !== Array.isArray(right)) return false
+  const a = left as Record<string, unknown>, b = right as Record<string, unknown>
+  const keys = Object.keys(a)
+  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && sameJson(a[key], b[key]))
+}
+function summaryShape(value: unknown): boolean {
+  return Object.values(object(value)).every(entries => Array.isArray(entries) && entries.every(item => {
+    const entry = object(item)
+    return ['CREATE', 'REVISE', 'ARCHIVE'].includes(String(entry.operation)) &&
+      [entry.old, entry.new].every(fact => fact === null || (!!fact && typeof fact === 'object' && !Array.isArray(fact)))
+  }))
+}
+function readContext(value: unknown, module: ManualModule, period: string): ManualContext {
+  const data = object(object(value).data)
+  if (data.schema_version !== 1 || data.module !== module || data.period !== period || !isBusinessPeriod(data.period) ||
+    !Number.isSafeInteger(data.data_generation) || (data.data_generation as number) < 0 ||
+    !Array.isArray(data[module === 'cash' ? 'cash_positions' : 'holdings']) ||
+    !Array.isArray(data.previous_period_facts) || !Array.isArray(data.carry_forward_candidates)) throw new ApiError(0, 'INVALID_RESPONSE')
+  object(data.base_revisions)
+  const context = copy(data as unknown as ManualContext)
+  admitContext(context); return context
+}
+function currentChange(context: ManualContext, id: string): ManualChange {
+  const fact = facts(context).find(row => (row.holding_id ?? row.position_id) === id)
+  if (!fact || fact.archived) throw new Error('Current editable fact is unavailable')
+  if (context.module === 'cash') return { operation: 'REVISE', position_id: id, amount: copy(fact.amount) as never,
+    currency: 'CNY', intended_asset: copy(fact.intended_asset) as never }
+  if (context.module === 'bond') return { operation: 'REVISE', holding_id: id,
+    quantity: copy(fact.quantity) as never, total_cost: copy(fact.total_cost) as never }
+  return { operation: 'REVISE', holding_id: id, units: copy(fact.units) as never,
+    total_cost: copy(fact.total_cost) as never, in_transit: copy(fact.in_transit) as never }
+}
+export function basesForDraft(context: ManualContext, draft: ManualCandidate): BaseRevisions {
+  const creates = new Set(draft.changes.filter(change => change.operation === 'CREATE').map(identity))
+  const ids = new Set([...draft.changes.map(identity), ...draft.carry_forward.map(identity), ...draft.dca_changes.map(item => item.holding_id)])
+  const result: BaseRevisions = {}
+  for (const id of ids) {
+    if (creates.has(id)) continue
+    if (!context.base_revisions[id]) throw new ApiError(0, 'INVALID_BASE_REVISIONS')
+    result[id] = copy(context.base_revisions[id])
+  }
+  return result
+}
+
+/** One module/period/purpose per instance. Only explicit UI decisions create writes. */
+export class ManualSession {
+  readonly state: { context: ManualContext | null; latestContext: ManualContext | null; draft: ManualCandidate;
+    preview: ConfirmationPreview | null; phase: Phase; busy: boolean; queryOnly: boolean; message: string; saved: ConfirmationRecord | null }
+  private pending: Pending | null = null
+  private operationKey: string | null = null
+  private editGeneration = 0
+  readonly memoryKey: string
+  constructor(private readonly transport: ManualTransport, readonly options: SessionOptions,
+    private readonly dependencies: { now: () => number; key: () => string } = { now: () => Date.now(), key: () => crypto.randomUUID() }) {
+    if (!['equity', 'gold', 'bond', 'cash'].includes(options.module) || !isBusinessPeriod(options.period) ||
+      !isBusinessDate(options.asOf) || (options.archiveHoldingId &&
+        (options.module === 'cash' || !uuid.test(options.archiveHoldingId)))) throw new TypeError('Invalid manual form scope')
+    this.memoryKey = `manual:${options.module}:${options.period}:${options.archiveHoldingId ?? 'confirmation'}`
+    const saved = draftMemory.get(this.memoryKey) as MemoryDraft | undefined
+    this.pending = saved?.pending ? copy(saved.pending) : null
+    this.state = reactive({ context: saved?.context ? copy(saved.context) : null, latestContext: null, draft: saved ? copy(saved.draft) : {
+      schema_version: 1, module: options.module, period: options.period, as_of: options.asOf,
+      changes: options.archiveHoldingId ? [{ operation: 'ARCHIVE', holding_id: options.archiveHoldingId }] : [],
+      carry_forward: [], dca_changes: [],
+    }, preview: this.pending ? copy(this.pending.preview) : null,
+      phase: this.pending ? 'uncertain' : 'editing', busy: false,
+      queryOnly: !!this.pending && (!isExpirySeconds(this.pending.preview.expires_at) || this.pending.preview.expires_at * 1000 <= this.dependencies.now()),
+      message: '', saved: null })
+  }
+  private remember() { draftMemory.set(this.memoryKey, copy({ draft: this.state.draft, pending: this.pending, context: this.state.context })) }
+  private async context(): Promise<ManualContext> {
+    return readContext(await this.transport.request(`/api/v1/manual-confirmations/context/?module=${this.options.module}&period=${this.options.period}`),
+      this.options.module, this.options.period)
+  }
+  async load(): Promise<void> {
+    this.state.busy = true
+    try {
+      const latest = await this.context(), original = this.state.context
+      const edited = this.state.draft.changes.length + this.state.draft.carry_forward.length + this.state.draft.dca_changes.length > 0
+      if (original && edited && (this.state.phase === 'conflict' || original.data_generation !== latest.data_generation ||
+        JSON.stringify(original.base_revisions) !== JSON.stringify(latest.base_revisions))) {
+        if (!this.pending) {
+          this.state.latestContext = latest; this.state.phase = 'conflict'
+          this.state.message = '事实已变化。原草稿和基线保留，请比较最新资料后明确采用新基线。'
+        }
+      } else this.state.context = latest
+      this.remember()
+    }
+    catch { this.state.message = '读取确认资料失败。草稿保留在本标签页内存，请稍后重试。' }
+    finally { this.state.busy = false }
+  }
+  changed(): void {
+    this.editGeneration += 1; this.state.preview = null; this.operationKey = null
+    this.state.saved = null; this.state.phase = this.pending ? 'uncertain' : this.state.latestContext ? 'conflict' : 'editing'; this.state.message = ''; this.remember()
+  }
+  edit(change: (draft: ManualCandidate) => void): void {
+    if (this.state.busy || this.pending) throw new Error('Resolve the current save before changing its draft')
+    change(this.state.draft); this.changed()
+  }
+  selectCurrent(id: string): void {
+    if (!this.state.context || this.options.archiveHoldingId) throw new Error('Current context required')
+    const change = currentChange(this.state.context, id)
+    this.edit(draft => { draft.changes = [...draft.changes.filter(item => identity(item) !== id), change]
+      draft.carry_forward = draft.carry_forward.filter(item => identity(item) !== id) })
+  }
+  carry(id: string, includeDca = false): void {
+    const candidate = this.state.context?.carry_forward_candidates.find(item => (item.holding_id ?? item.position_id) === id)
+    if (!candidate || this.options.archiveHoldingId || (includeDca && !candidate.include_dca_available)) throw new Error('Carry is unavailable')
+    this.edit(draft => { draft.changes = draft.changes.filter(item => identity(item) !== id)
+      draft.dca_changes = draft.dca_changes.filter(item => item.holding_id !== id)
+      draft.carry_forward = [...draft.carry_forward.filter(item => identity(item) !== id), this.options.module === 'cash'
+        ? { position_id: id, confirmation_id: candidate.confirmation_id }
+        : { holding_id: id, confirmation_id: candidate.confirmation_id, include_dca: includeDca }] })
+  }
+  selectDca(id: string): void {
+    if (!['equity', 'gold'].includes(this.options.module) || !this.state.context || this.options.archiveHoldingId) throw new Error('DCA is only a current fund plan')
+    const row = facts(this.state.context).find(item => item.holding_id === id)
+    const created = this.state.draft.changes.some(item => identity(item) === id && item.operation === 'CREATE')
+    if ((!row && !created) || row?.archived) throw new Error('Editable holding required')
+    const plan = this.state.context.dca_plans?.find(item => item.holding_id === id)
+    const change: DcaChange = plan ? { operation: 'REVISE', holding_id: id, amount: copy(plan.amount) as never,
+      frequency: copy(plan.frequency) as never, active: plan.active as boolean, effective_date: plan.effective_date as string }
+      : { operation: 'CREATE', holding_id: id, amount: money(), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: this.state.draft.as_of }
+    this.edit(draft => { draft.dca_changes = [...draft.dca_changes.filter(item => item.holding_id !== id), change]
+      const carry = draft.carry_forward.find(item => identity(item) === id)
+      if (carry && 'include_dca' in carry) carry.include_dca = false })
+  }
+  addFund(id: string): void {
+    if (!['equity', 'gold'].includes(this.options.module)) throw new Error('Fund module required')
+    this.edit(draft => draft.changes.push({ operation: 'CREATE', holding_id: id, fund_code: '', bucket: null,
+      units: fundUnits(), total_cost: money(), in_transit: { kind: 'NONE' } }))
+  }
+  addBond(id: string): void {
+    if (this.options.module !== 'bond') throw new Error('Bond module required')
+    this.edit(draft => draft.changes.push({ operation: 'CREATE', holding_id: id, bond_code: '',
+      quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money() }, total_cost: money() }))
+  }
+  addCash(id: string, kind: 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION'): void {
+    if (this.options.module !== 'cash') throw new Error('Cash module required')
+    this.edit(draft => draft.changes.push({ operation: 'CREATE', position_id: id, cash_kind: kind, amount: money(), currency: 'CNY', intended_asset: null }))
+  }
+  remove(id: string): void {
+    this.edit(draft => { draft.changes = draft.changes.filter(item => identity(item) !== id)
+      draft.carry_forward = draft.carry_forward.filter(item => identity(item) !== id)
+      draft.dca_changes = draft.dca_changes.filter(item => item.holding_id !== id) })
+  }
+  useLatestBaseline(): void {
+    if (this.pending || this.state.busy || !this.state.latestContext || !this.state.context) return
+    const oldContext = this.state.context
+    // A stale carry cannot silently acquire a new source confirmation. An
+    // explicit rebase keeps its old values as an edited manual draft instead.
+    for (const carry of this.state.draft.carry_forward) {
+      this.state.draft.changes.push(currentChange(oldContext, identity(carry)))
+      if ('include_dca' in carry && carry.include_dca) this.selectDca(identity(carry))
+    }
+    this.state.draft.carry_forward = []
+    this.state.context = this.state.latestContext; this.state.latestContext = null; this.changed()
+  }
+  private endpoint(action: 'preview' | 'commit'): string {
+    return this.options.archiveHoldingId ? `/api/v1/holdings/${this.options.archiveHoldingId}/archive/${action}/`
+      : `/api/v1/manual-confirmations/${action}/`
+  }
+  private validPreview(): boolean {
+    if (!this.state.preview || !isExpirySeconds(this.state.preview.expires_at) || this.state.preview.expires_at * 1000 <= this.dependencies.now()) {
+      this.state.preview = null; this.operationKey = null; this.state.phase = 'editing'
+      this.state.message = '预览已失效，请重新生成变更预览。'; return false
+    }
+    return true
+  }
+  async preparePreview(): Promise<void> {
+    if (this.state.busy || this.pending || !this.state.context || this.state.phase === 'conflict') return
+    const generation = this.editGeneration
+    const body: PreviewRequest = { candidate: copy(this.state.draft), base_revisions: basesForDraft(this.state.context, this.state.draft),
+      base_generation: this.state.context.data_generation }
+    this.state.busy = true; this.state.preview = null; this.operationKey = null; this.state.saved = null
+    try {
+      const value = object(object(await this.transport.request(this.endpoint('preview'), { method: 'POST', body })).data)
+      const candidate = object(value.candidate)
+      if (generation !== this.editGeneration) return
+      if (candidate.schema_version !== 1 || ![candidate.changes, candidate.carry_forward, candidate.dca_changes].every(Array.isArray) ||
+        candidate.module !== body.candidate.module || candidate.period !== body.candidate.period || candidate.as_of !== body.candidate.as_of ||
+        typeof value.preview_id !== 'string' || !uuid.test(value.preview_id) || typeof value.content_hash !== 'string' || !/^[0-9a-f]{64}$/.test(value.content_hash) ||
+        typeof value.preview_binding !== 'string' || !value.preview_binding || value.base_generation !== body.base_generation ||
+        !isExpirySeconds(value.expires_at) || value.expires_at * 1000 <= this.dependencies.now() ||
+        !Array.isArray(value.high_impact) || (value.high_impact.length ? typeof value.challenge !== 'string' || !value.challenge : value.challenge !== null)) {
+        throw new ApiError(0, 'INVALID_RESPONSE')
+      }
+      if (!sameJson(object(value.base_revisions), body.base_revisions) || !summaryShape(value.change_summary)) throw new ApiError(0, 'INVALID_RESPONSE')
+      admitPreview(value as unknown as ConfirmationPreview, body.candidate, this.state.context!)
+      this.state.preview = copy(value as unknown as ConfirmationPreview); this.operationKey = this.dependencies.key()
+      this.state.phase = 'preview'; this.state.message = '请核对完整原值、新值及日期，再明确确认保存。'
+    } catch (error) { await this.rejected(error, false) }
+    finally { this.state.busy = false; this.remember() }
+  }
+  async requestSave(): Promise<void> {
+    if (this.state.busy || this.pending || !this.validPreview()) return
+    if (this.state.preview!.high_impact.length) { this.state.phase = 'high-impact'; return }
+    await this.performCommit(null)
+  }
+  async confirmHighImpact(): Promise<void> {
+    if (this.state.busy || this.pending || this.state.phase !== 'high-impact' || !this.validPreview()) return
+    await this.performCommit(this.state.preview!.challenge)
+  }
+  cancelHighImpact(): void { if (this.state.phase === 'high-impact') this.state.phase = 'preview' }
+  private async performCommit(challenge: string | null): Promise<void> {
+    const p = this.state.preview!
+    if (!this.operationKey) throw new Error('Confirmed operation key required')
+    this.pending = { body: copy({ candidate: p.candidate, base_revisions: p.base_revisions, base_generation: p.base_generation,
+      preview_id: p.preview_id, content_hash: p.content_hash, preview_binding: p.preview_binding, challenge }),
+      key: this.operationKey, preview: copy(p) }
+    this.remember(); await this.sendPending()
+  }
+  private accepted(result: ConfirmationRecord): void {
+    if (!this.pending || result.module !== this.options.module || result.preview_id !== this.pending.body.preview_id ||
+      result.content_hash !== this.pending.body.content_hash || typeof result.id !== 'string' || !uuid.test(result.id) ||
+      !isBusinessPeriod(result.period) || !isBusinessDate(result.as_of_date) ||
+      result.period !== this.pending.body.candidate.period || result.as_of_date !== this.pending.body.candidate.as_of ||
+      !isUtcText(result.confirmed_at) ||
+      !Number.isSafeInteger(result.published_generation) || result.published_generation <= this.pending.body.base_generation) throw new ApiError(0, 'INVALID_RESPONSE')
+    this.state.saved = copy(result); this.state.phase = 'saved'; this.state.message = '人工确认已保存。'
+    this.pending = null; this.state.preview = null; this.operationKey = null; draftMemory.delete(this.memoryKey)
+  }
+  private async sendPending(): Promise<void> {
+    if (!this.pending) return
+    this.state.busy = true; this.state.phase = 'saving'
+    try { const value = object(await this.transport.request(this.endpoint('commit'), { method: 'POST',
+      body: copy(this.pending.body), idempotencyKey: this.pending.key })); this.accepted(object(value.data) as unknown as ConfirmationRecord) }
+    catch (error) { await this.rejected(error, true) }
+    finally { this.state.busy = false; if (this.pending || !this.state.saved) this.remember() }
+  }
+  private async rejected(error: unknown, write: boolean): Promise<void> {
+    this.state.saved = null
+    if (error instanceof ApiError && error.status === 409) {
+      this.pending = null; this.state.preview = null; this.operationKey = null; this.state.phase = 'conflict'
+      this.state.message = '事实或预览已变化。草稿保留，请比较最新资料后重新预览。'
+      try { this.state.latestContext = await this.context() } catch { /* keep the original draft and baseline */ }
+    } else if (write && !(error instanceof ApiError && error.status >= 400 && error.status < 500)) {
+      this.state.phase = 'uncertain'; this.state.message = '保存结果尚未确认。先查询保存结果，再使用相同操作重试。'
+    } else {
+      this.pending = null; this.state.preview = null; this.operationKey = null; this.state.phase = 'editing'
+      this.state.message = error instanceof ApiError && ['SESSION_EXPIRED', 'AUTH_REQUIRED', 'OWNER_REQUIRED'].includes(error.code)
+        ? '请重新登录；未提交草稿仍保留在当前标签页内存。' : '请求未被接受。草稿保留，请核对输入后重新预览。'
+    }
+  }
+  async retrySave(): Promise<void> {
+    if (this.state.busy || this.state.phase !== 'uncertain' || !this.pending) return
+    this.state.busy = true
+    try {
+      const latest = await this.context()
+      if (latest.last_confirmation?.preview_id === this.pending.body.preview_id && latest.last_confirmation.content_hash === this.pending.body.content_hash) {
+        this.accepted(latest.last_confirmation); return
+      }
+      if (!isExpirySeconds(this.pending.preview.expires_at) || this.pending.preview.expires_at * 1000 <= this.dependencies.now()) {
+        // A latest receipt cannot prove an earlier unknown operation absent.
+        // Expiry must never discard or rebind its original body/key.
+        this.state.phase = 'uncertain'; this.state.queryOnly = true
+        this.state.message = '保存结果仍未知，预览已过期。原操作保留，仅查询保存结果，不再发送过期操作。'; return
+      }
+      await this.sendPending()
+    } catch { this.state.phase = 'uncertain'; this.state.message = '查询保存结果失败。原草稿与操作仍保留，请稍后重试。' }
+    finally { this.state.busy = false }
+  }
+}
