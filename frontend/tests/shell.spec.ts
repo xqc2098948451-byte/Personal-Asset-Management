@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 
 const labels = ['总览', '股票', '债券', '黄金', '现金', '策略设置', '风险提示', '历史报告', '系统设置']
 
@@ -26,6 +27,8 @@ test('login, fixed nine-route placeholders, keyboard navigation and explicit log
     }
     await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) })
   })
+  await page.route('**/api/v1/strategies/**', route => route.fulfill({ contentType: 'application/json',
+    body: JSON.stringify(new URL(route.request().url()).pathname.endsWith('/current/') ? strategyContract.current : strategyContract.history) }))
   await page.goto('/bonds')
   await page.getByLabel('用户名').fill('test-owner')
   await page.getByLabel('密码', { exact: true }).fill('fixture-only-password')
@@ -37,7 +40,11 @@ test('login, fixed nine-route placeholders, keyboard navigation and explicit log
   for (const label of labels) {
     await nav.getByRole('link', { name: label }).click()
     await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { name: '功能尚未开放' })).toBeVisible()
+    if (label === '策略设置') {
+      await expect(page.locator('[data-strategy-field]')).toHaveCount(75)
+      await expect(page.getByRole('button', { name: '预览变更', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
+    } else await expect(page.getByRole('heading', { name: '功能尚未开放' })).toBeVisible()
   }
   await nav.getByRole('link', { name: '总览' }).focus()
   await page.keyboard.press('Enter')
