@@ -19,6 +19,7 @@ WU-001 through WU-012 INTEGRATED / COMPLETED
 WU-019 INTEGRATED / COMPLETED
 WU-028 INTEGRATED / COMPLETED
 WU-029 INTEGRATED / COMPLETED
+WU-030 INTEGRATED / COMPLETED
 
 WU-010 integration evidence:
 Original integration evidence (retained historical record):
@@ -52,9 +53,10 @@ Stop conditions: prominent boundary/governance issue, or the same error class re
 This standing authorization does not waive WU scope, tests, review, integration discipline, user decisions, or deployment Gates.
 
 Current work under standing authorization:
-WU-030 has a sealed implementation candidate under independent final review.
-WU-013 / WU-014 have started isolated source preflight; real-source work is stopped at the local non-public DNS boundary.
-WU-015 / WU-017 / WU-018 meet their frozen predecessor conditions but remain not started while affected source access is pending.
+WU-030 is reviewed, integrated and validated on main.
+WU-013 / WU-014 / WU-015 / WU-017 have started isolated real-source assessment. The original ten-host DNS block is resolved; remaining access, permission, date/unit and coverage gaps keep the affected source checkpoints unvalidated.
+WU-018 has started isolated contract-source assessment after the user supplied six bond identifiers and explicitly resolved two code/name conflicts.
+The minimal WU-012 exact public GET request-target supplement is independently reviewed and integrated; SOURCE-01's actual endpoint/content/permission assessment remains separate and unvalidated.
 
 WU-011:
 INTEGRATED / COMPLETED
@@ -75,6 +77,13 @@ Final sealed combined backend: 1294 PASSED, including the corrected legacy upgra
 Integration merge: 0e20c1a6e8a336e7ddd1d3e3132489b5e5133531.
 Production cleanup remains disabled; SOURCE-00 remains FIXTURE_ONLY / NOT_BUSINESS_SOURCE / NOT_VALIDATED.
 
+WU-012 exact public GET supplement:
+Reviewed candidate: 24c05e0e5fc60137465be8d0b199146f2a8efd8b, based on main 852d0c5e018aadaaf635a04d62d35ccf1d7148cd.
+Only the registry and a new collector test file changed. Complete literal HTTPS targets must match exactly; query keys/values cannot be caller-supplied, decoded, reordered or combined. Existing public-DNS, TLS, redirect, MIME/size/budget, credential and immutable-evidence boundaries remain in force.
+Independent review: PASS, including 92 fresh original/new tests and separate disk-SQLite/evidence/legacy-version checks. Author affected collector/security/dev-entrypoint regression: 184 PASSED; root repetition: 184 PASSED (37.71s).
+Integration merge: 1706784a26be910df90d0a51af2cfc8490149a32. Fresh main original 20 + new 72 tests: 92 PASSED (8.12s), exit 0. No full-backend run is claimed for this supplement; the earlier 1294 result remains historical evidence of its own combination.
+No business source was registered or approved, and no business observation/database, retention policy, GC or migration changed. Evidence: docs/work-units/WU-012-exact-public-query.md.
+
 WU-019:
 INTEGRATED / COMPLETED
 Original candidates and failed/stopped validation evidence are preserved.
@@ -93,19 +102,38 @@ Reviewed minimal idempotency-key client option and fixed loopback API proxy are 
 Evidence: docs/work-units/WU029/implementation.md and docs/work-units/WU029/review-repair.md.
 
 WU-030:
-SEALED CANDIDATE / INDEPENDENT FINAL REVIEW PENDING / NOT INTEGRATED
-Candidate: b2114823c51b59e0592253c9a80f7799345b747a; original 9d4eb61 and ordinary shared-interface merge a7810a2 are preserved.
-Author evidence: 126 unit tests / build / source-only fixture types / real six-wire admission PASS; standard 15 browser tests (original app 7 plus manual 8) PASS, with two subsequent screenshot-only cases revalidated.
-Business-date, required high-impact and expired-unknown-intent pre-review repairs have targeted RED/GREEN evidence. Independent final review and main integration remain pending; no complete business page or acceptance Gate is claimed.
+INTEGRATED / COMPLETED
+Reviewed final candidate: ac3b5fad1cb3ddc1a875d27fa1f5fff43915cf3b; original 9d4eb61, ordinary shared-interface merge a7810a2 and second supplement b211482 remain preserved.
+Independent final review PASS: 71 targeted unit tests and two real SQLite browser tests; period/date year-zero rejection, real calendar validation, required high-impact confirmation and uncertain-write key/body preservation are closed. Legal years 0001/9999 and the backend-derived previous-period sentinel 0000-12 remain accepted.
+The earlier b211 overall review PASS was withdrawn after the period-year-zero counterexample. Date corrections had two residual failures; the final third correction passed, with no third failed correction or fourth repair.
+Integration merge: 852d0c5e018aadaaf635a04d62d35ccf1d7148cd. Fresh main validation: 137 unit tests (46.65s), build, source-only fixture types and standard 15 browser tests (1.7m), all exit 0.
+Backend tracked tree is unchanged from the sealed 1294-test combination. Shared four-module confirmation components are complete; full asset pages remain owned by later WUs. No actual-account or release Gate is claimed.
+Evidence: docs/work-units/WU-030-manual-confirmation.md and docs/work-units/WU-030-integration.md.
 
 WU-013 / WU-014:
-ISOLATED PREFLIGHT STARTED / SOURCE NOT_VALIDATED / AFFECTED REAL-SOURCE WORK STOPPED
-Local DNS resolves the assessed official hosts to non-global 198.18.x.x addresses; the existing PublicHTTP guard rejected WU-014's four requests before HTTP/body access.
-The user supplied six actual fund codes/classes, then requested and received the official host list. Network restoration has not been reported. No holdings, quantities, balances, financial credentials, raw bodies, observations or collector implementation commits were created.
-Evidence: docs/work-units/SOURCE-network-assessment.md. Source metadata preparation and runtime installation do not constitute a source checkpoint PASS.
+ISOLATED REAL-SOURCE ASSESSMENT / SOURCE NOT_VALIDATED / NO ADAPTER IMPLEMENTATION COMMIT
+After the user enabled and reloaded DNS overrides, fresh resolution of all ten supplied official hosts was wholly public. Original failed DNS/request evidence is preserved separately.
+Actual anonymous official fund HTML, Morgan NAV XML and some official disclosure PDFs are now retained locally with hashes and original dates. This does not validate all six funds' permission, units, calendars, disclosure cycles or collection stability.
+After the user's exact CDN-host DNS change, both E Fund public product-summary PDFs were fetched through the unchanged client and checked for their A-class/RMB identity and stated benchmark. They do not establish NAV publication deadlines or all source acceptance conditions. Actual CDN DIRECT routing was not independently observed; no agent routing change or verified-DIRECT claim is made.
+After WU-013 fast-forwarded to reviewed main 1706784, one South fixed historical-NAV GET returned HTTP 200 and a 97,280-byte body with SHA-256 ba43f551199d85be04379b295f0ab9cffc1ac166b234326a6be9244d3a06e5f9. The actual URL/raw target matched the literal allowlist exactly; this one response does not close permission, date/unit/calendar or repeated-cycle validation.
+The South file has a legacy OLE Excel container; no available read-only BIFF parser was established, so its NAV rows/date/units remain pending. No dependency, macro, formula evaluation or external-link execution was introduced to this assessment.
+Actual CSRC directory XLSX contains product codes, names and establishment dates, but lacks share class, currency, benchmark and OTC eligibility. Its 2026-06-30 directory date and name-search matches do not prove either complete current fund universe.
+The user supplied all six fund codes/classes. No holdings, quantities, balances, financial credentials, business database, accepted observations or business-source registry entry was created.
+Evidence: docs/work-units/SOURCE-network-assessment.md. Access success, historical rows and runtime installation are not source checkpoint PASS.
 
-WU-015 / WU-017 / WU-018:
-ELIGIBLE UNDER STANDING AUTHORIZATION / NOT STARTED / AFFECTED SOURCE ACCESS PENDING
+WU-015:
+ISOLATED SOURCE ASSESSMENT / SOURCE-03 NOT_VALIDATED / NO IMPLEMENTATION COMMIT
+Official reference preflight has access/permission gaps. T2 may remain explicitly unavailable under the frozen contract; FX applicability and reliable dated/unit evidence remain unverified, never assumed rate 1 or not applicable.
+
+WU-017:
+ISOLATED SOURCE ASSESSMENT / SOURCE-05 NOT_VALIDATED / AFFECTED IMPLEMENTATION STOPPED
+The ABC quote host resolves publicly, but the unchanged TLS client rejects unsafe legacy renegotiation before HTTP/body access. The main bank terms host still has non-public DNS. All eleven quote fields, original quote date, sides, price basis and face unit remain unverified.
+
+WU-018:
+ISOLATED SOURCE ASSESSMENT / SOURCE-06 NOT_VALIDATED / AFFECTED IMPLEMENTATION STOPPED
+The user supplied 250420, 230407, 250220, 269953, 2604106 and 260016, explicitly confirming the latter code/name corrections for 25国开20 and 26附息国债16. These identifiers do not create holdings or amounts; official contracts, precise conventions and five-category coverage still require verification.
+After the user appended/reloaded four exact issuer hosts, an initial recheck still returned fake IPs; a later separate check resolved all four wholly publicly. Actual guarded access then returned ADBC 503, CDB robots 404/home 412, MOF robots 404 and a rejected treasury-site redirect. One MOF notification-directory HTML body succeeded; no complete six-bond contract or convention was accepted. Original failures remain preserved and there is no TLS, anti-bot or redirect bypass.
+A later one-request header diagnostic identified the treasury redirect as HTTP 302 to http://www.mof.gov.cn/404.htm. No downgrade/follow-up was made; eleven cumulative calls still yielded only that one directory body, with no full contract. ADBC/CDB/treasury affected stops remain in force.
 
 Other WU-013 through WU-044, except those explicitly listed above:
 PLANNED / BLOCKED BY PREDECESSORS / NOT STARTED
@@ -131,5 +159,5 @@ Server deployment:
 NOT AUTHORIZED
 
 Next action:
-Complete WU-030 independent review and integration. Resume affected source work only after network restoration and fresh wholly-public DNS verification, then satisfy each frozen source checkpoint; fixture or web metadata preparation is not live-source acceptance.
+Continue only permitted source assessments through the reviewed exact GET and existing security boundaries. The agent's bounded CDN configuration attempt stopped without writing; the user subsequently applied the exact-host change and both official summaries were fetched. Resolve the remaining access, permission, calendar, coverage and precise-convention gaps before affected source implementation commits or dependent WUs. ADBC/CDB/treasury access and ABC legacy TLS failures remain affected stops; no licence, trust change or source substitution is assumed.
 Do not interpret standing execution authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
