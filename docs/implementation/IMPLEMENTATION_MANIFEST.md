@@ -10,7 +10,11 @@ Plan: `IMPLEMENTATION_PLAN_V2`
 
 Status: `FROZEN / PUBLISHED`
 
-Publication verification: `PENDING GPT VERIFICATION`
+Publication verification: `VERIFIED / INTEGRATED TO MAIN`
+
+Publication Commit: `0213df5e6a6d8ea4fd6e7ed9f9e8477d6588a370`；parent 为上述已核验 freeze work `47dd79e1556696bf6ccd95fe5a4e0b043026f1b2`。
+
+2026-10-12 独立 publication 核验：发布差异仅为本 manifest 与 `docs/DEVELOPMENT_STATUS.md`；Plan V2 9/9、产品 5/5、架构 V2 24/24 冻结 blob 在 freeze / publication / integrated main 全部匹配；`.gpt-codex/**` 和投资研究树保持不变。重算 44 WU、73 唯一 primary mapping、100 direct DAG edges，无环且 44 节点均从 WU-001 可达。此核验只确认 publication 与冻结完整性，不代表 implementation acceptance 或 deployment Gate PASS。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
 
@@ -73,7 +77,9 @@ Frozen implementation-plan file count: `9`。
 
 后续若需要改变 WU scope、dependency、Requirement primary mapping、Gate 顺序、WU 拆并或验收标准，必须创建独立 Implementation Plan Change Request；若同时影响产品或架构，则分别执行对应 BCR / ACR。各权威层的变更不得混入普通业务实现提交。
 
-## WU execution authority
+## WU execution authority at publication
+
+以下是 publication integration 时点的授权快照；后续每个 WU 的当前事实以 `docs/DEVELOPMENT_STATUS.md` 及其独立测试/review/integration evidence 为准。
 
 本 publication 本身不替代用户执行授权。用户已于 2026-10-12 给出按本冻结计划持续推进的 standing execution authorization；该授权只在每个 WU 的前置依赖、独立 review 与集成条件满足后作用于当前 WU，不跳过冻结 scope、测试、review 或 Gate。
 
@@ -87,4 +93,4 @@ WU-011..044: `PLANNED / BLOCKED BY PREDECESSORS / NOT STARTED`；前置 WU revie
 
 Server deployment: `NOT AUTHORIZED`
 
-Next action: Verify this Plan V2 publication commit, integrate it to main if verification passes, then execute WU-010. Do not treat standing execution authorization as Gate9 server deployment authorization.
+Publication 已核验并集成。后续按冻结 DAG、standing execution authorization 与当前 DEVELOPMENT_STATUS 接续；不可将持续执行授权视作 Gate9 server deployment authorization。
