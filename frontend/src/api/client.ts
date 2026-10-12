@@ -11,7 +11,7 @@ export class ApiError extends Error {
 /** Drafts live only in this tab's memory; expiry must not discard unsaved work. */
 export const draftMemory = new Map<string, unknown>()
 const expiredCodes = new Set(['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED'])
-type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown }
+type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? value as Record<string, unknown> : {}
@@ -30,7 +30,13 @@ export class ApiClient {
     }
     const method = options.method ?? 'GET'
     if (method === 'GET' && options.body !== undefined) throw new TypeError('GET cannot contain a write body.')
+    if (options.idempotencyKey !== undefined && (method !== 'POST'
+        || typeof options.idempotencyKey !== 'string'
+        || !/^[A-Za-z0-9._:-]{1,128}$/.test(options.idempotencyKey))) {
+      throw new TypeError('A validated write idempotency key is required.')
+    }
     const headers: Record<string, string> = { Accept: 'application/json' }
+    if (options.idempotencyKey !== undefined) headers['Idempotency-Key'] = options.idempotencyKey
     if (method === 'POST') {
       if (!this.csrfToken) {
         const csrf = record(await this.request('/auth/csrf/'))
