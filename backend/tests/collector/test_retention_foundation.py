@@ -31,7 +31,7 @@ def market_template(tmp_path_factory, django_db_blocker):
 
 
 @pytest.fixture
-def env(market_template, tmp_path, django_db_blocker):
+def env(market_template, tmp_path, django_db_blocker, request):
     from pam.market import contracts, models, registry, evidence, observations, retention
     original = connection.settings_dict["NAME"]
     connection.close()
@@ -48,6 +48,10 @@ def env(market_template, tmp_path, django_db_blocker):
             owners.register("test-owner", lambda reference: False)
             service = retention.RetentionService(store, owners)
             policy = retention.configure_policy(retention.Policy(version="UDR004-v1"))
+            # This isolated fixture has exactly one registered synthetic owner and no
+            # business dependencies. Production coverage remains undeclared.
+            if getattr(request, "param", True):
+                models.MarketState.objects.filter(pk=1).update(protection_complete=True)
             yield dict(c=contracts, m=models, r=retention, e=evidence, o=observations,
                        source=source, store=store, owners=owners, service=service, policy=policy, db=db)
         finally:
@@ -405,3 +409,168 @@ def test_generation_overflow_rolls_back_new_market_insert(env):
     with pytest.raises(IntegrityError):
         add(env, date(2020, 3, 3))
     assert env["m"].RawMarketEvidence.objects.count() == before
+
+
+def clone_sql(env, row, payload, **overrides):
+    """An anomalous legacy/raw-SQL insert must not become a cleanup authorization."""
+    import hashlib
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM market_observation WHERE id=%s", [row.pk.hex])
+        columns = [column[0] for column in cursor.description]
+        values = dict(zip(columns, cursor.fetchone()))
+        values.update(id=uuid4().hex, payload=env["c"].canonical(payload),
+            payload_hash=hashlib.sha256(env["c"].canonical(payload).encode()).hexdigest(),
+            semantic_key=env["c"].from_payload(row.kind, payload).semantic_key().serialize())
+        values.update(overrides)
+        cursor.execute("INSERT INTO market_observation (" + ",".join('"' + name + '"' for name in columns)
+                       + ") VALUES (" + ",".join(["%s"] * len(columns)) + ")", [values[name] for name in columns])
+    return env["m"].Observation.objects.get(pk=values["id"])
+
+
+def persisted_pin(env, row, kind, identity, scope=None, **overrides):
+    values = dict(group=uuid4(), owner_id="test-owner", reference="artifact", reason="isolated regression",
+        target_kind=kind, target_identity=identity, scope=scope or {}, durable=True,
+        pin_class="EXPLICIT_HISTORICAL_EVIDENCE" if kind == "observation" else "REQUIRED_HISTORY_WINDOW",
+        policy_version=env["policy"].version,
+        protection_version=env["m"].MarketState.objects.get(pk=1).protection_generation)
+    return env["m"].RetentionPin.objects.create(**(values | overrides))
+
+
+@pytest.mark.parametrize("env", [False], indirect=True)
+def test_review_default_coverage_is_undeclared_and_cannot_delete_or_prune(env):
+    row = add(env)
+    assert not env["m"].MarketState.objects.get(pk=1).protection_complete
+    selected = candidate(env, row)
+    body = env["service"].body_candidate(row.evidence.body_id, NOW)
+    assert selected.reason == body.reason == "INCOMPLETE_PROTECTION_OR_INTEGRITY"
+    assert not env["service"].delete_observation(selected)
+    assert not env["service"].prune_body(body)
+    assert env["m"].Observation.objects.filter(pk=row.pk).exists()
+    assert env["store"].read(row.evidence.body_id) == b"official-fixture"
+
+
+@pytest.mark.parametrize("value", [1.25, "1.2500"])
+def test_review_noncanonical_payload_with_selfconsistent_hash_is_not_gc_eligible(env, value):
+    row = add(env)
+    bad = clone_sql(env, row, row.payload | {"instrument": "ANOMALOUS", "unit_nav": value})
+    selected = candidate(env, bad)
+    assert selected.reason == "INTEGRITY_UNKNOWN"
+    assert not env["service"].delete_observation(selected)
+    assert env["m"].Observation.objects.filter(pk=bad.pk).exists()
+
+
+@pytest.mark.parametrize("form", ["hex", "canonical"])
+def test_review_exact_pin_uuid_forms_preserve_persistent_replay_input(env, form):
+    row = add(env)
+    identity = row.pk.hex if form == "hex" else str(row.pk)
+    pin = persisted_pin(env, row, "observation", identity)
+    selected = candidate(env, row)
+    assert selected.reason == "EXPLICIT_HISTORICAL_EVIDENCE"
+    assert not env["service"].delete_observation(selected)
+    assert env["m"].Observation.objects.filter(pk=row.pk).exists()
+    assert env["m"].RetentionPin.objects.filter(pk=pin.pk).exists()
+
+
+@pytest.mark.parametrize("change", [
+    {"start": "2020-01-03", "end": "2020-01-01"},
+    {"required_complete": "true"}, {"required_complete": 1}, {"required_complete": None},
+    {"calendar_id": "unknown-calendar"},
+])
+def test_review_unknown_window_scope_never_authorizes_deletion(env, change):
+    row = add(env)
+    scope = dict(semantic_key=row.semantic_key, start="2020-01-03", end="2020-01-04",
+                 calendar_id="calendar-v1", required_complete=True) | change
+    persisted_pin(env, row, "window", str(row.source_id), scope)
+    selected = candidate(env, row)
+    assert selected.reason == "UNKNOWN_REFERENCE"
+    assert not env["service"].delete_observation(selected)
+    assert env["m"].Observation.objects.filter(pk=row.pk).exists()
+
+
+def test_review_unknown_window_source_never_authorizes_deletion(env):
+    row = add(env)
+    scope = dict(semantic_key=row.semantic_key, start="2020-01-03", end="2020-01-04",
+                 calendar_id="calendar-v1", required_complete=True)
+    persisted_pin(env, row, "window", str(uuid4()), scope)
+    selected = candidate(env, row)
+    assert selected.reason == "UNKNOWN_REFERENCE"
+    assert not env["service"].delete_observation(selected)
+    assert env["m"].Observation.objects.filter(pk=row.pk).exists()
+
+
+def test_review_window_source_uuid_hex_matches_exact_source(env):
+    row = add(env)
+    scope = dict(semantic_key=row.semantic_key, start="2020-01-01", end="2020-01-03",
+                 calendar_id="calendar-v1", required_complete=True)
+    persisted_pin(env, row, "window", row.source_id.hex, scope)
+    selected = candidate(env, row)
+    assert selected.reason == "REQUIRED_HISTORY_WINDOW"
+    assert not env["service"].delete_observation(selected)
+    assert env["m"].Observation.objects.filter(pk=row.pk).exists()
+
+
+@pytest.mark.parametrize("anomaly", ["hash", "canonical"])
+def test_review_integrity_unknown_normalized_row_preserves_shared_body(env, anomaly):
+    row = add(env)
+    payload = row.payload | {"instrument": "INTEGRITYBAD"}
+    overrides = {"payload_hash": "0" * 64} if anomaly == "hash" else {}
+    if anomaly == "canonical":
+        payload["unit_nav"] = 1.25
+    bad = clone_sql(env, row, payload, **overrides)
+    assert candidate(env, bad).reason == "INTEGRITY_UNKNOWN"
+    selected = env["service"].body_candidate(row.evidence.body_id, NOW)
+    assert selected.reason == "INTEGRITY_UNKNOWN"
+    assert not env["service"].prune_body(selected)
+    assert env["store"].read(row.evidence.body_id) == b"official-fixture"
+    row.evidence.body.refresh_from_db()
+    assert row.evidence.body.availability == "PRESENT"
+
+
+def test_review_normalized_only_replay_pin_does_not_require_raw_semantics(env):
+    row = add(env)
+    persisted_pin(env, row, "observation", row.pk.hex)
+    assert not candidate(env, row).eligible
+    selected = env["service"].body_candidate(row.evidence.body_id, NOW)
+    assert selected.eligible
+    assert env["service"].prune_body(selected)
+    assert env["m"].Observation.objects.filter(pk=row.pk).exists()
+
+
+@pytest.mark.parametrize("override", [
+    {"policy_version": "UNKNOWN"}, {"protection_version": 10**12},
+])
+def test_review_unknown_pin_versions_never_authorize_deletion(env, override):
+    row = add(env)
+    scope = dict(semantic_key=row.semantic_key, start="2020-01-03", end="2020-01-04",
+                 calendar_id="calendar-v1", required_complete=True)
+    persisted_pin(env, row, "window", str(row.source_id), scope, **override)
+    selected = candidate(env, row)
+    assert selected.reason == "UNKNOWN_REFERENCE"
+    assert not env["service"].delete_observation(selected)
+    body = env["service"].body_candidate(row.evidence.body_id, NOW)
+    assert not env["service"].prune_body(body)
+    assert env["m"].Observation.objects.filter(pk=row.pk).exists()
+    assert env["store"].read(row.evidence.body_id) == b"official-fixture"
+
+
+def test_review_known_older_pin_versions_remain_valid_after_policy_change(env):
+    row = add(env)
+    persisted_pin(env, row, "observation", row.pk.hex)
+    env["r"].configure_policy(env["r"].Policy(version="review-v2"))
+    selected = candidate(env, row)
+    assert selected.reason == "EXPLICIT_HISTORICAL_EVIDENCE"
+    assert not env["service"].delete_observation(selected)
+    assert env["service"].body_candidate(row.evidence.body_id, NOW).eligible
+
+
+def test_review_parse_linked_integrity_unknown_protects_distinct_shared_evidence_body(env):
+    row = add(env)
+    bad = clone_sql(env, row, row.payload | {"instrument": "PARSEBAD"}, payload_hash="0" * 64)
+    evidence = env["e"].archive(env["source"], env["store"], b"secondary-fixture",
+        fetched_at=NOW-timedelta(days=200), mime_type="text/xml", request_path="/fixture",
+        parser_version="fixture-v1", as_of_date=row.as_of_date)
+    env["m"].EvidenceParse.objects.create(evidence=evidence, observation_identity=bad.pk)
+    selected = env["service"].body_candidate(evidence.body_id, NOW)
+    assert selected.reason == "INTEGRITY_UNKNOWN"
+    assert not env["service"].prune_body(selected)
+    assert env["store"].read(evidence.body_id) == b"secondary-fixture"

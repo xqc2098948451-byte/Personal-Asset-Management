@@ -9,14 +9,16 @@ from datetime import date, datetime, timedelta
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from django.core.exceptions import ValidationError
 from django.db import connection
+from django.db.models import Q
 
 from pam.core.transactions import read_generation, run_short_write
 from pam.core.values import require_utc
 
 from .contracts import SemanticKey
 from .guards import _permit
-from .models import (ActiveScope, BodyReference, EvidenceParse, MarketState, Observation, PIN_CLASSES,
+from .models import (ActiveScope, BodyReference, EvidenceParse, MarketSource, MarketState, Observation, PIN_CLASSES,
                      PinRelease, ProtectionOwner, RawBody, RawMarketEvidence, RetentionPin, RetentionPolicy)
 
 
@@ -255,11 +257,19 @@ class RetentionService:
     def _pins(self):
         released = PinRelease.objects.values_list("group", flat=True)
         pins = list(RetentionPin.objects.exclude(group__in=released))
+        generation = MarketState.objects.get(pk=1).protection_generation
         for pin in pins:
             if self.owners.resolve(pin.owner_id, pin.reference) is None:
                 raise ValueError("UNKNOWN_OWNER")
             if not pin.reference or not pin.reason or pin.pin_class not in PIN_CLASSES:
                 raise ValueError("UNKNOWN_REFERENCE")
+            policy = RetentionPolicy.objects.filter(version=pin.policy_version).first()
+            if policy is None or type(pin.protection_version) is not int or not 0 <= pin.protection_version <= generation:
+                raise ValueError("UNKNOWN_REFERENCE")
+            try:
+                policy.clean()
+            except Exception:
+                raise ValueError("UNKNOWN_REFERENCE") from None
             if pin.target_kind == "observation":
                 try:
                     identity = UUID(pin.target_identity)
@@ -267,17 +277,25 @@ class RetentionService:
                     raise ValueError("UNKNOWN_REFERENCE") from None
                 if not Observation.objects.filter(pk=identity).exists():
                     raise ValueError("UNKNOWN_REFERENCE")
+                # Match UUID identity, independent of its accepted serialized form.
+                # Normalize this in-memory copy only; persisted audit stays immutable.
+                pin.target_identity = str(identity)
             elif pin.target_kind == "body":
                 if not RawBody.objects.filter(pk=pin.target_identity).exists():
                     raise ValueError("UNKNOWN_REFERENCE")
             elif pin.target_kind == "window":
                 try:
-                    date.fromisoformat(pin.scope["start"])
-                    date.fromisoformat(pin.scope["end"])
+                    start = date.fromisoformat(pin.scope["start"])
+                    end = date.fromisoformat(pin.scope["end"])
                     SemanticKey.deserialize(pin.scope["semantic_key"])
-                    if not pin.scope["calendar_id"] or not pin.scope["semantic_key"]:
+                    identity = UUID(pin.target_identity)
+                    source = MarketSource.objects.filter(pk=identity).first()
+                    if (start > end or type(pin.scope["required_complete"]) is not bool
+                            or source is None or pin.scope["calendar_id"] != source.spec["calendar_id"]):
                         raise ValueError()
-                except (ValueError, KeyError, TypeError):
+                    source.clean()
+                    pin.target_identity = str(identity)
+                except (ValueError, KeyError, TypeError, ValidationError):
                     raise ValueError("UNKNOWN_REFERENCE") from None
             else:
                 raise ValueError("UNKNOWN_REFERENCE")
@@ -344,12 +362,25 @@ class RetentionService:
                 return self._deny(result, "INTEGRITY_UNKNOWN")
             if ev.fetched_at.astimezone(ZoneInfo(policy.timezone)).date() >= cutoff:
                 return self._deny(result, "BODY_CUTOFF_NOT_STRICTLY_EARLIER")
-            if not EvidenceParse.objects.filter(evidence=ev).exists():
+            parsed = EvidenceParse.objects.filter(evidence=ev).first()
+            if parsed is None:
                 return self._deny(result, "UNPARSED_EVIDENCE")
-            # Conflict investigation keeps its complete original parsing evidence.
-            for row in Observation.objects.filter(evidence=ev):
-                if self.candidate(row.pk, now).reason == "UNRESOLVED_CONFLICT":
-                    return self._deny(result, "UNRESOLVED_CONFLICT")
+            # Parsing may reuse a normalized identity from another same-date
+            # evidence event. Include both provenance and persisted parse links.
+            related = Observation.objects.filter(Q(evidence=ev) | Q(pk=parsed.observation_identity))
+            for row in related:
+                try:
+                    row.clean()
+                    if row.source_id != ev.source_id or row.as_of_date != ev.as_of_date:
+                        raise ValueError("Unknown parse provenance.")
+                    reason = self.candidate(row.pk, now).reason
+                except Exception:
+                    return self._deny(result, "INTEGRITY_UNKNOWN")
+                # Age/current/normalized-only historical pins do not require raw
+                # semantics; investigation or an unknown dependency always does.
+                if reason in {"UNRESOLVED_CONFLICT", "INTEGRITY_UNKNOWN", "UNKNOWN_REFERENCE", "UNKNOWN_OWNER",
+                              "UNKNOWN_GENERATION", "INVALID_POLICY", "INCOMPLETE_PROTECTION_OR_INTEGRITY"}:
+                    return self._deny(result, reason)
         return result
 
     @staticmethod

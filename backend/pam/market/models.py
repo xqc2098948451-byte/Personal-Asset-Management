@@ -53,7 +53,9 @@ class MarketState(models.Model):
     policy = models.ForeignKey(RetentionPolicy, null=True, on_delete=models.PROTECT)
     integrity_ok = models.BooleanField(default=True)
     migration_complete = models.BooleanField(default=True)
-    protection_complete = models.BooleanField(default=True)
+    # Only a future owner's atomic publication contract can establish business
+    # coverage. An empty owner registry never proves completeness.
+    protection_complete = models.BooleanField(default=False)
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(id=1), name="market_single_state")]
@@ -127,6 +129,7 @@ class Observation(ImmutableModel):
             typed = from_payload(self.kind, self.payload)
             typed.validate(self.created_at.date())
             if (typed.semantic_key().serialize() != self.semantic_key or typed.as_of_date != self.as_of_date
+                or canonical(typed.payload()) != canonical(self.payload)
                 or self.payload_hash != hashlib.sha256(canonical(self.payload).encode()).hexdigest()
                 or self.evidence.source_id != self.source_id or self.evidence.as_of_date != self.as_of_date
                 or self.calendar_id != self.source.spec["calendar_id"] or self.source_timezone != self.source.spec["timezone"]):
