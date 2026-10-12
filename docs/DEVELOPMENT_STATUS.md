@@ -15,8 +15,10 @@ IPCR-001: ACCEPTED / INCORPORATED
 Implementation Plan publication verification: VERIFIED / INTEGRATED TO MAIN
 
 Implementation progress:
-WU-001 through WU-010 INTEGRATED / COMPLETED
+WU-001 through WU-012 INTEGRATED / COMPLETED
+WU-019 INTEGRATED / COMPLETED
 WU-028 INTEGRATED / COMPLETED
+WU-029 INTEGRATED / COMPLETED
 
 WU-010 integration evidence:
 Original integration evidence (retained historical record):
@@ -50,26 +52,53 @@ Stop conditions: prominent boundary/governance issue, or the same error class re
 This standing authorization does not waive WU scope, tests, review, integration discipline, user decisions, or deployment Gates.
 
 Current work under standing authorization:
-WU-011 / WU-012 / WU-019; WU-029 and WU-030 now meet their frozen predecessor conditions.
+WU-030 is in implementation and ordinary review correction.
+WU-013 / WU-014 / WU-015 / WU-017 / WU-018 now meet their frozen predecessor conditions.
 
 WU-011:
-IN IMPLEMENTATION / CANDIDATE REVIEW PENDING / NOT INTEGRATED
+INTEGRATED / COMPLETED
+Reviewed candidate and supplement: 3080d338d5379e939de0a0281462b977acff15f0 / 5b202bc9fda4d4e3ba6aba40acfed0dc2585b648.
+Independent quote-fact, yield-basis and market-median cohort review: PASS; 35 focused tests PASS.
+Sealed WU-011 full backend: 1180 PASSED; final combined backend: 1294 PASSED.
+Integration merge: 0e20c1a6e8a336e7ddd1d3e3132489b5e5133531.
+Evidence: docs/work-units/WU-011-implementation.md and docs/work-units/WU-011-012-019-integration.md.
 
 WU-012:
-REVIEWED CANDIDATE / FINAL FULL REGRESSION PENDING / NOT INTEGRATED
-Candidate: fb53de3d29ae77a0bae7537fa3d371aee6a9a745
+INTEGRATED / COMPLETED
+Reviewed final supplement: 3e4b0fb23be526bb3142def0390a408b7a6d53c8.
 The isolated integrity review triggered the user's section 6.4 stop. Original candidate ae31aca was not integrated and no real business data was touched.
 The user explicitly authorized five minimal fixes and isolated revalidation: canonical payload, exact UUID pin matching, invalid window refusal, related raw body integrity protection, and protection coverage default incomplete.
 Independent review: PASS; 73 market tests plus strict schema increment PASS. Existing-state migration preserves records/body/pins and triggers while restoring fail-closed coverage.
-Final full is pending. Production cleanup remains disabled; SOURCE-00 remains FIXTURE_ONLY / NOT_BUSINESS_SOURCE / NOT_VALIDATED.
+Original fb53de3 full remains 1209 PASSED / 1 FAILED evidence: the WU-002 legacy fixture had not excluded the later market app. The reviewed fixture-only supplement preserves all upgrade assertions and changes no production code.
+Final sealed combined backend: 1294 PASSED, including the corrected legacy upgrade and all market tests; independent final source/log binding PASS.
+Integration merge: 0e20c1a6e8a336e7ddd1d3e3132489b5e5133531.
+Production cleanup remains disabled; SOURCE-00 remains FIXTURE_ONLY / NOT_BUSINESS_SOURCE / NOT_VALIDATED.
 
 WU-019:
-IN REVIEW CORRECTION / FINAL FULL NOT RUN / NOT INTEGRATED
+INTEGRATED / COMPLETED
 Original candidates and failed/stopped validation evidence are preserved.
-Version-invalid pending checkpoint handling has two failed correction reviews; a third minimal correction is in progress. If that correction fails, stop the affected scope under the user's standing authorization; no fourth correction is authorized by default.
+Version-invalid pending checkpoint handling had two failed correction reviews; the third correction 1881f0e1edf7521f61a820407eff561f4d71b995 passed independent boundary review and sealed full backend (1178 PASSED). No third failed correction occurred.
+Final reviewed legacy-fixture/audit supplement: 57b593bc7069266486f8da1b9edbe6ea619900ec; production code unchanged.
+Final sealed combined backend: 1294 PASSED. Integration merge: 0e20c1a6e8a336e7ddd1d3e3132489b5e5133531.
+Scheduler primitives do not register business collection or production retention jobs.
 
-WU-029 / WU-030:
+WU-029:
+INTEGRATED / COMPLETED
+Reviewed final supplement: dc5a3d1444263ea2c8907c52117d5e5bbd54ccff; original dcd3736 and first supplement f884d14 remain preserved review history.
+Independent final review PASS: scalar/date bounds, complete preview summary, full captured-request semantics, expiry and uncertain same-key save recovery are closed; legal list normalization remains accepted.
+Author 66 unit tests / build / 7 browser tests PASS; main integration 66 unit tests / build / 7 browser tests PASS, including real isolated SQLite lost-response recovery.
+Integration merge: b55778009e4b52be0cbae9e6f8c4b919df79e354. Backend tracked tree remains identical to the sealed 1294-test combination.
+Reviewed minimal idempotency-key client option and fixed loopback API proxy are handed off to WU-030.
+Evidence: docs/work-units/WU029/implementation.md and docs/work-units/WU029/review-repair.md.
+
+WU-030:
+IN IMPLEMENTATION / REVIEW CORRECTION / NOT INTEGRATED
+WU-030 has isolated unit/type/build and real synthetic SQLite response-admission evidence; no complete business page or acceptance Gate is claimed.
+The shared-client increment is now reviewed and integrated; business-date, required high-impact and expired-unknown-intent pre-review repairs precede its final browser validation.
+
+WU-013 / WU-014 / WU-015 / WU-017 / WU-018:
 ELIGIBLE UNDER STANDING AUTHORIZATION / NOT STARTED
+The user supplied six actual fund codes/classes for imminent SOURCE-01 verification. No holdings, quantities, balances or financial credentials were created from that list.
 
 Other WU-013 through WU-044, except those explicitly listed above:
 PLANNED / BLOCKED BY PREDECESSORS / NOT STARTED
@@ -83,7 +112,7 @@ Cleanup cadence: WEEKLY / CONFIGURABLE. Protection overrides age; unknown owners
 This resolves configuration defaults only; retention implementation and acceptance remain pending.
 
 Retention/GC implementation:
-FOUNDATION IN REVIEWED WU-012 CANDIDATE / NOT INTEGRATED TO MAIN / PRODUCTION CLEANUP DISABLED
+FOUNDATION INTEGRATED / PRODUCTION CLEANUP DISABLED
 
 Market collectors:
 NOT IMPLEMENTED
@@ -95,5 +124,5 @@ Server deployment:
 NOT AUTHORIZED
 
 Next action:
-Complete WU-011 review, WU-012 final isolated regression and WU-019 correction review; integrate only verified candidates, then continue eligible frozen DAG work under the standing authorization.
+Continue WU-030 ordinary repairs/validation and eligible WU-013/014/015/017/018 under the frozen DAG. Actual source checkpoints require their own official evidence and validation protection; fixture success is not live-source acceptance.
 Do not interpret standing execution authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
