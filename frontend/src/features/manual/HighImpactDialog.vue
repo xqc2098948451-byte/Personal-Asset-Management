@@ -1,0 +1,20 @@
+<script setup lang="ts">
+import { ElDialog } from 'element-plus'
+import ChangePreview from './ChangePreview.vue'
+import type { ConfirmationPreview } from './types'
+defineProps<{ modelValue: boolean; preview: ConfirmationPreview; labels?: Record<string, string> }>()
+const emit = defineEmits<{ confirm: []; cancel: [] }>()
+const reasons: Record<string, string> = { ARCHIVE: '归档当前持仓并保留历史', UNITS_ZERO: '已持有份额归零',
+  FACE_AMOUNT_ZERO: '债券面额归零', TOTAL_COST_CHANGE_REVIEW_REQUIRED: '总成本修改', CASH_AMOUNT_CHANGE_REVIEW_REQUIRED: '现金金额修改' }
+</script>
+
+<template>
+  <ElDialog :model-value="modelValue" title="高影响修改：请再次确认" width="min(740px, 96vw)"
+    :close-on-click-modal="false" @close="emit('cancel')" class="manual-high-impact">
+    <p>请单独核对下列修改及原值、新值。此操作只确认账户事实，不代表已执行买卖或资金划转。</p>
+    <ul><li v-for="(item, index) in preview.high_impact" :key="index">{{ reasons[item.reason] ?? '服务端要求对该修改再次确认' }}</li></ul>
+    <ChangePreview :preview="preview" :labels="labels" />
+    <template #footer><button type="button" @click="emit('cancel')">返回核对</button>
+      <button type="button" class="manual-primary" @click="emit('confirm')">我已核对，确认此修改</button></template>
+  </ElDialog>
+</template>

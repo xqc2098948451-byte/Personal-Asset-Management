@@ -1,0 +1,372 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, draftMemory } from '../../api/client'
+import { ManualSession } from './state'
+import { fixturePreview } from './manual-fixtures'
+import type { ManualCandidate, ManualContext, ManualModule, ManualTransport } from './types'
+
+const holdingId = '11111111-1111-4111-8111-111111111111'
+const revision = '22222222-2222-4222-8222-222222222222'
+const confirmationId = '33333333-3333-4333-8333-333333333333'
+const previewId = '44444444-4444-4444-8444-444444444444'
+const money = (value: string) => ({ value, unit: 'CNY', scale: 2 })
+const units = (value: string) => ({ value, unit: 'fund_units', scale: 6 })
+const currentTime = Date.parse('2026-10-12T12:00:00Z')
+function context(module: ManualModule = 'equity', generation = 4): ManualContext {
+  const common = { schema_version: 1, module, period: '2026-10', previous_period: '2026-09', data_generation: generation,
+    last_confirmation: { id: confirmationId, module, period: '2026-09', as_of_date: '2026-09-30',
+      confirmed_at: '2026-10-01T08:00:00Z', preview_id: previewId, content_hash: 'b'.repeat(64), published_generation: 4 },
+    previous_period_facts: [], carry_forward_candidates: [{ holding_id: holdingId, confirmation_id: confirmationId,
+      include_dca_available: true, draft_only: true }], base_revisions: { [holdingId]: { holding_revision: revision, dca_revision: null } } }
+  const fact = { holding_id: holdingId, revision_id: revision, confirmation_id: confirmationId, module,
+    as_of_date: '2026-09-30', archived: false, fund_code: 'TEST030', bucket: module === 'equity' ? 'sp500' : null,
+    units: units('12.5'), total_cost: money('1234.56'), in_transit: { kind: 'NONE' }, conflict_status: 'CLEAR' }
+  if (module === 'cash') return { ...common, cash_positions: [{ position_id: holdingId, revision_id: revision,
+    confirmation_id: confirmationId, as_of_date: '2026-09-30', module, cash_kind: 'PENDING_ALLOCATION', amount: money('75.01'),
+    currency: 'CNY', intended_asset: { asset_class: 'equity', equity_bucket: 'sp500' } }],
+    base_revisions: { [holdingId]: { cash_revision: revision } },
+    carry_forward_candidates: [{ position_id: holdingId, confirmation_id: confirmationId, draft_only: true }] } as ManualContext
+  if (module === 'bond') return { ...common, holdings: [{ ...fact, bond_code: 'BOND030',
+    quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money('1250') } }], dca_plans: [] } as ManualContext
+  return { ...common, holdings: [fact], dca_plans: [] } as ManualContext
+}
+function fixture(module: ManualModule = 'equity', high = false) {
+  let latest = context(module)
+  const calls: Array<{ path: string; options: Record<string, unknown> }> = []
+  const request = vi.fn(async (path: string, options: Record<string, unknown> = {}): Promise<unknown> => {
+    calls.push({ path, options })
+    if (path.includes('/context/')) return { data: structuredClone(latest) }
+    if (path.endsWith('/preview/')) return { data: { ...(options.body as object), ...fixturePreview((options.body as { candidate: ManualCandidate }).candidate, latest), preview_id: previewId,
+      content_hash: 'a'.repeat(64), preview_binding: 'fixture.preview.binding', challenge: high ? 'fixture.challenge.binding' : null,
+      high_impact: high ? [{ holding_id: holdingId, reason: (options.body as { candidate: ManualCandidate }).candidate.changes[0]?.operation === 'ARCHIVE' ? 'ARCHIVE' : 'UNITS_ZERO' }] : [],
+      expires_at: currentTime / 1000 + 600 } }
+    return { data: { id: confirmationId, module, period: '2026-10', as_of_date: '2026-10-12',
+      preview_id: previewId, content_hash: 'a'.repeat(64), confirmed_at: '2026-10-12T12:00:00Z', published_generation: latest.data_generation + 1 } }
+  })
+  const session = new ManualSession({ request } as ManualTransport,
+    { module, period: '2026-10', asOf: '2026-10-12' }, { now: () => currentTime, key: () => 'confirmed-operation-030' })
+  return { session, request, calls, latest: (value: ManualContext) => { latest = value } }
+}
+beforeEach(() => draftMemory.clear())
+describe('shared manual confirmation protocol', () => {
+  it.each(['equity', 'gold', 'bond', 'cash'] as const)('loads %s dates and carry into a draft without creating confirmation', async module => {
+    const f = fixture(module)
+    await f.session.load()
+    f.session.carry(holdingId)
+    expect(f.session.state.context?.last_confirmation?.as_of_date).toBe('2026-09-30')
+    expect(f.session.state.draft.as_of).toBe('2026-10-12')
+    expect(f.session.state.draft.carry_forward).toHaveLength(1)
+    expect(f.session.state.draft.changes).toEqual([])
+    expect(f.calls.every(call => !call.path.endsWith('/commit/'))).toBe(true)
+    expect(f.session.state.saved).toBeNull()
+    expect(localStorage.length + sessionStorage.length).toBe(0)
+  })
+  it('requires preview then a separate high-impact action and sends opaque challenge, not a boolean', async () => {
+    const f = fixture('equity', true)
+    await f.session.load(); f.session.selectCurrent(holdingId)
+    await f.session.requestSave()
+    expect(f.calls.filter(call => call.path.endsWith('/commit/'))).toHaveLength(0)
+    await f.session.preparePreview()
+    await f.session.requestSave(); await f.session.requestSave()
+    expect(f.session.state.phase).toBe('high-impact')
+    expect(f.calls.filter(call => call.path.endsWith('/commit/'))).toHaveLength(0)
+    await f.session.confirmHighImpact()
+    const commit = f.calls.find(call => call.path.endsWith('/commit/'))!
+    expect(commit.options.idempotencyKey).toBe('confirmed-operation-030')
+    expect(commit.options.body).toMatchObject({ preview_id: previewId, content_hash: 'a'.repeat(64),
+      preview_binding: 'fixture.preview.binding', challenge: 'fixture.challenge.binding', base_generation: 4 })
+    expect(commit.options.body).not.toHaveProperty('confirmed')
+    expect(f.session.state.phase).toBe('saved')
+  })
+  it('invalidates a preview when facts change and refuses expired second confirmation', async () => {
+    const f = fixture('gold', true)
+    await f.session.load(); f.session.selectCurrent(holdingId); await f.session.preparePreview()
+    f.session.edit(draft => { draft.as_of = '2026-10-11' })
+    expect(f.session.state.preview).toBeNull()
+    await f.session.confirmHighImpact()
+    expect(f.calls.filter(call => call.path.endsWith('/commit/'))).toHaveLength(0)
+    await f.session.preparePreview()
+    f.session.state.preview!.expires_at = currentTime / 1000 - 1
+    await f.session.requestSave(); await f.session.confirmHighImpact()
+    expect(f.session.state.preview).toBeNull()
+    expect(f.session.state.phase).not.toBe('saved')
+    expect(f.calls.filter(call => call.path.endsWith('/commit/'))).toHaveLength(0)
+  })
+  it('preserves the exact memory draft on 409 and only rebases after an explicit decision', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.selectCurrent(holdingId)
+    f.session.edit(draft => { (draft.changes[0] as { total_cost: { value: string } }).total_cost.value = '1299.99' })
+    await f.session.preparePreview()
+    const original = structuredClone(JSON.parse(JSON.stringify(f.session.state.draft)))
+    const fresh = context('equity', 6)
+    fresh.base_revisions[holdingId] = { holding_revision: '55555555-5555-4555-8555-555555555555', dca_revision: null }
+    fresh.holdings![0]!.revision_id = '55555555-5555-4555-8555-555555555555'
+    f.latest(fresh)
+    f.request.mockImplementationOnce(async () => { throw new ApiError(409, 'STALE_REVISION') })
+    await f.session.requestSave()
+    expect(f.session.state.phase).toBe('conflict')
+    expect(f.session.state.draft).toEqual(original)
+    expect(f.session.state.latestContext?.data_generation).toBe(6)
+    expect(f.session.state.context?.data_generation).toBe(4)
+    expect(f.session.state.saved).toBeNull()
+    f.session.useLatestBaseline()
+    await f.session.preparePreview()
+    const newest = f.calls.filter(call => call.path.endsWith('/preview/')).at(-1)!
+    expect(newest.options.body).toMatchObject({ base_generation: 6, base_revisions: fresh.base_revisions })
+    expect(f.session.state.draft).toEqual(original)
+  })
+  it('keeps the original conflict baseline across drawer close/reopen until explicit rebase', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.selectCurrent(holdingId); await f.session.preparePreview()
+    const fresh = context('equity', 6)
+    fresh.base_revisions[holdingId] = { holding_revision: confirmationId, dca_revision: null }
+    fresh.holdings![0]!.revision_id = confirmationId
+    f.latest(fresh)
+    f.request.mockImplementationOnce(async () => { throw new ApiError(409, 'STALE_REVISION') })
+    await f.session.requestSave()
+    const reopened = new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'equity', period: '2026-10', asOf: '2026-10-12' },
+      { now: () => currentTime, key: () => 'reopened-confirmed-operation-030' })
+    await reopened.load()
+    expect(reopened.state.context?.data_generation).toBe(4)
+    expect(reopened.state.latestContext?.data_generation).toBe(6)
+    expect(reopened.state.phase).toBe('conflict')
+    expect(reopened.state.draft).toEqual(f.session.state.draft)
+    await reopened.preparePreview()
+    expect(reopened.state.preview).toBeNull()
+    reopened.useLatestBaseline(); await reopened.preparePreview()
+    expect(reopened.state.preview?.base_generation).toBe(6)
+  })
+  it('queries an uncertain offline save before retrying the exact body with the same key', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.carry(holdingId); await f.session.preparePreview()
+    f.request.mockImplementationOnce(async () => { throw new TypeError('Network offline; do not disclose details') })
+    await f.session.requestSave()
+    expect(f.session.state.phase).toBe('uncertain')
+    expect(f.session.state.saved).toBeNull()
+    await f.session.retrySave()
+    const writes = f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))
+    expect(writes).toHaveLength(2)
+    expect(writes[0]![1]).toEqual(writes[1]![1])
+    expect(f.request.mock.calls.at(-2)![0]).toContain('/context/')
+    expect(f.session.state.phase).toBe('saved')
+    expect(f.session.state.message).not.toContain('Network offline')
+  })
+  it('resolves an accepted save with a lost response by a read and does not write it again', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.carry(holdingId); await f.session.preparePreview()
+    f.request.mockImplementationOnce(async () => { throw new TypeError('lost response') })
+    await f.session.requestSave()
+    const latest = context('equity', 5)
+    latest.last_confirmation = { ...latest.last_confirmation!, preview_id: previewId, content_hash: 'a'.repeat(64), period: '2026-10', as_of_date: '2026-10-12', published_generation: 5 }
+    f.latest(latest)
+    await f.session.retrySave()
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(1)
+    expect(f.session.state.phase).toBe('saved')
+  })
+  it('keeps exact bond units and Pending purpose separate, and only funds accept DCA', async () => {
+    const bond = fixture('bond'); await bond.session.load(); bond.session.selectCurrent(holdingId)
+    expect(bond.session.state.draft.changes[0]).toMatchObject({ quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money('1250') } })
+    expect(() => bond.session.selectDca(holdingId)).toThrow()
+    const cash = fixture('cash'); await cash.session.load(); cash.session.selectCurrent(holdingId)
+    expect(cash.session.state.draft.changes[0]).toMatchObject({ amount: money('75.01'),
+      intended_asset: { asset_class: 'equity', equity_bucket: 'sp500' } })
+    expect(cash.session.state.draft.dca_changes).toEqual([])
+    expect(() => cash.session.selectDca(holdingId)).toThrow()
+  })
+  it('binds archive endpoints and still requires a separate challenge, without deleting history', async () => {
+    const f = fixture('gold', true)
+    const session = new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'gold', period: '2026-10', asOf: '2026-10-12', archiveHoldingId: holdingId },
+      { now: () => currentTime, key: () => 'archive-operation-030' })
+    await session.load(); await session.preparePreview(); await session.requestSave()
+    expect(session.state.draft.changes).toEqual([{ operation: 'ARCHIVE', holding_id: holdingId }])
+    expect(f.calls.filter(call => call.path.endsWith('/commit/'))).toHaveLength(0)
+    await session.confirmHighImpact()
+    expect(f.calls.at(-1)!.path).toBe(`/api/v1/holdings/${holdingId}/archive/commit/`)
+    expect(f.calls.every(call => call.options.method !== 'DELETE')).toBe(true)
+  })
+  it('rejects cross-module preview responses and never reports failed saves as success', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.carry(holdingId)
+    f.request.mockImplementationOnce(async () => ({ data: { candidate: { module: 'cash' } } }))
+    await f.session.preparePreview(); await f.session.requestSave()
+    expect(f.session.state.preview).toBeNull()
+    expect(f.session.state.saved).toBeNull()
+    expect(f.calls.filter(call => call.path.endsWith('/commit/'))).toHaveLength(0)
+  })
+  it('does not report a matching preview hash as accepted without complete confirmation metadata', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.carry(holdingId); await f.session.preparePreview()
+    f.request.mockImplementationOnce(async () => ({ data: { module: 'equity', preview_id: previewId, content_hash: 'a'.repeat(64) } }))
+    await f.session.requestSave()
+    expect(f.session.state.saved).toBeNull()
+    expect(f.session.state.phase).toBe('uncertain')
+  })
+  it.each(['schema', 'bases', 'summary'] as const)('rejects an unsupported or mismatched preview %s before any write', async bad => {
+    const f = fixture()
+    await f.session.load(); f.session.carry(holdingId)
+    const originalRequest = f.request.getMockImplementation()!
+    f.request.mockImplementationOnce(async (path, options) => {
+      const result = await originalRequest(path, options) as { data: Record<string, unknown> }
+      if (bad === 'schema') (result.data.candidate as { schema_version: number }).schema_version = 2
+      if (bad === 'bases') result.data.base_revisions = {}
+      if (bad === 'summary') result.data.change_summary = { holdings: 'invalid-summary' }
+      return result
+    })
+    await f.session.preparePreview(); await f.session.requestSave()
+    expect(f.session.state.preview).toBeNull()
+    expect(f.session.state.saved).toBeNull()
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(0)
+  })
+  it.each(['missing-fields', 'missing-entry', 'changed-intent', 'unknown-intent'] as const)('admits only the complete typed summary of this draft: %s', async bad => {
+    const f = fixture(bad === 'unknown-intent' ? 'cash' : 'equity')
+    await f.session.load(); f.session.selectCurrent(holdingId)
+    const originalRequest = f.request.getMockImplementation()!
+    f.request.mockImplementationOnce(async (path, options) => {
+      const result = await originalRequest(path, options) as { data: Record<string, unknown> }
+      if (bad === 'missing-fields') result.data.change_summary = { holdings: [{ holding_id: holdingId, operation: 'REVISE',
+        old: { units: units('12.5') }, new: { units: units('12.5') } }], dca_plans: [] }
+      if (bad === 'missing-entry') result.data.change_summary = { holdings: [], dca_plans: [] }
+      if (bad === 'changed-intent') ((result.data.candidate as ManualCandidate).changes[0] as { units: { value: string } }).units.value = '999'
+      if (bad === 'unknown-intent') ((result.data.candidate as ManualCandidate).changes[0] as unknown as { intended_asset: { asset_class: string } }).intended_asset.asset_class = 'crypto'
+      return result
+    })
+    await f.session.preparePreview(); await f.session.requestSave()
+    expect(f.session.state.preview).toBeNull()
+    expect(f.session.state.saved).toBeNull()
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(0)
+  })
+  it('preserves int64-bound exact text above JavaScript safe integer precision', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.selectCurrent(holdingId)
+    f.session.edit(draft => {
+      const change = draft.changes[0] as { units: { value: string }; total_cost: { value: string } }
+      change.units.value = '9223372036854.775807'; change.total_cost.value = '92233720368547758.07'
+    })
+    await f.session.preparePreview(); await f.session.requestSave()
+    const body = f.calls.find(call => call.path.endsWith('/commit/'))!.options.body as { candidate: ManualCandidate }
+    expect(body.candidate.changes[0]).toMatchObject({ units: units('9223372036854.775807'), total_cost: money('92233720368547758.07') })
+    expect(f.session.state.phase).toBe('saved')
+  })
+  it('accepts server decimal spelling normalization while preserving the selected economic intent', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.selectCurrent(holdingId)
+    f.session.edit(draft => { (draft.changes[0] as { units: { value: string } }).units.value = '+001.2500e1' })
+    const originalRequest = f.request.getMockImplementation()!
+    f.request.mockImplementationOnce(async (path, options) => {
+      const response = await originalRequest(path, options) as { data: { candidate: ManualCandidate; change_summary: { holdings: Array<{ new: { units: { value: string } } }> } } }
+      ;(response.data.candidate.changes[0] as { units: { value: string } }).units.value = '12.5'
+      response.data.change_summary.holdings[0]!.new.units.value = '12.5'
+      return response
+    })
+    await f.session.preparePreview()
+    expect(f.session.state.preview?.candidate.changes[0]).toMatchObject({ units: units('12.5') })
+  })
+  it('admits legitimate JSON property order changes without changing the confirmed intent', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.selectCurrent(holdingId)
+    const originalRequest = f.request.getMockImplementation()!
+    function reorder(value: unknown): unknown {
+      if (Array.isArray(value)) return value.map(reorder)
+      if (!value || typeof value !== 'object') return value
+      return Object.fromEntries(Object.entries(value).reverse().map(([key, item]) => [key, reorder(item)]))
+    }
+    f.request.mockImplementationOnce(async (path, options) => reorder(await originalRequest(path, options)))
+    await f.session.preparePreview()
+    expect(f.session.state.preview).not.toBeNull()
+    await f.session.requestSave()
+    expect(f.session.state.phase).toBe('saved')
+  })
+  it('restores an uncertain operation in memory and queries its original key/hash before any further write', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.carry(holdingId); await f.session.preparePreview()
+    f.request.mockImplementationOnce(async () => { throw new TypeError('lost response') })
+    await f.session.requestSave()
+    const reopened = new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'equity', period: '2026-10', asOf: '2026-10-12' }, { now: () => currentTime, key: () => 'must-not-use-a-new-key' })
+    const latest = context('equity', 5)
+    latest.last_confirmation = { ...latest.last_confirmation!, preview_id: previewId, content_hash: 'a'.repeat(64),
+      period: '2026-10', as_of_date: '2026-10-12', published_generation: 5 }
+    f.latest(latest)
+    await reopened.load(); await reopened.retrySave()
+    expect(reopened.state.phase).toBe('saved')
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(1)
+  })
+  it.each(['unit', 'intent'] as const)('does not present unsupported context %s as editable known facts', async bad => {
+    const f = fixture(bad === 'intent' ? 'cash' : 'equity'), malformed = context(bad === 'intent' ? 'cash' : 'equity')
+    if (bad === 'unit') (malformed.holdings![0]!.units as { unit: string }).unit = 'shares'
+    else (malformed.cash_positions![0]!.intended_asset as { asset_class: string }).asset_class = 'crypto'
+    f.latest(malformed)
+    await f.session.load(); await f.session.preparePreview()
+    expect(f.session.state.context).toBeNull()
+    expect(f.session.state.saved).toBeNull()
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/preview/'))).toHaveLength(0)
+  })
+  it('retries a failed 409 comparison read without silently rebasing even when only the preview expired', async () => {
+    const f = fixture()
+    await f.session.load(); f.session.carry(holdingId); await f.session.preparePreview()
+    f.request.mockImplementationOnce(async () => { throw new ApiError(409, 'PREVIEW_EXPIRED') })
+    f.request.mockImplementationOnce(async () => { throw new TypeError('offline comparison') })
+    await f.session.requestSave()
+    expect(f.session.state.phase).toBe('conflict'); expect(f.session.state.latestContext).toBeNull()
+    const draft = JSON.parse(JSON.stringify(f.session.state.draft))
+    await f.session.load()
+    expect(f.session.state.latestContext?.data_generation).toBe(4)
+    expect(f.session.state.draft).toEqual(draft)
+    await f.session.preparePreview(); expect(f.session.state.preview).toBeNull()
+    f.session.useLatestBaseline(); await f.session.preparePreview()
+    expect(f.session.state.preview).not.toBeNull()
+  })
+  it.each(['2026-02-30T12:00:00Z', '2026-10-12T12:00:00+08:00', '2026-10-12T24:00:00Z', '0000-01-01T12:00:00Z'])('rejects an impossible or non-UTC last confirmation time: %s', async confirmedAt => {
+    const f = fixture(), malformed = context()
+    malformed.last_confirmation!.confirmed_at = confirmedAt
+    f.latest(malformed); await f.session.load()
+    expect(f.session.state.context).toBeNull()
+    expect(f.session.state.saved).toBeNull()
+  })
+  it.each(['2026-02-30T12:00:00Z', '2026-10-12T12:00:00+08:00', '2026-10-12T24:00:00Z', '0000-01-01T12:00:00Z'])('does not report a commit accepted with an impossible or non-UTC timestamp: %s', async confirmedAt => {
+    const f = fixture(); await f.session.load(); f.session.carry(holdingId); await f.session.preparePreview()
+    const originalRequest = f.request.getMockImplementation()!
+    f.request.mockImplementationOnce(async (path, options) => {
+      const response = await originalRequest(path, options) as { data: { confirmed_at: string } }
+      response.data.confirmed_at = confirmedAt; return response
+    })
+    await f.session.requestSave()
+    expect(f.session.state.saved).toBeNull(); expect(f.session.state.phase).toBe('uncertain')
+  })
+  it.each(['2026-10-12T12:00:00Z', '2026-10-12T12:00:00.123456Z', '2024-02-29T12:00:00.000001Z'])('preserves a real UTC microsecond timestamp without converting the source: %s', async confirmedAt => {
+    const f = fixture(), latest = context()
+    latest.last_confirmation!.confirmed_at = confirmedAt
+    f.latest(latest); await f.session.load()
+    expect(f.session.state.context?.last_confirmation?.confirmed_at).toBe(confirmedAt)
+    f.session.carry(holdingId); await f.session.preparePreview()
+    const originalRequest = f.request.getMockImplementation()!
+    f.request.mockImplementationOnce(async (path, options) => {
+      const response = await originalRequest(path, options) as { data: { confirmed_at: string } }
+      response.data.confirmed_at = confirmedAt; return response
+    })
+    await f.session.requestSave()
+    expect(f.session.state.phase).toBe('saved'); expect(f.session.state.saved?.confirmed_at).toBe(confirmedAt)
+  })
+  it.each([Number.MAX_SAFE_INTEGER, 253402300800, 0, -1, 1.5])('refuses non-renderable or non-positive preview expiry: %s', async expiresAt => {
+    const f = fixture(); await f.session.load(); f.session.carry(holdingId)
+    const originalRequest = f.request.getMockImplementation()!
+    f.request.mockImplementationOnce(async (path, options) => {
+      const response = await originalRequest(path, options) as { data: { expires_at: number } }
+      response.data.expires_at = expiresAt; return response
+    })
+    await f.session.preparePreview(); await f.session.requestSave()
+    expect(f.session.state.preview).toBeNull(); expect(f.session.state.saved).toBeNull()
+    expect(f.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(0)
+  })
+  it('admits the last second of the existing four-digit UTC year range', async () => {
+    const f = fixture(); await f.session.load(); f.session.carry(holdingId)
+    const originalRequest = f.request.getMockImplementation()!
+    f.request.mockImplementationOnce(async (path, options) => {
+      const response = await originalRequest(path, options) as { data: { expires_at: number } }
+      response.data.expires_at = 253402300799; return response
+    })
+    await f.session.preparePreview()
+    expect(f.session.state.preview?.expires_at).toBe(253402300799)
+  })
+})

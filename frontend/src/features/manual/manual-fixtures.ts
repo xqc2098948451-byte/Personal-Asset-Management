@@ -1,0 +1,35 @@
+/** Synthetic wire fixture only; real API/SQLite evidence lives in Playwright. */
+import type { ChangeSummary, ManualCandidate, ManualContext } from './types'
+const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value, (key, text) => key === 'value' && typeof text === 'string'
+  ? text.replace(/^0+(?=\d)/, '').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') : text)) as T
+export function fixturePreview(candidate: ManualCandidate, context: ManualContext) {
+  const c = copy(candidate), rows = context.cash_positions ?? context.holdings ?? []
+  const fields = c.module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'module'] : c.module === 'bond'
+    ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
+  const pick = (value: Record<string, unknown>) => Object.fromEntries(fields.map(key => [key, value[key]]))
+  const idKey = c.module === 'cash' ? 'position_id' : 'holding_id'
+  const holdings: ChangeSummary[string] = c.changes.map(change => {
+    const id = (change as unknown as Record<string, string>)[idKey], previous = rows.find(row => row[idKey] === id)
+    const next = change.operation === 'ARCHIVE' ? { ...previous, archived: true } : { ...previous, ...change,
+      module: c.module, archived: false, conflict_status: 'CLEAR' }
+    return { ...(idKey === 'position_id' ? { position_id: id } : { holding_id: id }), operation: change.operation, old: previous ? pick(previous) : null, new: pick(next) }
+  })
+  for (const carried of c.carry_forward) {
+    const id = (carried as unknown as Record<string, string>)[idKey], previous = rows.find(row => row[idKey] === id)!
+    holdings.push({ ...(idKey === 'position_id' ? { position_id: id } : { holding_id: id }), operation: 'REVISE', old: pick(previous), new: pick(previous), carry_forward: true })
+  }
+  const plan = (value: Record<string, unknown>) => Object.fromEntries(['amount', 'frequency', 'active', 'effective_date'].map(key => [key, value[key]]))
+  const plans: ChangeSummary[string] = c.dca_changes.map(change => ({ holding_id: change.holding_id, operation: change.operation,
+    old: context.dca_plans?.find(row => row.holding_id === change.holding_id) ? plan(context.dca_plans.find(row => row.holding_id === change.holding_id)!) : null,
+    new: plan(change) }))
+  for (const carried of c.carry_forward) if ('include_dca' in carried && carried.include_dca) {
+    const old = plan(context.dca_plans!.find(row => row.holding_id === carried.holding_id)!)
+    plans.push({ holding_id: carried.holding_id, operation: 'REVISE', old, new: old, carry_forward: true })
+  }
+  for (const change of c.changes) if (change.operation === 'ARCHIVE') {
+    const old = context.dca_plans?.find(row => row.holding_id === change.holding_id)
+    if (old) plans.push({ holding_id: change.holding_id, operation: 'REVISE', old: plan(old), new: { ...plan(old), active: false } })
+  }
+  const summary: ChangeSummary = c.module === 'cash' ? { cash_positions: holdings } : { holdings, dca_plans: plans }
+  return copy({ candidate: c, change_summary: summary })
+}

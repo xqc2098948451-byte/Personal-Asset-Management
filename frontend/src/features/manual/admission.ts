@@ -1,0 +1,216 @@
+import { ApiError } from '../../api/client'
+import { isUtcText } from './protocol-time'
+import { facts, identity } from './types'
+import type { ConfirmationPreview, ManualCandidate, ManualContext, ManualModule } from './types'
+
+type Row = Record<string, unknown>
+const buckets = ['sp500', 'nasdaq100', 'china_low_vol_dividend']
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+function check(condition: unknown): asserts condition { if (!condition) throw new ApiError(0, 'INVALID_RESPONSE') }
+function row(value: unknown): Row { check(value && typeof value === 'object' && !Array.isArray(value)); return value as Row }
+function keys(value: Row, expected: string[]) { check(Object.keys(value).length === expected.length && expected.every(key => Object.hasOwn(value, key))) }
+function date(value: unknown) {
+  check(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value)
+}
+
+/** Decimal spelling only: no floating-point account amounts or financial calculations. */
+function decimalText(value: unknown): string {
+  check(typeof value === 'string' && value.length <= 256)
+  const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(value)
+  check(match && (match[2] || match[3]))
+  const whole = match[2]!, fraction = match[3] ?? '', digits = whole + fraction
+  if (!/[1-9]/.test(digits)) return '0'
+  check(match[1] !== '-')
+  const exponent = Number(match[4] ?? '0') // A bounded exponent is metadata, never an account amount.
+  check(Number.isSafeInteger(exponent) && Math.abs(exponent) <= 256)
+  const place = whole.length + exponent
+  const integer = (place <= 0 ? '0' : digits.slice(0, place).padEnd(place, '0')).replace(/^0+(?=\d)/, '')
+  const tail = (place < 0 ? '0'.repeat(-place) + digits : digits.slice(place)).replace(/0+$/, '')
+  return tail ? `${integer}.${tail}` : integer
+}
+function exact(value: unknown, unit: string, scale: number) {
+  const v = row(value); keys(v, ['value', 'unit', 'scale'])
+  check(v.unit === unit && v.scale === scale && typeof v.value === 'string')
+  const canonical = decimalText(v.value)
+  check(canonical === v.value)
+  const [whole, fraction = ''] = canonical.split('.')
+  check(fraction.length <= scale && whole!.length + scale <= 25)
+  check(BigInt(whole! + fraction.padEnd(scale, '0')) <= 9223372036854775807n)
+}
+function intended(value: unknown) {
+  if (value === null) return
+  const v = row(value); keys(v, ['asset_class', 'equity_bucket'])
+  check(['equity', 'bond', 'gold'].includes(String(v.asset_class)))
+  check(v.asset_class === 'equity' ? buckets.includes(String(v.equity_bucket)) : v.equity_bucket === null)
+}
+function transit(value: unknown) {
+  const v = row(value)
+  if (v.kind === 'NONE') { keys(v, ['kind']); return }
+  keys(v, ['kind', 'value', 'included_in_total_cost', 'included_in_cash', 'attribution'])
+  check(['AMOUNT', 'UNITS'].includes(String(v.kind)))
+  exact(v.value, v.kind === 'AMOUNT' ? 'CNY' : 'fund_units', v.kind === 'AMOUNT' ? 2 : 6)
+  check([v.included_in_total_cost, v.included_in_cash].every(flag => ['YES', 'NO', 'UNKNOWN'].includes(String(flag))))
+  check(['HOLDING', 'CASH', 'UNKNOWN', 'CONFLICT'].includes(String(v.attribution)))
+}
+function quantity(value: unknown) {
+  const v = row(value)
+  check(['DIRECT_FACE_AMOUNT', 'UNITS_CONVERSION'].includes(String(v.basis)))
+  keys(v, v.basis === 'DIRECT_FACE_AMOUNT' ? ['basis', 'face_amount'] : ['basis', 'face_amount', 'original_units', 'face_value_per_unit', 'unit_source'])
+  exact(v.face_amount, 'CNY', 2)
+  if (v.basis === 'UNITS_CONVERSION') {
+    exact(v.original_units, 'bond_units', 6); exact(v.face_value_per_unit, 'CNY', 2)
+    const source = row(v.unit_source); keys(source, ['kind']); check(source.kind === 'USER_MANUAL')
+  }
+}
+function economic(v: Row, module: ManualModule) {
+  if (module === 'cash') { exact(v.amount, 'CNY', 2); check(v.currency === 'CNY'); intended(v.intended_asset) }
+  else { exact(v.total_cost, 'CNY', 2); if (module === 'bond') quantity(v.quantity); else { exact(v.units, 'fund_units', 6); transit(v.in_transit) } }
+}
+function plan(v: Row) {
+  exact(v.amount, 'CNY', 2); check(typeof v.active === 'boolean'); date(v.effective_date)
+  const f = row(v.frequency); keys(f, ['schema_version', 'kind'])
+  check(f.schema_version === 1 && ['DAILY', 'WEEKLY', 'MONTHLY'].includes(String(f.kind)))
+}
+function normalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(normalize)
+  if (!value || typeof value !== 'object') return value
+  const v = value as Row
+  if (Object.hasOwn(v, 'value') && Object.hasOwn(v, 'unit') && Object.hasOwn(v, 'scale')) return Object.fromEntries(Object.keys(v).sort().map(key => [key, key === 'value' ? decimalText(v.value) : v[key]]))
+  return Object.fromEntries(Object.keys(v).sort().map(key => [key, normalize(v[key])]))
+}
+function equal(a: unknown, b: unknown) { return JSON.stringify(normalize(a)) === JSON.stringify(normalize(b)) }
+function candidate(value: ManualCandidate) {
+  const v = row(value); keys(v, ['schema_version', 'module', 'period', 'as_of', 'changes', 'carry_forward', 'dca_changes'])
+  check(v.schema_version === 1 && ['equity', 'gold', 'bond', 'cash'].includes(value.module)); date(v.as_of)
+  check(/^\d{4}-(0[1-9]|1[0-2])$/.test(value.period))
+  check([value.changes, value.carry_forward, value.dca_changes].every(items => Array.isArray(items) && items.length <= 100))
+  const idField = value.module === 'cash' ? 'position_id' : 'holding_id'
+  for (const change of value.changes) {
+    const c = row(change); check(typeof c[idField] === 'string' && uuid.test(c[idField] as string))
+    check(['CREATE', 'REVISE', 'ARCHIVE'].includes(String(c.operation)))
+    if (c.operation === 'ARCHIVE') { check(value.module !== 'cash'); keys(c, ['operation', 'holding_id']); continue }
+    const fields = value.module === 'cash' ? ['amount', 'currency', 'intended_asset'] : value.module === 'bond' ? ['quantity', 'total_cost'] : ['units', 'total_cost', 'in_transit']
+    keys(c, ['operation', idField, ...fields, ...(c.operation === 'CREATE' ? value.module === 'cash' ? ['cash_kind'] : value.module === 'bond' ? ['bond_code'] : ['fund_code', 'bucket'] : [])])
+    economic(c, value.module)
+    if (c.operation === 'CREATE') {
+      if (value.module === 'cash') { check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION'].includes(String(c.cash_kind))); check(c.cash_kind === 'PENDING_ALLOCATION' || c.intended_asset === null) }
+      else {
+        check(typeof c[value.module === 'bond' ? 'bond_code' : 'fund_code'] === 'string' && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(String(c[value.module === 'bond' ? 'bond_code' : 'fund_code'])))
+        if (value.module !== 'bond') check(value.module === 'equity' ? buckets.includes(String(c.bucket)) : c.bucket === null)
+      }
+    }
+  }
+  for (const item of value.carry_forward) {
+    const c = row(item); keys(c, value.module === 'cash' ? ['position_id', 'confirmation_id'] : ['holding_id', 'confirmation_id', 'include_dca'])
+    check(uuid.test(String(c[idField])) && uuid.test(String(c.confirmation_id)))
+    if (value.module !== 'cash') check(typeof c.include_dca === 'boolean' && (value.module !== 'bond' || !c.include_dca))
+  }
+  check(['equity', 'gold'].includes(value.module) || !value.dca_changes.length)
+  for (const item of value.dca_changes) {
+    const c = row(item); keys(c, ['operation', 'holding_id', 'amount', 'frequency', 'active', 'effective_date'])
+    check(['CREATE', 'REVISE'].includes(String(c.operation)) && uuid.test(String(c.holding_id))); plan(c)
+  }
+}
+function intent(value: ManualCandidate) {
+  return { ...value, changes: [...value.changes].sort((a, b) => identity(a).localeCompare(identity(b))),
+    carry_forward: [...value.carry_forward].sort((a, b) => identity(a).localeCompare(identity(b))),
+    dca_changes: [...value.dca_changes].sort((a, b) => a.holding_id.localeCompare(b.holding_id)) }
+}
+function factFields(module: ManualModule) {
+  return module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'module'] : module === 'bond'
+    ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
+}
+function pick(v: Row, fields: string[]): Row { return Object.fromEntries(fields.map(key => [key, v[key]])) }
+function completeFact(v: Row, module: ManualModule) {
+  keys(v, factFields(module)); economic(v, module); check(v.module === module)
+  if (module === 'cash') {
+    check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION'].includes(String(v.cash_kind)))
+    check(v.cash_kind === 'PENDING_ALLOCATION' || v.intended_asset === null)
+  } else {
+    check(typeof v.archived === 'boolean' && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(String(v[module === 'bond' ? 'bond_code' : 'fund_code'])))
+    if (module !== 'bond') check(['CLEAR', 'CONFLICT'].includes(String(v.conflict_status)) && (module === 'equity' ? buckets.includes(String(v.bucket)) : v.bucket === null))
+  }
+}
+
+export function admitContext(context: ManualContext): void {
+  const module = context.module, idField = module === 'cash' ? 'position_id' : 'holding_id'
+  const current = facts(context), ids = new Set<string>()
+  for (const fact of [...current, ...context.previous_period_facts]) {
+    check(uuid.test(String(fact[idField])) && uuid.test(fact.revision_id) && uuid.test(fact.confirmation_id)); date(fact.as_of_date)
+    completeFact(pick(fact, factFields(module)), module)
+  }
+  for (const fact of current) { const id = String(fact[idField]); check(!ids.has(id)); ids.add(id) }
+  const plans = new Map(context.dca_plans?.map(item => [item.holding_id, item]))
+  check(['equity', 'gold'].includes(module) || !plans.size)
+  for (const [id, value] of plans) { check(ids.has(id) && uuid.test(String(value.revision_id))); plan(value) }
+  check(Object.keys(context.base_revisions).length === ids.size)
+  for (const fact of current) {
+    const id = String(fact[idField]), base = row(context.base_revisions[id])
+    keys(base, module === 'cash' ? ['cash_revision'] : ['holding_revision', 'dca_revision'])
+    check(base[module === 'cash' ? 'cash_revision' : 'holding_revision'] === fact.revision_id)
+    if (module !== 'cash') check(base.dca_revision === (plans.get(id)?.revision_id ?? null))
+  }
+  for (const carried of context.carry_forward_candidates) {
+    check(carried.draft_only === true && ids.has(String(carried[idField])) && uuid.test(carried.confirmation_id))
+    if (module !== 'cash') check(typeof carried.include_dca_available === 'boolean')
+  }
+  if (context.last_confirmation) {
+    const last = context.last_confirmation
+    check(uuid.test(last.id) && last.module === module && /^\d{4}-(0[1-9]|1[0-2])$/.test(last.period)); date(last.as_of_date)
+    check(isUtcText(last.confirmed_at) && uuid.test(last.preview_id) && /^[0-9a-f]{64}$/.test(last.content_hash))
+    check(Number.isSafeInteger(last.published_generation) && last.published_generation >= 0 && last.published_generation <= context.data_generation)
+  }
+}
+
+/** Admit the complete closed v1 summary for the selected intent and baseline. Server still validates every write. */
+export function admitPreview(preview: ConfirmationPreview, request: ManualCandidate, context: ManualContext): void {
+  const value = preview.candidate, module = value.module
+  candidate(value); check(equal(intent(value), intent(request)))
+  const summary = row(preview.change_summary), idField = module === 'cash' ? 'position_id' : 'holding_id'
+  keys(summary, module === 'cash' ? ['cash_positions'] : ['holdings', 'dca_plans'])
+  const current = new Map(facts(context).map(fact => [fact.holding_id ?? fact.position_id, fact]))
+  const expected = new Map<string, { operation: string; next: Row; old: Row | null; carry: boolean }>()
+  for (const c of value.changes) {
+    const id = identity(c), previous = current.get(id), old = c.operation === 'CREATE' ? null : previous
+    check(c.operation === 'CREATE' || old)
+    const next = c.operation === 'ARCHIVE' ? { ...old, archived: true } : { ...previous, ...c, module,
+      archived: false, conflict_status: previous?.conflict_status ?? 'CLEAR' }
+    check(!expected.has(id)); expected.set(id, { operation: c.operation, next, old: old ? pick(old, factFields(module)) : null, carry: false })
+  }
+  for (const carry of value.carry_forward) {
+    const id = identity(carry), old = current.get(id)
+    check(old && !expected.has(id) && old.confirmation_id === carry.confirmation_id)
+    expected.set(id, { operation: 'REVISE', next: old, old: pick(old, factFields(module)), carry: true })
+  }
+  const entries = summary[module === 'cash' ? 'cash_positions' : 'holdings']; check(Array.isArray(entries) && entries.length === expected.size)
+  const seen = new Set<string>()
+  for (const item of entries) {
+    const entry = row(item), id = String(entry[idField]), selected = expected.get(id)
+    check(selected && !seen.has(id) && entry.operation === selected.operation && !!entry.carry_forward === selected.carry); seen.add(id)
+    check(selected.old ? entry.old && equal(row(entry.old), selected.old) : entry.old === null)
+    if (entry.old) completeFact(row(entry.old), module)
+    const next = row(entry.new); completeFact(next, module)
+    const comparison = pick(selected.next, factFields(module))
+    if (module === 'equity' || module === 'gold') comparison.conflict_status = next.conflict_status // Server owns conflict classification.
+    check(equal(next, comparison))
+  }
+  if (module !== 'cash') {
+    const plans = new Map(context.dca_plans?.map(item => [item.holding_id, pick(item, ['amount', 'frequency', 'active', 'effective_date'])]))
+    const required = new Map<string, { operation: string; old: Row | null; next: Row; carry: boolean }>()
+    for (const p of value.dca_changes) { const old = plans.get(p.holding_id) ?? null; check((p.operation === 'CREATE') === !old && !required.has(p.holding_id)); required.set(p.holding_id, { operation: p.operation, old, next: pick(row(p), ['amount', 'frequency', 'active', 'effective_date']), carry: false }) }
+    for (const c of value.carry_forward) if ('include_dca' in c && c.include_dca) { const old = plans.get(c.holding_id); check(old && !required.has(c.holding_id)); required.set(c.holding_id, { operation: 'REVISE', old, next: old, carry: true }) }
+    for (const c of value.changes) if (c.operation === 'ARCHIVE') { const old = plans.get(c.holding_id); if (old) required.set(c.holding_id, { operation: 'REVISE', old, next: { ...old, active: false }, carry: false }) }
+    check(Array.isArray(summary.dca_plans) && summary.dca_plans.length === required.size)
+    const checked = new Set<string>()
+    for (const item of summary.dca_plans) {
+      const entry = row(item), id = String(entry.holding_id), expected = required.get(id)
+      check(expected && !checked.has(id) && entry.operation === expected.operation && !!entry.carry_forward === expected.carry); checked.add(id)
+      for (const v of [entry.old, entry.new]) if (v !== null) { keys(row(v), ['amount', 'frequency', 'active', 'effective_date']); plan(row(v)) }
+      check(equal(entry.old, expected.old) && equal(entry.new, expected.next))
+    }
+  }
+  for (const impact of preview.high_impact) {
+    const item = row(impact); keys(item, [idField, 'reason'])
+    check(expected.has(String(item[idField])) && ['ARCHIVE', 'UNITS_ZERO', 'FACE_AMOUNT_ZERO', 'TOTAL_COST_CHANGE_REVIEW_REQUIRED', 'CASH_AMOUNT_CHANGE_REVIEW_REQUIRED'].includes(String(item.reason)))
+  }
+}
