@@ -163,4 +163,6 @@ def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
         "market_evidenceparse", "market_bodyreference", "market_protectionowner",
         "market_retentionpin", "market_pinrelease", "market_activescope",
         "market_sourcevalidationrecord",
+        "jobs_jobdefinition", "jobs_jobrun", "jobs_jobattempt", "jobs_jobbatch",
+        "jobs_schedulerlease", "jobs_schedulerheartbeat", "jobs_maintenancerecord", "jobs_systemsetting",
     }
