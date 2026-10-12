@@ -1,12 +1,12 @@
 # User Decision Points
 
-Plan: `IMPLEMENTATION_PLAN_V1`
+Plan: `IMPLEMENTATION_PLAN_V2 candidate`
 
-Status: `FROZEN`
+Status: `CANDIDATE / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V1`
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
 
-本文件仅为规划；所有WU尚未开始、未获执行授权，所有兼容/source/deployment检查当前NOT RUN，服务器NOT AUTHORIZED。
+本文件属于 IMPLEMENTATION_PLAN_V2 candidate / CANDIDATE / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
 已确认PREF-001原生Python/Node与未来Linux、PREF-002单owner本地密码，无需重复询问。当前仅标记相关决策，不要求用户现在全部作答；普通框架/版本/文件组织由技术验证承担。
 
@@ -15,6 +15,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 | UDR-001 | USER_DECISION_REQUIRED | local-production-like HTTPS：当前用户/独立测试profile的受限CA信任，或已有可信TLS方案；不自动导入系统全局CA | WU-040即将开始TLS/local真实场景前；WU-001只binary/loopback HTTP烟雾无需先问trust | 仅loopback HTTP debug，不宣称HTTPS/Gate2安全场景PASS；拒绝trust时需review可验证替代 |
 | UDR-002 | USER_DECISION_REQUIRED | 独立备份介质/容量、密钥保管人与恢复操作、候选daily7/weekly4/monthly12、RPO≤24h/RTO≤4h；真实演练后才承诺 | WU-039即将实施介质/加密/restore前，不能等Gate5才发现无key | 可继续规划；不得采购/连接介质/云或承诺目标，不把同盘备份当独立抗磁盘故障 |
 | UDR-003 | USER_DECISION_REQUIRED | 未来Linux主机/provider、public/private入口、域名/网络/证书/费用和范围 | WU-044执行授权准备前，且Gate1–8已有效；不得因此提前访问server | 无server access/购买/DNS/服务部署；server NOT AUTHORIZED |
+| UDR-004 | USER_DECISION_REQUIRED / UNRESOLVED | 公开市场普通 observation horizon、raw evidence body horizon、旧 universe version policy、哪些类别需 explicit long-term replay pins；如有实质影响，确认高层 cleanup cadence 偏好。不预设任意天数 | WU-012 执行前必须解决；见下方定义 | 未决不授权 WU-012 启用 destructive retention；无效/未配置 policy 禁删 |
 | COND-001 | CONDITIONAL / NOT TRIGGERED | 仅关键公开数据确需付费时的费用、许可、外部依赖和范围 | 相关SOURCE checkpoint证实可靠匿名官方方案不足且提出可review方案后 | 不默默订阅、不绕认证/反爬；先GPT评估，产品能力BCR、技术源ACR/review |
 
 策略目标/tolerance/freshness/goals、实际基金/债券/现金资料是未来系统中的用户配置/人工事实；在相关WU即将执行或真实验收需要时提供，不现在收集，不将缺失值补成业务常量。没有额外账户权限或金融登录决策选项。
@@ -24,4 +25,15 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 - Gate8 USER_ACCEPTANCE_PASS：WU-043只准备RC、本地启动程序与checklist，用户本人实际使用后明确作出结论；未回复不是PASS，Codex/GPT/E2E不能代签。
 - Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION：Gate1–8有效之后用户独立批准具体release、host、入口、费用、deploy范围；它与UDR-003基础选择、Gate8使用验收都不同。没有Gate9不得创建WU-044执行授权。
 
-所有决策记录最小必要内容、时间与适用release/config；不能将旧决策自动扩大到新费用/主机/信任范围。本轮只规划，Next action仍Return IMPLEMENTATION_PLAN_V1 to GPT for independent review。
+所有决策记录最小必要内容、时间与适用release/config；不能将旧决策自动扩大到新费用/主机/信任范围。本轮只规划，Next action仍Return Implementation Plan V2 candidate to GPT for independent review；不发布manifest、不合并main、不开始WU-010。
+
+<a id="udr-004"></a>
+## UDR-004 — Public-market retention defaults
+
+Status: USER_DECISION_REQUIRED / UNRESOLVED。Authority: ARCHITECTURE_BASELINE_V2 / ACR-001 ACR-08。本 amendment 只登记决策，不要求用户现在回答，也不代签默认值。必须在 WU-012 execution 前记录明确决议，仍需独立 WU 执行授权。
+
+用户决定普通 B 类 market observations 的保留 horizon、raw evidence body 独立 horizon、旧 universe versions 保留策略、是否有类别需要 EXPLICIT_HISTORICAL_EVIDENCE 长期 replay pins（覆盖完整依赖），以及 materially relevant 时的高层 cleanup cadence。保护优先于期限；latest STALE fallback、current/in-flight/window/source-validation/conflict/必要 reference/backup lease 不因 horizon 超期而释放，不能承诺固定磁盘上限。C 类低频合同/identity 不盲套 quote TTL，A 类个人业务历史不属于市场 GC。
+
+exact batch size、SQLite lock/time budget、compaction threshold 等技术调优由实施按真实规模测量选择；只有实质改变用户保留承诺时才回到此决策。期限是 operational config/version，不是 StrategyVersion 或 freshness；本计划不填任意 day counts，不授权自动 VACUUM。
+
+未解决：WU-012 不得启用 destructive retention；未知/未配置/非法 policy 一律 deletion disabled 并显示维护原因，不能自造默认值。后续 scope 若需先做非破坏性基础合同，也须单独明确授权，不能由本候选推导。扩大 horizon/window 不会恢复已 GC 数据，启用前必须验证实际输入覆盖。

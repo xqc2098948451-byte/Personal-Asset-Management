@@ -1,12 +1,12 @@
 # Test Gate Policy
 
-Plan: `IMPLEMENTATION_PLAN_V1`
+Plan: `IMPLEMENTATION_PLAN_V2 candidate`
 
-Status: `FROZEN`
+Status: `CANDIDATE / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V1`
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
 
-本文件仅为规划；所有WU尚未开始、未获执行授权，所有兼容/source/deployment检查当前NOT RUN，服务器NOT AUTHORIZED。
+本文件属于 IMPLEMENTATION_PLAN_V2 candidate / CANDIDATE / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
 ## 每个WU的合并门槛
 
@@ -15,7 +15,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 | WU-A Relevant automated tests PASS | 本WU tests字段的正反例、确定性expected、实际commands/exit codes/report，及受影响已有回归；数据库用真实SQLite磁盘模式 | 返回本WU最小修复，不能删断言求绿 |
 | WU-B Frozen requirement regression PASS | 每个primary/supporting ID对应断言/检查；全局禁止能力、scope和历史/状态/单位约束；未受影响的已有测试报告仍须绑定版本 | 有产品/架构冲突STOP并Change Request |
 | WU-C Git diff scope PASS | base/commit/parent/changed files、预计路径及必要收益；无无关模块、依赖漂移或生成物 | 拆回所属WU，不一次堆积实现 |
-| WU-D Frozen baseline unchanged | 产品5文件及两个manifest、架构23文件、.gpt-codex和研究目录与明确前置commit逐blob/tree一致 | 普通WU不得修改；STOP |
+| WU-D Frozen baseline unchanged | 产品5文件及产品/架构/实施三个manifest、架构V2 24正文、DEVELOPMENT_STATUS、.gpt-codex和研究目录与明确前置commit逐blob/tree一致 | 普通WU不得修改；STOP |
 | WU-E Review & rollback readiness | E0、manual/security检查、独立commit、可审阅测试与回退；GPT独立review PASS | 未通过不merge、不推进依赖WU |
 
 每个编码WU先证明预期失败用例，再最小实现和相关PASS；不使用库自身结果当唯一计算oracle。非编码WU-042/043提供对既有自动报告、Gate bindings和范围的独立校验，真实人工验收/用户结论仍不可自动替代。WU-044仅未来明确授权后应用同样门槛。本轮只运行文档一致性核验，不创建或执行业务测试。
@@ -38,19 +38,51 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 | 匿名login CSRF、session、owner权限、source SSRF、secret/no-store | API/Security002/012/024–027；Component028；Runtime040；真实Gate2/7 |
 | double scheduler/lease/slot、restart/disk/DB锁、package损坏/缺key | Integration019–023/039；完整真实Gate4/5/7 WU-042 |
 
+
+## TEST-06 A–T retention / safe-GC ownership
+
+权威为 [TEST-06](../architecture/10-testing-strategy.md#test-06) 与 [ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md)。以下测试在所属 WU 首次实现并验证，不全部推迟到 WU-041；WU-041 将全部 A–T 与补充用例统一到同 RC Gate1，WU-042 在真实环境按 Gate2–7 顺序复验。当前只是测试规划，没有实现/运行 retention 测试或授予 Gate PASS。
+
+| ID | 必须验证的结果 | 首次实现 / 接入责任 WUs |
+| --- | --- | --- |
+| A | 旧无引用 B 类在全资格下可删；非 GC caller 拒绝；业务历史不变 | WU-012 / WU-020 |
+| B | 近期及恰等 cutoff 保留，只有 strictly earlier eligible | WU-012 / WU-020 |
+| C | 500 天 latest accepted NAV/旧 constraint/双侧 quote fallback 保留原值/date/source/semantic；STALE 不变 MISSING | WU-013 / WU-016 / WU-017 / WU-020；WU-012 primitive |
+| D | active NAV/index/drawdown window、边界/前置样本、FX floor 保留 | WU-015 / WU-021 / WU-020 |
+| E | durable/temporary active-owner pin 保留；expiry 不绕过引用，释放重查其他 owner | WU-012 / WU-020 |
+| F | unresolved conflict/correction 双方、side 问题、lineage/body 保留 | WU-013 / WU-016 / WU-017 / WU-020 |
+| G | 独立 body 全资格后 PRUNED；必要 immutable metadata/hash 留存 | WU-012 / WU-020 |
+| H | shared content body 任一有效 retained body reference/pin 存在不得剪；metadata-only 明确 | WU-012 / WU-020 |
+| I | rerun/checkpoint 幂等，不重复删除/计数或伪造 freshness | WU-019 primitives / WU-020 job |
+| J | 批次中断及 PRUNING 每个 DB/file 崩溃点安全 retry/协调；无 false PRESENT/FK悬空 | WU-019 primitives / WU-020 job |
+| K | 删除权限/锁/IO/disk 失败数据留存，仅 maintenance warning，不直接改变 Investment Risk/Data Status/valuation | WU-019 / WU-020；WU-027 / WU-038 status contract |
+| L | GC 后 snapshot/report/risk original/amendment 内容/原策略/date/source/root/hash 可读可校验；replay unavailable 诚实表达 | WU-021 risk artifact / WU-022 / WU-023 / WU-026 |
+| M | post-GC backup/restore 保留 current/fallback/window/required/pinned/config/metadata；包集合一致 | WU-039 |
+| N | policy 比 active window 激进时拒删保护输入、显示配置问题，不缩 window/停规则 | WU-012 policy / WU-015 / WU-021 / WU-020 |
+| O | current/in-flight run/metric 全 market inputs 同一致性边界登记强保护，durable publication 前不释放 | WU-021 |
+| P | superseded non-historical run/metric 的存在不永久 pin eligible 行；无 dangling required FK，immutable manifest/hash 不改 | WU-021 |
+| Q | 普通历史自足紧凑 digests/summaries/root/hash/窗口样本数，不复制 full rows/series/raw bodies | WU-022 / WU-023 / WU-026 |
+| R | EXPLICIT_HISTORICAL_EVIDENCE 覆盖全 normalized inputs/series/必要 raw body/reference/version 才 exact replay；单hash/单行不够 | WU-022 / WU-023 / WU-026；WU-039 package |
+| S | backup 前合法 GC/PRUNED 预期缺席允许，restore 验 manifest/hash/FK/policy/pins/lifecycle 后可 PASS | WU-039 |
+| T | required/pinned/PRESENT 意外缺失 restore/integrity FAIL，不重标 PRUNED 或忽略不一致 | WU-039 |
+
+补充 owner-specific cases：WU-014 current complete universe/member 保护、不完整 replacement 不释放；WU-018 长期 C 类合同/conventions/必要公告不套 quote TTL；WU-012 semantic key/path traversal/link escape、invalid/unconfigured policy/unknown protection fail closed；WU-020 新 pin/持仓/window/revision/同 hash collector 使 generation 失效并重查；WU-039 backup lease 先保护再从 DB snapshot 确定包 body 集合、PRUNING 未协调不 READY；WU-040 checkpoint/pin/policy/body 跨 restart/upgrade 持久。legacy required FK/artifact 未验证自足前继续保护，误删必要输入是独立 integrity failure，停受影响 cleanup/publication；不以维护 warning 掩盖。禁止自动 VACUUM。
+
+WU-041 必须覆盖全部 A–T 核心用例，不删断言/skip 求绿；真实 Gate3 source validation pins、Gate4 O/P/FK、Gate5 M/S/T、Gate7 J/K/N 与未知保护必须由 WU-042 另取实际证据。
+
 ## 完整release candidate九级Gate
 
 完整RC由source commit、application/platform dependency锁/hash、frontend dist hash、schema/calculator/rule/adapter、config与source registry版本明确绑定。普通WU-A至E PASS绝不等于部署Gate1。Gate1仅在所有冻结功能和测试已闭合的完整RC，由WU-041统一执行；不能用某个模块pytest结果代替。
 
 | Gate | Frozen name | 责任WU / 证据 | 当前状态 |
 | --- | --- | --- | --- |
-| 1 | AUTOMATED_TESTS_PASS | WU-041：完整适用金字塔与73需求回归、无未说明skip、版本绑定 | NOT RUN |
-| 2 | LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | WU-042：静态production build+Caddy/HTTPS+Waitress/Django+真SQLite+独立scheduler/collectors；关闭Codex仍独立运行 | NOT RUN |
-| 3 | REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | WU-042：实际T1/条件T1、多个正常披露周期、全市场池、官网核对与许可、来源/evidence/date/unit/coverage | NOT RUN |
-| 4 | LOCAL_DATABASE_PERSISTENCE_PASS | WU-042：实际账户/策略/audit/history保存、进程重启仍保留、外键/immutable约束 | NOT RUN |
-| 5 | BACKUP_RESTORE_PASS | WU-042：真实加密副本→新隔离目录恢复、hash/FK/counts/历史/策略/原始证据/配置与业务/UI重现 | NOT RUN |
-| 6 | FULL_UI_WORKFLOW_ACCEPTANCE_PASS | WU-042：九页、共享确认/摘要/二次确认/归档/历史更正/健康完整流程，技术人工记录加E2E辅助 | NOT RUN |
-| 7 | FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS | WU-042：断网/429/parse/partial/conflict/stale/DB/job/backup故障，日期真实/单项NE/有序总体风险/coverage可见 | NOT RUN |
+| 1 | AUTOMATED_TESTS_PASS | WU-041：完整适用金字塔、73需求与TEST-06 A–T/并发恢复回归、核心retention不得skip、版本绑定 | NOT RUN |
+| 2 | LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | WU-042：静态production build+Caddy/HTTPS+Waitress/Django+真SQLite+独立scheduler/collectors；retention-capable单scheduler实际安全运行；关闭Codex仍独立运行 | NOT RUN |
+| 3 | REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | WU-042：实际T1/条件T1、多个正常披露周期、全市场池、官网核对与许可、来源/evidence/date/unit/coverage与有效窗口内SOURCE_VALIDATION保护 | NOT RUN |
+| 4 | LOCAL_DATABASE_PERSISTENCE_PASS | WU-042：实际账户/策略/audit/history保存、进程重启仍保留、外键/immutable/protection/run lifecycle约束，safe GC后无dangling FK | NOT RUN |
+| 5 | BACKUP_RESTORE_PASS | WU-042：真实加密副本→新隔离目录恢复、hash/FK/counts/历史/策略/retained-required证据/policy/pins/lifecycle/配置与业务/UI重现；合法PRUNED允许、required/PRESENT意外缺失拒绝 | NOT RUN |
+| 6 | FULL_UI_WORKFLOW_ACCEPTANCE_PASS | WU-042：九页、共享确认/摘要/二次确认/归档/历史更正/健康完整流程，retention health/config准确；技术人工记录加E2E辅助 | NOT RUN |
+| 7 | FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS | WU-042：断网/429/parse/partial/conflict/stale/DB/job/backup故障，retention contention/PRUNING/unknown owner/aggressive window/IO故障；普通cleanup失败只维护警告，integrity损害单独停受影响GC/发布；日期真实/单项NE/有序总体风险/coverage可见 | NOT RUN |
 | 8 | USER_ACCEPTANCE_PASS | WU-043：用户本人实际使用对应本地RC后明确确认；Codex/GPT/自动测试不能代签 | NOT RUN / USER ONLY |
 | 9 | EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION | WU-044执行授权前，用户针对release/host/入口/费用/范围独立明确批准 | NOT AUTHORIZED |
 

@@ -1,28 +1,36 @@
-# IMPLEMENTATION_PLAN_V1 — Implementation Plan
+# IMPLEMENTATION_PLAN_V2 candidate — Implementation Plan
 
-Plan: `IMPLEMENTATION_PLAN_V1`
+Plan: `IMPLEMENTATION_PLAN_V2 candidate`
 
-Status: `FROZEN`
+Status: `CANDIDATE / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V1`
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
 
-本文件仅为实施规划；所有未来WU均为PLANNED / NOT AUTHORIZED / NOT STARTED。本轮不创建或执行应用、schema、migration、collector、测试、依赖锁、运行环境、服务或部署。
+本文件属于 IMPLEMENTATION_PLAN_V2 candidate / CANDIDATE / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
 **Goal:** 把冻结的个人资产状态、风险、配置偏离、再平衡与历史系统拆成44个可单独测试、提交和review的WU。
 
 **Architecture:** 保留Python模块化单体、同源Vue SPA、SQLite、独立scheduler和公开source adapter。计算显式输入、三类事实分离、不可变版本/历史以及九级部署Gate全部沿用冻结架构。
 
-**Tech Stack:** Python3.13、Django5.2 LTS、受维护且兼容的DRF3.x、Waitress3、SQLite DELETE、Vue3/TypeScript/Vite/Element Plus2/ECharts6、APScheduler3.11、HTTPX、QuantLib受控adapter、pytest/Vitest/Playwright、Caddy2、age。精确版本/hash在未来WU-001兼容/安全核查后锁定，不将DRF3.18.x评审参考当永久唯一版本。
+**Tech Stack:** Python3.13、Django5.2 LTS、受维护且兼容的DRF3.x、Waitress3、SQLite DELETE、Vue3/TypeScript/Vite/Element Plus2/ECharts6、APScheduler3.11、HTTPX、QuantLib受控adapter、pytest/Vitest/Playwright、Caddy2、age。WU-001 已集成的精确版本/hash/兼容证据按其 approved commit 保留；后续 WU 消费已 review locks，不在本次调整版本。
 
-**Spec:** 下列30份已读取的冻结权威；原文、manifest和Git blob未修改。GPT决策由本轮用户提供：ARCHITECTURE_BASELINE_V1 — FREEZE PUBLICATION VERIFIED。
+**Spec:** 当前权威为 PRODUCT_BASELINE_V1 / FRONTEND_BASELINE_V1 / ARCHITECTURE_BASELINE_V2；ACR-001 已 ACCEPTED / INCORPORATED。产品5份正文与架构24份正文及 manifests 只读核对。本次是独立 IPCR-001 的 Plan V2 候选，不代表 Plan V2 已通过 GPT review/freeze verification。
 
 **Execution constraint:** 规划review通过也不直接执行；每次仅在具体WU得到明确执行授权后进入测试→最小实现→验证→独立commit→GPT review。执行者必须读取该WU和冻结Spec；本轮提交push后停止。
 
 Repository: `xqc2098948451-byte/Personal-Asset-Management`，Repository ID: `1403500640`，Governance: `MANUAL_GIT_GOVERNANCE`。
 
-Pre-work HEAD: `0b5eb32cfec2cdcbef0d4dc2fbaac8d0a2f53ca7`
+Authoritative starting main / Pre-work HEAD: `d5017e0fe9b6244af30391efe2261dc95308c04c`
 
 Framework integration: `SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK`；.gpt-codex仅历史evidence，不作执行门禁、不修改、不同步、不制造授权对象。
+
+## 候选继承与当前进度
+
+IMPLEMENTATION_PLAN_V1 的原正文及冻结意义保留在 immutable Git freeze work `41f1e1aa12b7055e05381bda63bd262f1ff9644f`；[IMPLEMENTATION_MANIFEST](IMPLEMENTATION_MANIFEST.md) 仍只记录 V1 历史权威。本候选 V2 继承 V1 未变规则，纳入 [IPCR-001](changes/IPCR-001-market-data-rolling-retention.md)，合计仍44 WU，无新增/重编号/拆并。
+
+WU-001..009：INTEGRATED / COMPLETED；业务/backend/database基础已有上述集成，不能称全部 NOT STARTED。Current authorized Work Unit: NONE；WU-010..044 均 NOT AUTHORIZED，WU-010/011 scope/dependencies/金融合同不变。V2 最终独立 review/freeze/publication/integration 后，WU-010 才再次成为下一项明确授权候选。
+
+Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱化账户/策略/审计/历史 immutable 语义；历史 artifact 以紧凑自足证据保证完整性，默认不复制全量市场序列。UDR-004 在 WU-012 执行前决定保留默认值，本候选不发明天数。
 
 ## 文档索引
 
@@ -34,12 +42,13 @@ Framework integration: `SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK`；.gpt-codex仅历�
 | [TEST_GATES](TEST_GATES.md) | 每WU测试门槛与完整RC九级Gate的区别 |
 | [GIT_WORKFLOW](GIT_WORKFLOW.md) | 每WU独立branch/worktree、测试、GPT review、merge |
 | [LOCAL_ACCEPTANCE_PLAN](LOCAL_ACCEPTANCE_PLAN.md) | 早期兼容、逐source checkpoint、本地Gate2–7真实顺序 |
-| [USER_DECISIONS](USER_DECISIONS.md) | 四个未决点的时机；用户验收和部署授权隔离 |
+| [USER_DECISIONS](USER_DECISIONS.md) | UDR-001..004 与条件决策的时机；用户验收和部署授权隔离 |
+| [IPCR-001](changes/IPCR-001-market-data-rolling-retention.md) | ACR-001 责任分配、未变 WU、DAG/测试/验收/回退与候选发布边界 |
 
 ## Global Constraints
 
-- 本轮只修改docs/implementation/**与docs/DEVELOPMENT_STATUS.md；实现、测试文件、venv/node_modules、lock、Docker和服务均不创建。
-- 普通implementation WU不得改五份产品冻结文件、产品manifest、23份架构冻结文件或架构manifest；冻结记录里的旧阶段文字按历史保留，新权限来自当前用户指令。
+- 本轮仅修改此处索引的8份规划正文及新增 IPCR-001，共9文件；IMPLEMENTATION_MANIFEST 与 DEVELOPMENT_STATUS 原样保留，代码/测试/锁/环境/服务不变。
+- 普通implementation WU不得改五份产品冻结文件、产品manifest、24份架构V2冻结正文或架构manifest；冻结记录里的旧阶段文字按历史保留，新权限来自当前用户指令。
 - 产品业务规则变化STOP并独立Baseline Change Request；架构变化STOP并独立Architecture Change Request/review，不能夹在实现提交中。
 - SYS-001..SYS-009、OPS-007、OPS-DEPLOY-001是全局约束，所有WU均受约束；mapping中的primary/supporting表示落实与验证责任，不豁免其他WU。
 - 禁交易/自动调仓、金融账户登录/API/凭证、账户文件导入、主动通知、完整交易流水、XIRR和组合精确年化；账户事实必须用户人工确认。
@@ -47,7 +56,7 @@ Framework integration: `SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK`；.gpt-codex仅历�
 - 风险聚合按可靠RED→适用关键未知NOT_EVALUATED→YELLOW→GREEN；Data Status、Goal Path及INFO独立；null不能转0。
 - Pending仍为现金且只计一次；Emergency默认排除战略分母；在途归属冲突不可推定；历史绑定原策略/算法/输入，修正只能追加。
 - Windows原生本地运行从WU-001开始验证；Node只构建，完整运行脱离Codex Desktop；不引入Docker、Redis、WAL或新主要技术线。
-- 公开源逐项验证许可/匿名访问/date/unit/coverage；fixture PASS不是live source PASS。所有source checkpoints和部署Gate当前NOT RUN，server deployment NOT AUTHORIZED。
+- 公开源逐项验证许可/匿名访问/date/unit/coverage；fixture PASS不是live source PASS。公开source checkpoints和完整RC部署Gate当前NOT RUN，server deployment NOT AUTHORIZED。
 
 ## Review Focus
 
@@ -91,9 +100,10 @@ Framework integration: `SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK`；.gpt-codex仅历�
 | [docs/architecture/adr/ADR-007-authentication.md](../architecture/adr/ADR-007-authentication.md) | 只读；以冻结manifest/当前HEAD核对 |
 | [docs/architecture/adr/ADR-008-calculation.md](../architecture/adr/ADR-008-calculation.md) | 只读；以冻结manifest/当前HEAD核对 |
 | [docs/architecture/adr/ADR-009-public-data.md](../architecture/adr/ADR-009-public-data.md) | 只读；以冻结manifest/当前HEAD核对 |
+| [docs/architecture/changes/ACR-001-market-data-rolling-retention.md](../architecture/changes/ACR-001-market-data-rolling-retention.md) | 只读；已 ACCEPTED / INCORPORATED 的 V2 架构变更 |
 | [docs/architecture/ARCHITECTURE_MANIFEST.md](../architecture/ARCHITECTURE_MANIFEST.md) | 只读；以冻结manifest/当前HEAD核对 |
 | [docs/architecture/README.md](../architecture/README.md) | 只读；以冻结manifest/当前HEAD核对 |
 
-五份产品blob与产品manifest5/5一致；架构manifest23/23 blob一致。公开源可得性、用户具体基金、平台binary、TLS trust、介质/密钥和真实RPO/RTO仍是未来验证/决策，规划不声称已通过。
+核对目标为五份产品blob与产品manifest5/5一致、架构V2 manifest24/24 blob一致；验收证据由候选提交前独立文档验证产生。公开源可得性、用户具体基金、平台binary、TLS trust、介质/密钥和真实RPO/RTO仍是未来验证/决策，规划不声称已通过。
 
-Next action: Return IMPLEMENTATION_PLAN_V1 to GPT for independent review.
+Next action: Return Implementation Plan V2 candidate to GPT for independent review. Do not merge main. Do not publish plan manifest. Do not begin WU-010.

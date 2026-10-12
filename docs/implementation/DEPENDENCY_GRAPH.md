@@ -1,12 +1,12 @@
 # Dependency DAG
 
-Plan: `IMPLEMENTATION_PLAN_V1`
+Plan: `IMPLEMENTATION_PLAN_V2 candidate`
 
-Status: `FROZEN`
+Status: `CANDIDATE / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V1`
+Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
 
-本文件仅为实施规划；所有未来WU均为PLANNED / NOT AUTHORIZED / NOT STARTED。本轮不创建或执行应用、schema、migration、collector、测试、依赖锁、运行环境、服务或部署。
+本文件属于 IMPLEMENTATION_PLAN_V2 candidate / CANDIDATE / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
 ## 依赖语义
 
@@ -35,7 +35,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 | [WU-017](WORK_UNITS.md#wu-017) | ABC Bond Market Treasure Quotes | [WU-012](WORK_UNITS.md#wu-012) |
 | [WU-018](WORK_UNITS.md#wu-018) | Bond Contract Information & Conventions | [WU-012](WORK_UNITS.md#wu-012) |
 | [WU-019](WORK_UNITS.md#wu-019) | Scheduler Lease、JobRun & Health Foundation | [WU-003](WORK_UNITS.md#wu-003) |
-| [WU-020](WORK_UNITS.md#wu-020) | Public Refresh Jobs | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014)、[WU-015](WORK_UNITS.md#wu-015)、[WU-016](WORK_UNITS.md#wu-016)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018)、[WU-019](WORK_UNITS.md#wu-019) |
+| [WU-020](WORK_UNITS.md#wu-020) | Public Refresh & Retention Jobs | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014)、[WU-015](WORK_UNITS.md#wu-015)、[WU-016](WORK_UNITS.md#wu-016)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018)、[WU-019](WORK_UNITS.md#wu-019) |
 | [WU-021](WORK_UNITS.md#wu-021) | Valuation / Risk Publication、Rebalance & Lifecycle | [WU-005](WORK_UNITS.md#wu-005)、[WU-006](WORK_UNITS.md#wu-006)、[WU-007](WORK_UNITS.md#wu-007)、[WU-008](WORK_UNITS.md#wu-008)、[WU-009](WORK_UNITS.md#wu-009)、[WU-011](WORK_UNITS.md#wu-011)、[WU-020](WORK_UNITS.md#wu-020) |
 | [WU-022](WORK_UNITS.md#wu-022) | Monthly Snapshot & Cutoff | [WU-021](WORK_UNITS.md#wu-021)、[WU-019](WORK_UNITS.md#wu-019) |
 | [WU-023](WORK_UNITS.md#wu-023) | Historical Reports & Amendments | [WU-022](WORK_UNITS.md#wu-022) |
@@ -254,3 +254,14 @@ WU-020等待全部source adapters及019；WU-021等待人工facts、计算/风�
 | 022 Server Deployment | [WU-044](WORK_UNITS.md#wu-044) |
 
 拆分保持全部建议阶段与冻结能力。API完成按resource边界分四WU；前端共用shell/forms后逐页独立review；公开源、债券单券/组合、scheduler基础/业务接入、原snapshot/报告更正各自可测。原编号不继续当执行ID，执行授权必须使用本计划WU-001至044。
+
+## IPCR-001 dependency/DAG decision
+
+决定：NO NEW WU / NO RENUMBERING / NO NEW DEPENDENCY REQUIRED；44 nodes 与全部直接边、Mermaid edges 原样保留。未发现具体 cycle，不拆分/合并 WU。授权与 UDR-004 是准入条件，不伪装成新 DAG 节点。
+
+- WU-012 定义 eligibility/pin/body/lease 基础合同；WU-019 定义 scheduler checkpoint/fencing/version/resume primitives。WU-020 已依赖 WU-013..018 和 WU-019，因此传递依赖 WU-012，具备实现 MarketDataRetentionJob 的全部基础。
+- WU-021 依赖 WU-020，WU-022 依赖 WU-021/019，WU-023 依赖 WU-022；它们后续登记 run/window/capture/report protection owner。WU-020 resolver 提前提供注册/完整解析/unknown-owner fail-closed 边界；上线新 owner 时对应 WU 验证与 GC 原子登记/释放，不能反向要求 WU-020 等待这些尚未存在的 owner。
+- WU-027 已依赖 WU-020；WU-038 依赖 WU-027；WU-039 已依赖 WU-023 和 WU-027，并接入 backup/read lease owner。WU-020 无需反向依赖 WU-039，避免人为 cycle。
+- WU-040 已依赖 WU-038/039，汇合 runtime；WU-041 → WU-042 串行最终自动/真实环境验收，Gate1→9 顺序不变。
+
+WU-001..009 历史集成不追加 ACR 义务。WU-010/011 依赖与金融合同不变；任何未来 WU 都仍需明确独立授权。
