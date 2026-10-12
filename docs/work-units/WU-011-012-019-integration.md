@@ -95,3 +95,27 @@ at the time of this record.
 No source-validation checkpoint, production runtime acceptance, user acceptance
 or server deployment authorization is asserted here. WU-013/014/015/017/018
 implementation must consume WU-012 only after reviewed stable main integration.
+
+## Final sealed regression and reviewed main integration
+
+The preceding pending checks describe the original audit commit. They have now
+been completed against sealed `72926267994b074c97f8bfbfba52889173263a4c`.
+
+- Full backend: **1294 passed in 1674.83s (27:54)**, exit 0, completed
+  `2026-10-12T17:26:30.8386874Z`. The source SHA and clean state were unchanged
+  throughout the run. Runtime remained own Python 3.13.16 and Node 24.21.0.
+- Exact ignored evidence at the integration checkout root:
+  `.venv/integration-729-full.log`, `.log.exit`, `.log.preflight.json` and
+  `.log.completion.json`. Independent readonly final log/source binding: PASS.
+- Reviewed main ordinary merge:
+  `0e20c1a6e8a336e7ddd1d3e3132489b5e5133531`. Its complete tracked tree exactly
+  matches the fully tested integration seal; no additional source changes were
+  made. Main's own runtime then passed the two schema/legacy tests and three
+  development entrypoints: **5 passed in 12.05s**, exit 0.
+- Fresh product 5/5, architecture 24/24, plan 9/9 and protected-tree comparison
+  passed. The original WU-012 failed full log remains failed historical evidence;
+  the corrected fixture is covered by the new combined full result.
+
+This closes the implementation/review/integration checks for WU-011, WU-012 and
+WU-019. Source checkpoints, production cleanup, release Gates, user acceptance
+and deployment authorization remain separate and have not been asserted.
