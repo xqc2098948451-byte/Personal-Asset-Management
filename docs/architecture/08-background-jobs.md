@@ -2,11 +2,11 @@
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -43,7 +43,7 @@ Requirement IDs: EQ-003、EQ-009、GOLD-004、BOND-003、OPS-004、OPS-005、OPS
 | system-health | 约60秒heartbeat/DB轻量检查 | 健康日志/状态，只在系统打开时显示 |
 | backup | 每日及发布/维护前 | 一致性备份package + BackupRecord，失败不写SUCCESS |
 | restore-verification | 周期隔离演练及部署前 | RestoreTestRecord；不覆盖运行DB，不激活collector |
-| MarketDataRetentionJob（candidate） | 经验证独立 retention policy/cadence、required-history/pins、有限批次/预算 | 合法旧行 GC、body prune、checkpoint/summary、maintenance health；不改账户/历史/刷新日期 |
+| MarketDataRetentionJob（架构已冻结，未实现） | 经验证独立 retention policy/cadence、required-history/pins、有限批次/预算 | 合法旧行 GC、body prune、checkpoint/summary、maintenance health；不改账户/历史/刷新日期 |
 
 snapshot 按 period_end 选择市场as_of≤cutoff及用户明确确认as_of≤cutoff的账户revision，confirmed_at必须≤captured_at；1–5日用户可明确确认上月末事实，系统保留真实确认时间，不假装月底已提交。missed slot重启只能使用已有、明确针对该历史日期的事实，不能将今天余额自动倒填上月。未确认模块保留旧确认日期与状态；捕获后再收到更正只能新增amendment。新策略生效事件决定cutoff策略，不能使用cutoff之后生效的版本。
 
@@ -73,12 +73,12 @@ Requirement IDs: UI-007、OPS-001、OPS-007、RISK-008。
 | last snapshot | persisted snapshot/cutoff/coverage | failed/partial明确区分 |
 | last backup | BackupRecord成功且包完整 | backup≠restore test PASS |
 | last Codex maintenance | 运维明确记录的maintenance事件/release ref | 无记录显示未知，不自动猜测Codex使用时间 |
-| market retention maintenance（candidate） | last run/start/end/status、policy/cutoff、candidate/deleted counts、pruned body count/bytes、protected/skipped reasons、oldest retained date by category/scope、DB/body storage、failure/checkpoint | 未运行/计数未确认显示 UNKNOWN；仅 maintenance/storage，独立于 Investment Risk |
+| market retention maintenance（架构已冻结，未实现） | last run/start/end/status、policy/cutoff、candidate/deleted counts、pruned body count/bytes、protected/skipped reasons、oldest retained date by category/scope、DB/body storage、failure/checkpoint | 未运行/计数未确认显示 UNKNOWN；仅 maintenance/storage，独立于 Investment Risk |
 
 JSON structured logs使用request/run/job/source IDs、耗时和错误分类，屏蔽账户数值、密码、session/CSRF、secret和raw敏感header。native日志按容量/天数轮转，本地文件+System Settings即可；不用外部telemetry/SaaS或告警推送。未审查完整健康报告不宣称生产服务通过验收。
 
 <a id="job-05"></a>
-## JOB-05 MarketDataRetentionJob 候选执行合同
+## JOB-05 MarketDataRetentionJob 执行合同
 
 Requirement IDs: OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、UI-007、RISK-001、RISK-002、RISK-003、HIST-003、HIST-004。
 

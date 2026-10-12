@@ -1,8 +1,10 @@
 # ACR-001 — Public Market Data Rolling Retention & Safe GC
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Type: `ARCHITECTURE CHANGE CANDIDATE / DOCS ONLY`
+Status: `FROZEN / READY FOR PUBLICATION`
+
+Type: `ARCHITECTURE CHANGE RECORD / ACCEPTED / INCORPORATED / DOCS ONLY`
 
 Governance: `MANUAL_GIT_GOVERNANCE`
 
@@ -10,11 +12,11 @@ Repository: `xqc2098948451-byte/Personal-Asset-Management`
 
 Starting main: `234d0888aad8786b2e1f024b87d15e8736566f2c`
 
-Previous candidate / correction parent: `5e97dac0590ed8b099d11ce6644493d48017680e`；本轮独立评审修正只新增一笔普通 child commit。
+Initial candidate: `5e97dac0590ed8b099d11ce6644493d48017680e`；Reviewed semantic HEAD / freeze work parent: `f159bc7f3bf18c4aaaf4751677ba68821a90b2dd`；本轮只新增一笔普通 freeze work commit。
 
 Current published baseline: `ARCHITECTURE_BASELINE_V1`
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`；本文件不发布或冻结 V2。
+Publication: `PENDING / NOT PUBLISHED`；本ACR已纳入V2冻结正文，本轮不发布manifest或修改DEVELOPMENT_STATUS。
 
 ## ACR-01 原因、旧行为与决策边界
 
@@ -24,9 +26,9 @@ Target: `ARCHITECTURE_BASELINE_V2 candidate`；本文件不发布或冻结 V2。
 
 `IMMUTABLE != PERMANENTLY RETAINED`：公开 observation/evidence 在存在期间不得静默原地改写；源更正仍追加 revision。满足本 ACR 架构删除条件的公开数据可以删除。证据 body 可用性属于独立、可审计的生命周期状态，不改变已接受内容/hash。
 
-冻结产品要求来源、日期、可靠性、历史、快照和策略绑定，并未要求每条公开行情/响应永久保存。本候选保持这些要求，未发现 Product Baseline 冲突；若独立复核发现真实冲突，STOP 并返回 GPT，不修改产品规则。Account facts、StrategyVersion、audit、snapshot/report/amendment 的强历史规则保持。
+冻结产品要求来源、日期、可靠性、历史、快照和策略绑定，并未要求每条公开行情/响应永久保存。本ACR保持这些要求，未发现 Product Baseline 冲突；若独立复核发现真实冲突，STOP 并返回 GPT，不修改产品规则。Account facts、StrategyVersion、audit、snapshot/report/amendment 的强历史规则保持。
 
-WU-009 已集成；WU-010～WU-044 均未授权。本轮只写架构候选，无应用实现、模型、迁移、collector、scheduler、cleanup job 或 manifest publication；不合并 main，不修改 DEVELOPMENT_STATUS、产品冻结文件、docs/implementation/**、.gpt-codex/** 或 investment-framework。
+WU-009 已集成；WU-010～WU-044 均未授权。本轮只固定已评审架构的冻结正文，无应用实现、模型、迁移、collector、scheduler、cleanup job 或 manifest publication；不合并 main，不修改 DEVELOPMENT_STATUS、产品冻结文件、docs/implementation/**、.gpt-codex/** 或 investment-framework。
 
 ## ACR-02 数据分类
 
@@ -98,7 +100,7 @@ immutable input manifest 从初始设计即区分逻辑provenance identity 与�
 
 ## ACR-06 Retention pin 语义
 
-Pin 是一等保护概念；本候选不创建表/model。逻辑或未来持久化表达都须包含 `target identity/scope`、`class/reason`、owner/reference、created_at、可选 expires_at、durable/temporary、policy/protection version、是否要求 body/整组依赖，以及释放原因/时间的审计。
+Pin 是一等保护概念；本ACR不创建表/model。逻辑或未来持久化表达都须包含 `target identity/scope`、`class/reason`、owner/reference、created_at、可选 expires_at、durable/temporary、policy/protection version、是否要求 body/整组依赖，以及释放原因/时间的审计。
 
 | Class | 保护对象与释放条件 |
 | --- | --- |
@@ -157,11 +159,11 @@ Backup lease 必须先阻止相关 body prune/ref transition，再用 Online Bac
 
 Restore PASS 须证明：当前估值/风险/声明窗口有必要保留输入（原有缺口不被伪造为完整）、最新 STALE fallback 仍存在且日期/语义未变、历史原件/策略/算法/manifest/hash/amendment 可读可校验、pins及必要证据保留、policy/protection/lifecycle 一致、FK/integrity 与包集合匹配。合法 PRUNED 或已到期删除不导致 FAIL；PRESENT/required/pinned 意外缺失必须 FAIL。旧计算精确重放仅在完整输入仍保留或已显式 pin 时验证；不能以已知失去 replay 能力否定仍有效的历史产物完整性。
 
-回退：本候选未实施，可用普通 revert 提交撤回候选文档，不 amend/rebase 历史。未来实施可先禁用 GC 并保留现有数据/新 metadata，再回退代码；删除无法凭配置回退恢复，仅能从明确仍含该数据的备份恢复或另行验证重新采集，不保证还原来源当时响应。旧代码若假定所有历史 live rows/body 都在，须兼容性检查后才可回退，禁止无条件 schema downgrade。备份/RPO/RTO 既有用户决策仍未被本 ACR 代签。
+回退：本ACR未实施，可用普通 revert 提交撤回冻结工作文档，不 amend/rebase 历史。未来实施可先禁用 GC 并保留现有数据/新 metadata，再回退代码；删除无法凭配置回退恢复，仅能从明确仍含该数据的备份恢复或另行验证重新采集，不保证还原来源当时响应。旧代码若假定所有历史 live rows/body 都在，须兼容性检查后才可回退，禁止无条件 schema downgrade。备份/RPO/RTO 既有用户决策仍未被本 ACR 代签。
 
 ## ACR-10 来源验证、未来测试与健康
 
-Gate3/source-validation artifact 和 archived contract fixtures 是 release/validation 证据，按 owner 的独立有效窗口保护，不等于普通行情保留期。SOURCE_VALIDATION pin 覆盖所需 row、metadata/body、parser/source versions 与人工核对资料；owner 明确不再需要后才进入普通 GC 资格检查。本候选不声明真实源或部署 Gate PASS。
+Gate3/source-validation artifact 和 archived contract fixtures 是 release/validation 证据，按 owner 的独立有效窗口保护，不等于普通行情保留期。SOURCE_VALIDATION pin 覆盖所需 row、metadata/body、parser/source versions 与人工核对资料；owner 明确不再需要后才进入普通 GC 资格检查。本冻结工作不声明真实源或部署 Gate PASS。
 
 未来 A～T 必测矩阵及补充并发/恢复用例见 [TEST-06](../10-testing-strategy.md#test-06)：A～N覆盖旧无引用删、近期保留、500 天 fallback、窗口/pin/conflict、body剪除/共享、幂等/中断、维护失败、GC后历史/恢复、激进策略拒删；O～T补充current/in-flight run保护、superseded逻辑引用不永久pin且无dangling required FK、普通manifest无full-series复制、精确replay pin保留完整依赖、合法PRUNED restore允许与required/PRESENT意外缺失拒绝。还须覆盖 backup/GC 同时运行、新 pin/新持仓/窗口变化、文件 prune 各崩溃点、未知保护和 cutoff 边界。
 
@@ -171,7 +173,7 @@ System Health 暴露 last retention run/start/end/status、policy/cutoff、candi
 
 | 文档 / section | 变更及必要性 |
 | --- | --- |
-| [README / ARCH-SCOPE](../README.md#arch-scope) | 明确 V1 仍发布、当前工作副本只是 V2 candidate，ACR 入口及停止点 |
+| [README / ARCH-SCOPE](../README.md#arch-scope) | 明确 V1 仍为已发布基线、当前工作副本为V2冻结正文待publication，ACR 入口及停止点 |
 | [01 / AS-06](../01-system-architecture.md#as-06) | retention 唯一 GC 服务与 health 边界，计算/backup 的保护依赖 |
 | [02 / DM-01、DM-06、DM-07](../02-domain-model.md#dm-07) | 身份/hash追溯、紧凑历史契约、ValuationRun/CalculatedMetric生命周期 |
 | [03 / DB-02～DB-06](../03-database-design.md#db-06) | metadata/body、限制 FK/GC权限、紧凑历史引用、run保护/释放、迁移/物理容量 |
@@ -181,14 +183,14 @@ System Health 暴露 last retention run/start/end/status、policy/cutoff、candi
 | [09 / SEC-04、SEC-05](../09-security.md#sec-04) | 私有证据safe-path/唯一retention删除边界；[SEC-05](../09-security.md#sec-05)区分合法PRUNED与必要/PRESENT意外缺失的restore语义 |
 | [10 / TEST-03、TEST-04、TEST-06](../10-testing-strategy.md#test-06) | A～T、并发/文件中断、compact/run lifecycle、Gate3/4/5/7边界 |
 | [11 / BR-01～BR-05](../11-backup-recovery.md#br-05) | GC 后一致包、预期缺席、保护/历史/当前状态恢复 |
-| [12 / DEPLOY-02、DEPLOY-05～DEPLOY-06](../12-deployment-design.md#deploy-06) | 运维配置/持久目录、独立可选压缩与候选停止点 |
+| [12 / DEPLOY-02、DEPLOY-05～DEPLOY-06](../12-deployment-design.md#deploy-06) | 运维配置/持久目录、独立可选压缩与冻结工作停止点 |
 | [13 / MAP-03](../13-requirements-mapping.md#map-03) | 73/73 原映射保留，新增 retention 横向影响映射 |
 
 确切受影响 Requirement IDs（29 个）：SYS-003、SYS-004、SYS-008、SYS-010、UI-006、UI-007、EQ-003、EQ-004、EQ-007、EQ-009、BOND-003、BOND-005、BOND-006、GOLD-004、RISK-001、RISK-002、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001。均为满足现有需求的存储/正确性架构变化，不新增或修改产品 ID。
 
 本轮SEC修正保持原有私有资料/安全路径/禁金融凭证规则，仅补齐现有OPS-001/002、SYS-010、HIST-003、OPS-DEPLOY-001所需的retention/restore边界；compact/run生命周期和health/runtime影响也落在上述既有集合。显式核对仍为同29个affected IDs、原73行主映射不变，没有新增冻结产品需求。
 
-ADR-003 的 SQLite/并发选择与 ADR-009 的 immutable/source adapter 选择无需改变：immutability 不等于永久留存，实际生命周期在本 ACR 定义；没有技术决策冲突，不修改 ADR。实现计划中的旧引用/rollback/replay 要求留给后续 amendment，不能据候选擅自实施。
+ADR-003 的 SQLite/并发选择与 ADR-009 的 immutable/source adapter 选择无需改变：immutability 不等于永久留存，实际生命周期在本 ACR 定义；没有技术决策冲突，不修改 ADR。实现计划中的旧引用/rollback/replay 要求留给后续 amendment，不能据架构冻结擅自实施。
 
 ## ACR-12 后续 Implementation Plan 影响表
 
@@ -219,6 +221,6 @@ ADR-003 的 SQLite/并发选择与 ADR-009 的 immutable/source adapter 选择�
 
 无已识别 Product Baseline 冲突或本轮文档阻断。待后续决定：各类期限/默认值、预算/cadence；semantic schema 与窗口声明接口；pin 持久化及 owner 协调；canonical input/manifest/hash schema 和历史兼容封套；精确 replay 的显式保留范围；Gate3 证据有效窗口；压缩阈值/维护入口/磁盘预算。架构安全不变量已固定，具体 schema/参数须在相应 WU 执行前落实，尤其 WU-012；不能将未决期限当无限制删除许可。
 
-初稿候选已返回 `ARCHITECTURE_RETENTION_CHANGE_READY_FOR_REVIEW`；本轮独立评审修正完成仅返回 `ARCHITECTURE_RETENTION_CORRECTION_READY_FOR_REVIEW`，仍待GPT复核。后续架构 publication/manifest 与 Implementation Plan amendment 均另行授权；本候选不声称 V2 FROZEN/VERIFIED、计划已更新、retention/GC 已实现。
+`ACR-001 FINAL INDEPENDENT REVIEW PASS` 已批准语义HEAD `f159bc7f3bf18c4aaaf4751677ba68821a90b2dd`。本ACR是ARCHITECTURE_BASELINE_V2的ACCEPTED / INCORPORATED冻结架构记录，Status=FROZEN / READY FOR PUBLICATION；本轮返回 `ARCHITECTURE_BASELINE_V2_FREEZE_WORK_READY_FOR_VERIFICATION`。后续架构 publication/manifest 与 Implementation Plan amendment 均另行授权；本轮不声称publication已验证、计划已更新、retention/GC已实现。
 
-next_action: Return corrected ACR candidate to GPT. Do not merge main. Do not publish V2. Do not begin WU-010.
+next_action: Return Architecture V2 freeze work to GPT. Do not merge main. Do not publish manifest. Do not begin WU-010.

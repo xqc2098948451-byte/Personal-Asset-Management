@@ -2,11 +2,11 @@
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -55,7 +55,7 @@ Requirement IDs: OPS-007、OPS-001、HIST-003、OPS-DEPLOY-001。
 
 生产启动不得自动执行未授权migration/改写DB；后续schema变更在独立review、备份、restore与明确维护授权后执行。当前阶段没有schema或migration文件。
 
-未获本地CA信任决定时loopback HTTP仅用于debug，不把它等同HTTPS安全验收；这不阻止本轮设计candidate，但阻止未来相应Gate声称通过。
+未获本地CA信任决定时loopback HTTP仅用于debug，不把它等同HTTPS安全验收；这不阻止本轮设计冻结，但阻止未来相应Gate声称通过。
 
 <a id="deploy-03"></a>
 ## DEPLOY-03 未来Linux服务与发布
@@ -100,10 +100,10 @@ Requirement IDs: SYS-001、SYS-004、OPS-DEPLOY-001。
 
 需要用户决定的内容见 [架构索引](README.md#arch-user-decisions)：本机TLS trust、backup key/介质和恢复目标、未来host/入口/费用，必要付费data source仅条件事项。框架/library/数据库等由Codex/GPT技术判断，不将普通技术选项转给用户。
 
-本次ACR候选工作提交仅推送feature branch后停止，返回GPT独立review；不发布manifest或V2，不合并main，不开始WU-010。完成候选或架构review不自动授予实现或server access；后续publication/Implementation Plan amendment/Work Unit均需另行授权。
+本次Architecture V2 freeze work提交仅推送feature branch后停止，返回GPT验证冻结提交；不发布manifest，不合并main，不开始WU-010。架构评审通过及正文冻结不自动授予实现或server access；后续publication/Implementation Plan amendment/Work Unit均需另行授权。
 
 <a id="deploy-06"></a>
-## DEPLOY-06 Retention operational maintenance 候选
+## DEPLOY-06 Retention operational maintenance
 
 Requirement IDs: UI-007、OPS-001、OPS-007、HIST-003、HIST-004、OPS-DEPLOY-001。
 

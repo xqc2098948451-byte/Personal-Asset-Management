@@ -2,11 +2,11 @@
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -96,7 +96,7 @@ ResolvedRiskEvent 引用旧 finding 和 assessment，记录解除时间与原因
 历史 artifact integrity 与完整重执行旧计算分开：精确 replay 需要显式 pin 全部必要输入/证据与版本；GC 后缺原输入就标明 unavailable，不使用新数据或新策略填旧 run。更正若需重算但原输入不可取得，只有明确可验证更正输入时才追加 correction run/amendment，否则说明不能重算。原件及其 hash 不改；pin 不属于个人业务历史清理授权。
 
 <a id="dm-07"></a>
-## DM-07 ValuationRun / CalculatedMetric 引用生命周期候选
+## DM-07 ValuationRun / CalculatedMetric 引用生命周期
 
 Requirement IDs: OPS-001、RISK-001、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004。
 

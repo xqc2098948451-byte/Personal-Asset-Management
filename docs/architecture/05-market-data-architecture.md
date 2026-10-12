@@ -2,11 +2,11 @@
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -78,7 +78,7 @@ Requirement IDs: EQ-003、BOND-003、OPS-002、OPS-DEPLOY-001。
 
 当前未执行上述验证。已知 source integration risk：农行匿名报价完整性、官方全市场目录批量覆盖、指数使用许可，以及具体用户基金来源/披露周期。它们阻止未来相关验收/部署，不是本架构遗漏需求，也不能通过购买付费源或金融登录默默解决。[农行官网数据说明与业务规则公告](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm)是来源核查参考，不代替机器采集验证。
 
-Gate3/source-validation/contract fixture 的证据按独立 release/validation 有效窗口建立 SOURCE_VALIDATION pin，包含所需 observation、metadata/body、source/parser versions 与人工核对资料。由 validation owner 明确释放，不用普通行情保留天数替代验证证据周期；本候选不宣称真实源 PASS。
+Gate3/source-validation/contract fixture 的证据按独立 release/validation 有效窗口建立 SOURCE_VALIDATION pin，包含所需 observation、metadata/body、source/parser versions 与人工核对资料。由 validation owner 明确释放，不用普通行情保留天数替代验证证据周期；本冻结工作不宣称真实源 PASS。
 
 <a id="md-06"></a>
 ## MD-06 滚动保留、资格与安全兜底

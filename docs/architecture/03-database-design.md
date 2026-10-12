@@ -2,11 +2,11 @@
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -89,7 +89,7 @@ snapshots/report 保留原 strategy_version_id/hash、必要 instrument conventi
 未来迁移 PostgreSQL 属于技术架构变更，先独立 review、备份恢复、数值尺度与外键/不可变性回归；不是本轮创建迁移。Django ORM 降低迁移难度，但 SQLite 数值和锁语义不能假设与 PostgreSQL 一致。
 
 <a id="db-05"></a>
-## DB-05 Retention 保护、迁移与物理容量候选
+## DB-05 Retention 保护、迁移与物理容量
 
 Requirement IDs: SYS-010、UI-006、EQ-003、EQ-004、EQ-007、EQ-009、BOND-003、BOND-005、BOND-006、GOLD-004、RISK-001、RISK-002、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001。
 
@@ -100,7 +100,7 @@ Requirement IDs: SYS-010、UI-006、EQ-003、EQ-004、EQ-007、EQ-009、BOND-003
 删除控制逻辑数据量并使 SQLite 空闲页面可重用，文件不一定即时缩小。不每轮 VACUUM，不改 DELETE journal/WAL 或 auto_vacuum。可选压缩是独立维护，需磁盘/健康阈值、可恢复备份和 integrity 前置条件、维护窗口、足够临时空间及失败回退，详见 [ACR-09](changes/ACR-001-market-data-rolling-retention.md#acr-09-sqlite迁移备份与回退) 与 [SQLite 官方说明](https://www.sqlite.org/lang_vacuum.html)。
 
 <a id="db-06"></a>
-## DB-06 Calculation run 的 market reference 生命周期候选
+## DB-06 Calculation run 的 market reference 生命周期
 
 Requirement IDs: OPS-001、RISK-001、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-DEPLOY-001。
 

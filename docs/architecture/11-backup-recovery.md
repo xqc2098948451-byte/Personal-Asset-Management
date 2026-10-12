@@ -2,11 +2,11 @@
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -28,7 +28,7 @@ Requirement IDs: OPS-001、HIST-003、OPS-DEPLOY-001。
 
 使用Python sqlite3 Online Backup API生成独立一致性DB副本，不能在live DB写入时直接copy主文件当备份。[SQLite Online Backup API](https://www.sqlite.org/backup.html)。
 
-程序候选流程（本轮未实现/执行）：
+程序架构流程（本轮未实现/执行）：
 
 1. 获取backup lease，在 DB snapshot 之前协调 body PRUNING 与引用变化并阻止相关剪除；检查空间与目标权限，创建隔离临时package目录。
 2. Online Backup获得DB副本，读取副本的schema/release/config、retention/pin/lifecycle及全部 evidence metadata/body引用；后续live DB变化不进入这个package。
@@ -68,7 +68,7 @@ local Gate5必须真实从备份恢复到新目录并验证UI与业务历史，�
 当前BackupRecord/RestoreTestRecord只是逻辑模型，实际备份、密钥和restore test都为NOT RUN。
 
 <a id="br-05"></a>
-## BR-05 GC 后恢复、预期缺席与回退候选
+## BR-05 GC 后恢复、预期缺席与回退
 
 Requirement IDs: OPS-001、OPS-007、OPS-DEPLOY-001、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、SYS-010。
 

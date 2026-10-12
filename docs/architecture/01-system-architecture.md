@@ -2,11 +2,11 @@
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -15,7 +15,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit 
 
 Requirement IDs: SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、SYS-006、SYS-007、SYS-008、SYS-009、UI-007、OPS-007。
 
-系统为 single-user、private、server-deployed、web-based 的个人资产状态、风险与再平衡检查系统。本轮仅授权 ACR-001 docs-only 架构候选和受影响文档，供 GPT 独立 review；不授权任何应用实现或 V2 发布。本轮只修改本目录内受影响文档，DEVELOPMENT_STATUS 与全部 manifest 保持不变。
+系统为 single-user、private、server-deployed、web-based 的个人资产状态、风险与再平衡检查系统。本轮仅授权已通过 ACR-001 最终独立评审正文的 Architecture V2 docs-only freeze work，供 GPT 验证冻结提交；不授权任何应用实现或 V2 publication。本轮只修改本目录内受影响文档，DEVELOPMENT_STATUS 与全部 manifest 保持不变。
 
 [产品 manifest](../BASELINE_MANIFEST.md) 和五份冻结正文保持不变。冻结文档中的当时阶段说明按 [治理文档](../PROJECT_GOVERNANCE.md) 作为历史过程记录处理；新阶段授权来自本轮用户指令，不改写旧需求。
 
@@ -32,7 +32,7 @@ Requirement IDs: OPS-007、SYS-007、SYS-008、UI-001、UI-005。
 
 | 方案 | 优点 | 代价 / 结论 |
 | --- | --- | --- |
-| Django + Vue + SQLite + 单 scheduler | Django 提供认证/ORM/事务，前端表单与图表独立，原生本机可运行 | 有前后端两个构建工具链；本候选采用 |
+| Django + Vue + SQLite + 单 scheduler | Django 提供认证/ORM/事务，前端表单与图表独立，原生本机可运行 | 有前后端两个构建工具链；本架构采用 |
 | Django templates + HTMX | 构建链更少、同源认证直接 | 多页面状态与复杂策略预览需更多页面局部协议；未选 |
 | FastAPI + React + PostgreSQL + Celery | API 与高并发扩展空间大 | 需另组装认证/ORM/任务平台，本单用户需求收益不足；未选 |
 
@@ -104,10 +104,10 @@ Requirement IDs: SYS-004、OPS-002、OPS-DEPLOY-001。
 未知公开源稳定性、目标主机与恢复指标由文档明确记录，不能当成已验证事实；数据验证未通过将阻止未来验收和部署，不能删掉冻结的 v1 数据范围以绕过。
 
 <a id="as-06"></a>
-## AS-06 市场 retention 与 maintenance 边界候选
+## AS-06 市场 retention 与 maintenance 边界
 
 Requirement IDs: SYS-003、SYS-004、SYS-008、SYS-010、UI-007、OPS-001、OPS-007、RISK-001、RISK-003、HIST-003、HIST-004、OPS-DEPLOY-001。
 
 retention service 属于 Public Data/Jobs 的后台维护边界，由单 scheduler 调用，是滚动公开数据唯一 GC 入口；无普通 API/UI/collector 删除能力，不增加产品导航/通知。计算/快照发布登记 current inputs 与 required-history，backup 登记一致性 lease，来源验证和 durable 原件依赖登记 pins；GC 完整解析并在短事务重查，未知保护不删。
 
-历史 payload/manifest 保持自足、原策略/算法/日期/source/hash 绑定，账户/策略/审计/历史不在市场 GC 范围。cleanup 失败是 System Health 的维护/存储问题，不直接成为投资风险或改写 Data Status。精确合同见 [ACR-001](changes/ACR-001-market-data-rolling-retention.md)，本图和边界只描述候选，无 service/job 实现。
+历史 payload/manifest 保持自足、原策略/算法/日期/source/hash 绑定，账户/策略/审计/历史不在市场 GC 范围。cleanup 失败是 System Health 的维护/存储问题，不直接成为投资风险或改写 Data Status。精确合同见 [ACR-001](changes/ACR-001-market-data-rolling-retention.md)，本图和边界描述冻结架构，无 service/job 实现。

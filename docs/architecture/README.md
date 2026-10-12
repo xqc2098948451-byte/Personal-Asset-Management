@@ -1,12 +1,12 @@
-# 架构索引与 ACR-001 候选
+# 架构索引与 ACR-001 冻结记录
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -15,14 +15,14 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit 
 
 Requirement IDs: SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、OPS-DEPLOY-001。
 
-已发布ARCHITECTURE_BASELINE_V1保留原manifest和immutable Git引用。当前工作副本为 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) / ARCHITECTURE_BASELINE_V2 candidate，Status=CANDIDATE / NOT PUBLISHED；已收到独立评审修正要求，修正候选仍待GPT复核，未发布或冻结V2，不表示retention/GC已实现。WU-009已集成，WU-010～WU-044未授权；不修改旧产品冻结阶段记录。
+已发布ARCHITECTURE_BASELINE_V1保留原manifest和immutable Git引用。当前工作副本为 ARCHITECTURE_BASELINE_V2 冻结正文，Status=FROZEN / READY FOR PUBLICATION；[ACR-001](changes/ACR-001-market-data-rolling-retention.md)已通过最终独立评审并被纳入V2，尚未发布manifest，不表示retention/GC已实现。WU-009已集成，WU-010～WU-044未授权；不修改旧产品冻结阶段记录。
 
 输入：[PROJECT_GOVERNANCE](../PROJECT_GOVERNANCE.md)、[BUSINESS_BASELINE](../BUSINESS_BASELINE.md)、[PRODUCT_BOUNDARIES](../PRODUCT_BOUNDARIES.md)、[FRONTEND_BASELINE](../FRONTEND_BASELINE.md)、[73条需求](../REQUIREMENTS_TRACEABILITY.md)、[产品manifest](../BASELINE_MANIFEST.md)、[DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md)。private repository ID1403500640；本轮starting main=234d0888aad8786b2e1f024b87d15e8736566f2c。
 
-本轮只修改docs/architecture/**内实际受影响文档并新增ACR。Frozen Product文件、两类manifest、DEVELOPMENT_STATUS、docs/implementation/**、根README、.gpt-codex、investment-framework、code/tests/locks原样保留；Framework暂停门禁，不修改STATE或制造授权对象。普通实现不得改冻结规则，冲突STOP，变更走独立BCR。
+本轮只转换docs/architecture/**内13份已评审文档的冻结/发布状态措辞，固定ACR记录。Frozen Product文件、两类manifest、DEVELOPMENT_STATUS、docs/implementation/**、根README、.gpt-codex、investment-framework、code/tests/locks原样保留；Framework暂停门禁，不修改STATE或制造授权对象。普通实现不得改冻结规则，冲突STOP，变更走独立BCR。
 
 <a id="arch-stack"></a>
-## ARCH-STACK 技术候选与核心取舍
+## ARCH-STACK 已评审技术选择与核心取舍
 
 Requirement IDs: UI-001、UI-005、SYS-007、SYS-008、OPS-007。
 
@@ -53,7 +53,7 @@ Exact dependency versions / hashes are locked at implementation start
 after compatibility/security verification.
 ```
 
-这些是review候选的选型线，不是安装清单已经执行或依赖lock已经生成。选择稳定受支持版本，实施开始时核对支持窗口/漏洞/Win-Linux兼容并锁定精确版本与hash；现在不声称某个未安装runtime已满足兼容测试。DRF 3.18.x 仅为本次评审参考，不是唯一架构版本；维护中的兼容 DRF 3.x 更新按此策略核验和锁定，不改变 Django5.2 LTS / Python3.13。改变主要技术线或架构边界须架构review，特别是Django5.2支持窗口和QuantLib binding需要维护复核，不改产品规则。
+这些是已通过架构评审的选型线，不是安装清单已经执行或依赖lock已经生成。选择稳定受支持版本，实施开始时核对支持窗口/漏洞/Win-Linux兼容并锁定精确版本与hash；现在不声称某个未安装runtime已满足兼容测试。DRF 3.18.x 仅为本次评审参考，不是唯一架构版本；维护中的兼容 DRF 3.x 更新按此策略核验和锁定，不改变 Django5.2 LTS / Python3.13。改变主要技术线或架构边界须架构review，特别是Django5.2支持窗口和QuantLib binding需要维护复核，不改产品规则。
 
 单用户模块化单体避免额外DB/queue/容器平台的安装维护；前端/API与scheduler职责分开，财务事实有来源。具体Alternatives/Why/Trade-offs/Migration difficulty见各ADR。
 
@@ -63,24 +63,26 @@ after compatibility/security verification.
 | 文档 | 核心内容 |
 | --- | --- |
 | [01-system-architecture](01-system-architecture.md) | 授权、十二层、拓扑、模块、数据一致性 |
-| [02-domain-model](02-domain-model.md) | 三类事实、人工确认、紧凑历史manifest、run/metric引用生命周期（candidate） |
-| [03-database-design](03-database-design.md) | 逻辑实体/精度/事务、retention权限/FK、compact manifest、current/旧run边界（candidate） |
+| [02-domain-model](02-domain-model.md) | 三类事实、人工确认、紧凑历史manifest、run/metric引用生命周期（V2冻结正文） |
+| [03-database-design](03-database-design.md) | 逻辑实体/精度/事务、retention权限/FK、compact manifest、current/旧run边界（V2冻结正文） |
 | [04-api-design](04-api-design.md) | 同源contract、查询、确认/摘要、高影响、更正 |
 | [05-market-data-architecture](05-market-data-architecture.md) | Tier矩阵、source/cadence/freshness/failure/许可、真实验证 |
 | [06-risk-calculation-engine](06-risk-calculation-engine.md) | 估值、区间、双状态、债券/目标、执行与生命周期 |
 | [07-frontend-architecture](07-frontend-architecture.md) | 九路由、shell/cards/status/charts/forms/history |
 | [08-background-jobs](08-background-jobs.md) | 单实例、幂等、cadence、snapshot cutoffs、全部health |
-| [09-security](09-security.md) | 密码/session/CSRF/HTTPS、secret；SEC-04/05私有证据safe-path/唯一GC、PRUNED与必要缺席restore（candidate） |
-| [10-testing-strategy](10-testing-strategy.md) | 完整金字塔/本地九Gate、retention未来A～T与run/compact/restore回归（candidate） |
+| [09-security](09-security.md) | 密码/session/CSRF/HTTPS、secret；SEC-04/05私有证据safe-path/唯一GC、PRUNED与必要缺席restore（V2冻结正文） |
+| [10-testing-strategy](10-testing-strategy.md) | 完整金字塔/本地九Gate、retention未来A～T与run/compact/restore回归（V2冻结正文） |
 | [11-backup-recovery](11-backup-recovery.md) | consistent package、密钥/副本、真实restore流程 |
 | [12-deployment-design](12-deployment-design.md) | 原生local、future Linux、配置差异、手动发布九Gate |
 | [13-requirements-mapping](13-requirements-mapping.md) | 73/73稳定需求到component/具体section，Implementation=TBD |
-| [ACR-001 Rolling retention](changes/ACR-001-market-data-rolling-retention.md) | CANDIDATE / NOT PUBLISHED；资格/pins/fallback/window、历史独立、body GC、backup/test/plan影响 |
+| [ACR-001 Rolling retention](changes/ACR-001-market-data-rolling-retention.md) | ACCEPTED / INCORPORATED；FROZEN / READY FOR PUBLICATION；资格/pins/fallback/window、历史独立、body GC、backup/test/plan影响 |
+
+ARCHITECTURE_BASELINE_V2 冻结正文集共24个文件：README、13份编号架构文档、9份ADR及ACR-001。本轮13份V2变更正文冻结；04-api-design、07-frontend-architecture和9份ACCEPTED ADR按原V1 Git blob不变继承。未来publication manifest须明确区分V2变更正文与V1继承正文及其blob来源；manifest是发布元数据，不计入自身冻结正文，本轮不修改。
 
 <a id="arch-adr"></a>
 ## ARCH-ADR 重大决策
 
-九份ADR状态均为ACCEPTED，表示ARCHITECTURE_BASELINE_V1的选择已经通过架构评审；不表示implementation已完成、dependency已安装、runtime已验证或server deployment已授权。用户明确选项另有confirmed记录：
+九份ADR状态均为ACCEPTED，表示ARCHITECTURE_BASELINE_V1的选择已经通过架构评审，并以原Git blob不变继承到V2；不表示implementation已完成、dependency已安装、runtime已验证或server deployment已授权。用户明确选项另有confirmed记录：
 
 - [ADR-001 Backend/API/WSGI](adr/ADR-001-backend.md)
 - [ADR-002 Frontend](adr/ADR-002-frontend.md)
@@ -115,8 +117,8 @@ Requirement IDs: OPS-002、OPS-DEPLOY-001、SYS-004。
 
 这些是实施/真实验收的具体准入条件，不表示已通过，也不能删掉冻结需求来规避。任何确认的需求冲突必须STOP并走BCR。架构文档自检验证覆盖/链接/单位/门槛/Git范围，不能代替系统测试。
 
-本轮新增工作为DOCS ONLY：无应用/model/migration/collector/scheduler/cleanup job实现、无依赖变更或部署。在初稿之上新增一笔普通correction commit并push feature branch；不合并main、不发布V2/manifest，不改Implementation Plan。
+本轮新增工作为DOCS ONLY：无应用/model/migration/collector/scheduler/cleanup job实现、无依赖变更或部署。在已评审语义HEAD f159bc7f3bf18c4aaaf4751677ba68821a90b2dd之上新增一笔普通freeze work commit并push feature branch；不合并main、不发布manifest，不改Implementation Plan。
 
-独立评审修正在初稿commit 5e97dac0590ed8b099d11ce6644493d48017680e之上仅新增一笔普通child correction commit；feature history共两笔候选提交，不amend/rebase/force push。09-security已纳入候选范围；affected IDs仍29个，原73/73主映射不变；WU-026/038/040后续评估只记录于ACR。
+初稿commit 5e97dac0590ed8b099d11ce6644493d48017680e与修正commit f159bc7f3bf18c4aaaf4751677ba68821a90b2dd保持原历史；新增一笔普通freeze work commit后feature history共三笔工作提交，不amend/rebase/force push。09-security已纳入V2冻结正文；affected IDs仍29个，原73/73主映射不变；WU-026/038/040后续评估只记录于ACR。
 
-Next action: Return corrected ACR candidate to GPT. Do not merge main. Do not publish V2. Do not begin WU-010.
+Next action: Return Architecture V2 freeze work to GPT. Do not merge main. Do not publish manifest. Do not begin WU-010.

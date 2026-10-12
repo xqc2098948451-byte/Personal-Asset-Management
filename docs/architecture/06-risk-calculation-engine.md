@@ -2,11 +2,11 @@
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
-Target: `ARCHITECTURE_BASELINE_V2 candidate`
+Baseline: `ARCHITECTURE_BASELINE_V2`
 
-Status: `CANDIDATE / NOT PUBLISHED`
+Status: `FROZEN / READY FOR PUBLICATION`
 
-本工作副本包含 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 候选变更，不表示已发布 V2；未修改文件仍属原 V1。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -17,7 +17,7 @@ Requirement IDs: EQ-005、EQ-007、GOLD-002、CASH-003、HIST-005、OPS-001。
 
 CalculationContext 明确 strategy_version、account revision IDs、market observation IDs、instrument conventions、valuation date/time、calculator version。域函数不访问网络、不取隐式“最新策略”，依赖明确输入。Python Decimal 用于金额/比例，QuantLib 仅在债券适配边界接受经验证的现金流/惯例，浮点结果按精度契约转换并带数值误差说明。
 
-本候选报告币种为CNY，每个金额保留原币种/计价单位；跨币种不能直接相加。若实际持有份额NAV非CNY，使用已验证、日期/单位明确的公开FX reference转换（Market Fact），并标为中间价估值参考而非可成交换汇价；FX缺失/单位冲突使相关合计NOT_EVALUATED/CONFLICT，不自动假设汇率1。相同币种换算为恒等运算。FX不引入新资产类别、外汇交易或账户连接。
+本架构报告币种为CNY，每个金额保留原币种/计价单位；跨币种不能直接相加。若实际持有份额NAV非CNY，使用已验证、日期/单位明确的公开FX reference转换（Market Fact），并标为中间价估值参考而非可成交换汇价；FX缺失/单位冲突使相关合计NOT_EVALUATED/CONFLICT，不自动假设汇率1。相同币种换算为恒等运算。FX不引入新资产类别、外汇交易或账户连接。
 
 基金 market_value=settled units×官方 unit NAV；unrealized P/L=当前市值−用户确认的对应已持有份额成本；unrealized return 在成本>0时为 P/L÷cost。成本为0/缺失不能分母除零；在途归属不明确按 [DM-03](02-domain-model.md#dm-03) 降级。权重按同一投资资产分母，equity bucket 权重分母为权益实际市值，黄金同时给个人总资产与战略权重并明确口径。
 
@@ -60,7 +60,7 @@ Requirement IDs: BOND-002、BOND-004、BOND-005、BOND-006、BOND-007、BOND-008
 
 需要 instrument face value/unit、币种、发行/起息日、票面利率及类型、完整付息 schedule、到期日/本金兑付、day-count、frequency/compounding、payment calendar/business-day convention、settlement/evaluation date、是否含结算日现金流、ex-coupon/不规则期/条款变化（如适用）。必须来自对应公开合同/公告证据，不对所有五类债猜同一惯例。第一版以可支持的固定利率/已知本金 schedule 建模，其他票息形式只在合同输入充分且适配验证后评价；范围仍保留五类债，不因不可计算删掉持仓。
 
-行情保留 bank client buy/sell 两侧官方 YTM（来源事实）与 calculated YTM（计算事实）分开。估值候选使用 client sell 侧（用户卖回农行的可变现参考），保留 side/basis/as_of；若单侧缺失不偷偷用 client buy 填补。若未来需其他估值口径属于明确架构修订；不以双边均值掩盖缺失或流动性。
+行情保留 bank client buy/sell 两侧官方 YTM（来源事实）与 calculated YTM（计算事实）分开。估值架构使用 client sell 侧（用户卖回农行的可变现参考），保留 side/basis/as_of；若单侧缺失不偷偷用 client buy 填补。若未来需其他估值口径属于明确架构修订；不以双边均值掩盖缺失或流动性。
 
 必须先确定 quote 是 clean 还是 dirty 及每100面额单位。dirty_per_100=clean_per_100+accrued_per_100；已是全价不得再次加息。market value=face_amount/100×dirty_per_100。若官方全价单位已确认，则可估值，即使久期现金流暂不足；若只有净价且 accrued 无法确认，净价参考可以单列，但组合可信全价/风险为 NOT_EVALUATED，不能伪装完整市值。
 
@@ -111,7 +111,7 @@ Requirement IDs: GOAL-001、GOAL-002、GOAL-003、GOAL-004、CASH-004。
 
 目标定义可修改；已知当前资产与目标资产>0时 completion=A/target，target≤0/缺失不可计算。remaining time 由用户目标日期或目标年龄/年龄基准确定，不写死40岁；生活费>0时 emergency expense coverage=Ce/monthly expense，否则不可评估。
 
-目标关闭时不生成规划曲线，path_status=NOT_EVALUATED、reason=GOAL_DISABLED，不影响投资风险。规划是用户假设的情景，不是精确预测。候选约定年度投入按年末发生：剩余T年、年假设r、年度新增C，F=A(1+r)^T+C×((1+r)^T−1)/r；r=0 时 F=A+C×T。分数年按同一情景公式连续插值并明确“规划近似”，r>−1、T≥0、C≥0；达到/超过目标日期时比较当前资产与目标，不预测过去。按展示货币精度比较 F 与目标得到 AHEAD/ON_TRACK/BEHIND；必要收益率/投入/时间参数缺失则 NOT_EVALUATED，不能补造收益假设。
+目标关闭时不生成规划曲线，path_status=NOT_EVALUATED、reason=GOAL_DISABLED，不影响投资风险。规划是用户假设的情景，不是精确预测。架构约定年度投入按年末发生：剩余T年、年假设r、年度新增C，F=A(1+r)^T+C×((1+r)^T−1)/r；r=0 时 F=A+C×T。分数年按同一情景公式连续插值并明确“规划近似”，r>−1、T≥0、C≥0；达到/超过目标日期时比较当前资产与目标，不预测过去。按展示货币精度比较 F 与目标得到 AHEAD/ON_TRACK/BEHIND；必要收益率/投入/时间参数缺失则 NOT_EVALUATED，不能补造收益假设。
 
 页面给 current/target/completion/remaining/path status、假设和年份路径，可叠加当时快照实际资产点但不将不同历史策略的路径拼成单条假定。目标状态永远独立于投资风险；BEHIND 不自动推荐提高风险或改资产配置。
 
