@@ -12,10 +12,17 @@ Requirements traceability: FROZEN
 Architecture baseline: ARCHITECTURE_BASELINE_V2 / FROZEN
 Implementation plan: IMPLEMENTATION_PLAN_V2 / FROZEN / PUBLISHED
 IPCR-001: ACCEPTED / INCORPORATED
-Implementation Plan publication verification: PENDING GPT VERIFICATION
+Implementation Plan publication verification: VERIFIED / INTEGRATED TO MAIN
 
 Implementation progress:
-WU-001 through WU-009 INTEGRATED / COMPLETED
+WU-001 through WU-010 INTEGRATED / COMPLETED
+
+WU-010 integration evidence:
+Integrated main HEAD: 7906e9b38cff5313dd16f478d51fe975bada4d7d
+Final validation: 242 PASSED
+Adapter: WU010-1.0.0 / QuantLib 1.43
+QuantLib Linux x86_64 binary SHA-256: a2a50e566b2cd6706085c4bb7da15f73419da1f4dd2d9359c51bd91d95aca889
+Review corrections remain ordinary immutable commits; no amend/rebase/force push was used.
 
 Execution authorization mode:
 STANDING USER AUTHORIZATION TO PROCEED ACCORDING TO THE FROZEN PLAN
@@ -23,13 +30,13 @@ Effective per current WU only after its predecessor review/integration condition
 Stop conditions: prominent boundary/governance issue, or the same error class recurring 3 or more times.
 This standing authorization does not waive WU scope, tests, review, integration discipline, user decisions, or deployment Gates.
 
-Current authorized Work Unit after Plan V2 publication integration:
-WU-010
+Current authorized Work Unit:
+WU-011
 
-WU-010:
+WU-011:
 AUTHORIZED / NOT STARTED
 
-WU-011 through WU-044:
+WU-012 through WU-044:
 PLANNED / BLOCKED BY PREDECESSORS / NOT STARTED
 
 UDR-004:
@@ -49,7 +56,5 @@ Server deployment:
 NOT AUTHORIZED
 
 Next action:
-Verify the IMPLEMENTATION_PLAN_V2 publication commit.
-If verification passes, integrate publication to main.
-Then execute WU-010 under the standing user authorization.
-Do not interpret this authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
+Execute WU-011 Bond Portfolio Metrics & Controls under the standing user authorization.
+Do not interpret standing execution authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
