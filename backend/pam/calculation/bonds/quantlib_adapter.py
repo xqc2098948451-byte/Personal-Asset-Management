@@ -174,7 +174,11 @@ def accrued_amount_per_100(calculation: BondCalculationInput) -> Decimal:
     with _settings_scope(calculation):
         bond = _build_bond(calculation)
         try:
-            value = bond.accruedAmount(_ql_date(calculation.settlement_date))
+            value = ql.CashFlows.accruedAmount(
+                bond.cashflows(),
+                calculation.conventions.include_settlement_date_flows,
+                _ql_date(calculation.settlement_date),
+            )
         except RuntimeError as exc:
             raise QuantLibAdapterError(BondMetricReason.QUANTLIB_ACCRUAL_FAILED, str(exc)) from exc
         return _as_decimal(value, label="accrued amount", reason=BondMetricReason.QUANTLIB_ACCRUAL_FAILED)
@@ -195,9 +199,10 @@ def solve_ytm(calculation: BondCalculationInput, dirty_price_per_100: Decimal) -
             if -0.95 < candidate < 10:
                 guess = candidate
         try:
-            ytm = bond.bondYield(
-                ql.BondPrice(dirty, ql.BondPrice.Dirty),
-                dc, compounding, frequency, settlement, 1.0e-12, 200, guess,
+            ytm = ql.CashFlows.yieldRate(
+                bond.cashflows(), dirty, dc, compounding, frequency,
+                calculation.conventions.include_settlement_date_flows,
+                settlement, settlement, 1.0e-12, 200, guess,
             )
         except RuntimeError as exc:
             raise QuantLibAdapterError(BondMetricReason.YIELD_SOLVE_FAILED, str(exc)) from exc
@@ -212,9 +217,11 @@ def modified_duration(calculation: BondCalculationInput, ytm: Decimal) -> Decima
         frequency = _frequency(calculation.conventions.frequency)
         settlement = _ql_date(calculation.settlement_date)
         try:
-            value = ql.BondFunctions.duration(
-                bond, _as_float(ytm, label="calculated_ytm"), dc, compounding, frequency,
-                ql.Duration.Modified, settlement,
+            value = ql.CashFlows.duration(
+                bond.cashflows(), _as_float(ytm, label="calculated_ytm"),
+                dc, compounding, frequency, ql.Duration.Modified,
+                calculation.conventions.include_settlement_date_flows,
+                settlement, settlement,
             )
         except RuntimeError as exc:
             raise QuantLibAdapterError(BondMetricReason.DURATION_FAILED, str(exc)) from exc
@@ -230,8 +237,16 @@ def symmetric_dv01_prices(calculation: BondCalculationInput, ytm: Decimal) -> tu
         settlement = _ql_date(calculation.settlement_date)
         y = _as_float(ytm, label="calculated_ytm")
         try:
-            down = bond.dirtyPrice(y - 0.0001, dc, compounding, frequency, settlement)
-            up = bond.dirtyPrice(y + 0.0001, dc, compounding, frequency, settlement)
+            down = ql.CashFlows.npv(
+                bond.cashflows(), y - 0.0001, dc, compounding, frequency,
+                calculation.conventions.include_settlement_date_flows,
+                settlement, settlement,
+            )
+            up = ql.CashFlows.npv(
+                bond.cashflows(), y + 0.0001, dc, compounding, frequency,
+                calculation.conventions.include_settlement_date_flows,
+                settlement, settlement,
+            )
         except RuntimeError as exc:
             raise QuantLibAdapterError(BondMetricReason.DV01_FAILED, str(exc)) from exc
         return (
@@ -253,11 +268,13 @@ def normalized_cashflows(calculation: BondCalculationInput) -> tuple[tuple[date,
         totals: dict[date, Decimal] = {}
         try:
             for cashflow in bond.cashflows():
-                # Python 1.43 exposes only hasOccurred(refDate); the include/exclude
-                # policy is taken from the SavedSettings scope above.
-                if cashflow.hasOccurred(settlement):
+                payment_ql_date = cashflow.date()
+                if payment_ql_date < settlement or (
+                    payment_ql_date == settlement
+                    and not calculation.conventions.include_settlement_date_flows
+                ):
                     continue
-                payment_date = _py_date(cashflow.date())
+                payment_date = _py_date(payment_ql_date)
                 amount = _as_decimal(cashflow.amount(), label="cashflow amount", reason=BondMetricReason.QUANTLIB_ACCRUAL_FAILED)
                 totals[payment_date] = totals.get(payment_date, Decimal("0")) + amount
         except RuntimeError as exc:

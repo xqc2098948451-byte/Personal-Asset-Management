@@ -195,6 +195,47 @@ def test_settlement_date_cashflow_policy_and_maturity_principal_are_explicit():
     _assert_close(dict(at_maturity)[date(2027, 1, 1)], D("105"), "1e-10")
 
 
+def test_settlement_date_cashflow_policy_changes_yield_cashflow_set_consistently():
+    schedule = (date(2026, 1, 1), date(2026, 7, 1), date(2027, 1, 1))
+    terms = _terms(coupon="0.10", schedule=schedule)
+    include = _conventions(
+        day_count=DayCountConvention.THIRTY_360_BOND,
+        frequency=YieldFrequency.SEMIANNUAL,
+        include_settlement=True,
+    )
+    exclude = _conventions(
+        day_count=DayCountConvention.THIRTY_360_BOND,
+        frequency=YieldFrequency.SEMIANNUAL,
+        include_settlement=False,
+    )
+    # At 4% nominal compounded semiannually, the same-day coupon is undiscounted
+    # only when the explicit contract says settlement-date cash flows are included.
+    with localcontext() as ctx:
+        ctx.prec = 28
+        future = D("105") / D("1.02")
+        include_price = D("5") + future
+        exclude_price = future
+
+    included = calculate_single_bond(_calc(
+        price=str(include_price), terms=terms, conventions=include,
+        settlement=date(2026, 7, 1),
+    ))
+    excluded = calculate_single_bond(_calc(
+        price=str(exclude_price), terms=terms, conventions=exclude,
+        settlement=date(2026, 7, 1),
+    ))
+    _assert_close(included.calculated_ytm.value, D("0.04"), "2e-10")
+    _assert_close(excluded.calculated_ytm.value, D("0.04"), "2e-10")
+    assert dict(normalized_cashflows(_calc(
+        price=str(include_price), terms=terms, conventions=include,
+        settlement=date(2026, 7, 1),
+    )))[date(2026, 7, 1)] == D("5")
+    assert date(2026, 7, 1) not in dict(normalized_cashflows(_calc(
+        price=str(exclude_price), terms=terms, conventions=exclude,
+        settlement=date(2026, 7, 1),
+    )))
+
+
 def test_clean_price_adds_accrued_once_and_dirty_price_is_not_accrued_twice():
     schedule = (date(2026, 1, 1), date(2026, 7, 1), date(2027, 1, 1))
     terms = _terms(coupon="0.08", schedule=schedule)
