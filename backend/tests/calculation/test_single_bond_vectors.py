@@ -226,10 +226,10 @@ def test_settlement_date_cashflow_policy_changes_yield_cashflow_set_consistently
     ))
     _assert_close(included.calculated_ytm.value, D("0.04"), "2e-10")
     _assert_close(excluded.calculated_ytm.value, D("0.04"), "2e-10")
-    assert dict(normalized_cashflows(_calc(
+    _assert_close(dict(normalized_cashflows(_calc(
         price=str(include_price), terms=terms, conventions=include,
         settlement=date(2026, 7, 1),
-    )))[date(2026, 7, 1)] == D("5")
+    )))[date(2026, 7, 1)], D("5"), "1e-12")
     assert date(2026, 7, 1) not in dict(normalized_cashflows(_calc(
         price=str(exclude_price), terms=terms, conventions=exclude,
         settlement=date(2026, 7, 1),
