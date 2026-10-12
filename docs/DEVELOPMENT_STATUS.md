@@ -52,8 +52,9 @@ Stop conditions: prominent boundary/governance issue, or the same error class re
 This standing authorization does not waive WU scope, tests, review, integration discipline, user decisions, or deployment Gates.
 
 Current work under standing authorization:
-WU-030 is in implementation and ordinary review correction.
-WU-013 / WU-014 / WU-015 / WU-017 / WU-018 now meet their frozen predecessor conditions.
+WU-030 has a sealed implementation candidate under independent final review.
+WU-013 / WU-014 have started isolated source preflight; real-source work is stopped at the local non-public DNS boundary.
+WU-015 / WU-017 / WU-018 meet their frozen predecessor conditions but remain not started while affected source access is pending.
 
 WU-011:
 INTEGRATED / COMPLETED
@@ -92,13 +93,19 @@ Reviewed minimal idempotency-key client option and fixed loopback API proxy are 
 Evidence: docs/work-units/WU029/implementation.md and docs/work-units/WU029/review-repair.md.
 
 WU-030:
-IN IMPLEMENTATION / REVIEW CORRECTION / NOT INTEGRATED
-WU-030 has isolated unit/type/build and real synthetic SQLite response-admission evidence; no complete business page or acceptance Gate is claimed.
-The shared-client increment is now reviewed and integrated; business-date, required high-impact and expired-unknown-intent pre-review repairs precede its final browser validation.
+SEALED CANDIDATE / INDEPENDENT FINAL REVIEW PENDING / NOT INTEGRATED
+Candidate: b2114823c51b59e0592253c9a80f7799345b747a; original 9d4eb61 and ordinary shared-interface merge a7810a2 are preserved.
+Author evidence: 126 unit tests / build / source-only fixture types / real six-wire admission PASS; standard 15 browser tests (original app 7 plus manual 8) PASS, with two subsequent screenshot-only cases revalidated.
+Business-date, required high-impact and expired-unknown-intent pre-review repairs have targeted RED/GREEN evidence. Independent final review and main integration remain pending; no complete business page or acceptance Gate is claimed.
 
-WU-013 / WU-014 / WU-015 / WU-017 / WU-018:
-ELIGIBLE UNDER STANDING AUTHORIZATION / NOT STARTED
-The user supplied six actual fund codes/classes for imminent SOURCE-01 verification. No holdings, quantities, balances or financial credentials were created from that list.
+WU-013 / WU-014:
+ISOLATED PREFLIGHT STARTED / SOURCE NOT_VALIDATED / AFFECTED REAL-SOURCE WORK STOPPED
+Local DNS resolves the assessed official hosts to non-global 198.18.x.x addresses; the existing PublicHTTP guard rejected WU-014's four requests before HTTP/body access.
+The user supplied six actual fund codes/classes, then requested and received the official host list. Network restoration has not been reported. No holdings, quantities, balances, financial credentials, raw bodies, observations or collector implementation commits were created.
+Evidence: docs/work-units/SOURCE-network-assessment.md. Source metadata preparation and runtime installation do not constitute a source checkpoint PASS.
+
+WU-015 / WU-017 / WU-018:
+ELIGIBLE UNDER STANDING AUTHORIZATION / NOT STARTED / AFFECTED SOURCE ACCESS PENDING
 
 Other WU-013 through WU-044, except those explicitly listed above:
 PLANNED / BLOCKED BY PREDECESSORS / NOT STARTED
@@ -109,7 +116,7 @@ Decision record: docs/decisions/UDR-004-public-market-retention.md
 Ordinary observations: 730 calendar days; raw body: 180 calendar days; unreferenced superseded universe: 365 calendar days from superseded_at.
 Historical exact normalized replay inputs are pinned long-term as specified in the decision; raw body is pinned only when required for that artifact's provenance/replay semantics.
 Cleanup cadence: WEEKLY / CONFIGURABLE. Protection overrides age; unknown ownership/generation/reference/integrity/migration state means DO NOT DELETE / FAIL CLOSED.
-This resolves configuration defaults only; retention implementation and acceptance remain pending.
+This resolves configuration defaults; the retention foundation is integrated, while production execution and full acceptance remain pending.
 
 Retention/GC implementation:
 FOUNDATION INTEGRATED / PRODUCTION CLEANUP DISABLED
@@ -124,5 +131,5 @@ Server deployment:
 NOT AUTHORIZED
 
 Next action:
-Continue WU-030 ordinary repairs/validation and eligible WU-013/014/015/017/018 under the frozen DAG. Actual source checkpoints require their own official evidence and validation protection; fixture success is not live-source acceptance.
+Complete WU-030 independent review and integration. Resume affected source work only after network restoration and fresh wholly-public DNS verification, then satisfy each frozen source checkpoint; fixture or web metadata preparation is not live-source acceptance.
 Do not interpret standing execution authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
