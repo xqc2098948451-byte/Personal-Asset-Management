@@ -26,6 +26,15 @@ from pam.calculation.bonds.quantlib_adapter import normalized_cashflows
 D = Decimal
 
 
+def _raw_decimal(value):
+    result = D(value)
+    if result.is_finite() and result.as_tuple().exponent < -24:
+        with localcontext() as ctx:
+            ctx.prec = 50
+            result = result.quantize(D("1e-24"))
+    return result
+
+
 def _terms(*, coupon="0", schedule=None, maturity=date(2027, 1, 1), ex_coupon_days=0):
     schedule = schedule if schedule is not None else (date(2026, 1, 1), maturity)
     return BondTerms(
@@ -67,7 +76,7 @@ def _calc(*, price, basis=PriceBasis.DIRTY, side=QuoteSide.CLIENT_SELL,
         quote=BondQuote(
             side=side,
             basis=basis,
-            price_per_100=D(price) if price is not None else None,
+            price_per_100=_raw_decimal(price) if price is not None else None,
             price_unit=unit,
             official_ytm=D(official) if official is not None else None,
             as_of_date=date(2026, 1, 1),
@@ -99,7 +108,7 @@ def test_zero_coupon_hand_vector_matches_price_yield_duration_and_symmetric_dv01
     _assert_close(result.dv01.value, expected_dv01, "2e-9")
     assert result.official_ytm.value == D("0.047")
     assert result.official_ytm.value != result.calculated_ytm.value
-    assert result.calculator_version.startswith("QuantLib-")
+    assert result.calculator_version.startswith("WU010-1.0.0;QuantLib-")
 
 
 def test_coupon_bond_uses_independent_cashflow_price_vector():
@@ -270,6 +279,23 @@ def test_quantlib_global_settings_are_restored_after_adapter_call():
         settings.evaluationDate = original_date
         settings.includeReferenceDateEvents = original_ref
         settings.includeTodaysCashFlows = original_today
+
+
+def test_ex_coupon_terms_require_explicit_calendar_convention_and_eom_policy():
+    with pytest.raises(TypeError):
+        BondTerms(
+            currency="CNY", issue_date=date(2026, 1, 1), accrual_start_date=date(2026, 1, 1),
+            maturity_date=date(2027, 1, 1), coupon_type=CouponType.FIXED, coupon_rate=D("0.05"),
+            schedule_dates=(date(2026, 1, 1), date(2027, 1, 1)), ex_coupon_days=5,
+        )
+    terms = BondTerms(
+        currency="CNY", issue_date=date(2026, 1, 1), accrual_start_date=date(2026, 1, 1),
+        maturity_date=date(2027, 1, 1), coupon_type=CouponType.FIXED, coupon_rate=D("0.05"),
+        schedule_dates=(date(2026, 1, 1), date(2027, 1, 1)), ex_coupon_days=5,
+        ex_coupon_calendar=PaymentCalendar.CHINA_SSE,
+        ex_coupon_convention=BusinessDayConvention.PRECEDING, ex_coupon_end_of_month=False,
+    )
+    assert terms.ex_coupon_days == 5
 
 
 def test_nonfinite_and_extreme_numeric_inputs_are_rejected_before_quantlib():

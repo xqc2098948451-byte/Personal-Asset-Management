@@ -133,6 +133,9 @@ class BondTerms:
     schedule_dates: tuple[date, ...] | None
     redemption_per_100: Decimal = Decimal("100")
     ex_coupon_days: int = 0
+    ex_coupon_calendar: PaymentCalendar | None = None
+    ex_coupon_convention: BusinessDayConvention | None = None
+    ex_coupon_end_of_month: bool | None = None
 
     def __post_init__(self):
         if not isinstance(self.currency, str) or not re.fullmatch(r"[A-Z]{3}", self.currency):
@@ -151,6 +154,16 @@ class BondTerms:
             raise ValueError("redemption_per_100 must be positive.")
         if type(self.ex_coupon_days) is not int or not 0 <= self.ex_coupon_days <= 366:
             raise ValueError("ex_coupon_days is outside the supported technical range.")
+        ex_fields = (self.ex_coupon_calendar, self.ex_coupon_convention, self.ex_coupon_end_of_month)
+        if self.ex_coupon_days:
+            if not isinstance(self.ex_coupon_calendar, PaymentCalendar):
+                raise TypeError("Explicit ex_coupon_calendar required when ex-coupon applies.")
+            if not isinstance(self.ex_coupon_convention, BusinessDayConvention):
+                raise TypeError("Explicit ex_coupon_convention required when ex-coupon applies.")
+            if type(self.ex_coupon_end_of_month) is not bool:
+                raise TypeError("Explicit ex_coupon_end_of_month required when ex-coupon applies.")
+        elif any(value is not None for value in ex_fields):
+            raise ValueError("Ex-coupon conventions must be omitted when ex_coupon_days is zero.")
         if self.schedule_dates is not None:
             if not isinstance(self.schedule_dates, tuple) or not 2 <= len(self.schedule_dates) <= MAX_SCHEDULE_DATES:
                 raise ValueError("schedule_dates must be a bounded immutable tuple with at least two dates.")
@@ -203,6 +216,8 @@ class BondCalculationInput:
         require_date(self.evaluation_date)
         if self.evaluation_date < self.terms.issue_date:
             raise ValueError("evaluation_date cannot precede issue_date.")
+        if self.settlement_date < self.terms.issue_date:
+            raise ValueError("settlement_date cannot precede issue_date.")
         if self.quote.as_of_date > self.evaluation_date:
             raise ValueError("Future-dated quote is not an eligible valuation input.")
 

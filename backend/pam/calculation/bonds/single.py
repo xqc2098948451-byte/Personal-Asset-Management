@@ -13,7 +13,7 @@ from .contracts import (
     SingleBondMetrics,
 )
 from .quantlib_adapter import (
-    QuantLibAdapterError, accrued_amount_per_100, modified_duration, quantlib_version,
+    QuantLibAdapterError, accrued_amount_per_100, calculator_version, modified_duration,
     solve_ytm, symmetric_dv01_prices,
 )
 
@@ -43,7 +43,7 @@ def _unknown_set(reason: BondMetricReason, calculation: BondCalculationInput, *,
         _unknown("YEARS", reason, calculation),
         _unknown(f"{calculation.terms.currency}_PER_1BP", reason, calculation),
         _CALCULATOR,
-        f"QuantLib-{quantlib_version()}",
+        calculator_version(),
         calculation.canonical_manifest,
         calculation.input_hash,
     )
@@ -92,7 +92,7 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
             _unknown("DECIMAL_RATE", BondMetricReason.SCHEDULE_MISSING, calculation),
             _unknown("YEARS", BondMetricReason.SCHEDULE_MISSING, calculation),
             _unknown(f"{calculation.terms.currency}_PER_1BP", BondMetricReason.SCHEDULE_MISSING, calculation),
-            _CALCULATOR, f"QuantLib-{quantlib_version()}",
+            _CALCULATOR, calculator_version(),
             calculation.canonical_manifest, calculation.input_hash,
         )
 
@@ -113,7 +113,7 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
                 _unknown("YEARS", exc.reason, calculation),
                 _unknown(f"{calculation.terms.currency}_PER_1BP", exc.reason, calculation),
                 _CALCULATOR,
-                f"QuantLib-{quantlib_version()}",
+                calculator_version(),
                 calculation.canonical_manifest,
                 calculation.input_hash,
             )
@@ -125,7 +125,7 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
             _unknown("DECIMAL_RATE", exc.reason, calculation),
             _unknown("YEARS", exc.reason, calculation),
             _unknown(f"{calculation.terms.currency}_PER_1BP", exc.reason, calculation),
-            _CALCULATOR, f"QuantLib-{quantlib_version()}",
+            _CALCULATOR, calculator_version(),
             calculation.canonical_manifest, calculation.input_hash,
         )
 
@@ -152,7 +152,7 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
             _unknown("DECIMAL_RATE", exc.reason, calculation),
             _unknown("YEARS", exc.reason, calculation),
             _unknown(f"{calculation.terms.currency}_PER_1BP", exc.reason, calculation),
-            _CALCULATOR, f"QuantLib-{quantlib_version()}",
+            _CALCULATOR, calculator_version(),
             calculation.canonical_manifest, calculation.input_hash,
         )
 
@@ -181,7 +181,7 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
         duration,
         dv01,
         _CALCULATOR,
-        f"QuantLib-{quantlib_version()}",
+        calculator_version(),
         calculation.canonical_manifest,
         calculation.input_hash,
     )

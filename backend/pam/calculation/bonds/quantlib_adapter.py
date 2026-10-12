@@ -27,6 +27,7 @@ from .contracts import (
 )
 
 _QL_LOCK = threading.RLock()
+ADAPTER_VERSION = "WU010-1.0.0"
 
 
 class QuantLibAdapterError(RuntimeError):
@@ -37,6 +38,10 @@ class QuantLibAdapterError(RuntimeError):
 
 def quantlib_version() -> str:
     return str(ql.__version__)
+
+
+def calculator_version() -> str:
+    return f"{ADAPTER_VERSION};QuantLib-{quantlib_version()}"
 
 
 def _ql_date(value: date):
@@ -135,6 +140,16 @@ def _build_bond(calculation: BondCalculationInput):
     schedule = _schedule(terms, conventions)
     calendar = _calendar(conventions.payment_calendar)
     ex_period = ql.Period(terms.ex_coupon_days, ql.Days) if terms.ex_coupon_days else ql.Period()
+    if terms.ex_coupon_days:
+        ex_calendar = _calendar(terms.ex_coupon_calendar)
+        ex_convention = _business_day(terms.ex_coupon_convention)
+        ex_end_of_month = terms.ex_coupon_end_of_month
+    else:
+        # These arguments are inert for an empty ex-coupon period; no contract
+        # convention is inferred from them.
+        ex_calendar = calendar
+        ex_convention = ql.Unadjusted
+        ex_end_of_month = False
     try:
         return ql.FixedRateBond(
             conventions.settlement_days,
@@ -147,9 +162,9 @@ def _build_bond(calculation: BondCalculationInput):
             _ql_date(terms.issue_date),
             calendar,
             ex_period,
-            calendar,
-            ql.Unadjusted,
-            False,
+            ex_calendar,
+            ex_convention,
+            ex_end_of_month,
         )
     except RuntimeError as exc:
         raise QuantLibAdapterError(BondMetricReason.QUANTLIB_ACCRUAL_FAILED, str(exc)) from exc
@@ -235,11 +250,12 @@ def normalized_cashflows(calculation: BondCalculationInput) -> tuple[tuple[date,
     with _settings_scope(calculation):
         bond = _build_bond(calculation)
         settlement = _ql_date(calculation.settlement_date)
-        include = calculation.conventions.include_settlement_date_flows
         totals: dict[date, Decimal] = {}
         try:
             for cashflow in bond.cashflows():
-                if cashflow.hasOccurred(settlement, include):
+                # Python 1.43 exposes only hasOccurred(refDate); the include/exclude
+                # policy is taken from the SavedSettings scope above.
+                if cashflow.hasOccurred(settlement):
                     continue
                 payment_date = _py_date(cashflow.date())
                 amount = _as_decimal(cashflow.amount(), label="cashflow amount", reason=BondMetricReason.QUANTLIB_ACCRUAL_FAILED)
