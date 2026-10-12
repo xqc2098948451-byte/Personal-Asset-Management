@@ -1,0 +1,2 @@
+# Official response fixtures preserve exact downloaded bytes and SHA-256 across checkouts.
+*.xml -text
