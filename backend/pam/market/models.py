@@ -279,3 +279,131 @@ class FundMetadataRevision(ImmutableModel):
                 raise ValueError('Metadata identity/field provenance mismatch.')
         except (ValueError, KeyError) as exc:
             raise ValidationError('Invalid fund identity revision.') from exc
+
+
+class BondSourceAdmission(ImmutableModel):
+    id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
+    source = models.OneToOneField(MarketSource,on_delete=models.PROTECT)
+    contract_hash = models.CharField(max_length=64)
+    review_sha256 = models.CharField(max_length=64)
+    reviewed_candidate = models.CharField(max_length=40)
+    status = models.CharField(max_length=24,default='PASS')
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=models.Q(status='PASS'),name='market_bond_admission_pass')]
+
+    def clean(self):
+        from dataclasses import asdict
+        from .bond_conventions import DOCUMENTS,SOURCE_REVIEW,SOURCE_CANDIDATE,require_contract
+        try:
+            contract=require_contract(DOCUMENTS[self.source.identifier]);expected=asdict(contract.spec)
+            expected['paths'],expected['mime_types']=list(expected['paths']),list(expected['mime_types'])
+            if (self.source.spec!=expected or self.contract_hash!=contract.digest or self.review_sha256!=SOURCE_REVIEW
+                    or self.reviewed_candidate!=SOURCE_CANDIDATE or self.status!='PASS'):
+                raise ValueError('Exact reviewed bond source binding required.')
+        except (ValueError,KeyError) as exc:raise ValidationError('Unreviewed bond source admission.') from exc
+
+
+class BondInstrumentRevision(ImmutableModel):
+    id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
+    source = models.ForeignKey(MarketSource,on_delete=models.PROTECT)
+    admission = models.ForeignKey(BondSourceAdmission,on_delete=models.PROTECT)
+    evidence = models.ForeignKey(RawMarketEvidence,on_delete=models.PROTECT)
+    code = models.CharField(max_length=16)
+    document_date = BusinessDateField()
+    payload = models.JSONField()
+    payload_hash = models.CharField(max_length=64)
+    retention_class = models.CharField(max_length=1,default='C')
+    created_at = UTCDateTimeField(default=utc_now)
+
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=('source','code','payload_hash'),name='market_bond_fact_revision'),
+          models.CheckConstraint(condition=models.Q(retention_class='C'),name='market_bond_revision_c')]
+
+    def clean(self):
+        from hashlib import sha256
+        from .contracts import canonical
+        from .bond_conventions import DOCUMENTS,ROLE,PARSER_VERSION,LABELS,EVENT_LABELS,require_contract,validate_code
+        try:
+            contract=require_contract(DOCUMENTS[self.source.identifier]);self.admission.clean();self.evidence.clean()
+            p=self.payload;validate_code(self.code)
+            if (self.admission.source_id!=self.source_id or self.evidence.source_id!=self.source_id
+                    or (p['code'],p['legal_name'],p['issuer'],p['category'])!=(contract.code,contract.legal_name,contract.issuer,contract.category)
+                    or p['retention_class']!='C' or self.retention_class!='C'
+                    or p['document_date']!=self.document_date.isoformat() or p['revision_id']!=self.evidence.body_id
+                    or p['effectivity']!='DATED_DISCLOSURE_ONLY_CURRENT_CONTRACT_UNKNOWN'
+                    or self.payload_hash!=sha256(canonical(p).encode()).hexdigest()
+                    or self.evidence.parser_version!=PARSER_VERSION
+                    or self.evidence.request_path not in contract.spec.paths):raise ValueError('Bond provenance mismatch.')
+            fields=p['fields']
+            if set(fields)-set(LABELS) or not set(LABELS)-set(EVENT_LABELS)<=set(fields):raise ValueError('Invalid fact field set.')
+            for label,field in fields.items():
+                if (not isinstance(field['value'],str) or not field['value'] or len(field['value'])>2048
+                        or field['provider']!='CFETS' or field['role']!=ROLE or field['source_url']!=contract.url
+                        or field['body_sha256']!=self.evidence.body_id or field['parser_version']!=PARSER_VERSION
+                        or field['document_date']!=p['document_date'] or field['current_contract_effectivity']!='UNKNOWN'
+                        or ('label='+label+' / ') not in field['locator']):raise ValueError('Invalid field provenance.')
+            if (fields['证券代码']['value'],fields['证券名称']['value'],fields['发行人']['value'])!=(self.code,contract.legal_name,contract.issuer):
+                raise ValueError('Cross-instrument field identity.')
+        except (ValueError,KeyError,TypeError,AttributeError) as exc:raise ValidationError('Invalid bond fact revision.') from exc
+
+
+class BondRevisionEvidence(ImmutableModel):
+    id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
+    evidence = models.OneToOneField(RawMarketEvidence,on_delete=models.PROTECT)
+    revision = models.ForeignKey(BondInstrumentRevision,on_delete=models.PROTECT)
+
+    def clean(self):
+        self.revision.clean();self.evidence.clean()
+        if (self.evidence.source_id!=self.revision.source_id or self.evidence.body_id!=self.revision.payload['revision_id']
+                or self.evidence.parser_version!=self.revision.evidence.parser_version):
+            raise ValidationError('Bond parse must refer to the exact same-source body revision.')
+
+
+class BondEnrichmentRequest(ImmutableModel):
+    id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
+    code = models.CharField(max_length=16)
+    origin = models.CharField(max_length=24)
+    reference = models.CharField(max_length=256)
+    quote_identities = models.JSONField(default=list,blank=True)
+    created_at = UTCDateTimeField(default=utc_now)
+
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=('code','origin','reference'),name='market_bond_request_identity'),
+          models.CheckConstraint(condition=models.Q(origin__in=('PROTECTED','VALIDATION','ABC_QUOTE')),name='market_bond_queue_origin')]
+
+    def clean(self):
+        from .bond_conventions import validate_code,ADMITTED_ABC_QUOTE_SOURCES
+        from .contracts import from_payload
+        try:
+            validate_code(self.code)
+            if not self.reference or self.origin not in ('PROTECTED','VALIDATION','ABC_QUOTE'):raise ValueError('Unknown work origin.')
+            if self.origin=='ABC_QUOTE':
+                if not isinstance(self.quote_identities,list) or not self.quote_identities:raise ValueError('Accepted quote references required.')
+                for identity in self.quote_identities:
+                    row=Observation.objects.get(pk=identity);row.clean()
+                    if (row.kind!='quote' or (row.source.identifier,row.source.version) not in ADMITTED_ABC_QUOTE_SOURCES
+                            or from_payload(row.kind,row.payload).instrument!=self.code):raise ValueError('Unadmitted ABC quote.')
+            elif self.quote_identities:raise ValueError('Protected/validation is not accepted ABC data.')
+        except (ValueError,TypeError,Observation.DoesNotExist) as exc:raise ValidationError('Invalid enrichment origin/code.') from exc
+
+
+class BondCollectionFailure(ImmutableModel):
+    id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
+    source = models.ForeignKey(MarketSource,on_delete=models.PROTECT)
+    evidence = models.ForeignKey(RawMarketEvidence,null=True,blank=True,on_delete=models.PROTECT)
+    code = models.CharField(max_length=16)
+    reason = models.CharField(max_length=32)
+    recorded_at = UTCDateTimeField(default=utc_now)
+
+    class Meta:
+        constraints=[models.CheckConstraint(condition=models.Q(reason__in=('REFRESH_FAILED','SOURCE_IDENTITY_CONFLICT')),name='market_bond_failure_reason')]
+
+    def clean(self):
+        from .bond_conventions import DOCUMENTS
+        try:
+            contract=DOCUMENTS[self.source.identifier]
+            if self.code!=contract.code or self.reason not in ('REFRESH_FAILED','SOURCE_IDENTITY_CONFLICT'):
+                raise ValueError('Failure identity mismatch.')
+            if self.evidence_id and self.evidence.source_id!=self.source_id:raise ValueError('Failure source mismatch.')
+        except (KeyError,ValueError) as exc:raise ValidationError('Invalid bond failure provenance.') from exc

@@ -1,0 +1,58 @@
+{
+  "version": "SOURCE06-WU018-v1",
+  "review_sha256": "29196aafaef688dfb7d95dedc97bb832497ec080658c8201a438906e66c6b7ed",
+  "reviewed_candidate": "ac5cea57cf603e4a5acf08d9c9ea039398796ab7",
+  "role": "VENUE_REPORTED_DATED_LISTING_FACT",
+  "terms": "BOUNDED_PRIVATE_NONCOMMERCIAL_SOURCE_ROLE_REVIEW_NOT_EXPLICIT_SOURCE_LICENSE",
+  "documents": [
+    {
+      "url": "https://www.chinamoney.com.cn/chinese/ltss1/20260828/3407296.html",
+      "code": "269953",
+      "legal_name": "2026年记账式贴现(五十三期)国债",
+      "issuer": "中华人民共和国财政部",
+      "category": "TREASURY"
+    },
+    {
+      "url": "https://www.chinamoney.com.cn/chinese/ltss1/20260818/3398613.html",
+      "code": "260016",
+      "legal_name": "2026年记账式附息(十六期)国债",
+      "issuer": "中华人民共和国财政部",
+      "category": "TREASURY"
+    },
+    {
+      "url": "https://www.chinamoney.com.cn/chinese/ltss1/20251107/3227602.html?cp=ltss1",
+      "code": "250420",
+      "legal_name": "中国农业发展银行2025年第二十期金融债券",
+      "issuer": "中国农业发展银行",
+      "category": "ADBC"
+    },
+    {
+      "url": "https://www.chinamoney.com.cn/chinese/ltss1/20260304/3290478.html?cp=ltss1",
+      "code": "250220",
+      "legal_name": "国家开发银行2025年第二十期金融债券",
+      "issuer": "国家开发银行(原:国家开发银行股份有限公司)",
+      "category": "CDB"
+    },
+    {
+      "url": "https://www.chinamoney.com.cn/chinese/ltss1/20260924/3424390.html",
+      "code": "2604103",
+      "legal_name": "中国农业发展银行2026年第三期贴现金融债券",
+      "issuer": "中国农业发展银行",
+      "category": "ADBC"
+    },
+    {
+      "url": "https://www.chinamoney.com.cn/chinese/ltss1/20260623/3362541.html",
+      "code": "2605682",
+      "legal_name": "2026年山东省地方政府再融资专项债券(二十五期)",
+      "issuer": "山东省政府",
+      "category": "LOCAL_GOVERNMENT"
+    },
+    {
+      "url": "https://www.chinamoney.com.cn/chinese/ltss1/20260622/3362505.html",
+      "code": "2603001",
+      "legal_name": "中国进出口银行2026年第一期绿色金融债券",
+      "issuer": "中国进出口银行",
+      "category": "EXIMBANK"
+    }
+  ]
+}
