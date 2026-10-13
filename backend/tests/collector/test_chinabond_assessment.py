@@ -332,7 +332,7 @@ def test_upstream_block_is_one_attempt_and_body_evidence_survives(harness, statu
     assert result["status_code"] == status and not result["http_success"] and not result["schema_valid"]
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest() and result["body_path"] is None
     assert result["body_retention"] == "NOT_RETAINED"
-    assert result["location"] == "https://other.test" and result["location_redacted"] is True
+    assert result["location"] is None and result["location_present"] is True and result["location_redacted"] is True
     with pytest.raises(ValueError):
         service.detail("250420")
     assert len(requests) == 1
@@ -390,7 +390,6 @@ def test_transport_error_latches_without_retry_or_secret_error_text(harness, exc
     (b'{"cashBondList":[],"cashBondList":[],"newIssueBondList":[]}', "application/json"),
     (b'{"cashBondList":[],"newIssueBondList":[],"x":NaN}', "application/json"),
     (b'{"cashBondList":[],"newIssueBondList":[],"x":Infinity}', "application/json"),
-    (b'{"cashBondList":[],"newIssueBondList":[],"x":1e999}', "application/json"),
     (b'[]', "application/json"), (b'{broken', "application/json"), (b'\xff', "application/json"),
     (b'{"cashBondList":{},"newIssueBondList":[]}', "application/json"),
     (b'{"cashBondList":[1],"newIssueBondList":[]}', "application/json"),
@@ -412,7 +411,7 @@ def test_html_challenge_token_is_never_persisted_even_with_bad_mime(harness):
     answers.append(httpx.Response(412, content=body, headers={"Content-Type": "text/html", "Location": "https://other.test/one-time-secret-path?session=private"}))
     result = service.quote()
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest() and result["body_path"] is None
-    assert result["location"] == "https://other.test"
+    assert result["location"] is None and result["location_present"] is True
     saved = b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
     assert b"synthetic-secret-token" not in saved and b"one-time-secret-path" not in saved
 
@@ -425,6 +424,26 @@ def test_untrusted_mime_header_is_saved_only_as_fixed_category(harness):
     assert result["mime_type"] == "UNKNOWN" and result["reason"] == "MIME_UNKNOWN"
     assert result["body_retention"] == "NOT_RETAINED" and result["body_path"] is None
     assert b"FORBIDDEN-SENTINEL" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
+
+
+def test_redirect_hostname_is_not_retained_even_when_it_contains_a_secret(harness):
+    _, service, phase, _, _, _, _, answers = harness
+    location = "https://synthetic-secret-from-header.example/path?token=hidden"
+    answers.append(httpx.Response(302, content=b"", headers={"Location": location}))
+    result = service.quote()
+    assert result["status_code"] == 302 and result["location_present"] is True
+    assert result["location"] is None and result["location_redacted"] is True
+    assert b"synthetic-secret-from-header" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
+
+
+def test_exact_decimal_never_rounds_a_json_number_into_a_projected_price(harness):
+    _, service, _, _, _, _, _, answers = harness
+    body = b'{"cashBondList":[{"bondCode":"250420","sellDirtyPrice":0.10000000000000001}],"newIssueBondList":[]}'
+    answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
+    result = service.quote()
+    assert result["schema_valid"] and result["body_sha256"] == hashlib.sha256(body).hexdigest()
+    field = json.loads(Path(result["projection_path"]).read_text())["rows"][0]["fields"]["sellDirtyPrice"]
+    assert field["status"] == "INVALID" and "value" not in field
 
 
 @pytest.mark.parametrize("payload", [
@@ -585,6 +604,16 @@ def test_extra_metadata_is_hash_only_without_financial_normalization(harness):
     assert result["body_path"] is None and result["body_sha256"] == hashlib.sha256(body).hexdigest()
     assert result["body_retention"] == "NOT_RETAINED" and result["source_status"] == "NOT_VALIDATED"
     assert json.loads(Path(result["projection_path"]).read_text())["rows"] == []
+
+
+def test_unreviewed_large_finite_decimal_is_ignored_without_expansion(harness):
+    _, service, phase, _, _, _, _, answers = harness
+    body = b'{"cashBondList":[],"newIssueBondList":[],"metadata":{"x":1e999}}'
+    answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
+    result = service.quote()
+    assert result["schema_valid"] and result["body_sha256"] == hashlib.sha256(body).hexdigest()
+    assert json.loads(Path(result["projection_path"]).read_text())["rows"] == []
+    assert b"1e999" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
     assert "observations" not in result and "quote_date" not in result and "lag" not in result
 
 

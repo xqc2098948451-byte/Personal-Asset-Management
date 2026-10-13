@@ -15,7 +15,6 @@ import stat
 import subprocess
 import threading
 import time
-from urllib.parse import urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -140,13 +139,16 @@ def _parse(body):
     def nonfinite(_):
         raise ValueError("Nonfinite JSON number.")
 
-    def finite_float(text):
-        value = float(text)
-        if not math.isfinite(value):
-            raise ValueError("JSON number overflowed into a nonfinite value.")
+    def exact_decimal(text):
+        try:
+            value = Decimal(text)
+        except InvalidOperation as exc:
+            raise ValueError("Invalid JSON decimal.") from exc
+        if not value.is_finite():
+            raise ValueError("Nonfinite JSON decimal.")
         return value
 
-    value = json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite, parse_float=finite_float)
+    value = json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite, parse_float=exact_decimal)
     if not isinstance(value, dict):
         raise ValueError("JSON root is not an object.")
     return value
@@ -173,14 +175,14 @@ def _schema(value, code):
 
 
 def _safe_decimal(item, key):
-    if type(item) not in {int, float, str}:
+    if type(item) not in {int, Decimal, str}:
         return None
-    source = str(item)
-    if type(item) is float:
-        try:
-            source = format(Decimal(source), "f")
-        except InvalidOperation:
+    if type(item) is Decimal:
+        if not item.is_finite() or item.adjusted() > 14 or item.as_tuple().exponent < -6:
             return None
+        source = format(item, "f")
+    else:
+        source = str(item)
     if _DECIMAL.fullmatch(source) is None:
         return None
     number = Decimal(source)
@@ -236,27 +238,6 @@ def _projection(value, code, body_sha256, fetched_at):
                          "projection_version": "chinabond-six-bond-v1", "fields": projected})
     return {"projection_version": "chinabond-six-bond-v1", "body_sha256": body_sha256,
             "fetched_at": fetched_at, "source_status": "NOT_VALIDATED", "rows": rows}
-
-
-def _safe_location(value):
-    if not value:
-        return None, False
-    try:
-        parsed = urlsplit(value)
-        if (parsed.scheme not in {"http", "https"} or not parsed.hostname
-                or any(ord(char) < 32 for char in value)):
-            return None, True
-        host = parsed.hostname
-        if ":" in host:
-            host = "[" + host + "]"
-        if parsed.port:
-            host += ":" + str(parsed.port)
-        # Path segments can carry one-time login/challenge tokens too. Only the
-        # new origin is needed for separate review; no redirect is followed.
-        safe = urlunsplit((parsed.scheme, host, "", "", ""))
-        return safe, True
-    except ValueError:
-        return None, True
 
 
 class ChinaBondAssessment:
@@ -325,6 +306,7 @@ class ChinaBondAssessment:
                 "request_content_type": request_mime, "started_at": _utcnow().isoformat(),
                 "completed_at": None, "dns_addresses": [], "status_code": None,
                 "http_success": False, "mime_type": None, "location": None,
+                "location_present": False,
                 "content_encoding": None,
                 "encoding_supported": None, "wire_complete": False,
                 "location_redacted": False, "schema_valid": False, "missing": False,
@@ -390,7 +372,10 @@ class ChinaBondAssessment:
                             if not record["encoding_supported"]:
                                 record["reason"] = "UNSUPPORTED_ENCODING"
                                 self._blocked_endpoints.add(target)
-                            record["location"], record["location_redacted"] = _safe_location(response.headers.get("Location", ""))
+                            # Location is an arbitrary upstream string; even a
+                            # hostname can carry a token. Retain presence only.
+                            record["location_present"] = bool(response.headers.get("Location", ""))
+                            record["location_redacted"] = record["location_present"]
                             if not record["http_success"]:
                                 self._blocked_endpoints.add(target)
                                 if response.status_code in {401, 403, 412, 429} or response.status_code >= 500:
