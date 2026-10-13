@@ -6,7 +6,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 Publication: `PENDING / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V6`
 
 本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
@@ -31,7 +31,7 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 | [WU-011](WORK_UNITS.md#wu-011) | Bond Portfolio Metrics & Controls | [WU-010](WORK_UNITS.md#wu-010)、[WU-009](WORK_UNITS.md#wu-009) |
 | [WU-012](WORK_UNITS.md#wu-012) | Public Market Data Foundation | [WU-003](WORK_UNITS.md#wu-003)、[WU-004](WORK_UNITS.md#wu-004) |
 | [WU-013](WORK_UNITS.md#wu-013) | Current Fund NAV、Metadata & QDII Disclosure | [WU-012](WORK_UNITS.md#wu-012) |
-| [WU-014](WORK_UNITS.md#wu-014) | S&P 500 / Nasdaq 100 Mainland OTC Universe | [WU-012](WORK_UNITS.md#wu-012) |
+| [WU-014](WORK_UNITS.md#wu-014) | S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe | [WU-012](WORK_UNITS.md#wu-012) |
 | [WU-015](WORK_UNITS.md#wu-015) | Index / Gold Reference & Conditional FX | [WU-012](WORK_UNITS.md#wu-012) |
 | [WU-016](WORK_UNITS.md#wu-016) | QDII Purchase Constraints | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014) |
 | [WU-017](WORK_UNITS.md#wu-017) | ABC Bond Market Treasure Quotes | [WU-012](WORK_UNITS.md#wu-012) |

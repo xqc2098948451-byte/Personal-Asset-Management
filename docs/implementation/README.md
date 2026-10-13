@@ -1,14 +1,14 @@
-# IMPLEMENTATION_PLAN_V2 — Implementation Plan
+# IMPLEMENTATION_PLAN_V3 — Implementation Plan
 
-Plan: `IMPLEMENTATION_PLAN_V2`
+Plan: `IMPLEMENTATION_PLAN_V3`
 
-Status: `FROZEN / READY FOR PUBLICATION`
+Status: 以 [IMPLEMENTATION_MANIFEST](IMPLEMENTATION_MANIFEST.md) 为准。
 
-Publication: `PENDING / NOT PUBLISHED`
+V3 change: [IPCR-002 官方直销基金池](changes/IPCR-002-direct-sales-fund-universe.md)，仅对齐已发布 Product V2 / Architecture V6 的 EQ-003。
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V6`
 
-本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
+以下保留 Plan V2 的历史 work 时点记录；当时的 WU 状态、发布限制和后续动作不覆盖当前 [DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md) 与 Plan V3 manifest。V3 只按 IPCR-002 收窄两个基金池范围，不更改 WU 编号、依赖、主映射或 Gate 顺序；SOURCE-02 和部署 Gate 不因文档对齐而 PASS。
 
 **Goal:** 把冻结的个人资产状态、风险、配置偏离、再平衡与历史系统拆成44个可单独测试、提交和review的WU。
 
@@ -16,13 +16,13 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 
 **Tech Stack:** Python3.13、Django5.2 LTS、受维护且兼容的DRF3.x、Waitress3、SQLite DELETE、Vue3/TypeScript/Vite/Element Plus2/ECharts6、APScheduler3.11、HTTPX、QuantLib受控adapter、pytest/Vitest/Playwright、Caddy2、age。WU-001 已集成的精确版本/hash/兼容证据按其 approved commit 保留；后续 WU 消费已 review locks，不在本次调整版本。
 
-**Spec:** 当前权威为 PRODUCT_BASELINE_V1 / FRONTEND_BASELINE_V1 / ARCHITECTURE_BASELINE_V2；ACR-001 已 ACCEPTED / INCORPORATED。产品5份正文与架构24份正文及 manifests 只读核对。Plan V2 的已审查语义候选 `40a65aedbf0175cb2cfb47a55e5b82a3feff18cd` 已获用户结论 `IMPLEMENTATION_PLAN_V2 FINAL INDEPENDENT REVIEW PASS`；本次只做 freeze work，待 GPT 核验本冻结工作提交，publication 仍 PENDING / NOT PUBLISHED。
+**Historical V2 spec:** V2 当时依据 PRODUCT_BASELINE_V1 / FRONTEND_BASELINE_V1 / ARCHITECTURE_BASELINE_V2；ACR-001 已 ACCEPTED / INCORPORATED。原产品5份正文与架构24份正文及 manifests 曾只读核对。Plan V2 的已审查语义候选 `40a65aedbf0175cb2cfb47a55e5b82a3feff18cd` 获得 `IMPLEMENTATION_PLAN_V2 FINAL INDEPENDENT REVIEW PASS`，其后发布与集成事实由 V2 历史 manifest 保存。
 
-**Execution constraint:** 规划review通过也不直接执行；每次仅在具体WU得到明确执行授权后进入测试→最小实现→验证→独立commit→GPT review。执行者必须读取该WU和冻结Spec；本轮提交push后停止。
+**Historical V2 execution constraint:** 规划review通过也不直接执行；后续 standing authorization 与每个 WU 的实际状态以 DEVELOPMENT_STATUS 为准，不越过冻结前置、独立复审或 Gate。执行者必须读取该 WU 和当前冻结 Spec。
 
 Repository: `xqc2098948451-byte/Personal-Asset-Management`，Repository ID: `1403500640`，Governance: `MANUAL_GIT_GOVERNANCE`。
 
-Authoritative starting main: `d5017e0fe9b6244af30391efe2261dc95308c04c`
+Historical V2 starting main: `d5017e0fe9b6244af30391efe2261dc95308c04c`
 
 Framework integration: `SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK`；.gpt-codex仅历史evidence，不作执行门禁、不修改、不同步、不制造授权对象。
 
@@ -68,7 +68,7 @@ Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱�
 | 部分风险覆盖：可靠RED优先且未知继续披露，无RED时关键未知阻止YELLOW/GREEN | WU-009、025、028、031、036、041 |
 | 债券buy/sell、面额、净全价、现金流缺项：逐指标降级，不用子集冒充完整组合 | WU-010、011、017、018、033 |
 | 晚到确认/新策略/新算法：cutoff与原策略不可回写，更正链保留原件 | WU-022、023、026、037、039 |
-| 官方来源可访问但不完整或过旧：HTTP成功不代表date/全市场/T1可靠，不能跳Gate3 | WU-012至020、032、038、042 |
+| 官方来源可访问但不完整或过旧：HTTP成功不代表date/官方直销份额池完整性/T1可靠，不能跳Gate3 | WU-012至020、032、038、042 |
 
 ## 冻结输入读取清单
 

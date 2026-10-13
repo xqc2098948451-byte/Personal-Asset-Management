@@ -6,7 +6,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 Publication: `PENDING / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V6`
 
 本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
@@ -43,7 +43,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | [WU-011](WORK_UNITS.md#wu-011) | Bond Portfolio Metrics & Controls | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-012](WORK_UNITS.md#wu-012) | Public Market Data Foundation | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-013](WORK_UNITS.md#wu-013) | Current Fund NAV、Metadata & QDII Disclosure | PLANNED / NOT AUTHORIZED / NOT STARTED |
-| [WU-014](WORK_UNITS.md#wu-014) | S&P 500 / Nasdaq 100 Mainland OTC Universe | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| [WU-014](WORK_UNITS.md#wu-014) | S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-015](WORK_UNITS.md#wu-015) | Index / Gold Reference & Conditional FX | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-016](WORK_UNITS.md#wu-016) | QDII Purchase Constraints | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-017](WORK_UNITS.md#wu-017) | ABC Bond Market Treasure Quotes | PLANNED / NOT AUTHORIZED / NOT STARTED |
@@ -427,24 +427,24 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
 
 <a id="wu-014"></a>
-## WU-014 — S&P 500 / Nasdaq 100 Mainland OTC Universe
+## WU-014 — S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe
 
 | Field | Definition |
 | --- | --- |
 | WU ID | WU-014 |
-| Name | S&P 500 / Nasdaq 100 Mainland OTC Universe |
-| Objective | 建立两个全市场基金池的证据化完整性协议。 |
+| Name | S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe |
+| Objective | 建立两个基金管理人官方直销当前可申购场外份额池的证据化完整性协议。 |
 | Frozen Requirement IDs | EQ-003、OPS-001、OPS-002；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[DB-03](../architecture/03-database-design.md#db-03)；[DM-02](../architecture/02-domain-model.md#dm-02) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
-| In scope | 官方目录/产品说明书对标benchmark、大陆场外资格、符合条件联接份额、币种/share class、去重与可审计eligible/excluded清单；日增量/周full reconcile；SOURCE-02。 当前完整 universe manifest 及全部成员依赖保护；旧版本仅在无 current pointer、validation pin、history/reference owner/其他保护时 eligible；content/evidence/body lifecycle 兼容。 |
-| Explicit out of scope | 按名称搜索冒充全市场、仅持仓列表、低波红利/黄金全市场、未经许可聚合源。 |
+| In scope | CSRC 目录作候选骨架；管理人现行法律文件/产品资料逐份额核对benchmark、币种、场外及联接资格，并以管理人明确标识的官方网页/app/其他电子直销系统及当前申购状态证明直销资格；记录限额、暂停、来源日期和eligible/excluded理由；检查目录后新基金/份额、改名及名称不含指数的联接遗漏；去重；日增量/周full reconcile；SOURCE-02。限额仍可新增申购可入池，完全暂停新增申购暂时排除。当前完整 universe manifest 及成员依赖保护；旧版本仅在无 current pointer、validation pin、history/reference owner/其他保护时 eligible；content/evidence/body lifecycle 兼容。 |
+| Explicit out of scope | 第三方代销覆盖证明、跳转代销/历史可购记录充当直销证据、仅名称搜索或仅持仓列表冒充完整池、低波红利/黄金全市场、未经许可聚合源、金融账户登录。 |
 | Files/directories expected | backend/pam/market/adapters/fund_universe.py；backend/pam/market/universe.py；backend/pam/market/migrations/；backend/tests/collector/test_fund_universe.py |
 | Database changes | FundUniverseSnapshot/member refs与manifest hash，批次staging后原子发布完整性指针。 使用 WU-012 分类/key/retention-safe references 与 row/body 保护合同；不增加任意删除或 collector cascade 权限。 |
 | API changes | 基金池DTO由WU-024输出coverage/source，不由列表长度推complete。 |
 | Frontend changes | 无前端代码变更 |
-| Tests required | 分批中断、同code不同份额、联接资格、遗漏/重复、名称相似错误benchmark；不完整coverage MISSING，失败不能替换已完整manifest。 不完整 replacement 不得释放旧 current complete manifest/member 保护；旧版本 pin/owner 任一存在都不能 GC，全部解除后重查资格；共享 body/合法 PRUNED metadata 语义。 |
-| Manual validation | SOURCE-02独立比对官方目录与逐份额证据；eligible/excluded理由可审阅，覆盖不全不宣称通过。 |
+| Tests required | 分批中断、同code不同份额、联接资格、遗漏/重复、名称相似错误benchmark；官方直销与第三方跳转、当前与历史、限额可申购与完全暂停、未知渠道，以及目录后新基金/份额/改名/隐名联接；不完整coverage MISSING，失败不能替换已完整manifest。不完整 replacement 不得释放旧 current complete manifest/member 保护；旧版本 pin/owner 任一存在都不能 GC，全部解除后重查资格；共享 body/合法 PRUNED metadata 语义。 |
+| Manual validation | SOURCE-02独立比对 CSRC 候选骨架与管理人当前逐份额直销证据；七种分类及理由可审阅，覆盖不全不宣称通过。 |
 | Security checks | 逐来源许可/限速；禁止未知scraping替代；目录访问成功不等于complete。 |
 | Acceptance criteria | 两个池各有完整性证据或明确未通过；核心覆盖未验证阻止相关Gate3。 SOURCE checkpoint 的验证证据在 owner 声明的完整有效窗口内受 SOURCE_VALIDATION 保护，不由 body TTL 或进程退出解除。 |
 | Rollback strategy | R3：禁用不完整 replacement，保留 current complete snapshot/成员/coverage 与全部必要 owner 保护；其他旧版本仅在 ACR-001 全资格成立后 eligible。 |
@@ -498,7 +498,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | API changes | fund-pool/equity/risk DTO引用公开限制，不能形成交易写入口。 |
 | Frontend changes | 无前端代码变更 |
 | Tests required | 同份额不同渠道限额不可互代；未知status显式unknown；公告延期/暂停/恢复；目标/当前DCA战略关系不变；不豁免actual cash/equity偏离。 C/F：旧限制仍是 fallback/current 时超期仍保留真实状态/date；渠道/份额不混，暂停/恢复更正 lineage 及验证证据保留；所有保护解除才 GC。retention 前后战略目标、DCA 与 Execution Status 业务规则不变。 |
-| Manual validation | SOURCE-04对照实际管理人公告与日期/渠道，核对全市场池和持仓的覆盖。 |
+| Manual validation | SOURCE-04对照实际管理人公告与日期/渠道，核对官方直销当前可申购份额池、当前持仓及定投的覆盖。 |
 | Security checks | 仅匿名官方公告；无金融Cookie/Token；执行评估无资金动作。 |
 | Acceptance criteria | Execution Status与Investment Risk/Strategy分离，受限只影响执行解释。 SOURCE checkpoint 的验证证据在 owner 声明的完整有效窗口内受 SOURCE_VALIDATION 保护，不由 body TTL 或进程退出解除。 |
 | Rollback strategy | R3：保留原公告状态/日期或unknown，不能以回退改战略目标。 旧值/真实日期/保护继续保留；仅 reviewed retention service 证明全资格后可 GC，不因 refresh/回退变 MISSING。 |
@@ -919,7 +919,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | --- | --- |
 | WU ID | WU-032 |
 | Name | Frontend Equity |
-| Objective | 完成股票六sections、全市场池和当前计划执行体验。 |
+| Objective | 完成股票六sections、官方直销当前可申购场外份额池和当前计划执行体验。 |
 | Frozen Requirement IDs | SYS-006、SYS-008、SYS-009、SYS-010、UI-001、UI-002、UI-003、PORT-003、PORT-004、EQ-001、EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-007、EQ-008、EQ-009、RISK-004、RISK-006、HIST-005、OPS-001、OPS-003、OPS-006；另受README全局约束 |
 | Architecture sections | [FE-03](../architecture/07-frontend-architecture.md#fe-03)；[FE-04](../architecture/07-frontend-architecture.md#fe-04)；[RC-05](../architecture/06-risk-calculation-engine.md#rc-05) |
 | Dependencies / predecessor WUs | [WU-028](WORK_UNITS.md#wu-028)、[WU-024](WORK_UNITS.md#wu-024)、[WU-030](WORK_UNITS.md#wu-030) |

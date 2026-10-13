@@ -6,7 +6,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 Publication: `PENDING / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELINE_V2`
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V6`
 
 本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
@@ -80,7 +80,7 @@ WU-041 必须覆盖全部 A–T 核心用例，不删断言/skip 求绿；真实
 | --- | --- | --- | --- |
 | 1 | AUTOMATED_TESTS_PASS | WU-041：完整适用金字塔、73需求与TEST-06 A–T/并发恢复回归、核心retention不得skip、版本绑定 | NOT RUN |
 | 2 | LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | WU-042：静态production build+Caddy/HTTPS+Waitress/Django+真SQLite+独立scheduler/collectors；retention-capable单scheduler实际安全运行；关闭Codex仍独立运行 | NOT RUN |
-| 3 | REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | WU-042：实际T1/条件T1、多个正常披露周期、全市场池、官网核对与许可、来源/evidence/date/unit/coverage与有效窗口内SOURCE_VALIDATION保护 | NOT RUN |
+| 3 | REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | WU-042：实际T1/条件T1、多个正常披露周期、两个官方直销当前可申购场外份额池、官网核对与许可、来源/evidence/date/unit/coverage与有效窗口内SOURCE_VALIDATION保护 | NOT RUN |
 | 4 | LOCAL_DATABASE_PERSISTENCE_PASS | WU-042：实际账户/策略/audit/history保存、进程重启仍保留、外键/immutable/protection/run lifecycle约束，safe GC后无dangling FK | NOT RUN |
 | 5 | BACKUP_RESTORE_PASS | WU-042：真实加密副本→新隔离目录恢复、hash/FK/counts/历史/策略/retained-required证据/policy/pins/lifecycle/配置与业务/UI重现；合法PRUNED允许、required/PRESENT意外缺失拒绝 | NOT RUN |
 | 6 | FULL_UI_WORKFLOW_ACCEPTANCE_PASS | WU-042：九页、共享确认/摘要/二次确认/归档/历史更正/健康完整流程，retention health/config准确；技术人工记录加E2E辅助 | NOT RUN |
