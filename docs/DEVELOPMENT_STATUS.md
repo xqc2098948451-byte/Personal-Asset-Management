@@ -9,7 +9,7 @@ Business baseline: FROZEN
 Frontend baseline: FRONTEND_BASELINE_V1 / FROZEN
 Product boundaries: FROZEN
 Requirements traceability: FROZEN
-Architecture baseline: ARCHITECTURE_BASELINE_V2 / FROZEN
+Architecture baseline: ARCHITECTURE_BASELINE_V3 / FROZEN / PUBLISHED
 Implementation plan: IMPLEMENTATION_PLAN_V2 / FROZEN / PUBLISHED
 IPCR-001: ACCEPTED / INCORPORATED
 Implementation Plan publication verification: VERIFIED / INTEGRATED TO MAIN
@@ -172,3 +172,6 @@ NOT AUTHORIZED
 Next action:
 Continue independently eligible WU-013/014/015/017/018 work within each frozen scope and checkpoint, including permitted discovery of new official HTTPS documents. Bond-host DNS is RESOLVED; do not repeat Clash/DNS work or the original 503/412/downgrade paths. Resolve each source's remaining access, permission, calendar, coverage and precise-convention gaps without inferring completion or propagating SOURCE-06 to independent WUs. T2 may remain explicitly unavailable; conditional FX must not be invented. ABC legacy TLS remains an affected boundary; no licence, trust change, unofficial/different-class source or checkpoint substitution is assumed.
 Do not interpret standing execution authorization as Gate8 USER_ACCEPTANCE_PASS or Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION.
+
+ACR-002 assessment-only POST contract:
+Reviewed fixed work: d223365d77c73044fdea0db126ace6dee62d056b; independent review PASS; V3 manifest publishes 25 bodies (3 changed/new, 22 inherited unchanged). User authorization covers minimal transport implementation and independent review/integration, then isolated six-bond assessment. No real POST or transport implementation is claimed by this docs publication. ChinaBond SOURCE-05 substitution requires separate ACR; source checkpoints remain NOT_VALIDATED, production cleanup DISABLED, release/Gate8/Gate9 unclaimed. Historical GET-only stop above describes the preceding phase. Contract: docs/architecture/changes/ACR-002-chinabond-assessment-post.md.
