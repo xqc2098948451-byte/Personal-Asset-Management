@@ -98,7 +98,8 @@ def _secret_key(value):
     return (key in {"authorization", "cookie", "setcookie", "password", "passwd", "secret",
                     "credentials", "credential", "otp", "session", "sessionid", "sessionkey",
                     "apikey", "accesskey", "csrf", "xsrf"}
-            or any(marker in key for marker in ("token", "password", "credential", "session", "csrf", "xsrf")))
+            or any(marker in key for marker in ("token", "password", "credential", "session", "csrf", "xsrf",
+                                             "secret", "apikey", "accesskey", "privatekey", "cookie", "authorization")))
 
 
 def _has_secret(body):
@@ -120,11 +121,11 @@ def _has_secret(body):
             value = json.loads(match.group())
         except (ValueError, RecursionError):
             return True
-        if (re.search(r"\b(?:api[_-]?key|access[_-]?key|token|cookie|set-cookie|authorization|"
-                      r"csrf|xsrf|credential\w*|session\w*|password|passwd|secret)\s*[:=]\s*\S+", value, re.I)
+        assignments = re.finditer(r"(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9_-]{0,63})\s*[:=]\s*\S+", value)
+        if (any(_secret_key(item.group(1)) for item in assignments)
                 or re.search(r"\b(?:bearer|basic)\s+[A-Za-z0-9+/=_-]{8,}", value, re.I)
                 or re.search(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\b", value)
-                or "PRIVATE KEY" in value):
+                or "PRIVATE KEY" in value.upper()):
             return True
     return False
 

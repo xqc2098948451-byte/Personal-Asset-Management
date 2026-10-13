@@ -589,6 +589,8 @@ def test_review_approved_page_fields_keep_exact_raw_without_normalization(harnes
     "token=synthetic-inline-secret", "Cookie: session=synthetic-inline-secret",
     "Authorization: Bearer synthetic-inline-secret", "api_key=synthetic-inline-secret",
     "csrf:synthetic-inline-secret", "password = synthetic-inline-secret",
+    "client_secret=synthetic-inline-secret", "clientSecret: synthetic-inline-secret",
+    "private_key=synthetic-inline-secret", "x-api-key=synthetic-inline-secret",
     "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzeW50aGV0aWMifQ.c3ludGhldGljLWlubGluZS1zZWNyZXQ",
     "-----BEGIN PRIVATE KEY----- synthetic-inline-secret",
 ])
