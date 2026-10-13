@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "source_candidate_sha": "0548ce8f3a5417c80543c888fda5f1a92250489e",
+  "review_sha256": "30008cc7a5448d7d3c01ca109c52f7ba26b65fc504c8b99b58c60d12e80980df",
+  "source_status": "PASS_OFFICIAL_DATED_NAV_ONLY",
+  "terms": "USER_AUTHORIZED_BOUNDED_PRIVATE_NONCOMMERCIAL_RESIDUAL_TERMS_UNCERTAINTY",
+  "calendars": "NOT_ADMITTED",
+  "funds": [
+    {
+      "code": "016452",
+      "share_class": "A",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "metadata": {
+        "code": "016452",
+        "share_class": "A",
+        "currency": "CNY",
+        "unit": "CNY_PER_SHARE",
+        "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+        "official_share_class": {
+          "class": "A",
+          "code": "016452",
+          "source_label": "南方纳斯达克100指数发起（QDII）A"
+        },
+        "unit_nav_semantics": "UNIT_NAV",
+        "cumulative_nav_semantics": "CUMULATIVE_NAV",
+        "publication_timestamp": "UNKNOWN",
+        "calendar_status": "NOT_ADMITTED",
+        "fund_type": "股票型",
+        "benchmark": "经汇率调整后的纳斯达克100指数收益率×95%+银行人民币活期存款利率（税后）×5%",
+        "target_etf": null,
+        "current_legal_document_version": {
+          "summary_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+          "summary_compiled": "2025-09-22",
+          "summary_sent": "2025-10-22",
+          "contract_sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+          "contract_source_url": "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+          "selected_contract_version": "official 2024-03-18 file",
+          "rule": "after subscriptions/redemptions open: disclose open-day class unit and cumulative NAV within T+2 (T is open day)",
+          "actual_publication_time": null,
+          "current_complete_revision_chain": false
+        },
+        "disclosure_cycle": {
+          "summary_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+          "summary_compiled": "2025-09-22",
+          "summary_sent": "2025-10-22",
+          "contract_sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+          "contract_source_url": "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+          "selected_contract_version": "official 2024-03-18 file",
+          "rule": "after subscriptions/redemptions open: disclose open-day class unit and cumulative NAV within T+2 (T is open day)",
+          "actual_publication_time": null,
+          "current_complete_revision_chain": false
+        },
+        "field_provenance": {
+          "fund_type": [
+            {
+              "source_target": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "body_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "benchmark": [
+            {
+              "source_target": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "body_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "target_etf": [],
+          "current_legal_document_version": [
+            {
+              "locator": "physical p8 workday; p16 open day; p79 unit/cumulative NAV disclosure T+2"
+            },
+            {
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "disclosure_cycle": [
+            {
+              "locator": "physical p8 workday; p16 open day; p79 unit/cumulative NAV disclosure T+2"
+            },
+            {
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ]
+        },
+        "nav_field_locator": "sheet0/date column and header NAV yuan",
+        "nav_parser_version": "WU013-NAV-v1",
+        "validation_evidence_owner": "source01-checkpoint-20261014"
+      }
+    },
+    {
+      "code": "000307",
+      "share_class": "A",
+      "currency": "CNY",
+      "source_url": "https://www.efunds.com.cn/fund/000307_org.shtml",
+      "metadata": {
+        "code": "000307",
+        "share_class": "A",
+        "currency": "CNY",
+        "unit": "CNY_PER_SHARE",
+        "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+        "official_share_class": {
+          "class": "A",
+          "official_share_name": "易方达黄金ETF联接A"
+        },
+        "unit_nav_semantics": "UNIT_NAV",
+        "cumulative_nav_semantics": "CUMULATIVE_NAV",
+        "publication_timestamp": "UNKNOWN",
+        "calendar_status": "NOT_ADMITTED",
+        "fund_type": "基金中基金",
+        "benchmark": "按上海黄金交易所Au99.99现货实盘合约收盘价计算的收益率×95%＋活期存款利率（税后）×5%",
+        "target_etf": "易方达黄金交易型开放式证券投资基金",
+        "current_legal_document_version": {
+          "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+          "workday": "沪深共同交易日",
+          "prospectus_sha256": "ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e",
+          "summary_version": "编制2026-09-16 / 送出2026-09-18",
+          "current_page_binding": "晚间当前产品HTML仍链接20260924招募和20260918概要"
+        },
+        "disclosure_cycle": {
+          "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+          "workday": "沪深共同交易日",
+          "prospectus_sha256": "ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e",
+          "summary_version": "编制2026-09-16 / 送出2026-09-18",
+          "current_page_binding": "晚间当前产品HTML仍链接20260924招募和20260918概要"
+        },
+        "field_provenance": {
+          "fund_type": [
+            {
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "benchmark": [
+            {
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "target_etf": [
+            {
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260924/易方达黄金交易型开放式证券投资基金联接基金更新的招募说明书.pdf",
+              "body_sha256": "ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e",
+              "locator": "same-fund named target ETF in official summary/prospectus"
+            }
+          ],
+          "current_legal_document_version": [
+            {
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "disclosure_cycle": []
+        },
+        "nav_field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+        "nav_parser_version": "WU013-NAV-v1",
+        "validation_evidence_owner": "source01-checkpoint-20261014"
+      }
+    },
+    {
+      "code": "020602",
+      "share_class": "A",
+      "currency": "CNY",
+      "source_url": "https://www.efunds.com.cn/fund/020602_org.shtml",
+      "metadata": {
+        "code": "020602",
+        "share_class": "A",
+        "currency": "CNY",
+        "unit": "CNY_PER_SHARE",
+        "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+        "official_share_class": {
+          "class": "A",
+          "official_share_name": "易方达中证红利低波动ETF联接发起式A"
+        },
+        "unit_nav_semantics": "UNIT_NAV",
+        "cumulative_nav_semantics": "CUMULATIVE_NAV",
+        "publication_timestamp": "UNKNOWN",
+        "calendar_status": "NOT_ADMITTED",
+        "fund_type": "基金中基金",
+        "benchmark": "中证红利低波动指数收益率×95%+活期存款利率（税后）×5%",
+        "target_etf": "易方达中证红利低波动交易型开放式指数证券投资基金",
+        "current_legal_document_version": {
+          "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+          "workday": "沪深交易日",
+          "prospectus_sha256": "a0e462ba544767025b4a072aaaf0ba59cbb189718aa92b0d88ee86f0eadfeac3",
+          "summary_version": "编制2026-08-10 / 送出2026-08-11",
+          "current_page_binding": "晚间当前产品HTML仍链接20260811 A概要；202604招募为已保全有日期规则，不声称全球绝对最新版"
+        },
+        "disclosure_cycle": {
+          "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+          "workday": "沪深交易日",
+          "prospectus_sha256": "a0e462ba544767025b4a072aaaf0ba59cbb189718aa92b0d88ee86f0eadfeac3",
+          "summary_version": "编制2026-08-10 / 送出2026-08-11",
+          "current_page_binding": "晚间当前产品HTML仍链接20260811 A概要；202604招募为已保全有日期规则，不声称全球绝对最新版"
+        },
+        "field_provenance": {
+          "fund_type": [
+            {
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "benchmark": [
+            {
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "target_etf": [
+            {
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "locator": "same-fund named target ETF in official summary/prospectus"
+            }
+          ],
+          "current_legal_document_version": [
+            {
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "disclosure_cycle": []
+        },
+        "nav_field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+        "nav_parser_version": "WU013-NAV-v1",
+        "validation_evidence_owner": "source01-checkpoint-20261014"
+      }
+    },
+    {
+      "code": "021707",
+      "share_class": "A",
+      "currency": "CNY",
+      "source_url": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+      "metadata": {
+        "code": "021707",
+        "share_class": "A",
+        "currency": "CNY",
+        "unit": "CNY_PER_SHARE",
+        "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+        "official_share_class": {
+          "class": "A",
+          "official_share_name": "富国中证红利低波动ETF发起式联接A"
+        },
+        "unit_nav_semantics": "UNIT_NAV",
+        "cumulative_nav_semantics": "CUMULATIVE_NAV",
+        "publication_timestamp": "UNKNOWN",
+        "calendar_status": "NOT_ADMITTED",
+        "fund_type": "基金中基金",
+        "benchmark": "中证红利低波动指数收益率×95%+银行活期存款利率（税后）×5%",
+        "target_etf": "富国中证红利低波动交易型开放式指数证券投资基金",
+        "current_legal_document_version": {
+          "rule": "T日收市后计算，T+1日内公告；特殊情况履行程序后可延迟",
+          "workday": "沪深正常交易日，T+n为不含T日的第n个工作日",
+          "prospectus_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+          "summary_version": "2026-08-12 / 信息截至2026-08-11",
+          "current_page_binding": "晚间当前产品HTML仍链接107196更新招募与107187 A概要"
+        },
+        "disclosure_cycle": {
+          "rule": "T日收市后计算，T+1日内公告；特殊情况履行程序后可延迟",
+          "workday": "沪深正常交易日，T+n为不含T日的第n个工作日",
+          "prospectus_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+          "summary_version": "2026-08-12 / 信息截至2026-08-11",
+          "current_page_binding": "晚间当前产品HTML仍链接107196更新招募与107187 A概要"
+        },
+        "field_provenance": {
+          "fund_type": [
+            {
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "benchmark": [
+            {
+              "source_target": "https://www.fullgoal.com.cn/wbs-file/fund_report/20260812/CN_50100000_021707_FA010030_20260001.pdf",
+              "body_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "target_etf": [
+            {
+              "source_target": "https://www.fullgoal.com.cn/wbs-file/fund_report/20260812/CN_50100000_021707_FA010030_20260001.pdf",
+              "body_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+              "locator": "same-fund named target ETF in official summary/prospectus"
+            }
+          ],
+          "current_legal_document_version": [
+            {
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "disclosure_cycle": []
+        },
+        "nav_field_locator": ".pd_intro_data dated unit NAV/cumulative NAV, matching table row",
+        "nav_parser_version": "WU013-NAV-v1",
+        "validation_evidence_owner": "source01-checkpoint-20261014"
+      }
+    },
+    {
+      "code": "019172",
+      "share_class": "A",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "metadata": {
+        "code": "019172",
+        "share_class": "A",
+        "currency": "CNY",
+        "unit": "CNY_PER_SHARE",
+        "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+        "official_share_class": {
+          "class": "人民币A",
+          "official_share_name": "摩根纳斯达克100指数(QDII)人民币A"
+        },
+        "unit_nav_semantics": "UNIT_NAV",
+        "cumulative_nav_semantics": "CUMULATIVE_NAV",
+        "publication_timestamp": "UNKNOWN",
+        "calendar_status": "NOT_ADMITTED",
+        "fund_type": "股票型",
+        "benchmark": "纳斯达克100指数收益率(经汇率调整后)×95%+银行活期存款利率(税后)×5%",
+        "target_etf": null,
+        "current_legal_document_version": {
+          "rule": "每个开放日后2个工作日内；半年/年末次2个工作日",
+          "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+          "prospectus_sha256": "7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e",
+          "summary_version": "编制2026-08-25 / 送出2026-08-26",
+          "current_page_binding": "保全当前产品HTML物理3791/3799行仍链接两份202608法律原件"
+        },
+        "disclosure_cycle": {
+          "rule": "每个开放日后2个工作日内；半年/年末次2个工作日",
+          "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+          "prospectus_sha256": "7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e",
+          "summary_version": "编制2026-08-25 / 送出2026-08-26",
+          "current_page_binding": "保全当前产品HTML物理3791/3799行仍链接两份202608法律原件"
+        },
+        "field_provenance": {
+          "fund_type": [
+            {
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "benchmark": [
+            {
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "target_etf": [],
+          "current_legal_document_version": [
+            {
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "disclosure_cycle": []
+        },
+        "nav_field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+        "nav_parser_version": "WU013-NAV-v1",
+        "validation_evidence_owner": "source01-checkpoint-20261014"
+      }
+    },
+    {
+      "code": "017641",
+      "share_class": "A",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "metadata": {
+        "code": "017641",
+        "share_class": "A",
+        "currency": "CNY",
+        "unit": "CNY_PER_SHARE",
+        "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+        "official_share_class": {
+          "class": "人民币A",
+          "official_share_name": "摩根标普500指数(QDII)人民币A"
+        },
+        "unit_nav_semantics": "UNIT_NAV",
+        "cumulative_nav_semantics": "CUMULATIVE_NAV",
+        "publication_timestamp": "UNKNOWN",
+        "calendar_status": "NOT_ADMITTED",
+        "fund_type": "股票型",
+        "benchmark": "标普500指数收益率(经汇率调整后)×95%+银行活期存款利率(税后)×5%",
+        "target_etf": null,
+        "current_legal_document_version": {
+          "rule": "每个开放日后2个工作日内；半年/年末次2个估值日（不可改成工作日）",
+          "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+          "prospectus_sha256": "b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5",
+          "summary_version": "编制2026-06-04 / 送出2026-06-05",
+          "current_page_binding": "保全同代码官方202606法律文件；当前产品页新NAV身份一致，所选法律规则版本需在最终矩阵明确，不声称已穷尽修订链"
+        },
+        "disclosure_cycle": {
+          "rule": "每个开放日后2个工作日内；半年/年末次2个估值日（不可改成工作日）",
+          "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+          "prospectus_sha256": "b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5",
+          "summary_version": "编制2026-06-04 / 送出2026-06-05",
+          "current_page_binding": "保全同代码官方202606法律文件；当前产品页新NAV身份一致，所选法律规则版本需在最终矩阵明确，不声称已穷尽修订链"
+        },
+        "field_provenance": {
+          "fund_type": [
+            {
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "benchmark": [
+            {
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "target_etf": [],
+          "current_legal_document_version": [
+            {
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "disclosure_cycle": []
+        },
+        "nav_field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+        "nav_parser_version": "WU013-NAV-v1",
+        "validation_evidence_owner": "source01-checkpoint-20261014"
+      }
+    }
+  ]
+}

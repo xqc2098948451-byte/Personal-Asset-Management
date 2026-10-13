@@ -113,10 +113,13 @@ class Observation(ImmutableModel):
     created_at = UTCDateTimeField(default=utc_now)
     # Immutable logical correction provenance; does not silently create a permanent live FK.
     previous_identity = models.UUIDField(null=True, blank=True)
+    # Distinct official NAV correction events may legitimately return to an old value.
+    nav_revision = models.PositiveIntegerField(default=0)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=("source", "semantic_key", "as_of_date", "payload_hash"),
+        constraints = [models.UniqueConstraint(fields=("source", "semantic_key", "as_of_date", "payload_hash", "nav_revision"),
                                                name="market_observation_identity"),
+            models.CheckConstraint(condition=models.Q(kind='nav') | models.Q(nav_revision=0), name='market_nav_revision_only'),
             models.CheckConstraint(condition=models.Q(kind__in=("nav", "fx", "quote", "index", "gold", "constraint")),
                                    name="market_typed_kind"),
             models.CheckConstraint(condition=models.Q(retention_class="B", schema_version=1), name="market_typed_schema_v1")]
@@ -127,6 +130,8 @@ class Observation(ImmutableModel):
         from .contracts import canonical, from_payload
         try:
             typed = from_payload(self.kind, self.payload)
+            if type(self.nav_revision) is not int or not 0 <= self.nav_revision <= 2147483647:
+                raise ValueError('Invalid NAV revision sequence.')
             typed.validate(self.created_at.date())
             if (typed.semantic_key().serialize() != self.semantic_key or typed.as_of_date != self.as_of_date
                 or canonical(typed.payload()) != canonical(self.payload)
@@ -211,3 +216,66 @@ class SourceValidationRecord(ImmutableModel):
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(validation_status="NOT_VALIDATED"),
                                               name="market_validation_no_gate_claim")]
+
+
+class SourceAdmission(ImmutableModel):
+    """SOURCE review is distinct from immutable per-attempt NOT_VALIDATED/Gate records."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    source = models.OneToOneField(MarketSource, on_delete=models.PROTECT)
+    status = models.CharField(max_length=24, default='PASS')
+    contract_hash = models.CharField(max_length=64)
+    review_sha256 = models.CharField(max_length=64)
+    reviewed_candidate = models.CharField(max_length=40)
+    created_at = UTCDateTimeField(default=utc_now)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(status='PASS'), name='market_admission_pass')]
+
+    def clean(self):
+        from .funds import NAV_CONTRACTS, SOURCE_REVIEW_SHA256, require_contract
+        try:
+            contract = next(require_contract(c) for c in NAV_CONTRACTS.values() if c.spec.identifier == self.source.identifier)
+            from dataclasses import asdict
+            expected = asdict(contract.spec)
+            expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])
+            if (self.source.spec != expected or self.contract_hash != contract.digest
+                    or self.review_sha256 != SOURCE_REVIEW_SHA256
+                    or self.reviewed_candidate != '0548ce8f3a5417c80543c888fda5f1a92250489e'):
+                raise ValueError('Admission must bind the exact independently reviewed source contract.')
+        except (ValueError, StopIteration) as exc:
+            raise ValidationError('Unreviewed source admission.') from exc
+
+
+class FundMetadataRevision(ImmutableModel):
+    """C identity/selected-document revision, with exact field-level provenance."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    source = models.ForeignKey(MarketSource, on_delete=models.PROTECT)
+    admission = models.ForeignKey(SourceAdmission, on_delete=models.PROTECT)
+    evidence = models.ForeignKey(RawMarketEvidence, on_delete=models.PROTECT)
+    code = models.CharField(max_length=16)
+    share_class = models.CharField(max_length=16)
+    currency = models.CharField(max_length=3)
+    retention_class = models.CharField(max_length=1, default='C')
+    payload = models.JSONField()
+    payload_hash = models.CharField(max_length=64)
+    created_at = UTCDateTimeField(default=utc_now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('source','code','share_class','currency','payload_hash'),
+                                               name='market_fund_metadata_revision'),
+            models.CheckConstraint(condition=models.Q(retention_class='C'), name='market_fund_identity_c')]
+
+    def clean(self):
+        from hashlib import sha256
+        from .contracts import canonical
+        from .funds import NAV_CONTRACTS, require_contract
+        try:
+            contract = require_contract(NAV_CONTRACTS[self.code])
+            self.admission.clean()
+            if (self.source_id != self.admission.source_id or self.source_id != self.evidence.source_id
+                    or self.source.identifier != contract.spec.identifier or self.source.version != contract.spec.version
+                    or (self.share_class,self.currency) != (contract.share_class,contract.currency)
+                    or self.payload != contract.metadata or self.payload_hash != sha256(canonical(self.payload).encode()).hexdigest()):
+                raise ValueError('Metadata identity/field provenance mismatch.')
+        except (ValueError, KeyError) as exc:
+            raise ValidationError('Invalid fund identity revision.') from exc

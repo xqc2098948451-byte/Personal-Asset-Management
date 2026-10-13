@@ -1,0 +1,2690 @@
+{
+  "kind": "SOURCE01_EXACT_DATED_NAV_PASS_CANDIDATE",
+  "authority_main": "fde3e0d07078934c3a698eaa40ad316579f2a1ed",
+  "source_status": "PASS_CANDIDATE_NOT_PROMOTED",
+  "production_schedule": "DISABLED",
+  "cleanup": "DISABLED",
+  "accepted_production_nav_observations": 0,
+  "criterion": "Safely store official dated NAV for exact code/share/currency/unit without semantic ambiguity.",
+  "funds": [
+    {
+      "code": "016452",
+      "share_class": "A",
+      "official_share_class": {
+        "class": "A",
+        "code": "016452",
+        "source_label": "南方纳斯达克100指数发起（QDII）A"
+      },
+      "currency": "CNY",
+      "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "semantic_key": [
+        "nav",
+        "016452",
+        "A",
+        "CNY",
+        "UNIT_NAV"
+      ],
+      "parser_version": "source01-offline-exact-v1",
+      "parser_sha256": "cb72e141d73f1e1bcb079746d07ebe3f44beaeae871525bad4ddd35e88337fc0",
+      "previous": {
+        "code": "016452",
+        "nav_date": "20261009",
+        "unit_nav": "2.3765",
+        "cumulative_nav": "2.3765",
+        "field_locator": "sheet0/date column and header NAV yuan",
+        "unit_evidence": "份额净值(元)",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "current": {
+        "code": "016452",
+        "nav_date": "20261012",
+        "unit_nav": "2.3598",
+        "cumulative_nav": "2.3598",
+        "field_locator": "sheet0/date column and header NAV yuan",
+        "unit_evidence": "份额净值(元)",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "previous_body_sha256": "310c052dc08ef041bef1910d4fd210c318e6749f988cb50800deb4dd149eb51d",
+      "body_sha256": "31d383002d8a11c65b88ad56d76efd644d9b85b99466e38c9d9bbad0373f627c",
+      "normalized_business_fields_sha256": "44e62c1c81854689e9e9bc8aa763153b2495cda78139dbaebf14c4443f37f1a4",
+      "fields": [
+        {
+          "field": "exact_fund_code",
+          "historical_status": "ACCEPTED",
+          "value": "016452",
+          "references": [
+            {
+              "evidence_id": "SOUTH_2025_A_SUMMARY",
+              "body_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038.pdf",
+              "source_target": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "fetched_at_utc": "2026-10-13T09:26:38.224360+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "share_class",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "class": "A",
+            "code": "016452",
+            "source_label": "南方纳斯达克100指数发起（QDII）A"
+          },
+          "references": [
+            {
+              "evidence_id": "SOUTH_2025_A_SUMMARY",
+              "body_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038.pdf",
+              "source_target": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "fetched_at_utc": "2026-10-13T09:26:38.224360+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "trading_currency",
+          "historical_status": "ACCEPTED",
+          "value": "CNY",
+          "references": [
+            {
+              "evidence_id": "SOUTH_2025_A_SUMMARY",
+              "body_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038.pdf",
+              "source_target": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "fetched_at_utc": "2026-10-13T09:26:38.224360+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "fund_type",
+          "historical_status": "ACCEPTED",
+          "value": "股票型",
+          "references": [
+            {
+              "evidence_id": "SOUTH_2025_A_SUMMARY",
+              "body_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038.pdf",
+              "source_target": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "fetched_at_utc": "2026-10-13T09:26:38.224360+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "benchmark",
+          "historical_status": "ACCEPTED",
+          "value": "经汇率调整后的纳斯达克100指数收益率×95%+银行人民币活期存款利率（税后）×5%",
+          "references": [
+            {
+              "evidence_id": "SOUTH_2025_A_SUMMARY",
+              "body_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038.pdf",
+              "source_target": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "fetched_at_utc": "2026-10-13T09:26:38.224360+00:00",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "target_etf",
+          "historical_status": "UNKNOWN",
+          "value": null,
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "NOT_APPLICABLE",
+          "reason": "Official direct index strategy; no unique feeder target ETF."
+        },
+        {
+          "field": "nav_field_semantics",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "unit_nav_source_field": "official unit-NAV label/column",
+            "cumulative_nav_source_field": "official cumulative-NAV label/column"
+          },
+          "references": [
+            {
+              "evidence_id": "SOUTH_XLS",
+              "body_sha256": "ba43f551199d85be04379b295f0ab9cffc1ac166b234326a6be9244d3a06e5f9",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\southern-history-exact-query-after-reviewed-main-20261013\\ba43f551199d85be04379b295f0ab9cffc1ac166b234326a6be9244d3a06e5f9.body",
+              "source_target": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+              "fetched_at_utc": "2026-10-12T18:57:28.144209+00:00",
+              "locator": "worksheet header B/C; dated value is not an accepted observation"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_display_unit",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "currency": "CNY",
+            "denominator": "fund_share"
+          },
+          "references": [
+            {
+              "evidence_id": "SOUTH_XLS",
+              "body_sha256": "ba43f551199d85be04379b295f0ab9cffc1ac166b234326a6be9244d3a06e5f9",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\southern-history-exact-query-after-reviewed-main-20261013\\ba43f551199d85be04379b295f0ab9cffc1ac166b234326a6be9244d3a06e5f9.body",
+              "source_target": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+              "fetched_at_utc": "2026-10-12T18:57:28.144209+00:00",
+              "locator": "worksheet header B/C; dated value is not an accepted observation"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值",
+          "binding": {
+            "proposed_status": "EXPLICIT_OFFICIAL_COLUMN_CNY_FUND_SHARE",
+            "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值"
+          }
+        },
+        {
+          "field": "nav_business_date",
+          "historical_status": "CORROBORATED",
+          "value": "20261012",
+          "references": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\31d383002d8a11c65b88ad56d76efd644d9b85b99466e38c9d9bbad0373f627c.body",
+              "sha256": "31d383002d8a11c65b88ad56d76efd644d9b85b99466e38c9d9bbad0373f627c",
+              "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+              "locator": "sheet0/date column and header NAV yuan",
+              "fetched_at": "2026-10-13T14:54:07.315248+00:00",
+              "mime_type": "application/vnd.ms-excel"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Official business date verified by original/new distinct responses; fetched_at is not NAV date."
+        },
+        {
+          "field": "current_legal_document_version",
+          "historical_status": "PARTIAL",
+          "value": {
+            "summary_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+            "summary_compiled": "2025-09-22",
+            "summary_sent": "2025-10-22",
+            "contract_sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+            "contract_source_url": "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+            "selected_contract_version": "official 2024-03-18 file",
+            "rule": "after subscriptions/redemptions open: disclose open-day class unit and cumulative NAV within T+2 (T is open day)",
+            "actual_publication_time": null,
+            "current_complete_revision_chain": false
+          },
+          "references": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source01-closure-20261014\\36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf.body",
+              "sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+              "source_url": "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+              "locator": "physical p8 workday; p16 open day; p79 unit/cumulative NAV disclosure T+2",
+              "mime_type": "application/pdf",
+              "fetched_at": "2026-10-13T16:33:17.262669+00:00"
+            },
+            {
+              "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038.pdf",
+              "sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "source_url": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML",
+              "fetched_at": "2026-10-13T09:26:38.224360+00:00"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected observed official version and hash; no claim of globally exhaustive revision chain."
+        },
+        {
+          "field": "disclosure_cycle",
+          "historical_status": "PARTIAL",
+          "value": {
+            "summary_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+            "summary_compiled": "2025-09-22",
+            "summary_sent": "2025-10-22",
+            "contract_sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+            "contract_source_url": "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+            "selected_contract_version": "official 2024-03-18 file",
+            "rule": "after subscriptions/redemptions open: disclose open-day class unit and cumulative NAV within T+2 (T is open day)",
+            "actual_publication_time": null,
+            "current_complete_revision_chain": false
+          },
+          "references": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source01-closure-20261014\\36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf.body",
+              "sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+              "source_url": "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+              "locator": "physical p8 workday; p16 open day; p79 unit/cumulative NAV disclosure T+2",
+              "mime_type": "application/pdf",
+              "fetched_at": "2026-10-13T16:33:17.262669+00:00"
+            },
+            {
+              "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038.pdf",
+              "sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+              "source_url": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML",
+              "fetched_at": "2026-10-13T09:26:38.224360+00:00"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected dated rule evidence; exact wall-clock publication time unknown and not required for dated NAV."
+        },
+        {
+          "field": "relevant_calendar",
+          "historical_status": "UNKNOWN",
+          "value": "明确版本/覆盖范围；无可靠覆盖时STALE/CALENDAR_UNKNOWN，保留真实nav_date，不声称FRESH；不要求整年或全球完整日历",
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "REVIEWED_DEGRADATION",
+          "reason": "No admitted complete trading-date set. Keep real NAV date with STALE/CALENDAR_UNKNOWN; no FRESH or holiday inference."
+        },
+        {
+          "field": "source_use_permission",
+          "historical_status": "PARTIAL",
+          "value": {
+            "scope": "用户授权的个人资产管理、本地/私有/非商业、六个实际基金；不转售、不公共分发、不外部feed/API、不全市场或批量历史harvest",
+            "explicit_source_grant": false,
+            "terms": [
+              {
+                "manager": "南方",
+                "evidence": "robots空Disallow、公开精确NAV target；没有取得特定肯定许可",
+                "status": "source-use review中保留未发现明确禁止/条款覆盖不足的事实，不能把robots当许可"
+              },
+              {
+                "manager": "易方达",
+                "evidence": "robots无Disallow，cdn robots404；取得的/c/386/386595.shtml是风险揭示文本，不是自动化许可书",
+                "status": "有界用途审核可记录残余不确定性；不强制肯定授权书"
+              },
+              {
+                "manager": "富国",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433.body",
+                "sha256": "72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433",
+                "locator": "HTML physical line131",
+                "status": "版权/事前书面同意条款涉及commercial/public用途；不得写成private automated use已许可，也不可自动推定明确禁止全部本地非商业事实观察",
+                "body_hash_verified_by_this_reviewer": true
+              },
+              {
+                "manager": "摩根",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+                "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+                "locator": "HTML physical line3609; robots crawl-delay30/request-rate1/20",
+                "status": "同样保留commercial/public条款及残余解释不确定性；匿名私有bounded审核与explicit grant分开",
+                "body_hash_verified_by_this_reviewer": true
+              }
+            ],
+            "host_interval_seconds": 5
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "BOUNDED_USE_REVIEWED_RESIDUAL_UNCERTAINTY",
+          "reason": "User authorized private noncommercial bounded use; no explicit authoritative prohibition established. Retained copyright/commercial-public restrictions and incomplete terms remain visible. Robots is not a license."
+        },
+        {
+          "field": "repeated_actual_collection",
+          "historical_status": "PARTIAL",
+          "value": {
+            "previous": {
+              "code": "016452",
+              "nav_date": "20261009",
+              "unit_nav": "2.3765",
+              "cumulative_nav": "2.3765",
+              "field_locator": "sheet0/date column and header NAV yuan",
+              "unit_evidence": "份额净值(元)",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "current": {
+              "code": "016452",
+              "nav_date": "20261012",
+              "unit_nav": "2.3598",
+              "cumulative_nav": "2.3598",
+              "field_locator": "sheet0/date column and header NAV yuan",
+              "unit_evidence": "份额净值(元)",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "distinct_response_count": 2,
+            "genuine_transition_count": 1,
+            "independently_validated_daily_cycles": 0
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "GENUINE_BUSINESS_DATE_TRANSITION",
+          "reason": "Actual new NAV business date is valid user-authorized checkpoint evidence; no historical-row/repeated-same-window cycle counting. Full operational stability/Gate3 unclaimed."
+        }
+      ],
+      "additional_unit_binding": {
+        "proposed_status": "EXPLICIT_OFFICIAL_COLUMN_CNY_FUND_SHARE",
+        "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值"
+      },
+      "rule_version": {
+        "summary_sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+        "summary_compiled": "2025-09-22",
+        "summary_sent": "2025-10-22",
+        "contract_sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+        "contract_source_url": "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+        "selected_contract_version": "official 2024-03-18 file",
+        "rule": "after subscriptions/redemptions open: disclose open-day class unit and cumulative NAV within T+2 (T is open day)",
+        "actual_publication_time": null,
+        "current_complete_revision_chain": false
+      },
+      "freshness_status": "STALE",
+      "freshness_reason": "CALENDAR_UNKNOWN",
+      "published_at": null,
+      "unresolved_blocking_fields": [],
+      "business_observation_published": false
+    },
+    {
+      "code": "000307",
+      "share_class": "A",
+      "official_share_class": {
+        "class": "A",
+        "official_share_name": "易方达黄金ETF联接A"
+      },
+      "currency": "CNY",
+      "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+      "source_url": "https://www.efunds.com.cn/fund/000307_org.shtml",
+      "semantic_key": [
+        "nav",
+        "000307",
+        "A",
+        "CNY",
+        "UNIT_NAV"
+      ],
+      "parser_version": "source01-offline-exact-v1",
+      "parser_sha256": "cb72e141d73f1e1bcb079746d07ebe3f44beaeae871525bad4ddd35e88337fc0",
+      "previous": {
+        "code": "000307",
+        "nav_date": "2026-10-12",
+        "unit_nav": "2.9585",
+        "cumulative_nav": "2.9585",
+        "field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+        "unit_evidence": "单位净值(元)",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "current": {
+        "code": "000307",
+        "nav_date": "2026-10-13",
+        "unit_nav": "2.9621",
+        "cumulative_nav": "2.9621",
+        "field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+        "unit_evidence": "单位净值(元)",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "previous_body_sha256": "b08edf2bc30cdef1d10f3402786453371a6fe1288d7b9fd987dcdd8a86a507f2",
+      "body_sha256": "703bd3450b5020785c22900be7bcfd69c6c86e3e251362f07491feb772c0bc11",
+      "normalized_business_fields_sha256": "0c58289bfc82873851e1651400d5648018737abbf60e08c67b477b2f423eaeb3",
+      "fields": [
+        {
+          "field": "exact_fund_code",
+          "historical_status": "ACCEPTED",
+          "value": "000307",
+          "references": [
+            {
+              "evidence_id": "GOLD_SUMMARY",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:07.249185+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "share_class",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "class": "A",
+            "official_share_name": "易方达黄金ETF联接A"
+          },
+          "references": [
+            {
+              "evidence_id": "GOLD_SUMMARY",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:07.249185+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "trading_currency",
+          "historical_status": "ACCEPTED",
+          "value": "CNY",
+          "references": [
+            {
+              "evidence_id": "GOLD_SUMMARY",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:07.249185+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "fund_type",
+          "historical_status": "ACCEPTED",
+          "value": "基金中基金",
+          "references": [
+            {
+              "evidence_id": "GOLD_SUMMARY",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:07.249185+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "benchmark",
+          "historical_status": "ACCEPTED",
+          "value": "按上海黄金交易所Au99.99现货实盘合约收盘价计算的收益率×95%＋活期存款利率（税后）×5%",
+          "references": [
+            {
+              "evidence_id": "GOLD_SUMMARY",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:07.249185+00:00",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "target_etf",
+          "historical_status": "ACCEPTED",
+          "value": "易方达黄金交易型开放式证券投资基金",
+          "references": [
+            {
+              "evidence_id": "GOLD_PROSPECTUS",
+              "body_sha256": "ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\official-prospectus-assessment-20261013\\ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260924/易方达黄金交易型开放式证券投资基金联接基金更新的招募说明书.pdf",
+              "fetched_at_utc": "2026-10-12T18:46:50.951164+00:00",
+              "locator": "same-fund named target ETF in official summary/prospectus"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_field_semantics",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "unit_nav_source_field": "official unit-NAV label/column",
+            "cumulative_nav_source_field": "official cumulative-NAV label/column"
+          },
+          "references": [
+            {
+              "evidence_id": "GOLD_HTML",
+              "body_sha256": "b08edf2bc30cdef1d10f3402786453371a6fe1288d7b9fd987dcdd8a86a507f2",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\b08edf2bc30cdef1d10f3402786453371a6fe1288d7b9fd987dcdd8a86a507f2.body",
+              "source_target": "https://www.efunds.com.cn/fund/000307_org.shtml",
+              "fetched_at_utc": "2026-10-12T18:03:32.053068+00:00",
+              "locator": "div#net-today and div#net-totsl"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_display_unit",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "currency": "CNY",
+            "denominator": "fund_share"
+          },
+          "references": [
+            {
+              "evidence_id": "GOLD_HTML",
+              "body_sha256": "b08edf2bc30cdef1d10f3402786453371a6fe1288d7b9fd987dcdd8a86a507f2",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\b08edf2bc30cdef1d10f3402786453371a6fe1288d7b9fd987dcdd8a86a507f2.body",
+              "source_target": "https://www.efunds.com.cn/fund/000307_org.shtml",
+              "fetched_at_utc": "2026-10-12T18:03:32.053068+00:00",
+              "locator": "div#net-today and div#net-totsl"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值",
+          "binding": {
+            "proposed_status": "EXPLICIT_OFFICIAL_COLUMN_CNY_FUND_SHARE",
+            "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值"
+          }
+        },
+        {
+          "field": "nav_business_date",
+          "historical_status": "CORROBORATED",
+          "value": "2026-10-13",
+          "references": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\703bd3450b5020785c22900be7bcfd69c6c86e3e251362f07491feb772c0bc11.body",
+              "sha256": "703bd3450b5020785c22900be7bcfd69c6c86e3e251362f07491feb772c0bc11",
+              "source_url": "https://www.efunds.com.cn/fund/000307_org.shtml",
+              "locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+              "fetched_at": "2026-10-13T14:54:07.775269+00:00",
+              "mime_type": "text/html"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Official business date verified by original/new distinct responses; fetched_at is not NAV date."
+        },
+        {
+          "field": "current_legal_document_version",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+            "workday": "沪深共同交易日",
+            "prospectus_sha256": "ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e",
+            "summary_version": "编制2026-09-16 / 送出2026-09-18",
+            "current_page_binding": "晚间当前产品HTML仍链接20260924招募和20260918概要"
+          },
+          "references": [
+            {
+              "evidence_id": "GOLD_SUMMARY",
+              "body_sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:07.249185+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected observed official version and hash; no claim of globally exhaustive revision chain."
+        },
+        {
+          "field": "disclosure_cycle",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+            "workday": "沪深共同交易日",
+            "prospectus_sha256": "ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e",
+            "summary_version": "编制2026-09-16 / 送出2026-09-18",
+            "current_page_binding": "晚间当前产品HTML仍链接20260924招募和20260918概要"
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected dated rule evidence; exact wall-clock publication time unknown and not required for dated NAV."
+        },
+        {
+          "field": "relevant_calendar",
+          "historical_status": "PARTIAL",
+          "value": "明确版本/覆盖范围；无可靠覆盖时STALE/CALENDAR_UNKNOWN，保留真实nav_date，不声称FRESH；不要求整年或全球完整日历",
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "REVIEWED_DEGRADATION",
+          "reason": "No admitted complete trading-date set. Keep real NAV date with STALE/CALENDAR_UNKNOWN; no FRESH or holiday inference."
+        },
+        {
+          "field": "source_use_permission",
+          "historical_status": "PARTIAL",
+          "value": {
+            "scope": "用户授权的个人资产管理、本地/私有/非商业、六个实际基金；不转售、不公共分发、不外部feed/API、不全市场或批量历史harvest",
+            "explicit_source_grant": false,
+            "terms": [
+              {
+                "manager": "南方",
+                "evidence": "robots空Disallow、公开精确NAV target；没有取得特定肯定许可",
+                "status": "source-use review中保留未发现明确禁止/条款覆盖不足的事实，不能把robots当许可"
+              },
+              {
+                "manager": "易方达",
+                "evidence": "robots无Disallow，cdn robots404；取得的/c/386/386595.shtml是风险揭示文本，不是自动化许可书",
+                "status": "有界用途审核可记录残余不确定性；不强制肯定授权书"
+              },
+              {
+                "manager": "富国",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433.body",
+                "sha256": "72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433",
+                "locator": "HTML physical line131",
+                "status": "版权/事前书面同意条款涉及commercial/public用途；不得写成private automated use已许可，也不可自动推定明确禁止全部本地非商业事实观察",
+                "body_hash_verified_by_this_reviewer": true
+              },
+              {
+                "manager": "摩根",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+                "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+                "locator": "HTML physical line3609; robots crawl-delay30/request-rate1/20",
+                "status": "同样保留commercial/public条款及残余解释不确定性；匿名私有bounded审核与explicit grant分开",
+                "body_hash_verified_by_this_reviewer": true
+              }
+            ],
+            "host_interval_seconds": 5
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "BOUNDED_USE_REVIEWED_RESIDUAL_UNCERTAINTY",
+          "reason": "User authorized private noncommercial bounded use; no explicit authoritative prohibition established. Retained copyright/commercial-public restrictions and incomplete terms remain visible. Robots is not a license."
+        },
+        {
+          "field": "repeated_actual_collection",
+          "historical_status": "PARTIAL",
+          "value": {
+            "previous": {
+              "code": "000307",
+              "nav_date": "2026-10-12",
+              "unit_nav": "2.9585",
+              "cumulative_nav": "2.9585",
+              "field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+              "unit_evidence": "单位净值(元)",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "current": {
+              "code": "000307",
+              "nav_date": "2026-10-13",
+              "unit_nav": "2.9621",
+              "cumulative_nav": "2.9621",
+              "field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+              "unit_evidence": "单位净值(元)",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "distinct_response_count": 2,
+            "genuine_transition_count": 1,
+            "independently_validated_daily_cycles": 0
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "GENUINE_BUSINESS_DATE_TRANSITION",
+          "reason": "Actual new NAV business date is valid user-authorized checkpoint evidence; no historical-row/repeated-same-window cycle counting. Full operational stability/Gate3 unclaimed."
+        }
+      ],
+      "additional_unit_binding": {
+        "proposed_status": "EXPLICIT_OFFICIAL_COLUMN_CNY_FUND_SHARE",
+        "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值"
+      },
+      "rule_version": {
+        "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+        "workday": "沪深共同交易日",
+        "prospectus_sha256": "ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e",
+        "summary_version": "编制2026-09-16 / 送出2026-09-18",
+        "current_page_binding": "晚间当前产品HTML仍链接20260924招募和20260918概要"
+      },
+      "freshness_status": "STALE",
+      "freshness_reason": "CALENDAR_UNKNOWN",
+      "published_at": null,
+      "unresolved_blocking_fields": [],
+      "business_observation_published": false
+    },
+    {
+      "code": "020602",
+      "share_class": "A",
+      "official_share_class": {
+        "class": "A",
+        "official_share_name": "易方达中证红利低波动ETF联接发起式A"
+      },
+      "currency": "CNY",
+      "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+      "source_url": "https://www.efunds.com.cn/fund/020602_org.shtml",
+      "semantic_key": [
+        "nav",
+        "020602",
+        "A",
+        "CNY",
+        "UNIT_NAV"
+      ],
+      "parser_version": "source01-offline-exact-v1",
+      "parser_sha256": "cb72e141d73f1e1bcb079746d07ebe3f44beaeae871525bad4ddd35e88337fc0",
+      "previous": {
+        "code": "020602",
+        "nav_date": "2026-10-12",
+        "unit_nav": "1.1110",
+        "cumulative_nav": "1.2100",
+        "field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+        "unit_evidence": "单位净值(元)",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "current": {
+        "code": "020602",
+        "nav_date": "2026-10-13",
+        "unit_nav": "1.1054",
+        "cumulative_nav": "1.2044",
+        "field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+        "unit_evidence": "单位净值(元)",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "previous_body_sha256": "65dc2bf1247f4e8d67f8cd0c1b48e41be71cff3ae5ccf6f0cd7b85f6d92c4571",
+      "body_sha256": "c782d0dff93a5a8411b8517ecbd980c883c9e050cc8312a26cc111149ab411e9",
+      "normalized_business_fields_sha256": "2ee152ea1325889ed1745aca47f7cabd7652276616a550c4ec5c6832f733e7e7",
+      "fields": [
+        {
+          "field": "exact_fund_code",
+          "historical_status": "ACCEPTED",
+          "value": "020602",
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_SUMMARY",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:09.044621+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "share_class",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "class": "A",
+            "official_share_name": "易方达中证红利低波动ETF联接发起式A"
+          },
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_SUMMARY",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:09.044621+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "trading_currency",
+          "historical_status": "ACCEPTED",
+          "value": "CNY",
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_SUMMARY",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:09.044621+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "fund_type",
+          "historical_status": "ACCEPTED",
+          "value": "基金中基金",
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_SUMMARY",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:09.044621+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "benchmark",
+          "historical_status": "ACCEPTED",
+          "value": "中证红利低波动指数收益率×95%+活期存款利率（税后）×5%",
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_SUMMARY",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:09.044621+00:00",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "target_etf",
+          "historical_status": "ACCEPTED",
+          "value": "易方达中证红利低波动交易型开放式指数证券投资基金",
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_SUMMARY",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:09.044621+00:00",
+              "locator": "same-fund named target ETF in official summary/prospectus"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_field_semantics",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "unit_nav_source_field": "official unit-NAV label/column",
+            "cumulative_nav_source_field": "official cumulative-NAV label/column"
+          },
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_HTML",
+              "body_sha256": "65dc2bf1247f4e8d67f8cd0c1b48e41be71cff3ae5ccf6f0cd7b85f6d92c4571",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\65dc2bf1247f4e8d67f8cd0c1b48e41be71cff3ae5ccf6f0cd7b85f6d92c4571.body",
+              "source_target": "https://www.efunds.com.cn/fund/020602_org.shtml",
+              "fetched_at_utc": "2026-10-12T18:03:34.040673+00:00",
+              "locator": "div#net-today and div#net-totsl"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_display_unit",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "currency": "CNY",
+            "denominator": "fund_share"
+          },
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_HTML",
+              "body_sha256": "65dc2bf1247f4e8d67f8cd0c1b48e41be71cff3ae5ccf6f0cd7b85f6d92c4571",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\65dc2bf1247f4e8d67f8cd0c1b48e41be71cff3ae5ccf6f0cd7b85f6d92c4571.body",
+              "source_target": "https://www.efunds.com.cn/fund/020602_org.shtml",
+              "fetched_at_utc": "2026-10-12T18:03:34.040673+00:00",
+              "locator": "div#net-today and div#net-totsl"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值",
+          "binding": {
+            "proposed_status": "EXPLICIT_OFFICIAL_COLUMN_CNY_FUND_SHARE",
+            "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值"
+          }
+        },
+        {
+          "field": "nav_business_date",
+          "historical_status": "CORROBORATED",
+          "value": "2026-10-13",
+          "references": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\c782d0dff93a5a8411b8517ecbd980c883c9e050cc8312a26cc111149ab411e9.body",
+              "sha256": "c782d0dff93a5a8411b8517ecbd980c883c9e050cc8312a26cc111149ab411e9",
+              "source_url": "https://www.efunds.com.cn/fund/020602_org.shtml",
+              "locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+              "fetched_at": "2026-10-13T14:54:08.240530+00:00",
+              "mime_type": "text/html"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Official business date verified by original/new distinct responses; fetched_at is not NAV date."
+        },
+        {
+          "field": "current_legal_document_version",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+            "workday": "沪深交易日",
+            "prospectus_sha256": "a0e462ba544767025b4a072aaaf0ba59cbb189718aa92b0d88ee86f0eadfeac3",
+            "summary_version": "编制2026-08-10 / 送出2026-08-11",
+            "current_page_binding": "晚间当前产品HTML仍链接20260811 A概要；202604招募为已保全有日期规则，不声称全球绝对最新版"
+          },
+          "references": [
+            {
+              "evidence_id": "EFUND_LOWVOL_SUMMARY",
+              "body_sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553.body",
+              "source_target": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+              "fetched_at_utc": "2026-10-12T18:39:09.044621+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected observed official version and hash; no claim of globally exhaustive revision chain."
+        },
+        {
+          "field": "disclosure_cycle",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+            "workday": "沪深交易日",
+            "prospectus_sha256": "a0e462ba544767025b4a072aaaf0ba59cbb189718aa92b0d88ee86f0eadfeac3",
+            "summary_version": "编制2026-08-10 / 送出2026-08-11",
+            "current_page_binding": "晚间当前产品HTML仍链接20260811 A概要；202604招募为已保全有日期规则，不声称全球绝对最新版"
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected dated rule evidence; exact wall-clock publication time unknown and not required for dated NAV."
+        },
+        {
+          "field": "relevant_calendar",
+          "historical_status": "PARTIAL",
+          "value": "明确版本/覆盖范围；无可靠覆盖时STALE/CALENDAR_UNKNOWN，保留真实nav_date，不声称FRESH；不要求整年或全球完整日历",
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "REVIEWED_DEGRADATION",
+          "reason": "No admitted complete trading-date set. Keep real NAV date with STALE/CALENDAR_UNKNOWN; no FRESH or holiday inference."
+        },
+        {
+          "field": "source_use_permission",
+          "historical_status": "PARTIAL",
+          "value": {
+            "scope": "用户授权的个人资产管理、本地/私有/非商业、六个实际基金；不转售、不公共分发、不外部feed/API、不全市场或批量历史harvest",
+            "explicit_source_grant": false,
+            "terms": [
+              {
+                "manager": "南方",
+                "evidence": "robots空Disallow、公开精确NAV target；没有取得特定肯定许可",
+                "status": "source-use review中保留未发现明确禁止/条款覆盖不足的事实，不能把robots当许可"
+              },
+              {
+                "manager": "易方达",
+                "evidence": "robots无Disallow，cdn robots404；取得的/c/386/386595.shtml是风险揭示文本，不是自动化许可书",
+                "status": "有界用途审核可记录残余不确定性；不强制肯定授权书"
+              },
+              {
+                "manager": "富国",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433.body",
+                "sha256": "72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433",
+                "locator": "HTML physical line131",
+                "status": "版权/事前书面同意条款涉及commercial/public用途；不得写成private automated use已许可，也不可自动推定明确禁止全部本地非商业事实观察",
+                "body_hash_verified_by_this_reviewer": true
+              },
+              {
+                "manager": "摩根",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+                "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+                "locator": "HTML physical line3609; robots crawl-delay30/request-rate1/20",
+                "status": "同样保留commercial/public条款及残余解释不确定性；匿名私有bounded审核与explicit grant分开",
+                "body_hash_verified_by_this_reviewer": true
+              }
+            ],
+            "host_interval_seconds": 5
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "BOUNDED_USE_REVIEWED_RESIDUAL_UNCERTAINTY",
+          "reason": "User authorized private noncommercial bounded use; no explicit authoritative prohibition established. Retained copyright/commercial-public restrictions and incomplete terms remain visible. Robots is not a license."
+        },
+        {
+          "field": "repeated_actual_collection",
+          "historical_status": "PARTIAL",
+          "value": {
+            "previous": {
+              "code": "020602",
+              "nav_date": "2026-10-12",
+              "unit_nav": "1.1110",
+              "cumulative_nav": "1.2100",
+              "field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+              "unit_evidence": "单位净值(元)",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "current": {
+              "code": "020602",
+              "nav_date": "2026-10-13",
+              "unit_nav": "1.1054",
+              "cumulative_nav": "1.2044",
+              "field_locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+              "unit_evidence": "单位净值(元)",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "distinct_response_count": 2,
+            "genuine_transition_count": 1,
+            "independently_validated_daily_cycles": 0
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "GENUINE_BUSINESS_DATE_TRANSITION",
+          "reason": "Actual new NAV business date is valid user-authorized checkpoint evidence; no historical-row/repeated-same-window cycle counting. Full operational stability/Gate3 unclaimed."
+        }
+      ],
+      "additional_unit_binding": {
+        "proposed_status": "EXPLICIT_OFFICIAL_COLUMN_CNY_FUND_SHARE",
+        "reason": "单位/累计NAV为分别标注的元列；精确代码的官方人民币份额身份另有法律原件，不把累计值当单位值"
+      },
+      "rule_version": {
+        "rule": "不晚于每个开放日次日；半年度/年度最后一日次日",
+        "workday": "沪深交易日",
+        "prospectus_sha256": "a0e462ba544767025b4a072aaaf0ba59cbb189718aa92b0d88ee86f0eadfeac3",
+        "summary_version": "编制2026-08-10 / 送出2026-08-11",
+        "current_page_binding": "晚间当前产品HTML仍链接20260811 A概要；202604招募为已保全有日期规则，不声称全球绝对最新版"
+      },
+      "freshness_status": "STALE",
+      "freshness_reason": "CALENDAR_UNKNOWN",
+      "published_at": null,
+      "unresolved_blocking_fields": [],
+      "business_observation_published": false
+    },
+    {
+      "code": "021707",
+      "share_class": "A",
+      "official_share_class": {
+        "class": "A",
+        "official_share_name": "富国中证红利低波动ETF发起式联接A"
+      },
+      "currency": "CNY",
+      "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+      "source_url": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+      "semantic_key": [
+        "nav",
+        "021707",
+        "A",
+        "CNY",
+        "UNIT_NAV"
+      ],
+      "parser_version": "source01-offline-exact-v1",
+      "parser_sha256": "cb72e141d73f1e1bcb079746d07ebe3f44beaeae871525bad4ddd35e88337fc0",
+      "previous": {
+        "code": "021707",
+        "nav_date": "2026-10-12",
+        "unit_nav": "1.0798",
+        "cumulative_nav": "1.1085",
+        "field_locator": ".pd_intro_data dated unit NAV/cumulative NAV, matching table row",
+        "unit_evidence": "PARTIAL_CURRENT_UNIT_LEGAL_BINDING",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "current": {
+        "code": "021707",
+        "nav_date": "2026-10-13",
+        "unit_nav": "1.0751",
+        "cumulative_nav": "1.1038",
+        "field_locator": ".pd_intro_data dated unit NAV/cumulative NAV, matching table row",
+        "unit_evidence": "PARTIAL_CURRENT_UNIT_LEGAL_BINDING",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "previous_body_sha256": "659c7f05d74dc3af69bee391fb419fab061488faf3a52b3d448d88d0ec879658",
+      "body_sha256": "3e51d5f11c921701d4424a32cab52ca211821b1a2e151a49615b5a951590bb36",
+      "normalized_business_fields_sha256": "0c2b26056ea02b0d4f405e52d7ce38c18df9a6a845b54a8088adaf127de9e4a0",
+      "fields": [
+        {
+          "field": "exact_fund_code",
+          "historical_status": "ACCEPTED",
+          "value": "021707",
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_HTML",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c.body",
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "fetched_at_utc": "2026-10-12T18:03:34.420292+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "share_class",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "class": "A",
+            "official_share_name": "富国中证红利低波动ETF发起式联接A"
+          },
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_HTML",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c.body",
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "fetched_at_utc": "2026-10-12T18:03:34.420292+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "trading_currency",
+          "historical_status": "ACCEPTED",
+          "value": "CNY",
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_HTML",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c.body",
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "fetched_at_utc": "2026-10-12T18:03:34.420292+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "fund_type",
+          "historical_status": "ACCEPTED",
+          "value": "基金中基金",
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_HTML",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c.body",
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "fetched_at_utc": "2026-10-12T18:03:34.420292+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "benchmark",
+          "historical_status": "ACCEPTED",
+          "value": "中证红利低波动指数收益率×95%+银行活期存款利率（税后）×5%",
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_PROSPECTUS",
+              "body_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\official-prospectus-assessment-20261013\\fullgoal-prospectus\\c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350.body",
+              "source_target": "https://www.fullgoal.com.cn/wbs-file/fund_report/20260812/CN_50100000_021707_FA010030_20260001.pdf",
+              "fetched_at_utc": "2026-10-12T18:48:02.684808+00:00",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "target_etf",
+          "historical_status": "ACCEPTED",
+          "value": "富国中证红利低波动交易型开放式指数证券投资基金",
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_PROSPECTUS",
+              "body_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\official-prospectus-assessment-20261013\\fullgoal-prospectus\\c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350.body",
+              "source_target": "https://www.fullgoal.com.cn/wbs-file/fund_report/20260812/CN_50100000_021707_FA010030_20260001.pdf",
+              "fetched_at_utc": "2026-10-12T18:48:02.684808+00:00",
+              "locator": "same-fund named target ETF in official summary/prospectus"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_field_semantics",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "unit_nav_source_field": "official unit-NAV label/column",
+            "cumulative_nav_source_field": "official cumulative-NAV label/column"
+          },
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_HTML",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c.body",
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "fetched_at_utc": "2026-10-12T18:03:34.420292+00:00",
+              "locator": "div.pd_intro_data current NAV and accumulated NAV labels"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_display_unit",
+          "historical_status": "PARTIAL",
+          "value": {
+            "currency": "CNY",
+            "denominator": "fund_share"
+          },
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_HTML",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c.body",
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "fetched_at_utc": "2026-10-12T18:03:34.420292+00:00",
+              "locator": "div.pd_intro_data current NAV and accumulated NAV labels"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "与当前精确代码页的单位/累计列及同日表格绑定，来自合同定义，不是市场惯例或交易币种单独推断",
+          "binding": {
+            "proposed_status": "CLOSED_BY_RETAINED_OFFICIAL_CONTRACT",
+            "currency": "CNY",
+            "denominator": "fund_share",
+            "references": [
+              {
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\official-prospectus-assessment-20261013\\fullgoal-prospectus\\c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350.body",
+                "sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+                "physical_pages": [
+                  12,
+                  89,
+                  99,
+                  158
+                ],
+                "locator": "p12元=人民币元且基金份额净值=基金资产净值/份额总数；p89各类净值精确至0.0001元；p99披露货币单位人民币元；p158 A/C相同定义"
+              },
+              {
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6.body",
+                "sha256": "ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6",
+                "physical_page": 1,
+                "locator": "021707 A份额/人民币与同法律产品身份绑定"
+              }
+            ],
+            "reason": "与当前精确代码页的单位/累计列及同日表格绑定，来自合同定义，不是市场惯例或交易币种单独推断"
+          }
+        },
+        {
+          "field": "nav_business_date",
+          "historical_status": "CORROBORATED",
+          "value": "2026-10-13",
+          "references": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\3e51d5f11c921701d4424a32cab52ca211821b1a2e151a49615b5a951590bb36.body",
+              "sha256": "3e51d5f11c921701d4424a32cab52ca211821b1a2e151a49615b5a951590bb36",
+              "source_url": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "locator": ".pd_intro_data dated unit NAV/cumulative NAV, matching table row",
+              "fetched_at": "2026-10-13T14:54:08.476921+00:00",
+              "mime_type": "text/html"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Official business date verified by original/new distinct responses; fetched_at is not NAV date."
+        },
+        {
+          "field": "current_legal_document_version",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "T日收市后计算，T+1日内公告；特殊情况履行程序后可延迟",
+            "workday": "沪深正常交易日，T+n为不含T日的第n个工作日",
+            "prospectus_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+            "summary_version": "2026-08-12 / 信息截至2026-08-11",
+            "current_page_binding": "晚间当前产品HTML仍链接107196更新招募与107187 A概要"
+          },
+          "references": [
+            {
+              "evidence_id": "FULLGOAL_HTML",
+              "body_sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c.body",
+              "source_target": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+              "fetched_at_utc": "2026-10-12T18:03:34.420292+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected observed official version and hash; no claim of globally exhaustive revision chain."
+        },
+        {
+          "field": "disclosure_cycle",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "T日收市后计算，T+1日内公告；特殊情况履行程序后可延迟",
+            "workday": "沪深正常交易日，T+n为不含T日的第n个工作日",
+            "prospectus_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+            "summary_version": "2026-08-12 / 信息截至2026-08-11",
+            "current_page_binding": "晚间当前产品HTML仍链接107196更新招募与107187 A概要"
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected dated rule evidence; exact wall-clock publication time unknown and not required for dated NAV."
+        },
+        {
+          "field": "relevant_calendar",
+          "historical_status": "PARTIAL",
+          "value": "明确版本/覆盖范围；无可靠覆盖时STALE/CALENDAR_UNKNOWN，保留真实nav_date，不声称FRESH；不要求整年或全球完整日历",
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "REVIEWED_DEGRADATION",
+          "reason": "No admitted complete trading-date set. Keep real NAV date with STALE/CALENDAR_UNKNOWN; no FRESH or holiday inference."
+        },
+        {
+          "field": "source_use_permission",
+          "historical_status": "PARTIAL",
+          "value": {
+            "scope": "用户授权的个人资产管理、本地/私有/非商业、六个实际基金；不转售、不公共分发、不外部feed/API、不全市场或批量历史harvest",
+            "explicit_source_grant": false,
+            "terms": [
+              {
+                "manager": "南方",
+                "evidence": "robots空Disallow、公开精确NAV target；没有取得特定肯定许可",
+                "status": "source-use review中保留未发现明确禁止/条款覆盖不足的事实，不能把robots当许可"
+              },
+              {
+                "manager": "易方达",
+                "evidence": "robots无Disallow，cdn robots404；取得的/c/386/386595.shtml是风险揭示文本，不是自动化许可书",
+                "status": "有界用途审核可记录残余不确定性；不强制肯定授权书"
+              },
+              {
+                "manager": "富国",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433.body",
+                "sha256": "72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433",
+                "locator": "HTML physical line131",
+                "status": "版权/事前书面同意条款涉及commercial/public用途；不得写成private automated use已许可，也不可自动推定明确禁止全部本地非商业事实观察",
+                "body_hash_verified_by_this_reviewer": true
+              },
+              {
+                "manager": "摩根",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+                "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+                "locator": "HTML physical line3609; robots crawl-delay30/request-rate1/20",
+                "status": "同样保留commercial/public条款及残余解释不确定性；匿名私有bounded审核与explicit grant分开",
+                "body_hash_verified_by_this_reviewer": true
+              }
+            ],
+            "host_interval_seconds": 5
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "BOUNDED_USE_REVIEWED_RESIDUAL_UNCERTAINTY",
+          "reason": "User authorized private noncommercial bounded use; no explicit authoritative prohibition established. Retained copyright/commercial-public restrictions and incomplete terms remain visible. Robots is not a license."
+        },
+        {
+          "field": "repeated_actual_collection",
+          "historical_status": "PARTIAL",
+          "value": {
+            "previous": {
+              "code": "021707",
+              "nav_date": "2026-10-12",
+              "unit_nav": "1.0798",
+              "cumulative_nav": "1.1085",
+              "field_locator": ".pd_intro_data dated unit NAV/cumulative NAV, matching table row",
+              "unit_evidence": "PARTIAL_CURRENT_UNIT_LEGAL_BINDING",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "current": {
+              "code": "021707",
+              "nav_date": "2026-10-13",
+              "unit_nav": "1.0751",
+              "cumulative_nav": "1.1038",
+              "field_locator": ".pd_intro_data dated unit NAV/cumulative NAV, matching table row",
+              "unit_evidence": "PARTIAL_CURRENT_UNIT_LEGAL_BINDING",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "distinct_response_count": 2,
+            "genuine_transition_count": 1,
+            "independently_validated_daily_cycles": 0
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "GENUINE_BUSINESS_DATE_TRANSITION",
+          "reason": "Actual new NAV business date is valid user-authorized checkpoint evidence; no historical-row/repeated-same-window cycle counting. Full operational stability/Gate3 unclaimed."
+        }
+      ],
+      "additional_unit_binding": {
+        "proposed_status": "CLOSED_BY_RETAINED_OFFICIAL_CONTRACT",
+        "currency": "CNY",
+        "denominator": "fund_share",
+        "references": [
+          {
+            "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\official-prospectus-assessment-20261013\\fullgoal-prospectus\\c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350.body",
+            "sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+            "physical_pages": [
+              12,
+              89,
+              99,
+              158
+            ],
+            "locator": "p12元=人民币元且基金份额净值=基金资产净值/份额总数；p89各类净值精确至0.0001元；p99披露货币单位人民币元；p158 A/C相同定义"
+          },
+          {
+            "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6.body",
+            "sha256": "ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6",
+            "physical_page": 1,
+            "locator": "021707 A份额/人民币与同法律产品身份绑定"
+          }
+        ],
+        "reason": "与当前精确代码页的单位/累计列及同日表格绑定，来自合同定义，不是市场惯例或交易币种单独推断"
+      },
+      "rule_version": {
+        "rule": "T日收市后计算，T+1日内公告；特殊情况履行程序后可延迟",
+        "workday": "沪深正常交易日，T+n为不含T日的第n个工作日",
+        "prospectus_sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+        "summary_version": "2026-08-12 / 信息截至2026-08-11",
+        "current_page_binding": "晚间当前产品HTML仍链接107196更新招募与107187 A概要"
+      },
+      "freshness_status": "STALE",
+      "freshness_reason": "CALENDAR_UNKNOWN",
+      "published_at": null,
+      "unresolved_blocking_fields": [],
+      "business_observation_published": false
+    },
+    {
+      "code": "019172",
+      "share_class": "A",
+      "official_share_class": {
+        "class": "人民币A",
+        "official_share_name": "摩根纳斯达克100指数(QDII)人民币A"
+      },
+      "currency": "CNY",
+      "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "semantic_key": [
+        "nav",
+        "019172",
+        "A",
+        "CNY",
+        "UNIT_NAV"
+      ],
+      "parser_version": "source01-offline-exact-v1",
+      "parser_sha256": "cb72e141d73f1e1bcb079746d07ebe3f44beaeae871525bad4ddd35e88337fc0",
+      "previous": {
+        "code": "019172",
+        "nav_date": "2026-10-09",
+        "unit_nav": "1.8179",
+        "cumulative_nav": "1.8179",
+        "field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+        "unit_evidence": "UNRESOLVED_XML_UNIT_BINDING",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "current": {
+        "code": "019172",
+        "nav_date": "2026-10-12",
+        "unit_nav": "1.8053",
+        "cumulative_nav": "1.8053",
+        "field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+        "unit_evidence": "UNRESOLVED_XML_UNIT_BINDING",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "previous_body_sha256": "55aa5d4837051fcca44276daa6b32495efe19ea1f886aa2b1ce0587328d0616d",
+      "body_sha256": "833925da029a8ae7ec9b2a5fc88c3e808d8cdaf917d3a4ef34b0812f8c7f084c",
+      "normalized_business_fields_sha256": "6115749f8889b350d5c49996d79010d1200fa6806aaf709e8fec4df50fdebabb",
+      "fields": [
+        {
+          "field": "exact_fund_code",
+          "historical_status": "ACCEPTED",
+          "value": "019172",
+          "references": [
+            {
+              "evidence_id": "NASDAQ_SUMMARY",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb.body",
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "fetched_at_utc": "2026-10-12T18:11:01.295608+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "share_class",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "class": "人民币A",
+            "official_share_name": "摩根纳斯达克100指数(QDII)人民币A"
+          },
+          "references": [
+            {
+              "evidence_id": "NASDAQ_SUMMARY",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb.body",
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "fetched_at_utc": "2026-10-12T18:11:01.295608+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "trading_currency",
+          "historical_status": "ACCEPTED",
+          "value": "CNY",
+          "references": [
+            {
+              "evidence_id": "NASDAQ_SUMMARY",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb.body",
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "fetched_at_utc": "2026-10-12T18:11:01.295608+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "fund_type",
+          "historical_status": "ACCEPTED",
+          "value": "股票型",
+          "references": [
+            {
+              "evidence_id": "NASDAQ_SUMMARY",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb.body",
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "fetched_at_utc": "2026-10-12T18:11:01.295608+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "benchmark",
+          "historical_status": "ACCEPTED",
+          "value": "纳斯达克100指数收益率(经汇率调整后)×95%+银行活期存款利率(税后)×5%",
+          "references": [
+            {
+              "evidence_id": "NASDAQ_SUMMARY",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb.body",
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "fetched_at_utc": "2026-10-12T18:11:01.295608+00:00",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "target_etf",
+          "historical_status": "UNKNOWN",
+          "value": null,
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "NOT_APPLICABLE",
+          "reason": "Official direct index strategy; no unique feeder target ETF."
+        },
+        {
+          "field": "nav_field_semantics",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "unit_nav_source_field": "NetValue",
+            "cumulative_nav_source_field": "TotalNetValue"
+          },
+          "references": [
+            {
+              "evidence_id": "MORGAN_FUNSEARCH_JS",
+              "body_sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+              "source_target": "https://www.cifm.com/images/fundsearch.js",
+              "fetched_at_utc": "2026-10-13T09:56:47.837860+00:00",
+              "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_display_unit",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "currency": "CNY",
+            "denominator": "fund_share"
+          },
+          "references": [
+            {
+              "evidence_id": "MORGAN_FUNSEARCH_JS",
+              "body_sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+              "source_target": "https://www.cifm.com/images/fundsearch.js",
+              "fetched_at_utc": "2026-10-13T09:56:47.837860+00:00",
+              "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII"
+            },
+            {
+              "evidence_id": "MORGAN_EXACT_FUND_PAGE",
+              "body_sha256": "9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3.body",
+              "source_target": "https://www.cifm.com/fund/019172/",
+              "fetched_at_utc": "2026-10-13T10:38:44.741223+00:00",
+              "locator": "HTML physical lines 109-110 exact currentFundCode/name; 3703, 4221-4231, 4815-4825 NAV table, non-USD-share CNY note, and currentFundCode binding to fundsearch.js"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "当前官网单位净值表的非USD份额人民币说明+官方JS NetValue/TotalNetValue/日期映射+新XML同代码行构成完整字段绑定",
+          "binding": {
+            "proposed_status": "CLOSED_EXACT_CODE_CURRENT_PAGE_JS_XML",
+            "currency": "CNY",
+            "denominator": "fund_share",
+            "references": [
+              {
+                "evidence_id": "MORGAN_FUNSEARCH_JS",
+                "body_sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+                "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+                "source_target": "https://www.cifm.com/images/fundsearch.js",
+                "fetched_at_utc": "2026-10-13T09:56:47.837860+00:00",
+                "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII"
+              },
+              {
+                "evidence_id": "MORGAN_EXACT_FUND_PAGE",
+                "body_sha256": "9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3",
+                "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3.body",
+                "source_target": "https://www.cifm.com/fund/019172/",
+                "fetched_at_utc": "2026-10-13T10:38:44.741223+00:00",
+                "locator": "HTML physical lines 109-110 exact currentFundCode/name; 3703, 4221-4231, 4815-4825 NAV table, non-USD-share CNY note, and currentFundCode binding to fundsearch.js"
+              }
+            ],
+            "active_xml_binding": "019172 HTML物理4815..4827；017641同结构4805..4817：fund7Xml -> dataURL -> fundCode=currentFundCode -> initData；并非只有注释",
+            "reason": "当前官网单位净值表的非USD份额人民币说明+官方JS NetValue/TotalNetValue/日期映射+新XML同代码行构成完整字段绑定"
+          }
+        },
+        {
+          "field": "nav_business_date",
+          "historical_status": "CORROBORATED",
+          "value": "2026-10-12",
+          "references": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\833925da029a8ae7ec9b2a5fc88c3e808d8cdaf917d3a4ef34b0812f8c7f084c.body",
+              "sha256": "833925da029a8ae7ec9b2a5fc88c3e808d8cdaf917d3a4ef34b0812f8c7f084c",
+              "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+              "locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Official business date verified by original/new distinct responses; fetched_at is not NAV date."
+        },
+        {
+          "field": "current_legal_document_version",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "每个开放日后2个工作日内；半年/年末次2个工作日",
+            "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+            "prospectus_sha256": "7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e",
+            "summary_version": "编制2026-08-25 / 送出2026-08-26",
+            "current_page_binding": "保全当前产品HTML物理3791/3799行仍链接两份202608法律原件"
+          },
+          "references": [
+            {
+              "evidence_id": "NASDAQ_SUMMARY",
+              "body_sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb.body",
+              "source_target": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+              "fetched_at_utc": "2026-10-12T18:11:01.295608+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected observed official version and hash; no claim of globally exhaustive revision chain."
+        },
+        {
+          "field": "disclosure_cycle",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "每个开放日后2个工作日内；半年/年末次2个工作日",
+            "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+            "prospectus_sha256": "7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e",
+            "summary_version": "编制2026-08-25 / 送出2026-08-26",
+            "current_page_binding": "保全当前产品HTML物理3791/3799行仍链接两份202608法律原件"
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected dated rule evidence; exact wall-clock publication time unknown and not required for dated NAV."
+        },
+        {
+          "field": "relevant_calendar",
+          "historical_status": "PARTIAL",
+          "value": "明确版本/覆盖范围；无可靠覆盖时STALE/CALENDAR_UNKNOWN，保留真实nav_date，不声称FRESH；不要求整年或全球完整日历",
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "REVIEWED_DEGRADATION",
+          "reason": "No admitted complete trading-date set. Keep real NAV date with STALE/CALENDAR_UNKNOWN; no FRESH or holiday inference."
+        },
+        {
+          "field": "source_use_permission",
+          "historical_status": "PARTIAL",
+          "value": {
+            "scope": "用户授权的个人资产管理、本地/私有/非商业、六个实际基金；不转售、不公共分发、不外部feed/API、不全市场或批量历史harvest",
+            "explicit_source_grant": false,
+            "terms": [
+              {
+                "manager": "南方",
+                "evidence": "robots空Disallow、公开精确NAV target；没有取得特定肯定许可",
+                "status": "source-use review中保留未发现明确禁止/条款覆盖不足的事实，不能把robots当许可"
+              },
+              {
+                "manager": "易方达",
+                "evidence": "robots无Disallow，cdn robots404；取得的/c/386/386595.shtml是风险揭示文本，不是自动化许可书",
+                "status": "有界用途审核可记录残余不确定性；不强制肯定授权书"
+              },
+              {
+                "manager": "富国",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433.body",
+                "sha256": "72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433",
+                "locator": "HTML physical line131",
+                "status": "版权/事前书面同意条款涉及commercial/public用途；不得写成private automated use已许可，也不可自动推定明确禁止全部本地非商业事实观察",
+                "body_hash_verified_by_this_reviewer": true
+              },
+              {
+                "manager": "摩根",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+                "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+                "locator": "HTML physical line3609; robots crawl-delay30/request-rate1/20",
+                "status": "同样保留commercial/public条款及残余解释不确定性；匿名私有bounded审核与explicit grant分开",
+                "body_hash_verified_by_this_reviewer": true
+              }
+            ],
+            "host_interval_seconds": 30
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "BOUNDED_USE_REVIEWED_RESIDUAL_UNCERTAINTY",
+          "reason": "User authorized private noncommercial bounded use; no explicit authoritative prohibition established. Retained copyright/commercial-public restrictions and incomplete terms remain visible. Robots is not a license."
+        },
+        {
+          "field": "repeated_actual_collection",
+          "historical_status": "PARTIAL",
+          "value": {
+            "previous": {
+              "code": "019172",
+              "nav_date": "2026-10-09",
+              "unit_nav": "1.8179",
+              "cumulative_nav": "1.8179",
+              "field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+              "unit_evidence": "UNRESOLVED_XML_UNIT_BINDING",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "current": {
+              "code": "019172",
+              "nav_date": "2026-10-12",
+              "unit_nav": "1.8053",
+              "cumulative_nav": "1.8053",
+              "field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+              "unit_evidence": "UNRESOLVED_XML_UNIT_BINDING",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "distinct_response_count": 2,
+            "genuine_transition_count": 1,
+            "independently_validated_daily_cycles": 0
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "GENUINE_BUSINESS_DATE_TRANSITION",
+          "reason": "Actual new NAV business date is valid user-authorized checkpoint evidence; no historical-row/repeated-same-window cycle counting. Full operational stability/Gate3 unclaimed."
+        }
+      ],
+      "additional_unit_binding": {
+        "proposed_status": "CLOSED_EXACT_CODE_CURRENT_PAGE_JS_XML",
+        "currency": "CNY",
+        "denominator": "fund_share",
+        "references": [
+          {
+            "evidence_id": "MORGAN_FUNSEARCH_JS",
+            "body_sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+            "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+            "source_target": "https://www.cifm.com/images/fundsearch.js",
+            "fetched_at_utc": "2026-10-13T09:56:47.837860+00:00",
+            "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII"
+          },
+          {
+            "evidence_id": "MORGAN_EXACT_FUND_PAGE",
+            "body_sha256": "9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3",
+            "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3.body",
+            "source_target": "https://www.cifm.com/fund/019172/",
+            "fetched_at_utc": "2026-10-13T10:38:44.741223+00:00",
+            "locator": "HTML physical lines 109-110 exact currentFundCode/name; 3703, 4221-4231, 4815-4825 NAV table, non-USD-share CNY note, and currentFundCode binding to fundsearch.js"
+          }
+        ],
+        "active_xml_binding": "019172 HTML物理4815..4827；017641同结构4805..4817：fund7Xml -> dataURL -> fundCode=currentFundCode -> initData；并非只有注释",
+        "reason": "当前官网单位净值表的非USD份额人民币说明+官方JS NetValue/TotalNetValue/日期映射+新XML同代码行构成完整字段绑定"
+      },
+      "rule_version": {
+        "rule": "每个开放日后2个工作日内；半年/年末次2个工作日",
+        "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+        "prospectus_sha256": "7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e",
+        "summary_version": "编制2026-08-25 / 送出2026-08-26",
+        "current_page_binding": "保全当前产品HTML物理3791/3799行仍链接两份202608法律原件"
+      },
+      "freshness_status": "STALE",
+      "freshness_reason": "CALENDAR_UNKNOWN",
+      "published_at": null,
+      "unresolved_blocking_fields": [],
+      "business_observation_published": false
+    },
+    {
+      "code": "017641",
+      "share_class": "A",
+      "official_share_class": {
+        "class": "人民币A",
+        "official_share_name": "摩根标普500指数(QDII)人民币A"
+      },
+      "currency": "CNY",
+      "source_role": "PRIMARY_OFFICIAL_MANAGER_HELD_FUND_NAV",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "semantic_key": [
+        "nav",
+        "017641",
+        "A",
+        "CNY",
+        "UNIT_NAV"
+      ],
+      "parser_version": "source01-offline-exact-v1",
+      "parser_sha256": "cb72e141d73f1e1bcb079746d07ebe3f44beaeae871525bad4ddd35e88337fc0",
+      "previous": {
+        "code": "017641",
+        "nav_date": "2026-10-09",
+        "unit_nav": "1.7251",
+        "cumulative_nav": "1.7251",
+        "field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+        "unit_evidence": "UNRESOLVED_XML_UNIT_BINDING",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "current": {
+        "code": "017641",
+        "nav_date": "2026-10-12",
+        "unit_nav": "1.7237",
+        "cumulative_nav": "1.7237",
+        "field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+        "unit_evidence": "UNRESOLVED_XML_UNIT_BINDING",
+        "currency_admission": "NOT_VALIDATED_SOURCE01",
+        "accepted_observation": false
+      },
+      "previous_body_sha256": "55aa5d4837051fcca44276daa6b32495efe19ea1f886aa2b1ce0587328d0616d",
+      "body_sha256": "833925da029a8ae7ec9b2a5fc88c3e808d8cdaf917d3a4ef34b0812f8c7f084c",
+      "normalized_business_fields_sha256": "51fcab4cdb38a547448c5fe0c80a0539cfc998ca0cf2b8eebad0232572e81c0b",
+      "fields": [
+        {
+          "field": "exact_fund_code",
+          "historical_status": "ACCEPTED",
+          "value": "017641",
+          "references": [
+            {
+              "evidence_id": "SP500_SUMMARY",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290.body",
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "fetched_at_utc": "2026-10-12T18:12:01.121660+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "share_class",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "class": "人民币A",
+            "official_share_name": "摩根标普500指数(QDII)人民币A"
+          },
+          "references": [
+            {
+              "evidence_id": "SP500_SUMMARY",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290.body",
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "fetched_at_utc": "2026-10-12T18:12:01.121660+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "trading_currency",
+          "historical_status": "ACCEPTED",
+          "value": "CNY",
+          "references": [
+            {
+              "evidence_id": "SP500_SUMMARY",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290.body",
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "fetched_at_utc": "2026-10-12T18:12:01.121660+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "fund_type",
+          "historical_status": "ACCEPTED",
+          "value": "股票型",
+          "references": [
+            {
+              "evidence_id": "SP500_SUMMARY",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290.body",
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "fetched_at_utc": "2026-10-12T18:12:01.121660+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "benchmark",
+          "historical_status": "ACCEPTED",
+          "value": "标普500指数收益率(经汇率调整后)×95%+银行活期存款利率(税后)×5%",
+          "references": [
+            {
+              "evidence_id": "SP500_SUMMARY",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290.body",
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "fetched_at_utc": "2026-10-12T18:12:01.121660+00:00",
+              "locator": "dated official benchmark clause; summary p1/p2 or prospectus physical p76"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "target_etf",
+          "historical_status": "UNKNOWN",
+          "value": null,
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "NOT_APPLICABLE",
+          "reason": "Official direct index strategy; no unique feeder target ETF."
+        },
+        {
+          "field": "nav_field_semantics",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "unit_nav_source_field": "NetValue",
+            "cumulative_nav_source_field": "TotalNetValue"
+          },
+          "references": [
+            {
+              "evidence_id": "MORGAN_FUNSEARCH_JS",
+              "body_sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+              "source_target": "https://www.cifm.com/images/fundsearch.js",
+              "fetched_at_utc": "2026-10-13T09:56:47.837860+00:00",
+              "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Exact retained official identity/schema fact; frozen boundaries unchanged."
+        },
+        {
+          "field": "nav_display_unit",
+          "historical_status": "ACCEPTED",
+          "value": {
+            "currency": "CNY",
+            "denominator": "fund_share"
+          },
+          "references": [
+            {
+              "evidence_id": "MORGAN_FUNSEARCH_JS",
+              "body_sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+              "source_target": "https://www.cifm.com/images/fundsearch.js",
+              "fetched_at_utc": "2026-10-13T09:56:47.837860+00:00",
+              "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII"
+            },
+            {
+              "evidence_id": "MORGAN_EXACT_FUND_PAGE",
+              "body_sha256": "e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3.body",
+              "source_target": "https://www.cifm.com/fund/017641/",
+              "fetched_at_utc": "2026-10-13T10:38:50.086744+00:00",
+              "locator": "HTML physical lines 109-110 exact currentFundCode/name; 3703, 4211-4221, 4805-4815 NAV table, non-USD-share CNY note, and currentFundCode binding to fundsearch.js"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "当前官网单位净值表的非USD份额人民币说明+官方JS NetValue/TotalNetValue/日期映射+新XML同代码行构成完整字段绑定",
+          "binding": {
+            "proposed_status": "CLOSED_EXACT_CODE_CURRENT_PAGE_JS_XML",
+            "currency": "CNY",
+            "denominator": "fund_share",
+            "references": [
+              {
+                "evidence_id": "MORGAN_FUNSEARCH_JS",
+                "body_sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+                "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+                "source_target": "https://www.cifm.com/images/fundsearch.js",
+                "fetched_at_utc": "2026-10-13T09:56:47.837860+00:00",
+                "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII"
+              },
+              {
+                "evidence_id": "MORGAN_EXACT_FUND_PAGE",
+                "body_sha256": "e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3",
+                "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3.body",
+                "source_target": "https://www.cifm.com/fund/017641/",
+                "fetched_at_utc": "2026-10-13T10:38:50.086744+00:00",
+                "locator": "HTML physical lines 109-110 exact currentFundCode/name; 3703, 4211-4221, 4805-4815 NAV table, non-USD-share CNY note, and currentFundCode binding to fundsearch.js"
+              }
+            ],
+            "active_xml_binding": "019172 HTML物理4815..4827；017641同结构4805..4817：fund7Xml -> dataURL -> fundCode=currentFundCode -> initData；并非只有注释",
+            "reason": "当前官网单位净值表的非USD份额人民币说明+官方JS NetValue/TotalNetValue/日期映射+新XML同代码行构成完整字段绑定"
+          }
+        },
+        {
+          "field": "nav_business_date",
+          "historical_status": "CORROBORATED",
+          "value": "2026-10-12",
+          "references": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\833925da029a8ae7ec9b2a5fc88c3e808d8cdaf917d3a4ef34b0812f8c7f084c.body",
+              "sha256": "833925da029a8ae7ec9b2a5fc88c3e808d8cdaf917d3a4ef34b0812f8c7f084c",
+              "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+              "locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+              "fetched_at": "2026-10-13T14:54:08.946991+00:00",
+              "mime_type": "text/xml"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Official business date verified by original/new distinct responses; fetched_at is not NAV date."
+        },
+        {
+          "field": "current_legal_document_version",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "每个开放日后2个工作日内；半年/年末次2个估值日（不可改成工作日）",
+            "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+            "prospectus_sha256": "b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5",
+            "summary_version": "编制2026-06-04 / 送出2026-06-05",
+            "current_page_binding": "保全同代码官方202606法律文件；当前产品页新NAV身份一致，所选法律规则版本需在最终矩阵明确，不声称已穷尽修订链"
+          },
+          "references": [
+            {
+              "evidence_id": "SP500_SUMMARY",
+              "body_sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+              "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290.body",
+              "source_target": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+              "fetched_at_utc": "2026-10-12T18:12:01.121660+00:00",
+              "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML"
+            }
+          ],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected observed official version and hash; no claim of globally exhaustive revision chain."
+        },
+        {
+          "field": "disclosure_cycle",
+          "historical_status": "PARTIAL",
+          "value": {
+            "rule": "每个开放日后2个工作日内；半年/年末次2个估值日（不可改成工作日）",
+            "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+            "prospectus_sha256": "b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5",
+            "summary_version": "编制2026-06-04 / 送出2026-06-05",
+            "current_page_binding": "保全同代码官方202606法律文件；当前产品页新NAV身份一致，所选法律规则版本需在最终矩阵明确，不声称已穷尽修订链"
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "ACCEPTED_EXACT_DATED_FACT",
+          "reason": "Selected dated rule evidence; exact wall-clock publication time unknown and not required for dated NAV."
+        },
+        {
+          "field": "relevant_calendar",
+          "historical_status": "PARTIAL",
+          "value": "明确版本/覆盖范围；无可靠覆盖时STALE/CALENDAR_UNKNOWN，保留真实nav_date，不声称FRESH；不要求整年或全球完整日历",
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "REVIEWED_DEGRADATION",
+          "reason": "No admitted complete trading-date set. Keep real NAV date with STALE/CALENDAR_UNKNOWN; no FRESH or holiday inference."
+        },
+        {
+          "field": "source_use_permission",
+          "historical_status": "PARTIAL",
+          "value": {
+            "scope": "用户授权的个人资产管理、本地/私有/非商业、六个实际基金；不转售、不公共分发、不外部feed/API、不全市场或批量历史harvest",
+            "explicit_source_grant": false,
+            "terms": [
+              {
+                "manager": "南方",
+                "evidence": "robots空Disallow、公开精确NAV target；没有取得特定肯定许可",
+                "status": "source-use review中保留未发现明确禁止/条款覆盖不足的事实，不能把robots当许可"
+              },
+              {
+                "manager": "易方达",
+                "evidence": "robots无Disallow，cdn robots404；取得的/c/386/386595.shtml是风险揭示文本，不是自动化许可书",
+                "status": "有界用途审核可记录残余不确定性；不强制肯定授权书"
+              },
+              {
+                "manager": "富国",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433.body",
+                "sha256": "72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433",
+                "locator": "HTML physical line131",
+                "status": "版权/事前书面同意条款涉及commercial/public用途；不得写成private automated use已许可，也不可自动推定明确禁止全部本地非商业事实观察",
+                "body_hash_verified_by_this_reviewer": true
+              },
+              {
+                "manager": "摩根",
+                "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+                "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+                "locator": "HTML physical line3609; robots crawl-delay30/request-rate1/20",
+                "status": "同样保留commercial/public条款及残余解释不确定性；匿名私有bounded审核与explicit grant分开",
+                "body_hash_verified_by_this_reviewer": true
+              }
+            ],
+            "host_interval_seconds": 30
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "BOUNDED_USE_REVIEWED_RESIDUAL_UNCERTAINTY",
+          "reason": "User authorized private noncommercial bounded use; no explicit authoritative prohibition established. Retained copyright/commercial-public restrictions and incomplete terms remain visible. Robots is not a license."
+        },
+        {
+          "field": "repeated_actual_collection",
+          "historical_status": "PARTIAL",
+          "value": {
+            "previous": {
+              "code": "017641",
+              "nav_date": "2026-10-09",
+              "unit_nav": "1.7251",
+              "cumulative_nav": "1.7251",
+              "field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+              "unit_evidence": "UNRESOLVED_XML_UNIT_BINDING",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "current": {
+              "code": "017641",
+              "nav_date": "2026-10-12",
+              "unit_nav": "1.7237",
+              "cumulative_nav": "1.7237",
+              "field_locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+              "unit_evidence": "UNRESOLVED_XML_UNIT_BINDING",
+              "currency_admission": "NOT_VALIDATED_SOURCE01",
+              "accepted_observation": false
+            },
+            "distinct_response_count": 2,
+            "genuine_transition_count": 1,
+            "independently_validated_daily_cycles": 0
+          },
+          "references": [],
+          "requirement": "REQUIRED",
+          "blocks_pass": false,
+          "status": "GENUINE_BUSINESS_DATE_TRANSITION",
+          "reason": "Actual new NAV business date is valid user-authorized checkpoint evidence; no historical-row/repeated-same-window cycle counting. Full operational stability/Gate3 unclaimed."
+        }
+      ],
+      "additional_unit_binding": {
+        "proposed_status": "CLOSED_EXACT_CODE_CURRENT_PAGE_JS_XML",
+        "currency": "CNY",
+        "denominator": "fund_share",
+        "references": [
+          {
+            "evidence_id": "MORGAN_FUNSEARCH_JS",
+            "body_sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+            "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+            "source_target": "https://www.cifm.com/images/fundsearch.js",
+            "fetched_at_utc": "2026-10-13T09:56:47.837860+00:00",
+            "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII"
+          },
+          {
+            "evidence_id": "MORGAN_EXACT_FUND_PAGE",
+            "body_sha256": "e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3",
+            "original_body_path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3.body",
+            "source_target": "https://www.cifm.com/fund/017641/",
+            "fetched_at_utc": "2026-10-13T10:38:50.086744+00:00",
+            "locator": "HTML physical lines 109-110 exact currentFundCode/name; 3703, 4211-4221, 4805-4815 NAV table, non-USD-share CNY note, and currentFundCode binding to fundsearch.js"
+          }
+        ],
+        "active_xml_binding": "019172 HTML物理4815..4827；017641同结构4805..4817：fund7Xml -> dataURL -> fundCode=currentFundCode -> initData；并非只有注释",
+        "reason": "当前官网单位净值表的非USD份额人民币说明+官方JS NetValue/TotalNetValue/日期映射+新XML同代码行构成完整字段绑定"
+      },
+      "rule_version": {
+        "rule": "每个开放日后2个工作日内；半年/年末次2个估值日（不可改成工作日）",
+        "workday": "沪深、主要境外市场及相关期货交易所同时开放交易",
+        "prospectus_sha256": "b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5",
+        "summary_version": "编制2026-06-04 / 送出2026-06-05",
+        "current_page_binding": "保全同代码官方202606法律文件；当前产品页新NAV身份一致，所选法律规则版本需在最终矩阵明确，不声称已穷尽修订链"
+      },
+      "freshness_status": "STALE",
+      "freshness_reason": "CALENDAR_UNKNOWN",
+      "published_at": null,
+      "unresolved_blocking_fields": [],
+      "business_observation_published": false
+    }
+  ],
+  "required_evidence": [
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038.pdf",
+      "sha256": "5cdb224e3b3bab4279ee75654abdf9dfea10447122e3bcfce0753dd5341f1038",
+      "source_url": "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf",
+      "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML",
+      "fetched_at": "2026-10-13T09:26:38.224360+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\southern-history-exact-query-after-reviewed-main-20261013\\ba43f551199d85be04379b295f0ab9cffc1ac166b234326a6be9244d3a06e5f9.body",
+      "sha256": "ba43f551199d85be04379b295f0ab9cffc1ac166b234326a6be9244d3a06e5f9",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "locator": "exact code/date sample in retained NAV source",
+      "fetched_at": "2026-10-12T18:57:28.144209+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c.body",
+      "sha256": "bc5c9f6ee293cd4ddc0b16aed65cf2fe4121485c2a841c3be1e328dc1466fc9c",
+      "source_url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260918/易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新.pdf",
+      "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML",
+      "fetched_at": "2026-10-12T18:39:07.249185+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\official-prospectus-assessment-20261013\\ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e.body",
+      "sha256": "ebcab9c146017ad90de364b0063ec17d201368f95dabbbdaa716a1306daba24e",
+      "source_url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260924/易方达黄金交易型开放式证券投资基金联接基金更新的招募说明书.pdf",
+      "locator": "Selected dated official prospectus; rule_locator per fund",
+      "mime_type": "application/pdf",
+      "fetched_at": "2026-10-12T18:46:50.951164+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\b08edf2bc30cdef1d10f3402786453371a6fe1288d7b9fd987dcdd8a86a507f2.body",
+      "sha256": "b08edf2bc30cdef1d10f3402786453371a6fe1288d7b9fd987dcdd8a86a507f2",
+      "source_url": "https://www.efunds.com.cn/fund/000307_org.shtml",
+      "locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-12T18:03:32.053068+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\efunds-cdn-after-user-restore-20261013\\efunds-summaries\\c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553.body",
+      "sha256": "c7cff21e0ca6b4eedef3208da14de2f3d52f42604cc6c568d6c9f540595b7553",
+      "source_url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260811/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新.pdf",
+      "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML",
+      "fetched_at": "2026-10-12T18:39:09.044621+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\65dc2bf1247f4e8d67f8cd0c1b48e41be71cff3ae5ccf6f0cd7b85f6d92c4571.body",
+      "sha256": "65dc2bf1247f4e8d67f8cd0c1b48e41be71cff3ae5ccf6f0cd7b85f6d92c4571",
+      "source_url": "https://www.efunds.com.cn/fund/020602_org.shtml",
+      "locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-12T18:03:34.040673+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c.body",
+      "sha256": "d57869f6d08557333d4a9376bf691665a21a7489090d36e6a7a768c7c0c7491c",
+      "source_url": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+      "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-12T18:03:34.420292+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350.body",
+      "sha256": "c1e2e673db9bf84b454aa8486cde397c26013c267393e538f22c9132b4244350",
+      "source_url": "https://www.fullgoal.com.cn/wbs-file/fund_report/20260812/CN_50100000_021707_FA010030_20260001.pdf",
+      "locator": "Selected dated official prospectus; rule_locator per fund",
+      "mime_type": "application/pdf",
+      "fetched_at": "2026-10-12T18:48:02.684808+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb.body",
+      "sha256": "7c747a47099ce7b74a10c4ee2436d6146bd19b4497db838cedc07df07bd6cbeb",
+      "source_url": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf",
+      "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML",
+      "mime_type": "application/pdf",
+      "fetched_at": "2026-10-12T18:11:01.295608+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-final-gap-20261013\\99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b.js",
+      "sha256": "99fd4b9aac1825129c94d29e4e59f6f5f2dcaaea03d38e49fe955cb824db8a4b",
+      "source_url": "https://www.cifm.com/images/fundsearch.js",
+      "locator": "JS physical lines 179-180, 187-190, 217-219; exact-code XML FundType=QDII",
+      "fetched_at": "2026-10-13T09:56:47.837860+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3.body",
+      "sha256": "9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3",
+      "source_url": "https://www.cifm.com/fund/019172/",
+      "locator": "HTML physical lines 109-110 exact currentFundCode/name; 3703, 4221-4231, 4815-4825 NAV table, non-USD-share CNY note, and currentFundCode binding to fundsearch.js",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-13T10:38:44.741223+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-public-xml\\6df72569f027ca1ac367ab530de9ae4d8fd834c616f4b4ccce857b603d2814ae.body",
+      "sha256": "6df72569f027ca1ac367ab530de9ae4d8fd834c616f4b4ccce857b603d2814ae",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "locator": "exact code/date sample in retained NAV source",
+      "mime_type": "text/xml",
+      "fetched_at": "2026-10-12T18:08:19.295034+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290.body",
+      "sha256": "29e4c0c1fdd01818adb91ab1baab387b10318ed3b209cb000e859311ea450290",
+      "source_url": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+      "locator": "exact code/share/currency/type in official product summary p1 or official manager HTML",
+      "mime_type": "application/pdf",
+      "fetched_at": "2026-10-12T18:12:01.121660+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3.body",
+      "sha256": "e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3",
+      "source_url": "https://www.cifm.com/fund/017641/",
+      "locator": "HTML physical lines 109-110 exact currentFundCode/name; 3703, 4211-4221, 4805-4815 NAV table, non-USD-share CNY note, and currentFundCode binding to fundsearch.js",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-13T10:38:50.086744+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6.body",
+      "sha256": "ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6",
+      "source_url": "https://www.fullgoal.com.cn/wbs-file/fund_report/20260812/CN_50100000_021707_FA010080_20260036_021707_20260812_090000_01.pdf",
+      "locator": "021707 A份额/人民币与同法律产品身份绑定"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433.body",
+      "sha256": "72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433",
+      "source_url": "https://www.fullgoal.com.cn/article/10219731/index.html",
+      "locator": "HTML physical line131",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-12T18:10:56.846244+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+      "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+      "source_url": "https://www.cifm.com/service/ETguide/rules/201207/t20120703_27628.html",
+      "locator": "HTML physical line3609; robots crawl-delay30/request-rate1/20",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-12T18:04:34.723669+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\robots\\fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651.body",
+      "sha256": "fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651",
+      "source_url": "https://www.efunds.com.cn/robots.txt",
+      "locator": "Complete robots body; access instructions, not a license",
+      "mime_type": "text/plain",
+      "fetched_at": "2026-10-12T18:02:55.218673+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\robots\\46e13d9c86967a72b64956698912ab4e937f47ba18c7a460af6799b2e0c83e36.body",
+      "sha256": "46e13d9c86967a72b64956698912ab4e937f47ba18c7a460af6799b2e0c83e36",
+      "source_url": "https://www.nffund.com/robots.txt",
+      "locator": "Complete robots body; access instructions, not a license",
+      "mime_type": "text/plain",
+      "fetched_at": "2026-10-12T18:02:55.322206+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\robots\\b8aebd514eb9d137ffe05c86ba240406e0ec24e6dd8a2bca73b64a7a1cc52185.body",
+      "sha256": "b8aebd514eb9d137ffe05c86ba240406e0ec24e6dd8a2bca73b64a7a1cc52185",
+      "source_url": "https://www.cifm.com/robots.txt",
+      "locator": "Complete robots body; access instructions, not a license",
+      "mime_type": "text/plain",
+      "fetched_at": "2026-10-12T18:02:55.572941+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\a926eb67b098f179f7cba14374fafcce28a04aa2977418bcce5fba56e65c090d.body",
+      "sha256": "a926eb67b098f179f7cba14374fafcce28a04aa2977418bcce5fba56e65c090d",
+      "source_url": "https://www.efunds.com.cn/c/386/386595.shtml",
+      "locator": "Risk statement; no automated-use permission grant",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-12T18:10:56.703456+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\official-prospectus-assessment-20261013\\efunds-lowvol-prospectus\\a0e462ba544767025b4a072aaaf0ba59cbb189718aa92b0d88ee86f0eadfeac3.body",
+      "sha256": "a0e462ba544767025b4a072aaaf0ba59cbb189718aa92b0d88ee86f0eadfeac3",
+      "source_url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260427/易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金更新的招募说明书.pdf",
+      "locator": "Selected dated official prospectus; rule_locator per fund",
+      "mime_type": "application/pdf",
+      "fetched_at": "2026-10-12T18:49:14.001071+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e.body",
+      "sha256": "7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e",
+      "source_url": "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319450044446.pdf",
+      "locator": "Selected dated official prospectus; rule_locator per fund",
+      "mime_type": "application/pdf",
+      "fetched_at": "2026-10-12T18:11:32.500326+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-sp500-prospectus\\b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5.body",
+      "sha256": "b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5",
+      "source_url": "https://www.cifm.com/fund/017641/lawfile/202606/P020260605324267497339.pdf",
+      "locator": "Selected dated official prospectus; rule_locator per fund",
+      "mime_type": "application/pdf",
+      "fetched_at": "2026-10-12T18:17:37.225483+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source01-closure-20261014\\36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf.body",
+      "sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+      "source_url": "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+      "locator": "physical p8 workday; p16 open day; p79 unit/cumulative NAV disclosure T+2",
+      "mime_type": "application/pdf",
+      "fetched_at": "2026-10-13T16:33:17.262669+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\310c052dc08ef041bef1910d4fd210c318e6749f988cb50800deb4dd149eb51d.body",
+      "sha256": "310c052dc08ef041bef1910d4fd210c318e6749f988cb50800deb4dd149eb51d",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "locator": "sheet0/date column and header NAV yuan",
+      "mime_type": "application/vnd.ms-excel",
+      "fetched_at": "2026-10-13T10:16:25.869762+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\31d383002d8a11c65b88ad56d76efd644d9b85b99466e38c9d9bbad0373f627c.body",
+      "sha256": "31d383002d8a11c65b88ad56d76efd644d9b85b99466e38c9d9bbad0373f627c",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "locator": "sheet0/date column and header NAV yuan",
+      "fetched_at": "2026-10-13T14:54:07.315248+00:00",
+      "mime_type": "application/vnd.ms-excel"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\703bd3450b5020785c22900be7bcfd69c6c86e3e251362f07491feb772c0bc11.body",
+      "sha256": "703bd3450b5020785c22900be7bcfd69c6c86e3e251362f07491feb772c0bc11",
+      "source_url": "https://www.efunds.com.cn/fund/000307_org.shtml",
+      "locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+      "fetched_at": "2026-10-13T14:54:07.775269+00:00",
+      "mime_type": "text/html"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\c782d0dff93a5a8411b8517ecbd980c883c9e050cc8312a26cc111149ab411e9.body",
+      "sha256": "c782d0dff93a5a8411b8517ecbd980c883c9e050cc8312a26cc111149ab411e9",
+      "source_url": "https://www.efunds.com.cn/fund/020602_org.shtml",
+      "locator": "#net-today/#net-totsl/.nav-update and #navTBody first row",
+      "fetched_at": "2026-10-13T14:54:08.240530+00:00",
+      "mime_type": "text/html"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\659c7f05d74dc3af69bee391fb419fab061488faf3a52b3d448d88d0ec879658.body",
+      "sha256": "659c7f05d74dc3af69bee391fb419fab061488faf3a52b3d448d88d0ec879658",
+      "source_url": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+      "locator": ".pd_intro_data dated unit NAV/cumulative NAV, matching table row",
+      "mime_type": "text/html",
+      "fetched_at": "2026-10-13T10:16:31.813104+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\3e51d5f11c921701d4424a32cab52ca211821b1a2e151a49615b5a951590bb36.body",
+      "sha256": "3e51d5f11c921701d4424a32cab52ca211821b1a2e151a49615b5a951590bb36",
+      "source_url": "https://www.fullgoal.com.cn/fundDetail/021707/index.html",
+      "locator": ".pd_intro_data dated unit NAV/cumulative NAV, matching table row",
+      "fetched_at": "2026-10-13T14:54:08.476921+00:00",
+      "mime_type": "text/html"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\55aa5d4837051fcca44276daa6b32495efe19ea1f886aa2b1ce0587328d0616d.body",
+      "sha256": "55aa5d4837051fcca44276daa6b32495efe19ea1f886aa2b1ce0587328d0616d",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+      "mime_type": "text/xml",
+      "fetched_at": "2026-10-13T10:16:32.483963+00:00"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source01-evening-batch-20261013\\833925da029a8ae7ec9b2a5fc88c3e808d8cdaf917d3a4ef34b0812f8c7f084c.body",
+      "sha256": "833925da029a8ae7ec9b2a5fc88c3e808d8cdaf917d3a4ef34b0812f8c7f084c",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "locator": "XML Fund[@FundCode]/FundDate/NetValue/TotalNetValue",
+      "fetched_at": "2026-10-13T14:54:08.946991+00:00",
+      "mime_type": "text/xml"
+    }
+  ],
+  "input_hashes": {
+    "historical_matrix": "6af8b152673a0449029d6cc211d310a3f41bb6648707815f09094bdf0963b128",
+    "criteria_review": "2c05e5a5c800031219523de3f48487a9dac724186eaa9143350ba4430f9293e9",
+    "comparison": "1a52aa4fbeac2192f971dfc445a1c078e57d4379190144c03c7e4743cbfe12c6",
+    "request_record": "c593ae544ed73e71c7f991175405a273a0cacb42b643f462d4487b11c2c268e4",
+    "analyzer": "cb72e141d73f1e1bcb079746d07ebe3f44beaeae871525bad4ddd35e88337fc0"
+  },
+  "operational_restriction": "Evening efunds host interval violation preserved; no rate-budget/stability PASS. Future shared PublicHTTP client and shared host budgets are mandatory.",
+  "validation_protection_contract": {
+    "owner": "source01-checkpoint-20261014",
+    "reference": "SOURCE01_CANDIDATE_TO_IMPLEMENTATION_AND_RC",
+    "scope": "Isolated real-evidence staging database; 12 exact prior/current NAV rows and every required original body",
+    "pin_class": "SOURCE_VALIDATION",
+    "durable": true,
+    "expires_at": null,
+    "effective_window": "Begins before final source review; remains active until explicit audited owner release after implementation/RC evidence retires.",
+    "release": "Never by TTL, process exit or candidate integration; unrelated active protections rechecked."
+  },
+  "unresolved_nonblocking": [
+    "Exact wall-clock publication time",
+    "Complete fund-specific trading calendars",
+    "Global exhaustive legal revision chain",
+    "Explicit source-granted license; bounded private-use review retains residual uncertainty",
+    "Sustained production cadence/stability and Gate3"
+  ],
+  "excluded_cross_dependencies": [
+    "SOURCE02 purchase eligibility",
+    "Standalone gold price",
+    "Optional T2 index feed"
+  ]
+}
