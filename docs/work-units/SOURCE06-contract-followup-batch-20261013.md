@@ -17,7 +17,7 @@
 | 更正后 228 行矩阵 | `83a7a1b16049e814f3b67b689d434d4b38c8ca0f327efbaf885acef67403e32f`；原 63 候选 / 165 缺失 / 0 接受保持原样 |
 | SOURCE06-contract-acceptance-v1.json | `db7dd148f9887ad14298d2d99ba35635784edf57c0001b6ee14703214ef70e67`；原六券接受数均 0 保持原样 |
 | 错误 selector `2604106` 原 POST | 响应 SHA256 `9dc58915aba9c592f0af94f62f9612c337fb17690336c7555c10efec260c6227`，投影 SHA256 `58ccc3effa8ea902d3abb360e8d4ca3a1a8698b441f13a834e475e37b390313e`；空结果只属于旧 selector |
-| 原 SOURCE06 status-provenance correction | 对其列出的 9 个既有文件逐一校验通过；此前 helper 写死的 200 继续解释为 `2XX_ONLY / exact status NOT_RETAINED` |
+| 原 SOURCE06 status-provenance correction | 对其列出的 10 个既有文件逐一校验通过；此前 helper 写死的 200 继续解释为 `2XX_ONLY / exact status NOT_RETAINED` |
 
 原 ADBC 503、CDB 412、MOF HTTPS→HTTP downgrade/404 记录和原 POST phase 均未重试、删除或改写。旧失败不证明发行人没有资料。ChinaBond 完整 POST 响应仍按 ACR-003/004 不落盘，只引用已有 SHA256/安全投影；本批没有新 ChinaBond POST，也没有扩大 closed assessment contract。ChinaBond 风险接受由主代理独立记录，不由本报告推定生产准入。
 
