@@ -246,6 +246,44 @@ def test_stalled_clock_cannot_send_before_minimum_interval(harness, monkeypatch)
     assert result["reason"] == "CLOCK_BUDGET" and len(requests) == 1
 
 
+@pytest.mark.parametrize("kind,minimum", [("detail", 5), ("quote", 60)])
+def test_transport_construction_delay_cannot_shorten_actual_send_interval(harness, monkeypatch, kind, minimum):
+    module, service, _, clock, requests, _, _, _ = harness
+    original_factory = module.httpx.HTTPTransport
+    creations = 0
+
+    def delayed_factory(**kwargs):
+        nonlocal creations
+        creations += 1
+        if creations == 1:
+            clock.advance(10)
+        return original_factory(**kwargs)
+
+    monkeypatch.setattr(module.httpx, "HTTPTransport", delayed_factory)
+    if kind == "detail":
+        service.detail("250420")
+        service.detail("230407")
+    else:
+        service.quote()
+        service.quote()
+    assert len(requests) == 2
+    assert requests[1][0] - requests[0][0] >= minimum
+
+
+def test_date_rollover_during_transport_construction_cannot_send(harness, monkeypatch):
+    module, service, _, clock, requests, _, _, _ = harness
+    original_factory = module.httpx.HTTPTransport
+
+    def delayed_factory(**kwargs):
+        clock.advance(13 * 3600)
+        return original_factory(**kwargs)
+
+    monkeypatch.setattr(module.httpx, "HTTPTransport", delayed_factory)
+    result = service.quote()
+    assert result["reason"] == "DATE_ROLLOVER"
+    assert requests == [] and result["status_code"] is None
+
+
 def test_nonfinite_clock_refuses_network_and_retains_negative_evidence(harness, monkeypatch):
     module, service, _, _, requests, _, dns, _ = harness
     monkeypatch.setattr(module, "_monotonic", lambda: float("nan"))
@@ -569,9 +607,9 @@ def test_review_unrecognized_fields_or_nested_values_are_hash_only(harness, payl
 
 
 @pytest.mark.parametrize("payload,detail", [
-    ({"cashBondList": [{"bondCode": "250420", "couponIntrstRate": None, "sellDirtyPrice": "101.2", "traderNameAbbr": "synthetic trader"}], "newIssueBondList": []}, False),
-    ({"cashBondList": [], "newIssueBondList": [{"bondCode": "250420", "fxcs": "synthetic", "issueInfoStr": None, "distStartDateStr": "synthetic date", "issuePrice": 100}]}, False),
-    ({"success": True, "data": {"list": [{"bondCode": "250420", "couponIntrstRate": None, "currencyDesc": "synthetic CNY", "remark": None, "prptlBondFlag": False}]}}, True),
+    ({"cashBondList": [{"bondCode": "250420", "couponIntrstRate": None, "sellDirtyPrice": "101.2", "traderNameAbbr": "农业银行"}], "newIssueBondList": []}, False),
+    ({"cashBondList": [], "newIssueBondList": [{"bondCode": "250420", "fxcs": "01", "issueInfoStr": None, "distStartDateStr": "2026-10-13", "issuePrice": 100}]}, False),
+    ({"success": True, "data": {"list": [{"bondCode": "250420", "couponIntrstRate": None, "currencyDesc": "人民币", "remark": None, "prptlBondFlag": False}]}}, True),
     ({"success": True, "data": {"list": [{"bondCode": "250420", "remark": ""}]}}, True),
 ])
 def test_review_approved_page_fields_keep_exact_raw_without_normalization(harness, payload, detail):
@@ -591,6 +629,7 @@ def test_review_approved_page_fields_keep_exact_raw_without_normalization(harnes
     "csrf:synthetic-inline-secret", "password = synthetic-inline-secret",
     "client_secret=synthetic-inline-secret", "clientSecret: synthetic-inline-secret",
     "private_key=synthetic-inline-secret", "x-api-key=synthetic-inline-secret",
+    "password is SYNTHETIC-REVIEW-SECRET", "Basic YTpi",
     "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzeW50aGV0aWMifQ.c3ludGhldGljLWlubGluZS1zZWNyZXQ",
     "-----BEGIN PRIVATE KEY----- synthetic-inline-secret",
 ])
@@ -622,3 +661,14 @@ def test_review_unstructured_free_text_is_hash_only_even_without_secret_marker(h
     assert result["body_path"] is None and result["body_retention"] == "HASH_ONLY_UNREVIEWED_FIELDS"
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest() and not result["schema_valid"]
     assert b"synthetic opaque disclosure" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
+
+
+def test_unreviewed_lowercase_text_in_name_is_hash_only(harness):
+    _, service, phase, _, _, _, _, answers = harness
+    body = b'{"cashBondList":[{"bondCode":"250420","bondNameAbbr":"ordinary public english text"}],"newIssueBondList":[]}'
+    answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
+    result = service.quote()
+    assert not result["schema_valid"] and result["body_path"] is None
+    assert result["body_retention"] == "HASH_ONLY_UNREVIEWED_FIELDS"
+    assert result["body_sha256"] == hashlib.sha256(body).hexdigest()
+    assert b"ordinary public english text" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())

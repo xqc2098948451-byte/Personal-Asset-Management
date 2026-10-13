@@ -55,6 +55,11 @@ _DETAIL_FIELDS = frozenset({
     "subjCredRateDesc", "transcStatusDesc", "transcVenueName",
 })
 _OPAQUE_TEXT_FIELDS = frozenset({"remark", "issueInfoStr"})
+_REVIEWED_TEXT = re.compile(r"[\u3400-\u9fffA-Z0-9 .,:/%％()+\-—·]{0,128}\Z")
+
+
+class _DateRollover(Exception):
+    pass
 
 
 def _utcnow():
@@ -122,8 +127,12 @@ def _has_secret(body):
         except (ValueError, RecursionError):
             return True
         assignments = re.finditer(r"(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9_-]{0,63})\s*[:=]\s*\S+", value)
+        letters = re.sub(r"[^a-z]", "", value.lower())
         if (any(_secret_key(item.group(1)) for item in assignments)
-                or re.search(r"\b(?:bearer|basic)\s+[A-Za-z0-9+/=_-]{8,}", value, re.I)
+                or any(marker in letters for marker in ("password", "passwd", "secret", "token", "cookie",
+                                                      "authorization", "credential", "session", "apikey",
+                                                      "accesskey", "privatekey", "csrf", "xsrf"))
+                or re.search(r"\b(?:bearer|basic)\s+\S+", value, re.I)
                 or re.search(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\b", value)
                 or "PRIVATE KEY" in value.upper()):
             return True
@@ -176,10 +185,21 @@ def _parse(body):
 
 
 def _raw_fields_approved(value, code):
+    def scalar_approved(key, item):
+        if item is None or type(item) in {int, float, bool}:
+            return True
+        if type(item) is not str or _REVIEWED_TEXT.fullmatch(item) is None:
+            return False
+        if key == "bondCode":
+            return re.fullmatch(r"[0-9]{6,7}", item) is not None
+        if key == "isinCode":
+            return re.fullmatch(r"[A-Z]{2}[A-Z0-9]{10}", item) is not None
+        return True
+
     def rows_approved(rows, fields):
         return (isinstance(rows, list) and all(
             isinstance(row, dict) and row.keys() <= fields
-            and all(type(item) in {str, int, float, bool, type(None)} for item in row.values())
+            and all(scalar_approved(key, item) for key, item in row.items())
             # Opaque disclosure text cannot be proven secret-free by a lexical
             # blacklist. Keep its full response hash, never a raw/projection.
             and all(key not in _OPAQUE_TEXT_FIELDS or item is None or (type(item) is str and item == "")
@@ -349,9 +369,6 @@ class ChinaBondAssessment:
             if record["reason"] is None and _utcnow().astimezone(_SHANGHAI).date() != self._date:
                 record["reason"] = "DATE_ROLLOVER"
             if record["reason"] is None:
-                self._last_send = _monotonic()
-                if code is None:
-                    self._last_quote = self._last_send
                 try:
                     # Explicit transport settings matter: Client trust_env cannot
                     # alter an already-created transport's SSL context.
@@ -359,6 +376,8 @@ class ChinaBondAssessment:
                     transport = httpx.HTTPTransport(verify=True, trust_env=False, retries=0, limits=limits)
                     with httpx.Client(transport=transport, auth=None, cookies={}, trust_env=False,
                                       follow_redirects=False, timeout=httpx.Timeout(10, connect=5)) as client:
+                        if _utcnow().astimezone(_SHANGHAI).date() != self._date:
+                            raise _DateRollover
                         with client.stream("POST", target, content=request_body,
                                            headers={"Content-Type": request_mime, "Accept": "application/json",
                                                     "Accept-Encoding": "identity"}) as response:
@@ -394,9 +413,18 @@ class ChinaBondAssessment:
                                     break
                             else:
                                 complete = True
+                except _DateRollover:
+                    record["reason"] = "DATE_ROLLOVER"
                 except httpx.HTTPError:
                     record["reason"] = "TRANSPORT_BLOCK"
                     self._blocked = True
+                finally:
+                    # Reserve the next interval from completion, after any
+                    # transport/client construction. This is conservative
+                    # relative to the actual wire send, including failures.
+                    self._last_send = _monotonic()
+                    if code is None:
+                        self._last_quote = self._last_send
             if received:
                 record["truncated"] = not complete
                 record["wire_complete"] = complete
