@@ -1,12 +1,12 @@
-# IMPLEMENTATION_PLAN_V3 — Implementation Plan
+# IMPLEMENTATION_PLAN_V4 — Implementation Plan
 
-Plan: `IMPLEMENTATION_PLAN_V3`
+Plan: `IMPLEMENTATION_PLAN_V4`
 
 Status: 以 [IMPLEMENTATION_MANIFEST](IMPLEMENTATION_MANIFEST.md) 为准。
 
-V3 change: [IPCR-002 官方直销基金池](changes/IPCR-002-direct-sales-fund-universe.md)，仅对齐已发布 Product V2 / Architecture V6 的 EQ-003。
+V4 work candidate: [IPCR-003 ChinaBond 农行报价来源角色](changes/IPCR-003-chinabond-abc-source-role.md)，只对齐 Architecture V7 的 WU-017/SOURCE-05；须独立精确 SHA review、publication 和 main 集成后生效。V3 [IPCR-002 官方直销基金池](changes/IPCR-002-direct-sales-fund-universe.md)及其已完成治理链继承不变。
 
-Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V6`
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V7`
 
 以下保留 Plan V2 的历史 work 时点记录；当时的 WU 状态、发布限制和后续动作不覆盖当前 [DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md) 与 Plan V3 manifest。V3 只按 IPCR-002 收窄两个基金池范围，不更改 WU 编号、依赖、主映射或 Gate 顺序；SOURCE-02 和部署 Gate 不因文档对齐而 PASS。
 

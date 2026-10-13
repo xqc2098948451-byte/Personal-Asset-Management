@@ -6,7 +6,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 Publication: `PENDING / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V6`
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V7`
 
 本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
@@ -515,18 +515,19 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | WU ID | WU-017 |
 | Name | ABC Bond Market Treasure Quotes |
 | Objective | 实现农行匿名双边报价与全部11项核心字段。 |
+| Source-role alignment (IPCR-003) | ChinaBond 专业市场披露为农业银行公开双边报价主候选，ABC 官网在安全可访问时作 fallback/cross-check；角色生效不等于 SOURCE-05/production adapter/POST 已批准。SOURCE-06/WU-018 独立字段组合合同/conventions，不要求 ChinaBond 一站提供。 |
 | Frozen Requirement IDs | SYS-007、BOND-002、BOND-003、BOND-005、BOND-006、BOND-008、RISK-003、OPS-001、OPS-002、OPS-004；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-03](../architecture/05-market-data-architecture.md#md-03)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[RC-03](../architecture/06-risk-calculation-engine.md#rc-03)；[RC-04](../architecture/06-risk-calculation-engine.md#rc-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
 | In scope | code/name/type/coupon/maturity/remaining maturity/client buy price/YTM/client sell price/YTM/quote date；已验证price basis/face单位；SOURCE-05。 按 instrument identity + source + buy/sell side + price basis + face unit + currency 区分 semantic key，quote date 作为独立业务日期，不把日期放进 key 使每条旧记录永久成为 fallback；每 key latest accepted fallback 保护；未解决单侧问题/conflict/correction 双方及 lineage/body 保护，全部保护解析解除后才允许旧 quote GC。 |
 | Explicit out of scope | 银行账户登录、隐藏App接口、另一侧补价、成本代市价、报价即可成交保证。 |
-| Files/directories expected | backend/pam/market/adapters/abc_bonds.py；backend/pam/market/migrations/；backend/tests/collector/test_abc_bond_quotes.py |
+| Files/directories expected | backend/pam/market/adapters/abc_bonds.py（ABC fallback）；backend/pam/market/adapters/chinabond_quotes.py（SOURCE-05及production transport合同实际获准后）；backend/pam/market/migrations/；backend/tests/collector/test_abc_bond_quotes.py / test_chinabond_quotes.py |
 | Database changes | BondQuote含两侧独立availability/日期/原始价格事实，公共基础字段不充当完整conventions。 使用 WU-012 分类/key/retention-safe references 与 row/body 保护合同；不增加任意删除或 collector cascade 权限。 |
 | API changes | 报价只读DTO由WU-024；11字段无法取得仍显式null/reason。 |
 | Frontend changes | 无前端代码变更 |
 | Tests required | 用户buy=向农行买，sell=卖回；单侧缺失、停牌、无quote、未来/旧date、price_type未知；失败不换日期；字段与数量单位冲突保留证据。 C/F stale-old quote 回归：最新有效旧 sell/buy 分别保护，保留真实 quote date/STALE 与已验证 basis/unit；不得因另一侧新值或 GC 变 MISSING；unresolved side/conflict/correction 与 validation pins 保留。 |
-| Manual validation | SOURCE-05逐一人工对照官网11字段、双侧/date/净全价；多个正常报价周期与休市情景。 |
-| Security checks | 只允许农行已审核匿名渠道，拒绝绕反爬/验证码；缺源先报告GPT。 |
+| Manual validation | SOURCE-05逐一核对11字段可得性、ChinaBond provider与每行农业银行quote institution、投资者双侧、full-price、价格分母/face unit、币种、业务date/time；多个正常报价周期与休市。curTimeStr TIME_ONLY_UNZONED不补date/zone；quotationDate仅有官方query semantics与独立review证实各行业务日期绑定后可用；否则 freshness/lag安全降级。 |
+| Security checks | 仅经审查的ChinaBond/农行匿名公开合同；既有POST仍assessment-only，不转production。UDR-005有界风险接受与terms UNRESOLVED分别保存，明确禁止优先；TLS/SSRF/redirect/无Cookie/反爬边界不弱化。来源语义/production transport合同与前置批准未闭合前不集成production adapter；相关targeted tests及完整backend回归实际PASS后再独立review；缺源报告GPT。 |
 | Acceptance criteria | 不稳定/缺核心字段记录degraded并阻止相关Gate3；不能用降级UI声称T1已验证。 SOURCE checkpoint 的验证证据在 owner 声明的完整有效窗口内受 SOURCE_VALIDATION 保护，不由 body TTL 或进程退出解除。 |
 | Rollback strategy | R3：禁止故障源新发布；有旧有效 fallback 时保留原报价/date/STALE，GC 不将其变 MISSING；原本无数据仍按原规则 MISSING。 |
 | Evidence to return to GPT | E0 + 11字段可得性矩阵、原始hash、侧向/单位/price basis核对、SOURCE-05失败记录。 |
