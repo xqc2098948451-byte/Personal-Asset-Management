@@ -1,5 +1,7 @@
 # 架构索引
 
+V7 source-role work candidate：[ACR-006 ChinaBond 农行报价主候选](changes/ACR-006-chinabond-abc-source-role.md)将 ChinaBond 专业市场披露列为农行公开双边报价的优先候选，农行官网在安全可访问时作 fallback/cross-check。独立精确 SHA review、manifest publication 与 main 集成后才生效；不等于 SOURCE-05 PASS 或生产 adapter/POST/schedule 获准。V6 的直销基金治理链和其余来源、安全、保留合同继承不变。现行有效版本仍以 manifest 为准。
+
 V6 变更：[ACR-005 官方直销基金池](changes/ACR-005-direct-sales-fund-universe.md)对齐已发布 Product V2 / Frontend V2 的 EQ-003；独立审查与发布状态以 [架构 manifest](ARCHITECTURE_MANIFEST.md) 为准。下列 V5/V4/V2 文字保留其历史 work 时点语义，不覆盖当前 manifest。
 
 V5 work candidate：[ACR-004 六券选择器纠正与报价时间安全投影](changes/ACR-004-chinabond-corrected-selector-time.md)仅替换评估中的 `2604106` 为 `2604103`，并严格投影既有 `curTimeStr`。旧 V4 冻结状态与历史证据保持有效；本候选须精确 SHA 独立复核、单独 publication 与 main 集成后生效。V5 预计 27 正文：本 README、MD-03 变更，ACR-004 新增，其余 24 个 V4 blob 继承。以下 V4 candidate 措辞是其 work 时点记录；V4 发布状态以现有 manifest 为准。

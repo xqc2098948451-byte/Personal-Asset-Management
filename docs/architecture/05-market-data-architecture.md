@@ -38,7 +38,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-009、GOLD-004、BOND-003、BOND-005、OPS
 | Nasdaq 100 index reference / T2 | [Nasdaq NDX 官方页](https://indexes.nasdaq.com/Index/Overview/NDX) | 同标的、合法使用的公开官方参考；否则不展示 | 收盘后日更，正常披露时差，阈值可配置 | 同上；不能把 Nasdaq Composite 当 NDX | 保存 index identifier/return type/currency，许可/限速验证 |
 | China low-vol dividend relevant reference / T1 NAV、T2 benchmark | 仅当前投资基金管理人 NAV；该基金招募说明书明确的真实 benchmark 发布机构 | 官方托管/监管同基金 NAV；benchmark 无可靠源则不展示 | NAV 日更、约3有效交易日；benchmark 按其披露周期 | 不扫描全市场，不推定所有低波红利跟踪同一指数 | 用户具体基金代码尚未提供，实施时逐只登记来源和确切 benchmark |
 | current gold fund NAV / T1 | 仅当前黄金基金管理人官方 NAV | 托管人/CSRC同份额披露 | NAV日更、约3有效交易日可配置 | STALE/MISSING，不用金价直接代替基金 NAV | 黄金参考价为 T2；仅持有基金，不建立黄金全市场池 |
-| ABC Bond Market Treasure quotes / T1 | [农行公开债券入口](https://ewealth.abchina.com/Bond/)及允许匿名访问的对应报价/披露页 | 农行自身其他匿名公开渠道；无可用渠道时仅保留原农行旧报价 | 农行营业交易日内低频刷新，初始计划每60分钟及收盘校验；超过约2交易日STALE，均可配置 | 单侧缺失不从另一侧填；停牌/无报价/失败显式标注；重要输入不足 NOT_EVALUATED | 已确认公开债券入口存在，未确认全部11字段能稳定匿名取得；必须验证实际源日期、净/全价、双边口径；不登录银行 |
+| ABC Bond Market Treasure quotes / T1 | [ChinaBond 专业市场公开报价](https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/)为农业银行公开双边报价的优先候选；经 SOURCE-05 独立准入后才可成为生产主源 | [农行公开债券入口](https://ewealth.abchina.com/Bond/)及已审核自身匿名渠道在安全可访问时作 fallback/cross-check；无已准入新值时仅保留同语义的 accepted 旧值 | 低频采集的初始观察配置见 UDR-006；业务 freshness 仍按已验证农行交易日/源时间、约2交易日可配置 | 单侧不互补；源身份/单位/时间不明不发布可靠新报价；失败保留原 source/date/status；冲突保存双方 | ACR-006 只改变来源角色；ChinaBond provider 不等于农行官网。UDR-005 是有界用户风险接受，明确许可证据仍未解决。机构、侧向、全价、分母/面值单位、币种、业务日期时间、跨正常周期与休市均须独立验证；禁止安全弱化/账户登录 |
 | bond basic information / T1 | 发行人官方发行/付息公告、财政部/地方财政、三家政策性银行；农行官方资料辅助 | 合法公开的登记托管机构（中债登等）同券合同信息 | 初始登记+每周变化检查，付息/条款修订校验；静态合同不按报价日阈值判过期 | 缺失现金流/日计数/付息惯例时相应指标NOT_EVALUATED，不虚构惯例 | 公告 PDF 可作为公开市场证据解析，区别于禁止的账户 PDF 导入；不未经许可调用付费估值数据 |
 
 Tier 3：全市场中国低波红利池、全市场黄金池、逐笔行情/盘口、登录后金融账户数据、受限付费数据、低稳定性的复杂增强指标。市场中位 YTM 的同类可比样本是 YTM MARKET_MEDIAN 的必要输入，属于 T1 条件依赖；参考收益率曲线仅在可合法稳定取得时用作 T2，不能当成农行自身报价。无法取得中位样本时，该模式不可评估，不自动切到 FIXED_RANGE 或 DISABLED。
@@ -59,6 +59,8 @@ HTTPX同步客户端采用匿名公开 GET，auth为空、禁用金融Cookie/Tok
 这两个POST的隔离assessment响应证据适用 [ACR-003](changes/ACR-003-chinabond-assessment-safe-projection.md)：默认且本阶段始终只留完整响应hash（截断仅前缀hash）和闭合类型的六券只读字段投影，不落盘原始body或任意响应文本。此assessment例外不改变其他来源及生产原始证据合同。
 
 [ACR-004](changes/ACR-004-chinabond-corrected-selector-time.md)仅将该评估的旧代码 `2604106` 纠正为 `2604103`，并为既有 `curTimeStr` 增加闭合格式的安全投影；不从请求日期或本机时间补造来源时区/报价时间。
+
+[ACR-006](changes/ACR-006-chinabond-abc-source-role.md)生效后仅使 MD-02 的 ChinaBond 主候选/ABC fallback 角色成立。现有 POST 仍是 ACR-002/003/004 的手工隔离 assessment-only 合同；不得转成生产 POST 或定时任务。未来 production transport/retained-evidence 合同须单独精确审查并在需改变冻结边界时走最小 ACR，不以 source-role 决定替代。ChinaBond 报价和 SOURCE-06 合同事实分开，字段 provenance 始终保留 provider、quote institution、exact target、field locator、semantic/unit、source date/time 的验证状态、fetched_at/hash/parser/revision；不把 provider 的汇总收益率冒称为农行提供的官方 YTM。
 
 观测唯一键含 instrument/source/as_of/payload hash；源对同日期更正以 revision 追加。同日期冲突不“最后抓到覆盖所有”，保存双方证据并标 CONFLICT，经过定义好的官方 source priority / correction lineage 才消解。fallback 必须同 instrument/share class/currency/date/quote side，不一致则不拼接出虚假全套数据。
 
@@ -83,6 +85,8 @@ Requirement IDs: EQ-003、BOND-003、OPS-002、OPS-DEPLOY-001。
 后续 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS 至少验证每个 T1 实际 source/份额/日期/单位，包含多个正常披露周期、周末/休市/QDII滞后、农行两侧及11字段、两个官方直销当前可申购份额池的完整性、source conflict 和断网。fixtures 通过不代表 live source PASS；记录原始证据、解析版本、人工与官网核对结果、访问条款检查。
 
 当前未执行上述验证。已知 source integration risk：农行匿名报价完整性、官方直销份额池当前性与完整性、指数使用许可，以及具体用户基金来源/披露周期。它们阻止未来相关验收/部署，不是本架构遗漏需求，也不能通过购买付费源或金融登录默默解决。[农行官网数据说明与业务规则公告](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm)是来源核查参考，不代替机器采集验证。
+
+SOURCE-05 的 source-use evidence 与 [UDR-005](../decisions/UDR-005-chinabond-bounded-use.md)用户风险接受分别记录，不能将 terms `UNRESOLVED` 改作 explicit permission。具体禁止拟议用途的权威条款优先并停止受影响收集。`curTimeStr` 当前是 `TIME_ONLY_UNZONED`；请求 `quotationDate`/UI 筛选不是返回行的业务日期证明。只有官方 query semantics 证实日期与各返回行的绑定并经独立复核，才可使用该日期；时区仍须独立证实。不完整时间不得造日期/时区或精确 lag，也不能宣称 FRESH，受影响计算安全降级。ChinaBond 不承担完整合同/conventions；SOURCE-06/WU-018 继续字段组合及五类别验收。
 
 Gate3/source-validation/contract fixture 的证据按独立 release/validation 有效窗口建立 SOURCE_VALIDATION pin，包含所需 observation、metadata/body、source/parser versions 与人工核对资料。由 validation owner 明确释放，不用普通行情保留天数替代验证证据周期；本冻结工作不宣称真实源 PASS。
 

@@ -10,6 +10,8 @@ Requirement IDs: EQ-003、EQ-004、GOLD-004、BOND-003、BOND-005、OPS-001、OP
 
 官方匿名公开源优先，逐source适配，HTTPX同步client（timeout/资源限制）、typed observations、immutable raw evidence/版本化source registry；不依赖第三方付费源或金融登录。
 
+[ACR-006](../changes/ACR-006-chinabond-abc-source-role.md)将 ChinaBond 专业市场源设为农业银行公开双边报价主候选，ABC 官方匿名渠道在安全可访问时 fallback/cross-check。只改变技术来源角色，仍按农行 instrument/institution/投资者两侧与价格单位验收。ChinaBond provider 与 quote institution 分开，SOURCE-06 合同证据独立；有界用户风险接受不改写 source terms，不批准 production POST 或来源 PASS。
+
 ## Alternatives considered
 
 第三方聚合/AKShare作为唯一权威；付费数据SaaS；统一无来源数据表。
