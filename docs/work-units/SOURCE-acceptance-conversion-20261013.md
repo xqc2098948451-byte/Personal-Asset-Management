@@ -58,7 +58,7 @@ SOURCE-03 保持 `NOT_VALIDATED`；T2 依冻结合同可标 `NOT_EVALUATED / UNA
 
 ## 本轮请求清单与验证边界
 
-下表列出全部新业务来源目标：10 次成功的受限 `PublicHTTP` GET，4 次在 HTTP 前拒绝；没有 POST、EID 重试或其他生产采集。每个成功响应的 exact fetched UTC、MIME、字节数和本地原文路径均在上述请求 JSON 中。`PublicHTTP` 继续使用原 DNS/SSRF、TLS、HTTPS 与重定向边界，单次尝试且没有伪造会话/指纹。
+下表列出本报告初版阶段的 10 次成功受限 `PublicHTTP` GET 和 4 次在 HTTP 前拒绝；随后另有 [八次官方产品/法律文件续查](SOURCE01-current-legal-followup-20261013.md)，本轮累计 **18 次成功、4 次 HTTP 前拒绝**。没有 POST、EID 重试或其他生产采集。每个成功响应的 exact fetched UTC、MIME、字节数和本地原文路径均在各请求 JSON 中。`PublicHTTP` 继续使用原 DNS/SSRF、TLS、HTTPS 与重定向边界，单次尝试且没有伪造会话/指纹。
 
 | 目标 URL | 结果 | 正文 SHA256 |
 | --- | --- | --- |
