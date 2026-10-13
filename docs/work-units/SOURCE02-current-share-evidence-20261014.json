@@ -1,0 +1,348 @@
+{
+  "kind": "SOURCE02_PARTIAL_SHARE_CLOSURE_NOT_SOURCE_PASS",
+  "source_status": "NOT_PASS",
+  "assessment_date": "2026-10-14 Asia/Shanghai",
+  "prior_rows": 61,
+  "current_rows": 64,
+  "old_columns_unchanged": true,
+  "counts": {
+    "NO_MANAGER_DIRECT_SALES_EVIDENCE": 31,
+    "TEMPORARY_CURRENT_EXCLUSION": 10,
+    "VERIFIED_CURRENT_ELIGIBLE": 6,
+    "EXCLUDED_ETF_EXCHANGE_ONLY": 15,
+    "EXCLUDED_BENCHMARK_MISMATCH": 1,
+    "SHARE_CLASS_UNRESOLVED": 1
+  },
+  "fields": {
+    "019441": {
+      "code": "019441",
+      "classification": "VERIFIED_CURRENT_ELIGIBLE",
+      "share_class": "A",
+      "currency": "CNY",
+      "currency_form": "RMB",
+      "evidence_body_sha256": [
+        "d0b513eaf1728b14b65c50205c2a389780a06970169e49f3ee47ecd8ae5b044d",
+        "404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a",
+        "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856"
+      ],
+      "locators": {
+        "identity": "linked manager static JSON object fundcode=019441 / fundFullName; legal p12 A/C definitions",
+        "personal": "Wanjia 2026 prospectus p9 natural-person/investor; p13 direct=manager; p51/p53/p100 electronic direct minimum1",
+        "currency": "Wanjia prospectus physical p11 definition52 元=人民币元, p53 fund subscription unit; notice p1 fund A/C combined limit unit元",
+        "benchmark": "Wanjia legal p32 exact benchmark/direct replication; static exact code performanceBenchmark",
+        "current_status": "Wanjia linked static exact code status/statusStr +09-28 notice physical p1 direct limit"
+      },
+      "reason": "Current exact share/benchmark and individual legal eligibility plus manager electronic direct channel with positive minimum, current exact manager product and explicit dated direct notice jointly prove limited new subscription; finite assessment snapshot, not perpetual availability."
+    },
+    "014978": {
+      "code": "014978",
+      "classification": "VERIFIED_CURRENT_ELIGIBLE",
+      "share_class": "C",
+      "currency": "CNY",
+      "currency_form": "RMB",
+      "evidence_body_sha256": [
+        "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+        "142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e"
+      ],
+      "locators": {
+        "identity": "Huaan notice physical p1/p2 explicit four code/class/currency table",
+        "personal": "Huaan 2026 prospectus physical p11 natural-person/investor definitions; p62 electronic RMB minimum1 and foreign-person prohibition; p106 manager electronic direct",
+        "currency": "Huaan notice physical p2 explicit exact code/class/currency",
+        "benchmark": "Huaan legal physical p10 target ETF; p36 exact benchmark",
+        "current_status": "Huaan exact current product page + 2026-09-23 notice physical p1/p2 effective09-24"
+      },
+      "reason": "Current exact share/benchmark and individual legal eligibility plus manager electronic direct channel with positive minimum, current exact manager product and explicit dated direct notice jointly prove limited new subscription; finite assessment snapshot, not perpetual availability."
+    },
+    "040046": {
+      "code": "040046",
+      "classification": "VERIFIED_CURRENT_ELIGIBLE",
+      "share_class": "A",
+      "currency": "CNY",
+      "currency_form": "RMB",
+      "evidence_body_sha256": [
+        "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+        "142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e"
+      ],
+      "locators": {
+        "identity": "Huaan notice physical p1/p2 explicit four code/class/currency table",
+        "personal": "Huaan 2026 prospectus physical p11 natural-person/investor definitions; p62 electronic RMB minimum1 and foreign-person prohibition; p106 manager electronic direct",
+        "currency": "Huaan notice physical p2 explicit exact code/class/currency",
+        "benchmark": "Huaan legal physical p10 target ETF; p36 exact benchmark",
+        "current_status": "Huaan exact current product page + 2026-09-23 notice physical p1/p2 effective09-24"
+      },
+      "reason": "Current exact share/benchmark and individual legal eligibility plus manager electronic direct channel with positive minimum, current exact manager product and explicit dated direct notice jointly prove limited new subscription; finite assessment snapshot, not perpetual availability."
+    },
+    "019442": {
+      "code": "019442",
+      "classification": "VERIFIED_CURRENT_ELIGIBLE",
+      "share_class": "C",
+      "currency": "CNY",
+      "currency_form": "RMB",
+      "evidence_body_sha256": [
+        "d0b513eaf1728b14b65c50205c2a389780a06970169e49f3ee47ecd8ae5b044d",
+        "404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a",
+        "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856"
+      ],
+      "locators": {
+        "identity": "linked manager static JSON object fundcode=019442 / fundFullName; legal p12 A/C definitions",
+        "personal": "Wanjia 2026 prospectus p9 natural-person/investor; p13 direct=manager; p51/p53/p100 electronic direct minimum1",
+        "currency": "Wanjia prospectus physical p11 definition52 元=人民币元, p53 fund subscription unit; notice p1 fund A/C combined limit unit元",
+        "benchmark": "Wanjia legal p32 exact benchmark/direct replication; static exact code performanceBenchmark",
+        "current_status": "Wanjia linked static exact code status/statusStr +09-28 notice physical p1 direct limit"
+      },
+      "reason": "Current exact share/benchmark and individual legal eligibility plus manager electronic direct channel with positive minimum, current exact manager product and explicit dated direct notice jointly prove limited new subscription; finite assessment snapshot, not perpetual availability."
+    },
+    "040047": {
+      "code": "040047",
+      "classification": "NO_MANAGER_DIRECT_SALES_EVIDENCE",
+      "share_class": "A",
+      "currency": "USD",
+      "currency_form": "USD_CASH",
+      "evidence_body_sha256": [
+        "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+        "142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e"
+      ],
+      "locators": {
+        "identity": "Huaan notice physical p1/p2 explicit four code/class/currency table",
+        "personal": "Huaan 2026 prospectus physical p11 natural-person/investor definitions; p62 electronic RMB minimum1 and foreign-person prohibition; p106 manager electronic direct",
+        "currency": "Huaan notice physical p2 explicit exact code/class/currency",
+        "benchmark": "Huaan legal physical p10 target ETF; p36 exact benchmark",
+        "current_status": "Huaan exact current product page + 2026-09-23 notice physical p1/p2 effective09-24"
+      },
+      "reason": "Latest prospectus explicitly excludes personal foreign-currency subscription in manager direct channel; latest notice identifies USD cash/spot classes and refers to suspension. No otherwise-personal-direct eligibility, so not TEMPORARY_CURRENT_EXCLUSION."
+    },
+    "040048": {
+      "code": "040048",
+      "classification": "NO_MANAGER_DIRECT_SALES_EVIDENCE",
+      "share_class": "A",
+      "currency": "USD",
+      "currency_form": "USD_SPOT",
+      "evidence_body_sha256": [
+        "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+        "142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e"
+      ],
+      "locators": {
+        "identity": "Huaan notice physical p1/p2 explicit four code/class/currency table",
+        "personal": "Huaan 2026 prospectus physical p11 natural-person/investor definitions; p62 electronic RMB minimum1 and foreign-person prohibition; p106 manager electronic direct",
+        "currency": "Huaan notice physical p2 explicit exact code/class/currency",
+        "benchmark": "Huaan legal physical p10 target ETF; p36 exact benchmark",
+        "current_status": "Huaan exact current product page + 2026-09-23 notice physical p1/p2 effective09-24"
+      },
+      "reason": "Latest prospectus explicitly excludes personal foreign-currency subscription in manager direct channel; latest notice identifies USD cash/spot classes and refers to suspension. No otherwise-personal-direct eligibility, so not TEMPORARY_CURRENT_EXCLUSION."
+    }
+  },
+  "evidence": {
+    "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc": {
+      "target": "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf",
+      "started_at": "2026-10-13T18:13:55.665033+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc.body",
+      "fetched_at": "2026-10-13T18:13:56.705804+00:00",
+      "mime_type": "application/pdf",
+      "size": 1081736,
+      "observed_transport": [
+        {
+          "target": "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf",
+          "status_code": 200
+        }
+      ]
+    },
+    "142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e": {
+      "target": "https://www.huaan.com.cn/upload2010/2026/09/23/003107678_0_86642700-27e2-3aaf-9b5d-728e0cb38430.pdf",
+      "started_at": "2026-10-13T18:14:01.807484+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e.body",
+      "fetched_at": "2026-10-13T18:14:02.193447+00:00",
+      "mime_type": "application/pdf",
+      "size": 193313,
+      "observed_transport": [
+        {
+          "target": "https://www.huaan.com.cn/upload2010/2026/09/23/003107678_0_86642700-27e2-3aaf-9b5d-728e0cb38430.pdf",
+          "status_code": 200
+        }
+      ]
+    },
+    "d0b513eaf1728b14b65c50205c2a389780a06970169e49f3ee47ecd8ae5b044d": {
+      "target": "https://www.wjasset.com/upload/pdf/1783424119201-wjnsdk100zsxfqszqtzjj(QDII)gxzmsms(2026nd1h).pdf",
+      "started_at": "2026-10-13T18:14:02.195069+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "d0b513eaf1728b14b65c50205c2a389780a06970169e49f3ee47ecd8ae5b044d",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\d0b513eaf1728b14b65c50205c2a389780a06970169e49f3ee47ecd8ae5b044d.body",
+      "fetched_at": "2026-10-13T18:14:02.712561+00:00",
+      "mime_type": "application/pdf",
+      "size": 842963,
+      "observed_transport": [
+        {
+          "target": "https://www.wjasset.com/upload/pdf/1783424119201-wjnsdk100zsxfqszqtzjj(QDII)gxzmsms(2026nd1h).pdf",
+          "status_code": 200
+        }
+      ]
+    },
+    "404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a": {
+      "target": "https://www.wjasset.com/upload/pdf/1790250891945-gywjnsdk100zsxfqszqtzjj(QDII)qxzgmsxdgg.pdf",
+      "started_at": "2026-10-13T18:06:44.405925+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a.body",
+      "fetched_at": "2026-10-13T18:06:44.531879+00:00",
+      "mime_type": "application/pdf",
+      "size": 113235,
+      "observed_transport": [
+        {
+          "target": "https://www.wjasset.com/upload/pdf/1790250891945-gywjnsdk100zsxfqszqtzjj(QDII)qxzgmsxdgg.pdf",
+          "status_code": 200
+        }
+      ]
+    },
+    "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856": {
+      "target": "https://www.wjasset.com/common/index.html.js",
+      "started_at": "2026-10-13T17:43:11.177321+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856.body",
+      "fetched_at": "2026-10-13T17:43:12.476409+00:00",
+      "mime_type": "application/javascript",
+      "size": 2026396,
+      "observed_transport": [
+        {
+          "target": "https://www.wjasset.com/common/index.html.js",
+          "status_code": 200
+        }
+      ]
+    },
+    "3d5e22b9acccac3af9c8674dd4437eeca4144321e262d39b3846d99da28b5077": {
+      "target": "https://www.huaan.com.cn/funds/040046/index.shtml",
+      "started_at": "2026-10-13T17:00:16.656830+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "3d5e22b9acccac3af9c8674dd4437eeca4144321e262d39b3846d99da28b5077",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\3d5e22b9acccac3af9c8674dd4437eeca4144321e262d39b3846d99da28b5077.body",
+      "fetched_at": "2026-10-13T17:00:17.064446+00:00",
+      "mime_type": "text/html",
+      "size": 90664,
+      "observed_transport": [
+        {
+          "target": "https://www.huaan.com.cn/funds/040046/index.shtml",
+          "status_code": 200
+        }
+      ]
+    },
+    "dc3d5f7e968d977055465d8f58a4f1786d1b21caf2ec804cc7dd2f8800917bb8": {
+      "target": "https://www.huaan.com.cn/funds/014978/index.shtml",
+      "started_at": "2026-10-13T17:08:19.899540+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "dc3d5f7e968d977055465d8f58a4f1786d1b21caf2ec804cc7dd2f8800917bb8",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\dc3d5f7e968d977055465d8f58a4f1786d1b21caf2ec804cc7dd2f8800917bb8.body",
+      "fetched_at": "2026-10-13T17:08:20.249119+00:00",
+      "mime_type": "text/html",
+      "size": 85343,
+      "observed_transport": [
+        {
+          "target": "https://www.huaan.com.cn/funds/014978/index.shtml",
+          "status_code": 200
+        }
+      ]
+    },
+    "3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1": {
+      "target": "https://www.wjasset.com/products/qdii/019441/index.html",
+      "started_at": "2026-10-13T17:08:20.250694+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1.body",
+      "fetched_at": "2026-10-13T17:08:20.531935+00:00",
+      "mime_type": "text/html",
+      "size": 189526,
+      "observed_transport": [
+        {
+          "target": "https://www.wjasset.com/products/qdii/019441/index.html",
+          "status_code": 200
+        }
+      ]
+    },
+    "22789ba68642ec7913daec7dea40404b040ca460d92b12112f952a52448abe5a": {
+      "target": "https://www.wjasset.com/products/qdii/019442/index.html",
+      "started_at": "2026-10-13T17:08:25.633153+00:00",
+      "scope": "MANUAL_ASSESSMENT_ONLY",
+      "result": "RETAINED_RESPONSE",
+      "body_sha256": "22789ba68642ec7913daec7dea40404b040ca460d92b12112f952a52448abe5a",
+      "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\22789ba68642ec7913daec7dea40404b040ca460d92b12112f952a52448abe5a.body",
+      "fetched_at": "2026-10-13T17:08:25.870729+00:00",
+      "mime_type": "text/html",
+      "size": 189085,
+      "observed_transport": [
+        {
+          "target": "https://www.wjasset.com/products/qdii/019442/index.html",
+          "status_code": 200
+        }
+      ]
+    }
+  },
+  "eligible_codes": [
+    "014978",
+    "019441",
+    "019442",
+    "019547",
+    "019548",
+    "040046"
+  ],
+  "temporary_codes": [
+    "006075",
+    "013425",
+    "013499",
+    "016055",
+    "016056",
+    "016057",
+    "016058",
+    "018738",
+    "024237",
+    "050025"
+  ],
+  "unresolved_codes": [
+    "000834",
+    "003718",
+    "003722",
+    "008971",
+    "012752",
+    "012860",
+    "012861",
+    "012870",
+    "012871",
+    "015299",
+    "016452",
+    "016532",
+    "016533",
+    "016534",
+    "016535",
+    "017028",
+    "017641",
+    "018064",
+    "018966",
+    "018967",
+    "018968",
+    "018969",
+    "019172",
+    "021773",
+    "021838",
+    "040047",
+    "040048",
+    "160213",
+    "161125",
+    "161130",
+    "270042",
+    "539001"
+  ],
+  "coverage": "NOT_PASS; unresolved exact shares, missing candidate share vectors and post-CSRC new/renamed/hidden feeders not closed",
+  "network_requests_this_build": 0,
+  "production_observations": 0,
+  "user_holdings_created": 0,
+  "active_fx_exposure_claimed": false
+}
