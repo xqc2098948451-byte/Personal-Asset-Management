@@ -1,4 +1,4 @@
-Status: IMPLEMENTATION_PLAN_V3_FROZEN
+Status: IMPLEMENTATION_PLAN_V4_FROZEN
 
 Governance mode: MANUAL_GIT_GOVERNANCE
 Framework integration: SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK
@@ -11,8 +11,8 @@ Product boundaries: FROZEN
 Requirements traceability: FROZEN
 
 BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligned the frozen product rule; at that publication stage, ACR/IPCR alignment remained pending.
-Architecture baseline: ARCHITECTURE_BASELINE_V6 / FROZEN / PUBLISHED
-Implementation plan: IMPLEMENTATION_PLAN_V3 / FROZEN / PUBLISHED
+Architecture baseline: ARCHITECTURE_BASELINE_V7 / FROZEN / PUBLISHED
+Implementation plan: IMPLEMENTATION_PLAN_V4 / FROZEN / PUBLISHED
 
 Current SOURCE-02 direct-sales assessment: [40 candidates / 61 share-or-ETF rows](work-units/SOURCE02-direct-sales-reclassification-20261013.md) reclassified under published BCR-001 → ACR-005 → IPCR-002, with original field evidence retained. Two exact shares (`019547` A/CNY, `019548` C/CNY) have current manager direct-sales positive-limit evidence; 11 observed-suspended rows lack the other required direct-sales/personal-eligibility proof, so temporary-exclusion classification remains zero. Complete two-pool coverage and recurring-use permission are unresolved; SOURCE-02 `NOT_VALIDATED`, no source/Gate PASS, production cleanup DISABLED.
 
