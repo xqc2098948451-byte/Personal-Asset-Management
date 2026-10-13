@@ -56,6 +56,8 @@ HTTPX同步客户端采用匿名公开 GET，auth为空、禁用金融Cookie/Tok
 
 唯一例外为 [ACR-002](changes/ACR-002-chinabond-assessment-post.md)：两个固定ChinaBond端点的匿名read-query POST，仅限手工隔离assessment、固定日期/农行0002及六券schema、8请求预算/一次尝试/有界限速及2 MiB响应，既有DNS/SSRF/TLS/无Cookie/无redirect边界不变。不提供generic POST，不注册业务source，不改变MD-02 ABC source角色或MD-05真实source验证要求；source替换仍须独立ACR。
 
+这两个POST的隔离assessment响应证据适用 [ACR-003](changes/ACR-003-chinabond-assessment-safe-projection.md)：默认且本阶段始终只留完整响应hash（截断仅前缀hash）和闭合类型的六券只读字段投影，不落盘原始body或任意响应文本。此assessment例外不改变其他来源及生产原始证据合同。
+
 观测唯一键含 instrument/source/as_of/payload hash；源对同日期更正以 revision 追加。同日期冲突不“最后抓到覆盖所有”，保存双方证据并标 CONFLICT，经过定义好的官方 source priority / correction lineage 才消解。fallback 必须同 instrument/share class/currency/date/quote side，不一致则不拼接出虚假全套数据。
 
 原始证据分 immutable 来源/完整性 metadata 与内容寻址大响应 body，过滤响应 secrets/cookies；限制 MIME/大小、无执行、source allowlist，不接受浏览器任意 URL。相同内容可共享 body，不合并不同 source/date/semantic 事实。body availability 明确 PRESENT/PRUNING/PRUNED，剪除后保留所需 metadata/hash，不假装 body 可用。market importer 不具有更新 Holding/CashPosition 或删除 accepted observation/evidence 的权限；GC 只通过 retention service。
