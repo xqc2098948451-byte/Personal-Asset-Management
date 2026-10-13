@@ -326,8 +326,10 @@ class RetentionService:
         siblings = list(Observation.objects.filter(source=row.source, semantic_key=row.semantic_key, as_of_date=row.as_of_date))
         superseded = {other.previous_identity for other in siblings if other.previous_identity}
         current = [other for other in siblings if other.pk not in superseded]
-        if len(current) > 1:
+        if len({other.payload_hash for other in current}) > 1:
             return self._deny(result, "UNRESOLVED_CONFLICT")
+        if row.previous_identity in {other.pk for other in siblings} and row.pk in superseded:
+            return self._deny(result, "REQUIRED_CORRECTION_LINEAGE")
         if ActiveScope.objects.filter(source=row.source, semantic_key=row.semantic_key).exists():
             from .observations import select_latest
             selected = select_latest(row.source_id, row.semantic_key)

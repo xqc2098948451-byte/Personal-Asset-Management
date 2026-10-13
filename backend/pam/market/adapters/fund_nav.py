@@ -211,7 +211,12 @@ class FundNAVAdapter:
             siblings = list(Observation.objects.filter(source_id=row.source_id,semantic_key=row.semantic_key,as_of_date=row.as_of_date))
             superseded = {r.previous_identity for r in siblings if r.previous_identity}
             active = [r for r in siblings if r.pk not in superseded]
-            return row.pk in {r.pk for r in latest.rows} or (len(active)>1 and row.pk in {r.pk for r in active})
+            # A surviving middle edge keeps an older retained predecessor
+            # inactive. Removing it while both endpoints exist would revive
+            # that predecessor. This dependency needs the row, not its body.
+            bridge = row.previous_identity in {r.pk for r in siblings} and row.pk in superseded
+            conflict = len({r.payload_hash for r in active}) > 1
+            return bridge or row.pk in {r.pk for r in latest.rows} or (conflict and row.pk in {r.pk for r in active})
         if reference.startswith('SOURCE01_VALIDATION:'):
             return self.validation_active
         return None

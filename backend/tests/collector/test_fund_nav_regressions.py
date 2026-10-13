@@ -150,3 +150,83 @@ def test_nav_constraint_upgrade_preserves_old_observation_and_exact_guards(tmp_p
                     with connection.cursor() as cursor:cursor.execute(sql)
         finally:
             connections.close_all();connection.settings_dict['NAME']=original
+
+def test_correction_converging_conflict_to_same_value_resolves_semantic_conflict(env):
+    nav=adapter(env);first=nav.refresh('000307',now=NOW).rows[0]
+    nav.client=Client(body=html(unit='1.3'))
+    conflict=nav.refresh('000307',now=NOW)
+    second=next(r for r in conflict.rows if r.pk!=first.pk)
+    nav.client=Client(body=html(unit='1.2'))
+    corrected=nav.refresh('000307',now=NOW,correction_of=second.pk)
+    print('CONVERGED_CONFLICT',corrected.status,[(r.payload['unit_nav'],str(r.previous_identity)) for r in corrected.rows])
+    assert corrected.status=='STALE' and corrected.nav.unit_nav==Decimal('1.2'), 'All surviving official branches now agree; there is no remaining value contradiction.'
+
+def test_gc_middle_correction_cannot_resurrect_superseded_retained_original(env):
+    nav=adapter(env,Client(body=html(day='2020-01-02')))
+    first=nav.refresh('000307',now=NOW).rows[0]
+    env['owners'].register('independent-history-owner',lambda reference:True)
+    env['r'].pin_inputs('independent-history-owner','saved-report-original',[first.pk],pin_class='EXPLICIT_HISTORICAL_EVIDENCE',reason='Retained original history row',durable=True)
+    nav.client=Client(body=html(day='2020-01-02',unit='1.3'))
+    second=nav.refresh('000307',now=NOW,correction_of=first.pk).rows[0]
+    nav.client=Client(body=html(day='2020-01-02',unit='1.4'))
+    third=nav.refresh('000307',now=NOW,correction_of=second.pk).rows[0]
+    retire_validation(env,nav)
+    assert nav.current('000307',now=NOW).rows==(third,)
+    decision=env['service'].candidate(second.pk,NOW)
+    print('MIDDLE_CORRECTION_GC',decision.reason,decision.eligible)
+    if decision.eligible:
+        assert env['service'].delete_observation(decision)
+    current=nav.current('000307',now=NOW)
+    print('POST_GC_SELECTION',current.status,[r.payload['unit_nav'] for r in current.rows])
+    assert current.status=='STALE' and current.nav.unit_nav==Decimal('1.4'), 'GC must not erase the supersedence edge that keeps an otherwise retained old revision inactive.'
+
+def test_failed_forward_migration_restores_exact_schema_triggers_and_old_data(tmp_path,django_db_blocker,monkeypatch):
+    from django.core.management import call_command
+    from django.db import connections
+    from django.db.migrations.executor import MigrationExecutor
+    import importlib
+    migration=importlib.import_module('pam.market.migrations.0006_remove_observation_market_observation_identity_and_more')
+    original=connection.settings_dict['NAME'];connection.close()
+    connection.settings_dict['NAME']=str(tmp_path/'failed-upgrade.scratch.sqlite3')
+    with django_db_blocker.unblock():
+        try:
+            call_command('migrate','market','0005',verbosity=0,interactive=False)
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name")
+                before=cursor.fetchall()
+            executor=MigrationExecutor(connection)
+            target=('market','0006_remove_observation_market_observation_identity_and_more')
+            exact=executor.loader.disk_migrations[target]
+            operation=exact.operations[-1]
+            def fail_after_constraint_rebuild(apps,editor):
+                with editor.connection.cursor() as cursor:
+                    cursor.execute("SELECT count(*) FROM market_nav_migration_guards")
+                    assert cursor.fetchone()[0]>0
+                raise RuntimeError('INDEPENDENT_FAILURE_BEFORE_TRIGGER_RESTORE')
+            monkeypatch.setattr(operation,'code',fail_after_constraint_rebuild)
+            with pytest.raises(RuntimeError,match='INDEPENDENT_FAILURE'):
+                executor.migrate([target])
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name")
+                assert cursor.fetchall()==before
+                cursor.execute('PRAGMA foreign_key_check');assert cursor.fetchall()==[]
+                cursor.execute('SELECT count(*) FROM django_migrations WHERE app=%s AND name=%s',target)
+                assert cursor.fetchone()[0]==0
+        finally:
+            connections.close_all();connection.settings_dict['NAME']=original
+
+
+def test_converged_old_date_is_gc_eligible_after_new_date(env):
+    nav=adapter(env,Client(body=html(day='2020-01-02')))
+    first=nav.refresh('000307',now=NOW).rows[0]
+    nav.client=Client(body=html(day='2020-01-02',unit='1.3'))
+    conflict=nav.refresh('000307',now=NOW)
+    second=next(row for row in conflict.rows if row.pk!=first.pk)
+    nav.client=Client(body=html(day='2020-01-02',unit='1.2'))
+    corrected=nav.refresh('000307',now=NOW,correction_of=second.pk)
+    assert corrected.status=='STALE' and len(corrected.rows)==2
+    nav.client=Client(body=html());nav.refresh('000307',now=NOW)
+    retire_validation(env,nav)
+    for row in corrected.rows:
+        assert nav._resolve(f'NAV_CURRENT:{row.pk}') is False
+        assert env['service'].candidate(row.pk,NOW).eligible
