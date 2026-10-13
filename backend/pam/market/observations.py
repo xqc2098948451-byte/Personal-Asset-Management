@@ -21,7 +21,9 @@ def select_latest(source_id, semantic_key):
     rows = [row for row in rows if row.as_of_date == rows[0].as_of_date]
     superseded = {row.previous_identity for row in rows if row.previous_identity}
     current = tuple(row for row in rows if row.pk not in superseded)
-    return Selection("ACCEPTED" if len(current) == 1 else "CONFLICT", current)
+    # NAV correction events may have distinct lineage but the same value.
+    # Preserve every surviving event; contradiction concerns distinct values.
+    return Selection("ACCEPTED" if len({row.payload_hash for row in current}) == 1 else "CONFLICT", current)
 
 
 def accept(source, evidence, typed, *, observed_on, body_required=False, correction_of=None):
