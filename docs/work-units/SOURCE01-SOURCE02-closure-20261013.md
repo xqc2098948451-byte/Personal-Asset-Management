@@ -22,6 +22,8 @@
 
 CSRC 2026-06-30 目录仍仅为 40 个**候选代码**骨架，原件 SHA256 `0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0`。保留 [v3 清单](SOURCE02-index-name-candidates-20261013-v3.csv)不变，追加 [v4 清单](SOURCE02-index-name-candidates-20261013-v4.csv)（SHA256 `17c2a1490fdbb820fe94e73d7929349c1821f158087c1ea7ccd037faff702cc0`）与 `D:\Asset Manage\Personal-Asset-Management-wu-013\.venv\source-acceptance-20261013\source02-field-evidence-v4.json`（SHA256 `ae1c50b0b6c3a9fa7fefc99afc7d25f61bfdeb390c6ea28dba5aa7bfbc7f8c77`）。逐字段记录保留精确 URL、抓取 UTC、正文哈希、定位符与未解字段；未将候选名或 ETF 上市自动解释为场外资格。
 
+上述 v4 CSV 哈希按 Git Blob 的 LF 原文字节计算；本机 `core.autocrlf=true` 的其他 Windows 工作树可将该文件签出为 CRLF，直接对签出文件求 SHA256 会得到 `bf015c31d81d8e4a2111feba72b07115509a585be5cb0630b0bc6750b2f87bc6`。核对候选时以 Git Blob、字段集合和行内容为准。
+
 | 家族 | 候选 | VERIFIED_CURRENT_ELIGIBLE | EXCLUDED_WITH_EVIDENCE | HISTORICAL_ONLY | SHARE_CLASS_UNRESOLVED | OTC_ELIGIBILITY_UNRESOLVED | BENCHMARK_UNRESOLVED |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | S&P 500 | 11 | 0 | 2 | 0 | 8 | 1 | 0 |
