@@ -22,3 +22,5 @@
 天弘/华泰柏瑞 Fake-IP、宝盈PDF TLS、嘉实详情redirect、EID已封闭失败不重试，不改DNS/TLS/SSRF。易方达自身公开页面链接的trade-status日期API本轮首次精确尝试在公网DNS检查失败，HTTP0；不继续试其他同host代码。万家公开fundState带`!`/callback query不符合既有SourceSpec literal规则，HTTP前失败，不编码绕过/放宽registry；当前资格由独立官方公告/法律/静态对象证据建立，不依赖该API。生产source admission、observations、账户/持仓、active FX、scheduler/cleanup均无改变。
 
 新增离线 helper `D:/Asset Manage/continuation-evidence/source02-closure-20261014/build_share_v7.py` 实际exit0：9原件真实hash与status200、4法律的精确原文、2静态JSON同码对象、61旧行/所有旧列保真、64 unique code及各分类计数。该构建验证不是独立审查或SOURCE PASS；新独立回执另行封存。由于 backend/test blobs 未变，无新增full backend运行。
+
+独立 c3c8f2a 审查FAIL/1 P2（回执 SHA256 `4ffb418a4c8523c3702cbb34e7468e2d58fbdee686e0e158dc61a579cee4f39e`）：美元两行误用了人民币限额的09-24生效日。本普通补充仅把040047/040048的closure_effective_date改为UNKNOWN；法律版本日期09-18与规则起始日期分开，不改变有支持的四个人民币eligible或分类计数。旧候选、helper与回执保留；新精确SHA复审后才集成。
