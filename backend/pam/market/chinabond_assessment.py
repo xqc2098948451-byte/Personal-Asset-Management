@@ -30,6 +30,31 @@ _LIMIT = 2 * 1024 * 1024
 _SHANGHAI = ZoneInfo("Asia/Shanghai")
 _monotonic = time.monotonic
 _sleep = time.sleep
+# Conservative raw-storage fieldsets read by the retained official renderers:
+# quote HTML 45067cf0...d2f6 (lines 184-188, 268-353), detail HTML
+# 51fae21a...d1fe (lines 125-211). These are not a validated response schema
+# or financial normalization rules. Any unreviewed field is hash-only denial.
+_CASH_FIELDS = frozenset({
+    "bondCode", "bondFeature", "bondMaturityStr", "bondNameAbbr", "buyDirtyPrice",
+    "couponIntrstRate", "curTimeStr", "remTerm", "sellDirtyPrice", "traderNameAbbr",
+})
+_NEW_ISSUE_FIELDS = frozenset({
+    "bondCode", "bondFeature", "bondMaturityStr", "bondNameAbbr", "couponIntrstRate",
+    "curTimeStr", "distEndDateStr", "distStartDateStr", "fxcs", "issueInfoStr",
+    "issuePrice", "remTerm", "traderNameAbbr",
+})
+_DETAIL_FIELDS = frozenset({
+    "actTotalIssueFaceAmount", "annualIntrstDayCode", "baseIntrstRate", "basicSpread",
+    "birateTypeDesc", "bondAccruedDate", "bondCode", "bondCredRateDesc",
+    "bondCredRateInstName", "bondFeatureDesc", "bondMaturityDate", "bondName",
+    "bondNameAbbr", "bondTerm", "couponIntrstRate", "credDebtRecordDate", "currencyDesc",
+    "firstIssuePrice", "firstIssueRangeDesc", "installmentPrcplRepayFlag",
+    "intrstAccrlMethDesc", "intrstN229Flag", "intrstPayPeriod", "isinCode", "issueDate",
+    "issuer", "leapYearIntrstDayCode", "lstTranscDate", "optionTypeDesc",
+    "planTotalIssueFaceAmount", "prcpl", "prptlBondFlag", "redempDate", "remark",
+    "subjCredRateDesc", "transcStatusDesc", "transcVenueName",
+})
+_OPAQUE_TEXT_FIELDS = frozenset({"remark", "issueInfoStr"})
 
 
 def _utcnow():
@@ -71,8 +96,9 @@ def _quote_body(day):
 def _secret_key(value):
     key = re.sub(r"[^a-z0-9]", "", value.lower())
     return (key in {"authorization", "cookie", "setcookie", "password", "passwd", "secret",
-                    "credentials", "credential", "otp", "session", "sessionid", "sessionkey"}
-            or key.endswith("token") or key.endswith("password"))
+                    "credentials", "credential", "otp", "session", "sessionid", "sessionkey",
+                    "apikey", "accesskey", "csrf", "xsrf"}
+            or any(marker in key for marker in ("token", "password", "credential", "session", "csrf", "xsrf")))
 
 
 def _has_secret(body):
@@ -85,6 +111,20 @@ def _has_secret(body):
         except (ValueError, RecursionError):
             return True
         if _secret_key(key):
+            return True
+    # Explicit credentials can occur in an otherwise reviewed scalar field.
+    # Decode JSON strings before scanning so escaped delimiters cannot bypass
+    # denial. This detects obvious markers, not arbitrary encoded secrets.
+    for match in re.finditer(r'"(?:[^"\\]|\\.)*"', text):
+        try:
+            value = json.loads(match.group())
+        except (ValueError, RecursionError):
+            return True
+        if (re.search(r"\b(?:api[_-]?key|access[_-]?key|token|cookie|set-cookie|authorization|"
+                      r"csrf|xsrf|credential\w*|session\w*|password|passwd|secret)\s*[:=]\s*\S+", value, re.I)
+                or re.search(r"\b(?:bearer|basic)\s+[A-Za-z0-9+/=_-]{8,}", value, re.I)
+                or re.search(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\b", value)
+                or "PRIVATE KEY" in value):
             return True
     return False
 
@@ -134,7 +174,33 @@ def _parse(body):
     return value
 
 
+def _raw_fields_approved(value, code):
+    def rows_approved(rows, fields):
+        return (isinstance(rows, list) and all(
+            isinstance(row, dict) and row.keys() <= fields
+            and all(type(item) in {str, int, float, bool, type(None)} for item in row.values())
+            # Opaque disclosure text cannot be proven secret-free by a lexical
+            # blacklist. Keep its full response hash, never a raw/projection.
+            and all(key not in _OPAQUE_TEXT_FIELDS or item is None or (type(item) is str and item == "")
+                    for key, item in row.items())
+            for row in rows))
+
+    if code is None:
+        return (value.keys() == {"cashBondList", "newIssueBondList"}
+                and rows_approved(value["cashBondList"], _CASH_FIELDS)
+                and rows_approved(value["newIssueBondList"], _NEW_ISSUE_FIELDS))
+    if not value.keys() <= {"success", "data"} or type(value.get("success")) is not bool:
+        return False
+    data = value.get("data")
+    if data is None:
+        return value["success"] is False
+    return (isinstance(data, dict) and data.keys() == {"list"}
+            and rows_approved(data["list"], _DETAIL_FIELDS))
+
+
 def _schema(value, code):
+    if not _raw_fields_approved(value, code):
+        raise ValueError("Unreviewed response fields or structure.")
     if code is None:
         for key in ("cashBondList", "newIssueBondList"):
             rows = value.get(key)
@@ -351,17 +417,22 @@ class ChinaBondAssessment:
                     # checked for HTML/form/session secrets. Hash-only denial is
                     # not described as preserved raw evidence. A safe structured
                     # JSON prefix can be archived but is never a complete hash.
+                    # Parsing alone does not exclude unknown credential fields:
+                    # raw retention also requires the reviewed field allowlist.
                     value = None
                     if record["mime_type"] == "application/json":
                         try:
                             value = _parse(bytes(body))
                         except (ValueError, UnicodeError, RecursionError):
                             pass
-                    if value is not None:
+                    approved = value is not None and _raw_fields_approved(value, code)
+                    if approved:
                         raw_path = attempt_dir / (digest + (".body" if complete else ".prefix"))
                         _write_once(raw_path, bytes(body))
                         record["body_path"] = str(raw_path)
                         record["body_retention"] = "SAFE_JSON_RAW" if complete else "SAFE_JSON_PREFIX"
+                    elif value is not None:
+                        record["body_retention"] = "HASH_ONLY_UNREVIEWED_FIELDS"
                     else:
                         record["body_retention"] = "HASH_ONLY_UNSAFE_OR_UNPARSEABLE"
                     if record["reason"] is None:
