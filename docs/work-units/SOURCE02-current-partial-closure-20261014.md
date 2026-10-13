@@ -1,6 +1,6 @@
 # SOURCE-02 当前精确份额补充（整体 NOT_PASS）
 
-只追加实际已识别管理人的匿名官方 evidence，未调查代销渠道。v6 的61行、所有旧列逐值保留于 v7；新增 closure_* 列是本轮判断，followup_* 仍为旧判断。新增三个真实份额019442、040047、040048，共64行。JSON为原件/provenance/locator/实际HTTP200的逐份额绑定。本补充待精确独立 review，不晋升 SOURCE-02、不实现 WU-014。
+只追加实际已识别管理人的匿名官方 evidence，未调查代销渠道。v6 的61行、所有旧列逐值保留于 v7；新增 closure_* 列是本轮判断，followup_* 仍为旧判断。新增三个真实份额019442、040047、040048，共64行。JSON为原件/provenance/locator/实际HTTP200的逐份额绑定。本局部补充已通过精确独立 review 并集成（见文末），整体 SOURCE-02 仍 NOT_PASS，WU-014 未实施。
 
 | 当前分类 | 精确份额 / 状态 |
 | --- | --- |
@@ -24,3 +24,5 @@
 新增离线 helper `D:/Asset Manage/continuation-evidence/source02-closure-20261014/build_share_v7.py` 实际exit0：9原件真实hash与status200、4法律的精确原文、2静态JSON同码对象、61旧行/所有旧列保真、64 unique code及各分类计数。该构建验证不是独立审查或SOURCE PASS；新独立回执另行封存。由于 backend/test blobs 未变，无新增full backend运行。
 
 独立 c3c8f2a 审查FAIL/1 P2（回执 SHA256 `4ffb418a4c8523c3702cbb34e7468e2d58fbdee686e0e158dc61a579cee4f39e`）：美元两行误用了人民币限额的09-24生效日。本普通补充仅把040047/040048的closure_effective_date改为UNKNOWN；法律版本日期09-18与规则起始日期分开，不改变有支持的四个人民币eligible或分类计数。旧候选、helper与回执保留；新精确SHA复审后才集成。
+
+Final partial-evidence publication: 普通补充候选 `72f9be9b62775c28bf23e7cc939ffcd14afb55b6` 经fresh独立复审 PASS/0 material；回执 `D:/Asset Manage/continuation-evidence/independent-source02-72f9be9-review-20261014.json` SHA256 `7722ace5d8a45e3ddfec12ca0fe8156c147233b8b82374edf643350f444c6b3b`。2501旧单元格、9原件hash/真实200、35原文locators及46冻结blob重新核验；main已普通集成该局部证据。整体SOURCE-02仍NOT_PASS，完整性缺口与生产准入不因局部review变更。
