@@ -135,7 +135,9 @@ def test_nav_constraint_upgrade_preserves_old_observation_and_exact_guards(tmp_p
             with connection.cursor() as cursor:
                 cursor.execute("SELECT name,sql FROM sqlite_master WHERE type='trigger' ORDER BY name")
                 before=dict(cursor.fetchall())
-            call_command('migrate','market',verbosity=0,interactive=False)
+            # Bind this exact trigger-preservation proof to NAV migration0006.
+            # Later WU migrations legitimately introduce additional guards.
+            call_command('migrate','market','0006',verbosity=0,interactive=False)
             with connection.cursor() as cursor:
                 cursor.execute("SELECT name,sql FROM sqlite_master WHERE type='trigger' ORDER BY name")
                 assert dict(cursor.fetchall())==before

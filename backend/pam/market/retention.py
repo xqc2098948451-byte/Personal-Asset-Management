@@ -366,7 +366,17 @@ class RetentionService:
                 return self._deny(result, "BODY_CUTOFF_NOT_STRICTLY_EARLIER")
             parsed = EvidenceParse.objects.filter(evidence=ev).first()
             if parsed is None:
-                return self._deny(result, "UNPARSED_EVIDENCE")
+                # C facts have their own exact parsed-revision link. Do not
+                # invent a B observation or subject C metadata to quote TTL.
+                from .models import BondRevisionEvidence
+                bond_parse = BondRevisionEvidence.objects.filter(evidence=ev).first()
+                if bond_parse is None:
+                    return self._deny(result, "UNPARSED_EVIDENCE")
+                try:
+                    bond_parse.clean()
+                except Exception:
+                    return self._deny(result, "INTEGRITY_UNKNOWN")
+                continue
             # Parsing may reuse a normalized identity from another same-date
             # evidence event. Include both provenance and persisted parse links.
             related = Observation.objects.filter(Q(evidence=ev) | Q(pk=parsed.observation_identity))
