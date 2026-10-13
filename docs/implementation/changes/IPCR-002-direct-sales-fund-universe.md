@@ -6,7 +6,7 @@ Type: `IMPLEMENTATION PLAN CHANGE REQUEST / DOCS ONLY`。Authority: 已发布 [B
 
 Plan V2 的 EQ-003 映射、WU-014、SOURCE-02、SOURCE-04、WU-032 和 Gate3 写“全市场场外池”，旧义包含第三方代销。新责任仅针对 S&P 500 与 Nasdaq 100 各自的中国大陆个人投资者可通过基金管理人官方直销渠道当前申购的场外精确份额池。CSRC 产品目录是候选骨架；份额/币种、目标 benchmark 或 ETF 联接、场外资格由现行官方资料核对，直销渠道及当前申购状态必须有管理人自身明确证据。管理人运营且明确称直销的网页、app 或其他电子系统可计入；银行、券商、支付宝、天天基金等代销、跳转代销链接及历史可购记录不计入。核验无需金融账户登录。
 
-SOURCE-02 逐份额分类为 `VERIFIED_CURRENT_ELIGIBLE`、`TEMPORARY_CURRENT_EXCLUSION`、`NO_MANAGER_DIRECT_SALES_EVIDENCE`、`EXCLUDED_ETF_EXCHANGE_ONLY`、`EXCLUDED_BENCHMARK_MISMATCH`、`HISTORICAL_ONLY`、`SHARE_CLASS_UNRESOLVED`。可新增申购但限额低的份额仍可入池，限额作为 QDII 执行约束；完全暂停新增申购才暂时排除。保留旧 evidence 与逐字段 provenance，不把旧宽口径的 eligible 自动迁移为新口径；当前持仓和定投独立跟踪。完整性检查目录后新基金/份额、改名、名称不含指数的联接产品，但无需证明第三方代销覆盖。
+SOURCE-02 逐份额分类为 `VERIFIED_CURRENT_ELIGIBLE`、`TEMPORARY_CURRENT_EXCLUSION`、`NO_MANAGER_DIRECT_SALES_EVIDENCE`、`EXCLUDED_ETF_EXCHANGE_ONLY`、`EXCLUDED_BENCHMARK_MISMATCH`、`HISTORICAL_ONLY`、`SHARE_CLASS_UNRESOLVED`。`VERIFIED_CURRENT_ELIGIBLE` 必须正面证明中国大陆个人可经管理人直销当前申购；`TEMPORARY_CURRENT_EXCLUSION` 必须先证明该个人直销份额的其他资格，再证明当前完全暂停新增申购。已知仅机构/境外个人可购或个人直销资格未知的份额，按 `NO_MANAGER_DIRECT_SALES_EVIDENCE` 记录具体不符合/缺证维度，不得称 verified 或 temporary。可新增申购但限额低的份额仍可入池，限额作为 QDII 执行约束；完全暂停新增申购才暂时排除。保留旧 evidence 与逐字段 provenance，不把旧宽口径的 eligible 自动迁移为新口径；当前持仓和定投独立跟踪。完整性检查目录后新基金/份额、改名、名称不含指数的联接产品，但无需证明第三方代销覆盖。
 
 ## 精确影响与不变量
 

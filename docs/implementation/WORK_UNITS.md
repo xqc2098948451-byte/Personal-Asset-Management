@@ -433,17 +433,17 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | --- | --- |
 | WU ID | WU-014 |
 | Name | S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe |
-| Objective | 建立两个基金管理人官方直销当前可申购场外份额池的证据化完整性协议。 |
+| Objective | 建立两个中国大陆个人投资者可通过基金管理人官方直销当前申购的场外份额池的证据化完整性协议。 |
 | Frozen Requirement IDs | EQ-003、OPS-001、OPS-002；另受README全局约束 |
-| Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[DB-03](../architecture/03-database-design.md#db-03)；[DM-02](../architecture/02-domain-model.md#dm-02) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
+| Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[DB-02](../architecture/03-database-design.md#db-02)；[DB-03](../architecture/03-database-design.md#db-03)；[DM-02](../architecture/02-domain-model.md#dm-02)；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md)；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
-| In scope | CSRC 目录作候选骨架；管理人现行法律文件/产品资料逐份额核对benchmark、币种、场外及联接资格，并以管理人明确标识的官方网页/app/其他电子直销系统及当前申购状态证明直销资格；记录限额、暂停、来源日期和eligible/excluded理由；检查目录后新基金/份额、改名及名称不含指数的联接遗漏；去重；日增量/周full reconcile；SOURCE-02。限额仍可新增申购可入池，完全暂停新增申购暂时排除。当前完整 universe manifest 及成员依赖保护；旧版本仅在无 current pointer、validation pin、history/reference owner/其他保护时 eligible；content/evidence/body lifecycle 兼容。 |
+| In scope | CSRC 目录作候选骨架；管理人现行法律文件/产品资料逐份额核对benchmark、币种、场外及联接资格，并以管理人明确标识的官方网页/app/其他电子直销系统及当前申购状态证明中国大陆个人投资者在该精确份额上可新增申购；机构专属或仅境外个人可购不入池。记录限额、暂停、来源日期和eligible/excluded理由；检查目录后新基金/份额、改名及名称不含指数的联接遗漏；去重；日增量/周full reconcile；SOURCE-02。限额仍可新增申购可入池，完全暂停新增申购暂时排除。当前完整 universe manifest 及成员依赖保护；旧版本仅在无 current pointer、validation pin、history/reference owner/其他保护时 eligible；content/evidence/body lifecycle 兼容。 |
 | Explicit out of scope | 第三方代销覆盖证明、跳转代销/历史可购记录充当直销证据、仅名称搜索或仅持仓列表冒充完整池、低波红利/黄金全市场、未经许可聚合源、金融账户登录。 |
 | Files/directories expected | backend/pam/market/adapters/fund_universe.py；backend/pam/market/universe.py；backend/pam/market/migrations/；backend/tests/collector/test_fund_universe.py |
 | Database changes | FundUniverseSnapshot/member refs与manifest hash，批次staging后原子发布完整性指针。 使用 WU-012 分类/key/retention-safe references 与 row/body 保护合同；不增加任意删除或 collector cascade 权限。 |
 | API changes | 基金池DTO由WU-024输出coverage/source，不由列表长度推complete。 |
 | Frontend changes | 无前端代码变更 |
-| Tests required | 分批中断、同code不同份额、联接资格、遗漏/重复、名称相似错误benchmark；官方直销与第三方跳转、当前与历史、限额可申购与完全暂停、未知渠道，以及目录后新基金/份额/改名/隐名联接；不完整coverage MISSING，失败不能替换已完整manifest。不完整 replacement 不得释放旧 current complete manifest/member 保护；旧版本 pin/owner 任一存在都不能 GC，全部解除后重查资格；共享 body/合法 PRUNED metadata 语义。 |
+| Tests required | 分批中断、同code不同份额、联接资格、遗漏/重复、名称相似错误benchmark；官方直销与第三方跳转、中国大陆个人与机构专属/仅境外个人、当前与历史、限额可申购与完全暂停、未知渠道，以及目录后新基金/份额/改名/隐名联接；不完整coverage MISSING，失败不能替换已完整manifest。不完整 replacement 不得释放旧 current complete manifest/member 保护；旧版本 pin/owner 任一存在都不能 GC，全部解除后重查资格；共享 body/合法 PRUNED metadata 语义。 |
 | Manual validation | SOURCE-02独立比对 CSRC 候选骨架与管理人当前逐份额直销证据；七种分类及理由可审阅，覆盖不全不宣称通过。 |
 | Security checks | 逐来源许可/限速；禁止未知scraping替代；目录访问成功不等于complete。 |
 | Acceptance criteria | 两个池各有完整性证据或明确未通过；核心覆盖未验证阻止相关Gate3。 SOURCE checkpoint 的验证证据在 owner 声明的完整有效窗口内受 SOURCE_VALIDATION 保护，不由 body TTL 或进程退出解除。 |
