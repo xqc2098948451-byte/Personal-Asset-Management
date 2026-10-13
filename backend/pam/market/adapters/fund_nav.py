@@ -15,14 +15,15 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from pam.market.contracts import NAV, canonical, from_payload
 from pam.market.evidence import archive
-from pam.market.funds import (NAV_CONTRACTS, NAV_SOURCES, PARSER_VERSION, SOURCE_REVIEW_SHA256,
+from pam.market.funds import (MORGAN_IDENTITIES, NAV_CONTRACTS, NAV_SOURCES, PARSER_VERSION, SOURCE_REVIEW_SHA256,
                               require_contract)
 from pam.market.http import PublicHTTP
 from pam.market.models import (ActiveScope, EvidenceParse, FundMetadataRevision, MarketSource,
-    Observation, RetentionPin, SourceAdmission, SourceValidationRecord)
+    Observation, PinRelease, RetentionPin, SourceAdmission, SourceValidationRecord)
 from pam.market.observations import record_attempt, select_latest
 from pam.market.registry import SourceRegistry, register_source
 from pam.market.retention import _pin_rows
+from pam.market.guards import _permit
 
 OWNER = 'wu013-fund-nav'
 _PUBLIC_NAV_CLIENT = PublicHTTP(SourceRegistry(NAV_SOURCES), max_attempts=1)
@@ -144,6 +145,8 @@ def parse_nav(contract, body, *, observed_on):
             if not rows or len(rows) != len({_date(r['FundDate']) for r in rows}):
                 raise ValueError('Morgan exact-code date rows missing/duplicated.')
             for r in rows:
+                if (r.get('FundName'),r.get('FundType')) != MORGAN_IDENTITIES[contract.code]:
+                    raise ValueError('Morgan official share/currency/type identity contradicts the admitted exact alias.')
                 NAV(contract.code,contract.share_class,contract.currency,_date(r['FundDate']),
                     _value(r['NetValue']),_value(r['TotalNetValue'])).validate(observed_on)
             latest = max(rows,key=lambda r:_date(r['FundDate']))
@@ -196,11 +199,40 @@ class FundNAVAdapter:
         owners.register(OWNER, self._resolve)
 
     def _resolve(self, reference):
-        if reference == '__protection_scope__' or reference.startswith('NAV_SCOPE:') or reference.startswith('NAV_CURRENT:'):
+        if reference == '__protection_scope__' or reference.startswith('NAV_SCOPE:'):
             return True
+        if reference.startswith('NAV_CURRENT:'):
+            try:
+                row = Observation.objects.get(pk=reference.removeprefix('NAV_CURRENT:'))
+            except (Observation.DoesNotExist,ValueError):
+                return None
+            latest = select_latest(row.source_id,row.semantic_key)
+            # An old-date unresolved conflict remains protected until its own correction.
+            siblings = list(Observation.objects.filter(source_id=row.source_id,semantic_key=row.semantic_key,as_of_date=row.as_of_date))
+            superseded = {r.previous_identity for r in siblings if r.previous_identity}
+            active = [r for r in siblings if r.pk not in superseded]
+            return row.pk in {r.pk for r in latest.rows} or (len(active)>1 and row.pk in {r.pk for r in active})
         if reference.startswith('SOURCE01_VALIDATION:'):
             return self.validation_active
         return None
+
+    def _protect_current(self, rows, *, conflict):
+        released = PinRelease.objects.values_list('group',flat=True)
+        pin_class = 'UNRESOLVED_CONFLICT' if conflict else 'LATEST_ACCEPTED_FALLBACK'
+        for row in rows:
+            reference = f'NAV_CURRENT:{row.pk}'
+            if not RetentionPin.objects.filter(owner_id=OWNER,reference=reference,pin_class=pin_class,
+                target_kind='observation',target_identity=str(row.pk)).exclude(group__in=released).exists():
+                _pin_rows(OWNER,reference,[row.pk],pin_class,'Exact current/fallback/conflict NAV',True,False,None,uuid4())
+
+    def _retire_superseded(self):
+        released = PinRelease.objects.values_list('group',flat=True)
+        for pin in RetentionPin.objects.filter(owner_id=OWNER,reference__startswith='NAV_CURRENT:',
+                                               target_kind='observation').exclude(group__in=released):
+            if self._resolve(pin.reference) is False:
+                with _permit(('release',pin.group.hex)):
+                    PinRelease.objects.get_or_create(group=pin.group,defaults=dict(owner_id=OWNER,
+                        reason='Exact NAV dependency superseded; current/other-owner protections rechecked by retention service'))
 
     def _source(self, contract):
         require_contract(contract)
@@ -225,10 +257,10 @@ class FundNAVAdapter:
             rows = selection.rows
             for row in rows:
                 row.clean()
-            _pin_rows(OWNER,f'NAV_CURRENT:{source.pk}:{contract.key}',[r.pk for r in rows],
-                'UNRESOLVED_CONFLICT' if selection.status == 'CONFLICT' else 'LATEST_ACCEPTED_FALLBACK',
-                'Exact current/fallback NAV including real date and source',True,False,None,uuid4())
+            self._protect_current(rows,conflict=selection.status == 'CONFLICT')
             metadata = FundMetadataRevision.objects.filter(source=source,code=code).order_by('-created_at','id').first()
+            if metadata:
+                metadata.clean()
             if selection.status == 'CONFLICT':
                 return NAVResult('CONFLICT','UNRESOLVED_CONFLICT',rows=rows,metadata=metadata)
             nav = from_payload('nav',rows[0].payload)
@@ -271,13 +303,16 @@ class FundNAVAdapter:
                 if (previous.source_id,previous.semantic_key,previous.as_of_date) != (source.pk,contract.key,parsed.nav.as_of_date):
                     raise ValueError('NAV correction cannot cross source/identity/date.')
             before = select_latest(source.pk,contract.key)
-            row = Observation.objects.filter(source=source,semantic_key=contract.key,
-                as_of_date=parsed.nav.as_of_date,payload_hash=digest).first()
-            if row and correction_of and row.previous_identity != correction_of:
-                raise ValueError('An unchanged existing row cannot acquire correction lineage.')
+            siblings = list(Observation.objects.filter(source=source,semantic_key=contract.key,as_of_date=parsed.nav.as_of_date))
+            superseded = {r.previous_identity for r in siblings if r.previous_identity}
+            matches = [r for r in siblings if r.payload_hash == digest and r.pk not in superseded
+                       and (correction_of is None or r.previous_identity == correction_of)]
+            row = max(matches,key=lambda r:r.nav_revision) if matches else None
+            revision = max((r.nav_revision for r in siblings),default=-1)+1
             row = row or Observation.objects.create(source=source,evidence=ev,kind='nav',retention_class='B',
                 semantic_key=contract.key,as_of_date=parsed.nav.as_of_date,calendar_id=contract.spec.calendar_id,
-                source_timezone=contract.spec.timezone,payload=parsed.nav.payload(),payload_hash=digest,previous_identity=correction_of)
+                source_timezone=contract.spec.timezone,payload=parsed.nav.payload(),payload_hash=digest,
+                previous_identity=correction_of,nav_revision=revision)
             EvidenceParse.objects.create(evidence=ev,observation_identity=row.pk)
             mh = sha256(canonical(contract.metadata).encode()).hexdigest()
             FundMetadataRevision.objects.get_or_create(source=source,code=code,share_class=contract.share_class,
@@ -297,9 +332,8 @@ class FundNAVAdapter:
                     durable=True,policy_version=template.policy_version,protection_version=template.protection_version)
             selected = select_latest(source.pk,contract.key)
             conflict = selected.status == 'CONFLICT'
-            _pin_rows(OWNER,f'NAV_CURRENT:{source.pk}:{contract.key}',[r.pk for r in selected.rows],
-                'UNRESOLVED_CONFLICT' if conflict else 'LATEST_ACCEPTED_FALLBACK',
-                'Atomic accepted NAV/fallback/conflict publication',True,False,None,uuid4())
+            self._protect_current(selected.rows,conflict=conflict)
+            self._retire_superseded()
             newest = row.as_of_date > max((r.as_of_date for r in before.rows),default=date.min)
             SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
                 new_data_date=row.as_of_date if newest and not conflict else None,validation_status='NOT_VALIDATED')

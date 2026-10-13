@@ -78,7 +78,7 @@ def test_forged_contract_share_currency_source_or_metadata_rejected():
             api().parse_nav(changed, html(), observed_on=NOW.date())
 
 def test_morgan_exact_code_field_mapping_and_duplicate_date_fail_closed():
-    body = b'<Funds><Fund FundCode="019172" FundDate="20261012" NetValue="1.1" TotalNetValue="2.2"/>' \
+    body = '<Funds><Fund FundCode="019172" FundName="摩根纳斯达克100人民币A" FundType="QDII" FundDate="20261012" NetValue="1.1" TotalNetValue="2.2"/>'.encode() + \
            b'<Fund FundCode="017641" FundDate="20261012" NetValue="7" TotalNetValue="8"/></Funds>'
     parsed = api().parse_nav(contract('019172'), body, observed_on=NOW.date())
     assert parsed.nav.unit_nav == Decimal('1.1') and parsed.nav.cumulative_nav == Decimal('2.2')
@@ -134,7 +134,7 @@ def test_same_date_conflicts_preserve_both_and_explicit_correction_is_separate(e
     nav.client = Client(body=html(unit='1.3'))
     conflict = nav.refresh('000307', now=NOW)
     assert conflict.status == 'CONFLICT' and conflict.nav is None and len(conflict.rows) == 2
-    assert env['m'].RetentionPin.objects.filter(pin_class='UNRESOLVED_CONFLICT').count() >= 4
+    assert env['m'].RetentionPin.objects.filter(pin_class='UNRESOLVED_CONFLICT').count() >= 2
     nav.client = Client(body=html(unit='1.4'))
     corrected = nav.refresh('000307', now=NOW, correction_of=old.rows[0].pk)
     assert corrected.status == 'CONFLICT'  # Still retains the unrelated 1.3 branch.

@@ -12,9 +12,10 @@ SOURCE_REVIEW_SHA256 = '30008cc7a5448d7d3c01ca109c52f7ba26b65fc504c8b99b58c60d12
 CONTRACT_VERSION = 'SOURCE01-WU013-v1'
 PARSER_VERSION = 'WU013-NAV-v1'
 _contract_bytes = files('pam.market').joinpath('data/source01-v1.json').read_bytes()
-if sha256(_contract_bytes).hexdigest() != '3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789':
-    raise ValueError('The admitted SOURCE01 resource changed without a reviewed contract version.')
 _data = json.loads(_contract_bytes)
+# Git text checkouts may use LF or CRLF; bind deterministic semantic JSON bytes.
+if sha256(canonical(_data).encode()).hexdigest() != '2611ea558da9f822f8f0799fcc4a73cb76255bc009d2c71fe8be695754565d0a':
+    raise ValueError('The admitted SOURCE01 resource changed without a reviewed contract version.')
 assert _data['review_sha256'] == SOURCE_REVIEW_SHA256
 
 @dataclass(frozen=True)
@@ -51,6 +52,8 @@ NAV_CONTRACTS = MappingProxyType(_contracts)
 # Bind pristine content, not mutable dictionaries exposed by a caller.
 ADMITTED_CONTRACT_DIGESTS = MappingProxyType({code:c.digest for code,c in _contracts.items()})
 NAV_SOURCES = tuple(c.spec for c in _contracts.values())
+MORGAN_IDENTITIES = MappingProxyType({'019172':('摩根纳斯达克100人民币A','QDII'),
+                                     '017641':('摩根标普500人民币','QDII')})
 
 def require_contract(contract):
     if (not isinstance(contract, NAVContract) or contract.code not in ADMITTED_CONTRACT_DIGESTS

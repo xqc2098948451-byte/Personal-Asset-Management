@@ -113,10 +113,13 @@ class Observation(ImmutableModel):
     created_at = UTCDateTimeField(default=utc_now)
     # Immutable logical correction provenance; does not silently create a permanent live FK.
     previous_identity = models.UUIDField(null=True, blank=True)
+    # Distinct official NAV correction events may legitimately return to an old value.
+    nav_revision = models.PositiveIntegerField(default=0)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=("source", "semantic_key", "as_of_date", "payload_hash"),
+        constraints = [models.UniqueConstraint(fields=("source", "semantic_key", "as_of_date", "payload_hash", "nav_revision"),
                                                name="market_observation_identity"),
+            models.CheckConstraint(condition=models.Q(kind='nav') | models.Q(nav_revision=0), name='market_nav_revision_only'),
             models.CheckConstraint(condition=models.Q(kind__in=("nav", "fx", "quote", "index", "gold", "constraint")),
                                    name="market_typed_kind"),
             models.CheckConstraint(condition=models.Q(retention_class="B", schema_version=1), name="market_typed_schema_v1")]
@@ -127,6 +130,8 @@ class Observation(ImmutableModel):
         from .contracts import canonical, from_payload
         try:
             typed = from_payload(self.kind, self.payload)
+            if type(self.nav_revision) is not int or not 0 <= self.nav_revision <= 2147483647:
+                raise ValueError('Invalid NAV revision sequence.')
             typed.validate(self.created_at.date())
             if (typed.semantic_key().serialize() != self.semantic_key or typed.as_of_date != self.as_of_date
                 or canonical(typed.payload()) != canonical(self.payload)
