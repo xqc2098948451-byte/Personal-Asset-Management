@@ -8,16 +8,16 @@ Date: `2026-10-13`（Asia/Shanghai）。本批只追加离线语义核查及一�
 
 | 验证维度 | 已有证据 | 剩余缺口 |
 | --- | --- | --- |
-| 农行机构 | 官方页 selector 0002；五匹配券逐行 traderNameAbbr 安全投影 ABC_MATCH | 生产机构契约仍须精确审查，不能仅凭 provider身份；2604103 本阶段无报价匹配 |
+| 农行机构 | 官方页 selector 0002；更正后六匹配券逐行 traderNameAbbr 安全投影 ABC_MATCH，包括2604103 | 生产机构契约仍须精确审查，不能仅凭 provider身份或候选投影代替生产准入 |
 | 投资者方向 | 官方渲染路径 investor buy→sellDirtyPrice，investor sell→buyDirtyPrice，表头为全价 | 不凭字段名猜侧；adapter按实际源行/单位合同验证后才可发布 |
 | full-price | 页面双侧全价标签与DirtyPrice字段 | 数值净/全价转换及应计息不得重复；标签不证明价格分母 |
 | 价格分母/face unit/币种 | 合同面值或其他估值表单位是不同事实 | ChinaBond该报价接口每百面值分母/币种未证实，不能移植100元合同面值/中债估值单位 |
-| source business time | 五券curTimeStr严格time-only值，类型TIME_ONLY_UNZONED | 无可验证行日期/时区，quotationDate仅UI/query参数；无官方semantics证明各返回行业务日期绑定，未建立绑定，lag NOT_EVALUATED / 不造FRESH |
+| source business time | 六券curTimeStr严格time-only值，类型TIME_ONLY_UNZONED | 无可验证行日期/时区，quotationDate仅UI/query参数；无官方semantics证明各返回行业务日期绑定，未建立绑定，lag NOT_EVALUATED / 不造FRESH |
 | 真实周期/休市 | 三个历史采样的报价body hash相同 | 不能称不同正常报价周期；周末/休市与稳定性未完成 |
 | 全11字段 | 字段schema可得性与部分候选分开记录 | name/type/date等有PRESENT_UNPROJECTED；bank official buy/sell YTM未由投影证明，不能拿calculated/provider yield补官方字段 |
 | source use | UDR-005 有界用户风险接受 | terms仍UNRESOLVED，绝非明确grant；具体禁止必须override并停止收集 |
 
-ACR-004 既有228行候选派生表为63 AVAILABLE_NOT_YET_VALIDATED /165 MISSING，accepted quote事实与contract revisions均0；这些不同角色计数不能转成 SOURCE-05 完整度。2604103已有detail候选不等于已有报价。
+ACR-004 既有228行候选派生表为63 AVAILABLE_NOT_YET_VALIDATED /165 MISSING，accepted quote事实与contract revisions均0；这些不同角色计数不能转成 SOURCE-05 完整度。2604103在该更正后投影中同时有detail及报价候选；报价行 `$.cashBondList[202]` 保留 `buyDirtyPrice=99.37`、`sellDirtyPrice=99.43`、`ABC_MATCH` 和 `curTimeStr=15:20:35 / TIME_ONLY_UNZONED`。它们不证明价格分母/币种、完整业务时间或生产准入。此前错误selector2604106的五券投影/空detail是另一历史阶段，不混用。
 
 ## 单一针对性官方规则缺口
 
