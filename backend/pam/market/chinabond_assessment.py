@@ -208,6 +208,10 @@ def _project_field(key, item):
             return {"status": "INVALID"}
         try:
             if _TIMESTAMP.fullmatch(item):
+                # datetime.fromisoformat normalizes offsets such as +08:60;
+                # keep the wire value only if its literal offset is valid.
+                if not item.endswith("Z") and (int(item[-5:-3]) > 23 or int(item[-2:]) > 59):
+                    return {"status": "INVALID"}
                 parsed = datetime.fromisoformat(item.replace("Z", "+00:00"))
                 if parsed.tzinfo is None or parsed.utcoffset() is None:
                     return {"status": "INVALID"}

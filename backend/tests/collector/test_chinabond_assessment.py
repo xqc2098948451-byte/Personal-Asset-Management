@@ -750,7 +750,8 @@ def test_cur_time_str_closed_projection_preserves_only_valid_shape(harness, valu
 
 @pytest.mark.parametrize("value", [
     "24:00", "09:60", "2026-02-30 09:05", "2026-10-13 25:05:00",
-    "2026-10-13T09:05:59+25:00", "09:05 ", "09:05:59 session=secret",
+    "2026-10-13T09:05:59+25:00", "2026-10-13T09:05:59+08:60",
+    "2026-10-13T09:05:59+00:99", "09:05 ", "09:05:59 session=secret",
     "2026-10-13 09:05:00 cookie=secret", 123, True,
 ])
 def test_cur_time_str_invalid_values_never_persist(harness, value):
