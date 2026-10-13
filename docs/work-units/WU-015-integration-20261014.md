@@ -1,0 +1,11 @@
+# WU-015 completion and integration seal
+
+Implementation candidate: `30121e903ed1fafca813fe189600617ab74eca28`, base `fde3e0d07078934c3a698eaa40ad316579f2a1ed`; backend tree `ed069d8beb5824943624a836e492d3749071daff`.
+
+SOURCE-03 was independently closed as OPTIONAL_UNAVAILABLE / CONDITIONAL_FX_FAIL_CLOSED, not live-feed PASS. Final implementation review: PASS / zero material findings, `D:/Asset Manage/continuation-evidence/independent-wu015-30121e9-review-20261014.json`, SHA256 `58aea4752bd0aba19483807033003fca105edf1f9214560b000f196e0fce6ea1`. The earlier review FAIL and interrupted full run remain preserved; supplemental ordinary commit 30121e9 resolved the three findings.
+
+Final native Windows Python 3.13.16 full backend regression: **1649 passed, exit 0, 1313.67 seconds**. Command: `.venv-current/Scripts/python.exe -m pytest -q --junitxml=.../wu015-full-30121e9-20261014.xml`. Exact preflight, exit record, log, XML and review hashes are sealed in `D:/Asset Manage/continuation-evidence/wu015-final-regression-seal-20261014.json`, SHA256 `04e9a33fb1705eb4921c15dfd67cb0646214ff7e3a9ce6d001a7d19b42c44820`. XML verifies 1649 cases with zero failures, errors or skips. Focused collector regression passed 428 tests; reviewer separately passed 49 focused and 17 independent boundary probes.
+
+The implementation provides unavailable optional references, explicit actual-exposure applicability, exact dated FX capture/conversion and protected history selection. Immutable capture scopes prevent fabricated FX results; exact calendar-content admission prevents incomplete histories being labelled complete. Both live source and calendar admission default empty. Complete actual holdings are unknown; non-CNY valuation without accepted FX remains NOT_EVALUATED. Gold core valuation still uses the actual fund's NAV.
+
+Completion is limited to the reviewed WU-015 adapter/interface and allowed degradation behavior. No production scheduler, destructive cleanup, deployment, release or Gate8/Gate9 is enabled or claimed. Product/Frontend V2, Architecture V7 and Plan V4 frozen bodies are unchanged. This publication changes only ordinary audit documentation; the tested backend tree remains exact.
