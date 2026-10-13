@@ -2,8 +2,8 @@
 
 项目：Personal-Asset-Management
 Governance Mode: `MANUAL_GIT_GOVERNANCE`
-Product Baseline: `PRODUCT_BASELINE_V1`
-Frontend Baseline: `FRONTEND_BASELINE_V1`
+Product Baseline: `PRODUCT_BASELINE_V2`
+Frontend Baseline: `FRONTEND_BASELINE_V2`
 
 ## GOV-01 当前治理模式与历史证据
 
@@ -21,8 +21,8 @@ Frontend Baseline: `FRONTEND_BASELINE_V1`
 当前项目权威来源为：
 
 1. GitHub private repository `xqc2098948451-byte/Personal-Asset-Management`（Repository ID `1403500640`）的 `main` 分支。
-2. Frozen Product Baseline：`PRODUCT_BASELINE_V1`，文件及 Git blob 由 [BASELINE_MANIFEST.md](BASELINE_MANIFEST.md) 固定。
-3. Frozen Frontend Baseline：[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md)，版本 `FRONTEND_BASELINE_V1`。
+2. Frozen Product Baseline：`PRODUCT_BASELINE_V2`，文件及 Git blob 由 [BASELINE_MANIFEST.md](BASELINE_MANIFEST.md) 固定。
+3. Frozen Frontend Baseline：[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md)，版本 `FRONTEND_BASELINE_V2`。
 4. Product Boundaries：[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md)。
 5. Requirements Traceability：[REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md)。
 6. 用户明确批准。
@@ -30,9 +30,9 @@ Frontend Baseline: `FRONTEND_BASELINE_V1`
 
 Git main 保存已提交事实；基线规定产品范围；批准和复核规定是否可以进入下一阶段。这些来源需要相互一致，不能用单一 commit、状态文字或自动测试替代必要批准。发生矛盾时停止受影响工作，明确提出待解决事项，不自行扩大范围。
 
-业务权威是 [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md)，原始 GPT-reviewed commit 为 `ed8aa9dfe69a522c8bac8a5c1ae0bd3477482c74`。本次保留正文及业务含义原样。源文档中的 `BUSINESS_BASELINE_READY_FOR_FREEZE` 和当时的后续阶段说明属于历史过程记录；当前冻结状态由本次 manifest 与 [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) 记录，不据此改写业务需求。
+业务权威是 [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md)，原始 GPT-reviewed commit 为 `ed8aa9dfe69a522c8bac8a5c1ae0bd3477482c74`；V2 经 [BCR-001](changes/BCR-001-direct-sales-fund-universe.md) 仅改变 EQ-003 基金池口径，其余业务规则继承原冻结版本。源文档中的 `BUSINESS_BASELINE_READY_FOR_FREEZE` 和当时的后续阶段说明属于历史过程记录；当前冻结状态由 manifest 与 [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) 记录。
 
-本次冻结后的 GPT 独立核验仍待完成。本次文档提交不表示该核验已通过，也不开始架构设计或实现。
+当前产品版本的独立复核与发布事实由 [BASELINE_MANIFEST.md](BASELINE_MANIFEST.md) 记录；产品规则变更不单独授权架构、实现或部署。
 
 ## GOV-03 Baseline Change Process
 

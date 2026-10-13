@@ -1,9 +1,9 @@
 # 前端基线
 
 项目：Personal-Asset-Management
-Baseline: `FRONTEND_BASELINE_V1`
+Baseline: `FRONTEND_BASELINE_V2`
 Status: `FROZEN`
-Product Baseline: `PRODUCT_BASELINE_V1`
+Product Baseline: `PRODUCT_BASELINE_V2`
 
 本文件冻结已经确认的页面范围、展示字段和交互规则，补充 [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) 的既有业务含义。它不选择前端框架、不设计组件或技术架构、不创建前端代码。改变冻结规则必须遵循 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)。
 
@@ -52,7 +52,7 @@ Sections：总览、持仓基金、定投状态、基金池、执行约束、风
 
 以上全部可配置、版本化，不硬编码。股票主要通过场外指数基金与定投投资。
 
-S&P 500、Nasdaq 100 分别展示指数数据、中国大陆可投资场外基金全市场池、当前持仓、当前定投计划以及 QDII 限额 / 申购状态。中国低波红利只跟踪当前投资基金，不建立全市场基金池。
+S&P 500、Nasdaq 100 分别展示指数数据、中国大陆个人投资者可通过基金管理人官方直销渠道当前申购的场外基金份额池、当前持仓、当前定投计划以及 QDII 限额 / 申购状态。基金池逐份额展示直销资格、申购限额、暂停状态及数据日期；限额仍允许申购时不得自动排除，完全暂停新增申购时标明临时排除。中国低波红利只跟踪当前投资基金，不建立全市场基金池。
 
 展示 current market value、total cost、unrealized P/L、unrealized return、bucket weight、target range、distance from target、DCA plan、QDII execution status、purchase suspension、Pending Allocation、execution constraint impact、data date。
 
