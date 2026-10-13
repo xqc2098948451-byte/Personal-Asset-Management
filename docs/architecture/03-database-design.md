@@ -8,7 +8,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2`，产品发布 commit `0194b36d91b24b0e70b9e1a3d9638b469b930df4`。
 
 <a id="db-01"></a>
 ## DB-01 存储边界与数值
@@ -31,7 +31,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-006、EQ-008、BOND-002、BOND-005、GOLD-
 | 实体 | 核心字段 / 外键 | 不变量 |
 | --- | --- | --- |
 | Asset | id、asset_class、display_name、archived_at | 类别四选一，归档不删除历史 |
-| FundInstrument | asset_id、fund_code、share_class、currency、manager、benchmark、otc_eligible | 同 share class/币种唯一；全市场元数据不等于个人持仓 |
+| FundInstrument | asset_id、fund_code、share_class、currency、manager、benchmark、otc_eligible | 同 share class/币种唯一；基金元数据不等于个人持仓，不能仅凭场外资格推断直销资格 |
 | BondInstrumentRevision | instrument_id、code、issuer/type、face_unit、coupon/schedule、maturity、conventions、source_id、evidence_id、as_of_date | 公共合同元数据修订追加，历史保留原版本 |
 | InstrumentMetadataRevision | instrument_id、source、as_of_date、created_at、schema_version、payload/status | 身份和基金元数据修订可追踪 |
 | Holding / HoldingRevision | owner、instrument_id、bucket、archived_at；revision: units/face、cost、in_transit、confirmation_id、old_revision_id | 身份唯一；当前事实只追加 revision |
@@ -49,7 +49,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-006、EQ-008、BOND-002、BOND-005、GOLD-
 | FXObservation | observation_id、base/counter currency、rate、quoted_unit、rate_date、reference_type | 条件估值依赖，保留单位/日期；中间价非可成交价 |
 | BondQuote | observation_id、client buy/sell price/YTM、price_type、face_unit、quote_at、availability | 两侧各有缺失/状态，禁止互相填补或交换 |
 | IndexObservation / PurchaseConstraintObservation | observation_id、index identity/return type/value；constraint scope/limit/status | 不把 ETF 价格充当指数；约束不改策略 |
-| FundUniverseSnapshot | universe_date、source revisions、eligible member IDs、coverage status、manifest hash | S&P/Nasdaq 全市场覆盖状态独立于来源成功 |
+| FundUniverseSnapshot | universe_date、source revisions、eligible member IDs、逐份额直销渠道/当前申购资格及证据引用、coverage status、manifest hash | S&P/Nasdaq 官方直销当前可申购范围的完整性独立于来源成功；限额仍可申购不排除，完全暂停暂时排除；持仓/定投独立 |
 | ValuationRun / CalculatedMetric | run metadata/compact input identity-digest manifest/generation/strategy/calculation version；metric scope/value/unit/status/as_of/calculated_at；独立 required-input protection lifecycle | calc facts 与 market/account 分离；同 run 一致；current/in-flight 强保护，durable publication 后或 superseded 非历史 run 可解除临时边，非必要 provenance 不强制 live market FK；见 DB-06 |
 | RiskAssessment / RiskFinding | run_id、strategy_version_id、investment/data status、rule version、evaluation_coverage、unknown_rules、known_findings；finding scope、current/target/reason/date | 两种状态分字段；保存 RC-02 有序聚合及其评估证据，总体 RED 不代表覆盖完整 |
 | ResolvedRiskEvent | finding_id、from/to assessment、resolved_at、resolution_reason | 事件追加，保留历史 |

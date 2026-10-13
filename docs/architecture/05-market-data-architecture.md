@@ -8,7 +8,7 @@ Status: `FIXED WORK CANDIDATE / PENDING EXACT-SHA INDEPENDENT REVIEW AND PUBLICA
 
 本V3候选只纳入 [ACR-002](changes/ACR-002-chinabond-assessment-post.md) 的assessment-only POST例外；[ACR-001](changes/ACR-001-market-data-rolling-retention.md) 和其余语义不变。原阶段记录属于历史，当前实现/授权状态见DEVELOPMENT_STATUS；本次仅docs-only合同，不批准生产adapter、来源替换或部署。
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2`，产品发布 commit `0194b36d91b24b0e70b9e1a3d9638b469b930df4`。
 
 <a id="md-01"></a>
 ## MD-01 分级、来源证据与边界
@@ -33,7 +33,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-009、GOLD-004、BOND-003、BOND-005、OPS
 | mainland fund unit NAV / T1 | 实际基金管理人官网、对应份额官方净值披露 | 托管人或 CSRC 同份额/同 NAV date 披露；无可靠替代则保留前次 | 披露后日更，失败有界重试；股票约3有效交易日可配置 | STALE/MISSING，无法可靠估值时 NOT_EVALUATED | 逐管理人适配，HTML/API格式、份额/币种核对，不能用累计净值代单位净值 |
 | QDII NAV / T1 | 管理人 QDII 官方净值与公告 | 托管人/监管同日期披露 | 按本基金正常 NAV 披露周期、境内/境外休市及披露滞后；不机械要求今天 | 保留 nav_date，区分正常滞后与超期；不推算未公布 NAV | 各基金周期分别配置/验证，不承诺共同 T+n；公告与净值版本关联 |
 | FX reference / conditional T1 | 实际非CNY持仓需要时，CFETS/中国货币网官方人民币汇率中间价 | 人民银行同口径公开披露；无可靠替代则保留前次 | 银行间交易日披露后，valuation使用不晚于NAV/估值日期的rate并保留日期向量/单位 | 无rate/报价单位不明使相关合计NOT_EVALUATED；不默认为1 | [官方中间价说明](https://www.chinamoney.com.cn/chinese/bkccpr/)仅支持参考方向，批量访问/条款仍待验证；不代表可成交换汇价 |
-| fund metadata + mainland OTC universe / T1 | CSRC 基金披露目录及管理人产品/招募说明书，逐份额记录跟踪标的、场外资格 | 官方托管人/管理人交叉核对；无完整源则 coverage MISSING | 每日增量、每周全面比对、重大公告触发；metadata 独立阈值 | 保留旧版本和不完整原因；不能把局部列表标“全市场已覆盖” | S&P/Nasdaq 全市场池必须证实覆盖；指数名称相似不能替代招募说明书关联 |
+| fund metadata + manager direct-sales OTC universe / T1 | CSRC 产品目录作候选骨架；管理人现行法律文件/产品资料核对精确份额、币种、benchmark、场外资格，并以管理人官方直销渠道及当前申购状态证明纳入 | 官方托管/监管资料可核对身份与标的，不能替代管理人当前直销资格；缺证则 coverage MISSING | 每日增量、每周全面比对、重大公告触发；metadata/直销状态独立阈值 | 保留旧版本和不完整原因；局部列表或第三方代销不能标直销池完整 | S&P/Nasdaq 两池须逐份额证明官方直销当前可申购，名称相似不能替代法律文件，限额仍可申购不排除 |
 | S&P 500 index reference / T2 | [S&P DJI 官方指数页](https://www.spglobal.com/spdji/en/indices/equity/sp-500/)的可使用公开收盘参考 | 有合法许可且标明原指数/日期的其他公开官方披露；否则不展示 | 美股收盘后日更、美国交易日/时间区判断 | 省略增强参考或 STALE，不用 ETF/基金 NAV 冒充指数 | 价格/总回报 index variant 和许可需核查；官网可见不证明历史数据重分发权限 |
 | Nasdaq 100 index reference / T2 | [Nasdaq NDX 官方页](https://indexes.nasdaq.com/Index/Overview/NDX) | 同标的、合法使用的公开官方参考；否则不展示 | 收盘后日更，正常披露时差，阈值可配置 | 同上；不能把 Nasdaq Composite 当 NDX | 保存 index identifier/return type/currency，许可/限速验证 |
 | China low-vol dividend relevant reference / T1 NAV、T2 benchmark | 仅当前投资基金管理人 NAV；该基金招募说明书明确的真实 benchmark 发布机构 | 官方托管/监管同基金 NAV；benchmark 无可靠源则不展示 | NAV 日更、约3有效交易日；benchmark 按其披露周期 | 不扫描全市场，不推定所有低波红利跟踪同一指数 | 用户具体基金代码尚未提供，实施时逐只登记来源和确切 benchmark |
@@ -43,7 +43,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-009、GOLD-004、BOND-003、BOND-005、OPS
 
 Tier 3：全市场中国低波红利池、全市场黄金池、逐笔行情/盘口、登录后金融账户数据、受限付费数据、低稳定性的复杂增强指标。市场中位 YTM 的同类可比样本是 YTM MARKET_MEDIAN 的必要输入，属于 T1 条件依赖；参考收益率曲线仅在可合法稳定取得时用作 T2，不能当成农行自身报价。无法取得中位样本时，该模式不可评估，不自动切到 FIXED_RANGE 或 DISABLED。
 
-基金元数据目录不是仅按名称匹配的列表：S&P/Nasdaq pool 必须覆盖中国大陆可投资场外份额（含符合条件联接份额），对 benchmark/份额/渠道资格逐项证据化并去重。任一完整性验证失败保持 coverage 未通过，真实数据 Gate 不得 PASS；不缩小冻结需求。
+基金元数据目录不是仅按名称匹配的列表：S&P/Nasdaq pool 必须覆盖中国大陆个人可通过管理人官方直销当前申购的场外精确份额（含符合条件联接份额），对 benchmark、币种、份额、管理人直销渠道和当前申购状态逐项证据化并去重。管理人自行运营且明确标识直销的网页、移动应用或其他电子系统可计入；银行、券商、第三方平台、跳转代销及历史可购记录不能计入。限额但仍可新增申购不排除；完全暂停新增申购暂时排除并保留状态证据。目录日期之后的新基金、新份额、改名及名称不含目标指数的联接基金仍须评估遗漏风险。任一完整性验证失败保持 coverage 未通过，真实数据 Gate 不得 PASS；不得缩成只持仓或局部列表。
 
 <a id="md-03"></a>
 ## MD-03 数据处理与质量协议
@@ -80,9 +80,9 @@ Job failure 保留已接受观测与原日期，更新 JobRun/collector health�
 
 Requirement IDs: EQ-003、BOND-003、OPS-002、OPS-DEPLOY-001。
 
-后续 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS 至少验证每个 T1 实际 source/份额/日期/单位，包含多个正常披露周期、周末/休市/QDII滞后、农行两侧及11字段、完整基金池、source conflict 和断网。fixtures 通过不代表 live source PASS；记录原始证据、解析版本、人工与官网核对结果、访问条款检查。
+后续 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS 至少验证每个 T1 实际 source/份额/日期/单位，包含多个正常披露周期、周末/休市/QDII滞后、农行两侧及11字段、两个官方直销当前可申购份额池的完整性、source conflict 和断网。fixtures 通过不代表 live source PASS；记录原始证据、解析版本、人工与官网核对结果、访问条款检查。
 
-当前未执行上述验证。已知 source integration risk：农行匿名报价完整性、官方全市场目录批量覆盖、指数使用许可，以及具体用户基金来源/披露周期。它们阻止未来相关验收/部署，不是本架构遗漏需求，也不能通过购买付费源或金融登录默默解决。[农行官网数据说明与业务规则公告](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm)是来源核查参考，不代替机器采集验证。
+当前未执行上述验证。已知 source integration risk：农行匿名报价完整性、官方直销份额池当前性与完整性、指数使用许可，以及具体用户基金来源/披露周期。它们阻止未来相关验收/部署，不是本架构遗漏需求，也不能通过购买付费源或金融登录默默解决。[农行官网数据说明与业务规则公告](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm)是来源核查参考，不代替机器采集验证。
 
 Gate3/source-validation/contract fixture 的证据按独立 release/validation 有效窗口建立 SOURCE_VALIDATION pin，包含所需 observation、metadata/body、source/parser versions 与人工核对资料。由 validation owner 明确释放，不用普通行情保留天数替代验证证据周期；本冻结工作不宣称真实源 PASS。
 

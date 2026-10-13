@@ -4,7 +4,7 @@ Baseline: `ARCHITECTURE_BASELINE_V1`
 
 Status: `FROZEN`（架构基线已冻结，尚未实施）
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2`，产品发布 commit `0194b36d91b24b0e70b9e1a3d9638b469b930df4`。
 
 <a id="fe-01"></a>
 ## FE-01 Shell、路由与视觉
@@ -49,7 +49,7 @@ Charts 在前端只做可视映射/交互，不重新计算金融指标或风险
 
 Requirement IDs: EQ-001、EQ-003、EQ-004、EQ-005、BOND-001、BOND-004、BOND-005、BOND-006、GOLD-001、GOLD-002、CASH-003、GOAL-002。
 
-各页遵循冻结 [FRONTEND_BASELINE](../FRONTEND_BASELINE.md) 的全部 sections/fields，API 字段契约见 [API-02/05](04-api-design.md#api-02)。股票显示市值、成本、盈亏/浮动回报、桶权重/目标/距离、DCA、QDII/暂停/Pending/执行影响和date；S&P/Nasdaq 显示 full pool coverage，低波红利不出现全市场池。
+各页遵循冻结 [FRONTEND_BASELINE](../FRONTEND_BASELINE.md) 的全部 sections/fields，API 字段契约见 [API-02/05](04-api-design.md#api-02)。股票显示市值、成本、盈亏/浮动回报、桶权重/目标/距离、DCA、QDII/暂停/Pending/执行影响和date；S&P/Nasdaq 显示管理人官方直销当前可申购场外份额池的 coverage、限额与暂停证据，低波红利不出现全市场池。
 
 债券持仓组合卡完整提供YTM/duration/DV01/贡献/期限/cashflow/liquidity/date；客户端不得互换客户买入/卖出。税务不展示，合同/数据不足显示具体不可评估项。黄金只当前投资基金，包含份额、成本、市值/盈亏、权重/区间、DCA、NAV/date/status/last confirmation。现金只显示月度确认的三类及 intended asset，不能动画伪装实时余额。
 

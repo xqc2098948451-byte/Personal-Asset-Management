@@ -4,7 +4,7 @@ Baseline: `ARCHITECTURE_BASELINE_V1`
 
 Status: `FROZEN`（架构基线已冻结，尚未实施）
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2`，产品发布 commit `0194b36d91b24b0e70b9e1a3d9638b469b930df4`。
 
 <a id="api-01"></a>
 ## API-01 协议、认证与错误
@@ -31,7 +31,7 @@ Requirement IDs: UI-004、EQ-005、BOND-004、BOND-005、GOLD-002、CASH-003、R
 | GET /overview | 总资产、日期向量、四资产权重及现金拆分、两种状态、evaluation_coverage、unknown_rules、known_findings、目标、待关注、月度趋势 | 同 run/strategy；总体按 RC-02；不将资产增长标收益 |
 | GET /holdings | 当前各模块人工持仓、成本、确认日期、revision、归档筛选 | 不返回交易流水 |
 | GET /equity | 三桶、持仓、DCA、实际/目标/偏离、执行影响、NAV、日期 | 完整 FE-03 展示字段 |
-| GET /equity/fund-pool?bucket= | S&P/Nasdaq 场外全市场候选与 metadata、QDII约束、coverage/source | 中国低波红利拒绝全市场模式 |
+| GET /equity/fund-pool?bucket= | S&P/Nasdaq 管理人官方直销当前可申购场外份额与 metadata、直销/限额/暂停证据、coverage/source | 中国低波红利拒绝基金池模式；无官方直销资格不得入当前可申购池 |
 | GET /bonds | 持仓、估值、YTM、duration、DV01、期限/贡献、再平衡检查 | 字段逐项可降级，不展示税务 |
 | GET /bonds/quotes | 农行两侧 price/YTM、11 字段、报价日期/类型与来源 | client buy/sell 不反转，无交易入口 |
 | GET /bonds/cashflows | 按 instrument/日期的预计票息和本金、输入合同版本、coverage | 预测现金流不是成交记录 |

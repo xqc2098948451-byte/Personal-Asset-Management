@@ -8,7 +8,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2`，产品发布 commit `0194b36d91b24b0e70b9e1a3d9638b469b930df4`。
 
 <a id="dm-01"></a>
 ## DM-01 三类事实与来源
@@ -30,7 +30,7 @@ created_at / fetched_at 不能冒充市场数据日期或账户确认日期。Ca
 
 Requirement IDs: EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-008、EQ-009、BOND-002、BOND-005、BOND-006、GOLD-001、GOLD-002、GOLD-003、CASH-001。
 
-Asset 的类别为 equity、bond、gold、cash；FundInstrument 的份额类别、币种、管理人、跟踪标的和场外可投资资格来自公开元数据。S&P 500/Nasdaq 100 的基金池保留全市场范围；中国低波红利与黄金 watch scope 仅用户实际投资基金。
+Asset 的类别为 equity、bond、gold、cash；FundInstrument 的份额类别、币种、管理人、跟踪标的和场外资格来自公开元数据。S&P 500/Nasdaq 100 的基金池逐份额限定中国大陆个人可经管理人官方直销当前申购的场外份额；直销渠道与当前申购状态须有管理人官方证据，第三方代销不计入。申购限额仍允许新增申购时只作执行约束，完全暂停新增申购时暂不入当前可申购池。中国低波红利与黄金 watch scope 仅用户实际投资基金；现有持仓与定投不随基金池资格变化删除。
 
 Holding 保存身份和归档状态，HoldingRevision 保存当前人工确认的基金份额 / 债券面额、总成本、在途信息和日期；这不是逐笔成交。Fund quantity 用基金份额，Bond quantity 用人民币面额，同时保留原始“份数”和每份面额来源，不能混用价格单位。
 

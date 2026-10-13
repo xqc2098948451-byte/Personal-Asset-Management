@@ -8,7 +8,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2`，产品发布 commit `0194b36d91b24b0e70b9e1a3d9638b469b930df4`。
 
 <a id="test-01"></a>
 ## TEST-01 证据状态与测试金字塔
@@ -75,7 +75,7 @@ Gate顺序不可跳过，任何失败停在该Gate，改变release/关键配置�
 | --- | --- |
 | 1 AUTOMATED_TESTS_PASS | 全金字塔适用自动测试报告，明确release/dependency/schema/rule versions |
 | 2 LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | 原生完整Frontend/Backend/DB/scheduler/collectors启动，进程重启、Codex关闭独立运行，production settings |
-| 3 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | T1实际公开来源、多个披露周期、全市场基金池、NAV/QDII/ABC/合同，官网人工核对/来源使用许可与真实失败数据 |
+| 3 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | T1实际公开来源、多个披露周期、两个管理人官方直销当前可申购场外份额池、NAV/QDII/ABC/合同，官网人工核对/来源使用许可与真实失败数据 |
 | 4 LOCAL_DATABASE_PERSISTENCE_PASS | 保存后重启，账户/策略/审计/历史保持，外键与immutable约束有效 |
 | 5 BACKUP_RESTORE_PASS | GC 后 retained/pinned/current 状态的新目录真实 restore；历史 hash/策略/amendment 可校验，必要证据与配置；合法过期缺席允许，required/PRESENT 缺失拒绝；损坏/缺密钥失败测试 |
 | 6 FULL_UI_WORKFLOW_ACCEPTANCE_PASS | 冻结九页及共享确认、策略摘要、归档、高影响、历史更正、健康全流程记录 |
