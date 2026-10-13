@@ -36,9 +36,9 @@ Status: `PASS_CANDIDATE / PENDING FRESH EXACT-SHA INDEPENDENT REVIEW`。当前 S
 | 2605682 | 26山东债67，2026-06-23 CFETS listing / LOCAL_GOVERNMENT | UNKNOWN / 0 |
 | 2603001 | 26进出绿色债01，2026-06-22 CFETS listing / EXIMBANK | UNKNOWN / 0 |
 
-执行 evidence root：`D:/Asset Manage/continuation-evidence/source06-closure-20261014/`。`generic_checkpoint.py` SHA256 `49d710abba0af4e45368a612381848e382d84f15fa806cb25222980ba4d72763`；一次实际离线运行 exit0，7个真实同券原件、5类别和14组正反验证（含7个跨代码拒绝）。结果 `generic-checkpoint-v1.json` SHA256 `bbd2502d51d36f4f1bd86dbd403d27b385eb9dc4049559b62725a803a7cfa757`；repository JSON为该报告副本，Git行尾须按内容核对，不把working-copy字节哈希冒称Git字节哈希。
+执行 evidence root：`D:/Asset Manage/continuation-evidence/source06-closure-20261014/`。`generic_checkpoint_v2.py` SHA256 `7b5d07f51ae2cebeda1c8dc11fa0b9e258cb6189028a55002dbd3642f32e3ef5`；一次实际离线运行 exit0，7个真实同券原件、5类别和14组正反验证（含7个跨代码拒绝）。结果 `generic-checkpoint-v2.json` SHA256 `394126b0f1faf633a5abd407d4d0aeef2fbf5b3e0cc700fe2280a4956e71314e`；repository JSON为该报告副本，Git行尾须按内容核对，不把working-copy字节哈希冒称Git字节哈希。
 
-`source06-validation-protection.json` SHA256 `d0a97fab3038b7bf3c9fb1d7ec0cf089e6bb7e8655fcfb9190ee0687103c35cd`：7个body pins未释放、application DB changes=0、scheduler/cleanup DISABLED。既有六券132行CSV与14/37/81历史计数保留不改。此前 source/PASS/Gate 全部历史判断保留，不重写。
+`source06-validation-protection-v2.json` SHA256 `d09f5b88027b68c466cba08b68bbce5d13ce8ea4f64afa6f0e33131ecef0f10d`：新的独立 scratch DB 明确仅有 checkpoint owner、无其他业务依赖，完成该测试数据库的 protection declaration 后 `_base` 正对照为 ELIGIBLE，七个2028 body候选均精确因 SOURCE_VALIDATION 拒绝；7个body pins未释放、application DB changes=0、scheduler/cleanup DISABLED。原 v1 仅因未完成 protection declaration 拒绝，不能证明 pin-specific 分支，保留该验证限制不冒称成功。既有六券132行CSV与14/37/81历史计数保留不改。此前 source/PASS/Gate 全部历史判断保留，不重写。
 
 后续仅在本精确候选新独立审查零 material findings 后晋升 SOURCE-06，并立即执行 WU-018：冻结五类别通用 quote/protected-code 接口，C类 immutable revision、字段来源/冲突/effectivity选择、精确NE与 WU-012保护接口；targeted/independent/full实际PASS后再集成。不得让静态合同误套2交易日报价阈值。
 
