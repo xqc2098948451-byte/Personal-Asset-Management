@@ -1,5 +1,5 @@
 """Generic approved code enrichment; C facts never become inferred bond terms."""
-from datetime import date,datetime,timezone
+from datetime import date,datetime,time,timezone
 from hashlib import sha256
 from uuid import UUID,uuid4
 from zoneinfo import ZoneInfo
@@ -34,6 +34,8 @@ def register_bond_owners(owners):
         if not rows:return False
         chosen=select_facts([r.payload for r in rows],now)
         if chosen['reason']=='SAME_INSTRUMENT_IDENTITY_CONFLICT':return True
+        same_day=[r.payload for r in rows if r.document_date==row.document_date]
+        if select_facts(same_day,row.document_date)['status']=='CONFLICT':return True
         latest=max(r.document_date for r in rows)
         # Static facts have no quote TTL; all unresolved same-day branches stay.
         return row.document_date==latest
@@ -52,7 +54,7 @@ class BondContractAdapter:
         if ev.body.availability!='PRESENT':raise ValueError('Required original is unavailable; cannot create a raw-body read dependency.')
         released=PinRelease.objects.values_list('group',flat=True)
         if RetentionPin.objects.exclude(group__in=released).filter(owner_id=owner,reference=reference,
-                target_kind='body',target_identity=ev.body_id).exists():return
+                target_kind='body',target_identity=ev.body_id,pin_class=pin_class).exists():return
         state=MarketState.objects.get(pk=1)
         if not state.policy_id:raise ValueError('WU012 versioned retention policy must be configured.')
         RetentionPin.objects.create(group=uuid4(),owner_id=owner,reference=reference,pin_class=pin_class,
@@ -64,6 +66,15 @@ class BondContractAdapter:
           'Required exact original through declared source validation, implementation and RC evidence window')
         self._body_pin('bond-contract-current',str(row.pk),ev,'LATEST_ACCEPTED_FALLBACK',
           'C dated contract facts/current unresolved branches; no high-frequency quote cutoff')
+        # A later disclosure does not resolve disagreement in an earlier date's
+        # evidence. Keep every branch original until that conflict is resolved.
+        rows=list(BondInstrumentRevision.objects.filter(code=row.code))
+        for day in {r.document_date for r in rows}:
+            branches=[r for r in rows if r.document_date==day]
+            if select_facts([r.payload for r in branches],day)['status']=='CONFLICT':
+                for branch in branches:
+                    self._body_pin('bond-contract-current',str(branch.pk),branch.evidence,'UNRESOLVED_CONFLICT',
+                      'Unresolved same-date contract field disagreement; newer dates do not resolve history')
         released=PinRelease.objects.values_list('group',flat=True)
         for pin in RetentionPin.objects.exclude(group__in=released).filter(owner_id='bond-contract-current'):
             if self.owners.resolve(pin.owner_id,pin.reference) is False:
@@ -100,7 +111,10 @@ class BondContractAdapter:
         return run_short_write(save)
 
     def select(self,code,as_of):
-        validate_code(code);rows=list(BondInstrumentRevision.objects.filter(code=code))
+        validate_code(code)
+        if type(as_of) is not date:raise ValueError('Explicit as-of date required.')
+        cutoff=datetime.combine(as_of,time.max,ZoneInfo('Asia/Shanghai')).astimezone(timezone.utc)
+        rows=list(BondInstrumentRevision.objects.filter(code=code))
         for row in rows:row.clean()
         result=select_facts([row.payload for row in rows],as_of)
         result['code']=code;result['enqueued']=BondEnrichmentRequest.objects.filter(code=code).exists()
@@ -109,7 +123,8 @@ class BondContractAdapter:
         for failure in failures:
             failure.clean()
             if failure.recorded_at.astimezone(ZoneInfo('Asia/Shanghai')).date()>as_of:continue
-            success=SourceValidationRecord.objects.filter(source=failure.source,parse_success=True).order_by('-recorded_at').first()
+            success=SourceValidationRecord.objects.filter(source=failure.source,parse_success=True,
+              recorded_at__lte=cutoff).order_by('-recorded_at').first()
             if success and success.recorded_at>failure.recorded_at:continue
             result['refresh_result']='REFRESH_FAILED'
             if failure.reason=='SOURCE_IDENTITY_CONFLICT':
@@ -146,7 +161,7 @@ class BondContractAdapter:
                 response=(self.client or _client()).get(contract.spec.identifier,contract.spec.paths[0])
                 if response.url!=contract.url or response.headers.get('content-type')!='text/html':raise ValueError('Response target/MIME mismatch.')
                 self.publish(contract,response.body,fetched_at=response.fetched_at)
-            except (ValueError,RuntimeError,httpx.HTTPError,ValidationError) as exc:
+            except (ValueError,RuntimeError,OSError,httpx.HTTPError,ValidationError) as exc:
                 failures.append(type(exc).__name__)
                 ev=None
                 if response is not None and response.url==contract.url and response.headers.get('content-type')=='text/html':

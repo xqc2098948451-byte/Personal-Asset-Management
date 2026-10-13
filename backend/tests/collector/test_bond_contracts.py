@@ -93,6 +93,29 @@ def test_field_conflict_retains_both_and_quote_not_ttl_for_contract(env):
     assert adapter.select(row.code,NOW.date())['status']=='CONFLICT'
     assert adapter.select(row.code,date(2030,1,1))['status']=='CONFLICT'
 
+def test_old_date_conflict_originals_stay_protected_after_new_date_and_validation_retirement(env):
+    from pam.market.models import RetentionPin,PinRelease
+    from pam.market.retention import release_pin_group
+    adapter,old=publish(env,day='2026-10-12',coupon='2.50')
+    _,other=publish(env,day='2026-10-12',coupon='2.60')
+    publish(env,day='2026-10-13',coupon='2.70')
+    assert adapter.select(old.code,date(2026,10,12))['status']=='CONFLICT'
+    assert adapter.select(old.code,date(2026,10,13))['status']=='PARTIAL_DATED_FACT_REVISION'
+    env['owners'].register('bond-contract-validation',lambda reference:False)
+    for group in RetentionPin.objects.filter(owner_id='bond-contract-validation').values_list('group',flat=True):
+        release_pin_group(group,'bond-contract-validation','Isolated validation window retired',env['owners'])
+    for row in (old,other):
+        decision=env['service'].body_candidate(row.evidence.body_id,datetime(2028,1,1,tzinfo=timezone.utc))
+        assert not decision.eligible
+        # The service reports the first active pin; a fallback pin may precede
+        # the separate explicit conflict pin. Prove both protection and that pin.
+        conflict_pins=RetentionPin.objects.filter(reference=str(row.pk),pin_class='UNRESOLVED_CONFLICT',
+          target_kind='body',target_identity=row.evidence.body_id)
+        assert conflict_pins.exists() and env['owners'].resolve('bond-contract-current',str(row.pk)) is True
+        assert not PinRelease.objects.filter(group__in=conflict_pins.values_list('group',flat=True)).exists()
+        assert not PinRelease.objects.filter(owner_id='bond-contract-current',
+          group__in=RetentionPin.objects.filter(reference=str(row.pk)).values_list('group',flat=True)).exists()
+
 def test_failed_atomic_pin_registration_does_not_publish_revision(env,monkeypatch):
     from pam.market.models import BondInstrumentRevision,BondSourceAdmission
     adapter=BondContractAdapter(env['store'],env['owners'])
@@ -133,6 +156,48 @@ def test_timeout_preserves_dated_contract_and_attempt_health(env):
     assert result['status']=='PARTIAL_DATED_FACT_REVISION' and result['refresh_result']=='REFRESH_FAILED'
     assert result['revisions'][0]['document_date']=='2026-10-13'
     assert BondCollectionFailure.objects.get().reason=='REFRESH_FAILED'
+
+def test_dns_failure_preserves_prior_revision_and_continues_bounded_batch(env):
+    import socket
+    from pam.market.http import PublicHTTP
+    from pam.market.registry import SourceRegistry
+    from pam.market.models import BondCollectionFailure,SourceValidationRecord
+    contracts=sorted(DOCUMENTS.values(),key=lambda c:c.code)[:2]
+    adapter,old=publish(env,c=contracts[0]);resolved=[];requests=[]
+    def resolve(host):
+        resolved.append(host)
+        if len(resolved)==1:raise socket.gaierror(-2,'synthetic DNS resolution failure')
+        return ['8.8.8.8']
+    def reply(request):
+        requests.append(str(request.url))
+        contract=next(c for c in contracts if c.url==str(request.url))
+        return httpx.Response(200,headers={'content-type':'text/html'},content=body(contract))
+    adapter.client=PublicHTTP(SourceRegistry([c.spec for c in contracts]),
+      transport=httpx.MockTransport(reply),resolve_host=resolve,max_attempts=1)
+    result=adapter.enrich_codes([c.code for c in contracts],protected_codes=[],origin='PROTECTED',
+      reference='dns-batch-regression',as_of=NOW.date())
+    assert result[old.code]['selected']==[old.payload['revision_id']]
+    assert result[old.code]['refresh_result']=='REFRESH_FAILED'
+    assert result[contracts[1].code]['status']=='PARTIAL_DATED_FACT_REVISION'
+    assert len(resolved)==2 and requests==[contracts[1].url]
+    assert BondCollectionFailure.objects.get(code=old.code).reason=='REFRESH_FAILED'
+    assert SourceValidationRecord.objects.filter(source=old.source,access_success=False,parse_success=False).exists()
+
+def test_future_success_cannot_clear_historical_identity_conflict(env):
+    from pam.market import evidence
+    from pam.market.bond_conventions import PARSER_VERSION
+    from pam.market.models import BondCollectionFailure,SourceValidationRecord
+    adapter,row=publish(env);contract=next(c for c in DOCUMENTS.values() if c.code==row.code)
+    failed_at=datetime(2026,10,15,4,tzinfo=timezone.utc)
+    recovered_at=datetime(2026,10,16,4,tzinfo=timezone.utc)
+    ev=evidence.archive(row.source,env['store'],body(contract,code='999999'),fetched_at=failed_at,
+      mime_type='text/html',request_path=contract.spec.paths[0],parser_version=PARSER_VERSION)
+    BondCollectionFailure.objects.create(source=row.source,evidence=ev,code=row.code,
+      reason='SOURCE_IDENTITY_CONFLICT',recorded_at=failed_at)
+    SourceValidationRecord.objects.create(source=row.source,evidence=row.evidence,access_success=True,
+      parse_success=True,new_data_date=row.document_date,recorded_at=recovered_at)
+    assert adapter.select(row.code,date(2026,10,15))['status']=='CONFLICT'
+    assert adapter.select(row.code,date(2026,10,16))['status']=='PARTIAL_DATED_FACT_REVISION'
 
 def test_wrong_identity_evidence_conflict_is_preserved_then_recovers(env):
     from pam.market.http import PublicResponse
