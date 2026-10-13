@@ -1,6 +1,7 @@
 """WU-015 synthetic typed reference vectors; never live-source admission."""
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
+from dataclasses import replace
 import importlib.util
 
 import pytest
@@ -21,11 +22,14 @@ def synthetic_source_admission(monkeypatch):
     # Only tests admit the known WU-012 synthetic source; production has no feeds.
     references = api()
     monkeypatch.setattr(references, 'ADMITTED_INPUT_SOURCES', frozenset({('fixture', 'v1')}))
+    monkeypatch.setattr(references, 'ADMITTED_CALENDARS', frozenset())
 
 
 def calendar(env, dates, start=date(2020, 1, 1), end=date(2026, 10, 14)):
     from pam.market.freshness import Calendar
-    return Calendar('calendar-v1', 'explicit-fixture-v1', 'Asia/Shanghai', frozenset(dates), start, end, time(16))
+    result = Calendar('calendar-v1', 'explicit-fixture-v1', 'Asia/Shanghai', frozenset(dates), start, end, time(16))
+    api().ADMITTED_CALENDARS = api().ADMITTED_CALENDARS | {api().calendar_digest(result)}
+    return result
 
 
 def add(env, typed, body=None, correction=None, fetched_at=NOW):
@@ -232,3 +236,94 @@ def test_source_and_currency_keys_do_not_borrow_another_calendar_or_index(env):
     result = api().capture_history(env['source'].pk, env['c'].SemanticKey('index', ('NASDAQ100', 'PRICE', 'CNY')).serialize(), row.as_of_date, row.as_of_date,
         calendar=calendar(env, [row.as_of_date]), owner='test-owner', reference='wrong-currency')
     assert result.status == 'MISSING'
+
+
+def test_forged_unprotected_fx_result_cannot_convert(env, monkeypatch):
+    row = fx(env, date(2020, 1, 2))
+    forged = api().ReferenceResult('STALE', 'CALENDAR_UNKNOWN', 'EVALUATED', Decimal('7'), row.as_of_date, (row,), None)
+    result = api().convert_amount(Decimal('3'), 'USD', 'CNY', forged)
+    assert result.evaluation_status == 'NOT_EVALUATED' and result.value is None
+
+
+@pytest.mark.parametrize('changes', [{'as_of_date': date(2026, 10, 12)}, {'status': 'FRESH'}, {'value': Decimal('99')}])
+def test_caller_cannot_relabel_captured_fx_business_fact(env, changes):
+    row = fx(env, date(2020, 1, 2))
+    capture = api().capture_fx(env['source'].pk, row.semantic_key, date(2020, 1, 3), owner='test-owner', reference='capture')
+    result = api().convert_amount(Decimal('3'), 'USD', 'CNY', replace(capture, **changes))
+    assert result.evaluation_status == 'NOT_EVALUATED' and result.value is None
+
+
+def test_released_fx_capture_cannot_be_consumed_as_protected_input(env):
+    row = fx(env, date(2020, 1, 2))
+    capture = api().capture_fx(env['source'].pk, row.semantic_key, date(2020, 1, 3), owner='test-owner', reference='finished-capture')
+    env['r'].release_pin_group(capture.pin_group, 'test-owner', 'Calculation completed', env['owners'])
+    result = api().convert_amount(Decimal('3'), 'USD', 'CNY', capture)
+    assert result.evaluation_status == 'NOT_EVALUATED' and result.value is None
+
+
+def test_unreviewed_sparse_calendar_cannot_claim_complete_history(env):
+    row = add(env, env['c'].Index('SP500', 'PRICE', 'USD', date(2020, 1, 2), Decimal('101')))
+    from pam.market.freshness import Calendar
+    invented = Calendar('calendar-v1', 'caller-invented-version', 'Asia/Shanghai',
+        frozenset({date(2020, 1, 2)}), date(2020, 1, 1), date(2020, 1, 3), time(16))
+    result = api().capture_history(env['source'].pk, row.semantic_key, date(2020, 1, 2), date(2020, 1, 3),
+        calendar=invented, owner='test-owner', reference='invented-history')
+    assert result.status != 'COMPLETE' and not env['m'].RetentionPin.objects.filter(reference='invented-history').exists()
+
+
+def test_required_predecessor_must_be_immediately_preceding_calendar_day(env):
+    add(env, env['c'].Index('SP500', 'PRICE', 'USD', date(2020, 1, 1), Decimal('100')))
+    row = add(env, env['c'].Index('SP500', 'PRICE', 'USD', date(2020, 1, 3), Decimal('102')))
+    result = api().capture_history(env['source'].pk, row.semantic_key, row.as_of_date, row.as_of_date,
+        calendar=calendar(env, [date(2020, 1, 1), date(2020, 1, 2), date(2020, 1, 3)]),
+        owner='test-owner', reference='missing-immediate-boundary', require_predecessor=True)
+    assert result.status == 'MISSING' and result.reason == 'PREDECESSOR_MISSING'
+
+
+@pytest.mark.parametrize('changes', [
+    {'version': 'other-version'}, {'trading_dates': frozenset({date(2020, 1, 2)})},
+    {'coverage_start': date(2019, 1, 1)}, {'coverage_end': date(2027, 1, 1)},
+    {'disclosure_time': time(23)}, {'timezone': 'UTC'}])
+def test_reviewed_calendar_content_cannot_be_changed_under_same_identity(env, changes):
+    row = add(env, env['c'].Index('SP500', 'PRICE', 'USD', date(2020, 1, 2), Decimal('101')))
+    reviewed = calendar(env, [date(2020, 1, 1), date(2020, 1, 2), date(2020, 1, 3)])
+    result = api().capture_history(env['source'].pk, row.semantic_key, row.as_of_date, row.as_of_date,
+        calendar=replace(reviewed, **changes), owner='test-owner', reference='altered-calendar')
+    assert result.reason == 'CALENDAR_UNKNOWN'
+    assert not env['m'].RetentionPin.objects.filter(reference='altered-calendar').exists()
+
+
+def test_withdrawn_source_admission_invalidates_previous_fx_capture(env, monkeypatch):
+    row = fx(env, date(2020, 1, 2))
+    capture = api().capture_fx(env['source'].pk, row.semantic_key, date(2020, 1, 3),
+        owner='test-owner', reference='capture-before-withdrawal')
+    monkeypatch.setattr(api(), 'ADMITTED_INPUT_SOURCES', frozenset())
+    result = api().convert_amount(Decimal('3'), 'USD', 'CNY', capture)
+    assert result.value is None and result.evaluation_status == 'NOT_EVALUATED'
+
+
+def test_caller_mutated_orm_payload_cannot_change_persisted_fx_rate(env):
+    row = fx(env, date(2020, 1, 2))
+    capture = api().capture_fx(env['source'].pk, row.semantic_key, date(2020, 1, 3),
+        owner='test-owner', reference='safe-db-input')
+    capture.rows[0].payload['rate'] = '99'
+    result = api().convert_amount(Decimal('3'), 'USD', 'CNY', capture)
+    assert result.value == Decimal('21') and result.rows[0].payload['rate'] == '7'
+
+
+def test_ordinary_observation_pin_cannot_forge_fx_capture_binding(env):
+    row = fx(env, date(2020, 1, 2))
+    group = env['r'].pin_inputs('test-owner', 'ordinary-pin', [row.pk],
+        pin_class='CURRENT_CALCULATION', reason='Not an FX capture', durable=False)
+    forged = api().ReferenceResult('STALE', 'CALENDAR_UNKNOWN', 'EVALUATED', Decimal('7'), row.as_of_date, (row,), group)
+    result = api().convert_amount(Decimal('3'), 'USD', 'CNY', forged)
+    assert result.value is None and result.evaluation_status == 'NOT_EVALUATED'
+
+
+@pytest.mark.parametrize('changes', [{'rows': None}, {'pin_group': 'invalid'}, {'value': Decimal('NaN')}])
+def test_malformed_captured_fx_metadata_degrades_safely(env, changes):
+    row = fx(env, date(2020, 1, 2))
+    capture = api().capture_fx(env['source'].pk, row.semantic_key, date(2020, 1, 3),
+        owner='test-owner', reference='capture')
+    result = api().convert_amount(Decimal('3'), 'USD', 'CNY', replace(capture, **changes))
+    assert result.value is None and result.evaluation_status == 'NOT_EVALUATED'

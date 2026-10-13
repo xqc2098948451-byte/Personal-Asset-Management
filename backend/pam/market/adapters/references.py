@@ -7,19 +7,23 @@ its own exact source contract and independent SOURCE-03 admission.
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time
 from decimal import Decimal, DecimalException, Inexact, localcontext
-from uuid import uuid4
+from hashlib import sha256
+import json
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
-from pam.market.contracts import SemanticKey, currency, decimal_text, from_payload
+from pam.market.contracts import SemanticKey, canonical, currency, decimal_text, from_payload
 from pam.market.freshness import Calendar, evaluate
-from pam.market.models import MarketSource, Observation, RetentionPin
+from pam.market.models import MarketSource, Observation, PinRelease, RetentionPin
 from pam.market.retention import _pin_rows
 
 # Exact identifier/version bindings may be added only after source admission.
 # Optional-unavailability closure does not admit any live reference or NAV feed.
 ADMITTED_INPUT_SOURCES = frozenset()
+# Each entry is the digest of a reviewed calendar's complete immutable content.
+ADMITTED_CALENDARS = frozenset()
 
 
 @dataclass(frozen=True)
@@ -62,17 +66,39 @@ def _current(rows):
     return tuple(row for row in rows if row.pk not in superseded)
 
 
-def _calendar_matches(calendar, source, start, end):
-    if not isinstance(calendar, Calendar):
-        return False
-    if (not calendar.version or calendar.identifier != source.spec['calendar_id']
-            or calendar.timezone != source.spec['timezone']
+def calendar_digest(calendar):
+    """Bind coverage, dates and disclosure semantics, not a caller's version label."""
+    if (not isinstance(calendar, Calendar)
+            or any(not isinstance(value, str) or not value for value in
+                   (calendar.identifier, calendar.version, calendar.timezone))
             or type(calendar.coverage_start) is not date or type(calendar.coverage_end) is not date
-            or not calendar.coverage_start <= start <= end <= calendar.coverage_end
-            or not isinstance(calendar.trading_dates, frozenset) or type(calendar.disclosure_time) is not time):
+            or calendar.coverage_start > calendar.coverage_end
+            or not isinstance(calendar.trading_dates, frozenset)
+            or type(calendar.disclosure_time) is not time or calendar.disclosure_time.tzinfo is not None
+            or any(type(day) is not date or not calendar.coverage_start <= day <= calendar.coverage_end
+                   for day in calendar.trading_dates)):
+        raise ValueError('A complete explicit calendar is required.')
+    payload = dict(identifier=calendar.identifier, version=calendar.version, timezone=calendar.timezone,
+        coverage_start=calendar.coverage_start.isoformat(), coverage_end=calendar.coverage_end.isoformat(),
+        trading_dates=[day.isoformat() for day in sorted(calendar.trading_dates)],
+        disclosure_time=calendar.disclosure_time.isoformat())
+    return sha256(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def _calendar_matches(calendar, source, start, end):
+    try:
+        digest = calendar_digest(calendar)
+    except ValueError:
         return False
-    return all(type(day) is date and calendar.coverage_start <= day <= calendar.coverage_end
-               for day in calendar.trading_dates)
+    return (digest in ADMITTED_CALENDARS and calendar.identifier == source.spec['calendar_id']
+            and calendar.timezone == source.spec['timezone']
+            and calendar.coverage_start <= start <= end <= calendar.coverage_end)
+
+
+def _fx_binding(row, value, state, reason):
+    return dict(capture_contract='WU015_FX_V1', source_id=str(row.source_id), row_id=str(row.pk),
+                semantic_key=row.semantic_key, payload_hash=row.payload_hash,
+                as_of_date=row.as_of_date.isoformat(), rate=decimal_text(value), status=state, reason=reason)
 
 
 def capture_fx(source_id, semantic_key, valuation_on, *, owner, reference,
@@ -114,6 +140,11 @@ def capture_fx(source_id, semantic_key, valuation_on, *, owner, reference,
             if _calendar_matches(calendar, source, row.as_of_date, end) and row.as_of_date in calendar.trading_dates:
                 freshness = evaluate(row.as_of_date, now, calendar, max_trading_age)
                 state, reason = freshness.status, freshness.reason
+        exemplar = RetentionPin.objects.filter(group=group).first()
+        RetentionPin.objects.create(group=group, owner_id=owner, reference=reference, pin_class=pin_class,
+            reason='Immutable exact FX capture binding', target_kind='observation', target_identity=str(row.pk),
+            scope=_fx_binding(row, typed.rate, state, reason), durable=exemplar.durable,
+            policy_version=exemplar.policy_version, protection_version=exemplar.protection_version)
         return ReferenceResult(state, reason, 'EVALUATED', typed.rate, row.as_of_date, current, group)
     return run_short_write(capture)
 
@@ -125,9 +156,35 @@ def convert_amount(amount, base, counter, fx):
     decimal_text(amount)
     if base == counter:
         return ReferenceResult('NOT_APPLICABLE', 'SAME_CURRENCY_IDENTITY', 'EVALUATED', amount)
-    if fx is None or fx.evaluation_status != 'EVALUATED' or len(fx.rows) != 1:
-        return ReferenceResult(fx.status if fx else 'MISSING', 'RELIABLE_FX_REQUIRED')
-    typed = from_payload('fx', fx.rows[0].payload)
+    unavailable = ReferenceResult('MISSING', 'RELIABLE_FX_REQUIRED')
+    if (not isinstance(fx, ReferenceResult) or fx.evaluation_status != 'EVALUATED'
+            or not isinstance(fx.rows, tuple) or len(fx.rows) != 1
+            or not isinstance(fx.pin_group, UUID) or type(fx.as_of_date) is not date
+            or not isinstance(fx.value, Decimal) or not isinstance(fx.rows[0], Observation)):
+        return unavailable
+    try:
+        decimal_text(fx.value)
+    except ValueError:
+        return unavailable
+
+    def validate_capture():
+        # Re-read immutable persisted input; caller-held ORM instances are mutable.
+        row = Observation.objects.select_related('source').filter(pk=fx.rows[0].pk, kind='fx').first()
+        if (row is None or (row.source.identifier, row.source.version) not in ADMITTED_INPUT_SOURCES
+                or PinRelease.objects.filter(pk=fx.pin_group).exists() or fx.as_of_date != row.as_of_date
+                or row.payload_hash != sha256(canonical(row.payload).encode()).hexdigest()):
+            return None
+        binding = _fx_binding(row, fx.value, fx.status, fx.reason)
+        pins = RetentionPin.objects.filter(group=fx.pin_group, target_kind='observation',
+                                          target_identity=str(row.pk), expires_at__isnull=True)
+        if not any(pin.scope == binding for pin in pins):
+            return None
+        return row
+
+    row = run_short_write(validate_capture)
+    if row is None:
+        return unavailable
+    typed = from_payload('fx', row.payload)
     if (typed.base, typed.counter) != (base, counter):
         raise ValueError('FX pair does not match actual valuation currency.')
     typed.validate(fx.as_of_date)
@@ -139,7 +196,7 @@ def convert_amount(amount, base, counter, fx):
         decimal_text(converted)
     except (DecimalException, ValueError):
         return replace(fx, value=None, evaluation_status='NOT_EVALUATED', reason='NUMERIC_BOUNDARY')
-    return replace(fx, value=converted)
+    return replace(fx, value=converted, rows=(row,))
 
 
 def capture_history(source_id, semantic_key, start, end, *, calendar, owner, reference,
@@ -170,11 +227,15 @@ def capture_history(source_id, semantic_key, start, end, *, calendar, owner, ref
                 return ReferenceResult('CONFLICT', 'HISTORY_CONFLICT', rows=tuple(rows))
             selected.extend(current)
         if require_predecessor:
+            preceding_dates = [day for day in calendar.trading_dates if day < start]
+            if not preceding_dates:
+                return ReferenceResult('MISSING', 'PREDECESSOR_MISSING')
+            preceding_day = max(preceding_dates)
             previous = list(Observation.objects.filter(source_id=source_id, semantic_key=semantic_key,
-                            as_of_date__lt=start).order_by('-as_of_date', 'id'))
+                            as_of_date=preceding_day).order_by('id'))
             if not previous:
                 return ReferenceResult('MISSING', 'PREDECESSOR_MISSING')
-            current = _current([row for row in previous if row.as_of_date == previous[0].as_of_date])
+            current = _current(previous)
             if len(current) != 1:
                 return ReferenceResult('CONFLICT', 'PREDECESSOR_CONFLICT', rows=current)
             if current[0].as_of_date not in calendar.trading_dates:
@@ -190,7 +251,8 @@ def capture_history(source_id, semantic_key, start, end, *, calendar, owner, ref
             pin_class='REQUIRED_HISTORY_WINDOW', reason='Exact declared reference history window',
             target_kind='window', target_identity=str(source_id),
             scope=dict(semantic_key=semantic_key, start=start.isoformat(), end=end.isoformat(),
-                       calendar_id=calendar.identifier, required_complete=True), durable=False,
+                       calendar_id=calendar.identifier, calendar_version=calendar.version,
+                       calendar_digest=calendar_digest(calendar), required_complete=True), durable=False,
             policy_version=exemplar.policy_version, protection_version=exemplar.protection_version)
         # _pin_rows returns DB order; the business series is explicitly chronological.
         by_id = {row.pk: row for row in protected}
