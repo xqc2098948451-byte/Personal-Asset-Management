@@ -1,4 +1,4 @@
-"""ACR-002/003 manual private assessment, never a business source or adapter.
+"""ACR-002/003/004 manual private assessment, never a business source or adapter.
 
 Only quote() and detail(code) can perform network requests. No database imports,
 source registration, financial normalization, scheduler or generic POST surface.
@@ -25,7 +25,7 @@ from .http import public_addresses
 _HOST = "www.chinabond.com.cn"
 _QUOTE = "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation"
 _DETAIL = "https://www.chinabond.com.cn/cbiw/GetBase/queryBondByCode"
-_CODES = frozenset({"250420", "230407", "250220", "269953", "2604106", "260016"})
+_CODES = frozenset({"250420", "230407", "250220", "269953", "2604103", "260016"})
 _LIMIT = 2 * 1024 * 1024
 _SHANGHAI = ZoneInfo("Asia/Shanghai")
 _monotonic = time.monotonic
@@ -64,6 +64,8 @@ _RATE_FIELDS = frozenset({"couponIntrstRate", "baseIntrstRate", "basicSpread"})
 _TIME_FIELDS = frozenset({"curTimeStr"})
 _DECIMAL = re.compile(r"(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,6})?\Z")
 _TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})\Z")
+_TIME_ONLY = re.compile(r"[0-9]{2}:[0-9]{2}(?::[0-9]{2})?\Z")
+_DATETIME_UNZONED = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}(?::[0-9]{2})?\Z")
 
 
 class _DateRollover(Exception):
@@ -201,15 +203,26 @@ def _project_field(key, item):
         return ({"status": "PROJECTED", "value": "ABC_MATCH"}
                 if type(item) is str and item in {"0002", "农业银行", "中国农业银行"}
                 else {"status": "PRESENT_UNPROJECTED"})
-    if key in _TIME_FIELDS and type(item) is str and _TIMESTAMP.fullmatch(item):
+    if key in _TIME_FIELDS:
+        if type(item) is not str or len(item) > 25:
+            return {"status": "INVALID"}
         try:
-            parsed = datetime.fromisoformat(item.replace("Z", "+00:00"))
+            if _TIMESTAMP.fullmatch(item):
+                parsed = datetime.fromisoformat(item.replace("Z", "+00:00"))
+                if parsed.tzinfo is None or parsed.utcoffset() is None:
+                    return {"status": "INVALID"}
+                kind = "DATETIME_ZONED"
+            elif _DATETIME_UNZONED.fullmatch(item):
+                datetime.strptime(item, "%Y-%m-%d %H:%M:%S" if len(item) == 19 else "%Y-%m-%d %H:%M")
+                kind = "DATETIME_UNZONED"
+            elif _TIME_ONLY.fullmatch(item):
+                datetime.strptime(item, "%H:%M:%S" if len(item) == 8 else "%H:%M")
+                kind = "TIME_ONLY_UNZONED"
+            else:
+                return {"status": "INVALID"}
         except ValueError:
-            pass
-        else:
-            if parsed.tzinfo is not None and parsed.utcoffset() is not None:
-                return {"status": "PROJECTED", "value": item, "time_status": "NOT_VALIDATED"}
-        return {"status": "INVALID"}
+            return {"status": "INVALID"}
+        return {"status": "PROJECTED", "value": item, "time_kind": kind, "time_status": "NOT_VALIDATED"}
     return {"status": "PRESENT_UNPROJECTED"}
 
 
@@ -235,8 +248,8 @@ def _projection(value, code, body_sha256, fetched_at):
                 projected[key] = {"path": f"$.{group}[{index}].{key}", **_project_field(key, row[key])}
             rows.append({"bond_code": row_code, "bond_code_path": f"$.{group}[{index}].bondCode",
                          "body_sha256": body_sha256, "fetched_at": fetched_at,
-                         "projection_version": "chinabond-six-bond-v1", "fields": projected})
-    return {"projection_version": "chinabond-six-bond-v1", "body_sha256": body_sha256,
+                         "projection_version": "chinabond-six-bond-v2", "fields": projected})
+    return {"projection_version": "chinabond-six-bond-v2", "body_sha256": body_sha256,
             "fetched_at": fetched_at, "source_status": "NOT_VALIDATED", "rows": rows}
 
 
@@ -260,7 +273,7 @@ class ChinaBondAssessment:
         self._blocked = False
         self._blocked_endpoints = set()
         _write_once(self._phase / "phase.json", _json_bytes({
-            "contract_version": "ACR-003-v1", "git_sha": self._git_sha,
+            "contract_version": "ACR-004-v1", "git_sha": self._git_sha,
             "assessment_day": self._date.isoformat(), "timezone": "Asia/Shanghai",
             "source_status": "NOT_VALIDATED", "resume_allowed": False,
         }))
@@ -314,7 +327,7 @@ class ChinaBondAssessment:
                 "projection_path": None, "projection_sha256": None,
                 "body_retention": "NO_RESPONSE",
                 "truncated": False, "size": 0, "reason": None, "git_sha": self._git_sha,
-                "contract_version": "ACR-003-v1", "parser_version": "chinabond-assessment-json-v2",
+                "contract_version": "ACR-004-v1", "parser_version": "chinabond-assessment-json-v3",
                 "source_status": "NOT_VALIDATED", "tls_verify": True, "trust_env": False,
                 "transport_retries": 0, "attempt_limit": 1,
             }

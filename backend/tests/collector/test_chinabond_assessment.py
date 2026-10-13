@@ -14,7 +14,7 @@ import pytest
 
 QUOTE = "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation"
 DETAIL = "https://www.chinabond.com.cn/cbiw/GetBase/queryBondByCode"
-CODES = ("250420", "230407", "250220", "269953", "2604106", "260016")
+CODES = ("250420", "230407", "250220", "269953", "2604103", "260016")
 QUOTED = b'{"cashBondList":[{"bondCode":"250420","sellDirtyPrice":"101.2"}],"newIssueBondList":[]}'
 
 
@@ -105,7 +105,7 @@ def test_fixed_quote_wire_and_exclusive_evidence(harness):
     stored = json.loads(Path(result["metadata_path"]).read_text())
     assert stored["request_body_sha256"] == hashlib.sha256(request.content).hexdigest()
     assert stored["target"] == str(request.url) and len(stored["git_sha"]) == 40
-    assert stored["source_status"] == "NOT_VALIDATED" and stored["contract_version"] == "ACR-003-v1"
+    assert stored["source_status"] == "NOT_VALIDATED" and stored["contract_version"] == "ACR-004-v1"
     assert stored["started_at"] == "2026-10-13T04:00:00+00:00"
 
 
@@ -118,7 +118,7 @@ def test_six_detail_codes_have_exact_form_wire_and_identity(harness, code):
     assert requests[0][1].headers["content-type"] == "application/x-www-form-urlencoded; charset=UTF-8"
 
 
-@pytest.mark.parametrize("code", [250420, True, None, "", "250421", "0250420", "250420&token=x", "250420 ", "２５０４２０", "%32%35%30%34%32%30"])
+@pytest.mark.parametrize("code", [250420, True, None, "", "250421", "2604106", "0250420", "250420&token=x", "250420 ", "２５０４２０", "%32%35%30%34%32%30"])
 def test_unapproved_code_never_resolves_or_requests(harness, code):
     _, service, _, _, requests, _, dns, _ = harness
     with pytest.raises(ValueError):
@@ -723,6 +723,46 @@ def test_projection_rejects_free_text_in_reviewed_fields(harness, field, value):
     assert projection["rows"][0]["fields"][field]["status"] in {"INVALID", "PRESENT_UNPROJECTED"}
     saved = b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
     assert value.encode() not in saved
+
+
+@pytest.mark.parametrize("value,kind", [
+    ("09:05", "TIME_ONLY_UNZONED"),
+    ("09:05:59", "TIME_ONLY_UNZONED"),
+    ("2026-10-13 09:05", "DATETIME_UNZONED"),
+    ("2026-10-13 09:05:59", "DATETIME_UNZONED"),
+    ("2026-10-13T09:05:59+08:00", "DATETIME_ZONED"),
+])
+def test_cur_time_str_closed_projection_preserves_only_valid_shape(harness, value, kind):
+    _, service, phase, _, _, _, _, answers = harness
+    payload = {"cashBondList": [{"bondCode": "2604103", "curTimeStr": value}], "newIssueBondList": []}
+    body = json.dumps(payload).encode()
+    answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
+    result = service.quote()
+    projection = json.loads(Path(result["projection_path"]).read_text())
+    assert projection["projection_version"] == "chinabond-six-bond-v2"
+    field = projection["rows"][0]["fields"]["curTimeStr"]
+    assert field == {"path": "$.cashBondList[0].curTimeStr", "status": "PROJECTED",
+                     "value": value, "time_kind": kind, "time_status": "NOT_VALIDATED"}
+    assert field["path"] in json.dumps(projection) and result["body_sha256"] == hashlib.sha256(body).hexdigest()
+    assert result["body_path"] is None and result["body_retention"] == "NOT_RETAINED"
+    assert not any(p.suffix == ".body" for p in phase.rglob("*"))
+
+
+@pytest.mark.parametrize("value", [
+    "24:00", "09:60", "2026-02-30 09:05", "2026-10-13 25:05:00",
+    "2026-10-13T09:05:59+25:00", "09:05 ", "09:05:59 session=secret",
+    "2026-10-13 09:05:00 cookie=secret", 123, True,
+])
+def test_cur_time_str_invalid_values_never_persist(harness, value):
+    _, service, phase, _, _, _, _, answers = harness
+    payload = {"cashBondList": [{"bondCode": "2604103", "curTimeStr": value}], "newIssueBondList": []}
+    body = json.dumps(payload).encode()
+    answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
+    result = service.quote()
+    field = json.loads(Path(result["projection_path"]).read_text())["rows"][0]["fields"]["curTimeStr"]
+    assert field["status"] in {"INVALID", "PRESENT_UNPROJECTED"}
+    assert "value" not in field and "time_kind" not in field
+    assert str(value).encode() not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
 
 
 @pytest.mark.parametrize("secret_text", [
