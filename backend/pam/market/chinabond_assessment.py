@@ -1,9 +1,10 @@
-"""ACR-002 manual private assessment, never a business source or production adapter.
+"""ACR-002/003 manual private assessment, never a business source or adapter.
 
 Only quote() and detail(code) can perform network requests. No database imports,
 source registration, financial normalization, scheduler or generic POST surface.
 """
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 import hashlib
 import ipaddress
 import json
@@ -54,8 +55,16 @@ _DETAIL_FIELDS = frozenset({
     "planTotalIssueFaceAmount", "prcpl", "prptlBondFlag", "redempDate", "remark",
     "subjCredRateDesc", "transcStatusDesc", "transcVenueName",
 })
-_OPAQUE_TEXT_FIELDS = frozenset({"remark", "issueInfoStr"})
-_REVIEWED_TEXT = re.compile(r"[\u3400-\u9fffA-Z0-9 .,:/%％()+\-—·]{0,128}\Z")
+_NUMERIC_FIELDS = frozenset({
+    "buyDirtyPrice", "sellDirtyPrice", "issuePrice", "firstIssuePrice",
+    "couponIntrstRate", "baseIntrstRate", "basicSpread", "actTotalIssueFaceAmount",
+    "planTotalIssueFaceAmount", "bondTerm", "intrstPayPeriod", "prcpl",
+})
+_PRICE_FIELDS = frozenset({"buyDirtyPrice", "sellDirtyPrice", "issuePrice", "firstIssuePrice"})
+_RATE_FIELDS = frozenset({"couponIntrstRate", "baseIntrstRate", "basicSpread"})
+_TIME_FIELDS = frozenset({"curTimeStr"})
+_DECIMAL = re.compile(r"(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,6})?\Z")
+_TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})\Z")
 
 
 class _DateRollover(Exception):
@@ -96,47 +105,6 @@ def _quote_body(day):
     return _json_bytes({"quotationDate": day.isoformat(), "bondFeature": "", "bondNameAbbr": "",
                         "remTerm": "", "traderCode": "0002", "sortInfoForFirstTab": "",
                         "sortInfoForSecondTab": ""})
-
-
-def _secret_key(value):
-    key = re.sub(r"[^a-z0-9]", "", value.lower())
-    return (key in {"authorization", "cookie", "setcookie", "password", "passwd", "secret",
-                    "credentials", "credential", "otp", "session", "sessionid", "sessionkey",
-                    "apikey", "accesskey", "csrf", "xsrf"}
-            or any(marker in key for marker in ("token", "password", "credential", "session", "csrf", "xsrf",
-                                             "secret", "apikey", "accesskey", "privatekey", "cookie", "authorization")))
-
-
-def _has_secret(body):
-    # Inspect keys even in duplicate-key, malformed, non-UTF8 or truncated JSON.
-    # Unicode JSON escapes must not bypass key recognition. Never save values.
-    text = body.decode("utf-8", errors="replace")
-    for match in re.finditer(r'"(?:[^"\\]|\\.)*"\s*:', text):
-        try:
-            key = json.loads(match.group().rsplit(":", 1)[0].strip())
-        except (ValueError, RecursionError):
-            return True
-        if _secret_key(key):
-            return True
-    # Explicit credentials can occur in an otherwise reviewed scalar field.
-    # Decode JSON strings before scanning so escaped delimiters cannot bypass
-    # denial. This detects obvious markers, not arbitrary encoded secrets.
-    for match in re.finditer(r'"(?:[^"\\]|\\.)*"', text):
-        try:
-            value = json.loads(match.group())
-        except (ValueError, RecursionError):
-            return True
-        assignments = re.finditer(r"(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9_-]{0,63})\s*[:=]\s*\S+", value)
-        letters = re.sub(r"[^a-z]", "", value.lower())
-        if (any(_secret_key(item.group(1)) for item in assignments)
-                or any(marker in letters for marker in ("password", "passwd", "secret", "token", "cookie",
-                                                      "authorization", "credential", "session", "apikey",
-                                                      "accesskey", "privatekey", "csrf", "xsrf"))
-                or re.search(r"\b(?:bearer|basic)\s+\S+", value, re.I)
-                or re.search(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\b", value)
-                or "PRIVATE KEY" in value.upper()):
-            return True
-    return False
 
 
 def _parse(body):
@@ -184,44 +152,7 @@ def _parse(body):
     return value
 
 
-def _raw_fields_approved(value, code):
-    def scalar_approved(key, item):
-        if item is None or type(item) in {int, float, bool}:
-            return True
-        if type(item) is not str or _REVIEWED_TEXT.fullmatch(item) is None:
-            return False
-        if key == "bondCode":
-            return re.fullmatch(r"[0-9]{6,7}", item) is not None
-        if key == "isinCode":
-            return re.fullmatch(r"[A-Z]{2}[A-Z0-9]{10}", item) is not None
-        return True
-
-    def rows_approved(rows, fields):
-        return (isinstance(rows, list) and all(
-            isinstance(row, dict) and row.keys() <= fields
-            and all(scalar_approved(key, item) for key, item in row.items())
-            # Opaque disclosure text cannot be proven secret-free by a lexical
-            # blacklist. Keep its full response hash, never a raw/projection.
-            and all(key not in _OPAQUE_TEXT_FIELDS or item is None or (type(item) is str and item == "")
-                    for key, item in row.items())
-            for row in rows))
-
-    if code is None:
-        return (value.keys() == {"cashBondList", "newIssueBondList"}
-                and rows_approved(value["cashBondList"], _CASH_FIELDS)
-                and rows_approved(value["newIssueBondList"], _NEW_ISSUE_FIELDS))
-    if not value.keys() <= {"success", "data"} or type(value.get("success")) is not bool:
-        return False
-    data = value.get("data")
-    if data is None:
-        return value["success"] is False
-    return (isinstance(data, dict) and data.keys() == {"list"}
-            and rows_approved(data["list"], _DETAIL_FIELDS))
-
-
 def _schema(value, code):
-    if not _raw_fields_approved(value, code):
-        raise ValueError("Unreviewed response fields or structure.")
     if code is None:
         for key in ("cashBondList", "newIssueBondList"):
             rows = value.get(key)
@@ -239,6 +170,72 @@ def _schema(value, code):
                    or row["bondCode"] != code for row in rows)):
         raise ValueError("Unknown detail structure or identity.")
     return not rows
+
+
+def _safe_decimal(item, key):
+    if type(item) not in {int, float, str}:
+        return None
+    source = str(item)
+    if type(item) is float:
+        try:
+            source = format(Decimal(source), "f")
+        except InvalidOperation:
+            return None
+    if _DECIMAL.fullmatch(source) is None:
+        return None
+    number = Decimal(source)
+    ceiling = (Decimal("1000") if key in _RATE_FIELDS else
+               Decimal("1000000") if key in _PRICE_FIELDS else Decimal("1000000000000000"))
+    return source if number <= ceiling else None
+
+
+def _project_field(key, item):
+    if item is None:
+        return {"status": "PRESENT_UNPROJECTED"}
+    if key in _NUMERIC_FIELDS:
+        safe = _safe_decimal(item, key)
+        return {"status": "PROJECTED", "value": safe, "unit_status": "NOT_VALIDATED"} if safe is not None else {"status": "INVALID"}
+    if key == "traderNameAbbr":
+        return ({"status": "PROJECTED", "value": "ABC_MATCH"}
+                if type(item) is str and item in {"0002", "农业银行", "中国农业银行"}
+                else {"status": "PRESENT_UNPROJECTED"})
+    if key in _TIME_FIELDS and type(item) is str and _TIMESTAMP.fullmatch(item):
+        try:
+            parsed = datetime.fromisoformat(item.replace("Z", "+00:00"))
+        except ValueError:
+            pass
+        else:
+            if parsed.tzinfo is not None and parsed.utcoffset() is not None:
+                return {"status": "PROJECTED", "value": item, "time_status": "NOT_VALIDATED"}
+        return {"status": "INVALID"}
+    return {"status": "PRESENT_UNPROJECTED"}
+
+
+def _projection(value, code, body_sha256, fetched_at):
+    rows = []
+    detail_data = value.get("data")
+    detail_rows = detail_data.get("list", []) if value.get("success") is True and isinstance(detail_data, dict) else []
+    groups = (("data.list", detail_rows, _DETAIL_FIELDS),) if code is not None else (
+        ("cashBondList", value["cashBondList"], _CASH_FIELDS),
+        ("newIssueBondList", value["newIssueBondList"], _NEW_ISSUE_FIELDS),
+    )
+    for group, source_rows, fields in groups:
+        for index, row in enumerate(source_rows):
+            row_code = row.get("bondCode")
+            if type(row_code) is not str or row_code not in _CODES or (code is not None and row_code != code):
+                continue
+            if len(rows) >= 64:
+                raise ValueError("Projection row limit exceeded.")
+            projected = {}
+            for key in sorted(fields - {"bondCode"}):
+                if key not in row:
+                    continue
+                projected[key] = {"path": f"$.{group}[{index}].{key}", **_project_field(key, row[key])}
+            rows.append({"bond_code": row_code, "bond_code_path": f"$.{group}[{index}].bondCode",
+                         "body_sha256": body_sha256, "fetched_at": fetched_at,
+                         "projection_version": "chinabond-six-bond-v1", "fields": projected})
+    return {"projection_version": "chinabond-six-bond-v1", "body_sha256": body_sha256,
+            "fetched_at": fetched_at, "source_status": "NOT_VALIDATED", "rows": rows}
 
 
 def _safe_location(value):
@@ -282,7 +279,7 @@ class ChinaBondAssessment:
         self._blocked = False
         self._blocked_endpoints = set()
         _write_once(self._phase / "phase.json", _json_bytes({
-            "contract_version": "ACR-002-v1", "git_sha": self._git_sha,
+            "contract_version": "ACR-003-v1", "git_sha": self._git_sha,
             "assessment_day": self._date.isoformat(), "timezone": "Asia/Shanghai",
             "source_status": "NOT_VALIDATED", "resume_allowed": False,
         }))
@@ -328,13 +325,14 @@ class ChinaBondAssessment:
                 "request_content_type": request_mime, "started_at": _utcnow().isoformat(),
                 "completed_at": None, "dns_addresses": [], "status_code": None,
                 "http_success": False, "mime_type": None, "location": None,
-                "content_encoding": None, "content_encoding_sha256": None,
+                "content_encoding": None,
                 "encoding_supported": None, "wire_complete": False,
                 "location_redacted": False, "schema_valid": False, "missing": False,
                 "body_sha256": None, "prefix_sha256": None, "body_path": None,
+                "projection_path": None, "projection_sha256": None,
                 "body_retention": "NO_RESPONSE",
                 "truncated": False, "size": 0, "reason": None, "git_sha": self._git_sha,
-                "contract_version": "ACR-002-v1", "parser_version": "chinabond-assessment-json-v1",
+                "contract_version": "ACR-003-v1", "parser_version": "chinabond-assessment-json-v2",
                 "source_status": "NOT_VALIDATED", "tls_verify": True, "trust_env": False,
                 "transport_retries": 0, "attempt_limit": 1,
             }
@@ -384,10 +382,10 @@ class ChinaBondAssessment:
                             received = True
                             record["status_code"] = response.status_code
                             record["http_success"] = 200 <= response.status_code <= 299
-                            record["mime_type"] = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+                            mime = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+                            record["mime_type"] = "application/json" if mime == "application/json" else "UNKNOWN"
                             encoding = response.headers.get("Content-Encoding", "")
                             record["content_encoding"] = encoding if encoding in {"", "identity", "gzip", "deflate", "br"} else "UNKNOWN"
-                            record["content_encoding_sha256"] = hashlib.sha256(encoding.encode("utf-8")).hexdigest()
                             record["encoding_supported"] = encoding in {"", "identity"}
                             if not record["encoding_supported"]:
                                 record["reason"] = "UNSUPPORTED_ENCODING"
@@ -431,45 +429,22 @@ class ChinaBondAssessment:
                 record["size"] = len(body)
                 digest = hashlib.sha256(body).hexdigest()
                 unsupported_encoding = record["encoding_supported"] is False
-                record["body_sha256" if complete and not unsupported_encoding else "prefix_sha256"] = digest
-                secret = not unsupported_encoding and _has_secret(body)
-                if secret:
-                    record["reason"] = "SECRET_REJECTED"
-                    record["body_retention"] = "HASH_ONLY_SECRET_REJECTED"
-                    self._blocked = True
-                elif unsupported_encoding:
-                    # This hash describes only captured encoded wire bytes, not
-                    # a decoded body. wire_complete separately records EOF.
-                    record["body_retention"] = "HASH_ONLY_UNSUPPORTED_WIRE_ENCODING"
-                else:
-                    # Unexpected MIME and unparseable bytes cannot reliably be
-                    # checked for HTML/form/session secrets. Hash-only denial is
-                    # not described as preserved raw evidence. A safe structured
-                    # JSON prefix can be archived but is never a complete hash.
-                    # Parsing alone does not exclude unknown credential fields:
-                    # raw retention also requires the reviewed field allowlist.
-                    value = None
-                    if record["mime_type"] == "application/json":
+                record["body_sha256" if complete else "prefix_sha256"] = digest
+                record["body_retention"] = "NOT_RETAINED"
+                # Never persist response bytes, even if all fields look safe.
+                # Only a reviewed fixed-path/closed-type projection may be
+                # written after a complete successful identity-encoded JSON.
+                if record["reason"] is None:
+                    if unsupported_encoding:
+                        record["reason"] = "UNSUPPORTED_ENCODING"
+                    elif not record["http_success"]:
+                        record["reason"] = "HTTP_REJECTED"
+                    elif record["mime_type"] != "application/json":
+                        record["reason"] = "MIME_UNKNOWN"
+                    else:
                         try:
                             value = _parse(bytes(body))
                         except (ValueError, UnicodeError, RecursionError):
-                            pass
-                    approved = value is not None and _raw_fields_approved(value, code)
-                    if approved:
-                        raw_path = attempt_dir / (digest + (".body" if complete else ".prefix"))
-                        _write_once(raw_path, bytes(body))
-                        record["body_path"] = str(raw_path)
-                        record["body_retention"] = "SAFE_JSON_RAW" if complete else "SAFE_JSON_PREFIX"
-                    elif value is not None:
-                        record["body_retention"] = "HASH_ONLY_UNREVIEWED_FIELDS"
-                    else:
-                        record["body_retention"] = "HASH_ONLY_UNSAFE_OR_UNPARSEABLE"
-                    if record["reason"] is None:
-                        if not record["http_success"]:
-                            record["reason"] = "HTTP_REJECTED"
-                        elif record["mime_type"] != "application/json":
-                            record["reason"] = "MIME_UNKNOWN"
-                        elif value is None:
                             record["reason"] = "JSON_INVALID"
                         else:
                             try:
@@ -479,8 +454,19 @@ class ChinaBondAssessment:
                             else:
                                 record["schema_valid"] = True
                                 record["reason"] = "MISSING" if record["missing"] else "SCHEMA_VALID_ONLY"
+                                try:
+                                    projected = _projection(value, code, digest, _utcnow().isoformat())
+                                except ValueError:
+                                    record["reason"] = "PROJECTION_REJECTED"
+                                    record["schema_valid"] = False
+                                else:
+                                    projection_bytes = _json_bytes(projected)
+                                    projection_path = attempt_dir / "projection.json"
+                                    _write_once(projection_path, projection_bytes)
+                                    record["projection_path"] = str(projection_path)
+                                    record["projection_sha256"] = hashlib.sha256(projection_bytes).hexdigest()
             record["completed_at"] = _utcnow().isoformat()
-            if record["reason"] in {"MIME_UNKNOWN", "JSON_INVALID", "SCHEMA_UNKNOWN", "SIZE_LIMIT"}:
+            if record["reason"] in {"MIME_UNKNOWN", "JSON_INVALID", "SCHEMA_UNKNOWN", "PROJECTION_REJECTED", "SIZE_LIMIT"}:
                 self._blocked_endpoints.add(target)
             metadata_path = attempt_dir / "metadata.json"
             record["metadata_path"] = str(metadata_path)

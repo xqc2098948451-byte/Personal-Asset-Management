@@ -1,4 +1,4 @@
-"""ACR-002 isolated transport; all response bytes are synthetic, never source validation."""
+"""ACR-002/003 isolated transport; response bytes are synthetic, never source validation."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -95,12 +95,17 @@ def test_fixed_quote_wire_and_exclusive_evidence(harness):
     assert request.extensions["timeout"] == {"connect": 5, "read": 10, "write": 10, "pool": 10}
     assert result["status_code"] == 200 and result["http_success"] is True and result["schema_valid"] is True
     assert result["body_sha256"] == hashlib.sha256(QUOTED).hexdigest() and result["prefix_sha256"] is None
-    assert Path(result["body_path"]).read_bytes() == QUOTED
-    assert Path(result["body_path"]).is_relative_to(phase)
+    assert result["body_path"] is None and result["body_retention"] == "NOT_RETAINED"
+    projection = json.loads(Path(result["projection_path"]).read_text())
+    assert projection["body_sha256"] == hashlib.sha256(QUOTED).hexdigest()
+    assert projection["rows"][0]["bond_code"] == "250420"
+    assert projection["rows"][0]["body_sha256"] == projection["body_sha256"]
+    assert projection["rows"][0]["fetched_at"] == projection["fetched_at"]
+    assert projection["rows"][0]["fields"]["sellDirtyPrice"]["value"] == "101.2"
     stored = json.loads(Path(result["metadata_path"]).read_text())
     assert stored["request_body_sha256"] == hashlib.sha256(request.content).hexdigest()
     assert stored["target"] == str(request.url) and len(stored["git_sha"]) == 40
-    assert stored["source_status"] == "NOT_VALIDATED" and stored["contract_version"] == "ACR-002-v1"
+    assert stored["source_status"] == "NOT_VALIDATED" and stored["contract_version"] == "ACR-003-v1"
     assert stored["started_at"] == "2026-10-13T04:00:00+00:00"
 
 
@@ -167,13 +172,14 @@ def test_internal_boundary_rejects_string_subclass_equality_spoof(harness):
     assert requests == dns == [] and list(phase.rglob("*")) == before
 
 
-def test_safe_json_prefix_is_stored_without_a_full_response_hash(harness):
+def test_oversize_prefix_is_hashed_without_body_or_projection(harness):
     _, service, _, _, _, _, _, answers = harness
     prefix = QUOTED + b" " * (2 * 1024 * 1024 - len(QUOTED))
     answers.append(httpx.Response(200, stream=Chunks([prefix, b"overflow"]), headers={"Content-Type": "application/json"}))
     result = service.quote()
     assert result["reason"] == "SIZE_LIMIT" and not result["schema_valid"] and result["body_sha256"] is None
-    assert result["body_retention"] == "SAFE_JSON_PREFIX" and Path(result["body_path"]).read_bytes() == prefix
+    assert result["body_retention"] == "NOT_RETAINED" and result["body_path"] is None
+    assert result["projection_path"] is None
     assert result["prefix_sha256"] == hashlib.sha256(prefix).hexdigest()
 
 
@@ -205,7 +211,8 @@ def test_eight_attempts_two_quotes_sixty_seconds_six_details_once(harness):
     assert [item[0] for item in requests] == [0, 60, 65, 70, 75, 80, 85, 90]
     assert len(factories) == len(dns) == 8
     assert first["metadata_path"] != second["metadata_path"]
-    assert Path(first["body_path"]).read_bytes() == Path(second["body_path"]).read_bytes() == QUOTED
+    assert first["body_path"] is second["body_path"] is None
+    assert json.loads(Path(first["projection_path"]).read_text())["body_sha256"] == json.loads(Path(second["projection_path"]).read_text())["body_sha256"]
     with pytest.raises(ValueError):
         service.quote()
     for code in CODES:
@@ -324,7 +331,7 @@ def test_upstream_block_is_one_attempt_and_body_evidence_survives(harness, statu
     result = service.quote()
     assert result["status_code"] == status and not result["http_success"] and not result["schema_valid"]
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest() and result["body_path"] is None
-    assert result["body_retention"] == "HASH_ONLY_UNREVIEWED_FIELDS"
+    assert result["body_retention"] == "NOT_RETAINED"
     assert result["location"] == "https://other.test" and result["location_redacted"] is True
     with pytest.raises(ValueError):
         service.detail("250420")
@@ -340,7 +347,7 @@ def test_path_failure_stops_quote_but_allows_independent_detail(harness, status)
     result = service.quote()
     assert result["status_code"] == status and result["body_sha256"] == hashlib.sha256(body).hexdigest()
     assert result["body_path"] is None and not result["schema_valid"]
-    assert result["body_retention"] == "HASH_ONLY_UNREVIEWED_FIELDS"
+    assert result["body_retention"] == "NOT_RETAINED"
     with pytest.raises(ValueError):
         service.quote()
     assert service.detail("250420")["schema_valid"] and len(requests) == 2
@@ -410,6 +417,16 @@ def test_html_challenge_token_is_never_persisted_even_with_bad_mime(harness):
     assert b"synthetic-secret-token" not in saved and b"one-time-secret-path" not in saved
 
 
+def test_untrusted_mime_header_is_saved_only_as_fixed_category(harness):
+    _, service, phase, _, _, _, _, answers = harness
+    answers.append(httpx.Response(200, content=b"FORBIDDEN-SENTINEL",
+                                  headers={"Content-Type": "text/FORBIDDEN-SENTINEL"}))
+    result = service.quote()
+    assert result["mime_type"] == "UNKNOWN" and result["reason"] == "MIME_UNKNOWN"
+    assert result["body_retention"] == "NOT_RETAINED" and result["body_path"] is None
+    assert b"FORBIDDEN-SENTINEL" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
+
+
 @pytest.mark.parametrize("payload", [
     {"success": "true", "data": {"list": []}}, {"success": 1, "data": {"list": []}},
     {"success": True, "data": {"list": [{"bondCode": "250421"}]}},
@@ -433,6 +450,16 @@ def test_detail_explicit_missing_is_not_fabricated_or_host_block(harness, payloa
     assert service.detail("230407")["schema_valid"] and len(requests) == 2
 
 
+def test_unsuccessful_detail_never_projects_embedded_rows(harness):
+    _, service, phase, _, _, _, _, answers = harness
+    body = b'{"success":false,"data":{"list":[{"bondCode":"250420","remark":"FORBIDDEN-SENTINEL"}]}}'
+    answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
+    result = service.detail("250420")
+    assert result["schema_valid"] and result["missing"]
+    assert json.loads(Path(result["projection_path"]).read_text())["rows"] == []
+    assert b"FORBIDDEN-SENTINEL" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
+
+
 @pytest.mark.parametrize("body", [
     b'{"cashBondList":[],"newIssueBondList":[],"api_key":"synthetic-secret"}',
     b'{"cashBondList":[],"newIssueBondList":[],"api\\u005fkey":"synthetic-secret"}',
@@ -442,12 +469,13 @@ def test_detail_explicit_missing_is_not_fabricated_or_host_block(harness, payloa
     b'{"access\\u0054oken":"synthetic-secret"}',
     b'{"token":"synthetic-secret",broken',
 ])
-def test_unexpected_secret_is_hash_only_without_body_or_value(harness, body):
+def test_unexpected_secret_is_never_retained(harness, body):
     _, service, phase, _, _, _, _, answers = harness
     answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json", "Set-Cookie": "unsafe=synthetic-secret"}))
     result = service.quote()
-    assert result["reason"] == "SECRET_REJECTED" and result["schema_valid"] is False
+    assert result["reason"] in {"MISSING", "SCHEMA_UNKNOWN", "JSON_INVALID"}
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest() and result["body_path"] is None
+    assert result["body_retention"] == "NOT_RETAINED"
     assert b"synthetic-secret" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
 
 
@@ -497,8 +525,8 @@ def test_compressed_response_is_never_decoded_or_accepted(harness, monkeypatch):
     monkeypatch.setattr(httpx.Response, "iter_bytes", lambda *args, **kwargs: pytest.fail("compressed response must not invoke a decoder"))
     result = service.quote()
     assert result["reason"] == "UNSUPPORTED_ENCODING" and result["schema_valid"] is False
-    assert result["content_encoding"] == "gzip" and result["body_sha256"] is None and result["body_path"] is None
-    assert result["prefix_sha256"] == hashlib.sha256(wire).hexdigest() and result["wire_complete"] is True
+    assert result["content_encoding"] == "gzip" and result["body_sha256"] == hashlib.sha256(wire).hexdigest() and result["body_path"] is None
+    assert result["prefix_sha256"] is None and result["wire_complete"] is True
     with pytest.raises(ValueError):
         service.quote()
     answers.append(httpx.Response(200, stream=Chunks([b'{"success":false}']), headers={"Content-Type": "application/json"}))
@@ -530,7 +558,8 @@ def test_active_stream_deadline_keeps_incomplete_prefix(harness):
     answers.append(httpx.Response(200, stream=stream, headers={"Content-Type": "application/json"}))
     result = service.quote()
     assert result["reason"] == "STREAM_TIMEOUT" and result["truncated"] and result["body_sha256"] is None
-    assert result["prefix_sha256"] == hashlib.sha256(Path(result["body_path"]).read_bytes()).hexdigest() and stream.closed
+    assert result["prefix_sha256"] == hashlib.sha256(b'{"cashBondList":[],"newIssueBondList":[]}').hexdigest() and stream.closed
+    assert result["body_path"] is None and result["projection_path"] is None
 
 
 def test_read_failure_after_partial_body_has_only_prefix_hash(harness):
@@ -552,9 +581,10 @@ def test_extra_metadata_is_hash_only_without_financial_normalization(harness):
     body = b'{"cashBondList":[{"bondCode":"999999","currency":null}],"newIssueBondList":[],"metadata":{"date":"not-a-quote-date"}}'
     answers.append(httpx.Response(206, content=body, headers={"Content-Type": "application/json; charset=utf-8"}))
     result = service.quote()
-    assert result["status_code"] == 206 and not result["schema_valid"]
+    assert result["status_code"] == 206 and result["schema_valid"]
     assert result["body_path"] is None and result["body_sha256"] == hashlib.sha256(body).hexdigest()
-    assert result["body_retention"] == "HASH_ONLY_UNREVIEWED_FIELDS" and result["source_status"] == "NOT_VALIDATED"
+    assert result["body_retention"] == "NOT_RETAINED" and result["source_status"] == "NOT_VALIDATED"
+    assert json.loads(Path(result["projection_path"]).read_text())["rows"] == []
     assert "observations" not in result and "quote_date" not in result and "lag" not in result
 
 
@@ -572,8 +602,8 @@ def test_review_credentials_are_never_written_in_raw_json(harness, key, location
     body = json.dumps(payload).encode()
     answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
     result = service.detail("250420") if location.startswith("detail") else service.quote()
-    assert result["schema_valid"] is False and result["body_path"] is None
-    assert result["body_retention"].startswith("HASH_ONLY")
+    assert result["schema_valid"] is True and result["body_path"] is None
+    assert result["body_retention"] == "NOT_RETAINED"
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest()
     saved = b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
     assert b"synthetic-review-secret" not in saved
@@ -597,12 +627,11 @@ def test_review_unrecognized_fields_or_nested_values_are_hash_only(harness, payl
     answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
     result = service.detail("250420") if detail else service.quote()
     assert result["status_code"] == 200 and result["http_success"] is True
-    assert result["schema_valid"] is False and result["body_path"] is None
-    assert result["body_retention"] == "HASH_ONLY_UNREVIEWED_FIELDS"
+    assert result["schema_valid"] is True and result["body_path"] is None
+    assert result["body_retention"] == "NOT_RETAINED"
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest()
     assert b"unreviewed-value" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
-    with pytest.raises(ValueError):
-        service.detail("230407") if detail else service.quote()
+    assert result["projection_path"] is not None
     assert len(requests) == 1
 
 
@@ -612,15 +641,59 @@ def test_review_unrecognized_fields_or_nested_values_are_hash_only(harness, payl
     ({"success": True, "data": {"list": [{"bondCode": "250420", "couponIntrstRate": None, "currencyDesc": "人民币", "remark": None, "prptlBondFlag": False}]}}, True),
     ({"success": True, "data": {"list": [{"bondCode": "250420", "remark": ""}]}}, True),
 ])
-def test_review_approved_page_fields_keep_exact_raw_without_normalization(harness, payload, detail):
+def test_reviewed_page_fields_only_write_typed_projection(harness, payload, detail):
     _, service, _, _, _, _, _, answers = harness
     body = json.dumps(payload).encode()
     answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
     result = service.detail("250420") if detail else service.quote()
-    assert result["schema_valid"] is True and result["body_retention"] == "SAFE_JSON_RAW"
-    assert Path(result["body_path"]).read_bytes() == body
+    assert result["schema_valid"] is True and result["body_retention"] == "NOT_RETAINED"
+    assert result["body_path"] is None and result["projection_path"] is not None
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest()
     assert result["source_status"] == "NOT_VALIDATED" and "observations" not in result
+
+
+def test_projection_ignores_unknown_secrets_and_nonselected_bonds(harness):
+    _, service, phase, _, _, _, _, answers = harness
+    payload = {
+        "cashBondList": [
+            {"bondCode": "999999", "sellDirtyPrice": "999.9", "secret": "FORBIDDEN-SENTINEL"},
+            {"bondCode": "250420", "sellDirtyPrice": "101.2", "traderNameAbbr": "农业银行",
+             "bondNameAbbr": "password is FORBIDDEN-SENTINEL", "extra": "FORBIDDEN-SENTINEL"},
+        ],
+        "newIssueBondList": [],
+        "metadata": {"credential": "FORBIDDEN-SENTINEL"},
+    }
+    body = json.dumps(payload, ensure_ascii=False).encode()
+    answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
+    result = service.quote()
+    assert result["schema_valid"] and result["body_retention"] == "NOT_RETAINED"
+    assert result["body_sha256"] == hashlib.sha256(body).hexdigest()
+    projection = json.loads(Path(result["projection_path"]).read_text())
+    assert len(projection["rows"]) == 1
+    row = projection["rows"][0]
+    assert row["bond_code"] == "250420" and row["fields"]["traderNameAbbr"]["value"] == "ABC_MATCH"
+    assert row["fields"]["sellDirtyPrice"]["value"] == "101.2"
+    assert row["fields"]["bondNameAbbr"]["status"] == "PRESENT_UNPROJECTED"
+    saved = b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
+    assert b"FORBIDDEN-SENTINEL" not in saved and b"999999" not in saved
+
+
+@pytest.mark.parametrize("field,value", [
+    ("sellDirtyPrice", "Basic YTpi"), ("sellDirtyPrice", "100000000000000000000"),
+    ("traderNameAbbr", "农业银行 password is FORBIDDEN-SENTINEL"),
+    ("curTimeStr", "2026-10-13 10:30:00 password is FORBIDDEN-SENTINEL"),
+])
+def test_projection_rejects_free_text_in_reviewed_fields(harness, field, value):
+    _, service, phase, _, _, _, _, answers = harness
+    body = json.dumps({"cashBondList": [{"bondCode": "250420", field: value}], "newIssueBondList": []},
+                      ensure_ascii=False).encode()
+    answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
+    result = service.quote()
+    assert result["schema_valid"] and result["body_path"] is None
+    projection = json.loads(Path(result["projection_path"]).read_text())
+    assert projection["rows"][0]["fields"][field]["status"] in {"INVALID", "PRESENT_UNPROJECTED"}
+    saved = b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
+    assert value.encode() not in saved
 
 
 @pytest.mark.parametrize("secret_text", [
@@ -643,8 +716,8 @@ def test_review_credentials_inside_approved_scalar_values_are_hash_only(harness,
     body = json.dumps(payload).encode()
     answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
     result = service.detail("250420") if kind == "remark" else service.quote()
-    assert not result["schema_valid"] and result["body_path"] is None
-    assert result["reason"] == "SECRET_REJECTED"
+    assert result["schema_valid"] and result["body_path"] is None
+    assert result["body_retention"] == "NOT_RETAINED"
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest()
     assert secret_text.encode() not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
 
@@ -658,8 +731,8 @@ def test_review_unstructured_free_text_is_hash_only_even_without_secret_marker(h
     body = json.dumps(payload).encode()
     answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
     result = service.detail("250420") if kind == "remark" else service.quote()
-    assert result["body_path"] is None and result["body_retention"] == "HASH_ONLY_UNREVIEWED_FIELDS"
-    assert result["body_sha256"] == hashlib.sha256(body).hexdigest() and not result["schema_valid"]
+    assert result["body_path"] is None and result["body_retention"] == "NOT_RETAINED"
+    assert result["body_sha256"] == hashlib.sha256(body).hexdigest() and result["schema_valid"]
     assert b"synthetic opaque disclosure" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
 
 
@@ -668,7 +741,7 @@ def test_unreviewed_lowercase_text_in_name_is_hash_only(harness):
     body = b'{"cashBondList":[{"bondCode":"250420","bondNameAbbr":"ordinary public english text"}],"newIssueBondList":[]}'
     answers.append(httpx.Response(200, content=body, headers={"Content-Type": "application/json"}))
     result = service.quote()
-    assert not result["schema_valid"] and result["body_path"] is None
-    assert result["body_retention"] == "HASH_ONLY_UNREVIEWED_FIELDS"
+    assert result["schema_valid"] and result["body_path"] is None
+    assert result["body_retention"] == "NOT_RETAINED"
     assert result["body_sha256"] == hashlib.sha256(body).hexdigest()
     assert b"ordinary public english text" not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
