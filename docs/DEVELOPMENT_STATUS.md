@@ -10,13 +10,15 @@ Frontend baseline: FRONTEND_BASELINE_V2 / FROZEN / PUBLISHED
 Product boundaries: FROZEN
 Requirements traceability: FROZEN
 
-BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligns the frozen product rule; Architecture V5 and Implementation Plan V2 still require separate ACR/IPCR alignment before SOURCE-02 is reclassified. SOURCE-02 remains NOT_VALIDATED.
+BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligned the frozen product rule; at that publication stage, ACR/IPCR alignment remained pending.
 Architecture baseline: ARCHITECTURE_BASELINE_V6 / FROZEN / PUBLISHED
 Implementation plan: IMPLEMENTATION_PLAN_V3 / FROZEN / PUBLISHED
 
+Current SOURCE-02 direct-sales assessment: [40 candidates / 61 share-or-ETF rows](work-units/SOURCE02-direct-sales-reclassification-20261013.md) reclassified under published BCR-001 → ACR-005 → IPCR-002, with original field evidence retained. Two exact shares (`019547` A/CNY, `019548` C/CNY) have current manager direct-sales positive-limit evidence; 11 observed-suspended rows lack the other required direct-sales/personal-eligibility proof, so temporary-exclusion classification remains zero. Complete two-pool coverage and recurring-use permission are unresolved; SOURCE-02 `NOT_VALIDATED`, no source/Gate PASS, production cleanup DISABLED.
+
 IPCR-002 direct-sales EQ-003 plan alignment: final independently reviewed Work Commit `fb2bde460adcc0e7b663e0bd901b4bc284e5d2b2` / PASS after the first candidate's mainland-personal-eligibility finding was repaired. Plan V3 publication enables SOURCE-02 evidence reclassification under the approved rule; it does not mark SOURCE-02 PASS. Product V2 / Architecture V6 remain published; production cleanup DISABLED and Gates unclaimed.
 
-ACR-005 direct-sales EQ-003 architecture alignment: final independently reviewed Work Commit `6c67266c40bfcef5bd37c083b63ddd1407b39461` / PASS, after first candidate findings were repaired. Architecture V6 publication aligns Product/Frontend V2; Implementation Plan V2 still requires separate IPCR before SOURCE-02 reclassification. No SOURCE or Gate promotion; production cleanup DISABLED.
+ACR-005 direct-sales EQ-003 architecture alignment: final independently reviewed Work Commit `6c67266c40bfcef5bd37c083b63ddd1407b39461` / PASS, after first candidate findings were repaired. Architecture V6 publication aligned Product/Frontend V2; at that publication stage, Implementation Plan V2 still required a separate IPCR. No SOURCE or Gate promotion; production cleanup DISABLED.
 IPCR-001: ACCEPTED / INCORPORATED
 Implementation Plan publication verification: VERIFIED / INTEGRATED TO MAIN
 
