@@ -11,8 +11,10 @@ Product boundaries: FROZEN
 Requirements traceability: FROZEN
 
 BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligns the frozen product rule; Architecture V5 and Implementation Plan V2 still require separate ACR/IPCR alignment before SOURCE-02 is reclassified. SOURCE-02 remains NOT_VALIDATED.
-Architecture baseline: ARCHITECTURE_BASELINE_V5 / FROZEN / PUBLISHED
+Architecture baseline: ARCHITECTURE_BASELINE_V6 / FROZEN / PUBLISHED
 Implementation plan: IMPLEMENTATION_PLAN_V2 / FROZEN / PUBLISHED
+
+ACR-005 direct-sales EQ-003 architecture alignment: final independently reviewed Work Commit `6c67266c40bfcef5bd37c083b63ddd1407b39461` / PASS, after first candidate findings were repaired. Architecture V6 publication aligns Product/Frontend V2; Implementation Plan V2 still requires separate IPCR before SOURCE-02 reclassification. No SOURCE or Gate promotion; production cleanup DISABLED.
 IPCR-001: ACCEPTED / INCORPORATED
 Implementation Plan publication verification: VERIFIED / INTEGRATED TO MAIN
 
