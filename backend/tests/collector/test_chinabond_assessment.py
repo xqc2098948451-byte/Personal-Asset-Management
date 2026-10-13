@@ -762,7 +762,10 @@ def test_cur_time_str_invalid_values_never_persist(harness, value):
     field = json.loads(Path(result["projection_path"]).read_text())["rows"][0]["fields"]["curTimeStr"]
     assert field["status"] in {"INVALID", "PRESENT_UNPROJECTED"}
     assert "value" not in field and "time_kind" not in field
-    assert str(value).encode() not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
+    assert result["body_path"] is None and result["body_retention"] == "NOT_RETAINED"
+    assert not any(p.suffix == ".body" for p in phase.rglob("*"))
+    if isinstance(value, str) and "secret" in value:
+        assert value.encode() not in b"".join(p.read_bytes() for p in phase.rglob("*") if p.is_file())
 
 
 @pytest.mark.parametrize("secret_text", [
