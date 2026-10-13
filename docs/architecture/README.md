@@ -1,4 +1,8 @@
-# 架构索引与 ACR-001 冻结记录
+# 架构索引
+
+当前固定正文候选：`ARCHITECTURE_BASELINE_V3`，见 [ACR-002 assessment POST](changes/ACR-002-chinabond-assessment-post.md)。仅新增两个精确ChinaBond匿名查询POST的隔离assessment合同；需要精确SHA独立review、单独manifest publication及main集成后生效，不批准SOURCE-05替换或production adapter。V3共25正文：本README、05-market-data和新ACR-002共3变更/新增，原V2其余22个blob不变继承。Product/Frontend V1、Implementation Plan V2与原73条主映射均不变；cleanup DISABLED，各SOURCE/release/Gate8/Gate9不升级。
+
+以下为V2冻结过程的保留记录；其当时阶段/权限/Next action不覆盖当前用户持续授权和DEVELOPMENT_STATUS。V2及其manifest由原immutable Git提交保留。
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 

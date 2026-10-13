@@ -1,12 +1,12 @@
 # 公开市场数据架构
 
-Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
+Published baseline before ACR-002: `ARCHITECTURE_BASELINE_V2`（原 manifest / Git 引用保留）
 
-Baseline: `ARCHITECTURE_BASELINE_V2`
+Baseline: `ARCHITECTURE_BASELINE_V3`
 
-Status: `FROZEN / READY FOR PUBLICATION`
+Status: `FIXED WORK CANDIDATE / PENDING EXACT-SHA INDEPENDENT REVIEW AND PUBLICATION`
 
-本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
+本V3候选只纳入 [ACR-002](changes/ACR-002-chinabond-assessment-post.md) 的assessment-only POST例外；[ACR-001](changes/ACR-001-market-data-rolling-retention.md) 和其余语义不变。原阶段记录属于历史，当前实现/授权状态见DEVELOPMENT_STATUS；本次仅docs-only合同，不批准生产adapter、来源替换或部署。
 
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
@@ -53,6 +53,8 @@ Requirement IDs: OPS-001、OPS-002、RISK-001、RISK-003、BOND-006。
 流程：approved source registry → 小量请求 → 原始响应 hash/evidence → schema/日期/单位/范围验证 → typed observation staging → 冲突检查 → 原子发布 source/universe manifest → 数据状态/风险重评。
 
 HTTPX同步客户端采用匿名公开 GET，auth为空、禁用金融Cookie/Token持久化，连接/读取超时、重试上限、指数退避/jitter、429 Retry-After、每 host rate budget，禁用无界重试。initial cadence 是可调运维选项，不是写死策略。
+
+唯一例外为 [ACR-002](changes/ACR-002-chinabond-assessment-post.md)：两个固定ChinaBond端点的匿名read-query POST，仅限手工隔离assessment、固定日期/农行0002及六券schema、8请求预算/一次尝试/有界限速及2 MiB响应，既有DNS/SSRF/TLS/无Cookie/无redirect边界不变。不提供generic POST，不注册业务source，不改变MD-02 ABC source角色或MD-05真实source验证要求；source替换仍须独立ACR。
 
 观测唯一键含 instrument/source/as_of/payload hash；源对同日期更正以 revision 追加。同日期冲突不“最后抓到覆盖所有”，保存双方证据并标 CONFLICT，经过定义好的官方 source priority / correction lineage 才消解。fallback 必须同 instrument/share class/currency/date/quote side，不一致则不拼接出虚假全套数据。
 
