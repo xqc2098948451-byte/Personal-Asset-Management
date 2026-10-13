@@ -1,5 +1,9 @@
 --only-binary :all:
 
+xlrd==2.0.2 \
+    --hash=sha256:ea762c3d29f4cca48d82df517b6d89fbce4db3107f9d78713e48cd321d5c9aa9
+    # via personal-asset-management (WU-013 read-only BIFF8 NAV parser)
+
 anyio==4.15.1 \
     --hash=sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101
     # via httpx
