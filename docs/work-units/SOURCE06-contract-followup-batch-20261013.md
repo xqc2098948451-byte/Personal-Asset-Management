@@ -38,7 +38,7 @@
 
 ## 22 字段统计与接受范围
 
-追加 [132 行字段表](SOURCE06-contract-field-matrix-20261013-v2.csv)，SHA256 `b840db10a53ee96ca005801f00aa1eac7ff3af7b00a3a11f74fbdf4a6966682a`。每行保留 code、字段、值/单位、状态、证据 ID/hash、原文行号或物理 PDF 页/条款、接受范围、current revision 和理由。完整 JSON 另保留旧来源的逐字段原候选及其 JSON path/hash，不以新值覆盖旧 provenance。
+追加 [132 行字段表](SOURCE06-contract-field-matrix-20261013-v2.csv)，本地证据 CSV 为 CRLF / 48,692 bytes，SHA256 `b840db10a53ee96ca005801f00aa1eac7ff3af7b00a3a11f74fbdf4a6966682a`；Git 存储同一132行内容为 LF / 48,559 bytes，Git blob `cd4f7bf26f628dc2e05bc2e37ef5841db0860256`、原始 blob 字节 SHA256 `1eed8db6a8ca785111ab17d9d7cd7278de99feacf0680c0a84b2b6e8f9d0d769`。两者仅行尾不同，旧 JSON 引用保留为本地证据哈希，不能把该哈希当作 Git blob 字节哈希。每行保留 code、字段、值/单位、状态、证据 ID/hash、原文行号或物理 PDF 页/条款、接受范围、current revision 和理由。完整 JSON 另保留旧来源的逐字段原候选及其 JSON path/hash，不以新值覆盖旧 provenance。
 
 | 实际债券 | ACCEPTED | 候选 | MISSING | 接受的历史字段 |
 | --- | ---: | ---: | ---: | --- |
