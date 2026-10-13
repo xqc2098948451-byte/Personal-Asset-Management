@@ -26,6 +26,7 @@ Implementation Plan publication verification: VERIFIED / INTEGRATED TO MAIN
 
 Implementation progress:
 WU-001 through WU-012 INTEGRATED / COMPLETED
+WU-015 COMPLETED / INTEGRATION APPROVED: exact implementation 30121e9, independent PASS / zero material findings, fresh full backend 1649 PASS / exit 0. See work-units/WU-015-integration-20261014.md. SOURCE-03 closes through allowed optional-unavailability and conditional-FX fail-closed behavior; live reference source/calendar admission remains empty. Scheduler and cleanup DISABLED; deployment/release Gates unclaimed.
 WU-019 INTEGRATED / COMPLETED
 WU-028 INTEGRATED / COMPLETED
 WU-029 INTEGRATED / COMPLETED
@@ -139,8 +140,8 @@ The user supplied all six fund codes/classes. No holdings, quantities, balances,
 Evidence: docs/work-units/SOURCE-network-assessment.md. Access success, historical rows and runtime installation are not source checkpoint PASS.
 
 WU-015:
-ISOLATED SOURCE ASSESSMENT / SOURCE-03 NOT_VALIDATED / NO IMPLEMENTATION COMMIT
-Official reference preflight has access/permission gaps. T2 may remain explicitly unavailable under the frozen contract; FX applicability and reliable dated/unit evidence remain unverified, never assumed rate 1 or not applicable.
+COMPLETED / ALLOWED DEGRADATION IMPLEMENTED / LIVE FEEDS NOT ADMITTED
+SOURCE-03 sufficient closure and WU-015 implementation are independently reviewed. Exact final backend passed 1649 full tests. Actual exposure inventory remains UNKNOWN; required non-CNY FX is never assumed 1. Historical source-assessment statements describe earlier stages only. Evidence: work-units/WU-015-integration-20261014.md.
 
 WU-017:
 ISOLATED SOURCE ASSESSMENT / SOURCE-05 NOT_VALIDATED / AFFECTED IMPLEMENTATION STOPPED
