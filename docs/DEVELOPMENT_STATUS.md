@@ -4,11 +4,13 @@ Governance mode: MANUAL_GIT_GOVERNANCE
 Framework integration: SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK
 Framework evidence: ARCHIVED_BOOTSTRAP_GOVERNANCE_EVIDENCE
 
-Product baseline: PRODUCT_BASELINE_V1 / FROZEN
+Product baseline: PRODUCT_BASELINE_V2 / FROZEN / PUBLISHED
 Business baseline: FROZEN
-Frontend baseline: FRONTEND_BASELINE_V1 / FROZEN
+Frontend baseline: FRONTEND_BASELINE_V2 / FROZEN / PUBLISHED
 Product boundaries: FROZEN
 Requirements traceability: FROZEN
+
+BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligns the frozen product rule; Architecture V5 and Implementation Plan V2 still require separate ACR/IPCR alignment before SOURCE-02 is reclassified. SOURCE-02 remains NOT_VALIDATED.
 Architecture baseline: ARCHITECTURE_BASELINE_V5 / FROZEN / PUBLISHED
 Implementation plan: IMPLEMENTATION_PLAN_V2 / FROZEN / PUBLISHED
 IPCR-001: ACCEPTED / INCORPORATED

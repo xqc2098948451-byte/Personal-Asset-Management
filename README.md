@@ -2,7 +2,7 @@
 
 这是个人资产状态看板、风险诊断和再平衡检查系统。
 
-- `PRODUCT_BASELINE_V1` 已冻结（前端 `FRONTEND_BASELINE_V1`），[冻结文件与 blob 清单](./docs/BASELINE_MANIFEST.md)等待 GPT 独立核验。
+- `PRODUCT_BASELINE_V2` 已冻结发布（前端 `FRONTEND_BASELINE_V2`）；EQ-003 的官方直销基金池规则见 [冻结文件与 blob 清单](./docs/BASELINE_MANIFEST.md)及 BCR-001。
 - governance = `MANUAL_GIT_GOVERNANCE`，规则见 [PROJECT_GOVERNANCE.md](./docs/PROJECT_GOVERNANCE.md)。
 - `.gpt-codex/**` 保留为 bootstrap audit evidence（`ARCHIVED_BOOTSTRAP_GOVERNANCE_EVIDENCE`）；Framework integration 暂停，不作为当前执行门禁。
 - Architecture Design 尚未开始，当前没有授权开始业务代码开发。
