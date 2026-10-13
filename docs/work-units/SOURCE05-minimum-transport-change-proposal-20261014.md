@@ -16,7 +16,7 @@ ACR-006 明确：“此 ACR 不把现有手工 assessment-only POST 提升为 pr
 
 `/cbiw/GetBase/queryBondByCode` 的 generic POST、整市场/批量历史、其他机构、账号/金融 Cookie/Token 均不在本提案。SOURCE-06 可独立使用已审查公开 GET 原件，不新增该 POST 依赖。
 
-保持原 DNS 公网检查与连接绑定、SSRF、默认 TLS 校验、无 redirect、无 auth、无 Cookie 持久化、禁用 ambient proxy 的安全合同；一次机会最多一次网络尝试，资源上限2 MiB，5秒 host 最小间隔，连接/读取超时沿用 PublicHTTP 已审查值。429/timeout/TLS/DNS/403 等失败保存结构化结果并降级，不重试风暴。UDR-006 08:00–19:00每小时最多一次、每日最多12次只是未来 scheduler 上限，本提案不启动 scheduler。
+保持原 DNS 全公网预检、SSRF、默认 TLS 校验、无 redirect、无 auth、无 Cookie 持久化、禁用 ambient proxy 的安全合同；一次机会最多一次网络尝试，资源上限2 MiB，5秒 host 最小间隔，连接/读取超时沿用 PublicHTTP 已审查值。现有实现预检后由 HTTPX transport 再解析，不能冒称已实现 DNS 地址与连接绑定；未来 production transport 精确安全审查必须核实实际连接仍满足公网目标约束及 DNS 变化边界。429/timeout/TLS/DNS/403 等失败保存结构化结果并降级，不重试风暴。UDR-006 08:00–19:00每小时最多一次、每日最多12次只是未来 scheduler 上限，本提案不启动 scheduler。
 
 ## 拟议生产 evidence 合同
 
