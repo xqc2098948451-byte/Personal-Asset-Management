@@ -9,7 +9,7 @@ Business baseline: FROZEN
 Frontend baseline: FRONTEND_BASELINE_V1 / FROZEN
 Product boundaries: FROZEN
 Requirements traceability: FROZEN
-Architecture baseline: ARCHITECTURE_BASELINE_V3 / FROZEN / PUBLISHED
+Architecture baseline: ARCHITECTURE_BASELINE_V4 / FROZEN / PUBLISHED
 Implementation plan: IMPLEMENTATION_PLAN_V2 / FROZEN / PUBLISHED
 IPCR-001: ACCEPTED / INCORPORATED
 Implementation Plan publication verification: VERIFIED / INTEGRATED TO MAIN
@@ -175,3 +175,6 @@ Do not interpret standing execution authorization as Gate8 USER_ACCEPTANCE_PASS 
 
 ACR-002 assessment-only POST contract:
 Reviewed fixed work: d223365d77c73044fdea0db126ace6dee62d056b; independent review PASS; V3 manifest publishes 25 bodies (3 changed/new, 22 inherited unchanged). User authorization covers minimal transport implementation and independent review/integration, then isolated six-bond assessment. No real POST or transport implementation is claimed by this docs publication. ChinaBond SOURCE-05 substitution requires separate ACR; source checkpoints remain NOT_VALIDATED, production cleanup DISABLED, release/Gate8/Gate9 unclaimed. Historical GET-only stop above describes the preceding phase. Contract: docs/architecture/changes/ACR-002-chinabond-assessment-post.md.
+
+ACR-003 ChinaBond assessment response evidence amendment:
+Reviewed fixed work: d63e5eb29bf251a189bc4b9801e8338fa04a3f01; independent review PASS / 0 findings. V4 manifest publishes 26 architecture bodies (2 changed, 1 new, 23 inherited unchanged). The two ACR-002 POST endpoints and security/request limits persist, while raw response and prefix retention are replaced by hash-only metadata plus closed-type six-bond assessment projection. Three earlier code-review FAIL reports remain historical evidence; the new transport candidate still requires its own exact-SHA independent review and integration before any real POST. SOURCE-01/02/03/05/06 remain NOT_VALIDATED; production cleanup DISABLED; release/Gate8/Gate9 unclaimed. Contract: docs/architecture/changes/ACR-003-chinabond-assessment-safe-projection.md.
