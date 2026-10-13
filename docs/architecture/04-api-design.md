@@ -17,7 +17,7 @@ Requirement IDs: SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、RISK-001、RI
 
 所有返回 overall Investment Risk 的资源共用 [RC-02 聚合契约](06-risk-calculation-engine.md#rc-02)：可靠 RED 优先；否则适用关键规则未知为 NOT_EVALUATED；否则有 YELLOW 为 YELLOW；否则 GREEN。NOT_EVALUATED 不是严重度，不能覆盖可靠 RED。响应同时分别包含 data_status、evaluation_coverage、unknown_rules、known_findings；worst_known_risk 是补充信息，不替代总体状态，不能只返回它而隐藏未知关键规则。总体 RED 也须保留部分覆盖及具体未知原因。
 
-写请求包含 base_revision/data_generation、Idempotency-Key，策略或高影响操作包含 preview_id/content_hash/challenge。分页使用稳定 id/date 排序；列表响应不能隐含全市场 coverage 已完成。
+写请求包含 base_revision/data_generation、Idempotency-Key，策略或高影响操作包含 preview_id/content_hash/challenge。分页使用稳定 id/date 排序；列表响应不能隐含官方直销当前可申购份额池的 coverage 已完成。
 
 错误 envelope 为 code/message/field_errors/request_id，无账户余额/秘密日志。400 输入非法，403 未登录或权限/CSRF失败（使用可区分机器 code，客户端不无限登录跳转），404 不存在，409 revision/version/内容冲突，429 限速，503 系统暂不可用。个别数据缺失通常返回 200 + MISSING/NOT_EVALUATED，不把正常降级变成全页崩溃。
 

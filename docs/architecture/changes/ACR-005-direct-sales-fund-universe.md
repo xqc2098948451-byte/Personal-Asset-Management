@@ -12,4 +12,4 @@ Universe manifest/成员记录逐份额直销渠道、当前申购状态、来�
 
 ## 冻结边界
 
-V6 仅对齐 AS-04、DM-02、DB-03、API-02、MD-02/05、FE-03、TEST Gate3 与 ADR-009 的基金池文字，其他来源/安全/保留合同继承 V5。后续 Implementation Plan 单独 IPCR 对齐 WU-014/SOURCE-02 等既有责任；WU 编号、DAG、产品能力不变。两阶段 Work/Publication 提交并独立审查；本 ACR 不构成 SOURCE-02 或任何 release/deployment Gate PASS，生产清理仍 disabled。
+V6 仅对齐 AS-04、DM-02、DB-02、API-01/02、MD-02/05、FE-03、JOB-02、TEST Gate3 与 ADR-009 的基金池文字，其他来源/安全/保留合同继承 V5。历史 [ACR-001](ACR-001-market-data-rolling-retention.md) WU-014 行的“全市场 coverage”保留为原版本记录；在 V6 当前合同下只指本 BCR 批准的官方直销份额池完整性，不扩展回第三方代销。后续 Implementation Plan 单独 IPCR 对齐 WU-014/SOURCE-02 等既有责任；WU 编号、DAG、产品能力不变。两阶段 Work/Publication 提交并独立审查；本 ACR 不构成 SOURCE-02 或任何 release/deployment Gate PASS，生产清理仍 disabled。

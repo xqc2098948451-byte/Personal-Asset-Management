@@ -8,7 +8,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 本工作副本固定 [ACR-001](changes/ACR-001-market-data-rolling-retention.md) 已通过最终独立评审的 ARCHITECTURE_BASELINE_V2 冻结正文，等待单独 publication；未变更的 V1 正文按原 Git blob 继承到 V2。文中原冻结阶段/未实施记录仅代表当时阶段，本次无应用实现或部署授权。
 
-Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
+Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2`，产品发布 commit `0194b36d91b24b0e70b9e1a3d9638b469b930df4`。
 
 <a id="job-01"></a>
 ## JOB-01 单实例调度与持久化
@@ -32,7 +32,7 @@ Requirement IDs: EQ-003、EQ-009、GOLD-004、BOND-003、OPS-004、OPS-005、OPS
 | --- | --- | --- |
 | market-reference-refresh | 各源收盘后；scope/version | index/T2 observations，失败不阻塞无关T1 |
 | fund-nav-refresh | 已确认披露窗口后日更；QDII按各基金cycle | typed NAV + evidence，旧NAV重抓不变date |
-| fund-universe-refresh | 日增量/周full reconcile | S&P/Nasdaq full-universe manifest；未完整不标complete |
+| fund-universe-refresh | 日增量/周full reconcile | S&P/Nasdaq 官方直销当前可申购份额池 manifest；未完整不标complete |
 | purchase-constraint-refresh | 营业日/公告变化 | QDII status/limits，仅execution |
 | bond-quote-refresh | 交易期约每60分钟+收盘；休市跳过 | 农行双边/date/口径，失败保留old+状态 |
 | bond-contract-refresh | 初始、周检查、付息公告变化 | 合同revision/schedule，不覆盖历史 |
