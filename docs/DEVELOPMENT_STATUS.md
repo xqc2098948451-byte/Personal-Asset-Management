@@ -1,4 +1,4 @@
-Status: IMPLEMENTATION_PLAN_V2_FROZEN
+Status: IMPLEMENTATION_PLAN_V3_FROZEN
 
 Governance mode: MANUAL_GIT_GOVERNANCE
 Framework integration: SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK
@@ -12,7 +12,9 @@ Requirements traceability: FROZEN
 
 BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligns the frozen product rule; Architecture V5 and Implementation Plan V2 still require separate ACR/IPCR alignment before SOURCE-02 is reclassified. SOURCE-02 remains NOT_VALIDATED.
 Architecture baseline: ARCHITECTURE_BASELINE_V6 / FROZEN / PUBLISHED
-Implementation plan: IMPLEMENTATION_PLAN_V2 / FROZEN / PUBLISHED
+Implementation plan: IMPLEMENTATION_PLAN_V3 / FROZEN / PUBLISHED
+
+IPCR-002 direct-sales EQ-003 plan alignment: final independently reviewed Work Commit `fb2bde460adcc0e7b663e0bd901b4bc284e5d2b2` / PASS after the first candidate's mainland-personal-eligibility finding was repaired. Plan V3 publication enables SOURCE-02 evidence reclassification under the approved rule; it does not mark SOURCE-02 PASS. Product V2 / Architecture V6 remain published; production cleanup DISABLED and Gates unclaimed.
 
 ACR-005 direct-sales EQ-003 architecture alignment: final independently reviewed Work Commit `6c67266c40bfcef5bd37c083b63ddd1407b39461` / PASS, after first candidate findings were repaired. Architecture V6 publication aligns Product/Frontend V2; Implementation Plan V2 still requires separate IPCR before SOURCE-02 reclassification. No SOURCE or Gate promotion; production cleanup DISABLED.
 IPCR-001: ACCEPTED / INCORPORATED
