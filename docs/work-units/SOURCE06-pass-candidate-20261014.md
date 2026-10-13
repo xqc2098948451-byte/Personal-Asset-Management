@@ -12,7 +12,7 @@ Status: `PASS_CANDIDATE / PENDING FRESH EXACT-SHA INDEPENDENT REVIEW`。当前 S
 
 | 准则 | 候选证据与实际检查 | 未解决与降级 / 是否阻断候选范围 |
 | --- | --- | --- |
-| S06-R01 通用代码路径与五类别筛选 | 外部 executable source-contract assessment 的逻辑不含六券业务白名单；代码集合为 quote candidate codes 与 protected codes 的并集。按已批准 document registry 绑定同代码原件，否则自动入队并明确 MISSING；真实新增地方债/进出债使用相同 parser/dispatcher。信用债 fixture 安全 EXCLUDED，未知发行人不靠代码前缀分类。 | 当前验证输入来自用户 bootstrap 与公开代表券，绝不冒称真实 SOURCE-05 accepted snapshot。生产接收器/持久队列由 WU-018 实施。新代码缺批准原件时继续 MISSING/queued；不发动任意 URL 或全市场搜索。SOURCE-05 非新增技术 DAG 前置。 |
+| S06-R01 通用代码路径与五类别筛选 | 外部 executable source-contract assessment 的逻辑不含六券业务白名单；代码集合为 quote candidate codes 与 protected codes 的并集。按已批准 document registry 绑定同代码原件，否则自动入队并明确 MISSING；真实新增地方债/进出债使用相同 parser/dispatcher。显式已分类信用债 fixture 安全 EXCLUDED；未知发行人不靠代码前缀或名称猜测分类，有同码原件仍 MISSING/queued 并保留 revision。 | 当前验证输入来自用户 bootstrap 与公开代表券，绝不冒称真实 SOURCE-05 accepted snapshot。生产接收器/持久队列由 WU-018 实施。新代码缺批准原件时继续 MISSING/queued；不发动任意 URL 或全市场搜索。SOURCE-05 非新增技术 DAG 前置。 |
 | S06-R02 精确身份与字段 provenance | 七份真实原件逐一 code/name/issuer/date/label/hash 绑定；七个跨代码反例均拒绝。国家开发银行原文保留自身旧名括注；类别由确切发行人别名而非数字代码推定。 | 230407 目前缺批准同券原件，保持 identity MISSING，不由旧 coupon 投影组成合同；只阻断该券的合同指标，不丢弃其用户输入/quote。 |
 | S06-R03 revision/effectivity | 不可覆盖的 dated fact revisions；按 requested as-of 排除未来公告，保留早版本和全部 provenance，同日不同事实/跨发行人冲突保留并阻止选择。真实发行/续发行字段分别保存，不能把续发行日/价变为首发日/价。 | selected disclosure revision 与 current legal contract revision 明确分离；后者在此全部 UNKNOWN/null，受影响指标 NE。不宣称已验证完整当前法律修订链；UNKNOWN 不被激活。历史引用由 C 类 revision 保存。 |
 | S06-R04 五类别真实支持 | 五类均有同一实际 parser 路径：269953/260016 国债，2605682 地方债，250220 国开，250420/2604103 农发，2603001 进出。新增两券不创建持仓。 | 不是五类全部现金流可算的宣称；类别路由与字段路径为必需，所有券22字段齐全为非必需。 |
@@ -36,8 +36,12 @@ Status: `PASS_CANDIDATE / PENDING FRESH EXACT-SHA INDEPENDENT REVIEW`。当前 S
 | 2605682 | 26山东债67，2026-06-23 CFETS listing / LOCAL_GOVERNMENT | UNKNOWN / 0 |
 | 2603001 | 26进出绿色债01，2026-06-22 CFETS listing / EXIMBANK | UNKNOWN / 0 |
 
-执行 evidence root：`D:/Asset Manage/continuation-evidence/source06-closure-20261014/`。`generic_checkpoint.py` SHA256 `49d710abba0af4e45368a612381848e382d84f15fa806cb25222980ba4d72763`；一次实际离线运行 exit0，7个真实同券原件、5类别和12组正反验证（含7个跨代码拒绝）。结果 `generic-checkpoint-v1.json` SHA256 `bbd2502d51d36f4f1bd86dbd403d27b385eb9dc4049559b62725a803a7cfa757`；repository JSON为该报告副本，Git行尾须按内容核对，不把working-copy字节哈希冒称Git字节哈希。
+执行 evidence root：`D:/Asset Manage/continuation-evidence/source06-closure-20261014/`。`generic_checkpoint.py` SHA256 `49d710abba0af4e45368a612381848e382d84f15fa806cb25222980ba4d72763`；一次实际离线运行 exit0，7个真实同券原件、5类别和14组正反验证（含7个跨代码拒绝）。结果 `generic-checkpoint-v1.json` SHA256 `bbd2502d51d36f4f1bd86dbd403d27b385eb9dc4049559b62725a803a7cfa757`；repository JSON为该报告副本，Git行尾须按内容核对，不把working-copy字节哈希冒称Git字节哈希。
 
 `source06-validation-protection.json` SHA256 `d0a97fab3038b7bf3c9fb1d7ec0cf089e6bb7e8655fcfb9190ee0687103c35cd`：7个body pins未释放、application DB changes=0、scheduler/cleanup DISABLED。既有六券132行CSV与14/37/81历史计数保留不改。此前 source/PASS/Gate 全部历史判断保留，不重写。
 
 后续仅在本精确候选新独立审查零 material findings 后晋升 SOURCE-06，并立即执行 WU-018：冻结五类别通用 quote/protected-code 接口，C类 immutable revision、字段来源/冲突/effectivity选择、精确NE与 WU-012保护接口；targeted/independent/full实际PASS后再集成。不得让静态合同误套2交易日报价阈值。
+
+## 21c2bf3 审查修正
+
+原候选未知类别与范围外合并，Reviewer 实测同码原件未知主体被错误 EXCLUDED。v2 区分 UNRESOLVED 与显式已分类范围外，未知主体保留事实并 MISSING/queued。原候选、原外部脚本/报告与 FAIL 证据全部保留；本补充未变更 required 原件或七个 durable validation pins。新候选仍须新精确 SHA 审查，未自行晋升。

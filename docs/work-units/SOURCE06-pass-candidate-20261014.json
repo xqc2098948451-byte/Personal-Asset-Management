@@ -19,6 +19,8 @@
     "same_date_field_conflict_retained",
     "cross_issuer_identity_conflict_rejected",
     "out_of_scope_credit_excluded",
+    "unknown_issuer_with_approved_document_queued_missing",
+    "issuer_name_does_not_invent_out_of_scope_classification",
     "unseen_code_auto_enqueued_missing_without_code_change",
     "disappeared_quote_protected_code_still_enriched"
   ],
