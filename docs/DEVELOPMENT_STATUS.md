@@ -9,7 +9,7 @@ Business baseline: FROZEN
 Frontend baseline: FRONTEND_BASELINE_V1 / FROZEN
 Product boundaries: FROZEN
 Requirements traceability: FROZEN
-Architecture baseline: ARCHITECTURE_BASELINE_V4 / FROZEN / PUBLISHED
+Architecture baseline: ARCHITECTURE_BASELINE_V5 / FROZEN / PUBLISHED
 Implementation plan: IMPLEMENTATION_PLAN_V2 / FROZEN / PUBLISHED
 IPCR-001: ACCEPTED / INCORPORATED
 Implementation Plan publication verification: VERIFIED / INTEGRATED TO MAIN
@@ -184,3 +184,6 @@ Final code SHA 05f546d61d6af379fdf7c510c8455fe236120623 passed independent exact
 
 WU-013 South historical XLS offline supplement:
 The earlier exact-target official response was parsed read-only with a hash-verified isolated xlrd wheel, without any new business-source request or project dependency change. Its BIFF8 sheet has 908 dated rows, latest 2026-10-09, and source-labelled unit/cumulative NAV strings. A preserved v2 matrix now has an append-only v3 derivative: 35 CORROBORATED dated fields, 34 PARTIAL and 3 UNKNOWN across six funds; all accepted observations remain false. The workbook has no independent fund-code cell and the historical file represents one collection event, not multiple validated disclosure cycles. SOURCE-01 and WU-013 remain NOT_VALIDATED/incomplete; details: docs/work-units/SOURCE01-south-xls-offline-20261013.md.
+
+ACR-004 ChinaBond corrected selector/time projection publication:
+Reviewed fixed work e08e93bb2804865279de9ca7938a3fa90176e982 passed a new independent exact-SHA review with zero findings. V5 manifest publishes 27 architecture bodies (2 changed, 1 new, 24 V4 inherited). The sixth assessment selector is 2604103, replacing erroneous 2604106 only for future phases; historical POST negatives and the old 228-row matrix remain immutable. The existing curTimeStr path may now yield only strictly validated time/date formats, with unzoned forms expressly barred from lag calculations. This docs publication does not claim code implementation, new POST data, source admission, production adapter or permission. New assessment code needs its own exact-SHA review and main integration before a real bounded phase. SOURCE-01/02/03/05/06 remain NOT_VALIDATED; cleanup disabled and release/deployment/Gate8/Gate9 unclaimed. Contract: docs/architecture/changes/ACR-004-chinabond-corrected-selector-time.md.
