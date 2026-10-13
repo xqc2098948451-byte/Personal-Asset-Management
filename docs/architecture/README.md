@@ -1,5 +1,7 @@
 # 架构索引
 
+V5 work candidate：[ACR-004 六券选择器纠正与报价时间安全投影](changes/ACR-004-chinabond-corrected-selector-time.md)仅替换评估中的 `2604106` 为 `2604103`，并严格投影既有 `curTimeStr`。旧 V4 冻结状态与历史证据保持有效；本候选须精确 SHA 独立复核、单独 publication 与 main 集成后生效。V5 预计 27 正文：本 README、MD-03 变更，ACR-004 新增，其余 24 个 V4 blob 继承。以下 V4 candidate 措辞是其 work 时点记录；V4 发布状态以现有 manifest 为准。
+
 当前固定正文候选：`ARCHITECTURE_BASELINE_V4`，见 [ACR-003 安全投影](changes/ACR-003-chinabond-assessment-safe-projection.md)。仅替换 [ACR-002 assessment POST](changes/ACR-002-chinabond-assessment-post.md) 的隔离响应原文留存条款为hash-only和闭合类型六券投影；需精确SHA独立review、单独manifest publication及main集成后生效，不批准SOURCE-05替换或production adapter。V4共26正文：本README、05-market-data变更，新ACR-003新增，其余23个V3 blob不变继承。Product/Frontend V1、Implementation Plan V2与原73条主映射均不变；cleanup DISABLED，各SOURCE/release/Gate8/Gate9不升级。
 
 以下为V2冻结过程的保留记录；其当时阶段/权限/Next action不覆盖当前用户持续授权和DEVELOPMENT_STATUS。V2及其manifest由原immutable Git提交保留。
