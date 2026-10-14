@@ -18,7 +18,7 @@
 
 本轮六行分类变化：
 
-- 大成 `000834 A / 008971 C`，CNY，转为 eligible。新保全完整 2025-10 招募书明确个人可经管理人官网/移动平台认购申购，目标为大成纳指100 ETF、benchmark 纳指100指数；2026-06-02 精确 A/C 公告规定 6 月 4 日起直销 APP/官网/微信/柜台每基金账户每份额申购与定投合计每日 ≤100 CNY，10 月 14 日主页仍逐 A/C 列示 100 元。正限额属于 eligible。完整 legal 实际为 2025-10，不能声称已保全 2026 最新完整版本；概要、当前公告/主页联合使用的限制保留在逐行事实中。目标 ETF 完整法定名称已明，numeric code UNKNOWN 不虚构。
+- 大成 `000834 A / 008971 C`，CNY，转为 eligible。新保全完整 2025-10 招募书明确个人可经管理人官网/移动平台认购申购，目标为大成纳指100 ETF、benchmark 纳指100指数；2026-06-03 精确 A/C 公告规定 6 月 4 日起直销 APP/官网/微信/柜台每基金账户每份额申购与定投合计每日 ≤100 CNY，10 月 14 日主页仍逐 A/C 列示 100 元。正限额属于 eligible。完整 legal 实际为 2025-10，不能声称已保全 2026 最新完整版本；概要、当前公告/主页联合使用的限制保留在逐行事实中。目标 ETF 完整法定名称已明，numeric code UNKNOWN 不虚构。
 - 广发 `000055 A / 006480 C`，USD 现汇，转为 temporary exclusion。精确 BaseInfo 的暂停、购买/网上购买/定投开关均关闭，与完整法律“网上直销仅限个人”、美元 A/C 最低 1 USD 的 otherwise 资格链联合。原暂停生效日 UNKNOWN，不套用 10 月 15 日人民币公告；全暂停不冒充原文明确的数值限额 0。
 - 华安 `040047 USD现钞 / 040048 USD现汇`，为当期个人直销资格排除。当前法律明确直销不办理个人外币申购及美元现钞申购，不能归入 otherwise 个人可买的临时暂停。`PERMANENT_EXCLUSION` 仅表示当前受审 universe 的资格排除，不是未来永不可变的法律断言；限制生效日 UNKNOWN，保留修订能力。
 
@@ -45,3 +45,5 @@
 整合前已复算分类、82 唯一码、v8 全旧列逐值一致，并重核 116 个引用 artifact。原作者分别重核 30 个行证据原件和 84 个覆盖引用条目；重叠不相加冒充 unique 数。关键 PDF 完整物理页及脚注完成视觉核对，PNG/提取文本是派生物。fresh exact candidate 独立审查必须零实质后才普通集成，审查范围只限此局部包，不代表 SOURCE-02 PASS。
 
 无 backend/frontend/.gpt-codex 或冻结正文变化。backend tree `b98b44f2904151f0aee7996c995145a5fd7147e9` 保持历史 1740 PASS 的受测树，本轮没有新全量回归。WU-014/WU-016 未实施，WU-020 前置未齐；scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/Gate9 UNCLAIMED。WU-031..038 继续 HOLD final Figma 与 V2 range/tolerance、cash denominator 语义对齐。
+
+独立复核更正：初候选华安两代码现钞/现汇正文反转已按原件与原本正确的 JSON 更正；大成公告实际送出/签署日期为 2026-06-03，URL 的 20260602 目录不是公告日期。原作者 snapshot 原样保留，机器包 curation_corrections 与逐行事实覆盖旧标签；6 月 4 日生效、100 CNY 限额及分类不变。

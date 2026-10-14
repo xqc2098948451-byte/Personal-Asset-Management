@@ -368,17 +368,25 @@
       "role": "IMPLEMENTER_NOT_REVIEWER",
       "limit_comparator": "<=",
       "locators": {
-        "exact_identity_currency": "2025-06-30 A/C summaries physicalp1; 2026-06-02 notice physicalp2 exactA000834 C008971+RMB",
+        "exact_identity_currency": "2025-06-30 A/C summaries physicalp1; 2026-06-03 notice physicalp2 exactA000834 C008971+RMB",
         "personal_manager_direct": "2025-10 complete prospectus physicalp7 personal/investor definition and targetETF; p47 minimumRMB1; p151 specifically personal investors may subscribe via manager website/mobile",
         "benchmark": "2025-10 legal physicalp20 subsection(五) 纳斯达克100指数",
-        "current_status": "2026-06-02 notice pp2-3 direct channels and100RMB effective6/4 + 2026-10-14 retained manager homepage A/C each100 and dailyDCA; no current product-detail template used as grant"
+        "current_status": "2026-06-03 notice pp2-3 direct channels and100RMB effective6/4 + 2026-10-14 retained manager homepage A/C each100 and dailyDCA; no current product-detail template used as grant"
       },
-      "wave3_reason": "New complete retained2025-10 legal closes formerly missing personal manager-direct/legal target/benchmark grant; exactA/C summaries and2026-06-02 notice identify codes/currency. Current2026-10-14 homepage corroborates positive100RMB A/C limit. Small positive limit remains ELIGIBLE.",
+      "wave3_reason": "New complete retained2025-10 legal closes formerly missing personal manager-direct/legal target/benchmark grant; exactA/C summaries and2026-06-03 notice identify codes/currency. Current2026-10-14 homepage corroborates positive100RMB A/C limit. Small positive limit remains ELIGIBLE.",
       "legal_version_limitation": "Retained complete legal version is2025-10, not claimed2026latest; no later qualifying legal version was discovered in bounded official research. 2025-06 summaries and2026current notice/homepage used jointly; no 2024 oversized retry.",
       "otherwise_direct_minimum": {
         "amount": "1",
         "currency": "CNY",
         "source": "2025-10 legal physicalp47"
+      },
+      "source_notice_date": "2026-06-03",
+      "source_notice_date_evidence": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.pdf",
+        "sha256": "1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb",
+        "size": 103927,
+        "role": "REHASHED_REFERENCE; raw/derived role retained at exact original locator",
+        "locator": "physical p1 announcement date; physical p3 signature"
       }
     },
     "003718": {
@@ -805,17 +813,25 @@
       "role": "IMPLEMENTER_NOT_REVIEWER",
       "limit_comparator": "<=",
       "locators": {
-        "exact_identity_currency": "2025-06-30 A/C summaries physicalp1; 2026-06-02 notice physicalp2 exactA000834 C008971+RMB",
+        "exact_identity_currency": "2025-06-30 A/C summaries physicalp1; 2026-06-03 notice physicalp2 exactA000834 C008971+RMB",
         "personal_manager_direct": "2025-10 complete prospectus physicalp7 personal/investor definition and targetETF; p47 minimumRMB1; p151 specifically personal investors may subscribe via manager website/mobile",
         "benchmark": "2025-10 legal physicalp20 subsection(五) 纳斯达克100指数",
-        "current_status": "2026-06-02 notice pp2-3 direct channels and100RMB effective6/4 + 2026-10-14 retained manager homepage A/C each100 and dailyDCA; no current product-detail template used as grant"
+        "current_status": "2026-06-03 notice pp2-3 direct channels and100RMB effective6/4 + 2026-10-14 retained manager homepage A/C each100 and dailyDCA; no current product-detail template used as grant"
       },
-      "wave3_reason": "New complete retained2025-10 legal closes formerly missing personal manager-direct/legal target/benchmark grant; exactA/C summaries and2026-06-02 notice identify codes/currency. Current2026-10-14 homepage corroborates positive100RMB A/C limit. Small positive limit remains ELIGIBLE.",
+      "wave3_reason": "New complete retained2025-10 legal closes formerly missing personal manager-direct/legal target/benchmark grant; exactA/C summaries and2026-06-03 notice identify codes/currency. Current2026-10-14 homepage corroborates positive100RMB A/C limit. Small positive limit remains ELIGIBLE.",
       "legal_version_limitation": "Retained complete legal version is2025-10, not claimed2026latest; no later qualifying legal version was discovered in bounded official research. 2025-06 summaries and2026current notice/homepage used jointly; no 2024 oversized retry.",
       "otherwise_direct_minimum": {
         "amount": "1",
         "currency": "CNY",
         "source": "2025-10 legal physicalp47"
+      },
+      "source_notice_date": "2026-06-03",
+      "source_notice_date_evidence": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.pdf",
+        "sha256": "1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb",
+        "size": 103927,
+        "role": "REHASHED_REFERENCE; raw/derived role retained at exact original locator",
+        "locator": "physical p1 announcement date; physical p3 signature"
       }
     },
     "012860": {
@@ -4619,5 +4635,26 @@
     "deployment": "NOT_PASSED",
     "Gate8": "UNCLAIMED",
     "Gate9": "UNCLAIMED"
-  }
+  },
+  "curation_corrections": [
+    {
+      "affected_codes": [
+        "000834",
+        "008971"
+      ],
+      "field": "announcement publication/signature date",
+      "old_implementer_label": "2026-06-02",
+      "correct": "2026-06-03",
+      "effective_date_unchanged": "2026-06-04",
+      "evidence": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.pdf",
+        "sha256": "1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb",
+        "size": 103927,
+        "role": "REHASHED_REFERENCE; raw/derived role retained at exact original locator",
+        "locator": "physical p1 announcement date and p3 signature"
+      },
+      "reason": "URL directory 20260602 is not the announcement date; exact signed raw is authoritative.",
+      "immutable_author_snapshot": "Preserved with original hash; this combined-package overlay is current authority."
+    }
+  ]
 }
