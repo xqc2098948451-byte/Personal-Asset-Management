@@ -2,7 +2,7 @@
 
 项目：Personal-Asset-Management
 
-Baseline: `PRODUCT_BASELINE_V2`
+Baseline: `PRODUCT_BASELINE_V3`
 
 Status: `FROZEN`
 
