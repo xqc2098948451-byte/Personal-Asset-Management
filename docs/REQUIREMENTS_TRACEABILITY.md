@@ -2,11 +2,11 @@
 
 项目：Personal-Asset-Management
 
-Baseline: `PRODUCT_BASELINE_V2`
+Baseline: `PRODUCT_BASELINE_V3`
 
 Status: `FROZEN`
 
-本表为冻结需求建立稳定 ID；来源为本版本冻结的业务、前端、产品边界和治理文档。前端来源版本为 `FRONTEND_BASELINE_V2`，纳入 `PRODUCT_BASELINE_V2`。来源的章节编号与字段定义共同约束需求，表中摘要不替代来源正文。未变更行的 V1 来源标记保留其最初冻结版本；EQ-003 由 BCR-001 升至 V2。
+本表为冻结需求建立稳定 ID；来源为本版本冻结的业务、前端、产品边界和治理文档。前端来源版本为 `FRONTEND_BASELINE_V3`，纳入 `PRODUCT_BASELINE_V3`。来源的章节编号与字段定义共同约束需求，表中摘要不替代来源正文。未变更行的 V1 来源标记保留其最初冻结版本；EQ-003 由 BCR-001 升至 V2、BCR-002 升至 V3。
 
 Architecture Mapping 和 Implementation Mapping 全部为 `TBD`，表示架构与实现尚未开始，不包含技术方案。后续经授权建立映射时仍须遵守 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)，普通开发不得修改本冻结正文；允许在独立的架构 / 实现文档中引用这些稳定 ID。
 
@@ -56,7 +56,7 @@ ID 在冻结版本内固定，不重新编号，不复用已删除或已废止�
 | --- | --- | --- | --- | --- | --- | --- |
 | EQ-001 | 股票页面包含总览、持仓基金、定投状态、基金池、执行约束、风险分析；主要使用场外指数基金定投。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.1 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-002 | 权益战略桶默认 S&P 500 35%–45%、Nasdaq 100 45%–50%、中国低波红利 10%–20%，口径为权益资产；全部可配置、版本化，不硬编码。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
-| EQ-003 | S&P 500 与 Nasdaq 100 各自覆盖指数数据、中国大陆个人投资者可通过基金管理人官方直销渠道当前申购的场外基金份额池、当前持仓、当前定投计划、QDII 限额 / 申购状态；直销资格逐份额取当前官方证据，限额仍可申购不排除，完全暂停新增申购暂时排除。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BCR-001](changes/BCR-001-direct-sales-fund-universe.md) | PRODUCT_BASELINE_V2 | FROZEN | TBD | TBD |
+| EQ-003 | S&P 500 / Nasdaq 100 官方直销场外池完整性以最新适用官方发布快照为范围，记录来源/版本日期/评估截止/发现方法/manifest版本；资格与证据依据分开，当前可申购区分 OFFICIAL_CURRENT_POSITIVE / NO_CURRENT_RESTRICTION_PUBLISHED，后者须精确资格及历史个人管理人直销官方证明、成功当前检查且无后来限制/冲突；失败未决。持仓/定投独立，正限额不排除，全面暂停临时排除。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) | PRODUCT_BASELINE_V3 | FROZEN | TBD | TBD |
 | EQ-004 | 中国低波红利只跟踪实际投资基金的当前持仓、当前定投和官方基金净值，不建立全市场池。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-005 | 股票展示 current market value、total cost、unrealized P/L、unrealized return、bucket weight、target range、distance from target、DCA plan、QDII execution status、purchase suspension、Pending Allocation、execution constraint impact、data date。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-006 | 月度人工确认基金代码、份额、当前总成本、在途金额或份额（若存在）、确认日期。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.3；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |

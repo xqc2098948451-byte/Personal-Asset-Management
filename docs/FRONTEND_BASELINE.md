@@ -1,9 +1,9 @@
 # 前端基线
 
 项目：Personal-Asset-Management
-Baseline: `FRONTEND_BASELINE_V2`
+Baseline: `FRONTEND_BASELINE_V3`
 Status: `FROZEN`
-Product Baseline: `PRODUCT_BASELINE_V2`
+Product Baseline: `PRODUCT_BASELINE_V3`
 
 本文件冻结已经确认的页面范围、展示字段和交互规则，补充 [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) 的既有业务含义。它不选择前端框架、不设计组件或技术架构、不创建前端代码。改变冻结规则必须遵循 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)。
 
@@ -53,6 +53,8 @@ Sections：总览、持仓基金、定投状态、基金池、执行约束、风
 以上全部可配置、版本化，不硬编码。股票主要通过场外指数基金与定投投资。
 
 S&P 500、Nasdaq 100 分别展示指数数据、中国大陆个人投资者可通过基金管理人官方直销渠道当前申购的场外基金份额池、当前持仓、当前定投计划以及 QDII 限额 / 申购状态。基金池逐份额展示直销资格、申购限额、暂停状态及数据日期；限额仍允许申购时不得自动排除，完全暂停新增申购时标明临时排除。中国低波红利只跟踪当前投资基金，不建立全市场基金池。
+
+按 [BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) 披露本 manifest 官方快照版本/发布日和评估截止，完整性只针对该快照。可申购必须区分 evidence_basis：OFFICIAL_CURRENT_POSITIVE 显示“可申购 · 官网当前已确认”；NO_CURRENT_RESTRICTION_PUBLISHED 显示“可申购 · 官网未见限购/暂停公告”，并可查看最后官方正面证据日期与当前检查截止。后一类不表示当前正面确认；检查失败/证据缺失/冲突显示未决。API/evidence保留同一区分，客户 UI 不显示内部 SOURCE ID。范围目标、容忍带、投资现金/应急现金分开、待分配仍为现金、Investment Risk/Data Status/Goal Path 分开、策略预览后新不可变版本，以及 formal Figma 前 WU-031..038 HOLD 均继承。
 
 展示 current market value、total cost、unrealized P/L、unrealized return、bucket weight、target range、distance from target、DCA plan、QDII execution status、purchase suspension、Pending Allocation、execution constraint impact、data date。
 
