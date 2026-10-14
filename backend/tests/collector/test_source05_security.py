@@ -184,6 +184,12 @@ def test_duplicate_known_field_is_not_hidden_by_json_last_wins():
     assert not check(body=body).accepted
 
 
+@pytest.mark.parametrize("body", [b'{"x":1e999999999999999999999999}', b'{"x":1e-999999999999999999999999}'], ids=["decimal-exponent-overflow", "decimal-exponent-underflow"])
+def test_decimal_parser_exceptions_become_closed_rejections(body):
+    result = check(body=body)
+    assert not result.accepted and result.reason == "JSON_REJECTED"
+
+
 def test_observed_upper_length_is_enforced_without_inventing_minimum():
     value = synthetic()
     value["cashBondList"][0]["bondFeatureEn"] = ""

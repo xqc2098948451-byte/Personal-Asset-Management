@@ -5,7 +5,7 @@ public/account/authentication role. This module returns no upstream data.
 """
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 import hashlib
 import json
 from pathlib import Path
@@ -109,7 +109,7 @@ def _parse_json(body):
         if type(value) is not dict:
             raise ValueError()
         return value
-    except (ValueError, UnicodeError, RecursionError, OverflowError):
+    except (ValueError, UnicodeError, RecursionError, OverflowError, DecimalException):
         raise _Reject("JSON_REJECTED") from None
 
 
