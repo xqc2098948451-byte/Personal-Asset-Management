@@ -1,0 +1,396 @@
+{
+  "kind": "INDEPENDENT_PRIVATE_RAW_CONTEXTUAL_ANALYSIS_REDACTED_ONLY",
+  "reviewed_at_utc": "2026-10-14T10:55:11.197593+00:00",
+  "capture_main": "d70e9f5262f69490d8e1bfc7784c922b4db96ba6",
+  "raw_sha256": "b58bd5aeb4023af46a54c8a97f9e0bb7b72a8d8de4139c9a9bcb854d8d571a07",
+  "raw_bytes": 269317,
+  "MIME": "application/json",
+  "ACL_directory_and_file_verified_before_each_read": true,
+  "raw_location": "FIXED_CURRENT_USER_LOCALAPPDATA_PRIVATE_QUARANTINE_ONLY",
+  "raw_values_exported": false,
+  "network_requests_by_reviewer": 0,
+  "complete_scan": {
+    "independent_nodes": 12211,
+    "string_values_visited": 3706,
+    "skip_or_early_exit": false,
+    "author_inventory_recomputed_exact_match": true,
+    "root_fields": [
+      "cashBondList",
+      "newIssueBondList"
+    ],
+    "cashBondList_rows": 218,
+    "newIssueBondList_rows": 0,
+    "row_fields": 55,
+    "row_unique_field_sets": 1,
+    "all_row_fields_required_observed": true,
+    "NULL_only_fields": [
+      "bizNo",
+      "bizType",
+      "bondFeatureCode",
+      "buyBestTraderName",
+      "buyBestTraderNameEn",
+      "curTime",
+      "distEndDate",
+      "distEndDateStr",
+      "distStartDate",
+      "distStartDateStr",
+      "issueDate",
+      "issueDateStr",
+      "issueInfoStr",
+      "issueInfoStrEn",
+      "issueNo",
+      "issuePrice",
+      "optimalQuotationInst",
+      "optimalRepoIntrstRate",
+      "quotationDate",
+      "quotationDateStr",
+      "quotationInst",
+      "quotationTime",
+      "quotationTimeStr",
+      "remTermByDay",
+      "repoCode",
+      "repoDirection",
+      "repoIntrstRate",
+      "repoNameAbbr",
+      "repoTerm",
+      "repoTermByDay",
+      "repoTermCode",
+      "repoTermEn",
+      "sellBestTraderName",
+      "sellBestTraderNameEn",
+      "termUnitCode",
+      "traderCode"
+    ],
+    "INTEGER_only_fields": [
+      "repoTermDay",
+      "repoTermYear"
+    ],
+    "STRING_only_fields": [
+      "bondCode",
+      "bondFeature",
+      "bondFeatureEn",
+      "bondMaturity",
+      "bondMaturityStr",
+      "bondMaturityStrEn",
+      "bondNameAbbr",
+      "buyDirtyPrice",
+      "couponIntrstRate",
+      "curTimeStr",
+      "issuerAcct",
+      "maturityUnitCode",
+      "remTerm",
+      "remTermEn",
+      "sellDirtyPrice",
+      "traderNameAbbr",
+      "traderNameAbbrEn"
+    ],
+    "unexpected_nested_objects_arrays": false
+  },
+  "sensitive_analysis": {
+    "extended_value_pattern_categories": [
+      "BEARER_BASIC",
+      "JWT",
+      "PRIVATE_KEY",
+      "SECRET_ASSIGNMENT",
+      "CARD_PAN",
+      "EMAIL",
+      "CHINESE_SECRET_OR_PERSONAL_ACCOUNT_LABEL"
+    ],
+    "extended_value_pattern_hits": [],
+    "credential_password_OTP_session_auth_token_private_account_material_established": false,
+    "key_heuristic_hits": [
+      {
+        "path": "$.cashBondList[].issuerAcct",
+        "rule": "K02",
+        "occurrences": 218
+      }
+    ],
+    "opaque_identifier_like_counts": {},
+    "high_entropy_counts": {
+      "$.cashBondList[].bondFeatureEn": 18
+    },
+    "unsafe_keys_or_unscanned_subjects": 0,
+    "conclusion": "NO_ACTUAL_PROHIBITED_MATERIAL_FOUND_BY_COMPLETE_CURRENT_BODY_SCAN_AND_CONTEXTUAL_CHECKS; not a formal guarantee about unproven identifier semantics"
+  },
+  "issuerAcct_context": {
+    "observations": 218,
+    "length": 11,
+    "letter_prefix_ten_digits": true,
+    "distinct_references": 31,
+    "all_rows_associated_with_public_issuer_name_groups": true,
+    "public_name_group_counts": {
+      "SOVEREIGN": 106,
+      "CDB": 15,
+      "ADBC": 18,
+      "EXIM": 9,
+      "LOCAL_GOVERNMENT": 70
+    },
+    "local_region_groups": 27,
+    "one_reference_per_name_group": true,
+    "references_shared_between_distinct_name_groups": 0,
+    "contextual_role": "ISSUER_INSTITUTION_GROUP_SERVICE_REFERENCE_INFERRED_FROM_FULL_BODY_ASSOCIATION",
+    "official_identifier_dictionary": "UNKNOWN_NOT_FOUND_IN_RETAINED_QUOTE_HTML_JS",
+    "formal_account_type_or_authentication_capability": "UNKNOWN_NOT_PROVEN",
+    "not_based_only_on_key_name_or_anonymous_HTTP": true,
+    "no_reference_values_exported": true
+  },
+  "bondFeatureEn_context": {
+    "high_entropy_occurrences": 18,
+    "high_entropy_associated_with_public_ADBC_English_institution_phrase": true,
+    "all_218_values_ordinary_language_phrase_syntax": true,
+    "unique_labels": 5,
+    "English_to_Chinese_classification_one_to_one": true,
+    "no_credentials_patterns_or_opaque_identifiers": true,
+    "entropy_alone_not_sensitive_or_benign_proof": true
+  },
+  "field_role_inventory": {
+    "bizNo": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "bizType": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "bondFeatureCode": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "buyBestTraderName": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "buyBestTraderNameEn": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "curTime": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "distEndDate": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "distEndDateStr": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "distStartDate": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "distStartDateStr": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "issueDate": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "issueDateStr": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "issueInfoStr": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "issueInfoStrEn": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "issueNo": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "issuePrice": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "optimalQuotationInst": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "optimalRepoIntrstRate": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "quotationDate": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "quotationDateStr": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "quotationInst": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "quotationTime": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "quotationTimeStr": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "remTermByDay": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoCode": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoDirection": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoIntrstRate": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoNameAbbr": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoTerm": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoTermByDay": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoTermCode": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoTermEn": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "sellBestTraderName": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "sellBestTraderNameEn": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "termUnitCode": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "traderCode": {
+      "candidate_role": "OBSERVED_NULL_QUOTE_SERVICE_MODEL_FIELD",
+      "business_semantics": "NOT_INFERRED_FROM_NULL_OR_FIELD_NAME"
+    },
+    "repoTermDay": {
+      "candidate_role": "PUBLIC_QUOTE_MODEL_TERM_COUNTER",
+      "business_semantics": "FORMAL_UNIT_AND_MEANING_UNKNOWN"
+    },
+    "repoTermYear": {
+      "candidate_role": "PUBLIC_QUOTE_MODEL_TERM_COUNTER",
+      "business_semantics": "FORMAL_UNIT_AND_MEANING_UNKNOWN"
+    },
+    "bondCode": {
+      "candidate_role": "PUBLIC_INSTRUMENT_CODE",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "bondFeature": {
+      "candidate_role": "PUBLIC_BOND_OR_ISSUER_CLASSIFICATION_LABEL",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "bondFeatureEn": {
+      "candidate_role": "ORDINARY_PUBLIC_CLASSIFICATION_OR_INSTITUTION_PHRASE",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "bondMaturity": {
+      "candidate_role": "PUBLIC_MATURITY_DISPLAY_STRING",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "bondMaturityStr": {
+      "candidate_role": "PUBLIC_MATURITY_DISPLAY_STRING",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "bondMaturityStrEn": {
+      "candidate_role": "PUBLIC_MATURITY_DISPLAY_STRING_ENGLISH",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "bondNameAbbr": {
+      "candidate_role": "PUBLIC_BOND_NAME_ABBREVIATION",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "buyDirtyPrice": {
+      "candidate_role": "PUBLIC_QUOTE_DECIMAL_PRICE_STRING",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "couponIntrstRate": {
+      "candidate_role": "PUBLIC_INSTRUMENT_COUPON_DECIMAL_STRING",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "curTimeStr": {
+      "candidate_role": "TIME_ONLY_UNZONED",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "issuerAcct": {
+      "candidate_role": "PUBLIC_ISSUER_GROUP_REFERENCE_CONTEXTUAL_INFERENCE",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "maturityUnitCode": {
+      "candidate_role": "PUBLIC_QUOTE_MODEL_UNIT_LABEL_CANDIDATE",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "remTerm": {
+      "candidate_role": "PUBLIC_TERM_DISPLAY_STRING",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "remTermEn": {
+      "candidate_role": "PUBLIC_TERM_DISPLAY_STRING_ENGLISH",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "sellDirtyPrice": {
+      "candidate_role": "PUBLIC_QUOTE_DECIMAL_PRICE_STRING",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "traderNameAbbr": {
+      "candidate_role": "PUBLIC_QUOTE_INSTITUTION_LABEL",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    },
+    "traderNameAbbrEn": {
+      "candidate_role": "PUBLIC_QUOTE_INSTITUTION_LABEL_ENGLISH",
+      "business_semantics": "CANDIDATE_ROLE_ONLY; exact contract/date/unit not admitted"
+    }
+  },
+  "official_context_evidence": [
+    {
+      "path": "D:/Asset Manage/Personal-Asset-Management-wu-017/.venv/source-chinabond-assessment-20261013/45067cf0a994918662e315c5ec894e396a7b02cfe0f45ae6b3d87af9b402d2f6.body",
+      "sha256": "45067cf0a994918662e315c5ec894e396a7b02cfe0f45ae6b3d87af9b402d2f6",
+      "role": "INHERITED_OFFICIAL_PUBLIC_QUOTE_DISPLAY_CONTEXT",
+      "issuerAcct_or_bondFeatureEn_definition_present": false
+    }
+  ],
+  "K02": {
+    "this_body_exact_key": "$.cashBondList[].issuerAcct",
+    "occurrences": 218,
+    "current_body_role_is_contextual_inference_not_older_body_reconstruction": true,
+    "global_detector_change_approved": false,
+    "rule_specific_correction_approved": false,
+    "fresh_exact_schema_security_fixtures_review": "PENDING"
+  },
+  "BodyStore_admission": false,
+  "SOURCE05": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "curTimeStr": "TIME_ONLY_UNZONED",
+  "stop_destruction_trigger": "NOT_TRIGGERED_NO_ACTUAL_PROHIBITED_CONTENT_ESTABLISHED",
+  "limits": [
+    "All row roles are observational or contextual; official issuerAcct code dictionary/account semantics remain unknown.",
+    "This staging analysis does not grant production schema/BodyStore/K02 or SOURCE05 admission.",
+    "No price denominator/per100/currency/row-date/date-binding/timezone/availability/cycles/holiday semantics inferred.",
+    "No old HMAC, old raw details or earlier K02 response role reconstructed.",
+    "The first independent contextual checker stopped on a static regex flag-composition error without outputting data; corrected full scan completed."
+  ]
+}

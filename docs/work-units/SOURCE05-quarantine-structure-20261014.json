@@ -1,0 +1,1070 @@
+{
+  "objects": {
+    "$": {
+      "observations": 1,
+      "fields": {
+        "newIssueBondList": {
+          "present": 1,
+          "types": [
+            "ARRAY"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "cashBondList": {
+          "present": 1,
+          "types": [
+            "ARRAY"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        }
+      },
+      "unique_field_sets": [
+        [
+          "cashBondList",
+          "newIssueBondList"
+        ]
+      ]
+    },
+    "$.cashBondList[]": {
+      "observations": 218,
+      "fields": {
+        "quotationDateStr": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "quotationDate": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "bizNo": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "traderCode": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "bondCode": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "bizType": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "buyDirtyPrice": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "sellDirtyPrice": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "remTerm": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "remTermEn": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "quotationTime": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "quotationTimeStr": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "curTime": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "curTimeStr": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "issuePrice": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "repoDirection": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "repoTermCode": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "termUnitCode": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "repoIntrstRate": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "quotationInst": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "repoCode": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "repoNameAbbr": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "optimalRepoIntrstRate": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "optimalQuotationInst": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "bondNameAbbr": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "repoTerm": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "repoTermEn": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "repoTermYear": {
+          "present": 218,
+          "types": [
+            "INTEGER"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "repoTermDay": {
+          "present": 218,
+          "types": [
+            "INTEGER"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "traderNameAbbr": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "bondFeatureCode": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "bondFeature": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "bondFeatureEn": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "remTermByDay": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "bondMaturity": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "bondMaturityStr": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "bondMaturityStrEn": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "issuerAcct": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "couponIntrstRate": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "maturityUnitCode": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "traderNameAbbrEn": {
+          "present": 218,
+          "types": [
+            "STRING"
+          ],
+          "required_observed": true,
+          "nullable_observed": false
+        },
+        "issueNo": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "issueInfoStr": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "issueInfoStrEn": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "distStartDate": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "distEndDate": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "distStartDateStr": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "distEndDateStr": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "repoTermByDay": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "buyBestTraderName": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "buyBestTraderNameEn": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "sellBestTraderName": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "sellBestTraderNameEn": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "issueDate": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        },
+        "issueDateStr": {
+          "present": 218,
+          "types": [
+            "NULL"
+          ],
+          "required_observed": true,
+          "nullable_observed": true
+        }
+      },
+      "unique_field_sets": [
+        [
+          "bizNo",
+          "bizType",
+          "bondCode",
+          "bondFeature",
+          "bondFeatureCode",
+          "bondFeatureEn",
+          "bondMaturity",
+          "bondMaturityStr",
+          "bondMaturityStrEn",
+          "bondNameAbbr",
+          "buyBestTraderName",
+          "buyBestTraderNameEn",
+          "buyDirtyPrice",
+          "couponIntrstRate",
+          "curTime",
+          "curTimeStr",
+          "distEndDate",
+          "distEndDateStr",
+          "distStartDate",
+          "distStartDateStr",
+          "issueDate",
+          "issueDateStr",
+          "issueInfoStr",
+          "issueInfoStrEn",
+          "issueNo",
+          "issuePrice",
+          "issuerAcct",
+          "maturityUnitCode",
+          "optimalQuotationInst",
+          "optimalRepoIntrstRate",
+          "quotationDate",
+          "quotationDateStr",
+          "quotationInst",
+          "quotationTime",
+          "quotationTimeStr",
+          "remTerm",
+          "remTermByDay",
+          "remTermEn",
+          "repoCode",
+          "repoDirection",
+          "repoIntrstRate",
+          "repoNameAbbr",
+          "repoTerm",
+          "repoTermByDay",
+          "repoTermCode",
+          "repoTermDay",
+          "repoTermEn",
+          "repoTermYear",
+          "sellBestTraderName",
+          "sellBestTraderNameEn",
+          "sellDirtyPrice",
+          "termUnitCode",
+          "traderCode",
+          "traderNameAbbr",
+          "traderNameAbbrEn"
+        ]
+      ]
+    }
+  },
+  "arrays": {
+    "$.newIssueBondList": {
+      "observations": 1,
+      "sizes": [
+        0
+      ],
+      "item_types": []
+    },
+    "$.cashBondList": {
+      "observations": 1,
+      "sizes": [
+        218
+      ],
+      "item_types": [
+        "OBJECT"
+      ]
+    }
+  },
+  "scalars": {
+    "$.cashBondList[].quotationDateStr": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].quotationDate": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].bizNo": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].traderCode": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].bondCode": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        6,
+        7
+      ]
+    },
+    "$.cashBondList[].bizType": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].buyDirtyPrice": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        5,
+        6
+      ]
+    },
+    "$.cashBondList[].sellDirtyPrice": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        5,
+        6
+      ]
+    },
+    "$.cashBondList[].remTerm": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        2,
+        6
+      ]
+    },
+    "$.cashBondList[].remTermEn": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        2,
+        6
+      ]
+    },
+    "$.cashBondList[].quotationTime": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].quotationTimeStr": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].curTime": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].curTimeStr": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        8,
+        8
+      ]
+    },
+    "$.cashBondList[].issuePrice": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoDirection": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoTermCode": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].termUnitCode": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoIntrstRate": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].quotationInst": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoCode": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoNameAbbr": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].optimalRepoIntrstRate": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].optimalQuotationInst": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].bondNameAbbr": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        6,
+        9
+      ]
+    },
+    "$.cashBondList[].repoTerm": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoTermEn": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoTermYear": {
+      "types": [
+        "INTEGER"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoTermDay": {
+      "types": [
+        "INTEGER"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].traderNameAbbr": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        4,
+        4
+      ]
+    },
+    "$.cashBondList[].bondFeatureCode": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].bondFeature": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        3,
+        5
+      ]
+    },
+    "$.cashBondList[].bondFeatureEn": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        21,
+        45
+      ]
+    },
+    "$.cashBondList[].remTermByDay": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].bondMaturity": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        1,
+        3
+      ]
+    },
+    "$.cashBondList[].bondMaturityStr": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        2,
+        4
+      ]
+    },
+    "$.cashBondList[].bondMaturityStrEn": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        2,
+        4
+      ]
+    },
+    "$.cashBondList[].issuerAcct": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        11,
+        11
+      ]
+    },
+    "$.cashBondList[].couponIntrstRate": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        6,
+        6
+      ]
+    },
+    "$.cashBondList[].maturityUnitCode": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        1,
+        1
+      ]
+    },
+    "$.cashBondList[].traderNameAbbrEn": {
+      "types": [
+        "STRING"
+      ],
+      "observations": 218,
+      "null_count": 0,
+      "string_length_bounds_observed": [
+        3,
+        3
+      ]
+    },
+    "$.cashBondList[].issueNo": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].issueInfoStr": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].issueInfoStrEn": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].distStartDate": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].distEndDate": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].distStartDateStr": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].distEndDateStr": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].repoTermByDay": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].buyBestTraderName": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].buyBestTraderNameEn": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].sellBestTraderName": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].sellBestTraderNameEn": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].issueDate": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    },
+    "$.cashBondList[].issueDateStr": {
+      "types": [
+        "NULL"
+      ],
+      "observations": 218,
+      "null_count": 218,
+      "string_length_bounds_observed": null
+    }
+  },
+  "node_count": 12211,
+  "key_heuristic_hits": [
+    {
+      "path": "$.cashBondList[].issuerAcct",
+      "rule": "K02",
+      "occurrences": 218
+    }
+  ],
+  "value_pattern_hits": [],
+  "high_entropy_string_counts": {
+    "$.cashBondList[].bondFeatureEn": 18
+  },
+  "opaque_identifier_like_counts": {},
+  "unsafe_key_names_redacted": 0,
+  "unscanned_long_subjects": 0,
+  "scan_complete": true,
+  "sensitive_conclusion": "REQUIRES_INDEPENDENT_CONTEXTUAL_REVIEW",
+  "no_scalar_values_published": true,
+  "raw_sha256": "b58bd5aeb4023af46a54c8a97f9e0bb7b72a8d8de4139c9a9bcb854d8d571a07",
+  "raw_size": 269317,
+  "BodyStore_admission": false,
+  "source_status": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "raw_values_exported": false
+}
