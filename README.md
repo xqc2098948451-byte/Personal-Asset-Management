@@ -17,3 +17,5 @@
 - [docs/investment-framework/README.md](./docs/investment-framework/README.md)
 
 该目录是独立演进的 `EVOLVING_RESEARCH_KNOWLEDGE_BASE`，不属于 `PRODUCT_BASELINE_V1`，不是产品需求权威；后续可以持续由 GPT / Codex 追加研究观点与阶段性判断。研究转为产品规则须走 Baseline Change Request。
+
+本次用户决策对齐与单次私有来源证据结果见[2026-10-14执行返回包](docs/work-units/SOURCE-USER-ALIGNMENT-RETURN-20261014.md)；两来源仍NOT_PASS，当前生产准入/业务前端/Release门槛未升级。
