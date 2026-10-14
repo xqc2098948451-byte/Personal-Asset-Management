@@ -6,7 +6,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 Publication: `PENDING / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELINE_V8`
+Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELINE_V9`
 
 本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
@@ -434,17 +434,18 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | WU ID | WU-014 |
 | Name | S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe |
 | Objective | 建立两个中国大陆个人投资者可通过基金管理人官方直销当前申购的场外份额池的证据化完整性协议。 |
+| Governance alignment (IPCR-005) | 官方快照与五分类/双 evidence_basis 按 BCR-002 / ACR-008；旧七种/仅当前正面/开放世界无新增规则被覆盖。 |
 | Frozen Requirement IDs | EQ-003、OPS-001、OPS-002；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[DB-02](../architecture/03-database-design.md#db-02)；[DB-03](../architecture/03-database-design.md#db-03)；[DM-02](../architecture/02-domain-model.md#dm-02)；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md)；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
-| In scope | CSRC 目录作候选骨架；管理人现行法律文件/产品资料逐份额核对benchmark、币种、场外及联接资格，并以管理人明确标识的官方网页/app/其他电子直销系统及当前申购状态证明中国大陆个人投资者在该精确份额上可新增申购；机构专属或仅境外个人可购不入池。记录限额、暂停、来源日期和eligible/excluded理由；检查目录后新基金/份额、改名及名称不含指数的联接遗漏；去重；日增量/周full reconcile；SOURCE-02。限额仍可新增申购可入池，完全暂停新增申购暂时排除。当前完整 universe manifest 及成员依赖保护；旧版本仅在无 current pointer、validation pin、history/reference owner/其他保护时 eligible；content/evidence/body lifecycle 兼容。 |
-| Explicit out of scope | 第三方代销覆盖证明、跳转代销/历史可购记录充当直销证据、仅名称搜索或仅持仓列表冒充完整池、低波红利/黄金全市场、未经许可聚合源、金融账户登录。 |
+| In scope | 评估截止时最新适用官方已发布snapshot/权威集合固定完整性；所有目标基金及所需精确份额核对identity/class/currency/benchmark或feeder/target/manager/direct eligibility。CURRENTLY_AVAILABLE分OFFICIAL_CURRENT_POSITIVE与NO_CURRENT_RESTRICTION_PUBLISHED；后者须全部七前提、历史个人管理人自身直销官方证明、成功当前官方检查且无后来限制/冲突。其余TEMPORARY_CURRENT_EXCLUSION/INELIGIBLE/UNRESOLVED分开。记录限制、证据日、最后正面证据日/检查截止/来源/两个布尔；official_source/publication_version_date/assessment_cutoff/discovery_method/manifest_version/coverage_state。未来官方变化新revision；日增量/周reconcile不启动scheduler。partial不替换accepted complete manifest，current/previous/validation/history/reference/pins/BodyStore保护继承。 |
+| Explicit out of scope | 第三方代销覆盖证明、跳转代销或仅历史可购无成功当前检查充当当前可购证据、仅名称搜索或仅持仓列表冒充完整池、低波红利/黄金全市场、未经许可聚合源、金融账户登录。 |
 | Files/directories expected | backend/pam/market/adapters/fund_universe.py；backend/pam/market/universe.py；backend/pam/market/migrations/；backend/tests/collector/test_fund_universe.py |
 | Database changes | FundUniverseSnapshot/member refs与manifest hash，批次staging后原子发布完整性指针。 使用 WU-012 分类/key/retention-safe references 与 row/body 保护合同；不增加任意删除或 collector cascade 权限。 |
 | API changes | 基金池DTO由WU-024输出coverage/source，不由列表长度推complete。 |
 | Frontend changes | 无前端代码变更 |
-| Tests required | 分批中断、同code不同份额、联接资格、遗漏/重复、名称相似错误benchmark；官方直销与第三方跳转、中国大陆个人与机构专属/仅境外个人、当前与历史、限额可申购与完全暂停、未知渠道，以及目录后新基金/份额/改名/隐名联接；不完整coverage MISSING，失败不能替换已完整manifest。不完整 replacement 不得释放旧 current complete manifest/member 保护；旧版本 pin/owner 任一存在都不能 GC，全部解除后重查资格；共享 body/合法 PRUNED metadata 语义。 |
-| Manual validation | SOURCE-02独立比对 CSRC 候选骨架与管理人当前逐份额直销证据；七种分类及理由可审阅，覆盖不全不宣称通过。 |
+| Tests required | 固定官方快照内基金/份额缺口、重复/错误benchmark、同code不同class/currency/feeder、第三方/机构/境外资格失败；两 evidence_basis API/证据可区分；历史资格不足、当前访问DNS/TLS/WAF/文件失败/冲突不得推可购；明示全面暂停临时排除；未知保持未决；快照日期与截止分开、未来revision不改历史；partial不能替换旧accepted complete manifest/member及释放保护。保留retention/pins/shared body/合法PRUNED语义测试。 |
+| Manual validation | SOURCE-02 exact PASS与fresh独立零实质审查前不实施；对固定最新适用官方快照全部目标/精确向量及当前官方网站/法律文件检查、五分类/双basis和terms/recurring-use分别核验。snapshot闭合不表示许可，历史1740不能继承到改动runtime；targeted→独立code review→fresh complete backend→普通集成。 |
 | Security checks | 逐来源许可/限速；禁止未知scraping替代；目录访问成功不等于complete。 |
 | Acceptance criteria | 两个池各有完整性证据或明确未通过；核心覆盖未验证阻止相关Gate3。 SOURCE checkpoint 的验证证据在 owner 声明的完整有效窗口内受 SOURCE_VALIDATION 保护，不由 body TTL 或进程退出解除。 |
 | Rollback strategy | R3：禁用不完整 replacement，保留 current complete snapshot/成员/coverage 与全部必要 owner 保护；其他旧版本仅在 ACR-001 全资格成立后 eligible。 |
@@ -488,6 +489,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | WU ID | WU-016 |
 | Name | QDII Purchase Constraints |
 | Objective | 仅形成申购限额/暂停与当前DCA执行影响。 |
+| Governance alignment (IPCR-005) | WU-014集成后才实施；继承其snapshot/version/eligibility/evidence_basis与checked-source证据，SOURCE-04独立核对限制scope/channel/share/date。两种可申购basis分开，current官方禁令优先，检查失败/冲突未决；执行约束绝不修改Strategy targets/DCA或自动替代/下单。 |
 | Frozen Requirement IDs | SYS-006、EQ-003、EQ-008、EQ-009、RISK-004、OPS-001、OPS-002、RISK-001、RISK-002、RISK-003；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[RC-05](../architecture/06-risk-calculation-engine.md#rc-05)；[DM-02](../architecture/02-domain-model.md#dm-02) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014) |
