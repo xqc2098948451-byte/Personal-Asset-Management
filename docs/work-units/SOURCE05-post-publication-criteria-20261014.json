@@ -1,0 +1,123 @@
+{
+  "kind": "SOURCE05_POST_PUBLICATION_EXACT_REQUIRED_MATRIX_NOT_PASS",
+  "authority_main": "5fc18be3f695e547c673d11ee637454045587cc3",
+  "architecture": "ARCHITECTURE_BASELINE_V8",
+  "plan": "IMPLEMENTATION_PLAN_V5",
+  "SOURCE05": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "assessment_path": "D:\\Asset Manage\\continuation-evidence\\source05-after-publication-20261014\\assessment.json",
+  "assessment_sha256": "a095b09a3cb303acb09fc82e918de72abe5bd021a5b023e35a810d54e5896865",
+  "production_evidence_admission": false,
+  "accepted_quotes": 0,
+  "complete_inputs": 0,
+  "quantlib_calls": 0,
+  "holdings_created": 0,
+  "criteria": [
+    {
+      "id": "S05-R01",
+      "required": true,
+      "criterion": "固定农行机构及provider角色",
+      "status": "PARTIAL_MANUAL_EVIDENCE",
+      "evidence": "Official page selector0002, six rows ABC_MATCH; ChinaBond provider separate",
+      "blocker": "Generic production exact per-row schema/institution admission still absent"
+    },
+    {
+      "id": "S05-R02",
+      "required": true,
+      "criterion": "投资者双侧/full-price",
+      "status": "MANUAL_RENDERING_EVIDENCE_ONLY",
+      "evidence": "Page maps investor buy to sellDirtyPrice and sell to buyDirtyPrice, full-price labels",
+      "blocker": "Not an accepted production quote until unit/currency/date/schema gates close"
+    },
+    {
+      "id": "S05-R03",
+      "required": true,
+      "criterion": "price denominator/per100",
+      "status": "NOT_CLOSED",
+      "evidence": "Bank269953 distribution notice is only separate per-share/face100 candidate; no accepted mapping to ChinaBond quote fields",
+      "blocker": "Official interface-specific denominator binding missing; no convention inference"
+    },
+    {
+      "id": "S05-R04",
+      "required": true,
+      "criterion": "quote currency",
+      "status": "NOT_CLOSED",
+      "evidence": "No admitted currency field or interface rule",
+      "blocker": "元/face100 and bond category cannot establish quote CNY"
+    },
+    {
+      "id": "S05-R05",
+      "required": true,
+      "criterion": "quotationDate to every returned row business date",
+      "status": "NOT_CLOSED",
+      "evidence": "Request2026-10-14 and UI date label; payload changed from2026-10-13 request",
+      "blocker": "Query/UI/changed bytes do not independently prove every row business date"
+    },
+    {
+      "id": "S05-R06",
+      "required": true,
+      "criterion": "curTimeStr semantics/timezone",
+      "status": "TIME_ONLY_UNZONED",
+      "evidence": "All six manual values10:04:25 with strict TIME_ONLY_UNZONED parser; previous15:20:35",
+      "blocker": "No source timezone/date binding; no exact lag/FRESH"
+    },
+    {
+      "id": "S05-R07",
+      "required": true,
+      "criterion": "no-quote/suspended",
+      "status": "PARTIAL_UI_ONLY",
+      "evidence": "buildXQMM lines305-310 renders no matching data for an empty list",
+      "blocker": "UI empty result is not suspended/no-quote business-state proof; no genuine such sample"
+    },
+    {
+      "id": "S05-R08",
+      "required": true,
+      "criterion": "multiple genuine normal publication cycles",
+      "status": "OBSERVATIONS_CHANGED_CYCLES_NOT_VALIDATED",
+      "evidence": "Separate actual captures2026-10-13T09:46:11Z and2026-10-14T05:14:52Z; response/business hashes changed",
+      "blocker": "Source business-date/time binding and normal calendar still missing; no new-cycle claim"
+    },
+    {
+      "id": "S05-R09",
+      "required": true,
+      "criterion": "holiday/non-trading behavior",
+      "status": "NOT_CLOSED",
+      "evidence": "No admitted calendar or actual validated non-trading response",
+      "blocker": "Do not infer holiday state from empty list/clock/calendar custom"
+    },
+    {
+      "id": "S05-R10",
+      "required": true,
+      "criterion": "完整生产schema/无敏感验证器",
+      "status": "NOT_ADMITTED",
+      "evidence": "Legacy SCHEMA_VALID_ONLY is structural/projection check; full JSON not retained",
+      "blocker": "Exact closed response schema, explicit no-sensitive proof and validator independent review required before body retention"
+    },
+    {
+      "id": "S05-R11",
+      "required": true,
+      "criterion": "具体生产transport安全准入",
+      "status": "CONDITIONAL_BOUNDARY_PUBLISHED_NO_IMPLEMENTATION",
+      "evidence": "ACR007/ArchitectureV8 and IPCR004/PlanV5 published; public DNS/TLS controls unchanged",
+      "blocker": "Precise implementation/actual connection and DNS-change review still required; no production client admitted"
+    },
+    {
+      "id": "S05-O01",
+      "required": false,
+      "criterion": "ABC fallback/cross-check",
+      "status": "UNAVAILABLE_UNCHANGED_FAILURES_CLOSED",
+      "evidence": "Prior ABC legacyTLS/nonpublicDNS evidence retained; no local repeat",
+      "blocker": null
+    },
+    {
+      "id": "S05-G01",
+      "required": true,
+      "criterion": "治理边界及原件保护",
+      "status": "PUBLISHED_CONTRACT_ONLY",
+      "evidence": "ACR007 fresh PASS0/131checks; IPCR004 fresh PASS0/697checks; 48 frozen bodies match; privateBodyStore/pins unchanged",
+      "blocker": "Not SOURCE05 or schema/adapter PASS"
+    }
+  ],
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED"
+}
