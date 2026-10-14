@@ -1,0 +1,165 @@
+{
+  "kind": "SOURCE05_WAVE7_EXACT_BUSINESS_CRITERIA_ACCEPTANCE",
+  "reviewed_work": "325e232846983a6fbf074025b833f4ba9ec00dc7",
+  "independent_receipt": {
+    "path": "D:/Asset Manage/continuation-evidence/independent-source05-wave7-business-review-20261014.json",
+    "sha256": "faef5d5d21b4098d83ffe987cd73a248d0b672db3e49e232a2cf36fbe8dc7bcd",
+    "verdict": "RECOMMEND_ACCEPT_CRITERION_SCOPE",
+    "material_finding_count": 0
+  },
+  "adjudication": "ACCEPT_EXACT_REVIEWED_CRITERION_SCOPE_ONLY",
+  "accepted_criteria": [
+    {
+      "id": "S05-R03",
+      "disposition": "ACCEPTED_CRITERION_SCOPE",
+      "recommend_closed": true,
+      "author_commit_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "semantic": "Default price denominator is per 100 face value for the reviewed cashBondList sellDirtyPrice and buyDirtyPrice quote fields, unless the official product specifically indicates another basis",
+      "exact_scope": "Fixed reviewed POST /dbiw/getCashAndNewIssueBondQuotation, traderCode 0002, exact seven-key request and reviewed cash quote display/response candidate only",
+      "proof_locators": [
+        "existing_navigation_new_public_leads",
+        "current_counter_directory_unlocked_articles",
+        "FAQ_default_basis_per100",
+        "FAQ_price_and_time_glossary",
+        "FAQ_query_modes_and_source_publication",
+        "existing_quote_request_and_render",
+        "existing_quote_field_display",
+        "existing_quote_headers"
+      ],
+      "limits": [
+        "No quote currency proved",
+        "No bond face amount inferred from quote denominator",
+        "No newIssueBondList field admission",
+        "Default conditional on absence of contrary specific official basis; product/schema change requires renewed scope review"
+      ],
+      "closed": true
+    },
+    {
+      "id": "S05-R06A",
+      "disposition": "ACCEPTED_CRITERION_SCOPE",
+      "recommend_closed": true,
+      "author_commit_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "semantic": "cashBondList[].curTimeStr displayed as 报价时间 denotes the handling bank publication time of that bond buy/sell quote",
+      "exact_scope": "Same fixed endpoint/traderCode/seven-key/reviewed cash quote scope as S05-R03",
+      "proof_locators": [
+        "existing_navigation_new_public_leads",
+        "current_counter_directory_unlocked_articles",
+        "FAQ_price_and_time_glossary",
+        "FAQ_query_modes_and_source_publication",
+        "existing_quote_request_and_render",
+        "existing_quote_field_display",
+        "existing_quote_headers"
+      ],
+      "temporal_representation": "TIME_ONLY_UNZONED",
+      "limits": [
+        "No source timezone or row business date",
+        "No synthesized full datetime, lag or FRESH",
+        "No first-versus-latest republication precision or update cadence/SLA asserted",
+        "Not provider ingestion, UI clock or HTTP fetched_at; no normal cycle or stale behavior proof"
+      ],
+      "closed": true
+    }
+  ],
+  "remaining_required_blocking": [
+    {
+      "id": "S05-R04",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "reason": "No exact endpoint currency declaration; denomination of an underlying bond or another bank product is not quote currency proof."
+    },
+    {
+      "id": "S05-R05A",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+      "reason": "Existing private inventory: 218 quotationDate/quotationDateStr NULL. UI date title is written before response."
+    },
+    {
+      "id": "S05-R05B",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "NOT_PROVEN",
+      "reason": "FAQ says query current-day listed cash/new-issue quotes, but gives no historical quotationDate query-to-every-row binding or server stale fallback guarantee; captured date fields remain NULL."
+    },
+    {
+      "id": "S05-R06B",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "TIME_ONLY_UNZONED",
+      "reason": "Browser-local date accessors/formatting supply no source timezone or row-date contract; no synthesized datetime/lag/FRESH."
+    },
+    {
+      "id": "S05-R07A",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "reason": "UI no-matching-data branch cannot distinguish filter-empty/no-quote/non-trading/suspension; no admitted empty cash example. Empty newIssue is another branch."
+    },
+    {
+      "id": "S05-R07B",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "reason": "Directly concatenates both values; null/empty/zero/sentinel availability meanings unproven. Observed double-sided body does not prove all side states."
+    },
+    {
+      "id": "S05-R07C",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "reason": "No explicit suspension contract; cannot map list emptiness or placeholder to suspension."
+    },
+    {
+      "id": "S05-R07D",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "reason": "Official branch-price discrepancy disclaimer does not define server old-row reuse, expiry, cache or stale-state behavior."
+    },
+    {
+      "id": "S05-R08",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "QUALIFIED_CYCLES_0",
+      "reason": "Official qualitative real-time publication/modification description is not proof of actual distinct normal publication cycles; qualified cycles remain 0."
+    },
+    {
+      "id": "S05-R09",
+      "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+      "recommend_closed": false,
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "reason": "UI date-picker upper bound/calendar helpers do not define endpoint holiday response. Savings bond rules are not circulating quote contract."
+    }
+  ],
+  "curTimeStr": "TIME_ONLY_UNZONED",
+  "qualified_normal_cycles": 0,
+  "schema": "NOT_ADMITTED",
+  "BodyStore": "NOT_ADMITTED",
+  "production_transport": "NOT_ADMITTED",
+  "SOURCE05": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "runtime_change": false,
+  "new_network": 0,
+  "private_raw_reads": 0,
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED",
+  "historical_records_preserved": true,
+  "schema_security_separate_governed_lane": "UDR009/ACR010/IPCR007"
+}
