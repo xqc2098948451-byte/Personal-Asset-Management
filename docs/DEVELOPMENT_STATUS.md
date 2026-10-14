@@ -1,5 +1,7 @@
 Status: IMPLEMENTATION_PLAN_V7_FROZEN
 
+2026-10-14 governance publication — ACR-010: ARCHITECTURE_BASELINE_V11 frozen/published；Work `a6ba47a15e8bcdff2c639b9bbd851259219421a8` fresh独立security review PASS/0 material，receipt SHA256 `08e5fe30b660426d313c4e7091f5dfb664d80e4b690d4d5c312f8dfff681ad86`。UDR009只接受exact issuerAcct残余角色风险，正式角色UNKNOWN；schema/security实现、独立schema准入、BodyStore/transport/SOURCE05仍各自待完成，未开始WU017，不改变SOURCE02/Product/Frontend/DAG；runtime不改，scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED。普通main集成和发布后frozen核验另记录，旧历史段落保持。
+
 Governance mode: MANUAL_GIT_GOVERNANCE
 Framework integration: SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK
 Framework evidence: ARCHIVED_BOOTSTRAP_GOVERNANCE_EVIDENCE
