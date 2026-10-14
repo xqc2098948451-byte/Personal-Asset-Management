@@ -4,6 +4,8 @@
 
 本轮新增 [v10 精确行评估矩阵](SOURCE02-direct-sales-assessment-20261014-v10.json)，按 eligibility 与 evidence_basis 分开记录，并包含七前提、原证明日期/原检查截止、逐字段 proof refs、restriction/limit、snapshot/version/cutoff/discovery/coverage。本次 revision 为 **assessment v10**，不是 accepted production manifest。旧 reviewed v9 的原始 CSV 和所有历史字段不改；没有替换 accepted complete manifest，也没有制造五缺口的份额行。
 
+只有两份 NEW 仓库派生元数据镜像的引用 SHA 采用 `GIT_NORMALIZED_LF_BYTES`：绑定精确 Git 规范 LF 字节（或仅 CRLF→LF 的派生字节），不绑定任意 `core.autocrlf=true` checkout 原字节；官方 raw、外部作者原包、旧机器证据与 legacy v9/历史 CSV 的 SHA 全部继续绑定原始字节，绝不适用此新 policy。
+
 | 新分类 | 已评估精确行 | 证据含义 |
 | --- | ---: | --- |
 | CURRENTLY_AVAILABLE / OFFICIAL_CURRENT_POSITIVE | 22 | 原受审资格与明确正限额/开放来源的有限观察继承；逐组复核原件，不是本轮22次刷新 |

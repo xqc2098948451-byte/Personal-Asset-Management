@@ -1,6 +1,18 @@
 {
   "kind": "SOURCE02_V10_NEW_RULE_EXACT_ROW_ASSESSMENT_NOT_ACCEPTED_MANIFEST",
   "role": "EVIDENCE_AUTHOR_NOT_INDEPENDENT_REVIEW",
+  "new_repository_metadata_hash_policy": {
+    "scope": "ONLY_NEW_REPOSITORY_METADATA_REFERENCES",
+    "hash_domain": "GIT_NORMALIZED_LF_BYTES",
+    "normalization": "SHA256 of exact reviewed Git blob LF bytes, or these new derived metadata bytes with CRLF replaced by LF only. No JSON reserialization, whitespace rewrite or value normalization.",
+    "checkout_limit": "This SHA does not bind arbitrary checkout raw bytes: core.autocrlf=true may produce CRLF checkout copies.",
+    "applies_to": [
+      "docs/work-units/SOURCE02-user-alignment-snapshot-evidence-20261014.json",
+      "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json"
+    ],
+    "reference_fields": "sha256/repository_copy_sha256 in NEW repository metadata references, including author_packages and five_missing_vectors_ref; any row reference to these two mirrors follows this explicit policy.",
+    "excluded_hash_domains": "Official raw originals, external author packages/original_sha256, legacy_v9, historical CSV and old machine evidence remain RAW_ORIGINAL_BYTES. This policy must never be transferred to those artifacts."
+  },
   "base_main": "4714f46530fbf8f5b5b013e2057b26b73c3a046b",
   "current_published_baselines": {
     "product": "V3",
@@ -99,7 +111,8 @@
   "five_missing_vectors_ref": {
     "path": "docs/work-units/SOURCE02-user-alignment-snapshot-evidence-20261014.json",
     "sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
-    "locator": "five_missing_vectors"
+    "locator": "five_missing_vectors",
+    "hash_domain": "GIT_NORMALIZED_LF_BYTES"
   },
   "rows": [
     {
@@ -23397,7 +23410,9 @@
       "sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
       "original_sha256": "f6dff4a6ccf994ce44980c83bd5a3ee2866e3e6f57551bd5412611061bed8e65",
       "repository_copy_sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
-      "repository_copy_representation": "Derived public metadata mirror, CRLF_TO_LF_ONLY, semantic JSON identical; external author original bytes unchanged"
+      "repository_copy_representation": "Derived public metadata mirror, CRLF_TO_LF_ONLY, semantic JSON identical; external author original bytes unchanged",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES",
+      "original_hash_domain": "RAW_ORIGINAL_BYTES"
     },
     {
       "path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
@@ -23405,7 +23420,9 @@
       "sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
       "original_sha256": "c0e22091d25ba4335a10f706c2f8ae5a72f452863cde0bf19abf6c2c67971486",
       "repository_copy_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
-      "repository_copy_representation": "Derived public metadata mirror, CRLF_TO_LF_ONLY, semantic JSON identical; external author original bytes unchanged"
+      "repository_copy_representation": "Derived public metadata mirror, CRLF_TO_LF_ONLY, semantic JSON identical; external author original bytes unchanged",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES",
+      "original_hash_domain": "RAW_ORIGINAL_BYTES"
     }
   ],
   "legacy_v9": {
