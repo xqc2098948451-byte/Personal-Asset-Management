@@ -1,5 +1,7 @@
 # 公开市场数据架构
 
+ACR-009 / V10 一次隔离例外：按UDR-008允许固定农行0002/既有七字段/一个quotationDate的一次机会，将完整≤2MiB严格JSON-MIME原字节保存于仓库外当前用户私有本地quarantine，尚未闭合schema/K02检查不作为该隔离capture的拒绝理由；运输安全及JSON完整性仍必须满足。禁止正常BodyStore/DB/Git/logs/fixtures/cloud/backup/telemetry/chat。仅离线结构/完整敏感分析与独立review后才提出严格生产schema及精确K02解释，不能自动复制入BodyStore；actual prohibited secrets停并按ACR-009销毁。其他ACR-007生产准入条件不变。
+
 ACR-008 / V9 当前合同：[BCR-002](../changes/BCR-002-official-snapshot-availability-evidence.md) 覆盖旧 ACR-005 的开放世界/仅当前正面规则。逐份额 eligibility 与 evidence_basis 分开，CURRENTLY_AVAILABLE 支持 OFFICIAL_CURRENT_POSITIVE / NO_CURRENT_RESTRICTION_PUBLISHED；后一类必须证明精确身份/class/currency/标的、此前大陆个人管理人自身直销，成功完成当前官方网站/法律公告有界检查且无后来限制/冲突。记录最后正面证据日、检查截止、来源列表、explicit-current-positive/absence-rule-used；访问失败或证据缺失不能据缺负面推可购。TEMPORARY_CURRENT_EXCLUSION / INELIGIBLE / UNRESOLVED 分开。固定 snapshot/source/version/publication/cutoff/discovery，快照内全部目标/份额向量解决；recurring-use/terms 单独准入，不伪称明示许可。
 
 Published baseline before ACR-002: `ARCHITECTURE_BASELINE_V2`（原 manifest / Git 引用保留）

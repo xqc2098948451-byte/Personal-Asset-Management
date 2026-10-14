@@ -1,5 +1,7 @@
 # ADR-009 Public-source adapters
 
+ACR-009 / V10 evidence acquisition：UDR-008的一次未知完整JSON只进入private local quarantine，具体安全工具须独立review；严格运输/预算不变。仅离线真实schema/字段角色与全内容敏感性审查，未经新审查不进BodyStore/production、不改K02或开始017。
+
 ACR-008 / V9 当前补充：[BCR-002](../../changes/BCR-002-official-snapshot-availability-evidence.md) 的最新适用官方发布快照固定 manifest 完整性，未来变化追加 revision。资格与证据依据分开，当前官方正面或完整前提下成功检查无后来限制均可申购；不能推断失败访问/未证个人直销。来源复用许可仍独立；不声称用户决策即 source-granted permission。
 
 Baseline: `ARCHITECTURE_BASELINE_V1`
