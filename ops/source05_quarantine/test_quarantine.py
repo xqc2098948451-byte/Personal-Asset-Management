@@ -107,3 +107,15 @@ def test_linked_raw_is_not_captured_or_destroyed(private_dir):
 def test_private_reinitialization_preserves_verified_owner_acl(private_dir):
     q.initialize_private(private_dir)
     q.verify_private(private_dir)
+
+
+@pytest.mark.parametrize('key', [
+    'a1234567-1234-1234-1234-123456789abc',
+    'Zq8N5wR2Lp7Bc4Mx9Hv6St3Yk1Fd0GaU'], ids=['uuid-key','entropy-key'])
+def test_dynamic_identifier_keys_never_leave_private_analysis(key):
+    report = q.inventory({'cashBondList': [{key: None}], 'newIssueBondList': []})
+    assert key not in json.dumps(report)
+    assert report['unsafe_key_names_redacted'] >= 1
+    assert report['scan_complete'] is False
+    with pytest.raises(q.Reject):
+        q.schema_from_inventory(report)

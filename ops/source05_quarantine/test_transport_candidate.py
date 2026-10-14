@@ -5,8 +5,11 @@ import json
 import logging
 import socket
 import ssl
+import subprocess
 
 import pytest
+
+REAL_SUBPROCESS_RUN = subprocess.run
 
 
 HOST = "www.chinabond.com.cn"
@@ -34,6 +37,7 @@ class Wire:
         self.timeout_values = []
         self.clock = 100.0
         self.sleeps = []
+        self.dns_processes = []
 
     def sock(self, family, kind, proto):
         wire = self
@@ -83,6 +87,12 @@ def harness(monkeypatch, tmp_path):
     def sleep(seconds): wire.sleeps.append(seconds); wire.clock += seconds
     monkeypatch.setattr(mod, "_LEDGER", tmp_path / "shared-ledger")
     monkeypatch.setattr(mod.socket, "getaddrinfo", resolve)
+    def resolve_process(args, **kwargs):
+        wire.dns_processes.append((args, kwargs))
+        entries = mod.socket.getaddrinfo(HOST, 443, family=socket.AF_UNSPEC,
+                                         type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP)
+        return subprocess.CompletedProcess(args, 0, json.dumps(entries).encode())
+    monkeypatch.setattr(subprocess, "run", resolve_process)
     monkeypatch.setattr(mod.socket, "socket", wire.sock)
     monkeypatch.setattr(mod.ssl, "create_default_context", wire.context)
     monkeypatch.setattr(mod.time, "monotonic", lambda: wire.clock)
@@ -303,3 +313,81 @@ def test_debug_logging_configuration_blocks_before_any_dns(harness, monkeypatch)
     logger.manager._clear_cache()
     result = assess(mod)
     assert result.metadata["status"] == "LOGGING_BLOCK" and not wire.resolves
+
+
+def test_dns_runs_in_killable_fixed_process_with_connect_wall_budget(harness):
+    mod, wire, addresses = harness
+    result = assess(mod)
+    assert result.complete
+    assert len(wire.dns_processes) == 1
+    args, options = wire.dns_processes[0]
+    assert args[1:3] == ['-I', '-c']
+    assert HOST in args[3] and '443' in args[3]
+    assert 0 < options['timeout'] <= 5
+    assert options['stdin'] == subprocess.DEVNULL
+    assert options['stderr'] == subprocess.DEVNULL
+    assert options['creationflags'] == subprocess.CREATE_NO_WINDOW
+
+
+def test_dns_process_timeout_spends_opportunity_without_connect(harness, monkeypatch):
+    mod, wire, addresses = harness
+    calls = []
+    def timeout(args, **kwargs):
+        calls.append(kwargs['timeout'])
+        raise subprocess.TimeoutExpired(args, kwargs['timeout'])
+    monkeypatch.setattr(subprocess, 'run', timeout)
+    first = assess(mod)
+    assert not first.complete and not wire.connects
+    assert len(calls) == 1 and 0 < calls[0] <= 5
+    second = assess(mod)
+    assert second.metadata['status'] == 'OPPORTUNITY_SPENT'
+    assert len(calls) == 1
+
+
+def test_dns_malformed_process_output_fails_closed(harness, monkeypatch):
+    mod, wire, addresses = harness
+    monkeypatch.setattr(subprocess, 'run', lambda args, **kw:
+                        subprocess.CompletedProcess(args, 0, b'not-json'))
+    result = assess(mod)
+    assert result.metadata['status'] == 'DNS_BLOCK'
+    assert not result.complete and not wire.connects
+
+
+def test_dns_timeout_terminates_and_reaps_resolver_without_network(harness, monkeypatch):
+    mod, wire, addresses = harness
+    events = []
+    class BlockedProcess:
+        def __init__(self, args, **kwargs):
+            self.args, self.returncode = args, None
+            self.killed = False
+            events.append('spawn')
+        def __enter__(self): return self
+        def __exit__(self, *args): events.append('closed')
+        def communicate(self, input=None, timeout=None):
+            if not self.killed:
+                events.append(('timeout', timeout))
+                raise subprocess.TimeoutExpired(self.args, timeout)
+            self.returncode = -9
+            events.append('reaped')
+            return b'', None
+        def kill(self):
+            self.killed = True
+            events.append('kill')
+        def poll(self): return self.returncode
+        def wait(self, timeout=None): return self.returncode
+    monkeypatch.setattr(subprocess, 'run', REAL_SUBPROCESS_RUN)
+    monkeypatch.setattr(subprocess, 'Popen', BlockedProcess)
+    with pytest.raises(mod.httpcore.ConnectTimeout):
+        mod._dns_entries(wire.clock + 2)
+    assert events == ['spawn', ('timeout', 2), 'kill', 'reaped', 'closed']
+    assert not wire.connects and not wire.resolves
+
+
+def test_dns_and_connect_share_remaining_wall_budget(harness):
+    mod, wire, addresses = harness
+    backend = mod._BoundBackend({'dns_addresses': [], 'peer_verified': False})
+    backend.deadline = wire.clock + 1.25
+    stream = backend.connect_tcp(HOST, 443, timeout=5)
+    stream.close()
+    assert wire.dns_processes[0][1]['timeout'] == 1.25
+    assert max(wire.timeout_values) <= 1.25

@@ -130,6 +130,19 @@ def kind(value):
     return {dict:'OBJECT', list:'ARRAY', str:'STRING', int:'INTEGER', Decimal:'DECIMAL',
             bool:'BOOLEAN', type(None):'NULL'}[type(value)]
 
+def safe_field_name(name):
+    if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_-]{0,127}', name) is None:
+        return False
+    if re.fullmatch(r'[0-9a-fA-F]{24,64}|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', name):
+        return False
+    if len(name) >= 24:
+        counts = Counter(name)
+        bits = -sum((count/len(name))*math.log2(count/len(name)) for count in counts.values())
+        if bits >= 4.2:
+            return False
+    return True
+
+
 def inventory(value):
     objects, arrays, scalars = {}, {}, {}
     keys, values = Counter(), Counter()
@@ -146,8 +159,7 @@ def inventory(value):
             row['observations'] += 1
             field_set = []
             for name, child in item.items():
-                safe = (re.fullmatch(r'[A-Za-z_][A-Za-z0-9_-]{0,127}', name) is not None
-                        and re.fullmatch(r'[0-9a-fA-F]{24,64}',name) is None)
+                safe = safe_field_name(name)
                 if not safe:
                     unsafe += 1
                     label = '<REDACTED_KEY_' + str(unsafe) + '>'
@@ -214,7 +226,7 @@ def inventory(value):
             'key_heuristic_hits':hits(keys),'value_pattern_hits':hits(values),
             'high_entropy_string_counts':dict(entropy),'opaque_identifier_like_counts':dict(opaque),
             'unsafe_key_names_redacted':unsafe,'unscanned_long_subjects':unscanned,
-            'scan_complete':unscanned == 0,'sensitive_conclusion':'REQUIRES_INDEPENDENT_CONTEXTUAL_REVIEW',
+            'scan_complete':unscanned == 0 and unsafe == 0,'sensitive_conclusion':'REQUIRES_INDEPENDENT_CONTEXTUAL_REVIEW',
             'no_scalar_values_published':True}
 
 def schema_from_inventory(report):

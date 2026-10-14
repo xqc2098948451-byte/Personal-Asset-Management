@@ -16,6 +16,8 @@ import re
 import socket
 import ssl
 import stat
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -29,13 +31,14 @@ HOST = "www.chinabond.com.cn"
 URL = "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation"
 LIMIT = 2 * 1024 * 1024
 TIMEOUT = httpx.Timeout(10, connect=5)
-SCOPE_VERSION = "source05-udr008-fixed-quote-private-quarantine-v1"
+SCOPE_VERSION = "source05-udr008-fixed-quote-private-quarantine-v2"
 _SCOPE = {"version": SCOPE_VERSION, "url": URL, "method": "POST", "traderCode": "0002",
           "keys": ["quotationDate", "traderCode", "bondFeature", "bondNameAbbr", "remTerm",
                    "sortInfoForFirstTab", "sortInfoForSecondTab"], "max_bytes": LIMIT,
           "opportunity": OPPORTUNITY_ID, "connects": 1, "redirects": 0, "retries": 0,
           "connect_timeout": 5, "read_timeout": 10, "minimum_host_interval": 5,
-          "default_verified_tls": True, "proxy": False, "cookies": False}
+          "default_verified_tls": True, "proxy": False, "cookies": False,
+          "wall_timeout": 30, "dns_killable_within_connect_budget": True}
 SCOPE_SHA256 = hashlib.sha256(json.dumps(_SCOPE, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -57,6 +60,37 @@ def _public(value):
             or ip.is_loopback or ip.is_link_local or ip.is_unspecified):
         raise _Reject("DNS_BLOCK")
     return ip
+
+
+_DNS_SCRIPT = (
+    "import json,socket;print(json.dumps(socket.getaddrinfo('www.chinabond.com.cn',443,"
+    "family=socket.AF_UNSPEC,type=socket.SOCK_STREAM,proto=socket.IPPROTO_TCP)))"
+)
+
+
+def _dns_entries(deadline):
+    remaining = deadline - time.monotonic()
+    if not math.isfinite(remaining) or remaining <= 0:
+        raise httpcore.ConnectTimeout("DNS budget exhausted.")
+    try:
+        # subprocess.run terminates and reaps the resolver on TimeoutExpired;
+        # the child can resolve only this fixed host/port, never connect or POST.
+        result = subprocess.run([sys.executable, '-I', '-c', _DNS_SCRIPT],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=min(5, remaining),
+                                creationflags=subprocess.CREATE_NO_WINDOW, check=False)
+        if result.returncode != 0 or len(result.stdout) > 16384:
+            raise _Reject("DNS_BLOCK")
+        entries = json.loads(result.stdout.decode('utf-8', errors='strict'))
+        if not isinstance(entries, list) or not 1 <= len(entries) <= 256:
+            raise _Reject("DNS_BLOCK")
+        if any(not isinstance(row, list) or len(row) != 5 for row in entries):
+            raise _Reject("DNS_BLOCK")
+        return entries
+    except subprocess.TimeoutExpired:
+        raise httpcore.ConnectTimeout("DNS budget exhausted.") from None
+    except (OSError, ValueError, UnicodeError, TypeError):
+        raise _Reject("DNS_BLOCK") from None
 
 
 def _secure_path(path):
@@ -165,14 +199,14 @@ class _BoundBackend(httpcore.NetworkBackend):
         self.used = True
         if timeout != 5:
             raise _Reject("TIMEOUT_BLOCK")
-        connect_deadline = time.monotonic() + timeout
+        connect_deadline = min(self.deadline, time.monotonic() + timeout)
         try:
             # Resolve once, validate ALL IPv4/IPv6 answers, then use a numeric
             # sockaddr directly. No create_connection/getaddrinfo fallback.
-            entries = socket.getaddrinfo(HOST, 443, family=socket.AF_UNSPEC,
-                                         type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP)
+            entries = _dns_entries(connect_deadline)
             validated = []
             for family, kind, proto, _, address in entries:
+                address = tuple(address)
                 if (family not in (socket.AF_INET, socket.AF_INET6) or kind != socket.SOCK_STREAM
                         or proto not in (0, socket.IPPROTO_TCP) or address[1] != 443):
                     raise _Reject("DNS_BLOCK")
