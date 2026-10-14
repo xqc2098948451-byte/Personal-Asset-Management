@@ -1,5 +1,7 @@
 # 公开市场数据架构
 
+ACR-010 / V11精确覆盖：UDR009批准issuerAcct的USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK，正式编码/账户/auth仍UNKNOWN。只在固定quoteURL、POST、0002、ACR007七请求字段、同一受审v1结构/已接受schema版本及$.cashBondList[].issuerAcct non-null STRING全串ASCII letter+10digits成立时允许specific K02角色例外；所有其他K02/敏感值/unknown field/type/null/nesting仍拒绝。不输出该值或用于任何业务/身份/joins/provenance。schema与BodyStore/transport/SOURCE均另审，无raw搬移；TIME_ONLY_UNZONED及业务required保持。生效与实施前置详见[ACR010](changes/ACR-010-source05-exact-issueracct-role-risk.md)，旧ACR009仅一次capture原scope保留。
+
 ACR-009 / V10 一次隔离例外：按UDR-008允许固定农行0002/既有七字段/一个quotationDate的一次机会，将完整≤2MiB严格JSON-MIME原字节保存于仓库外当前用户私有本地quarantine，尚未闭合schema/K02检查不作为该隔离capture的拒绝理由；运输安全及JSON完整性仍必须满足。禁止正常BodyStore/DB/Git/logs/fixtures/cloud/backup/telemetry/chat。仅离线结构/完整敏感分析与独立review后才提出严格生产schema及精确K02解释，不能自动复制入BodyStore；actual prohibited secrets停并按ACR-009销毁。其他ACR-007生产准入条件不变。
 
 ACR-008 / V9 当前合同：[BCR-002](../changes/BCR-002-official-snapshot-availability-evidence.md) 覆盖旧 ACR-005 的开放世界/仅当前正面规则。逐份额 eligibility 与 evidence_basis 分开，CURRENTLY_AVAILABLE 支持 OFFICIAL_CURRENT_POSITIVE / NO_CURRENT_RESTRICTION_PUBLISHED；后一类必须证明精确身份/class/currency/标的、此前大陆个人管理人自身直销，成功完成当前官方网站/法律公告有界检查且无后来限制/冲突。记录最后正面证据日、检查截止、来源列表、explicit-current-positive/absence-rule-used；访问失败或证据缺失不能据缺负面推可购。TEMPORARY_CURRENT_EXCLUSION / INELIGIBLE / UNRESOLVED 分开。固定 snapshot/source/version/publication/cutoff/discovery，快照内全部目标/份额向量解决；recurring-use/terms 单独准入，不伪称明示许可。
