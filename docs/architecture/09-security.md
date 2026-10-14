@@ -1,5 +1,7 @@
 # 认证、秘密与安全
 
+ACR-009 / V10 受限例外：仅一个未知schema公共响应可按[ACR-009](changes/ACR-009-source05-one-time-private-quarantine.md)暂存quarantine等待离线敏感审查，绝不扩大生产金融凭据留存权限。当前用户受限ACL、仓库外非同步/非backup目录、无日志/外传/自动备份；actual credentials/private-account material停并删除。K02全局与其他敏感规则不改；结构/角色、安全结论/strict schema/正反例与任何精确修正须fresh独立安全review，unknown仍fail closed。
+
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
 Baseline: `ARCHITECTURE_BASELINE_V2`

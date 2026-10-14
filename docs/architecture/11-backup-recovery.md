@@ -1,5 +1,7 @@
 # 备份与恢复设计
 
+ACR-009 / V10 排除：一次SOURCE-05未知raw quarantine必须位于应用DB/BodyStore/备份/云同步/仓库之外，绝不加入任何本项目backup package或restore集合。执行前核对隔离位置及已配置本地同步/备份范围；仅非敏感capture metadata/hash/size/结构摘要可进入评估记录，不备份raw。
+
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
 Baseline: `ARCHITECTURE_BASELINE_V2`

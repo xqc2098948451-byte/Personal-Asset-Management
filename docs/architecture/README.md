@@ -1,5 +1,7 @@
 # 架构索引
 
+V10 candidate：[ACR-009](changes/ACR-009-source05-one-time-private-quarantine.md) / [UDR-008](../decisions/UDR-008-source05-one-time-private-quarantine.md) 仅新增一次私有本地quarantine完整JSON保全及离线结构/安全分析例外，解除未知schema证据死锁。须fresh exact security review、publication/main集成及具体capture工具精确文件独立审查后才执行。未知raw暂存不等于production/BodyStore准入，不改K02，不启动017。
+
 V9 candidate：[ACR-008](changes/ACR-008-official-snapshot-availability-evidence.md) 对齐已发布 Product/Frontend V3 / BCR-002。仅官方快照完整性、资格与申购证据依据及 API/manifest/frontend/test 合同；须 fresh exact independent review、metadata-only publication 和普通 main 集成后生效。以下 V8/V7 等文字保留历史意义，当前 SOURCE-02 规则以 ACR-008 为准，SOURCE-02 未因此 PASS。
 
 V8 transport/evidence work candidate：[ACR-007](changes/ACR-007-source05-minimum-production-transport.md)依据[UDR-007明确批准](../decisions/UDR-007-source05-minimum-production-transport.md)，只新增固定农行0002报价read-query POST及完整原件闭合schema的有条件准入边界。旧手工assessment例外保持原scope；六券非永久名单。Work须fresh精确独立review与单独manifest publication/main集成；仅manifest决定生效版本。SOURCE-05语义、具体schema/transport实现及WU-017仍各有独立前置，不启用scheduler/cleanup或声明Release/Deployment/Gate8/Gate9。Product/Frontend V2及其他来源、保留、DAG规则不变。
