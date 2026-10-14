@@ -1,4 +1,6 @@
-# SOURCE-05 最小 ACR/IPCR 变更提案（待用户决定）
+# SOURCE-05 最小 ACR/IPCR 变更提案（原提案及批准记录）
+
+2026-10-14决议更新：[UDR-007](../decisions/UDR-007-source05-minimum-production-transport.md)已明确批准本范围的正式ACR/IPCR形成、独立审查与零实质问题后的发布；Architecture V8/ACR-007和Plan V5/IPCR-004已分别完成。无需重复审批本范围，SOURCE-05仍NOT_PASS、WU-017尚未实施。下文DRAFT/NOT APPROVED等是原提案时点记录及历史review范围，不覆盖新决议；后续状态见[发布后评估](SOURCE05-post-publication-assessment-20261014.md)。
 
 Status: `DRAFT / NOT APPROVED / NO FROZEN CHANGE / NO RUNTIME CHANGE`。基于 main `3e4810797bb64a488e608554496e3c4cd9158f4b` 的 Architecture V7 / Plan V4。仅受影响的 SOURCE-05 production POST 路径暂停；其他已准入 WU 继续。
 
