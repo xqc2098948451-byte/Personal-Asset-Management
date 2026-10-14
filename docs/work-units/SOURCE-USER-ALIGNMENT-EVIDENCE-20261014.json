@@ -1,0 +1,1063 @@
+{
+  "kind": "USER_DECISION_ALIGNMENT_EXECUTION_RETURN_NOT_SOURCE_PASS",
+  "authored_at_utc": "2026-10-14T11:26:51.059416+00:00",
+  "starting_main": "05935640aa6f34abeb2fb37f8094a41938ae4b14",
+  "authoring_base_main": "89066ea3ab2c614c62451cac2557074ff2899af2",
+  "final_main_and_clean_remote_verification": {
+    "seal_path": "D:/Asset Manage/continuation-evidence/user-alignment-final-seal-20261014.json",
+    "state": "TO_BE_RECORDED_AFTER_THIS_EXACT_CANDIDATE_REVIEW_AND_ORDINARY_INTEGRATION",
+    "no_self_referential_main_claim": true
+  },
+  "baselines": {
+    "Product": 3,
+    "Frontend": 3,
+    "Architecture": 10,
+    "Plan": 7,
+    "frozen_bodies": 53
+  },
+  "governance": {
+    "BCR-002": {
+      "work": "2a38c1823f947fa94f98df0266d664f2c5d96e8f",
+      "supplemental_history": [
+        "dad319b4c97ba78b713c279afda4257790501129"
+      ],
+      "review_receipt": "D:/Asset Manage/continuation-evidence/independent-bcr002-2a38c18-review-20261014.json",
+      "review_sha256": "18aacc8afcec00577f52215f526e18407f3f6d2b8a1c6d2d49e34da2b72b7cd8",
+      "publication": "3a7c5c40ece3a038a37763c598540c084a75f41e",
+      "integration_main": "6f9329e9d351bd3a938de474f38f88b1e7676bd6",
+      "remote_verified": true,
+      "product_frontend_version": 3,
+      "frozen_bodies": 7,
+      "record": "docs/changes/BCR-002-official-snapshot-availability-evidence.md"
+    },
+    "ACR-008": {
+      "work": "650459e27ce9df5b9b22b36640917943936bdbea",
+      "review_receipt": "D:/Asset Manage/continuation-evidence/independent-acr008-650459e-review-20261014.json",
+      "review_sha256": "d7aeb9e78942cab7a0c3ef6675d8fe12baccc48585ee581e061e18e57901037f",
+      "publication": "e5f1bc8437d0965073d9607e69e78f29a3aeae48",
+      "integration_main": "768f984fb21dede8e07c8f73bdb4a108867c48e2",
+      "remote_verified": true,
+      "record": "docs/architecture/changes/ACR-008-official-snapshot-availability-evidence.md"
+    },
+    "IPCR-005": {
+      "work": "aa1ce8d5a143679b39b229736b82be324ef68b13",
+      "review_receipt": "D:/Asset Manage/continuation-evidence/independent-ipcr005-aa1ce8d-review-20261014.json",
+      "review_sha256": "0e8be0e28d2e1f045539a2429b80cc3b6684bc0a639092bb7c029449c809218e",
+      "publication": "2c4af025f3c1f3611c1e8464a2cc3e33e38e7ac6",
+      "integration_main": "2a706b34799638fadcaba4fd83162059653b1f99",
+      "remote_verified": true,
+      "record": "docs/implementation/changes/IPCR-005-official-snapshot-availability-evidence.md"
+    },
+    "ACR-009": {
+      "work": "9d074f00ceee4c353837ae109ce8a10dbe75d3d1",
+      "review_receipt": "D:/Asset Manage/continuation-evidence/independent-acr009-9d074f0-security-review-20261014.json",
+      "review_sha256": "765965bbec28f155d084fa65402c5fdafe2a5209e8ee26442da7d4c0aac98ad5",
+      "publication": "45225aacc713f1b7c88e8e8d321c6b047d32a4df",
+      "integration_main": "74471fb882539a218c0b76d6e8b0c4b463528d27",
+      "remote_verified": true,
+      "record": "docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md"
+    },
+    "IPCR-006": {
+      "work": "5ec8b4cab7e04aeabacbb6048b6bad2ae904763b",
+      "review_receipt": "D:/Asset Manage/continuation-evidence/independent-ipcr006-5ec8b4c-review-20261014.json",
+      "review_sha256": "5d7356ac9ff4d43fcf91fd9b9ed1190f16ce6ac14f535e93892e879af2a68655",
+      "publication": "46961b4283efe254751469aa935bb96214778916",
+      "integration_main": "4714f46530fbf8f5b5b013e2057b26b73c3a046b",
+      "remote_verified": true,
+      "record": "docs/implementation/changes/IPCR-006-source05-one-time-private-quarantine.md"
+    }
+  },
+  "source02": {
+    "verdict": "NOT_PASS",
+    "evidence": {
+      "assessment_work": "acd16dfc2eac75aeef1c15929d3bf38d5761509a",
+      "review_sha256": "b62a4db8145251931bec29cdd832cf0afde0bf6c4c228af755011bb76642b01f",
+      "integration_main": "36107d8cc32cf786165c642e1f7404e24ce930af",
+      "remote_verified": true,
+      "source": "NOT_PASS",
+      "counts": [
+        22,
+        0,
+        22,
+        18,
+        20
+      ],
+      "missing": 5
+    },
+    "chosen_official_snapshot": {
+      "source_identity": {
+        "authority": "中国证券监督管理委员会",
+        "host": "www.csrc.gov.cn",
+        "column": "相关名录/监管对象",
+        "official_index_number": "bm56000001/2021-00291601",
+        "title": "公募基金产品索引（截至20260630）"
+      },
+      "snapshot_version_date": "2026-06-30",
+      "official_publication_issue_date": "2026-07-19",
+      "issue_date_basis": "Official description line9 plus 发文日期 hidden epoch1784404800000 line163; maps2026-07-19 in Asia/Shanghai",
+      "page_pubdate_metadata": "2026-08-22 19:47:19",
+      "page_generation_metadata": "2026-08-22 19:47:19",
+      "metadata_rule": "Snapshot version, official issue date, site PubDate and capture cutoff are separate. Different metadata are not collapsed into an invented publication date.",
+      "selected_fixed_scope_status": "SELECTED_LATEST_IDENTIFIED_APPLICABLE_OFFICIAL_PUBLISHED_SNAPSHOT_UNDER_BOUNDED_OFFICIAL_DISCOVERY",
+      "selection_basis": "At cutoff the known central official public-fund-product publication entry advertises20260630 and directly links the freshly captured complete attachment. Bounded primary discovery identified no specific later conflicting public-fund-product snapshot. Select this observed official published version; do not demand an open-world proof that no later version exists anywhere.",
+      "selection_is_inference_from_bounded_discovery": true,
+      "official_explicit_global_latest_guarantee": false,
+      "specific_later_official_conflicting_snapshot_lead": null,
+      "independent_selection_blocker_claimed": false,
+      "page_evidence": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\b8aabe0a1545f229851f23e6ebe230db3ae8b588d9e0fe75a6eab5133824f590.body",
+        "sha256": "b8aabe0a1545f229851f23e6ebe230db3ae8b588d9e0fe75a6eab5133824f590",
+        "bytes": 11973,
+        "role": "NEW_OFFICIAL_PUBLISHED_SNAPSHOT_METADATA",
+        "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/content.shtml",
+        "locator": "HTML lines9/19-25/154-167/178-187"
+      },
+      "full_attachment": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+        "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+        "bytes": 1062379,
+        "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+        "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+        "locator": "Sheet1!A1:D14172"
+      },
+      "attachment_same_hash_as_reviewed": true,
+      "discovery_method": "Reuse reviewed source identity; bounded primary web leads; guarded fixed official publication and related-list literals; retain directly linked complete XLSX; offline XML/CSV union-diff; no constructed query/API or closed manager retry.",
+      "discovery_limits": {
+        "related_list": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\2c9bf220c5572c1ab9ef8bf57fc6fc4ffd26a72cb51284cb790750252b02dd30.body",
+          "sha256": "2c9bf220c5572c1ab9ef8bf57fc6fc4ffd26a72cb51284cb790750252b02dd30",
+          "bytes": 152427,
+          "role": "NEW_OFFICIAL_RELEVANT_LIST_EMPTY_TEMPLATE_DISCOVERY_LIMIT",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/zfxxgk_zdgk.shtml",
+          "locator": "HTML lines1349-1372; empty list_ul lines1366-1367"
+        },
+        "explanation": "Relevant-list raw is an empty dynamic template. It gives no independent enumerated version-list proof; search absence is only a limit, not a global no-later guarantee or permanent future-publication block."
+      },
+      "whole_snapshot_main_code_records": 14170,
+      "full_target_fund_or_share_total": null,
+      "complete_target_mapping": "NOT_CLOSED",
+      "mapping_gap": "Existing regulator main-code/name/establishment fields plus bounded manager directories do not yet complete actual target/hidden-name feeder/reverse-target and required exact sibling mapping inside this selected snapshot. Forty name matches include a benchmark mismatch and cannot prove full-target coverage.",
+      "mapping_closure_route": "Adequate official target/feeder authoritative sets or applicable complete official relationship evidence. No demand to collect full benchmark legal files for every non-target main code.",
+      "all14170_full_legal_scan_required": false
+    },
+    "all_in_scope_target_total": null,
+    "assessed_exact_rows": 82,
+    "classification_counts": {
+      "CURRENTLY_AVAILABLE/OFFICIAL_CURRENT_POSITIVE": 22,
+      "CURRENTLY_AVAILABLE/NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+      "TEMPORARY_CURRENT_EXCLUSION": 22,
+      "INELIGIBLE": 18,
+      "UNRESOLVED": 20
+    },
+    "missing_vectors": [
+      "007721",
+      "018043",
+      "019524",
+      "019736",
+      "513110"
+    ],
+    "name_candidates": 40,
+    "covered_name_candidates": 35,
+    "name_candidate_count_is_not_target_total": true,
+    "remaining": [
+      "Selected-snapshot full actual target/hidden-name feeder/reverse-target/required sibling mapping",
+      "20 exact rows under new rule remain UNRESOLVED",
+      "5 missing main-code legal vectors; not fabricated exact share rows",
+      "SOURCE02 recurring terms/role-specific endpoint-frequency admission remains NOT_ADMITTED"
+    ],
+    "recurring_use": {
+      "status": "NOT_ADMITTED_NOT_IMPLEMENTED",
+      "explicit_permission_established": false,
+      "exact_remaining_terms_issue": [
+        "Fullgoal/CIFM prior-consent clauses list copy/search-storage/transmission/distribution and commercial/public purposes; literal scope for private recurring raw/provenance retention is unresolved as permission. Preserve clauses; no invented comprehensive private-use ban.",
+        "Other source hosts have no separate authoritative SOURCE02 terms/role-specific recurring endpoint-frequency assessment established by inherited matrix. Unknown terms/failed access do not grant permission.",
+        "CSRC terms provide no explicit recurring automation grant. All terms here are inherited offline checks, not refreshed current no-prohibition findings."
+      ],
+      "full_assessment_ref": "docs/work-units/SOURCE02-direct-sales-assessment-20261014-v10.json#/source_use_assessment"
+    },
+    "manifest_status": "ASSESSMENT_V10_NOT_ACCEPTED_PRODUCTION_MANIFEST",
+    "accepted_manifest_replaced": false
+  },
+  "source05": {
+    "governance": [
+      "ACR-009",
+      "UDR-008",
+      "IPCR-006"
+    ],
+    "tool": {
+      "work": "767a7fc239c672325d14a2b556b8b59b3d10f1af",
+      "review": "PASS",
+      "tests": "65 full PASS / exit0 plus9 final affected structure PASS / exit0; independently verified",
+      "supplemental_fix": "92babb4fd656989208155327a94110a6c1d5e6fc",
+      "prior_review": "FAIL2 AT8e273e1 / PREFIX_RESIDUAL_FAIL1_AT24abfae; all closed by final767a7fc independent PASS0",
+      "prior_fail_receipt": "source05-quarantine-tool-review-8e273e1-FAIL-20261014.json",
+      "prior_fail_sha256": "adf8a93f8b7fefe208dd3128e68480aa63add0b81cac7fcdfc4d31485b71bc2e",
+      "review_sha256": "6f429ae83b274bc57e77422339fd2afbc8cf83386becad59302923f7831abecb",
+      "integration_main": "d70e9f5262f69490d8e1bfc7784c922b4db96ba6",
+      "remote_verified": true
+    },
+    "capture": {
+      "metadata": "D:/Asset Manage/continuation-evidence/source05-quarantine-once-capture-20261014.json",
+      "raw_sha256": "b58bd5aeb4023af46a54c8a97f9e0bb7b72a8d8de4139c9a9bcb854d8d571a07",
+      "size": 269317,
+      "MIME": "application/json",
+      "raw_captured": true,
+      "opportunities": 1,
+      "guarded_quote_post": 1,
+      "retry": 0,
+      "BodyStore_admission": false,
+      "schema_admission": false
+    },
+    "capture_metadata": {
+      "kind": "UDR008_ONE_PRIVATE_QUARANTINE_CAPTURE_NOT_SOURCE_PASS",
+      "main": "d70e9f5262f69490d8e1bfc7784c922b4db96ba6",
+      "capture_started_at_utc": "2026-10-14T10:44:27.539099+00:00",
+      "capture_completed_at_utc": "2026-10-14T10:44:34.212489+00:00",
+      "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+      "traderCode": "0002",
+      "requested_quotationDate": "2026-10-14",
+      "request_date_is_not_row_date_proof": true,
+      "transport": {
+        "scope_version": "source05-udr008-fixed-quote-private-quarantine-v2",
+        "scope_sha256": "3635e1b397ba275db40f5ef3bb8de16934bf91533caeb41e9fed4220ae8781d3",
+        "source_status": "NOT_VALIDATED",
+        "status": "RESPONSE_EPHEMERAL_ONLY",
+        "peer_verified": true,
+        "dns_addresses": [
+          "219.142.227.202"
+        ],
+        "status_code": 200,
+        "body_sha256": "b58bd5aeb4023af46a54c8a97f9e0bb7b72a8d8de4139c9a9bcb854d8d571a07",
+        "prefix_sha256": null,
+        "size": 269317,
+        "body_retention": "EPHEMERAL_ONLY",
+        "attempt_limit": 1,
+        "mime_type": "application/json",
+        "encoding": "identity"
+      },
+      "wire_complete": true,
+      "exactly_one_opportunity_id": "source05-udr008-reviewed-private-quarantine-once-20261014",
+      "raw_captured": true,
+      "private_quarantine_status": "HELD_PRIVATE_PENDING_OFFLINE_SECURITY_REVIEW",
+      "BodyStore_admission": false,
+      "BodyStore_writes": 0,
+      "accepted_quotes": 0,
+      "calculation_inputs": 0,
+      "SOURCE05": "NOT_PASS",
+      "WU017": "NOT_IMPLEMENTED",
+      "scheduler": "DISABLED",
+      "cleanup": "DISABLED",
+      "review_receipt_sha256": "6f429ae83b274bc57e77422339fd2afbc8cf83386becad59302923f7831abecb",
+      "sha256": "b58bd5aeb4023af46a54c8a97f9e0bb7b72a8d8de4139c9a9bcb854d8d571a07",
+      "size": 269317,
+      "MIME": "application/json",
+      "private_quarantine": true,
+      "sensitive_content_conclusion": "PENDING_FULL_OFFLINE_INDEPENDENT_ANALYSIS",
+      "body_retention": "PRIVATE_QUARANTINE"
+    },
+    "quarantine_current_status": "HELD_OWNER_ONLY_OUTSIDE_REPOSITORY_SYNC_AND_BACKUP_WHILE_ADMISSION_UNRESOLVED",
+    "actual_prohibited_material_found": false,
+    "conclusion_limit": "None found by complete scan/contextual review; official issuerAcct account/authentication semantics remain UNKNOWN, no blanket safety guarantee or K02 exception",
+    "destruction": "NOT_TRIGGERED_NO_ACTUAL_PROHIBITED_MATERIAL_ESTABLISHED",
+    "structure": {
+      "top_level": {
+        "observations": 1,
+        "fields": {
+          "newIssueBondList": {
+            "present": 1,
+            "types": [
+              "ARRAY"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "cashBondList": {
+            "present": 1,
+            "types": [
+              "ARRAY"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          }
+        },
+        "unique_field_sets": [
+          [
+            "cashBondList",
+            "newIssueBondList"
+          ]
+        ]
+      },
+      "quote_row": {
+        "observations": 218,
+        "fields": {
+          "quotationDateStr": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "quotationDate": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "bizNo": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "traderCode": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "bondCode": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "bizType": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "buyDirtyPrice": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "sellDirtyPrice": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "remTerm": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "remTermEn": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "quotationTime": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "quotationTimeStr": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "curTime": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "curTimeStr": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "issuePrice": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "repoDirection": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "repoTermCode": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "termUnitCode": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "repoIntrstRate": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "quotationInst": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "repoCode": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "repoNameAbbr": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "optimalRepoIntrstRate": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "optimalQuotationInst": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "bondNameAbbr": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "repoTerm": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "repoTermEn": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "repoTermYear": {
+            "present": 218,
+            "types": [
+              "INTEGER"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "repoTermDay": {
+            "present": 218,
+            "types": [
+              "INTEGER"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "traderNameAbbr": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "bondFeatureCode": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "bondFeature": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "bondFeatureEn": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "remTermByDay": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "bondMaturity": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "bondMaturityStr": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "bondMaturityStrEn": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "issuerAcct": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "couponIntrstRate": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "maturityUnitCode": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "traderNameAbbrEn": {
+            "present": 218,
+            "types": [
+              "STRING"
+            ],
+            "required_observed": true,
+            "nullable_observed": false
+          },
+          "issueNo": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "issueInfoStr": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "issueInfoStrEn": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "distStartDate": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "distEndDate": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "distStartDateStr": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "distEndDateStr": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "repoTermByDay": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "buyBestTraderName": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "buyBestTraderNameEn": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "sellBestTraderName": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "sellBestTraderNameEn": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "issueDate": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          },
+          "issueDateStr": {
+            "present": 218,
+            "types": [
+              "NULL"
+            ],
+            "required_observed": true,
+            "nullable_observed": true
+          }
+        },
+        "unique_field_sets": [
+          [
+            "bizNo",
+            "bizType",
+            "bondCode",
+            "bondFeature",
+            "bondFeatureCode",
+            "bondFeatureEn",
+            "bondMaturity",
+            "bondMaturityStr",
+            "bondMaturityStrEn",
+            "bondNameAbbr",
+            "buyBestTraderName",
+            "buyBestTraderNameEn",
+            "buyDirtyPrice",
+            "couponIntrstRate",
+            "curTime",
+            "curTimeStr",
+            "distEndDate",
+            "distEndDateStr",
+            "distStartDate",
+            "distStartDateStr",
+            "issueDate",
+            "issueDateStr",
+            "issueInfoStr",
+            "issueInfoStrEn",
+            "issueNo",
+            "issuePrice",
+            "issuerAcct",
+            "maturityUnitCode",
+            "optimalQuotationInst",
+            "optimalRepoIntrstRate",
+            "quotationDate",
+            "quotationDateStr",
+            "quotationInst",
+            "quotationTime",
+            "quotationTimeStr",
+            "remTerm",
+            "remTermByDay",
+            "remTermEn",
+            "repoCode",
+            "repoDirection",
+            "repoIntrstRate",
+            "repoNameAbbr",
+            "repoTerm",
+            "repoTermByDay",
+            "repoTermCode",
+            "repoTermDay",
+            "repoTermEn",
+            "repoTermYear",
+            "sellBestTraderName",
+            "sellBestTraderNameEn",
+            "sellDirtyPrice",
+            "termUnitCode",
+            "traderCode",
+            "traderNameAbbr",
+            "traderNameAbbrEn"
+          ]
+        ]
+      },
+      "arrays": {
+        "$.newIssueBondList": {
+          "observations": 1,
+          "sizes": [
+            0
+          ],
+          "item_types": []
+        },
+        "$.cashBondList": {
+          "observations": 1,
+          "sizes": [
+            218
+          ],
+          "item_types": [
+            "OBJECT"
+          ]
+        }
+      },
+      "node_count": 12211
+    },
+    "K02": {
+      "actual_key": "$.cashBondList[].issuerAcct",
+      "occurrences": 218,
+      "associated_role": "INSTITUTION_ISSUER_SERVICE_REFERENCE_STRONG_FULL_BODY_ASSOCIATION_INFERENCE",
+      "formal_identifier_dictionary_account_type_authentication": "UNKNOWN",
+      "minimal_detector_correction_proposed": false,
+      "global_K02_changed": false,
+      "old_unretained_response_reconstructed": false
+    },
+    "schema": {
+      "version": "S05-REAL-OBSERVED-STRICT-v1-NOT-ADMITTED",
+      "status": "DEFINED_EXACT_OBSERVED_STRICT_CANDIDATE_INDEPENDENTLY_REVIEWED_ACCURACY_ONLY_NOT_ADMITTED",
+      "unknown_field_policy": "REJECT",
+      "nullable_future_type_expansion": "REJECT",
+      "newIssue_future_nonempty_branch": "REJECT_PENDING_NEW_REAL_EVIDENCE_REVIEW",
+      "required_cash_fields": 55,
+      "optional_observed": 0,
+      "only_NULL": 36,
+      "STRING": 17,
+      "INTEGER": 2,
+      "H": {
+        "work": "ace9efaa473fab2921f068e10e99b8520bc27fb6",
+        "tests": "48 PASS / exit0 / only synthetic metadata-shape and security fixtures",
+        "review": "PASS",
+        "schema": "NOT_ADMITTED",
+        "K02_correction_proposed": false,
+        "K02_correction_applied": false,
+        "BodyStore_admission": false,
+        "review_sha256": "9068ca49a6eaebb4ba334a37f1a8d28ef02a0af65b2d5057ae6dca19bbfecb7b",
+        "integration_main": "89066ea3ab2c614c62451cac2557074ff2899af2",
+        "remote_verified": true
+      }
+    },
+    "BodyStore_admission": false,
+    "BodyStore_writes": 0,
+    "accepted_quotes": 0,
+    "calculation_inputs_from_this_source": 0,
+    "business": {
+      "provider_institution_investor_direction_full_price_display": "ESTABLISHED_PRIOR_OFFICIAL_EVIDENCE_RETAINED",
+      "denominator_per100": "UNKNOWN_REQUIRED_BLOCKING",
+      "currency": "UNKNOWN_REQUIRED_BLOCKING",
+      "row_business_date": "NULL_IN_ALL218_CAPTURE_ROWS_NOT_PROVIDED",
+      "quotationDate_binding": "NOT_PROVEN_REQUEST_DATE_ONLY",
+      "curTimeStr": "TIME_ONLY_UNZONED",
+      "curTimeStr_exact_event_meaning": "UNKNOWN",
+      "timezone": "UNKNOWN",
+      "no_quote": "UNKNOWN_CASH_EMPTY_CASE_NOT_OBSERVED",
+      "one_sided": "UNKNOWN_NOT_OBSERVED_THIS_BODY",
+      "suspension": "UNKNOWN",
+      "stale_return": "UNKNOWN_NOT_EVALUATED",
+      "normal_qualifying_cycles": 0,
+      "one_different_payload_is_not_a_genuine_normal_cycle_proof": true,
+      "holiday_non_trading": "UNKNOWN",
+      "SOURCE05": "NOT_PASS"
+    },
+    "UDR005": "USER_ACCEPTED_BOUNDED_NONCOMMERCIAL_USE / RESIDUAL_TERMS_UNCERTAINTY; NOT_SOURCE_EXPLICIT_LICENSE"
+  },
+  "WUs": {
+    "014": {
+      "status": "NOT_IMPLEMENTED_SOURCE02_NOT_PASS",
+      "implementation_test_full_backend_integration": "NOT_REACHED"
+    },
+    "016": {
+      "status": "NOT_IMPLEMENTED_DEPENDS014",
+      "purchase_constraints": "EXECUTION_ONLY_NO_STRATEGY_TARGET_CHANGE"
+    },
+    "017": {
+      "status": "NOT_IMPLEMENTED_SOURCE05_NOT_PASS",
+      "implementation_test_full_backend_integration": "NOT_REACHED",
+      "future_universe": "QUOTE_DRIVEN_NOT_HARDCODED_SIX_BOOTSTRAP"
+    },
+    "020": {
+      "status": "NOT_ELIGIBLE_NOT_IMPLEMENTED",
+      "missing_predecessors": [
+        14,
+        16,
+        17
+      ]
+    },
+    "031_038": "HOLD_FORMAL_FIGMA_TLDRAW_BUSINESS_SEMANTICS_USER_CONFIRMED"
+  },
+  "DAG": {
+    "kind": "FROZEN_DAG_TECHNICAL_ELIGIBILITY_RECOMPUTATION",
+    "integrated": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      15,
+      18,
+      19,
+      28,
+      29,
+      30
+    ],
+    "technical_predecessors_complete_unfinished": [
+      14,
+      17
+    ],
+    "production_implementation_eligible": [],
+    "gates": {
+      "14": "SOURCE02_NOT_PASS",
+      "16": "WU014_NOT_INTEGRATED",
+      "17": "SOURCE05_NOT_PASS",
+      "20": "MISSING_14_16_17",
+      "31_38": "HOLD_FORMAL_FIGMA"
+    },
+    "WU020_missing_predecessors": [
+      14,
+      16,
+      17
+    ],
+    "source_schema_is_not_source_pass": true
+  },
+  "tests": {
+    "standalone_tool_full": "65 PASS / exit0; author and independent",
+    "final_affected_structure": "9 PASS / exit0; author and independent",
+    "H_exact_real_shape_security_fixtures": "48 PASS / exit0; author and independent review receipt",
+    "backend_tree": "b98b44f2904151f0aee7996c995145a5fd7147e9",
+    "fresh_complete_backend_run": false,
+    "historical_backend": "1740 PASS / exit0 only for exact unchanged backend tree",
+    "backend_frontend_framework_changed": false,
+    "new_ops_are_standalone_assessment_tools_not_backend_adapters": true
+  },
+  "system": {
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "server": "NOT_AUTHORIZED"
+  },
+  "repository_metadata_hash_domain": "GIT_NORMALIZED_LF_BYTES; official raw and external immutable author/receipt artifacts remain original byte-domain",
+  "raw_values_exported": false,
+  "evidence_refs": [
+    {
+      "path": "D:/Asset Manage/continuation-evidence/independent-bcr002-2a38c18-review-20261014.json",
+      "sha256": "18aacc8afcec00577f52215f526e18407f3f6d2b8a1c6d2d49e34da2b72b7cd8",
+      "size": 66831,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/independent-acr008-650459e-review-20261014.json",
+      "sha256": "d7aeb9e78942cab7a0c3ef6675d8fe12baccc48585ee581e061e18e57901037f",
+      "size": 39527,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/independent-ipcr005-aa1ce8d-review-20261014.json",
+      "sha256": "0e8be0e28d2e1f045539a2429b80cc3b6684bc0a639092bb7c029449c809218e",
+      "size": 67053,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/independent-acr009-9d074f0-security-review-20261014.json",
+      "sha256": "765965bbec28f155d084fa65402c5fdafe2a5209e8ee26442da7d4c0aac98ad5",
+      "size": 12225,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/independent-ipcr006-5ec8b4c-review-20261014.json",
+      "sha256": "5d7356ac9ff4d43fcf91fd9b9ed1190f16ce6ac14f535e93892e879af2a68655",
+      "size": 16056,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source02-user-alignment-evidence-review-20261014.json",
+      "sha256": "b62a4db8145251931bec29cdd832cf0afde0bf6c4c228af755011bb76642b01f",
+      "size": 96626,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-quarantine-tool-review-20261014.json",
+      "sha256": "6f429ae83b274bc57e77422339fd2afbc8cf83386becad59302923f7831abecb",
+      "size": 17726,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-quarantine-tool-review-8e273e1-FAIL-20261014.json",
+      "sha256": "adf8a93f8b7fefe208dd3128e68480aa63add0b81cac7fcdfc4d31485b71bc2e",
+      "size": 10076,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-quarantine-G-evidence-review-20261014.json",
+      "sha256": "b44c4db4604b46ff56b469354091ce329133e9587843c82dfefff3fd5bcabecb",
+      "size": 20818,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-H-schema-security-review-20261014.json",
+      "sha256": "9068ca49a6eaebb4ba334a37f1a8d28ef02a0af65b2d5057ae6dca19bbfecb7b",
+      "size": 18725,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-quarantine-tool-security-fixed-tests-20261014.log",
+      "sha256": "343de6407d3439af29f8c392f7e6420a57db7ceb65edbd037b2b77ce500a697c",
+      "size": 102,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-quarantine-prefix-green-20261014.log",
+      "sha256": "856dda1c3b7617b491d1c32f81f71b63acaeb3db77f9f038e72b42cd8c5ff4ff",
+      "size": 115,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-H-real-shape-fixtures-tests-20261014.log",
+      "sha256": "6df8d14a0ff06e8b67a6b62f8b8d066331f58c81ebabfa067819f77fc10a9f8d",
+      "size": 101,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/raw-contextual-analysis-20261014.json",
+      "sha256": "def146f7aa9391a3f78b2ad73fe7ff8c53f0fc739c8c7b462240a5eb21b989e8",
+      "size": 15750,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-issuerAcct-role-discovery-20261014.json",
+      "sha256": "5b73b25d64c3b0a85ee39d9d7af8020575ba0462657a558d15ab5015bf2a26dc",
+      "size": 758,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/user-alignment-dag-recomputation-20261014.json",
+      "sha256": "31512e1725e8b7c5600585b07302f4cd35f7522bb6de4a79bc53a68f951b6c8f",
+      "size": 667,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/source05-quarantine-tool-review-24abfae-FAIL-20261014.json",
+      "sha256": "27ff9c70d71b7987574ae70b4479e31f84481e7b2262504f2da457b70fa42a11",
+      "size": 2934,
+      "hash_domain": "RAW_METADATA_FILE_BYTES"
+    }
+  ],
+  "final_return_independent_review": "REQUIRED_ON_EXACT_CANDIDATE_BEFORE_ORDINARY_INTEGRATION"
+}
