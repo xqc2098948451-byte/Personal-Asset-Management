@@ -1,5 +1,7 @@
 # IMPLEMENTATION_PLAN_V7 — Implementation Plan
 
+V8 candidate：[IPCR-007](changes/IPCR-007-source05-exact-issueracct-role-risk.md)按已发布Architecture V11 / ACR-010 / UDR-009对齐issuerAcct单字段残余角色风险接受；只授权治理发布后实施纯schema/security validator与合成fixtures，不开始WU-017。正式角色UNKNOWN，global K02不改，schema接受、BodyStore、生产transport、SOURCE05分别审查。当前Authority为Product/Frontend V3、Architecture V11；SOURCE02规则继承不变，下文旧版本记录保留。
+
 Plan: `IMPLEMENTATION_PLAN_V7`
 
 Status: 以 [IMPLEMENTATION_MANIFEST](IMPLEMENTATION_MANIFEST.md) 为准。
