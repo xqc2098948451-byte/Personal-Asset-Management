@@ -1,0 +1,3523 @@
+{
+  "kind": "SOURCE02_WAVE6_EXACT_BOUNDED_EVIDENCE_CANDIDATE",
+  "role": "EVIDENCE_AUTHOR_NOT_INDEPENDENT_REVIEWER",
+  "base_commit": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+  "branch": "source02-exact-wave6-20261014",
+  "governance": "MANUAL_GIT_GOVERNANCE",
+  "baselines": [
+    "PRODUCT_BASELINE_V3",
+    "FRONTEND_BASELINE_V3",
+    "ARCHITECTURE_BASELINE_V10",
+    "IMPLEMENTATION_PLAN_V7"
+  ],
+  "assessment_cutoff_utc": "2026-10-14T12:08:47.170757+00:00",
+  "cutoff_limit": "Metadata authoring cutoff only; original capture/current-check cutoffs are per source/row. It does not assert a full25row current refresh.",
+  "scope_exact_codes": [
+    "003718",
+    "003722",
+    "012860",
+    "012861",
+    "012870",
+    "012871",
+    "016452",
+    "016453",
+    "016532",
+    "016533",
+    "016534",
+    "016535",
+    "017028",
+    "017642",
+    "019175",
+    "021000",
+    "021838",
+    "160213",
+    "161125",
+    "161130"
+  ],
+  "scope_missing_vectors": [
+    "007721",
+    "018043",
+    "019524",
+    "019736",
+    "513110"
+  ],
+  "source02_status": "NOT_PASS",
+  "fresh_independent_review": "PENDING",
+  "classification_counts_this20row_subset": {
+    "CURRENTLY_AVAILABLE/OFFICIAL_CURRENT_POSITIVE": 0,
+    "CURRENTLY_AVAILABLE/NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+    "TEMPORARY_CURRENT_EXCLUSION": 0,
+    "INELIGIBLE": 0,
+    "UNRESOLVED": 20
+  },
+  "business_classification_changes": 0,
+  "new_exact_rows": 0,
+  "missing_vectors_remaining": 5,
+  "known_current_full_suspension_but_eligibility_incomplete": [
+    "016532",
+    "016533",
+    "016534",
+    "016535",
+    "021838"
+  ],
+  "baseline_refs": {
+    "unresolved": {
+      "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+      "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+      "hash_basis": "GIT_NORMALIZED_LF_BYTES"
+    },
+    "snapshot_missing": {
+      "repository_path": "docs/work-units/SOURCE02-user-alignment-snapshot-evidence-20261014.json",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "git_blob_sha": "836e3fab946a677d2b6bfd4eb7b1a07f27c76fde",
+      "repository_sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
+      "hash_basis": "GIT_NORMALIZED_LF_BYTES"
+    },
+    "v10": {
+      "repository_path": "docs/work-units/SOURCE02-direct-sales-assessment-20261014-v10.json",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "git_blob_sha": "c88eb6bbc238a7cb867e68dfa0840f78768b1d13",
+      "repository_sha256": "7cbcda6f6ce26b2f99a0f075aaf5472d497f060d4364b8100e511bbe0072d853",
+      "hash_basis": "GIT_NORMALIZED_LF_BYTES"
+    }
+  },
+  "new_and_newly_extracted_original_catalog": {
+    "js_current_limits": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3.body",
+      "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+      "bytes": 131509,
+      "mime": "text/html",
+      "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+      "captured_at_utc": "2026-10-14T11:57:16.657638+00:00",
+      "hash_basis": "ORIGINAL_RETAINED_RESPONSE_BYTES",
+      "role": "NEW_MANAGER_OFFICIAL_RAW_ASSESSMENT_ONLY",
+      "source_date": {
+        "page_displayed_date": "2015-12-16",
+        "last_content_update_date": "UNKNOWN",
+        "exact_target_suspension_start": "2026-02-03"
+      },
+      "qualified_locators": [
+        {
+          "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+          "offset_zero_based": 111312,
+          "byte_length": 876,
+          "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+          "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+          "table_headers": [
+            "基金代码",
+            "基金名称",
+            "单日单户累计申购（含）",
+            "单日单户累计转入（含）",
+            "单日单户累计定投（含）",
+            "暂停/限制/恢复起始日",
+            "备注"
+          ]
+        },
+        {
+          "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+          "offset_zero_based": 112188,
+          "byte_length": 710,
+          "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+          "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+          "table_headers": [
+            "基金代码",
+            "基金名称",
+            "单日单户累计申购（含）",
+            "单日单户累计转入（含）",
+            "单日单户累计定投（含）",
+            "暂停/限制/恢复起始日",
+            "备注"
+          ]
+        }
+      ],
+      "note": "The article header is2015-12-16; the exact current target rows expressly use2026/2/3. The header is not fabricated as the status effective date or last-update date. The page instructs that official announcements prevail if inconsistent."
+    },
+    "morgan_cash_opening_20230424": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\d7832db525e56b7e85e1f1587d6d7759705cd68cee27eca0aefd2dcbfa105d45.pdf",
+      "sha256": "d7832db525e56b7e85e1f1587d6d7759705cd68cee27eca0aefd2dcbfa105d45",
+      "bytes": 416086,
+      "mime": "application/pdf",
+      "url": "https://www.cifm.com/fund/017641/announce/202304/P020230424637675771464.pdf",
+      "captured_at_utc": "2026-10-14T12:02:19.244819+00:00",
+      "hash_basis": "ORIGINAL_RETAINED_RESPONSE_BYTES",
+      "role": "NEW_MANAGER_OFFICIAL_RAW_ASSESSMENT_ONLY",
+      "source_date": "2023-04-24",
+      "effective_subscription_start": "2023-04-26"
+    },
+    "gt_historical_list_page882": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\df69e123545ff5260f58add6d15c55efc33536dfc55a6bab88f2674f84273333.body",
+      "sha256": "df69e123545ff5260f58add6d15c55efc33536dfc55a6bab88f2674f84273333",
+      "bytes": 108650,
+      "mime": "text/html",
+      "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/882.html",
+      "captured_at_utc": "2026-10-14T12:02:19.853019+00:00",
+      "hash_basis": "ORIGINAL_RETAINED_RESPONSE_BYTES",
+      "role": "NEW_MANAGER_OFFICIAL_RAW_ASSESSMENT_ONLY",
+      "source_date": "UNKNOWN_LIST_UPDATE_DATE; rows2022-11-11/14 observed; no in-scope opening row in this response",
+      "semantic_admission": "REAL_OFFICIAL_LIST_WRONG_BOUNDED_PAGE_NO_TARGET_MATCH_NOT_RESTRICTION_ABSENCE_PROOF"
+    },
+    "js_product_templates": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919.body",
+      "sha256": "f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919",
+      "bytes": 83815,
+      "mime": "text/html",
+      "url": "https://www.jsfund.cn/main/fund/016532/fundAnn.shtml",
+      "captured_at_utc": "2026-10-14T12:02:20.158688+00:00",
+      "hash_basis": "ORIGINAL_RETAINED_RESPONSE_BYTES",
+      "role": "NEW_MANAGER_OFFICIAL_RAW_ASSESSMENT_ONLY",
+      "source_date": "UNKNOWN_PUBLICATION_DATE",
+      "other_capture_same_bytes": [
+        {
+          "url": "https://www.jsfund.cn/main/fund/016532/fundSaleOrg.shtml",
+          "captured_at_utc": "2026-10-14T12:02:25.341098+00:00"
+        }
+      ],
+      "semantic_admission": "EMPTY_PRODUCT_BENCHMARK_AND_SALES_FIELDS_NOT_IDENTITY_DIRECT_ELIGIBILITY_OR_SUCCESSFUL_ABSENCE_SCAN"
+    },
+    "gt_personal_initial_20100317": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\ce6e0d65b374c053d9bbc7eebbaba9b3c107fa03d7b64e9a95d3f70249322ee3.pdf",
+      "sha256": "ce6e0d65b374c053d9bbc7eebbaba9b3c107fa03d7b64e9a95d3f70249322ee3",
+      "bytes": 391221,
+      "mime": "application/pdf",
+      "url": "https://www.gtfund.com/upload/upfile/nasdaq100_fsgg_20100317.pdf",
+      "source_date": "2010-03-17",
+      "offering_period": {
+        "from": "2010-03-22",
+        "through": "2010-04-23"
+      },
+      "captured_at_utc": "2026-10-14T06:26:48.756429+00:00",
+      "hash_basis": "ORIGINAL_RETAINED_RESPONSE_BYTES",
+      "role": "REUSED_REVIEWED_ORIGINAL_OFFLINE_NO_NEW_NETWORK"
+    }
+  },
+  "rows": [
+    {
+      "code": "003718",
+      "manager": "易方达基金管理有限公司",
+      "identity": {
+        "legal_name": "易方达标普500指数证券投资基金（LOF）",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "DIRECT_INDEX_LOF",
+        "benchmark": "标普500指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=003718]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "003718",
+            "legal_name": "易方达标普500指数证券投资基金（LOF）",
+            "manager": "易方达基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=003718].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "A",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=003718].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "USD",
+            "form": "SPOT"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=003718].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "标普500指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+            "direct_or_feeder": "DIRECT_INDEX_LOF",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=003718].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=003718].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=003718].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=003718].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior official exact mainland-individual MANAGER-own-direct subscription grant, including currency/channel restrictions, is not established.",
+        "No completed sufficient current official restriction scan; closed api.efunds.com.cn and rejected percent-encoded legal paths were not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "易方达基金管理有限公司",
+        "inherited_locator": "rows[code=003718].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "003722",
+      "manager": "易方达基金管理有限公司",
+      "identity": {
+        "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "fund_type": "OTC_ETF_FEEDER_QDII",
+        "direct_or_feeder": "ETF_FEEDER",
+        "benchmark": "纳斯达克100指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+        "target_etf": "易方达纳斯达克100ETF",
+        "target_etf_full_legal_name": "UNKNOWN",
+        "target_etf_code": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=003722]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "003722",
+            "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+            "manager": "易方达基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=003722].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "A",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=003722].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "USD",
+            "form": "SPOT"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=003722].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "纳斯达克100指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+            "direct_or_feeder": "ETF_FEEDER",
+            "target_etf": "易方达纳斯达克100ETF",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=003722].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=003722].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=003722].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=003722].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior official exact mainland-individual MANAGER-own-direct subscription grant, including currency/channel restrictions, is not established.",
+        "No completed sufficient current official restriction scan; closed api.efunds.com.cn and rejected percent-encoded legal paths were not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "易方达基金管理有限公司",
+        "inherited_locator": "rows[code=003722].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "012860",
+      "manager": "易方达基金管理有限公司",
+      "identity": {
+        "legal_name": "易方达标普500指数证券投资基金（LOF）",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "DIRECT_INDEX_LOF",
+        "benchmark": "标普500指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=012860]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "012860",
+            "legal_name": "易方达标普500指数证券投资基金（LOF）",
+            "manager": "易方达基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012860].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "C",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012860].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012860].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "标普500指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+            "direct_or_feeder": "DIRECT_INDEX_LOF",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=012860].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=012860].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=012860].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=012860].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior official exact mainland-individual MANAGER-own-direct subscription grant, including currency/channel restrictions, is not established.",
+        "No completed sufficient current official restriction scan; closed api.efunds.com.cn and rejected percent-encoded legal paths were not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "易方达基金管理有限公司",
+        "inherited_locator": "rows[code=012860].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "012861",
+      "manager": "易方达基金管理有限公司",
+      "identity": {
+        "legal_name": "易方达标普500指数证券投资基金（LOF）",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "DIRECT_INDEX_LOF",
+        "benchmark": "标普500指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=012861]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "012861",
+            "legal_name": "易方达标普500指数证券投资基金（LOF）",
+            "manager": "易方达基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012861].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "C",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012861].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "USD",
+            "form": "SPOT"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012861].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "标普500指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+            "direct_or_feeder": "DIRECT_INDEX_LOF",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=012861].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=012861].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=012861].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=012861].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior official exact mainland-individual MANAGER-own-direct subscription grant, including currency/channel restrictions, is not established.",
+        "No completed sufficient current official restriction scan; closed api.efunds.com.cn and rejected percent-encoded legal paths were not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "易方达基金管理有限公司",
+        "inherited_locator": "rows[code=012861].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "012870",
+      "manager": "易方达基金管理有限公司",
+      "identity": {
+        "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "OTC_ETF_FEEDER_QDII",
+        "direct_or_feeder": "ETF_FEEDER",
+        "benchmark": "纳斯达克100指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+        "target_etf": "易方达纳斯达克100ETF",
+        "target_etf_full_legal_name": "UNKNOWN",
+        "target_etf_code": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=012870]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "012870",
+            "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+            "manager": "易方达基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012870].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "C",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012870].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012870].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "纳斯达克100指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+            "direct_or_feeder": "ETF_FEEDER",
+            "target_etf": "易方达纳斯达克100ETF",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=012870].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=012870].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=012870].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=012870].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior official exact mainland-individual MANAGER-own-direct subscription grant, including currency/channel restrictions, is not established.",
+        "No completed sufficient current official restriction scan; closed api.efunds.com.cn and rejected percent-encoded legal paths were not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "易方达基金管理有限公司",
+        "inherited_locator": "rows[code=012870].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "012871",
+      "manager": "易方达基金管理有限公司",
+      "identity": {
+        "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "fund_type": "OTC_ETF_FEEDER_QDII",
+        "direct_or_feeder": "ETF_FEEDER",
+        "benchmark": "纳斯达克100指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+        "target_etf": "易方达纳斯达克100ETF",
+        "target_etf_full_legal_name": "UNKNOWN",
+        "target_etf_code": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=012871]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "012871",
+            "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+            "manager": "易方达基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012871].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "C",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012871].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "USD",
+            "form": "SPOT"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=012871].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "纳斯达克100指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+            "direct_or_feeder": "ETF_FEEDER",
+            "target_etf": "易方达纳斯达克100ETF",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=012871].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=012871].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=012871].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=012871].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior official exact mainland-individual MANAGER-own-direct subscription grant, including currency/channel restrictions, is not established.",
+        "No completed sufficient current official restriction scan; closed api.efunds.com.cn and rejected percent-encoded legal paths were not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "易方达基金管理有限公司",
+        "inherited_locator": "rows[code=012871].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "016452",
+      "manager": "南方基金管理股份有限公司",
+      "identity": {
+        "legal_name": "南方纳斯达克100指数发起式证券投资基金（QDII）",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "OTC_INDEX_QDII",
+        "direct_or_feeder": "DIRECT_INDEX",
+        "benchmark": "经汇率调整后的纳斯达克100指数收益率×95%+银行人民币活期存款利率（税后）×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=016452]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "016452",
+            "legal_name": "南方纳斯达克100指数发起式证券投资基金（QDII）",
+            "manager": "南方基金管理股份有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016452].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "A",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016452].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016452].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "经汇率调整后的纳斯达克100指数收益率×95%+银行人民币活期存款利率（税后）×5%",
+            "direct_or_feeder": "DIRECT_INDEX",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=016452].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": true,
+          "proof_status": "ESTABLISHED_PRIOR_EXACT_PERSONAL_OWN_DIRECT",
+          "inherited_locator": "rows[code=016452].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=016452].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=016452].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": "2025-01-13",
+      "new_facts": [],
+      "remaining": [
+        "The sufficient current manager-official restriction/state check is NOT_COMPLETED: product/legal/announcement/status fields are dynamic and empty in retained raw; later2026-07-08(or later) relevant limit/status original remains inaccessible through admissible literal discovery."
+      ],
+      "manager_identity_proof": {
+        "value": "南方基金管理股份有限公司",
+        "inherited_locator": "rows[code=016452].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "016453",
+      "manager": "南方基金管理股份有限公司",
+      "identity": {
+        "legal_name": "南方纳斯达克100指数发起式证券投资基金（QDII）",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "OTC_INDEX_QDII",
+        "direct_or_feeder": "DIRECT_INDEX",
+        "benchmark": "经汇率调整后的纳斯达克100指数收益率×95%+银行人民币活期存款利率（税后）×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=016453]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "016453",
+            "legal_name": "南方纳斯达克100指数发起式证券投资基金（QDII）",
+            "manager": "南方基金管理股份有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016453].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "C",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016453].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016453].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "经汇率调整后的纳斯达克100指数收益率×95%+银行人民币活期存款利率（税后）×5%",
+            "direct_or_feeder": "DIRECT_INDEX",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=016453].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": true,
+          "proof_status": "ESTABLISHED_PRIOR_EXACT_PERSONAL_OWN_DIRECT",
+          "inherited_locator": "rows[code=016453].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=016453].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=016453].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": "2025-01-13",
+      "new_facts": [],
+      "remaining": [
+        "The sufficient current manager-official restriction/state check is NOT_COMPLETED: product/legal/announcement/status fields are dynamic and empty in retained raw; later2026-07-08(or later) relevant limit/status original remains inaccessible through admissible literal discovery."
+      ],
+      "manager_identity_proof": {
+        "value": "南方基金管理股份有限公司",
+        "inherited_locator": "rows[code=016453].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "016532",
+      "manager": "嘉实基金管理有限公司",
+      "identity": {
+        "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "UNKNOWN",
+        "benchmark": "UNKNOWN",
+        "target_etf": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=016532]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "016532",
+            "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+            "manager": "嘉实基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016532].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "A",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016532].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016532].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "UNKNOWN",
+            "direct_or_feeder": "UNKNOWN",
+            "target_etf": "UNKNOWN",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "NOT_ESTABLISHED_IN_RETAINED_QUALIFYING_ORIGINAL",
+          "inherited_locator": "rows[code=016532].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=016532].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [
+        {
+          "fact": "Full subscription and DCA suspension, exact code/class/currency rows",
+          "effective_date": "2026-02-03",
+          "restriction": "FULL_SUBSCRIPTION_SUSPENSION",
+          "reference": {
+            "artifact_id": "js_current_limits",
+            "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+            "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+            "source_date": {
+              "page_displayed_date": "2015-12-16",
+              "last_content_update_date": "UNKNOWN",
+              "exact_target_suspension_start": "2026-02-03"
+            },
+            "locator": {
+              "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+              "offset_zero_based": 111312,
+              "byte_length": 876,
+              "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+              "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+              "table_headers": [
+                "基金代码",
+                "基金名称",
+                "单日单户累计申购（含）",
+                "单日单户累计转入（含）",
+                "单日单户累计定投（含）",
+                "暂停/限制/恢复起始日",
+                "备注"
+              ]
+            }
+          }
+        }
+      ],
+      "remaining": [
+        "Exact benchmark / legal feeder-target relationship remains without a qualifying retained original.",
+        "Exact prior mainland-individual manager-own-direct eligibility remains unproven, including actual currency/channel applicability.",
+        "Current full suspension is established; only after otherwise-eligibility closes can this row becomeTEMPORARY_CURRENT_EXCLUSION. No further absence-of-restriction search is needed for this wave."
+      ],
+      "manager_identity_proof": {
+        "value": "嘉实基金管理有限公司",
+        "inherited_locator": "rows[code=016532].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      },
+      "known_current_restriction": {
+        "subscription": "SUSPENDED",
+        "DCA": "SUSPENDED",
+        "conversion_in": "NOT_OPENED",
+        "effective_date": "2026-02-03",
+        "source_publication_date": "UNKNOWN_LAST_UPDATE; header2015-12-16 preserved",
+        "current_check_cutoff_utc": "2026-10-14T11:57:16.657638+00:00"
+      }
+    },
+    {
+      "code": "016533",
+      "manager": "嘉实基金管理有限公司",
+      "identity": {
+        "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "UNKNOWN",
+        "benchmark": "UNKNOWN",
+        "target_etf": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=016533]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "016533",
+            "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+            "manager": "嘉实基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016533].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "C",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016533].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016533].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "UNKNOWN",
+            "direct_or_feeder": "UNKNOWN",
+            "target_etf": "UNKNOWN",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "NOT_ESTABLISHED_IN_RETAINED_QUALIFYING_ORIGINAL",
+          "inherited_locator": "rows[code=016533].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=016533].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [
+        {
+          "fact": "Full subscription and DCA suspension, exact code/class/currency rows",
+          "effective_date": "2026-02-03",
+          "restriction": "FULL_SUBSCRIPTION_SUSPENSION",
+          "reference": {
+            "artifact_id": "js_current_limits",
+            "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+            "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+            "source_date": {
+              "page_displayed_date": "2015-12-16",
+              "last_content_update_date": "UNKNOWN",
+              "exact_target_suspension_start": "2026-02-03"
+            },
+            "locator": {
+              "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+              "offset_zero_based": 111312,
+              "byte_length": 876,
+              "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+              "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+              "table_headers": [
+                "基金代码",
+                "基金名称",
+                "单日单户累计申购（含）",
+                "单日单户累计转入（含）",
+                "单日单户累计定投（含）",
+                "暂停/限制/恢复起始日",
+                "备注"
+              ]
+            }
+          }
+        }
+      ],
+      "remaining": [
+        "Exact benchmark / legal feeder-target relationship remains without a qualifying retained original.",
+        "Exact prior mainland-individual manager-own-direct eligibility remains unproven, including actual currency/channel applicability.",
+        "Current full suspension is established; only after otherwise-eligibility closes can this row becomeTEMPORARY_CURRENT_EXCLUSION. No further absence-of-restriction search is needed for this wave."
+      ],
+      "manager_identity_proof": {
+        "value": "嘉实基金管理有限公司",
+        "inherited_locator": "rows[code=016533].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      },
+      "known_current_restriction": {
+        "subscription": "SUSPENDED",
+        "DCA": "SUSPENDED",
+        "conversion_in": "NOT_OPENED",
+        "effective_date": "2026-02-03",
+        "source_publication_date": "UNKNOWN_LAST_UPDATE; header2015-12-16 preserved",
+        "current_check_cutoff_utc": "2026-10-14T11:57:16.657638+00:00"
+      }
+    },
+    {
+      "code": "016534",
+      "manager": "嘉实基金管理有限公司",
+      "identity": {
+        "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "UNKNOWN",
+        "benchmark": "UNKNOWN",
+        "target_etf": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=016534]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "016534",
+            "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+            "manager": "嘉实基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016534].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "A",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016534].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "USD",
+            "form": "SPOT"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016534].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "UNKNOWN",
+            "direct_or_feeder": "UNKNOWN",
+            "target_etf": "UNKNOWN",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "NOT_ESTABLISHED_IN_RETAINED_QUALIFYING_ORIGINAL",
+          "inherited_locator": "rows[code=016534].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=016534].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 112188,
+                "byte_length": 710,
+                "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+                "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 112188,
+                "byte_length": 710,
+                "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+                "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [
+        {
+          "fact": "Full subscription and DCA suspension, exact code/class/currency rows",
+          "effective_date": "2026-02-03",
+          "restriction": "FULL_SUBSCRIPTION_SUSPENSION",
+          "reference": {
+            "artifact_id": "js_current_limits",
+            "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+            "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+            "source_date": {
+              "page_displayed_date": "2015-12-16",
+              "last_content_update_date": "UNKNOWN",
+              "exact_target_suspension_start": "2026-02-03"
+            },
+            "locator": {
+              "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+              "offset_zero_based": 112188,
+              "byte_length": 710,
+              "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+              "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+              "table_headers": [
+                "基金代码",
+                "基金名称",
+                "单日单户累计申购（含）",
+                "单日单户累计转入（含）",
+                "单日单户累计定投（含）",
+                "暂停/限制/恢复起始日",
+                "备注"
+              ]
+            }
+          }
+        }
+      ],
+      "remaining": [
+        "Exact benchmark / legal feeder-target relationship remains without a qualifying retained original.",
+        "Exact prior mainland-individual manager-own-direct eligibility remains unproven, including actual currency/channel applicability.",
+        "Current full suspension is established; only after otherwise-eligibility closes can this row becomeTEMPORARY_CURRENT_EXCLUSION. No further absence-of-restriction search is needed for this wave."
+      ],
+      "manager_identity_proof": {
+        "value": "嘉实基金管理有限公司",
+        "inherited_locator": "rows[code=016534].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      },
+      "known_current_restriction": {
+        "subscription": "SUSPENDED",
+        "DCA": "SUSPENDED",
+        "conversion_in": "NOT_OPENED",
+        "effective_date": "2026-02-03",
+        "source_publication_date": "UNKNOWN_LAST_UPDATE; header2015-12-16 preserved",
+        "current_check_cutoff_utc": "2026-10-14T11:57:16.657638+00:00"
+      }
+    },
+    {
+      "code": "016535",
+      "manager": "嘉实基金管理有限公司",
+      "identity": {
+        "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "UNKNOWN",
+        "benchmark": "UNKNOWN",
+        "target_etf": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=016535]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "016535",
+            "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+            "manager": "嘉实基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016535].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "C",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016535].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "USD",
+            "form": "SPOT"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=016535].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "UNKNOWN",
+            "direct_or_feeder": "UNKNOWN",
+            "target_etf": "UNKNOWN",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "NOT_ESTABLISHED_IN_RETAINED_QUALIFYING_ORIGINAL",
+          "inherited_locator": "rows[code=016535].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=016535].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 112188,
+                "byte_length": 710,
+                "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+                "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 112188,
+                "byte_length": 710,
+                "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+                "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [
+        {
+          "fact": "Full subscription and DCA suspension, exact code/class/currency rows",
+          "effective_date": "2026-02-03",
+          "restriction": "FULL_SUBSCRIPTION_SUSPENSION",
+          "reference": {
+            "artifact_id": "js_current_limits",
+            "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+            "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+            "source_date": {
+              "page_displayed_date": "2015-12-16",
+              "last_content_update_date": "UNKNOWN",
+              "exact_target_suspension_start": "2026-02-03"
+            },
+            "locator": {
+              "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+              "offset_zero_based": 112188,
+              "byte_length": 710,
+              "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+              "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+              "table_headers": [
+                "基金代码",
+                "基金名称",
+                "单日单户累计申购（含）",
+                "单日单户累计转入（含）",
+                "单日单户累计定投（含）",
+                "暂停/限制/恢复起始日",
+                "备注"
+              ]
+            }
+          }
+        }
+      ],
+      "remaining": [
+        "Exact benchmark / legal feeder-target relationship remains without a qualifying retained original.",
+        "Exact prior mainland-individual manager-own-direct eligibility remains unproven, including actual currency/channel applicability.",
+        "Current full suspension is established; only after otherwise-eligibility closes can this row becomeTEMPORARY_CURRENT_EXCLUSION. No further absence-of-restriction search is needed for this wave."
+      ],
+      "manager_identity_proof": {
+        "value": "嘉实基金管理有限公司",
+        "inherited_locator": "rows[code=016535].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      },
+      "known_current_restriction": {
+        "subscription": "SUSPENDED",
+        "DCA": "SUSPENDED",
+        "conversion_in": "NOT_OPENED",
+        "effective_date": "2026-02-03",
+        "source_publication_date": "UNKNOWN_LAST_UPDATE; header2015-12-16 preserved",
+        "current_check_cutoff_utc": "2026-10-14T11:57:16.657638+00:00"
+      }
+    },
+    {
+      "code": "017028",
+      "manager": "国泰基金管理有限公司",
+      "identity": {
+        "legal_name": "国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "OTC_ETF_FEEDER_QDII",
+        "direct_or_feeder": "ETF_FEEDER",
+        "benchmark": "标普500指数收益率（经估值汇率调整）×95%+银行活期存款利率（税后）×5%",
+        "target_etf": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=017028]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "017028",
+            "legal_name": "国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）",
+            "manager": "国泰基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=017028].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "A",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=017028].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=017028].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "标普500指数收益率（经估值汇率调整）×95%+银行活期存款利率（税后）×5%",
+            "direct_or_feeder": "ETF_FEEDER",
+            "target_etf": "UNKNOWN",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=017028].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=017028].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=017028].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=017028].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior exact mainland-individual manager-own-direct subscription eligibility remains unproven.",
+        "Actual sufficient current manager-official restriction/state check not completed; closed e.gtfund.com/API not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "国泰基金管理有限公司",
+        "inherited_locator": "rows[code=017028].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "017642",
+      "manager": "摩根基金管理（中国）有限公司",
+      "identity": {
+        "legal_name": "摩根标普500指数型发起式证券投资基金(QDII)",
+        "share_class": "UNLETTERED_USD_CASH",
+        "currency": "USD",
+        "currency_form": "CASH",
+        "fund_type": "OTC_INDEX_QDII",
+        "direct_or_feeder": "DIRECT_INDEX",
+        "benchmark": "标普500指数收益率(经汇率调整后)×95%+银行活期存款利率(税后)×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=017642]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "017642",
+            "legal_name": "摩根标普500指数型发起式证券投资基金(QDII)",
+            "manager": "摩根基金管理（中国）有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=017642].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "UNLETTERED_USD_CASH",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=017642].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "USD",
+            "form": "CASH"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=017642].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "标普500指数收益率(经汇率调整后)×95%+银行活期存款利率(税后)×5%",
+            "direct_or_feeder": "DIRECT_INDEX",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=017642].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "EXACT_CASH_OPENING_AND_FUND_LEVEL_DIRECT_LIST_FOUND_BUT_PERSONAL_CASH_CHANNEL_INTERSECTION_UNPROVEN",
+          "inherited_locator": "rows[code=017642].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": [
+            {
+              "artifact_id": "morgan_cash_opening_20230424",
+              "url": "https://www.cifm.com/fund/017641/announce/202304/P020230424637675771464.pdf",
+              "sha256": "d7832db525e56b7e85e1f1587d6d7759705cd68cee27eca0aefd2dcbfa105d45",
+              "source_date": "2023-04-24",
+              "locator": {
+                "kind": "PHYSICAL_PDF_PAGES",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  6,
+                  21,
+                  22
+                ],
+                "clauses": "p1exact017642美钞/是 and subscription2023-04-26; p2§3.1general minima and each sales institution terms; p3USDcash/spot fee table; p6§7.1.1manager e-trade and Shanghai/Beijing/Shenzhen own centres; p21§7.1.2BUSD distributors are recorded only as a distinction, not eligibility; p22signature2023-04-24."
+              }
+            }
+          ],
+          "limitation": "The dated notice does not expressly grant a specific mainland-personal cash-class manager channel; p2preserves institution-specific rules, while the own current017642sales table remains empty. No CNY/SPOT/distributor substitution."
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=017642].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=017642].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [
+        {
+          "fact": "Exact017642USD CASH class was expressly opened for subscription2023-04-26, and the same notice names fund-level manager own-direct institutions.",
+          "source_date": "2023-04-24",
+          "effective_date": "2023-04-26",
+          "reference": {
+            "artifact_id": "morgan_cash_opening_20230424",
+            "url": "https://www.cifm.com/fund/017641/announce/202304/P020230424637675771464.pdf",
+            "sha256": "d7832db525e56b7e85e1f1587d6d7759705cd68cee27eca0aefd2dcbfa105d45",
+            "source_date": "2023-04-24",
+            "locator": {
+              "kind": "PHYSICAL_PDF_PAGES",
+              "pages": [
+                1,
+                2,
+                3,
+                6,
+                21,
+                22
+              ],
+              "clauses": "p1exact017642美钞/是 and subscription2023-04-26; p2§3.1general minima and each sales institution terms; p3USDcash/spot fee table; p6§7.1.1manager e-trade and Shanghai/Beijing/Shenzhen own centres; p21§7.1.2BUSD distributors are recorded only as a distinction, not eligibility; p22signature2023-04-24."
+            }
+          }
+        }
+      ],
+      "remaining": [
+        "Exact017642USD CASH historical opening is now established and the fund-level own-direct list retained, but exact mainland-personal CASH manager channel applicability is not conclusively established.",
+        "No sufficient new current restriction scan was completed for017642; the already-reviewed2026-07-27positive1USD limit remains dated evidence, not refreshed current confirmation.",
+        "The absence rule is not used while the own current cash-class sales table is empty and exact channel applicability is unresolved."
+      ],
+      "manager_identity_proof": {
+        "value": "摩根基金管理（中国）有限公司",
+        "inherited_locator": "rows[code=017642].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "019175",
+      "manager": "摩根基金管理（中国）有限公司",
+      "identity": {
+        "legal_name": "摩根纳斯达克100指数型发起式证券投资基金(QDII)",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "fund_type": "OTC_INDEX_QDII",
+        "direct_or_feeder": "DIRECT_INDEX",
+        "benchmark": "纳斯达克100指数收益率(经汇率调整后)×95%+银行活期存款利率(税后)×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=019175]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "019175",
+            "legal_name": "摩根纳斯达克100指数型发起式证券投资基金(QDII)",
+            "manager": "摩根基金管理（中国）有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=019175].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "C",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=019175].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "USD",
+            "form": "SPOT"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=019175].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "纳斯达克100指数收益率(经汇率调整后)×95%+银行活期存款利率(税后)×5%",
+            "direct_or_feeder": "DIRECT_INDEX",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=019175].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "CONFLICTING_REQUIRED_CURRENCY_CHANNEL_PROOF",
+          "proof_status": "EXACT_OWN_DIRECT_PAGE_PRESENT_BUT_CURRENCY_CONFLICT_PREVENTS_UNQUALIFIED_ELIGIBILITY",
+          "inherited_locator": "rows[code=019175].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=019175].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": false,
+          "proof_status": "CONFLICT_PRESENT",
+          "inherited_locator": "rows[code=019175].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Exact019175 current first-purchase minimum1CNY / additional1USD conflicts with USD share/legal1USD context; preserve official conflict until authoritative correction; do not silently replace currency or use sibling."
+      ],
+      "manager_identity_proof": {
+        "value": "摩根基金管理（中国）有限公司",
+        "inherited_locator": "rows[code=019175].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "021000",
+      "manager": "南方基金管理股份有限公司",
+      "identity": {
+        "legal_name": "南方纳斯达克100指数发起式证券投资基金（QDII）",
+        "share_class": "I",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "OTC_INDEX_QDII",
+        "direct_or_feeder": "DIRECT_INDEX",
+        "benchmark": "经汇率调整后的纳斯达克100指数收益率×95%+银行人民币活期存款利率（税后）×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=021000]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "021000",
+            "legal_name": "南方纳斯达克100指数发起式证券投资基金（QDII）",
+            "manager": "南方基金管理股份有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=021000].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "I",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=021000].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=021000].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "经汇率调整后的纳斯达克100指数收益率×95%+银行人民币活期存款利率（税后）×5%",
+            "direct_or_feeder": "DIRECT_INDEX",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=021000].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": true,
+          "proof_status": "ESTABLISHED_PRIOR_EXACT_PERSONAL_OWN_DIRECT",
+          "inherited_locator": "rows[code=021000].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=021000].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=021000].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": "2025-01-13",
+      "new_facts": [],
+      "remaining": [
+        "The sufficient current manager-official restriction/state check is NOT_COMPLETED: product/legal/announcement/status fields are dynamic and empty in retained raw; later2026-07-08(or later) relevant limit/status original remains inaccessible through admissible literal discovery."
+      ],
+      "manager_identity_proof": {
+        "value": "南方基金管理股份有限公司",
+        "inherited_locator": "rows[code=021000].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "021838",
+      "manager": "嘉实基金管理有限公司",
+      "identity": {
+        "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "share_class": "I",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "UNKNOWN",
+        "benchmark": "UNKNOWN",
+        "target_etf": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=021838]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "021838",
+            "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+            "manager": "嘉实基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=021838].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "I",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=021838].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=021838].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "UNKNOWN",
+            "direct_or_feeder": "UNKNOWN",
+            "target_etf": "UNKNOWN",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "NOT_ESTABLISHED_IN_RETAINED_QUALIFYING_ORIGINAL",
+          "inherited_locator": "rows[code=021838].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=021838].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [
+        {
+          "fact": "Full subscription and DCA suspension, exact code/class/currency rows",
+          "effective_date": "2026-02-03",
+          "restriction": "FULL_SUBSCRIPTION_SUSPENSION",
+          "reference": {
+            "artifact_id": "js_current_limits",
+            "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+            "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+            "source_date": {
+              "page_displayed_date": "2015-12-16",
+              "last_content_update_date": "UNKNOWN",
+              "exact_target_suspension_start": "2026-02-03"
+            },
+            "locator": {
+              "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+              "offset_zero_based": 111312,
+              "byte_length": 876,
+              "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+              "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+              "table_headers": [
+                "基金代码",
+                "基金名称",
+                "单日单户累计申购（含）",
+                "单日单户累计转入（含）",
+                "单日单户累计定投（含）",
+                "暂停/限制/恢复起始日",
+                "备注"
+              ]
+            }
+          }
+        }
+      ],
+      "remaining": [
+        "Exact benchmark / legal feeder-target relationship remains without a qualifying retained original.",
+        "Exact prior mainland-individual manager-own-direct eligibility remains unproven, including actual currency/channel applicability.",
+        "Current full suspension is established; only after otherwise-eligibility closes can this row becomeTEMPORARY_CURRENT_EXCLUSION. No further absence-of-restriction search is needed for this wave."
+      ],
+      "manager_identity_proof": {
+        "value": "嘉实基金管理有限公司",
+        "inherited_locator": "rows[code=021838].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      },
+      "known_current_restriction": {
+        "subscription": "SUSPENDED",
+        "DCA": "SUSPENDED",
+        "conversion_in": "NOT_OPENED",
+        "effective_date": "2026-02-03",
+        "source_publication_date": "UNKNOWN_LAST_UPDATE; header2015-12-16 preserved",
+        "current_check_cutoff_utc": "2026-10-14T11:57:16.657638+00:00"
+      }
+    },
+    {
+      "code": "160213",
+      "manager": "国泰基金管理有限公司",
+      "identity": {
+        "legal_name": "国泰纳斯达克100指数证券投资基金",
+        "share_class": "UNLABELLED_IN_DATED_SUMMARY",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "OTC_INDEX_QDII",
+        "direct_or_feeder": "DIRECT_INDEX",
+        "benchmark": "纳斯达克100指数（Nasdaq-100 Index）收益率（总收益指数收益率）",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=160213]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "160213",
+            "legal_name": "国泰纳斯达克100指数证券投资基金",
+            "manager": "国泰基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=160213].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "UNLABELLED_IN_DATED_SUMMARY",
+          "proof_status": "UNLABELLED_IN_DATED_SUMMARY_NOT_RESOLVED",
+          "inherited_locator": "rows[code=160213].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=160213].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "纳斯达克100指数（Nasdaq-100 Index）收益率（总收益指数收益率）",
+            "direct_or_feeder": "DIRECT_INDEX",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=160213].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "HISTORICAL_EXACT_CODE_PERSONAL_OWN_DIRECT_INITIAL_OFFERING_ESTABLISHED",
+          "proof_status": "PARTIAL_FOR_CURRENT_SHARE_CONTINUITY_AND_SUBSCRIPTION",
+          "new_references": [
+            {
+              "artifact_id": "gt_personal_initial_20100317",
+              "url": "https://www.gtfund.com/upload/upfile/nasdaq100_fsgg_20100317.pdf",
+              "sha256": "ce6e0d65b374c053d9bbc7eebbaba9b3c107fa03d7b64e9a95d3f70249322ee3",
+              "source_date": "2010-03-17",
+              "locator": {
+                "kind": "PHYSICAL_PDF_PAGES",
+                "pages": [
+                  2,
+                  5,
+                  6,
+                  9,
+                  10,
+                  32
+                ],
+                "clauses": "p2Important5 manager own direct counter/online and7personal-investor scope; p5I(6)exact160213; p9III(A)manager Shanghai/Beijing/online plus personal identity documents; p10personal initial-subscription procedure; p32signed2010-03-17."
+              }
+            }
+          ],
+          "limitation": "This proves2010initial subscription/recognition, not a later current class label/whole share vector or an unqualified ongoing subscription grant. Current class continuity remains unresolved, so the absence rule is not used."
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=160213].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=160213].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [
+        {
+          "fact": "Historical exact-code mainland-personal initial subscription through manager own counter/online is explicit in the already-retained dated offering original.",
+          "source_date": "2010-03-17",
+          "offering_period": {
+            "from": "2010-03-22",
+            "through": "2010-04-23"
+          },
+          "reference": {
+            "artifact_id": "gt_personal_initial_20100317",
+            "url": "https://www.gtfund.com/upload/upfile/nasdaq100_fsgg_20100317.pdf",
+            "sha256": "ce6e0d65b374c053d9bbc7eebbaba9b3c107fa03d7b64e9a95d3f70249322ee3",
+            "source_date": "2010-03-17",
+            "locator": {
+              "kind": "PHYSICAL_PDF_PAGES",
+              "pages": [
+                2,
+                5,
+                6,
+                9,
+                10,
+                32
+              ],
+              "clauses": "p2Important5 manager own direct counter/online and7personal-investor scope; p5I(6)exact160213; p9III(A)manager Shanghai/Beijing/online plus personal identity documents; p10personal initial-subscription procedure; p32signed2010-03-17."
+            }
+          }
+        }
+      ],
+      "remaining": [
+        "160213 current exact class label/whole class vector remains unresolved; the historical code has no explicit A/C label and no A label is invented.",
+        "The exact historical personal own-direct initial-offering fact is now extracted, but its match to the current otherwise-eligible class/channel requires resolution.",
+        "Sufficient current manager restriction/state check remains incomplete; the closed e.gtfund.com/API boundary was not retried and a historical-page list without the target proves no absence."
+      ],
+      "manager_identity_proof": {
+        "value": "国泰基金管理有限公司",
+        "inherited_locator": "rows[code=160213].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "161125",
+      "manager": "易方达基金管理有限公司",
+      "identity": {
+        "legal_name": "易方达标普500指数证券投资基金（LOF）",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "UNKNOWN",
+        "direct_or_feeder": "DIRECT_INDEX_LOF",
+        "benchmark": "标普500指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+        "target_etf": "NOT_APPLICABLE_DIRECT_INDEX"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=161125]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "161125",
+            "legal_name": "易方达标普500指数证券投资基金（LOF）",
+            "manager": "易方达基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=161125].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "A",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=161125].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=161125].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "标普500指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+            "direct_or_feeder": "DIRECT_INDEX_LOF",
+            "target_etf": "NOT_APPLICABLE_DIRECT_INDEX",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=161125].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=161125].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=161125].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=161125].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior official exact mainland-individual MANAGER-own-direct subscription grant, including currency/channel restrictions, is not established.",
+        "No completed sufficient current official restriction scan; closed api.efunds.com.cn and rejected percent-encoded legal paths were not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "易方达基金管理有限公司",
+        "inherited_locator": "rows[code=161125].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    },
+    {
+      "code": "161130",
+      "manager": "易方达基金管理有限公司",
+      "identity": {
+        "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "fund_type": "OTC_ETF_FEEDER_QDII",
+        "direct_or_feeder": "ETF_FEEDER",
+        "benchmark": "纳斯达克100指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+        "target_etf": "易方达纳斯达克100ETF",
+        "target_etf_full_legal_name": "UNKNOWN",
+        "target_etf_code": "UNKNOWN"
+      },
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "classification_changed": false,
+      "absence_rule_used": false,
+      "explicit_current_positive_used": false,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-unresolved-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "eb5f06958f0885f9777dbb0cf9bfa013858a32f3",
+        "repository_sha256": "c1472f3fc1c121917b849be70b0613a4d989d8aeaa72e00e37738b948f858a14",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "rows[code=161130]"
+      },
+      "prerequisites": {
+        "identity": {
+          "value": {
+            "code": "161130",
+            "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+            "manager": "易方达基金管理有限公司"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=161130].field_proofs.identity",
+          "new_references": []
+        },
+        "share_class": {
+          "value": "A",
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=161130].field_proofs.share_class",
+          "new_references": []
+        },
+        "currency": {
+          "value": {
+            "iso": "CNY",
+            "form": "RMB"
+          },
+          "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+          "inherited_locator": "rows[code=161130].field_proofs.currency",
+          "new_references": []
+        },
+        "benchmark_feeder_target": {
+          "value": {
+            "benchmark": "纳斯达克100指数收益率（使用估值汇率折算）×95%+活期存款利率（税后）×5%",
+            "direct_or_feeder": "ETF_FEEDER",
+            "target_etf": "易方达纳斯达克100ETF",
+            "target_etf_full_legal_name": "UNKNOWN",
+            "target_etf_code": "UNKNOWN"
+          },
+          "proof_status": "ESTABLISHED_WITH_RETAINED_BENCHMARK",
+          "inherited_locator": "rows[code=161130].field_proofs.benchmark_feeder_target",
+          "new_references": []
+        },
+        "prior_mainland_individual_manager_own_direct": {
+          "value": "UNKNOWN",
+          "proof_status": "NOT_PROVEN",
+          "inherited_locator": "rows[code=161130].field_proofs.prior_mainland_individual_manager_own_direct",
+          "new_references": []
+        },
+        "current_official_check": {
+          "value": "NOT_COMPLETED_SUFFICIENT_NO_RESTRICTION_SCAN",
+          "proof_status": "PARTIAL_RETAINED_OFFICIAL_OBSERVATIONS_NOT_ABSENCE_PROOF",
+          "inherited_locator": "rows[code=161130].field_proofs.current_official_check",
+          "new_references": []
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "NOT_PROVEN_COMPLETE",
+          "proof_status": "NO_ABSENCE_INFERENCE",
+          "inherited_locator": "rows[code=161130].field_proofs.no_conflicting_current_official_evidence",
+          "new_references": []
+        }
+      },
+      "historical_qualified_personal_manager_direct_date": null,
+      "new_facts": [],
+      "remaining": [
+        "Prior official exact mainland-individual MANAGER-own-direct subscription grant, including currency/channel restrictions, is not established.",
+        "No completed sufficient current official restriction scan; closed api.efunds.com.cn and rejected percent-encoded legal paths were not retried."
+      ],
+      "manager_identity_proof": {
+        "value": "易方达基金管理有限公司",
+        "inherited_locator": "rows[code=161130].manager and .field_proofs.identity; exact official source refs preserved in pinned package"
+      }
+    }
+  ],
+  "five_missing_vectors": [
+    {
+      "code": "007721",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-snapshot-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "836e3fab946a677d2b6bfd4eb7b1a07f27c76fde",
+        "repository_sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "five_missing_vectors[code=007721]"
+      },
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "007721",
+          "dated_official_name": "天弘标普500发起（QDII-FOF）",
+          "establishment_date": "2019-09-24",
+          "establishment_cell_raw": "43732",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B3494:D3494",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": null,
+          "state": "UNRESOLVED",
+          "evidence": [],
+          "source_date": null,
+          "limitation": "No retained admissible exact legal class raw; web-only or sibling proof not admitted."
+        },
+        "manager": {
+          "value": "天弘基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=007721].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "access_boundary": {
+        "state": "INHERITED_CLOSED_WAF_AND_CDN_NONPUBLIC_DNS",
+        "last_cdn_dns_check_utc": "2026-10-13T12:36:54.032504+00:00",
+        "dns_evidence": {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\source02-tianhong-cdn-dns-20261013.json",
+          "sha256": "cf5dfca7d5071175739048c794426b8343e42ee74181236ea32c29e7c48444a6",
+          "bytes": 211,
+          "role": "INHERITED_CLOSED_CDN_NONPUBLIC_DNS_NOT_RETRIED",
+          "url": null,
+          "locator": null
+        },
+        "manager_receipts": [
+          {
+            "target": "https://www.thfund.com.cn/",
+            "started_at": "2026-10-14T06:27:04.146447+00:00",
+            "scope": "MANUAL_ASSESSMENT_ONLY",
+            "result": "RETAINED_RESPONSE",
+            "body_sha256": "a3620cb460cf395786a19f85daa4a40747e65842ca57a07b12e3ebc7711c4dd4",
+            "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\a3620cb460cf395786a19f85daa4a40747e65842ca57a07b12e3ebc7711c4dd4.body",
+            "fetched_at": "2026-10-14T06:27:05.394073+00:00",
+            "mime_type": "text/html",
+            "size": 112404,
+            "observed_transport": [
+              {
+                "target": "https://www.thfund.com.cn/",
+                "status_code": 200
+              }
+            ],
+            "receipt_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\phase1-results.json",
+            "semantic_admission": "OFFICIAL_PUBLIC_RAW_ASSESSMENT_ONLY"
+          },
+          {
+            "target": "https://www.thfund.com.cn/fundlist",
+            "started_at": "2026-10-14T06:28:30.120414+00:00",
+            "scope": "MANUAL_ASSESSMENT_ONLY",
+            "result": "RETAINED_RESPONSE",
+            "body_sha256": "0aadb344ec03f563d865da2e780298d9126c7572fa78b97aa6da0cdf38795189",
+            "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\0aadb344ec03f563d865da2e780298d9126c7572fa78b97aa6da0cdf38795189.body",
+            "fetched_at": "2026-10-14T06:28:30.401611+00:00",
+            "mime_type": "text/html",
+            "size": 16124,
+            "observed_transport": [
+              {
+                "target": "https://www.thfund.com.cn/fundlist",
+                "status_code": 200
+              }
+            ],
+            "receipt_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\phase2a-results.json",
+            "semantic_admission": "WAF_ACCESS_VERIFICATION_ONLY_NOT_BUSINESS_OR_TERMS"
+          },
+          {
+            "target": "https://www.thfund.com.cn/notice_list",
+            "started_at": "2026-10-14T06:28:35.502328+00:00",
+            "scope": "MANUAL_ASSESSMENT_ONLY",
+            "result": "RETAINED_RESPONSE",
+            "body_sha256": "c17c729c994648767581f79280d9e9818730b571b70f536a36533368c51c03a8",
+            "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\c17c729c994648767581f79280d9e9818730b571b70f536a36533368c51c03a8.body",
+            "fetched_at": "2026-10-14T06:28:35.813266+00:00",
+            "mime_type": "text/html",
+            "size": 16124,
+            "observed_transport": [
+              {
+                "target": "https://www.thfund.com.cn/notice_list",
+                "status_code": 200
+              }
+            ],
+            "receipt_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\phase2a-results.json",
+            "semantic_admission": "WAF_ACCESS_VERIFICATION_ONLY_NOT_BUSINESS_OR_TERMS"
+          },
+          {
+            "target": "https://www.thfund.com.cn/node/3784",
+            "started_at": "2026-10-14T06:28:40.914059+00:00",
+            "scope": "MANUAL_ASSESSMENT_ONLY",
+            "result": "RETAINED_RESPONSE",
+            "body_sha256": "ccfc7b8385e5fe46fda6a8113e8e71b64fe6a8731b600db450fe985e5f5aaac3",
+            "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\ccfc7b8385e5fe46fda6a8113e8e71b64fe6a8731b600db450fe985e5f5aaac3.body",
+            "fetched_at": "2026-10-14T06:28:41.195521+00:00",
+            "mime_type": "text/html",
+            "size": 16124,
+            "observed_transport": [
+              {
+                "target": "https://www.thfund.com.cn/node/3784",
+                "status_code": 200
+              }
+            ],
+            "receipt_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\phase2a-results.json",
+            "semantic_admission": "WAF_ACCESS_VERIFICATION_ONLY_NOT_BUSINESS_OR_TERMS"
+          }
+        ],
+        "last_relevant_manager_attempt_utc": "2026-10-14T06:28:41.195521Z",
+        "new_http_requests": 0,
+        "new_manager_check_completed": false,
+        "absence_inference_allowed": false
+      },
+      "new_guarded_manager_http_attempts": 0,
+      "new_qualifying_original": false,
+      "current_official_check_completed": false,
+      "absence_rule_used": false,
+      "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
+      "remaining": [
+        "Exact manager official legal identity and required actual siblings",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
+        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
+      ]
+    },
+    {
+      "code": "018043",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-snapshot-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "836e3fab946a677d2b6bfd4eb7b1a07f27c76fde",
+        "repository_sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "five_missing_vectors[code=018043]"
+      },
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "018043",
+          "dated_official_name": "天弘纳斯达克100指数发起（QDII）",
+          "establishment_date": "2023-04-11",
+          "establishment_cell_raw": "45027",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B9984:D9984",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": null,
+          "state": "UNRESOLVED",
+          "evidence": [],
+          "source_date": null,
+          "limitation": "No retained admissible exact legal class raw; web-only or sibling proof not admitted."
+        },
+        "manager": {
+          "value": "天弘基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=018043].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "access_boundary": {
+        "state": "INHERITED_CLOSED_WAF_AND_CDN_NONPUBLIC_DNS",
+        "last_cdn_dns_check_utc": "2026-10-13T12:36:54.032504+00:00",
+        "dns_evidence": {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\source02-tianhong-cdn-dns-20261013.json",
+          "sha256": "cf5dfca7d5071175739048c794426b8343e42ee74181236ea32c29e7c48444a6",
+          "bytes": 211,
+          "role": "INHERITED_CLOSED_CDN_NONPUBLIC_DNS_NOT_RETRIED",
+          "url": null,
+          "locator": null
+        },
+        "manager_receipts": [
+          {
+            "target": "https://www.thfund.com.cn/",
+            "started_at": "2026-10-14T06:27:04.146447+00:00",
+            "scope": "MANUAL_ASSESSMENT_ONLY",
+            "result": "RETAINED_RESPONSE",
+            "body_sha256": "a3620cb460cf395786a19f85daa4a40747e65842ca57a07b12e3ebc7711c4dd4",
+            "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\a3620cb460cf395786a19f85daa4a40747e65842ca57a07b12e3ebc7711c4dd4.body",
+            "fetched_at": "2026-10-14T06:27:05.394073+00:00",
+            "mime_type": "text/html",
+            "size": 112404,
+            "observed_transport": [
+              {
+                "target": "https://www.thfund.com.cn/",
+                "status_code": 200
+              }
+            ],
+            "receipt_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\phase1-results.json",
+            "semantic_admission": "OFFICIAL_PUBLIC_RAW_ASSESSMENT_ONLY"
+          },
+          {
+            "target": "https://www.thfund.com.cn/fundlist",
+            "started_at": "2026-10-14T06:28:30.120414+00:00",
+            "scope": "MANUAL_ASSESSMENT_ONLY",
+            "result": "RETAINED_RESPONSE",
+            "body_sha256": "0aadb344ec03f563d865da2e780298d9126c7572fa78b97aa6da0cdf38795189",
+            "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\0aadb344ec03f563d865da2e780298d9126c7572fa78b97aa6da0cdf38795189.body",
+            "fetched_at": "2026-10-14T06:28:30.401611+00:00",
+            "mime_type": "text/html",
+            "size": 16124,
+            "observed_transport": [
+              {
+                "target": "https://www.thfund.com.cn/fundlist",
+                "status_code": 200
+              }
+            ],
+            "receipt_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\phase2a-results.json",
+            "semantic_admission": "WAF_ACCESS_VERIFICATION_ONLY_NOT_BUSINESS_OR_TERMS"
+          },
+          {
+            "target": "https://www.thfund.com.cn/notice_list",
+            "started_at": "2026-10-14T06:28:35.502328+00:00",
+            "scope": "MANUAL_ASSESSMENT_ONLY",
+            "result": "RETAINED_RESPONSE",
+            "body_sha256": "c17c729c994648767581f79280d9e9818730b571b70f536a36533368c51c03a8",
+            "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\c17c729c994648767581f79280d9e9818730b571b70f536a36533368c51c03a8.body",
+            "fetched_at": "2026-10-14T06:28:35.813266+00:00",
+            "mime_type": "text/html",
+            "size": 16124,
+            "observed_transport": [
+              {
+                "target": "https://www.thfund.com.cn/notice_list",
+                "status_code": 200
+              }
+            ],
+            "receipt_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\phase2a-results.json",
+            "semantic_admission": "WAF_ACCESS_VERIFICATION_ONLY_NOT_BUSINESS_OR_TERMS"
+          },
+          {
+            "target": "https://www.thfund.com.cn/node/3784",
+            "started_at": "2026-10-14T06:28:40.914059+00:00",
+            "scope": "MANUAL_ASSESSMENT_ONLY",
+            "result": "RETAINED_RESPONSE",
+            "body_sha256": "ccfc7b8385e5fe46fda6a8113e8e71b64fe6a8731b600db450fe985e5f5aaac3",
+            "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\ccfc7b8385e5fe46fda6a8113e8e71b64fe6a8731b600db450fe985e5f5aaac3.body",
+            "fetched_at": "2026-10-14T06:28:41.195521+00:00",
+            "mime_type": "text/html",
+            "size": 16124,
+            "observed_transport": [
+              {
+                "target": "https://www.thfund.com.cn/node/3784",
+                "status_code": 200
+              }
+            ],
+            "receipt_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-coverage-20261014\\phase2a-results.json",
+            "semantic_admission": "WAF_ACCESS_VERIFICATION_ONLY_NOT_BUSINESS_OR_TERMS"
+          }
+        ],
+        "last_relevant_manager_attempt_utc": "2026-10-14T06:28:41.195521Z",
+        "new_http_requests": 0,
+        "new_manager_check_completed": false,
+        "absence_inference_allowed": false
+      },
+      "new_guarded_manager_http_attempts": 0,
+      "new_qualifying_original": false,
+      "current_official_check_completed": false,
+      "absence_rule_used": false,
+      "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
+      "remaining": [
+        "Exact manager official legal identity and required actual siblings",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
+        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
+      ]
+    },
+    {
+      "code": "513110",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-snapshot-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "836e3fab946a677d2b6bfd4eb7b1a07f27c76fde",
+        "repository_sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "five_missing_vectors[code=513110]"
+      },
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "513110",
+          "dated_official_name": "纳指100",
+          "establishment_date": "2023-03-01",
+          "establishment_cell_raw": "44986",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B9058:D9058",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": null,
+          "state": "UNRESOLVED",
+          "evidence": [],
+          "source_date": null,
+          "limitation": "No retained admissible exact legal class raw; web-only or sibling proof not admitted."
+        },
+        "manager": {
+          "value": "华泰柏瑞基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=513110].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            },
+            {
+              "path": "D:\\Asset Manage\\Personal-Asset-Management\\docs\\work-units\\SOURCE02-boundary-addendum-20261013.md",
+              "sha256": "9c0f51e9675431e6cb763073221e63cccf3cdcd20468840237c269ae98aabe74",
+              "bytes": 4649,
+              "role": "INHERITED_REVIEWED_513110_MANAGER_CORRECTION",
+              "url": null,
+              "locator": "paragraph beginning 来源身份更正; SSE issuer notice URL retained"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "access_boundary": {
+        "state": "INHERITED_CLOSED_HUATAI_PINEBRIDGE_NONPUBLIC_DNS",
+        "last_manager_dns_check_utc": "2026-10-13T12:39:29.955416+00:00",
+        "dns_evidence": {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\source02-huatai-pb-dns-20261013.json",
+          "sha256": "96c1b2d2c0cd71286c9508fd7201b1c66dc4f0999bf3e6b8cc1a448af38db2fe",
+          "bytes": 328,
+          "role": "INHERITED_CLOSED_MANAGER_NONPUBLIC_DNS_NOT_RETRIED",
+          "url": null,
+          "locator": null
+        },
+        "new_http_requests": 0,
+        "new_manager_check_completed": false,
+        "absence_inference_allowed": false
+      },
+      "new_guarded_manager_http_attempts": 0,
+      "new_qualifying_original": false,
+      "current_official_check_completed": false,
+      "absence_rule_used": false,
+      "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
+      "remaining": [
+        "Exact manager official legal identity and required actual siblings",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
+        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
+      ]
+    },
+    {
+      "code": "019524",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-snapshot-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "836e3fab946a677d2b6bfd4eb7b1a07f27c76fde",
+        "repository_sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "five_missing_vectors[code=019524]"
+      },
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "019524",
+          "dated_official_name": "华泰柏瑞纳斯达克100ETF发起式联接（QDII）A",
+          "establishment_date": "2023-10-19",
+          "establishment_cell_raw": "45218",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B10453:D10453",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": "A",
+          "state": "DATED_OFFICIAL_REGULATORY_A_LABEL_ONLY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B10453:D10453",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "source_date": "2026-06-30",
+          "limitation": "Dated A label retained; not complete manager legal/current identity proof."
+        },
+        "manager": {
+          "value": "华泰柏瑞基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=019524].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "access_boundary": {
+        "state": "INHERITED_CLOSED_HUATAI_PINEBRIDGE_NONPUBLIC_DNS",
+        "last_manager_dns_check_utc": "2026-10-13T12:39:29.955416+00:00",
+        "dns_evidence": {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\source02-huatai-pb-dns-20261013.json",
+          "sha256": "96c1b2d2c0cd71286c9508fd7201b1c66dc4f0999bf3e6b8cc1a448af38db2fe",
+          "bytes": 328,
+          "role": "INHERITED_CLOSED_MANAGER_NONPUBLIC_DNS_NOT_RETRIED",
+          "url": null,
+          "locator": null
+        },
+        "new_http_requests": 0,
+        "new_manager_check_completed": false,
+        "absence_inference_allowed": false
+      },
+      "new_guarded_manager_http_attempts": 0,
+      "new_qualifying_original": false,
+      "current_official_check_completed": false,
+      "absence_rule_used": false,
+      "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
+      "remaining": [
+        "Exact manager official legal identity and required actual siblings",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
+        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
+      ]
+    },
+    {
+      "code": "019736",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_package": {
+        "repository_path": "docs/work-units/SOURCE02-user-alignment-snapshot-evidence-20261014.json",
+        "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+        "git_blob_sha": "836e3fab946a677d2b6bfd4eb7b1a07f27c76fde",
+        "repository_sha256": "99ecfec3e2dc3b5478594f872f19dd051fad0e25037f8d90f3322346e3201f6d",
+        "hash_basis": "GIT_NORMALIZED_LF_BYTES",
+        "locator": "five_missing_vectors[code=019736]"
+      },
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "019736",
+          "dated_official_name": "宝盈纳斯达克100指数发起 （QDII）",
+          "establishment_date": "2024-03-22",
+          "establishment_cell_raw": "45373",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B10870:D10870",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": null,
+          "state": "UNRESOLVED",
+          "evidence": [],
+          "source_date": null,
+          "limitation": "No retained admissible exact legal class raw; web-only or sibling proof not admitted."
+        },
+        "manager": {
+          "value": "宝盈基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=019736].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "access_boundary": {
+        "state": "INHERITED_CLOSED_BYFUNDS_TLS_FAILURE",
+        "last_attempt_date": "2026-10-13; exact timestamp absent in failed entries",
+        "receipt_evidence": {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\source02-primary-20261013-batch2-requests.json",
+          "sha256": "fd8c5d596ce07e6a7e4ebe638abb1a568b0be2e12f2eb22c70480db4f21c6a42",
+          "bytes": 3870,
+          "role": "INHERITED_BYFUNDS_TLS_FAILURE_NOT_RETRIED",
+          "url": null,
+          "locator": "array scopes019736-c-summary/019736-2025-report"
+        },
+        "new_http_requests": 0,
+        "new_manager_check_completed": false,
+        "absence_inference_allowed": false
+      },
+      "new_guarded_manager_http_attempts": 0,
+      "new_qualifying_original": false,
+      "current_official_check_completed": false,
+      "absence_rule_used": false,
+      "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
+      "remaining": [
+        "Exact manager official legal identity and required actual siblings",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
+        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
+      ]
+    }
+  ],
+  "network": {
+    "guarded_candidate_targets": 7,
+    "guarded_dns_calls": 5,
+    "observed_guarded_http_attempts": 5,
+    "guarded_http200": 5,
+    "skipped_prior_or_closed": 2,
+    "new_unique_raw_originals": 4,
+    "new_unique_raw_bytes": 740060,
+    "discovery_web_calls": 11,
+    "discovery_queries": 40,
+    "discovery_open_targets": 3,
+    "discovery_internal_http_count": "NOT_OBSERVABLE_DO_NOT_INVENT",
+    "receipts": [
+      {
+        "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+        "purpose": "New official exact share status table and personal own-direct guide",
+        "discovery": "official-domain web result turn0search0",
+        "started_at_utc": "2026-10-14T11:57:16.133035+00:00",
+        "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+        "scope": "SOURCE02_WAVE6_20_EXACT_5_MISSING_ONLY",
+        "result": "RETAINED_OFFICIAL_RAW_ASSESSMENT_ONLY",
+        "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3.body",
+        "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+        "bytes": 131509,
+        "mime": "text/html",
+        "captured_at_utc": "2026-10-14T11:57:16.657638+00:00",
+        "dns": [
+          {
+            "host": "www.jsfund.cn",
+            "started_at_utc": "2026-10-14T11:57:16.423240+00:00",
+            "addresses": [
+              "120.221.107.180"
+            ],
+            "completed_at_utc": "2026-10-14T11:57:16.429412+00:00"
+          }
+        ],
+        "dns_calls": 1,
+        "observed_transport": [
+          {
+            "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+            "status_code": 200
+          }
+        ],
+        "http_attempts": 1,
+        "ended_at_utc": "2026-10-14T11:57:16.659285+00:00"
+      },
+      {
+        "url": "https://www.nffund.com/new/personal-financing/detail.html?fundCode=016452",
+        "purpose": "New current frontend exact official restriction/announcement source for Southern three existing qualified shares",
+        "discovery": "official-domain web result turn0search7",
+        "started_at_utc": "2026-10-14T11:57:16.660144+00:00",
+        "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+        "scope": "SOURCE02_WAVE6_20_EXACT_5_MISSING_ONLY",
+        "result": "SKIPPED_PRIOR_LITERAL_OR_CLOSED_HOST",
+        "reason": "Previous literal attempt or unchanged DNS/TLS host boundary; no retry.",
+        "dns_calls": 0,
+        "http_attempts": 0,
+        "ended_at_utc": "2026-10-14T11:57:16.660152+00:00"
+      },
+      {
+        "url": "https://www.gtfund.com/upload/upfile/nasdaq100_fsgg_20100317.pdf",
+        "purpose": "Historical exact mainland-individual manager-own-direct eligibility; missing prerequisite only",
+        "discovery": "official-domain web result turn0search16",
+        "started_at_utc": "2026-10-14T11:57:16.660416+00:00",
+        "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+        "scope": "SOURCE02_WAVE6_20_EXACT_5_MISSING_ONLY",
+        "result": "SKIPPED_PRIOR_LITERAL_OR_CLOSED_HOST",
+        "reason": "Previous literal attempt or unchanged DNS/TLS host boundary; no retry.",
+        "dns_calls": 0,
+        "http_attempts": 0,
+        "ended_at_utc": "2026-10-14T11:57:16.660423+00:00"
+      },
+      {
+        "url": "https://www.cifm.com/fund/017641/announce/202304/P020230424637675771464.pdf",
+        "purpose": "Exact017642 historical manager-own-direct individual cash share opening evidence",
+        "discovery": "official-domain web result turn23search14",
+        "started_at_utc": "2026-10-14T12:02:17.113664+00:00",
+        "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+        "scope": "SOURCE02_WAVE6_20_EXACT_5_MISSING_ONLY",
+        "result": "RETAINED_OFFICIAL_RAW_ASSESSMENT_ONLY",
+        "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\d7832db525e56b7e85e1f1587d6d7759705cd68cee27eca0aefd2dcbfa105d45.pdf",
+        "sha256": "d7832db525e56b7e85e1f1587d6d7759705cd68cee27eca0aefd2dcbfa105d45",
+        "bytes": 416086,
+        "mime": "application/pdf",
+        "captured_at_utc": "2026-10-14T12:02:19.244819+00:00",
+        "dns": [
+          {
+            "host": "www.cifm.com",
+            "started_at_utc": "2026-10-14T12:02:17.365420+00:00",
+            "addresses": [
+              "114.94.7.209"
+            ],
+            "completed_at_utc": "2026-10-14T12:02:17.378537+00:00"
+          }
+        ],
+        "dns_calls": 1,
+        "observed_transport": [
+          {
+            "url": "https://www.cifm.com/fund/017641/announce/202304/P020230424637675771464.pdf",
+            "status_code": 200
+          }
+        ],
+        "http_attempts": 1,
+        "ended_at_utc": "2026-10-14T12:02:19.245945+00:00"
+      },
+      {
+        "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/882.html",
+        "purpose": "Official direct numeric HTML announcement locator for exact017028 historical own-direct opening evidence",
+        "discovery": "official-domain web result turn23search3",
+        "started_at_utc": "2026-10-14T12:02:19.246242+00:00",
+        "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+        "scope": "SOURCE02_WAVE6_20_EXACT_5_MISSING_ONLY",
+        "result": "RETAINED_OFFICIAL_RAW_ASSESSMENT_ONLY",
+        "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\df69e123545ff5260f58add6d15c55efc33536dfc55a6bab88f2674f84273333.body",
+        "sha256": "df69e123545ff5260f58add6d15c55efc33536dfc55a6bab88f2674f84273333",
+        "bytes": 108650,
+        "mime": "text/html",
+        "captured_at_utc": "2026-10-14T12:02:19.853019+00:00",
+        "dns": [
+          {
+            "host": "www.gtfund.com",
+            "started_at_utc": "2026-10-14T12:02:19.448610+00:00",
+            "addresses": [
+              "101.230.116.107"
+            ],
+            "completed_at_utc": "2026-10-14T12:02:19.449649+00:00"
+          }
+        ],
+        "dns_calls": 1,
+        "observed_transport": [
+          {
+            "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/882.html",
+            "status_code": 200
+          }
+        ],
+        "http_attempts": 1,
+        "ended_at_utc": "2026-10-14T12:02:19.854499+00:00"
+      },
+      {
+        "url": "https://www.jsfund.cn/main/fund/016532/fundAnn.shtml",
+        "purpose": "Exact official benchmark/legal and own-direct missing chain discovery; filled current notice table is required",
+        "discovery": "official-domain open result turn13view1",
+        "started_at_utc": "2026-10-14T12:02:19.854847+00:00",
+        "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+        "scope": "SOURCE02_WAVE6_20_EXACT_5_MISSING_ONLY",
+        "result": "RETAINED_OFFICIAL_RAW_ASSESSMENT_ONLY",
+        "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919.body",
+        "sha256": "f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919",
+        "bytes": 83815,
+        "mime": "text/html",
+        "captured_at_utc": "2026-10-14T12:02:20.158688+00:00",
+        "dns": [
+          {
+            "host": "www.jsfund.cn",
+            "started_at_utc": "2026-10-14T12:02:20.069824+00:00",
+            "addresses": [
+              "120.221.97.174"
+            ],
+            "completed_at_utc": "2026-10-14T12:02:20.071128+00:00"
+          }
+        ],
+        "dns_calls": 1,
+        "observed_transport": [
+          {
+            "url": "https://www.jsfund.cn/main/fund/016532/fundAnn.shtml",
+            "status_code": 200
+          }
+        ],
+        "http_attempts": 1,
+        "ended_at_utc": "2026-10-14T12:02:20.159768+00:00"
+      },
+      {
+        "url": "https://www.jsfund.cn/main/fund/016532/fundSaleOrg.shtml",
+        "purpose": "Exact own-direct sales table and personal eligibility chain; no sibling transfer",
+        "discovery": "official-domain open result turn13view2",
+        "started_at_utc": "2026-10-14T12:02:20.160041+00:00",
+        "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+        "scope": "SOURCE02_WAVE6_20_EXACT_5_MISSING_ONLY",
+        "result": "RETAINED_OFFICIAL_RAW_ASSESSMENT_ONLY",
+        "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919.body",
+        "sha256": "f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919",
+        "bytes": 83815,
+        "mime": "text/html",
+        "captured_at_utc": "2026-10-14T12:02:25.341098+00:00",
+        "dns": [
+          {
+            "host": "www.jsfund.cn",
+            "started_at_utc": "2026-10-14T12:02:25.259892+00:00",
+            "addresses": [
+              "120.221.97.174"
+            ],
+            "completed_at_utc": "2026-10-14T12:02:25.261499+00:00"
+          }
+        ],
+        "dns_calls": 1,
+        "observed_transport": [
+          {
+            "url": "https://www.jsfund.cn/main/fund/016532/fundSaleOrg.shtml",
+            "status_code": 200
+          }
+        ],
+        "http_attempts": 1,
+        "ended_at_utc": "2026-10-14T12:02:25.439987+00:00"
+      }
+    ],
+    "web_discovery_representation": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\web-discovery-tool-results.json",
+      "sha256": "7b1cc9a051c6b61a5076ab3c93b1c03f9b0724931586c6655ef7bcb4c33e4a3f",
+      "basis": "TOOL_RESULT_REPRESENTATION_NOT_ORIGINAL_MANAGER_RESPONSE",
+      "role": "DISCOVERY_ONLY_NOT_CLASSIFICATION_PROOF"
+    }
+  },
+  "policy": {
+    "official_manager_regulator_only": true,
+    "official_domain_search_only": true,
+    "no_third_party_distributor_eligibility": true,
+    "no_repeated_literal_or_unchanged_dns_tls_waf_boundary": true,
+    "PublicHTTP_SourceSpec_unchanged": true,
+    "max_attempts": 1,
+    "TLS_verification": "DEFAULT_UNCHANGED",
+    "public_dns_required": true,
+    "cookies_auth": "FRESH_EMPTY_NONE",
+    "ambient_proxy": false,
+    "redirects": false,
+    "max_raw_bytes": 2097152,
+    "host_interval_seconds": {
+      "www.cifm.com": 30,
+      "others": 5
+    },
+    "absence_rule_used": false,
+    "no_percent_decode_or_query_reconstruction_bypass": true
+  },
+  "separate_scope_not_reassessed": [
+    "fixed-snapshot global target mapping",
+    "recurring source-use terms",
+    "SOURCE05",
+    "WU014",
+    "WU016",
+    "runtime source admission"
+  ],
+  "non_mutation": {
+    "old_evidence": true,
+    "frozen": true,
+    "backend_frontend_ops": true,
+    "archived_framework": true,
+    "accepted_manifest_history": true,
+    "accounts_DB_BodyStore": true
+  },
+  "system": {
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED"
+  }
+}
