@@ -8,9 +8,11 @@
 | --- | --- | --- |
 | 第一次 | `641cc4587d5afae7cbfd25327dd31241c3392e41` | Windows mode0600 未防止普通用户继承 Modify/Delete，可重置预算标记 |
 | 第二次 | `72d12ff038eb4b9d8a2bc5615768122a263916c7` | 原子 owner-only 叶子 DACL 已生效，DB 父目录仍可改名重建，预算命名空间可替换 |
-| 第三次 | `5f8547d6d54b743bb164ecb1a5de19e25d1a572c` | KnownFolder/private祖先保护已改进，但同一真实 DB 的普通路径和扩展路径生成不同 SHA namespace，未满足同数据库 actor 共用预算 |
+| 第三次 | `5f8547d6d54b743bb164ecb1a5de19e25d1a572c` | KnownFolder/private祖先保护已改进，但私有合成验证目录中同一 Windows 文件的普通路径和扩展路径生成不同 SHA namespace，未满足同数据库 actor 共用预算 |
 
-前三轮 F1–F4 的共享 Retry-After、时钟上界、failed write 及重复头问题已有修复证据；F5 仍未闭合。即使修复方向看似很小，用户三次失败规则优先，本轮不再改 transport 源码或尝试准入。候选文件只有固定 transport/host-budget/ACL、公用 ChinaBond GET 预算及相关测试；其他运行模块、依赖、旧 schema/globalK02、冻结正文均未变。
+前三轮 F1–F4 的共享 Retry-After、墙钟前跳不能缩短退避及双时钟等待下界、failed write 及重复头问题已有修复证据；F5 仍未闭合。即使修复方向看似很小，用户三次失败规则优先，本轮不再改 transport 源码或尝试准入。候选文件只有固定 transport/host-budget/ACL、公用 ChinaBond GET 预算及相关测试；其他运行模块、依赖、旧 schema/globalK02、冻结正文均未变。
+
+第五轮依据是私有合成验证文件的真实 Windows 文件身份与 key 观察，未使用 operator 数据库。补充的双 namespace 第二次 POST 探针在服务风险标记中止后按 report-only 收口，**NOT_RUN：发送或模拟请求0**；第五轮没有端到端同 ID 第二 POST 重放的覆盖声明。已确认的不同 key 与精确代码已足以判定该候选不满足共享预算合同。
 
 当前隔离候选目标集301 PASS / 21.20s，相关集702 PASS / 55.17s，均0fail/error/skip/exit0。这两个集合有重叠，不相加为独立测试总数；没有完整回归/独立PASS0/集成。旧测试的跨日事件时钟只在候选中固定，原断言保留，生产 SOURCE06 时序逻辑不改；该 fixture 修复也未集成。所有失败 XML/log保留在仓库外；权限负例只动合成测试目录，未改全局Temp/工作区/旧quarantine ACL。
 

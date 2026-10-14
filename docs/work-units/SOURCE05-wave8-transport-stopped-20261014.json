@@ -1,8 +1,8 @@
 {
   "schema": "SOURCE05_WAVE8_TRANSPORT_IMPLEMENTATION_STOP_ASSESSMENT_V1",
-  "created_at_utc": "2026-10-14T17:29:03.438230+00:00",
+  "created_at_utc": "2026-10-14T17:41:10.418405+00:00",
   "governance": "MANUAL_GIT_GOVERNANCE",
-  "authoring_base": "373fbb818c323e6244c0a8cfddaf21760a616390",
+  "authoring_base": "8cb1777216ef07718e0acd408011d3986571ee79",
   "isolated_candidate_work": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
   "isolated_candidate_backend_tree": "2194f8c46140472b7552e62fabbcba27c402584c",
   "candidate_branch": "source05-wave8-transport-20261014",
@@ -26,9 +26,21 @@
     {
       "work": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
       "failure": 3,
-      "detail": "Same file ordinary and extended-length Windows path forms hash to different database namespaces"
+      "detail": "Same synthetic Windows file ordinary and extended-length path forms hash to different database namespaces"
     }
   ],
+  "fifth_review_observations": {
+    "scope": "Private synthetic verification file metadata; not an operator database or source response",
+    "same_physical_synthetic_file_identity": true,
+    "different_normal_and_extended_path_keys": true,
+    "basis": "Already completed independent readonly metadata/key observation plus exact source inspection",
+    "second_request_probe": {
+      "status": "NOT_RUN",
+      "requests_sent_or_simulated": 0,
+      "reason": "Service risk marking interrupted the additional probe; follow-up was report-only sealing",
+      "coverage_limit": "No fifth-round second POST/same-ID replay claim; deterministic key partition is the confirmed finding"
+    }
+  },
   "independent_review_receipts": [
     {
       "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-review-20261014.json",
@@ -113,6 +125,11 @@
       "interpretation": "ISOLATED_CANDIDATE_ONLY_OVERLAPPING_SCOPES_NOT_FULL_OR_ADMISSION"
     }
   ],
+  "preserved_report_accuracy_failure": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-stop-assessment-review-20261014.json",
+    "bytes": 50229,
+    "sha256": "eeb376e9fd5896505312df4a23f103066e043846dafa7dcc66b06b4acc0ba437"
+  },
   "frozen_verification": {
     "HEAD": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
     "counts": {
