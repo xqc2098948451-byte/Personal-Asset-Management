@@ -1,4 +1,4 @@
-Status: IMPLEMENTATION_PLAN_V6_FROZEN
+Status: IMPLEMENTATION_PLAN_V7_FROZEN
 
 Governance mode: MANUAL_GIT_GOVERNANCE
 Framework integration: SUSPENDED_DUE_TO_BOOTSTRAP_DEADLOCK
@@ -12,7 +12,7 @@ Requirements traceability: FROZEN
 
 BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligned the frozen product rule; at that publication stage, ACR/IPCR alignment remained pending.
 Architecture baseline: ARCHITECTURE_BASELINE_V10 / FROZEN / PUBLISHED
-Implementation plan: IMPLEMENTATION_PLAN_V6 / FROZEN / PUBLISHED
+Implementation plan: IMPLEMENTATION_PLAN_V7 / FROZEN / PUBLISHED
 
 Historical execution summary (2026-10-14, wave5): [本轮增补](work-units/SOURCE-CLOSURE-WAVE5-RETURN-20261014.md). Product/Frontend V2、Architecture V8、Plan V5 FROZEN/PUBLISHED；48冻结正文及backend b98b44f2904151f0aee7996c995145a5fd7147e9、ops代码不变。SOURCE-01 PASS、SOURCE-03 CLOSED_AS_ALLOWED、SOURCE-06有限dated-fact PASS；WU-013/015/018/019/028/029/030已集成。SOURCE-02 NOT_PASS：v9仍82行、22eligible/22temporary/2当期直销资格排除/15ETF/1benchmark/20unresolved，另5missing；wave5新增1份南方2025-01-13完整公告，补3行历史个人直销事实，当前资格/分类变化0。完整性及recurring production仍阻断，无accepted manifest替换。SOURCE-05 NOT_PASS：9条新官方域查询无合格接口合同，K02不能证明实际误报结论保持；本轮无报价请求/规则或schema改动/raw留存/ledger写，BodyStore0/quotes0。严格schema及denominator/currency/row-date/time/no-quote/cycles/holiday仍阻断，TIME_ONLY_UNZONED；UDR005非来源许可。WU-014/016/017/020未实施，031..038 HOLD final Figma及V2语义对齐。历史同backend树1740PASS/exit0非本轮新回归；scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/Gate9/server authorization UNCLAIMED。以下旧批次保持原scope。
 
@@ -237,3 +237,5 @@ SOURCE closure wave5 (2026-10-14): from reviewed main03a6fe7, [增补与门槛](
 2026-10-14 governance publication — IPCR-005: `IMPLEMENTATION_PLAN_V6` frozen/published; Work `aa1ce8d5a143679b39b229736b82be324ef68b13` independently reviewed PASS / zero material findings, receipt SHA256 `0e8be0e28d2e1f045539a2429b80cc3b6684bc0a639092bb7c029449c809218e`. New rule applies only after all affected governance stages integrate. SOURCE-02/SOURCE-05 NOT_PASS; WU-014/016/017/020 not implemented; 031..038 formal Figma HOLD; scheduler/cleanup DISABLED; Release/Deployment NOT_PASSED; Gate8/Gate9 UNCLAIMED.
 
 2026-10-14 governance publication — ACR-009: `ARCHITECTURE_BASELINE_V10` frozen/published; Work `9d074f00ceee4c353837ae109ce8a10dbe75d3d1` independently reviewed PASS / zero material findings, receipt SHA256 `765965bbec28f155d084fa65402c5fdafe2a5209e8ee26442da7d4c0aac98ad5`. New rule applies only after all affected governance stages integrate. SOURCE-02/SOURCE-05 NOT_PASS; WU-014/016/017/020 not implemented; 031..038 formal Figma HOLD; scheduler/cleanup DISABLED; Release/Deployment NOT_PASSED; Gate8/Gate9 UNCLAIMED.
+
+2026-10-14 governance publication — IPCR-006: `IMPLEMENTATION_PLAN_V7` frozen/published; Work `5ec8b4cab7e04aeabacbb6048b6bad2ae904763b` independently reviewed PASS / zero material findings, receipt SHA256 `5d7356ac9ff4d43fcf91fd9b9ed1190f16ce6ac14f535e93892e879af2a68655`. New rule applies only after all affected governance stages integrate. SOURCE-02/SOURCE-05 NOT_PASS; WU-014/016/017/020 not implemented; 031..038 formal Figma HOLD; scheduler/cleanup DISABLED; Release/Deployment NOT_PASSED; Gate8/Gate9 UNCLAIMED.
