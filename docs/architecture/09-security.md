@@ -1,5 +1,7 @@
 # 认证、秘密与安全
 
+ACR-010 / V11唯一角色风险例外：按[UDR009](../decisions/UDR-009-source05-exact-issueracct-role-risk.md)和[ACR010](changes/ACR-010-source05-exact-issueracct-role-risk.md)接受一个exact issuerAcct字段的残余角色风险，绝不声称正式non-sensitive/account/auth性质已证。全部context/schema/path/type/pattern绑定齐备且独立schema/security review通过后，仅该K02角色gate受控例外；global K02和所有其他敏感检测保持，future expansion fail closed。字段仅忽略transport/schema，不进入业务输出/DB/计算/identity/joins；BodyStore、raw搬移、生产transport、SOURCE05/017不自动批准。
+
 ACR-009 / V10 受限例外：仅一个未知schema公共响应可按[ACR-009](changes/ACR-009-source05-one-time-private-quarantine.md)暂存quarantine等待离线敏感审查，绝不扩大生产金融凭据留存权限。当前用户受限ACL、仓库外非同步/非backup目录、无日志/外传/自动备份；actual credentials/private-account material停并删除。K02全局与其他敏感规则不改；结构/角色、安全结论/strict schema/正反例与任何精确修正须fresh独立安全review，unknown仍fail closed。
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）

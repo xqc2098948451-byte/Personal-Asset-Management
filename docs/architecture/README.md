@@ -1,5 +1,7 @@
 # 架构索引
 
+V11 candidate：[ACR-010](changes/ACR-010-source05-exact-issueracct-role-risk.md) / [UDR-009](../decisions/UDR-009-source05-exact-issueracct-role-risk.md)只接受exact issuerAcct字段的用户残余角色风险，正式角色仍UNKNOWN。仅固定endpoint/POST/0002/七字段/同一v1结构/path/ASCII形状，其他K02/敏感值/unknown拒绝，排除所有业务使用。fresh安全review→publication/main及对应Plan对齐后才实施；schema、BodyStore、production transport、SOURCE05和017仍各自独立准入。Product/Frontend V3和SOURCE02规则不改。
+
 V10 candidate：[ACR-009](changes/ACR-009-source05-one-time-private-quarantine.md) / [UDR-008](../decisions/UDR-008-source05-one-time-private-quarantine.md) 仅新增一次私有本地quarantine完整JSON保全及离线结构/安全分析例外，解除未知schema证据死锁。须fresh exact security review、publication/main集成及具体capture工具精确文件独立审查后才执行。未知raw暂存不等于production/BodyStore准入，不改K02，不启动017。
 
 V9 candidate：[ACR-008](changes/ACR-008-official-snapshot-availability-evidence.md) 对齐已发布 Product/Frontend V3 / BCR-002。仅官方快照完整性、资格与申购证据依据及 API/manifest/frontend/test 合同；须 fresh exact independent review、metadata-only publication 和普通 main 集成后生效。以下 V8/V7 等文字保留历史意义，当前 SOURCE-02 规则以 ACR-008 为准，SOURCE-02 未因此 PASS。
