@@ -1,0 +1,713 @@
+{
+  "kind": "SOURCE_CLOSURE_WAVE7_A_TO_J_RETURN",
+  "authority": "MANUAL_GIT_GOVERNANCE / UDR009 OPTION B",
+  "starting_main": "6b88f1ff3bbb6604c34fddec688e9db114ee7fe1",
+  "A_main": {
+    "main_at_return_candidate_base": "bbde7ad6f6ee701f07fda4efb5098a85b8ebded9",
+    "final_main": "REFER_TO_POST_INTEGRATION_EXTERNAL_SEAL_AND_FINAL_RESPONSE",
+    "post_integration_seal_path": "D:/Asset Manage/continuation-evidence/source-closure-wave7-final-seal-20261014.json",
+    "versions": [
+      "PRODUCT_BASELINE_V3",
+      "FRONTEND_BASELINE_V3",
+      "ARCHITECTURE_BASELINE_V11",
+      "IMPLEMENTATION_PLAN_V8"
+    ],
+    "clean_at_candidate_base": true,
+    "frozen_counts": {
+      "docs/BASELINE_MANIFEST.md": 7,
+      "docs/architecture/ARCHITECTURE_MANIFEST.md": 33,
+      "docs/implementation/IMPLEMENTATION_MANIFEST.md": 15
+    },
+    "frozen_verified": 55,
+    "frozen_mismatches": 0,
+    "runtime_trees": {
+      "backend": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+      "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+      "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+      ".gpt-codex": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+    }
+  },
+  "B_SOURCE02": {
+    "snapshot": "CSRC public fund product index as-of2026-06-30; fixed14170 main codes",
+    "snapshot_version": "2026-06-30",
+    "total_target_universe_known": false,
+    "exact_target_fund_count": "UNKNOWN",
+    "exact_required_share_count": "UNKNOWN",
+    "evaluated_rows": 82,
+    "OFFICIAL_CURRENT_POSITIVE": 22,
+    "NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+    "TEMPORARY_CURRENT_EXCLUSION": 22,
+    "INELIGIBLE": 18,
+    "UNRESOLVED": 20,
+    "remaining_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "016452",
+      "016453",
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "017028",
+      "017642",
+      "019175",
+      "021000",
+      "021838",
+      "160213",
+      "161125",
+      "161130"
+    ],
+    "missing_vectors": {
+      "007721": "STILL_REQUIRED_NOT_RESOLVED",
+      "018043": "STILL_REQUIRED_NOT_RESOLVED",
+      "513110": "STILL_REQUIRED_NOT_RESOLVED",
+      "019524": "STILL_REQUIRED_NOT_RESOLVED",
+      "019736": "STILL_REQUIRED_NOT_RESOLVED"
+    },
+    "candidate_discovery_queue": 307,
+    "explicit_main_names": 40,
+    "manager_known": 37,
+    "manager_unknown": [
+      "513100",
+      "159501",
+      "159659"
+    ],
+    "reverse_candidates": 13,
+    "relations_closed": 10,
+    "new_relations_closed": 8,
+    "relations_missing_definition": [
+      "016532",
+      "017028",
+      "019524"
+    ],
+    "manager_gap_offline_check": "FixedXLSX columns are sequence/fund code/short name/establishment date, no manager column; existing three official pages give title/SEO/footer/product code-name, not explicit per-product legal manager. 0network/no newwave8 package.",
+    "scope_note": "Relation closure and parent manager metadata are independent; this wave changes no82 share classifications or own-direct/current-availability facts",
+    "recurring_use": "NOT_ADMITTED; four-action CSRC+18managers matrix inherited; not sole blocker",
+    "state": "NOT_PASS"
+  },
+  "C_WU014": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "tests_review_full_integration": "NOT_RUN_NOT_ELIGIBLE_SOURCE02_NOT_PASS"
+  },
+  "D_WU016": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "strategic_constraints_proof": "NO_IMPLEMENTATION; inherited execution-only rule not evaluated as newcodeproof",
+    "tests_review_full_integration": "NOT_RUN_NOT_ELIGIBLE_WU014_NOT_INTEGRATED"
+  },
+  "E_SOURCE05_SECURITY": {
+    "official_role_found": false,
+    "formal_role": "UNKNOWN",
+    "official_role_locator": null,
+    "role_search_status": "BOUNDED_WAVE6_NO_FORMAL_DICTIONARY; not repeated after explicitOPTION B",
+    "K02": "USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK_ONLY; globalK02 intact",
+    "user_governance_decision_remains_for_this_exact_exception": false,
+    "schema": "ADMITTED_EXACT_V1_STRUCTURE_ONLY",
+    "schema_record": "docs/work-units/SOURCE05-exact-schema-security-admission-20261014.json",
+    "BodyStore": "NOT_ADMITTED",
+    "production_transport": "NOT_ADMITTED",
+    "retention_boundary_assessment": {
+      "path": "D:/Asset Manage/continuation-evidence/source05-bodystore-boundary-assessment-20261014.json",
+      "sha256": "948463e12ab58676abf61529bac80f614e124e7c8f55ef2758ef8170118926cb",
+      "size": 23169
+    },
+    "quarantine": {
+      "owner_only_ACL_reverified": true,
+      "size": 269317,
+      "previous_observed_hash": "b58bd5aeb4023af46a54c8a97f9e0bb7b72a8d8de4139c9a9bcb854d8d571a07",
+      "bytes_rehashed_or_scalar_read_this_wave": false,
+      "copy_move_or_BodyStore_write": false
+    },
+    "targeted": 206,
+    "legacy_related_ops": 117,
+    "fresh_backend_full": {
+      "tests": 1946,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "runtime_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+      "tested_candidate": "78f577054a4a269c4ca65cd999bdc8f8d8056e4b",
+      "suite_seconds": 1575.815,
+      "xml": {
+        "path": "D:/Asset Manage/continuation-evidence/source05-security-fresh-full-backend-v2-20261014.xml",
+        "sha256": "e54300a1db15bd8b38785e6ae2a563831b7ee969e6fad7142c88b98698466e72",
+        "size": 301482
+      },
+      "log": {
+        "path": "D:/Asset Manage/continuation-evidence/source05-security-fresh-full-backend-v2-20261014.log",
+        "sha256": "bfe754c9c0abb9f3a62ada134e24fbb8e8f7186547b99886d942af96b713cc62",
+        "size": 2303
+      },
+      "runtime": "D:/Asset Manage/PAM-source05-exact-security/backend/.venv-current/Scripts/python.exe",
+      "previous_failed_full": {
+        "tests": 1946,
+        "passed": 1944,
+        "failed": 2,
+        "exit_code": 1,
+        "cause": "Worktree developer entrypoint tests require interpreter under current checkout; first run incorrectly borrowed main checkout venv",
+        "log": {
+          "path": "D:/Asset Manage/continuation-evidence/source05-security-fresh-full-backend-20261014.log",
+          "sha256": "1763dffd31530013ae200af16d60ce9a46a8f09b76b594fd430449bd35c63d3a",
+          "size": 8007
+        },
+        "xml": {
+          "path": "D:/Asset Manage/continuation-evidence/source05-security-fresh-full-backend-20261014.xml",
+          "sha256": "4dea655d47891bf10538a49c61eaedff139a6c366a6fd896d6000e162f44bfb8",
+          "size": 307618
+        }
+      },
+      "environment_fix": {
+        "runtime": "Physical worktree-local venv Python3.13.16 / original requirements-test.lock --require-hashes --only-binary install; no code/lock/test assertions changed",
+        "pip_check": "PASS",
+        "developer_entrypoints_and_security_targeted": 209,
+        "log": {
+          "path": "D:/Asset Manage/continuation-evidence/source05-security-worktree-runtime-targeted-20261014.log",
+          "sha256": "8a1c0b06dd581c07e17a28b02ac8aefd5bd12c88b044921b4e316e10d4e14860",
+          "size": 264
+        },
+        "xml": {
+          "path": "D:/Asset Manage/continuation-evidence/source05-security-worktree-runtime-targeted-20261014.xml",
+          "sha256": "b8fcd6a9329b4d1e195ff7675adf1440bb34901bfefb962c7b732ade8a0c3687",
+          "size": 31521
+        }
+      }
+    }
+  },
+  "F_SOURCE05_BUSINESS": {
+    "accepted_criteria": [
+      {
+        "id": "S05-R03",
+        "disposition": "ACCEPTED_CRITERION_SCOPE",
+        "recommend_closed": true,
+        "author_commit_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "semantic": "Default price denominator is per 100 face value for the reviewed cashBondList sellDirtyPrice and buyDirtyPrice quote fields, unless the official product specifically indicates another basis",
+        "exact_scope": "Fixed reviewed POST /dbiw/getCashAndNewIssueBondQuotation, traderCode 0002, exact seven-key request and reviewed cash quote display/response candidate only",
+        "proof_locators": [
+          "existing_navigation_new_public_leads",
+          "current_counter_directory_unlocked_articles",
+          "FAQ_default_basis_per100",
+          "FAQ_price_and_time_glossary",
+          "FAQ_query_modes_and_source_publication",
+          "existing_quote_request_and_render",
+          "existing_quote_field_display",
+          "existing_quote_headers"
+        ],
+        "limits": [
+          "No quote currency proved",
+          "No bond face amount inferred from quote denominator",
+          "No newIssueBondList field admission",
+          "Default conditional on absence of contrary specific official basis; product/schema change requires renewed scope review"
+        ],
+        "closed": true
+      },
+      {
+        "id": "S05-R06A",
+        "disposition": "ACCEPTED_CRITERION_SCOPE",
+        "recommend_closed": true,
+        "author_commit_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "semantic": "cashBondList[].curTimeStr displayed as 报价时间 denotes the handling bank publication time of that bond buy/sell quote",
+        "exact_scope": "Same fixed endpoint/traderCode/seven-key/reviewed cash quote scope as S05-R03",
+        "proof_locators": [
+          "existing_navigation_new_public_leads",
+          "current_counter_directory_unlocked_articles",
+          "FAQ_price_and_time_glossary",
+          "FAQ_query_modes_and_source_publication",
+          "existing_quote_request_and_render",
+          "existing_quote_field_display",
+          "existing_quote_headers"
+        ],
+        "temporal_representation": "TIME_ONLY_UNZONED",
+        "limits": [
+          "No source timezone or row business date",
+          "No synthesized full datetime, lag or FRESH",
+          "No first-versus-latest republication precision or update cadence/SLA asserted",
+          "Not provider ingestion, UI clock or HTTP fetched_at; no normal cycle or stale behavior proof"
+        ],
+        "closed": true
+      }
+    ],
+    "remaining_required_blocking": [
+      {
+        "id": "S05-R04",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "reason": "No exact endpoint currency declaration; denomination of an underlying bond or another bank product is not quote currency proof."
+      },
+      {
+        "id": "S05-R05A",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+        "reason": "Existing private inventory: 218 quotationDate/quotationDateStr NULL. UI date title is written before response."
+      },
+      {
+        "id": "S05-R05B",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "NOT_PROVEN",
+        "reason": "FAQ says query current-day listed cash/new-issue quotes, but gives no historical quotationDate query-to-every-row binding or server stale fallback guarantee; captured date fields remain NULL."
+      },
+      {
+        "id": "S05-R06B",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "TIME_ONLY_UNZONED",
+        "reason": "Browser-local date accessors/formatting supply no source timezone or row-date contract; no synthesized datetime/lag/FRESH."
+      },
+      {
+        "id": "S05-R07A",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "reason": "UI no-matching-data branch cannot distinguish filter-empty/no-quote/non-trading/suspension; no admitted empty cash example. Empty newIssue is another branch."
+      },
+      {
+        "id": "S05-R07B",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "reason": "Directly concatenates both values; null/empty/zero/sentinel availability meanings unproven. Observed double-sided body does not prove all side states."
+      },
+      {
+        "id": "S05-R07C",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "reason": "No explicit suspension contract; cannot map list emptiness or placeholder to suspension."
+      },
+      {
+        "id": "S05-R07D",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "reason": "Official branch-price discrepancy disclaimer does not define server old-row reuse, expiry, cache or stale-state behavior."
+      },
+      {
+        "id": "S05-R08",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "QUALIFIED_CYCLES_0",
+        "reason": "Official qualitative real-time publication/modification description is not proof of actual distinct normal publication cycles; qualified cycles remain 0."
+      },
+      {
+        "id": "S05-R09",
+        "disposition": "REMAIN_REQUIRED_BLOCKING_NOT_CLOSED",
+        "recommend_closed": false,
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "reason": "UI date-picker upper bound/calendar helpers do not define endpoint holiday response. Savings bond rules are not circulating quote contract."
+      }
+    ],
+    "denominator_per100": "ACCEPTED_EXACT_CASH_QUOTE_DEFAULT_PER100_FACE_UNLESS_SPECIFICALLY_NOTED",
+    "currency": "UNKNOWN",
+    "row_business_date": "UNKNOWN_NULL_ONLY_OBSERVED",
+    "request_date_binding": "NOT_PROVEN",
+    "curTimeStr_event": "HANDLING_BANK_PUBLICATION_TIME_OF_THIS_BOND_BUY_SELL_QUOTE",
+    "timezone": "UNKNOWN_TIME_ONLY_UNZONED",
+    "empty_no_quote": "UNKNOWN",
+    "one_sided": "UNKNOWN",
+    "suspension": "UNKNOWN",
+    "stale_previous": "UNKNOWN",
+    "qualified_normal_cycles": 0,
+    "holiday_nontrading": "UNKNOWN",
+    "SOURCE05": "NOT_PASS",
+    "new_public_static_GETs": 4,
+    "quote_or_detail_POSTs": 0,
+    "unknown_JSON_capture": 0
+  },
+  "G_WU017": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "whitelist_proof": "NO_PRODUCTION_COLLECTOR_OR_CODE_WHITELIST; pure validator has no bond-code list; old six-code assessment is unchanged historical tooling",
+    "tests_review_regression_integration": "NOT_RUN_FOR_WU017; security gate tests/reviews/full must not be counted as WU017 implementation"
+  },
+  "H_DAG": {
+    "WU020_eligible": false,
+    "WU020": "NOT_IMPLEMENTED",
+    "blockers": [
+      "WU014",
+      "WU016",
+      "WU017"
+    ],
+    "completed_predecessors": [
+      "WU013",
+      "WU015",
+      "WU018",
+      "WU019"
+    ],
+    "next_eligible_implementation_WUs": [],
+    "next_work": "Exact remainingSOURCE02 facts/completeness/terms and SOURCE05 retention/transport/business evidence; no retry of unchanged failed externalpaths"
+  },
+  "I_FRONTEND": {
+    "tldraw": "USER_CONFIRMED",
+    "formal_Figma": "HOLD_PENDING_FORMAL_CONFIRMATION",
+    "WU031_to_038": "HOLD",
+    "FrontendV3": "UNCHANGED"
+  },
+  "J_SYSTEM": {
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED"
+  },
+  "independent_reviews": {
+    "architecture": {
+      "path": "D:/Asset Manage/continuation-evidence/independent-acr010-fae0419-security-review-20261014.json",
+      "sha256": "08e5fe30b660426d313c4e7091f5dfb664d80e4b690d4d5c312f8dfff681ad86",
+      "size": 80496,
+      "verdict": "PASS",
+      "material_finding_count": 0,
+      "exact_work_sha": "a6ba47a15e8bcdff2c639b9bbd851259219421a8"
+    },
+    "plan": {
+      "path": "D:/Asset Manage/continuation-evidence/independent-ipcr007-security-review-20261014.json",
+      "sha256": "bf4c5c18838d28272356b3a9d1d50f8d4d8dd57ab292849ac107346061cf62ac",
+      "size": 16783,
+      "verdict": "PASS",
+      "material_finding_count": 0,
+      "exact_work_sha": "2036a2fd924945fe3c4dbd77a7ede59d37ed22f9"
+    },
+    "source02": {
+      "path": "D:/Asset Manage/continuation-evidence/independent-source02-wave7-relations-final-review-20261014.json",
+      "sha256": "ab70d3c774f3ab62fe1c05268acc96e9baca22590a2b71b0e9d899c92a44b7b3",
+      "size": 43614,
+      "verdict": "PASS",
+      "material_finding_count": 0,
+      "exact_work_sha": "dc1735fd257a265eb49d61d96b5cfbe03a4a12ca"
+    },
+    "security": {
+      "path": "D:/Asset Manage/continuation-evidence/independent-source05-exact-security-final-review-20261014.json",
+      "sha256": "f3d293bd6762ad5f922af2da4454eeb6442ee23dee8128b3456415382ed933ea",
+      "size": 5822,
+      "verdict": "PASS",
+      "material_finding_count": 0,
+      "exact_work_sha": "9e0a2f951c47bdf5fc26378d244fa4a6aa6507a0"
+    },
+    "schema_record": {
+      "path": "D:/Asset Manage/continuation-evidence/independent-source05-schema-adjudication-record-review-20261014.json",
+      "sha256": "e4ee8b2176a8b7814d3edead8575aba9565b42bae0faf2142de79e88592abb15",
+      "size": 5294,
+      "verdict": "PASS",
+      "material_finding_count": 0,
+      "exact_work_sha": "78f577054a4a269c4ca65cd999bdc8f8d8056e4b"
+    },
+    "business": {
+      "path": "D:/Asset Manage/continuation-evidence/independent-source05-wave7-business-review-20261014.json",
+      "sha256": "faef5d5d21b4098d83ffe987cd73a248d0b672db3e49e232a2cf36fbe8dc7bcd",
+      "size": 39290,
+      "verdict": "RECOMMEND_ACCEPT_CRITERION_SCOPE",
+      "material_finding_count": 0,
+      "exact_work_sha": "325e232846983a6fbf074025b833f4ba9ec00dc7"
+    }
+  },
+  "frozen_rows": [
+    {
+      "manifest": "docs/BASELINE_MANIFEST.md",
+      "path": "docs/PROJECT_GOVERNANCE.md",
+      "blob": "77afd2ffaa41921d18807e4e80f4b619c7713337"
+    },
+    {
+      "manifest": "docs/BASELINE_MANIFEST.md",
+      "path": "docs/BUSINESS_BASELINE.md",
+      "blob": "07e80eeb555953be944704dfc7760a90539044da"
+    },
+    {
+      "manifest": "docs/BASELINE_MANIFEST.md",
+      "path": "docs/PRODUCT_BOUNDARIES.md",
+      "blob": "a2c972f2ab073e6c0746dd449b5926d9cc10f57e"
+    },
+    {
+      "manifest": "docs/BASELINE_MANIFEST.md",
+      "path": "docs/FRONTEND_BASELINE.md",
+      "blob": "e6b4ea661c6f45e20ad2402f18c773d8cd1fc67d"
+    },
+    {
+      "manifest": "docs/BASELINE_MANIFEST.md",
+      "path": "docs/REQUIREMENTS_TRACEABILITY.md",
+      "blob": "f7d7c48321beda51e16b451b8ad47ca2b5836fab"
+    },
+    {
+      "manifest": "docs/BASELINE_MANIFEST.md",
+      "path": "docs/changes/BCR-001-direct-sales-fund-universe.md",
+      "blob": "0cc36d89467821bee24487f62f678600c1ff0864"
+    },
+    {
+      "manifest": "docs/BASELINE_MANIFEST.md",
+      "path": "docs/changes/BCR-002-official-snapshot-availability-evidence.md",
+      "blob": "5c623f9ca6d3431469a824647618af1e70edf93e"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/README.md",
+      "blob": "595381c6db0cfba82b131fbcb8e87ed67ad102d1"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/01-system-architecture.md",
+      "blob": "0e38d2ee1c124eeccfbfddf347b757471e2e74c4"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/02-domain-model.md",
+      "blob": "ee8d21730f5ac481cfa7d6e30189bdacdf38f30f"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/03-database-design.md",
+      "blob": "2ba919388ced2cdf3d81f83e5422f4bcd9bbc655"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/04-api-design.md",
+      "blob": "0fa5e9314d9e0f9cdbe9e25448ebaa6206383628"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/05-market-data-architecture.md",
+      "blob": "6141cc54b09980e367cc060644c5369e0d35284a"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/06-risk-calculation-engine.md",
+      "blob": "5478341a50bf6da64e26d13c9d67394c6a9cf1f6"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/07-frontend-architecture.md",
+      "blob": "8dc7f583ae9e76390f8a81901021cf086ebb22ff"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/08-background-jobs.md",
+      "blob": "28d9955ac7c62034becaadcec06588bd35fa278d"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/09-security.md",
+      "blob": "2afbecec7e9cb7fde804287b46c34199f7975cf5"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/10-testing-strategy.md",
+      "blob": "3426b00d483fa004e35084a09112f40e2566109f"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/11-backup-recovery.md",
+      "blob": "a606077b3a902a784bd29c33e0aed8931fd700c6"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/12-deployment-design.md",
+      "blob": "73ddddb76cf94df59da1786dee3a9ac7a2e18c4a"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/13-requirements-mapping.md",
+      "blob": "91b122e2477671a04672547526e7941280e28899"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-001-backend.md",
+      "blob": "d5c8c6192cf3e57b6944f4e4f820240c1dd3924d"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-002-frontend.md",
+      "blob": "4d00dd94e4628dbbe60a2e25e9b8acced3746c0d"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-003-database.md",
+      "blob": "bf281b701309ffef90f9f93fed4899d13518a6a1"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-004-scheduler.md",
+      "blob": "99f411370f60453f15ad9dd7f95bd079bf7fa75f"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-005-charting.md",
+      "blob": "3791e60d7fc5063ed17e5ee1ade9a355b843a3e2"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-006-native-runtime.md",
+      "blob": "d88451cfb1568c295c5b7319b5ca7a7a20670f7b"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-007-authentication.md",
+      "blob": "be2577e2a3cadcf7a273fce1071a81a2fc0ea699"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-008-calculation.md",
+      "blob": "a4bd3a0284ac999bb970dfa8c919d6c2c3364a8f"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/adr/ADR-009-public-data.md",
+      "blob": "8c5a1b3a9b598d73acd2d7a5e797088c3fec05d4"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-001-market-data-rolling-retention.md",
+      "blob": "7b8afa7c81063feccf4c9afcc75941f0164d6b7d"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-002-chinabond-assessment-post.md",
+      "blob": "1bfe8a461287680afb8d89e8a42610e8c7ad490c"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-003-chinabond-assessment-safe-projection.md",
+      "blob": "ac760e7d1f157e4a1c8a13d40e28fde38918b984"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-004-chinabond-corrected-selector-time.md",
+      "blob": "6c1c37492ae7a75d0516a874e6177efc8043379a"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-005-direct-sales-fund-universe.md",
+      "blob": "5a8b16735e501f0d3b1153e3fc8514a9d235cd6b"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-006-chinabond-abc-source-role.md",
+      "blob": "1997f8a2030b1050fc89a267f891d709dde969f5"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-007-source05-minimum-production-transport.md",
+      "blob": "61ab4e201ecb7fb1a01df50bbbde549872737a8b"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-008-official-snapshot-availability-evidence.md",
+      "blob": "24bd94922f53112c1d1c6f603b225396f6343715"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md",
+      "blob": "570c3359d9f4a134309fa987b9de6fec4c383e1e"
+    },
+    {
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "path": "docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md",
+      "blob": "4bfee9609eccb02b1c37241813c486993014cc90"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/README.md",
+      "blob": "2bfc55bf561ba37f665475c096fc94338e39b350"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/WORK_UNITS.md",
+      "blob": "2d4cc8c3a9687fe658baac15c70a2ae5c3fa4f31"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/DEPENDENCY_GRAPH.md",
+      "blob": "45440987ace5d5a8226536ad6a8421042282effa"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/REQUIREMENT_MAPPING.md",
+      "blob": "4787eb942caba3a02a46810bcc3acbb88c545f7b"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/TEST_GATES.md",
+      "blob": "271e02c387128f718ea816adaf7a6578194fff45"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/GIT_WORKFLOW.md",
+      "blob": "e0035adce2d0e60d32fff14ca87d2ae73af65e98"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/LOCAL_ACCEPTANCE_PLAN.md",
+      "blob": "ba76733c8ad80a5ed80e7c9cbc2371ebc54690b7"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/USER_DECISIONS.md",
+      "blob": "d81769f8c63ff3413f9aa5da43aaa20de47664c8"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/changes/IPCR-001-market-data-rolling-retention.md",
+      "blob": "611731bd0bf11174b3aa12db9410398c2b630c31"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/changes/IPCR-002-direct-sales-fund-universe.md",
+      "blob": "f185a6698d4cefa45d8dc25cb302bf108dbb664c"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/changes/IPCR-003-chinabond-abc-source-role.md",
+      "blob": "4b76effb90940dd59dd98a902cf8cc9c20bc19ee"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/changes/IPCR-004-source05-minimum-production-transport.md",
+      "blob": "e9c3dfe3f8bc009dd6cbcbbfd8249dd1e930f2d9"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/changes/IPCR-005-official-snapshot-availability-evidence.md",
+      "blob": "771c94410a90fd84330252a6e8cf0ad9fa10874f"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/changes/IPCR-006-source05-one-time-private-quarantine.md",
+      "blob": "1fc99acafd1c6f26a358b3ab86159b3af96a6bcd"
+    },
+    {
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "path": "docs/implementation/changes/IPCR-007-source05-exact-issueracct-role-risk.md",
+      "blob": "09959bcf8cc4cad6ac69688158a71f490a33de42"
+    }
+  ],
+  "preserved_failures": [
+    {
+      "path": "D:/Asset Manage/continuation-evidence/independent-source02-wave7-relations-review-20261014.json",
+      "sha256": "826e85915f14c58a16fe22119e7cf994a2e27756130afe2b560fa1b03eee21d1",
+      "size": 54474
+    },
+    {
+      "path": "D:/Asset Manage/continuation-evidence/independent-source05-exact-security-review-20261014.json",
+      "sha256": "3789d3684f2710c77186779932ad511fbb2d3894a381544cc36c029e2f11d1ca",
+      "size": 6182
+    }
+  ],
+  "history": "ordinary corrective commits preserved; no amend/rebase/forcepush. Historical1740 is separate unchanged-tree result, not this fresh1946."
+}
