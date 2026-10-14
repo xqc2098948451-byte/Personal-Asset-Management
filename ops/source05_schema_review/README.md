@@ -1,0 +1,9 @@
+# SOURCE-05 exact real schema review fixtures
+
+This is H-stage offline proposal verification, not WU-017, a production validator, a source PASS, or BodyStore admission. Tests read the safe schema document only; no real body, quote values or identifiers are copied into fixtures. Repeated X strings and every sensitive marker are synthetic. DNS/process execution is forbidden in fixtures.
+
+The first strict real observed candidate is `S05-REAL-OBSERVED-STRICT-v1-NOT-ADMITTED`: exact two top-level arrays; 55 required-observed cash-row fields (36 NULL-only,17 STRING,2 INTEGER), no observed optional/nested rows, unknown field/type/null/nesting rejected. newIssue is empty-only until an independently reviewed future real branch. Existing shape validator enforces observed maximum string lengths; the minimum lengths in inventory remain observation metadata, not enforced semantic contracts. Byte/depth/duplicate/nonfinite parsing and complete scan budgets remain the separately reviewed quarantine tool contract. No quote denominator/currency/date/time semantics are inferred from these strings.
+
+Synthetic full real-shape positive is structurally accepted. Overall security admission still fails K02 at issuerAcct; no K02 correction is proposed or applied because official encoding/account/authentication semantics remain UNKNOWN. Sensitive positive markers inside an otherwise known shape are found by the unchanged full scanner after K02, and negative schema/unknown sensitive-key variants fail closed. Structural acceptance never overrides key/value security checks.
+
+Run `python -m pytest -q ops/source05_schema_review --tb=short`. H may be independently reviewed as an accurate NOT_ADMITTED proposal; it cannot authorize raw BodyStore transfer, future production fetches or WU-017. The one real raw remains in owner-only quarantine without sync/backup, pending source/evidence contract closure. No network or raw reads occur in this test suite.
