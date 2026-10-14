@@ -27,7 +27,7 @@ Authoring base/main `6b88f1ff3bbb6604c34fddec688e9db114ee7fe1`，`MANUAL_GIT_GOV
 
 | Feeder 主码 | 精确缺口 |
 | --- | --- |
-| 016532 | 既有 v10 / wave6 exact 仍缺明确 legal benchmark/target 定义。旧 parent 159501 manager-list raw 没有159501 literal；不能用该列表、名称或持仓补成关系 |
+| 016532 | 既有 v10 / wave6 exact 仍缺明确 legal benchmark/target 定义。parent159501 产品列表原件已把159501与“嘉实纳斯达克100ETF（QDII）”绑定；该行尚未证明完整法定名或精确 per-product manager，列表身份事实不能单独关闭 feeder 关系 |
 | 017028 | benchmark 与 ETF_FEEDER 类型继承成立，但明确目标法定名/代码定义仍缺。parent159612 的精确身份/管理人本轮补证，单独不能证明它就是该 feeder 的目标 |
 | 019524 | 固定快照身份和已证明 manager 保留，精确 feeder 目标定义、所需份额向量仍缺；本离线 lane 不伪造513110绑定 |
 
@@ -37,10 +37,14 @@ Authoring base/main `6b88f1ff3bbb6604c34fddec688e9db114ee7fe1`，`MANUAL_GIT_GOV
 
 从已受审原始 PDF/HTML/DOCX 明确补出 12 个此前 UNKNOWN 主码：`096001、159612、159632、159655、159660、159941、513300、513500、513650、513390、159513、159696`。25 个原有管理人字段保留，因此40主码中37已知、3仍 UNKNOWN；不同精确 manager 名称仍18，不能把主码数当管理人机构数。[管理人表](SOURCE02-wave7-relations-managers-20261014.csv)逐行记录新旧来源与精确缺口。
 
-`513100` 的既有产品页只足以绑定简称/code，未取得精确 per-product manager 声明；`159501` 的旧列表没有该精确 code；`159659` 的既有产品 identity block 有法定名/code，但未选出精确 per-product manager 字段。三者保留 UNKNOWN，泛化公司介绍/品牌/footer 不替代该字段。已知关系与未决 manager 字段分开，后者不将已经成立的关系降回未知。
+`513100` 的既有产品页只足以绑定简称/code，未取得精确 per-product manager 声明；`159501` 的旧列表有同一产品行的 short-name/code 明确绑定，但该行未证明完整法定名或精确 per-product manager；`159659` 的既有产品 identity block 有法定名/code，但未选出精确 per-product manager 字段。三者保留 UNKNOWN，泛化公司介绍/品牌/footer 不替代该字段。已知关系与未决 manager 字段分开，后者不将已经成立的关系降回未知。
 
 ## 验证与边界
 
 作者离线检查应 fresh 核对24个引用原件的原始 hash、法定名/别名/code/manager 的精确定位、8新增/2继承/3未决计数、12个 manager delta、fixed snapshot 两端行码及 Git 输入 blob。307候选队列、82已评估份额、classification/currency/class 向量和既有波次不改；本轮时间仅是离线分析截止，不是 current official refresh。
 
 只新增 `docs/work-units/SOURCE02-wave7-relations-*`。外部作者脚本/derived 在 `D:/Asset Manage/continuation-evidence/source02-wave7-relations-20261014`。Frozen、runtime、`.gpt-codex`、accepted manifest、scheduler、cleanup 不改，docs-only 不跑 full backend。条款/周期准入仍独立 `NOT_ADMITTED_NOT_IMPLEMENTED`；未取得 source license，不宣布 SOURCE PASS 或实施 WU014/016。ordinary author commit 后由根代理安排 fresh exact-SHA 独立 review；本轮不 merge/push。
+
+## 作者证据准确性更正 V2
+
+独立审查发现原 Work `fd476cb0807aefc808de7486d29613da43f88550` 的“没有159501”陈述错误。本轮复核不变原件 SHA256 `78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b`、676,348 bytes：两处 code offset 为582237/582693，LF物理行12251/12260，同一 `<tr>` 的产品和历史链接把159501与“嘉实纳斯达克100ETF（QDII）”绑定。code 位于 href 属性；旧派生先剥离 HTML 标签，丢失属性后将 text-only 未命中误作 raw absence。新 V2 派生保留原始属性、字节定位与 fragment hash。旧提交、旧 lossy derivative、旧作者收据完整保留，新验证收据/hash 单独绑定；当前 JSON/CSV 的错误 remaining 文案与 parent 列表身份引用同步更正。manager UNKNOWN、016532 relation UNRESOLVED、8条新增关系、12个 manager 字段与全部分类计数保持，不升级为 SOURCE PASS。

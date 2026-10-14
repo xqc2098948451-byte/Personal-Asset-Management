@@ -33,7 +33,7 @@ snapshot_main_code,snapshot_name,manager,manager_status,new_manager_fact,evidenc
 019441,万家纳斯达克100指数发起式(QDII),万家基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave7-relations-evidence-20261014.json#/manager_rows/31,
 019524,华泰柏瑞纳斯达克100ETF发起式联接（QDII）A,华泰柏瑞基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave7-relations-evidence-20261014.json#/manager_rows/32,
 019547,招商纳斯达克100ETF发起式联接（QDII）,招商基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave7-relations-evidence-20261014.json#/manager_rows/33,
-159501,嘉实纳斯达克100ETF（QDII）,UNKNOWN,UNRESOLVED_EXACT_MANAGER,False,SOURCE02-wave7-relations-evidence-20261014.json#/manager_rows/34,Retained legacy manager-list raw has no159501 literal; it is insufficient to prove this product manager.
+159501,嘉实纳斯达克100ETF（QDII）,UNKNOWN,UNRESOLVED_EXACT_MANAGER,False,SOURCE02-wave7-relations-evidence-20261014.json#/manager_rows/34,Retained product-list row explicitly binds159501 to 嘉实纳斯达克100ETF（QDII）; full legal name and exact per-product manager are not established by this row. Generic manager/site branding is not substituted.
 159513,大成纳斯达克100ETF（QDII）,大成基金管理有限公司,ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE,True,SOURCE02-wave7-relations-evidence-20261014.json#/manager_rows/35,
 159659,招商纳斯达克100ETF（QDII）,UNKNOWN,UNRESOLVED_EXACT_MANAGER,False,SOURCE02-wave7-relations-evidence-20261014.json#/manager_rows/36,Retained product raw binds legal name/code; no explicit per-product manager field in inspected identity block. Generic corporate/site text is not substituted.
 159696,易方达纳斯达克100ETF（QDII）,易方达基金管理有限公司,ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE,True,SOURCE02-wave7-relations-evidence-20261014.json#/manager_rows/37,

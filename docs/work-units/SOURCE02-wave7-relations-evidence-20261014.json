@@ -296,12 +296,37 @@
       "parent_manager": null,
       "parent_manager_status": "UNRESOLVED_EXACT_MANAGER",
       "feeder_definition_refs": [],
-      "parent_identity_refs": [],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b.body",
+          "sha256": "78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b",
+          "bytes": 676348,
+          "url": "https://www.jsfund.cn/Services/cn/jsp/product/DetailList.jsp",
+          "locator": "ORIGINAL UTF8 product-table row: bytes582075-583043; LF physical lines12250-12266; code offsets582237/582693, LF12251/12260",
+          "role": "REUSED_OFFICIAL_PRODUCT_LIST_SHORT_NAME_CODE_PROOF_NOT_LEGAL_MANAGER_OR_FEEDER_PROOF",
+          "qualified_row": {
+            "byte_offset_zero_based": 582075,
+            "byte_length": 969,
+            "sha256": "b8a9c3ef765286f9160ddd35cd02b942045affac3281d33ccd840fcb68179cea",
+            "lf_physical_line_start": 12250,
+            "lf_physical_line_end": 12266,
+            "code": "159501",
+            "official_short_name": "嘉实纳斯达克100ETF（QDII）",
+            "product_href": "/Services/cn/html/product/index.shtml?fundcode=159501",
+            "history_href": "NavHistory.jsp?SiteID=1&FundCode=159501",
+            "identity_source": "CODE_IN_LINK_ATTRIBUTES_AND_SHORT_NAME_IN_SAME_PRODUCT_ROW",
+            "raw_identity_anchor": "<td style=\"word-break:normal;word-wrap:break-word;\"><font color=\"#A10B17\"><a target=\"_top\" href=\"/Services/cn/html/product/index.shtml?fundcode=159501\">嘉实纳斯达克100ETF（QDII）</a></font></td>",
+            "raw_history_anchor": "<td width=\"35\"><a href=\"NavHistory.jsp?SiteID=1&FundCode=159501\" target=\"_blank\"><img src=\"../../../../images/sub/r_table_pic1.gif\" width=\"11\" height=\"14\"></a></td>"
+          },
+          "read_method": "OFFLINE_ORIGINAL_BYTES_WITH_ATTRIBUTES; NO_LIVE_REFRESH"
+        }
+      ],
       "parent_manager_refs": [],
       "snapshot_identity_refs": [],
       "join_mode": "CANDIDATE_ONLY",
       "join_explanation": "Candidate code remains a lead, not a proven relation.",
-      "remaining_relation_gap": "Retained legal benchmark/explicit target definition remains UNKNOWN in inherited v10/wave6 exact records; parent159501 old list raw has no159501 literal. Need a qualifying explicit feeder target definition and parent identity evidence, not ordinary holdings/manager name."
+      "remaining_relation_gap": "Retained product-list row explicitly binds159501 to 嘉实纳斯达克100ETF（QDII） through the same-row product/history links. This list does not establish the full legal name or exact per-product manager. The016532 retained legal benchmark/explicit feeder target definition remains UNKNOWN; product-list identity alone does not close that relation.",
+      "parent_identity_degree": "EXPLICIT_SHORT_NAME_CODE_PRODUCT_LIST_ONLY; FULL_LEGAL_NAME_AND_MANAGER_UNRESOLVED"
     },
     {
       "target_etf_snapshot_code": "159612",
@@ -1256,12 +1281,26 @@
           "sha256": "78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b",
           "bytes": 676348,
           "url": "https://www.jsfund.cn/Services/cn/jsp/product/DetailList.jsp",
-          "locator": "OFFLINE_REVIEWED_SCOPE_LIMIT; no qualifying exact manager declaration selected",
-          "role": "REUSED_NONQUALIFYING_MANAGER_SCOPE_LIMIT",
-          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+          "locator": "ORIGINAL UTF8 product-table row: bytes582075-583043; LF physical lines12250-12266; code offsets582237/582693, LF12251/12260",
+          "role": "REUSED_OFFICIAL_PRODUCT_LIST_SHORT_NAME_CODE_PROOF_NOT_LEGAL_MANAGER_OR_FEEDER_PROOF",
+          "qualified_row": {
+            "byte_offset_zero_based": 582075,
+            "byte_length": 969,
+            "sha256": "b8a9c3ef765286f9160ddd35cd02b942045affac3281d33ccd840fcb68179cea",
+            "lf_physical_line_start": 12250,
+            "lf_physical_line_end": 12266,
+            "code": "159501",
+            "official_short_name": "嘉实纳斯达克100ETF（QDII）",
+            "product_href": "/Services/cn/html/product/index.shtml?fundcode=159501",
+            "history_href": "NavHistory.jsp?SiteID=1&FundCode=159501",
+            "identity_source": "CODE_IN_LINK_ATTRIBUTES_AND_SHORT_NAME_IN_SAME_PRODUCT_ROW",
+            "raw_identity_anchor": "<td style=\"word-break:normal;word-wrap:break-word;\"><font color=\"#A10B17\"><a target=\"_top\" href=\"/Services/cn/html/product/index.shtml?fundcode=159501\">嘉实纳斯达克100ETF（QDII）</a></font></td>",
+            "raw_history_anchor": "<td width=\"35\"><a href=\"NavHistory.jsp?SiteID=1&FundCode=159501\" target=\"_blank\"><img src=\"../../../../images/sub/r_table_pic1.gif\" width=\"11\" height=\"14\"></a></td>"
+          },
+          "read_method": "OFFLINE_ORIGINAL_BYTES_WITH_ATTRIBUTES; NO_LIVE_REFRESH"
         }
       ],
-      "remaining": "Retained legacy manager-list raw has no159501 literal; it is insufficient to prove this product manager."
+      "remaining": "Retained product-list row explicitly binds159501 to 嘉实纳斯达克100ETF（QDII）; full legal name and exact per-product manager are not established by this row. Generic manager/site branding is not substituted."
     },
     {
       "snapshot_main_code": "159513",
@@ -1699,6 +1738,41 @@
         }
       ],
       "name_code_proof": "EXPLICIT_LEGAL_ALIAS_EQUIVALENCE_AND_OFFICIAL_CODE_BINDING"
+    },
+    "159501": {
+      "legal_name": null,
+      "code": "159501",
+      "official_short_alias": "嘉实纳斯达克100ETF（QDII）",
+      "manager": null,
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b.body",
+          "sha256": "78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b",
+          "bytes": 676348,
+          "url": "https://www.jsfund.cn/Services/cn/jsp/product/DetailList.jsp",
+          "locator": "ORIGINAL UTF8 product-table row: bytes582075-583043; LF physical lines12250-12266; code offsets582237/582693, LF12251/12260",
+          "role": "REUSED_OFFICIAL_PRODUCT_LIST_SHORT_NAME_CODE_PROOF_NOT_LEGAL_MANAGER_OR_FEEDER_PROOF",
+          "qualified_row": {
+            "byte_offset_zero_based": 582075,
+            "byte_length": 969,
+            "sha256": "b8a9c3ef765286f9160ddd35cd02b942045affac3281d33ccd840fcb68179cea",
+            "lf_physical_line_start": 12250,
+            "lf_physical_line_end": 12266,
+            "code": "159501",
+            "official_short_name": "嘉实纳斯达克100ETF（QDII）",
+            "product_href": "/Services/cn/html/product/index.shtml?fundcode=159501",
+            "history_href": "NavHistory.jsp?SiteID=1&FundCode=159501",
+            "identity_source": "CODE_IN_LINK_ATTRIBUTES_AND_SHORT_NAME_IN_SAME_PRODUCT_ROW",
+            "raw_identity_anchor": "<td style=\"word-break:normal;word-wrap:break-word;\"><font color=\"#A10B17\"><a target=\"_top\" href=\"/Services/cn/html/product/index.shtml?fundcode=159501\">嘉实纳斯达克100ETF（QDII）</a></font></td>",
+            "raw_history_anchor": "<td width=\"35\"><a href=\"NavHistory.jsp?SiteID=1&FundCode=159501\" target=\"_blank\"><img src=\"../../../../images/sub/r_table_pic1.gif\" width=\"11\" height=\"14\"></a></td>"
+          },
+          "read_method": "OFFLINE_ORIGINAL_BYTES_WITH_ATTRIBUTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [],
+      "name_code_proof": "EXPLICIT_PRODUCT_LIST_SHORT_NAME_CODE_LINK_BINDING",
+      "legal_identity_degree": "INCOMPLETE_FULL_LEGAL_NAME_AND_EXACT_MANAGER",
+      "not_feeder_relation_proof": true
     }
   },
   "composite_rule": "Explicit feeder target definition + same unique parent legal identity/official alias code binding + fixed regulator identity. Legal-name normalization only removes whitespace and equivalent parentheses. Common displayed QDII fund-type suffix is documented for the Efund alias. Exact manager declarations are separate fields; no brand/holding inference.",
@@ -1915,14 +1989,48 @@
       "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx"
     }
   ],
+  "correction_v2": {
+    "corrects_work_sha": "fd476cb0807aefc808de7486d29613da43f88550",
+    "kind": "MATERIAL_EVIDENCE_ACCURACY_CORRECTION_NO_BUSINESS_RECLASSIFICATION",
+    "assessment_at_utc": "2026-10-14T13:37:10.171906+00:00",
+    "finding": "Prior no159501literal claims were false; exact original contains two code literals and same-product-row short-name binding.",
+    "root_cause": "HTML tag stripping removed link attributes containing both code literals; a lossy rendered-text search was incorrectly described as raw-byte absence.",
+    "new_derived": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave7-relations-20261014\\jiashi159501-product-row-derived-v2.json",
+      "sha256": "b76d7126d9ef6bfab7c0f847efd782f7334f94b2c9a46050da3f391ad7905f3f",
+      "bytes": 2767,
+      "role": "CORRECTED_OFFLINE_PRODUCT_ROW_DERIVATIVE_V2"
+    },
+    "historical_author_verification": {
+      "status": "FRESH_OFFLINE_PASS_NOT_SOURCE_PASS",
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave7-relations-20261014\\author-verification-wave7.json",
+      "sha256": "c3b601b3b60c1f942df053f6de03873c1e8a638a56afee35711eaf99b39693be",
+      "bytes": 1425,
+      "qualified_source_literals_checked": 69,
+      "raw_original_hashes_verified": 24,
+      "git_metadata_blobs_verified": 5,
+      "fresh_independent_review": "REQUIRED_NOT_PERFORMED_BY_AUTHOR"
+    },
+    "historical_lossy_derivative": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave7-relations-20261014\\parent-etf-original-derivatives.json",
+      "sha256": "4b27723458b4484746267782c55aaddd06478ca605d0de199b8953fc5148aa83",
+      "bytes": 9893736,
+      "role": "HISTORICAL_LOSSY_TEXT_DERIVATIVE_PRESERVED_NOT_RAW_ABSENCE_PROOF"
+    },
+    "historical_derived_statement_disposition": "Lossy text remains archival; do not use it to assert raw-byte absence.",
+    "impact": "Only159501 parent list identity metadata and016532 remaining-gap explanation; manager UNKNOWN/relation UNRESOLVED andall8closures/12managerfacts/counts/classifications unchanged.",
+    "new_network_requests": 0,
+    "new_raw_capture": 0
+  },
   "author_verification": {
-    "status": "FRESH_OFFLINE_PASS_NOT_SOURCE_PASS",
-    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave7-relations-20261014\\author-verification-wave7.json",
-    "sha256": "c3b601b3b60c1f942df053f6de03873c1e8a638a56afee35711eaf99b39693be",
-    "bytes": 1425,
-    "qualified_source_literals_checked": 69,
+    "status": "FRESH_OFFLINE_CORRECTION_V2_PASS_NOT_SOURCE_PASS",
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave7-relations-20261014\\author-verification-wave7-correction-v2.json",
+    "sha256": "b4e68421f22445ae4500b13481d0169a53f87d2c0598f9702247e6be6e881a2d",
+    "bytes": 2443,
+    "qualified_source_literals_checked": 72,
     "raw_original_hashes_verified": 24,
     "git_metadata_blobs_verified": 5,
+    "corrects_work_sha": "fd476cb0807aefc808de7486d29613da43f88550",
     "fresh_independent_review": "REQUIRED_NOT_PERFORMED_BY_AUTHOR"
   }
 }
