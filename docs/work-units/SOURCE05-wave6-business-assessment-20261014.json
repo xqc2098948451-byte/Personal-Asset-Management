@@ -1,0 +1,249 @@
+{
+  "kind": "SOURCE05_WAVE6_BUSINESS_SEMANTICS_ASSESSMENT",
+  "author_not_independent_reviewer": true,
+  "base_commit": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+  "SOURCE05": "NOT_PASS",
+  "external_inspection": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-official-wave6-20261014\\official-static-inspection.json",
+    "sha256": "1ba471ad36dcf6fd874328fe05e030d9fc1556636486afc06958ab493b72bfd2",
+    "bytes": 31466,
+    "hash_domain": "ORIGINAL_FILE_BYTES"
+  },
+  "external_locators": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-official-wave6-20261014\\business-static-locators.json",
+    "sha256": "e0d732fa819a760bac584e3907307a1823fbe8a405980a77d826c3a3f6f28bcb",
+    "bytes": 9702,
+    "hash_domain": "ORIGINAL_FILE_BYTES"
+  },
+  "dependencies": [
+    {
+      "repository_path": "docs/PROJECT_GOVERNANCE.md",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "77afd2ffaa41921d18807e4e80f4b619c7713337",
+      "sha256": "840991936c33289f5e17776a8623b81626839e2b89ea22569ad36dc6a778e150",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE-USER-ALIGNMENT-RETURN-20261014.md",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "81eeec450c20c6cbe8470c595a65b77267b20e0d",
+      "sha256": "0a2350ee21df4d6879838c2e7505aa401bade629dc00e687a03593a3de26f9ad",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE05-quarantine-evidence-20261014.md",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "8bd7fe571b6d5c220ccec19959f4e83f108f50d9",
+      "sha256": "f7f2883035488979a669b2fa88307eee31e34a4827e972a80cb22400cccefbbe",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE05-quarantine-context-review-20261014.json",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "dad8d530f317ca6d1ec21ceee52c6c5e132117ea",
+      "sha256": "da6b8b10f69b30b1e0bdbb782210c89676ff574def043c67d01beded6c1e5295",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE05-real-strict-schema-20261014-v1.json",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "0aae0311b7a7ff1320f32e9758de3e6425e8afb6",
+      "sha256": "218d6dc8c15f628a97632ab01684b6bb55a2c8709e74a3fee767b978ef0ce09d",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "570c3359d9f4a134309fa987b9de6fec4c383e1e",
+      "sha256": "6c3a8692702f1a38a29f933b19149ba1b63c15ad40cedcc89d49760413823cc8",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    }
+  ],
+  "current_wave_GET": 13,
+  "quote_POST": 0,
+  "private_raw_reads": 0,
+  "newly_closed_required_business_semantics": 0,
+  "criteria": [
+    {
+      "id": "S05-R03",
+      "criterion": "price denominator / per100",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "cash_headers",
+        "cash_renderer"
+      ],
+      "what_is_missing": "Quote full-price label and unchanged rendering do not define face-value denominator; no endpoint-specific per100 definition."
+    },
+    {
+      "id": "S05-R04",
+      "criterion": "quote currency",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "cash_headers",
+        "cash_renderer"
+      ],
+      "what_is_missing": "No exact endpoint currency declaration; denomination of an underlying bond or another bank product is not quote currency proof."
+    },
+    {
+      "id": "S05-R05A",
+      "criterion": "every row business date",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+      "closed": false,
+      "locator_keys": [
+        "cash_renderer",
+        "selected_date_heading"
+      ],
+      "what_is_missing": "Existing private inventory: 218 quotationDate/quotationDateStr NULL. UI date title is written before response."
+    },
+    {
+      "id": "S05-R05B",
+      "criterion": "requested quotationDate binding",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "NOT_PROVEN",
+      "closed": false,
+      "locator_keys": [
+        "query_and_success",
+        "selected_date_heading",
+        "error_handler"
+      ],
+      "what_is_missing": "Seven-field request proves selected input only; no every-row returned date guarantee, source-date check or server fallback policy."
+    },
+    {
+      "id": "S05-R06A",
+      "criterion": "curTimeStr exact event",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "LABEL_ONLY_QUOTE_TIME_EVENT_UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "cash_renderer",
+        "cash_headers"
+      ],
+      "what_is_missing": "Displayed as 报价时间, but quote/update/publication/ingestion/last-change event not defined."
+    },
+    {
+      "id": "S05-R06B",
+      "criterion": "source timezone / date-time combination",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "TIME_ONLY_UNZONED",
+      "closed": false,
+      "locator_keys": [
+        "browser_date_default",
+        "date_format_browser_accessors",
+        "common_current_browser_date"
+      ],
+      "what_is_missing": "Browser-local date accessors/formatting supply no source timezone or row-date contract; no synthesized datetime/lag/FRESH."
+    },
+    {
+      "id": "S05-R07A",
+      "criterion": "empty cashBondList meaning",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "empty_cash_list",
+        "FAQ_empty_visible_list"
+      ],
+      "what_is_missing": "UI no-matching-data branch cannot distinguish filter-empty/no-quote/non-trading/suspension; no admitted empty cash example. Empty newIssue is another branch."
+    },
+    {
+      "id": "S05-R07B",
+      "criterion": "one-sided quote representation",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "cash_renderer"
+      ],
+      "what_is_missing": "Directly concatenates both values; null/empty/zero/sentinel availability meanings unproven. Observed double-sided body does not prove all side states."
+    },
+    {
+      "id": "S05-R07C",
+      "criterion": "suspension / unavailable state",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "cash_renderer",
+        "empty_cash_list"
+      ],
+      "what_is_missing": "No explicit suspension contract; cannot map list emptiness or placeholder to suspension."
+    },
+    {
+      "id": "S05-R07D",
+      "criterion": "stale / previous quote behavior",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "error_handler",
+        "selected_date_heading"
+      ],
+      "what_is_missing": "AJAX UI retains old table on error; this is not a server stale-response or business-validity policy."
+    },
+    {
+      "id": "S05-R08",
+      "criterion": "sufficient real normal publication cycles",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "QUALIFIED_CYCLES_0",
+      "closed": false,
+      "locator_keys": [],
+      "what_is_missing": "No new quote POST. Changed existing private body hash alone does not prove a genuine normal publication event/date; no cycle counted."
+    },
+    {
+      "id": "S05-R09",
+      "criterion": "holiday / non-trading-day response behavior",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "date_picker",
+        "rules_other_product_list"
+      ],
+      "what_is_missing": "UI date-picker upper bound/calendar helpers do not define endpoint holiday response. Savings bond rules are not circulating quote contract."
+    }
+  ],
+  "supported_facts_preserved": [
+    "Provider ChinaBond",
+    "Institution Agricultural Bank 0002",
+    "Investor buy -> sellDirtyPrice; investor sell -> buyDirtyPrice",
+    "Displayed as full price"
+  ],
+  "unsupported_defaults_not_created": [
+    "per100",
+    "CNY",
+    "row business date from request",
+    "Asia/Shanghai",
+    "event timestamp",
+    "lag",
+    "FRESH",
+    "empty means suspension",
+    "zero means unavailable"
+  ],
+  "qualified_real_normal_cycles": 0,
+  "accepted_quotes": 0,
+  "new_calculation_inputs": 0,
+  "strict_schema": "NOT_ADMITTED",
+  "BodyStore": "NO",
+  "WU017": "NOT_IMPLEMENTED",
+  "optional_non_blocking_residuals": [
+    {
+      "id": "S05-OPT-GENERIC-ASSET-IMPLEMENTATION",
+      "classification": "OPTIONAL_NON_BLOCKING",
+      "description": "Exact internals/versions of unrelated generic rendering/CSS libraries need no broader reverse engineering; they do not define quote facts."
+    }
+  ],
+  "all_user_required_business_items_still_REQUIRED_BLOCKING": true,
+  "ABC_parallel_leads_handled_separately": "Root author bank-reference-leads candidate; not inspected by this author for this assessment and not endpoint-binding proof.",
+  "source_use": "UDR-005 bounded noncommercial risk acceptance / residual terms uncertainty; not explicit source permission",
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED"
+}
