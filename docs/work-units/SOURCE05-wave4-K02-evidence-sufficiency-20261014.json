@@ -1,0 +1,168 @@
+{
+  "kind": "SOURCE05_WAVE4_K02_EVIDENCE_SUFFICIENCY_NOT_PASS",
+  "authority_base_main": "eaf7e25d40d9d869804c222771ad68cd3ac511f4",
+  "offline_report": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave4-k02-offline-20261014\\k02-offline-assessment-v1.json",
+    "sha256": "4d7549aa7b732bc433abef4fea727d84180fb86b6d21a2bd5e1b0e6202a785ef"
+  },
+  "assessment": {
+    "kind": "SOURCE05_WAVE4_K02_OFFLINE_EVIDENCE_SUFFICIENCY_AND_CANDIDATE_COMPATIBILITY",
+    "checked_at_utc": "2026-10-14T07:18:49.587223+00:00",
+    "authority_base": "eaf7e25d40d9d869804c222771ad68cd3ac511f4",
+    "implementer_not_independent_review": true,
+    "references": [
+      {
+        "path": "D:\\Asset Manage\\Personal-Asset-Management\\ops\\source05_assessment\\sensitive_diagnostics.py",
+        "sha256": "7d92a3d5bb118d9004ff00011b51268af951bc9c64d64c7bc4587950a7677153"
+      },
+      {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave2-schema-20261014\\schema_probe.py",
+        "sha256": "99dcc3d95a95eafad6559a4a2a74187fc2ec81fb96e73f1918ec3272a9bce0d8"
+      },
+      {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave3-diagnostics-20261014-v2\\genuine-diagnostic-inspection.json",
+        "sha256": "44c8771cc9095a2e95164e96114d5c2cb005c1bcfdace7159344a251279b7c5f"
+      },
+      {
+        "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-017\\.venv\\source-chinabond-assessment-20261013\\45067cf0a994918662e315c5ec894e396a7b02cfe0f45ae6b3d87af9b402d2f6.body",
+        "sha256": "45067cf0a994918662e315c5ec894e396a7b02cfe0f45ae6b3d87af9b402d2f6"
+      },
+      {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave4-k02-offline-20261014\\verify_k02_evidence.py",
+        "sha256": "02dea7248f175011b16c68eb9c12808678628cb8fd7d0b15ae2e7e278bc03b87"
+      }
+    ],
+    "diagnostic_git_blob": "ab05501bd5c633bd659e511bd4cbd6e8ac6d3537",
+    "checks": [
+      {
+        "name": "exact genuine metadata preserved",
+        "pass": true,
+        "evidence": "Only the closed metadata is read; raw was not retained."
+      },
+      {
+        "name": "immutable candidate source preserved",
+        "pass": true,
+        "evidence": "No schema/detector source edited."
+      },
+      {
+        "name": "official public page preserved",
+        "pass": true,
+        "evidence": "This is public page HTML, not quotation JSON."
+      },
+      {
+        "name": "observed class is key heuristic",
+        "pass": true,
+        "evidence": "No upstream name inferred."
+      },
+      {
+        "name": "K02 maps to fixed substring rule",
+        "pass": true,
+        "evidence": "Rule-source identity only, not an actual JSON member name."
+      },
+      {
+        "name": "benign and sensitive-value fixtures have identical safe diagnostic",
+        "pass": true,
+        "evidence": "Synthetic witnesses establish information insufficiency only; neither recreates the actual body or HMAC."
+      },
+      {
+        "name": "synthetic metadata has same observable class/type/bucket/depth as actual",
+        "pass": true,
+        "evidence": "Actual path HMAC is deliberately neither compared nor reversed; test secret is unrelated."
+      },
+      {
+        "name": "hidden associated value would independently match a sensitive value rule",
+        "pass": true,
+        "evidence": "A key hit does not certify its associated value."
+      },
+      {
+        "name": "later sensitive fixture is also hidden behind identical first-trigger projection",
+        "pass": true,
+        "evidence": "First-trigger coverage cannot establish a clean remainder."
+      },
+      {
+        "name": "length bucket describes key subject, not associated value",
+        "pass": true,
+        "evidence": "Different associated lengths leave this key-trigger projection unchanged."
+      },
+      {
+        "name": "all witness outcomes remain rejected",
+        "pass": true,
+        "evidence": "No exception/allowlist or detector correction is introduced."
+      },
+      {
+        "name": "finite candidate member names have no K02 match",
+        "pass": true,
+        "evidence": {
+          "distinct_allowed_member_names": 17,
+          "K02_matches": 0
+        }
+      },
+      {
+        "name": "finite candidate member names have no legacy key-rule match",
+        "pass": true,
+        "evidence": "This is a property of known public candidate names; none are copied into the report."
+      },
+      {
+        "name": "all permitted row fields reject nested objects and arrays",
+        "pass": true,
+        "evidence": "Candidate dict positions are only root and list rows. Additional dict members/levels are not allowed."
+      },
+      {
+        "name": "the retained public HTML contains no K02 substring",
+        "pass": true,
+        "evidence": "Absence in the page does not prove absence/safety in unrendered server JSON."
+      },
+      {
+        "name": "candidate empty shape does not trigger K02 and still never admits",
+        "pass": true,
+        "evidence": "Even a shape match cannot substitute production schema evidence/review."
+      }
+    ],
+    "checks_passed": 16,
+    "actual_false_positive_proven": false,
+    "actual_sensitive_credential_presence_proven": false,
+    "actual_field_identity_or_value_recovered": false,
+    "actual_discarded_hmac_key_recovered": false,
+    "detector_change": "NONE",
+    "schema_admission": false,
+    "candidate_compatibility_inference": {
+      "conclusion": "The actual K02 key hit is incompatible with the finite page-field candidate shape.",
+      "reason": "No allowed root/row member name matches K02; row values cannot contain nested objects. At least one actual key/structure lies outside that candidate.",
+      "scope": "Logical inference from verified detector semantics + candidate contract + authentic closed trigger metadata; not raw replay or a newly observed schema-validation result/count.",
+      "not_a_production_schema": true
+    },
+    "blocking_conclusion": "Existing evidence cannot safely prove the actual trigger a false positive. Even a future proof for that first key alone would not certify its value, remainder, or strict schema.",
+    "SOURCE05": "NOT_PASS",
+    "WU017": "NOT_IMPLEMENTED",
+    "BodyStore_writes": 0,
+    "accepted_quotes": 0,
+    "raw_retention": "NOT_RETAINED",
+    "activity": {
+      "network_calls": 0,
+      "database_calls": 0,
+      "ledger_writes": 0,
+      "repository_writes": 0,
+      "detector_or_schema_modifications": 0
+    },
+    "next_required_evidence": [
+      "Independent authoritative public interface/schema evidence that safely establishes the actual field role without exposing sensitive data.",
+      "Complete strict schema and no-sensitive validation, not merely removal of the first match.",
+      "Required denominator/currency/row-date/time/no-quote/cycles/holiday evidence remains unchanged."
+    ]
+  },
+  "source05": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "production_schema_admitted": false,
+  "actual_false_positive_proven": false,
+  "live_request_performed": false,
+  "detector_change": "NONE",
+  "strict_candidate_shape_incompatible_with_observed_key_trigger": "LOGICAL_INFERENCE_NOT_RAW_REPLAY",
+  "previous_required_matrix": {
+    "path": "docs/work-units/SOURCE05-wave3-diagnostic-criteria-20261014.json",
+    "preserved_required_scope": true
+  },
+  "admission": "STOPPED",
+  "BodyStore_writes": 0,
+  "accepted_quotes": 0,
+  "runtime_changes": 0
+}
