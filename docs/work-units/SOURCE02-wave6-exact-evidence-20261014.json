@@ -2805,13 +2805,15 @@
       "absence_rule_used": false,
       "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
       "remaining": [
-        "Exact manager official legal identity and required actual siblings",
+        "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
         "Exact currency; no CNY inference from name or sibling",
         "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
         "Exact legal target ETF when applicable; no target inferred from name/code",
-        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
-        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
-      ]
+        "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+        "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+      ],
+      "manager_name_status": "ESTABLISHED_PRESERVED_NOT_A_MISSING_FIELD",
+      "direct_sales_eligibility_scope": "Only exact required OTC shares/feeder shares where the manager-direct rule actually applies; an exchange-only ETF does not need OTC direct-sales eligibility."
     },
     {
       "code": "018043",
@@ -2972,13 +2974,15 @@
       "absence_rule_used": false,
       "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
       "remaining": [
-        "Exact manager official legal identity and required actual siblings",
+        "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
         "Exact currency; no CNY inference from name or sibling",
         "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
         "Exact legal target ETF when applicable; no target inferred from name/code",
-        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
-        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
-      ]
+        "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+        "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+      ],
+      "manager_name_status": "ESTABLISHED_PRESERVED_NOT_A_MISSING_FIELD",
+      "direct_sales_eligibility_scope": "Only exact required OTC shares/feeder shares where the manager-direct rule actually applies; an exchange-only ETF does not need OTC direct-sales eligibility."
     },
     {
       "code": "513110",
@@ -3068,13 +3072,15 @@
       "absence_rule_used": false,
       "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
       "remaining": [
-        "Exact manager official legal identity and required actual siblings",
-        "Exact currency; no CNY inference from name or sibling",
-        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
-        "Exact legal target ETF when applicable; no target inferred from name/code",
-        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
-        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
-      ]
+        "Manager-issued exact fund/share legal identity, legal trading mode and required actual share vector; Huatai PineBridge manager name is already established and not re-opened.",
+        "Exact currency from a qualifying manager/regulator original; no inference solely from the dated snapshot name or a related share.",
+        "Exact S&P500/Nasdaq100 benchmark or legal target relation; no target inferred solely from visible name/code.",
+        "Resolve the actual ETF/share/feeder vector and only actual required siblings. A target ETF legal relationship is required only when the resolved product is a feeder; no sibling is invented.",
+        "Prior mainland-individual manager-own-direct eligibility is required only for any actual required OTC share/feeder discovered in that vector. Do not require the exchange-only ETF513110 itself to prove OTC manager-direct eligibility.",
+        "After identity/trading-mode resolution, classify the actual ETF and any actual required OTC vector separately. Any absence-based current restriction check is conditional on an applicable OTC share with the other prerequisites closed; inaccessible manager sources do not establish absence."
+      ],
+      "manager_name_status": "ESTABLISHED_PRESERVED_NOT_A_MISSING_FIELD",
+      "direct_sales_eligibility_scope": "Only exact required OTC shares/feeder shares where the manager-direct rule actually applies; an exchange-only ETF does not need OTC direct-sales eligibility."
     },
     {
       "code": "019524",
@@ -3167,13 +3173,15 @@
       "absence_rule_used": false,
       "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
       "remaining": [
-        "Exact manager official legal identity and required actual siblings",
+        "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
         "Exact currency; no CNY inference from name or sibling",
         "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
         "Exact legal target ETF when applicable; no target inferred from name/code",
-        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
-        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
-      ]
+        "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+        "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+      ],
+      "manager_name_status": "ESTABLISHED_PRESERVED_NOT_A_MISSING_FIELD",
+      "direct_sales_eligibility_scope": "Only exact required OTC shares/feeder shares where the manager-direct rule actually applies; an exchange-only ETF does not need OTC direct-sales eligibility."
     },
     {
       "code": "019736",
@@ -3255,13 +3263,15 @@
       "absence_rule_used": false,
       "bounded_discovery_result": "No newly admissible exact manager/regulator share vector obtained. Official-domain search misses do not imply nonexistence or no restrictions; closed host failures were not retried.",
       "remaining": [
-        "Exact manager official legal identity and required actual siblings",
+        "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
         "Exact currency; no CNY inference from name or sibling",
         "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
         "Exact legal target ETF when applicable; no target inferred from name/code",
-        "Exact prior manager own direct-channel mainland-individual eligibility; no distributor substitution",
-        "After exact prior direct eligibility, successfully check current official restriction/state sources; inaccessible sources cannot establish no restriction."
-      ]
+        "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+        "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+      ],
+      "manager_name_status": "ESTABLISHED_PRESERVED_NOT_A_MISSING_FIELD",
+      "direct_sales_eligibility_scope": "Only exact required OTC shares/feeder shares where the manager-direct rule actually applies; an exchange-only ETF does not need OTC direct-sales eligibility."
     }
   ],
   "network": {
@@ -3519,5 +3529,10 @@
     "Deployment": "NOT_PASSED",
     "Gate8": "UNCLAIMED",
     "Gate9": "UNCLAIMED"
+  },
+  "description_scope_correction": {
+    "previous_candidate_commit": "a69bca89bddd870442d7c55fb869e555c2ee061f",
+    "reason": "Missing legal fund/share identity and vector are distinct from already-established manager name; OTC direct-sales prerequisites apply only to actual required OTC shares, not an exchange-only ETF.",
+    "facts_or_classification_changed": false
   }
 }

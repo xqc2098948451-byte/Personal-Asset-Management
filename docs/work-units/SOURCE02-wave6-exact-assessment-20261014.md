@@ -34,10 +34,12 @@
 | 017642 | 新美钞历史开放和基金级直销名单；精确大陆个人CASH自身渠道及充分当前限制检查仍缺。 |
 | 019175 | 旧自身页面首次最低1CNY/追加1USD与USD份额的官方冲突保持，未用相邻份额或市场惯例修正。 |
 | 007721、018043 | missing保留；新官方域限定检索未取得新可保全向量。旧天弘WAF/CDN非公网DNS边界保持。 |
-| 513110、019524 | missing保留；华泰柏瑞管理人身份与019524快照A标签保持。旧manager非公网DNS不重试；没有虚造siblings。 |
+| 513110、019524 | missing保留；华泰柏瑞管理人名称已建立，与019524快照A标签保持。真正缺的是管理人出具的精确基金/份额法律身份和必要实际向量。513110若为场内ETF，不要求其证明场外直销资格；该条件仅对实际相关且required的场外份额/联接向量适用。旧manager非公网DNS不重试，没有虚造siblings。 |
 | 019736 | missing保留；重新发现的官方年报/C概要与旧线索相同，旧宝盈TLS阻断不重试；web文本不充当保全原件或用C类证明A类。 |
 
 全部20未决代码为 `003718 003722 012860 012861 012870 012871 016452 016453 016532 016533 016534 016535 017028 017642 019175 021000 021838 160213 161125 161130`；五missing为 `007721 018043 513110 019524 019736`。
+
+五missing的已受审管理人名称均已建立，本候选不重开这些名称事实。机器包的remaining只要求管理人出具的精确基金/份额法律身份和必要siblings向量，并将个人自身直销条件限定到实际适用的场外份额。该描述修正不改变任何已有facts、missing数量或分类。
 
 ## 访问与验证边界
 
@@ -45,4 +47,4 @@
 
 原件与transport/发现记录在 `D:/Asset Manage/continuation-evidence/source02-exact-wave6-20261014/`。使用既有 `PublicHTTP`/`SourceSpec`，max_attempts1、TLS验证、公网DNS、匿名新空cookies、无ambient proxy/auth、拒绝redirect、2MiB、一般host5秒/摩根30秒；不修改源码或放宽百分号/query目标规则。旧失败、空模板、WAF、DNS/TLS和官方冲突均不能产生 absence 结论。本轮所有 `absence_rule_used=false`。
 
-提交前[作者离线校验记录](<D:/Asset Manage/continuation-evidence/source02-exact-wave6-20261014/author-verification.json>)实际完成183项scope/hash/locator/frozen检查：20+5精确集合一致、26份引用原件重新计算hash、53个冻结正文Git blob与manifest及base一致，新文档范围与 `git diff --check`通过。PDF相关页已渲染检查表格对应关系。该作者自检不是独立review或SOURCE PASS。此为docs-only，未跑full backend；历史1740 PASS不被称为fresh regression。独立review仍PENDING，SOURCE02仍NOT_PASS；scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/Gate9 UNCLAIMED。
+提交前[作者离线校验记录v2](<D:/Asset Manage/continuation-evidence/source02-exact-wave6-20261014/author-verification-v2.json>)实际完成190项scope/hash/locator/frozen检查：20+5精确集合一致、26份引用原件重新计算hash、53个冻结正文Git blob与manifest及base一致，新文档范围与 `git diff --check`通过；五missing已证manager与真正缺口分离、513110场外资格适用范围均核验。原183项首版作者记录保留。PDF相关页已渲染检查表格对应关系。该作者自检不是独立review或SOURCE PASS。此为docs-only，未跑full backend；历史1740 PASS不被称为fresh regression。独立review仍PENDING，SOURCE02仍NOT_PASS；scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/Gate9 UNCLAIMED。
