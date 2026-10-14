@@ -12,6 +12,8 @@ Requirement IDs: EQ-003、EQ-004、GOLD-004、BOND-003、BOND-005、OPS-001、OP
 
 [ACR-006](../changes/ACR-006-chinabond-abc-source-role.md)将 ChinaBond 专业市场源设为农业银行公开双边报价主候选，ABC 官方匿名渠道在安全可访问时 fallback/cross-check。只改变技术来源角色，仍按农行 instrument/institution/投资者两侧与价格单位验收。ChinaBond provider 与 quote institution 分开，SOURCE-06 合同证据独立；有界用户风险接受不改写 source terms，不批准 production POST 或来源 PASS。
 
+[ACR-007](../changes/ACR-007-source05-minimum-production-transport.md)是另经UDR-007批准的最小有条件运输/evidence变更：只有固定农行0002报价端点、单日/七字段匿名POST；旧六券手工投影不提升为raw，generic detail POST不准入。完整原件须严格JSON MIME、闭合schema/无敏感字段验证及独立review，未知字段fail closed，使用WU-012 BodyStore/pins。PublicHTTP安全/预算及实际连接公网边界必须验证，禁止安全弱化。该边界发布仍不等于SOURCE-05 PASS、WU-017实现或schedule授权；各语义与实现测试/review/full回归前置保留。
+
 ## Alternatives considered
 
 第三方聚合/AKShare作为唯一权威；付费数据SaaS；统一无来源数据表。

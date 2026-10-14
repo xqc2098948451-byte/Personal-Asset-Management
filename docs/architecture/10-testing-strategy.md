@@ -96,6 +96,8 @@ contract fixtures覆盖旧NAV重复抓取、源改版、份额币种误匹配、
 
 ACR-006 来源角色验证另需证明 ChinaBond 每条 accepted 报价精确绑定农业银行，provider/institution 分开、投资者买卖方向、全价语义、价格分母/面值单位与币种、业务日期/时间、正常周期及休市。time-only 不补日期/时区，查询日期绑定须官方语义证据与独立复核，缺项不造 lag/FRESH；ABC fallback 仅安全访问且同语义，冲突与字段来源保留。UDR-005 风险接受与 terms evidence 各自绑定；SOURCE-06 不因 quote 来源改变而被视为完整。source-role、fixtures 或请求成功均不能代替 SOURCE/Gate PASS。
 
+ACR-007的具体运输/schema实现准入另需精确候选独立review及正反证据：固定单endpoint/0002/七字段和单日拒绝caller target/header/selector/extra keys/range；实际DNS/SSRF/默认TLS/无redirect/auth/cookie/proxy、预检后DNS变化与实际公网连接；2MiB边界/timeout/5秒共享host预算/一次尝试与429无风暴。完整JSON MIME/语法/duplicate key/非有限数/每层schema字段类型长度、无敏感内容检查；未知字段/结构/error schema/敏感字段不得落body或任意文本日志。截断prefix hash不冒充完整hash，projection不冒充raw，合格原件的WU-012原子引用及validation/current/conflict/history保护可验证。六券仅验证，新code通用路径、非五类安全排除与未知类别缺证均需覆盖。此处只是测试设计，没有新的runtime/schema或SOURCE PASS；SOURCE-05仍须多个真实正常cycle/holiday/no-quote等必需证据，之后WU-017 targeted→独立review→fresh完整backend→普通集成。
+
 job restart、lease丢失、双scheduler、重复slot/请求、写锁、disk full、进程中断、snapshot错过cutoff与backup部分包验证“不伪造新日期、不覆盖历史、不重复提交”。local真实DB中保存并重启，不用tests内in-memory DB冒充persistence Gate。
 
 restore使用真实用户形状的脱敏/私有数据包、隔离运行，核对strategy hashes、snapshot originals/amendment链、冻结风险值/证据契约、必要输入/pins、body lifecycle 与 schema版本。完整旧计算 replay 只在必要输入仍存在/显式 pin 时验证，不能因合法 GC 缺席而否定历史 integrity；PRESENT/required 缺失仍失败。按保管设计真实演练，不只检查备份文件存在。

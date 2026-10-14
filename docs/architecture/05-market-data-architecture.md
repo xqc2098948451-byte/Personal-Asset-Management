@@ -54,13 +54,17 @@ Requirement IDs: OPS-001、OPS-002、RISK-001、RISK-003、BOND-006。
 
 HTTPX同步客户端采用匿名公开 GET，auth为空、禁用金融Cookie/Token持久化，连接/读取超时、重试上限、指数退避/jitter、429 Retry-After、每 host rate budget，禁用无界重试。initial cadence 是可调运维选项，不是写死策略。
 
-唯一例外为 [ACR-002](changes/ACR-002-chinabond-assessment-post.md)：两个固定ChinaBond端点的匿名read-query POST，仅限手工隔离assessment、固定日期/农行0002及六券schema、8请求预算/一次尝试/有界限速及2 MiB响应，既有DNS/SSRF/TLS/无Cookie/无redirect边界不变。不提供generic POST，不注册业务source，不改变MD-02 ABC source角色或MD-05真实source验证要求；source替换仍须独立ACR。
+既有手工隔离assessment例外为 [ACR-002](changes/ACR-002-chinabond-assessment-post.md)：两个固定ChinaBond端点的匿名read-query POST，仅限手工隔离assessment、固定日期/农行0002及六券schema、8请求预算/一次尝试/有界限速及2 MiB响应，既有DNS/SSRF/TLS/无Cookie/无redirect边界不变。不提供generic POST，不注册业务source，不改变MD-02 ABC source角色或MD-05真实source验证要求；source替换仍须独立ACR。
 
 这两个POST的隔离assessment响应证据适用 [ACR-003](changes/ACR-003-chinabond-assessment-safe-projection.md)：默认且本阶段始终只留完整响应hash（截断仅前缀hash）和闭合类型的六券只读字段投影，不落盘原始body或任意响应文本。此assessment例外不改变其他来源及生产原始证据合同。
 
 [ACR-004](changes/ACR-004-chinabond-corrected-selector-time.md)仅将该评估的旧代码 `2604106` 纠正为 `2604103`，并为既有 `curTimeStr` 增加闭合格式的安全投影；不从请求日期或本机时间补造来源时区/报价时间。
 
 [ACR-006](changes/ACR-006-chinabond-abc-source-role.md)生效后仅使 MD-02 的 ChinaBond 主候选/ABC fallback 角色成立。现有 POST 仍是 ACR-002/003/004 的手工隔离 assessment-only 合同；不得转成生产 POST 或定时任务。未来 production transport/retained-evidence 合同须单独精确审查并在需改变冻结边界时走最小 ACR，不以 source-role 决定替代。ChinaBond 报价和 SOURCE-06 合同事实分开，字段 provenance 始终保留 provider、quote institution、exact target、field locator、semantic/unit、source date/time 的验证状态、fetched_at/hash/parser/revision；不把 provider 的汇总收益率冒称为农行提供的官方 YTM。
+
+新增有条件生产例外仅依 [ACR-007](changes/ACR-007-source05-minimum-production-transport.md)和UDR-007：固定 `https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation`、七字段JSON、`traderCode="0002"`和一个严格日期；调用者不可控制target/headers/机构/extra keys/日期区间。保持公网DNS/SSRF、默认TLS、无redirect/auth/金融Cookie/Token/持久cookies/ambient proxy、既有PublicHTTP timeout、2MiB、host最小5秒、一次机会一次尝试。DNS预检不冒称实际socket绑定，连接公网与DNS变化边界须精确实现review；未通过不准入。六券仅验证，通用代码路径不做永久白名单，未知类别/同券证据不足安全缺失；detail POST/其他机构/whole market/history不批准。
+
+完整响应须严格JSON MIME、精确闭合schema/字段/type、显式无敏感字段验证及独立review后才可保全原字节到WU-012 private BodyStore；具体response schema当前未准入。未知字段/结构/error schema或敏感内容fail closed，不存body/accepted quote或任意日志文本。截断只称prefix hash，projection/脱敏/重序列化不是raw；准入后原件和metadata仍受既有retention/pins保护。该有条件边界发布不批准SOURCE-05或WU-017实现，不启用scheduler/cleanup；原手工例外不被重释。
 
 观测唯一键含 instrument/source/as_of/payload hash；源对同日期更正以 revision 追加。同日期冲突不“最后抓到覆盖所有”，保存双方证据并标 CONFLICT，经过定义好的官方 source priority / correction lineage 才消解。fallback 必须同 instrument/share class/currency/date/quote side，不一致则不拼接出虚假全套数据。
 
@@ -87,6 +91,8 @@ Requirement IDs: EQ-003、BOND-003、OPS-002、OPS-DEPLOY-001。
 当前未执行上述验证。已知 source integration risk：农行匿名报价完整性、官方直销份额池当前性与完整性、指数使用许可，以及具体用户基金来源/披露周期。它们阻止未来相关验收/部署，不是本架构遗漏需求，也不能通过购买付费源或金融登录默默解决。[农行官网数据说明与业务规则公告](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm)是来源核查参考，不代替机器采集验证。
 
 SOURCE-05 的 source-use evidence 与 [UDR-005](../decisions/UDR-005-chinabond-bounded-use.md)用户风险接受分别记录，不能将 terms `UNRESOLVED` 改作 explicit permission。具体禁止拟议用途的权威条款优先并停止受影响收集。`curTimeStr` 当前是 `TIME_ONLY_UNZONED`；请求 `quotationDate`/UI 筛选不是返回行的业务日期证明。只有官方 query semantics 证实日期与各返回行的绑定并经独立复核，才可使用该日期；时区仍须独立证实。不完整时间不得造日期/时区或精确 lag，也不能宣称 FRESH，受影响计算安全降级。ChinaBond 不承担完整合同/conventions；SOURCE-06/WU-018 继续字段组合及五类别验收。
+
+ACR-007运输/evidence边界不代替上述语义检查；还须准确price denominator/per100及currency、no-quote/suspended、多个真实正常cycle和holiday/non-trading证据，完整原件schema/无敏感验证与独立review另行先满足。SOURCE-05精确PASS+fresh零实质问题审查后才能实施WU-017；实现相关targeted、独立code review、fresh full backend和普通集成缺一不可。
 
 Gate3/source-validation/contract fixture 的证据按独立 release/validation 有效窗口建立 SOURCE_VALIDATION pin，包含所需 observation、metadata/body、source/parser versions 与人工核对资料。由 validation owner 明确释放，不用普通行情保留天数替代验证证据周期；本冻结工作不宣称真实源 PASS。
 
