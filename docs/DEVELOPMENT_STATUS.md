@@ -1,4 +1,6 @@
-Status: IMPLEMENTATION_PLAN_V7_FROZEN
+Status: IMPLEMENTATION_PLAN_V8_FROZEN
+
+Latest SOURCE closure wave7 (2026-10-14): [A–J return](work-units/SOURCE-CLOSURE-WAVE7-RETURN-20261014.md)。ArchitectureV11/PlanV8已分别fresh securityPASS0并普通发布集成；UDR009精确残余角色风险→validator/security finalPASS0→另行same-v1 schema受限接受metadataPASS0→fresh backend1946PASS/exit0，runtime `ccccfc77c8c7a7dc78e59707830e12bdd15d677d`；targeted206/legacyops117PASS，旧1740只历史。正式issuerAcct角色UNKNOWN，globalK02未改、无business输出；BodyStore/生产transportNOT_ADMITTED，quarantine未移。SOURCE05业务2项scope闭合、10required仍block/TIME_ONLY_UNZONED/cycles0/NOT_PASS；SOURCE02关系10/13（新增8）、manager37/40，82分类20unresolved+5missing/full universe/terms仍未闭合、NOT_PASS。014/016/017/020NOT_IMPLEMENTED，031..038formalFigmaHOLD；scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED。Finalreturn/main/remote/clean/seal另固定；下列旧版本及wave6段落保留历史，不覆盖此当前状态。
 
 2026-10-14 governance publication — IPCR-007: IMPLEMENTATION_PLAN_V8 frozen/published；Work `2036a2fd924945fe3c4dbd77a7ede59d37ed22f9` fresh独立security review PASS/0 material，receipt SHA256 `bf4c5c18838d28272356b3a9d1d50f8d4d8dd57ab292849ac107346061cf62ac`。UDR009只接受exact issuerAcct残余角色风险，正式角色UNKNOWN；schema/security实现、独立schema准入、BodyStore/transport/SOURCE05仍各自待完成，未开始WU017，不改变SOURCE02/Product/Frontend/DAG；runtime不改，scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED。普通main集成和发布后frozen核验另记录，旧历史段落保持。
 
@@ -15,8 +17,8 @@ Product boundaries: FROZEN
 Requirements traceability: FROZEN
 
 BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligned the frozen product rule; at that publication stage, ACR/IPCR alignment remained pending.
-Architecture baseline: ARCHITECTURE_BASELINE_V10 / FROZEN / PUBLISHED
-Implementation plan: IMPLEMENTATION_PLAN_V7 / FROZEN / PUBLISHED
+Architecture baseline: ARCHITECTURE_BASELINE_V11 / FROZEN / PUBLISHED
+Implementation plan: IMPLEMENTATION_PLAN_V8 / FROZEN / PUBLISHED
 
 Latest SOURCE closure wave6 (2026-10-14): [完整A–J返回包](work-units/SOURCE-CLOSURE-WAVE6-RETURN-20261014.md)。SOURCE02 exact2967f67/mapping4c11053及SOURCE05 role5a48f36/business81a55cc/银行辅助b2ff740已fresh独立PASS/0 material并普通集成至a81a32c；审查仅限本轮partial证据准确性，非SOURCE PASS。SOURCE02仍82评估行22正面/0absence/22temp/18ineligible/20unresolved+5missing，嘉实5当前暂停原件/国泰历史个人直销认购/摩根美钞历史开放新增；固定snapshot307候选/40名称主码/35覆盖及13反向candidate edges（2明确code/8名称待连接/3缺绑定），target/完整shares仍UNKNOWN，recurringNOT_ADMITTED，未替换manifest/history。SOURCE05 bounded13公开static GET，无新quote/detail/未知rawcapture；issuerAcct正式角色未找到，K02仍block，A/B精确提案待决，strict schema/BodyStore/生产transport未准入，12业务required/0qualifiedcycle/TIME_ONLY_UNZONED保持，SOURCE05NOT_PASS。53frozen及全部runtime树不变，无新full backend，1740仅历史unchanged-tree证据。014/016/017/020未实施；031..038 formalFigma HOLD；scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED。最终main/clean/实时remote/frozen及返回独立review见发布后seal；下面先前批次记录保留各自历史scope。
 
