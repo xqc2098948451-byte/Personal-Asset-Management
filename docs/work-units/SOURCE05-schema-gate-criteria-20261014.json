@@ -125,10 +125,11 @@
       "id": "S05-G01",
       "required": true,
       "criterion": "治理边界及原件保护",
-      "status": "PUBLISHED_CONTRACT_ONLY",
+      "status": "PUBLISHED_GOVERNANCE_SCOPE_SATISFIED",
       "evidence": "ACR007 fresh PASS0/131checks; IPCR004 fresh PASS0/697checks; 48 frozen bodies match; privateBodyStore/pins unchanged",
-      "blocker": "Not SOURCE05 or schema/adapter PASS",
-      "blocking_classification": "REQUIRED_BLOCKING"
+      "blocker": null,
+      "blocking_classification": "SATISFIED_REQUIREMENT",
+      "scope_limit": "Published contract only; does not grant SOURCE05/schema/adapter PASS; no reapproval of the same boundary required"
     }
   ],
   "scheduler": "DISABLED",
