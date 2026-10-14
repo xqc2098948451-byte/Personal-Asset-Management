@@ -6,7 +6,7 @@ Status: `FROZEN / READY FOR PUBLICATION`
 
 Publication: `PENDING / NOT PUBLISHED`
 
-Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELINE_V9`
+Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELINE_V10`
 
 本文件属于 IMPLEMENTATION_PLAN_V2 / FROZEN / READY FOR PUBLICATION；Publication: PENDING / NOT PUBLISHED。WU-001..009 为 INTEGRATED / COMPLETED；WU-010..044 为 PLANNED / NOT AUTHORIZED / NOT STARTED；Current authorized Work Unit: NONE。仅修改规划文档，不实现 retention/GC，不执行 WU-010，不发布 plan manifest，不修改 DEVELOPMENT_STATUS，不合并 main。完整 release/source/deployment Gates 仍 NOT RUN，服务器 NOT AUTHORIZED；已集成 WU 的既有测试/兼容证据按其历史记录保留。
 
@@ -519,6 +519,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Objective | 实现农行匿名双边报价与全部11项核心字段。 |
 | Source-role alignment (IPCR-003) | ChinaBond 专业市场披露为农业银行公开双边报价主候选，ABC 官网在安全可访问时作 fallback/cross-check；角色生效不等于 SOURCE-05/production adapter/POST 已批准。SOURCE-06/WU-018 独立字段组合合同/conventions，不要求 ChinaBond 一站提供。 |
 | Transport/evidence alignment (IPCR-004) | [ACR-007](../architecture/changes/ACR-007-source05-minimum-production-transport.md)仅新增固定农行0002七字段单日报价POST与闭合schema原件的有条件准入；旧手工投影不是raw，六券非永久名单。完整schema/无敏感/transport需独立准入；SOURCE-05精确PASS+fresh零实质审查后才实施017。 |
+| Quarantine evidence alignment (IPCR-006) | ACR-009 / UDR-008仅SOURCE-05前置评估：一次固定端点/0002/七字段/单日机会，具体工具独立安全review后完整JSON暂存仓库外private quarantine；full离线结构/敏感分析→fresh schema/security/fixtures review，禁止自动BodyStore。actual prohibited secrets停/销毁，K02不全局改，unknown future schema fail closed。不是017实现或SOURCE PASS。 |
 | Frozen Requirement IDs | SYS-007、BOND-002、BOND-003、BOND-005、BOND-006、BOND-008、RISK-003、OPS-001、OPS-002、OPS-004；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-03](../architecture/05-market-data-architecture.md#md-03)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[RC-03](../architecture/06-risk-calculation-engine.md#rc-03)；[RC-04](../architecture/06-risk-calculation-engine.md#rc-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |

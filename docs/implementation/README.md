@@ -1,8 +1,10 @@
-# IMPLEMENTATION_PLAN_V6 — Implementation Plan
+# IMPLEMENTATION_PLAN_V7 — Implementation Plan
 
-Plan: `IMPLEMENTATION_PLAN_V6`
+Plan: `IMPLEMENTATION_PLAN_V7`
 
 Status: 以 [IMPLEMENTATION_MANIFEST](IMPLEMENTATION_MANIFEST.md) 为准。
+
+V7 candidate：[IPCR-006](changes/IPCR-006-source05-one-time-private-quarantine.md)仅对齐Architecture V10 / ACR-009 / UDR-008的一次私有隔离capture与离线安全/schema审查，保持生产准入及SOURCE-05语义/017前置。具体工具fresh exact安全review后才live一次；publication不赋予SOURCE或WU PASS。
 
 V6 candidate：[IPCR-005](changes/IPCR-005-official-snapshot-availability-evidence.md) 对齐已发布 BCR-002 / ACR-008 的官方快照完整性及 eligibility/evidence_basis；只影响 WU-014/016 和 SOURCE-02/04。fresh exact review、publication/main 集成后生效，既有 44WU/73primary/100edges 不变。以下旧版本段落是历史记录，当前相关规则以 IPCR-005 为准。
 
@@ -10,7 +12,7 @@ V5 work candidate: [IPCR-004](changes/IPCR-004-source05-minimum-production-trans
 
 V4 work candidate: [IPCR-003 ChinaBond 农行报价来源角色](changes/IPCR-003-chinabond-abc-source-role.md)，只对齐 Architecture V7 的 WU-017/SOURCE-05；须独立精确 SHA review、publication 和 main 集成后生效。V3 [IPCR-002 官方直销基金池](changes/IPCR-002-direct-sales-fund-universe.md)及其已完成治理链继承不变。
 
-Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELINE_V9`
+Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELINE_V10`
 
 以下保留 Plan V2 的历史 work 时点记录；当时的 WU 状态、发布限制和后续动作不覆盖当前 [DEVELOPMENT_STATUS](../DEVELOPMENT_STATUS.md) 与 Plan V3 manifest。V3 只按 IPCR-002 收窄两个基金池范围，不更改 WU 编号、依赖、主映射或 Gate 顺序；SOURCE-02 和部署 Gate 不因文档对齐而 PASS。
 
