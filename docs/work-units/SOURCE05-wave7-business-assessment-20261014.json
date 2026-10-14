@@ -1,0 +1,241 @@
+{
+  "kind": "SOURCE05_WAVE7_BUSINESS_ASSESSMENT_WITH_NEW_PRIMARY_PRODUCT_RULES",
+  "base_commit": "6b88f1ff3bbb6604c34fddec688e9db114ee7fe1",
+  "author_not_independent_reviewer": true,
+  "B_decision": "USER_APPROVED_EXACT_FIELD_RESIDUAL_ROLE_RISK; governed security work handled separately by root; no role re-search or change here.",
+  "authoring_baselines": "Product/Frontend V3, Architecture V10, Plan V7; no changes in this lane.",
+  "external_evidence": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave7-business-20261014\\official-new-contract-inspection.json",
+    "sha256": "f94d57ced52e22c8cdd233aef27eab21bc42847cee764cb87da0f37e53e7297d",
+    "bytes": 27850,
+    "hash_domain": "ORIGINAL_FILE_BYTES"
+  },
+  "actual_network": {
+    "new_public_GET": 4,
+    "HTTP200_complete_raw_documents": 4,
+    "search_tool_calls": 0,
+    "quote_POST": 0,
+    "detail_POST": 0,
+    "other_business_API": 0,
+    "private_quote_reads": 0,
+    "unknown_raw_capture": 0,
+    "ABC_failed_path_retries": 0
+  },
+  "new_explicit_same_product_document_facts": 4,
+  "potentially_close_after_independent_applicability_review": [
+    "S05-R03",
+    "S05-R06A"
+  ],
+  "formally_closed_required_business_items_in_this_author_commit": 0,
+  "criteria": [
+    {
+      "id": "S05-R03",
+      "criterion": "price denominator / per100",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "S05-R03_CLOSURE_CANDIDATE",
+      "closed": false,
+      "locator_keys": [
+        "cash_headers",
+        "cash_renderer"
+      ],
+      "what_is_missing": "Fresh independent decision on the composed current-product/field binding. Full retained quote-page source was checked and no special contrary unit notice was seen; no requirement for a new publication solely because FAQ is old.",
+      "new_wave_evidence": [
+        "FAQ_default_basis_per100",
+        "FAQ_price_and_time_glossary",
+        "existing_quote_field_display",
+        "existing_quote_headers"
+      ],
+      "potential_closure": true
+    },
+    {
+      "id": "S05-R04",
+      "criterion": "quote currency",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "cash_headers",
+        "cash_renderer"
+      ],
+      "what_is_missing": "No exact endpoint currency declaration; denomination of an underlying bond or another bank product is not quote currency proof.",
+      "new_wave_evidence": [],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R05A",
+      "criterion": "every row business date",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+      "closed": false,
+      "locator_keys": [
+        "cash_renderer",
+        "selected_date_heading"
+      ],
+      "what_is_missing": "Existing private inventory: 218 quotationDate/quotationDateStr NULL. UI date title is written before response.",
+      "new_wave_evidence": [],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R05B",
+      "criterion": "requested quotationDate binding",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "NOT_PROVEN",
+      "closed": false,
+      "locator_keys": [
+        "query_and_success",
+        "selected_date_heading",
+        "error_handler"
+      ],
+      "what_is_missing": "FAQ says query current-day listed cash/new-issue quotes, but gives no historical quotationDate query-to-every-row binding or server stale fallback guarantee; captured date fields remain NULL.",
+      "new_wave_evidence": [
+        "FAQ_query_modes_and_source_publication"
+      ],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R06A",
+      "criterion": "curTimeStr exact event",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "S05-R06A_CLOSURE_CANDIDATE",
+      "closed": false,
+      "locator_keys": [
+        "cash_renderer",
+        "cash_headers"
+      ],
+      "what_is_missing": "Fresh independent decision on the composed current-product/curTimeStr display binding to the official 报价时间 event definition. Publication event does not prove timezone/date/freshness; old date or no camelCase is not by itself a new-document requirement.",
+      "new_wave_evidence": [
+        "FAQ_price_and_time_glossary",
+        "FAQ_query_modes_and_source_publication",
+        "existing_quote_field_display",
+        "existing_quote_headers"
+      ],
+      "potential_closure": true
+    },
+    {
+      "id": "S05-R06B",
+      "criterion": "source timezone / date-time combination",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "TIME_ONLY_UNZONED",
+      "closed": false,
+      "locator_keys": [
+        "browser_date_default",
+        "date_format_browser_accessors",
+        "common_current_browser_date"
+      ],
+      "what_is_missing": "Browser-local date accessors/formatting supply no source timezone or row-date contract; no synthesized datetime/lag/FRESH.",
+      "new_wave_evidence": [],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R07A",
+      "criterion": "empty cashBondList meaning",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "empty_cash_list",
+        "FAQ_empty_visible_list"
+      ],
+      "what_is_missing": "UI no-matching-data branch cannot distinguish filter-empty/no-quote/non-trading/suspension; no admitted empty cash example. Empty newIssue is another branch.",
+      "new_wave_evidence": [],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R07B",
+      "criterion": "one-sided quote representation",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "cash_renderer"
+      ],
+      "what_is_missing": "Directly concatenates both values; null/empty/zero/sentinel availability meanings unproven. Observed double-sided body does not prove all side states.",
+      "new_wave_evidence": [],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R07C",
+      "criterion": "suspension / unavailable state",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "cash_renderer",
+        "empty_cash_list"
+      ],
+      "what_is_missing": "No explicit suspension contract; cannot map list emptiness or placeholder to suspension.",
+      "new_wave_evidence": [],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R07D",
+      "criterion": "stale / previous quote behavior",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "error_handler",
+        "selected_date_heading"
+      ],
+      "what_is_missing": "Official branch-price discrepancy disclaimer does not define server old-row reuse, expiry, cache or stale-state behavior.",
+      "new_wave_evidence": [
+        "FAQ_query_modes_and_source_publication"
+      ],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R08",
+      "criterion": "sufficient real normal publication cycles",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "QUALIFIED_CYCLES_0",
+      "closed": false,
+      "locator_keys": [],
+      "what_is_missing": "Official qualitative real-time publication/modification description is not proof of actual distinct normal publication cycles; qualified cycles remain 0.",
+      "new_wave_evidence": [
+        "FAQ_query_modes_and_source_publication"
+      ],
+      "potential_closure": false
+    },
+    {
+      "id": "S05-R09",
+      "criterion": "holiday / non-trading-day response behavior",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "locator_keys": [
+        "date_picker",
+        "rules_other_product_list"
+      ],
+      "what_is_missing": "UI date-picker upper bound/calendar helpers do not define endpoint holiday response. Savings bond rules are not circulating quote contract.",
+      "new_wave_evidence": [],
+      "potential_closure": false
+    }
+  ],
+  "remaining_required_count": 12,
+  "remaining_unknown_without_new_specific_contract_count": 10,
+  "required_items_not_downgraded": true,
+  "currency": "UNKNOWN",
+  "returned_row_date": "UNKNOWN_NULL_ONLY_OBSERVED",
+  "request_date_binding": "NOT_PROVEN",
+  "curTimeStr_temporal_representation": "TIME_ONLY_UNZONED",
+  "timezone": "UNKNOWN",
+  "lag": "NOT_EVALUATED",
+  "FRESH_claimed": false,
+  "qualified_normal_cycles": 0,
+  "live_probe_plan": "NONE_PROPOSED_OR_EXECUTED",
+  "SOURCE05": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "production_schema_admission": "NOT_CLAIMED",
+  "BodyStore": "NOT_ADMITTED_NO_COPY",
+  "accepted_quotes": 0,
+  "calculation_inputs": 0,
+  "runtime_or_baseline_change": false,
+  "full_backend_regression": "NOT_RUN_DOCS_ONLY",
+  "independent_review": "PENDING",
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED"
+}
