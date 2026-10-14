@@ -1,5 +1,7 @@
 # 数据库逻辑设计
 
+ACR-008 / V9 当前补充：FundUniverseSnapshot/manifest 保存 official_source_identity、official_publication_version_date、assessment_cutoff、discovery_method、manifest_version 与 coverage_state；member 保存 exact identity/class/currency/benchmark/target/manager、manager_direct_eligibility、current_availability、evidence_basis、restriction/limit、evidence_date、last_positive_official_evidence_date、current_check_cutoff、checked_sources、explicit_current_positive、absence_rule_used。新 revision 追加，partial refresh 不替换 last accepted complete manifest；current/previous/history/reference/validation/pin 保护不变，无 migration/runtime 在本 ACR 执行。
+
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
 Baseline: `ARCHITECTURE_BASELINE_V2`
