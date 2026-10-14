@@ -1,0 +1,1928 @@
+{
+  "kind": "SOURCE02_WAVE7_OFFLINE_COMPOSITE_RELATION_ASSESSMENT",
+  "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+  "base_main": "6b88f1ff3bbb6604c34fddec688e9db114ee7fe1",
+  "governance": "MANUAL_GIT_GOVERNANCE",
+  "offline_assessment_cutoff_utc": "2026-10-14T13:14:38.220127+00:00",
+  "source02": "NOT_PASS",
+  "snapshot": {
+    "authority": "中国证券监督管理委员会",
+    "host": "www.csrc.gov.cn",
+    "column": "相关名录/监管对象",
+    "official_index_number": "bm56000001/2021-00291601",
+    "title": "公募基金产品索引（截至20260630）"
+  },
+  "snapshot_version_date": "2026-06-30",
+  "snapshot_raw": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+    "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+    "bytes": 1062379,
+    "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+    "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+    "locator": "Sheet1!A1:D14172"
+  },
+  "counts": {
+    "reverse_candidates": 13,
+    "new_composite_relation_closures": 8,
+    "inherited_explicit_code_relations": 2,
+    "closed_relations_in_this13_set": 10,
+    "remaining_relation_gaps": 3,
+    "remaining_feeder_relation_codes": [
+      "016532",
+      "017028",
+      "019524"
+    ],
+    "main_mapping_rows": 40,
+    "prior_known_manager_main_rows": 25,
+    "new_manager_main_rows": 12,
+    "known_manager_main_rows": 37,
+    "remaining_manager_main_rows": 3,
+    "remaining_manager_codes": [
+      "513100",
+      "159501",
+      "159659"
+    ],
+    "distinct_known_manager_names": 18,
+    "assessed_shares_unchanged": 82,
+    "unchanged_candidate_queue": 307,
+    "all_snapshot_target_fund_count": null,
+    "all_snapshot_required_share_count": null
+  },
+  "relations": [
+    {
+      "target_etf_snapshot_code": "159513",
+      "target_etf_snapshot_locator": 10697,
+      "feeder_snapshot_code": "000834",
+      "feeder_snapshot_locator": "Sheet1!B416:D416",
+      "manager_brand_clue": "大成",
+      "official_relation_existing_names": "大成纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "existing_relation_types": "ETF_FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "REVIEWED_TARGET_NAME_WITH_CODE_JOIN_CANDIDATE",
+      "required_assessed_shares": "000834;008971",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "CLOSED_BY_COMPOSITE_OFFICIAL_IDENTITY",
+      "new_relation_closure": true,
+      "exact_target_code": "159513",
+      "exact_target_legal_name": "大成纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "parent_manager": "大成基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\454e82fbb766d69b1d50da1bc227b2b6b8987a9ea11f93cda94b445b9d8ee224.pdf",
+          "sha256": "454e82fbb766d69b1d50da1bc227b2b6b8987a9ea11f93cda94b445b9d8ee224",
+          "bytes": 1115960,
+          "url": "https://www.dcfund.com.cn/home/working/download/autoupload/1759223235936.pdf",
+          "locator": "physical page7; legal target ETF definition or named feeder risk disclosure",
+          "role": "REUSED_EXPLICIT_LEGAL_FEEDER_TARGET_DEFINITION",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7.body",
+          "sha256": "77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7",
+          "bytes": 118576,
+          "url": "https://www.dcfund.com.cn/home/working/download/autoupload/1767071868870.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7.body",
+          "sha256": "77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7",
+          "bytes": 118576,
+          "url": "https://www.dcfund.com.cn/home/working/download/autoupload/1767071868870.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B416:D416"
+        },
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B10697:D10697"
+        }
+      ],
+      "join_mode": "EXACT_LEGAL_NAME_COMPOSITE",
+      "join_explanation": "Exact legal-name equality after whitespace/parenthesis normalization; independent official code identity; fixed snapshot code identity.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "513300",
+      "target_etf_snapshot_locator": 9071,
+      "feeder_snapshot_code": "015299",
+      "feeder_snapshot_locator": "Sheet1!B6735:D6735",
+      "manager_brand_clue": "华夏",
+      "official_relation_existing_names": "华夏纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "existing_relation_types": "FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "REVIEWED_TARGET_NAME_WITH_CODE_JOIN_CANDIDATE",
+      "required_assessed_shares": "015299;015300",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "CLOSED_BY_COMPOSITE_OFFICIAL_IDENTITY",
+      "new_relation_closure": true,
+      "exact_target_code": "513300",
+      "exact_target_legal_name": "华夏纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "parent_manager": "华夏基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde.pdf",
+          "sha256": "ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde",
+          "bytes": 816082,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/05/29/d45e72deedaa447fa26b2a60df89e4f7.pdf",
+          "locator": "physical page6; legal target ETF definition or named feeder risk disclosure",
+          "role": "REUSED_EXPLICIT_LEGAL_FEEDER_TARGET_DEFINITION",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41.body",
+          "sha256": "04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41",
+          "bytes": 579604,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/cb2fbc3dc0f5470490120d783bd350f6.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41.body",
+          "sha256": "04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41",
+          "bytes": 579604,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/cb2fbc3dc0f5470490120d783bd350f6.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B6735:D6735"
+        },
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B9071:D9071"
+        }
+      ],
+      "join_mode": "EXACT_LEGAL_NAME_COMPOSITE",
+      "join_explanation": "Exact legal-name equality after whitespace/parenthesis normalization; independent official code identity; fixed snapshot code identity.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "513390",
+      "target_etf_snapshot_locator": 9800,
+      "feeder_snapshot_code": "016055",
+      "feeder_snapshot_locator": "Sheet1!B6993:D6993",
+      "manager_brand_clue": "博时",
+      "official_relation_existing_names": "博时纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "existing_relation_types": "ETF_FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "REVIEWED_TARGET_NAME_WITH_CODE_JOIN_CANDIDATE",
+      "required_assessed_shares": "016055;016056;016057;016058;024237",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "CLOSED_BY_COMPOSITE_OFFICIAL_IDENTITY",
+      "new_relation_closure": true,
+      "exact_target_code": "513390",
+      "exact_target_legal_name": "博时纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "parent_manager": "博时基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf.docx",
+          "sha256": "f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf",
+          "bytes": 282928,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=690DFC8BAF0AF1BB673D2021AE10E034",
+          "locator": "word/document.xml body paragraph157; target ETF definition",
+          "role": "REUSED_EXPLICIT_LEGAL_FEEDER_TARGET_DEFINITION",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\6c5be7133a777b38db568046d06556bed99ea601a5be844fefcbc12f66244cfb.body",
+          "sha256": "6c5be7133a777b38db568046d06556bed99ea601a5be844fefcbc12f66244cfb",
+          "bytes": 12062,
+          "url": "https://www.bosera.com/column/infoDetail.do?classid=00020002000300040001&fundCode=513390&infoid=2969855",
+          "locator": "HTML physical lines166-183; fund-specific 招募说明书 breadcrumb and exact disclosure title",
+          "role": "REUSED_NAMED_ETF_DISCLOSURE_CODE_CONTEXT",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        },
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d.body",
+          "sha256": "608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d",
+          "bytes": 2802083,
+          "url": "https://www.bosera.com/column/infoDetail.do?classid=0002000200020005&infoid=2975929",
+          "locator": "HTML physical line222; explicit ETF short-name/code product statement",
+          "role": "REUSED_OFFICIAL_ETF_ALIAS_CODE_PAIR",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf.docx",
+          "sha256": "f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf",
+          "bytes": 282928,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=690DFC8BAF0AF1BB673D2021AE10E034",
+          "locator": "word/document.xml all paragraphs574-588; 期末投资目标基金明细 headers and named target row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B6993:D6993"
+        },
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B9800:D9800"
+        }
+      ],
+      "join_mode": "EXACT_LEGAL_TITLE_WITH_FUND_SPECIFIC_CODE_CONTEXT_PLUS_INDEPENDENT_SHORT_NAME_CODE_PAIR",
+      "join_explanation": "Explicit legal target-name definition; official parent exact legal-name/code context or explicit legal alias/code chain; fixed snapshot code identity. Manager supported separately by named target table.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "159501",
+      "target_etf_snapshot_locator": 10687,
+      "feeder_snapshot_code": "016532",
+      "feeder_snapshot_locator": "Sheet1!B7148:D7148",
+      "manager_brand_clue": "嘉实",
+      "official_relation_existing_names": "UNKNOWN",
+      "existing_relation_types": "UNKNOWN",
+      "explicit_target_code_proven": false,
+      "edge_state": "TARGET_CODE_BINDING_UNRESOLVED",
+      "required_assessed_shares": "016532;016533;016534;016535;021838",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "UNRESOLVED_EXPLICIT_TARGET_DEFINITION",
+      "new_relation_closure": false,
+      "exact_target_code": null,
+      "exact_target_legal_name": null,
+      "parent_manager": null,
+      "parent_manager_status": "UNRESOLVED_EXACT_MANAGER",
+      "feeder_definition_refs": [],
+      "parent_identity_refs": [],
+      "parent_manager_refs": [],
+      "snapshot_identity_refs": [],
+      "join_mode": "CANDIDATE_ONLY",
+      "join_explanation": "Candidate code remains a lead, not a proven relation.",
+      "remaining_relation_gap": "Retained legal benchmark/explicit target definition remains UNKNOWN in inherited v10/wave6 exact records; parent159501 old list raw has no159501 literal. Need a qualifying explicit feeder target definition and parent identity evidence, not ordinary holdings/manager name."
+    },
+    {
+      "target_etf_snapshot_code": "159612",
+      "target_etf_snapshot_locator": 7714,
+      "feeder_snapshot_code": "017028",
+      "feeder_snapshot_locator": "Sheet1!B7305:D7305",
+      "manager_brand_clue": "国泰",
+      "official_relation_existing_names": "UNKNOWN",
+      "existing_relation_types": "ETF_FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "TARGET_CODE_BINDING_UNRESOLVED",
+      "required_assessed_shares": "017028",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "UNRESOLVED_EXPLICIT_TARGET_DEFINITION",
+      "new_relation_closure": false,
+      "exact_target_code": null,
+      "exact_target_legal_name": null,
+      "parent_manager": "国泰基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631.body",
+          "sha256": "682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631",
+          "bytes": 850168,
+          "url": "https://st.gtfund.com/pis/www/CN_50010000_159612_FA010080_20250001_159612_20250930_090000_01.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631.body",
+          "sha256": "682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631",
+          "bytes": 850168,
+          "url": "https://st.gtfund.com/pis/www/CN_50010000_159612_FA010080_20250001_159612_20250930_090000_01.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [],
+      "join_mode": "CANDIDATE_ONLY",
+      "join_explanation": "Candidate code remains a lead, not a proven relation.",
+      "remaining_relation_gap": "Inherited benchmark and ETF_FEEDER type are established, but target ETF legal-name/code definition remains UNKNOWN. Parent159612 identity/manager is now verified; it cannot supply the missing feeder target definition by itself."
+    },
+    {
+      "target_etf_snapshot_code": "159632",
+      "target_etf_snapshot_locator": 7730,
+      "feeder_snapshot_code": "040046",
+      "feeder_snapshot_locator": "Sheet1!B7544:D7544",
+      "manager_brand_clue": "华安",
+      "official_relation_existing_names": "华安纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "existing_relation_types": "ETF_FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "REVIEWED_TARGET_NAME_WITH_CODE_JOIN_CANDIDATE",
+      "required_assessed_shares": "014978;040046;040047;040048",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "CLOSED_BY_COMPOSITE_OFFICIAL_IDENTITY",
+      "new_relation_closure": true,
+      "exact_target_code": "159632",
+      "exact_target_legal_name": "华安纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "parent_manager": "华安基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc.body",
+          "sha256": "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+          "bytes": 1081736,
+          "url": "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf",
+          "locator": "physical page10; legal target ETF definition or named feeder risk disclosure",
+          "role": "REUSED_EXPLICIT_LEGAL_FEEDER_TARGET_DEFINITION",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\6254e2106ade8beb075e91a2f53cb7130030360d78d780bb5f318f1cc786b94f.body",
+          "sha256": "6254e2106ade8beb075e91a2f53cb7130030360d78d780bb5f318f1cc786b94f",
+          "bytes": 80924,
+          "url": "https://www.huaan.com.cn/funds/159632/index.shtml",
+          "locator": "HTML physical lines582-589; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc.body",
+          "sha256": "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+          "bytes": 1081736,
+          "url": "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf",
+          "locator": "physical page39; 期末投资目标基金明细 and target legal-name/manager row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B7544:D7544"
+        },
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B7730:D7730"
+        }
+      ],
+      "join_mode": "EXACT_LEGAL_NAME_COMPOSITE",
+      "join_explanation": "Exact legal-name equality after whitespace/parenthesis normalization; independent official code identity; fixed snapshot code identity.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "513500",
+      "target_etf_snapshot_locator": 9077,
+      "feeder_snapshot_code": "050025",
+      "feeder_snapshot_locator": "Sheet1!B7569:D7569",
+      "manager_brand_clue": "博时",
+      "official_relation_existing_names": "博时标普500交易型开放式指数证券投资基金",
+      "existing_relation_types": "ETF_FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "REVIEWED_TARGET_NAME_WITH_CODE_JOIN_CANDIDATE",
+      "required_assessed_shares": "006075;013425;013499;018738;050025",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "CLOSED_BY_COMPOSITE_OFFICIAL_IDENTITY",
+      "new_relation_closure": true,
+      "exact_target_code": "513500",
+      "exact_target_legal_name": "博时标普500交易型开放式指数证券投资基金",
+      "parent_manager": "博时基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4.docx",
+          "sha256": "cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4",
+          "bytes": 308654,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15",
+          "locator": "word/document.xml body paragraph109; target ETF definition",
+          "role": "REUSED_EXPLICIT_LEGAL_FEEDER_TARGET_DEFINITION",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4.docx",
+          "sha256": "cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4",
+          "bytes": 308654,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15",
+          "locator": "word/document.xml body paragraph109; explicit target legal-name/short-alias definition",
+          "role": "REUSED_OFFICIAL_LEGAL_ALIAS_EQUIVALENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        },
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d.body",
+          "sha256": "608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d",
+          "bytes": 2802083,
+          "url": "https://www.bosera.com/column/infoDetail.do?classid=0002000200020005&infoid=2975929",
+          "locator": "HTML physical line217; explicit ETF short-name/code and feeder A050025/C006075",
+          "role": "REUSED_OFFICIAL_ETF_ALIAS_CODE_PAIR",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4.docx",
+          "sha256": "cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4",
+          "bytes": 308654,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15",
+          "locator": "word/document.xml all paragraphs426-440; 期末投资目标基金明细 headers and named target row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B7569:D7569"
+        },
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B9077:D9077"
+        }
+      ],
+      "join_mode": "EXPLICIT_LEGAL_ALIAS_EQUIVALENCE_AND_OFFICIAL_CODE_BINDING",
+      "join_explanation": "Explicit legal target-name definition; official parent exact legal-name/code context or explicit legal alias/code chain; fixed snapshot code identity. Manager supported separately by named target table.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "159696",
+      "target_etf_snapshot_locator": 10749,
+      "feeder_snapshot_code": "161130",
+      "feeder_snapshot_locator": "Sheet1!B8132:D8132",
+      "manager_brand_clue": "易方达",
+      "official_relation_existing_names": "易方达纳斯达克100ETF",
+      "existing_relation_types": "ETF_FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "REVIEWED_TARGET_NAME_WITH_CODE_JOIN_CANDIDATE",
+      "required_assessed_shares": "003722;012870;012871;161130",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "CLOSED_BY_COMPOSITE_OFFICIAL_IDENTITY",
+      "new_relation_closure": true,
+      "exact_target_code": "159696",
+      "exact_target_legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "parent_manager": "易方达基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\10a9392b5eb35c3de353bff9b1587ed1c0783ad5158ded35dced5cdcd99a5a26.body",
+          "sha256": "10a9392b5eb35c3de353bff9b1587ed1c0783ad5158ded35dced5cdcd99a5a26",
+          "bytes": 356136,
+          "url": "https://www.efunds.com.cn/fund/161130_org.shtml",
+          "locator": "UTF8 literal bytes; feeder identity/context and explicit investment-through-named-ETF statement",
+          "role": "REUSED_EXPLICIT_OFFICIAL_FEEDER_INVESTMENT_TARGET_STATEMENT",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH",
+          "qualified_literal": {
+            "utf8_offset_zero_based": 90579,
+            "byte_length": 57,
+            "needle": "本基金主要通过投资于易方达纳斯达克100ETF"
+          }
+        }
+      ],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc.body",
+          "sha256": "b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc",
+          "bytes": 480256,
+          "url": "https://www.efunds.com.cn/fund/159696_org.shtml",
+          "locator": "HTML physical lines1897-1942; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc.body",
+          "sha256": "b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc",
+          "bytes": 480256,
+          "url": "https://www.efunds.com.cn/fund/159696_org.shtml",
+          "locator": "HTML physical lines1897-1942; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B8132:D8132"
+        },
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B10749:D10749"
+        }
+      ],
+      "join_mode": "OFFICIAL_EXPLICIT_COMMON_TARGET_ALIAS_TO_PARENT_LEGAL_IDENTITY",
+      "join_explanation": "Feeder explicitly invests through named Efund Nasdaq100ETF. Parent identity table connects that common ETF alias (official displayed short name adds QDII fund-type suffix), full legal name and159696; fixed snapshot identity agrees. No holding used to infer feeder.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "159941",
+      "target_etf_snapshot_locator": 7948,
+      "feeder_snapshot_code": "270042",
+      "feeder_snapshot_locator": "Sheet1!B8580:D8580",
+      "manager_brand_clue": "广发",
+      "official_relation_existing_names": "广发纳斯达克100交易型开放式指数证券投资基金",
+      "existing_relation_types": "ETF_FEEDER",
+      "explicit_target_code_proven": true,
+      "edge_state": "EXPLICIT_REVIEWED_CODE_RELATION",
+      "required_assessed_shares": "270042;000055;006479;006480;021778",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "INHERITED_EXPLICIT_REVIEWED_CODE_RELATION",
+      "new_relation_closure": false,
+      "exact_target_code": "159941",
+      "exact_target_legal_name": null,
+      "parent_manager": "广发基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d.body",
+          "sha256": "29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d",
+          "bytes": 77731,
+          "url": "https://www.gffunds.com.cn/funds/?fundcode=159941",
+          "locator": "HTML physical lines849-858; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d.body",
+          "sha256": "29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d",
+          "bytes": 77731,
+          "url": "https://www.gffunds.com.cn/funds/?fundcode=159941",
+          "locator": "HTML physical lines849-858; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [],
+      "join_mode": "INHERITED_REVIEWED_EXPLICIT_CODE",
+      "join_explanation": "Published wave6 code relation retained; no current availability refresh.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "159655",
+      "target_etf_snapshot_locator": 7748,
+      "feeder_snapshot_code": "018064",
+      "feeder_snapshot_locator": "Sheet1!B9993:D9993",
+      "manager_brand_clue": "华夏",
+      "official_relation_existing_names": "华夏标普500交易型开放式指数证券投资基金（QDII）",
+      "existing_relation_types": "FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "REVIEWED_TARGET_NAME_WITH_CODE_JOIN_CANDIDATE",
+      "required_assessed_shares": "018064;018065;018066",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "CLOSED_BY_COMPOSITE_OFFICIAL_IDENTITY",
+      "new_relation_closure": true,
+      "exact_target_code": "159655",
+      "exact_target_legal_name": "华夏标普500交易型开放式指数证券投资基金（QDII）",
+      "parent_manager": "华夏基金管理有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33.pdf",
+          "sha256": "a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33",
+          "bytes": 397856,
+          "url": "https://www.chinaamc.com/front/ui/contentcore/resource/download?ID=393107",
+          "locator": "physical page11; legal target ETF definition or named feeder risk disclosure",
+          "role": "REUSED_EXPLICIT_LEGAL_FEEDER_TARGET_DEFINITION",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173.body",
+          "sha256": "377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173",
+          "bytes": 516224,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/35d82d85e4004d3c96f4f1cf3a317b00.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173.body",
+          "sha256": "377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173",
+          "bytes": 516224,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/35d82d85e4004d3c96f4f1cf3a317b00.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B9993:D9993"
+        },
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B7748:D7748"
+        }
+      ],
+      "join_mode": "EXACT_LEGAL_NAME_COMPOSITE",
+      "join_explanation": "Exact legal-name equality after whitespace/parenthesis normalization; independent official code identity; fixed snapshot code identity.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "159660",
+      "target_etf_snapshot_locator": 7752,
+      "feeder_snapshot_code": "018966",
+      "feeder_snapshot_locator": "Sheet1!B10299:D10299",
+      "manager_brand_clue": "汇添富",
+      "official_relation_existing_names": "汇添富纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "existing_relation_types": "FEEDER",
+      "explicit_target_code_proven": false,
+      "edge_state": "REVIEWED_TARGET_NAME_WITH_CODE_JOIN_CANDIDATE",
+      "required_assessed_shares": "018966;018967;018968;018969;021773",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "CLOSED_BY_COMPOSITE_OFFICIAL_IDENTITY",
+      "new_relation_closure": true,
+      "exact_target_code": "159660",
+      "exact_target_legal_name": "汇添富纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "parent_manager": "汇添富基金管理股份有限公司",
+      "parent_manager_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+      "feeder_definition_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.pdf",
+          "sha256": "3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722",
+          "bytes": 1294130,
+          "url": "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf",
+          "locator": "physical page11; legal target ETF definition or named feeder risk disclosure",
+          "role": "REUSED_EXPLICIT_LEGAL_FEEDER_TARGET_DEFINITION",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4.body",
+          "sha256": "48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4",
+          "bytes": 112712,
+          "url": "https://www.99fund.com/main/products/pofund/159660/fundinfo.shtml",
+          "locator": "HTML physical lines3100-3156; decodegb18030; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "parent_manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4.body",
+          "sha256": "48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4",
+          "bytes": 112712,
+          "url": "https://www.99fund.com/main/products/pofund/159660/fundinfo.shtml",
+          "locator": "HTML physical lines3100-3156; decodegb18030; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "snapshot_identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B10299:D10299"
+        },
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+          "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+          "bytes": 1062379,
+          "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+          "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+          "locator": "Sheet1!B7752:D7752"
+        }
+      ],
+      "join_mode": "EXACT_LEGAL_NAME_COMPOSITE",
+      "join_explanation": "Exact legal-name equality after whitespace/parenthesis normalization; independent official code identity; fixed snapshot code identity.",
+      "remaining_relation_gap": null
+    },
+    {
+      "target_etf_snapshot_code": "513110",
+      "target_etf_snapshot_locator": 9058,
+      "feeder_snapshot_code": "019524",
+      "feeder_snapshot_locator": "Sheet1!B10453:D10453",
+      "manager_brand_clue": "华泰柏瑞",
+      "official_relation_existing_names": "UNKNOWN",
+      "existing_relation_types": "UNKNOWN",
+      "explicit_target_code_proven": false,
+      "edge_state": "TARGET_CODE_BINDING_UNRESOLVED",
+      "required_assessed_shares": "",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "UNRESOLVED_EXPLICIT_TARGET_DEFINITION",
+      "new_relation_closure": false,
+      "exact_target_code": null,
+      "exact_target_legal_name": null,
+      "parent_manager": null,
+      "parent_manager_status": "UNRESOLVED_EXACT_MANAGER",
+      "feeder_definition_refs": [],
+      "parent_identity_refs": [],
+      "parent_manager_refs": [],
+      "snapshot_identity_refs": [],
+      "join_mode": "CANDIDATE_ONLY",
+      "join_explanation": "Candidate code remains a lead, not a proven relation.",
+      "remaining_relation_gap": "Fixed snapshot main code/brand manager facts persist, but exact legal feeder target definition/required vector remain missing. Parent513110 not established by this offline lane; no name-based binding invented."
+    },
+    {
+      "target_etf_snapshot_code": "159659",
+      "target_etf_snapshot_locator": 10741,
+      "feeder_snapshot_code": "019547",
+      "feeder_snapshot_locator": "Sheet1!B10459:D10459",
+      "manager_brand_clue": "招商",
+      "official_relation_existing_names": "159659",
+      "existing_relation_types": "ETF_FEEDER",
+      "explicit_target_code_proven": true,
+      "edge_state": "EXPLICIT_REVIEWED_CODE_RELATION",
+      "required_assessed_shares": "019547;019548",
+      "reverse_set_completeness": "NO_GLOBAL_REVERSE_SET_COMPLETENESS_ASSERTED",
+      "relation_status": "INHERITED_EXPLICIT_REVIEWED_CODE_RELATION",
+      "new_relation_closure": false,
+      "exact_target_code": "159659",
+      "exact_target_legal_name": null,
+      "parent_manager": null,
+      "parent_manager_status": "UNRESOLVED_EXACT_MANAGER",
+      "feeder_definition_refs": [],
+      "parent_identity_refs": [],
+      "parent_manager_refs": [],
+      "snapshot_identity_refs": [],
+      "join_mode": "INHERITED_REVIEWED_EXPLICIT_CODE",
+      "join_explanation": "Published wave6 code relation retained; no current availability refresh.",
+      "remaining_relation_gap": null
+    }
+  ],
+  "manager_rows": [
+    {
+      "snapshot_main_code": "000834",
+      "snapshot_name": "大成纳斯达克100ETF联接(QDII)",
+      "manager": "大成基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "007721",
+      "snapshot_name": "天弘标普500发起（QDII-FOF）",
+      "manager": "天弘基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "015299",
+      "snapshot_name": "华夏纳斯达克100ETF发起式联接（QDII）",
+      "manager": "华夏基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "016055",
+      "snapshot_name": "博时纳斯达克100ETF发起式联接（QDII）",
+      "manager": "博时基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "016452",
+      "snapshot_name": "南方纳斯达克100指数发起（QDII）",
+      "manager": "南方基金管理股份有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "016532",
+      "snapshot_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+      "manager": "嘉实基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "017028",
+      "snapshot_name": "国泰标普500ETF发起联接（QDII）",
+      "manager": "国泰基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "040046",
+      "snapshot_name": "华安纳斯达克100ETF联接（QDII）",
+      "manager": "华安基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "050025",
+      "snapshot_name": "博时标普500ETF联接",
+      "manager": "博时基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "096001",
+      "snapshot_name": "大成标普500等权重指数(QDII)",
+      "manager": "大成基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\d5178a6ce24abfd99d7fdf0c199acc9cb3f7ebc0d7e3079d51c86624f77c636b.body",
+          "sha256": "d5178a6ce24abfd99d7fdf0c199acc9cb3f7ebc0d7e3079d51c86624f77c636b",
+          "bytes": 252806,
+          "url": "https://www.dcfund.com.cn/home/working/download/202506/271650487hxk.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "159612",
+      "snapshot_name": "标普500ETF",
+      "manager": "国泰基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631.body",
+          "sha256": "682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631",
+          "bytes": 850168,
+          "url": "https://st.gtfund.com/pis/www/CN_50010000_159612_FA010080_20250001_159612_20250930_090000_01.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "159632",
+      "snapshot_name": "华安纳斯达克100ETF（QDII）",
+      "manager": "华安基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc.body",
+          "sha256": "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+          "bytes": 1081736,
+          "url": "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf",
+          "locator": "physical page39; 期末投资目标基金明细 and target legal-name/manager row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "159655",
+      "snapshot_name": "华夏标普500ETF（QDII）",
+      "manager": "华夏基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173.body",
+          "sha256": "377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173",
+          "bytes": 516224,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/35d82d85e4004d3c96f4f1cf3a317b00.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "159660",
+      "snapshot_name": "汇添富纳斯达克100ETF",
+      "manager": "汇添富基金管理股份有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4.body",
+          "sha256": "48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4",
+          "bytes": 112712,
+          "url": "https://www.99fund.com/main/products/pofund/159660/fundinfo.shtml",
+          "locator": "HTML physical lines3100-3156; decodegb18030; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "159941",
+      "snapshot_name": "广发纳指100ETF",
+      "manager": "广发基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d.body",
+          "sha256": "29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d",
+          "bytes": 77731,
+          "url": "https://www.gffunds.com.cn/funds/?fundcode=159941",
+          "locator": "HTML physical lines849-858; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "160213",
+      "snapshot_name": "国泰纳斯达克100 指数（QDII）",
+      "manager": "国泰基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "161125",
+      "snapshot_name": "易方达标普500指数（QDII-LOF）",
+      "manager": "易方达基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "161130",
+      "snapshot_name": "易方达纳斯达克100ETF联接（QDII-LOF）",
+      "manager": "易方达基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "270042",
+      "snapshot_name": "广发纳指100ETF联接（QDII）",
+      "manager": "广发基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "513100",
+      "snapshot_name": "国泰纳斯达克100（QDII-ETF）",
+      "manager": null,
+      "manager_status": "UNRESOLVED_EXACT_MANAGER",
+      "new_manager_fact": false,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\08c7ef98439068d9cab23f014d45136404ba9c00ca7a4a034693fc2cce495c6a.body",
+          "sha256": "08c7ef98439068d9cab23f014d45136404ba9c00ca7a4a034693fc2cce495c6a",
+          "bytes": 28485,
+          "url": "https://www.gtfund.com/product/productlist/haiwai/513100/index.html",
+          "locator": "OFFLINE_REVIEWED_SCOPE_LIMIT; no qualifying exact manager declaration selected",
+          "role": "REUSED_NONQUALIFYING_MANAGER_SCOPE_LIMIT",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": "Retained product raw binds short name/code but inspected record has no exact per-product legal manager field; host/footer brand is insufficient."
+    },
+    {
+      "snapshot_main_code": "513110",
+      "snapshot_name": "纳指100",
+      "manager": "华泰柏瑞基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "513300",
+      "snapshot_name": "华夏纳斯达克100ETF（QDII）",
+      "manager": "华夏基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41.body",
+          "sha256": "04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41",
+          "bytes": 579604,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/cb2fbc3dc0f5470490120d783bd350f6.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "513500",
+      "snapshot_name": "博时标普500ETF",
+      "manager": "博时基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4.docx",
+          "sha256": "cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4",
+          "bytes": 308654,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15",
+          "locator": "word/document.xml all paragraphs426-440; 期末投资目标基金明细 headers and named target row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "513650",
+      "snapshot_name": "标普500ETF基金",
+      "manager": "南方基金管理股份有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\5355815b0eea5cbacddc5bcb801e6f312e7b7d2a4693841a0ad8732a583ae44c.body",
+          "sha256": "5355815b0eea5cbacddc5bcb801e6f312e7b7d2a4693841a0ad8732a583ae44c",
+          "bytes": 231217,
+          "url": "https://www.nffund.com/main/files/2024/06/25/071332515757.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "539001",
+      "snapshot_name": "建信纳斯达克100指数（QDII）A人民币",
+      "manager": "建信基金管理有限责任公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "513390",
+      "snapshot_name": "博时纳斯达克100ETF",
+      "manager": "博时基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf.docx",
+          "sha256": "f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf",
+          "bytes": 282928,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=690DFC8BAF0AF1BB673D2021AE10E034",
+          "locator": "word/document.xml all paragraphs574-588; 期末投资目标基金明细 headers and named target row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "017641",
+      "snapshot_name": "摩根标普500指数(QDII)",
+      "manager": "摩根基金管理（中国）有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "018043",
+      "snapshot_name": "天弘纳斯达克100指数发起（QDII）",
+      "manager": "天弘基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "018064",
+      "snapshot_name": "华夏标普500ETF发起式联接（QDII）",
+      "manager": "华夏基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "018966",
+      "snapshot_name": "汇添富纳斯达克100ETF发起式联接（QDII）人民币A",
+      "manager": "汇添富基金管理股份有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "019172",
+      "snapshot_name": "摩根纳斯达克100指数(QDII)",
+      "manager": "摩根基金管理（中国）有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "019441",
+      "snapshot_name": "万家纳斯达克100指数发起式(QDII)",
+      "manager": "万家基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "019524",
+      "snapshot_name": "华泰柏瑞纳斯达克100ETF发起式联接（QDII）A",
+      "manager": "华泰柏瑞基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "019547",
+      "snapshot_name": "招商纳斯达克100ETF发起式联接（QDII）",
+      "manager": "招商基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "159501",
+      "snapshot_name": "嘉实纳斯达克100ETF（QDII）",
+      "manager": null,
+      "manager_status": "UNRESOLVED_EXACT_MANAGER",
+      "new_manager_fact": false,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b.body",
+          "sha256": "78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b",
+          "bytes": 676348,
+          "url": "https://www.jsfund.cn/Services/cn/jsp/product/DetailList.jsp",
+          "locator": "OFFLINE_REVIEWED_SCOPE_LIMIT; no qualifying exact manager declaration selected",
+          "role": "REUSED_NONQUALIFYING_MANAGER_SCOPE_LIMIT",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": "Retained legacy manager-list raw has no159501 literal; it is insufficient to prove this product manager."
+    },
+    {
+      "snapshot_main_code": "159513",
+      "snapshot_name": "大成纳斯达克100ETF（QDII）",
+      "manager": "大成基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7.body",
+          "sha256": "77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7",
+          "bytes": 118576,
+          "url": "https://www.dcfund.com.cn/home/working/download/autoupload/1767071868870.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "159659",
+      "snapshot_name": "招商纳斯达克100ETF（QDII）",
+      "manager": null,
+      "manager_status": "UNRESOLVED_EXACT_MANAGER",
+      "new_manager_fact": false,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\d2544e4739868f725eaa1ddf1b850a05600870202bd141c88fe966b78f9fcb5f.body",
+          "sha256": "d2544e4739868f725eaa1ddf1b850a05600870202bd141c88fe966b78f9fcb5f",
+          "bytes": 194660,
+          "url": "https://www.cmfchina.com/web/fundDetail/159659/index.html",
+          "locator": "OFFLINE_REVIEWED_SCOPE_LIMIT; no qualifying exact manager declaration selected",
+          "role": "REUSED_NONQUALIFYING_MANAGER_SCOPE_LIMIT",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": "Retained product raw binds legal name/code; no explicit per-product manager field in inspected identity block. Generic corporate/site text is not substituted."
+    },
+    {
+      "snapshot_main_code": "159696",
+      "snapshot_name": "易方达纳斯达克100ETF（QDII）",
+      "manager": "易方达基金管理有限公司",
+      "manager_status": "ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE",
+      "new_manager_fact": true,
+      "source_references": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc.body",
+          "sha256": "b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc",
+          "bytes": 480256,
+          "url": "https://www.efunds.com.cn/fund/159696_org.shtml",
+          "locator": "HTML physical lines1897-1942; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "513870",
+      "snapshot_name": "富国纳斯达克100ETF（QDII）",
+      "manager": "富国基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    },
+    {
+      "snapshot_main_code": "019736",
+      "snapshot_name": "宝盈纳斯达克100指数发起 （QDII）",
+      "manager": "宝盈基金管理有限公司",
+      "manager_status": "INHERITED_REVIEWED_MANAGER_FACT",
+      "new_manager_fact": false,
+      "source_references": [],
+      "remaining": null
+    }
+  ],
+  "parent_identities": {
+    "096001": {
+      "legal_name": "大成标普500等权重指数证券投资基金",
+      "code": "096001",
+      "manager": "大成基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\d5178a6ce24abfd99d7fdf0c199acc9cb3f7ebc0d7e3079d51c86624f77c636b.body",
+          "sha256": "d5178a6ce24abfd99d7fdf0c199acc9cb3f7ebc0d7e3079d51c86624f77c636b",
+          "bytes": 252806,
+          "url": "https://www.dcfund.com.cn/home/working/download/202506/271650487hxk.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\d5178a6ce24abfd99d7fdf0c199acc9cb3f7ebc0d7e3079d51c86624f77c636b.body",
+          "sha256": "d5178a6ce24abfd99d7fdf0c199acc9cb3f7ebc0d7e3079d51c86624f77c636b",
+          "bytes": 252806,
+          "url": "https://www.dcfund.com.cn/home/working/download/202506/271650487hxk.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_TABLE_OR_NAMED_CODE_RENAME_NOTICE"
+    },
+    "159612": {
+      "legal_name": "国泰标普500交易型开放式指数证券投资基金（QDII）",
+      "code": "159612",
+      "manager": "国泰基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631.body",
+          "sha256": "682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631",
+          "bytes": 850168,
+          "url": "https://st.gtfund.com/pis/www/CN_50010000_159612_FA010080_20250001_159612_20250930_090000_01.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631.body",
+          "sha256": "682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631",
+          "bytes": 850168,
+          "url": "https://st.gtfund.com/pis/www/CN_50010000_159612_FA010080_20250001_159612_20250930_090000_01.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_TABLE_OR_NAMED_CODE_RENAME_NOTICE"
+    },
+    "159655": {
+      "legal_name": "华夏标普500交易型开放式指数证券投资基金（QDII）",
+      "code": "159655",
+      "manager": "华夏基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173.body",
+          "sha256": "377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173",
+          "bytes": 516224,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/35d82d85e4004d3c96f4f1cf3a317b00.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173.body",
+          "sha256": "377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173",
+          "bytes": 516224,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/35d82d85e4004d3c96f4f1cf3a317b00.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_TABLE_OR_NAMED_CODE_RENAME_NOTICE"
+    },
+    "513300": {
+      "legal_name": "华夏纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "code": "513300",
+      "manager": "华夏基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41.body",
+          "sha256": "04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41",
+          "bytes": 579604,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/cb2fbc3dc0f5470490120d783bd350f6.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41.body",
+          "sha256": "04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41",
+          "bytes": 579604,
+          "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/cb2fbc3dc0f5470490120d783bd350f6.pdf",
+          "locator": "physical pages 1,3",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_TABLE_OR_NAMED_CODE_RENAME_NOTICE"
+    },
+    "513650": {
+      "legal_name": "南方标普500交易型开放式指数证券投资基金（QDII）",
+      "code": "513650",
+      "manager": "南方基金管理股份有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\5355815b0eea5cbacddc5bcb801e6f312e7b7d2a4693841a0ad8732a583ae44c.body",
+          "sha256": "5355815b0eea5cbacddc5bcb801e6f312e7b7d2a4693841a0ad8732a583ae44c",
+          "bytes": 231217,
+          "url": "https://www.nffund.com/main/files/2024/06/25/071332515757.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\5355815b0eea5cbacddc5bcb801e6f312e7b7d2a4693841a0ad8732a583ae44c.body",
+          "sha256": "5355815b0eea5cbacddc5bcb801e6f312e7b7d2a4693841a0ad8732a583ae44c",
+          "bytes": 231217,
+          "url": "https://www.nffund.com/main/files/2024/06/25/071332515757.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_TABLE_OR_NAMED_CODE_RENAME_NOTICE"
+    },
+    "159513": {
+      "legal_name": "大成纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "code": "159513",
+      "manager": "大成基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7.body",
+          "sha256": "77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7",
+          "bytes": 118576,
+          "url": "https://www.dcfund.com.cn/home/working/download/autoupload/1767071868870.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7.body",
+          "sha256": "77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7",
+          "bytes": 118576,
+          "url": "https://www.dcfund.com.cn/home/working/download/autoupload/1767071868870.pdf",
+          "locator": "physical pages 1",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_AND_MANAGER",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_TABLE_OR_NAMED_CODE_RENAME_NOTICE"
+    },
+    "159660": {
+      "legal_name": "汇添富纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "code": "159660",
+      "official_short_alias": "汇添富纳斯达克100ETF",
+      "manager": "汇添富基金管理股份有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4.body",
+          "sha256": "48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4",
+          "bytes": 112712,
+          "url": "https://www.99fund.com/main/products/pofund/159660/fundinfo.shtml",
+          "locator": "HTML physical lines3100-3156; decodegb18030; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4.body",
+          "sha256": "48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4",
+          "bytes": 112712,
+          "url": "https://www.99fund.com/main/products/pofund/159660/fundinfo.shtml",
+          "locator": "HTML physical lines3100-3156; decodegb18030; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_IDENTITY_TABLE"
+    },
+    "159941": {
+      "legal_name": "广发纳斯达克100交易型开放式指数证券投资基金",
+      "code": "159941",
+      "official_short_alias": "广发纳指100ETF",
+      "manager": "广发基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d.body",
+          "sha256": "29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d",
+          "bytes": 77731,
+          "url": "https://www.gffunds.com.cn/funds/?fundcode=159941",
+          "locator": "HTML physical lines849-858; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d.body",
+          "sha256": "29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d",
+          "bytes": 77731,
+          "url": "https://www.gffunds.com.cn/funds/?fundcode=159941",
+          "locator": "HTML physical lines849-858; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_IDENTITY_TABLE"
+    },
+    "159696": {
+      "legal_name": "易方达纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "code": "159696",
+      "official_short_alias": "易方达纳斯达克100ETF（QDII）",
+      "manager": "易方达基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc.body",
+          "sha256": "b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc",
+          "bytes": 480256,
+          "url": "https://www.efunds.com.cn/fund/159696_org.shtml",
+          "locator": "HTML physical lines1897-1942; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc.body",
+          "sha256": "b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc",
+          "bytes": 480256,
+          "url": "https://www.efunds.com.cn/fund/159696_org.shtml",
+          "locator": "HTML physical lines1897-1942; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_IDENTITY_TABLE"
+    },
+    "159632": {
+      "legal_name": "华安纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "code": "159632",
+      "official_short_alias": "华安纳斯达克100ETF（QDII）",
+      "manager": "华安基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\6254e2106ade8beb075e91a2f53cb7130030360d78d780bb5f318f1cc786b94f.body",
+          "sha256": "6254e2106ade8beb075e91a2f53cb7130030360d78d780bb5f318f1cc786b94f",
+          "bytes": 80924,
+          "url": "https://www.huaan.com.cn/funds/159632/index.shtml",
+          "locator": "HTML physical lines582-589; decodeutf-8; 基金基本信息",
+          "role": "REUSED_PARENT_OFFICIAL_IDENTITY_TABLE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc.body",
+          "sha256": "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+          "bytes": 1081736,
+          "url": "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf",
+          "locator": "physical page39; 期末投资目标基金明细 and target legal-name/manager row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_PRIMARY_PRODUCT_IDENTITY_TABLE"
+    },
+    "513390": {
+      "legal_name": "博时纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "code": "513390",
+      "official_short_alias": "博时纳斯达克100ETF",
+      "manager": "博时基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\6c5be7133a777b38db568046d06556bed99ea601a5be844fefcbc12f66244cfb.body",
+          "sha256": "6c5be7133a777b38db568046d06556bed99ea601a5be844fefcbc12f66244cfb",
+          "bytes": 12062,
+          "url": "https://www.bosera.com/column/infoDetail.do?classid=00020002000300040001&fundCode=513390&infoid=2969855",
+          "locator": "HTML physical lines166-183; fund-specific 招募说明书 breadcrumb and exact disclosure title",
+          "role": "REUSED_NAMED_ETF_DISCLOSURE_CODE_CONTEXT",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        },
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d.body",
+          "sha256": "608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d",
+          "bytes": 2802083,
+          "url": "https://www.bosera.com/column/infoDetail.do?classid=0002000200020005&infoid=2975929",
+          "locator": "HTML physical line222; explicit ETF short-name/code product statement",
+          "role": "REUSED_OFFICIAL_ETF_ALIAS_CODE_PAIR",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf.docx",
+          "sha256": "f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf",
+          "bytes": 282928,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=690DFC8BAF0AF1BB673D2021AE10E034",
+          "locator": "word/document.xml all paragraphs574-588; 期末投资目标基金明细 headers and named target row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXACT_LEGAL_TITLE_WITH_FUND_SPECIFIC_CODE_CONTEXT_PLUS_INDEPENDENT_SHORT_NAME_CODE_PAIR"
+    },
+    "513500": {
+      "legal_name": "博时标普500交易型开放式指数证券投资基金",
+      "code": "513500",
+      "official_short_alias": "博时标普500ETF",
+      "manager": "博时基金管理有限公司",
+      "identity_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4.docx",
+          "sha256": "cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4",
+          "bytes": 308654,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15",
+          "locator": "word/document.xml body paragraph109; explicit target legal-name/short-alias definition",
+          "role": "REUSED_OFFICIAL_LEGAL_ALIAS_EQUIVALENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        },
+        {
+          "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d.body",
+          "sha256": "608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d",
+          "bytes": 2802083,
+          "url": "https://www.bosera.com/column/infoDetail.do?classid=0002000200020005&infoid=2975929",
+          "locator": "HTML physical line217; explicit ETF short-name/code and feeder A050025/C006075",
+          "role": "REUSED_OFFICIAL_ETF_ALIAS_CODE_PAIR",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "manager_refs": [
+        {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4.docx",
+          "sha256": "cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4",
+          "bytes": 308654,
+          "url": "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15",
+          "locator": "word/document.xml all paragraphs426-440; 期末投资目标基金明细 headers and named target row",
+          "role": "REUSED_NAMED_TARGET_TABLE_MANAGER_CORROBORATION_NOT_FEEDER_INFERENCE",
+          "read_method": "OFFLINE_ORIGINAL_BYTES; NO_LIVE_REFRESH"
+        }
+      ],
+      "name_code_proof": "EXPLICIT_LEGAL_ALIAS_EQUIVALENCE_AND_OFFICIAL_CODE_BINDING"
+    }
+  },
+  "composite_rule": "Explicit feeder target definition + same unique parent legal identity/official alias code binding + fixed regulator identity. Legal-name normalization only removes whitespace and equivalent parentheses. Common displayed QDII fund-type suffix is documented for the Efund alias. Exact manager declarations are separate fields; no brand/holding inference.",
+  "no_observed_identity_conflict_in_inspected_originals": true,
+  "conflict_scope": "Only actually inspected retained sources; not open-world proof of no future change.",
+  "network": {
+    "new_live_requests": 0,
+    "new_raw_capture": 0,
+    "failed_dns_tls_waf_retries": 0
+  },
+  "non_mutation": {
+    "candidate_queue": false,
+    "prior_wave6_or_v10": false,
+    "frozen": false,
+    "archived_framework": false,
+    "runtime": false,
+    "production_manifest": false,
+    "availability_classifications": false,
+    "required_share_vectors": false
+  },
+  "remaining_material": [
+    "Actual target universe/complete required shares still UNKNOWN; this13-edge set is not the full universe.",
+    "Three explicit feeder-target definition gaps remain as recorded.",
+    "Three parent manager fields remain UNKNOWN; relationship closure and manager completion are separate.",
+    "Unresolved current eligibility/missing vectors remain in separate facts lane; current classification not refreshed here.",
+    "Recurring terms/admission remains separate and NOT_ADMITTED; no source permission obtained."
+  ],
+  "review_requirement": "Fresh independent exact-SHA review by root; this author check is not source review/PASS.",
+  "metadata_inputs": [
+    {
+      "repository_path": "docs/work-units/SOURCE02-wave6-mapping-evidence-20261014.json",
+      "commit_sha": "6b88f1ff3bbb6604c34fddec688e9db114ee7fe1",
+      "git_blob_sha": "b1e484df3fa81b3591a15b54378399bf3985922c",
+      "sha256_git_lf": "3b00111c55710f4ae753adfd577af7adaaa4433615626dd0335ac70dd4448685",
+      "locator": null,
+      "role": "REUSED_PUBLISHED_METADATA_NOT_RAW_PROOF"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE02-wave6-mapping-reverse-feeders-20261014.csv",
+      "commit_sha": "6b88f1ff3bbb6604c34fddec688e9db114ee7fe1",
+      "git_blob_sha": "7e8cf3531b66667b345d11136b7a42cd8304f292",
+      "sha256_git_lf": "3a914a1b423415283c7a40c97b03a6810121571b0a830fea01937830abcd9acb",
+      "locator": null,
+      "role": "REUSED_PUBLISHED_METADATA_NOT_RAW_PROOF"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE02-wave6-mapping-candidates-20261014.csv",
+      "commit_sha": "6b88f1ff3bbb6604c34fddec688e9db114ee7fe1",
+      "git_blob_sha": "c8087f41f82a1b4a9728a45db49fe98b4a05349d",
+      "sha256_git_lf": "5bdad8da8205411e9831c01b2248075d12c447cf9c6316e41146bd64693ef587",
+      "locator": null,
+      "role": "REUSED_PUBLISHED_METADATA_NOT_RAW_PROOF"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE02-direct-sales-assessment-20261014-v10.json",
+      "commit_sha": "6b88f1ff3bbb6604c34fddec688e9db114ee7fe1",
+      "git_blob_sha": "c88eb6bbc238a7cb867e68dfa0840f78768b1d13",
+      "sha256_git_lf": "7cbcda6f6ce26b2f99a0f075aaf5472d497f060d4364b8100e511bbe0072d853",
+      "locator": null,
+      "role": "REUSED_PUBLISHED_METADATA_NOT_RAW_PROOF"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE02-wave6-exact-evidence-20261014.json",
+      "commit_sha": "6b88f1ff3bbb6604c34fddec688e9db114ee7fe1",
+      "git_blob_sha": "a80e37258582379cd1ef6303d39b4102877ce556",
+      "sha256_git_lf": "622860796e42719347106a187126762eab72c425a271ebd4c8079cc2cf2a5da9",
+      "locator": null,
+      "role": "REUSED_PUBLISHED_METADATA_NOT_RAW_PROOF"
+    }
+  ],
+  "used_originals": [
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\d5178a6ce24abfd99d7fdf0c199acc9cb3f7ebc0d7e3079d51c86624f77c636b.body",
+      "sha256": "d5178a6ce24abfd99d7fdf0c199acc9cb3f7ebc0d7e3079d51c86624f77c636b",
+      "bytes": 252806,
+      "url": "https://www.dcfund.com.cn/home/working/download/202506/271650487hxk.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631.body",
+      "sha256": "682fd161222d47f98248b3fe724ba02fc65c171973d686838f9de0b0f4015631",
+      "bytes": 850168,
+      "url": "https://st.gtfund.com/pis/www/CN_50010000_159612_FA010080_20250001_159612_20250930_090000_01.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173.body",
+      "sha256": "377f1af7c9582fff6b547f29ce7834187dd208cf0018886530dafda6ef5f3173",
+      "bytes": 516224,
+      "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/35d82d85e4004d3c96f4f1cf3a317b00.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41.body",
+      "sha256": "04b4904cfeba1333503fc3e41f631881c6cc47efc55bc1e4d42100174250cd41",
+      "bytes": 579604,
+      "url": "https://www.chinaamc.com/upload/resources/file/2026/01/22/cb2fbc3dc0f5470490120d783bd350f6.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\5355815b0eea5cbacddc5bcb801e6f312e7b7d2a4693841a0ad8732a583ae44c.body",
+      "sha256": "5355815b0eea5cbacddc5bcb801e6f312e7b7d2a4693841a0ad8732a583ae44c",
+      "bytes": 231217,
+      "url": "https://www.nffund.com/main/files/2024/06/25/071332515757.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7.body",
+      "sha256": "77f403da88f937405f351bc42919bea2bc1e38c4929ea74e35b69e1a4ad01da7",
+      "bytes": 118576,
+      "url": "https://www.dcfund.com.cn/home/working/download/autoupload/1767071868870.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4.body",
+      "sha256": "48ae67e92e4eb311b9fcf793372bb95ba632a45952612fcbfdc96ce663d6d0a4",
+      "bytes": 112712,
+      "url": "https://www.99fund.com/main/products/pofund/159660/fundinfo.shtml"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d.body",
+      "sha256": "29ac0a67734d062c09bceb67098ea4d69ae83e12dd03cd24cf6db635d67b180d",
+      "bytes": 77731,
+      "url": "https://www.gffunds.com.cn/funds/?fundcode=159941"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc.body",
+      "sha256": "b563138c1eaf20c1a584498cd36ba52ff875bf5c09df92ebb1e9da80e9370dcc",
+      "bytes": 480256,
+      "url": "https://www.efunds.com.cn/fund/159696_org.shtml"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\6254e2106ade8beb075e91a2f53cb7130030360d78d780bb5f318f1cc786b94f.body",
+      "sha256": "6254e2106ade8beb075e91a2f53cb7130030360d78d780bb5f318f1cc786b94f",
+      "bytes": 80924,
+      "url": "https://www.huaan.com.cn/funds/159632/index.shtml"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\6c5be7133a777b38db568046d06556bed99ea601a5be844fefcbc12f66244cfb.body",
+      "sha256": "6c5be7133a777b38db568046d06556bed99ea601a5be844fefcbc12f66244cfb",
+      "bytes": 12062,
+      "url": "https://www.bosera.com/column/infoDetail.do?classid=00020002000300040001&fundCode=513390&infoid=2969855"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d.body",
+      "sha256": "608c803d0e5bc9f1633d2341a3aebaf7c77d3a77b2cdc7e5b5b864b3fd7e8d3d",
+      "bytes": 2802083,
+      "url": "https://www.bosera.com/column/infoDetail.do?classid=0002000200020005&infoid=2975929"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4.docx",
+      "sha256": "cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4",
+      "bytes": 308654,
+      "url": "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf.docx",
+      "sha256": "f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf",
+      "bytes": 282928,
+      "url": "https://www.bosera.com/common/downloadFile.do?fileId=690DFC8BAF0AF1BB673D2021AE10E034"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc.body",
+      "sha256": "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+      "bytes": 1081736,
+      "url": "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\454e82fbb766d69b1d50da1bc227b2b6b8987a9ea11f93cda94b445b9d8ee224.pdf",
+      "sha256": "454e82fbb766d69b1d50da1bc227b2b6b8987a9ea11f93cda94b445b9d8ee224",
+      "bytes": 1115960,
+      "url": "https://www.dcfund.com.cn/home/working/download/autoupload/1759223235936.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde.pdf",
+      "sha256": "ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde",
+      "bytes": 816082,
+      "url": "https://www.chinaamc.com/upload/resources/file/2026/05/29/d45e72deedaa447fa26b2a60df89e4f7.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33.pdf",
+      "sha256": "a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33",
+      "bytes": 397856,
+      "url": "https://www.chinaamc.com/front/ui/contentcore/resource/download?ID=393107"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.pdf",
+      "sha256": "3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722",
+      "bytes": 1294130,
+      "url": "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\10a9392b5eb35c3de353bff9b1587ed1c0783ad5158ded35dced5cdcd99a5a26.body",
+      "sha256": "10a9392b5eb35c3de353bff9b1587ed1c0783ad5158ded35dced5cdcd99a5a26",
+      "bytes": 356136,
+      "url": "https://www.efunds.com.cn/fund/161130_org.shtml"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\08c7ef98439068d9cab23f014d45136404ba9c00ca7a4a034693fc2cce495c6a.body",
+      "sha256": "08c7ef98439068d9cab23f014d45136404ba9c00ca7a4a034693fc2cce495c6a",
+      "bytes": 28485,
+      "url": "https://www.gtfund.com/product/productlist/haiwai/513100/index.html"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b.body",
+      "sha256": "78edf25c3d67804939dca7b530341c4496875a91f5c596c445ea0d2f4e0a470b",
+      "bytes": 676348,
+      "url": "https://www.jsfund.cn/Services/cn/jsp/product/DetailList.jsp"
+    },
+    {
+      "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\d2544e4739868f725eaa1ddf1b850a05600870202bd141c88fe966b78f9fcb5f.body",
+      "sha256": "d2544e4739868f725eaa1ddf1b850a05600870202bd141c88fe966b78f9fcb5f",
+      "bytes": 194660,
+      "url": "https://www.cmfchina.com/web/fundDetail/159659/index.html"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+      "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+      "bytes": 1062379,
+      "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx"
+    }
+  ],
+  "author_verification": {
+    "status": "FRESH_OFFLINE_PASS_NOT_SOURCE_PASS",
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave7-relations-20261014\\author-verification-wave7.json",
+    "sha256": "c3b601b3b60c1f942df053f6de03873c1e8a638a56afee35711eaf99b39693be",
+    "bytes": 1425,
+    "qualified_source_literals_checked": 69,
+    "raw_original_hashes_verified": 24,
+    "git_metadata_blobs_verified": 5,
+    "fresh_independent_review": "REQUIRED_NOT_PERFORMED_BY_AUTHOR"
+  }
+}
