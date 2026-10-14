@@ -13,8 +13,10 @@ import re
 import secrets
 
 
-VERSION = 'S05-SENSITIVE-DIAGNOSTICS-v1-ASSESSMENT-ONLY'
+VERSION = 'S05-SENSITIVE-DIAGNOSTICS-v2-ASSESSMENT-ONLY'
 LIMIT = 2 * 1024 * 1024
+_MAX_SUBJECT = 2048
+_MAX_SCAN_WORK = 8_388_608
 _KEY_WORDS = (
     'account', 'acct', 'cookie', 'token', 'session', 'password', 'passwd',
     'secret', 'auth', 'credential', 'customer', 'client', 'user', 'login',
@@ -102,23 +104,38 @@ def _trigger(match, subject, associated, path, key):
     }
 
 
-def _first(value, path, key):
+class _ScanBudget(Exception):
+    pass
+
+
+def _match(pattern, subject, budget):
+    # The legacy email search can restart at every position. Bound quadratic
+    # work before each actually visited subject without changing its regex.
+    length = len(subject)
+    cost = max(1, length) ** 2
+    if length > _MAX_SUBJECT or cost > budget[0]:
+        raise _ScanBudget
+    budget[0] -= cost
+    return pattern.search(subject)
+
+
+def _first(value, path, key, budget):
     if type(value) is dict:
         for name, item in value.items():
             child = path + [('member', name)]
-            match = _KEY.search(name)
+            match = _match(_KEY, name, budget)
             if match:
                 return _trigger(match, name, item, child, key)
-            found = _first(item, child, key)
+            found = _first(item, child, key, budget)
             if found is not None:
                 return found
     elif type(value) is list:
         for item in value:
-            found = _first(item, path + [('array', '*')], key)
+            found = _first(item, path + [('array', '*')], key, budget)
             if found is not None:
                 return found
     elif type(value) is str:
-        match = _VALUE.search(value)
+        match = _match(_VALUE, value, budget)
         if match:
             return _trigger(match, value, value, path, key)
     return None
@@ -150,7 +167,11 @@ def diagnose_complete(body, mime, *, complete):
         result['reason'] = 'JSON_INVALID'
         return result
     key = secrets.token_bytes(32)
-    trigger = _first(value, [], key)
+    try:
+        trigger = _first(value, [], key, [_MAX_SCAN_WORK])
+    except _ScanBudget:
+        result['reason'] = 'SCAN_BUDGET_EXCEEDED'
+        return result
     result.update(sensitive=trigger is not None, first_trigger=trigger,
                   reason='SENSITIVE_CONTENT' if trigger else 'NO_LEGACY_TRIGGER_NOT_ADMITTED')
     return result

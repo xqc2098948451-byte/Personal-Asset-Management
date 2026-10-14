@@ -160,6 +160,30 @@ class DiagnosticsTests(unittest.TestCase):
             with self.assertRaisesRegex(TypeError, '^Exact bounded bytes, MIME and completion state are required$'):
                 probe.diagnose_complete(args[0], args[1], complete=args[2])
 
+    def test_long_subject_fails_closed_before_regex(self):
+        for value in ({'fixture': 'A' * 4096}, {'A' * 4096: None}):
+            result = inspect(value)
+            self.assertEqual(result['reason'], 'SCAN_BUDGET_EXCEEDED')
+            self.assertIsNone(result['sensitive'])
+            self.assertIsNone(result['first_trigger'])
+            self.assert_closed(result)
+
+    def test_aggregate_subject_work_fails_closed(self):
+        result = inspect({'fixture': ['A' * 1024] * 10})
+        self.assertEqual(result['reason'], 'SCAN_BUDGET_EXCEEDED')
+        self.assertIsNone(result['sensitive'])
+        self.assert_closed(result)
+
+    def test_early_trigger_is_not_hidden_by_unvisited_long_tail(self):
+        result = inspect({'user': None, 'fixture': 'A' * 65536})
+        self.assertEqual(result['first_trigger']['rule_id'], 'K13')
+        self.assertTrue(result['sensitive'])
+
+    def test_sensitive_near_subject_boundary_remains_rejected(self):
+        result = inspect({'fixture': 'A' * 1900 + ' Bearer SYNTHETIC'})
+        self.assertEqual(result['first_trigger']['rule_id'], 'V01')
+        self.assertTrue(result['sensitive'])
+
 
 if __name__ == '__main__':
     unittest.main()
