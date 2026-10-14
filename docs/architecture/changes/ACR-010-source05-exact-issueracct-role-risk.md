@@ -18,7 +18,7 @@ ACR-007要求完整response字段逐一封存和安全证明；ACR-009允许一�
 | response结构 | 精确既有 `S05-REAL-OBSERVED-STRICT-v1-NOT-ADMITTED` 候选对应的同一v1结构；只在独立schema review接受该v1后用于生产schema门禁 |
 | 原结构锚点 | `6b88f1ff3bbb6604c34fddec688e9db114ee7fe1:docs/work-units/SOURCE05-real-strict-schema-20261014-v1.json`；Git blob `0aae0311b7a7ff1320f32e9758de3e6425e8afb6`；LF bytes SHA256 `218d6dc8c15f628a97632ab01684b6bb55a2c8709e74a3fee767b978ef0ce09d` |
 | JSON path / scalar | 仅 `$.cashBondList[].issuerAcct`，non-null STRING，无别名或额外nesting |
-| 值 | ASCII letter+10 ASCII digits，全串匹配 `^[A-Za-z][0-9]{10}$`，不trim/解码/规范化再接受 |
+| 值 | JSON严格解析后的ASCII letter+10 ASCII digits，全串匹配 `^[A-Za-z][0-9]{10}$`；不trim/二次URL或base64解码/字符串规范化再接受 |
 | future expansion | 未知field/type/null/对象/数组/非空newIssue/其他schema版本一律REJECT |
 
 v1从NOT_ADMITTED候选到受审accepted结构只是独立准入状态转换，不能改objects/arrays/scalars/required/nullable/type/length/unknown政策或借此接受v2。旧候选文件不覆盖；新实施资源若只提取结构须逐项与锚点证明相同，并另固定hash。缺独立schema接受时，测试/评估正例只能证明精确字段角色门禁，不宣称生产可用。
