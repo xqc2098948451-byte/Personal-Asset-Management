@@ -1,0 +1,326 @@
+{
+  "kind": "BOUNDED_ROLE_ACTION_TERMS_ASSESSMENT_NOT_PERMISSION",
+  "author_not_independent_reviewer": true,
+  "source_permission_obtained": false,
+  "proposed_scope": "Private local one-user factual manifest; no logo use/sale/rental/public redistribution/account access; bounded anonymous official checks; no scheduler started",
+  "retention": "UDR004 retention policy remains a storage limit, not provider license. Normalized730d/conditional raw180d/superseded365d policies unchanged.",
+  "facts": [
+    {
+      "host": "www.csrc.gov.cn",
+      "evidence": {
+        "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-014\\.venv\\source02-public-dns-evidence\\5327dd1ab6123165b1185fa2c0d19bf84baae3fc26d936da3373596f03d36c92.body",
+        "sha256": "5327dd1ab6123165b1185fa2c0d19bf84baae3fc26d936da3373596f03d36c92",
+        "bytes": 13514,
+        "locator": "HTML physical line 205",
+        "role": "REUSED_OFFICIAL_TERMS_RAW_REREAD",
+        "url": "https://www.csrc.gov.cn/csrc/c100227/c1362477/content.shtml"
+      },
+      "clause": "二、本网站所有信息的版权属中国证监会所有。未经中国证监会许可，不得更改、销售或租赁本网站信息。",
+      "source_current_terms_refreshed": false
+    },
+    {
+      "host": "www.fullgoal.com.cn",
+      "evidence": {
+        "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\terms-and-directory\\72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433.body",
+        "sha256": "72ceb696b737a8c665c22f4d5368c18ae1e167812108480a579f62deef4ab433",
+        "bytes": 77196,
+        "locator": "HTML physical line 131",
+        "role": "REUSED_OFFICIAL_TERMS_RAW_REREAD",
+        "url": "https://www.fullgoal.com.cn/article/10219731/index.html"
+      },
+      "clause": "本网站所载资料受版权保护，未经富国基金管理有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。对于侵犯富国基金管理有限公司合法利益之行为，富国基金管理有限公司保留追究相关方责任的权利。",
+      "source_current_terms_refreshed": false
+    },
+    {
+      "host": "www.cifm.com",
+      "evidence": {
+        "path": "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\pages\\88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+        "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+        "bytes": 150917,
+        "locator": "HTML physical line 3609",
+        "role": "REUSED_OFFICIAL_TERMS_RAW_REREAD",
+        "url": "https://www.cifm.com/service/ETguide/rules/201207/t20120703_27628.html"
+      },
+      "clause": "本网站所载商标、徽号和服务标志及其他任何数据的所有版权、专利权、知识产权及其它产权均属本公司或其关联公司所有。本网站所载资料受版权保护。未经本公司事前以书面同意，不可将此等材料的任何部分修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+      "source_current_terms_refreshed": false
+    },
+    {
+      "host": "m.chinaamc.com",
+      "evidence": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-mapping-wave6-20261014\\64033778a5d90abed14765aebdae5999cf14574b68453a52740eb048ef5d9ca2.body",
+        "sha256": "64033778a5d90abed14765aebdae5999cf14574b68453a52740eb048ef5d9ca2",
+        "bytes": 4866,
+        "locator": "HTML physical lines 61,62",
+        "role": "NEW_OFFICIAL_TERMS_RAW",
+        "url": "https://m.chinaamc.com/protocol/hxjjstatement.html",
+        "fetched_at": "2026-10-14T12:00:43.823027+00:00"
+      },
+      "clause": "2. 版权、商标：本公司对本网站/客户端/小程序/企业微信中所示的任何商标、公司标志及服务标志拥有合法权益。未经本公司的书面同意，任何人不得擅自使用。本网站/客户端/小程序/企业微信所刊登的资料受版权保护。未经本公司书面同意，该资料任何部分均不得修改、复制、储存于检索系统、传送、抄袭、分发，或用于任何商业或公开用途。 3. 声明：本公司在编制本网站/客户端所载信息和资料时已力求审慎。但本公司只能按目前现状提供有关信息，并不作任何明示或暗示的保证。尤其是不作不侵犯版权、资料保密、准确性、合适性或不含计算机病毒等保证。",
+      "source_current_terms_refreshed": true
+    },
+    {
+      "host": "www.99fund.com",
+      "evidence": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-mapping-wave6-20261014\\353600cf03fece6064be5aa2facee3b7cacadc853aa188b29a248d78fef48cad.body",
+        "sha256": "353600cf03fece6064be5aa2facee3b7cacadc853aa188b29a248d78fef48cad",
+        "bytes": 25175,
+        "locator": "HTML physical lines 373",
+        "role": "NEW_OFFICIAL_TERMS_RAW",
+        "url": "https://www.99fund.com/main/service/education/fxts/index.shtml",
+        "fetched_at": "2026-10-14T12:00:44.065646+00:00"
+      },
+      "clause": "本网站所载资料受版权保护，未经汇添富基金管理股份有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+      "source_current_terms_refreshed": true
+    },
+    {
+      "host": "www.wjasset.com",
+      "evidence": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-mapping-wave6-20261014\\4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77.body",
+        "sha256": "4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77",
+        "bytes": 8144,
+        "locator": "HTML physical lines 40",
+        "role": "NEW_OFFICIAL_TERMS_RAW",
+        "url": "https://www.wjasset.com/say/index.html",
+        "fetched_at": "2026-10-14T12:00:44.286626+00:00"
+      },
+      "clause": "本网站所载资料受版权保护，未经万家基金管理有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+      "source_current_terms_refreshed": true
+    }
+  ],
+  "roles": [
+    {
+      "provider": "中国证监会",
+      "host": "www.csrc.gov.cn",
+      "production_roles": "DATED_SNAPSHOT_DISCOVERY_AND_PROVENANCE",
+      "exact_terms_evidence": "SOURCE02-wave6-mapping-terms-20261014.json#/facts/0",
+      "discovery": "NO_EXPLICIT_OBSERVATION_BAN_IN_CAPTURED_CLAUSE; no affirmative automation grant",
+      "normalized_manifest_facts": "NO_SALE_RENTAL_OR_SOURCE_MODIFICATION_PROPOSED; private factual projection not explicit license",
+      "retained_raw": "NOT_AFFIRMATIVELY_LICENSED; original hash immutable; applicability to private evidence uncertain",
+      "periodic_refresh": "EXACT_PUBLICATION_ATTACHMENT_ONLY_PER_NEW_REVISION; endpoint/frequency contract not closed",
+      "need": "REQUIRED_MANIFEST_VERSION_ROLE",
+      "state": "BOUNDED_TERMS_REVIEW_WITH_UNCERTAINTY; NOT_ADMITTED"
+    },
+    {
+      "provider": "万家基金管理有限公司",
+      "host": "www.wjasset.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "SOURCE02-wave6-mapping-terms-20261014.json#/facts/5",
+      "discovery": "PUBLIC_FACT_OBSERVATION_NOT_EXPLICITLY_BANNED_BY_CAPTURED_TEXT; no explicit permission",
+      "normalized_manifest_facts": "PRIVATE_FACT_PROJECTION_APPLICABILITY_UNRESOLVED; no raw-text redistribution",
+      "retained_raw": "PRIOR_WRITTEN_CONSENT_LISTS_COPY/REPRODUCTION/SEARCH_STORAGE; PRIVATE_SCOPE_INTERPRETATION_OR_CONSENT_REQUIRED",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "华夏基金管理有限公司",
+      "host": "www.chinaamc.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "SOURCE02-wave6-mapping-terms-20261014.json#/facts/3",
+      "discovery": "PUBLIC_FACT_OBSERVATION_NOT_EXPLICITLY_BANNED_BY_CAPTURED_TEXT; no explicit permission",
+      "normalized_manifest_facts": "PRIVATE_FACT_PROJECTION_APPLICABILITY_UNRESOLVED; no raw-text redistribution",
+      "retained_raw": "PRIOR_WRITTEN_CONSENT_LISTS_COPY/REPRODUCTION/SEARCH_STORAGE; PRIVATE_SCOPE_INTERPRETATION_OR_CONSENT_REQUIRED",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "华安基金管理有限公司",
+      "host": "www.huaan.com.cn",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "华泰柏瑞基金管理有限公司",
+      "host": "www.huatai-pb.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "南方基金管理股份有限公司",
+      "host": "www.nffund.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "博时基金管理有限公司",
+      "host": "www.bosera.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "嘉实基金管理有限公司",
+      "host": "www.jsfund.cn",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "国泰基金管理有限公司",
+      "host": "www.gtfund.com / st.gtfund.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "大成基金管理有限公司",
+      "host": "www.dcfund.com.cn",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "天弘基金管理有限公司",
+      "host": "www.thfund.com.cn",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "宝盈基金管理有限公司",
+      "host": "www.byfunds.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "富国基金管理有限公司",
+      "host": "www.fullgoal.com.cn",
+      "production_roles": "ONE_TIME_ETF_CLASSIFICATION_OR_DISCOVERY_ONLY; no current-subscription-refresh role selected",
+      "exact_terms_evidence": "SOURCE02-wave6-mapping-terms-20261014.json#/facts/1",
+      "discovery": "PUBLIC_FACT_OBSERVATION_NOT_EXPLICITLY_BANNED_BY_CAPTURED_TEXT; no explicit permission",
+      "normalized_manifest_facts": "PRIVATE_FACT_PROJECTION_APPLICABILITY_UNRESOLVED; no raw-text redistribution",
+      "retained_raw": "PRIOR_WRITTEN_CONSENT_LISTS_COPY/REPRODUCTION/SEARCH_STORAGE; PRIVATE_SCOPE_INTERPRETATION_OR_CONSENT_REQUIRED",
+      "periodic_refresh": "NOT_REQUIRED_FOR_CURRENT_ETF_ONLY_GROUP; reverse-discovery evidence does not create a recurring role",
+      "need": "NOT_SELECTED_AS_REQUIRED_RECURRING_SOURCE",
+      "state": "NO_REQUIRED_PERIODIC_REFRESH_ROLE; STATIC_RAW_RETENTION_REQUIRES_REVIEW_IF_RETAINED"
+    },
+    {
+      "provider": "广发基金管理有限公司",
+      "host": "www.gffunds.com.cn",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "建信基金管理有限责任公司",
+      "host": "www.ccbfund.cn",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "招商基金管理有限公司",
+      "host": "www.cmfchina.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "摩根基金管理（中国）有限公司",
+      "host": "www.cifm.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "SOURCE02-wave6-mapping-terms-20261014.json#/facts/2",
+      "discovery": "PUBLIC_FACT_OBSERVATION_NOT_EXPLICITLY_BANNED_BY_CAPTURED_TEXT; no explicit permission",
+      "normalized_manifest_facts": "PRIVATE_FACT_PROJECTION_APPLICABILITY_UNRESOLVED; no raw-text redistribution",
+      "retained_raw": "PRIOR_WRITTEN_CONSENT_LISTS_COPY/REPRODUCTION/SEARCH_STORAGE; PRIVATE_SCOPE_INTERPRETATION_OR_CONSENT_REQUIRED",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "易方达基金管理有限公司",
+      "host": "www.efunds.com.cn / cdn.efunds.com.cn",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "BOUNDED_OFFICIAL_DOMAIN_TERMS_SEARCH_NO_APPLICABLE_WEBSITE_CLAUSE_ESTABLISHED",
+      "discovery": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "normalized_manifest_facts": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "retained_raw": "NO_APPLICABLE_TERMS_PROOF; no grant inferred",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "汇添富基金管理股份有限公司",
+      "host": "www.99fund.com",
+      "production_roles": "IDENTITY_SHARE_CURRENCY_BENCHMARK_AND_CURRENT_MANAGER_DIRECT_RESTRICTIONS",
+      "exact_terms_evidence": "SOURCE02-wave6-mapping-terms-20261014.json#/facts/4",
+      "discovery": "PUBLIC_FACT_OBSERVATION_NOT_EXPLICITLY_BANNED_BY_CAPTURED_TEXT; no explicit permission",
+      "normalized_manifest_facts": "PRIVATE_FACT_PROJECTION_APPLICABILITY_UNRESOLVED; no raw-text redistribution",
+      "retained_raw": "PRIOR_WRITTEN_CONSENT_LISTS_COPY/REPRODUCTION/SEARCH_STORAGE; PRIVATE_SCOPE_INTERPRETATION_OR_CONSENT_REQUIRED",
+      "periodic_refresh": "REQUIRED_BOUNDED_ANONYMOUS_PRODUCT/NOTICE_CHECK; no automation/frequency grant; copied response applicability unresolved",
+      "need": "REQUIRED_CURRENT_CLASSIFICATION_ROLE",
+      "state": "NOT_ADMITTED_NOT_IMPLEMENTED"
+    }
+  ],
+  "fullgoal_note": "Only in-snapshot Fullgoal target is513870 DIRECT_ETF/INELIGIBLE. No Fullgoal current subscription periodic role is needed for the selected known pool; future newly proven feeder would need a new role assessment. Its original consent clause is preserved, not transferred to a prohibition on all private factual observation.",
+  "clause_interpretation": "Listed reproduction/copy/search-system storage acts materially touch retained raw. Whether commercial/public-purpose qualifier narrows all listed acts is unresolved. Do not falsely assert written consent or a categorical ban on observing isolated public facts. Stop promotion of affected intended raw/refresh use until source consent or exact governance/legal disposition.",
+  "exact_endpoint_frequency_contract": "NOT_CLOSED; no adapter/scheduler or request-rate policy newly admitted",
+  "business_terms_only_blocker": false,
+  "minimum_necessary_decision": "Do not claim terms are sole blocker. First close finite relationship/sibling mapping, current classifications and official target-relation qualification. For affected required providers decide a precise authorized source/retention design or obtain written consent/applicability determination. A user acceptance cannot override an explicit provider prohibition and does not become a license.",
+  "recurring": "NOT_ADMITTED_NOT_IMPLEMENTED"
+}
