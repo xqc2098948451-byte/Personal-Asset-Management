@@ -303,4 +303,3 @@ def test_debug_logging_configuration_blocks_before_any_dns(harness, monkeypatch)
     logger.manager._clear_cache()
     result = assess(mod)
     assert result.metadata["status"] == "LOGGING_BLOCK" and not wire.resolves
-

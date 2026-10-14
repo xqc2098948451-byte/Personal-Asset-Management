@@ -107,4 +107,3 @@ def test_linked_raw_is_not_captured_or_destroyed(private_dir):
 def test_private_reinitialization_preserves_verified_owner_acl(private_dir):
     q.initialize_private(private_dir)
     q.verify_private(private_dir)
-
