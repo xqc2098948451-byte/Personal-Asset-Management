@@ -111,7 +111,10 @@ def test_private_reinitialization_preserves_verified_owner_acl(private_dir):
 
 @pytest.mark.parametrize('key', [
     'a1234567-1234-1234-1234-123456789abc',
-    'Zq8N5wR2Lp7Bc4Mx9Hv6St3Yk1Fd0GaU'], ids=['uuid-key','entropy-key'])
+    'Zq8N5wR2Lp7Bc4Mx9Hv6St3Yk1Fd0GaU',
+    'row_a1234567-1234-1234-1234-123456789abc',
+    'row_'+'a1b2c3d4'*4, 'row_'+'a'*32, 'account_1234567890123456'],
+    ids=['uuid-key','entropy-key','prefix-uuid','prefix-hex','low-entropy-hex','numeric-id'])
 def test_dynamic_identifier_keys_never_leave_private_analysis(key):
     report = q.inventory({'cashBondList': [{key: None}], 'newIssueBondList': []})
     assert key not in json.dumps(report)
