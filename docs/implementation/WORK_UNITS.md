@@ -1,5 +1,7 @@
 # Work Units
 
+V8 current-authority alignment：[IPCR-007](changes/IPCR-007-source05-exact-issueracct-role-risk.md) / Architecture V11 / ACR-010 / UDR-009；Product/Frontend V3、SOURCE02及其他43WU/DAG不变。下文旧authority/status是历史；仅精确issuerAcct残余角色风险前置对齐，不开始017，schema/BodyStore/transport/SOURCE分别待准入。
+
 Plan: `IMPLEMENTATION_PLAN_V2`
 
 Status: `FROZEN / READY FOR PUBLICATION`
@@ -520,6 +522,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Source-role alignment (IPCR-003) | ChinaBond 专业市场披露为农业银行公开双边报价主候选，ABC 官网在安全可访问时作 fallback/cross-check；角色生效不等于 SOURCE-05/production adapter/POST 已批准。SOURCE-06/WU-018 独立字段组合合同/conventions，不要求 ChinaBond 一站提供。 |
 | Transport/evidence alignment (IPCR-004) | [ACR-007](../architecture/changes/ACR-007-source05-minimum-production-transport.md)仅新增固定农行0002七字段单日报价POST与闭合schema原件的有条件准入；旧手工投影不是raw，六券非永久名单。完整schema/无敏感/transport需独立准入；SOURCE-05精确PASS+fresh零实质审查后才实施017。 |
 | Quarantine evidence alignment (IPCR-006) | ACR-009 / UDR-008仅SOURCE-05前置评估：一次固定端点/0002/七字段/单日机会，具体工具独立安全review后完整JSON暂存仓库外private quarantine；full离线结构/敏感分析→fresh schema/security/fixtures review，禁止自动BodyStore。actual prohibited secrets停/销毁，K02不全局改，unknown future schema fail closed。不是017实现或SOURCE PASS。 |
+| Exact residual-role alignment (IPCR-007) | UDR-009只接受ACR-010精确endpoint/POST/0002/七字段/同一v1结构/$.cashBondList[].issuerAcct/non-null STRING/ASCII letter+10 digits的残余角色风险，正式角色UNKNOWN。治理及Plan发布后纯验证器/合成fixtures→fresh独立security→单独schema接受；其他K02及全部敏感值继续阻断，未知变化fail closed；issuerAcct不返回/归一化/业务使用。BodyStore/transport/业务语义/SOURCE05独立，不启动017。 |
 | Frozen Requirement IDs | SYS-007、BOND-002、BOND-003、BOND-005、BOND-006、BOND-008、RISK-003、OPS-001、OPS-002、OPS-004；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-03](../architecture/05-market-data-architecture.md#md-03)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[RC-03](../architecture/06-risk-calculation-engine.md#rc-03)；[RC-04](../architecture/06-risk-calculation-engine.md#rc-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |

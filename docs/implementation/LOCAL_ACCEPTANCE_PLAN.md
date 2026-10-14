@@ -1,5 +1,7 @@
 # Compatibility、Source Checkpoints & Local Acceptance
 
+V8 current-authority alignment：[IPCR-007](changes/IPCR-007-source05-exact-issueracct-role-risk.md) / Architecture V11 / ACR-010 / UDR-009；SOURCE05新增精确字段残余风险路径，非正式角色证明。纯validator正例仅证明字段角色门禁；生产同一v1 schema须单独受审接受，BodyStore/transport/SOURCE另审；global K02及未知/敏感值fail closed，issuerAcct排除业务。Product/Frontend V3与SOURCE02、旧source合同继承；TIME_ONLY_UNZONED保留，未补日期/时区。下文旧记录按历史保留。
+
 Plan: `IMPLEMENTATION_PLAN_V2`
 
 Status: `FROZEN / READY FOR PUBLICATION`
