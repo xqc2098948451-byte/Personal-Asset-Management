@@ -225,4 +225,3 @@ def test_resource_tamper_and_missing_resource_fail_closed(monkeypatch, tmp_path)
 
 def test_body_type_must_be_exact_bytes():
     assert not check(body=bytearray(b"{}")).accepted
-
