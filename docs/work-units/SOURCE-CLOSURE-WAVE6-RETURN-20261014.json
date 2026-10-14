@@ -1,0 +1,589 @@
+{
+  "kind": "SOURCE_CLOSURE_WAVE6_RETURN_NOT_SOURCE_PASS",
+  "authored_at_utc": "2026-10-14T12:34:02.631411+00:00",
+  "starting_main": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+  "authoring_head": "a81a32cfc1a8609dab5c8b3f30b71cc094f3c551",
+  "governance": "MANUAL_GIT_GOVERNANCE",
+  "A_MAIN": {
+    "final_main_locator": "D:/Asset Manage/continuation-evidence/source-closure-wave6-final-seal-20261014.json",
+    "self_referential_final_sha_not_invented": true,
+    "final_clean_remote_frozen_verification": "POST_INTEGRATION_SEAL_REQUIRED",
+    "baselines": {
+      "product": "PRODUCT_BASELINE_V3",
+      "frontend": "FRONTEND_BASELINE_V3",
+      "architecture": "ARCHITECTURE_BASELINE_V10",
+      "plan": "IMPLEMENTATION_PLAN_V7"
+    },
+    "frozen_document_count": 53,
+    "start_verification": {
+      "path": "D:/Asset Manage/continuation-evidence/source-closure-wave6-start-verification-20261014.json",
+      "sha256": "7e5085b982b0cd103a1cb8548a3f02a6ae0f15393155c64321566b6ae4b48703",
+      "bytes": 8797,
+      "hash_domain": "ORIGINAL_FILE_BYTES"
+    }
+  },
+  "B_SOURCE02": {
+    "snapshot": "CSRC_PUBLIC_FUND_PRODUCT_INDEX_20260630",
+    "snapshot_version": "2026-06-30",
+    "official_issue_date": "2026-07-19",
+    "page_PubDate": "2026-08-22 19:47:19",
+    "target_universe_now_known": false,
+    "exact_target_fund_count": null,
+    "exact_required_share_count": null,
+    "assessed_exact_row_count": 82,
+    "classification_counts": {
+      "CURRENTLY_AVAILABLE/OFFICIAL_CURRENT_POSITIVE": 22,
+      "CURRENTLY_AVAILABLE/NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+      "TEMPORARY_CURRENT_EXCLUSION": 22,
+      "INELIGIBLE": 18,
+      "UNRESOLVED": 20
+    },
+    "classification_count_scope": "INHERITED_82_ASSESSED_EXACT_ROWS_NOT_COMPLETE_UNIVERSE_NOT_82_FRESH_CURRENT_CHECKS",
+    "new_classification_changes": 0,
+    "known_counts": {
+      "snapshot_records": 14170,
+      "broad_name_scan": 885,
+      "targeted_offshore_and_variant_queue": 306,
+      "reviewable_candidate_queue": 307,
+      "explicit_target_name_candidates": 40,
+      "new_hidden_mixed_benchmark_candidates": 1,
+      "main_mapping_rows": 40,
+      "covered_main_name_candidates": 35,
+      "independent_missing_vectors": 5,
+      "assessed_exact_shares": 82,
+      "inherited_classification_counts": {
+        "CURRENTLY_AVAILABLE/OFFICIAL_CURRENT_POSITIVE": 22,
+        "CURRENTLY_AVAILABLE/NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+        "TEMPORARY_CURRENT_EXCLUSION": 22,
+        "INELIGIBLE": 18,
+        "UNRESOLVED": 20
+      },
+      "associated_manager_brands": 18,
+      "reviewed_or_raw_manager_identities": 18,
+      "exact_manager_populated_main_rows": 25,
+      "reverse_feeder_candidate_edges": 13,
+      "explicit_reviewed_target_code_edges": 2,
+      "all_snapshot_target_fund_count": null,
+      "all_snapshot_required_share_count": null
+    },
+    "remaining_unresolved_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "016452",
+      "016453",
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "017028",
+      "017642",
+      "019175",
+      "021000",
+      "021838",
+      "160213",
+      "161125",
+      "161130"
+    ],
+    "missing_vectors": [
+      {
+        "code": "007721",
+        "state": "MISSING_EXACT_VECTOR",
+        "manager_identity": "天弘基金管理有限公司",
+        "manager_identity_state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+        "dated_share_class_label": null,
+        "current_check_completed": false,
+        "remaining": [
+          "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
+          "Exact currency; no CNY inference from name or sibling",
+          "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+          "Exact legal target ETF when applicable; no target inferred from name/code",
+          "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+          "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+        ],
+        "no_new_exact_row_admitted": true
+      },
+      {
+        "code": "018043",
+        "state": "MISSING_EXACT_VECTOR",
+        "manager_identity": "天弘基金管理有限公司",
+        "manager_identity_state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+        "dated_share_class_label": null,
+        "current_check_completed": false,
+        "remaining": [
+          "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
+          "Exact currency; no CNY inference from name or sibling",
+          "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+          "Exact legal target ETF when applicable; no target inferred from name/code",
+          "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+          "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+        ],
+        "no_new_exact_row_admitted": true
+      },
+      {
+        "code": "513110",
+        "state": "MISSING_EXACT_VECTOR",
+        "manager_identity": "华泰柏瑞基金管理有限公司",
+        "manager_identity_state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+        "dated_share_class_label": null,
+        "current_check_completed": false,
+        "remaining": [
+          "Manager-issued exact fund/share legal identity, legal trading mode and required actual share vector; Huatai PineBridge manager name is already established and not re-opened.",
+          "Exact currency from a qualifying manager/regulator original; no inference solely from the dated snapshot name or a related share.",
+          "Exact S&P500/Nasdaq100 benchmark or legal target relation; no target inferred solely from visible name/code.",
+          "Resolve the actual ETF/share/feeder vector and only actual required siblings. A target ETF legal relationship is required only when the resolved product is a feeder; no sibling is invented.",
+          "Prior mainland-individual manager-own-direct eligibility is required only for any actual required OTC share/feeder discovered in that vector. Do not require the exchange-only ETF513110 itself to prove OTC manager-direct eligibility.",
+          "After identity/trading-mode resolution, classify the actual ETF and any actual required OTC vector separately. Any absence-based current restriction check is conditional on an applicable OTC share with the other prerequisites closed; inaccessible manager sources do not establish absence."
+        ],
+        "no_new_exact_row_admitted": true
+      },
+      {
+        "code": "019524",
+        "state": "MISSING_EXACT_VECTOR",
+        "manager_identity": "华泰柏瑞基金管理有限公司",
+        "manager_identity_state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+        "dated_share_class_label": "A",
+        "current_check_completed": false,
+        "remaining": [
+          "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
+          "Exact currency; no CNY inference from name or sibling",
+          "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+          "Exact legal target ETF when applicable; no target inferred from name/code",
+          "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+          "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+        ],
+        "no_new_exact_row_admitted": true
+      },
+      {
+        "code": "019736",
+        "state": "MISSING_EXACT_VECTOR",
+        "manager_identity": "宝盈基金管理有限公司",
+        "manager_identity_state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+        "dated_share_class_label": null,
+        "current_check_completed": false,
+        "remaining": [
+          "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
+          "Exact currency; no CNY inference from name or sibling",
+          "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+          "Exact legal target ETF when applicable; no target inferred from name/code",
+          "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+          "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+        ],
+        "no_new_exact_row_admitted": true
+      }
+    ],
+    "new_facts": [
+      "Five exact JS shares now have retained official full suspension evidence effective2026-02-03; other eligibility prerequisites remain missing.",
+      "GT160213 historical individual own-direct initial subscription evidence extracted; current continuity/otherwise-eligibility/current checking remain incomplete.",
+      "Morgan017642 historical cash-share opening and fund-level own-direct channels documented; exact individual CASH channel remains incomplete.",
+      "New fixed-snapshot candidate queue and reverse feeder mapping remain partial; target universe/count UNKNOWN."
+    ],
+    "mixed_benchmark_candidate": {
+      "code": "007896",
+      "state": "UNQUALIFIED_TARGET_RELATION_MIXED_BENCHMARK",
+      "added_to82": false,
+      "required_shares_invented": false,
+      "automatic_pool_expansion": false,
+      "baseline_change_asserted_required": false
+    },
+    "recurring_use": "NOT_ADMITTED_NOT_IMPLEMENTED",
+    "terms_only_remaining_blocker": false,
+    "source_use_permission_claimed": false,
+    "status": "NOT_PASS",
+    "accepted_manifest_replaced": false,
+    "exact_work_sha": "2967f67b5a1e029218415ee1800583d272c64ed4",
+    "mapping_work_sha": "4c11053fd7c328ce4d944600bc298c1bbc2d7027",
+    "independent_review": {
+      "path": "D:/Asset Manage/continuation-evidence/independent-source02-wave6-review-20261014.json",
+      "sha256": "f84a0d77c909bd52911842d8a148aae9ce933582e2f470c9365979eba1696ecb",
+      "bytes": 238012,
+      "hash_domain": "ORIGINAL_FILE_BYTES",
+      "verdict": "PASS",
+      "material_findings": 0,
+      "scope": "EVIDENCE_ACCURACY_ONLY_NOT_SOURCE_PASS"
+    }
+  },
+  "C_WU014": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "targeted_tests": "NOT_RUN_NO_IMPLEMENTATION",
+    "independent_code_review": "NOT_RUN_NO_IMPLEMENTATION",
+    "fresh_full_backend_regression": "NOT_RUN_NO_RUNTIME_CHANGE",
+    "integration_sha": null,
+    "blocking_predecessor": "SOURCE02_EXACT_PASS_MISSING",
+    "versioned_manifest_contract": "Snapshot/version/cutoff/exact identity/share/class/currency/benchmark-target/manager/eligibility/current availability/evidence_basis/restriction/source-date/coverage/revision-provenance required; incomplete refresh cannot replace accepted complete manifest; old accepted history immutable."
+  },
+  "D_WU016": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "targeted_tests": "NOT_RUN_NO_IMPLEMENTATION",
+    "independent_code_review": "NOT_RUN_NO_IMPLEMENTATION",
+    "fresh_full_backend_regression": "NOT_RUN_NO_RUNTIME_CHANGE",
+    "integration_sha": null,
+    "blocking_predecessor": "WU014_NOT_INTEGRATED",
+    "execution_only_constraints_contract": "MUST_NOT_CHANGE_STRATEGIC_ALLOCATION_RANGE_DCA_TARGET_OR_StrategyVersion",
+    "implementation_proof": "NOT_APPLICABLE_NO_IMPLEMENTATION; backend tree unchanged, no strategy modification",
+    "unknown_policy": "UNKNOWN_STAYS_UNKNOWN",
+    "trading_account_substitution_features_added": false
+  },
+  "E_SOURCE05_SECURITY": {
+    "official_role_evidence_found": false,
+    "evidence_locator": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-official-wave6-20261014\\official-static-inspection.json",
+      "sha256": "1ba471ad36dcf6fd874328fe05e030d9fc1556636486afc06958ab493b72bfd2",
+      "bytes": 31466,
+      "hash_domain": "ORIGINAL_FILE_BYTES"
+    },
+    "bounded_official_static_GETs": 13,
+    "quote_POSTs": 0,
+    "detail_POSTs": 0,
+    "new_unknown_schema_raw_captures": 0,
+    "K02": "BLOCK_UNCHANGED",
+    "formal_encoding_account_authentication": "UNKNOWN",
+    "governance_user_decision_required_for_option_B": true,
+    "governance_options": [
+      {
+        "option": "A",
+        "decision": "KEEP_CURRENT_BLOCK",
+        "preferred_default_until_user_decision": true,
+        "required_change": "NONE",
+        "K02": "BLOCK",
+        "SOURCE05": "NOT_PASS"
+      },
+      {
+        "option": "B",
+        "decision": "EXACT_ENDPOINT_SCHEMA_FIELD_SCOPED_RISK_ACCEPTANCE_PROPOSAL_ONLY",
+        "scope": {
+          "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+          "method": "POST",
+          "traderCode": "0002",
+          "request_fields": [
+            "quotationDate",
+            "traderCode",
+            "bondFeature",
+            "bondNameAbbr",
+            "remTerm",
+            "sortInfoForFirstTab",
+            "sortInfoForSecondTab"
+          ],
+          "schema_candidate": "S05-REAL-OBSERVED-STRICT-v1-NOT-ADMITTED",
+          "schema_ref": {
+            "repository_path": "docs/work-units/SOURCE05-real-strict-schema-20261014-v1.json",
+            "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+            "blob_sha": "0aae0311b7a7ff1320f32e9758de3e6425e8afb6",
+            "sha256": "218d6dc8c15f628a97632ab01684b6bb55a2c8709e74a3fee767b978ef0ce09d",
+            "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+          },
+          "field": "$.cashBondList[].issuerAcct",
+          "expected_shape_proposal_only": "^[A-Za-z][0-9]{10}$",
+          "other_paths_or_aliases": false,
+          "nonempty_newIssueBondList": "REJECT",
+          "unknown_fields_types_null_nesting": "REJECT",
+          "business_output_exclusion": [
+            "issuerAcct"
+          ],
+          "business_data_from_issuerAcct": false
+        },
+        "implemented": false,
+        "selected": false,
+        "basis": [
+          "Complete existing private raw/context review with no actual prohibited material detected.",
+          "Within this one body, 218 references map one-to-one to 31 public issuer groups; no cross-cycle stability claim.",
+          "No authentication use of issuerAcct observed in retained exact quote renderer or fetched public static assets."
+        ],
+        "residual_uncertainty": [
+          "Formal code dictionary/account role/authentication semantics remain UNKNOWN.",
+          "A public response and naming/context alone are not definitive benign-role proof."
+        ],
+        "constraints": [
+          "No generic account/Acct whitelist and no global K02 disable.",
+          "All other K02 paths and all sensitive-value/credential rules remain rejecting, including content at this exact field.",
+          "Exclude issuerAcct from normalized business output, calculations, identity matching and user display.",
+          "Future changed field/type/shape/schema/endpoint/institution fails closed.",
+          "Option B does not admit schema, BodyStore, SOURCE05, WU017 or scheduler by itself."
+        ],
+        "required_authority": [
+          "Explicit user selection and exact scoped risk acceptance.",
+          "New docs-only Architecture/security and Implementation Plan alignment under GOV-03 (ACR/UDR/IPCR as applicable), fresh exact-SHA independent review, publication and ordinary integration.",
+          "Only after published authority, separate exact implementation/fixtures/security review; separate retention review remains."
+        ],
+        "no_frozen_contract_change_in_this_commit": true
+      }
+    ],
+    "strict_schema": "S05-REAL-OBSERVED-STRICT-v1-NOT-ADMITTED",
+    "strict_schema_production_admission": false,
+    "BodyStore": "NOT_ADMITTED",
+    "BodyStore_new_writes": 0,
+    "transport_contract_production_admission": "REQUIRED_BLOCKING_NOT_ACCEPTED; quarantined assessment/static helper boundary is not accepted production client",
+    "other_required_security": [
+      {
+        "id": "S05-SEC-ROLE",
+        "classification": "REQUIRED_BLOCKING",
+        "requirement": "Authoritative exact role proof or explicit governed scoped risk disposition; current formal semantics UNKNOWN."
+      },
+      {
+        "id": "S05-SEC-SCHEMA",
+        "classification": "REQUIRED_BLOCKING",
+        "requirement": "Strict candidate production admission and fresh independent security review after exact K02 disposition."
+      },
+      {
+        "id": "S05-SEC-RETENTION",
+        "classification": "REQUIRED_BLOCKING",
+        "requirement": "Separate exact evidence-retention/BodyStore contract and validator review; no automatic transfer."
+      }
+    ],
+    "private_quarantine_hash_acl": "Streamed byte integrity/ACL check only; no scalar parsing/export; see start/final verification seals",
+    "independent_review": {
+      "path": "D:/Asset Manage/continuation-evidence/independent-source05-wave6-review-20261014.json",
+      "sha256": "c1b736dade04544e917b66ea66afaccfc0597f741b6cca37e6e72324088461e8",
+      "bytes": 156176,
+      "hash_domain": "ORIGINAL_FILE_BYTES",
+      "verdict": "PASS",
+      "material_findings": 0,
+      "scope": "EVIDENCE_ACCURACY_ONLY_NOT_SOURCE_PASS"
+    }
+  },
+  "F_SOURCE05_BUSINESS": {
+    "criteria": [
+      {
+        "id": "S05-R03",
+        "criterion": "price denominator / per100",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "closed": false,
+        "locator_keys": [
+          "cash_headers",
+          "cash_renderer"
+        ],
+        "what_is_missing": "Quote full-price label and unchanged rendering do not define face-value denominator; no endpoint-specific per100 definition."
+      },
+      {
+        "id": "S05-R04",
+        "criterion": "quote currency",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "closed": false,
+        "locator_keys": [
+          "cash_headers",
+          "cash_renderer"
+        ],
+        "what_is_missing": "No exact endpoint currency declaration; denomination of an underlying bond or another bank product is not quote currency proof."
+      },
+      {
+        "id": "S05-R05A",
+        "criterion": "every row business date",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+        "closed": false,
+        "locator_keys": [
+          "cash_renderer",
+          "selected_date_heading"
+        ],
+        "what_is_missing": "Existing private inventory: 218 quotationDate/quotationDateStr NULL. UI date title is written before response."
+      },
+      {
+        "id": "S05-R05B",
+        "criterion": "requested quotationDate binding",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "NOT_PROVEN",
+        "closed": false,
+        "locator_keys": [
+          "query_and_success",
+          "selected_date_heading",
+          "error_handler"
+        ],
+        "what_is_missing": "Seven-field request proves selected input only; no every-row returned date guarantee, source-date check or server fallback policy."
+      },
+      {
+        "id": "S05-R06A",
+        "criterion": "curTimeStr exact event",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "LABEL_ONLY_QUOTE_TIME_EVENT_UNKNOWN",
+        "closed": false,
+        "locator_keys": [
+          "cash_renderer",
+          "cash_headers"
+        ],
+        "what_is_missing": "Displayed as 报价时间, but quote/update/publication/ingestion/last-change event not defined."
+      },
+      {
+        "id": "S05-R06B",
+        "criterion": "source timezone / date-time combination",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "TIME_ONLY_UNZONED",
+        "closed": false,
+        "locator_keys": [
+          "browser_date_default",
+          "date_format_browser_accessors",
+          "common_current_browser_date"
+        ],
+        "what_is_missing": "Browser-local date accessors/formatting supply no source timezone or row-date contract; no synthesized datetime/lag/FRESH."
+      },
+      {
+        "id": "S05-R07A",
+        "criterion": "empty cashBondList meaning",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "closed": false,
+        "locator_keys": [
+          "empty_cash_list",
+          "FAQ_empty_visible_list"
+        ],
+        "what_is_missing": "UI no-matching-data branch cannot distinguish filter-empty/no-quote/non-trading/suspension; no admitted empty cash example. Empty newIssue is another branch."
+      },
+      {
+        "id": "S05-R07B",
+        "criterion": "one-sided quote representation",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "closed": false,
+        "locator_keys": [
+          "cash_renderer"
+        ],
+        "what_is_missing": "Directly concatenates both values; null/empty/zero/sentinel availability meanings unproven. Observed double-sided body does not prove all side states."
+      },
+      {
+        "id": "S05-R07C",
+        "criterion": "suspension / unavailable state",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "closed": false,
+        "locator_keys": [
+          "cash_renderer",
+          "empty_cash_list"
+        ],
+        "what_is_missing": "No explicit suspension contract; cannot map list emptiness or placeholder to suspension."
+      },
+      {
+        "id": "S05-R07D",
+        "criterion": "stale / previous quote behavior",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "closed": false,
+        "locator_keys": [
+          "error_handler",
+          "selected_date_heading"
+        ],
+        "what_is_missing": "AJAX UI retains old table on error; this is not a server stale-response or business-validity policy."
+      },
+      {
+        "id": "S05-R08",
+        "criterion": "sufficient real normal publication cycles",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "QUALIFIED_CYCLES_0",
+        "closed": false,
+        "locator_keys": [],
+        "what_is_missing": "No new quote POST. Changed existing private body hash alone does not prove a genuine normal publication event/date; no cycle counted."
+      },
+      {
+        "id": "S05-R09",
+        "criterion": "holiday / non-trading-day response behavior",
+        "classification": "REQUIRED_BLOCKING",
+        "status": "UNKNOWN",
+        "closed": false,
+        "locator_keys": [
+          "date_picker",
+          "rules_other_product_list"
+        ],
+        "what_is_missing": "UI date-picker upper bound/calendar helpers do not define endpoint holiday response. Savings bond rules are not circulating quote contract."
+      }
+    ],
+    "denominator": "UNKNOWN",
+    "per100": "NOT_PROVEN",
+    "currency": "UNKNOWN",
+    "row_business_date": "UNKNOWN_NULL_ONLY_OBSERVED",
+    "request_date_binding": "NOT_PROVEN",
+    "curTimeStr_meaning": "EXACT_EVENT_UNKNOWN",
+    "timezone": "TIME_ONLY_UNZONED",
+    "no_quote": "UNKNOWN",
+    "one_sided": "UNKNOWN",
+    "suspension_unavailable": "UNKNOWN",
+    "stale_previous_quote": "UNKNOWN",
+    "qualified_real_normal_cycles": 0,
+    "holiday_nontrading_response": "UNKNOWN",
+    "newly_closed_required_items": 0,
+    "all_user_required_items_REQUIRED_BLOCKING": true,
+    "bank_reference_tier": "AUTHOR_OBSERVED_OFFICIAL_WEB_REFERENCE_NO_RAW_NOT_ADMITTED_NOT_ENDPOINT_PROOF",
+    "status": "NOT_PASS",
+    "work_sha": "81a55cc29b2d36f733a78fd7b5eb79544275189d"
+  },
+  "G_WU017": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "targeted_tests": "NOT_RUN_NO_IMPLEMENTATION",
+    "independent_code_review": "NOT_RUN_NO_IMPLEMENTATION",
+    "fresh_full_backend_regression": "NOT_RUN_NO_RUNTIME_CHANGE",
+    "integration_sha": null,
+    "blocking_predecessor": "SOURCE05_EXACT_PASS_MISSING",
+    "six_bond_whitelist_proof": "NO_NEW_ADAPTER_IMPLEMENTED; frozen approved model is quote-snapshot observed bond_code universe -> BOND002 five categories -> WU018 generic enrichment -> calculate only when required inputs complete",
+    "five_categories": [
+      "Treasury",
+      "Local Government",
+      "China Development Bank",
+      "Agricultural Development Bank of China",
+      "Export-Import Bank of China"
+    ],
+    "yield_distinction": [
+      "bank_official_YTM",
+      "provider_reported_yield",
+      "calculated_YTM"
+    ],
+    "missing_input_result": "NOT_EVALUATED",
+    "scheduler_auto_start": false
+  },
+  "H_DAG": {
+    "WU020_eligible": false,
+    "WU020_status": "PREDECESSORS_NOT_CLOSED_NOT_IMPLEMENTED",
+    "integrated_predecessors": [
+      "WU013",
+      "WU015",
+      "WU018",
+      "WU019"
+    ],
+    "missing_predecessors": [
+      "WU014",
+      "WU016",
+      "WU017"
+    ],
+    "next_technical_candidates": [
+      "WU014_AFTER_SOURCE02_PASS",
+      "WU017_AFTER_SOURCE05_PASS"
+    ],
+    "currently_additional_production_eligible_WUs": [],
+    "WU016_follows": "WU014_INTEGRATION",
+    "WU020_standing_authority_preserved": true
+  },
+  "I_FRONTEND": {
+    "tldraw_semantics": "USER_CONFIRMED",
+    "formal_Figma": "NOT_CONFIRMED",
+    "WU031_038": "HOLD",
+    "baseline": "FRONTEND_BASELINE_V3",
+    "backend_work_blocked_by_frontend": false,
+    "availability_customer_labels": [
+      "可申购 · 官网当前已确认",
+      "可申购 · 官网未见限购/暂停公告"
+    ]
+  },
+  "J_SYSTEM": {
+    "scheduler": "DISABLED",
+    "destructive_cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "server_deployment": "NOT_AUTHORIZED",
+    "runtime_changed": false,
+    "fresh_backend_regression": false,
+    "historical_backend_validation": "1740 PASSED / exit0 only for unchanged b98b44f2904151f0aee7996c995145a5fd7147e9 backend tree"
+  },
+  "ordinary_source_integrations": {
+    "source05_role_and_business": "1abacbf4bb85d352001ae2f8a5ea4d570a320121",
+    "source05_bank_reference": "b3a79afef3350a4c927aaa7ff861a79d80f1a018",
+    "source02_exact": "17579c0564f3e202e335ea520849b6a14571acc5",
+    "source02_mapping_terms": "a81a32cfc1a8609dab5c8b3f30b71cc094f3c551"
+  },
+  "integration_notes": "Source evidence and return publication use ordinary separate commits/merges; final seal binds final main/remote/clean/frozen and exact review receipts after integration."
+}
