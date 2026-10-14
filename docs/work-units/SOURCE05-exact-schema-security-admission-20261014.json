@@ -1,0 +1,117 @@
+{
+  "kind": "SOURCE05_SEPARATE_EXACT_SCHEMA_AND_SECURITY_ADMISSION_ADJUDICATION",
+  "authority": "UDR009 / ArchitectureV11 ACR010 / PlanV8 IPCR007 after publication and ordinary integration",
+  "adjudication": "ACCEPT_EXACT_REVIEWED_V1_STRUCTURE_AND_BOUNDED_SECURITY_EXCEPTION",
+  "implementation_work": "9e0a2f951c47bdf5fc26378d244fa4a6aa6507a0",
+  "implementation_base": "be92d0748002e8d247c2b5af3bbb252c54709749",
+  "independent_review": {
+    "path": "D:/Asset Manage/continuation-evidence/independent-source05-exact-security-final-review-20261014.json",
+    "sha256": "f3d293bd6762ad5f922af2da4454eeb6442ee23dee8128b3456415382ed933ea",
+    "verdict": "PASS",
+    "material_finding_count": 0,
+    "security_exception_disposition": "PASS",
+    "schema_disposition": "RECOMMEND_ADMIT_EXACT_STRUCTURE_V1"
+  },
+  "schema_admission": "ADMITTED_EXACT_V1_STRUCTURE_ONLY",
+  "accepted_schema_version": "S05-REAL-OBSERVED-STRICT-v1",
+  "historical_candidate_version": "S05-REAL-OBSERVED-STRICT-v1-NOT-ADMITTED",
+  "historical_candidate_unchanged": true,
+  "hash_bindings": {
+    "bindings": [
+      {
+        "path": "backend/pam/market/source05_security.py",
+        "blob_sha": "389f0e83cfbe4306c051a01bdebaf230482da047",
+        "git_bytes_sha256": "af5746ee4718faf9eb59ed2098c4d5c7e0365919575f9d4d631fb2e44dfcc5c0",
+        "git_bytes_size": 9612
+      },
+      {
+        "path": "backend/pam/market/data/source05-shape-v1.json",
+        "blob_sha": "fb636f565074d68e69ce89d1ca5d97f6c071c80b",
+        "git_bytes_sha256": "95a5950a3fb6b2bc27b0e3aa16829251fb7bb43570a86edb1e10b39c3798fab6",
+        "git_bytes_size": 23571
+      },
+      {
+        "path": "backend/tests/collector/test_source05_security.py",
+        "blob_sha": "aaef497bcaf240641aa85e07e673a1dbcf3a48b3",
+        "git_bytes_sha256": "15c61fd8bc763425e73bc573048954803110055546b26a2aa93767dff17fa4f8",
+        "git_bytes_size": 10563
+      }
+    ],
+    "profile_canonical_sha256": "8d5bdc64575db67d1ce8eeb9afa613bea3221c5f4fe09fe582f10bf99edfd54a",
+    "anchor_blob_sha": "0aae0311b7a7ff1320f32e9758de3e6425e8afb6",
+    "anchor_git_bytes_sha256": "218d6dc8c15f628a97632ab01684b6bb55a2c8709e74a3fee767b978ef0ce09d",
+    "reviewer_targeted_artifacts": {
+      "reviewer-source05-security-final-targeted-20261014.log": {
+        "sha256": "4fff3200a1cf10928fc64f8e032eb9729a2251783bb708d16c6c0c5957c2725e",
+        "size": 264
+      },
+      "reviewer-source05-security-final-targeted-20261014.xml": {
+        "sha256": "e47dd3e8020778ea55593525c3bec1d45958a670d06c49f7ea73ccc027358002",
+        "size": 31099
+      }
+    }
+  },
+  "structural_equality": "EXACT_OBJECTS_ARRAYS_SCALARS_UNKNOWN_POLICY_EQUAL",
+  "row_contract": {
+    "required_fields": 55,
+    "NULL_only": 36,
+    "STRING_only": 17,
+    "INTEGER_only": 2,
+    "upper_lengths": "ORIGINAL_OBSERVED_MAXIMA_ONLY_NO_INVENTED_MINIMUM",
+    "newIssueBondList": "EMPTY_ONLY",
+    "unknown_field_or_schema_variation": "REJECT",
+    "size_limit_bytes": 2097152,
+    "depth": 32,
+    "nodes": 200000,
+    "array_items": 10000
+  },
+  "exact_context": {
+    "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+    "method": "POST",
+    "traderCode": "0002",
+    "request_keys": [
+      "quotationDate",
+      "traderCode",
+      "bondFeature",
+      "bondNameAbbr",
+      "remTerm",
+      "sortInfoForFirstTab",
+      "sortInfoForSecondTab"
+    ],
+    "quotationDate": "VALID_ASCII_YYYY-MM-DD_NOT_ROW_DATE_PROOF",
+    "other_five_values": "EMPTY_STRING"
+  },
+  "security_exception": {
+    "gate": "S05-SEC-ROLE_CLOSED_WITH_USER_ACCEPTED_EXACT_RESIDUAL_RISK",
+    "path": "$.cashBondList[].issuerAcct",
+    "type": "NON_NULL_STRING",
+    "pattern": "^[A-Za-z][0-9]{10}$",
+    "risk_marker": "USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK",
+    "formal_role": "UNKNOWN",
+    "proven_non_sensitive": false,
+    "proven_public_identifier": false,
+    "global_K02_unchanged": true,
+    "other_key_and_value_rules": "BLOCKING",
+    "secondary_decoding_or_normalization": false,
+    "business_use": "EXCLUDED_NO_RETURNED_VALUES_NO_NORMALIZED_PERSISTENCE_NO_IDENTITY_JOIN_DISPLAY_PROVENANCE_OR_CALCULATIONS"
+  },
+  "admission_limits": {
+    "schema_acceptance_not_live_SOURCE_PASS": true,
+    "no_network_or_capture_or_quarantine_transfer": true,
+    "BodyStore": "NOT_ADMITTED",
+    "production_transport": "NOT_ADMITTED",
+    "SOURCE05": "NOT_PASS",
+    "WU017": "NOT_IMPLEMENTED",
+    "business_required_remaining": 10,
+    "curTimeStr": "TIME_ONLY_UNZONED",
+    "qualified_cycles": 0,
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED"
+  },
+  "backend_integration_gate": "FRESH_COMPLETE_BACKEND_PENDING_AT_THIS_ADJUDICATION_RECORD",
+  "integration_proof": "Later return/seal must record actual fresh regression, ordinary main/remote and unchanged exact runtime tree; no future SHA referenced"
+}
