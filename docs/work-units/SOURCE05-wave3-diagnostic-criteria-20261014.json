@@ -1,0 +1,256 @@
+{
+  "kind": "SOURCE05_WAVE3_REDACTED_DIAGNOSTIC_AND_SEMANTIC_ASSESSMENT_NOT_PASS",
+  "authority_base_main": "83cac02e9c1c0be01270b6e3b041250bbdd8b423",
+  "architecture": "ARCHITECTURE_BASELINE_V8",
+  "plan": "IMPLEMENTATION_PLAN_V5",
+  "SOURCE05": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "diagnostic_tooling_work": "ded8e0806eb21f65a557f44fc7d18d4c65fe05aa",
+  "diagnostic_tooling_main_merge": "d79d0ad46d296431b09fca505077fe6dc591bebb",
+  "diagnostic_review": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave3-diagnostic-tooling-review-20261014-v2.json",
+    "sha256": "19ffbc404bb918b60ae5bc130c8d06358c39223093eca5cd41b6629f065eb950"
+  },
+  "preserved_first_FAIL": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave3-diagnostic-tooling-review-20261014.json",
+    "sha256": "d9cb19d94ab97f6c8b90ec16b5b6d41a3285e3048ae22822923026b043dfc92d"
+  },
+  "real_capture": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave3-diagnostics-20261014-v2\\genuine-diagnostic-inspection.json",
+    "sha256": "44c8771cc9095a2e95164e96114d5c2cb005c1bcfdace7159344a251279b7c5f"
+  },
+  "capture_metadata": {
+    "kind": "SOURCE05_WAVE3_ONE_REVIEWED_DIAGNOSTIC_OPPORTUNITY",
+    "main": "d79d0ad46d296431b09fca505077fe6dc591bebb",
+    "backend_tree": "b98b44f2904151f0aee7996c995145a5fd7147e9",
+    "started_at_utc": "2026-10-14T06:51:34.422885+00:00",
+    "completed_at_utc": "2026-10-14T06:51:40.293828+00:00",
+    "request_date_intent": "2026-10-14",
+    "request_date_is_not_row_date_proof": true,
+    "opportunity": "source05-wave3-reviewed-diagnostic-response",
+    "max_attempts": 1,
+    "transport": {
+      "scope_version": "source05-wave3-external-fixed-quote-diagnostic-v1",
+      "scope_sha256": "70196f989f235c388c5fb2780a5dc254807460efb6e5a41c899928b4e5ab44ba",
+      "source_status": "NOT_VALIDATED",
+      "status": "RESPONSE_EPHEMERAL_ONLY",
+      "peer_verified": true,
+      "dns_addresses": [
+        "210.12.94.168"
+      ],
+      "status_code": 200,
+      "body_sha256": "d0805f6c7f4c3d21f8e0928ff9f908ac090aea35185babab1b0a8a442437faf4",
+      "prefix_sha256": null,
+      "size": 282912,
+      "body_retention": "EPHEMERAL_ONLY",
+      "attempt_limit": 1,
+      "mime_type": "application/json",
+      "encoding": "identity"
+    },
+    "wire_complete": true,
+    "body_retention": "NOT_RETAINED",
+    "raw_body_path": null,
+    "BodyStore_writes": 0,
+    "source_status": "NOT_PASS",
+    "WU017": "NOT_IMPLEMENTED",
+    "accepted_quotes": 0,
+    "calculation_inputs": 0,
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "source_use": "USER_ACCEPTED_BOUNDED_NONCOMMERCIAL_USE / RESIDUAL_TERMS_UNCERTAINTY",
+    "independent_probe_review": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave3-diagnostic-tooling-review-20261014-v2.json",
+      "sha256": "19ffbc404bb918b60ae5bc130c8d06358c39223093eca5cd41b6629f065eb950"
+    },
+    "false_positive_proven": false,
+    "detector_correction": "NONE",
+    "diagnostic": {
+      "diagnostic_version": "S05-SENSITIVE-DIAGNOSTICS-v2-ASSESSMENT-ONLY",
+      "body_admission": false,
+      "body_retention": "NOT_RETAINED",
+      "source_status": "NOT_PASS",
+      "sensitive": true,
+      "first_trigger": {
+        "rule_id": "K02",
+        "category": "FIELD_NAME_HEURISTIC",
+        "subject_type": "STRING",
+        "associated_value_type": "STRING",
+        "subject_length_bucket": "9_32",
+        "path_hmac_sha256": "807486de63b24368697596d235803aa373b69ec43405f81b0e753f024d9d9d00",
+        "depth": 3,
+        "occurrence_count": 1,
+        "coverage": "FIRST_SHORT_CIRCUIT_TRIGGER_ONLY"
+      },
+      "reason": "SENSITIVE_CONTENT"
+    },
+    "candidate_schema": {
+      "schema_version": "S05-PAGE-FIELDS-CANDIDATE-v1-NOT-ADMITTED",
+      "reason": "SENSITIVE_CONTENT",
+      "body_admission": false
+    }
+  },
+  "semantic_document_check": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave3-semantic-document-check-20261014\\semantic-document-summary-v1.json",
+    "sha256": "749e957c4b3cbe51cd40a8dbd68dd97ea4e96e0fc6a13dfd3002de70bf675d79"
+  },
+  "semantic_document_seal": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave3-semantic-document-check-20261014\\final-seal.json",
+    "sha256": "be352dc14636f6c237124a8aed95e81add4b9ab0aa276f53c387fa84caffe96d"
+  },
+  "required_matrix_preserves_prior_13_ids_and_classifications": true,
+  "criteria": [
+    {
+      "id": "S05-R01",
+      "required": true,
+      "criterion": "固定农行机构及provider角色",
+      "status": "PARTIAL_MANUAL_EVIDENCE",
+      "evidence": "Official page selector0002, six rows ABC_MATCH; ChinaBond provider separate",
+      "blocker": "Generic production exact per-row schema/institution admission still absent",
+      "blocking_classification": "REQUIRED_BLOCKING"
+    },
+    {
+      "id": "S05-R02",
+      "required": true,
+      "criterion": "投资者双侧/full-price",
+      "status": "MANUAL_RENDERING_EVIDENCE_ONLY",
+      "evidence": "Page maps investor buy to sellDirtyPrice and sell to buyDirtyPrice, full-price labels",
+      "blocker": "Not an accepted production quote until unit/currency/date/schema gates close",
+      "blocking_classification": "REQUIRED_BLOCKING"
+    },
+    {
+      "id": "S05-R03",
+      "required": true,
+      "criterion": "price denominator/per100",
+      "status": "NOT_CLOSED",
+      "evidence": "Bank269953 distribution notice is only separate per-share/face100 candidate; no accepted mapping to ChinaBond quote fields",
+      "blocker": "Official interface-specific denominator binding missing; no convention inference",
+      "blocking_classification": "REQUIRED_BLOCKING"
+    },
+    {
+      "id": "S05-R04",
+      "required": true,
+      "criterion": "quote currency",
+      "status": "NOT_CLOSED",
+      "evidence": "No admitted currency field or interface rule",
+      "blocker": "元/face100 and bond category cannot establish quote CNY",
+      "blocking_classification": "REQUIRED_BLOCKING"
+    },
+    {
+      "id": "S05-R05",
+      "required": true,
+      "criterion": "quotationDate to every returned row business date",
+      "status": "NOT_CLOSED",
+      "evidence": "Request2026-10-14 and UI date label; payload changed from2026-10-13 request",
+      "blocker": "Query/UI/changed bytes do not independently prove every row business date",
+      "blocking_classification": "REQUIRED_BLOCKING",
+      "wave3_evidence": "Cached official HTML sets the selected-date title before the request; this date is a query/UI value, never per-row date proof."
+    },
+    {
+      "id": "S05-R06",
+      "required": true,
+      "criterion": "curTimeStr semantics/timezone",
+      "status": "TIME_ONLY_UNZONED",
+      "evidence": "All six manual values10:04:25 with strict TIME_ONLY_UNZONED parser; previous15:20:35",
+      "blocker": "No source timezone/date binding; no exact lag/FRESH",
+      "blocking_classification": "REQUIRED_BLOCKING",
+      "wave3_evidence": "Cached HTML labels curTimeStr as displayed quote time; exact event/timezone/date binding remains unproven, TIME_ONLY_UNZONED."
+    },
+    {
+      "id": "S05-R07",
+      "required": true,
+      "criterion": "no-quote/suspended",
+      "status": "PARTIAL_UI_ONLY",
+      "evidence": "buildXQMM lines305-310 renders no matching data for an empty list",
+      "blocker": "UI empty result is not suspended/no-quote business-state proof; no genuine such sample",
+      "blocking_classification": "REQUIRED_BLOCKING",
+      "wave3_evidence": "Cached UI renders an empty-list message; error handler leaves old table in place. Neither is server no-quote/suspension/stale-return policy."
+    },
+    {
+      "id": "S05-R08",
+      "required": true,
+      "criterion": "multiple genuine normal publication cycles",
+      "status": "NORMAL_CYCLES_NOT_VALIDATED",
+      "evidence": "New actual same-date window returned same complete-body digest metadata as prior 05:14 sample; no raw retained",
+      "blocker": "Repeated unchanged response is not a genuine normal publication cycle; dated/timezone/calendar bindings still absent",
+      "blocking_classification": "REQUIRED_BLOCKING",
+      "wave3_evidence": "Wave3 complete in-memory digest equals wave2 and05:14 metadata; no retained JSON, no new genuine normal cycle counted."
+    },
+    {
+      "id": "S05-R09",
+      "required": true,
+      "criterion": "holiday/non-trading behavior",
+      "status": "NOT_CLOSED",
+      "evidence": "No admitted calendar or actual validated non-trading response",
+      "blocker": "Do not infer holiday state from empty list/clock/calendar custom",
+      "blocking_classification": "REQUIRED_BLOCKING"
+    },
+    {
+      "id": "S05-R10",
+      "required": true,
+      "criterion": "完整生产schema/无敏感验证器",
+      "status": "NOT_ADMITTED_SENSITIVE_RULE_HIT",
+      "evidence": "Complete 282912-byte identity JSON inspected ephemerally; conservative sensitive rule hit; zero raw writes",
+      "blocker": "Actual complete exact schema and affirmative no-sensitive review not closed; affected admission stopped, no repeat",
+      "blocking_classification": "REQUIRED_BLOCKING",
+      "wave3_evidence": "One reviewed wave3 opportunity: first trigger K02 FIELD_NAME_HEURISTIC, associated STRING, subject length bucket9_32, depth3. No raw name/path/value output; false positive not proven, no detector correction/admission."
+    },
+    {
+      "id": "S05-R11",
+      "required": true,
+      "criterion": "具体生产transport安全准入",
+      "status": "EXTERNAL_CANDIDATE_REVIEWED_PRODUCTION_NOT_ADMITTED",
+      "evidence": "One real fixed request used dynamic all-address validation, one numeric sockaddr connect, peer-before-request and post-TLS validation, original host SNI; offline44+fresh independent scope review",
+      "blocker": "Existing runtime transport unchanged; global production host budget/integration/complete SOURCE semantics not admitted; synchronous OS DNS cannot be forcibly cancelled",
+      "blocking_classification": "REQUIRED_BLOCKING",
+      "wave3_evidence": "Fresh diagnostic tooling review PASS0 binds9files;67author+28independent=95PASS plus33subtests. One real fixed request peer verified; contract unchanged, production client not admitted/implemented."
+    },
+    {
+      "id": "S05-O01",
+      "required": false,
+      "criterion": "ABC fallback/cross-check",
+      "status": "UNAVAILABLE_UNCHANGED_FAILURES_CLOSED",
+      "evidence": "Prior ABC legacyTLS/nonpublicDNS evidence retained; no local repeat",
+      "blocker": null,
+      "blocking_classification": "OPTIONAL_NON_BLOCKING"
+    },
+    {
+      "id": "S05-G01",
+      "required": true,
+      "criterion": "治理边界及原件保护",
+      "status": "PUBLISHED_GOVERNANCE_SCOPE_SATISFIED",
+      "evidence": "ACR007 fresh PASS0/131checks; IPCR004 fresh PASS0/697checks; 48 frozen bodies match; privateBodyStore/pins unchanged",
+      "blocker": null,
+      "blocking_classification": "SATISFIED_REQUIREMENT",
+      "scope_limit": "Published contract only; does not grant SOURCE05/schema/adapter PASS; no reapproval of the same boundary required"
+    }
+  ],
+  "schema_version": "S05-PAGE-FIELDS-CANDIDATE-v1-NOT-ADMITTED",
+  "production_schema_admitted": false,
+  "false_positive_proven": false,
+  "detector_rule_change": "NONE; only fail-closed structural scan budget added",
+  "complete_raw_retained": false,
+  "retained_raw_body_sha256": null,
+  "observed_complete_in_memory_digest_is_not_retained_raw_evidence": "d0805f6c7f4c3d21f8e0928ff9f908ac090aea35185babab1b0a8a442437faf4",
+  "same_digest_as_wave2": true,
+  "new_genuine_normal_cycles_counted": 0,
+  "BodyStore_writes": 0,
+  "accepted_quotes": 0,
+  "complete_calculation_inputs": 0,
+  "source_use": "USER_ACCEPTED_BOUNDED_NONCOMMERCIAL_USE / RESIDUAL_TERMS_UNCERTAINTY",
+  "boundary": "Assessment only. No raw/projection persistence or no-sensitive/schema/production admission. Unknown schema fails closed; no repeated live request after rejection.",
+  "schema_bootstrap_limitation": "No admitted complete raw body exists from which to review the exact production schema. A guessed shape, self-generated schema or closed projection cannot replace that evidence.",
+  "next_required": [
+    "Safe classification/proof for the actual trigger; preserve detector until established",
+    "Reviewable exact schema and no-sensitive evidence before private BodyStore admission",
+    "Interface denominator, currency, row date, exact time/timezone form, no-quote/suspension/stale behavior, genuine cycles and holiday behavior"
+  ],
+  "backend_tree": "b98b44f2904151f0aee7996c995145a5fd7147e9",
+  "runtime_changes": 0,
+  "fresh_full_backend_run": false,
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED"
+}
