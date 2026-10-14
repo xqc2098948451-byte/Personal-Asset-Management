@@ -1,0 +1,266 @@
+{
+  "schema": "SOURCE05_WAVE8_TRANSPORT_IMPLEMENTATION_STOP_ASSESSMENT_V1",
+  "created_at_utc": "2026-10-14T17:41:10.418405+00:00",
+  "governance": "MANUAL_GIT_GOVERNANCE",
+  "authoring_base": "8cb1777216ef07718e0acd408011d3986571ee79",
+  "isolated_candidate_work": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
+  "isolated_candidate_backend_tree": "2194f8c46140472b7552e62fabbcba27c402584c",
+  "candidate_branch": "source05-wave8-transport-20261014",
+  "candidate_clean": true,
+  "implementation_status": "STOPPED_SAME_F5_ROOT_CAUSE_THIRD_FAILURE",
+  "admission": "NOT_ADMITTED",
+  "full_backend": "NOT_RUN",
+  "runtime_integration": "NOT_INTEGRATED",
+  "same_root_cause": "Canonical Windows database namespace is not fully preserved across authorization-budget actors",
+  "F5_occurrences": [
+    {
+      "work": "641cc4587d5afae7cbfd25327dd31241c3392e41",
+      "failure": 1,
+      "detail": "Marker ACL inherits ordinary users Modify/Delete"
+    },
+    {
+      "work": "72d12ff038eb4b9d8a2bc5615768122a263916c7",
+      "failure": 2,
+      "detail": "DB ancestor rename/recreate moves budget namespace despite private leaf ACL"
+    },
+    {
+      "work": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
+      "failure": 3,
+      "detail": "Same synthetic Windows file ordinary and extended-length path forms hash to different database namespaces"
+    }
+  ],
+  "fifth_review_observations": {
+    "scope": "Private synthetic verification file metadata; not an operator database or source response",
+    "same_physical_synthetic_file_identity": true,
+    "different_normal_and_extended_path_keys": true,
+    "basis": "Already completed independent readonly metadata/key observation plus exact source inspection",
+    "second_request_probe": {
+      "status": "NOT_RUN",
+      "requests_sent_or_simulated": 0,
+      "reason": "Service risk marking interrupted the additional probe; follow-up was report-only sealing",
+      "coverage_limit": "No fifth-round second POST/same-ID replay claim; deterministic key partition is the confirmed finding"
+    }
+  },
+  "independent_review_receipts": [
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-review-20261014.json",
+      "bytes": 30701,
+      "sha256": "a6fcaeebfe61b5dc28d72c16ec3f68ca1f4ff4354f7d24d5e10e012f377be66d",
+      "exact_work_sha": "5ea4938a96c3623cf8dc86b58563f703f629a8d6",
+      "verdict": "FAIL",
+      "material_finding_count": 3
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-final-review-20261014.json",
+      "bytes": 22516,
+      "sha256": "ea82f3b9c01ee714db6e6265ea2312da12fcdc9ad1b28988b69f7591b7772757",
+      "exact_work_sha": "051f99200f8d4879316707cdd9708e5e56475aa6",
+      "verdict": "FAIL",
+      "material_finding_count": 1
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-final3-review-20261014.json",
+      "bytes": 31414,
+      "sha256": "2a9bdc25bbf458794957662f068662d825d217dc3f2b84d724d0611943b3583e",
+      "exact_work_sha": "641cc4587d5afae7cbfd25327dd31241c3392e41",
+      "verdict": "FAIL",
+      "material_finding_count": 1
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-final4-review-20261014.json",
+      "bytes": 32800,
+      "sha256": "38f8708c6d7d3410ad9869eff2a532d642ddf93b5130ffe201f1c4567a5b89ff",
+      "exact_work_sha": "72d12ff038eb4b9d8a2bc5615768122a263916c7",
+      "verdict": "FAIL",
+      "material_finding_count": 1
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-final5-review-20261014.json",
+      "bytes": 26819,
+      "sha256": "620403a6cfa7361be898b8b6cf3acdab1077f863c64d9ca59de276759132f1a9",
+      "exact_work_sha": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
+      "verdict": "FAIL",
+      "material_finding_count": 1
+    }
+  ],
+  "candidate_validation": [
+    {
+      "scope": "targeted",
+      "counts": {
+        "tests": 301,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xml": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-namespace-targeted-native-20261014.xml",
+        "bytes": 46184,
+        "sha256": "44ff8d743403be66950b1b37bf1b2ba7a5f676cd3d925606eca2bab849e9384d"
+      },
+      "log": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-namespace-targeted-native-20261014.log",
+        "bytes": 1139,
+        "sha256": "0afe20497fda1a1051c6be2ba2b39e5b4eeb32adbe990201c845574a0db640e3"
+      },
+      "interpretation": "ISOLATED_CANDIDATE_ONLY_OVERLAPPING_SCOPES_NOT_FULL_OR_ADMISSION"
+    },
+    {
+      "scope": "affected",
+      "counts": {
+        "tests": 702,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xml": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-namespace-affected-native-20261014.xml",
+        "bytes": 119804,
+        "sha256": "2cd269bdaff1fcf84ce3727ffe67f7ddce85f269cd73257a66b2b571f9149d20"
+      },
+      "log": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-namespace-affected-native-20261014.log",
+        "bytes": 832,
+        "sha256": "dbeb8a28033cb81ab2d81911b30b1cd8e9e76e982f794b47395cf93dc5ad42a3"
+      },
+      "interpretation": "ISOLATED_CANDIDATE_ONLY_OVERLAPPING_SCOPES_NOT_FULL_OR_ADMISSION"
+    }
+  ],
+  "preserved_report_accuracy_failure": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-stop-assessment-review-20261014.json",
+    "bytes": 50229,
+    "sha256": "eeb376e9fd5896505312df4a23f103066e043846dafa7dcc66b06b4acc0ba437"
+  },
+  "frozen_verification": {
+    "HEAD": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
+    "counts": {
+      "docs/BASELINE_MANIFEST.md": 7,
+      "docs/architecture/ARCHITECTURE_MANIFEST.md": 33,
+      "docs/implementation/IMPLEMENTATION_MANIFEST.md": 15
+    },
+    "total": 55,
+    "frozen_mismatches": 0,
+    "clean": true,
+    "runtime_trees": {
+      "backend": "2194f8c46140472b7552e62fabbcba27c402584c",
+      "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+      "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+      ".gpt-codex": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+    },
+    "rows_digest": "d35ddebcf9e8b9d642b9d302e2504b62099778734da692b123b84621e0716c76"
+  },
+  "preserved_failed_artifacts": [
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-affected-final-20261014.xml",
+      "bytes": 118011,
+      "sha256": "a18fb3459f6dc8102f79fb9597949b3911b305a8e85f3ff04dde90c43eff3bf9"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f4-red-20261014.xml",
+      "bytes": 10152,
+      "sha256": "51fb8bf123726d025b404058ab45114eb9b7fbc4a548a79d0c2bc3096da86710"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f5-namespace-extended-green-20261014.xml",
+      "bytes": 5517,
+      "sha256": "3c36b94aa43463ee76d7239ffc3cceda47c35550bb966e210b30823013a5c744"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f5-namespace-initial-green-20261014.xml",
+      "bytes": 4875,
+      "sha256": "ee71ae1a7325be9bcea212630a3f621422ef1b206862c7abf66c00fad415326a"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f5-namespace-long-diagnostic-20261014.xml",
+      "bytes": 1852,
+      "sha256": "1e85abd86268620a404e5b00306a5c2a1b3575110de5e87b9818f5b3a8c73b2d"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f5-namespace-long-trace3-20261014.xml",
+      "bytes": 1852,
+      "sha256": "fc9d68412c2e1dae30d701374a2beb1be9d33b2f565c2b600e2962d76e8eb77d"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f5-namespace-private-green-20261014.xml",
+      "bytes": 5517,
+      "sha256": "94b16891b8d1a1321d2a49117c65f4a7909b4a1215dfe26b90b71a3e1edec1eb"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f5-namespace-red-20261014.xml",
+      "bytes": 4012,
+      "sha256": "734fafc20ecd52f79f2749d0ff545b01d92d42a4d61a8f3da587b95ee15d692a"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f5-red-20261014.xml",
+      "bytes": 3365,
+      "sha256": "58a5363c48560f1e09d22938cafd7b8719e9c0dbf590a916fd3011a5e9ebf579"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-f5-targeted-20261014.xml",
+      "bytes": 53629,
+      "sha256": "9172e7c2dcc95c1d8ddd94cf8301bdbbf7ad4cc9513caf98786268c001815147"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-fixed-affected-20261014.xml",
+      "bytes": 118801,
+      "sha256": "3f475b258690daa599495e87e12dbd2ad1ce6e0937302a8ef55c7a56a1e3030f"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-green1-20261014.xml",
+      "bytes": 42748,
+      "sha256": "39428016cc5bd4efa8eb0b94b2ec479599f143f4007f602e4e93dcfc78cfae0d"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-green2-20261014.xml",
+      "bytes": 41528,
+      "sha256": "34f5ca19a0965ca403c1ebd99634d116f5e739a56b857391a2ab2878ade29b85"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-namespace-targeted-final-20261014.xml",
+      "bytes": 49878,
+      "sha256": "7916b17bc9d66ea7f6464cdfbe48fda92df13e8dca1cd513846d0a44a645650e"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-red-20261014.xml",
+      "bytes": 84243,
+      "sha256": "139810c7125c756406a879fd76b0fb7c58b0c15aa198b174426b67b8965ff1d8"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-transport-review-fixes-red-20261014.xml",
+      "bytes": 17352,
+      "sha256": "f92d7bc703077ed48eb5c6152dab26fbd70a39f5b989f8b657edc5b3bba1ccd8"
+    }
+  ],
+  "full_runner_prepared_not_executed": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\run_source05_wave8_fresh_full_20261014.py",
+    "bytes": 3950,
+    "sha256": "dda78b3944796fe7dc9bb51622b6ad769e39e909ca0c99c3472e13838d95560b"
+  },
+  "current_main_runtime": {
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "prior_exact_tree_full_tests": 1946,
+    "new_full_this_wave": false,
+    "result_not_inherited_by_changed_candidate": true
+  },
+  "scope_caps": {
+    "production_grants": 0,
+    "SOURCE05_live_POST": 0,
+    "private_quarantine_byte_reads": 0,
+    "quarantine_copies": 0,
+    "BodyStore_admission": "NOT_ADMITTED",
+    "BodyStore_writes": 0,
+    "SOURCE05": "NOT_PASS",
+    "issuerAcct_role": "UNKNOWN",
+    "issuerAcct_business_use": "EXCLUDED",
+    "global_K02": "UNCHANGED",
+    "schema": "S05-REAL-OBSERVED-STRICT-v1_ADMITTED_STRUCTURE_ONLY",
+    "WU017": "NOT_IMPLEMENTED",
+    "scheduler": "DISABLED",
+    "destructive_cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "server_authorization": "NOT_AUTHORIZED"
+  },
+  "next_actions": "No further transport repair in this wave. Continue unrelated authorized source evidence; report stop and preserve candidate."
+}
