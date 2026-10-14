@@ -1,0 +1,223 @@
+{
+  "kind": "SOURCE05_WAVE8_BUSINESS_AUTHOR_CANDIDATE",
+  "base_commit": "663c5573d46590820a18e5e341cb747aef434af9",
+  "author_not_independent_reviewer": true,
+  "governance": "MANUAL_GIT_GOVERNANCE_ORDINARY_COMMIT",
+  "authority": {
+    "Product": "PRODUCT_BASELINE_V3",
+    "Frontend": "FRONTEND_BASELINE_V3",
+    "Architecture": "ARCHITECTURE_BASELINE_V11",
+    "Plan": "IMPLEMENTATION_PLAN_V8"
+  },
+  "accepted_business_scope_preserved": [
+    "provider ChinaBond",
+    "institution ABC/0002",
+    "investor buy=sellDirtyPrice",
+    "investor sell=buyDirtyPrice",
+    "full-price display",
+    "S05-R03 reviewed default per100 face-value denominator",
+    "S05-R06A handling-bank quote publication event"
+  ],
+  "accepted_scope_authority": "docs/work-units/SOURCE05-wave7-accepted-business-criteria-20261014.json",
+  "security_scope_preserved": {
+    "schema": "ADMITTED_EXACT_V1_STRUCTURE_ONLY",
+    "schema_version": "S05-REAL-OBSERVED-STRICT-v1",
+    "issuerAcct_role": "UNKNOWN",
+    "risk_marker": "USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK",
+    "issuerAcct_business_use": "EXCLUDED",
+    "global_K02": "UNCHANGED",
+    "production_transport": "NOT_ADMITTED_SEPARATE_ROOT_LANE",
+    "BodyStore": "NOT_ADMITTED_SEPARATE_ROOT_LANE"
+  },
+  "external_evidence": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-wave8-business-20261014\\official-static-business-inspection.json",
+    "bytes": 47891,
+    "sha256": "cf3e38fafa2227a6f5e7956a0d4020e832d87dd26dedc2254e696b7a9bda9eed",
+    "hash_domain": "ORIGINAL_FILE_BYTES"
+  },
+  "new_public_static_GET": 1,
+  "new_original_document_count": 1,
+  "reused_public_original_count": 6,
+  "quote_POST": 0,
+  "detail_POST": 0,
+  "other_business_API": 0,
+  "private_raw_reads": 0,
+  "BodyStore_writes": 0,
+  "quarantine_copy": 0,
+  "supporting_new_rule_fact_count": 4,
+  "recommend_closed_count": 0,
+  "author_closed_count": 0,
+  "remaining_required_blocking_count": 10,
+  "criteria": [
+    {
+      "id": "S05-R04",
+      "criterion": "quote currency",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "rule_article27_net_quote_unit",
+        "cash_price_and_quote_time_headers"
+      ],
+      "bounded_result": "Official net-price/interest quote unit 元 is new supporting evidence. It does not name CNY/RMB or bind the full-price JSON field currency; no currency code is synthesized.",
+      "exact_remaining_evidence": "Exact same-product currency declaration and field applicability, independently reviewed."
+    },
+    {
+      "id": "S05-R05A",
+      "criterion": "every row business date",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "rule_article24_same_day_publication_duty",
+        "selected_date_heading_before_response",
+        "cash_renderer_and_empty_branch"
+      ],
+      "bounded_result": "A bank duty to transmit same-day quotes is not proof that every API row carries that date. Previous accepted structural summary reports NULL date fields; no private body re-read.",
+      "exact_remaining_evidence": "Exact official returned-row business-date contract or admitted response evidence with explicit date semantics."
+    },
+    {
+      "id": "S05-R05B",
+      "criterion": "requested quotationDate to returned row binding",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "NOT_PROVEN",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "same_product_FAQ_query_and_publication",
+        "rule_article24_same_day_publication_duty",
+        "query_success_error"
+      ],
+      "bounded_result": "Same-day publication rule and current-day FAQ supply product context, not historical query-date/row equality or no-fallback guarantees. The heading is assigned before response.",
+      "exact_remaining_evidence": "Official query semantics guaranteeing requested quotationDate binding for every returned cash row, with fallback behavior addressed."
+    },
+    {
+      "id": "S05-R06B",
+      "criterion": "curTimeStr timezone/date-time combination",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "TIME_ONLY_UNZONED",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "rule_article7_processing_schedule",
+        "browser_date_default",
+        "DateFormat_browser_accessors",
+        "rule_article62_different_account_query"
+      ],
+      "bounded_result": "No source timezone declaration. Processing/settlement/account-query hours and browser date accessors cannot be joined to curTimeStr.",
+      "exact_remaining_evidence": "Exact source timezone and independent row-date binding; otherwise strongest valid representation stays time-only unzoned."
+    },
+    {
+      "id": "S05-R07A",
+      "criterion": "empty/no quote cashBondList",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "cash_renderer_and_empty_branch",
+        "rule_article24_same_day_publication_duty"
+      ],
+      "bounded_result": "UI no-matching-data branch and bilateral publication duty do not define why endpoint cash list is empty. No admitted empty cash response collected.",
+      "exact_remaining_evidence": "Official no-quote/empty cash response contract or purpose-specific independently admitted observation plus official semantic interpretation."
+    },
+    {
+      "id": "S05-R07B",
+      "criterion": "one-sided quote response",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "cash_renderer_and_empty_branch",
+        "rule_article24_same_day_publication_duty"
+      ],
+      "bounded_result": "Normative bilateral publication and unconditional rendering do not define one-sided null/empty/zero/sentinel/source availability. No synthetic fixture is used as source proof.",
+      "exact_remaining_evidence": "Exact buy-only/sell-only representation and side availability meaning, plus security/schema treatment of such a future shape."
+    },
+    {
+      "id": "S05-R07C",
+      "criterion": "suspension/unavailable response",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "cash_renderer_and_empty_branch",
+        "rule_article7_processing_schedule"
+      ],
+      "bounded_result": "Historical custody/transfer freeze rules or business schedule do not define cash quotation suspension/unavailability or response state.",
+      "exact_remaining_evidence": "Official suspension/unavailable quotation contract tied to this same product and cash response."
+    },
+    {
+      "id": "S05-R07D",
+      "criterion": "stale/previous quote behavior",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "same_product_FAQ_query_and_publication",
+        "query_success_error",
+        "rule_article24_same_day_publication_duty"
+      ],
+      "bounded_result": "Publication obligations and branch-price discrepancy disclaimer do not guarantee server replacement/expiry/retained old rows. UI keeps prior table on error, which is only frontend behavior.",
+      "exact_remaining_evidence": "Official server retention/fallback/expiry contract and actual accepted quote-date evidence; stale state cannot be derived from fetched_at."
+    },
+    {
+      "id": "S05-R08",
+      "criterion": "genuine normal publication cycles",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "QUALIFIED_CYCLES_0",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "same_product_FAQ_query_and_publication",
+        "rule_article24_same_day_publication_duty"
+      ],
+      "bounded_result": "Qualitative live publication duty is new process context, not an observed cycle. No POST or new quote payload is admitted or captured; fetched_at changes are not cycles.",
+      "exact_remaining_evidence": "Minimum sufficient real admitted publication events with time/quote changes, expected business-day relationship and retained/replaced value behavior; precise purpose before opportunity."
+    },
+    {
+      "id": "S05-R09",
+      "criterion": "holiday/non-trading/weekend response",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "locators": [
+        "rule_article7_processing_schedule",
+        "date_picker_limit",
+        "rule_article62_different_account_query"
+      ],
+      "bounded_result": "Processing schedule is delegated, not supplied. Date picker and other account query calendar do not define endpoint holiday results. Prior ABC calendar lead belongs to a different source display.",
+      "exact_remaining_evidence": "Same-product official endpoint holiday/non-trading behavior, or minimal purpose-specific admitted opportunity; no historical-date sweep."
+    }
+  ],
+  "currency": "UNKNOWN",
+  "returned_row_business_date": "UNKNOWN_NULL_ONLY_OBSERVED",
+  "requested_date_binding": "NOT_PROVEN",
+  "curTimeStr": "TIME_ONLY_UNZONED",
+  "timezone": "UNKNOWN",
+  "qualified_normal_cycles": 0,
+  "lag": "NOT_EVALUATED",
+  "FRESH_claimed": false,
+  "required_items_not_downgraded": true,
+  "global_contract_absence_claim": false,
+  "independent_review": "PENDING_FRESH_EXACT_SHA",
+  "SOURCE05": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "frozen_blobs_verified": 55,
+  "runtime_change": false,
+  "frozen_baseline_change": false,
+  "full_backend_regression": "NOT_RUN_DOCS_ONLY; current runtime evidence 1946 PASS is inherited authority, not a new run",
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED",
+  "server_authorization": "NOT_AUTHORIZED"
+}
