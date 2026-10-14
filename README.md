@@ -2,10 +2,11 @@
 
 这是个人资产状态看板、风险诊断和再平衡检查系统。
 
-- `PRODUCT_BASELINE_V2` 已冻结发布（前端 `FRONTEND_BASELINE_V2`）；EQ-003 的官方直销基金池规则见 [冻结文件与 blob 清单](./docs/BASELINE_MANIFEST.md)及 BCR-001。
+- `PRODUCT_BASELINE_V3` 已冻结发布（前端 `FRONTEND_BASELINE_V3`）；EQ-003 的官方快照与申购 evidence_basis 规则见 [冻结文件与 blob 清单](./docs/BASELINE_MANIFEST.md)及 BCR-002。
 - governance = `MANUAL_GIT_GOVERNANCE`，规则见 [PROJECT_GOVERNANCE.md](./docs/PROJECT_GOVERNANCE.md)。
 - `.gpt-codex/**` 保留为 bootstrap audit evidence（`ARCHIVED_BOOTSTRAP_GOVERNANCE_EVIDENCE`）；Framework integration 暂停，不作为当前执行门禁。
-- Architecture Design 尚未开始，当前没有授权开始业务代码开发。
+- `ARCHITECTURE_BASELINE_V10` 与 `IMPLEMENTATION_PLAN_V7` 已冻结发布；已集成 WU 与各项后继门槛见 [当前开发状态](./docs/DEVELOPMENT_STATUS.md)。开发按冻结 DAG 及逐 WU 的来源、测试、独立审查和集成门槛执行。
+- SOURCE02 [v10新规则评估候选](./docs/work-units/SOURCE02-user-alignment-assessment-20261014.md)仍 NOT_PASS：82已评估精确行，22当前正面/0无限制依据/22临时排除/18不合资格/20未决，另5missing；全目标关系映射及recurring-use未齐。该revision不是生产manifest，fresh独立审查pending；WU014/016/020未实施。
 - 生产系统未来部署到服务器；Server deployment requires local real-environment acceptance，须完成[全部部署硬门槛](./docs/PRODUCT_BOUNDARIES.md#server-deployment-hard-gate)、用户本人验收及明确部署授权。
 - Codex Desktop 未来用于每周远程维护。
 
