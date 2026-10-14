@@ -1,5 +1,7 @@
 # 领域模型与账户确认
 
+ACR-008 / V9 当前补充：FundInstrument 精确身份/class/currency/benchmark或target与个人管理人直销资格、current availability、evidence_basis 分开。CURRENTLY_AVAILABLE 支持 OFFICIAL_CURRENT_POSITIVE 或 NO_CURRENT_RESTRICTION_PUBLISHED；后者必须满足 [BCR-002](../changes/BCR-002-official-snapshot-availability-evidence.md) 全部前提，检查失败/冲突未决，完全暂停临时排除，明确资格失败 INELIGIBLE。
+
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
 Baseline: `ARCHITECTURE_BASELINE_V2`

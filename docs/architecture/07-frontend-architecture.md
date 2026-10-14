@@ -1,5 +1,7 @@
 # 前端架构
 
+ACR-008 / V9 当前补充：FE-03/Equity fund availability 区分“可申购 · 官网当前已确认”（OFFICIAL_CURRENT_POSITIVE）与“可申购 · 官网未见限购/暂停公告”（NO_CURRENT_RESTRICTION_PUBLISHED），显示 evidence 日期/检查截止/快照版本；后一类不得呈现显式当前正面确认。formal Figma 确认前 WU-031..038 HOLD，不创建业务前端代码。
+
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
 Status: `FROZEN`（架构基线已冻结，尚未实施）

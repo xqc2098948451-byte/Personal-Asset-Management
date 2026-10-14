@@ -1,5 +1,7 @@
 # ADR-009 Public-source adapters
 
+ACR-008 / V9 当前补充：[BCR-002](../../changes/BCR-002-official-snapshot-availability-evidence.md) 的最新适用官方发布快照固定 manifest 完整性，未来变化追加 revision。资格与证据依据分开，当前官方正面或完整前提下成功检查无后来限制均可申购；不能推断失败访问/未证个人直销。来源复用许可仍独立；不声称用户决策即 source-granted permission。
+
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
 Status: `ACCEPTED`（ARCHITECTURE_BASELINE_V1的选择已通过架构评审；不表示implementation已完成、dependency已安装、runtime已验证或server deployment已授权）

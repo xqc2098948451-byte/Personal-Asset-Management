@@ -1,5 +1,7 @@
 # 逻辑 API 契约
 
+ACR-008 / V9 当前补充：fund-pool 只读 DTO 必须同时公开 eligibility/current_availability 和 evidence_basis、官方快照/版本/发布日/评估截止/coverage及逐份额证据日期和限制。两种 CURRENTLY_AVAILABLE 不得合并为无差别当前准确确认；无证、检查失败、冲突为 UNRESOLVED。客户可读标签按 FE-03，不显示内部 SOURCE ID。
+
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
 Status: `FROZEN`（架构基线已冻结，尚未实施）

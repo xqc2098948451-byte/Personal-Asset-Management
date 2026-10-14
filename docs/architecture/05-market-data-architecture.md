@@ -1,5 +1,7 @@
 # 公开市场数据架构
 
+ACR-008 / V9 当前合同：[BCR-002](../changes/BCR-002-official-snapshot-availability-evidence.md) 覆盖旧 ACR-005 的开放世界/仅当前正面规则。逐份额 eligibility 与 evidence_basis 分开，CURRENTLY_AVAILABLE 支持 OFFICIAL_CURRENT_POSITIVE / NO_CURRENT_RESTRICTION_PUBLISHED；后一类必须证明精确身份/class/currency/标的、此前大陆个人管理人自身直销，成功完成当前官方网站/法律公告有界检查且无后来限制/冲突。记录最后正面证据日、检查截止、来源列表、explicit-current-positive/absence-rule-used；访问失败或证据缺失不能据缺负面推可购。TEMPORARY_CURRENT_EXCLUSION / INELIGIBLE / UNRESOLVED 分开。固定 snapshot/source/version/publication/cutoff/discovery，快照内全部目标/份额向量解决；recurring-use/terms 单独准入，不伪称明示许可。
+
 Published baseline before ACR-002: `ARCHITECTURE_BASELINE_V2`（原 manifest / Git 引用保留）
 
 Baseline: `ARCHITECTURE_BASELINE_V3`
@@ -43,7 +45,7 @@ Requirement IDs: EQ-003、EQ-004、EQ-009、GOLD-004、BOND-003、BOND-005、OPS
 
 Tier 3：全市场中国低波红利池、全市场黄金池、逐笔行情/盘口、登录后金融账户数据、受限付费数据、低稳定性的复杂增强指标。市场中位 YTM 的同类可比样本是 YTM MARKET_MEDIAN 的必要输入，属于 T1 条件依赖；参考收益率曲线仅在可合法稳定取得时用作 T2，不能当成农行自身报价。无法取得中位样本时，该模式不可评估，不自动切到 FIXED_RANGE 或 DISABLED。
 
-基金元数据目录不是仅按名称匹配的列表：S&P/Nasdaq pool 必须覆盖中国大陆个人可通过管理人官方直销当前申购的场外精确份额（含符合条件联接份额），对 benchmark、币种、份额、管理人直销渠道和当前申购状态逐项证据化并去重。管理人自行运营且明确标识直销的网页、移动应用或其他电子系统可计入；银行、券商、第三方平台、跳转代销及历史可购记录不能计入。限额但仍可新增申购不排除；完全暂停新增申购暂时排除并保留状态证据。目录日期之后的新基金、新份额、改名及名称不含目标指数的联接基金仍须评估遗漏风险。任一完整性验证失败保持 coverage 未通过，真实数据 Gate 不得 PASS；不得缩成只持仓或局部列表。
+基金元数据目录不是仅按名称匹配的列表：S&P/Nasdaq pool 必须覆盖中国大陆个人可通过管理人官方直销当前申购的场外精确份额（含符合条件联接份额），对 benchmark、币种、份额、管理人直销渠道和当前申购状态逐项证据化并去重。管理人自行运营且明确标识直销的网页、移动应用或其他电子系统可计入；银行、券商、第三方平台、跳转代销不能计入；仅历史可购而未满足 BCR-002 当前检查全部前提不能计入。限额但仍可新增申购不排除；完全暂停新增申购暂时排除并保留状态证据。完整性以评估截止时最新适用官方已发布快照/权威集合为范围；该集合内隐名联接与精确份额仍须解决，以后官方新增基金/份额/更名/联接变化追加新 manifest revision，不保留开放世界无未来新增的阻断义务。任一完整性验证失败保持 coverage 未通过，真实数据 Gate 不得 PASS；不得缩成只持仓或局部列表。
 
 <a id="md-03"></a>
 ## MD-03 数据处理与质量协议

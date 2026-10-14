@@ -1,5 +1,7 @@
 # 架构索引
 
+V9 candidate：[ACR-008](changes/ACR-008-official-snapshot-availability-evidence.md) 对齐已发布 Product/Frontend V3 / BCR-002。仅官方快照完整性、资格与申购证据依据及 API/manifest/frontend/test 合同；须 fresh exact independent review、metadata-only publication 和普通 main 集成后生效。以下 V8/V7 等文字保留历史意义，当前 SOURCE-02 规则以 ACR-008 为准，SOURCE-02 未因此 PASS。
+
 V8 transport/evidence work candidate：[ACR-007](changes/ACR-007-source05-minimum-production-transport.md)依据[UDR-007明确批准](../decisions/UDR-007-source05-minimum-production-transport.md)，只新增固定农行0002报价read-query POST及完整原件闭合schema的有条件准入边界。旧手工assessment例外保持原scope；六券非永久名单。Work须fresh精确独立review与单独manifest publication/main集成；仅manifest决定生效版本。SOURCE-05语义、具体schema/transport实现及WU-017仍各有独立前置，不启用scheduler/cleanup或声明Release/Deployment/Gate8/Gate9。Product/Frontend V2及其他来源、保留、DAG规则不变。
 
 V7 source-role work candidate：[ACR-006 ChinaBond 农行报价主候选](changes/ACR-006-chinabond-abc-source-role.md)将 ChinaBond 专业市场披露列为农行公开双边报价的优先候选，农行官网在安全可访问时作 fallback/cross-check。独立精确 SHA review、manifest publication 与 main 集成后才生效；不等于 SOURCE-05 PASS 或生产 adapter/POST/schedule 获准。V6 的直销基金治理链和其余来源、安全、保留合同继承不变。现行有效版本仍以 manifest 为准。

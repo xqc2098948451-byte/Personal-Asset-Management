@@ -1,5 +1,7 @@
 # 测试与本地验收设计
 
+ACR-008 / V9 当前补充：SOURCE-02/Gate3 对固定最新适用官方发布快照验收，不要求开放世界无未来新增；测试两 evidence_basis 的 DTO/UI 区分、历史个人直销但无成功当前检查拒绝、DNS/TLS/WAF/不可读/身份缺证/冲突保持未决、已知全面暂停与机构专属/场内/非直销/错误标的分类、快照全目标/份额缺口拒绝及 partial refresh 保留 accepted complete manifest。来源 terms/recurring-use 与完整性分开审查。本 docs-only Work 无 backend full regression。
+
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
 
 Baseline: `ARCHITECTURE_BASELINE_V2`
