@@ -1,0 +1,170 @@
+{
+  "kind": "SOURCE05_WAVE6_OFFICIAL_ROLE_SECURITY_ASSESSMENT",
+  "author_not_independent_reviewer": true,
+  "base_commit": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+  "status": "NOT_PASS",
+  "official_role_proof_found": false,
+  "formal_encoding": "UNKNOWN",
+  "account_type": "UNKNOWN",
+  "authentication_semantics": "UNKNOWN_NOT_FORMALLY_PROVEN",
+  "formal_proof_absence_is_only_bounded_search_result": true,
+  "dependencies": [
+    {
+      "repository_path": "docs/PROJECT_GOVERNANCE.md",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "77afd2ffaa41921d18807e4e80f4b619c7713337",
+      "sha256": "840991936c33289f5e17776a8623b81626839e2b89ea22569ad36dc6a778e150",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE-USER-ALIGNMENT-RETURN-20261014.md",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "81eeec450c20c6cbe8470c595a65b77267b20e0d",
+      "sha256": "0a2350ee21df4d6879838c2e7505aa401bade629dc00e687a03593a3de26f9ad",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE05-quarantine-evidence-20261014.md",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "8bd7fe571b6d5c220ccec19959f4e83f108f50d9",
+      "sha256": "f7f2883035488979a669b2fa88307eee31e34a4827e972a80cb22400cccefbbe",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE05-quarantine-context-review-20261014.json",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "dad8d530f317ca6d1ec21ceee52c6c5e132117ea",
+      "sha256": "da6b8b10f69b30b1e0bdbb782210c89676ff574def043c67d01beded6c1e5295",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE05-real-strict-schema-20261014-v1.json",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "0aae0311b7a7ff1320f32e9758de3e6425e8afb6",
+      "sha256": "218d6dc8c15f628a97632ab01684b6bb55a2c8709e74a3fee767b978ef0ce09d",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    },
+    {
+      "repository_path": "docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md",
+      "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+      "blob_sha": "570c3359d9f4a134309fa987b9de6fec4c383e1e",
+      "sha256": "6c3a8692702f1a38a29f933b19149ba1b63c15ad40cedcc89d49760413823cc8",
+      "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+    }
+  ],
+  "external_evidence": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-official-wave6-20261014\\official-static-inspection.json",
+    "sha256": "1ba471ad36dcf6fd874328fe05e030d9fc1556636486afc06958ab493b72bfd2",
+    "bytes": 31466,
+    "hash_domain": "ORIGINAL_FILE_BYTES"
+  },
+  "observed_context_from_existing_review_only": {
+    "private_raw_sha256": "b58bd5aeb4023af46a54c8a97f9e0bb7b72a8d8de4139c9a9bcb854d8d571a07",
+    "raw_bytes": 269317,
+    "cash_rows": 218,
+    "row_fields": 55,
+    "issuerAcct_length": 11,
+    "issuerAcct_shape": "LETTER_PLUS_TEN_DIGITS",
+    "distinct_public_issuer_groups": 31,
+    "one_reference_per_public_name_group_in_this_body": true,
+    "cross_cycle_identifier_stability_proven": false,
+    "actual_prohibited_material_detected_by_review": false,
+    "this_wave_private_raw_reads": 0,
+    "identifiers_exported": false
+  },
+  "current_disposition": {
+    "K02": "BLOCK_UNCHANGED",
+    "correction_applied": false,
+    "strict_schema": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED_NO_COPY",
+    "WU017": "NOT_IMPLEMENTED",
+    "SOURCE05": "NOT_PASS"
+  },
+  "remaining": [
+    {
+      "id": "S05-SEC-ROLE",
+      "classification": "REQUIRED_BLOCKING",
+      "requirement": "Authoritative exact role proof or explicit governed scoped risk disposition; current formal semantics UNKNOWN."
+    },
+    {
+      "id": "S05-SEC-SCHEMA",
+      "classification": "REQUIRED_BLOCKING",
+      "requirement": "Strict candidate production admission and fresh independent security review after exact K02 disposition."
+    },
+    {
+      "id": "S05-SEC-RETENTION",
+      "classification": "REQUIRED_BLOCKING",
+      "requirement": "Separate exact evidence-retention/BodyStore contract and validator review; no automatic transfer."
+    }
+  ],
+  "governance_options": [
+    {
+      "option": "A",
+      "decision": "KEEP_CURRENT_BLOCK",
+      "preferred_default_until_user_decision": true,
+      "required_change": "NONE",
+      "K02": "BLOCK",
+      "SOURCE05": "NOT_PASS"
+    },
+    {
+      "option": "B",
+      "decision": "EXACT_ENDPOINT_SCHEMA_FIELD_SCOPED_RISK_ACCEPTANCE_PROPOSAL_ONLY",
+      "scope": {
+        "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+        "method": "POST",
+        "traderCode": "0002",
+        "request_fields": [
+          "quotationDate",
+          "traderCode",
+          "bondFeature",
+          "bondNameAbbr",
+          "remTerm",
+          "sortInfoForFirstTab",
+          "sortInfoForSecondTab"
+        ],
+        "schema_candidate": "S05-REAL-OBSERVED-STRICT-v1-NOT-ADMITTED",
+        "schema_ref": {
+          "repository_path": "docs/work-units/SOURCE05-real-strict-schema-20261014-v1.json",
+          "commit_sha": "9556d92453e330ed4cf5832e73fbf70f4bd8b587",
+          "blob_sha": "0aae0311b7a7ff1320f32e9758de3e6425e8afb6",
+          "sha256": "218d6dc8c15f628a97632ab01684b6bb55a2c8709e74a3fee767b978ef0ce09d",
+          "hash_domain": "GIT_NORMALIZED_LF_BYTES"
+        },
+        "field": "$.cashBondList[].issuerAcct",
+        "expected_shape_proposal_only": "^[A-Za-z][0-9]{10}$",
+        "other_paths_or_aliases": false,
+        "nonempty_newIssueBondList": "REJECT",
+        "unknown_fields_types_null_nesting": "REJECT",
+        "business_output_exclusion": [
+          "issuerAcct"
+        ],
+        "business_data_from_issuerAcct": false
+      },
+      "implemented": false,
+      "selected": false,
+      "basis": [
+        "Complete existing private raw/context review with no actual prohibited material detected.",
+        "Within this one body, 218 references map one-to-one to 31 public issuer groups; no cross-cycle stability claim.",
+        "No authentication use of issuerAcct observed in retained exact quote renderer or fetched public static assets."
+      ],
+      "residual_uncertainty": [
+        "Formal code dictionary/account role/authentication semantics remain UNKNOWN.",
+        "A public response and naming/context alone are not definitive benign-role proof."
+      ],
+      "constraints": [
+        "No generic account/Acct whitelist and no global K02 disable.",
+        "All other K02 paths and all sensitive-value/credential rules remain rejecting, including content at this exact field.",
+        "Exclude issuerAcct from normalized business output, calculations, identity matching and user display.",
+        "Future changed field/type/shape/schema/endpoint/institution fails closed.",
+        "Option B does not admit schema, BodyStore, SOURCE05, WU017 or scheduler by itself."
+      ],
+      "required_authority": [
+        "Explicit user selection and exact scoped risk acceptance.",
+        "New docs-only Architecture/security and Implementation Plan alignment under GOV-03 (ACR/UDR/IPCR as applicable), fresh exact-SHA independent review, publication and ordinary integration.",
+        "Only after published authority, separate exact implementation/fixtures/security review; separate retention review remains."
+      ],
+      "no_frozen_contract_change_in_this_commit": true
+    }
+  ],
+  "all_unresolved_admission_items_required_no_downgrade": true
+}
