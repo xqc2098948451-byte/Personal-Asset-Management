@@ -2,13 +2,13 @@
 
 项目：Personal-Asset-Management
 
-Baseline: `PRODUCT_BASELINE_V3`
+Baseline: `PRODUCT_BASELINE_V4`
 
-Status: `FROZEN`
+Status: `CANDIDATE / NOT PUBLISHED`
 
-本表为冻结需求建立稳定 ID；来源为本版本冻结的业务、前端、产品边界和治理文档。前端来源版本为 `FRONTEND_BASELINE_V3`，纳入 `PRODUCT_BASELINE_V3`。来源的章节编号与字段定义共同约束需求，表中摘要不替代来源正文。未变更行的 V1 来源标记保留其最初冻结版本；EQ-003 由 BCR-001 升至 V2、BCR-002 升至 V3。
+本表为冻结需求建立稳定 ID；来源为本版本业务、前端、产品边界和治理文档。前端来源版本保持 `FRONTEND_BASELINE_V3` 原 blob，纳入 Product V4 而不提升前端版本。来源的章节编号与字段定义共同约束需求，表中摘要不替代来源正文。未变更行的 V1 / V3 来源与 FROZEN 标记保留；EQ-003 经 BCR-001 / BCR-002 至 V3，本次 [BCR-003](changes/BCR-003-current-use-refresh-maintenance.md) 补充发现方法至 V4，五分类 / 双 evidence_basis 不变。六个新稳定 ID 使总数从 73 增至 79；候选须精确独立审查、冻结与单独 publication 才生效，当前已发布状态仍由 manifest 决定。
 
-Architecture Mapping 和 Implementation Mapping 全部为 `TBD`，表示架构与实现尚未开始，不包含技术方案。后续经授权建立映射时仍须遵守 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)，普通开发不得修改本冻结正文；允许在独立的架构 / 实现文档中引用这些稳定 ID。
+本 Product 表的 Architecture Mapping / Implementation Mapping 保留 `TBD`，具体责任由独立 architecture / implementation mapping 记录，不能从本表的历史占位符推导当前所有架构与实现尚未开始。经授权建立映射仍须遵守 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)，普通开发不得自主修改本冻结正文。
 
 ID 在冻结版本内固定，不重新编号，不复用已删除或已废止的 ID。研究知识库不是产品需求来源。
 
@@ -26,6 +26,7 @@ ID 在冻结版本内固定，不重新编号，不复用已删除或已废止�
 | SYS-008 | 全部账户事实由用户通过 Web UI 人工确认；第一版不开发 Excel、CSV、PDF、OCR 导入。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | SYS-009 | 不保存完整交易流水，不展示 XIRR、依赖完整流水的精确绩效归因或组合年化收益率；总资产增长不能称为投资收益。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §1 / 13；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 / FE-09 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | SYS-010 | 普通账户事实修改保存 old、new、timestamp；持仓份额归零、大幅改成本或现金、归档持仓等高影响操作须二次确认；优先归档 / 停用，不物理删除历史资产。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §2.1 / 2.3 / 2.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-11 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| SYS-011 | 项目修改分 MUTABLE、PROTECTED_FROM_AUTONOMOUS_CHANGE、HISTORICAL_IMMUTABLE；当前明确用户授权可在精确 scope 前瞻修改受保护项目规则，仍履行变更记录 / 版本 / 独立审查 / 测试 / 普通集成。项目权威依当前精确用户授权、已发布基线治理、维护架构、实施惯例、自主判断排序，受更高层平台 / 安全 / 法律约束；历史不得重写，不扩张 scope。 | [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) §GOV-02 / GOV-06 / GOV-07 | PRODUCT_BASELINE_V4 | CANDIDATE | TBD | TBD |
 
 ## UI
 
@@ -56,13 +57,14 @@ ID 在冻结版本内固定，不重新编号，不复用已删除或已废止�
 | --- | --- | --- | --- | --- | --- | --- |
 | EQ-001 | 股票页面包含总览、持仓基金、定投状态、基金池、执行约束、风险分析；主要使用场外指数基金定投。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.1 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-002 | 权益战略桶默认 S&P 500 35%–45%、Nasdaq 100 45%–50%、中国低波红利 10%–20%，口径为权益资产；全部可配置、版本化，不硬编码。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
-| EQ-003 | S&P 500 / Nasdaq 100 官方直销场外池完整性以最新适用官方发布快照为范围，记录来源/版本日期/评估截止/发现方法/manifest版本；资格与证据依据分开，当前可申购区分 OFFICIAL_CURRENT_POSITIVE / NO_CURRENT_RESTRICTION_PUBLISHED，后者须精确资格及历史个人管理人直销官方证明、成功当前检查且无后来限制/冲突；失败未决。持仓/定投独立，正限额不排除，全面暂停临时排除。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) | PRODUCT_BASELINE_V3 | FROZEN | TBD | TBD |
+| EQ-003 | S&P 500 / Nasdaq 100 官方直销场外池按当前固定 CSRC 2026-06-30 快照 → 官方 QDII 分类集合精确代码交集 → 合法目标 / ETF 联接 → 完整所需场外份额向量发现；快照 cutoff、官方发文、网页 PubDate 与评估截止分开，未来新增进新 revision。QDII / 名称或混合基金 benchmark 引用不自动证明目标资格。五分类与双 evidence_basis 继承 BCR-002，成功当前检查等前提不变；持仓 / 定投独立，正限额不排除，全面暂停临时排除。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md)；[BCR-003](changes/BCR-003-current-use-refresh-maintenance.md) | PRODUCT_BASELINE_V4 | CANDIDATE | TBD | TBD |
 | EQ-004 | 中国低波红利只跟踪实际投资基金的当前持仓、当前定投和官方基金净值，不建立全市场池。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-005 | 股票展示 current market value、total cost、unrealized P/L、unrealized return、bucket weight、target range、distance from target、DCA plan、QDII execution status、purchase suspension、Pending Allocation、execution constraint impact、data date。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-006 | 月度人工确认基金代码、份额、当前总成本、在途金额或份额（若存在）、确认日期。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.3；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-007 | 可计算当前市值、浮动盈亏、浮动收益率、权重、配置偏离及可可靠计算的最大回撤，不要求完整交易流水、不展示 XIRR。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.4 / 13；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-008 | 只保存当前定投计划，不保存逐笔定投成交；定投计划与战略资产目标永久分离。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.5；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-009 | QDII 限购只影响 Execution Status，不改变战略目标、不自动替换基金、不自动产生买入指令。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.5；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| EQ-010 | 基金 NAV 不要求日内实时，使用正常披露周期最新有效官方值，分别保留 nav_date、published_at、fetched_at、snapshot_version、source_id，未知不补造；披露基金持仓保留报告日，不将季度 / 半年 / 年度披露或第三方实时估算冒充官方实时持仓。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.6 / 15 | PRODUCT_BASELINE_V4 | CANDIDATE | TBD | TBD |
 
 ## BOND
 
@@ -138,6 +140,10 @@ ID 在冻结版本内固定，不重新编号，不复用已删除或已废止�
 | OPS-005 | 人工持仓与现金确认新鲜度默认约 40 天；阈值前端可配置，陈旧显示 STALE 和数据日期。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | OPS-006 | QDII 净值按正常 NAV 披露周期判断，判断参数可配置，不机械要求当天数据。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §8.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-10 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | OPS-007 | 所有投资策略参数必须可配置；生产系统未来必须在 Codex Desktop 不运行时独立工作，Codex Desktop 仅用于开发、测试、维护、部署及未来每周远程维护。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §15；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 10–12 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-008 | 基金 / 债券来源依当前已知条件与有界用途准入 CURRENT_SOURCE_USE_ADMITTED_FOR_V1，无需无限未来可用性证明；身份 / 当前数据可得与验证 / provenance / 无访问绕过 / 无当前明确禁止 / adapter 控制均须满足，不等于来源明示许可。未来权威明确禁止时 fail closed 停受影响使用并保留最后有效 snapshot，替换来源或取得有效授权。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §15.1；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 14 | PRODUCT_BASELINE_V4 | CANDIDATE | TBD | TBD |
+| OPS-009 | 正常外部数据采用可配置自动刷新，手动刷新非正常投资操作必需；初始保守，依真实运行观测调频。运行 cadence 与策略 / freshness / 冻结安全 ceiling 分离，上限内运维调频无需 Product 变更，改硬上限仍治理；保留现有资源 / 退避限制，本波 scheduler / cleanup 不激活。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §15.3 / 15.5；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 15 | PRODUCT_BASELINE_V4 | CANDIDATE | TBD | TBD |
+| OPS-010 | 每外部来源具有可替换 / 有版本 adapter，规范化领域边界隔离 selector / URL / 来源专属结构，记录来源 / adapter / provenance / 验证 / 时间 / 失败；staged candidate 原子发布新 immutable snapshot，失败保留最后有效版本 / 日期并真实降级，缺失不当零，历史按当时数据 / 策略 / 状态且仅追加更正。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §15.2 / 15.4；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) 边界 16 | PRODUCT_BASELINE_V4 | CANDIDATE | TBD | TBD |
 | OPS-DEPLOY-001 | 服务器部署需要完成全部本地真实环境验收 Gate，必须依次完成 AUTOMATED_TESTS_PASS → LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS → REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS → LOCAL_DATABASE_PERSISTENCE_PASS → BACKUP_RESTORE_PASS → FULL_UI_WORKFLOW_ACCEPTANCE_PASS → FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS → USER_ACCEPTANCE_PASS → EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION。Automated tests alone must never authorize server deployment. 本地真实环境测试是服务器部署硬门槛；USER_ACCEPTANCE_PASS 只能由用户本人实际使用本地系统后确认，Codex/GPT/自动测试不能代替。 | [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) §SERVER DEPLOYMENT HARD GATE | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| OPS-DEPLOY-002 | 服务器部署前，版本化机器维护架构 MD / YAML 须 reconcile 届时 exact integrated main 与最终 topology，核验代码模块 / 路径、source adapter registry、scheduler / config / deployment topology，通过 fresh 独立 architecture / security / maintainability review 零实质问题并 FROZEN / PUBLISHED；实质过时 readiness 失败。作为现有 WU-044 额外必要验收，不新增 WU 或改变 DAG，不替代原 Gate1..9 与用户独立部署授权。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §15.6；[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) §MACHINE MAINTENANCE PRE-DEPLOYMENT REQUIREMENT | PRODUCT_BASELINE_V4 | CANDIDATE | TBD | TBD |
 
-需求总数：73。
+需求总数：79（原 73 个稳定 ID 保留，新增 6 个；现有 44 WU / 100 条技术直接依赖边不因本 Product 变更而增加）。

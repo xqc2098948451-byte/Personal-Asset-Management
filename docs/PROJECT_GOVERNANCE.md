@@ -2,8 +2,10 @@
 
 项目：Personal-Asset-Management
 Governance Mode: `MANUAL_GIT_GOVERNANCE`
-Product Baseline: `PRODUCT_BASELINE_V3`
+Product Baseline: `PRODUCT_BASELINE_V4 / CANDIDATE / NOT PUBLISHED`
 Frontend Baseline: `FRONTEND_BASELINE_V3`
+
+本次 [BCR-003](changes/BCR-003-current-use-refresh-maintenance.md) 依据用户 2026-10-15 明确授权建立治理冻结候选；原始指令 SHA256 `e3799acb695ca01d90aff24a6e48eb10a9e474eb3e5ba5a0d5e99666fd52fb3c`。当前已发布版本仍以 manifest 为准。V4 须经过精确 Work 独立审查、冻结及单独 publication 才生效；本波仅治理，不授权 runtime、来源探测、scheduler/cleanup 或部署。下述 V1–V3 与初始阶段说明保留各自历史时点，不恢复当时已被后续事实替代的阶段状态。
 
 ## GOV-01 当前治理模式与历史证据
 
@@ -18,17 +20,17 @@ Frontend Baseline: `FRONTEND_BASELINE_V3`
 
 ## GOV-02 当前权威来源
 
-当前项目权威来源为：
+GitHub private repository `xqc2098948451-byte/Personal-Asset-Management`（Repository ID `1403500640`）的 `main` 保存已提交项目事实；各 manifest 固定已发布基线和精确正文 blob。[产品基线](BASELINE_MANIFEST.md)、[前端基线](FRONTEND_BASELINE.md)、[产品边界](PRODUCT_BOUNDARIES.md)、[需求追踪](REQUIREMENTS_TRACEABILITY.md)、用户授权和独立审查回执共同提供证据；单一 commit、状态文字或自动测试不替代必要授权与审查。
 
-1. GitHub private repository `xqc2098948451-byte/Personal-Asset-Management`（Repository ID `1403500640`）的 `main` 分支。
-2. Frozen Product Baseline：`PRODUCT_BASELINE_V3`，文件及 Git blob 由 [BASELINE_MANIFEST.md](BASELINE_MANIFEST.md) 固定。
-3. Frozen Frontend Baseline：[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md)，版本 `FRONTEND_BASELINE_V3`。
-4. Product Boundaries：[PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md)。
-5. Requirements Traceability：[REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md)。
-6. 用户明确批准。
-7. GPT 独立复核。
+在更高层平台、安全及适用法律约束之下，项目治理的适用顺序为：
 
-Git main 保存已提交事实；基线规定产品范围；批准和复核规定是否可以进入下一阶段。这些来源需要相互一致，不能用单一 commit、状态文字或自动测试替代必要批准。发生矛盾时停止受影响工作，明确提出待解决事项，不自行扩大范围。
+1. 当前用户对精确项目范围的明确授权。
+2. 当前已发布项目基线与治理规则。
+3. 已发布的 [Machine Maintenance Architecture](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md)。
+4. 实施惯例。
+5. Codex 自主技术判断。
+
+用户指令仅在明确 scope 内可前瞻替代受保护项目规则，依 GOV-06 / GOV-07 执行；没有精确授权的冲突仍停止受影响工作并说明，不自行扩大范围。独立审查是工程控制，不因该顺序而被省略。
 
 业务权威是 [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md)，原始 GPT-reviewed commit 为 `ed8aa9dfe69a522c8bac8a5c1ae0bd3477482c74`；V2 经 [BCR-001](changes/BCR-001-direct-sales-fund-universe.md) 仅改变 EQ-003 基金池口径，其余业务规则继承原冻结版本。源文档中的 `BUSINESS_BASELINE_READY_FOR_FREEZE` 和当时的后续阶段说明属于历史过程记录；当前冻结状态由 manifest 与 [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) 记录。
 
@@ -38,7 +40,7 @@ V3 经 [BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) 仅
 
 ## GOV-03 Baseline Change Process
 
-普通开发不得修改 Frozen Baseline。任何冻结正文、产品边界、前端规则或冻结需求记录的变更，都必须创建独立 Baseline Change Request：
+普通开发不得自主修改 Frozen Baseline。用户可以按 GOV-07 明确授权精确受保护范围的治理变更；任何冻结正文、产品边界、前端规则或冻结需求记录的变更，都必须创建独立 Baseline Change Request：
 
 - 明确变更原因、受影响 Requirement ID、旧规则与新规则。
 - 仅做 docs-only change，不与架构或业务实现混合提交。
@@ -57,10 +59,28 @@ V3 经 [BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) 仅
 
 提交前检查差异、基线一致性和文件范围；提交后核对 commit parent、冻结 blob 与实际 GitHub main。禁止 force push、rebase published main 或 amend published history。
 
-独立核验完成前，Architecture Design、技术选择与全部实现均不开始。服务器部署还必须通过 [Product Boundaries 的全部硬门槛](PRODUCT_BOUNDARIES.md#server-deployment-hard-gate)；自动测试不能单独授权部署。
+本波在治理独立审查、冻结和发布完成后停止并返回；不自动开始下一 runtime 波。服务器部署还必须通过 [Product Boundaries 的全部硬门槛](PRODUCT_BOUNDARIES.md#server-deployment-hard-gate) 和当前机器维护架构前置条件；自动测试或治理发布不能单独授权部署。
 
 ## GOV-05 投资研究权威隔离
 
 `docs/investment-framework/**` 是 `EVOLVING_RESEARCH_KNOWLEDGE_BASE`，不是 `PRODUCT_REQUIREMENTS_AUTHORITY`，不属于 `PRODUCT_BASELINE_V1`。
 
 研究可以独立演进，但不能自动改变 product baseline、frontend baseline、asset allocation targets、risk thresholds、business rules 或 strategy defaults。需要将研究结论转成产品规则时，必须先走 GOV-03 的 Baseline Change Request；研究更新不直接授予架构、实现或部署权限。
+
+## GOV-06 项目修改权限分类
+
+| 类别 | 修改边界 |
+| --- | --- |
+| `MUTABLE` | Codex 可在现有明确授权实施范围内修改；仍遵守适用测试、审查与普通集成流程。 |
+| `PROTECTED_FROM_AUTONOMOUS_CHANGE` | Codex 不得自主改变的当前项目规则，包括冻结 Product / Architecture / Plan、安全假设、来源政策、scheduler 启用规则、部署架构与受保护配置；当前明确用户授权可按 GOV-07 改变精确范围。 |
+| `HISTORICAL_IMMUTABLE` | 历史事实及证据不得重写，包括旧 FAIL、STOP 候选、审查回执、旧已发布基线正文、历史投资快照及 Git 历史；更正或新决定仅追加版本与证据。 |
+
+当前治理工作副本可按已授权变更生成新版本；旧已发布版本的精确 Git 内容属于历史不可变。公开市场 observation/body 的合法 retention 生命周期仍按独立冻结合同处理，不把本分类误作取消已授权 GC 或允许修改旧观测。`.gpt-codex/**` 继续按 GOV-01 封存不改。
+
+## GOV-07 精确用户授权与工程控制
+
+当前明确用户指令可以把一个 `PROTECTED_FROM_AUTONOMOUS_CHANGE` 项目的精确范围从 `NOT_AUTHORIZED` 转为 `AUTHORIZED_FOR_EXACT_SCOPE`。Codex 不得仅因旧项目规则被冻结而拒绝该已授权范围；也不得把一次精确授权推广到其他冻结规则或系统动作。
+
+执行顺序为：用户授权 → 识别受保护边界和影响 → 创建 BCR / ACR / IPCR → 前瞻 supersede 旧 governing rule → 新 baseline / version → 精确独立审查 → 冻结 / 发布 → 若另获实施授权才实施 → 必需测试 → 普通集成。批准回答是否可以改变该边界，不豁免影响分析、变更记录、版本化、独立审查、适用 targeted/security 测试、runtime 变化时完整回归、普通集成与状态更新。
+
+新决定不能删除历史 FAIL、覆盖旧已发布正文、改旧快照或改写 Git；旧规则以 `SUPERSEDED` 的历史版本保留。当前指令不允许绕过平台 / 安全约束、忽略适用法律或静默扩大 scope。本次授权只覆盖必要项目治理文档；SOURCE-02 / SOURCE-05 仍 `NOT_PASS`，transport / BodyStore 仍 `NOT_ADMITTED`，WU-014 / 016 / 017 / 020 未实施，WU-020 不具备执行条件；三个已 STOP transport root 封存且本波不创建新 root。scheduler / destructive cleanup `DISABLED`，Release / Deployment `NOT_PASSED`，Gate8 / Gate9 `UNCLAIMED`，服务器 `NOT_AUTHORIZED`，WU-031..038 继续 formal Figma `HOLD`。

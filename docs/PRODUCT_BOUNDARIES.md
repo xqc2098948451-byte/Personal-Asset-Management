@@ -2,6 +2,8 @@
 
 项目：Personal-Asset-Management
 
+Current candidate: `PRODUCT_BASELINE_V4 / NOT PUBLISHED`；[BCR-003](changes/BCR-003-current-use-refresh-maintenance.md)。下述原十三边界及九级 Gate 继续继承；V4 新要求须精确独立审查、冻结与 publication 后生效，不授权本波实施或部署。
+
 以下边界适用于后续架构设计、开发和维护。
 
 1. 系统不是自动交易系统。
@@ -17,10 +19,13 @@
 11. 生产系统必须能够在 Codex Desktop 不运行时独立工作。
 12. Codex Desktop 只用于开发、测试、维护和部署。
 13. 不建立主动通知系统。
+14. 基金 / 债券来源按当前已知条件与有界用途准入，无需证明无限未来可用；当前明确禁止优先，未来明确禁止时停止受影响使用、保留最后有效 snapshot 并更换来源或取得有效授权。
+15. 外部数据正常采用可配置的自动刷新，手动刷新不是正常投资工作流的必需步骤；实际 cadence 与冻结安全 ceiling 分开，上限内配置调频不改变 Product baseline，本波 scheduler / cleanup 仍禁用。
+16. 外部来源必须位于可替换 adapter 后并输出规范化领域数据；失败刷新保留最后有效版本与真实日期 / 状态，不把缺失当零，不静默改写历史。
 
 ## SERVER DEPLOYMENT HARD GATE
 
-本边界由 `PRODUCT_BASELINE_V1` 继承至 `PRODUCT_BASELINE_V2`，硬门槛内容不变。任何服务器部署之前必须依次完成以下全部门槛：
+以下九级门槛从 `PRODUCT_BASELINE_V1` 经 V2 / V3 继承，其顺序与用户权威在 V4 保持不变。任何服务器部署之前必须依次完成以下全部门槛，并另外满足下方机器维护架构前置条件：
 
 1. AUTOMATED_TESTS_PASS
 2. LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS
@@ -39,3 +44,12 @@ Automated tests alone must never authorize server deployment.
 `USER_ACCEPTANCE_PASS` 只能由用户本人实际使用本地系统后确认。Codex、GPT 和自动测试不能代替用户验收，也不能代替独立的明确服务器部署授权。
 
 未来 Architecture / Deployment Baseline 必须固化上述顺序与全部门槛，不能降低或绕过。本次只冻结边界，未执行或宣称上述验收通过；服务器部署仍为 `NOT AUTHORIZED`。
+
+<a id="machine-maintenance-pre-deployment-requirement"></a>
+## MACHINE MAINTENANCE PRE-DEPLOYMENT REQUIREMENT
+
+新增独立必要条件 `OPS-DEPLOY-002`：部署前，[机器维护架构 MD](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md) / [YAML](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml) 必须已按届时 exact integrated main 与最终部署 topology 生成 / reconcile，完成 code-map / module / path、source-adapter registry、scheduler / configuration 和 deployment topology 核验；fresh 独立 architecture / security / maintainability review 为零实质问题后，须 `FROZEN / PUBLISHED`。实质过时、未知关键绑定或缺证据时，deployment readiness 必须失败。
+
+此要求放入现有 WU-044 的强制前置验收条件，由 WU-040 提供实际 map / reconcile、WU-041 验证，部署前 WU-044 再核对精确 main / topology 与新审查发布证据。不新增 WU 编号或重排既有技术依赖；原 WU-043 前置与 Gate1→9 完整保留。
+
+可以在明确授权下单独进行纯文档维护架构 reconcile / review，但其完成不授予 server access 或 deployment，不代替用户 Gate8 或独立 Gate9。当前仅冻结合同与明确 TBD，不能声称未来最终代码 / 部署拓扑已核验；本波不部署。
