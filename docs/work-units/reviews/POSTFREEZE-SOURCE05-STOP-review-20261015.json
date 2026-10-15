@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "review_type": "FRESH_NON_AUTHOR_STOP_RECORD_ACCURACY_ONLY",
+  "reviewer": "/root/independent_stop_review",
+  "reviewed_at_utc": "2026-10-15T07:40:21Z",
+  "status": "PASS_STOP_RECORD_ACCURACY_ONLY",
+  "material_count": 0,
+  "findings": [],
+  "finding_severity_counts": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "P3": 0
+  },
+  "not_transport_or_source_admission": true,
+  "reviewed_commit": "a8e4208d9d1e0cc9d7c37075e43d2b14f7268c1a",
+  "implementation_commit": "439523a0cedabafd7dbe2aad32da1424feddd879",
+  "backend_tree": "e7364f8e682ace992f943b2f27573108cc93c159",
+  "package_tree": "e958f01757e60c2e0aa22100b0d25401aba3f606",
+  "starting_main": "a84d0eb37ae382cdd591f26d487cf7ef8a29acd6",
+  "observed_main": "a84d0eb37ae382cdd591f26d487cf7ef8a29acd6",
+  "observed_origin_main": "a84d0eb37ae382cdd591f26d487cf7ef8a29acd6",
+  "main_backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+  "main_worktree_clean": true,
+  "candidate_worktree_clean": true,
+  "review_scope": [
+    "docs/work-units/SOURCE05-postfreeze-event-turn-STOP-20261015.md",
+    "docs/work-units/SOURCE05-postfreeze-event-turn-STOP-20261015.json",
+    "Existing logs/probe source plus the minimal production/test source locations needed to reconcile the STOP claims",
+    "Parent-relative diffs for the three STOP documentation commits"
+  ],
+  "reviewed_document_identity": {
+    "markdown": {
+      "git_blob": "09ee8a6cd55054f3e4bb126de33c44d20aa136a4",
+      "sha256": "e44fb355e936fd30e02663c16484c0734781cd0addc9a99db7fa2f5ccbf34c61"
+    },
+    "json": {
+      "git_blob": "b2c29ae6c5fc5ab74efb2bbbfc08c25ad921a986",
+      "sha256": "86c277403fe50c4fdaf6ca462fdce0dbd91499cef9619c1b3cf9682c26451379"
+    }
+  },
+  "checks": [
+    {
+      "id": "SCOPE",
+      "status": "PASS",
+      "evidence": "Read user instruction sections 41, 57, 58, 62, 63. Performed only file reads, Git reads, hashes and log parsing. No tests or probe scripts were executed; no candidate source or old evidence was changed."
+    },
+    {
+      "id": "EXACT_TREE",
+      "status": "PASS",
+      "evidence": "git rev-parse/ls-tree agree on implementation/backend/package identities; backend tree is unchanged through d93ec3e, 086c453f, a8e4208d; git diff --quiet implementation..reviewed -- backend returned 0."
+    },
+    {
+      "id": "F01",
+      "status": "PASS",
+      "evidence": "Existing root-review-probes.log records external_network_calls=0 and keylog_file_created=true. Its script patches DNS/socket/TLS wrapping and sets only a synthetic SSLKEYLOGFILE. wire.py:132 calls ambient ssl.create_default_context(). IPCR-009 Task 2 line 66 prohibits environment keylog enablement."
+    },
+    {
+      "id": "F02",
+      "status": "PASS",
+      "evidence": "Existing native log shows winreg.WRITE_DAC AttributeError at native.py:215 in two test cases. Later FileNotFoundError cleanup is consequential to no marker creation, not a second production root. This is one implementation defect."
+    },
+    {
+      "id": "F03",
+      "status": "PASS",
+      "evidence": "Existing root-one-grant-probe.log records one reserved opportunity, two application writes, SPENT_PENDING and no network. wire.py:259-260 checks a Grant then sends; ledger.py:250-258 does not consume it; Channel.used is per instance. Existing independent script uses the same Grant with two Channels. grant-reuse-probe.log separately reports 2 writes. ACR-012 section 4 item 5 requires same-grant one-time consumption."
+    },
+    {
+      "id": "COUNT",
+      "status": "PASS",
+      "evidence": "F01/F02/F03 total exactly 3 genuine production implementation root defects. Native log has 3 passed/3 failed: two failures share F02; the other fails closed on an OW ACE in the pytest fixture parent ACL (native.py:179 -> :141), not proof of unauthorized access. TDD missing-module red checks and initial environment setup are not added to the root counter."
+    },
+    {
+      "id": "VALIDATION_LIMITS",
+      "status": "PASS",
+      "evidence": "Existing ledger/wire/turn green logs show cumulative 25/54/64 passed; do not sum them. The 64 subset is historical partial development evidence, not a complete targeted/security matrix or fresh complete backend result. Native log confirms failure. Its pytest exit was not separately captured. STOP documents do not transfer historical 1946 PASS or claim admission."
+    },
+    {
+      "id": "HASHES",
+      "status": "PASS",
+      "evidence": "All 13 companion JSON evidence SHA256 entries independently recomputed and matched. Current wire.py SHA256 equals the F03 log hash 4b74dca42d5a5232dfc80c22e7628ae55c94733b500aedf9b856150c7714b307."
+    },
+    {
+      "id": "IMMUTABILITY",
+      "status": "PASS",
+      "evidence": "Baseline..implementation changes only backend/pam/market/http.py, newly added source05_transport package/tests, and the new design note. No earlier STOP/frozen/Machine Maintenance Architecture body changed. Later three commits change only the new STOP pair; no production repair is present after sealing."
+    },
+    {
+      "id": "DOCS_ONLY_INTEGRATION",
+      "status": "PASS",
+      "evidence": "d93ec3e adds STOP.md/json; 086c453f modifies STOP.md; a8e4208d modifies STOP.md/json. Both files are absent on starting main. Applying these ordinary patches in sequence need not include ancestor 439523a runtime. Design reference is bound to the sealed implementation commit rather than an imported local file."
+    },
+    {
+      "id": "FINAL_BOUNDARY",
+      "status": "PASS",
+      "evidence": "Main remains baseline/ccccfc77 and clean at observation. Public fetch entries in turn.py:96-104 reject; native.py:297 rejects provisioning. Transport/BodyStore NOT_ADMITTED, SOURCE05 NOT_PASS, WU017/020 not earned, no runtime integration/full regression/activation claim. Main DEVELOPMENT_STATUS preserves 10 SOURCE05 blockers, zero qualified cycles, WU014/016/017/020 unimplemented, frontend HOLD and disabled/unpassed system gates."
+    }
+  ],
+  "native_exit_evidence_boundary": {
+    "independently_verified_from_pytest_log": {
+      "passed": 3,
+      "failed": 3
+    },
+    "pytest_exit": "NOT_SEPARATELY_CAPTURED",
+    "shell_wrapper_exit_0_provenance": "AUTHOR_REPORTED_ORIGINAL_TOOL_RESULT",
+    "shell_wrapper_original_tool_result_independently_available": false,
+    "wrapper_zero_is_pytest_pass": false,
+    "effect_on_stop_conclusion": "NONE; the preserved pytest log independently establishes FAIL"
+  },
+  "provenance_limits": [
+    "No new execution was used to establish runtime correctness, security, usability, or source/business facts.",
+    "The historical tool-wrapper return, initial system-Python missing-Django setup failure, and design-before-production chronology have no separately persisted original tool transcript in this review's evidence set; these author-reported chronology/setup details are not independently recertified. They do not affect the independently supported 3/3 STOP.",
+    "Frozen count 64 and ProductV4/FrontendV3/ArchitectureV14/PlanV11 status are read from the unchanged baseline authority; this scoped review proves no frozen body was changed, not a new full baseline publication audit.",
+    "No runtime cherry-pick, admission review, candidate test, fresh full backend regression, real source I/O or production provisioning was performed. This receipt cannot authorize a new implementation root."
+  ],
+  "docs_only_commit_sequence": [
+    "d93ec3e321681f97d161c6fe25ffc6c2301c3945",
+    "086c453f71b49a6313cf96f6ac8f69140b61f5f1",
+    "a8e4208d9d1e0cc9d7c37075e43d2b14f7268c1a"
+  ],
+  "genuine_root_failures": 3,
+  "transport": "NOT_ADMITTED",
+  "body_store": "NOT_ADMITTED",
+  "source05": "NOT_PASS",
+  "runtime_integration": "PROHIBITED",
+  "fresh_full_backend_regression": "NOT_RUN_AFTER_STOP",
+  "lifecycle_boundary": {
+    "stop_record_claim_time": "Author sealing point at a8e4208d9d1e0cc9d7c37075e43d2b14f7268c1a, before subsequent archive push",
+    "runtime_integration_push_none_interpretation": "Historical author sealing-time statement, not a claim that no future archive branch push could occur",
+    "later_archive_push": "Parent reported post-seal ordinary immutable archive push, independently corroborated by git ls-remote origin",
+    "observed_remote_archive_head": "a8e4208d9d1e0cc9d7c37075e43d2b14f7268c1a",
+    "observed_remote_main": "a84d0eb37ae382cdd591f26d487cf7ef8a29acd6",
+    "archive_push_is_runtime_integration_or_admission": false,
+    "historical_STOP_record_rewrite_required": false
+  }
+}
