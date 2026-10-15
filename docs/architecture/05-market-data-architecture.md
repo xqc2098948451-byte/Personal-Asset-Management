@@ -1,5 +1,7 @@
 # 公开市场数据架构
 
+ACR-011 / V12新运输合同：[ACR011](changes/ACR-011-source05-layered-transport-source-budget.md)取代旧Wave8停止候选的运输预算设计，绝不修补/集成该分支。固定source profile/host/role，TokenUser SID固定HKU64账本，caller DB/evidence/worktree/CWD及路径拼写不参与budget identity；host GET/POST共享interval/Retry-After。FixedSourceProfile→SourceBudget→SafeHTTPTransport→独立strict-v1 ResponseValidator→AcceptedResponse→独立BodyStore。运输只网络/有界内存，不写DB/BodyStore/quarantine；无完整pre-write合同不得写BodyStore。全部业务10required、TIME_ONLY_UNZONED、SOURCE02/DAG及旧issuerAcct精确例外继承；准入和发布条件见ACR011。
+
 ACR-010 / V11精确覆盖：UDR009批准issuerAcct的USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK，正式编码/账户/auth仍UNKNOWN。只在固定quoteURL、POST、0002、ACR007七请求字段、同一受审v1结构/已接受schema版本及$.cashBondList[].issuerAcct non-null STRING全串ASCII letter+10digits成立时允许specific K02角色例外；所有其他K02/敏感值/unknown field/type/null/nesting仍拒绝。不输出该值或用于任何业务/身份/joins/provenance。schema与BodyStore/transport/SOURCE均另审，无raw搬移；TIME_ONLY_UNZONED及业务required保持。生效与实施前置详见[ACR010](changes/ACR-010-source05-exact-issueracct-role-risk.md)，旧ACR009仅一次capture原scope保留。
 
 ACR-009 / V10 一次隔离例外：按UDR-008允许固定农行0002/既有七字段/一个quotationDate的一次机会，将完整≤2MiB严格JSON-MIME原字节保存于仓库外当前用户私有本地quarantine，尚未闭合schema/K02检查不作为该隔离capture的拒绝理由；运输安全及JSON完整性仍必须满足。禁止正常BodyStore/DB/Git/logs/fixtures/cloud/backup/telemetry/chat。仅离线结构/完整敏感分析与独立review后才提出严格生产schema及精确K02解释，不能自动复制入BodyStore；actual prohibited secrets停并按ACR-009销毁。其他ACR-007生产准入条件不变。
