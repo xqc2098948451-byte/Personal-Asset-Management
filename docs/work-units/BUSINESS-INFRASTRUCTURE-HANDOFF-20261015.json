@@ -1,0 +1,289 @@
+{
+  "kind": "BUSINESS_INFRASTRUCTURE_HANDOFF_SPEC_DOC_ONLY",
+  "base_commit": "86b34227271d217252a3f3ec87839359a4297e39",
+  "author_package_bindings": {
+    "fund": {
+      "work": "98f01242d315778e319786f2cb88e9ccaa904ddc",
+      "path": "docs/work-units/FUND-BUSINESS-20261015.json",
+      "git_blob": "783e8c20a0381e5a986f645de924a90f1ed64eed",
+      "sha256_worktree_utf8": "0fdf1f67f6949bb3b4eb56394d7d60e3b101bf279786043ed9ac1c73eb330ea4"
+    },
+    "bond": {
+      "work": "e49e1437d39ff2852c6ec449bcb032cb8437502f",
+      "path": "docs/work-units/BOND-BUSINESS-20261015.json",
+      "git_blob": "84644395d3047fb55a6164bcc4e375d36a7225a2",
+      "sha256_worktree_utf8": "d3d2625cf0e5512293571597199c9624a0875ea1d9409769d5de5dd1aa5b80b9"
+    }
+  },
+  "gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "BOND_BUSINESS": "PARTIAL",
+    "INFRASTRUCTURE_PHASE": "NOT_READY"
+  },
+  "implementation_authorized": false,
+  "new_transport_root_authorized": false,
+  "fund": {
+    "source_roles": {
+      "CSRC_fixed_index": "UNIVERSE_ANCHOR_14170",
+      "CSRC_EID": "OFFICIAL_LEGAL_DISCLOSURE_NAV_AND_HISTORY",
+      "manager_official": "EXACT_LEGAL_SUPPLEMENT_PERSONAL_OWN_DIRECT_AND_CURRENT_STATUS"
+    },
+    "fixed_snapshot": {
+      "raw_sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+      "bytes": 1062379,
+      "cutoff": "2026-06-30",
+      "official_issue_field": "2026-07-19",
+      "web_pubdate_generated": "2026-08-22T19:47:19",
+      "timezone": "NOT_INFERRED",
+      "scope": "CSRC 14170 exact primary-code rows; NAV display codes include mother/share rows; match only exact six-digit code, never name or fuzzy crosswalk.",
+      "official_url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx"
+    },
+    "complete_target_counts": {
+      "S&P500": "UNKNOWN",
+      "NASDAQ100": "UNKNOWN",
+      "total": "UNKNOWN"
+    },
+    "validated_known_target_codes": {
+      "S&P500": [
+        "007721",
+        "017028",
+        "017641",
+        "018064",
+        "050025",
+        "159612",
+        "159655",
+        "161125",
+        "513500",
+        "513650"
+      ],
+      "NASDAQ100": [
+        "000834",
+        "015299",
+        "016055",
+        "016452",
+        "016532",
+        "018043",
+        "018966",
+        "019172",
+        "019441",
+        "019524",
+        "019547",
+        "019736",
+        "040046",
+        "159501",
+        "159513",
+        "159632",
+        "159659",
+        "159660",
+        "159696",
+        "159941",
+        "160213",
+        "161130",
+        "270042",
+        "513100",
+        "513110",
+        "513300",
+        "513390",
+        "513870",
+        "539001"
+      ]
+    },
+    "coverage_gap": {
+      "id": "FUND-TARGET-CORPUS-GAP-001",
+      "count": 14096,
+      "description": "For the 14,096 fixed identities outside the 74 legally read cutoff reports, no acquired public EID query/export offers complete search or a complete code-index/ETF relation mapping of legal document BODY content at 2026-06-30. Report queries filter short name; autocomplete matches current full/share names and lacks historical/complete coverage semantics. A legal target or feeder whose identity lacks all target aliases can still be missed; old307 is only discovery. This single corpus-relation coverage gap includes the 234 historical unreviewed candidates and 13,862 outside candidate scope. No claim that such products actually exist or that a public method is unavailable.",
+      "minimum_closing_input": "An official EID/CSRC code-level target-index/ETF/feeder export applicable to the fixed cutoff with complete coverage semantics, OR complete target-sensitive legal-body search corpus with historical identity/rename/transformation and report-exemption coverage plus exact primary-code join. Not an abstract national QDII total; not another dated 6020-6050 NAV crawl."
+    },
+    "required_otc_share_count": "UNKNOWN",
+    "known_otc_share_vector": "docs/work-units/FUND-BUSINESS-20261015-known-otc-shares.csv",
+    "known_otc_share_count": 78,
+    "complete_manifest": false,
+    "input_contracts": {
+      "UniverseAnchor": [
+        "primary_code_set",
+        "original_hash_version",
+        "cutoff",
+        "official_issue_field",
+        "web_pubdate_generated"
+      ],
+      "TargetRelation": [
+        "exact_primary_code",
+        "legal_identity",
+        "legal_qdii_property_with_evidence",
+        "tracked_index_or_legal_ETF_feeder_chain",
+        "manager",
+        "legal_document_version_hash_locator",
+        "effective_at_cutoff"
+      ],
+      "RequiredShare": [
+        "parent",
+        "exact_code",
+        "class",
+        "currency_and_form",
+        "OTC_or_listed",
+        "legal_addition_conversion_effective_history",
+        "cutoff_continuity",
+        "manager",
+        "target_relation",
+        "evidence"
+      ],
+      "AvailabilityAssessment": [
+        "exact_identity_class_currency_target",
+        "mainland_individual_grant",
+        "manager_own_direct_grant",
+        "successful_current_check_scope_time",
+        "last_positive",
+        "later_restrictions_conflicts",
+        "eligibility",
+        "evidence_basis"
+      ],
+      "NAVObservation": [
+        "exact_share_class_currency",
+        "finite_positive_decimal_NAV",
+        "nav_date",
+        "published_at_if_known",
+        "fetched_at",
+        "source_version",
+        "calendar_schedule_evidence",
+        "provenance"
+      ]
+    },
+    "output_contract": "Complete scope/versioned target-share-current candidate with validation, source dates and provenance; partial/missing/conflict cannot become accepted complete snapshot.",
+    "cutoff_rule": "Post-2026-06-30 new legal shares enter future revision, not historical manifest; zero report balance or missing table row is not termination.",
+    "inherited_current_vs_new_checks": "63 inherited assessed rows +3 newly checked Southern rows +12 new known vectors not currently checked/qualified =78; no blanket fresh check claim.",
+    "availability_taxonomy": [
+      "OFFICIAL_CURRENT_POSITIVE",
+      "NO_CURRENT_RESTRICTION_PUBLISHED",
+      "TEMPORARY_CURRENT_EXCLUSION",
+      "INELIGIBLE",
+      "UNRESOLVED"
+    ],
+    "no_absence_from": [
+      "403",
+      "timeout",
+      "TLS failure",
+      "WAF",
+      "blank template",
+      "inaccessible PDF",
+      "conflict"
+    ],
+    "frozen_SOURCE02_QDII_precursor": "RETAINED_PLAN_V12_IPCR011_TASK5_AND_WU014; target-first research does not amend frozen admission"
+  },
+  "bond": {
+    "domain_contract": "docs/work-units/BOND-DOMAIN-CONTRACT-20261015.json",
+    "request_contract": {
+      "method": "POST",
+      "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+      "seven_string_fields": {
+        "quotationDate": "explicit valid ASCII YYYY-MM-DD",
+        "traderCode": "0002",
+        "bondFeature": "",
+        "bondNameAbbr": "",
+        "remTerm": "",
+        "sortInfoForFirstTab": "",
+        "sortInfoForSecondTab": ""
+      },
+      "execution_this_wave": "FORBIDDEN"
+    },
+    "structural_schema": "S05-REAL-OBSERVED-STRICT-v1",
+    "structural_admission": "ADMITTED_EXACT_V1_STRUCTURE_ONLY",
+    "structural_admission_record": "docs/work-units/SOURCE05-exact-schema-security-admission-20261014.md",
+    "exact_required_raw_field_set": "All exact55 cash row keys/types/nulls in immutable strict-v1 profile; no subset validation or schema widening.",
+    "schema_profile_file": "docs/work-units/SOURCE05-real-strict-schema-20261014-v1.json",
+    "normalization_inputs": [
+      "bondCode",
+      "traderNameAbbr",
+      "sellDirtyPrice",
+      "buyDirtyPrice",
+      "curTimeStr",
+      "quotationDate",
+      "quotationDateStr",
+      "request context",
+      "exact accepted product/institution/price/currency evidence"
+    ],
+    "raw_sensitive_exclusions": "issuerAcct is exact schema-risk exception only; never normalized identity/join/value/provenance. No new response retention or BodyStore permission.",
+    "date_time_contract": [
+      "requested_date independent",
+      "row_business_date explicit evidence-bearing NOT_ESTABLISHED allowed",
+      "publication_time TIME_ONLY_UNZONED preserved",
+      "publication_timezone not inferred",
+      "fetched_at UTC distinct"
+    ],
+    "accepted_business_mappings": {
+      "provider": "ChinaBond",
+      "institution": "ABC/0002 within accepted identity scope",
+      "currency": "CNY current accepted cash/full-price scope only",
+      "investor_buy_price": "sellDirtyPrice",
+      "investor_sell_price": "buyDirtyPrice",
+      "price_type": "FULL_PRICE",
+      "price_basis": "PER_100_FACE_VALUE",
+      "curTimeStr_event": "HANDLING_BANK_QUOTE_PUBLICATION"
+    },
+    "withheld_mappings": [
+      "request date to row date",
+      "raw sentinel to side availability",
+      "empty result to no-quote/suspension/holiday",
+      "publication timezone",
+      "source freshness/expiry"
+    ],
+    "observation_contract": "docs/work-units/BOND-OBSERVATION-MATRIX-20261015.json",
+    "required_observation_items": [
+      "S05-R08"
+    ],
+    "remaining_static_document_path_items": [
+      "S05-R05A",
+      "S05-R05B",
+      "S05-R06B",
+      "S05-R07A",
+      "S05-R07B",
+      "S05-R07C",
+      "S05-R07D",
+      "S05-R09"
+    ],
+    "terms_state": "RESIDUAL_TERMS_UNCERTAINTY",
+    "terms_matrix": "docs/work-units/BOND-TERMS-APPLICABILITY-20261015.json",
+    "affected_actions_withheld": [
+      "new ABC quote requests",
+      "repeated acquisition",
+      "operational normalization and retention",
+      "quote snapshot publication",
+      "historical harvesting",
+      "redistribution"
+    ]
+  },
+  "common": {
+    "transport_success": "Admitted bounded request-response completion only; no domain/SOURCE/snapshot success.",
+    "validation_success": "Source-specific schema/privacy/identity/date/unit/currency/domain validation produces staged candidate only.",
+    "snapshot_success": "Complete validated immutable version and current pointer atomically publish with provenance/source dates and applicable ownership/fence; only full successful chain advances source semantic success.",
+    "source_data_date": "Only real source date advances last_success_data_date; HTTP200/refetch of old NAV does not.",
+    "failure": "Retain accepted last-good version and original dates; update typed health/data statuses as justified; missing is not zero; no partial/empty-unconfirmed overwrite or historical rewrite.",
+    "refresh_policy_inherited": {
+      "authority": "ArchitectureV15/ACR014 and PlanV12/IPCR011",
+      "instances": [
+        "fund_refresh",
+        "bond_refresh"
+      ],
+      "separate": [
+        "state",
+        "config",
+        "budget",
+        "Retry-After",
+        "metrics"
+      ],
+      "initial_equal": {
+        "operational_timezone": "Asia/Shanghai",
+        "window_inclusive": [
+          "08:00:00",
+          "19:00:00"
+        ],
+        "min_interval_seconds": 3600,
+        "max_one_per_local_date_hour": true,
+        "max_opportunities_per_day": 12,
+        "enabled": false
+      },
+      "pagination": "Each actual underlying request consumes opportunity; stricter host/source backoff remains. Cadence is not data freshness TTL."
+    }
+  },
+  "review": "PENDING_FRESH_INDEPENDENT_EXACT_WORK_REVIEW",
+  "stop": "Business evidence/contracts/review/docs integration only. No runtime/design root or stopped-root execution, no WU implementation or activation. STOP after final A-N."
+}
