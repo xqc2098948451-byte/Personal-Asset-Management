@@ -1,0 +1,1844 @@
+{
+  "kind": "SOURCE02_STATELESS_WAVE_SELECTED_LEGAL_COVERAGE_AND_PAIRED_CONTROLS",
+  "base_commit": "ca59ccd04b3fd13f12592145e10bc1a9bd12d182",
+  "branch": "stateless-source02-evidence-20261015",
+  "authorization_reference": {
+    "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\user-instruction.txt",
+    "sha256": "0a3cb56a4395baab18ff217a683fd9555ecc2d433fb8aaa4cc018d2eccbeb6b7",
+    "scope": "User sections 25-36 and 56-61; isolated evidence work only"
+  },
+  "source02_status": "NOT_PASS",
+  "source_adapters": "NOT_IMPLEMENTED_NOT_ADMITTED",
+  "fresh_independent_review": "PENDING_EXACT_SHA_SEPARATE_REVIEWER",
+  "generated_at_utc": "2026-10-15T10:23:00.749653+00:00",
+  "fixed_snapshot": {
+    "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+    "raw_sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+    "bytes": 1062379,
+    "cutoff": "2026-06-30",
+    "official_issue_field": "2026-07-19",
+    "web_pubdate_generated": "2026-08-22T19:47:19",
+    "timezone": "NOT_INFERRED",
+    "scope": "CSRC 14170 exact primary-code rows; NAV display codes include mother/share rows; match only exact six-digit code, never name or fuzzy crosswalk."
+  },
+  "counts": {
+    "fixed_primary_codes": 14170,
+    "selected_document_qdii_assertions_THIS_PACKET_NOT_UNIVERSE_COUNT": 11,
+    "selected_document_unassessed_rows_THIS_PACKET_NOT_GLOBAL_EXCLUSIONS": 14159,
+    "selected_document_non_qdii_assertions_THIS_PACKET": 0,
+    "inherited_qdii_filtered_nav_records": 806,
+    "inherited_nav_fund_ids": 327,
+    "inherited_nav_fixed_intersection": 326,
+    "inherited_q2_reports": 324,
+    "inherited_q2_fixed_intersection": 323,
+    "inherited_interim_reports": 324,
+    "inherited_interim_fixed_intersection": 323,
+    "inherited_observed_fixed_union_NOT_COMPLETE": 333,
+    "complete_qdii_count": "UNKNOWN",
+    "complete_fixed_qdii_intersection": "UNKNOWN",
+    "complete_sp500_count": "UNKNOWN",
+    "complete_nasdaq100_count": "UNKNOWN",
+    "complete_target_count": "UNKNOWN",
+    "complete_required_otc_share_count": "UNKNOWN"
+  },
+  "selected_legal_facts": [
+    {
+      "code": "018475",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-018475-interim",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566863",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\98a129058e38724074360748c33e7e84363d93aba5c8168a1b11df294cc5cf6b.body",
+      "raw_sha256": "98a129058e38724074360748c33e7e84363d93aba5c8168a1b11df294cc5cf6b",
+      "physical_pages_one_based": [
+        5,
+        22
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+      "basis": "法定中报2.1与6.4.1明确基金身份、合同及可通过QDII境外额度投资；既有其他指数排除保留。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "021044",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-021044-interim",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562774",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5d2620ac6aa039224550b9681327adcc462061732d417eefb753182b90bcab18.body",
+      "raw_sha256": "5d2620ac6aa039224550b9681327adcc462061732d417eefb753182b90bcab18",
+      "physical_pages_one_based": [
+        5,
+        19,
+        20
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+      "basis": "法定中报2.1与6.4.1明确注册QDII合同、主码与境外额度投资机制。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "520590",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-520590-interim",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1561255",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\90425e324ec8436dbad353d6d5ee97a396bdf636c2f01e0ab5a03f128d4ea95a.body",
+      "raw_sha256": "90425e324ec8436dbad353d6d5ee97a396bdf636c2f01e0ab5a03f128d4ea95a",
+      "physical_pages_one_based": [
+        5,
+        35
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+      "basis": "法定中报2.1绑定主码，6.4.13.1明确本基金为QDII基金。场内ETF不制造OTC兄弟份额。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "025852",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-025852-interim",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1571886",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\2ab5c687b869e7312727002caa07db050ce9a138e3fda484dee2dfa21690efe5.body",
+      "raw_sha256": "2ab5c687b869e7312727002caa07db050ce9a138e3fda484dee2dfa21690efe5",
+      "physical_pages_one_based": [
+        5,
+        17,
+        18
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+      "basis": "法定中报2.1与6.4.1明确身份、合同及境外额度投资机制。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "026259",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-026259-interim",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1565384",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\6f94b945044449312401cbecfef7aff5fbd4a4990565e628bcd8d68112405a2e.body",
+      "raw_sha256": "6f94b945044449312401cbecfef7aff5fbd4a4990565e628bcd8d68112405a2e",
+      "physical_pages_one_based": [
+        5,
+        17,
+        18
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+      "basis": "法定中报2.1与6.4.1明确QDII注册批复、合同及境外额度投资机制。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "027765",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-027765-inception",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1506105",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c.body",
+      "raw_sha256": "5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c",
+      "physical_pages_one_based": [
+        1
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+      "basis": "法定生效公告以主码、QDII合同、注册号与日期绑定；不只依据简称。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "027164",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-027164-current-prospectus",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1593324",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c.body",
+      "raw_sha256": "d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c",
+      "physical_pages_one_based": [
+        3
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+      "basis": "详情主码及实际招募链接绑定。P3回述原QDII合同于2026-06-02生效；新联接合同2026-10-16才生效，不倒推为cutoff联接。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "018336",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-018336-q2-report",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1533180",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\47d9c06b921c37dcdd4e93e5c7a0e9371f22439b958e3749409ce7f827e9dcae.body",
+      "raw_sha256": "47d9c06b921c37dcdd4e93e5c7a0e9371f22439b958e3749409ce7f827e9dcae",
+      "physical_pages_one_based": [
+        2,
+        3
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/difference_dispositions",
+      "basis": "法定Q2报告绑定主码、QDII合同、2023-07-18生效及截至2026-06-30报告期；不能以7月清算倒排除。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "026492",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-026492-inception",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1496187",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289.body",
+      "raw_sha256": "643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289",
+      "physical_pages_one_based": [
+        1
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/difference_dispositions",
+      "basis": "法定生效公告绑定精确代码、QDII合同、注册文号及2026-05-27生效。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "027205",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-027205-inception",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1511230",
+      "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4.body",
+      "raw_sha256": "0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4",
+      "physical_pages_one_based": [
+        1
+      ],
+      "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/difference_dispositions",
+      "basis": "法定生效公告绑定精确主码、QDII合同、注册文号及2026-06-24生效。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    },
+    {
+      "code": "027379",
+      "state": "OFFICIAL_QDII_CONFIRMED",
+      "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+      "receipt_id": "eid-027379-inception",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1500810",
+      "raw_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\ccad05a5b891bd91858c4279baed797eb442ca3618f083e6209791dfc978d3ec.body",
+      "raw_sha256": "ccad05a5b891bd91858c4279baed797eb442ca3618f083e6209791dfc978d3ec",
+      "physical_pages_one_based": [
+        1
+      ],
+      "inherited_fact_ref": "NEW_RAW_LEGAL_CONFIRMATION",
+      "basis": "新取法定生效公告绑定主码、QDII合同、证监许可[2026]762号及2026-06-02生效；新取中报P2/P5/P16交叉确认。",
+      "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+    }
+  ],
+  "new_027379_actual_link_binding": {
+    "inherited_detail_receipt": {
+      "id": "eid-027379-scope-detail",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=16953",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T07:39:29.038229+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "tls": "DEFAULT_VERIFIED_WHEN_HTTPS",
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "source_admission": "NOT_GRANTED_BY_CAPTURE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T07:39:29.038949+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "peer": [
+        "120.220.81.172",
+        80
+      ],
+      "complete": true,
+      "bytes": 79460,
+      "sha256": "fc20b21d36287cad9f54c5cb8e1e5d2b40905e87007a91c63e99d551e2b3c919",
+      "fetched_at_utc": "2026-10-15T07:39:29.596905+00:00",
+      "path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\source02\\fc20b21d36287cad9f54c5cb8e1e5d2b40905e87007a91c63e99d551e2b3c919.body",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T07:39:29.601032+00:00",
+      "capture_log": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\source02\\capture-targeted-legal-results.json"
+    },
+    "selector": "td#sp_fundCode=027379 and a[href] resolved exactly to both new PDF URLs",
+    "new_receipt_ids": [
+      "eid-027379-inception",
+      "eid-027379-interim"
+    ]
+  },
+  "paired_controls": {
+    "receipts": [
+      {
+        "fixed_main_code": "018475",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "all",
+        "returned_records": 2,
+        "returned_fund_ids": "12694",
+        "returned_type_field_values": "all",
+        "raw_sha256": "52e7015946f387245f9ebbdfccd5811e67ea7d1924efdb7ba565e3c2189d4d65",
+        "receipt_id": "paired-018475-all",
+        "started_at_utc": "2026-10-15T10:15:00.489480+00:00",
+        "ended_at_utc": "2026-10-15T10:15:00.721414+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "018475",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "6020-6050",
+        "returned_records": 0,
+        "returned_fund_ids": "",
+        "returned_type_field_values": "",
+        "raw_sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+        "receipt_id": "paired-018475-qdii",
+        "started_at_utc": "2026-10-15T10:15:05.821587+00:00",
+        "ended_at_utc": "2026-10-15T10:15:05.962743+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "018475",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "6020-6094",
+        "returned_records": 2,
+        "returned_fund_ids": "12694",
+        "returned_type_field_values": "6020-6094",
+        "raw_sha256": "9a896308c47d534247cf1dbd5d401e5d60067091b87e0c8145c21351fa69dc47",
+        "receipt_id": "paired-018475-detail-category",
+        "started_at_utc": "2026-10-15T10:15:11.062811+00:00",
+        "ended_at_utc": "2026-10-15T10:15:11.191770+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "021044",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "all",
+        "returned_records": 2,
+        "returned_fund_ids": "13816",
+        "returned_type_field_values": "all",
+        "raw_sha256": "6a6766ab372af67c7bf3a849ff16c767b23c5fcd0d3f635979f4050e87acd526",
+        "receipt_id": "paired-021044-all",
+        "started_at_utc": "2026-10-15T10:15:16.292267+00:00",
+        "ended_at_utc": "2026-10-15T10:15:16.429412+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "021044",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "6020-6050",
+        "returned_records": 0,
+        "returned_fund_ids": "",
+        "returned_type_field_values": "",
+        "raw_sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+        "receipt_id": "paired-021044-qdii",
+        "started_at_utc": "2026-10-15T10:15:21.529774+00:00",
+        "ended_at_utc": "2026-10-15T10:15:21.649635+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "021044",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "6020-6010",
+        "returned_records": 2,
+        "returned_fund_ids": "13816",
+        "returned_type_field_values": "6020-6010",
+        "raw_sha256": "2cc348092a96b5d5572cd1c7e75a4ce8b231bd2fedafd468ca1b354bc616ba24",
+        "receipt_id": "paired-021044-detail-category",
+        "started_at_utc": "2026-10-15T10:15:26.749687+00:00",
+        "ended_at_utc": "2026-10-15T10:15:26.883239+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "025852",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "all",
+        "returned_records": 2,
+        "returned_fund_ids": "16148",
+        "returned_type_field_values": "all",
+        "raw_sha256": "092323e196e305c8c78649bf34e6b86e50fea930d6e44ceb25670391bf2f0924",
+        "receipt_id": "paired-025852-all",
+        "started_at_utc": "2026-10-15T10:15:31.983616+00:00",
+        "ended_at_utc": "2026-10-15T10:15:32.119361+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "025852",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "6020-6050",
+        "returned_records": 0,
+        "returned_fund_ids": "",
+        "returned_type_field_values": "",
+        "raw_sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+        "receipt_id": "paired-025852-qdii",
+        "started_at_utc": "2026-10-15T10:15:37.219566+00:00",
+        "ended_at_utc": "2026-10-15T10:15:37.349037+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "025852",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "6020-6040",
+        "returned_records": 2,
+        "returned_fund_ids": "16148",
+        "returned_type_field_values": "6020-6040",
+        "raw_sha256": "cfe68e8c7203704107b4ab40a04923c80df954ba32edd8d01565d01b665cd8fc",
+        "receipt_id": "paired-025852-detail-category",
+        "started_at_utc": "2026-10-15T10:15:42.449087+00:00",
+        "ended_at_utc": "2026-10-15T10:15:42.576159+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "018336",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "all",
+        "returned_records": 2,
+        "returned_fund_ids": "12837",
+        "returned_type_field_values": "all",
+        "raw_sha256": "67d2bb0c1f93700fc23a2a0c0cf7501795f9558111ffeb8dbb452ac73ee459d2",
+        "receipt_id": "paired-018336-all",
+        "started_at_utc": "2026-10-15T10:15:47.676333+00:00",
+        "ended_at_utc": "2026-10-15T10:15:47.806493+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      },
+      {
+        "fixed_main_code": "018336",
+        "fixed_valuation_date": "2026-06-30",
+        "request_fund_type": "6020-6050",
+        "returned_records": 2,
+        "returned_fund_ids": "12837",
+        "returned_type_field_values": "6020-6050",
+        "raw_sha256": "4bca99cab6f77e94298e3906652ef74b64288368f3b2f793754673874cdffd9d",
+        "receipt_id": "paired-018336-qdii",
+        "started_at_utc": "2026-10-15T10:15:52.906786+00:00",
+        "ended_at_utc": "2026-10-15T10:15:53.033242+00:00",
+        "interpretation": "QUERY_MEMBERSHIP_ONLY_NOT_LEGAL_CLASSIFICATION_OR_ABSENCE"
+      }
+    ],
+    "conclusion": "The three exact legal-QDII cases return two same-day rows under all and their detail category, and zero under 6020-6050. Positive control 018336 returns two under all and 6020-6050. Row fundType.code follows the requested filter. No query miss is a NON_QDII fact.",
+    "comparison_limit": "Requests are serial same-batch observations, not simultaneous or a server snapshot. Equality of all versus matching-category core rows is checked; server implementation internals and full historical coverage remain unknown."
+  },
+  "exact_set_differences": {
+    "nav_minus_q2": [
+      "026492",
+      "027205",
+      "027379"
+    ],
+    "q2_minus_nav": [],
+    "q2_minus_interim": [
+      "018336"
+    ],
+    "interim_minus_q2": [
+      "027379"
+    ],
+    "nav_minus_q2_or_interim": [
+      "026492",
+      "027205"
+    ]
+  },
+  "difference_dispositions": [
+    {
+      "code": "018336",
+      "in_fixed_snapshot": "TRUE",
+      "nav_observed": "TRUE",
+      "q2_observed": "TRUE",
+      "interim_observed": "FALSE",
+      "legal_facts": "2026-06-30仍在运作；Q2已报；2026-07-20最后运作，07-21清算，不按后续清算排除截止日。",
+      "actual_omission_reason": "UNKNOWN",
+      "exact_missing_official_evidence": "精确官方中报免编/缺报决定或EID目录覆盖说明；法规许可本身不证明实际原因。",
+      "law_basis_ref": "SOURCE02-linux-unified-evidence-20261015.json#/coverage_semantics/official_rules",
+      "document_ref": "eid-018336-q2-report"
+    },
+    {
+      "code": "026492",
+      "in_fixed_snapshot": "TRUE",
+      "nav_observed": "TRUE",
+      "q2_observed": "FALSE",
+      "interim_observed": "FALSE",
+      "legal_facts": "2026-05-27生效；截至06-30不足两个月，可免编定期报告，不能倒推出真实免编原因。",
+      "actual_omission_reason": "UNKNOWN",
+      "exact_missing_official_evidence": "管理人针对当期报告的实际免编/缺报说明或可证明该决定的官方全量披露资料。",
+      "law_basis_ref": "SOURCE02-linux-unified-evidence-20261015.json#/coverage_semantics/official_rules",
+      "document_ref": "eid-026492-inception"
+    },
+    {
+      "code": "027205",
+      "in_fixed_snapshot": "TRUE",
+      "nav_observed": "TRUE",
+      "q2_observed": "FALSE",
+      "interim_observed": "FALSE",
+      "legal_facts": "2026-06-24生效；截至06-30不足两个月，可免编定期报告，绝非截止日后基金。",
+      "actual_omission_reason": "UNKNOWN",
+      "exact_missing_official_evidence": "管理人针对当期报告的实际免编/缺报说明或可证明该决定的官方全量披露资料。",
+      "law_basis_ref": "SOURCE02-linux-unified-evidence-20261015.json#/coverage_semantics/official_rules",
+      "document_ref": "eid-027205-inception"
+    },
+    {
+      "code": "027379",
+      "in_fixed_snapshot": "TRUE",
+      "nav_observed": "TRUE",
+      "q2_observed": "FALSE",
+      "interim_observed": "TRUE",
+      "legal_facts": "新生效公告及中报确认2026-06-02生效；中报实报期间06-02至06-30；不足两月可免编并不要求必免编。",
+      "actual_omission_reason": "UNKNOWN",
+      "exact_missing_official_evidence": "为何Q2目录无而中报有的官方实际报告决定/目录覆盖说明；未按法规可能性填成已知原因。",
+      "law_basis_ref": "SOURCE02-linux-unified-evidence-20261015.json#/coverage_semantics/official_rules",
+      "document_ref": "eid-027379-inception"
+    }
+  ],
+  "guide": {
+    "zip_receipt": {
+      "id": "eid-public-guide",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/download_guide_file.do",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:16:08.757733+00:00",
+      "attempts": 1,
+      "max_body_bytes": 20971520,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:16:08.758830+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "application/octet-stream;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.182",
+        80
+      ],
+      "complete": true,
+      "bytes": 342091,
+      "sha256": "eb761cbbaf0b87bae68b0ed92eeb78d6b313f794fa8e5d432ba278d2cb648940",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eb761cbbaf0b87bae68b0ed92eeb78d6b313f794fa8e5d432ba278d2cb648940.body",
+      "fetched_at_utc": "2026-10-15T10:16:09.126021+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:16:09.126050+00:00"
+    },
+    "extracted_pdf_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-disclosure-obligor-guide.pdf",
+    "extracted_pdf_sha256": "429e6c06ad7c9dce16a41dbc264a02a248e2c38da1205ef9f80e19e42cf2de69",
+    "zip_entry": "基金电子披露网站信息披露义务人用户指引.pdf",
+    "document_date": "2023-05",
+    "pages": 5,
+    "scope": "FULL_FIVE_PAGES_READ_AND_RENDERED",
+    "facts": "P2 distinguishes the HTTP public disclosure website from the HTTPS submission platform. P2-P3 require IP whitelist and EKey for submission. This guide does not state a complete code-level legal QDII classifier/export or historical cutoff semantics.",
+    "permission_boundary": "Authenticated submission platform not visited; forms not completed; no mail sent; guide is not production HTTP authorization or redistribution license."
+  },
+  "known_shares_preserved_not_new_complete_universe": {
+    "007721": [
+      "007721:A:CNY",
+      "007722:C:CNY",
+      "022523:D:CNY"
+    ],
+    "018043": [
+      "018043:A:CNY",
+      "018044:C:CNY",
+      "022525:D:CNY"
+    ],
+    "019524": [
+      "019524:A:CNY",
+      "019525:C:CNY",
+      "022664:I:CNY"
+    ],
+    "019736": [
+      "019736:A:CNY",
+      "019737:C:CNY"
+    ],
+    "513110": "LISTED_TARGET_ETF_ONLY_NO_OTC_SIBLINGS",
+    "evidence_ref": "SOURCE02-postfreeze-20261015.json#/legal_facts and #/five_historical_missing_vectors",
+    "complete_required_vector": "UNKNOWN_UNIVERSE_GATE_UNESTABLISHED"
+  },
+  "current_status_preserved": {
+    "inherited_row_count": 82,
+    "official_current_positive": 22,
+    "no_current_restriction_published": 0,
+    "temporary_current_exclusion": 27,
+    "ineligible": 18,
+    "unresolved": 15,
+    "unresolved_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "016452",
+      "016453",
+      "017028",
+      "017642",
+      "019175",
+      "021000",
+      "160213",
+      "161125",
+      "161130"
+    ],
+    "manager_current_checks_this_work": 0,
+    "absence_rule_used": false,
+    "known_relations": "13/13",
+    "known_managers": "40/40",
+    "new_historical_legal_cases_added_to_82_rows": false
+  },
+  "manager_current_checks_this_packet": 0,
+  "absence_rule_used": false,
+  "acquisition": {
+    "local_attempts": 15,
+    "complete_eid_http_gets": 14,
+    "local_readonly_post": 0,
+    "source05_quote_calls": 0,
+    "blocked_manager_before_http": 1,
+    "manager_block_reason": "NON_PUBLIC_DNS",
+    "manager_block_dns_addresses": "NOT_RETAINED_BY_GUARD_ON_FAILURE; guard category and code location retained, exact offending address not independently reconstructable",
+    "manager_block_no_retry": true,
+    "local_same_host_min_end_to_start_seconds": 5.10005,
+    "local_gap_violations": 0,
+    "local_gap_audit": [
+      {
+        "previous_id": "paired-018475-all",
+        "next_id": "paired-018475-qdii",
+        "seconds": 5.100173
+      },
+      {
+        "previous_id": "paired-018475-qdii",
+        "next_id": "paired-018475-detail-category",
+        "seconds": 5.100068
+      },
+      {
+        "previous_id": "paired-018475-detail-category",
+        "next_id": "paired-021044-all",
+        "seconds": 5.100497
+      },
+      {
+        "previous_id": "paired-021044-all",
+        "next_id": "paired-021044-qdii",
+        "seconds": 5.100362
+      },
+      {
+        "previous_id": "paired-021044-qdii",
+        "next_id": "paired-021044-detail-category",
+        "seconds": 5.100052
+      },
+      {
+        "previous_id": "paired-021044-detail-category",
+        "next_id": "paired-025852-all",
+        "seconds": 5.100377
+      },
+      {
+        "previous_id": "paired-025852-all",
+        "next_id": "paired-025852-qdii",
+        "seconds": 5.100205
+      },
+      {
+        "previous_id": "paired-025852-qdii",
+        "next_id": "paired-025852-detail-category",
+        "seconds": 5.10005
+      },
+      {
+        "previous_id": "paired-025852-detail-category",
+        "next_id": "paired-018336-all",
+        "seconds": 5.100174
+      },
+      {
+        "previous_id": "paired-018336-all",
+        "next_id": "paired-018336-qdii",
+        "seconds": 5.100293
+      },
+      {
+        "previous_id": "paired-018336-qdii",
+        "next_id": "eid-027379-inception",
+        "seconds": 5.100402
+      },
+      {
+        "previous_id": "eid-027379-inception",
+        "next_id": "eid-027379-interim",
+        "seconds": 5.100073
+      },
+      {
+        "previous_id": "eid-027379-interim",
+        "next_id": "eid-public-guide",
+        "seconds": 5.100181
+      }
+    ],
+    "http_authenticity": "EID is HTTP-only independent evidence; hashes preserve received bytes, not TLS-authenticated origin. Production HTTP not authorized or admitted.",
+    "web_tool_calls": 2,
+    "web_search_queries": 4,
+    "web_text_archives": "Both complete returned tool outputs saved as WEB_TOOL_TEXT_ONLY; initial unrestricted-index search returned unrelated third-party results, which were not used as data sources or fetched.",
+    "web_internal_requests_peers_gaps": "UNOBSERVABLE_NOT_INCLUDED_IN_LOCAL_GAP_CLAIM",
+    "no_auth_cookie_proxy_redirect_tls_bypass": true,
+    "no_further_attempts_after_failed_manager_dns_guard": true
+  },
+  "all_local_capture_events": [
+    {
+      "id": "paired-018475-all",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22all%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22018475%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:00.489480+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:00.501527+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.182",
+        80
+      ],
+      "complete": true,
+      "bytes": 3379,
+      "sha256": "52e7015946f387245f9ebbdfccd5811e67ea7d1924efdb7ba565e3c2189d4d65",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\52e7015946f387245f9ebbdfccd5811e67ea7d1924efdb7ba565e3c2189d4d65.body",
+      "fetched_at_utc": "2026-10-15T10:15:00.721359+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:00.721414+00:00"
+    },
+    {
+      "id": "paired-018475-qdii",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6050%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22018475%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:05.821587+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:05.822942+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.183",
+        80
+      ],
+      "complete": true,
+      "bytes": 66,
+      "sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.body",
+      "fetched_at_utc": "2026-10-15T10:15:05.962709+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:05.962743+00:00"
+    },
+    {
+      "id": "paired-018475-detail-category",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6094%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22018475%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:11.062811+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:11.063392+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.183",
+        80
+      ],
+      "complete": true,
+      "bytes": 3391,
+      "sha256": "9a896308c47d534247cf1dbd5d401e5d60067091b87e0c8145c21351fa69dc47",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\9a896308c47d534247cf1dbd5d401e5d60067091b87e0c8145c21351fa69dc47.body",
+      "fetched_at_utc": "2026-10-15T10:15:11.191749+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:11.191770+00:00"
+    },
+    {
+      "id": "paired-021044-all",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22all%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22021044%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:16.292267+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:16.292801+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.183",
+        80
+      ],
+      "complete": true,
+      "bytes": 3340,
+      "sha256": "6a6766ab372af67c7bf3a849ff16c767b23c5fcd0d3f635979f4050e87acd526",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\6a6766ab372af67c7bf3a849ff16c767b23c5fcd0d3f635979f4050e87acd526.body",
+      "fetched_at_utc": "2026-10-15T10:15:16.429390+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:16.429412+00:00"
+    },
+    {
+      "id": "paired-021044-qdii",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6050%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22021044%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:21.529774+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:21.530344+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.183",
+        80
+      ],
+      "complete": true,
+      "bytes": 66,
+      "sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.body",
+      "fetched_at_utc": "2026-10-15T10:15:21.649609+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:21.649635+00:00"
+    },
+    {
+      "id": "paired-021044-detail-category",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6010%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22021044%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:26.749687+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:26.750990+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.183",
+        80
+      ],
+      "complete": true,
+      "bytes": 3352,
+      "sha256": "2cc348092a96b5d5572cd1c7e75a4ce8b231bd2fedafd468ca1b354bc616ba24",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\2cc348092a96b5d5572cd1c7e75a4ce8b231bd2fedafd468ca1b354bc616ba24.body",
+      "fetched_at_utc": "2026-10-15T10:15:26.883214+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:26.883239+00:00"
+    },
+    {
+      "id": "paired-025852-all",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22all%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22025852%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:31.983616+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:31.987898+00:00",
+        "addresses": [
+          "111.62.97.146",
+          "111.62.97.147",
+          "111.62.97.148",
+          "111.62.97.150",
+          "111.62.97.152",
+          "111.62.97.153",
+          "111.62.97.154",
+          "111.62.97.155",
+          "111.62.97.156",
+          "111.62.97.158"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "111.62.97.147",
+        80
+      ],
+      "complete": true,
+      "bytes": 3285,
+      "sha256": "092323e196e305c8c78649bf34e6b86e50fea930d6e44ceb25670391bf2f0924",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\092323e196e305c8c78649bf34e6b86e50fea930d6e44ceb25670391bf2f0924.body",
+      "fetched_at_utc": "2026-10-15T10:15:32.119339+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:32.119361+00:00"
+    },
+    {
+      "id": "paired-025852-qdii",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6050%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22025852%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:37.219566+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:37.220136+00:00",
+        "addresses": [
+          "111.62.97.146",
+          "111.62.97.147",
+          "111.62.97.148",
+          "111.62.97.150",
+          "111.62.97.152",
+          "111.62.97.153",
+          "111.62.97.154",
+          "111.62.97.155",
+          "111.62.97.156",
+          "111.62.97.158"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "111.62.97.147",
+        80
+      ],
+      "complete": true,
+      "bytes": 66,
+      "sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.body",
+      "fetched_at_utc": "2026-10-15T10:15:37.349008+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:37.349037+00:00"
+    },
+    {
+      "id": "paired-025852-detail-category",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6040%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22025852%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:42.449087+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:42.449746+00:00",
+        "addresses": [
+          "111.62.97.146",
+          "111.62.97.147",
+          "111.62.97.148",
+          "111.62.97.150",
+          "111.62.97.152",
+          "111.62.97.153",
+          "111.62.97.154",
+          "111.62.97.155",
+          "111.62.97.156",
+          "111.62.97.158"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "111.62.97.147",
+        80
+      ],
+      "complete": true,
+      "bytes": 3297,
+      "sha256": "cfe68e8c7203704107b4ab40a04923c80df954ba32edd8d01565d01b665cd8fc",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\cfe68e8c7203704107b4ab40a04923c80df954ba32edd8d01565d01b665cd8fc.body",
+      "fetched_at_utc": "2026-10-15T10:15:42.576126+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:42.576159+00:00"
+    },
+    {
+      "id": "paired-018336-all",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22all%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22018336%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:47.676333+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:47.676972+00:00",
+        "addresses": [
+          "111.62.97.146",
+          "111.62.97.147",
+          "111.62.97.148",
+          "111.62.97.150",
+          "111.62.97.152",
+          "111.62.97.153",
+          "111.62.97.154",
+          "111.62.97.155",
+          "111.62.97.156",
+          "111.62.97.158"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "111.62.97.147",
+        80
+      ],
+      "complete": true,
+      "bytes": 3322,
+      "sha256": "67d2bb0c1f93700fc23a2a0c0cf7501795f9558111ffeb8dbb452ac73ee459d2",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\67d2bb0c1f93700fc23a2a0c0cf7501795f9558111ffeb8dbb452ac73ee459d2.body",
+      "fetched_at_utc": "2026-10-15T10:15:47.806468+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:47.806493+00:00"
+    },
+    {
+      "id": "paired-018336-qdii",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fund%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22valuationDate%22%7D%2C%7B%22name%22%3A%22iSortingCols%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6050%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22018336%22%7D%2C%7B%22name%22%3A%22fundName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startDate%22%2C%22value%22%3A%222026-06-30%22%7D%2C%7B%22name%22%3A%22endDate%22%2C%22value%22%3A%222026-06-30%22%7D%5D",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:52.906786+00:00",
+      "attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:52.907407+00:00",
+        "addresses": [
+          "111.62.97.146",
+          "111.62.97.147",
+          "111.62.97.148",
+          "111.62.97.150",
+          "111.62.97.152",
+          "111.62.97.153",
+          "111.62.97.154",
+          "111.62.97.155",
+          "111.62.97.156",
+          "111.62.97.158"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "111.62.97.147",
+        80
+      ],
+      "complete": true,
+      "bytes": 3334,
+      "sha256": "4bca99cab6f77e94298e3906652ef74b64288368f3b2f793754673874cdffd9d",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\4bca99cab6f77e94298e3906652ef74b64288368f3b2f793754673874cdffd9d.body",
+      "fetched_at_utc": "2026-10-15T10:15:53.033205+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:53.033242+00:00"
+    },
+    {
+      "id": "eid-027379-inception",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1500810",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:15:58.133644+00:00",
+      "attempts": 1,
+      "max_body_bytes": 20971520,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:15:58.138088+00:00",
+        "addresses": [
+          "111.62.97.146",
+          "111.62.97.147",
+          "111.62.97.148",
+          "111.62.97.150",
+          "111.62.97.152",
+          "111.62.97.153",
+          "111.62.97.154",
+          "111.62.97.155",
+          "111.62.97.156",
+          "111.62.97.158"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "application/pdf",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "111.62.97.147",
+        80
+      ],
+      "complete": true,
+      "bytes": 66255,
+      "sha256": "ccad05a5b891bd91858c4279baed797eb442ca3618f083e6209791dfc978d3ec",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\ccad05a5b891bd91858c4279baed797eb442ca3618f083e6209791dfc978d3ec.body",
+      "fetched_at_utc": "2026-10-15T10:15:58.291040+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:15:58.291067+00:00"
+    },
+    {
+      "id": "eid-027379-interim",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1569668",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:16:03.391140+00:00",
+      "attempts": 1,
+      "max_body_bytes": 20971520,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:16:03.395485+00:00",
+        "addresses": [
+          "111.62.97.146",
+          "111.62.97.147",
+          "111.62.97.148",
+          "111.62.97.150",
+          "111.62.97.152",
+          "111.62.97.153",
+          "111.62.97.154",
+          "111.62.97.155",
+          "111.62.97.156",
+          "111.62.97.158"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "application/pdf",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "111.62.97.147",
+        80
+      ],
+      "complete": true,
+      "bytes": 598173,
+      "sha256": "a3ef307f28a97293f0aaa96d4d45cc91cbbdbaab178de5ca23baa6b70eccd62c",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\a3ef307f28a97293f0aaa96d4d45cc91cbbdbaab178de5ca23baa6b70eccd62c.body",
+      "fetched_at_utc": "2026-10-15T10:16:03.657526+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:16:03.657552+00:00"
+    },
+    {
+      "id": "eid-public-guide",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/download_guide_file.do",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:16:08.757733+00:00",
+      "attempts": 1,
+      "max_body_bytes": 20971520,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "HTTP_ONLY_INDEPENDENT_EVIDENCE_NOT_PRODUCTION_PROFILE",
+      "dns": {
+        "captured_at_utc": "2026-10-15T10:16:08.758830+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.176",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "wholly_public": true
+      },
+      "status": 200,
+      "content_type": "application/octet-stream;charset=UTF-8",
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.182",
+        80
+      ],
+      "complete": true,
+      "bytes": 342091,
+      "sha256": "eb761cbbaf0b87bae68b0ed92eeb78d6b313f794fa8e5d432ba278d2cb648940",
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eb761cbbaf0b87bae68b0ed92eeb78d6b313f794fa8e5d432ba278d2cb648940.body",
+      "fetched_at_utc": "2026-10-15T10:16:09.126021+00:00",
+      "outcome": "COMPLETE_RESPONSE_CAPTURED",
+      "ended_at_utc": "2026-10-15T10:16:09.126050+00:00"
+    },
+    {
+      "id": "manager-027379-opening",
+      "url": "https://www.zofund.com/tempdir/minisite/20260612/fb6a9c60-7e12-4297-8828-c8c0631a64c0_1781257921325.pdf",
+      "method": "GET",
+      "started_at_utc": "2026-10-15T10:16:09.126699+00:00",
+      "attempts": 1,
+      "max_body_bytes": 20971520,
+      "redirects_followed": false,
+      "environment_proxy": false,
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "source_admission": "NOT_ADMITTED",
+      "tls": "DEFAULT_CA_VERIFICATION_WITH_EXPLICIT_SSL_CONTEXT_NO_KEYLOG_ENV",
+      "complete": false,
+      "outcome": "ACCESS_FAILED_NOT_ABSENCE",
+      "exception_type": "AssertionError",
+      "error_category": "NON_PUBLIC_DNS",
+      "ended_at_utc": "2026-10-15T10:16:09.127674+00:00"
+    }
+  ],
+  "visual_verification": {
+    "renders": [
+      {
+        "id": "eid-027379-inception",
+        "physical_page_one_based": 1,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-inception-p1.png",
+        "sha256": "3e885b31ef66d9cda5ea80b042b8780b4dd910675d7d49244560baf00b5f385d",
+        "stderr": ""
+      },
+      {
+        "id": "eid-027379-interim",
+        "physical_page_one_based": 2,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-interim-p2.png",
+        "sha256": "10d2970e45e94994d1d6bfebec5e37d32d85c3fabda3d671b9a7c2585dd283ca",
+        "stderr": ""
+      },
+      {
+        "id": "eid-027379-interim",
+        "physical_page_one_based": 5,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-interim-p5.png",
+        "sha256": "5f92531ee3cd923639ad0c9e4516d8f5fc51bc0bd6081b43f481b37f71e4096e",
+        "stderr": ""
+      },
+      {
+        "id": "eid-027379-interim",
+        "physical_page_one_based": 16,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-interim-p16.png",
+        "sha256": "48a0e1494d50b6604375ae6f5915d89bb08d819c402b773b9252984d54598492",
+        "stderr": ""
+      },
+      {
+        "id": "eid-disclosure-obligor-guide",
+        "physical_page_one_based": 1,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-disclosure-obligor-guide-p1.png",
+        "sha256": "674096428f27231510d0deab512fdc11a90d65de4e2531c97c34aa34dbcc8783",
+        "stderr": ""
+      },
+      {
+        "id": "eid-disclosure-obligor-guide",
+        "physical_page_one_based": 2,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-disclosure-obligor-guide-p2.png",
+        "sha256": "185d194412193b6598043838fc6956324c9157ae312299f9f9e40f48dde51e66",
+        "stderr": ""
+      },
+      {
+        "id": "eid-disclosure-obligor-guide",
+        "physical_page_one_based": 3,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-disclosure-obligor-guide-p3.png",
+        "sha256": "866d57b9c7149512555e1c916fe6649469b5a1ca4464ddb1f6d62a379b5e4a8f",
+        "stderr": ""
+      },
+      {
+        "id": "eid-disclosure-obligor-guide",
+        "physical_page_one_based": 4,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-disclosure-obligor-guide-p4.png",
+        "sha256": "82303e2bd4672fd462773c1a6543c6cee80d99f6f05f332cd32ec21ec2d83838",
+        "stderr": ""
+      },
+      {
+        "id": "eid-disclosure-obligor-guide",
+        "physical_page_one_based": 5,
+        "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-disclosure-obligor-guide-p5.png",
+        "sha256": "9c24b350d6804c477c9cc1c0dd0ddb43cbf0ed8de030b3e0ff67f06bc116e80d",
+        "stderr": ""
+      }
+    ],
+    "author_inspected_pages": 9,
+    "font_warning_pages": 0,
+    "limitation": "Only selected 027379 pages, not every interim page, visually inspected. Guide all five pages inspected. Inherited render review is cited, not recast as a new full visual review."
+  },
+  "exact_missing_official_input": {
+    "primary_gap": "A code-level legal-QDII classification/export covering all 14170 fixed primary codes across EID stock, mixed, FOF and other categories, or a documented authoritative exhaustive classification method with effective dates.",
+    "required_coverage_semantics": [
+      "as-of 2026-06-30 legal identity",
+      "primary versus display/share code binding",
+      "terminated/merged/renamed products",
+      "no-NAV or non-daily NAV products",
+      "periodic report exemptions/omissions",
+      "complete pagination and total/unique-code reconciliation"
+    ],
+    "cannot_substitute": [
+      "6020-6050 query membership",
+      "single-day NAV availability",
+      "periodic report presence/absence",
+      "name/benchmark string matching",
+      "AMAC aggregate 342 or subtraction from 14170",
+      "the observed union 333"
+    ],
+    "next_stage": "After exact universe, derive target and required legal-class/currency share vector, then refresh only required manager-own-direct predicates."
+  },
+  "inherited_input_bindings": [
+    {
+      "path": "docs/work-units/SOURCE02-linux-unified-evidence-20261015.json",
+      "base_git_blob": "f72fa1e546ffd4ff42535c58cd793b7f5f47af95",
+      "raw_sha256": "a93276bf058568ff156fda200587288e27c8e0a8334ab47efc74ffe78fa296fb"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-postfreeze-20261015.json",
+      "base_git_blob": "0d991f101a7a7cab072328ac6b77cfa841923d28",
+      "raw_sha256": "fc3101f01dcc33f35eb064d338a5ba587b74e273936354052e24c724c66cb6a2"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-official-QDII-next-20261015.csv",
+      "base_git_blob": "c3e14daf01fbc42f1e3739d29b3036d066919c52",
+      "raw_sha256": "05919e915c520babf64d8bb7604161fc5c7314ac251850db74cb0e67d0f69a37"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-postfreeze-20261015-nav.csv",
+      "base_git_blob": "d96d1e972d65fd547695d3102e9533a638dc930a",
+      "raw_sha256": "e3b85fd8ef802f7b4ec8748c184c198e6f159fa851b7dcdc51b0bcb691b37964"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-postfreeze-20261015-interim-catalog.csv",
+      "base_git_blob": "253b5982edda061c106dd120127c2ed02cb54e63",
+      "raw_sha256": "a187c4d77d83d0a9890469d992d64399ba54a6cdd12125c95dfbb3e0ae905eb4"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-linux-unified-evidence-20261015-q2-catalog.csv",
+      "base_git_blob": "289d750fca09147c1ef4c2964ce120924e424e8b",
+      "raw_sha256": "a141b28954af6bdab43b05884093d47cd1190b14c7cb64dc694fd3dd1277a7ec"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-universe-audit-20261015.csv",
+      "base_git_blob": "8c8d959c73ae3189bb59bf6074d55dc0e8540225",
+      "raw_sha256": "8150b0ba76867268eb62686117d79f9c9bfdeedf062e7a2ac67c64f6063a4e52"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-closure-rows-20261015.csv",
+      "base_git_blob": "a433e60a5d69a860d172417de04a84862ee1dc6e",
+      "raw_sha256": "384fb51f91040d7d574ef4a39d1adff46918ea46926005abf219108a567bb6a1"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "D:\\Asset Manage\\PAM-stateless-source02-20261015\\docs\\work-units\\SOURCE02-stateless-evidence-20261015-coverage.csv",
+      "sha256": "44159c132cdcd8d271e98002f0c2af688815e37a33a594a9e80f2ba3ce9f4051",
+      "rows": 14170
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-stateless-source02-20261015\\docs\\work-units\\SOURCE02-stateless-evidence-20261015-paired-controls.csv",
+      "sha256": "0153b91525492a629a875b93466e24c27e8750a3032d189721de6e1651831426",
+      "rows": 11
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-stateless-source02-20261015\\docs\\work-units\\SOURCE02-stateless-evidence-20261015-differences.csv",
+      "sha256": "6fbd0ffd2aadc428f0d6104df47569b5a7e92bfafe33c125a2bea4b315bdec68",
+      "rows": 4
+    }
+  ],
+  "verification": {
+    "raw_complete_receipts_hash_size": 14,
+    "fixed_xlsx_hash_checked": true,
+    "fixed_xlsx_cells_independently_decoded": 14170,
+    "frozen_count": 66,
+    "frozen_mismatch": 0,
+    "frozen_body_bindings": [
+      {
+        "path": "docs/PROJECT_GOVERNANCE.md",
+        "git_blob": "272f4c2e7b8580e0ccf86be2ac4468a174a3cb77"
+      },
+      {
+        "path": "docs/BUSINESS_BASELINE.md",
+        "git_blob": "00ceb3cf43703c578ecf9f0fd76ef08f174b22ce"
+      },
+      {
+        "path": "docs/PRODUCT_BOUNDARIES.md",
+        "git_blob": "c65f86852351d52d8499aa7293891709e53aa47c"
+      },
+      {
+        "path": "docs/FRONTEND_BASELINE.md",
+        "git_blob": "e6b4ea661c6f45e20ad2402f18c773d8cd1fc67d"
+      },
+      {
+        "path": "docs/REQUIREMENTS_TRACEABILITY.md",
+        "git_blob": "34f445b8541e6c59d3436d390ce99bee2c4c923c"
+      },
+      {
+        "path": "docs/changes/BCR-001-direct-sales-fund-universe.md",
+        "git_blob": "0cc36d89467821bee24487f62f678600c1ff0864"
+      },
+      {
+        "path": "docs/changes/BCR-002-official-snapshot-availability-evidence.md",
+        "git_blob": "5c623f9ca6d3431469a824647618af1e70edf93e"
+      },
+      {
+        "path": "docs/changes/BCR-003-current-use-refresh-maintenance.md",
+        "git_blob": "d2be87ee05a008b29a9de023a02bcc533fd4adf6"
+      },
+      {
+        "path": "docs/architecture/README.md",
+        "git_blob": "6ff20de6ebe9a75683a738b558d4fef500f3ccbc"
+      },
+      {
+        "path": "docs/architecture/01-system-architecture.md",
+        "git_blob": "008ba8d70da812f3ca84ddf982347914c887300b"
+      },
+      {
+        "path": "docs/architecture/02-domain-model.md",
+        "git_blob": "ee8d21730f5ac481cfa7d6e30189bdacdf38f30f"
+      },
+      {
+        "path": "docs/architecture/03-database-design.md",
+        "git_blob": "2ba919388ced2cdf3d81f83e5422f4bcd9bbc655"
+      },
+      {
+        "path": "docs/architecture/04-api-design.md",
+        "git_blob": "0fa5e9314d9e0f9cdbe9e25448ebaa6206383628"
+      },
+      {
+        "path": "docs/architecture/05-market-data-architecture.md",
+        "git_blob": "efdf134e924c5130242a1223a5bd4b1204cd834f"
+      },
+      {
+        "path": "docs/architecture/06-risk-calculation-engine.md",
+        "git_blob": "5478341a50bf6da64e26d13c9d67394c6a9cf1f6"
+      },
+      {
+        "path": "docs/architecture/07-frontend-architecture.md",
+        "git_blob": "8dc7f583ae9e76390f8a81901021cf086ebb22ff"
+      },
+      {
+        "path": "docs/architecture/08-background-jobs.md",
+        "git_blob": "a4a03bbec2ed39a20ee95738d170dc0768696136"
+      },
+      {
+        "path": "docs/architecture/09-security.md",
+        "git_blob": "fa7bf2aa742f490858041df333046c65725486be"
+      },
+      {
+        "path": "docs/architecture/10-testing-strategy.md",
+        "git_blob": "d5a3c6d19af370df7f1557e7d65e3a243afc1a7a"
+      },
+      {
+        "path": "docs/architecture/11-backup-recovery.md",
+        "git_blob": "a606077b3a902a784bd29c33e0aed8931fd700c6"
+      },
+      {
+        "path": "docs/architecture/12-deployment-design.md",
+        "git_blob": "d6cd3370be6c0c62424b44402e41ca0070efc845"
+      },
+      {
+        "path": "docs/architecture/13-requirements-mapping.md",
+        "git_blob": "e3a9e25f2ba88d643ab92a18452fed95a86de1d5"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-001-backend.md",
+        "git_blob": "d5c8c6192cf3e57b6944f4e4f820240c1dd3924d"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-002-frontend.md",
+        "git_blob": "4d00dd94e4628dbbe60a2e25e9b8acced3746c0d"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-003-database.md",
+        "git_blob": "bf281b701309ffef90f9f93fed4899d13518a6a1"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-004-scheduler.md",
+        "git_blob": "99f411370f60453f15ad9dd7f95bd079bf7fa75f"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-005-charting.md",
+        "git_blob": "3791e60d7fc5063ed17e5ee1ade9a355b843a3e2"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-006-native-runtime.md",
+        "git_blob": "dd36228ac1a1c05e78740b43722943e015a8f953"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-007-authentication.md",
+        "git_blob": "be2577e2a3cadcf7a273fce1071a81a2fc0ea699"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-008-calculation.md",
+        "git_blob": "a4bd3a0284ac999bb970dfa8c919d6c2c3364a8f"
+      },
+      {
+        "path": "docs/architecture/adr/ADR-009-public-data.md",
+        "git_blob": "8c5a1b3a9b598d73acd2d7a5e797088c3fec05d4"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-001-market-data-rolling-retention.md",
+        "git_blob": "7b8afa7c81063feccf4c9afcc75941f0164d6b7d"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-002-chinabond-assessment-post.md",
+        "git_blob": "1bfe8a461287680afb8d89e8a42610e8c7ad490c"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-003-chinabond-assessment-safe-projection.md",
+        "git_blob": "ac760e7d1f157e4a1c8a13d40e28fde38918b984"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-004-chinabond-corrected-selector-time.md",
+        "git_blob": "6c1c37492ae7a75d0516a874e6177efc8043379a"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-005-direct-sales-fund-universe.md",
+        "git_blob": "5a8b16735e501f0d3b1153e3fc8514a9d235cd6b"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-006-chinabond-abc-source-role.md",
+        "git_blob": "1997f8a2030b1050fc89a267f891d709dde969f5"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-007-source05-minimum-production-transport.md",
+        "git_blob": "61ab4e201ecb7fb1a01df50bbbde549872737a8b"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-008-official-snapshot-availability-evidence.md",
+        "git_blob": "24bd94922f53112c1d1c6f603b225396f6343715"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md",
+        "git_blob": "570c3359d9f4a134309fa987b9de6fec4c383e1e"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md",
+        "git_blob": "4bfee9609eccb02b1c37241813c486993014cc90"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-011-source05-layered-transport-source-budget.md",
+        "git_blob": "6840df6a353cd3c2643dcd45b1126e26b6cf29ad"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-012-source05-option-a-reservation-ledger.md",
+        "git_blob": "e872e7c4e56ab001b2563971ef5cd13b5cad1f90"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-013-current-use-adapters-machine-maintenance.md",
+        "git_blob": "7de1bb242878b70c62f336ede74a036270743000"
+      },
+      {
+        "path": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+        "git_blob": "079116804fcc23faf8266e5c5aec5c1b9fb513b8"
+      },
+      {
+        "path": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+        "git_blob": "977c44ec3c18a7ceb595ee1761a114887ebf166a"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-014-linux-unified-source-infrastructure.md",
+        "git_blob": "3954af3de423bdf9cb6373bf0887be32f44f76d2"
+      },
+      {
+        "path": "docs/implementation/README.md",
+        "git_blob": "8625ca3daf88e4ae6f2633a2c796b96f7aba5aab"
+      },
+      {
+        "path": "docs/implementation/WORK_UNITS.md",
+        "git_blob": "de48c67d50a2097433bba0ba47d1cf25f10924c5"
+      },
+      {
+        "path": "docs/implementation/DEPENDENCY_GRAPH.md",
+        "git_blob": "e5c3de167fe7dbdbf841269354ae88062251c41f"
+      },
+      {
+        "path": "docs/implementation/REQUIREMENT_MAPPING.md",
+        "git_blob": "72181557b984a14eaae483935b37c6fc31fbe589"
+      },
+      {
+        "path": "docs/implementation/TEST_GATES.md",
+        "git_blob": "ee0b275a89317f03d5884fda44832f0cb8daab6e"
+      },
+      {
+        "path": "docs/implementation/GIT_WORKFLOW.md",
+        "git_blob": "e0035adce2d0e60d32fff14ca87d2ae73af65e98"
+      },
+      {
+        "path": "docs/implementation/LOCAL_ACCEPTANCE_PLAN.md",
+        "git_blob": "01263f566c6129e71a7dd30b9ee57c32bd24aa63"
+      },
+      {
+        "path": "docs/implementation/USER_DECISIONS.md",
+        "git_blob": "e2e57843f38505314a465e822f26dbee71fc6353"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-001-market-data-rolling-retention.md",
+        "git_blob": "611731bd0bf11174b3aa12db9410398c2b630c31"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-002-direct-sales-fund-universe.md",
+        "git_blob": "f185a6698d4cefa45d8dc25cb302bf108dbb664c"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-003-chinabond-abc-source-role.md",
+        "git_blob": "4b76effb90940dd59dd98a902cf8cc9c20bc19ee"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-004-source05-minimum-production-transport.md",
+        "git_blob": "e9c3dfe3f8bc009dd6cbcbbfd8249dd1e930f2d9"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-005-official-snapshot-availability-evidence.md",
+        "git_blob": "771c94410a90fd84330252a6e8cf0ad9fa10874f"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-006-source05-one-time-private-quarantine.md",
+        "git_blob": "1fc99acafd1c6f26a358b3ab86159b3af96a6bcd"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-007-source05-exact-issueracct-role-risk.md",
+        "git_blob": "09959bcf8cc4cad6ac69688158a71f490a33de42"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-008-source05-layered-transport-source-budget.md",
+        "git_blob": "47cec5be0a69403366cb0cbdb6ff6f3c18d472e1"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-009-source05-option-a-reservation-ledger.md",
+        "git_blob": "29dd701fbf123686a937cf5df7ac686e25ba14c7"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-010-current-use-refresh-maintenance.md",
+        "git_blob": "7fe450a929318d06d77e38d3104b3b12abeef053"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-011-linux-unified-source-infrastructure.md",
+        "git_blob": "aa45d324b0dedf3767dcbcd1c3c5e781a70d8f8d"
+      }
+    ],
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "full_backend_run": "NOT_RUN_DOCS_ONLY",
+    "independent_review": "NOT_PERFORMED_BY_AUTHOR"
+  },
+  "unchanged_gates": {
+    "SOURCE02": "NOT_PASS",
+    "SOURCE05": "NOT_PASS",
+    "fund_adapter": "NOT_IMPLEMENTED_NOT_ADMITTED",
+    "WU014_WU016": "NOT_IMPLEMENTED",
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "release_deployment": "NOT_PASSED",
+    "gate8_9": "UNCLAIMED",
+    "server": "NOT_AUTHORIZED"
+  },
+  "external_file_bindings": [
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\build-package.py",
+      "sha256": "188dda51f229c3837b5c4a05fe8bb25c49547b46651471910ae61b85b4bb8bb2"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\capture-events.json",
+      "sha256": "ae16cd29d50a2b26d01271125c02a627a66e53442a6be8f77255ea7b639e8fc3"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\capture-provenance.json",
+      "sha256": "6279d2735a83ca86085ab527e2309213c3ec36664b2542e95791d00ed26bdfa9"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\capture-wave.py",
+      "sha256": "cae7a53db899a6f49bdfacf35e1274ab780632b0c31bca7961af9f806d82f44e"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\capture.py",
+      "sha256": "eddf37964004a0561d72eeeb89f7ebc9588e66e87e5ad4311dff0fa824ac72aa"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-inception-pages.json",
+      "sha256": "aaba74725f9b2937796809a811dedb768ef8a72a0f4ed50e4924f2ea8358ce86"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-interim-pages.json",
+      "sha256": "70d3896b67414f08eac4670f4647f32862e429e93cd9d69509a72ef6f5288c45"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-disclosure-obligor-guide-pages.json",
+      "sha256": "2793e93f646e5f4339b8c230be46abc91950834cb16d039bdac822bbb0174231"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-disclosure-obligor-guide.pdf",
+      "sha256": "429e6c06ad7c9dce16a41dbc264a02a248e2c38da1205ef9f80e19e42cf2de69"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\renders.json",
+      "sha256": "c14e27338ac5a65fd0ae977aaab41e06d426387e3afa8054fee3583891c658b4"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\verify-package.py",
+      "sha256": "3e050f5183181233c463cb4a0e66b206155c9aa2395365ac1bfa8ee98ef7f709"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\web-01-WEB_TOOL_TEXT_ONLY.json",
+      "sha256": "7dcfb83f15215cc91accbfcf44823b471c9ab325786757e443778aa769488542"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\web-02-WEB_TOOL_TEXT_ONLY.json",
+      "sha256": "16c990dbc682b140ac8fc708be7ecfa1b5df7a4957071d8a4c8b15a35aab4e94"
+    }
+  ]
+}
