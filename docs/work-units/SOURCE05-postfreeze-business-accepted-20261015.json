@@ -1,0 +1,41 @@
+{
+  "kind": "SOURCE05_VERSIONED_BUSINESS_EVIDENCE_ACCEPTANCE_NOT_SOURCE_PASS",
+  "authority": "POSTFREEZE_USER_INSTRUCTION_20261015",
+  "instruction_sha256": "8720a46b41667b970461d280f176829e6f4c206c7dc324c88b6eb5e5fe794c3d",
+  "author_evidence_commit": "907a555b1716489298f59acd8b9a84a685b78cf6",
+  "independent_review": {
+    "path": "docs/work-units/reviews/POSTFREEZE-SOURCE05-business-review-20261015.json",
+    "sha256": "9ade5f199f125ddcb3e72c8c43420e2b5da83d7a4239694617843775088c8910",
+    "material_findings": 0,
+    "decision": "ACCEPT_R04_CNY_FOR_BOUNDED_CURRENT_SCOPE"
+  },
+  "scope": {
+    "provider": "ChinaBond",
+    "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+    "method": "POST",
+    "traderCode": "0002",
+    "fields": ["cashBondList.buyDirtyPrice", "cashBondList.sellDirtyPrice"],
+    "product": "Agricultural Bank listed cash-bond full-price quotes under ABC2026-1",
+    "rule_effective_date": "2026-02-05",
+    "accepted_as": "Explicit composite inference from official same-product evidence",
+    "limits": "No other institutions/products, all historical dates, future rule versions, row date, timezone, freshness or source admission is implied."
+  },
+  "criteria": [
+    {"id":"S05-R04","criterion":"quote currency","state":"ACCEPTED_CNY_FOR_BOUNDED_CURRENT_SCOPE","currency":"CNY","required_blocking":false},
+    {"id":"S05-R05A","criterion":"row business date","state":"UNKNOWN_NULL_ONLY_OBSERVED","required_blocking":true},
+    {"id":"S05-R05B","criterion":"request-date binding","state":"NOT_PROVEN","required_blocking":true},
+    {"id":"S05-R06B","criterion":"curTimeStr timezone","state":"TIME_ONLY_UNZONED","required_blocking":true},
+    {"id":"S05-R07A","criterion":"empty/no quote","state":"UNKNOWN","required_blocking":true},
+    {"id":"S05-R07B","criterion":"one-sided","state":"UNKNOWN","required_blocking":true},
+    {"id":"S05-R07C","criterion":"suspension/unavailable","state":"UNKNOWN","required_blocking":true},
+    {"id":"S05-R07D","criterion":"stale/previous","state":"UNKNOWN","required_blocking":true},
+    {"id":"S05-R08","criterion":"genuine normal publication cycles","state":"QUALIFIED_CYCLES_0","required_blocking":true},
+    {"id":"S05-R09","criterion":"holiday/non-trading","state":"UNKNOWN","required_blocking":true}
+  ],
+  "remaining_required_blocking": 9,
+  "qualified_normal_cycles": 0,
+  "source05": "NOT_PASS",
+  "transport": "NOT_ADMITTED",
+  "body_store": "NOT_ADMITTED",
+  "historical_evidence": "Author candidate ten-blocker/UNKNOWN state remains immutable at its authorship point; this is a subsequent evidence version."
+}

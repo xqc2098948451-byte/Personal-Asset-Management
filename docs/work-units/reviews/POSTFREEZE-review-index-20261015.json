@@ -1,0 +1,43 @@
+{
+  "kind": "REVIEW_RECEIPT_ORIGINAL_BYTES_AND_NORMALIZED_GIT_BLOB_INDEX",
+  "hash_domain": "original_external_sha256 identifies original receipt bytes; stored_git_blob identifies Git LF-normalized storage. Checkout CRLF is not a new review.",
+  "reviews": [
+    {
+      "reviewed_work": "00bb31f54913f38f62640738e3b4bebd13c94ca5",
+      "original_external_path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\source02-review-00bb31f5.json",
+      "original_external_bytes": 18082,
+      "original_external_sha256": "560abbdaa54ccd287f458f32fd106c7a300aa44769634fdaa67d78b39c82e34f",
+      "stored_path": "docs/work-units/reviews/POSTFREEZE-SOURCE02-review-20261015.json",
+      "stored_git_blob": "97caf31ef86156487f33f32ac3bb12d21e9bd21e",
+      "admission": "NOT_GRANTED"
+    },
+    {
+      "reviewed_work": "907a555b1716489298f59acd8b9a84a685b78cf6",
+      "original_external_path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\business-review-907a555b.json",
+      "original_external_bytes": 12997,
+      "original_external_sha256": "9ade5f199f125ddcb3e72c8c43420e2b5da83d7a4239694617843775088c8910",
+      "stored_path": "docs/work-units/reviews/POSTFREEZE-SOURCE05-business-review-20261015.json",
+      "stored_git_blob": "509f1efbfe0fb117ef4d3d774c81bdcaa7880381",
+      "admission": "NOT_GRANTED"
+    },
+    {
+      "reviewed_work": "a8e4208d9d1e0cc9d7c37075e43d2b14f7268c1a",
+      "original_external_path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\stop-review-a8e4208d.json",
+      "original_external_bytes": 8630,
+      "original_external_sha256": "86bde89c7070882c7bb80162bf713a86bebc88308db747b14128d9113da15953",
+      "stored_path": "docs/work-units/reviews/POSTFREEZE-SOURCE05-STOP-review-20261015.json",
+      "stored_git_blob": "c9327a186437dfb363d6f7738224ccbafe8a59f1",
+      "admission": "NOT_GRANTED"
+    },
+    {
+      "reviewed_work": "33ed473e56c6e48a63a3f9ef9e3ba12724980087",
+      "original_external_path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\return-review-33ed473e.json",
+      "original_external_bytes": 11751,
+      "original_external_sha256": "41e0f66937b22fbeff8d395fb4ca69265e04f70960f75377c12290ae2006e213",
+      "stored_path": "docs/work-units/reviews/POSTFREEZE-return-review-20261015.json",
+      "stored_git_blob": "3d2ee971c2acab0e2f27b7be528cdb3d67a2327b",
+      "admission": "NOT_GRANTED"
+    }
+  ],
+  "source_raw_hash_domain": "Strict original body bytes; no newline normalization allowance for source originals."
+}

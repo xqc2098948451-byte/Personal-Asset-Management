@@ -1,0 +1,218 @@
+{
+  "kind": "INDEPENDENT_EXACT_SHA_SOURCE05_BUSINESS_EVIDENCE_REVIEW_NOT_SOURCE_ADMISSION",
+  "reviewer_role": "NON_AUTHOR_INDEPENDENT_EVIDENCE_ACCURACY_REVIEWER",
+  "reviewed_at_utc": "2026-10-15T07:41:31Z",
+  "exact_commit": "907a555b1716489298f59acd8b9a84a685b78cf6",
+  "parent": "a84d0eb37ae382cdd591f26d487cf7ef8a29acd6",
+  "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+  "worktree": "D:/Asset Manage/PAM-postfreeze-business-20261015",
+  "scope": "Only the two added SOURCE05-postfreeze-business-20261015 documents, referenced public evidence accuracy, frozen-contract compliance, terms scope, and independent R04 composite sufficiency. No runtime/security/transport/BodyStore/source admission.",
+  "authority": {
+    "Product": "PRODUCT_BASELINE_V4 / FROZEN / PUBLISHED",
+    "Frontend": "FRONTEND_BASELINE_V3 / FROZEN / PUBLISHED",
+    "Architecture": "ARCHITECTURE_BASELINE_V14 / FROZEN / PUBLISHED",
+    "Plan": "IMPLEMENTATION_PLAN_V11 / FROZEN / PUBLISHED",
+    "governance": "MANUAL_GIT_GOVERNANCE",
+    "user_instruction": "C:/Users/xqc/.codex/attachments/15cda174-f85c-4394-a172-bd5da096f49c/已粘贴的文本.txt",
+    "instruction_sections": "0,5,8,43-50,57,62-63"
+  },
+  "disposition": "ACCEPT_EVIDENCE_PACKAGE_ZERO_MATERIAL_FINDINGS; ACCEPT_R04_CNY_FOR_BOUNDED_CURRENT_SCOPE",
+  "accepted": true,
+  "material_count": 0,
+  "severity_counts": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "P3": 0
+  },
+  "findings": [],
+  "candidate_files": [
+    {
+      "path": "docs/work-units/SOURCE05-postfreeze-business-20261015.json",
+      "bytes": 12575,
+      "sha256": "1fc2c58498818b67f9dafe258e8e16acf2b31d4d0afb0670f3c5974e5fd60e84"
+    },
+    {
+      "path": "docs/work-units/SOURCE05-postfreeze-business-20261015.md",
+      "bytes": 10734,
+      "sha256": "8610e52b1b5787b668d0804573eb14533c8faec98ffece48c3a60c7dfc8f1f0c"
+    }
+  ],
+  "checks": [
+    {
+      "id": "EXACT_SHA_SCOPE",
+      "result": "PASS",
+      "evidence": "HEAD/exact commit and parent verified; clean worktree; git diff name-status is exactly two additions; git diff --check succeeds. No backend/ops/frontend/.gpt-codex/frozen/history mutation in exact delta."
+    },
+    {
+      "id": "FROZEN_CONTRACT",
+      "result": "PASS",
+      "evidence": "Independently parsed all three published manifests: 8+38+18=64 unique frozen texts. Expected blob = base = exact candidate = worktree, mismatch 0. Runtime backend tree unchanged."
+    },
+    {
+      "id": "EXTERNAL_HASH_INTEGRITY",
+      "result": "PASS",
+      "evidence": "Main manifest sha256 43b2ae63d7adde08c55bad269a52d4a3c5bcf162d17af1b3f972ae2465c26f7c; web returns sha256 4cbabff11089ac9a4e47166b47892e390606916f0ecab3012b37b6a0b8120325. Referenced metadata files and all 8 public originals rehashed independently."
+    },
+    {
+      "id": "PUBLIC_ORIGINAL_LOCATORS",
+      "result": "PASS",
+      "evidence": "All 6 locator groups checked against original bytes, UTF-8 text, exact 1-based line ranges, byte offsets, and range sha256. Additionally inspected cashBondList -> buildXQMM at original HTML L185-188 and direct unchanged two-price rendering at L298-299."
+    },
+    {
+      "id": "ACTUAL_TOOL_RETURN_TEXT",
+      "result": "PASS",
+      "evidence": "All 9 saved events request/start/end and UTF-8 exact-result hashes match manifest; actual captured target counts 16 search queries/12 opens/5 finds/3 screenshots. Saved-array sequence is not a complete chronological audit; UTC windows determine ordering."
+    },
+    {
+      "id": "RAW_AND_TOOLTEXT_DISTINCTION",
+      "result": "PASS",
+      "evidence": "Candidate labels current ABC rule/notice/agreement as tool text, not local official raw. Existing public originals have separate ORIGINAL_FILE_BYTES hashes. Tool window is neither publication time nor exact internal HTTP fetched_at; web internals are unobservable."
+    },
+    {
+      "id": "FAILURES_NOT_NEGATIVE_EVIDENCE",
+      "result": "PASS",
+      "evidence": "Original FAQ current-open failure, .com PDF timeout, local public-DNS guard refusal, holiday later-open error, false find no-match and missing screenshot bytes are disclosed and not used as proof of nonexistence, unavailable quotes or zero data. No visual-verification success asserted."
+    },
+    {
+      "id": "TEN_BLOCKERS_ZERO_CYCLES_AT_AUTHORSHIP",
+      "result": "PASS",
+      "evidence": "Exact candidate faithfully preserves all 10 REQUIRED_BLOCKING with closed=false/recommend_closed=false, currency/timezone UNKNOWN, qualified cycles 0, TIME_ONLY_UNZONED and lag NOT_EVALUATED. Independent R04 acceptance below is a new review disposition, not retroactive alteration of the author state."
+    },
+    {
+      "id": "TERMS_SCOPE",
+      "result": "ACCEPT_ACCURATE_LIMITED_ASSESSMENT",
+      "evidence": "ABC(2023)7004-1 clause 3.2.7 is a real customer-information use restriction. Clauses 1.1 and 8 concern signed business and effectiveness; source text alone proves neither arbitrary anonymous ChinaBond visitor contractual assent nor this user's exemption. Applicability remains undetermined; no source permission or legal waiver is granted. UDR-005 residual uncertainty persists and a proven directly applicable prohibition overrides risk acceptance."
+    },
+    {
+      "id": "INDEPENDENT_OFFICIAL_CORROBORATION",
+      "result": "PASS_TOOL_TEXT_ONLY",
+      "evidence": "Two bounded official web open calls (6 targets) independently returned rule version2026-1/P6 L232-246, notice L169-194/effective 2026-02-05, and agreement L157-211/L316-340. Saved outside repo; no fresh local raw, quote request, failed-path retry or private/quarantine read."
+    },
+    {
+      "id": "VALIDATION_BOUNDARY",
+      "result": "PASS",
+      "evidence": "Docs-only hash/tree/content verification; no unnecessary backend full run, no inherited fresh regression PASS; SOURCE05/transport/BodyStore/WU017/scheduler states are not promoted."
+    }
+  ],
+  "r04": {
+    "criterion": "S05-R04 quote currency",
+    "disposition": "ACCEPTED_CNY_FOR_BOUNDED_CURRENT_SOURCE05_SCOPE",
+    "sufficient": true,
+    "currency": "CNY",
+    "evidence_acceptance_only": true,
+    "scope": "Current intended ChinaBond fixed cash quote profile, Agricultural Bank traderCode0002, cashBondList.buyDirtyPrice/sellDirtyPrice displayed as investor sell/buy full price for listed cash bonds under ABC2026-1. Does not extend to other banks/products, RFQ workflow states, all historical dates or unrestricted future versions.",
+    "reasoning": [
+      "Public original quote HTML binds the fixed endpoint's cashBondList to the cash transaction section, 0002 to Agricultural Bank, and directly renders sellDirtyPrice/buyDirtyPrice without a currency conversion.",
+      "ChinaBond FAQ explicitly addresses the same counter cash/new-issue query product and identifies full-price quote data as handling banks' published data equal to their outlet listed quotes. The retained mismatch caveat is a data-consistency warning, not evidence of an alternative quote currency.",
+      "ABC2026-1 section2(5) covers listed cash-bond buying/selling, explicitly assigns RMB transaction currency, and includes the two-sided outlet quote workflow for personal and nonpersonal customers. This is neither a distribution-only rule nor inference from face value, settlement-account currency or general Chinese-market convention.",
+      "The official update notice connects this rule to 2026-02-05 effectiveness. Current official retrieval independently corroborates the version and currency clause. Older FAQ age alone does not break the chain where product/field/institution identity is established and no contrary evidence is present; bounded current use does not require proof of perpetual continuity or the absence of every possible later revision."
+    ],
+    "source_locators": [
+      {
+        "URL": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/",
+        "original_sha256": "45067cf0a994918662e315c5ec894e396a7b02cfe0f45ae6b3d87af9b402d2f6",
+        "locator": "L170-188 fixed endpoint/cash list binding; L268-303 direct full-price render; L582-587 ABC0002; L649-666 cash section/headers"
+      },
+      {
+        "URL": "https://www.chinabond.com.cn/sczy/sczy_ywzy/ywzy_gtscfw_ath/202307/t20230716_852972564.html",
+        "original_sha256": "d0e596e3b014b1ece0dab378db1f0077a6ef59199a28dc1b57d97eee0e9b7265",
+        "locator": "L319-322 same-bank/outlet cash quote chain; L337-339 publication date 2008年10月14日"
+      },
+      {
+        "URL": "https://www.abchina.com.cn/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf",
+        "locator": "Tool text L1@P0 version2026-1; L48-62@P1 customer/channel scope; L232-246@P6 cash/RMB/two-sided quote scope",
+        "raw_local": false
+      },
+      {
+        "URL": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm",
+        "locator": "Tool text L169-194, effective date L175 and rule attachment L185",
+        "raw_local": false
+      }
+    ],
+    "genuinely_necessary_remaining_r04_gap": [],
+    "not_required": [
+      "Bank legal text naming JSON keys",
+      "A second local raw PDF where exact official tool text is retained, hashed and independently corroborated for this evidence-only decision",
+      "General-market currency inference",
+      "Proof of permanent availability or all future rule versions"
+    ],
+    "limits": [
+      "This is an explicit composite inference from authoritative same-product evidence.",
+      "No row date/timezone/freshness, normal publication cycle, upstream empty/single-side/suspension/stale/holiday response semantics follow from this currency acceptance.",
+      "Historical quotes outside the stated version/time scope require their own applicable provenance; runtime and current admission remain separate."
+    ]
+  },
+  "business_state": {
+    "author_exact_candidate": {
+      "remaining_required_blocking": 10,
+      "new_closed": 0,
+      "qualified_normal_cycles": 0,
+      "currency": "UNKNOWN",
+      "r04": "PROPOSED_PENDING_INDEPENDENT_ACCEPTANCE"
+    },
+    "independent_review_delta": {
+      "accepted_criterion": "S05-R04",
+      "accepted_currency": "CNY",
+      "accepted_closure_count": 1,
+      "remaining_required_blocking_after_receipt": 9,
+      "qualified_normal_cycles": 0
+    },
+    "remaining_ids": [
+      "S05-R05A",
+      "S05-R05B",
+      "S05-R06B",
+      "S05-R07A",
+      "S05-R07B",
+      "S05-R07C",
+      "S05-R07D",
+      "S05-R08",
+      "S05-R09"
+    ],
+    "other_nine_statuses": "PRESERVED_UNKNOWN_OR_NOT_PROVEN; no defaulting or partial closure",
+    "integration_status": "REVIEW_RECEIPT_ONLY; no candidate/DEVELOPMENT_STATUS/accepted runtime mutation"
+  },
+  "admission_states": {
+    "SOURCE05": "NOT_PASS",
+    "transport": "NOT_ADMITTED_BY_THIS_REVIEW",
+    "BodyStore": "NOT_ADMITTED_BY_THIS_REVIEW",
+    "WU017": "NOT_IMPLEMENTED",
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "server": "NOT_AUTHORIZED"
+  },
+  "supporting_receipts": [
+    {
+      "path": "D:/Asset Manage/postfreeze-development-evidence-20261015/reviews/business-review-907a555b-checks.json",
+      "bytes": 33497,
+      "sha256": "043527a250444d6ffe3858ed98f415bb574eceee8ffd3c4bc1ede8b8425bdace"
+    },
+    {
+      "path": "D:/Asset Manage/postfreeze-development-evidence-20261015/reviews/business-review-907a555b-verify.py",
+      "bytes": 8111,
+      "sha256": "b5a2ab305483cd91e710bb90ef514c5131e0b6b6a8f6f18c5c962556ae6ea36e"
+    },
+    {
+      "path": "D:/Asset Manage/postfreeze-development-evidence-20261015/reviews/business-review-907a555b-web-open.json",
+      "bytes": 26652,
+      "sha256": "bf07b542a655f5367ae785c902ee5660b25803a1950ea59b82427b2bf10bf7ce"
+    },
+    {
+      "path": "D:/Asset Manage/postfreeze-development-evidence-20261015/reviews/business-review-907a555b-web-detail.json",
+      "bytes": 29464,
+      "sha256": "72e2efaed7872659e299218e5186e099ba5ef8d633fc0317b36a60a179329b5f"
+    }
+  ],
+  "limits": [
+    "The operation-zero statements remain author declarations, not an independently complete tool-event absence audit.",
+    "Independent web results are exact tool return text, not official HTTP raw; cache/retries/proxy/DNS/peer/TLS are unobservable.",
+    "Reviewer verifier first checked the normalized date literal against Chinese-formatted HTML and failed; checker only was corrected and all assertions rerun successfully. Both attempts are disclosed in checks receipt.",
+    "No candidate repair, merge, push, source/transport admission, contact outreach, stopped-root retry, private quote or quarantine access was performed by this review."
+  ],
+  "required_changes_to_exact_candidate": [],
+  "next_action": "Coordinator may consume this exact-SHA receipt as R04 evidence acceptance and record a separately reviewable follow-on status. All other nine semantic blockers and independent transport/storage/source/WU gates remain."
+}

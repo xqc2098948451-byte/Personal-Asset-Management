@@ -1,0 +1,376 @@
+{
+  "kind": "FRESH_INDEPENDENT_EXACT_SOURCE02_EVIDENCE_ACCURACY_REVIEW",
+  "reviewer": "/root/source02_exact_review; independent non-author reviewer",
+  "reviewed_at_utc": "2026-10-15T08:04:21.327561+00:00",
+  "status": "PASS_EVIDENCE_ACCURACY",
+  "exact_sha": "00bb31f54913f38f62640738e3b4bebd13c94ca5",
+  "parent_sha": "a84d0eb37ae382cdd591f26d487cf7ef8a29acd6",
+  "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+  "integration_eligible": "YES_FOR_THIS_EXACT_DOCS_EVIDENCE_CANDIDATE_ONLY",
+  "material_count": 0,
+  "nonmaterial_count": 1,
+  "findings": [
+    {
+      "id": "S02-ACC-P3-001",
+      "severity": "P3",
+      "material": false,
+      "category": "WORDING_PRECISION",
+      "file": "docs/work-units/SOURCE02-postfreeze-20261015.md",
+      "line": 27,
+      "quote": "207 个主显示码同时有母行/A行",
+      "observation": "207 is the exact duplicate display-code count, but all 207 non-mother rows are not proven legal A classes. Fifteen displayed share names lack an A label, e.g. 000988 RMB and 519981 RMB shares; raw subtype codes are 2030-1010 for 204 rows and 2030-1020 for 3 rows.",
+      "impact": "No count, exact join, official fundType classification or legally documented 11-share vector is affected. The CSV retains raw subtype and labels, and the package does not classify shares from these names.",
+      "recommendation": "Use “207个主显示码在母行/同码份额行重复”; do not infer legal A-class identity from duplicate rows.",
+      "disposition": "Non-blocking precision note. Retain reviewed author SHA unchanged; root may state the exact wording in the ordinary follow-up review/publication summary. No recapture or rewrite of historical evidence is needed."
+    }
+  ],
+  "authority": {
+    "user_instruction_path": "C:\\Users\\xqc\\.codex\\attachments\\15cda174-f85c-4394-a172-bd5da096f49c\\已粘贴的文本.txt",
+    "user_instruction_sha256": "8720a46b41667b970461d280f176829e6f4c206c7dc324c88b6eb5e5fe794c3d",
+    "sections_reviewed": "0-27 and 54-63, with bounded source permission at 12 and claim discipline at 63",
+    "product": "PRODUCT_BASELINE_V4 / FROZEN / PUBLISHED",
+    "frontend": "FRONTEND_BASELINE_V3 / FROZEN / PUBLISHED",
+    "architecture": "ARCHITECTURE_BASELINE_V14 / FROZEN / PUBLISHED",
+    "plan": "IMPLEMENTATION_PLAN_V11 / FROZEN / PUBLISHED",
+    "governance": "MANUAL_GIT_GOVERNANCE; .gpt-codex historical pause unchanged"
+  },
+  "frozen": {
+    "count": 64,
+    "mismatch": 0,
+    "method": "All manifest-listed exact candidate Git blobs, parent blobs and working-file hash-object values equal their 64 frozen expected identities.",
+    "details_path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\source02-review-offline-00bb31f5.json"
+  },
+  "test_scope": {
+    "mode": "FRESH_OFFLINE_READ_ONLY_REVIEW",
+    "network_requests": 0,
+    "capture_reexecuted": false,
+    "quarantine_accessed": false,
+    "private_business_db_accessed": false,
+    "candidate_modified": false,
+    "old_history_modified": false,
+    "independent_verifier": {
+      "path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\source02-review-offline-00bb31f5.py",
+      "sha256": "6e4a32b637885e0f2243c370941f2c01847980cbcfaa7f5a5230ee343c5ed3d4",
+      "exit_code": 0,
+      "result_path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\source02-review-offline-00bb31f5.json",
+      "result_sha256": "237a0c3e1a669bbdb4a98568fa7e291ed3b596ce6f34279c1380ade113b1262c"
+    },
+    "author_verifier_rerun": {
+      "original_script_path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\source02\\verify-package.py",
+      "original_script_sha256": "5cd62a55ce6af4ef9b9e6b47662ea2af2b94f464559482f779b5853d788478a4",
+      "exit_code": 0,
+      "output_redirected_only_to": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\source02-author-verifier-rerun-00bb31f5.json",
+      "output_sha256": "7e5484169e802cd5fce88f3b761b03b283a84279c30c67a298b72e4a7a357504",
+      "author_original_receipt_unchanged_sha256": "58b4957e177154bab56dd3cf6ed304cc9459ab566c3286c3e2a41e880623294d",
+      "audit": "Inspected imports, all subprocess use and write calls first. Only local reads and read-only Git calls; sole receipt destination redirected in memory. No original capture/generator or original receipt was executed/overwritten."
+    },
+    "build_package_audit": {
+      "sha256": "803c3f0a2c12f0b32343b9215fdf630a095e500ef0202d64ee8863377c75d130",
+      "network_call_present": false,
+      "executed": false,
+      "reason": "Builder writes author outputs and acquisition/build summaries; independent read-only reproduction used instead."
+    },
+    "git_diff_check": {
+      "command": "git diff --check a84d0eb37ae382cdd591f26d487cf7ef8a29acd6 00bb31f54913f38f62640738e3b4bebd13c94ca5",
+      "exit_code": 0
+    },
+    "git_clean": true,
+    "runtime_tests": "NOT_RUN_DOCS_ONLY",
+    "fresh_full_backend": "NOT_RUN_DOCS_ONLY; historical1946 not inherited as a fresh run",
+    "reviewer_tooling_adjustments": "Initial reviewer assertions were corrected for existing CSV extra fields, integer raw IDs versus CSV string representation, and actual EID subtype codes. The last assertion exposed the P3 label precision issue above. No candidate assertion/test or original evidence was weakened or changed."
+  },
+  "verified_facts": {
+    "fixed_snapshot": {
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+      "raw_sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+      "bytes": 1062379,
+      "cutoff": "2026-06-30",
+      "official_issue_field": "2026-07-19",
+      "web_pubdate_generated": "2026-08-22T19:47:19",
+      "timezone": "NOT_INFERRED",
+      "scope": "CSRC 14170 exact primary-code rows; NAV display codes include mother/share rows; match only exact six-digit code, never name or fuzzy crosswalk."
+    },
+    "raw_and_projection": {
+      "complete_response_hashes": 81,
+      "fixed_rows": 14170,
+      "nav_pages": 41,
+      "nav_records": 806,
+      "nav_funds": 327,
+      "nav_display_codes": 599,
+      "display_codes_twice": 207,
+      "fixed_nav_intersection": 326,
+      "unmatched_fixed": 13844,
+      "interim_pages": 17,
+      "interim_reports": 324,
+      "interim_fixed_intersection": 323,
+      "nav_only": [
+        "018336",
+        "026492",
+        "027205"
+      ],
+      "csv_rows_match_all_raw_locators": true
+    },
+    "official_type": {
+      "raw_metadata_code": "6020-6050",
+      "raw_metadata_label": "QDII",
+      "current_type_and_historical_effective_classification_separated": true,
+      "326_role": "capture-time official-metadata association candidate, not complete as-of universe",
+      "13844_unmatched": "QDII_CLASSIFICATION_UNRESOLVED; no non-QDII/non-target inference",
+      "all_complete_qdii_target_share_counts": "UNKNOWN"
+    },
+    "special_cases": {
+      "nav_only_codes": [
+        "018336",
+        "026492",
+        "027205"
+      ],
+      "025587": {
+        "contract_inception": "2025-11-26",
+        "in_fixed": false,
+        "reason": "UNKNOWN; not legitimately post-cutoff; no scope revision"
+      },
+      "027379": {
+        "contract_inception": "2026-06-02",
+        "in_fixed": true
+      }
+    },
+    "legal": {
+      "four_interim_pdf_vectors": [
+        {
+          "main_code": "019736",
+          "pdf_pages": 61,
+          "p5_codes_match": true,
+          "vector": [
+            "019736:A:CNY",
+            "019737:C:CNY"
+          ],
+          "report_catalog_binding": true,
+          "currency_inherited_facts": 0
+        },
+        {
+          "main_code": "007721",
+          "pdf_pages": 62,
+          "p5_codes_match": true,
+          "vector": [
+            "007721:A:CNY",
+            "007722:C:CNY",
+            "022523:D:CNY"
+          ],
+          "report_catalog_binding": true,
+          "currency_inherited_facts": 3
+        },
+        {
+          "main_code": "018043",
+          "pdf_pages": 75,
+          "p5_codes_match": true,
+          "vector": [
+            "018043:A:CNY",
+            "018044:C:CNY",
+            "022525:D:CNY"
+          ],
+          "report_catalog_binding": true,
+          "currency_inherited_facts": 3
+        },
+        {
+          "main_code": "019524",
+          "pdf_pages": 56,
+          "p5_codes_match": true,
+          "vector": [
+            "019524:A:CNY",
+            "019525:C:CNY",
+            "022664:I:CNY"
+          ],
+          "report_catalog_binding": true,
+          "currency_inherited_facts": 2
+        }
+      ],
+      "total_historical_shares": 11,
+      "prospectus_019736_pages": 166,
+      "prospectus_date": "2026-03",
+      "prospectus_target_and_rmb_only_pages_verified": [
+        3,
+        26,
+        57,
+        67
+      ],
+      "visual_pages_inspected": [
+        "019736-interim-p5.png",
+        "007721-interim-p5.png",
+        "018043-interim-p5.png",
+        "019524-interim-p5.png",
+        "019736-prospectus-p26.png",
+        "019736-prospectus-p57.png",
+        "019736-prospectus-p67.png"
+      ],
+      "current_manager_check_earned": false
+    },
+    "inherited_current_taxonomy": {
+      "denominator": 82,
+      "counts": [
+        22,
+        0,
+        27,
+        18,
+        15
+      ],
+      "unresolved_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "016452",
+        "016453",
+        "017028",
+        "017642",
+        "019175",
+        "021000",
+        "160213",
+        "161125",
+        "161130"
+      ],
+      "new_successful_current_manager_check": false,
+      "eleven_historical_shares_added_to_current_denominator": false
+    },
+    "inherited_relations_managers": {
+      "relations": "13/13",
+      "manager_identities": "40/40",
+      "reproved": false,
+      "binding": "Five inherited input files retain exact base/candidate Git blobs and recorded hashes."
+    }
+  },
+  "permission_and_transport": {
+    "permission_interpretation": "User section12 explicitly selected the HTTP entry and requested bounded discovery of public query mechanisms and legal disclosures. The observed HTTP GET and three UI-linked anonymous read-query POSTs fall within that independent evidence-discovery purpose; this does not amend frozen generic production GET/HTTPS/adapter/source admission contracts. No specific ban was found that contradicts that bounded interpretation in the examined MD03/MD09/SEC04 and PlanV11 clauses.",
+    "ui_query_posts_verified_against_saved_scripts": true,
+    "http_authenticity_limitation": "EID content was received over plain HTTP; stored raw bytes and hashes prove retained content, not HTTPS-authenticated origin or cryptographic source authenticity. No current-use or production HTTP exception is earned.",
+    "process_audit": {
+      "events": 84,
+      "eid_events": 81,
+      "complete": 81,
+      "failed": 3,
+      "post_events": [
+        [
+          "eid-nav-filter-metadata",
+          "http://eid.csrc.gov.cn/fund/disclose/publicDailyReportSearchData.json",
+          {
+            "reportTypeStatus": "01"
+          }
+        ],
+        [
+          "eid-announcement-filter-metadata",
+          "http://eid.csrc.gov.cn/fund/disclose/publicAfficheSearchData.json",
+          {}
+        ],
+        [
+          "eid-019736-validate",
+          "http://eid.csrc.gov.cn/fund/disclose/validate_fund.do",
+          {
+            "cFundCode": "019736"
+          }
+        ]
+      ],
+      "min_start_seconds": 0.188093,
+      "min_end_next_seconds": -0.262092,
+      "under_5_seconds": 4,
+      "overlaps": 2,
+      "gap_violations": [
+        {
+          "previous_id": "eid-qdii-interim2026-start280",
+          "next_id": "eid-index-subpage",
+          "start_to_start_seconds": 0.313092,
+          "previous_end_to_next_start_seconds": -0.144671
+        },
+        {
+          "previous_id": "eid-index-subpage",
+          "next_id": "eid-qdii-interim2026-start300",
+          "start_to_start_seconds": 5.146762,
+          "previous_end_to_next_start_seconds": 4.812172
+        },
+        {
+          "previous_id": "eid-qdii-interim2026-start300",
+          "next_id": "eid-public-content-subpage",
+          "start_to_start_seconds": 0.188093,
+          "previous_end_to_next_start_seconds": -0.262092
+        },
+        {
+          "previous_id": "eid-public-content-subpage",
+          "next_id": "eid-qdii-interim2026-start320",
+          "start_to_start_seconds": 5.263438,
+          "previous_end_to_next_start_seconds": 4.939955
+        }
+      ],
+      "offset_aware_normalization": true,
+      "process_admitted": false
+    },
+    "compliance_claim": "NOT_PASSED; all 4 short boundaries and 2 overlaps remain factual deviations, no history repair.",
+    "separation": "Content fidelity and derivation accuracy can pass within the explicit HTTP provenance limitation while collection process and production source admission remain not admitted.",
+    "timestamp_semantics": "All reviewed wave receipt values retain +00:00; time arithmetic normalized offset-aware instants. An *_utc field containing +08:00 must be interpreted by its explicit offset, never relabeled or rewritten."
+  },
+  "limitations": [
+    "This is evidence accuracy review only. It is not SOURCE02 PASS, safe collection PASS, source/transport/BodyStore admission, runtime implementation review, WU completion or any deployment gate.",
+    "No live source reachability, full-name lookup, source-specific automated-use permission, complete historical QDII effective classification or absent/no-NAV/report-exemption coverage is newly proved.",
+    "Four report vectors and one newly documented legal target are historical facts within retained HTTP content; current mainland-person manager-own-direct eligibility and successful current checks remain separate.",
+    "Web-tool output hashes are archived tool text identities, not official PDF byte hashes; internal web requests/retries/peers remain unobservable.",
+    "The 207 duplicate-code wording note does not establish any legal share class; follow-up summary must use mother/same-code share wording.",
+    "Reviewer inspected the seven archived PNGs and independently parsed original PDF page counts/key text; no new rendering or capture changed author originals."
+  ],
+  "next_necessary_gaps": [
+    "Before any future collection: establish one verified shared host limiter across scripts and avoid overlapping host requests; retain this wave deviation without recapture.",
+    "Prove complete official code-level QDII coverage and historical applicability to the fixed 2026-06-30 snapshot, including no-NAV/terminated/exempt-report coverage and the 025587 discrepancy.",
+    "Derive the complete legally defined S&P500/Nasdaq100 target universe and required OTC share/class/currency vectors, leaving 513110 as target ETF rather than invented OTC shares.",
+    "After universe determination, close only relevant exact current mainland-person manager-own-direct predicates, including the inherited15 and newly relevant historical shares.",
+    "Earn safe current source-use/replaceable-adapter/configurable automatic refresh and atomic failed-refresh preservation admission, then perform fresh exact SOURCE02 review; scheduler activation remains at WU020.",
+    "Carry S02-ACC-P3-001 wording clarification through an ordinary follow-up summary/publication, without amending this reviewed evidence commit."
+  ],
+  "preserved_status": {
+    "SOURCE02": "NOT_PASS",
+    "source_current_use": "NOT_ADMITTED",
+    "transport": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED",
+    "WU014_WU016": "NOT_IMPLEMENTED",
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release_Deployment": "NOT_PASSED",
+    "Gate8_Gate9": "UNCLAIMED",
+    "server_deployment": "NOT_AUTHORIZED"
+  },
+  "reviewed_files": [
+    {
+      "path": "docs/work-units/SOURCE02-postfreeze-20261015-classification-overlay.csv",
+      "sha256": "9614f09cc83562c929bcc0de1f46b83941774590968e5fe1aadf0e0a249f2929",
+      "git_blob": "b744b34607e6f0dbd508d4779f2132feb80d8249",
+      "lf_normalized_sha256": "9614f09cc83562c929bcc0de1f46b83941774590968e5fe1aadf0e0a249f2929",
+      "checkout_bytes_are_lf": true
+    },
+    {
+      "path": "docs/work-units/SOURCE02-postfreeze-20261015-interim-catalog.csv",
+      "sha256": "b3759a573ac85163dc87f5400da15e11f2c1f52446080350757b79f0b6fd7e3a",
+      "git_blob": "253b5982edda061c106dd120127c2ed02cb54e63",
+      "lf_normalized_sha256": "b3759a573ac85163dc87f5400da15e11f2c1f52446080350757b79f0b6fd7e3a",
+      "checkout_bytes_are_lf": true
+    },
+    {
+      "path": "docs/work-units/SOURCE02-postfreeze-20261015-nav.csv",
+      "sha256": "a885540a6134aa5fd032f259aebba725954d7bb4113f8e0f01edab429576d5fc",
+      "git_blob": "d96d1e972d65fd547695d3102e9533a638dc930a",
+      "lf_normalized_sha256": "a885540a6134aa5fd032f259aebba725954d7bb4113f8e0f01edab429576d5fc",
+      "checkout_bytes_are_lf": true
+    },
+    {
+      "path": "docs/work-units/SOURCE02-postfreeze-20261015.json",
+      "sha256": "fc3101f01dcc33f35eb064d338a5ba587b74e273936354052e24c724c66cb6a2",
+      "git_blob": "0d991f101a7a7cab072328ac6b77cfa841923d28",
+      "lf_normalized_sha256": "2c5bf005171b552f774b8914a3635d24cefd2b32cdc4b3cab57793dc263417df",
+      "checkout_bytes_are_lf": false
+    },
+    {
+      "path": "docs/work-units/SOURCE02-postfreeze-20261015.md",
+      "sha256": "c397016efcc08892cf00dd7a9d34387ee9f0628126c3f5ab8ae7bb21a7ad31f9",
+      "git_blob": "590d2f9acf56c27ea459cb5bcaf63a157c6b609d",
+      "lf_normalized_sha256": "c397016efcc08892cf00dd7a9d34387ee9f0628126c3f5ab8ae7bb21a7ad31f9",
+      "checkout_bytes_are_lf": true
+    }
+  ],
+  "receipt_hash_policy": "Final JSON/Markdown byte SHA256 values are reported out-of-band after writing; external raw bytes are always checked strictly. Git LF normalization for review/report text must be recorded separately from retained original-byte hashes."
+}
