@@ -1,0 +1,186 @@
+{
+  "kind": "LINUX_UNIFIED_SOURCE_COUNTER_CORRECTION_AND_STOP_DISCIPLINE_AUDIT",
+  "supersedes_current_counter_claim_in": "79979be44c63e70eb539c9bfaf00d861da90fdf2",
+  "historical_original_stop_records_preserved": {
+    "docs/work-units/LINUX-UNIFIED-SOURCE-STOP-20261015.md": {
+      "git_commit": "79979be44c63e70eb539c9bfaf00d861da90fdf2",
+      "git_blob": "29b4f0624699634d4f39271925e38e9e76966625"
+    },
+    "docs/work-units/LINUX-UNIFIED-SOURCE-STOP-20261015.json": {
+      "git_commit": "79979be44c63e70eb539c9bfaf00d861da90fdf2",
+      "git_blob": "861b3c150861f3f4e0f9b0ed3f9bc9fcec1388eb"
+    }
+  },
+  "new_implementation_root": "40e20bfd1e243dcb50b86f826e48102d036cfbd9",
+  "stopped_candidate_head": "5ff63ce7c7c8e363b7259c8ad7b454767a82f956",
+  "stopped_candidate_backend_tree": "2d77a1a82f76819c19fe3298a601be3f1786b537",
+  "state": "PERMANENTLY_STOPPED_NOT_ADMITTED_NOT_INTEGRATED",
+  "correct_observed_failure_counter": 4,
+  "user_failure_cap": 3,
+  "should_have_stopped_at": "NETWORK_SUCCESS_PREMATURE_SOURCE_SUCCESS",
+  "actual_stop_after": "CLAIM_WALL_HIGH_WATER_FORGOTTEN_AFTER_COMMIT",
+  "stop_timeliness": "FAIL_PROCEDURAL_DEVIATION_DISCLOSED",
+  "post_required_stop_continuation": [
+    "last_success correction including model/migration0012 and associated changes",
+    "two targeted tests in transport-source-success-fix.log (2PASS/exit0)",
+    "new rollback test in transport-postclaim-wall-rollback-failure.log (1FAIL/exit1)"
+  ],
+  "after_actual_stop": "No further runtime edits, test rerun, new root or integration; existing draft frozen5ff63ce with CI false guard and skip-ci message. Only read-only audits/docs correction after that.",
+  "failure_encounters_in_actual_order": [
+    {
+      "encounter": 1,
+      "cause": "MISSING_REGISTERED_HOST_STATE_AUTO_REINITIALIZED",
+      "classification": "PLATFORM_NEUTRAL_DEFECT",
+      "description": "Deleting an already registered host state did not make acquisition fail. Initial acquire used get_or_create and silently recreated missing coordination state, contrary to ACR014 missing-state fail-closed contract.",
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\policy-missing-host-red.log",
+        "sha256": "d64712918fce514a921da7aa9b62284b252cc1d36c7c306da591b74bbb41da93",
+        "bytes": 1141
+      },
+      "initial_result": "1 FAIL, exit1",
+      "action": "Changed to get/DoesNotExist rejection during initial draft; author incorrectly excluded it as an expected TDD RED.",
+      "fix_evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\policy-initial-green.log",
+        "sha256": "3e88a0078e53a03c20844b90aa6cd8da9885c480d5432f093e5aa1678eb70f9d",
+        "bytes": 102
+      },
+      "fix_result": "22 PASS, exit0; intermediate draft only",
+      "provenance_limit": "Observed in the same implementation worktree before first durable code commit40e20bf; no separate pre-fix Git source snapshot was saved. The preserved failing test log and later guard correction are evidence; being pre-commit does not reset the root count."
+    },
+    {
+      "encounter": 2,
+      "cause": "COMPLETION_FEEDBACK_CLASSIFICATION",
+      "classification": "PLATFORM_NEUTRAL_DEFECT",
+      "description": "A deliberately persisted BLOCKED unknown-feedback outcome was caught as a persistence exception, masking actual PROTOCOL/SIZE failure categories.",
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\transport-first-green.log",
+        "sha256": "0c9205241b5e0a4bd7f4e4bc2c5f1935e3f97eca013eeb8aed34479f67b2a9d1",
+        "bytes": 5438
+      },
+      "initial_result": "26 PASS /3 FAIL, exit1; three assertions share one diagnosed cause/one encounter",
+      "action": "Distinct FeedbackBlocked exception preserves the original transport cause; ordinary draft correction.",
+      "fix_evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\transport-feedback-classification-fix.log",
+        "sha256": "0a2ba8ab232f2582f115f6917196aa80e27acb0a95d13bc1e7b30a5faf91a37a",
+        "bytes": 101
+      },
+      "fix_result": "6 PASS /0 FAIL, exit0; intermediate targeted subset only"
+    },
+    {
+      "encounter": 3,
+      "cause": "NETWORK_SUCCESS_PREMATURE_SOURCE_SUCCESS",
+      "classification": "PLATFORM_NEUTRAL_DEFECT",
+      "description": "Successful transport bytes updated source policy last_success without adapter/schema/atomic accepted snapshot success.",
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\transport-source-success-red.log",
+        "sha256": "830b2560050f96497bded0037397b5fa4d936d470a28a117fc8e0d2b9c5a8353",
+        "bytes": 1794
+      },
+      "initial_result": "1 FAIL, exit1",
+      "action": "Deeper pipeline-boundary diagnosis; separate last_transport_success, reserve source last_success for validated snapshot publisher.",
+      "fix_evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\transport-source-success-fix.log",
+        "sha256": "e7667786a01dec1a7e92d5d1597b8ece00f63995d0c77dafb4e22f4a99d216a3",
+        "bytes": 100
+      },
+      "fix_result": "2 PASS /0 FAIL, exit0; intermediate targeted subset only",
+      "required_action": "STOP immediately here: aggregate third genuine production-related defect.",
+      "actual_action": "Author undercounted, corrected last_success and ran two targeted tests; this continued after the user-required stop point."
+    },
+    {
+      "encounter": 4,
+      "cause": "CLAIM_WALL_HIGH_WATER_FORGOTTEN_AFTER_COMMIT",
+      "classification": "PLATFORM_NEUTRAL_DEFECT",
+      "description": "Claim transaction observed UTC02:01; post-commit wall rollback toUTC02:00:30 with monotonic161.0 still reached the sole application sendall.",
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\transport-postclaim-wall-rollback-failure.log",
+        "sha256": "7884e1e585a5d62d4d455c9b79bbce1f626ba84d2117a66eccf681cb32f90d9f",
+        "bytes": 2420
+      },
+      "initial_result": "1 FAIL, exit1",
+      "action": "Actual permanent STOP after fourth observed defect; no later runtime repair/retry/integration. This does not cure the earlier stop-discipline violation.",
+      "observed_latest_claim_utc": "2026-10-15T02:01:00Z",
+      "observed_application_write_utc": "2026-10-15T02:00:30Z",
+      "observed_application_write_monotonic": 161.0,
+      "reproducer_scope": "Real draft coordinator/SQLite/transport path with controlled clock and synthetic connection that records sendall; no official or physical network write in this reproducer.",
+      "diagnosis": "SendClaim carries reserved_at, not the later claim clock pair; source greatest_wall is not advanced at claim, and transport captures a new lower floor after commit. This loses the latest observed wall-clock high-water."
+    }
+  ],
+  "other_red_results_not_hidden": [
+    {
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\policy-completion-green.log",
+        "sha256": "22eff1104f46197c607ed7145bcdc57b64218d69c58209f6757c112619abf6bd",
+        "bytes": 3437
+      },
+      "result": "29 PASS/1 FAIL, exit1; filename green is only an old label, actual result FAIL",
+      "classification": "STRONGER_AVAILABILITY_EXPECTATION_NOT_ESTABLISHED_PRODUCTION_CONTRACT_DEFECT",
+      "reason": "Restart waited the full policy3600s, then began the already-known host5s debt, adding conservative5s. No earlier send, shortened debt, refund or double consumption was demonstrated. Frozen contract permits conservative lost opportunities and does not promise parallel timers/earliest possible success. Later simultaneous anchoring is an availability optimization. This is not missing-method/fixture RED.",
+      "subsequent_check": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\policy-restart-green.log",
+        "sha256": "7bab5be4cf4d282a8dc6fb6d7d8762623bff49feb54747fe63d1834fe9fc2e8d",
+        "bytes": 100
+      }
+    },
+    {
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\policy-red.log",
+        "sha256": "6f81acdda883847315a7274369947b660ab02f8dcf3c8c042a9e06d2761b52f2",
+        "bytes": 989
+      },
+      "result": "1FAIL",
+      "classification": "EXPECTED_MISSING_NEW_MODULE"
+    },
+    {
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\policy-first-behavior.log",
+        "sha256": "455c9e94999582536bd0e24d7a49686d755ae667734bbdb789b7da73c7f8cfae",
+        "bytes": 9398
+      },
+      "result": "5FAIL/16PASS",
+      "classification": "EXPECTED_POLICY_SEED_NOT_YET_IMPLEMENTED"
+    },
+    {
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\policy-completion-red.log",
+        "sha256": "b26f853abf4a50eab8b1a09bef791c385efc73b1cb149a808111fc2d08b07520",
+        "bytes": 1379
+      },
+      "result": "1FAIL",
+      "classification": "EXPECTED_FINISH_CLAIM_METHOD_NOT_YET_IMPLEMENTED"
+    },
+    {
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\policy-process-red.log",
+        "sha256": "5fc4d12745fa0c30eb6c81de5ea517d221e4228c0fac38e0141a8ca7809b2c3f",
+        "bytes": 2075
+      },
+      "result": "1FAIL",
+      "classification": "EXPECTED_SUBPROCESS_HELPER_NOT_YET_CREATED"
+    },
+    {
+      "evidence": {
+        "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\transport-red.log",
+        "sha256": "0bcdd475e36bcf53fcb24f9d3dbc7fa440442e8e0d6fce759e219da62502eb42",
+        "bytes": 1044
+      },
+      "result": "1ERROR",
+      "classification": "EXPECTED_NEW_TRANSPORT_MODULE_NOT_YET_CREATED"
+    }
+  ],
+  "independent_initial_review": {
+    "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\independent-stop-return-review-r1.json",
+    "sha256": "1f13b96260d6ea556460797d5b287dd13c41a14016d7928193e7120b25e6697b",
+    "bytes": 136098
+  },
+  "author_error": "The first author record wrongly grouped the host-state auto-reinitialization regression with expected incomplete-feature RED. A first durable commit after its fix cannot erase the same-root real contract defect.",
+  "no_runtime_or_source_pass": true,
+  "current_admission": {
+    "transport": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED",
+    "SOURCE02": "NOT_PASS",
+    "SOURCE05": "NOT_PASS",
+    "WU014_016_017_020": "NOT_IMPLEMENTED;020NOT_ELIGIBLE"
+  },
+  "review_limit": "Fresh independent accuracy review of this correction remains required. Accuracy PASS would not make implementation, tests, stop timeliness or source admission PASS."
+}
