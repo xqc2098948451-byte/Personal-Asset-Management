@@ -1,3 +1,11 @@
+Status: LINUX_UNIFIED_RETURN_ACCURACY_REVIEWED / ROOT_STOPPED / STOP_TIMELINESS_FAIL_DISCLOSED
+
+2026-10-15 corrected A–Q/STOP counter audit exactWork `f611091b90a1e5ead24e8dc8f6a18e14d50b9105` 经fresh独立准确性复审PASS/0实质，receipt SHA256 `b793ec8ad1b4c51e31f664be9508e2a681da7bb4e3a2eec4dfe8f0bf28e964d4`；本metadata publication仅新增[回执索引](work-units/reviews/LINUX-UNIFIED-review-index-20261015.json)与当前状态，不改受审正文。原79979be作者三次说法及r1FAIL/1实质不改；[当前计数审计](work-units/LINUX-UNIFIED-SOURCE-COUNTER-AUDIT-20261015.md)确认实际4项/用户cap3，第三项last_success已应STOP但仍做修复/2PASS及第四时钟反例，停止纪律FAIL/PROCEDURAL_DEVIATION仍保持。准确性PASS不抹去流程偏差，也不等于runtime或source准入。停止HEAD5ff63ce继续封存、不修复/重试/合入/新建根。
+
+治理ArchitectureV15/PlanV12/MachineV2、ProductV4/FrontendV3与两组来源受审证据集成保持；main backendccccfc77及frontend/ops/.gpt-codex与起点相同，66冻结/mismatch0由publication后及最终seal核验。Linux环境可用但新root Linux preflight/真实TLS/security/full均未完成，没有fresh完整backend，历史1946不转给候选。SOURCE02/05NOT_PASS、transport/BodyStoreNOT_ADMITTED；014/016/017/020未实施、020NOT_ELIGIBLE，scheduler/cleanupDISABLED，formalFigma031..038HOLD、Release/DeploymentNOT_PASSED、Gate8/9UNCLAIMED、serverNOT_AUTHORIZED。当前phase到此停止；后续仅本受审docs普通main集成/remote/clean/frozen seal，不产生另一运行根授权。[完整A–Q](work-units/LINUX-UNIFIED-SOURCE-RETURN-20261015.md)。
+
+Prior reviewed authoring and historical records retained below:
+
 Status: LINUX_UNIFIED_ROOT_STOPPED / COUNTER_AUDIT_4 / STOP_TIMELINESS_FAIL_DISCLOSED
 
 2026-10-15独立计数审查纠正：原作者Work79979be把初期missing registered host状态被acquire自动重建（policy-missing-host-red.log，1FAIL）误归预期TDD，实际同根真实platform-neutral生产缺陷顺序为：host-state fail-closed1、feedback误分类2、HTTP提前标source last_success3、claim后clock rollback仍sendall4。用户cap3应在last_success处停止；作者漏计后仍作该项修复/2PASS与下一反例，停止时点FAIL/PROCEDURAL_DEVIATION，如实保留，不能声称严格第三次即停。实际STOP后的root40e20bfd/归档5ff63ce保持不改不重试/不修复/不合入、不新建根。原三项作者STOP记录和r1准确性FAIL均immutable历史保留，当前count由[新审计](work-units/LINUX-UNIFIED-SOURCE-COUNTER-AUDIT-20261015.md)及JSON前瞻纠正；fresh exact复审仍待另绑定。另一个restart额外保守5s的29PASS/1FAIL单列披露，无缩短债务/额外机会证据且冻结合同不保证最早可用，不按生产合同缺陷计数。
