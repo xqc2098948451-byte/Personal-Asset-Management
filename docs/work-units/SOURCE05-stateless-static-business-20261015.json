@@ -1,0 +1,290 @@
+{
+  "kind": "SOURCE05_STATELESS_WAVE_STATIC_BUSINESS_AND_TERMS_AUTHOR_EVIDENCE_NOT_SOURCE_PASS",
+  "author_not_independent_reviewer": true,
+  "base_commit": "ca59ccd04b3fd13f12592145e10bc1a9bd12d182",
+  "branch": "stateless-source05-business-20261015",
+  "worktree": "D:/Asset Manage/PAM-stateless-source05-20261015",
+  "authority": {
+    "instruction_path": "D:/Asset Manage/stateless-source-evidence-20261015/user-instruction.txt",
+    "user_instruction_sections": [
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61
+    ],
+    "Product": "PRODUCT_BASELINE_V4 / FROZEN / PUBLISHED",
+    "Frontend": "FRONTEND_BASELINE_V3 / FROZEN / PUBLISHED",
+    "Architecture": "ARCHITECTURE_BASELINE_V15 / FROZEN / PUBLISHED",
+    "Plan": "IMPLEMENTATION_PLAN_V12 / FROZEN / PUBLISHED"
+  },
+  "inherited_business_evidence": "docs/work-units/SOURCE05-linux-unified-business-20261015.json",
+  "accepted_business_baseline": "docs/work-units/SOURCE05-postfreeze-business-accepted-20261015.json",
+  "closed_scope_reopened": false,
+  "preserved_closed_scope": {
+    "provider": "ChinaBond",
+    "institution": "ABC / 0002",
+    "currency": "CNY_ACCEPTED_BOUNDED_CURRENT_CASH_FULL_PRICE_SCOPE",
+    "investor_buy": "sellDirtyPrice",
+    "investor_sell": "buyDirtyPrice",
+    "presentation": "FULL_PRICE",
+    "basis": "PER_100_FACE_VALUE_ACCEPTED_SCOPE",
+    "curTimeStr_event": "HANDLING_BANK_QUOTE_PUBLICATION"
+  },
+  "fixed_profile": {
+    "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+    "method": "POST",
+    "schema": "S05-REAL-OBSERVED-STRICT-v1",
+    "request": {
+      "quotationDate": "VALID_ASCII_YYYY-MM-DD_NOT_ROW_DATE_PROOF",
+      "traderCode": "0002",
+      "bondFeature": "",
+      "bondNameAbbr": "",
+      "remTerm": "",
+      "sortInfoForFirstTab": "",
+      "sortInfoForSecondTab": ""
+    }
+  },
+  "issuerAcct": {
+    "path": "$.cashBondList[].issuerAcct",
+    "type": "NON_NULL_STRING",
+    "pattern": "^[A-Za-z][0-9]{10}$",
+    "formal_role": "UNKNOWN",
+    "business_use": "EXCLUDED",
+    "other_K02": "STILL_BLOCKING"
+  },
+  "business_criteria": [
+    {
+      "id": "S05-R05A",
+      "criterion": "row business date",
+      "state": "UNKNOWN_NULL_ONLY_OBSERVED",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "行日期仍缺可核验字段或官方保证；本包不重读私有报价 body，继承已受审 NULL 摘要。"
+    },
+    {
+      "id": "S05-R05B",
+      "criterion": "quotationDate to every returned row binding",
+      "state": "NOT_PROVEN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "请求键、页面标题和银行当日发布义务未定义所有返回行的日期及前次值 fallback。"
+    },
+    {
+      "id": "S05-R06B",
+      "criterion": "curTimeStr timezone",
+      "state": "TIME_ONLY_UNZONED",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "农行规则文本默认北京时间仍未桥接 ChinaBond 字段的时区、offset 或行日期。"
+    },
+    {
+      "id": "S05-R07A",
+      "criterion": "empty/no quote behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "缺本接口空数组、无匹配、未发价、休市、暂停和故障的区分合同。"
+    },
+    {
+      "id": "S05-R07B",
+      "criterion": "one-sided behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "缺单侧可用性和 null/空串/零/sentinel 语义；银行双边制度不定义接口异常编码。"
+    },
+    {
+      "id": "S05-R07C",
+      "criterion": "suspension/unavailable behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "新增协议明确银行可调整开闭市并全部/部分暂停业务，但未定义接口的行/侧/机构/服务表示或恢复。"
+    },
+    {
+      "id": "S05-R07D",
+      "criterion": "stale/previous behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "缺公开 cash 服务保留、跨日回传、撤回、替换、expiry 合同。RFQ 时限仍不可移植。"
+    },
+    {
+      "id": "S05-R08",
+      "criterion": "genuine normal publication cycles",
+      "state": "QUALIFIED_CYCLES_0",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "仅静态资料和条款审计；没有获准真实报价观察，不把 fetched_at、hash 或文字示例计作周期。"
+    },
+    {
+      "id": "S05-R09",
+      "criterion": "holiday/non-trading behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "new_closure": false,
+      "evidence_boundary": "协议允许假日调整开闭市，但未定义 dbiw 非交易日空/旧/错误/不可用行为或适用日历版本。"
+    }
+  ],
+  "new_closure_recommendation_count": 0,
+  "remaining_required_blocking": 9,
+  "qualified_normal_cycles": 0,
+  "curTimeStr": "TIME_ONLY_UNZONED",
+  "timezone": "UNKNOWN",
+  "lag": "NOT_EVALUATED",
+  "FRESH_claimed": false,
+  "new_facts": [
+    {
+      "id": "ABC_CURRENT_NOTICE_PERSONAL_LINK",
+      "url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm",
+      "locator": "open-02-terms-scope first source L173-190, links75/76",
+      "support": "2026-02-02 notice says revised rules effective2026-02-05 and lists personal ABC(2023)7004-1/corporate ABC(2023)7004-2 attachments.",
+      "limits": "Notice does not prove absence of later amendments or grant automatic quote-use permission."
+    },
+    {
+      "id": "ABC_PERSONAL_RESTRICTED_USE",
+      "url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599393311510.pdf",
+      "locator": "click-01-terms-scope first source printed2/P1 L77-79 clause3.2.7; context printed1/P0 L10-20; printed5/P4 L217-224 clauses8.1/8.2",
+      "support": "Personal agreement explicitly restricts Party A customer use of bank bond-business information, including quotations/trade prices, without bank written authorization; agreement effectiveness concerns signing/new and existing contracted customers.",
+      "limits": "No user contract status established; no direct applicability bridge to anonymous ChinaBond public quote use. Tool metadata title says ABC(2022), document body L1 says ABC(2023); use body. Full original PDF bytes and remaining tail not obtained."
+    },
+    {
+      "id": "ABC_PERSONAL_PAUSE",
+      "url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599393311510.pdf",
+      "locator": "click-01-terms-scope printed3/P2 L100-108 clauses4.1.4-4.1.6",
+      "support": "Bank may pause all/part of bond business or adjust opening/closing for system upgrades, quote errors, holidays and specified disruptions.",
+      "limits": "No dbiw response status/side/row representation, expiry/fallback or recovery contract.",
+      "closes": []
+    },
+    {
+      "id": "ABC_SITE_NONCOMMERCIAL_SCOPE",
+      "url": "https://www.abchina.com/cn/PublicPlate/documents/201512/t20151228_817036.htm",
+      "locator": "open-03-website-scope L28-40/L46-49, IP1/2/5/6",
+      "support": "Website statement addresses website visitors, reserves copying/reuse conditions, and conditionally permits noncommercial browsing/download; third-party content rights remain with providers.",
+      "limits": "Not permission for recurring machine collection, normalized retention, redistribution or ChinaBond third-party quote use; no claim of global ban."
+    }
+  ],
+  "terms_scope_decision": {
+    "state": "EXPLICIT_CUSTOMER_CONTRACT_RESTRICTION_FOUND_PROPOSED_CHINABOND_USE_APPLICABILITY_UNRESOLVED",
+    "explicit_restriction_for": "PARTY_A_CUSTOMER_UNDER_ABC_PERSONAL_AGREEMENT_CLAUSE_3_2_7",
+    "user_contract_status": "NOT_ESTABLISHED_NO_PRIVATE_ACCOUNT_INSPECTION",
+    "chinaBond_public_reuse_bridge": "NOT_PROVEN_BY_NEW_MATERIAL",
+    "worldwide_or_all_users_prohibition_claimed": false,
+    "prior_UDR005": "RETAINED_AS_HISTORICAL_BOUNDED_USER_RISK_ACCEPTANCE_WITH_NEW_EXPLICIT_CONTRACT_RESTRICTION_DISCLOSED_NOT_SOURCE_PERMISSION",
+    "affected_action": "WITHHOLD_NEW_ABC_QUOTE_COLLECTION_PROCESSING_PUBLICATION_PENDING_EXACT_SCOPE_TERMS_DETERMINATION",
+    "current_lane_quote_actions_before_and_after_finding": 0,
+    "permitted_remaining_lane_work": "STATIC_TERMS_AND_BUSINESS_EVIDENCE_AUDIT_ONLY",
+    "minimum_decision_needed": "Determine exact applicability of ABC agreement/third-party rights to proposed anonymous bounded private ChinaBond quote collection/use, or obtain source authorization covering that use. User risk acceptance cannot override an applicable explicit source prohibition.",
+    "fresh_review_required": true,
+    "business_blocker_count_scope": "NINE_BUSINESS_SEMANTICS_ONLY_TERMS_IS_SEPARATE_ADMISSION_RESTRICTION",
+    "independent_fund_or_generic_transport_blocked_by_this_fact": false,
+    "corporate_clause_asserted": false
+  },
+  "evidence": {
+    "directory": "D:/Asset Manage/stateless-source-evidence-20261015/source05",
+    "manifest": {
+      "path": "evidence-manifest.json",
+      "sha256": "19b12172a1eef1174d6118b9f02acd2f8bade91343982ab5051956030ba5ab84"
+    },
+    "locators": {
+      "path": "source-locators.json",
+      "sha256": "3aa15ea3af9ca6159a8d0233f85e7090e439567e66681764e84a9953350a85d2"
+    },
+    "web_events": {
+      "path": "web-tool-events-final.json",
+      "sha256": "a34a4f725d30e468861ecc1d252edc318b523fa65705a63a8c7d30ad4f7e7ff3"
+    },
+    "static_attempts": {
+      "path": "static-terms-captures.json",
+      "sha256": "153e8a5f003a3dc4a87aa458afa7dc4d86f66065a6bbd3d208023d547b9aa64c"
+    },
+    "offline_verification": {
+      "path": "offline-verification.json",
+      "sha256": "8b644b118a34d3574be9cf694735278711338937992da13277cc8eef473aa47d"
+    },
+    "web_event_count": 10,
+    "web_search_calls": 4,
+    "search_queries": 16,
+    "web_open_calls": 6,
+    "web_open_targets": 10,
+    "web_find_calls": 1,
+    "web_find_targets": 3,
+    "web_click_calls": 1,
+    "web_click_targets": 2,
+    "direct_static_url_attempts": 4,
+    "direct_dns_preflight_rejections": 4,
+    "direct_HTTP_requests": 0,
+    "local_original_ABC_HTML_PDF_captured": 0,
+    "public_static_originals_reverified_and_copied": 3,
+    "direct_failure": "ALL_FOUR_URLS_SAME_HOST_RESOLVED_TO_198_18_0_38_NON_GLOBAL_REFUSED_BEFORE_SOCKET_NO_RETRY_NO_DNS_TLS_WEAKENING",
+    "tool_hash_domain": "EXACT_TOOL_RETURN_STRING_UTF8_NOT_OFFICIAL_HTTP_RAW",
+    "completeness_limits": "Full available tool results preserved. Personal PDF result contains lines0-231, website statement and notice body read. Personal tail followup and corporate body followup timed out. Corporate metadata/search excerpt only; no corporate restriction clause asserted. No complete official ABC original bytes captured.",
+    "web_internal_wire_cache_retry_DNS_peer_TLS": "NOT_OBSERVABLE"
+  },
+  "operation_author_declaration": {
+    "quote_POST": 0,
+    "detail_POST": 0,
+    "other_business_API": 0,
+    "raw_quote_replays": 0,
+    "private_quote_or_quarantine_reads": 0,
+    "production_budget_or_BodyStore_writes": 0,
+    "outreach": 0,
+    "scheduler_activation": 0,
+    "old_STOP_root_edits_retries_reactivation": 0,
+    "independent_complete_absence_audit": false
+  },
+  "verification": {
+    "frozen_document_count": 66,
+    "frozen_mismatch_count": 0,
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "runtime_changed": false,
+    "status_changed": false,
+    "frozen_changed": false,
+    "full_backend": "NOT_RUN_DOCS_ONLY_NO_NEW_INHERITED_PASS"
+  },
+  "SOURCE05": "NOT_PASS",
+  "transport": "NOT_ADMITTED_BY_THIS_PACKAGE",
+  "ChinaBondABCAdapter": "NOT_IMPLEMENTED_OR_ADMITTED_BY_THIS_PACKAGE",
+  "body_store": "NOT_ADMITTED_BY_THIS_PACKAGE",
+  "WU017": "NOT_IMPLEMENTED",
+  "independent_review": "PENDING_SEPARATE_FRESH_EXACT_SHA_REVIEW",
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED",
+  "server": "NOT_AUTHORIZED"
+}
