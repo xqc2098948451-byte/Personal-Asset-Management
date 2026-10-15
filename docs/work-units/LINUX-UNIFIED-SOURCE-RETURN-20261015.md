@@ -8,7 +8,7 @@ Starting main `d6a31d4a48b361e633db50468322e0d957af1370`。本返回Work前已�
 
 ### B. PLATFORM GOVERNANCE
 
-PRODUCTION_PLATFORM=LINUX，Windows只作开发/测试/工具。ACR014/ArchitectureV15、IPCR011/PlanV12、MachineV2经Workc535c51的fresh独立architecture/security/maintainability与Plan/DAG review PASS/0实质，publication481f00b后普通集成。r1两个实质FAIL保留，普通修复后r2回执hash ac32dedd528d17d1e903ead56ad65c819fb592d26bfc4957ef4c0bc67760c2c9。Product/Frontend原blob不变；79需求、44WU/100边不变。WINDOWS_DEV_ONLY_DEFECT不得独立挡Linux；PLATFORM_NEUTRAL_DEFECT/LINUX_PRODUCTION_DEFECT计生产。本次四项都属platform-neutral，即使在Windows测试发现也不能排除。当前用户三次聚合上限执行优先，不按cause拆新实现根。
+PRODUCTION_PLATFORM=LINUX，Windows只作开发/测试/工具。ACR014/ArchitectureV15、IPCR011/PlanV12、MachineV2经Workc535c51的fresh独立architecture/security/maintainability与Plan/DAG review PASS/0实质，publication481f00b后普通集成。r1两个实质FAIL保留，普通修复后r2回执hash ac32dedd528d17d1e903ead56ad65c819fb592d26bfc4957ef4c0bc67760c2c9。Product/Frontend原blob不变；79需求、44WU/100边不变。WINDOWS_DEV_ONLY_DEFECT不得独立挡Linux；PLATFORM_NEUTRAL_DEFECT/LINUX_PRODUCTION_DEFECT计生产。本次四项都属platform-neutral，即使在Windows测试发现也不能排除。规则以当前用户对同新实现根的三次聚合上限为准，不按cause拆根；实际停止时点偏差另见计数审计，不能声称已遵守第三次即停。
 
 ### C. GENERIC TRANSPORT DESIGN
 
@@ -16,7 +16,7 @@ Root `40e20bfd1e243dcb50b86f826e48102d036cfbd9`，停止HEAD `5ff63ce7c7c8e363b7
 
 ### D. GENERIC TRANSPORT TESTS
 
-完整pre-flight FAIL/INCOMPLETE。早期missing-host 1FAIL已计真实缺陷1；另有restart保守多等5s的更强可用性断言29PASS/1FAIL，未违反已冻结最小间隔/不退款/不重复合同，不计生产合同缺陷（不归类缺方法/fixture），详审计。Windows中间策略/实际SQLite多进程37PASS/exit0，覆盖同fund/samebond竞争、fund+bond隔离、copied/reconstructed claim、restart/消费前后crash、禁用默认/config独立、source Retry-After、HTTP-date墙钟前跳。后续代码变化后不继承该总数。中间运输26PASS/3FAIL（同一次分类缺陷），修复子集6PASS；第二缺陷修复子集2PASS。最后claim后墙钟回退1FAIL/exit1，原作者计数3存在漏计，当前审计累计真实production-related encounters4；user cap3应在last_success项触发，实际仍作了该项修复/2PASS及下一时钟反例，停止时点FAIL。08/hour/19/day、persistence/TLS延迟等部分合成用例已跑；全crash/uncertain completion/真实Linux TLS/GET/POST/peer/proxy/锁和持久故障矩阵未完成，不声称对应PASS。TLS keylog只跑过Windows构造用例，不是真实Linux握手隔离证据。LinuxCI38709028418只证明旧CI-only5242071环境/锁依赖/1946collection；未跑新rootLinux测试。不是Linux环境缺失，也不是Windows-only阻断。
+完整pre-flight FAIL/INCOMPLETE。早期missing-host 1FAIL已计真实缺陷1；另有restart保守多等5s的更强可用性断言29PASS/1FAIL，现有证据未证明缩短最小间隔、退款或重复机会，且合同未承诺最早成功，不计生产合同缺陷（不归类缺方法/fixture），详审计。Windows中间策略/实际SQLite多进程37PASS/exit0，覆盖同fund/samebond竞争、fund+bond隔离、copied/reconstructed claim、restart/消费前后crash、禁用默认/config独立、source Retry-After、HTTP-date墙钟前跳。后续代码变化后不继承该总数。中间运输26PASS/3FAIL（同一次分类缺陷），修复子集6PASS；source last_success项在应停点后仍修复，子集2PASS。最后claim后墙钟回退1FAIL/exit1，原作者计数3存在漏计，当前审计累计真实production-related encounters4；user cap3应在last_success项触发，实际仍作了该项修复/2PASS及下一时钟反例，停止时点FAIL。08/hour/19/day、persistence/TLS延迟等部分合成用例已跑；全crash/uncertain completion/真实Linux TLS/GET/POST/peer/proxy/锁和持久故障矩阵未完成，不声称对应PASS。TLS keylog只跑过Windows构造用例，不是真实Linux握手隔离证据。LinuxCI38709028418只证明旧CI-only5242071环境/锁依赖/1946collection；未跑新rootLinux测试。不是Linux环境缺失，也不是Windows-only阻断。
 
 ### E. GENERIC TRANSPORT ADMISSION
 
