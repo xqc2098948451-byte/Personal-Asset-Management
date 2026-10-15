@@ -1,4 +1,14 @@
-# Machine Maintenance Architecture V1
+# Machine Maintenance Architecture V2
+
+V2 superseding contract: [ACR-014](changes/ACR-014-linux-unified-source-infrastructure.md) / ArchitectureV15 / PlanV12; ProductV4/FrontendV3 unchanged. The V1 phase inventory below is retained historical text; current machine metadata version is MACHINE_MAINTENANCE_ARCHITECTURE_V2 and generated_from_main is d6a31d4a48b361e633db50468322e0d957af1370. Backend/frontend/ops trees and actual code map are unchanged at governance authoring. V2 is candidate until exact review and manifest publication.
+
+Production is Linux; Windows is development-only. `source_infrastructure` in the machine contract explicitly separates PLANNED_NOT_IMPLEMENTED shared GenericOfficialSourceTransport, fund adapters and ChinaBondABCAdapter, FundRefreshPolicy/fund_refresh and BondRefreshPolicy/bond_refresh. Both start Asia/Shanghai 08:00:00..19:00:00 inclusive, min interval3600s, max12 opportunities/day, enabled=false; config/schema are shared, state/budgets/last attempt/success/Retry-After/errors/metrics are independent. Each request consumes one opportunity. Actual same-host safety remains shared. Ordinary lower-frequency tuning is independent configuration, not StrategyVersion. Operational timezone proves no source business timezone.
+
+Reuse application SQLite/run_short_write and job fencing; no Registry/ACL/KnownFolder/Named Mutex/path-derived identity in Linux production graph. Linux integration/security evidence is required. WINDOWS_DEV_ONLY_DEFECT cannot independently reject Linux admission; PLATFORM_NEUTRAL_DEFECT/LINUX_PRODUCTION_DEFECT can. Four STOP roots stay immutable; the new planned root starts at count0. A live Linux CI test path can be used, without provisioning services or production hosts. Missing Linux environment blocks only affected admission and is recorded explicitly.
+
+SOURCE02/05 remain NOT_PASS and generic transport/BodyStore NOT_ADMITTED. Current SOURCE05 currency CNY accepted only for exact ABC0002 cash full-price scope; nine business blockers, cycles0/TIME_ONLY_UNZONED remain. The source inventory records existing code separately from planned paths; this governance update does not invent implemented adapters/jobs/models. After any actual integration reconcile the map with new code/tree/version/evidence. SourceRefreshJob capability is a target; no active FundRefreshJob/BondRefreshJob exists. WU020 still requires013..019 integrated. Scheduler/cleanup DISABLED, Figma031..038 HOLD, Release/Deployment NOT_PASSED, Gate8/9 UNCLAIMED, server NOT_AUTHORIZED. Final-main/actual-Linux-topology reconciliation + fresh independent review + final freeze before deployment remains pending; V2 publication cannot satisfy it in advance.
+
+## 历史 V1 盘点（旧正文语境，以 V2 superseding contract 为当前合同）
 
 Target: `PRODUCT_BASELINE_V4` / `ARCHITECTURE_BASELINE_V14` / `IMPLEMENTATION_PLAN_V11`；Frontend 保持 `FRONTEND_BASELINE_V3`。
 

@@ -1,11 +1,11 @@
 {
   "metadata": {
     "artifact_id": "MACHINE_MAINTENANCE_ARCHITECTURE",
-    "version": "MACHINE_MAINTENANCE_ARCHITECTURE_V1",
+    "version": "MACHINE_MAINTENANCE_ARCHITECTURE_V2",
     "schema_version": 1,
     "format": "YAML_1_2_JSON_SUBSET",
     "publication_status": "CANDIDATE_UNTIL_MANIFEST",
-    "generated_from_main": "508e325425c84b046af25fc1543e0a10cd9e658f",
+    "generated_from_main": "d6a31d4a48b361e633db50468322e0d957af1370",
     "runtime_component_trees": {
       "backend": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
       "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
@@ -13,9 +13,9 @@
     },
     "product_baseline": "PRODUCT_BASELINE_V4",
     "frontend_baseline": "FRONTEND_BASELINE_V3",
-    "architecture_baseline": "ARCHITECTURE_BASELINE_V14",
-    "plan_baseline": "IMPLEMENTATION_PLAN_V11",
-    "baseline_version_semantics": "Target versions only until exact independent review and ordinary manifest publication. Current published starting versions are Product/Frontend V3, Architecture V13, Plan V10.",
+    "architecture_baseline": "ARCHITECTURE_BASELINE_V15",
+    "plan_baseline": "IMPLEMENTATION_PLAN_V12",
+    "baseline_version_semantics": "Target ArchitectureV15/PlanV12 until exact independent review and manifest publication; starting published ProductV4/FrontendV3/ArchitectureV14/PlanV11.",
     "repository": "xqc2098948451-byte/Personal-Asset-Management",
     "inventory_date": "2026-10-15",
     "scope": "Governance-only current integrated code inventory plus explicitly labelled future contracts; no runtime implementation or activation.",
@@ -33,7 +33,7 @@
       "fresh_in_this_wave": false,
       "scope": "Historical exact-tree evidence only; not fresh review or test for this document."
     },
-    "deployment_reconciliation": "This V1 freezes the present partial implementation topology. It does not satisfy future pre-deployment reconciliation/review/freeze at the exact final integrated main.",
+    "deployment_reconciliation": "V2 current integrated inventory plus planned Linux unified source contract; final integrated main and actual Linux topology must be independently reconciled/reviewed/frozen before deployment.",
     "counts": {
       "modules": 25,
       "external_source_checkpoints": 6,
@@ -1815,17 +1815,17 @@
       "evidence": [
         {
           "path": "docs/implementation/WORK_UNITS.md",
-          "line": 641,
+          "line": 643,
           "match": "## WU-021"
         },
         {
           "path": "docs/implementation/WORK_UNITS.md",
-          "line": 668,
+          "line": 670,
           "match": "## WU-022"
         },
         {
           "path": "docs/implementation/WORK_UNITS.md",
-          "line": 695,
+          "line": 697,
           "match": "## WU-023"
         }
       ],
@@ -1883,7 +1883,7 @@
       "evidence": [
         {
           "path": "docs/implementation/WORK_UNITS.md",
-          "line": 1127,
+          "line": 1129,
           "match": "## WU-039"
         }
       ],
@@ -2203,7 +2203,7 @@
         }
       ],
       "cadence_config_current": null,
-      "cadence_config_future": "WU-020 JobDefinition.interval_seconds/config/version_bindings, non-secret SystemSetting; no active fund refresh job.",
+      "cadence_config_future": "Planned SourceRefreshPolicy fund_refresh: initial defaults in source_infrastructure; independent of bond_refresh; not active.",
       "security_host_budget_current": "funds.py SourceSpec: Morgan www.cifm.com >=30 seconds; other admitted hosts >=5 seconds. These are budgets, not scheduled refresh frequency.",
       "failure_behavior": "Refresh failure preserves accepted exact NAV/source/date and returns CONFLICT, else STALE if old NAV exists, else MISSING; calendar absence yields CALENDAR_UNKNOWN/STALE, no fabricated FRESH.",
       "evidence": [
@@ -2247,20 +2247,24 @@
         "complete_target_and_share_counts": "UNKNOWN"
       },
       "cadence_config_current": null,
-      "cadence_config_future": "WU-020 operational interval/config; daily incremental/weekly reconcile are initial policy candidates, exact operational values require future implementation.",
+      "cadence_config_future": "Planned SourceRefreshPolicy fund_refresh: initial defaults in source_infrastructure; independent of bond_refresh; not active.",
       "failure_behavior": "Planned atomic complete publication only; failed/partial refresh retains last accepted complete snapshot/version. No currently implemented accepted universe exists.",
       "evidence": [
         {
-          "path": "docs/DEVELOPMENT_STATUS.md",
-          "line": 3,
-          "match": "2026-10-15 consolidated next-wave STOP publication"
+          "path": "docs/work-units/SOURCE02-postfreeze-20261015.md",
+          "line": 1,
+          "match": "# SOURCE-02 post-freeze",
+          "revision": "d6a31d4a48b361e633db50468322e0d957af1370",
+          "git_blob": "590d2f9acf56c27ea459cb5bcaf63a157c6b609d"
         },
         {
           "path": "docs/architecture/03-database-design.md",
           "line": 3,
           "match": "FundUniverseSnapshot"
         }
-      ]
+      ],
+      "planned_transport": "generic_official_source_transport",
+      "automatic_refresh_target": true
     },
     {
       "source_id": "SOURCE-03",
@@ -2303,17 +2307,17 @@
       "admission_state": "NOT_IMPLEMENTED_NOT_VALIDATED_NO_PASS_EVIDENCE",
       "implementation_status": "WU-016 NOT_IMPLEMENTED; depends on integrated WU-014.",
       "cadence_config_current": null,
-      "cadence_config_future": "WU-020 JobDefinition/SystemSetting operational config after SOURCE-04 validation.",
+      "cadence_config_future": "Planned SourceRefreshPolicy fund_refresh: initial defaults in source_infrastructure; independent of bond_refresh; not active.",
       "failure_behavior": "Unknown/conflict never fabricates purchasability; exact prior source/date/constraints retained with degraded state. Does not change StrategyVersion/target ranges/DCA strategic intent.",
       "evidence": [
         {
           "path": "docs/implementation/LOCAL_ACCEPTANCE_PLAN.md",
-          "line": 43,
+          "line": 45,
           "match": "| SOURCE-04 |"
         },
         {
           "path": "docs/implementation/WORK_UNITS.md",
-          "line": 495,
+          "line": 497,
           "match": "## WU-016"
         }
       ]
@@ -2338,18 +2342,20 @@
       "admission_state": "NOT_PASS",
       "transport": "NOT_ADMITTED",
       "source05_BodyStore": "NOT_ADMITTED",
-      "business_required_blockers": 10,
+      "business_required_blockers": 9,
       "qualified_normal_cycles": 0,
       "curTimeStr": "TIME_ONLY_UNZONED",
       "cadence_config_current": null,
-      "cadence_config_future": "WU-020 versioned operational frequency; frozen safety ceilings/source budget separately reviewed. No scheduled job/production transport exists.",
+      "cadence_config_future": "Planned SourceRefreshPolicy bond_refresh: initial defaults in source_infrastructure; independent of fund_refresh; not active.",
       "failure_behavior": "Unknown schema/sensitive/context/time/unit/institution/side fails closed before business publication; no inferred row date/zone/FRESH. Retain valid previous normalized snapshot when future implementation exists; current accepted quotes=0.",
-      "stopped_roots": "All prior STOP/FAIL roots permanently retained and not repaired/reused during freeze; no new transport root in this wave.",
+      "stopped_roots": "All four historical STOP roots remain immutable, never repair/retry/rename/merge. The current user authorizes a genuinely new Linux unified source root after ACR014/IPCR011 review/publication/integration; not yet implemented/admitted.",
       "evidence": [
         {
-          "path": "docs/DEVELOPMENT_STATUS.md",
+          "path": "docs/work-units/SOURCE05-postfreeze-business-accepted-20261015.md",
           "line": 3,
-          "match": "2026-10-15 consolidated next-wave STOP publication"
+          "match": "9 REQUIRED_BLOCKING",
+          "revision": "d6a31d4a48b361e633db50468322e0d957af1370",
+          "git_blob": "076b7273b0568f2663f9faf44bf86dbddb5826c7"
         },
         {
           "path": "backend/pam/market/source05_security.py",
@@ -2366,7 +2372,15 @@
         "kind": "FROZEN_SAFETY_CEILING_NOT_REFRESH_TARGET",
         "status": "GOVERNANCE_ONLY_PRODUCTION_TRANSPORT_STOPPED"
       },
-      "option_a_threat_model": "Protect accidental/programmatic bugs, duplicate jobs, concurrent normal processes, restart/retry/crash/clock movement/persistence failure. No malicious current OS owner deliberate local-state tamper requirement."
+      "option_a_threat_model": "Protect accidental/programmatic bugs, duplicate jobs, concurrent normal processes, restart/retry/crash/clock movement/persistence failure. No malicious current OS owner deliberate local-state tamper requirement.",
+      "planned_transport": "generic_official_source_transport",
+      "automatic_refresh_target": true,
+      "business_blockers_current": {
+        "required_blocking": 9,
+        "currency": "CNY_ACCEPTED_EXACT_ABC0002_CASH_FULL_PRICE_SCOPE",
+        "qualified_normal_cycles": 0,
+        "curTimeStr": "TIME_ONLY_UNZONED"
+      }
     },
     {
       "source_id": "SOURCE-06",
@@ -2903,7 +2917,7 @@
       },
       {
         "path": "docs/implementation/WORK_UNITS.md",
-        "line": 612,
+        "line": 614,
         "match": "## WU-020"
       }
     ]
@@ -5116,7 +5130,9 @@
       "staleness_rule": "Deployment readiness must FAIL if this artifact is materially stale; V1 not eternally valid. Runtime topology changes require version update/reconciliation.",
       "critical_TBD_rule": "Future actual reverse proxy/services/data permissions/backup/TLS/health or other security-critical TBD unresolved => deployment readiness FAIL, even if this initial partial-topology document was frozen/published.",
       "prior_freeze_does_not_pass_future_gate": true
-    }
+    },
+    "production_platform": "LINUX",
+    "development_platform": "Windows allowed; not production admission authority"
   },
   "change_workflow": {
     "runtime": "Exact scope -> inspect current main/baselines/status/source/WU -> impact/change record if protected -> source-independent contract and version -> targeted/security -> fresh independent exact review zero material -> fresh full backend runtime regression -> ordinary integration -> architecture registry reconcile -> status/evidence. Activation/deployment never inferred.",
@@ -5137,14 +5153,18 @@
     "frontend WU031..038 HOLD formal Figma",
     "source adapter implementation replaceable within reviewed normalized contract; current facts/completeness/security not waived",
     "automatic refresh preserved as planned requirement; configurable cadence separate from frozen safety ceilings",
-    "no server deployment without reconciled current maintenance architecture and separate exact authorization"
+    "no server deployment without reconciled current maintenance architecture and separate exact authorization",
+    {
+      "id": "LINUX_UNIFIED_SOURCE_V2",
+      "rule": "Planned shared transport, identical initial fund/bond policy defaults, independent state/budgets/config, no Windows production primitives, Linux production tests required; no source/admission/activation/deployment claim."
+    }
   ],
   "uncertainties_and_reconciliation_limits": [
     "No project runtime or tests executed; no live database/table row/filesystem-data/private paths inspected. Table names derive concrete models/default Django naming and migration text.",
     "SOURCE04 has no current adapter or independently earned PASS evidence; record NOT_IMPLEMENTED/NOT_VALIDATED rather than inventing a standalone current admission result.",
     "Existing frozen architecture docs retain historical stage statements (e.g. no migrations yet). Actual integrated source and newest DEVELOPMENT_STATUS take precedence for topology, historical statements remain historical.",
     "All new future source-independent snapshot interfaces/config jobs are governance contracts only and must not be listed as currently implemented APIs/tables.",
-    "This candidate targets Product V4 / Architecture V14 / Plan V11 / Frontend V3. Final exact Work/blob/review/publication are external/manifest-bound; candidate status never self-promotes."
+    "This candidate targets ProductV4 / ArchitectureV15 / PlanV12 / FrontendV3. Exact Work/blob/review/publication are external/manifest-bound; candidate status never self-promotes. Current source evidence citations bind immutable revision/blob, not mutable publication status line numbers."
   ],
   "source_validation_checkpoints": {
     "SOURCE-00": {
@@ -8568,7 +8588,8 @@
       "storage",
       "data_flows",
       "freshness",
-      "contract_schema"
+      "contract_schema",
+      "source_infrastructure"
     ],
     "allowed_top_level_keys": [
       "authority",
@@ -8592,7 +8613,8 @@
       "sources",
       "storage",
       "test_matrix",
-      "uncertainties_and_reconciliation_limits"
+      "uncertainties_and_reconciliation_limits",
+      "source_infrastructure"
     ],
     "additional_top_level_keys_allowed": false,
     "authority_category_enum": [
@@ -8692,5 +8714,84 @@
     },
     "path_rules": "Actual relative paths must exist/readable under repository root. Planned module/test paths explicitly PLANNED_NOT_IMPLEMENTED/not_existing and must not be counted as current; no absolute private runtime paths or secrets. Interface symbols checked by AST for Python or declaration/file inspection for TS/Vue.",
     "validation_limit": "This embedded deterministic schema validates structure/enums/IDs and source/path/symbol inventories. Static correctness never substitutes independent review, runtime tests, source admission or deployment Gate evidence."
+  },
+  "source_infrastructure": {
+    "production_platform": "LINUX",
+    "development_platform": "Windows allowed; development only",
+    "implementation_status": "PLANNED_NOT_IMPLEMENTED",
+    "transport": "generic_official_source_transport",
+    "transport_admission": "NOT_ADMITTED",
+    "reuse": [
+      "pam.core.transactions.run_short_write",
+      "pam.jobs.lease fencing for job publication",
+      "pam.market.registry SourceSpec validation principles",
+      "existing application SQLite persistence"
+    ],
+    "windows_production_primitives": "FORBIDDEN",
+    "linux_production_admission": "REQUIRED",
+    "policy_model": "SourceRefreshPolicy",
+    "initial_defaults": {
+      "timezone": "Asia/Shanghai",
+      "active_window_start": "08:00:00",
+      "active_window_end": "19:00:00",
+      "end_inclusive": true,
+      "min_interval_seconds": 3600,
+      "max_opportunities_per_day": 12,
+      "enabled": false
+    },
+    "budgets_independent": true,
+    "configuration_independently_mutable_within_frozen_bounds": true,
+    "per_request_opportunity": true,
+    "shared_host_safety_budget": true,
+    "state_fields": [
+      "last_attempt",
+      "last_success",
+      "retry_after_until",
+      "daily_opportunity_count",
+      "next_eligible_time",
+      "last_error",
+      "configured_cadence",
+      "metrics",
+      "spent_slots",
+      "pending_attempt"
+    ],
+    "sources": {
+      "fund": {
+        "transport": "generic_official_source_transport",
+        "adapters": [
+          "CSRCIndexAdapter",
+          "CSRCEIDAdapter",
+          "ManagerDirectStatusAdapter"
+        ],
+        "refresh_policy": "fund_refresh",
+        "independent_budget": true,
+        "replaceable_source": true,
+        "automatic_refresh": true,
+        "enabled": false,
+        "status": "PLANNED_NOT_IMPLEMENTED"
+      },
+      "bond": {
+        "transport": "generic_official_source_transport",
+        "adapter": "ChinaBondABCAdapter",
+        "refresh_policy": "bond_refresh",
+        "independent_budget": true,
+        "replaceable_source": true,
+        "automatic_refresh": true,
+        "enabled": false,
+        "status": "PLANNED_NOT_IMPLEMENTED"
+      }
+    },
+    "failure_classification": {
+      "PLATFORM_NEUTRAL_DEFECT": "production relevant",
+      "LINUX_PRODUCTION_DEFECT": "production relevant",
+      "WINDOWS_DEV_ONLY_DEFECT": "cannot independently fail Linux admission"
+    },
+    "transport_root": "NEW_ROOT_NOT_STARTED",
+    "production_failure_count": 0,
+    "historical_stop_roots": "All four prior stopped roots remain immutable; never repair/retry/rename/merge.",
+    "operational_timezone_is_not_source_business_timezone": true,
+    "csrc_http_production_authorization": "NOT_GRANTED_BY_ACR014; exact protected decision if HTTPS unavailable",
+    "preflight_contract": "docs/architecture/changes/ACR-014-linux-unified-source-infrastructure.md",
+    "implementation_plan": "docs/implementation/changes/IPCR-011-linux-unified-source-infrastructure.md"
   }
 }
