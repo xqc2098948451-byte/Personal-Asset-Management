@@ -6,17 +6,19 @@
 
 ## 本轮取得的证据及限制
 
-离线重新校验 8 份既有公开原件，包括 Wave8 的 7 份公开来源及已保全的 ChinaBond 官方页脚；全部原字节 SHA256/大小匹配。未读取私有报价 body 或 quarantine。各来源原获取时间、原 URL、hash、页脚 line/byte locator 和 55 份冻结正文的逐项 blob 验证，见仓库外 inventory：
+离线重新校验 8 份既有公开原件，包括 Wave8 的 7 份公开来源及已保全的 ChinaBond 官方页脚；全部原字节 SHA256/大小匹配。作者声明未读取私有报价 body 或 quarantine；本 lane 没有独立生成的完整工具审计日志，不能把这一零次声明提升为完整 absence 的独立证明。各来源原获取时间、原 URL、hash、页脚 line/byte locator 和 55 份冻结正文的逐项 blob 验证，见仓库外 inventory：
 
 D:/Asset Manage/continuation-evidence/source05-business-20261015/business-evidence-inventory.json
 
 原字节 SHA256 68d8422da202fc4a5fbec36d71921471f558714db30807d05be9be0d999da374，27443 bytes。机器状态矩阵见 [paired JSON](SOURCE05-business-assessment-20261015.json)。
 
-仅执行 4 次 Web search 工具调用、共 14 条有界检索；没有直接 static HTTP GET、quote/detail POST 或其他业务 API。第一批 4 条精确官方域搜索返回空；后续获得 PBC 通用规则和农行官方规则文本，未取得《债券柜台交易报价系统数据发送内容与格式规范》正文或固定 endpoint 的语义合同。搜索未命中不证明官方合同全球不存在。工具内部 HTTP 次数、peer/TLS/proxy/retry 不可观察，不能记为生产 transport 验证。
+作者操作声明：执行 4 次 Web search 工具调用、共 14 条有界检索；直接 static HTTP GET、quote/detail POST 或其他业务 API 为 0。没有独立完整事件流可单独核验这些总数或零次操作的 absence；旧 inventory 的作者计数也不是完整 audit。第一批 4 条精确官方域搜索返回空；后续获得 PBC 通用规则和农行官方规则文本，未取得《债券柜台交易报价系统数据发送内容与格式规范》正文或固定 endpoint 的语义合同。搜索未命中不证明官方合同全球不存在。工具内部 HTTP 次数、peer/TLS/proxy/retry 不可观察，不能记为生产 transport 验证。
 
 新增支持事实来自[农行《债市宝业务规则》2026-1](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf)的官方搜索正文，第 7/17 页“（五）现券买卖”第 1、3 项：该银行产品的现券交易使用人民币，银行向客户提供现券买卖报价。它强化了银行产品层面的币种证据；仍未证明 ChinaBond 固定接口的全部 cashBondList 行均属于该产品及该版本规则，也未把币种绑定到两个 full-price JSON 字段，因此 R04 不闭合。未将另一银行页面的报价日期、零值、45 分钟请求报价失效等语义移植到 ChinaBond endpoint。
 
 最后一批精确搜索获取时间为 UTC 2026-10-15 04:19:08 至 04:19:11（用户时区 2026-10-15 12:19:08–12:19:11 +08:00）。完整工具返回文本单独保全为 final-official-search-tool-response.json，SHA256 56cde10d768babf8d9c33bfa5af3686163651cffaeb9083837b52105c3ec833f，15452 bytes；这是序列化工具返回文本的 hash，**不是官方 PDF 原始字节 hash**。前 3 次搜索未逐次记录精确获取秒数，未补造。此前 Wave6 PDF timeout / 本地 ABC DNS/TLS 失败保留为历史限制，本轮未复试这些直接访问路径。
+
+最小人工操作摘要位于 D:/Asset Manage/continuation-evidence/source05-business-20261015/author-operation-summary-20261015.json；精确 hash/大小由 paired JSON 的 operation_count_evidence_basis 固定。它只列操作类型、URL/查询范围摘要、可用时间和结果，不含 private prompt/transcript/hidden reasoning。其记录来源是作者整理，**不是独立完整审计日志**；最终搜索返回文件仅支持已保全内容的可重核性，不能证明不存在其他调用。Git/tree/frozen/文件 hash 检查可以重跑；验证脚本对数字 0 的断言只校验作者 JSON 声明，没有核验完整工具事件流。
 
 ## 十项裁定
 
@@ -45,4 +47,4 @@ D:/Asset Manage/continuation-evidence/source05-business-20261015/business-eviden
 
 55 份冻结正文的 manifest/HEAD/worktree blob 全部一致；8 份公开原件的 hash/大小全部匹配。验证中一次猜测不存在的两个 manifest 文件名，随后依据 rg 发现正确路径并完成全部核对；未隐藏此本地读取错误，不计作新 transport 实现根因失败。两次 functions JavaScript 文档/脚本构建调用因模板分隔符语法错误未执行，修正后实际包构建 exit 0；无网络或 runtime 副作用。首次 staged diff check 检出三份 Markdown 的末尾空行，已移除并重新验证。
 
-docs-only 不运行 full backend，也不把历史 1946 PASS 记作本轮新回归。quote_POST/private_raw_reads/BodyStore_writes 均 0。scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/9 UNCLAIMED，server NOT_AUTHORIZED。
+docs-only 不运行 full backend，也不把历史 1946 PASS 记作本轮新回归。quote_POST/private_raw_reads/BodyStore_writes 均为作者声明 0，无独立完整 absence 证明。scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/9 UNCLAIMED，server NOT_AUTHORIZED。

@@ -161,5 +161,31 @@
   "Deployment": "NOT_PASSED",
   "Gate8": "UNCLAIMED",
   "Gate9": "UNCLAIMED",
-  "server_authorization": "NOT_AUTHORIZED"
+  "server_authorization": "NOT_AUTHORIZED",
+  "operation_count_evidence_basis": {
+    "classification": "AUTHOR_REPORTED_OPERATION_DECLARATION",
+    "applies_to_fields": [
+      "bounded_search_tool_calls",
+      "bounded_search_query_count",
+      "new_local_static_HTTP_GET",
+      "new_official_HTTP_raw_documents",
+      "quote_POST",
+      "private_raw_reads",
+      "BodyStore_writes",
+      "official_contact_outreach",
+      "observation_decision"
+    ],
+    "independently_generated_complete_tool_audit_available": false,
+    "independent_complete_absence_proof": false,
+    "existing_inventory_is_complete_tool_audit": false,
+    "verification_limit": "Git/tree/frozen/hash/doc checks are independently rerunnable. Verification assertions of numeric operation counts only check author-declared JSON values; they do not prove event-stream absence.",
+    "safe_author_operation_summary": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-business-20261015\\author-operation-summary-20261015.json",
+      "bytes": 5073,
+      "sha256": "cb9715c8f981688b2aeb4d047be9799ef7f8e23e5b9f96dc6e0084782a4950e6",
+      "hash_domain": "ORIGINAL_FILE_BYTES",
+      "complete_audit": false
+    },
+    "final_search_response_scope": "Only final batch tool-return text retained; no original complete responses or exact timestamps independently retained for first three batches."
+  }
 }
