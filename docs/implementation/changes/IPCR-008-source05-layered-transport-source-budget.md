@@ -43,7 +43,7 @@
 
 - [ ] 先写纯policy负例与native不存在模块红测；运行新两测试文件，Expected: 缺接口FAIL，记录red日志，不计实现根因FAIL。
 - [ ] 实现Win32 TokenUser、安全描述符/owner/有效非受信写mask核验、固定64bit/open-link整链、原子新key、Global mutex核验/有界等待、single binary flush/readback。所有OS异常转封闭拒绝；不更改已有宽松ACL。
-- [ ] 实现context机会/消费/退避和generation/clock规则；每个quote的3600秒source债务和每个GET/POST的host至少5秒债务各有持久deadline/本process monotonic锚；quote等待两者上界，GET不受quote债务。slot fence外必须验证墙钟前跳新小时仍不足3600秒则拒绝。reserve pending在请求前durable，completion只清已正常结束的pending并保留退避，uncertain保持blocked；无reset/recovery入口。保守等待最多30秒，超过返回busy；之后长寿命process按实际monotonic经过时间满足债务，restart只能更严格。
+- [ ] 实现context机会/消费/退避和generation/clock规则；每个quote的3600秒source债务和每个GET/POST的host至少5秒债务各有持久deadline/本process monotonic锚；quote等待两者上界，GET不受quote债务。slot fence外必须验证墙钟前跳新小时仍不足3600秒则拒绝。reserve pending在请求前durable，网络资源已finally关闭、正常Python unwind结束的attempt可durable completion清pending，即使HTTP/transport拒绝也绝不退还机会或已知退避；已收到的全部Retry-After必须先登记。state write/flush/readback失败、process crash未完成bookkeeping或invalid Retry-After保持pending/blocked，不能清理。completion保留退避，uncertain保持blocked；无reset/recovery入口。保守等待最多30秒，超过返回busy；之后长寿命process按实际monotonic经过时间满足债务，restart只能更严格。
 - [ ] native tests实际创建私有合成registry/mutex，受限token真实尝试SET_VALUE/DELETE及父链替换应拒绝；现有宽松父链/REG_LINK/squatting/abandoned应拒绝，权限不足的测试报告失败不得skip冒充PASS。multiprocess同quote机会只获一次、restart的host及quote债务分别保留、墙钟前跳一个小时但单调仅5秒仍不得再quote、相邻slot/前跳后restart仍保留quote债务且GET不受quote1h阻塞、HTTP-date在wire期间墙钟前跳不缩短退避、os._exit pending crash阻断、write/flush/readback失败不grant。
 - [ ] A/B/C/E用同source搭配普通/extended synthetic DB文件、两个DB、重建caller父、文件reparse/hardlink场景验证source状态相同；这些文件只是无关输入环境，预算API根本不接受其路径。不得只有string equality assertion。
 - [ ] 运行新两文件及相关旧host预算测试，Expected: 全PASS/0skip/exit0；普通commit并固定native/targeted日志，不宣称transport准入。
@@ -52,7 +52,7 @@
 
 **Files:** Create `backend/pam/market/source05_transport.py`（内部固定profile/只网络）、`backend/pam/market/source05_response.py`（纯响应接受）、`backend/pam/market/source05_client.py`（预算→网络→validator协调）；Test `backend/tests/collector/test_source05_transport.py`、`test_source05_response.py`。不改已接受的 `source05_security.py`/shape资源。
 
-**Interfaces:** 内部 `SafeHTTPTransport.fetch(quotation_date: date) -> TransportResponse`，调用方不能设置endpoint/method/headers/paths/network backend；生产只由client在预算context中调用。公开 `fetch_quote(quotation_date: date, *, opportunity: str) -> AcceptedResponse`；client执行Task1的QUOTE_POST lease，临发前ensure_current，收集retry metadata，调用纯 `accept_response(response: TransportResponse) -> AcceptedResponse`。
+**Interfaces:** 内部 `SafeHTTPTransport.fetch(quotation_date: date) -> TransportResponse`，调用方不能设置endpoint/method/headers/paths/network backend；生产只由client在预算context中调用。公开 `fetch_quote(quotation_date: date, *, opportunity: str) -> AcceptedResponse`；client执行Task1的QUOTE_POST lease，临发前ensure_current，在lease内先登记全部已收到retry metadata，网络socket已finally关闭后退出lease，随后在lease外调用纯 `accept_response(response: TransportResponse) -> AcceptedResponse`；schema拒绝不变成预算未知中断。非200也须先登记已收到的Retry-After再报封闭错误。
 
 `TransportResponse` immutable，body不进repr/log，包含原bytes、MIME、capture UTC、固定source/request semantic identity以及内部创建凭据；不含任意headers。纯validator检查精确type/内部凭据/context/hash、调用既有strict v1。`AcceptedResponse` immutable，仅完整body（repr=False）、content SHA256、固定source profile、request semantic identity、capture UTC、schema version及精确risk marker，无normalized行/issuerAcct输出、无BodyStore准入布尔。失败只有封闭reason，无上游key/value/异常文本。Python同SID进程是受信代码边界，不伪称防反射的密码学能力。
 
