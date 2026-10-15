@@ -20,6 +20,8 @@ Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELI
 
 ## 共同执行合同
 
+V11反向责任覆盖：下列Frozen Requirement IDs已同步79映射中新6个ID的全部40项primary/supporting职责。新增合同前瞻适用于后续相关变更与验收；已集成WU的历史完成仅指当时scope，不宣称新要求已完成runtime验证，不重写其原审批/证据。
+
 WU-001..009 的 scope/路径与接口为已批准的历史规划，不追加 ACR-001 义务；WU-010..044 字段中的路径为未来获授权时预计创建/修改，不构成创建授权。后续 retention 集成由下列受影响 WU 承担。各WU只处理自己scope；不得为完成进度顺手修改相邻模块。所有WU必须独立测试、普通commit、GPT review；失败修复返回所属WU。
 
 R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence变更先备份与核验，已有数据不能随意reverse/drop，需review的forward修复或隔离restore；R2 = calculator/rule/run错误用新版本/新run/amendment，不覆盖历史；R3 = 停source/job/发布指针，保留 accepted 数据/原日期/证据，除非 ACR-001 授权的 retention service 已证明其完整资格与保护条件；Git 回退不能复活已 GC 的数据；R4 = 结束验收或未来部署，保留失败证据，重验新RC。任何回退都不得改冻结baseline或重写published history。
@@ -91,7 +93,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | WU ID | WU-001 |
 | Name | Project Skeleton、Dependency Lock 与早期兼容性 |
 | Objective | 建立无业务功能的可运行骨架，提前检验原生 Windows 技术线。 |
-| Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、OPS-007、OPS-DEPLOY-001；另受README全局约束 |
+| Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、OPS-007、OPS-DEPLOY-001、SYS-011；另受README全局约束 |
 | Architecture sections | [AS-02](../architecture/01-system-architecture.md#as-02)；[DEPLOY-01](../architecture/12-deployment-design.md#deploy-01)；[ADR-001](../architecture/adr/ADR-001-backend.md#choice)；[ADR-002](../architecture/adr/ADR-002-frontend.md#choice)；[ADR-003](../architecture/adr/ADR-003-database.md#choice)；[ADR-005](../architecture/adr/ADR-005-charting.md#choice)；[ADR-006](../architecture/adr/ADR-006-native-runtime.md#choice)；[ADR-008](../architecture/adr/ADR-008-calculation.md#choice) |
 | Dependencies / predecessor WUs | 无技术前置；未来必须先取得本WU执行授权 |
 | In scope | Python3.13/Django5.2 LTS/受维护且兼容的DRF3.x/Waitress3；Vue3/TypeScript/Vite/Element Plus2/ECharts6；pytest、Vitest、Playwright基础；配置分层、开发入口、精确版本/hash锁；COMPAT-01至07。 |
@@ -388,7 +390,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | WU ID | WU-012 |
 | Name | Public Market Data Foundation |
 | Objective | 用归档fixtures先建立安全来源、证据与观测协议。 建立 ACR-001 的公开市场数据分类、保留与保护基础合同；不调度生产 cleanup。 |
-| Frozen Requirement IDs | SYS-007、BOND-003、RISK-001、RISK-002、RISK-003、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、SYS-010、UI-007、EQ-003、EQ-004、EQ-007、EQ-009、BOND-005、BOND-006、GOLD-004、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004；另受README全局约束 |
+| Frozen Requirement IDs | SYS-007、BOND-003、RISK-001、RISK-002、RISK-003、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、SYS-010、UI-007、EQ-003、EQ-004、EQ-007、EQ-009、BOND-005、BOND-006、GOLD-004、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-008、OPS-010；另受README全局约束 |
 | Architecture sections | [MD-01](../architecture/05-market-data-architecture.md#md-01)；[MD-03](../architecture/05-market-data-architecture.md#md-03)；[MD-04](../architecture/05-market-data-architecture.md#md-04)；[SEC-04](../architecture/09-security.md#sec-04)；[DB-02](../architecture/03-database-design.md#db-02)；[ADR-009](../architecture/adr/ADR-009-public-data.md#choice) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07)；[MD-08](../architecture/05-market-data-architecture.md#md-08) ；[DB-03](../architecture/03-database-design.md#db-03)；[DB-05](../architecture/03-database-design.md#db-05) |
 | Dependencies / predecessor WUs | [WU-003](WORK_UNITS.md#wu-003)、[WU-004](WORK_UNITS.md#wu-004) |
 | In scope | MarketSource/registry/allowlist、RawMarketEvidence、typed observations/revision、HTTPX/parser contracts、timeout/retry/429/host预算、calendar/disclosure-aware freshness；SOURCE-00。 A 永久业务历史 / B 滚动公开观测 / C 长期低频参考资料分类；fallback/protection semantic keys；observation 存在期间 immutable 与 retention-authorized deletion 分离；RawMarketEvidence immutable metadata / body 分离、content-addressed body identity/dedup 与 PRESENT / PRUNING / PRUNED 生命周期。typed/versioned retention policy；pin 的 target/scope/class/reason/owner/reference/created_at/optional expiry/durable/temporary、row/body/依赖组、版本与释放审计；GC eligibility service 唯一删除边界，保护解析 fail closed。SOURCE_VALIDATION、current/latest fallback、required-history window 和 backup/read lease 接口；活跃 scope 来自持仓、可用基金池/显示与计算依赖，不能只看最近是否抓取。semantic key 不以每次业务日期/fetched_at 分组，日期并列沿既有 accepted revision/correction/source-selection，无法唯一选择则保留相关候选；retention cutoff 使用 policy 声明的业务日期/时区/calendar，不能以重抓 fetched_at 代 observation date。受控 body 根与安全删除路径。 |
@@ -415,7 +417,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | WU ID | WU-013 |
 | Name | Current Fund NAV、Metadata & QDII Disclosure |
 | Objective | 实现当前实际持有基金的官方单位净值和披露周期。 |
-| Frozen Requirement IDs | SYS-007、EQ-003、EQ-004、EQ-007、GOLD-001、GOLD-002、GOLD-004、OPS-001、OPS-002、OPS-004、OPS-006；另受README全局约束 |
+| Frozen Requirement IDs | SYS-007、EQ-003、EQ-004、EQ-007、GOLD-001、GOLD-002、GOLD-004、OPS-001、OPS-002、OPS-004、OPS-006、OPS-008、OPS-010、EQ-010；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-04](../architecture/05-market-data-architecture.md#md-04)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[DM-02](../architecture/02-domain-model.md#dm-02) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
 | In scope | 股票/黄金当前份额、低波红利仅当前持仓；官方unit NAV/metadata修订、QDII各基金周期、日期/币种/来源/evidence；SOURCE-01。 instrument/share-class/currency/source semantic key；latest accepted NAV fallback 及所需证据保护；QDII nav_date/disclosure-date 语义；identity 类 metadata 与 temporal status 分类；source/evidence/body 引用允许合法 PRUNED，要求 body 的 owner 继续 pin；SOURCE_VALIDATION pins。 |
@@ -443,7 +445,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Name | S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe |
 | Objective | 未来实现source-independent/versioned FundUniverseSnapshot，固定官方快照→official QDII exact intersection→legal SP500/Nasdaq target/ETF/feeder→complete OTC shares→current manager-direct state。 |
 | Governance alignment (IPCR-005) | 官方快照与五分类/双 evidence_basis 按 BCR-002 / ACR-008；旧七种/仅当前正面/开放世界无新增规则被覆盖。 |
-| Frozen Requirement IDs | EQ-003、OPS-001、OPS-002；另受README全局约束 |
+| Frozen Requirement IDs | EQ-003、OPS-001、OPS-002、OPS-008、OPS-010、EQ-010；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[DB-02](../architecture/03-database-design.md#db-02)；[DB-03](../architecture/03-database-design.md#db-03)；[DM-02](../architecture/02-domain-model.md#dm-02)；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md)；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
 | In scope | 评估截止时最新适用官方已发布snapshot/权威集合固定完整性；所有目标基金及所需精确份额核对identity/class/currency/benchmark或feeder/target/manager/direct eligibility。CURRENTLY_AVAILABLE分OFFICIAL_CURRENT_POSITIVE与NO_CURRENT_RESTRICTION_PUBLISHED；后者须全部七前提、历史个人管理人自身直销官方证明、成功当前官方检查且无后来限制/冲突。其余TEMPORARY_CURRENT_EXCLUSION/INELIGIBLE/UNRESOLVED分开。记录限制、证据日、最后正面证据日/检查截止/来源/两个布尔；official_source/publication_version_date/assessment_cutoff/discovery_method/manifest_version/coverage_state。未来官方变化新revision；日增量/周reconcile不启动scheduler。partial不替换accepted complete manifest，current/previous/validation/history/reference/pins/BodyStore保护继承。 |
@@ -472,7 +474,7 @@ V11验收增量：继承BCR002双basis/五分类，失败访问不得用absence�
 | WU ID | WU-015 |
 | Name | Index / Gold Reference & Conditional FX |
 | Objective | 提供合法可靠的参考数据及实际非CNY估值条件输入。 |
-| Frozen Requirement IDs | EQ-003、EQ-007、GOLD-004、RISK-003、OPS-001、OPS-002、OPS-004；另受README全局约束 |
+| Frozen Requirement IDs | EQ-003、EQ-007、GOLD-004、RISK-003、OPS-001、OPS-002、OPS-004、OPS-008、OPS-010；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[RC-01](../architecture/06-risk-calculation-engine.md#rc-01)；[SEC-04](../architecture/09-security.md#sec-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
 | In scope | S&P500/NDX正确identifier/price或total-return variant/date；当前低波红利真实benchmark及黄金参考仅可靠时；CFETS/PBOC条件FX单位/日期；SOURCE-03。 index identity/return variant 与 FX pair/reference/currency/unit/source 精确 semantic keys；提供 NAV/index required-history window 与 calendar/完整性/前置边界样本接口；FX as-of/floor 依赖保护；fallback/source/date 保持。 |
@@ -500,7 +502,7 @@ V11验收增量：继承BCR002双basis/五分类，失败访问不得用absence�
 | Name | QDII Purchase Constraints |
 | Objective | 仅形成申购限额/暂停与当前DCA执行影响。 |
 | Governance alignment (IPCR-005) | WU-014集成后才实施；继承其snapshot/version/eligibility/evidence_basis与checked-source证据，SOURCE-04独立核对限制scope/channel/share/date。两种可申购basis分开，current官方禁令优先，检查失败/冲突未决；执行约束绝不修改Strategy targets/DCA或自动替代/下单。 |
-| Frozen Requirement IDs | SYS-006、EQ-003、EQ-008、EQ-009、RISK-004、OPS-001、OPS-002、RISK-001、RISK-002、RISK-003；另受README全局约束 |
+| Frozen Requirement IDs | SYS-006、EQ-003、EQ-008、EQ-009、RISK-004、OPS-001、OPS-002、RISK-001、RISK-002、RISK-003、OPS-008、OPS-010；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[RC-05](../architecture/06-risk-calculation-engine.md#rc-05)；[DM-02](../architecture/02-domain-model.md#dm-02) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014) |
 | In scope | 官方purchase status/limit、份额/渠道/生效日期、来源公告、当前计划执行影响；SOURCE-04。 按 ACR-02 为 rolling public observations 注册 constraint scope/channel/share-class/currency/source semantic key；latest accepted fallback/current-state、暂停/恢复 revision/correction lineage、unresolved conflict 与 SOURCE_VALIDATION row/body 保护。旧观测仅在不再 current/fallback/conflict/pinned/required 后重查 eligible。此为 ACR-12 映射补全，不新增架构规则，不改变 EQ-009。 |
@@ -533,7 +535,7 @@ V11：刷新只更新可执行状态/约束及出处，访问失败/冲突不把
 | Transport/evidence alignment (IPCR-004) | [ACR-007](../architecture/changes/ACR-007-source05-minimum-production-transport.md)仅新增固定农行0002七字段单日报价POST与闭合schema原件的有条件准入；旧手工投影不是raw，六券非永久名单。完整schema/无敏感/transport需独立准入；SOURCE-05精确PASS+fresh零实质审查后才实施017。 |
 | Quarantine evidence alignment (IPCR-006) | ACR-009 / UDR-008仅SOURCE-05前置评估：一次固定端点/0002/七字段/单日机会，具体工具独立安全review后完整JSON暂存仓库外private quarantine；full离线结构/敏感分析→fresh schema/security/fixtures review，禁止自动BodyStore。actual prohibited secrets停/销毁，K02不全局改，unknown future schema fail closed。不是017实现或SOURCE PASS。 |
 | Exact residual-role alignment (IPCR-007) | UDR-009只接受ACR-010精确endpoint/POST/0002/七字段/同一v1结构/$.cashBondList[].issuerAcct/non-null STRING/ASCII letter+10 digits的残余角色风险，正式角色UNKNOWN。治理及Plan发布后纯验证器/合成fixtures→fresh独立security→单独schema接受；其他K02及全部敏感值继续阻断，未知变化fail closed；issuerAcct不返回/归一化/业务使用。BodyStore/transport/业务语义/SOURCE05独立，不启动017。 |
-| Frozen Requirement IDs | SYS-007、BOND-002、BOND-003、BOND-005、BOND-006、BOND-008、RISK-003、OPS-001、OPS-002、OPS-004；另受README全局约束 |
+| Frozen Requirement IDs | SYS-007、BOND-002、BOND-003、BOND-005、BOND-006、BOND-008、RISK-003、OPS-001、OPS-002、OPS-004、OPS-008、OPS-010；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-03](../architecture/05-market-data-architecture.md#md-03)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[RC-03](../architecture/06-risk-calculation-engine.md#rc-03)；[RC-04](../architecture/06-risk-calculation-engine.md#rc-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
 | In scope | code/name/type/coupon/maturity/remaining maturity/client buy price/YTM/client sell price/YTM/quote date；已验证price basis/face单位；SOURCE-05。 按 instrument identity + source + buy/sell side + price basis + face unit + currency 区分 semantic key，quote date 作为独立业务日期，不把日期放进 key 使每条旧记录永久成为 fallback；每 key latest accepted fallback 保护；未解决单侧问题/conflict/correction 双方及 lineage/body 保护，全部保护解析解除后才允许旧 quote GC。 |
@@ -562,7 +564,7 @@ V11：OptionA、固定request/strict-v1/exactissuerAcct禁止业务使用/global
 | WU ID | WU-018 |
 | Name | Bond Contract Information & Conventions |
 | Objective | 为五类债建立可追溯的公开合同/付息惯例输入。 |
-| Frozen Requirement IDs | SYS-007、BOND-002、BOND-003、BOND-004、BOND-005、BOND-008、RISK-003、OPS-001、OPS-002；另受README全局约束 |
+| Frozen Requirement IDs | SYS-007、BOND-002、BOND-003、BOND-004、BOND-005、BOND-008、RISK-003、OPS-001、OPS-002、OPS-008、OPS-010；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[RC-03](../architecture/06-risk-calculation-engine.md#rc-03)；[DB-02](../architecture/03-database-design.md#db-02)；[DB-04](../architecture/03-database-design.md#db-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
 | In scope | 发行人/财政/政策性银行官方公告、合法托管机构；币种/面额、起息、coupon schedule、本金兑付、day-count、compounding/calendar/settlement/ex-coupon及修订；SOURCE-06。 contractual terms/conventions 为 C 类长期低频 reference，不是普通高频 quote retention；coupon schedule、maturity、day count、settlement convention、contract revision 和必要公告证据不得盲套 quote TTL。活跃持仓/当前计算/历史所需新旧 revision 与 body 继续保护。 |
@@ -589,7 +591,7 @@ V11：OptionA、固定request/strict-v1/exactissuerAcct禁止业务使用/global
 | WU ID | WU-019 |
 | Name | Scheduler Lease、JobRun & Health Foundation |
 | Objective | 先实现独立单scheduler的持久执行、恢复与可观测性。 |
-| Frozen Requirement IDs | UI-007、PORT-005、RISK-008、HIST-001、OPS-001、OPS-003、OPS-007；另受README全局约束 |
+| Frozen Requirement IDs | UI-007、PORT-005、RISK-008、HIST-001、OPS-001、OPS-003、OPS-007、OPS-009；另受README全局约束 |
 | Architecture sections | [JOB-01](../architecture/08-background-jobs.md#job-01)；[JOB-03](../architecture/08-background-jobs.md#job-03)；[JOB-04](../architecture/08-background-jobs.md#job-04)；[ADR-004](../architecture/adr/ADR-004-scheduler.md#choice) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[JOB-05](../architecture/08-background-jobs.md#job-05) |
 | Dependencies / predecessor WUs | [WU-003](WORK_UNITS.md#wu-003) |
 | In scope | APScheduler3.11独立进程；进程锁/DB CAS lease/fencing、slot幂等、heartbeat、max_instances/coalesce/misfire、restart interrupted/skip；health/log基础。 为 retention 提供 bounded checkpoint、policy/config/protection version binding、fencing、resume/retry、partial-batch actual result accounting、maintenance health 与安全 interrupted-job recovery 基础。 |
@@ -616,7 +618,7 @@ V11：OptionA、固定request/strict-v1/exactissuerAcct禁止业务使用/global
 | WU ID | WU-020 |
 | Name | Public Refresh & Retention Jobs |
 | Objective | 在013..019全部冻结技术前置已集成且适用source/transport/storage准入后，未来接入可配置生产自动刷新/受控retention；正常客户运行不依赖manual refresh。 |
-| Frozen Requirement IDs | SYS-007、EQ-003、EQ-004、BOND-003、GOLD-004、RISK-008、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、SYS-010、UI-007、EQ-007、EQ-009、BOND-005、BOND-006、RISK-001、RISK-002、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004；另受README全局约束 |
+| Frozen Requirement IDs | SYS-007、EQ-003、EQ-004、BOND-003、GOLD-004、RISK-008、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、SYS-010、UI-007、EQ-007、EQ-009、BOND-005、BOND-006、RISK-001、RISK-002、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-008、OPS-009、OPS-010；另受README全局约束 |
 | Architecture sections | [JOB-02](../architecture/08-background-jobs.md#job-02)；[JOB-03](../architecture/08-background-jobs.md#job-03)；[MD-03](../architecture/05-market-data-architecture.md#md-03)；[MD-04](../architecture/05-market-data-architecture.md#md-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[JOB-05](../architecture/08-background-jobs.md#job-05)；[JOB-04](../architecture/08-background-jobs.md#job-04) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07)；[MD-08](../architecture/05-market-data-architecture.md#md-08) |
 | Dependencies / predecessor WUs | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014)、[WU-015](WORK_UNITS.md#wu-015)、[WU-016](WORK_UNITS.md#wu-016)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018)、[WU-019](WORK_UNITS.md#wu-019) |
 | In scope | NAV/基金池/申购约束/ABC/合同/index/条件FX刷新；各source窗口、host预算、日增量/周全量；freshness轻量核对；generation失效。 MarketDataRetentionJob：load/validate/version policy → 固定 run_started_at/分类 cutoffs → 完整解析所有 currently-known owner/pins/window/fallback/FK/backup-read lease → 按 category/effective_date/stable_id 确定排序 → bounded 短事务删除批次 → 删前重查 policy/protection/data generation、fencing/lease/FKs → 独立 body eligibility 及 PRESENT/PRUNING/PRUNED prune intent → content-addressed shared-body reference 保护/同 hash collector 协调 → actual counts/checkpoint/integrity → maintenance health → idempotent retry/recovery。新或未知 protection owner fail closed，影响范围不能确定则整轮停删；文件 IO/网络不占长写事务，批次让出 SQLite writer，不自动 VACUUM。 |
@@ -645,7 +647,7 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | WU ID | WU-021 |
 | Name | Valuation / Risk Publication、Rebalance & Lifecycle |
 | Objective | 组装同context输入并持久发布估值、风险、执行归因和解除历史。 |
-| Frozen Requirement IDs | SYS-006、UI-004、PORT-001、PORT-004、PORT-005、PORT-006、EQ-005、EQ-009、BOND-004、BOND-007、CASH-002、RISK-001、RISK-002、RISK-003、RISK-004、RISK-006、RISK-007、RISK-008、HIST-001、HIST-002、HIST-003、OPS-001、OPS-004、OPS-005、OPS-006、EQ-007；另受README全局约束 |
+| Frozen Requirement IDs | SYS-006、UI-004、PORT-001、PORT-004、PORT-005、PORT-006、EQ-005、EQ-009、BOND-004、BOND-007、CASH-002、RISK-001、RISK-002、RISK-003、RISK-004、RISK-006、RISK-007、RISK-008、HIST-001、HIST-002、HIST-003、OPS-001、OPS-004、OPS-005、OPS-006、EQ-007、OPS-010；另受README全局约束 |
 | Architecture sections | [AS-04](../architecture/01-system-architecture.md#as-04)；[DB-03](../architecture/03-database-design.md#db-03)；[RC-05](../architecture/06-risk-calculation-engine.md#rc-05)；[RC-07](../architecture/06-risk-calculation-engine.md#rc-07)；[JOB-02](../architecture/08-background-jobs.md#job-02) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[DB-06](../architecture/03-database-design.md#db-06) |
 | Dependencies / predecessor WUs | [WU-005](WORK_UNITS.md#wu-005)、[WU-006](WORK_UNITS.md#wu-006)、[WU-007](WORK_UNITS.md#wu-007)、[WU-008](WORK_UNITS.md#wu-008)、[WU-009](WORK_UNITS.md#wu-009)、[WU-011](WORK_UNITS.md#wu-011)、[WU-020](WORK_UNITS.md#wu-020) |
 | In scope | 短事务读账户/market/strategy refs、事务外计算、generation/fencing校验、ValuationRun/Metric/Assessment/Finding/ResolvedRiskEvent；刷新、配置变化失效；可配置再平衡评估。 CURRENT / IN-FLIGHT 的 ValuationRun/CalculatedMetric 在解析输入同一一致性边界强保护全部 market inputs；明确 REQUIRED_HISTORY_WINDOW owner/rule/calculator/scope/calendar/边界样本/生命周期。PUBLISHED durable risk/history 先固化 compact self-contained identity/canonical leaf digests/summaries/root/hash/source/date/semantic/version；SUPERSEDED NON-HISTORICAL run 经 owner/generation/fencing 重查释放仅临时 required-input 边。保留 run/metric 只需 logical provenance identity/hash，不因行存在永久 pin，也不留 dangling required FK；真实 durable owner/replay pin 仍保护。注册/释放与 generation/fencing/publication 协调并审计，不改 immutable payload/hash。 |
@@ -672,7 +674,7 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | WU ID | WU-022 |
 | Name | Monthly Snapshot & Cutoff |
 | Objective | 按真实cutoff保存不可变月度状态与输入引用。 |
-| Frozen Requirement IDs | UI-004、CASH-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、OPS-003、EQ-007；另受README全局约束 |
+| Frozen Requirement IDs | UI-004、CASH-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、OPS-003、EQ-007、OPS-010；另受README全局约束 |
 | Architecture sections | [DM-06](../architecture/02-domain-model.md#dm-06)；[DB-04](../architecture/03-database-design.md#db-04)；[JOB-02](../architecture/08-background-jobs.md#job-02)；[TEST-04](../architecture/10-testing-strategy.md#test-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) |
 | Dependencies / predecessor WUs | [WU-021](WORK_UNITS.md#wu-021)、[WU-019](WORK_UNITS.md#wu-019) |
 | In scope | 月底as-of、1–5日窗口后capture、Asia/Shanghai业务日、确认/市场date选择、cutoff策略、错过slot处理、incomplete coverage。 snapshot capture pins/临时输入保护；发布紧凑 self-contained manifest，固化 canonical leaf digests/summaries、input root/hash、output/manifest hash、source/date/semantic/unit/strategy/calculator/rule/schema/canonicalization/hash-version bindings；必要窗口元信息/calendar/完整性/样本数。durable publication 与自足验证后，仅构建临时保护可在重查其他全部 owner 后释放。 |
@@ -699,7 +701,7 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | WU ID | WU-023 |
 | Name | Historical Reports & Amendments |
 | Objective | 实现半年/年度报告以及快照、报告的追加更正。 |
-| Frozen Requirement IDs | SYS-009、SYS-010、PORT-005、PORT-006、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005；另受README全局约束 |
+| Frozen Requirement IDs | SYS-009、SYS-010、PORT-005、PORT-006、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、OPS-010；另受README全局约束 |
 | Architecture sections | [DM-06](../architecture/02-domain-model.md#dm-06)；[API-04](../architecture/04-api-design.md#api-04)；[DB-04](../architecture/03-database-design.md#db-04)；[BR-03](../architecture/11-backup-recovery.md#br-03) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) |
 | Dependencies / predecessor WUs | [WU-022](WORK_UNITS.md#wu-022) |
 | In scope | Semiannual/Annual引用snapshot与当时策略、缺月coverage；SnapshotAmendment/ReportAmendment chain、原历史策略correction run、original/corrected/time/reason。 紧凑 artifact integrity 固化原 strategy/calculator/rule/date/source/semantic/version/hash 绑定；普通 report/amendment 不默认 full-series 复制。exact replay 能力与历史 integrity 分离，只有覆盖全部 normalized rows/series、必要 raw body/reference/version 的 EXPLICIT_HISTORICAL_EVIDENCE pin 才能声明可精确重放。amendment 缺旧输入不得静默用新市场数据/新策略/零值替代；只在明确可验证更正证据/输入齐全时追加，否则显式无法重算。 |
@@ -726,7 +728,7 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | WU ID | WU-024 |
 | Name | Current Asset Read APIs |
 | Objective | 仅适配统一当前run到资产只读DTO，闭合冻结字段。 |
-| Frozen Requirement IDs | SYS-006、SYS-009、UI-002、UI-004、PORT-001、PORT-006、EQ-001、EQ-003、EQ-004、EQ-005、EQ-007、EQ-008、BOND-001、BOND-003、BOND-004、BOND-005、BOND-006、GOLD-001、GOLD-002、GOLD-004、CASH-002、CASH-003、CASH-004、RISK-001、RISK-002、RISK-003、HIST-005、OPS-001、OPS-002、OPS-006；另受README全局约束 |
+| Frozen Requirement IDs | SYS-006、SYS-009、UI-002、UI-004、PORT-001、PORT-006、EQ-001、EQ-003、EQ-004、EQ-005、EQ-007、EQ-008、BOND-001、BOND-003、BOND-004、BOND-005、BOND-006、GOLD-001、GOLD-002、GOLD-004、CASH-002、CASH-003、CASH-004、RISK-001、RISK-002、RISK-003、HIST-005、OPS-001、OPS-002、OPS-006、EQ-010；另受README全局约束 |
 | Architecture sections | [API-01](../architecture/04-api-design.md#api-01)；[API-02](../architecture/04-api-design.md#api-02)；[API-05](../architecture/04-api-design.md#api-05)；[FE-03](../architecture/07-frontend-architecture.md#fe-03) |
 | Dependencies / predecessor WUs | [WU-021](WORK_UNITS.md#wu-021)、[WU-014](WORK_UNITS.md#wu-014)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018) |
 | In scope | overview/holdings/equity/fund-pool/bonds/quotes/cashflows/gold/cash；typed metric value/null/unit/source/date、strategy/run/coverage与稳定分页；无新业务算法。 |
@@ -807,7 +809,7 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | WU ID | WU-027 |
 | Name | System Health / Settings APIs |
 | Objective | 完整发布来源/任务/确认/备份/维护的真实健康依据。 |
-| Frozen Requirement IDs | SYS-007、UI-007、RISK-008、OPS-001、OPS-007、RISK-001、RISK-002、OPS-004、OPS-005、OPS-006；另受README全局约束 |
+| Frozen Requirement IDs | SYS-007、UI-007、RISK-008、OPS-001、OPS-007、RISK-001、RISK-002、OPS-004、OPS-005、OPS-006、OPS-009；另受README全局约束 |
 | Architecture sections | [JOB-04](../architecture/08-background-jobs.md#job-04)；[API-02](../architecture/04-api-design.md#api-02)；[API-04](../architecture/04-api-design.md#api-04)；[SEC-02](../architecture/09-security.md#sec-02) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) |
 | Dependencies / predecessor WUs | [WU-019](WORK_UNITS.md#wu-019)、[WU-020](WORK_UNITS.md#wu-020)、[WU-022](WORK_UNITS.md#wu-022)、[WU-024](WORK_UNITS.md#wu-024) |
 | In scope | DB、scheduler、collector、last market refresh、逐模块confirmation、snapshot、backup/restore、Codex maintenance；typed非秘密运维配置。 在 JOB-04 既有项目上增加 retention/storage maintenance：last run/start/end/status、policy/version/cutoff、candidates、deleted observation count、pruned body count/bytes、protected/skipped counts/reasons、oldest retained dates by category/scope、DB/body storage usage、checkpoint/failure reason。AllowedSettingsDTO 暴露 typed non-secret retention config，与 StrategyVersion/freshness 独立。 |
@@ -942,7 +944,7 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | WU ID | WU-032 |
 | Name | Frontend Equity |
 | Objective | 完成股票六sections、官方直销当前可申购场外份额池和当前计划执行体验。 |
-| Frozen Requirement IDs | SYS-006、SYS-008、SYS-009、SYS-010、UI-001、UI-002、UI-003、PORT-003、PORT-004、EQ-001、EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-007、EQ-008、EQ-009、RISK-004、RISK-006、HIST-005、OPS-001、OPS-003、OPS-006；另受README全局约束 |
+| Frozen Requirement IDs | SYS-006、SYS-008、SYS-009、SYS-010、UI-001、UI-002、UI-003、PORT-003、PORT-004、EQ-001、EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-007、EQ-008、EQ-009、RISK-004、RISK-006、HIST-005、OPS-001、OPS-003、OPS-006、EQ-010；另受README全局约束 |
 | Architecture sections | [FE-03](../architecture/07-frontend-architecture.md#fe-03)；[FE-04](../architecture/07-frontend-architecture.md#fe-04)；[RC-05](../architecture/06-risk-calculation-engine.md#rc-05) |
 | Dependencies / predecessor WUs | [WU-028](WORK_UNITS.md#wu-028)、[WU-024](WORK_UNITS.md#wu-024)、[WU-030](WORK_UNITS.md#wu-030) |
 | In scope | 三桶、持仓/DCA/池/执行约束/风险；全部EQ-005字段；S&P/Nasdaq coverage及indices、QDII/pending解释、手工确认。 |
@@ -1104,7 +1106,7 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | WU ID | WU-038 |
 | Name | Frontend System Settings & Health |
 | Objective | 完成真实健康、来源与非秘密运维配置展示。 |
-| Frozen Requirement IDs | SYS-007、UI-001、UI-003、UI-007、RISK-008、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、RISK-001、RISK-002；另受README全局约束 |
+| Frozen Requirement IDs | SYS-007、UI-001、UI-003、UI-007、RISK-008、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、RISK-001、RISK-002、OPS-009；另受README全局约束 |
 | Architecture sections | [FE-05](../architecture/07-frontend-architecture.md#fe-05)；[JOB-04](../architecture/08-background-jobs.md#job-04)；[SEC-04](../architecture/09-security.md#sec-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) |
 | Dependencies / predecessor WUs | [WU-028](WORK_UNITS.md#wu-028)、[WU-027](WORK_UNITS.md#wu-027) |
 | In scope | DB/scheduler/collectors/market refresh/per-module confirmation/snapshot/backup/restore/maintenance；source validation、许可与unknown/degraded。 消费扩展 SystemHealthDTO / AllowedSettingsDTO，在既有系统设置页面展示 retention policy/config、run/cutoff/actual counts、protected/skipped reasons、oldest dates、DB/body storage 与 checkpoint/failure；不新增导航/通知/金融账户设置，不暴露 raw filesystem paths/secret。 |
@@ -1158,7 +1160,7 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | WU ID | WU-040 |
 | Name | Local Production-like Native Runtime |
 | Objective | 组装脱离Codex Desktop的完整Windows本地运行入口。 |
-| Frozen Requirement IDs | SYS-007、UI-001、UI-007、OPS-001、OPS-007、OPS-DEPLOY-001；另受README全局约束 |
+| Frozen Requirement IDs | SYS-007、UI-001、UI-007、OPS-001、OPS-007、OPS-DEPLOY-001、OPS-009、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [DEPLOY-01](../architecture/12-deployment-design.md#deploy-01)；[DEPLOY-02](../architecture/12-deployment-design.md#deploy-02)；[SEC-03](../architecture/09-security.md#sec-03)；[ADR-006](../architecture/adr/ADR-006-native-runtime.md#choice) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) |
 | Dependencies / predecessor WUs | [WU-024](WORK_UNITS.md#wu-024)、[WU-025](WORK_UNITS.md#wu-025)、[WU-026](WORK_UNITS.md#wu-026)、[WU-027](WORK_UNITS.md#wu-027)、[WU-029](WORK_UNITS.md#wu-029)、[WU-030](WORK_UNITS.md#wu-030)、[WU-031](WORK_UNITS.md#wu-031)、[WU-032](WORK_UNITS.md#wu-032)、[WU-033](WORK_UNITS.md#wu-033)、[WU-034](WORK_UNITS.md#wu-034)、[WU-035](WORK_UNITS.md#wu-035)、[WU-036](WORK_UNITS.md#wu-036)、[WU-037](WORK_UNITS.md#wu-037)、[WU-038](WORK_UNITS.md#wu-038)、[WU-039](WORK_UNITS.md#wu-039) |
 | In scope | frontend生产build、Caddy2同源HTTPS、Waitress/Django DEBUG=False、本机SQLite DELETE、独立scheduler/真实collectors、age备份；start/stop/status、持久目录、release/config manifest、受批准native监督。 持久保存 retention policy/config、pins/protection/lifecycle metadata、raw evidence body area、checkpoint/prune intent 与 PRUNING recovery；retention-capable 单 scheduler 的 start/stop/status。release upgrade 不擦除独立 data/body/config roots，shutdown/restart 保留安全恢复状态。 |
@@ -1187,7 +1189,7 @@ V11维护职责：未来组装真实runtime时生成/reconcile Machine Maintenan
 | WU ID | WU-041 |
 | Name | Full Release Automated Test Suite |
 | Objective | 只整合完整RC的自动测试与冻结需求回归，不把测试留到最后才写。 |
-| Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、UI-001、UI-002、UI-003、UI-004、UI-005、UI-006、UI-007、PORT-001、PORT-002、PORT-003、PORT-004、PORT-005、PORT-006、EQ-001、EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-007、EQ-008、EQ-009、BOND-001、BOND-002、BOND-003、BOND-004、BOND-005、BOND-006、BOND-007、BOND-008、GOLD-001、GOLD-002、GOLD-003、GOLD-004、CASH-001、CASH-002、CASH-003、CASH-004、RISK-001、RISK-002、RISK-003、RISK-004、RISK-005、RISK-006、RISK-007、RISK-008、GOAL-001、GOAL-002、GOAL-003、GOAL-004、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、OPS-001、OPS-002、OPS-003、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001；另受README全局约束 |
+| Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、UI-001、UI-002、UI-003、UI-004、UI-005、UI-006、UI-007、PORT-001、PORT-002、PORT-003、PORT-004、PORT-005、PORT-006、EQ-001、EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-007、EQ-008、EQ-009、BOND-001、BOND-002、BOND-003、BOND-004、BOND-005、BOND-006、BOND-007、BOND-008、GOLD-001、GOLD-002、GOLD-003、GOLD-004、CASH-001、CASH-002、CASH-003、CASH-004、RISK-001、RISK-002、RISK-003、RISK-004、RISK-005、RISK-006、RISK-007、RISK-008、GOAL-001、GOAL-002、GOAL-003、GOAL-004、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、OPS-001、OPS-002、OPS-003、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001、SYS-011、OPS-009、OPS-010、EQ-010、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [TEST-01](../architecture/10-testing-strategy.md#test-01)；[TEST-02](../architecture/10-testing-strategy.md#test-02)；[TEST-03](../architecture/10-testing-strategy.md#test-03)；[TEST-04](../architecture/10-testing-strategy.md#test-04)；[TEST-05](../architecture/10-testing-strategy.md#test-05) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[TEST-06](../architecture/10-testing-strategy.md#test-06) |
 | Dependencies / predecessor WUs | [WU-040](WORK_UNITS.md#wu-040) |
 | In scope | 汇总每WU已有unit/calculation/database/API/collector contract/integration/frontend/E2E；统一RC/lock/schema/rule/adapter/config版本；缺项拒绝Gate1。 Gate1 完整整合 TEST-06 A–T 和补充并发/恢复回归，逐 owner 已在所属 WU 编写测试，不能全部推迟到本 WU。 |
@@ -1216,7 +1218,7 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 | WU ID | WU-042 |
 | Name | Local Real Environment Acceptance |
 | Objective | 针对同一RC依序取得Gate2–7真实本地证据。 |
-| Frozen Requirement IDs | SYS-001、SYS-004、SYS-007、SYS-008、UI-004、UI-005、UI-006、EQ-003、EQ-006、EQ-007、EQ-009、BOND-002、BOND-003、BOND-004、BOND-005、BOND-008、GOLD-003、GOLD-004、CASH-001、RISK-001、RISK-002、RISK-003、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-003、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001；另受README全局约束 |
+| Frozen Requirement IDs | SYS-001、SYS-004、SYS-007、SYS-008、UI-004、UI-005、UI-006、EQ-003、EQ-006、EQ-007、EQ-009、BOND-002、BOND-003、BOND-004、BOND-005、BOND-008、GOLD-003、GOLD-004、CASH-001、RISK-001、RISK-002、RISK-003、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-003、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001、OPS-008、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [TEST-03](../architecture/10-testing-strategy.md#test-03)；[TEST-04](../architecture/10-testing-strategy.md#test-04)；[DEPLOY-04](../architecture/12-deployment-design.md#deploy-04)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[BR-04](../architecture/11-backup-recovery.md#br-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[TEST-06](../architecture/10-testing-strategy.md#test-06) |
 | Dependencies / predecessor WUs | [WU-041](WORK_UNITS.md#wu-041) |
 | In scope | 完整独立启动、真实匿名T1多个披露周期、真磁盘保存/重启、真实新目录backup restore、九页UI流程、真实故障/降级矩阵。 Gate2 retention-capable single scheduler 实际安全运行；Gate3 SOURCE_VALIDATION evidence 在有效窗口受保护；Gate4 真 SQLite/FK/protection/current-inflight/superseded run lifecycle，GC 后无 dangling references；Gate5 post-GC encrypted backup/restore，legal PRUNED allowed、required/PRESENT missing rejected；Gate6 系统设置准确显示 retention health/config；Gate7 lock/contention、interrupted PRUNING、unknown owner fail closed、aggressive policy vs active window、cleanup IO/disk failure。 |
@@ -1243,7 +1245,7 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 | WU ID | WU-043 |
 | Name | User Acceptance |
 | Objective | 准备材料并等待用户本人实际使用后明确验收。 |
-| Frozen Requirement IDs | SYS-001、OPS-007、OPS-DEPLOY-001；另受README全局约束 |
+| Frozen Requirement IDs | SYS-001、OPS-007、OPS-DEPLOY-001、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [TEST-03](../architecture/10-testing-strategy.md#test-03)；[DEPLOY-04](../architecture/12-deployment-design.md#deploy-04) |
 | Dependencies / predecessor WUs | [WU-042](WORK_UNITS.md#wu-042) |
 | In scope | RC、本地启动说明、九页/确认/策略/历史/故障验收checklist与已完成Gate1–7 evidence。 |
@@ -1270,7 +1272,7 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 | WU ID | WU-044 |
 | Name | Server Deployment — Conditional / NOT AUTHORIZED |
 | Objective | 仅为未来服务器发布保留门槛完整的执行位置。 |
-| Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、OPS-007、OPS-DEPLOY-001；另受README全局约束 |
+| Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、OPS-007、OPS-DEPLOY-001、SYS-011、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [DEPLOY-03](../architecture/12-deployment-design.md#deploy-03)；[DEPLOY-04](../architecture/12-deployment-design.md#deploy-04)；[SEC-03](../architecture/09-security.md#sec-03)；[BR-04](../architecture/11-backup-recovery.md#br-04) |
 | Dependencies / predecessor WUs | [WU-043](WORK_UNITS.md#wu-043) |
 | In scope | 仅Gate1–8同RC有效、独立明确Gate9与下述MMA-PREDEPLOY全部通过后，才可签发本WU执行授权；随后在批准scope内准备Linux原生服务/TLS/持久目录/备份/发布回退。 |

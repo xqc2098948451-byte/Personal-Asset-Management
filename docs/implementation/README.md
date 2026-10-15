@@ -67,6 +67,7 @@ Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱�
 - 普通implementation WU不得改五份产品冻结文件、产品manifest、24份架构V2冻结正文或架构manifest；冻结记录里的旧阶段文字按历史保留，新权限来自当前用户指令。
 - 产品业务规则变化STOP并独立Baseline Change Request；架构变化STOP并独立Architecture Change Request/review，不能夹在实现提交中。
 - SYS-001..SYS-009、OPS-007、OPS-DEPLOY-001是全局约束，所有WU均受约束；mapping中的primary/supporting表示落实与验证责任，不豁免其他WU。
+- V11新增SYS-011的exact-scope权限/历史规则同样约束所有WU；OPS-008/009/010、EQ-010、OPS-DEPLOY-002按各自适用scope执行。79需求映射的新40项primary/supporting责任已逐项进入WORK_UNITS反向字段；旧WU集成不自动闭合新增要求，后续相关变更/supporting与最终RC仍须验证。
 - 禁交易/自动调仓、金融账户登录/API/凭证、账户文件导入、主动通知、完整交易流水、XIRR和组合精确年化；账户事实必须用户人工确认。
 - 所有投资目标/容忍/freshness/再平衡/goal参数可配置且版本化；冻结参考值仅可修改seed，缺必要容忍或假设不能补造业务默认。
 - 风险聚合按可靠RED→适用关键未知NOT_EVALUATED→YELLOW→GREEN；Data Status、Goal Path及INFO独立；null不能转0。
