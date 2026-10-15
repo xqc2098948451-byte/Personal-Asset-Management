@@ -1,5 +1,7 @@
 # Work Units
 
+V9 current-authority alignment：[IPCR-008](changes/IPCR-008-source05-layered-transport-source-budget.md) / Architecture V12 / ACR011，新增运输基础不开始WU017。固定source身份非DB/file path；Windows HKU registry预算、host GET/POST共享锁/退避、strict v1独立门禁和BodyStore独立准入。旧Wave8永久STOP，新root三次同根因STOP；具体模块/接口/native tests及fresh完整后端门槛见IPCR008。其他43WU、44节点/73primary/100directedges保持；SOURCE02/05未PASS，014/016/017/020未实施。
+
 V8 current-authority alignment：[IPCR-007](changes/IPCR-007-source05-exact-issueracct-role-risk.md) / Architecture V11 / ACR-010 / UDR-009；Product/Frontend V3、SOURCE02及其他43WU/DAG不变。下文旧authority/status是历史；仅精确issuerAcct残余角色风险前置对齐，不开始017，schema/BodyStore/transport/SOURCE分别待准入。
 
 Plan: `IMPLEMENTATION_PLAN_V2`
