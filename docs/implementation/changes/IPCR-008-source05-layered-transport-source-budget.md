@@ -17,7 +17,7 @@
 - registry固定process TokenUser SID的HKU/Software/PersonalAssetManagement/SourceBudget/v1和KEY_WOW64_64KEY；Global mutex仅SID+canonical host+version，profile/role不入锁名。state不依赖DB/evidence/worktree/CWD/env/path。非operator普通用户无写/删/替换能力；受信operator/SYSTEM/admin边界不变。
 - 整条registry祖先handle-relative打开、OPEN_LINK/REG_LINK拒绝、owner/DACL权限核验，原子protected DACL创建自有key；宽松/损坏/unknown拒绝不换root。不存在state只有原子新建key的首次初始化可创建封闭初始record；既有key缺record拒绝，不当新预算。
 - 单REG_BINARY record + flush/readback在grant前；pending/机会先持久化。写入/崩溃/abandoned/malformed/未知版本拒绝，不退款/reset。账本只operational metadata，不含响应、价格、issuerAcct、账户事实或headers。
-- host GET/POST共享5秒interval及更严格Retry-After；quote上限08:00–19:00/每小时一次/每日12机会，绝非scheduler启用。无自动network retry、无真实quote测试请求；异常也消费已保留机会。
+- host GET/POST共享5秒interval及更严格Retry-After；quote上限08:00–19:00/每小时一次/每日12机会，并额外持久化独立3600秒quote间隔债务；quote须同时满足host和quote下界，GET只满足host下界，不能因墙钟跳到新小时slot就提前取得quote。绝非scheduler启用。无自动network retry、无真实quote测试请求；异常也消费已保留机会。
 - monotonic及UTC双下界，restart重等完整存储债务（不抵扣停机时间）；clock前跳不缩短、后跳只延长，倒退/无效/不前进拒绝。长backoff可返回不可用，不能裁短；同一长寿命process可凭已实际经过的monotonic时长逐步满足债务。重复Retry-After取严格上界，无法解析/表示则持久blocked。
 - 仅network有DNS/连接；全部DNS地址公网、连接numeric-IP且SNI/证书保持固定host、实际peer一致且公网。无redirect/proxy/auth/cookie。DNS5秒、connect5秒、read10秒、整个network attempt30秒上限；至多2MiB完整body，headers有界，拒绝非identity content encoding，原字节不隐式解压。
 - schema仅已有exact v1；仅已接受issuerAcct指定path/type/ASCII形状例外；global K02和全部其他敏感检测不变。issuerAcct不作任何业务identity/display/join/计算，AcceptedResponse不含normalized业务行。
@@ -39,12 +39,12 @@
 
 **Interfaces:** `source_budget.attempt(role: str, *, opportunity: str | None = None)` 为context manager，返回 `BudgetLease`；仅`QUOTE_POST`/`PUBLIC_GET`两固定role。quote机会ASCII `YYYY-MM-DDTHH`，须与当前Shanghai小时一致；GET只共享host退避、不借quote机会。`BudgetLease.retry_after(values: tuple[str, ...]) -> None` 只接收瞬态header值，转换为封闭数值债务，原值不保留/输出。`BudgetLease.ensure_current() -> None` 在wire attempt前检查仍有效。`BudgetUnavailable`只给固定reason。模块单例维护每generation本process的monotonic观察锚；无caller root/store/clock/TLS覆盖参数，测试只monkeypatch内部adapter。
 
-原生adapter内部接口 `RegistryLedger.exclusive()`、`read() -> dict`、`write(record: dict) -> None`，生产root固定。记录封闭schema含version/host/source/role、generation、pending/blocked、UTC deadline、debt seconds、已消费quote小时及每日计数；初始化先durable记录，不把existing missing当0。锁涵盖读/等待/保留/attempt/completion。原生private测试root在唯一合成key下，绝不reset或清理生产root。
+原生adapter内部接口 `RegistryLedger.exclusive()`、`read() -> dict`、`write(record: dict) -> None`，生产root固定。记录封闭schema含version/host/source/role、generation、pending/blocked、host UTC deadline/debt seconds、quote UTC deadline/debt seconds、已消费quote小时及每日计数；初始化先durable记录，不把existing missing当0。锁涵盖读/等待/保留/attempt/completion。原生private测试root在唯一合成key下，绝不reset或清理生产root。
 
 - [ ] 先写纯policy负例与native不存在模块红测；运行新两测试文件，Expected: 缺接口FAIL，记录red日志，不计实现根因FAIL。
 - [ ] 实现Win32 TokenUser、安全描述符/owner/有效非受信写mask核验、固定64bit/open-link整链、原子新key、Global mutex核验/有界等待、single binary flush/readback。所有OS异常转封闭拒绝；不更改已有宽松ACL。
-- [ ] 实现context机会/消费/退避和generation/clock规则；reserve pending在请求前durable，completion只清已正常结束的pending并保留退避，uncertain保持blocked；无reset/recovery入口。保守等待最多30秒，超过返回busy；之后长寿命process按实际monotonic经过时间满足债务，restart只能更严格。
-- [ ] native tests实际创建私有合成registry/mutex，受限token真实尝试SET_VALUE/DELETE及父链替换应拒绝；现有宽松父链/REG_LINK/squatting/abandoned应拒绝，权限不足的测试报告失败不得skip冒充PASS。multiprocess同quote机会只获一次、restart债务保留、os._exit pending crash阻断、write/flush/readback失败不grant。
+- [ ] 实现context机会/消费/退避和generation/clock规则；每个quote的3600秒source债务和每个GET/POST的host至少5秒债务各有持久deadline/本process monotonic锚；quote等待两者上界，GET不受quote债务。slot fence外必须验证墙钟前跳新小时仍不足3600秒则拒绝。reserve pending在请求前durable，completion只清已正常结束的pending并保留退避，uncertain保持blocked；无reset/recovery入口。保守等待最多30秒，超过返回busy；之后长寿命process按实际monotonic经过时间满足债务，restart只能更严格。
+- [ ] native tests实际创建私有合成registry/mutex，受限token真实尝试SET_VALUE/DELETE及父链替换应拒绝；现有宽松父链/REG_LINK/squatting/abandoned应拒绝，权限不足的测试报告失败不得skip冒充PASS。multiprocess同quote机会只获一次、restart的host及quote债务分别保留、墙钟前跳一个小时但单调仅5秒仍不得再quote、os._exit pending crash阻断、write/flush/readback失败不grant。
 - [ ] A/B/C/E用同source搭配普通/extended synthetic DB文件、两个DB、重建caller父、文件reparse/hardlink场景验证source状态相同；这些文件只是无关输入环境，预算API根本不接受其路径。不得只有string equality assertion。
 - [ ] 运行新两文件及相关旧host预算测试，Expected: 全PASS/0skip/exit0；普通commit并固定native/targeted日志，不宣称transport准入。
 
