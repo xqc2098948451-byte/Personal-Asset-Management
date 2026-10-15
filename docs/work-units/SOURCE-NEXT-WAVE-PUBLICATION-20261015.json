@@ -1,0 +1,23 @@
+{
+  "schema": "NEXT_WAVE_STOP_RETURN_DOCS_PUBLICATION_V1",
+  "exact_docs_work": "95a113aee64977876b95d6f17238a8523a43a237",
+  "exact_docs_parent": "6db620d97f666ed4e6fd231227fccf33d5560417",
+  "review": {
+    "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-next-wave-stop-return-review.json",
+    "bytes": 33940,
+    "sha256": "6574b5f523fc61b44afde5c45b0967f8bd4b012693704479f7d7ba4888b8f8c0",
+    "verdict": "PASS",
+    "material_findings": 0,
+    "scope": "DOCS_ACCURACY_SECURITY_BOUNDARIES_ONLY_NOT_RUNTIME_ADMISSION"
+  },
+  "published_documents": {
+    "docs/work-units/SOURCE-NEXT-WAVE-RETURN-20261015.json": "4b1da0ffd0b4ca4f45a44d84c1852aa8b1047d11",
+    "docs/work-units/SOURCE-NEXT-WAVE-RETURN-20261015.md": "fb79011ce9f30a4812be649942765f33dbd737d5",
+    "docs/work-units/SOURCE05-option-a-stopped-next-20261015.json": "22a8e06baf6e135a8860cba081f969074ebab44b",
+    "docs/work-units/SOURCE05-option-a-stopped-next-20261015.md": "e26acc2703bf4dfc4944e170b76b1ca37196f4a2"
+  },
+  "runtime_integration": "NONE",
+  "candidate_root": "PERMANENT_STOP3",
+  "next_user_decision": "Keep all stopped roots immutable. Choose new design route subject to governance/review gates, or keep transport stopped and pursue only independently eligible official evidence.",
+  "final_seal": "D:\\Asset Manage\\next-wave-evidence-20261015\\final-next-wave-seal-20261015.json"
+}

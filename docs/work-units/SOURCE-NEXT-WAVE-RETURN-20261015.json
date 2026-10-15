@@ -1,0 +1,409 @@
+{
+  "schema": "CONSOLIDATED_NEXT_WAVE_RETURN_A_O_V1",
+  "created_at_utc": "2026-10-15T06:20:10.921975+00:00",
+  "instruction_sha256": "d54bcf81375105be6afad59fbe2db3c063bb61d58c87c450dba31d763d74884e",
+  "role": "AUTHOR_RETURN_CANDIDATE_REQUIRES_EXACT_DOCS_ACCURACY_REVIEW",
+  "A_MAIN": {
+    "main_at_authoring": "6db620d97f666ed4e6fd231227fccf33d5560417",
+    "remote_main_at_authoring": "6db620d97f666ed4e6fd231227fccf33d5560417",
+    "clean_at_authoring": true,
+    "Product": "V3",
+    "Frontend": "V3",
+    "Architecture": "V13",
+    "Plan": "V10",
+    "frozen_count": 59,
+    "mismatch": 0,
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "final_main_remote_clean": "Recorded after ordinary docs integration in external final-next-wave-seal-20261015.json; no self-referential SHA in this Work."
+  },
+  "B_OFFICIAL_QDII_SOURCE": {
+    "authoritative_code_level_classifier": "NOT_ESTABLISHED",
+    "fixed_snapshot": {
+      "snapshot_id": "CSRC_PUBLIC_FUND_PRODUCT_INDEX_20260630",
+      "snapshot_cutoff": "2026-06-30",
+      "official_issue_field": "2026-07-19",
+      "web_PubDate_generated": "2026-08-22T19:47:19",
+      "date_timezone": "NOT_INFERRED",
+      "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+      "raw": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+        "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+        "bytes": 1062379
+      },
+      "dimension": "A1:D14172",
+      "headers_row2": {
+        "A": "序号",
+        "B": "基金代码",
+        "C": "基金简称",
+        "D": "设立日期"
+      },
+      "main_code_rows": 14170,
+      "exact_unique_main_codes": 14170,
+      "classification_field_present": false
+    },
+    "observed_official_candidates": [
+      {
+        "id": "csrc-index-page",
+        "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/content.shtml",
+        "started_at_utc": "2026-10-15T05:43:53.650200+00:00",
+        "attempts_in_this_script": 1,
+        "tls": "DEFAULT_VERIFIED",
+        "redirect": "NO_FOLLOW",
+        "proxy": "DISABLED",
+        "authentication": "NONE",
+        "http_status": 200,
+        "mime": "text/html",
+        "complete": true,
+        "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\b8aabe0a1545f229851f23e6ebe230db3ae8b588d9e0fe75a6eab5133824f590.body",
+        "sha256": "b8aabe0a1545f229851f23e6ebe230db3ae8b588d9e0fe75a6eab5133824f590",
+        "bytes": 11973
+      },
+      {
+        "id": "amac-202606-summary",
+        "url": "https://www.amac.org.cn/sjtj/tjbg/gmjj/202607/P020260723642575271747.pdf",
+        "started_at_utc": "2026-10-15T05:43:53.841622+00:00",
+        "attempts_in_this_script": 1,
+        "tls": "DEFAULT_VERIFIED",
+        "redirect": "NO_FOLLOW",
+        "proxy": "DISABLED",
+        "authentication": "NONE",
+        "http_status": 200,
+        "mime": "application/pdf",
+        "complete": true,
+        "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\75c35897686f44ab88d855e08bf68de1976a6235b18f64ef78bf9a5bd4721056.body",
+        "sha256": "75c35897686f44ab88d855e08bf68de1976a6235b18f64ef78bf9a5bd4721056",
+        "bytes": 84212
+      },
+      {
+        "id": "amac-product-directory",
+        "url": "https://www.amac.org.cn/fwdt/wyc/jgcprycx/cpcx/",
+        "started_at_utc": "2026-10-15T05:43:53.933186+00:00",
+        "attempts_in_this_script": 1,
+        "tls": "DEFAULT_VERIFIED",
+        "redirect": "NO_FOLLOW",
+        "proxy": "DISABLED",
+        "authentication": "NONE",
+        "http_status": 200,
+        "mime": "text/html",
+        "complete": true,
+        "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\ac938e85d9e5e09d418912c3994a8bc15dc7eb302f4e60c4433cfbd2d1ab2e17.body",
+        "sha256": "ac938e85d9e5e09d418912c3994a8bc15dc7eb302f4e60c4433cfbd2d1ab2e17",
+        "bytes": 326909
+      },
+      {
+        "id": "amac-benchmark-library",
+        "url": "https://www.amac.org.cn/fwdt/wyc/jgcprycx/cpcx/gmjjyjbjjzyskcx/",
+        "started_at_utc": "2026-10-15T05:44:43.456537+00:00",
+        "attempts_in_this_script": 1,
+        "tls": "DEFAULT_VERIFIED",
+        "redirect": "NO_FOLLOW",
+        "proxy": "DISABLED",
+        "authentication": "NONE",
+        "complete": true,
+        "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\e945a48c4b4bc2f4416f716b41d996b6904e08582b7229fcacd25b7a98100e26.body",
+        "sha256": "e945a48c4b4bc2f4416f716b41d996b6904e08582b7229fcacd25b7a98100e26",
+        "bytes": 350968,
+        "http_status": 200,
+        "mime": "text/html"
+      }
+    ],
+    "classification_semantics": "Fixed snapshot lacks QDII column. AMAC202606 aggregate342 is context only, no membership/code join, population reconciliation unknown. Public benchmark template did not provide executed fund-level classification.",
+    "applicability_to_fixed_snapshot": "NOT_PROVEN_FOR_COMPLETE_CODE_LEVEL_SET",
+    "mapping": "Exact six-digit main code only; no short-name/third-party/fuzzy/aggregate classifier.",
+    "review": "Exact092cff2 QDII +164e447 EID docs accuracy PASS0; NOT SOURCE02 PASS",
+    "review_receipt": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-source02-official-eid-next-review.json",
+      "bytes": 55301,
+      "sha256": "80fe31992809e020ae3630a7a5ef17d99a1b0f4b0a60506afd27d827ba2b90e4"
+    }
+  },
+  "C_QDII_SNAPSHOT_INTERSECTION": {
+    "fixed_snapshot_count": 14170,
+    "complete_official_QDII_count": "UNKNOWN",
+    "exact_intersection_count": "UNKNOWN",
+    "classification_unresolved_rows": 14170,
+    "new_NON_QDII_assertions_in_this_lane": 0,
+    "complete_NON_QDII_count": "UNKNOWN",
+    "methodology": "Every snapshot row projected without exclusion. No official code classifier acquired, therefore no asserted complete intersection. Zero new assertions is not zero full population."
+  },
+  "D_TARGET_UNIVERSE": {
+    "SP500_exact_fund_count": "UNKNOWN",
+    "NASDAQ100_exact_fund_count": "UNKNOWN",
+    "total_target_count": "UNKNOWN",
+    "remaining_complete_target_relation_unknown_count": "UNKNOWN",
+    "exact_excluded_mixed_benchmark_complete_set": "UNKNOWN",
+    "inherited_discovery_only": {
+      "rows": 307,
+      "known_target_candidates": 38,
+      "exclusion_candidates": 5,
+      "not_legal_universe": true
+    },
+    "known_relations": "13/13 reviewed existing closure, not reopened",
+    "legal_coverage": "Inherited named evidence plus exactI021838 supplement; no full-universe assertion. Target stage not executed before QDII completeness gate."
+  },
+  "E_REQUIRED_SHARE_UNIVERSE": {
+    "exact_required_OTC_share_count": "UNKNOWN",
+    "full_share_vector": "INCOMPLETE",
+    "currency_coverage": "PARTIAL_KNOWN_VECTORS_NOT_COMPLETE_UNIVERSE",
+    "ETF_targets": "Listed target ETFs including513110 are not fabricated OTC shares; related feeders separate.",
+    "missing_vectors": {
+      "007721": "A007721/C007722/D022523 RMB; complete date/currency/legal lineage still partial",
+      "018043": "A018043/C018044/D022525 RMB; complete date/currency/legal lineage still partial",
+      "513110": "Exact listed target ETF; no fabricated OTC A/C; legal/currency/date vector still partial",
+      "019524": "A019524/C019525/I022664 RMB,target513110; complete lineage still partial",
+      "019736": "Highest-priority exactA legal vector unresolved. C019737 PDF exactURL timeout again; no C→A substitution."
+    }
+  },
+  "F_SOURCE02_CURRENT": {
+    "OFFICIAL_CURRENT_POSITIVE": 22,
+    "NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+    "TEMPORARY_CURRENT_EXCLUSION": 27,
+    "INELIGIBLE": 18,
+    "UNRESOLVED": 15,
+    "unresolved_exact_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "016452",
+      "016453",
+      "017028",
+      "017642",
+      "019175",
+      "021000",
+      "160213",
+      "161125",
+      "161130"
+    ],
+    "current_check_scope": "No new exhaustive refresh. ExactI021838 legal applicability accepted under fresh independent review; reused exact2026-10-14 current suspension, not new2026-10-15 fetch. Others retain reviewed state.",
+    "manager_identities": "40/40 inherited, not source-completeness proof",
+    "EID": "2web targets timed out; one bounded safe HTTPS request failed before HTTP status/body; specific TLS cause unknown, all portal features unobserved. No absence inference."
+  },
+  "G_SOURCE02_TERMS_PASS": {
+    "recurring_use": "NOT_ADMITTED_NOT_IMPLEMENTED",
+    "status": "NOT_PASS",
+    "blockers": [
+      "Complete applicable official QDII code set/intersection",
+      "Complete target universe/legal relations",
+      "Required exact share vectors/currencies",
+      "15 current availability unresolved rows and exact completeness",
+      "Recurring automated use/retention terms"
+    ],
+    "exact_I_work": "dbad9c1852c9cb13be3d89b337f6e6dbb691e0ae",
+    "exact_I_integration": "6db620d97f666ed4e6fd231227fccf33d5560417",
+    "exact_I_review": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-source02-i-applicability-review.json",
+      "bytes": 73351,
+      "sha256": "b2719d38376d592284e217859e5cd0f2ad6a056eee3e12f83f4cf369a0f1202f"
+    }
+  },
+  "H_WU014": {
+    "status": "NOT_IMPLEMENTED_BLOCKED_BY_SOURCE02_NOT_PASS",
+    "implementation_SHA": null,
+    "tests": "NOT_RUN",
+    "review": "NOT_RUN",
+    "fresh_full": "NOT_RUN",
+    "integration": null
+  },
+  "I_WU016": {
+    "status": "NOT_IMPLEMENTED_BLOCKED_BY_SOURCE02_NOT_PASS",
+    "implementation_SHA": null,
+    "tests": "NOT_RUN",
+    "review": "NOT_RUN",
+    "fresh_full": "NOT_RUN",
+    "integration": null,
+    "StrategyVersion_ranges": "No backend/strategy code change integrated; no StrategyVersion/range/default alteration."
+  },
+  "J_OPTION_A_GOVERNANCE": {
+    "architecture_work_initial": "fb7890233265379f43e9f3931f7ed6882383581a",
+    "initial_review": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-acr012-security-review.json",
+      "bytes": 10341,
+      "sha256": "2bb7aec580c02679597015c79b6afbec2e1005c6748cca752756b289efe82390"
+    },
+    "initial_review_status": "FAIL_2_MATERIAL",
+    "next": "Completed governance remains published; runtime candidate STOPPED3. No patch or automatic new root.",
+    "new_runtime_root_failure_count": 3,
+    "runtime_implemented": "PARTIAL_STOPPED_NOT_INTEGRATED",
+    "architecture_work_final": "5aa3cc4598090cd6ac5576904cd763001e55c7e4",
+    "architecture_review_final_sha256": "04d69532598cb409803119356376c8f51a05d3371d4557abbea11dc5ab93f88f",
+    "architecture_publication": "4ebf7a80631a1702becd31462652e9da24f8348e",
+    "architecture_integration": "e93a83e3234235298c91f2301c8d6cea4410f14b",
+    "plan_work": "d02765603414348ac5163dbd6ea9f5ee21641847",
+    "plan_review_sha256": "b1786520db2636b9bfcef59cefbc92f82118428885015d522f9c29bb7e82c080",
+    "plan_publication": "b49c38d5490cf01dd05bbc3c507f26446c0fcc1d",
+    "plan_integration": "4c6ebf5cb856bfafb417b6e0067942ae53bb73cb"
+  },
+  "K_OPTION_A_TRANSPORT": {
+    "branch": "source05-option-a-transport-next-20261015",
+    "implementation_SHA": "59d11fa5cc9578b16ae37e64aaaf5ca679715cff",
+    "backend_tree": "1615f002fd05c9b3cd991cc58100077f566e4409",
+    "status": "PERMANENT_STOP",
+    "ADMISSION": "NOT_ADMITTED",
+    "root_failure_count": 3,
+    "persistence": "New fixed TokenUser KnownFolder SQLite DELETE/EXTRA short-transaction design, private ACL and separate bootstrap marker; partial isolated implementation only, not qualified.",
+    "reservation": "Atomic SPENT_PENDING before wire; no automatic refund. Pending durable host exclusion; qualification incomplete.",
+    "crash_concurrency": "Synthetic SQLite/native subset exercised2/8 processes, kill phases and commit ambiguity; historical scoped green not final admission.",
+    "time": "Final pure gate after TLS implemented/synthetically exercised; all-required matrix and GET integration incomplete; clock nonprogress fixed before STOP.",
+    "tests": "Task1 final new regression1FAIL; network latest40PASS/1FAIL; no complete candidate targeted pass.",
+    "review": "No fresh independent runtime admission review",
+    "fresh_full": "NOT_RUN",
+    "integration": "NOT_INTEGRATED",
+    "stop_record": "SOURCE05-option-a-stopped-next-20261015.json"
+  },
+  "L_BODYSTORE": {
+    "status": "NOT_ADMITTED",
+    "pre_write_contract": "Required in IPCR009 Task4; no exact new contract/admission completed. Must independently validate transport/schema/security/hash/profile/request/capture and source-business dates separately, retention owner and current/history/validation pin.",
+    "implementation": "NOT_IMPLEMENTED",
+    "tests": "NOT_RUN",
+    "review": "NOT_RUN",
+    "full": "NOT_RUN",
+    "integration": null,
+    "quarantine_flow": "PROHIBITED_NOT_MIGRATED"
+  },
+  "M_SOURCE05_BUSINESS": {
+    "criteria": [
+      {
+        "id": "S05-R04",
+        "criterion": "currency",
+        "status": "UNKNOWN",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R05A",
+        "criterion": "row_business_date",
+        "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R05B",
+        "criterion": "request_date_binding",
+        "status": "NOT_PROVEN",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R06B",
+        "criterion": "timezone",
+        "status": "TIME_ONLY_UNZONED",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R07A",
+        "criterion": "empty_no_quote",
+        "status": "UNKNOWN",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R07B",
+        "criterion": "one_sided",
+        "status": "UNKNOWN",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R07C",
+        "criterion": "suspension_unavailable",
+        "status": "UNKNOWN",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R07D",
+        "criterion": "stale_previous",
+        "status": "UNKNOWN",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R08",
+        "criterion": "genuine_normal_cycles",
+        "status": "QUALIFIED_CYCLES_0",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      },
+      {
+        "id": "S05-R09",
+        "criterion": "holiday_non_trading",
+        "status": "UNKNOWN",
+        "classification": "REQUIRED_BLOCKING",
+        "closed": false
+      }
+    ],
+    "remaining_REQUIRED_BLOCKING": 10,
+    "qualified_normal_cycles": 0,
+    "new_closures": 0,
+    "time": "TIME_ONLY_UNZONED",
+    "review_receipt": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-source05-business-next-review.json",
+      "bytes": 5008,
+      "sha256": "0990a4fd679ac3412e474c3741130a6db2f329a299250ab1d3e70ec5b1bcb131"
+    },
+    "official_search_scope": "8official-domain queries, empty results; no completeness/absence inference, no qualified live observations."
+  },
+  "N_SOURCE05_WU017_DAG": {
+    "SOURCE05": "NOT_PASS",
+    "blockers": [
+      "Transport third-failure permanent STOP",
+      "BodyStore not admitted",
+      "All10required business semantics remain"
+    ],
+    "WU017": "NOT_IMPLEMENTED",
+    "WU020_eligible": "NO",
+    "WU020_reason": "014/016/017 not integrated, all013..019 predecessors required",
+    "next_eligible": "Bounded new official legal/classifier evidence only if a new public lead is available; no repeat failure brute-force. No current runtime WU becomes eligible.",
+    "WU013_015_018_019_030": "Existing integrated state retained; no new claims or changes."
+  },
+  "O_FRONTEND_SYSTEM": {
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "server": "NOT_AUTHORIZED",
+    "frontend031_038": "HOLD_FORMAL_FIGMA",
+    "WU014_016_017_020": "NOT_IMPLEMENTED",
+    "BodyStore": "NOT_ADMITTED",
+    "transport": "NOT_ADMITTED"
+  },
+  "review_receipts": {
+    "independent-source02-official-eid-next-review.json": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-source02-official-eid-next-review.json",
+      "bytes": 55301,
+      "sha256": "80fe31992809e020ae3630a7a5ef17d99a1b0f4b0a60506afd27d827ba2b90e4"
+    },
+    "independent-source02-i-applicability-review.json": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-source02-i-applicability-review.json",
+      "bytes": 73351,
+      "sha256": "b2719d38376d592284e217859e5cd0f2ad6a056eee3e12f83f4cf369a0f1202f"
+    },
+    "independent-source05-business-next-review.json": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-source05-business-next-review.json",
+      "bytes": 5008,
+      "sha256": "0990a4fd679ac3412e474c3741130a6db2f329a299250ab1d3e70ec5b1bcb131"
+    },
+    "independent-acr012-security-review.json": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-acr012-security-review.json",
+      "bytes": 10341,
+      "sha256": "2bb7aec580c02679597015c79b6afbec2e1005c6748cca752756b289efe82390"
+    },
+    "independent-acr012-security-review-final.json": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-acr012-security-review-final.json",
+      "bytes": 9407,
+      "sha256": "04d69532598cb409803119356376c8f51a05d3371d4557abbea11dc5ab93f88f"
+    },
+    "independent-ipcr009-security-review.json": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\independent-ipcr009-security-review.json",
+      "bytes": 36661,
+      "sha256": "b1786520db2636b9bfcef59cefbc92f82118428885015d522f9c29bb7e82c080"
+    }
+  },
+  "closure_limits": "No new code/security/full PASS or source/BodyStore/transport admission. Docs accuracy review cannot waive STOP. Final external seal resolves publication/main identity."
+}
