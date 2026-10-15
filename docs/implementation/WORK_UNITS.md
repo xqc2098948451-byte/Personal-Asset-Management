@@ -20,9 +20,7 @@ Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELI
 
 ## 共同执行合同
 
-V11反向责任覆盖：下列Frozen Requirement IDs已同步79映射中新6个ID的全部40项primary/supporting职责。新增合同前瞻适用于后续相关变更与验收；已集成WU的历史完成仅指当时scope，不宣称新要求已完成runtime验证，不重写其原审批/证据。
-
-WU-001..009 的 scope/路径与接口为已批准的历史规划，不追加 ACR-001 义务；WU-010..044 字段中的路径为未来获授权时预计创建/修改，不构成创建授权。后续 retention 集成由下列受影响 WU 承担。各WU只处理自己scope；不得为完成进度顺手修改相邻模块。所有WU必须独立测试、普通commit、GPT review；失败修复返回所属WU。
+WU-001..009 的 scope/路径与接口为已批准的历史规划，不追加 ACR-001 义务；WU-010..044 字段中的路径为未来获授权时预计创建/修改，不构成创建授权。后续 retention 集成由下列受影响 WU 承担。各WU只处理自己scope；不得为完成进度顺手修改相邻模块。所有WU必须独立测试、普通commit、GPT review；失败修复返回所属WU。 V11反向责任覆盖：下列Frozen Requirement IDs已同步79映射中新6个ID的全部40项primary/supporting职责。新增合同前瞻适用于后续相关变更与验收；已集成WU的历史完成仅指当时scope，不宣称新要求已完成runtime验证，不重写其原审批/证据。
 
 R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence变更先备份与核验，已有数据不能随意reverse/drop，需review的forward修复或隔离restore；R2 = calculator/rule/run错误用新版本/新run/amendment，不覆盖历史；R3 = 停source/job/发布指针，保留 accepted 数据/原日期/证据，除非 ACR-001 授权的 retention service 已证明其完整资格与保护条件；Git 回退不能复活已 GC 的数据；R4 = 结束验收或未来部署，保留失败证据，重验新RC。任何回退都不得改冻结baseline或重写published history。
 
