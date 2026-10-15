@@ -1,5 +1,7 @@
 # 测试与本地验收设计
 
+V15 governing candidate: [ACR-014](changes/ACR-014-linux-unified-source-infrastructure.md) fixes Linux production, Windows development-only, a shared GenericOfficialSourceTransport and equal-default/independent FundRefreshPolicy/BondRefreshPolicy. It prospectively supersedes Windows-only production mechanisms in ACR-011/012; platform-neutral network/time/persistence/schema safeguards continue under the exact replacement contract. Historical phase notes below retain their original time/scope. Only exact review + manifest publication + ordinary integration makes V15 effective. ProductV4/FrontendV3 remain unchanged; four old STOP roots remain immutable. New implementation is authorized only after that governance gate, with scheduler/cleanup disabled and deployment/Gates unclaimed.
+
 ACR-009 / V10 quarantine工具在live前fresh exact安全review；离线测试固定request/一次机会耗尽、DNS所有结果公网及numeric socket/peer/TLS、无redirect/proxy/cookie/重试、timeout/5秒/2MiB、非2xx/MIME/截断拒绝raw、ACL/路径link拒绝/排除备份、raw无正常store/log/chat输出、结构遍历不早退、actual sensitive停止与精确路径销毁。生产schema/K02准入另审真实结构/角色/无敏感结论/正反例；不能用合成误报证明实际误报。本docs-only不跑full backend。
 
 ACR-008 / V9 当前补充：SOURCE-02/Gate3 对固定最新适用官方发布快照验收，不要求开放世界无未来新增；测试两 evidence_basis 的 DTO/UI 区分、历史个人直销但无成功当前检查拒绝、DNS/TLS/WAF/不可读/身份缺证/冲突保持未决、已知全面暂停与机构专属/场内/非直销/错误标的分类、快照全目标/份额缺口拒绝及 partial refresh 保留 accepted complete manifest。来源 terms/recurring-use 与完整性分开审查。本 docs-only Work 无 backend full regression。

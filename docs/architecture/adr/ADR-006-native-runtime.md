@@ -1,5 +1,7 @@
 # ADR-006 Native runtime / packaging
 
+V15 platform alignment: [ACR-014](../changes/ACR-014-linux-unified-source-infrastructure.md) fixes PRODUCTION_PLATFORM=LINUX, DEVELOPMENT_PLATFORM=Windows allowed. Native Python/SQLite/Waitress/Caddy and separate scheduler remain. Windows local tooling is development evidence; real Linux production integration is required. No mandatory OS installation/container/WSL and no server deployment authorization are introduced. Older local-production-like requirements are satisfied in the appropriate Linux production-compatible environment; Windows-only primitives cannot independently block it.
+
 Baseline: `ARCHITECTURE_BASELINE_V1`
 
 Status: `ACCEPTED`（ARCHITECTURE_BASELINE_V1的选择已通过架构评审；不表示implementation已完成、dependency已安装、runtime已验证或server deployment已授权）
