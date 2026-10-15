@@ -1,5 +1,7 @@
 # IMPLEMENTATION_PLAN_V7 — Implementation Plan
 
+V10候选：[IPCR-009](changes/IPCR-009-source05-option-a-reservation-ledger.md)对齐ArchitectureV13/ACR012 Option-A固定SQLite先消费机会与最后发包授时。两旧STOP不复用；normalfailure/crash/clock/concurrency仍严格，malicioussameOSuser防篡改不作准入。须ACR/IPCR exact独立review、publication/main后才新runtime；transport/BodyStore/来源准入各自独立，旧段落只保留历史时点。
+
 V9 candidate：[IPCR-008](changes/IPCR-008-source05-layered-transport-source-budget.md)对齐已发布Architecture V12 / ACR011。新registry source/host budget、纯固定network、独立ResponseValidator/AcceptedResponse及GET/POST共享退避分任务test-first；旧Wave8永久STOP，不导入旧实现。fresh治理review→publication/main后才实施；targeted/native/security→fresh独立code review→fresh COMPLETE backend→普通integration后才transport ADMITTED。BodyStore独立NOT_ADMITTED，SOURCE05十业务项/017及SOURCE02→014→016前置不变，无scheduler/cleanup启动。
 
 V8 candidate：[IPCR-007](changes/IPCR-007-source05-exact-issueracct-role-risk.md)按已发布Architecture V11 / ACR-010 / UDR-009对齐issuerAcct单字段残余角色风险接受；只授权治理发布后实施纯schema/security validator与合成fixtures，不开始WU-017。正式角色UNKNOWN，global K02不改，schema接受、BodyStore、生产transport、SOURCE05分别审查。当前Authority为Product/Frontend V3、Architecture V11；SOURCE02规则继承不变，下文旧版本记录保留。
