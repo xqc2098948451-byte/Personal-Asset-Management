@@ -38,7 +38,7 @@ Type: `ARCHITECTURE / SECURITY CHANGE / DOCS ONLY`。Starting main `81c7ea4a2718
 - canonical-host interval/Retry-After是所有参与该host的生产GET/POST共用状态，不能按role/profile/worker拆分。迁移既有生产ChinaBond GET到同一预算适配器，保留它们各自literal allowlist和来源准入；其他host不扩大本改动。
 - 固定状态位置 `HKEY_USERS\<process TokenUser SID>\Software\PersonalAssetManagement\SourceBudget\v1`，固定64bit registry view。不得使用环境变量、HKCU impersonation映射、caller配置或文件root。逐组件handle-relative打开，使用 `REG_OPTION_OPEN_LINK` 并拒绝注册表链接；验证HKU/SID/Software和自有父链，不只leaf。
 - 自有key原子创建时给显式protected DACL；owner只受信SID，非受信principal不得有写值、建子key/链接、删除、WRITE_DAC/WRITE_OWNER权限。已存在宽松/未知/链接key拒绝，不自动修复或换root。核验失败不授予请求。
-- 固定 `Global\PAM.SourceBudget.<SID>.<stable host/profile identity>` mutex，打开既有对象也核验owner/DACL；跨session进程共用，不能因冲突/权限失败选择另一个名称。squatting只能导致fail closed。WAIT_ABANDONED视为不确定，拒绝；不静默清理pending。
+- 固定 `Global\PAM.SourceBudget.v1.<SID>.<canonical-host digest>` mutex，打开既有对象也核验owner/DACL；跨session及同host各profile/role进程共用；profile/role不得进入锁名，不能因冲突/权限失败选择另一个名称。squatting只能导致fail closed。WAIT_ABANDONED视为不确定，拒绝；不静默清理pending。
 - mutex覆盖读取、校验、保守等待、durable reservation、bounded network attempt和completion更新；没有并行第二机会。实际网络前仍复核clock/date与预算，不能在构造client的延迟后发出过期授权。
 
 ## 状态、时钟、崩溃和机会
