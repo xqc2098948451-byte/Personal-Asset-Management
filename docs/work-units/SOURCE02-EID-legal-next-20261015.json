@@ -1,0 +1,166 @@
+{
+  "schema": "SOURCE02_EID_BOUNDED_CORPUS_ASSESSMENT_NEXT_V1",
+  "role": "EVIDENCE_AUTHOR",
+  "base": "31a50569c70233d7d88fd3fdc775677ae5c768e0",
+  "instruction_sha256": "d54bcf81375105be6afad59fbe2db3c063bb61d58c87c450dba31d763d74884e",
+  "authored_at_utc": "2026-10-15T05:50:35.270924+00:00",
+  "source02": "NOT_PASS",
+  "accepted_manifest_changed": false,
+  "portal": {
+    "user_supplied_url": "http://eid.csrc.gov.cn/fund/disclose/index.html",
+    "reviewed_https_target": "https://eid.csrc.gov.cn/fund/disclose/index.html",
+    "transport_evidence": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-eid\\eid-bounded-access-20261015.json",
+      "bytes": 1087,
+      "sha256": "c67bfeb0da31aece08662077edc81bc471ad7e5bcbcaf203a7fd2265d5714aa8"
+    },
+    "actual_access": {
+      "schema": "EID_BOUNDED_PUBLIC_GET_ASSESSMENT_V1",
+      "started_at_utc": "2026-10-15T05:43:10.712756+00:00",
+      "host": "eid.csrc.gov.cn",
+      "target": "/fund/disclose/index.html",
+      "method": "GET",
+      "https_only": true,
+      "max_attempts": 1,
+      "max_body_bytes": 2097152,
+      "redirects_followed": false,
+      "tls_weakened": false,
+      "auth_or_proxy": false,
+      "observed_status": null,
+      "source_admitted": false,
+      "source05_requests": 0,
+      "dns": {
+        "captured_at_utc": "2026-10-15T05:43:10.723344+00:00",
+        "addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.177",
+          "120.220.81.178",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182"
+        ],
+        "wholly_public": true
+      },
+      "http_transport_entered_at_utc": "2026-10-15T05:43:10.788051+00:00",
+      "outcome": "ACCESS_FAILED_NOT_ABSENCE",
+      "exception_type": "ConnectError",
+      "error_category": "GUARDED_ACCESS_FAILURE",
+      "ended_at_utc": "2026-10-15T05:43:10.822142+00:00"
+    },
+    "ui_features": {
+      "exact_fund_code_search": "UNKNOWN_NOT_OBSERVED",
+      "legal_name_search": "UNKNOWN_NOT_OBSERVED",
+      "disclosure_categories": "UNKNOWN_NOT_OBSERVED",
+      "document_metadata": "UNKNOWN_NOT_OBSERVED",
+      "publication_date_semantics": "UNKNOWN_NOT_OBSERVED",
+      "fund_code_metadata": "UNKNOWN_NOT_OBSERVED",
+      "etf_feeder_document_search": "UNKNOWN_NOT_OBSERVED",
+      "direct_qdii_classifier": "UNKNOWN_NOT_OBSERVED",
+      "historical_asof_classifier": "UNKNOWN_NOT_OBSERVED",
+      "public_query_api": "UNKNOWN_NOT_OBSERVED"
+    },
+    "web_open_outcomes": [
+      {
+        "target": "http://eid.csrc.gov.cn/fund/disclose/index.html",
+        "returned_error": "Failed to fetch HTTPS equivalent: (400) Timeout fetching"
+      },
+      {
+        "target": "https://eid.csrc.gov.cn/fund/disclose/index.html",
+        "returned_error": "(400) Timeout fetching"
+      }
+    ],
+    "redirect_chain": "NOT_OBSERVED; tool reports attempted HTTPS but gives no independently verifiable redirect status/Location chain",
+    "no_hidden_api_inferred": true
+  },
+  "existing_role_only": {
+    "accepted_reference": "docs/work-units/SOURCE-csrc-central-assessment-20261013.md",
+    "official_launch_url": "https://www.csrc.gov.cn/csrc/c100028/c1000699/content.shtml",
+    "raw_sha256_in_accepted_reference": "38ac1fe11debdebfa7b1ca7b4e50650e8a58c3edc7e5fc26fd947b069c84f5a6",
+    "supported": "Official centralized disclosure/free investor lookup role, inherited accepted fact; not current portal fields, no automated-use licence",
+    "new_raw_fetch_or_full_raw_revalidation": false
+  },
+  "legal_vector_019736": {
+    "state": "UNRESOLVED_EXACT_LEGAL_VECTOR",
+    "required_priority_order": "EID attempted before manager legal fallback",
+    "official_manager_summary_url": "https://www.byfunds.com/2026/wsnotice/20260320/f20c91341c8a4649a9671a0b2c98ddc4.pdf",
+    "web_open_outcome": "(400) Timeout fetching",
+    "readable_official_original": "NOT_OBTAINED",
+    "search_leads_only": [
+      "C019737人民币 summary refers to parent019736",
+      "2026-03-16 compilation /2026-03-21 sending dates shown in search tool"
+    ],
+    "restrictions": "Search text is not promoted to verified legal facts; do not borrow C eligibility for A, do not use distributor evidence as manager own-direct",
+    "legal_target": "UNRESOLVED_TARGET_RELATION",
+    "complete_required_vector": "UNKNOWN",
+    "availability_reclassified": false
+  },
+  "operation_count_basis": {
+    "kind": "AUTHOR_OPERATION_SUMMARY_NOT_COMPLETE_INDEPENDENT_TOOL_AUDIT",
+    "web_search_calls": 3,
+    "search_queries": 9,
+    "web_open_calls": 2,
+    "web_open_targets": 3,
+    "local_guarded_attempts": 1,
+    "local_successful_accepted_bodies": 0,
+    "source05_quote_calls_author_declared": 0,
+    "first_web_batch_preservation": "Only author reconstruction; no full serialized original tool object retained",
+    "second_search_batch_preserved": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-eid\\web-search-batch2-20261015.json",
+      "bytes": 9961,
+      "sha256": "7422ae9a4fd85de850e4f4a9b47134ff9daa44c13a7d54dd8e824823624404d0"
+    },
+    "third_search_batch": "Author summary only; full object not archived to avoid retaining irrelevant download URLs/tokens",
+    "tool_transport_details": "UNKNOWN; web search/open internal HTTP retries, peer/TLS/proxy invisible, not production transport proof"
+  },
+  "source02_unchanged": {
+    "known_relations": "13/13",
+    "known_managers": "40/40",
+    "positive": 22,
+    "absence": 0,
+    "temporary": 26,
+    "ineligible": 18,
+    "unresolved": 16,
+    "complete_qdii_count": "UNKNOWN",
+    "complete_target_count": "UNKNOWN",
+    "complete_required_otc_share_count": "UNKNOWN",
+    "recurring_use": "NOT_ADMITTED_NOT_IMPLEMENTED",
+    "original_307_discovery_preserved": true
+  },
+  "boundary": {
+    "runtime_changed": false,
+    "frozen_changed": false,
+    "status_changed": false,
+    "source05_private_quarantine_read_author_declared": false,
+    "real_source05_api_or_budget_or_body_store_write_author_declared": false,
+    "full_backend_run": false,
+    "network_settings_tls_or_dns_weakened": false,
+    "hidden_api_or_auth_bypass": false
+  },
+  "reproduction": {
+    "builder": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\build_eid_next_20261015.py",
+      "bytes": 9308,
+      "sha256": "b13838427438775405b4fcf16ce3189393f40c0444e63ca043f78e8dc40f0b83"
+    },
+    "access_probe": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\eid_bounded_access_20261015.py",
+      "bytes": 3044,
+      "sha256": "eabb18113778a5832ecc415f0bfe87464c86e041b67883afbf1d1660164bc24b"
+    }
+  },
+  "git_inputs": {
+    "docs/work-units/SOURCE02-closure-evidence-20261015.json": {
+      "blob": "aae8c55db19016602ee37d712d8d9a7dedfea8e4"
+    },
+    "docs/work-units/SOURCE02-universe-audit-20261015.json": {
+      "blob": "58dedaaad2d69b319feb673543ddbfaf8dda3893"
+    },
+    "docs/work-units/SOURCE-csrc-central-assessment-20261013.md": {
+      "blob": "49f784821a5e6a2ef8c8e0ef8c7f7d5ebda9119c"
+    }
+  }
+}
