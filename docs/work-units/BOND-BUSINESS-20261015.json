@@ -1,0 +1,273 @@
+{
+  "kind": "BOND_BUSINESS_PACKAGE_AUTHOR_EVIDENCE_NOT_SOURCE_PASS",
+  "base_commit": "86b34227271d217252a3f3ec87839359a4297e39",
+  "branch": "bond-business-closure-20261015",
+  "authority": {
+    "instruction_path": "D:/Asset Manage/business-first-evidence-20261015/user-instruction.txt",
+    "instruction_sha256": "70aff60d6fa0ee8cf0228118e7d19432f4d2d88f3a08e3d70f5f7bda4d959d8d",
+    "sections": [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ]
+  },
+  "scope": "DOCS_EVIDENCE_DOMAIN_CONTRACT_ONLY_NO_NEW_TRANSPORT_ROOT",
+  "preserved_accepted_facts": {
+    "provider": "ChinaBond",
+    "institution": {
+      "name": "Agricultural Bank of China",
+      "code": "0002"
+    },
+    "currency": "CNY_CURRENT_ACCEPTED_CASH_FULL_PRICE_SCOPE",
+    "investor_buy": "sellDirtyPrice",
+    "investor_sell": "buyDirtyPrice",
+    "price_type": "FULL_PRICE",
+    "price_basis": "PER_100_FACE_VALUE",
+    "curTimeStr_meaning": "HANDLING_BANK_QUOTE_PUBLICATION_TIME",
+    "reopened": false
+  },
+  "inherited_packages": [
+    "docs/work-units/SOURCE05-stateless-static-business-20261015.json",
+    "docs/work-units/SOURCE05-linux-unified-business-20261015.json",
+    "docs/work-units/SOURCE05-postfreeze-business-accepted-20261015.json"
+  ],
+  "allowed_classification_enum": [
+    "CLOSED_BY_OFFICIAL_DOCUMENT",
+    "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+    "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+    "USER_DECISION_REQUIRED",
+    "NOT_APPLICABLE_PROVEN"
+  ],
+  "criteria": [
+    {
+      "id": "S05-R05A",
+      "number": 1,
+      "criterion": "row business date",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "quotationDate/quotationDateStr are NULL in the reviewed structural observation; row_business_date is NOT_ESTABLISHED. A requested date or UI title is not a row date.",
+      "evidence_refs": [
+        "UI-DATE-TITLE",
+        "UI-REQUEST",
+        "SCHEMA-NULL-DATES",
+        "RULE-QUOTE-SPEC"
+      ],
+      "document_gap": "Current applicable quote-field/date definition and cross-day/previous-value exceptions for cashBondList, including the version of the named quote specification and its dbiw applicability.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R05B",
+      "number": 2,
+      "criterion": "requested quotationDate to every returned row binding",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "The page sends the selected quotationDate and renders the selected date before success. No observed per-row date or current/historical/fallback guarantee is provided.",
+      "evidence_refs": [
+        "UI-DATE-TITLE",
+        "UI-REQUEST",
+        "SCHEMA-NULL-DATES"
+      ],
+      "document_gap": "Exact endpoint request-date predicate, historical-query support, no-publication and fallback contract; a current quote product narrative does not supply it.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R06B",
+      "number": 3,
+      "criterion": "curTimeStr timezone",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "TIME_ONLY_UNZONED retained. ABC2026-1 time convention covers the bank rule's dates/times, while the page concatenates curTimeStr unchanged. The precise serialization/field bridge remains absent.",
+      "evidence_refs": [
+        "UI-CASH-RENDER",
+        "ABC-RULE-TIMEZONE",
+        "ABC-RULE-WINDOW"
+      ],
+      "document_gap": "Official curTimeStr timezone/offset definition and provenance, including date binding; matching wall-clock hours cannot uniquely prove the zone.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R07A",
+      "number": 4,
+      "criterion": "empty/no quote behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "Only the UI's zero-length display text is closed as a subsidiary fact. Empty cashBondList is an undifferentiated empty result; no-match, no-publication, suspension, non-trading and source failure cannot be mapped from it.",
+      "evidence_refs": [
+        "UI-EMPTY",
+        "UI-ERROR",
+        "ABC-PERSONAL-PAUSE"
+      ],
+      "document_gap": "Endpoint result/error/status semantics, including an official statement if causes are intentionally indistinguishable.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R07B",
+      "number": 5,
+      "criterion": "one-sided quote behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "Bank rules describe two-sided quotes and a separate RFQ workflow. UI renders both raw sides without conditional sentinel logic. A no-one-sided guarantee or missing-side encoding has not been obtained.",
+      "evidence_refs": [
+        "UI-CASH-RENDER",
+        "ABC-CASH-VS-RFQ",
+        "SCHEMA-STRING-SIDES"
+      ],
+      "document_gap": "Exact side encoding and sentinel meanings or a source guarantee excluding legitimate one-sided rows, with exception handling. RFQ rules do not transfer.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R07C",
+      "number": 6,
+      "criterion": "suspension/unavailable behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "The bank may pause all/part of business; interest-payment/redemption blackout periods exist. None specifies whether dbiw omits a row, clears a side, retains a quote or emits a status.",
+      "evidence_refs": [
+        "ABC-PERSONAL-PAUSE",
+        "ABC-CASH-BLACKOUT",
+        "UI-CASH-RENDER"
+      ],
+      "document_gap": "Exact endpoint scope/encoding and recovery for per-bond, side, institution or service unavailability; bank-channel/account maintenance is not a quote API mapping.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R07D",
+      "number": 7,
+      "criterion": "stale/previous quote behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "UI request errors leave existing table content untouched, proving only browser display retention. No public-cash server TTL, cross-day fallback, withdrawal or expiry rule has been obtained. RFQ 45-minute rules are excluded.",
+      "evidence_refs": [
+        "UI-ERROR",
+        "UI-CASH-RENDER",
+        "ABC-CASH-VS-RFQ",
+        "CB-TERMS-SERVICE"
+      ],
+      "document_gap": "Public cash service retention/rollover/replacement/withdrawal/validity contract, including how a stale quote is reliably identifiable.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R08",
+      "number": 8,
+      "criterion": "genuine normal publication cycles",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "Qualified cycles remain 0. Static documents can define an event and its identifiers, but cannot prove that this project has observed distinct real normal publication events. Only future admitted actual observations or newly supplied independently auditable actual source-event evidence can satisfy the empirical requirement.",
+      "evidence_refs": [
+        "ACCEPTED-CYCLES-ZERO",
+        "USER-SECTION-32"
+      ],
+      "document_gap": "An exact event identity definition is still useful and is an observation precondition; it would not itself turn an unexecuted project cycle into a real one.",
+      "remaining_path": "OBS-NORMAL-01",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R09",
+      "number": 9,
+      "criterion": "holiday/non-trading behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "The reviewed 2026 bank notice identifies closure and adjusted-business dates, not endpoint output. Market holiday, bank service state and API result remain separate.",
+      "evidence_refs": [
+        "ABC-HOLIDAY-2026",
+        "ABC-RULE-WINDOW",
+        "UI-REQUEST"
+      ],
+      "document_gap": "Exact institution/product calendar applicability and non-trading current/historical-request behavior (empty, prior row, error or explicit unavailable).",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    }
+  ],
+  "counts": {
+    "criteria": 9,
+    "CLOSED_BY_OFFICIAL_DOCUMENT": 0,
+    "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION": 1,
+    "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS": 8,
+    "USER_DECISION_REQUIRED": 0,
+    "NOT_APPLICABLE_PROVEN": 0,
+    "newly_closed": 0,
+    "remaining_required_blocking": 9,
+    "qualified_normal_cycles": 0
+  },
+  "static_path_audit": {
+    "completed": [
+      "Reused accepted facts and two prior static business packages without private quote body replay",
+      "Fresh exact quote-page HTML GET and complete inline cash render/request/error/date code review",
+      "Fresh ChinaBond website declaration original GET",
+      "Targeted exact API/field/format-spec/product searches and official bank agreement HTML/notice/terms retrieval through web tool",
+      "Inherited official ABC2026-1 timezone/public-cash-vs-RFQ/blackout/holiday excerpts reverified",
+      "Fresh official counter directory (one page/four entries), DateFormat.js and common.js inspected; no exact cash response/date/zone/status specification acquired."
+    ],
+    "not_exhausted": true,
+    "not_exhausted_reason": "The rule names an exact quote sending/format specification whose current applicable text and mapping to public dbiw have not been acquired. Bounded searches and unavailable pages do not prove official documentation cannot settle eight semantics.",
+    "remaining_paths": [
+      {
+        "id": "DOC-PATH-EXACT-API",
+        "source_owner": "ChinaBond / CCDC public counter-quote service",
+        "document": "Current public dbiw endpoint/field contract OR current applicable 《债券柜台交易报价系统数据发送内容与格式规范》 with explicit public-service applicability",
+        "public_lead": "2002 counter settlement rule Article 6; no current applicable body/public download obtained",
+        "next_permitted_action": "Continue a newly identified public official document link; existing official clarification draft may be finalized, but contacting source requires separate human sending authorization.",
+        "not_claimed": "No assertion that this old specification is current, public, or automatically applicable to dbiw; no assertion that observation alone proves general service behavior."
+      }
+    ]
+  },
+  "terms_state": "RESIDUAL_TERMS_UNCERTAINTY",
+  "domain_contract": "BOND-DOMAIN-CONTRACT-20261015.json",
+  "observation_matrix": "BOND-OBSERVATION-MATRIX-20261015.json",
+  "terms_matrix": "BOND-TERMS-APPLICABILITY-20261015.json",
+  "evidence_catalog": "BOND-EVIDENCE-CATALOG-20261015.json",
+  "gate": {
+    "BOND_BUSINESS": "PARTIAL",
+    "reason": "Eight exact source/API semantics still have a document path; no proof that only observation can settle them. Section39 no-unresearched-static-path condition is not met. Terms residual separately withholds affected quote use.",
+    "SOURCE05": "NOT_PASS",
+    "not_source_admission": true,
+    "infrastructure_phase_consequence": "NOT_READY_FROM_BOND_PACKAGE"
+  },
+  "operations": {
+    "new_quote_POST": 0,
+    "other_business_API": 0,
+    "private_raw_reads": 0,
+    "private_raw_replays": 0,
+    "new_runtime_roots": 0,
+    "old_STOP_edits_or_reruns": 0,
+    "backend_tests_run": 0,
+    "scheduler_activated": false,
+    "cleanup_activated": false,
+    "outreach_sent": false
+  },
+  "review_state": "PENDING_FRESH_INDEPENDENT_EXACT_SHA_REVIEW"
+}

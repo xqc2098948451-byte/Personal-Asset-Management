@@ -1,0 +1,52 @@
+{
+  "kind": "BOND_BUSINESS_FRESH_REVIEW_MATERIAL_AUTHOR_NOT_REVIEWER",
+  "base_commit": "86b34227271d217252a3f3ec87839359a4297e39",
+  "candidate_binding": "Review the exact ordinary Work commit containing this file; commit SHA is supplied outside this self-referential document.",
+  "files": [
+    "docs/work-units/BOND-BUSINESS-20261015.md",
+    "docs/work-units/BOND-BUSINESS-20261015.json",
+    "docs/work-units/BOND-SEMANTIC-AUDIT-20261015.csv",
+    "docs/work-units/BOND-TERMS-APPLICABILITY-20261015.json",
+    "docs/work-units/BOND-DOMAIN-CONTRACT-20261015.json",
+    "docs/work-units/BOND-OBSERVATION-MATRIX-20261015.json",
+    "docs/work-units/BOND-EVIDENCE-CATALOG-20261015.json"
+  ],
+  "external_evidence": [
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\bond\\evidence-manifest.json",
+      "sha256": "d5817191926b198fdbf8dccbee36a803bf3a4649f0f91c8a221524112a865ef0"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\bond\\offline-verification.json",
+      "sha256": "fbbcbe2df258a324b14b78a4a0f4af11782b9f45dbfc79cae3f7f9fff7db338c"
+    }
+  ],
+  "claims_to_review": [
+    "All9 blockers retained;0newlyclosed,8UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS,only empirical S05-R08 OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION. No global static-path exhaustion claim.",
+    "Fresh quote-page/terms/directory/DateFormat original hashes equal prior originals;common.js has no quote-field contract. UI rendering/empty/error behavior is not a server-side guarantee.",
+    "Exact current 《报价规范》 body/public dbiw applicability remains absent. Old rule's named specification is a concrete lead, not proof of current applicable scope.",
+    "Terms matrix distinguishes ABC PartyA/signing from anonymous public access;private use is not a PartyA clause exception. ChinaBond third-party paragraph4 and conditional noncommercial paragraph5 both considered.",
+    "Final terms residual is precise and affected quote acquisition/normalization/operational storage/publication withheld. UDR005 preserved as risk acceptance,not license.",
+    "Domain has18requiredfields,explicit evidence-backed unknown representations,no defaults,date/time/zone/capture separation,and no invented sentinel/status/freshness mappings.",
+    "Existing strict-v1 structure-only admission preserved;historical NOT_ADMITTED author candidate left untouched. No widening to runtime/source/BodyStore or future raw variants.",
+    "Normal event minimum plan distinguishes genuine source events from fetched_at/hash;conditional plans for other8 do not claim observation-only or approve requests/scope expansion.",
+    "BOND_BUSINESS PARTIAL andSOURCE05 NOT_PASS;no newtransport/STOP changes/quotePOST/private raw replay/backend tests/status or frozen mutations."
+  ],
+  "offline_validation_summary": {
+    "criteria": 9,
+    "source_locators": 31,
+    "duplicate_ids": 0,
+    "hashes": "PASS",
+    "csv_json_consistency": "PASS",
+    "frozen": 66,
+    "mismatch": 0,
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "default_values": 0,
+    "required_observation_items_with_plan": 1,
+    "git_diff_check": "PASS",
+    "full_backend_tests": "NOT_RUN_DOCS_ONLY"
+  },
+  "independent_review_state": "PENDING_FRESH_SEPARATE_EXACT_SHA_REVIEW",
+  "expected_gate": "PARTIAL",
+  "no_automatic_infrastructure_transition": true
+}
