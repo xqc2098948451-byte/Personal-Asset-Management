@@ -1,27 +1,27 @@
-# ARCHITECTURE_BASELINE_V11 冻结清单
+# ARCHITECTURE_BASELINE_V12 冻结清单
 
 Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`
 
-Baseline: `ARCHITECTURE_BASELINE_V11` / `FROZEN / PUBLISHED`
+Baseline: `ARCHITECTURE_BASELINE_V12` / `FROZEN / PUBLISHED`
 
-Governance: `MANUAL_GIT_GOVERNANCE`。Authority: 用户2026-10-14 OPTION B精确残余角色风险批准 / UDR-009。Product/Frontend V3保持；SOURCE02规则继承不变。
+Governance: `MANUAL_GIT_GOVERNANCE`。Authority: 用户2026-10-15 consolidated instruction / SHA256 `c6bfbc211f96c6b6c686d2f776b197fec07240eecac21b07a7f30fd645caff23`。Product/Frontend V3保持。
 
-Change record: `ACR-010`。精确Work `a6ba47a15e8bcdff2c639b9bbd851259219421a8`，parent `fae0419fb914cddf87617b3095335c0641b13e97`；fresh独立安全审查收据 `D:/Asset Manage/continuation-evidence/independent-acr010-fae0419-security-review-20261014.json`，原字节SHA256 `08e5fe30b660426d313c4e7091f5dfb664d80e4b690d4d5c312f8dfff681ad86`。结论PASS / zero material findings。
+Change record: `ACR-011`。精确Work `b46056f39fdf8ec0dba327f56ebfef9d07682be7`，parent `f5fab2863974a66f283f135ccb59d55fade21de6`；fresh独立安全review PASS / zero material findings。回执 `D:/Asset Manage/continuation-evidence/independent-acr011-security-review-20261015.json`，原字节SHA256 `ff2ed4cabd733395d684fc8007a8843c1be4e329548e361a7c9ed5ade9869c79`。
 
-旧manifest/冻结正文留于immutable `6b88f1ff3bbb6604c34fddec688e9db114ee7fe1:docs/architecture/ARCHITECTURE_MANIFEST.md`。下表每个blob从精确Work取得；继承项origins沿旧manifest逐项追溯。Publication仅更新本manifest/DEVELOPMENT_STATUS，不修改受审正文，也不引用自身或未来SHA。
+旧V11/33正文及manifest保留于 `81c7ea4a27189bfc3681ff63246d365ef3682160:docs/architecture/ARCHITECTURE_MANIFEST.md`。全部blob从上述exact Work取得；inherited origin沿旧manifest追溯。Publication仅manifest/DEVELOPMENT_STATUS，不修改受审正文或引用自身/未来SHA。对应Plan另行对齐，尚未实施。
 
 | Path | Git blob SHA | Classification |
 | --- | --- | --- |
-| [docs/architecture/README.md](README.md) | `595381c6db0cfba82b131fbcb8e87ed67ad102d1` | CHANGED |
+| [docs/architecture/README.md](README.md) | `e0588c4d9c81945f2c78a4200e5ffe1fce367c62` | CHANGED |
 | [docs/architecture/01-system-architecture.md](01-system-architecture.md) | `0e38d2ee1c124eeccfbfddf347b757471e2e74c4` | INHERITED |
 | [docs/architecture/02-domain-model.md](02-domain-model.md) | `ee8d21730f5ac481cfa7d6e30189bdacdf38f30f` | INHERITED |
 | [docs/architecture/03-database-design.md](03-database-design.md) | `2ba919388ced2cdf3d81f83e5422f4bcd9bbc655` | INHERITED |
 | [docs/architecture/04-api-design.md](04-api-design.md) | `0fa5e9314d9e0f9cdbe9e25448ebaa6206383628` | INHERITED |
-| [docs/architecture/05-market-data-architecture.md](05-market-data-architecture.md) | `6141cc54b09980e367cc060644c5369e0d35284a` | CHANGED |
+| [docs/architecture/05-market-data-architecture.md](05-market-data-architecture.md) | `a80f778e9da62430ec6669ca2e9ee0508c33c14d` | CHANGED |
 | [docs/architecture/06-risk-calculation-engine.md](06-risk-calculation-engine.md) | `5478341a50bf6da64e26d13c9d67394c6a9cf1f6` | INHERITED |
 | [docs/architecture/07-frontend-architecture.md](07-frontend-architecture.md) | `8dc7f583ae9e76390f8a81901021cf086ebb22ff` | INHERITED |
 | [docs/architecture/08-background-jobs.md](08-background-jobs.md) | `28d9955ac7c62034becaadcec06588bd35fa278d` | INHERITED |
-| [docs/architecture/09-security.md](09-security.md) | `2afbecec7e9cb7fde804287b46c34199f7975cf5` | CHANGED |
+| [docs/architecture/09-security.md](09-security.md) | `0977f7ccbb4f04197e74fb7b01d4c40ef771f8c1` | CHANGED |
 | [docs/architecture/10-testing-strategy.md](10-testing-strategy.md) | `3426b00d483fa004e35084a09112f40e2566109f` | INHERITED |
 | [docs/architecture/11-backup-recovery.md](11-backup-recovery.md) | `a606077b3a902a784bd29c33e0aed8931fd700c6` | INHERITED |
 | [docs/architecture/12-deployment-design.md](12-deployment-design.md) | `73ddddb76cf94df59da1786dee3a9ac7a2e18c4a` | INHERITED |
@@ -44,6 +44,7 @@ Change record: `ACR-010`。精确Work `a6ba47a15e8bcdff2c639b9bbd851259219421a8`
 | [docs/architecture/changes/ACR-007-source05-minimum-production-transport.md](changes/ACR-007-source05-minimum-production-transport.md) | `61ab4e201ecb7fb1a01df50bbbde549872737a8b` | INHERITED |
 | [docs/architecture/changes/ACR-008-official-snapshot-availability-evidence.md](changes/ACR-008-official-snapshot-availability-evidence.md) | `24bd94922f53112c1d1c6f603b225396f6343715` | INHERITED |
 | [docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md](changes/ACR-009-source05-one-time-private-quarantine.md) | `570c3359d9f4a134309fa987b9de6fec4c383e1e` | INHERITED |
-| [docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md](changes/ACR-010-source05-exact-issueracct-role-risk.md) | `4bfee9609eccb02b1c37241813c486993014cc90` | NEW |
+| [docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md](changes/ACR-010-source05-exact-issueracct-role-risk.md) | `4bfee9609eccb02b1c37241813c486993014cc90` | INHERITED |
+| [docs/architecture/changes/ACR-011-source05-layered-transport-source-budget.md](changes/ACR-011-source05-layered-transport-source-budget.md) | `6840df6a353cd3c2643dcd45b1126e26b6cf29ad` | NEW |
 
-仅精确issuerAcct残余角色风险治理对齐；正式角色UNKNOWN，schema/BodyStore/生产transport/SOURCE05/017未自动准入。SOURCE02/05 NOT_PASS，scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/Gate9 UNCLAIMED。Runtime未改，无新backend full；历史1740仅原unchanged-tree结果。
+新root分层设计仅治理接受：旧Wave8三次失败永久STOP不重试/不合并；固定source/host预算选per-user registry，host GET/POST共享锁/退避。新runtime、native Windows验证、transport和BodyStore仍NOT_ADMITTED，SOURCE02/05 NOT_PASS、WU014/016/017/020未实施；scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/9 UNCLAIMED，server NOT_AUTHORIZED。Runtime未改，无新full backend；1946仅旧同树历史有效结果。
