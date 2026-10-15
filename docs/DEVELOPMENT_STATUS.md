@@ -1,3 +1,11 @@
+Status: STATELESS_SOURCE_RETURN_ACCURACY_REVIEWED / ROOT_PERMANENTLY_STOPPED_AT_3
+
+2026-10-15 A–R/STOP返回正文 exact Work `010a33973531e32627f55fbb1fc019a0c026b769` fresh独立准确性review PASS_ACCURACY_ONLY/0material/24checks，receipt SHA256 `973cc7719d74d6c41f5fa79a7ad65ceaabebf7fc381dbccb465a2cfaf8c32536`。本publication仅新增[审查索引](work-units/reviews/STATELESS-SOURCE-review-index-20261015.json)与当前状态，不修改受审A–R/STOP JSON/24行ledger正文；其作者pending措辞保留创作时点，后续受审状态以该索引为准。历史tool输出已与原trace逐条相等核验：count3后check DENIED，归档命令disable→GET disabled→原HEAD push；无candidate rerun补证。停止root82d417b/runtime1f5f2f2永久封存，3真实platform-neutral defect/cap3，第三项close异常未修复；不准入/不集成/不新建实现根。准确性PASS不替代runtime、安全、SOURCE、WU或Gate准入。
+
+Main仅受审证据与STOP返回文档；SOURCE02/05仍NOT_PASS、complete countsUNKNOWN/9business blockers/cycles0，新增报价条款scope待决继续withhold affected quote用途。Transport/BodyStoreNOT_ADMITTED、publisher/WU014/016/017/020未实现、020NOT_ELIGIBLE；Linux13PASS仅早期5ae358c SQLite/fake wire/TLS context，最终候选Linux/full未跑。ProductV4/FrontendV3/ArchitectureV15/PlanV12/MachineV2和66冻结正文不改，backendccccfc77及frontend/ops/.gpt-codex不变；最后ordinary main集成/remote/clean/frozen由external final seal绑定。scheduler/cleanupDISABLED、Figma031..038HOLD、Release/DeploymentNOT_PASSED、Gate8/9UNCLAIMED、serverNOT_AUTHORIZED。[完整A–R](work-units/STATELESS-SOURCE-RETURN-20261015.md)。
+
+Prior authoring state and historical records retained below:
+
 Status: STATELESS_SOURCE_ROOT_STOPPED_AT_THIRD_DEFECT / RETURN_ACCURACY_REVIEW_PENDING
 
 2026-10-15 stateless wave: authoritative start ca59ccd04b3fd13f12592145e10bc1a9bd12d182; V15/V12职责契合，无新治理版本。唯一新root STATELESS_LINUX_SOURCE_20261015 最终HEAD82d417b77b896d934cdb2140fdb1fc1934e0464d/backend1f5f2f2c1665a6083673d05ec28c56f48d0ef32b在真实platform-neutral缺陷3/cap3即永久STOP：partial-write反馈错误释放1、7200s配置未约束下一消费2、socket.close异常逃逸typed result3。第3项未修复/未新增候选测试/未重跑/full；machine-readable [failure ledger](work-units/STATELESS-SOURCE-FAILURE-LEDGER-20261015.jsonl)冻结24行；停止分支已按原HEAD归档push，test workflow已disabled_manually防止归档执行。历史晚停4次根与全部旧STOP/FAIL保持不改，本轮另独立计数。早期5ae358c Linux13PASS仅SQLite/recording fake wire/TLS context construction，不等实际TLS/完整preflight/准入；后续f3a7bc7只有配置单例1PASS，STOP代码无Linux/full。独立只读counter审计0material/支持现有执行纪律证据；最终A–R准确性review仍待exact Work绑定。
