@@ -10,7 +10,7 @@ Status: **STOP / NOT_ADMITTED / DO_NOT_INTEGRATE_RUNTIME**. This entire implemen
 - Preserved implementation commit: `439523a0cedabafd7dbe2aad32da1424feddd879`.
 - Exact backend tree: `e7364f8e682ace992f943b2f27573108cc93c159`.
 - New package tree: `e958f01757e60c2e0aa22100b0d25401aba3f606`.
-- Design evidence: [event-turn design](SOURCE05-postfreeze-event-turn-design-20261015.md), created before production code.
+- Design evidence: `docs/work-units/SOURCE05-postfreeze-event-turn-design-20261015.md` at exact implementation commit `439523a0cedabafd7dbe2aad32da1424feddd879`, created before production code. This design remains on the sealed implementation branch and need not be imported with the docs-only STOP record.
 - The three earlier STOP roots were neither imported nor modified. This new root also stops; its local partial test results cannot admit another root.
 
 ## Aggregate failure audit: 3 / 3
