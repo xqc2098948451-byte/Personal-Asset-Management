@@ -1,0 +1,137 @@
+{
+  "schema": "GOVERNANCE_FREEZE_PUBLICATION_V1",
+  "starting_main": "508e325425c84b046af25fc1543e0a10cd9e658f",
+  "exact_work": "03b1be74fd516f4b974922b17cb219b6318e4536",
+  "records": [
+    {
+      "category": "Product",
+      "version": "PRODUCT_BASELINE_V4",
+      "record": "BCR-003",
+      "exact_work": "03b1be74fd516f4b974922b17cb219b6318e4536",
+      "manifest": "docs/BASELINE_MANIFEST.md",
+      "body_count": 8,
+      "changed": 4,
+      "new": 1,
+      "inherited": 3,
+      "review": {
+        "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-product-freeze-review-final2.json",
+        "bytes": 8674,
+        "sha256": "5fd58c426d1c478a78571acb7f382d2d231f14d2f2a42908fb92546269523775"
+      }
+    },
+    {
+      "category": "Architecture",
+      "version": "ARCHITECTURE_BASELINE_V14",
+      "record": "ACR-013",
+      "exact_work": "03b1be74fd516f4b974922b17cb219b6318e4536",
+      "manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "body_count": 38,
+      "changed": 7,
+      "new": 3,
+      "inherited": 28,
+      "review": {
+        "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-architecture-freeze-review-final2.json",
+        "bytes": 16255,
+        "sha256": "4ff46550aab3a620ceda21f42e4730b5c290d18a23560725f44767adfb445bbc"
+      }
+    },
+    {
+      "category": "Plan",
+      "version": "IMPLEMENTATION_PLAN_V11",
+      "record": "IPCR-010",
+      "exact_work": "03b1be74fd516f4b974922b17cb219b6318e4536",
+      "manifest": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "body_count": 18,
+      "changed": 7,
+      "new": 1,
+      "inherited": 10,
+      "review": {
+        "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-plan-freeze-review-final2.json",
+        "bytes": 15633,
+        "sha256": "aa213c97b61d0642b1642f7fcc9fe69c099c0800307dd26c4403a04d36a123c5"
+      }
+    }
+  ],
+  "preserved_review_history": [
+    {
+      "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-product-freeze-review.json",
+      "bytes": 17762,
+      "sha256": "886de49dd665337749c1c21538cd79bc617d0f309a9a6bf35e8afa8c407e93f5",
+      "exact_work": "f2c7a6aa55a8de52a122c259bbea77c127247905",
+      "verdict": "PASS",
+      "material_findings_count": 0
+    },
+    {
+      "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-architecture-freeze-review.json",
+      "bytes": 21657,
+      "sha256": "333ec25160ea87777ad1c5c923a8015992fed6eaba8e539f769f69b02242c2db",
+      "exact_work": "f2c7a6aa55a8de52a122c259bbea77c127247905",
+      "verdict": "PASS",
+      "material_findings_count": 0
+    },
+    {
+      "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-plan-freeze-review.json",
+      "bytes": 13507,
+      "sha256": "5700c00db54982c3f7fa23a4afb8b78cff6b6134ec50035a2b113bff2c5d6982",
+      "exact_work": "f2c7a6aa55a8de52a122c259bbea77c127247905",
+      "verdict": "FAIL",
+      "material_findings_count": 1
+    },
+    {
+      "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-product-freeze-review-final.json",
+      "bytes": 9710,
+      "sha256": "b606d35cec1cf464b92cb599fc41754957a7a57bd531521dc48eb2d33e81b48d",
+      "exact_work": "55695057bc60e0d8fd91d5614db6df7343d2810b",
+      "verdict": "PASS",
+      "material_findings_count": 0
+    },
+    {
+      "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-architecture-freeze-review-final.json",
+      "bytes": 9996,
+      "sha256": "58b560f94334f53e8e3bbf412391844184e85540ed8085cbeae2ec7854231c6e",
+      "exact_work": "55695057bc60e0d8fd91d5614db6df7343d2810b",
+      "verdict": "FAIL",
+      "material_findings_count": 1
+    },
+    {
+      "path": "D:\\Asset Manage\\governance-freeze-evidence-20261015\\independent-plan-freeze-review-final.json",
+      "bytes": 13741,
+      "sha256": "7ec55293235b56c7efa836a08bf030fb1474e10b2a92de4d51ec293620bda196",
+      "exact_work": "55695057bc60e0d8fd91d5614db6df7343d2810b",
+      "verdict": "PASS",
+      "material_findings_count": 0
+    }
+  ],
+  "ordinary_correction": {
+    "commits": [
+      {
+        "work": "55695057bc60e0d8fd91d5614db6df7343d2810b",
+        "parent": "f2c7a6aa55a8de52a122c259bbea77c127247905",
+        "finding": "PLAN-TRACE-001",
+        "fix": "40newduties into22WUreversecontracts, oldscopeunchanged"
+      },
+      {
+        "work": "03b1be74fd516f4b974922b17cb219b6318e4536",
+        "parent": "55695057bc60e0d8fd91d5614db6df7343d2810b",
+        "finding": "ARCH-MAP-001",
+        "fix": "Preserve same disclaimer inside existing paragraph, restore all6exact machine citations"
+      }
+    ],
+    "static_red": [
+      "D:\\Asset Manage\\governance-freeze-evidence-20261015\\candidate-review-reverse-red.json",
+      "D:\\Asset Manage\\governance-freeze-evidence-20261015\\machine-reference-g-red.json"
+    ],
+    "static_green": [
+      "D:\\Asset Manage\\governance-freeze-evidence-20261015\\candidate-static-h-final-work.json",
+      "D:\\Asset Manage\\governance-freeze-evidence-20261015\\machine-architecture-h-final-work.json"
+    ]
+  },
+  "Frontend": "V3_UNCHANGED",
+  "frozen_count": 64,
+  "requirements": 79,
+  "WU_nodes": 44,
+  "direct_edges": 100,
+  "runtime_implementation": "NOT_AUTHORIZED_NOT_PERFORMED",
+  "fresh_full": "NOT_RUN",
+  "next": "STOP_RETURN_A_M_WAIT_USER_CONTINUATION"
+}
