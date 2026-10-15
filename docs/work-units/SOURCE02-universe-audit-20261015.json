@@ -270,7 +270,7 @@
           "field": "investmentScope",
           "locator": "UTF8 physical LF22917",
           "decoded_value_excerpt": "本基金标的指数为恒生互联网科技业指数。 本基金主要投资于标的指数成份股及备选成份股（含存托凭证）。此外，本基金还可投资于以下金融产品或工具： 境外市场投资工具包括已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股、优先股、全球存托凭证和美国存托凭证、房地产信托凭证；在已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券监管机构登记注册的公募基金（含交易型开放式指数基金（ETF））；政府债券、公司债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的国际金融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银行票据、商业票据、回购协议、短期政府债券等货币市场工具；与固定收益、股权、信用、商品指数、基金等标的物挂钩的结构性投资产品；远期合约、互换及经中国证监会认可的境外交易所上市交易的权证、期权、期货等金融衍生产品；以及法律法规或中国证监会允许基金投资的其他金融工具。 本基金投资香港市场可通过合格境内机构投资者（QDII）境外投资额度或港股通机制进行投资。 境内市场投资工具包括内地依法发行上市的股票（包括主板、创业板以及其他中国证监会允许上市的股票、存托凭证）、债券（包括国债、央行票据、地方政府债、金融债、企业债、公司债、证券公司短期公司债、政府支持机构债、次级债、中期票据、短期融资券、超短期融资券、可转换债券（含可分离交易可转债）、可交换债券等）、资产支持证券、债券回购、银行存款、同业存单、货币市场工具、股指期货、国债期货、股票期权以及法律法规或中国证监会允许基金投资的其他金融工具（但须符合中国证监会相关规定）。 本基金可根据法律法规的规定参与融资和转融通证券出借业务。 如法律法规或监管机构以后允许基金投资其他品种，基金管理人在履行适当程序后，可以将其纳入投资范围。 基金的投资组合比例为：本基金投资于股票的比例不低于基金资产的80%；投资于标的指数成份股和备选成份股、跟踪同一标的指数的基金、期货期权等相关衍生工具的合约市值的比例合计不得低于基金资产净值的90%，且不低于非现金基金资产的80%，因法律法规的规定而受限制的情形除外。",
-          "excerpt_is_complete_field": false,
+          "excerpt_is_complete_field": true,
           "decoded_complete_field_utf8_sha256": "859ffdaf07a675b8af31e4340ecf92291e3ca736e0202c6d60d52ee403edc5bc",
           "excerpt_utf8_sha256": "859ffdaf07a675b8af31e4340ecf92291e3ca736e0202c6d60d52ee403edc5bc"
         },
@@ -485,8 +485,8 @@
   "reproduction": {
     "builder": {
       "path": "D:\\Asset Manage\\continuation-evidence\\build_source02_universe_audit_20261015.py",
-      "sha256": "dd47eeb69971ada757cafe1943f08e67045cc935568ce614c052534aade61748",
-      "bytes": 27820
+      "sha256": "a8930c0e701b41a10cff97fae59cc41e4f06927b4defae24ee779026f7b6bc17",
+      "bytes": 27814
     },
     "command": "python \"D:\\Asset Manage\\continuation-evidence\\build_source02_universe_audit_20261015.py\"",
     "note": "Rebuild updates authored_at_utc only; all source hashes, extracted facts and counts are deterministic. It writes only the three new audit docs and two external mirrored evidence files."
