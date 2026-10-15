@@ -1,5 +1,7 @@
 # 架构索引
 
+V13 candidate：[ACR-012](changes/ACR-012-source05-option-a-reservation-ledger.md)按用户2026-10-15明确 Option A 决定，仅撤除故意当前 OS 用户篡改预算的对抗要求。固定 per-user Windows Known Folder SQLite operational ledger，以原子事务先消费机会、TLS 后即时重新授权、原子 completion/Retry-After 替代 V12 注册表及 free/flush/poison 流程；普通错误、并发、重启、crash、损坏、时钟与持久化失败仍在范围，其他用户边界与本地私密不豁免。两旧 transport 根永久 STOP，证据/计数原样，新根计数0。仅本记录明确覆盖的预算机制以 V13 为准，以下 V12/旧记录保留历史意义；须 fresh exact 独立安全 review、metadata-only publication/main 与 Plan V10 独立对齐后才实施。transport/BodyStore 均 NOT_ADMITTED、SOURCE05 NOT_PASS、10业务阻断不变；Product/Frontend V3、SOURCE02、DAG及所有系统门禁不变。
+
 V12 candidate：[ACR-011](changes/ACR-011-source05-layered-transport-source-budget.md)落实用户2026-10-15批准的新分层transport。旧Wave8同F5三次失败分支永久STOP；新root以固定source/host/role和TokenUser SID注册表预算取代DB/file path身份，独立network、budget、validator、BodyStore、quarantine。host跨GET/POST共享退避、整条registry链/锁ACL与crash fail closed；须fresh安全review、publication/main及单独Plan对齐后实施，准入仍需独立code/security review与fresh完整backend。Product/Frontend V3、SOURCE02规则/DAG不改；BodyStore独立NOT_ADMITTED、SOURCE05 NOT_PASS，031..038formal Figma HOLD。
 
 V11 candidate：[ACR-010](changes/ACR-010-source05-exact-issueracct-role-risk.md) / [UDR-009](../decisions/UDR-009-source05-exact-issueracct-role-risk.md)只接受exact issuerAcct字段的用户残余角色风险，正式角色仍UNKNOWN。仅固定endpoint/POST/0002/七字段/同一v1结构/path/ASCII形状，其他K02/敏感值/unknown拒绝，排除所有业务使用。fresh安全review→publication/main及对应Plan对齐后才实施；schema、BodyStore、production transport、SOURCE05和017仍各自独立准入。Product/Frontend V3和SOURCE02规则不改。
