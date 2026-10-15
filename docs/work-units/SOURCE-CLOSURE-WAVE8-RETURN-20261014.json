@@ -1,0 +1,500 @@
+{
+  "kind": "SOURCE_CLOSURE_WAVE8_A_TO_J_RETURN",
+  "authority": "MANUAL_GIT_GOVERNANCE / USER_WAVE8 / UDR009_OPTION_B",
+  "generated_at_utc": "2026-10-15T03:46:34.072544+00:00",
+  "wave_filename_date": "2026-10-14",
+  "client_seal_date": "2026-10-15",
+  "starting_main": "663c5573d46590820a18e5e341cb747aef434af9",
+  "return_review_status": "CANDIDATE_PENDING_FRESH_INDEPENDENT_EXACT_SHA_REVIEW",
+  "A_main": {
+    "main_at_return_candidate_base": "6095bf14a3bc7e331feb641ceb61560fb5f12d5f",
+    "final_main": "REFER_TO_POST_INTEGRATION_EXTERNAL_SEAL_AND_FINAL_RESPONSE",
+    "post_integration_seal_path": "D:\\Asset Manage\\continuation-evidence\\source-closure-wave8-final-seal-20261014.json",
+    "remote_consistency_and_final_clean": "TO_BE_RECHECKED_IN_POST_INTEGRATION_SEAL",
+    "versions": [
+      "PRODUCT_BASELINE_V3",
+      "FRONTEND_BASELINE_V3",
+      "ARCHITECTURE_BASELINE_V11",
+      "IMPLEMENTATION_PLAN_V8"
+    ],
+    "frozen_counts": {
+      "product_frontend": 7,
+      "architecture": 33,
+      "plan": 15
+    },
+    "frozen_verified": 55,
+    "frozen_mismatches": 0,
+    "frozen_rows_digest": "d35ddebcf9e8b9d642b9d302e2504b62099778734da692b123b84621e0716c76",
+    "runtime_trees": {
+      "backend": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+      "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+      "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+      ".gpt-codex": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+    },
+    "runtime_changed_on_main_this_wave": false,
+    "prior_valid_exact_main_tree_full": {
+      "counts": {
+        "tests": 1946,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xml": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source05-security-fresh-full-backend-v2-20261014.xml",
+        "bytes": 301482,
+        "sha256": "e54300a1db15bd8b38785e6ae2a563831b7ee969e6fad7142c88b98698466e72"
+      },
+      "role": "PRIOR_VALID_UNCHANGED_MAIN_TREE_ONLY_NOT_FRESH_THIS_WAVE_NOT_INHERITED_BY_CHANGED_CANDIDATE"
+    },
+    "fresh_full_backend_this_wave": "NOT_RUN_DOCS_ONLY_MAIN_AND_STOPPED_RUNTIME_CANDIDATE"
+  },
+  "B_SOURCE02": {
+    "state": "NOT_PASS",
+    "snapshot": "CSRC公募基金产品索引2026-06-30_FIXED_SCOPE",
+    "complete_target_fund_count": "UNKNOWN",
+    "complete_required_share_count": "UNKNOWN",
+    "relations_closed": 11,
+    "known_relation_candidates": 13,
+    "relations_remaining": [
+      "016532",
+      "019524"
+    ],
+    "manager_known": 39,
+    "explicit_main_names": 40,
+    "manager_unknown": [
+      "159501"
+    ],
+    "evaluated_rows": 82,
+    "OFFICIAL_CURRENT_POSITIVE": 22,
+    "NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+    "TEMPORARY_CURRENT_EXCLUSION": 22,
+    "INELIGIBLE": 18,
+    "UNRESOLVED": 20,
+    "unresolved_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "016452",
+      "016453",
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "017028",
+      "017642",
+      "019175",
+      "021000",
+      "021838",
+      "160213",
+      "161125",
+      "161130"
+    ],
+    "missing_vectors": [
+      "007721",
+      "018043",
+      "513110",
+      "019524",
+      "019736"
+    ],
+    "recurring_use": "NOT_ADMITTED_NOT_IMPLEMENTED",
+    "absence_rule_used": false,
+    "discovery_candidates_307_and_names_40_are_not_target_universe": true,
+    "new_manager_facts": [
+      "513100",
+      "159659"
+    ],
+    "new_legal_relation": "017028_TO_159612",
+    "legal_pdf_capture_utc": "2026-10-14T17:36:32.091450+00:00",
+    "legal_pdf_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+    "legal_pdf_bytes": 1345869,
+    "legal_pdf_pages": 48,
+    "legal_network_results": {
+      "016532": "HTTP403_NO_RAW_NO_ABSENCE",
+      "017028": "HTTP200_COMPLETE_PDF"
+    },
+    "legal_network_totals": {
+      "DNS": 2,
+      "TCP": 2,
+      "HTTP_responses": 2,
+      "complete_raws": 1,
+      "retries": 0
+    },
+    "classification_changes": 0,
+    "new_classified_rows": 0,
+    "historical_legal_vector_only": [
+      "017028_A_CNY",
+      "017030_C_CNY"
+    ],
+    "does_not_prove": "Personal manager-direct eligibility, current availability, complete current vectors or target universe",
+    "required_remaining_blockers": [
+      "complete fixed-snapshot target universe",
+      "all required exact shares",
+      "016532 and019524 exact target relations",
+      "required unresolved20 and missing5 eligibility/current checks",
+      "159501 per-product manager identity",
+      "recurring source-use admission"
+    ],
+    "legal_work": "77556d4cd8254347bf8697ad157267aaf87137dd",
+    "legal_independent_accuracy_review": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-relations-final-review-20261014.json",
+      "bytes": 52533,
+      "sha256": "b0d87dcdec2d18d68d2281663afe6ba2349796718585eaf0bd55c9b4ad8934ec",
+      "exact_work_sha": "77556d4cd8254347bf8697ad157267aaf87137dd",
+      "verdict": "PASS",
+      "material_finding_count": 0
+    }
+  },
+  "C_WU014": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "targeted_tests": null,
+    "independent_implementation_review": null,
+    "fresh_full_backend": null,
+    "integration_sha": null,
+    "eligibility": "NO_SOURCE02_NOT_PASS"
+  },
+  "D_WU016": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "targeted_tests": null,
+    "independent_implementation_review": null,
+    "fresh_full_backend": null,
+    "integration_sha": null,
+    "eligibility": "NO_WU014_NOT_INTEGRATED",
+    "execution_only_strategy_preservation": "NOT_IMPLEMENTED_NOT_CLAIMED; strategy runtime unchanged; frozen execution-only boundary retained"
+  },
+  "E_SOURCE05_BUSINESS": {
+    "state": "NOT_PASS",
+    "remaining_required_count": 10,
+    "criteria": {
+      "S05-R04_quote_currency": "UNKNOWN_REQUIRED_BLOCKING",
+      "S05-R05A_row_business_date": "UNKNOWN_NULL_ONLY_OBSERVED_REQUIRED_BLOCKING",
+      "S05-R05B_request_date_binding": "NOT_PROVEN_REQUIRED_BLOCKING",
+      "S05-R06B_curTimeStr_timezone": "TIME_ONLY_UNZONED_REQUIRED_BLOCKING",
+      "S05-R07A_empty_no_quote": "UNKNOWN_REQUIRED_BLOCKING",
+      "S05-R07B_one_sided": "UNKNOWN_REQUIRED_BLOCKING",
+      "S05-R07C_suspension_unavailable": "UNKNOWN_REQUIRED_BLOCKING",
+      "S05-R07D_stale_previous": "UNKNOWN_REQUIRED_BLOCKING",
+      "S05-R08_genuine_normal_cycles": "QUALIFIED_CYCLES_0_REQUIRED_BLOCKING",
+      "S05-R09_holiday_non_trading": "UNKNOWN_REQUIRED_BLOCKING"
+    },
+    "new_criterion_closures": 0,
+    "qualified_normal_cycles": 0,
+    "curTimeStr": "TIME_ONLY_UNZONED",
+    "currency": "UNKNOWN",
+    "constructed_row_datetime": false,
+    "actual_quote_observations_this_wave": 0,
+    "closed_facts_preserved": [
+      "ChinaBond provider",
+      "ABC institution0002",
+      "investor buy=sellDirtyPrice",
+      "investor sell=buyDirtyPrice",
+      "full price display",
+      "reviewed default per100 face basis",
+      "bank publication event"
+    ],
+    "bounded_new_official_rules_original": {
+      "bytes": 70144,
+      "sha256": "4636884d3c8ac38c581ec5c575caa6d3bcf5ca2a96bdbf8c292b871127e35aea",
+      "role": "FOUR_LIMITED_RULE_FACTS_ZERO_NEW_CRITERION_CLOSURES"
+    }
+  },
+  "F_SOURCE05_SECURITY_STORAGE": {
+    "state": "NOT_PASS",
+    "schema": "S05-REAL-OBSERVED-STRICT-v1",
+    "schema_admission": "ADMITTED_EXACT_STRUCTURE_ONLY",
+    "issuerAcct_exception": "USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK",
+    "issuerAcct_formal_role": "UNKNOWN",
+    "issuerAcct_business_use": "EXCLUDED",
+    "formal_role_search_reopened": false,
+    "global_K02": "UNCHANGED",
+    "production_transport": "NOT_ADMITTED_STOPPED_SAME_F5_ROOT_CAUSE_THIRD_FAILURE",
+    "isolated_transport_candidate_work": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
+    "isolated_candidate_backend_tree": "2194f8c46140472b7552e62fabbcba27c402584c",
+    "runtime_candidate_integrated": false,
+    "candidate_targeted": 301,
+    "candidate_affected": 702,
+    "test_scopes_overlap": true,
+    "candidate_fresh_full": "NOT_RUN",
+    "candidate_code_independent_review": "FAIL_MATERIAL1_F5",
+    "F5_failures": 3,
+    "fifth_review_observation": "SYNTHETIC_FILE_SAME_PHYSICAL_IDENTITY_DIFFERENT_PATH_KEYS",
+    "fifth_second_request_probe": "NOT_RUN_SERVICE_RISK_MARKING_REPORT_ONLY_NO_RETRY",
+    "stop_report_work": "13282b3e3443bbc7be0c90dbaef677d5cc929d7a",
+    "stop_report_accuracy_review": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-stop-assessment-final-review-20261014.json",
+      "bytes": 50095,
+      "sha256": "eb4adc8a526896edb4dae26b37b2c3d4da49089b05f8cef725b075a9f0740f2f",
+      "exact_work_sha": "13282b3e3443bbc7be0c90dbaef677d5cc929d7a",
+      "verdict": "PASS",
+      "material_finding_count": 0
+    },
+    "BodyStore_admission": "NOT_ADMITTED_NOT_IMPLEMENTED",
+    "production_evidence_contract": "NOT_ADMITTED",
+    "quarantine_copy_or_move": 0,
+    "private_quarantine_byte_reads": 0,
+    "BodyStore_writes": 0,
+    "production_quote_grants": 0
+  },
+  "G_WU017": {
+    "status": "NOT_IMPLEMENTED",
+    "implementation_sha": null,
+    "targeted_tests": null,
+    "independent_implementation_review": null,
+    "fresh_full_backend": null,
+    "integration_sha": null,
+    "eligibility": "NO_SOURCE05_NOT_PASS",
+    "no_six_code_whitelist_proof": "NOT_APPLICABLE_NO_IMPLEMENTATION; frozen five-category/no-bootstrap-whitelist boundary retained"
+  },
+  "H_DAG": {
+    "WU020_eligible": false,
+    "WU020_status": "NOT_IMPLEMENTED",
+    "missing_predecessors": [
+      "WU014",
+      "WU016",
+      "WU017"
+    ],
+    "integrated_predecessors": [
+      "WU013",
+      "WU015",
+      "WU018",
+      "WU019"
+    ],
+    "next_eligible_WUs": [],
+    "technical_dependency_ready_but_source_blocked": [
+      "WU014",
+      "WU017"
+    ],
+    "DAG_audit": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source-closure-wave8-dag-audit-20261014.json",
+      "bytes": 1320,
+      "sha256": "a7c3be29693e9aa2a4459216d614dfe35b6b89bcb095052c96c73dd7813bb672"
+    },
+    "independent_source_evidence_work_allowed": true,
+    "transport_implementation_stop_preserved": true
+  },
+  "I_FRONTEND": {
+    "formal_Figma": "NOT_CONFIRMED",
+    "tldraw_semantics": "USER_CONFIRMED",
+    "baseline": "FRONTEND_BASELINE_V3_FROZEN_PUBLISHED",
+    "WU031_through_038": "HOLD",
+    "frontend_runtime_changed": false
+  },
+  "J_SYSTEM": {
+    "scheduler": "DISABLED",
+    "destructive_cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "server_authorization": "NOT_AUTHORIZED"
+  },
+  "published_component_reviews": [
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-exact-review-20261014.json",
+      "bytes": 167761,
+      "sha256": "7f36afd02526fefeafc22695a3433073a886f45e8dbd0473d6358acddf9bf951"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-business-review-20261014.json",
+      "bytes": 29469,
+      "sha256": "717285b835f44320d1e843eb6fd3629992e6a976c765552db52b9419aaa46db4"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-relations-final-review-20261014.json",
+      "bytes": 52533,
+      "sha256": "b0d87dcdec2d18d68d2281663afe6ba2349796718585eaf0bd55c9b4ad8934ec",
+      "exact_work_sha": "77556d4cd8254347bf8697ad157267aaf87137dd",
+      "verdict": "PASS",
+      "material_finding_count": 0
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-stop-assessment-final-review-20261014.json",
+      "bytes": 50095,
+      "sha256": "eb4adc8a526896edb4dae26b37b2c3d4da49089b05f8cef725b075a9f0740f2f",
+      "exact_work_sha": "13282b3e3443bbc7be0c90dbaef677d5cc929d7a",
+      "verdict": "PASS",
+      "material_finding_count": 0
+    }
+  ],
+  "retained_failure_evidence": {
+    "transport_runtime_reviews": [
+      {
+        "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-review-20261014.json",
+        "bytes": 30701,
+        "sha256": "a6fcaeebfe61b5dc28d72c16ec3f68ca1f4ff4354f7d24d5e10e012f377be66d",
+        "exact_work_sha": "5ea4938a96c3623cf8dc86b58563f703f629a8d6",
+        "verdict": "FAIL",
+        "material_finding_count": 3
+      },
+      {
+        "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-final-review-20261014.json",
+        "bytes": 22516,
+        "sha256": "ea82f3b9c01ee714db6e6265ea2312da12fcdc9ad1b28988b69f7591b7772757",
+        "exact_work_sha": "051f99200f8d4879316707cdd9708e5e56475aa6",
+        "verdict": "FAIL",
+        "material_finding_count": 1
+      },
+      {
+        "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-final3-review-20261014.json",
+        "bytes": 31414,
+        "sha256": "2a9bdc25bbf458794957662f068662d825d217dc3f2b84d724d0611943b3583e",
+        "exact_work_sha": "641cc4587d5afae7cbfd25327dd31241c3392e41",
+        "verdict": "FAIL",
+        "material_finding_count": 1
+      },
+      {
+        "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-final4-review-20261014.json",
+        "bytes": 32800,
+        "sha256": "38f8708c6d7d3410ad9869eff2a532d642ddf93b5130ffe201f1c4567a5b89ff",
+        "exact_work_sha": "72d12ff038eb4b9d8a2bc5615768122a263916c7",
+        "verdict": "FAIL",
+        "material_finding_count": 1
+      },
+      {
+        "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-final5-review-20261014.json",
+        "bytes": 26819,
+        "sha256": "620403a6cfa7361be898b8b6cf3acdab1077f863c64d9ca59de276759132f1a9",
+        "exact_work_sha": "5f8547d6d54b743bb164ecb1a5de19e25d1a572c",
+        "verdict": "FAIL",
+        "material_finding_count": 1
+      }
+    ],
+    "transport_report_accuracy_failure": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source05-wave8-transport-stop-assessment-review-20261014.json",
+      "bytes": 50229,
+      "sha256": "eeb376e9fd5896505312df4a23f103066e043846dafa7dcc66b06b4acc0ba437"
+    },
+    "transport_failed_xml_count": 16,
+    "source02_security_execution_chain": [
+      {
+        "version": "v1",
+        "stage": "INDEPENDENT_SECURITY_FAIL_1_P1",
+        "receipt": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-tool-security-review-20261014.json",
+          "sha256": "5c77c4aeb50925e50a02ac9763b40d5759e6ea86a1414c25fbc34d4277ddf64e",
+          "bytes": 11748
+        },
+        "live_network": 0,
+        "preserved": true
+      },
+      {
+        "version": "v2",
+        "stage": "INDEPENDENT_SECURITY_PASS0_AND_ROOT_GATE_THEN_LOCAL_PREFLIGHT_BLOCK",
+        "review": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-tool-v2-security-review-20261014.json",
+          "sha256": "246266c32488b1a56b48472998cce05c9b301ee0138bd891a6442db1633b3ffb",
+          "bytes": 28618
+        },
+        "gate": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v2\\security-review-pass.json",
+          "sha256": "61a478601e2235a62e88cb3ea77733ca7012ac0d28b37b37772991623bad57e0",
+          "bytes": 545
+        },
+        "failure": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v2\\two-api-local-preflight-failure.json",
+          "sha256": "742ec4ddd3d6648d5798cfcc086b2bc3d49fc90656f3e3b45ed90a49b87ff3b6",
+          "bytes": 4653
+        },
+        "api_invocations": 2,
+        "spent_markers": 0,
+        "dns_tcp_http": 0,
+        "old_acl_or_spent_refunded_repaired_copied": false,
+        "preserved": true
+      },
+      {
+        "version": "v3",
+        "stage": "FRESH_INDEPENDENT_SECURITY_PASS0_ROOT_EXACT_GATE_TWO_NETWORK_OPPORTUNITIES_NO_RETRY",
+        "review": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-tool-v3-security-review-20261014.json",
+          "sha256": "8a7cf0d043489182ec255e67288521a80bbc1982ea0da6c7a6b315ea3d583a9d",
+          "bytes": 31246
+        },
+        "gate": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\security-review-pass.json",
+          "sha256": "f30b3ce57e3c7272ce4be381515ba02074bd3ca5f1ae7fdc9749eba7aa749b83",
+          "bytes": 545
+        },
+        "root_gate_creation": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\root-gate-creation-receipt.json",
+          "sha256": "d1f4689d93998b80931cf470a7791bf930756803d9288b039910c327661859c1",
+          "bytes": 667
+        },
+        "exact_candidate_artifacts": [
+          {
+            "name": "legal_capture.py",
+            "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\legal_capture.py",
+            "bytes": 24557,
+            "sha256": "3f1775090cf3eb6b9a7b2eb55b66252ea8e16ecb135c11fe817cde8bd985ae27"
+          },
+          {
+            "name": "test_legal_capture.py",
+            "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\test_legal_capture.py",
+            "bytes": 27219,
+            "sha256": "de133e76d3d7a05bd66a83015ae2ac72e54e6e6d110b2b0e440705a2e24422f2"
+          },
+          {
+            "name": "scope.json",
+            "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\scope.json",
+            "bytes": 7666,
+            "sha256": "5dc1e7da2e1d83ea461b8630871633a29ed609b68e84f45f0ff759319cb9acf5"
+          },
+          {
+            "name": "private_acl.ps1",
+            "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\private_acl.ps1",
+            "bytes": 7238,
+            "sha256": "3702b96632f590ad57bbf8803c1e4c8ea04a866e09cd8e165d3afa52dcb14d67"
+          },
+          {
+            "name": "bootstrap-private-root.ps1",
+            "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\bootstrap-private-root.ps1",
+            "bytes": 2746,
+            "sha256": "65abab7c5350cec0822b94ed171380912bd628c2bf55a7f2c56a0777f7c1cfbb"
+          },
+          {
+            "name": "author-tooling-seal-v3.json",
+            "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\author-tooling-seal-v3.json",
+            "bytes": 15863,
+            "sha256": "59cad7778d0a5df789562b3af63260607afb7aa3bedd63553a7157f76ea713df"
+          }
+        ],
+        "default_actual_prepare_proof": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\real-default-prepare-proof.json",
+          "sha256": "318fc4791ae7213e64f1d524c81aa53a950b560cdae67ef567a96c2110b79ff8",
+          "bytes": 22331
+        },
+        "execution_receipt": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\two-original-opportunity-execution-receipt.json",
+          "sha256": "239a93f15838286691fc682a4aff3d1fafd67da1f6996b67396313fdda533db6",
+          "bytes": 3587
+        },
+        "actual_owner_before": "PASS",
+        "actual_owner_after": "PRIVATE_ACL_OK",
+        "artifacts_and_gate_rehashed_unchanged": true,
+        "opportunity_source": "Original two IDs; v2 had no spent or DNS/TCP/HTTP. No refund/copy of any prior spent; fresh v3 gate only."
+      }
+    ],
+    "source02_facts_initial_reviewer_harness_diagnostic": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-relations-review-20261014.json",
+      "bytes": 46228,
+      "sha256": "f3e4738125f6ad3cc7509e3f2467da820791b74da9a11ecf0e0c18abbd31282f"
+    }
+  },
+  "prohibited_claims": [
+    "SOURCE02_PASS",
+    "SOURCE05_PASS",
+    "WU014_IMPLEMENTED",
+    "WU016_IMPLEMENTED",
+    "WU017_IMPLEMENTED",
+    "WU020_ELIGIBLE",
+    "TRANSPORT_ADMITTED",
+    "BODYSTORE_ADMITTED",
+    "NEW_FULL1946",
+    "RELEASE_PASSED",
+    "DEPLOYMENT_PASSED",
+    "GATE8_OR9_PASSED"
+  ]
+}
