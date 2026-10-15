@@ -1,0 +1,494 @@
+{
+  "kind": "SOURCE02_FIXED_SNAPSHOT_UNIVERSE_AUDIT_AUTHOR_CANDIDATE",
+  "role": "EVIDENCE_AUTHOR_NOT_INDEPENDENT_REVIEWER",
+  "base_commit": "ed5cdfb1768b15031f472e937593594d633d006f",
+  "branch": "source02-universe-audit-20261015",
+  "authored_at_utc": "2026-10-15T05:02:03.589428+00:00",
+  "source02_status": "NOT_PASS",
+  "fresh_independent_review": "PENDING_EXACT_SHA",
+  "complete_target_fund_count": "UNKNOWN",
+  "complete_required_share_count": "UNKNOWN",
+  "accepted_manifest_changed": false,
+  "runtime_changed": false,
+  "fixed_snapshot": {
+    "snapshot_id": "CSRC_PUBLIC_FUND_PRODUCT_INDEX_20260630",
+    "date": "2026-06-30",
+    "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+    "raw": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+      "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+      "bytes": 1062379
+    },
+    "sheets": [
+      "Sheet1"
+    ],
+    "dimension": "Sheet1!A1:D14172",
+    "main_code_records": 14170,
+    "columns_row2": {
+      "A": "序号",
+      "B": "基金代码",
+      "C": "基金简称",
+      "D": "设立日期"
+    },
+    "full_legal_name_field_present": false,
+    "fund_classification_field_present": false,
+    "target_index_or_feeder_field_present": false,
+    "conclusion": "The complete official attachment fixes membership, but contains short names only and does not itself supply the taxonomy needed for exact target filtering."
+  },
+  "scope_rule": {
+    "authority": [
+      "docs/BUSINESS_BASELINE.md#3.1-3.2",
+      "docs/changes/BCR-001-direct-sales-fund-universe.md#definition",
+      "docs/changes/BCR-002-official-snapshot-availability-evidence.md#fixed-scope"
+    ],
+    "qualification": "Primary target-index tracking investment objective or legally established qualifying ETF feeder; an active fund holding a target ETF or using a mixed comparator component is not by itself qualified.",
+    "no_new_pure_100_percent_benchmark_rule": true,
+    "application_to_active_facts": "Exclusion applies from positive official primary objective/strategy/product-positioning evidence. Mixed benchmark weight is supporting context, not a standalone percentage threshold."
+  },
+  "new_exclusion_facts": [
+    {
+      "id": "wj-012535-official-object",
+      "snapshot_main_code": "012535",
+      "snapshot_locator": "Sheet1!B5697:D5697",
+      "prior_relation_state": "REMAINING_LEGAL_RELATION_AMBIGUITY",
+      "prior_explicit_wrong_index_member": false,
+      "new_relation_state_author_candidate": "EXPLICIT_IRRELEVANT_ACTIVE_MULTI_ASSET",
+      "claim": "管理人逐码投资目标明确为积极主动管理及长期增值；投资范围为境内外组合，策略包含资产/国别/行业/个股及基金优选。NASDAQ100仅为混合比较基准10%部分，不是本基金的主要跟踪投资目标；该比较基准或可能持有ETF均不构成目标指数/联接资格。",
+      "evidence_form": "REUSED_MANAGER_OFFICIAL_RAW_JAVASCRIPT_DATA_NOT_EXECUTED",
+      "url": "https://www.wjasset.com/common/index.html.js",
+      "captured_at_utc": "2026-10-13T17:43:12.476409+00:00",
+      "raw": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856.body",
+        "sha256": "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856",
+        "bytes": 2026396
+      },
+      "identity": "万家全球成长一年持有期混合型证券投资基金（QDII）A",
+      "manager": "万家基金管理有限公司",
+      "object_locator": "JSON object fundcode=012535; UTF8 physical LF25244",
+      "fields": [
+        {
+          "field": "fundcode",
+          "locator": "UTF8 physical LF25245",
+          "decoded_value_excerpt": "012535",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "6ca50cdb815d377d640b6548fc722b23456b33ba6e73e717f407238e7483c467",
+          "excerpt_utf8_sha256": "6ca50cdb815d377d640b6548fc722b23456b33ba6e73e717f407238e7483c467"
+        },
+        {
+          "field": "fundFullName",
+          "locator": "UTF8 physical LF25249",
+          "decoded_value_excerpt": "万家全球成长一年持有期混合型证券投资基金（QDII）A",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "662a5c7a59aff104664a9a40e530a2273344e76896a35ae4a2ca8ee0e917085b",
+          "excerpt_utf8_sha256": "662a5c7a59aff104664a9a40e530a2273344e76896a35ae4a2ca8ee0e917085b"
+        },
+        {
+          "field": "managerName",
+          "locator": "UTF8 physical LF25251",
+          "decoded_value_excerpt": "万家基金管理有限公司",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "d7dd00aa1d6b5c9afef43651c5a9fed704e819b733625caeee121250ba7864dd",
+          "excerpt_utf8_sha256": "d7dd00aa1d6b5c9afef43651c5a9fed704e819b733625caeee121250ba7864dd"
+        },
+        {
+          "field": "performanceBenchmark",
+          "locator": "UTF8 physical LF25254",
+          "decoded_value_excerpt": "沪深300指数收益率×50%+恒生指数收益率（经估值汇率调整）×20%+纳斯达克100指数收益率（经估值汇率调整）×10%+中债综合指数收益率×20%",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "4f35c2e66104d3b11888d63922aedafeba6dc74f9b25354b9d334baa2a4e1088",
+          "excerpt_utf8_sha256": "4f35c2e66104d3b11888d63922aedafeba6dc74f9b25354b9d334baa2a4e1088"
+        },
+        {
+          "field": "investmentTarget",
+          "locator": "UTF8 physical LF25256",
+          "decoded_value_excerpt": "在严格控制风险的基础上，通过积极主动的投资管理，力争实现基金资产长期稳健的增值。",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "53c21d289f52d107cc6664c1b8be81086e11d7a064873bd5a4fb83143dffa392",
+          "excerpt_utf8_sha256": "53c21d289f52d107cc6664c1b8be81086e11d7a064873bd5a4fb83143dffa392"
+        },
+        {
+          "field": "investmentScope",
+          "locator": "UTF8 physical LF25257",
+          "decoded_value_excerpt": "本基金可投资于境内市场和境外市场。",
+          "excerpt_is_complete_field": false,
+          "decoded_complete_field_utf8_sha256": "84a4de1d57f774d663caec3050d9d04b8ff0d8dc07753fb5444ae0bf65741704",
+          "excerpt_utf8_sha256": "320bbf9e8685ca2a3cdbf289e1a30b1b4186b437d4f90c8d8f61d886e8a04135"
+        },
+        {
+          "field": "investmentStrategy",
+          "locator": "UTF8 physical LF25258",
+          "decoded_value_excerpt": "1、资产配置策略；2、国别/地区配置策略；3、股票投资策略：（1）行业配置策略；（2）个股选择策略；（3）境内存托凭证投资策略；4、债券投资策略；5、资产支持证券投资策略；6、可转换债券与可交换债券投资策略；7、证券公司短期公司债券投资策略；8、基金投资策略：（1）指数基金及ETF投资策略；（2）主动型基金投资策略；9、衍生品投资策略：（1）避险；（2）有效管理；10、信用衍生品投资策略；11、融资交易策略。",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "138019e8058769981d8e81057f224ecdb0f4d80630b3401e6f5e190261dd2695",
+          "excerpt_utf8_sha256": "138019e8058769981d8e81057f224ecdb0f4d80630b3401e6f5e190261dd2695"
+        }
+      ],
+      "availability_assessed": false,
+      "required_share_vector_added_or_changed": false
+    },
+    {
+      "id": "wj-018475-official-object",
+      "snapshot_main_code": "018475",
+      "snapshot_locator": "Sheet1!B10128:D10128",
+      "prior_relation_state": "REMAINING_LEGAL_RELATION_AMBIGUITY",
+      "prior_explicit_wrong_index_member": false,
+      "new_relation_state_author_candidate": "EXPLICIT_IRRELEVANT_OTHER_INDEX",
+      "claim": "管理人逐码investmentScope明确标的指数为恒生互联网科技业指数，investmentTarget及performanceBenchmark共同表明跟踪该不同指数；并非根据简称猜测基准。",
+      "evidence_form": "REUSED_MANAGER_OFFICIAL_RAW_JAVASCRIPT_DATA_NOT_EXECUTED",
+      "url": "https://www.wjasset.com/common/index.html.js",
+      "captured_at_utc": "2026-10-13T17:43:12.476409+00:00",
+      "raw": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856.body",
+        "sha256": "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856",
+        "bytes": 2026396
+      },
+      "identity": "万家恒生互联网科技业交易型开放式指数证券投资基金发起式联接基金（QDII）A",
+      "manager": "万家基金管理有限公司",
+      "object_locator": "JSON object fundcode=018475; UTF8 physical LF25364",
+      "fields": [
+        {
+          "field": "fundcode",
+          "locator": "UTF8 physical LF25365",
+          "decoded_value_excerpt": "018475",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "3281656f8369db51759c2d829689f1d7fc52d54457bd66ee9fd1b686feca03c1",
+          "excerpt_utf8_sha256": "3281656f8369db51759c2d829689f1d7fc52d54457bd66ee9fd1b686feca03c1"
+        },
+        {
+          "field": "fundFullName",
+          "locator": "UTF8 physical LF25369",
+          "decoded_value_excerpt": "万家恒生互联网科技业交易型开放式指数证券投资基金发起式联接基金（QDII）A",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "9e7bcd45279bb46e87362bf5a81ea187ab6b496bcada16acb2d11639faf04273",
+          "excerpt_utf8_sha256": "9e7bcd45279bb46e87362bf5a81ea187ab6b496bcada16acb2d11639faf04273"
+        },
+        {
+          "field": "managerName",
+          "locator": "UTF8 physical LF25371",
+          "decoded_value_excerpt": "万家基金管理有限公司",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "d7dd00aa1d6b5c9afef43651c5a9fed704e819b733625caeee121250ba7864dd",
+          "excerpt_utf8_sha256": "d7dd00aa1d6b5c9afef43651c5a9fed704e819b733625caeee121250ba7864dd"
+        },
+        {
+          "field": "performanceBenchmark",
+          "locator": "UTF8 physical LF25374",
+          "decoded_value_excerpt": "恒生互联网科技业指数收益率×95%+银行活期存款利率（税后）×5%",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "4658660509e03cbdabd9cf50df2862f29e4edb456145268ee86828eabae971b4",
+          "excerpt_utf8_sha256": "4658660509e03cbdabd9cf50df2862f29e4edb456145268ee86828eabae971b4"
+        },
+        {
+          "field": "investmentTarget",
+          "locator": "UTF8 physical LF25376",
+          "decoded_value_excerpt": "本基金通过主要投资于目标ETF，紧密跟踪业绩比较基准，追求跟踪偏离度和跟踪误差的最小化。 ",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "4cde99fd3c605513beaf53dc769a2c81d82bf435b5cf148e618ef49533ef074e",
+          "excerpt_utf8_sha256": "4cde99fd3c605513beaf53dc769a2c81d82bf435b5cf148e618ef49533ef074e"
+        },
+        {
+          "field": "investmentScope",
+          "locator": "UTF8 physical LF25377",
+          "decoded_value_excerpt": "本基金的标的指数为恒生互联网科技业指数。 ",
+          "excerpt_is_complete_field": false,
+          "decoded_complete_field_utf8_sha256": "78e46debd17f4acdc111634d61365e110c3431fac38edb2ee74b9967804bbbaf",
+          "excerpt_utf8_sha256": "6472af8e8550aa9080f2839ce2a6860a81117d66596daea091bf2926974ac9e1"
+        },
+        {
+          "field": "investmentStrategy",
+          "locator": "UTF8 physical LF25378",
+          "decoded_value_excerpt": "本基金为目标ETF的联接基金，以目标ETF作为其主要投资标的，方便投资人通过本基金投资目标ETF。本基金并不参与目标ETF的管理。 1、大类资产配置策略；2、目标ETF投资策略；3、股票投资策略：（1）股票投资组合的构建；（2）股票投资组合的调整；4、存托凭证投资策略；5、指数基金及ETF投资策略；6、债券投资策略；7、资产支持证券投资策略；8、可转换债券与可交换债券投资策略；9、衍生品投资策略：（1）避险；（2）有效管理；10、参与融资与转融通证券出借业务策略；11、其他。 ",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "c4da5d59387c65e4d405470c818446eeb0ebf64f2cc74be5db77929994445516",
+          "excerpt_utf8_sha256": "c4da5d59387c65e4d405470c818446eeb0ebf64f2cc74be5db77929994445516"
+        }
+      ],
+      "availability_assessed": false,
+      "required_share_vector_added_or_changed": false
+    },
+    {
+      "id": "wj-159202-official-object",
+      "snapshot_main_code": "159202",
+      "snapshot_locator": "Sheet1!B12169:D12169",
+      "prior_relation_state": "REMAINING_LEGAL_RELATION_AMBIGUITY",
+      "prior_explicit_wrong_index_member": false,
+      "new_relation_state_author_candidate": "EXPLICIT_IRRELEVANT_OTHER_INDEX",
+      "claim": "管理人逐码investmentScope明确标的指数为恒生互联网科技业指数，investmentTarget及performanceBenchmark共同表明跟踪该不同指数；并非根据简称猜测基准。",
+      "evidence_form": "REUSED_MANAGER_OFFICIAL_RAW_JAVASCRIPT_DATA_NOT_EXECUTED",
+      "url": "https://www.wjasset.com/common/index.html.js",
+      "captured_at_utc": "2026-10-13T17:43:12.476409+00:00",
+      "raw": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856.body",
+        "sha256": "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856",
+        "bytes": 2026396
+      },
+      "identity": "万家恒生互联网科技业交易型开放式指数证券投资基金（QDII）",
+      "manager": "万家基金管理有限公司",
+      "object_locator": "JSON object fundcode=159202; UTF8 physical LF22904",
+      "fields": [
+        {
+          "field": "fundcode",
+          "locator": "UTF8 physical LF22905",
+          "decoded_value_excerpt": "159202",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "3fb3c960f15121e62a7f682fa53bd9a2fe46dd2470a2f9b9c0c09e8ca41dbe95",
+          "excerpt_utf8_sha256": "3fb3c960f15121e62a7f682fa53bd9a2fe46dd2470a2f9b9c0c09e8ca41dbe95"
+        },
+        {
+          "field": "fundFullName",
+          "locator": "UTF8 physical LF22909",
+          "decoded_value_excerpt": "万家恒生互联网科技业交易型开放式指数证券投资基金（QDII）",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "26f8b3f4bb302168ee8bd9af3569054da7afe28c50f9bc8d79e8013416a28a6b",
+          "excerpt_utf8_sha256": "26f8b3f4bb302168ee8bd9af3569054da7afe28c50f9bc8d79e8013416a28a6b"
+        },
+        {
+          "field": "managerName",
+          "locator": "UTF8 physical LF22911",
+          "decoded_value_excerpt": "万家基金管理有限公司",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "d7dd00aa1d6b5c9afef43651c5a9fed704e819b733625caeee121250ba7864dd",
+          "excerpt_utf8_sha256": "d7dd00aa1d6b5c9afef43651c5a9fed704e819b733625caeee121250ba7864dd"
+        },
+        {
+          "field": "performanceBenchmark",
+          "locator": "UTF8 physical LF22914",
+          "decoded_value_excerpt": "恒生互联网科技业指数收益率（经估值汇率调整）",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "1509fbbf4fe2b57a4b25baca6288521fa742ae1f83395b1bf264aacfcff700c4",
+          "excerpt_utf8_sha256": "1509fbbf4fe2b57a4b25baca6288521fa742ae1f83395b1bf264aacfcff700c4"
+        },
+        {
+          "field": "investmentTarget",
+          "locator": "UTF8 physical LF22916",
+          "decoded_value_excerpt": "紧密跟踪标的指数，追求跟踪偏离度和跟踪误差的最小化。 ",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "f6beefa3bc93f284cc5379949579c221ac1b45becc4569ac6a73eca8dad7d1c2",
+          "excerpt_utf8_sha256": "f6beefa3bc93f284cc5379949579c221ac1b45becc4569ac6a73eca8dad7d1c2"
+        },
+        {
+          "field": "investmentScope",
+          "locator": "UTF8 physical LF22917",
+          "decoded_value_excerpt": "本基金标的指数为恒生互联网科技业指数。 本基金主要投资于标的指数成份股及备选成份股（含存托凭证）。此外，本基金还可投资于以下金融产品或工具： 境外市场投资工具包括已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股、优先股、全球存托凭证和美国存托凭证、房地产信托凭证；在已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券监管机构登记注册的公募基金（含交易型开放式指数基金（ETF））；政府债券、公司债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的国际金融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银行票据、商业票据、回购协议、短期政府债券等货币市场工具；与固定收益、股权、信用、商品指数、基金等标的物挂钩的结构性投资产品；远期合约、互换及经中国证监会认可的境外交易所上市交易的权证、期权、期货等金融衍生产品；以及法律法规或中国证监会允许基金投资的其他金融工具。 本基金投资香港市场可通过合格境内机构投资者（QDII）境外投资额度或港股通机制进行投资。 境内市场投资工具包括内地依法发行上市的股票（包括主板、创业板以及其他中国证监会允许上市的股票、存托凭证）、债券（包括国债、央行票据、地方政府债、金融债、企业债、公司债、证券公司短期公司债、政府支持机构债、次级债、中期票据、短期融资券、超短期融资券、可转换债券（含可分离交易可转债）、可交换债券等）、资产支持证券、债券回购、银行存款、同业存单、货币市场工具、股指期货、国债期货、股票期权以及法律法规或中国证监会允许基金投资的其他金融工具（但须符合中国证监会相关规定）。 本基金可根据法律法规的规定参与融资和转融通证券出借业务。 如法律法规或监管机构以后允许基金投资其他品种，基金管理人在履行适当程序后，可以将其纳入投资范围。 基金的投资组合比例为：本基金投资于股票的比例不低于基金资产的80%；投资于标的指数成份股和备选成份股、跟踪同一标的指数的基金、期货期权等相关衍生工具的合约市值的比例合计不得低于基金资产净值的90%，且不低于非现金基金资产的80%，因法律法规的规定而受限制的情形除外。",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "859ffdaf07a675b8af31e4340ecf92291e3ca736e0202c6d60d52ee403edc5bc",
+          "excerpt_utf8_sha256": "859ffdaf07a675b8af31e4340ecf92291e3ca736e0202c6d60d52ee403edc5bc"
+        },
+        {
+          "field": "investmentStrategy",
+          "locator": "UTF8 physical LF22918",
+          "decoded_value_excerpt": "1、股票投资策略；2、存托凭证投资策略；3、指数基金及ETF投资策略；4、债券投资策略；5、资产支持证券投资策略；6、可转换债券与可交换债券投资策略；7、证券公司短期公司债券投资策略；8、金融衍生品投资策略；9、参与融资与转融通证券出借业务策略；10、其他。 ",
+          "excerpt_is_complete_field": true,
+          "decoded_complete_field_utf8_sha256": "b45c6d9c39c089620a6ada2950462a330e0d4baca89e878be3cfcee614fbe8ef",
+          "excerpt_utf8_sha256": "b45c6d9c39c089620a6ada2950462a330e0d4baca89e878be3cfcee614fbe8ef"
+        }
+      ],
+      "availability_assessed": false,
+      "required_share_vector_added_or_changed": false
+    },
+    {
+      "id": "ef-007896-official-objective",
+      "snapshot_main_code": "007896",
+      "snapshot_locator": "Sheet1!B3577:D3577",
+      "prior_relation_state": "REMAINING_LEGAL_RELATION_AMBIGUITY",
+      "prior_explicit_wrong_index_member": false,
+      "new_relation_state_author_candidate": "EXPLICIT_IRRELEVANT_ACTIVE_MULTI_ASSET",
+      "claim": "管理人明确为基金中基金，以多资产配置及基金研究优选实现长期稳健增值，不是以跟踪S&P500或NASDAQ100为主要投资目标；S&P500只是混合比较基准30%部分。本次排除依据正面的主要投资目标/产品定位，既不凭持仓推联接，也不创设纯100%比较基准门槛。",
+      "evidence_form": "REUSED_MANAGER_OFFICIAL_RAW_HTML_STATIC_FIELDS",
+      "url": "https://www.efunds.com.cn/Mobile/fund/007896.shtml",
+      "captured_at_utc": "2026-10-14T12:00:43.580406+00:00",
+      "raw": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-mapping-wave6-20261014\\4105202d437b4f60de6a04a84452e3cf1631edfcfa9fba2c7a16f08bdca38c49.body",
+        "sha256": "4105202d437b4f60de6a04a84452e3cf1631edfcfa9fba2c7a16f08bdca38c49",
+        "bytes": 329864
+      },
+      "identity": "易方达优选多资产三个月持有期混合型基金中基金（FOF）",
+      "manager": "易方达基金管理有限公司",
+      "identity_binding": "Reuse reviewed hidden-mixed-benchmark-evidence.json exact007896 product identity; static full-name fields independently re-read.",
+      "fields": [
+        {
+          "field": "基金名称:",
+          "locator": "UTF8 physical LF1184-LF1187",
+          "decoded_value_excerpt": "易方达优选多资产三个月持有期混合型基金中基金（FOF）",
+          "excerpt_is_complete_field": true,
+          "excerpt_utf8_sha256": "720835074400b61007696affd6e391ac1eeb1b866fbf7b90feaedf740fbf6d16"
+        },
+        {
+          "field": "基金类型:",
+          "locator": "UTF8 physical LF1206-LF1209",
+          "decoded_value_excerpt": "基金中基金",
+          "excerpt_is_complete_field": true,
+          "excerpt_utf8_sha256": "171c1273d47ac90d5d08682c2d213e92ff8c37294c63b9c03e9c62cd69fdb30b"
+        },
+        {
+          "field": "投资目标:",
+          "locator": "UTF8 physical LF1263-LF1266",
+          "decoded_value_excerpt": "在多类资产中进行资产配置，通过系统、深入的基金研究优选具有长期投资价值的投资标的，力争实现基金资产的长期稳健增值。",
+          "excerpt_is_complete_field": true,
+          "excerpt_utf8_sha256": "89fa56a111f6f2478f3440f6894d7c289d123bce3ddd967883b7154114cfd4ce"
+        },
+        {
+          "field": "业绩比较基准:",
+          "locator": "UTF8 physical LF1269-LF1272",
+          "decoded_value_excerpt": "中证800指数收益率×35%+标普500指数（S&P 500 Index）收益率×30%+中债-总全价（总值）指数收益率×25%+上海黄金交易所Au99.99现货实盘合约价格收益率×10%",
+          "excerpt_is_complete_field": true,
+          "excerpt_utf8_sha256": "72c023d5350c8c3b84b9ff78f1ca4f8410baadc387addfffd019908810634a7a"
+        }
+      ],
+      "availability_assessed": false,
+      "required_share_vector_added_or_changed": false
+    }
+  ],
+  "count_scope": "307 inherited discovery rows only; these totals are not the complete accepted target universe",
+  "prior_counts": {
+    "REMAINING_LEGAL_RELATION_AMBIGUITY": 268,
+    "KNOWN_TARGET_RELATION_AUTHOR_CANDIDATE": 38,
+    "EXPLICIT_IRRELEVANT_WRONG_INDEX": 1
+  },
+  "audit_counts": {
+    "UNFILTERED_DISCOVERY_CANDIDATE": 264,
+    "KNOWN_TARGET_RELATION_AUTHOR_CANDIDATE": 38,
+    "EXPLICIT_IRRELEVANT_ACTIVE_MULTI_ASSET": 2,
+    "EXPLICIT_IRRELEVANT_WRONG_INDEX": 1,
+    "EXPLICIT_IRRELEVANT_OTHER_INDEX": 2
+  },
+  "aggregate": {
+    "known_target_relation_author_candidates": 38,
+    "exclusions_author_candidates": 5,
+    "inherited_exclusions": 1,
+    "new_exclusions": 4,
+    "unfiltered_discovery_candidates": 264,
+    "unfiltered_explicit_target_name": 1,
+    "unfiltered_other_discovery_leads": 263,
+    "outside_discovery_queue_snapshot_main_codes": 13863
+  },
+  "new_exclusions_disjoint_from_original_wrong_index": true,
+  "original_wrong_index_main_code": "096001",
+  "triage_counts_NOT_LEGAL_EXCLUSIONS": {
+    "EQUITY_OR_MIXED_NAME_LEAD_ONLY": 97,
+    "BOND_NAME_LEAD_ONLY": 22,
+    "OTHER_INDEX_OR_ETF_NAME_LEAD_ONLY": 123,
+    "OTHER_OFFSHORE_OR_COMMODITY_NAME_LEAD_ONLY": 21,
+    "EXPLICIT_TARGET_NAME_LEGAL_DOCUMENT_UNREADABLE": 1
+  },
+  "triage_rule_order": [
+    "019736 -> explicit target-name document-readability gap",
+    "snapshot_name matches 指数|ETF|ＥＴＦ -> other-index/ETF name lead only",
+    "snapshot_name contains 债 -> bond name lead only",
+    "snapshot_name matches 混合|股票 -> equity/mixed name lead only",
+    "otherwise -> other offshore/commodity name lead only"
+  ],
+  "remaining_minimum_evidence": {
+    "known_material_target_relation_gap": {
+      "code": "019736",
+      "needed": "One readable exact official manager/legal document proving the primary target index and exact identity. The reviewed search leads alone did not close this.",
+      "network_action_this_audit": "NONE; no closed-host retry"
+    },
+    "scope_completeness_gap": {
+      "not_a_264_document_requirement": true,
+      "needed_content": "An applicable official/legal closed-set classification or relationship set connecting the fixed snapshot identities to index-tracking/qualifying-feeder status and exact target index/ETF. Equivalently, adequate official complete target/feeder lists with an auditable coverage argument for this fixed snapshot.",
+      "essential_fields": [
+        "snapshot main-code or exact legal-identity join",
+        "primary tracking/feeder qualification",
+        "exact index/target-ETF relationship",
+        "document/version/coverage meaning"
+      ],
+      "why_307_not_complete": "307 is a heuristic discovery queue, not a declared exhaustive official category. Neither exclusions within it nor failure to find further names proves that the remaining13863 snapshot codes cannot contain a differently named qualifying product.",
+      "future_products_out_of_scope": true,
+      "minimum_file_count_claimed": false
+    },
+    "independent_share_and_current_gaps": "Unchanged: required exact share-vector completeness, current availability/eligibility and recurring-use admission retain their reviewed blockers. A target-relation exclusion audit does not close them."
+  },
+  "bounded_additional_primary_web_context": [
+    {
+      "role": "CONTEXT_ONLY_NOT_PRODUCT_EVIDENCE_OR_SOURCE_ADMISSION",
+      "authority": "中国证券监督管理委员会",
+      "title": "公开募集证券投资基金运作指引第3号——指数基金指引",
+      "url": "https://www.csrc.gov.cn/csrc/c101877/c1415875/1415875/files/%E9%99%84%E4%BB%B61%EF%BC%9A%E3%80%8A%E5%85%AC%E5%BC%80%E5%8B%9F%E9%9B%86%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E8%BF%90%E4%BD%9C%E6%8C%87%E5%BC%95%E7%AC%AC3%E5%8F%B7%E2%80%94%E2%80%94%E6%8C%87%E6%95%B0%E5%9F%BA%E9%87%91%E6%8C%87%E5%BC%95%E3%80%8B.pdf",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "locator": "PDF P0 Article2; web extracted L7-L8",
+      "exact_short_excerpt": "以跟踪标的指数或者基准业绩表现为主要投资目标",
+      "original_response_sha256": "UNKNOWN",
+      "upstream_fetch_timestamp_utc": "UNKNOWN",
+      "result": "Definition supports examining primary objective. The four-page rule does not supply a complete product registry or short-name-to-target completeness guarantee."
+    },
+    {
+      "role": "DISCOVERY_LIMIT_ONLY_NOT_QUALIFYING_MANAGER_OR_LEGAL_PRODUCT_PROOF",
+      "url": "https://beta.indexes.nasdaq.com/Home/IndexLinkedProducts",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "locator": "HTML L88-L100; list declared as ETPs",
+      "result": "An index-provider ETP directory was readable, but no applicable complete dated mainland fund/share/feeder set was established; not used to admit products or claim completeness.",
+      "original_response_sha256": "UNKNOWN",
+      "upstream_fetch_timestamp_utc": "UNKNOWN"
+    }
+  ],
+  "network_boundary": "Only bounded official web search/open context checks; no new direct manager capture, no auth/paid actions, no closed DNS/TLS/WAF host retry, no264/307 legal-document scan.",
+  "inputs": [
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-universe-audit-20261015\\docs\\work-units\\SOURCE02-closure-matrix-20261015.csv",
+      "sha256": "dd87b27a6ef1511354bd952dd6f9c63f592cd6e0625be65d3bffb60cebea79e0",
+      "bytes": 121220,
+      "git_blob_at_base": "0ef6968f126de2785a67c5db897ebbf6f13d0507"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-universe-audit-20261015\\docs\\work-units\\SOURCE02-closure-evidence-20261015.json",
+      "sha256": "7e48ba9e04e32a2499ef782f91d82527663517ae6221f6213e26a4beb1197d94",
+      "bytes": 155534,
+      "git_blob_at_base": "aae8c55db19016602ee37d712d8d9a7dedfea8e4"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-universe-audit-20261015\\docs\\BUSINESS_BASELINE.md",
+      "sha256": "460a7d61ed9df917582331652c51d6ed9ad3a8597c10972e808ccc65a81e769d",
+      "bytes": 15804,
+      "git_blob_at_base": "07e80eeb555953be944704dfc7760a90539044da"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-universe-audit-20261015\\docs\\changes\\BCR-001-direct-sales-fund-universe.md",
+      "sha256": "965bdd3fe1ea919f036b1021fb2fc3bd1c0440c122398072ecf632aec91b373e",
+      "bytes": 2440,
+      "git_blob_at_base": "0cc36d89467821bee24487f62f678600c1ff0864"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-universe-audit-20261015\\docs\\changes\\BCR-002-official-snapshot-availability-evidence.md",
+      "sha256": "59afe6068eceb48957e8a45de6a73f163707e4c532fb32796c7fcbf72cb3fb2a",
+      "bytes": 4623,
+      "git_blob_at_base": "5c623f9ca6d3431469a824647618af1e70edf93e"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\static-current-discovery-requests.json",
+      "sha256": "7bb83c5012e08f35c4858c8896227e8da150ef8630c9ff5b92afe5fd4c0681bb",
+      "bytes": 2136
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-mapping-wave6-20261014\\hidden-mixed-benchmark-evidence.json",
+      "sha256": "f2e95420330eb2c879919cc67a43ef8c91fb4cee58fb249001ee109d796a866d",
+      "bytes": 1839
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-mapping-wave6-20261014\\primary-transport-wave6.json",
+      "sha256": "f313d27a21259239cdad0ee2308ae60ef617f8cea234c18aa21c8520e2196e47",
+      "bytes": 3698
+    }
+  ],
+  "output_matrix": {
+    "path": "docs/work-units/SOURCE02-universe-audit-20261015.csv",
+    "sha256": "511fa3ade29e0ef7a2ecad9626598f591962fbcf802bd965b86828f33f27c0e9",
+    "rows": 307
+  },
+  "verification": {
+    "method": "Fresh offline raw SHA256 checks; exact XLSX cells/names/locators; per-object structured data parsing without JS execution; literal field/fragment hashes; disjoint4-vs096001; counts and all inherited share/manager/relation projections preserved; Git diff scope separately checked before commit.",
+    "author_offline_checks": "PASS",
+    "not_independent_review_or_source_pass": true,
+    "full_backend_run": false,
+    "reason": "Docs-only evidence projection; backend/runtime unchanged."
+  },
+  "reproduction": {
+    "builder": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\build_source02_universe_audit_20261015.py",
+      "sha256": "a8930c0e701b41a10cff97fae59cc41e4f06927b4defae24ee779026f7b6bc17",
+      "bytes": 27814
+    },
+    "command": "python \"D:\\Asset Manage\\continuation-evidence\\build_source02_universe_audit_20261015.py\"",
+    "note": "Rebuild updates authored_at_utc only; all source hashes, extracted facts and counts are deterministic. It writes only the three new audit docs and two external mirrored evidence files."
+  }
+}
