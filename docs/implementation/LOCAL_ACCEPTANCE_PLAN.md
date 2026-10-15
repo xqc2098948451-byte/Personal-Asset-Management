@@ -1,5 +1,7 @@
 # Compatibility、Source Checkpoints & Local Acceptance
 
+IPCR-008 / Plan V9：[新分层运输计划](changes/IPCR-008-source05-layered-transport-source-budget.md)要求真实Windows的来源预算持久/ACL/父链/links/multiprocess/restart/clock/crash及path-alias/DB独立性验证，所有A–L必须有输出且不得skip；synthetic只本地行为，不是来源语义。旧Wave8停止/旧失败保留；新transport须targeted→fresh独立安全review零实质→fresh COMPLETE backend→integration才ADMITTED，BodyStore/十业务项/SOURCE05/017另审。scheduler/cleanup保持DISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED，serverNOT_AUTHORIZED。
+
 V8 current-authority alignment：[IPCR-007](changes/IPCR-007-source05-exact-issueracct-role-risk.md) / Architecture V11 / ACR-010 / UDR-009；SOURCE05新增精确字段残余风险路径，非正式角色证明。纯validator正例仅证明字段角色门禁；生产同一v1 schema须单独受审接受，BodyStore/transport/SOURCE另审；global K02及未知/敏感值fail closed，issuerAcct排除业务。Product/Frontend V3与SOURCE02、旧source合同继承；TIME_ONLY_UNZONED保留，未补日期/时区。下文旧记录按历史保留。
 
 Plan: `IMPLEMENTATION_PLAN_V2`
