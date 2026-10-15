@@ -1,4 +1,6 @@
-Status: IMPLEMENTATION_PLAN_V9_FROZEN
+Status: SOURCE_CONTINUATION_PARTIAL_INTEGRATED / NEW_TRANSPORT_STOPPED_NOT_ADMITTED
+
+2026-10-15 current consolidated continuation — [A–L return](work-units/SOURCE-CONTINUATION-RETURN-20261015.md)。Product/FrontendV3、ArchitectureV12、PlanV9 FROZEN/PUBLISHED，57冻结正文；治理已独立security PASS0后先发布集成。SOURCE02准确性受审：relations13/13、manager40/40，82分类22当前正面/0absence/26temp/18ineligible/16unresolved；307发现行38known/5排除候选/264未法律筛定，完整target/shares和recurring仍缺，NOT_PASS。SOURCE05业务10required/cycles0/TIME_ONLY_UNZONED保持，NOT_PASS；新transport隔离候选54e0525定向360PASS、strict native48PASS1FAIL(真实symlink Win1314)，F1 completion uncertainty仍P1未解决、TxR探针6801环境阻断；最终独立计数审计将跨flush整点/时段过期归入同一pre-wire时间授权根第3失败，新实现STOPPED/NOT_ADMITTED且未集成，禁止第四修复，BodyStoreNOT_ADMITTED。旧Wave8同F5三败永久STOP；新completion根2败/pre-wire时间授权根3败STOP，环境和fixture单列。main backend ccccfc77不变，1946仅先前同树结果、本轮无fresh full。014/016/017/020未实施，031..038 formalFigmaHOLD，scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED，serverNOT_AUTHORIZED。最后main/remote/clean/frozen及本文review以外部final seal固定。下列段落保留各自历史时点，不覆盖当前结果。
 
 2026-10-15 governance publication — IPCR-008: IMPLEMENTATION_PLAN_V9 frozen/published，exact Work `c366e83a0c1a691c958f094762ce1570df190a52` fresh独立security review PASS/0 material，receipt SHA256 `06e603cb298508753c4479c78785fbc525871ec5a6e22c9db42e1844e3715d11`。Architecture V12 / Plan V9新root分层运输已治理对齐，固定registry source/host预算、quote3600秒/host5秒双债务、strict v1独立响应和BodyStore独立准入；旧Wave8永久STOP。下一步才新branch test-first实现/native验证→fresh独立code security review→fresh完整backend→integration；transport/BodyStore仍NOT_ADMITTED，SOURCE02/05 NOT_PASS、014/016/017/020未实施。Product/Frontend V3，冻结57（7+34+16）发布后逐blob核验；031..038formalFigmaHOLD，scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED，serverNOT_AUTHORIZED。
 
@@ -23,8 +25,8 @@ Product boundaries: FROZEN
 Requirements traceability: FROZEN
 
 BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligned the frozen product rule; at that publication stage, ACR/IPCR alignment remained pending.
-Architecture baseline: ARCHITECTURE_BASELINE_V11 / FROZEN / PUBLISHED
-Implementation plan: IMPLEMENTATION_PLAN_V8 / FROZEN / PUBLISHED
+Architecture baseline: ARCHITECTURE_BASELINE_V12 / FROZEN / PUBLISHED
+Implementation plan: IMPLEMENTATION_PLAN_V9 / FROZEN / PUBLISHED
 
 Latest SOURCE closure wave6 (2026-10-14): [完整A–J返回包](work-units/SOURCE-CLOSURE-WAVE6-RETURN-20261014.md)。SOURCE02 exact2967f67/mapping4c11053及SOURCE05 role5a48f36/business81a55cc/银行辅助b2ff740已fresh独立PASS/0 material并普通集成至a81a32c；审查仅限本轮partial证据准确性，非SOURCE PASS。SOURCE02仍82评估行22正面/0absence/22temp/18ineligible/20unresolved+5missing，嘉实5当前暂停原件/国泰历史个人直销认购/摩根美钞历史开放新增；固定snapshot307候选/40名称主码/35覆盖及13反向candidate edges（2明确code/8名称待连接/3缺绑定），target/完整shares仍UNKNOWN，recurringNOT_ADMITTED，未替换manifest/history。SOURCE05 bounded13公开static GET，无新quote/detail/未知rawcapture；issuerAcct正式角色未找到，K02仍block，A/B精确提案待决，strict schema/BodyStore/生产transport未准入，12业务required/0qualifiedcycle/TIME_ONLY_UNZONED保持，SOURCE05NOT_PASS。53frozen及全部runtime树不变，无新full backend，1740仅历史unchanged-tree证据。014/016/017/020未实施；031..038 formalFigma HOLD；scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED。最终main/clean/实时remote/frozen及返回独立review见发布后seal；下面先前批次记录保留各自历史scope。
 
