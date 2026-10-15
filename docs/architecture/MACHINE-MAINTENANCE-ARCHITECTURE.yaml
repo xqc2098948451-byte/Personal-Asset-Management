@@ -2251,9 +2251,11 @@
       "failure_behavior": "Planned atomic complete publication only; failed/partial refresh retains last accepted complete snapshot/version. No currently implemented accepted universe exists.",
       "evidence": [
         {
-          "path": "docs/DEVELOPMENT_STATUS.md",
+          "path": "docs/work-units/SOURCE02-postfreeze-20261015.md",
           "line": 1,
-          "match": "Status: POSTFREEZE_SOURCE_EVIDENCE"
+          "match": "# SOURCE-02 post-freeze",
+          "revision": "d6a31d4a48b361e633db50468322e0d957af1370",
+          "git_blob": "590d2f9acf56c27ea459cb5bcaf63a157c6b609d"
         },
         {
           "path": "docs/architecture/03-database-design.md",
@@ -2346,12 +2348,14 @@
       "cadence_config_current": null,
       "cadence_config_future": "Planned SourceRefreshPolicy bond_refresh: initial defaults in source_infrastructure; independent of fund_refresh; not active.",
       "failure_behavior": "Unknown schema/sensitive/context/time/unit/institution/side fails closed before business publication; no inferred row date/zone/FRESH. Retain valid previous normalized snapshot when future implementation exists; current accepted quotes=0.",
-      "stopped_roots": "All prior STOP/FAIL roots permanently retained and not repaired/reused during freeze; no new transport root in this wave.",
+      "stopped_roots": "All four historical STOP roots remain immutable, never repair/retry/rename/merge. The current user authorizes a genuinely new Linux unified source root after ACR014/IPCR011 review/publication/integration; not yet implemented/admitted.",
       "evidence": [
         {
-          "path": "docs/DEVELOPMENT_STATUS.md",
-          "line": 1,
-          "match": "Status: POSTFREEZE_SOURCE_EVIDENCE"
+          "path": "docs/work-units/SOURCE05-postfreeze-business-accepted-20261015.md",
+          "line": 3,
+          "match": "9 REQUIRED_BLOCKING",
+          "revision": "d6a31d4a48b361e633db50468322e0d957af1370",
+          "git_blob": "076b7273b0568f2663f9faf44bf86dbddb5826c7"
         },
         {
           "path": "backend/pam/market/source05_security.py",
@@ -5160,7 +5164,7 @@
     "SOURCE04 has no current adapter or independently earned PASS evidence; record NOT_IMPLEMENTED/NOT_VALIDATED rather than inventing a standalone current admission result.",
     "Existing frozen architecture docs retain historical stage statements (e.g. no migrations yet). Actual integrated source and newest DEVELOPMENT_STATUS take precedence for topology, historical statements remain historical.",
     "All new future source-independent snapshot interfaces/config jobs are governance contracts only and must not be listed as currently implemented APIs/tables.",
-    "This candidate targets Product V4 / Architecture V14 / Plan V11 / Frontend V3. Final exact Work/blob/review/publication are external/manifest-bound; candidate status never self-promotes."
+    "This candidate targets ProductV4 / ArchitectureV15 / PlanV12 / FrontendV3. Exact Work/blob/review/publication are external/manifest-bound; candidate status never self-promotes. Current source evidence citations bind immutable revision/blob, not mutable publication status line numbers."
   ],
   "source_validation_checkpoints": {
     "SOURCE-00": {
