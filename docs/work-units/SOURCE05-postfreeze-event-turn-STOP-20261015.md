@@ -31,7 +31,7 @@ These are local development results, **not admission/security PASS**:
 - Ledger subset: **25 passed**.
 - Ledger + wire subset: **54 passed**.
 - Ledger + wire + turn subset: **64 passed**, zero failures/errors/skips in that run. Counts are cumulative subsets; do not sum them.
-- Native first green attempt: **3 passed, 3 failed**, zero collection errors/skips, pytest exit 1. The filename `tdd-native-green.log` records an intended green attempt whose actual result is FAIL; it was preserved without replacement.
+- Native first green attempt: **3 passed, 3 failed**, zero collection errors/skips. The shell displayed the log after pytest, so the tool's wrapper exit 0 is not the pytest process exit; the latter was not separately captured. The filename `tdd-native-green.log` records an intended green attempt whose actual result is FAIL; it was preserved without replacement.
 - Of the three native failed test cases, two expose F02. The remaining ACL positive fixture inherited a real `OW` (OWNER RIGHTS) ACE from pytest's temporary directory; the implementation rejected it. This conservative rejection is a fixture/availability distinction, not evidence of granting another principal access. No positive fixture rewrite or rerun occurred after STOP.
 - Initial unreviewed system-Python attempt lacked Django before collection; rerun used the existing reviewed CPython 3.13.16 environment. This environment setup failure is separate from the production root defects.
 - Real multiprocess/crash/failure-injection/security matrices: **incomplete**.

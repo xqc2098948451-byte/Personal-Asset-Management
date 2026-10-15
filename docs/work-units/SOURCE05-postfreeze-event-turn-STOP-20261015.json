@@ -21,7 +21,7 @@
     "cumulative_ledger": {"passed": 25, "failed": 0, "errors": 0, "skipped": 0},
     "cumulative_ledger_wire": {"passed": 54, "failed": 0, "errors": 0, "skipped": 0},
     "cumulative_ledger_wire_turn": {"passed": 64, "failed": 0, "errors": 0, "skipped": 0},
-    "native": {"passed": 3, "failed": 3, "errors": 0, "skipped": 0, "exit": 1},
+    "native": {"passed": 3, "failed": 3, "errors": 0, "skipped": 0, "pytest_exit": "NOT_SEPARATELY_CAPTURED", "shell_wrapper_exit": 0},
     "native_failed_case_classification": {"production_F02": 2, "positive_acl_fixture_OW_rejected": 1},
     "counts_are_cumulative_not_additive": true,
     "full_backend": "NOT_RUN_AFTER_STOP",
