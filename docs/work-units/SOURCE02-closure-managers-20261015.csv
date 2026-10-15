@@ -18,7 +18,7 @@ snapshot_main_code,snapshot_name,manager,manager_status,new_manager_fact,evidenc
 161125,易方达标普500指数（QDII-LOF）,易方达基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/16,UNKNOWN,True
 161130,易方达纳斯达克100ETF联接（QDII-LOF）,易方达基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/17,UNKNOWN,True
 270042,广发纳指100ETF联接（QDII）,广发基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/18,UNKNOWN,True
-513100,国泰纳斯达克100（QDII-ETF）,国泰基金管理有限公司,ESTABLISHED_BY_NEW_OFFICIAL_PER_PRODUCT_IDENTITY,True,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/19,,True
+513100,国泰纳斯达克100（QDII-ETF）,国泰基金管理有限公司,ESTABLISHED_BY_NEW_OFFICIAL_PER_PRODUCT_IDENTITY,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/19,,True
 513110,纳指100,华泰柏瑞基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/20,UNKNOWN,True
 513300,华夏纳斯达克100ETF（QDII）,华夏基金管理有限公司,ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/21,UNKNOWN,True
 513500,博时标普500ETF,博时基金管理有限公司,ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/22,UNKNOWN,True
@@ -35,7 +35,7 @@ snapshot_main_code,snapshot_name,manager,manager_status,new_manager_fact,evidenc
 019547,招商纳斯达克100ETF发起式联接（QDII）,招商基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/33,UNKNOWN,True
 159501,嘉实纳斯达克100ETF（QDII）,嘉实基金管理有限公司,EXACT_OFFICIAL_PCF_AUTHOR_CANDIDATE,True,SOURCE02-closure-evidence-20261015.json#/new_manager_fact,NONE_FOR_MANAGER_IDENTITY_ONLY,True
 159513,大成纳斯达克100ETF（QDII）,大成基金管理有限公司,ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/35,UNKNOWN,True
-159659,招商纳斯达克100ETF（QDII）,招商基金管理有限公司,ESTABLISHED_BY_NEW_OFFICIAL_PER_PRODUCT_IDENTITY,True,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/36,,True
+159659,招商纳斯达克100ETF（QDII）,招商基金管理有限公司,ESTABLISHED_BY_NEW_OFFICIAL_PER_PRODUCT_IDENTITY,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/36,,True
 159696,易方达纳斯达克100ETF（QDII）,易方达基金管理有限公司,ESTABLISHED_BY_EXISTING_OFFICIAL_ORIGINAL_OFFLINE,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/37,UNKNOWN,True
 513870,富国纳斯达克100ETF（QDII）,富国基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/38,UNKNOWN,True
 019736,宝盈纳斯达克100指数发起 （QDII）,宝盈基金管理有限公司,INHERITED_REVIEWED_MANAGER_FACT,False,SOURCE02-wave8-exact-evidence-20261014.json#/manager_rows/39,UNKNOWN,True
