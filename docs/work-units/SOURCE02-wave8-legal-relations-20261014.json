@@ -1,0 +1,1011 @@
+{
+  "kind": "SOURCE02_WAVE8_LEGAL_RELATIONS_SUPPLEMENT_AUTHOR_CANDIDATE",
+  "role": "AUTHOR_NOT_INDEPENDENT_REVIEWER",
+  "base_commit": "68715a9383d6befeed34ab0f3a966dafad88067e",
+  "branch": "source02-wave8-exact-20261014",
+  "governance": "MANUAL_GIT_GOVERNANCE",
+  "assessment_cutoff_utc": "2026-10-14T17:42:05.077353+00:00",
+  "source02_status": "NOT_PASS",
+  "fresh_independent_facts_review": "PENDING_ROOT_DISPATCH",
+  "official_snapshot": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+    "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+    "bytes": 1062379,
+    "role": "INHERITED_REVIEWED_OFFICIAL_SNAPSHOT_NOT_RECAPTURED_IN_THIS_SUPPLEMENT",
+    "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+    "locator": "Sheet1!A1:D14172"
+  },
+  "official_snapshot_version_date": "2026-06-30",
+  "scope": "Finite existing CSRC2026-06-30 scope. Only the same two exact legal PDF targets, one attempt each. No further network/search;307 discovery/40 names are not a complete accepted universe.",
+  "counts": {
+    "evaluated_exact_rows": 82,
+    "OFFICIAL_CURRENT_POSITIVE": 22,
+    "NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+    "TEMPORARY_CURRENT_EXCLUSION": 22,
+    "INELIGIBLE": 18,
+    "UNRESOLVED": 20,
+    "independent_missing_vectors": 5,
+    "known_relation_candidates": 13,
+    "proved_relation_edges_before": 10,
+    "proved_relation_edges_after_author_candidate": 11,
+    "unresolved_relation_edges_after_author_candidate": 2,
+    "explicit_name_mapping_main_codes": 40,
+    "manager_resolved_main_codes_before": 39,
+    "manager_resolved_main_codes_after": 39,
+    "manager_still_unresolved_main_codes": [
+      "159501"
+    ],
+    "new_relation_edges": 1,
+    "new_manager_fields": 0,
+    "new_classified_rows": 0,
+    "classification_changes": 0,
+    "complete_target_fund_count": "UNKNOWN",
+    "complete_required_share_count": "UNKNOWN",
+    "S&P500_complete_pool_members": "UNKNOWN",
+    "Nasdaq100_complete_pool_members": "UNKNOWN"
+  },
+  "absence_rule_used": false,
+  "classification_changes": 0,
+  "new_exact_rows": 0,
+  "prior_wave8_inputs_preserved": [
+    {
+      "repository_path": "docs/work-units/SOURCE02-wave8-exact-assessment-20261014.md",
+      "commit_sha": "68715a9383d6befeed34ab0f3a966dafad88067e",
+      "git_blob_sha": "de18e471d9e73f2bd9e8d6f40fefc57dbd460297",
+      "path": "D:\\Asset Manage\\PAM-source02-wave8-exact\\docs\\work-units\\SOURCE02-wave8-exact-assessment-20261014.md",
+      "sha256": "66dd9964b13eac62aec831f71cb0855c11fe653dd665a338fd639548d299e230",
+      "bytes": 8280
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE02-wave8-exact-evidence-20261014.json",
+      "commit_sha": "68715a9383d6befeed34ab0f3a966dafad88067e",
+      "git_blob_sha": "672dc7c071b06a096a5c03ea4a28e94953a7face",
+      "path": "D:\\Asset Manage\\PAM-source02-wave8-exact\\docs\\work-units\\SOURCE02-wave8-exact-evidence-20261014.json",
+      "sha256": "524f4d7d40fec4faf9a0a2f8b8905d89cda205f4dfd896a5fdaaf46c5e54df9b",
+      "bytes": 175357
+    },
+    {
+      "repository_path": "docs/work-units/SOURCE02-wave8-exact-managers-20261014.csv",
+      "commit_sha": "68715a9383d6befeed34ab0f3a966dafad88067e",
+      "git_blob_sha": "23792a3499d576bbdbf57f6f9e4c7af58b097b40",
+      "path": "D:\\Asset Manage\\PAM-source02-wave8-exact\\docs\\work-units\\SOURCE02-wave8-exact-managers-20261014.csv",
+      "sha256": "0407fe636ec787ec7d93dbad56be69ca8f9fc7c087c32abca6a591c308d61dc6",
+      "bytes": 7892
+    }
+  ],
+  "security_execution_chain": [
+    {
+      "version": "v1",
+      "stage": "INDEPENDENT_SECURITY_FAIL_1_P1",
+      "receipt": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-tool-security-review-20261014.json",
+        "sha256": "5c77c4aeb50925e50a02ac9763b40d5759e6ea86a1414c25fbc34d4277ddf64e",
+        "bytes": 11748
+      },
+      "live_network": 0,
+      "preserved": true
+    },
+    {
+      "version": "v2",
+      "stage": "INDEPENDENT_SECURITY_PASS0_AND_ROOT_GATE_THEN_LOCAL_PREFLIGHT_BLOCK",
+      "review": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-tool-v2-security-review-20261014.json",
+        "sha256": "246266c32488b1a56b48472998cce05c9b301ee0138bd891a6442db1633b3ffb",
+        "bytes": 28618
+      },
+      "gate": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v2\\security-review-pass.json",
+        "sha256": "61a478601e2235a62e88cb3ea77733ca7012ac0d28b37b37772991623bad57e0",
+        "bytes": 545
+      },
+      "failure": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v2\\two-api-local-preflight-failure.json",
+        "sha256": "742ec4ddd3d6648d5798cfcc086b2bc3d49fc90656f3e3b45ed90a49b87ff3b6",
+        "bytes": 4653
+      },
+      "api_invocations": 2,
+      "spent_markers": 0,
+      "dns_tcp_http": 0,
+      "old_acl_or_spent_refunded_repaired_copied": false,
+      "preserved": true
+    },
+    {
+      "version": "v3",
+      "stage": "FRESH_INDEPENDENT_SECURITY_PASS0_ROOT_EXACT_GATE_TWO_NETWORK_OPPORTUNITIES_NO_RETRY",
+      "review": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\independent-source02-wave8-legal-tool-v3-security-review-20261014.json",
+        "sha256": "8a7cf0d043489182ec255e67288521a80bbc1982ea0da6c7a6b315ea3d583a9d",
+        "bytes": 31246
+      },
+      "gate": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\security-review-pass.json",
+        "sha256": "f30b3ce57e3c7272ce4be381515ba02074bd3ca5f1ae7fdc9749eba7aa749b83",
+        "bytes": 545
+      },
+      "root_gate_creation": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\root-gate-creation-receipt.json",
+        "sha256": "d1f4689d93998b80931cf470a7791bf930756803d9288b039910c327661859c1",
+        "bytes": 667
+      },
+      "exact_candidate_artifacts": [
+        {
+          "name": "legal_capture.py",
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\legal_capture.py",
+          "bytes": 24557,
+          "sha256": "3f1775090cf3eb6b9a7b2eb55b66252ea8e16ecb135c11fe817cde8bd985ae27"
+        },
+        {
+          "name": "test_legal_capture.py",
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\test_legal_capture.py",
+          "bytes": 27219,
+          "sha256": "de133e76d3d7a05bd66a83015ae2ac72e54e6e6d110b2b0e440705a2e24422f2"
+        },
+        {
+          "name": "scope.json",
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\scope.json",
+          "bytes": 7666,
+          "sha256": "5dc1e7da2e1d83ea461b8630871633a29ed609b68e84f45f0ff759319cb9acf5"
+        },
+        {
+          "name": "private_acl.ps1",
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\private_acl.ps1",
+          "bytes": 7238,
+          "sha256": "3702b96632f590ad57bbf8803c1e4c8ea04a866e09cd8e165d3afa52dcb14d67"
+        },
+        {
+          "name": "bootstrap-private-root.ps1",
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\bootstrap-private-root.ps1",
+          "bytes": 2746,
+          "sha256": "65abab7c5350cec0822b94ed171380912bd628c2bf55a7f2c56a0777f7c1cfbb"
+        },
+        {
+          "name": "author-tooling-seal-v3.json",
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\author-tooling-seal-v3.json",
+          "bytes": 15863,
+          "sha256": "59cad7778d0a5df789562b3af63260607afb7aa3bedd63553a7157f76ea713df"
+        }
+      ],
+      "default_actual_prepare_proof": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\real-default-prepare-proof.json",
+        "sha256": "318fc4791ae7213e64f1d524c81aa53a950b560cdae67ef567a96c2110b79ff8",
+        "bytes": 22331
+      },
+      "execution_receipt": {
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\two-original-opportunity-execution-receipt.json",
+        "sha256": "239a93f15838286691fc682a4aff3d1fafd67da1f6996b67396313fdda533db6",
+        "bytes": 3587
+      },
+      "actual_owner_before": "PASS",
+      "actual_owner_after": "PRIVATE_ACL_OK",
+      "artifacts_and_gate_rehashed_unchanged": true,
+      "opportunity_source": "Original two IDs; v2 had no spent or DNS/TCP/HTTP. No refund/copy of any prior spent; fresh v3 gate only."
+    }
+  ],
+  "network": {
+    "actual_capture_api_invocations": 2,
+    "dns_opportunities": 2,
+    "tcp_attempts": 2,
+    "http_requests_and_responses_observed": 2,
+    "http_status_counts": {
+      "403": 1,
+      "200": 1
+    },
+    "retries": 0,
+    "redirect_followups": 0,
+    "target_url_host_encoding_changes": 0,
+    "complete_original_count": 1,
+    "complete_original_bytes": 1345869,
+    "new_search_calls": 0,
+    "maximum_original_bytes_contract": 16777216,
+    "capture_results": [
+      {
+        "status": "HTTP_BLOCK",
+        "complete": false,
+        "complete_sha256": null,
+        "raw_path": null,
+        "bytes": null,
+        "status_code": 403,
+        "peer_verified": true,
+        "dns_addresses": [
+          "120.221.107.180"
+        ],
+        "dns_opportunities": 1,
+        "tcp_attempts": 1,
+        "body_retention": "NO_FULL_BODY",
+        "started_at_utc": "2026-10-14T17:36:08.043902+00:00",
+        "network_attempt_limit": 1,
+        "max_bytes": 16777216,
+        "sealed_id": "source02-016532-legal-target",
+        "url": "https://www.jsfund.cn/plat_files/upload/product_ann/20240829/202408291724923860603/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892024%E5%B9%B4%E4%B8%AD%E6%9C%9F%E6%8A%A5%E5%91%8A.pdf",
+        "host": "www.jsfund.cn",
+        "raw_target_ascii_sha256": "068838b751d146ed4b229dbfd501e03366db855fc5dcb7f083368e981fe28fd1",
+        "ended_at_utc": "2026-10-14T17:36:18.553201+00:00"
+      },
+      {
+        "status": "RETAINED_OFFICIAL_PDF_ASSESSMENT_ONLY",
+        "complete": true,
+        "complete_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+        "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+        "bytes": 1345869,
+        "status_code": 200,
+        "peer_verified": true,
+        "dns_addresses": [
+          "120.221.107.180",
+          "120.221.97.174"
+        ],
+        "dns_opportunities": 1,
+        "tcp_attempts": 1,
+        "body_retention": "COMPLETE_CONTENT_ADDRESSED_EXTERNAL_PRIVATE",
+        "started_at_utc": "2026-10-14T17:36:19.674047+00:00",
+        "network_attempt_limit": 1,
+        "max_bytes": 16777216,
+        "sealed_id": "source02-017028-legal-target",
+        "url": "https://st.gtfund.com/report_root/2025/08/%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892025%E5%B9%B4%E4%B8%AD%E6%9C%9F%E6%8A%A5%E5%91%8A.pdf",
+        "host": "st.gtfund.com",
+        "raw_target_ascii_sha256": "159c4a240a8f73e68ca4444595a91342cb2ee72e0f9d7373224b7b19cd2f1e6c",
+        "captured_at_utc": "2026-10-14T17:36:32.091450+00:00",
+        "mime": "application/pdf",
+        "encoding": "identity",
+        "ended_at_utc": "2026-10-14T17:36:34.960929+00:00"
+      }
+    ],
+    "closed_spent_and_dns_markers_preserved": true,
+    "unknown_failed_body_no_complete_hash": true
+  },
+  "new_official_original": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+    "sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+    "bytes": 1345869,
+    "url": "https://st.gtfund.com/report_root/2025/08/%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892025%E5%B9%B4%E4%B8%AD%E6%9C%9F%E6%8A%A5%E5%91%8A.pdf",
+    "http_status": 200,
+    "mime": "application/pdf",
+    "encoding": "identity",
+    "captured_at_utc": "2026-10-14T17:36:32.091450+00:00",
+    "complete": true,
+    "private_owner_verified": true,
+    "locked_full_original_final_sha_and_size_verified": true,
+    "pdf_pages": 48,
+    "title": "国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）2025年中期报告",
+    "report_period_start": "2025-01-01",
+    "report_period_end": "2025-06-30",
+    "report_delivery_date": "2025-08-30",
+    "context_fragments": [
+      "cover-date",
+      "cover-manager-and-delivery",
+      "report-period"
+    ],
+    "derived_full_page_text": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\017028-full-offline-page-text.json",
+      "sha256": "44608c897bc76729adfb94cf3b181d4156c83e17ad805a247be1716fbafd926d",
+      "bytes": 141611
+    },
+    "text_parser": "pypdf 6.10.0",
+    "rendered_pages_inspected": [
+      {
+        "physical_page": 5,
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\017028-proof-page-05.png",
+        "sha256": "d511360073fc5eba542af3ac708f8f1cfe150b06fc757acfa5108757bf205891",
+        "bytes": 260718
+      },
+      {
+        "physical_page": 6,
+        "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\017028-proof-page-06.png",
+        "sha256": "37dd6766b996e34c06275aa905cc3e0fd9aa6a4535d314c0d80c2545f98e687b",
+        "bytes": 386790
+      }
+    ],
+    "render_diagnostic": "Poppler reported missing display fonts Symbol/ArialUnicode; both rendered target pages were visually inspected, Chinese table/code/benchmark mapping legible."
+  },
+  "page_fragments": [
+    {
+      "id": "cover-date",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 1,
+      "pdf_printed_page_1based": null,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/0/text",
+      "derived_page_text_sha256": "22b9deab792cc91be8509b6ad205c8fa3069eedeea1997c8444d200cafac7552",
+      "derived_text_line_start_1based": 6,
+      "derived_text_line_end_1based": 9,
+      "derived_utf8_byte_offset_zero_based": 120,
+      "derived_utf8_byte_length": 138,
+      "derived_fragment_utf8_sha256": "d3f5c3b2b07ade8be2e8cb7166fc5f81cd7b87d8bdf0b385856b1488b911e411",
+      "exact_derived_text": "国泰标普 500 交易型开放式指数证券投资基金发起式联接\n基金（QDII） \n2025 年中期报告 \n2025 年 6 月 30 日 \n",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    },
+    {
+      "id": "cover-manager-and-delivery",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 1,
+      "pdf_printed_page_1based": null,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/0/text",
+      "derived_page_text_sha256": "22b9deab792cc91be8509b6ad205c8fa3069eedeea1997c8444d200cafac7552",
+      "derived_text_line_start_1based": 26,
+      "derived_text_line_end_1based": 28,
+      "derived_utf8_byte_offset_zero_based": 290,
+      "derived_utf8_byte_length": 152,
+      "derived_fragment_utf8_sha256": "fcc728c8b9819473333c56ef5f2e4f465c5227aaad13ad79f7c4767ce04f1f74",
+      "exact_derived_text": "基金管理人：国泰基金管理有限公司 \n基金托管人：招商银行股份有限公司 \n报告送出日期：二〇二五年八月三十日 ",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    },
+    {
+      "id": "report-period",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 2,
+      "pdf_printed_page_1based": 2,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/1/text",
+      "derived_page_text_sha256": "5910f211e93e54b5c7a1a69a89110047143ef76dff7b05c0543ad0ca76d18c1f",
+      "derived_text_line_start_1based": 14,
+      "derived_text_line_end_1based": 15,
+      "derived_utf8_byte_offset_zero_based": 1079,
+      "derived_utf8_byte_length": 115,
+      "derived_fragment_utf8_sha256": "85a168e7bd4c3d6a59bbd334a0abf7645945a3dfbf5ade5958420163ed264965",
+      "exact_derived_text": "本报告中财务资料未经审计。 \n本报告期自 2025 年 01 月 01 日起至 2025 年 06 月 30 日止。 ",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    },
+    {
+      "id": "feeder-legal-identity-code-manager",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 5,
+      "pdf_printed_page_1based": 5,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/4/text",
+      "derived_page_text_sha256": "38b6e70c2795caeed1ad0bbeccdd1aea34d443a277e8c471824724b4e2366589",
+      "derived_text_line_start_1based": 5,
+      "derived_text_line_end_1based": 16,
+      "derived_utf8_byte_offset_zero_based": 151,
+      "derived_utf8_byte_length": 495,
+      "derived_fragment_utf8_sha256": "16a83ef9ce7e1a5a7863143e0b9806de05eab8967872a4734e5978ea610fdec5",
+      "exact_derived_text": "2.1 基金基本情况 \n基金名称 国泰标普 500 交易型开放式指数证券投资基金发起式联\n接基金（QDII） \n基金简称 国泰标普 500ETF 发起联接（QDII） \n基金主代码 017028 \n交易代码 017028 \n基金运作方式 契约型开放式 \n基金合同生效日 2022 年 11 月 2 日 \n基金管理人 国泰基金管理有限公司 \n基金托管人 招商银行股份有限公司 \n报告期末基金份额总额 90,943,968.95 份 \n基金合同存续期 不定期 \n",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    },
+    {
+      "id": "reported-A-C-RMB-vector",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 5,
+      "pdf_printed_page_1based": 5,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/4/text",
+      "derived_page_text_sha256": "38b6e70c2795caeed1ad0bbeccdd1aea34d443a277e8c471824724b4e2366589",
+      "derived_text_line_start_1based": 17,
+      "derived_text_line_end_1based": 23,
+      "derived_utf8_byte_offset_zero_based": 646,
+      "derived_utf8_byte_length": 279,
+      "derived_fragment_utf8_sha256": "8ebb5d5d6e85b2eef5a5ec0d05a71b4d43417089657bbc3231b543eb97193321",
+      "exact_derived_text": "下属分级基金的基金简称 国泰标普 500ETF 发起联\n接（QDII）A 人民币 \n国泰标普 500ETF 发起联\n接（QDII）C 人民币 \n下属分级基金的交易代码 017028 017030 \n报告期末下属分级基金的份额总\n额 60,160,494.72 份 30,783,474.23 份 \n",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    },
+    {
+      "id": "explicit-target-fund-table",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 5,
+      "pdf_printed_page_1based": 5,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/4/text",
+      "derived_page_text_sha256": "38b6e70c2795caeed1ad0bbeccdd1aea34d443a277e8c471824724b4e2366589",
+      "derived_text_line_start_1based": 24,
+      "derived_text_line_end_1based": 32,
+      "derived_utf8_byte_offset_zero_based": 925,
+      "derived_utf8_byte_length": 427,
+      "derived_fragment_utf8_sha256": "3cf570f4fcd3127757850e869138981ebfa802053ab80b5085901b9f31d43d2a",
+      "exact_derived_text": "2.1.1 目标基金基本情况 \n基金名称 国泰标普 500 交易型开放式指数证券投资基金（QDII） \n基金主代码 159612 \n基金运作方式 交易型开放式 \n基金合同生效日 2022 年 5 月 9 日 \n基金份额上市的证券交易所 深圳证券交易所 \n上市日期 2022 年 5 月 20 日 \n基金管理人名称 国泰基金管理有限公司 \n基金托管人名称 招商银行股份有限公司 \n",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    },
+    {
+      "id": "feeder-investment-goal",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 5,
+      "pdf_printed_page_1based": 5,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/4/text",
+      "derived_page_text_sha256": "38b6e70c2795caeed1ad0bbeccdd1aea34d443a277e8c471824724b4e2366589",
+      "derived_text_line_start_1based": 33,
+      "derived_text_line_end_1based": 39,
+      "derived_utf8_byte_offset_zero_based": 1352,
+      "derived_utf8_byte_length": 399,
+      "derived_fragment_utf8_sha256": "a0c1350f8602120060a72c58d7ce40e1b29298e7f3938d5f56dd03631151882f",
+      "exact_derived_text": "2.2 基金产品说明 \n投资目标 通过主要投资于目标 ETF， 紧密跟踪标的指数， 追求跟踪偏离度和跟踪误\n差的最小化。 \n投资策略 \n1、资产配置策略；2、目标 ETF 投资策略；3、股票投资策略；4、存托\n凭证投资策略；5、债券和货币市场工具投资策略；6、资产支持证券投资\n策略；7、金融衍生品投资策略。 ",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    },
+    {
+      "id": "feeder-benchmark-and-type",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 6,
+      "pdf_printed_page_1based": 6,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/5/text",
+      "derived_page_text_sha256": "231c708fcc2392eaaf61dbdd12f8f932e696ae34beea663778b1166d8f917f07",
+      "derived_text_line_start_1based": 3,
+      "derived_text_line_end_1based": 12,
+      "derived_utf8_byte_offset_zero_based": 133,
+      "derived_utf8_byte_length": 759,
+      "derived_fragment_utf8_sha256": "c3ee5dbbb0918949d6611227e8f6536e863ff64fdbc87130e5758041f657ccf9",
+      "exact_derived_text": "业绩比较基准 标普 500 指数收益率 （经估值汇率调整）× 95%+银行活期存款利率 （税后）\n× 5% \n风险收益特征 \n本基金为 ETF 联接基金，目标 ETF 为股票型指数基金，其预期收益及预\n期风险水平理论上高于混合型基金、 债券型基金和货币市场基金。 本基金\n主要通过投资于目标 ETF 跟踪标的指数表现，具有与标的指数以及标的\n指数所代表的证券市场相似的风险收益特征。 本基金主要通过投资于目标\nETF 投资于境外证券市场， 除了需要承担与境内证券投资基金类似的市场\n波动风险等一般投资风险之外， 本基金还面临汇率风险等境外证券市场投\n资所面临的特别投资风险。 \n",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    },
+    {
+      "id": "target-benchmark-and-type",
+      "raw_sha256": "58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0",
+      "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave8-legal-capture-20261014-v3\\raw\\58aa6392ac16baa9225ddcaf0cef5b5da7d60188afd37095020965a73f6674d0.pdf",
+      "pdf_physical_page_1based": 6,
+      "pdf_printed_page_1based": 6,
+      "derived_page_text_pointer": "017028-full-offline-page-text.json#/pages/5/text",
+      "derived_page_text_sha256": "231c708fcc2392eaaf61dbdd12f8f932e696ae34beea663778b1166d8f917f07",
+      "derived_text_line_start_1based": 13,
+      "derived_text_line_end_1based": 25,
+      "derived_utf8_byte_offset_zero_based": 892,
+      "derived_utf8_byte_length": 937,
+      "derived_fragment_utf8_sha256": "b2b331ce0513bcf95a783b1da9f1928451d0be3939afcb0243be18955521bd3b",
+      "exact_derived_text": "2.2.1 目标基金产品说明 \n投资目标 紧密跟踪标的指数，追求跟踪偏离度和跟踪误差的最小化。 \n投资策略 \n1、 股票投资策略；2、 债券和货币市场工具投资策略；3、 金融衍生品投资\n策略；4、境外市场基金投资策略。 \n业绩比较基准 标普 500 指数收益率（经估值汇率调整） \n风险收益特征 \n本基金属于股票型基金，理论上其预期收益及预期风险水平高于混合型基\n金、债券型基金和货币市场基金。本基金为指数型基金，主要采用完全复\n制策略，跟踪标的指数，其风险收益特征与标的指数所表征的市场组合的\n风险收益特征相似。本基金主要投资境外证券市场，除了需要承担与境内\n证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇\n率风险等境外证券市场投资所面临的特别投资风险。 \n",
+      "hash_basis": "UTF8_EXACT_OFFLINE_PYPDF_PAGE_TEXT; NOT_RAW_PDF_BYTE_FRAGMENT",
+      "locator_scope": "Complete original PDF content SHA + physical/printed page + table context; derived fragment hashes never substitute for full original hash."
+    }
+  ],
+  "new_relation_facts": [
+    {
+      "source_main_code": "017028",
+      "source_legal_name": "国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "source_manager": "国泰基金管理有限公司",
+      "source_type": "ETF_FEEDER_QDII",
+      "target_main_code": "159612",
+      "target_legal_name": "国泰标普500交易型开放式指数证券投资基金（QDII）",
+      "target_manager": "国泰基金管理有限公司",
+      "target_type": "EXCHANGE_TRADED_INDEX_QDII",
+      "source_benchmark": "标普500指数收益率（经估值汇率调整）×95%+银行活期存款利率（税后）×5%",
+      "target_benchmark": "标普500指数收益率（经估值汇率调整）",
+      "qualification_status": "ESTABLISHED_IN_COMPLETE_OFFICIAL_ORIGINAL_AUTHOR_CANDIDATE",
+      "fragment_ids": [
+        "feeder-legal-identity-code-manager",
+        "explicit-target-fund-table",
+        "feeder-investment-goal",
+        "feeder-benchmark-and-type",
+        "target-benchmark-and-type"
+      ],
+      "accepted_fact_scope": "This exact existing legal relation candidate, explicit identity/manager/benchmark linkage in the2025 interim report only.",
+      "excluded_inferences": [
+        "manager-own-direct eligibility",
+        "mainland-individual eligibility",
+        "current subscription availability",
+        "complete current required share vector",
+        "new classified row",
+        "complete reverse feeder universe"
+      ]
+    }
+  ],
+  "new_historical_legal_vector_evidence": {
+    "fund_main_code": "017028",
+    "as_of": "2025-06-30",
+    "fragment_id": "reported-A-C-RMB-vector",
+    "classes": [
+      {
+        "code": "017028",
+        "class": "A",
+        "currency": "CNY",
+        "currency_label_exact": "人民币"
+      },
+      {
+        "code": "017030",
+        "class": "C",
+        "currency": "CNY",
+        "currency_label_exact": "人民币"
+      }
+    ],
+    "scope": "Two classes explicitly displayed in this report-period table; class-to-code columns visually verified. No extra class or currency inferred; current complete vector remains UNKNOWN.",
+    "current_vector_complete_claimed": false,
+    "new_82_row_classification": false,
+    "absence_of_other_shares_claimed": false
+  },
+  "remaining_relation_candidates": [
+    {
+      "code": "016532",
+      "lead_target_code": "159501",
+      "relation_status": "UNRESOLVED",
+      "actual_result": "HTTP403_NO_BODY_OR_RELATION_FACT",
+      "absence_basis": false
+    },
+    {
+      "code": "019524",
+      "lead_target_code": "513110",
+      "relation_status": "UNRESOLVED",
+      "actual_result": "NOT_REQUESTED_IN_EXACT_TWO_SUPPLEMENT",
+      "absence_basis": false
+    }
+  ],
+  "remaining_017028_prerequisites": [
+    "Prior exact mainland-individual manager-own-direct subscription eligibility remains unproven.",
+    "Actual sufficient current manager-official restriction/state check not completed; closed e.gtfund.com/API not retried."
+  ],
+  "inherited_exact_row_classifications": [
+    {
+      "code": "003718",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/0"
+    },
+    {
+      "code": "003722",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/1"
+    },
+    {
+      "code": "012860",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/2"
+    },
+    {
+      "code": "012861",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/3"
+    },
+    {
+      "code": "012870",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/4"
+    },
+    {
+      "code": "012871",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/5"
+    },
+    {
+      "code": "016452",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/6"
+    },
+    {
+      "code": "016453",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/7"
+    },
+    {
+      "code": "016532",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/8"
+    },
+    {
+      "code": "016533",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/9"
+    },
+    {
+      "code": "016534",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/10"
+    },
+    {
+      "code": "016535",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/11"
+    },
+    {
+      "code": "017028",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/12"
+    },
+    {
+      "code": "017642",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/13"
+    },
+    {
+      "code": "019175",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/14"
+    },
+    {
+      "code": "021000",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/15"
+    },
+    {
+      "code": "021838",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/16"
+    },
+    {
+      "code": "160213",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/17"
+    },
+    {
+      "code": "161125",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/18"
+    },
+    {
+      "code": "161130",
+      "eligibility": "UNRESOLVED",
+      "unchanged": true,
+      "inherited_pointer": "SOURCE02-wave8-exact-evidence-20261014.json#/rows/19"
+    }
+  ],
+  "inherited_five_missing_vectors": [
+    {
+      "code": "007721",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_wave6_pointer": "SOURCE02-wave6-exact-evidence-20261014.json#/five_missing_vectors/0",
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "007721",
+          "dated_official_name": "天弘标普500发起（QDII-FOF）",
+          "establishment_date": "2019-09-24",
+          "establishment_cell_raw": "43732",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B3494:D3494",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": null,
+          "state": "UNRESOLVED",
+          "evidence": [],
+          "source_date": null,
+          "limitation": "No retained admissible exact legal class raw; web-only or sibling proof not admitted."
+        },
+        "manager": {
+          "value": "天弘基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=007721].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "remaining": [
+        "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+        "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+      ],
+      "wave8_new_qualified_facts": []
+    },
+    {
+      "code": "018043",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_wave6_pointer": "SOURCE02-wave6-exact-evidence-20261014.json#/five_missing_vectors/1",
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "018043",
+          "dated_official_name": "天弘纳斯达克100指数发起（QDII）",
+          "establishment_date": "2023-04-11",
+          "establishment_cell_raw": "45027",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B9984:D9984",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": null,
+          "state": "UNRESOLVED",
+          "evidence": [],
+          "source_date": null,
+          "limitation": "No retained admissible exact legal class raw; web-only or sibling proof not admitted."
+        },
+        "manager": {
+          "value": "天弘基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=018043].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "remaining": [
+        "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+        "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+      ],
+      "wave8_new_qualified_facts": []
+    },
+    {
+      "code": "513110",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_wave6_pointer": "SOURCE02-wave6-exact-evidence-20261014.json#/five_missing_vectors/2",
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "513110",
+          "dated_official_name": "纳指100",
+          "establishment_date": "2023-03-01",
+          "establishment_cell_raw": "44986",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B9058:D9058",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": null,
+          "state": "UNRESOLVED",
+          "evidence": [],
+          "source_date": null,
+          "limitation": "No retained admissible exact legal class raw; web-only or sibling proof not admitted."
+        },
+        "manager": {
+          "value": "华泰柏瑞基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=513110].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            },
+            {
+              "path": "D:\\Asset Manage\\Personal-Asset-Management\\docs\\work-units\\SOURCE02-boundary-addendum-20261013.md",
+              "sha256": "9c0f51e9675431e6cb763073221e63cccf3cdcd20468840237c269ae98aabe74",
+              "bytes": 4649,
+              "role": "INHERITED_REVIEWED_513110_MANAGER_CORRECTION",
+              "url": null,
+              "locator": "paragraph beginning 来源身份更正; SSE issuer notice URL retained"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "remaining": [
+        "Manager-issued exact fund/share legal identity, legal trading mode and required actual share vector; Huatai PineBridge manager name is already established and not re-opened.",
+        "Exact currency from a qualifying manager/regulator original; no inference solely from the dated snapshot name or a related share.",
+        "Exact S&P500/Nasdaq100 benchmark or legal target relation; no target inferred solely from visible name/code.",
+        "Resolve the actual ETF/share/feeder vector and only actual required siblings. A target ETF legal relationship is required only when the resolved product is a feeder; no sibling is invented.",
+        "Prior mainland-individual manager-own-direct eligibility is required only for any actual required OTC share/feeder discovered in that vector. Do not require the exchange-only ETF513110 itself to prove OTC manager-direct eligibility.",
+        "After identity/trading-mode resolution, classify the actual ETF and any actual required OTC vector separately. Any absence-based current restriction check is conditional on an applicable OTC share with the other prerequisites closed; inaccessible manager sources do not establish absence."
+      ],
+      "wave8_new_qualified_facts": []
+    },
+    {
+      "code": "019524",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_wave6_pointer": "SOURCE02-wave6-exact-evidence-20261014.json#/five_missing_vectors/3",
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "019524",
+          "dated_official_name": "华泰柏瑞纳斯达克100ETF发起式联接（QDII）A",
+          "establishment_date": "2023-10-19",
+          "establishment_cell_raw": "45218",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B10453:D10453",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": "A",
+          "state": "DATED_OFFICIAL_REGULATORY_A_LABEL_ONLY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B10453:D10453",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "source_date": "2026-06-30",
+          "limitation": "Dated A label retained; not complete manager legal/current identity proof."
+        },
+        "manager": {
+          "value": "华泰柏瑞基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=019524].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "remaining": [
+        "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+        "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+      ],
+      "wave8_new_qualified_facts": []
+    },
+    {
+      "code": "019736",
+      "missing_vector_retained": true,
+      "new_exact_row_admitted": false,
+      "eligibility": "UNRESOLVED",
+      "evidence_basis": null,
+      "inherited_wave6_pointer": "SOURCE02-wave6-exact-evidence-20261014.json#/five_missing_vectors/4",
+      "preserved_fields": {
+        "snapshot_identity": {
+          "code": "019736",
+          "dated_official_name": "宝盈纳斯达克100指数发起 （QDII）",
+          "establishment_date": "2024-03-22",
+          "establishment_cell_raw": "45373",
+          "state": "OFFICIAL_SNAPSHOT_DATED_MAIN_CODE_IDENTITY_ESTABLISHED",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+              "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+              "bytes": 1062379,
+              "role": "NEW_CAPTURE_SAME_OFFICIAL_SNAPSHOT_BYTES_AS_REVIEWED",
+              "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+              "locator": "Sheet1!B10870:D10870",
+              "source_version_date": "2026-06-30",
+              "actual_capture_cutoff_utc": "2026-10-14T09:13:11.977109+00:00"
+            }
+          ],
+          "limitation": "Establishes published main-code/name/existence; full exact current manager legal share identity and siblings remain unclosed."
+        },
+        "class": {
+          "value": null,
+          "state": "UNRESOLVED",
+          "evidence": [],
+          "source_date": null,
+          "limitation": "No retained admissible exact legal class raw; web-only or sibling proof not admitted."
+        },
+        "manager": {
+          "value": "宝盈基金管理有限公司",
+          "state": "PRESERVED_REVIEWED_OFFICIAL_MANAGER_IDENTITY",
+          "evidence": [
+            {
+              "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave4-coverage-20261014\\coverage-assessment-final-v2.json",
+              "sha256": "9b9f9d23adb6e5f84f08f8f3e6987e2600b8e104ac1ed6da4cc5b3d7c363b32a",
+              "bytes": 118679,
+              "role": "INHERITED_REVIEWED_WAVE4_AUTHOR_PACKAGE_NOT_MODIFIED",
+              "url": null,
+              "locator": "five_missing_vectors[code=019736].manager",
+              "source_date": "INHERITED_REVIEWED_MANAGER_IDENTITY"
+            }
+          ],
+          "freshness": "INHERITED_NOT_REPROVEN_BY_NEW_MANAGER_RAW"
+        }
+      },
+      "remaining": [
+        "Manager-issued exact fund/share legal identity and required actual sibling vector; the reviewed manager name is already established and is not a missing field.",
+        "Exact currency; no CNY inference from name or sibling",
+        "Exact S&P500/Nasdaq100 benchmark or legal target/feeder relationship",
+        "Exact legal target ETF when applicable; no target inferred from name/code",
+        "For actual required OTC shares where the rule applies, exact prior manager-own-direct mainland-individual eligibility; no distributor substitution.",
+        "For any applicable OTC share only after exact prior direct eligibility is established: successfully check current official restriction/state sources. Inaccessible sources cannot establish absence."
+      ],
+      "wave8_new_qualified_facts": []
+    }
+  ],
+  "policy": {
+    "frozen_authority": "MD03/SEC04 anonymous official allowlisted disclosure PDF GET; original percent bytes remain literal. Conservative production SourceSpec percent guard remains unchanged.",
+    "production_SourceSpec_PublicHTTP_modified": false,
+    "old_batch_2MiB_limits_modified": false,
+    "new_exact_pdf_contract_16MiB": true,
+    "source_use_terms_and_recurring_admission": "NOT_ADMITTED_NOT_IMPLEMENTED",
+    "no_cookie_auth_proxy_or_certificate_override": true
+  },
+  "non_mutation": {
+    "frozen_body_count": 55,
+    "Product_Frontend_V3_Architecture_V11_Plan_V8": "UNCHANGED",
+    "runtime_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "prior_evidence_receipts_raw_gate_tool_scope_helper": "PRESERVED",
+    "SOURCE05_private_data_helpers_opportunities_BodyStore_accessed": false,
+    "framework_runtime_used": false,
+    "push_or_merge": false
+  },
+  "implementation": {
+    "WU014": "NOT_IMPLEMENTED",
+    "WU016": "NOT_IMPLEMENTED",
+    "full_backend_tests": "NOT_RUN_DOCS_ONLY"
+  },
+  "system": {
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED"
+  }
+}
