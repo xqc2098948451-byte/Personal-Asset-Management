@@ -1,0 +1,42 @@
+{
+  "kind": "STATELESS_WAVE_REVIEW_PUBLICATION_METADATA_ONLY",
+  "reviewed_return_work": "010a33973531e32627f55fbb1fc019a0c026b769",
+  "reviewed_return_bodies": {
+    "docs/work-units/STATELESS-SOURCE-RETURN-20261015.md": "08d2145af33312ed8b76b91e5be8ba2920779e04",
+    "docs/work-units/STATELESS-SOURCE-STOP-20261015.json": "22e6b894e37f7d776639b43c450ec8af85356f13",
+    "docs/work-units/STATELESS-SOURCE-FAILURE-LEDGER-20261015.jsonl": "0c7df96f832d5cb93d803cdfb863fc3e8247b0a0"
+  },
+  "reviews": [
+    {
+      "scope": "SOURCE02_EVIDENCE_ACCURACY_ONLY",
+      "exact_sha": "44126b8439e547e7dc5c2f49039db3f305d550ff",
+      "receipt_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\independent-source02-evidence-review-r1.json",
+      "receipt_sha256": "726b93bbb87c2974e2b6b3de7a1ef5962c0e40a51ec3228d3ab80e7f1b34071e",
+      "verdict": "PASS_EVIDENCE_ACCURACY_ONLY"
+    },
+    {
+      "scope": "SOURCE05_STATIC_EVIDENCE_ACCURACY_ONLY",
+      "exact_sha": "b75f774847183100679a51ee7261a166384c2546",
+      "receipt_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\independent-source05-static-review-r1.json",
+      "receipt_sha256": "8bbd31fdc418322effbca9c3c81234e58a5049ace007750e919127f84ef1ab17",
+      "verdict": "ACCEPT_STATIC_EVIDENCE_ONLY"
+    },
+    {
+      "scope": "STOP_COUNTER_AND_AVAILABLE_DISCIPLINE_EVIDENCE_ONLY",
+      "exact_sha": "82d417b77b896d934cdb2140fdb1fc1934e0464d",
+      "receipt_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\independent-stop-counter-audit-r1.json",
+      "receipt_sha256": "44aef8aa533864b574d55e5bf80c87080b047f1301f38fe36a2b44597544cc1f",
+      "verdict": "PASS_FOR_STOP_COUNT_AND_AVAILABLE_EXECUTION_DISCIPLINE_EVIDENCE"
+    },
+    {
+      "scope": "A_R_STOP_RETURN_ACCURACY_ONLY_NOT_RUNTIME_ADMISSION",
+      "exact_sha": "010a33973531e32627f55fbb1fc019a0c026b769",
+      "receipt_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\independent-stop-return-review-r1.json",
+      "receipt_sha256": "973cc7719d74d6c41f5fa79a7ad65ceaabebf7fc381dbccb465a2cfaf8c32536",
+      "verdict": "PASS_ACCURACY_ONLY"
+    }
+  ],
+  "admission": "NONE; runtime permanent STOP3/cap3; SOURCE02/05 NOT_PASS; transport/BodyStore NOT_ADMITTED",
+  "author_body_pending_wording": "Historical creation-time wording retained; this index binds later exact review",
+  "final_main_binding": "D:\\Asset Manage\\stateless-source-evidence-20261015\\final-main-seal.json"
+}

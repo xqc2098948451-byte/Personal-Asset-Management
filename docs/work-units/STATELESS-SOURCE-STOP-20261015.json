@@ -1,0 +1,196 @@
+{
+  "kind": "STATELESS_SOURCE_ROOT_STOP_AND_A_R_RETURN",
+  "starting_main": "ca59ccd04b3fd13f12592145e10bc1a9bd12d182",
+  "source_evidence_integrated_main": "dd6cb337bfa51ccc02ecb85e8c24530ffb5e656a",
+  "root_id": "STATELESS_LINUX_SOURCE_20261015",
+  "stopped_head": "82d417b77b896d934cdb2140fdb1fc1934e0464d",
+  "stopped_backend_tree": "1f5f2f2c1665a6083673d05ec28c56f48d0ef32b",
+  "count": 3,
+  "cap": 3,
+  "ledger_external_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\root-failure-ledger.jsonl",
+  "ledger_sha256": "c3ab2d951548f40a80f7dba8b5fa0275e25afaec4858da4945d3bc5b2ac793e3",
+  "ledger_repository_path": "docs/work-units/STATELESS-SOURCE-FAILURE-LEDGER-20261015.jsonl",
+  "stop_decision": "PERMANENTLY_STOPPED_AT_THIRD_DEFECT",
+  "no_post_stop_runtime_patch": true,
+  "no_post_stop_candidate_execution": true,
+  "no_post_stop_new_test": true,
+  "no_new_implementation_root": true,
+  "defects": [
+    {
+      "sequence": 12,
+      "timestamp": "2026-10-15T10:21:30.032196+00:00",
+      "root_id": "STATELESS_LINUX_SOURCE_20261015",
+      "candidate_sha": "de5d84dac7c6f8c61c892ace9e6959936005952b",
+      "backend_tree": "1c14da0a5115eb43d561f537c0c9eff9df222232",
+      "event": "CLASSIFICATION",
+      "classification": "PLATFORM_NEUTRAL_DEFECT",
+      "contract_violated": "DEFECT1: sendall partial write raising timeout was marked feedback_complete and released source/host as COMPLETE, violating unknown-feedback fail-closed. Exact de5d84d/1c14da0; test_uncertain_partial_write. Same run wall0 is separately non-root fixture: 00:59:59 UTC is08:59:59Shanghai inside active window, not before08. 11PASS/2FAIL includes one genuine defect plus one fixture error.",
+      "log_reference": "D:\\Asset Manage\\stateless-source-evidence-20261015\\slice-behavior-first.log",
+      "count_after": 1,
+      "resolves": 11
+    },
+    {
+      "sequence": 19,
+      "timestamp": "2026-10-15T10:25:53.188580+00:00",
+      "root_id": "STATELESS_LINUX_SOURCE_20261015",
+      "candidate_sha": "ebe9a3d45d658e486836f3fef4b63f0be5e08731",
+      "backend_tree": "63fec50da740a0f1a621d58ec193960cb10185b9",
+      "event": "CLASSIFICATION",
+      "classification": "PLATFORM_NEUTRAL_DEFECT",
+      "contract_violated": "DEFECT2: independently configured interval7200 was ignored by next consume after3600 because configure changed configuration but retained old interval debt/deadline. Implemented SourcePolicy violates V15sec5 versioned independent operational cadence. Exact ebe9a3d/63fec50; 1FAIL in cadence-config-contract.xml/log.",
+      "log_reference": "D:\\Asset Manage\\stateless-source-evidence-20261015\\cadence-config-contract.log",
+      "count_after": 2,
+      "resolves": 18
+    },
+    {
+      "sequence": 24,
+      "timestamp": "2026-10-15T10:27:14.701837+00:00",
+      "root_id": "STATELESS_LINUX_SOURCE_20261015",
+      "candidate_sha": "82d417b77b896d934cdb2140fdb1fc1934e0464d",
+      "backend_tree": "1f5f2f2c1665a6083673d05ec28c56f48d0ef32b",
+      "event": "CLASSIFICATION",
+      "classification": "PLATFORM_NEUTRAL_DEFECT",
+      "contract_violated": "DEFECT3 STOP: socket close OSError in request_once finally overrides typed result and escapes dispatch_once, violating typed TransportResult/FailureCategory contract for implemented network cleanup path. Actual candidate execution with controlled socket boundary; no official network request. Exact82d417b/1f5f2f2; typed-close-contract log/XML saved. Source remains CLAIMED/pending by code path, so no fabricated refund/duplicate-send claim. Count3: immediately permanently STOP this only authorized root; no runtime patch, new test, candidate rerun, full regression or replacement root.",
+      "log_reference": "D:\\Asset Manage\\stateless-source-evidence-20261015\\typed-close-contract.log",
+      "count_after": 3,
+      "resolves": 23
+    }
+  ],
+  "excluded_failures": [
+    {
+      "classification": "EXPECTED_TDD_RED",
+      "log": "slice-expected-red.log",
+      "reason": "New module not yet implemented"
+    },
+    {
+      "classification": "FIXTURE_ENVIRONMENT_NON_ROOT",
+      "log": "slice-first-candidate.log",
+      "reason": "Migration operations.append NameError import-order typo, no business path executed"
+    },
+    {
+      "classification": "FIXTURE_ENVIRONMENT_NON_ROOT",
+      "log": "slice-behavior-first.log",
+      "reason": "wall0 00:59:59 UTC=08:59:59 Shanghai is inside window; same command genuine partial-write counted separately"
+    },
+    {
+      "classification": "FIXTURE_ENVIRONMENT_NON_ROOT",
+      "log": "linux-preflight-watch.log",
+      "reason": "Inner gh exit0/CI success; external GBK printing UnicodeEncodeError only"
+    }
+  ],
+  "local_test_xml": {
+    "cadence-after-defect2.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "02e89e9f6701f521cce0325bd7e4dd2302f20ec06a4c8d29f694e86431f1eec2"
+    },
+    "cadence-config-contract.xml": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "59c4c88cca18bb6553b13b5812c5948b8c3c4f3304513461e2ac24f63af5b8de"
+    },
+    "slice-after-defect1.xml": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "74f0892d2a4164b2a1efd07ca462df485db32049a3da5f80512deee520330832"
+    },
+    "slice-behavior-first.xml": {
+      "tests": 13,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ab2398c2a65b7a3ea33af09a38ae50527765d273d4058caa06625b35e387d91c"
+    },
+    "slice-expected-red.xml": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "e0e64ec0f63f719f2f8ffddc07b629299690eb501de9b3066db6d8759e6e156a"
+    },
+    "slice-first-candidate.xml": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 11,
+      "skipped": 0,
+      "sha256": "7d3da33dfe847f98d1f19fed54c17185214a36382e538b8e12ac152c4fc3c52f"
+    },
+    "typed-close-contract.xml": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "aef145930902c9a7b4cbd4b50cb808b93b63bee136c01dca61d66d29d2ad55dd"
+    }
+  },
+  "early_linux": {
+    "sha": "5ae358c733fca3e0e30c0c4320d30d8139a54b70",
+    "run": {
+      "conclusion": "success",
+      "databaseId": 38719864289,
+      "headSha": "5ae358c733fca3e0e30c0c4320d30d8139a54b70",
+      "status": "completed",
+      "url": "https://github.com/xqc2098948451-byte/Personal-Asset-Management/actions/runs/38719864289"
+    },
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "scope": "Real migrated SQLite, recording fake connection, TLS context construction only; not real TLS/network/full/security admission",
+    "xml_sha256": "2c050198be5911fcd932189ba58ba220b9c5457bf6ca4e97a995982adbce0784"
+  },
+  "stopped_linux": "NOT_RUN",
+  "complete_backend": "NOT_RUN_HISTORICAL_1946_NOT_INHERITED",
+  "runtime_code_security_admission_review": "NOT_RUN",
+  "generic_transport": "NOT_ADMITTED",
+  "policy": "NOT_ADMITTED",
+  "snapshot_publisher": "NOT_IMPLEMENTED",
+  "SOURCE02": "NOT_PASS",
+  "SOURCE05": "NOT_PASS",
+  "SOURCE05_required_blocking": 9,
+  "SOURCE05_qualified_cycles": 0,
+  "SOURCE02_full_counts": "UNKNOWN",
+  "BodyStore": "NOT_ADMITTED",
+  "WU014_016_017_020": "NOT_IMPLEMENTED",
+  "WU020_eligibility": "NO",
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED",
+  "server": "NOT_AUTHORIZED",
+  "frozen_count": 66,
+  "frozen_mismatch": 0,
+  "integrated_backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+  "reviews": [
+    {
+      "scope": "SOURCE02_EVIDENCE_ACCURACY_ONLY",
+      "exact_sha": "44126b8439e547e7dc5c2f49039db3f305d550ff",
+      "receipt_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\independent-source02-evidence-review-r1.json",
+      "receipt_sha256": "726b93bbb87c2974e2b6b3de7a1ef5962c0e40a51ec3228d3ab80e7f1b34071e",
+      "verdict": "PASS_EVIDENCE_ACCURACY_ONLY"
+    },
+    {
+      "scope": "SOURCE05_STATIC_EVIDENCE_ACCURACY_ONLY",
+      "exact_sha": "b75f774847183100679a51ee7261a166384c2546",
+      "receipt_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\independent-source05-static-review-r1.json",
+      "receipt_sha256": "8bbd31fdc418322effbca9c3c81234e58a5049ace007750e919127f84ef1ab17",
+      "verdict": "ACCEPT_STATIC_EVIDENCE_ONLY"
+    },
+    {
+      "scope": "STOP_COUNTER_AND_AVAILABLE_DISCIPLINE_EVIDENCE_ONLY",
+      "exact_sha": "82d417b77b896d934cdb2140fdb1fc1934e0464d",
+      "receipt_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\independent-stop-counter-audit-r1.json",
+      "receipt_sha256": "44aef8aa533864b574d55e5bf80c87080b047f1301f38fe36a2b44597544cc1f",
+      "verdict": "PASS_FOR_STOP_COUNT_AND_AVAILABLE_EXECUTION_DISCIPLINE_EVIDENCE"
+    }
+  ],
+  "final_main_binding": "D:\\Asset Manage\\stateless-source-evidence-20261015\\final-main-seal.json",
+  "return_accuracy_review": "PENDING_EXACT_WORK_REVIEW"
+}
