@@ -1,0 +1,668 @@
+{
+  "kind": "SOURCE02_EXACT_I_APPLICABILITY_AUTHOR_CANDIDATE",
+  "role": "EVIDENCE_AUTHOR_NOT_INDEPENDENT_REVIEWER",
+  "base_commit": "2343c5a0bebf83828805e3bca0208d73a9e55971",
+  "branch": "source02-exact-share-next-20261015",
+  "authored_at_utc": "2026-10-15T05:59:02.664778+00:00",
+  "scope_exact_codes": [
+    "021838"
+  ],
+  "scope": "One existing I CNY share; no full universe/current-source refresh or other15 reclassification.",
+  "source02_status": "NOT_PASS",
+  "fresh_independent_review": "PENDING_EXACT_SHA_LEGAL_APPLICABILITY_AND_EVIDENCE_REVIEW",
+  "accepted_production_manifest_changed": false,
+  "classification_proposal": {
+    "code": "021838",
+    "share_class": "I",
+    "currency": {
+      "iso": "CNY",
+      "form": "RMB"
+    },
+    "before": "UNRESOLVED",
+    "author_candidate_after": "TEMPORARY_CURRENT_EXCLUSION",
+    "accepted_after": "NOT_CHANGED_PENDING_INDEPENDENT_REVIEW",
+    "new_current_positive": false,
+    "absence_rule_used": false,
+    "existing_target_relation": "016532→159501→NASDAQ100; inherited closure relation; not re-proved or broadened",
+    "historical_I_opening_date": "2024-07-18",
+    "applicability_state_author_candidate": "EXACT_I_MAINLAND_INDIVIDUAL_MANAGER_OWN_DIRECT_ESTABLISHED_BY_COMPOSITE_LEGAL_SCOPE",
+    "customer_current_availability": "SUSPENDED_IN_REUSED_REVIEWED_EXACT_I_STATUS_EVIDENCE",
+    "current_observation": "REUSED_2026-10-14_CAPTURE_NOT_NEW_2026-10-15_FETCH"
+  },
+  "legal_applicability_chain": [
+    {
+      "step": 1,
+      "basis": "js-2022-open L40@P0–L41@P0-1",
+      "interpretation": "The issuer states this fund investor scope includes legally qualified personal investors. This is an explicit general-fund scope statement, not a newly inspected literal fund-contract definition. Covers qualified mainland natural persons; no claim of universal unconstrained eligibility for every natural person.",
+      "excluded_use": "Do not transfer 2022 A/C subscription/direct-sales grants to I."
+    },
+    {
+      "step": 2,
+      "basis": "js-2023q4-target L16@P1–L17@P1, L25@P1, L27@P1",
+      "interpretation": "Issuer legal report explicitly identifies conversion from original fund to named ETF feeder and same main code/contract inception. Exact conversion effective date not inferred. Supports continuity of the fund whose investor scope is being applied."
+    },
+    {
+      "step": 3,
+      "basis": "js-2024-add-I L152–153, L159, L188, L190",
+      "interpretation": "I is explicitly added to the same named feeder as RMB; classes divided by fee collection method, and investors may select I code. The issuer affirmatively opens exact I subscription to investors, with specific RMB limit. Personal scope follows the same-fund legally stated investor category and this affirmative I grant, rather than an A/C sibling grant."
+    },
+    {
+      "step": 4,
+      "basis": "js-2024-add-I L205–218",
+      "interpretation": "Heading specifically applies to I sales institutions and names the manager itself, own counter and own online direct. Third-party distributors are not used as own-direct evidence."
+    },
+    {
+      "step": 5,
+      "basis": "Existing reviewed exact directory/current table code021838/I/CNY; closure known relation and js-2024-add-I named exact I identity",
+      "interpretation": "Compose established exact I identity and legal fund chain; no invented I currency or OTC siblings."
+    },
+    {
+      "step": 6,
+      "basis": "Reused js_current_limits exact original row code016532/016533/021838",
+      "interpretation": "Existing current full subscription/DCA suspension remains. Once otherwise-eligibility is accepted, disposition is temporary exclusion, not currently purchasable."
+    }
+  ],
+  "counterevidence_check": {
+    "scope": "Retained same-document issuer announcement textual clauses L138–293, relevant existing legal/current exact rows; no new exhaustive market/current scan.",
+    "I_institution_only": "NO_SUCH_RESTRICTION_IN_INSPECTED_RETAINED_TEXT; I letter alone cannot establish institution-only.",
+    "I_channel_exclusion": "NO_CONTRADICTORY_EXCLUSION_IN_INSPECTED_RETAINED_TEXT; affirmative I-specific own-direct sections observed.",
+    "actual_I_restrictions_preserved": [
+      "RMB only",
+      "2024-07-18 opening with daily per-account RMB10000 initial cap",
+      "conversion not opened, per L201; does not negate subscription grant",
+      "existing2026-02-03 onward full subscription/DCA suspension in retained current table"
+    ],
+    "image_table_boundary": "Notice image tables are not textual rows in archived web output; no new full image/contract-amendment inspection claimed. Exact code/class/currency comes from already-reviewed retained issuer exact directory and status rows. The conclusion is a reviewable composite legal-applicability interpretation, not a claim all possible later restrictions were freshly searched.",
+    "review_question": "Does explicit general-fund personal scope plus documented fund continuity and affirmative I-specific investor/own-direct grant establish otherwise-eligibility? Reject or narrow if a materially applicable I-only restriction contradicts the chain.",
+    "no_extra_product_rule": "Do not impose a new requirement that every new class repeat verbatim a separate personal-investor sentence when applicable general-fund scope plus exact-class affirmative grant is established."
+  },
+  "counts": {
+    "accepted_existing_82_taxonomy_unchanged": {
+      "OFFICIAL_CURRENT_POSITIVE": 22,
+      "NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+      "TEMPORARY_CURRENT_EXCLUSION": 26,
+      "INELIGIBLE": 18,
+      "UNRESOLVED": 16
+    },
+    "author_candidate_only_if_this_exact_I_proposal_passes_review": {
+      "OFFICIAL_CURRENT_POSITIVE": 22,
+      "NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+      "TEMPORARY_CURRENT_EXCLUSION": 27,
+      "INELIGIBLE": 18,
+      "UNRESOLVED": 15
+    },
+    "scope": "Only one row changes; not complete legal universe counts. No change applied to main/status/old evidence files.",
+    "complete_qdii_count": "UNKNOWN",
+    "complete_target_fund_count": "UNKNOWN",
+    "complete_required_OTC_share_count": "UNKNOWN",
+    "recurring_use": "NOT_ADMITTED_NOT_IMPLEMENTED"
+  },
+  "document_scoped_critical_line_audit": [
+    {
+      "fact_id": "js-2022-open",
+      "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
+      "document_date": "2022-09-20",
+      "evidence_form": "REUSED_WEB_TEXT_ONLY_NOT_ORIGINAL_BYTES",
+      "official_original_sha256": null,
+      "line_audit_rule": "Exact URL in section header before locator matching; duplicate same-document full line/page locator must have identical text; otherwise fail.",
+      "all_observed_lines_duplicate_consistent": true,
+      "sections": [
+        {
+          "archive_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results-v2.json",
+          "archive_sha256": "b2fcff48eb0c8d21b5dfd5d0b53c538ed18be6a18f21d2aa198d60f41e86ba07",
+          "tool_key": "w_jias_direct_legal_open",
+          "section_ordinal_zero_based": 0,
+          "section_utf8_sha256": "dfe46da3318bf0645654729cb1fab98b387862d3771d44c7f1bcbad8618c119c"
+        }
+      ],
+      "critical_lines": [
+        {
+          "locator": "L2@P0",
+          "exact_line": "公告送出日期：2022 年 9 月 20 日",
+          "utf8_sha256": "cfa509a619179319867b5fcb11c537399421d2c53e58c0c151ab1c625b4a0c74",
+          "section_indexes": [
+            0
+          ]
+        },
+        {
+          "locator": "L6@P0",
+          "exact_line": "基金主代码 016532",
+          "utf8_sha256": "ebae5cc776f7f16814aa668f36641b0af33d6acb2f17020127399260953ddc8f",
+          "section_indexes": [
+            0
+          ]
+        },
+        {
+          "locator": "L8@P0",
+          "exact_line": "基金合同生效日 2022 年 9 月 15 日",
+          "utf8_sha256": "97887c20bf6fe550c5fc63f9b18339c9c38fe716bbe8664cabadcb98fc4da27b",
+          "section_indexes": [
+            0
+          ]
+        },
+        {
+          "locator": "L40@P0",
+          "exact_line": "注：投资者范围：符合法律法规规定的可投资于证券投资基金的个人投资者、机构投资者、合格境外投资者、发起资金提供",
+          "utf8_sha256": "53719d92b5c4276b901de76b6a7da0ebaef0d8c3d957c56b84e54ab0037e23f4",
+          "section_indexes": [
+            0
+          ]
+        },
+        {
+          "locator": "L41@P0-1",
+          "exact_line": "方以及法律法规或中国证监会允许购买证券投资基金的其他投资人。2 日常申购、赎回和定期定额投资业务的办理时间",
+          "utf8_sha256": "a5a8743d3b7aae1f44c391c977c00a6d07b7371d0ebcf9777f0c0d40c3b60b02",
+          "section_indexes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "fact_id": "js-2023q4-target",
+      "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20240118/202401181705568859743/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892023%E5%B9%B4%E7%AC%AC4%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf",
+      "document_date": "2024-01-19",
+      "evidence_form": "REUSED_WEB_TEXT_ONLY_NOT_ORIGINAL_BYTES",
+      "official_original_sha256": null,
+      "line_audit_rule": "Exact URL in section header before locator matching; duplicate same-document full line/page locator must have identical text; otherwise fail.",
+      "all_observed_lines_duplicate_consistent": true,
+      "sections": [
+        {
+          "archive_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results.json",
+          "archive_sha256": "114691406a6b551af2cb2b0b8124f2cda1c49515d276851d38f03d1827251da6",
+          "tool_key": "w_open1",
+          "section_ordinal_zero_based": 0,
+          "section_utf8_sha256": "4452dacbf632eacc926fa3bef174c23985916a5833ec316a425dfa5a7815cc62"
+        },
+        {
+          "archive_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results.json",
+          "archive_sha256": "114691406a6b551af2cb2b0b8124f2cda1c49515d276851d38f03d1827251da6",
+          "tool_key": "w_pdf_views",
+          "section_ordinal_zero_based": 0,
+          "section_utf8_sha256": "2d70f2a14f1b7db09cd4cb2d6a6d46034b1215f9402af7c84d8cac1444707e63"
+        },
+        {
+          "archive_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results.json",
+          "archive_sha256": "114691406a6b551af2cb2b0b8124f2cda1c49515d276851d38f03d1827251da6",
+          "tool_key": "w_pdf_views",
+          "section_ordinal_zero_based": 1,
+          "section_utf8_sha256": "dbf9ad02a3f1ae6442f205fc4ba3b1c826957eaae84bb43f5446a65ef8da0545"
+        }
+      ],
+      "critical_lines": [
+        {
+          "locator": "L16@P1",
+          "exact_line": " 嘉实纳斯达克 100 交易型开放式指数证券投资基金发起式联接基金（QDII）由嘉实纳斯达克",
+          "utf8_sha256": "407c77001c5325d5e3ce85de6b1091229d3ab82d83f6caeb23371fb1029efce7",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L17@P1",
+          "exact_line": "100 指数型发起式证券投资基金（QDII）变更而来。",
+          "utf8_sha256": "382c8349102f9f10ae9f2f5e1e142bf43037af5028822edb22a6e96a3cd97276",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L25@P1",
+          "exact_line": "基金主代码 016532",
+          "utf8_sha256": "ebae5cc776f7f16814aa668f36641b0af33d6acb2f17020127399260953ddc8f",
+          "section_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L27@P1",
+          "exact_line": "基金合同生效日 2022 年 9 月 15 日",
+          "utf8_sha256": "97887c20bf6fe550c5fc63f9b18339c9c38fe716bbe8664cabadcb98fc4da27b",
+          "section_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L29@P1",
+          "exact_line": "投资目标 通过主要投资于目标 ETF，紧密跟踪标的指数，追求跟踪偏离度",
+          "utf8_sha256": "4f55962327e07963289593213bd1cd27d2fbe7421d787f451d0216c4bda47170",
+          "section_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L51@P2",
+          "exact_line": "本基金为嘉实纳斯达克 100ETF（QDII）的联接基金，主要通过投",
+          "utf8_sha256": "b7e777de2ec20d92c691078628686e855a1e5be5431fc5933cb6ebdc9ad81ca6",
+          "section_indexes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L52@P2",
+          "exact_line": "资于嘉实纳斯达克 100ETF（QDII）来实现对标的指数的紧密跟踪。",
+          "utf8_sha256": "89ac66a9c74f6a0680ad7e25b460c58b1d3c46f0e88843afff9caedd61c4161e",
+          "section_indexes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L70@P2",
+          "exact_line": "基金名称 嘉实纳斯达克 100 交易型开放式指数证券投资基金（QDII）",
+          "utf8_sha256": "6d812911ea5dbeaeca16c31a21c4642707ec3cd346bba1fbd4e3bf7cb4510314",
+          "section_indexes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L71@P2",
+          "exact_line": "基金主代码 159501",
+          "utf8_sha256": "5de747eac7f31184b785296932e84b8024d4d5cc561abe612c8d06997702fbb9",
+          "section_indexes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L88@P3",
+          "exact_line": "本基金的标的指数为纳斯达克 100 指数。",
+          "utf8_sha256": "43fff7c376f5c13c4084ca9d131cd9e3d26263c540c83ae2bc12ced5d2202471",
+          "section_indexes": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "fact_id": "js-2024-add-I",
+      "document_url": "https://paper.cnstock.com/html/2024-07/17/content_1944256.htm",
+      "document_date": "2024-07-17",
+      "evidence_form": "REUSED_WEB_TEXT_ONLY_NOT_ORIGINAL_BYTES",
+      "official_original_sha256": null,
+      "line_audit_rule": "Exact URL in section header before locator matching; duplicate same-document full line/page locator must have identical text; otherwise fail.",
+      "all_observed_lines_duplicate_consistent": true,
+      "sections": [
+        {
+          "archive_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results-v2.json",
+          "archive_sha256": "b2fcff48eb0c8d21b5dfd5d0b53c538ed18be6a18f21d2aa198d60f41e86ba07",
+          "tool_key": "w_gap13",
+          "section_ordinal_zero_based": 17,
+          "section_utf8_sha256": "526fb12cbf417ba89cca3b869d1a0858365b790b89838514e815829e35199cb4"
+        },
+        {
+          "archive_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results-v2.json",
+          "archive_sha256": "b2fcff48eb0c8d21b5dfd5d0b53c538ed18be6a18f21d2aa198d60f41e86ba07",
+          "tool_key": "w_jias_direct_legal_open",
+          "section_ordinal_zero_based": 2,
+          "section_utf8_sha256": "b96ee6276fe5a6d280be6607752b799c616b2cbcd5f0af1022d6602b4a49b2a0"
+        },
+        {
+          "archive_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results-v2.json",
+          "archive_sha256": "b2fcff48eb0c8d21b5dfd5d0b53c538ed18be6a18f21d2aa198d60f41e86ba07",
+          "tool_key": "w_efund_direct_limits_and_identity",
+          "section_ordinal_zero_based": 3,
+          "section_utf8_sha256": "c06d7e14ed376d540d782df78f37e38aa065706a4eeae49d0a50aa724d3f796d"
+        }
+      ],
+      "critical_lines": [
+        {
+          "locator": "L138",
+          "exact_line": "# 嘉实基金管理有限公司关于旗下部分基金增加I类基金份额并修改基金合同、托管协议部分条款的公告",
+          "utf8_sha256": "ccdb7e6211e86e7071bc5d300407e265f3693f176ecde97f71dca0bc7f24411f",
+          "section_indexes": [
+            2
+          ]
+        },
+        {
+          "locator": "L140",
+          "exact_line": "2024-07-17 来源：上海证券报",
+          "utf8_sha256": "0e19da5007c5916caeaf612057a1d8819f4aa838f2cba10a2b0ebcdd5f5ad465",
+          "section_indexes": [
+            2
+          ]
+        },
+        {
+          "locator": "L142",
+          "exact_line": "根据《中华人民共和国证券法》、《中华人民共和国证券投资基金法》、《公开募集证券投资基金信息披露管理办法》等法律法规及各基金基金合同的相关规定，为满足基金投资者的需要，嘉实基金管理有限公司（以下简称“本公司”）经与各基金托管人协商一致，决定对本公司旗下管理的10只基金增加I类基金份额，并对其基金合同、托管协议及相关法律文件作相应修改，同时根据最新适用的法律法规完善相关表述并更新了基金管理人、基金托管人信息。现将具体事宜公告如下：",
+          "utf8_sha256": "75eca1959f450d174d7d4d0f7cc6e6d2d05a7f2351d0e42a929ce66245d9caf6",
+          "section_indexes": [
+            2
+          ]
+        },
+        {
+          "locator": "L152",
+          "exact_line": "自2024年7月18日起，对除嘉实沪深300交易型开放式指数证券投资基金联接基金(LOF)之外的9只基金新增I类基金份额，其中：嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)在I类基金份额仅设立人民币基金份额；自2024年7月22日起，对嘉实沪深300交易型开放式指数证券投资基金联接基金(LOF)新增I类基金份额。",
+          "utf8_sha256": "41dbbd240a85da06cf5d1fc73f78cb87e4bced24d02dd5b43ad099184b3a1f62",
+          "section_indexes": [
+            2
+          ]
+        },
+        {
+          "locator": "L153",
+          "exact_line": "本次对10只基金增加I类基金份额事宜是根据费用收取方式的不同，将基金的基金份额分为不同的类别，各基金份额类别分别设置基金代码，分别计算和公告基金份额净值和基金份额累计净值。新增的I类基金份额，收取销售服务费、不收取申购费；上述10只基金原有的A类基金份额和C类基金份额相关费率标准及申购赎回等业务规则保持不变。",
+          "utf8_sha256": "81db913ea3f86f3e1873018b8016fc624b962dae7a11f1a2c35e4667843ff545",
+          "section_indexes": [
+            2
+          ]
+        },
+        {
+          "locator": "L159",
+          "exact_line": "投资者申购时可以自主选择与 A 类基金份额、C 类基金份额或I类基金份额相对应的基金代码进行申购。",
+          "utf8_sha256": "25d6100faaa820ef6dfed2a285c29337dc6d963ca951baf5d478c8909c59c2f9",
+          "section_indexes": [
+            2
+          ]
+        },
+        {
+          "locator": "L188",
+          "exact_line": "投资者可自2024年7月18日起办理除嘉实沪深300交易型开放式指数证券投资基金联接基金(LOF)之外的9只公募基金I类基金份额的申购、赎回及定投业务。",
+          "utf8_sha256": "0ad77df1e13101c2befec8d2578f98a7733f910a9f2dc3d47aebe1ae74cef69f",
+          "section_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L190",
+          "exact_line": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)I类人民币基金份额自2024年7月18日起，单个开放日每个基金账户的累计申购（含定期定额投资）金额不得超过人民币 1万元，如超过 1万元，本基金管理人将有权拒绝；投资者在基金合同约定之外的日期和时间提出申购（含定期定额投资）申请的，视为下一个开放日的申请。",
+          "utf8_sha256": "bd73f2dc7b96a8b486f43e0b0d0abfe76a13b55b6a0787740f456188e0d83c60",
+          "section_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L194",
+          "exact_line": "具体业务规则请参考各基金更新的招募说明书。",
+          "utf8_sha256": "d99799da2bf38054b631aa9929391d2d1764f76286a8dbcd0b192d06eeb73658",
+          "section_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "locator": "L201",
+          "exact_line": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)I类基金份额暂不开通转换业务。",
+          "utf8_sha256": "b73472c35f8213f8f5a21293f9777ac56a10e7094f32a39758145ceab5a35f42",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L203",
+          "exact_line": "具体业务规则请参考各基金更新的招募说明书。",
+          "utf8_sha256": "d99799da2bf38054b631aa9929391d2d1764f76286a8dbcd0b192d06eeb73658",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L205",
+          "exact_line": "（五）I类基金份额适用的销售机构",
+          "utf8_sha256": "61f1227e77fa8d29d6705b6b4b9bbe5430ad04a709ac161d705d495464e52d4b",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L207",
+          "exact_line": "直销机构：嘉实基金管理有限公司",
+          "utf8_sha256": "b444bfc77e70db3a3fe5c985425bc5f35078d0cb442dee399205c77206c5780c",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L209",
+          "exact_line": "1、嘉实基金管理有限公司直销中心",
+          "utf8_sha256": "cf5ec048f0b009cfc80831d22eecacf3092b82ae15e60e10e7d864e94ed2636c",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L213",
+          "exact_line": "2、嘉实基金管理有限公司网上直销",
+          "utf8_sha256": "e37d6e1af127ec5ac972578776a3298b5466f762725a84adf8dd0adfd94c3554",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L215",
+          "exact_line": "具体信息详见本公司网站（www.jsfund.cn）",
+          "utf8_sha256": "f649e76c422330be262abea028783ece38f8f149f7a9ee705b48fd43c2ac800d",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L218",
+          "exact_line": "如有其他销售机构新增办理上述基金 I 类基金份额的申购赎回等业务，请以本公司届时网站公示为准。",
+          "utf8_sha256": "1cecc071adc6703048ee264ffe5eac46580a43bce97fb57ebdef8fafdec418b3",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L222",
+          "exact_line": "本公司根据与各基金托管人协商一致的结果，就10只基金增设I类基金份额等事项对基金合同、托管协议的相关内容进行了修订，本次修订对原有基金份额持有人的利益无实质性不利影响，根据基金合同约定不需要召开基金份额持有人大会。",
+          "utf8_sha256": "396301a604f25b5364e9488c1becdbcd5e63e13ef07409fb50ce33aab90a2eb9",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L224",
+          "exact_line": "10只基金合同修改详见附件《基金合同前后文对照表》，托管协议同步修改。",
+          "utf8_sha256": "f7d5b845f3cb82aa5264f14eb6e6cefadcd563f1c268c61cc6593f42a92bb885",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L226",
+          "exact_line": "10只基金的基金合同、托管协议全文于2024年7月17日在本公司网站（www.jsfund.cn）和中国证监会基金电子披露网站（http://eid.csrc.gov.cn/fund）披露，供投资者查阅。基金管理人将对基金招募说明书、基金产品资料概要进行更新。",
+          "utf8_sha256": "d4d34343338ae7489ee8a4e5bc96ca125df62c20e6b5817beee24339ad7041b6",
+          "section_indexes": [
+            1
+          ]
+        },
+        {
+          "locator": "L233",
+          "exact_line": "2024年7月17日",
+          "utf8_sha256": "98a85b40848a3a0a67ce91597de09b482678093a71234dbdfd7fdff023498f1f",
+          "section_indexes": [
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "append_only_locator_correction": {
+    "old_fact_ref": "SOURCE02-closure-evidence-20261015.json#new_legal_facts[id=js-2024-add-I]",
+    "old_keys": [
+      "w_jias_official_legal_notice",
+      "w_jias_direct_legal_open",
+      "w_gap15"
+    ],
+    "actual_notice_full_body_keys": [
+      "web-tool-results-v2.json#w_efund_direct_limits_and_identity (L138–196)",
+      "web-tool-results-v2.json#w_jias_direct_legal_open (L180–293)"
+    ],
+    "correction": "Old keys list was incomplete for early I clauses. Same original exactURL evidence has been located in existing archive, not invented or replaced. Existing reviewed JSON/commits remain untouched.",
+    "raw_hash_boundary": "All line/section/archive hashes are DERIVED_TOOL_TEXT hashes, not official PDF or HTML response byte hashes."
+  },
+  "inherited_exact_identity": {
+    "value": {
+      "code": "021838",
+      "legal_name": "嘉实纳斯达克100ETF发起联接（QDII）",
+      "manager": "嘉实基金管理有限公司"
+    },
+    "proof_status": "ESTABLISHED_IN_RETAINED_ORIGINAL",
+    "references": [
+      {
+        "artifact_id": "js_exact_directory",
+        "locator": {
+          "kind": "UTF8_LITERAL_BYTES",
+          "offset_zero_based": 730115,
+          "byte_length": 15,
+          "needle": "FundCode=021838"
+        },
+        "source_date": "UNKNOWN_PUBLICATION_DATE",
+        "sha256": "f0e4a2adf9c4d88b87f34d5cdb86a869aa4b819ad8a687f8e40acf53463be7a5"
+      },
+      {
+        "artifact_id": "js_exact_directory",
+        "locator": {
+          "kind": "UTF8_LITERAL_BYTES",
+          "offset_zero_based": 730132,
+          "byte_length": 56,
+          "needle": "嘉实纳斯达克100ETF发起联接（QDII）I人民币"
+        },
+        "source_date": "UNKNOWN_PUBLICATION_DATE",
+        "sha256": "f0e4a2adf9c4d88b87f34d5cdb86a869aa4b819ad8a687f8e40acf53463be7a5"
+      }
+    ]
+  },
+  "inherited_current_evidence": {
+    "raw": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-exact-wave6-20261014\\782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3.body",
+      "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+      "bytes": 131509,
+      "mime": "text/html",
+      "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+      "captured_at_utc": "2026-10-14T11:57:16.657638+00:00",
+      "hash_basis": "ORIGINAL_RETAINED_RESPONSE_BYTES",
+      "role": "NEW_MANAGER_OFFICIAL_RAW_ASSESSMENT_ONLY",
+      "source_date": {
+        "page_displayed_date": "2015-12-16",
+        "last_content_update_date": "UNKNOWN",
+        "exact_target_suspension_start": "2026-02-03"
+      },
+      "qualified_locators": [
+        {
+          "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+          "offset_zero_based": 111312,
+          "byte_length": 876,
+          "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+          "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+          "table_headers": [
+            "基金代码",
+            "基金名称",
+            "单日单户累计申购（含）",
+            "单日单户累计转入（含）",
+            "单日单户累计定投（含）",
+            "暂停/限制/恢复起始日",
+            "备注"
+          ]
+        },
+        {
+          "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+          "offset_zero_based": 112188,
+          "byte_length": 710,
+          "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+          "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+          "table_headers": [
+            "基金代码",
+            "基金名称",
+            "单日单户累计申购（含）",
+            "单日单户累计转入（含）",
+            "单日单户累计定投（含）",
+            "暂停/限制/恢复起始日",
+            "备注"
+          ]
+        }
+      ],
+      "note": "The article header is2015-12-16; the exact current target rows expressly use2026/2/3. The header is not fabricated as the status effective date or last-update date. The page instructs that official announcements prevail if inconsistent."
+    },
+    "fragment": {
+      "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+      "offset_zero_based": 111312,
+      "byte_length": 876,
+      "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+      "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+      "table_headers": [
+        "基金代码",
+        "基金名称",
+        "单日单户累计申购（含）",
+        "单日单户累计转入（含）",
+        "单日单户累计定投（含）",
+        "暂停/限制/恢复起始日",
+        "备注"
+      ]
+    },
+    "checked_at_original": "2026-10-14T11:57:16.657638+00:00",
+    "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan.",
+    "fresh_fetch_this_lane": false,
+    "document_date_semantics": {
+      "page_displayed_date": "2015-12-16",
+      "last_content_update_date": "UNKNOWN",
+      "exact_target_suspension_start": "2026-02-03"
+    }
+  },
+  "inputs": [
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-exact-share-next-20261015\\docs\\work-units\\SOURCE02-closure-evidence-20261015.json",
+      "sha256": "7e48ba9e04e32a2499ef782f91d82527663517ae6221f6213e26a4beb1197d94",
+      "git_blob": "aae8c55db19016602ee37d712d8d9a7dedfea8e4"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-exact-share-next-20261015\\docs\\work-units\\SOURCE02-direct-sales-assessment-20261014-v10.json",
+      "sha256": "d345af77f8d1e3aa66d514feefdfa7a4872242a2de391ea9963a37d22457423e",
+      "git_blob": "c88eb6bbc238a7cb867e68dfa0840f78768b1d13"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-exact-share-next-20261015\\docs\\work-units\\SOURCE02-wave6-exact-evidence-20261014.json",
+      "sha256": "03b60a0617431fe8669e82cb8f2eda654e345763a9bb28593571a886fbb2fa3c",
+      "git_blob": "a80e37258582379cd1ef6303d39b4102877ce556"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-source02-exact-share-next-20261015\\docs\\work-units\\SOURCE02-wave8-exact-evidence-20261014.json",
+      "sha256": "524f4d7d40fec4faf9a0a2f8b8905d89cda205f4dfd896a5fdaaf46c5e54df9b",
+      "git_blob": "672dc7c071b06a096a5c03ea4a28e94953a7face"
+    }
+  ],
+  "network_this_lane": {
+    "new_search_queries": 0,
+    "new_web_opens": 0,
+    "new_direct_HTTP_requests": 0,
+    "reason": "Retained explicit I grant/general scope sufficient for author proposal; independent legal adjudication required.",
+    "EID_failed_manager_paths_repeated": false,
+    "source05_or_private_quote_IO": false,
+    "audit_strength": "AUTHOR_DECLARATION_NOT_COMPLETE_EXTERNAL_TOOL_AUDIT"
+  },
+  "verification": {
+    "frozen_documents": 57,
+    "frozen_mismatches": 0,
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "docs_only": true,
+    "full_backend": "NOT_RUN_DOCS_EVIDENCE_ONLY",
+    "new_classification_delta_count": 1,
+    "taxonomy_sum": 82,
+    "generator_path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-exact-share\\build_exact_i.py",
+    "generator_sha256": "b788c4df358942660f3f6bb63b7a4a291c81e173f0474ee5d59d2925ee665c6d"
+  },
+  "preserved_boundaries": {
+    "known_relations": "13/13 unchanged",
+    "managers": "40/40 unchanged",
+    "QDII_universe": "UNKNOWN",
+    "WU014": "NOT_IMPLEMENTED",
+    "WU016": "NOT_IMPLEMENTED",
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "release_deployment": "NOT_PASSED",
+    "gate8_gate9": "UNCLAIMED"
+  }
+}
