@@ -1,0 +1,243 @@
+{
+  "kind": "SOURCE05_LINUX_UNIFIED_BUSINESS_AUTHOR_EVIDENCE_NOT_SOURCE_PASS",
+  "author_not_independent_reviewer": true,
+  "base_commit": "d6a31d4a48b361e633db50468322e0d957af1370",
+  "branch": "linux-source05-evidence-20261015",
+  "worktree": "D:/Asset Manage/PAM-linux-source05-evidence-20261015",
+  "authority": {
+    "user_instruction_sections": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53
+    ],
+    "Product": "PRODUCT_BASELINE_V4 / FROZEN / PUBLISHED",
+    "Frontend": "FRONTEND_BASELINE_V3 / FROZEN / PUBLISHED",
+    "Architecture": "ARCHITECTURE_BASELINE_V14 / FROZEN / PUBLISHED",
+    "Plan": "IMPLEMENTATION_PLAN_V11 / FROZEN / PUBLISHED"
+  },
+  "accepted_business_baseline": "docs/work-units/SOURCE05-postfreeze-business-accepted-20261015.json",
+  "preserved_closed_scope": {
+    "provider": "ChinaBond",
+    "institution": "ABC / 0002",
+    "currency": "CNY_ACCEPTED_BOUNDED_CURRENT_CASH_FULL_PRICE_SCOPE",
+    "investor_buy": "sellDirtyPrice",
+    "investor_sell": "buyDirtyPrice",
+    "presentation": "FULL_PRICE",
+    "basis": "PER100_DEFAULT_IN_REVIEWED_SCOPE",
+    "curTimeStr_event": "HANDLING_BANK_QUOTE_PUBLICATION"
+  },
+  "closed_scope_reopened": false,
+  "fixed_profile": {
+    "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+    "method": "POST",
+    "schema": "S05-REAL-OBSERVED-STRICT-v1",
+    "request": {
+      "quotationDate": "VALID_ASCII_YYYY-MM-DD_NOT_ROW_DATE_PROOF",
+      "traderCode": "0002",
+      "bondFeature": "",
+      "bondNameAbbr": "",
+      "remTerm": "",
+      "sortInfoForFirstTab": "",
+      "sortInfoForSecondTab": ""
+    }
+  },
+  "issuerAcct": {
+    "path": "$.cashBondList[].issuerAcct",
+    "type": "NON_NULL_STRING",
+    "pattern": "^[A-Za-z][0-9]{10}$",
+    "formal_role": "UNKNOWN",
+    "risk": "USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK",
+    "business_use": "EXCLUDED_NO_IDENTITY_JOIN_CALCULATION_DISPLAY_ENRICHMENT_OR_NORMALIZED_PERSISTENCE"
+  },
+  "business_criteria": [
+    {
+      "id": "S05-R05A",
+      "criterion": "row business date",
+      "state": "UNKNOWN_NULL_ONLY_OBSERVED",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Official per-row business date definition/field/guarantee, including NULL and possible mixed business dates; request/UI day is insufficient."
+    },
+    {
+      "id": "S05-R05B",
+      "criterion": "requested quotationDate to returned-row binding",
+      "state": "NOT_PROVEN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Exact current/historical query-to-every-row contract including no-publication, missing-history, rollover and previous-value fallback."
+    },
+    {
+      "id": "S05-R06B",
+      "criterion": "curTimeStr timezone",
+      "state": "TIME_ONLY_UNZONED",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Source field zone/offset and date binding, with transfer/conversion scope; ABC rule dates/times clause does not state ChinaBond serialization."
+    },
+    {
+      "id": "S05-R07A",
+      "criterion": "empty/no-quote behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Endpoint contract for empty/no-match/no-publication/non-trading/suspension/upstream failure, including any official inability to distinguish."
+    },
+    {
+      "id": "S05-R07B",
+      "criterion": "one-sided quote behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Exact side availability and null/empty/zero/sentinel meaning, or no-one-sided guarantee and exception policy."
+    },
+    {
+      "id": "S05-R07C",
+      "criterion": "suspension/unavailable behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Per-bond/side/institution/service encoding, scope and recovery, including public quote behavior in official bank no-trade periods."
+    },
+    {
+      "id": "S05-R07D",
+      "criterion": "stale/previous-quote behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Public-cash server retention/rollover/withdrawal/replacement/expiry and observability contract; RFQ 45-minute rules do not transfer."
+    },
+    {
+      "id": "S05-R08",
+      "criterion": "genuine normal publication cycles",
+      "state": "QUALIFIED_CYCLES_0",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Multiple actual identifiable normal source publication events with admitted response/date/time or event-id binding; no new cycles authorized/executed here."
+    },
+    {
+      "id": "S05-R09",
+      "criterion": "holiday/non-trading behavior",
+      "state": "UNKNOWN",
+      "classification": "REQUIRED_BLOCKING",
+      "closed": false,
+      "recommend_closed": false,
+      "required_evidence": "Exact endpoint non-trading empty/old/error/unavailable contract and applicable calendar/version; banking holiday notice alone is insufficient."
+    }
+  ],
+  "new_facts": [
+    {
+      "id": "ABC_RULE_TIMEZONE",
+      "evidence_level": "OFFICIAL_WEB_TOOL_TEXT_NOT_LOCAL_PDF_RAW",
+      "locator": "open-03 / P16 printed17 / L605-608",
+      "source_url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf",
+      "support": "ABC2026-1 dates/times mentioned in that rule default to Beijing time.",
+      "limits": "No exact curTimeStr serialization timezone/offset/date binding; operational Asia/Shanghai is not source evidence.",
+      "closes": []
+    },
+    {
+      "id": "ABC_CASH_PUBLIC_VS_RFQ",
+      "evidence_level": "OFFICIAL_WEB_TOOL_TEXT_NOT_LOCAL_PDF_RAW",
+      "locator": "open-04 / printed7-8 / L240-264",
+      "support": "Public two-sided and customer-request quote workflows are separate; RFQ expires/withdraws under its own rule.",
+      "limits": "No public cash TTL, one-sided encoding or server retention proof.",
+      "closes": []
+    },
+    {
+      "id": "ABC_CASH_NO_TRADE_PERIODS",
+      "evidence_level": "OFFICIAL_WEB_TOOL_TEXT_NOT_LOCAL_PDF_RAW",
+      "locator": "open-04 / printed8-9 / L290-299",
+      "support": "Bank customer cash trading has interest-payment and redemption blackout periods.",
+      "limits": "No public endpoint row/side/suspension representation or retained-price behavior.",
+      "closes": []
+    },
+    {
+      "id": "ABC_HOLIDAY_2026",
+      "evidence_level": "OFFICIAL_WEB_TOOL_TEXT_NOT_LOCAL_HTML_RAW",
+      "locator": "open-02 / L169-220",
+      "source_url": "https://www.abchina.com/zt/PersonalServices/SvcBulletin/202512/t20251225_2525089.htm",
+      "support": "Complete official notice read; 2026-09-30 through10-07 closed,09-20 and10-10 business; later changes may be announced.",
+      "limits": "Not an admitted production calendar and does not define dbiw response.",
+      "closes": []
+    }
+  ],
+  "new_closure_recommendation_count": 0,
+  "remaining_required_blocking": 9,
+  "qualified_normal_cycles": 0,
+  "curTimeStr": "TIME_ONLY_UNZONED",
+  "timezone": "UNKNOWN",
+  "lag": "NOT_EVALUATED",
+  "FRESH_claimed": false,
+  "evidence": {
+    "directory": "D:/Asset Manage/linux-unified-evidence-20261015/source05-business",
+    "manifest": {
+      "path": "evidence-manifest.json",
+      "bytes": 10215,
+      "sha256": "4a506099e3c3d99ecfca5adea9941aedae323942ed60a1763419dc7dd2582196"
+    },
+    "locators": {
+      "path": "source-locators.json",
+      "sha256": "d68428f5e4dc229e6eaca7593738ca24d292360768e25a9d8445e1dc3d253066"
+    },
+    "offline_verification": {
+      "path": "offline-verification.json",
+      "sha256": "b88f957bd29b0d8261c02ffce85732b68a4736aac2d2957371f1abe3e31e237f"
+    },
+    "web_event_count": 8,
+    "web_search_calls": 4,
+    "search_queries": 16,
+    "web_open_calls": 4,
+    "web_open_targets": 12,
+    "public_static_originals_reverified": 5,
+    "tool_hash_domain": "EXACT_TOOL_RETURN_STRING_UTF8_NOT_OFFICIAL_HTTP_RAW",
+    "web_internal_wire_cache_retry_DNS_peer_TLS": "NOT_OBSERVABLE"
+  },
+  "operation_author_declaration": {
+    "quote_POST": 0,
+    "detail_POST": 0,
+    "other_business_API": 0,
+    "local_static_GET": 0,
+    "raw_quote_replays": 0,
+    "private_quote_or_quarantine_reads": 0,
+    "production_budget_or_BodyStore_writes": 0,
+    "outreach": 0,
+    "scheduler_activation": 0,
+    "old_STOP_root_edits_retries_reactivation": 0,
+    "independent_complete_absence_audit": false
+  },
+  "verification": {
+    "frozen_document_count": 64,
+    "frozen_mismatch_count": 0,
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "runtime_changed": false,
+    "full_backend": "NOT_RUN_DOCS_ONLY_NO_NEW_INHERITED_PASS"
+  },
+  "SOURCE05": "NOT_PASS",
+  "transport": "NOT_ADMITTED_BY_THIS_PACKAGE",
+  "body_store": "NOT_ADMITTED_BY_THIS_PACKAGE",
+  "WU017": "NOT_IMPLEMENTED",
+  "independent_review": "PENDING_SEPARATE_FRESH_EXACT_SHA_REVIEW",
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED",
+  "server": "NOT_AUTHORIZED"
+}
