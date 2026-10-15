@@ -1,0 +1,191 @@
+{
+  "kind": "SOURCE05_BUSINESS_20261015_AUTHOR_ASSESSMENT_NOT_SOURCE_PASS",
+  "author_not_independent_reviewer": true,
+  "base_commit": "81c7ea4a27189bfc3681ff63246d365ef3682160",
+  "authority": {
+    "Product": "PRODUCT_BASELINE_V3",
+    "Frontend": "FRONTEND_BASELINE_V3",
+    "Architecture": "ARCHITECTURE_BASELINE_V11",
+    "Plan": "IMPLEMENTATION_PLAN_V8"
+  },
+  "accepted_scope_preserved": [
+    "ChinaBond provider",
+    "ABC institution/0002",
+    "investor buy=sellDirtyPrice",
+    "investor sell=buyDirtyPrice",
+    "full-price display",
+    "reviewed per100 denominator",
+    "curTimeStr handling-bank quote publication event",
+    "Option B exact issuerAcct residual-role governance",
+    "strict v1 unknown-field fail closed",
+    "issuerAcct excluded from business output"
+  ],
+  "accepted_scope_reopened": false,
+  "business_criteria": [
+    {
+      "id": "S05-R04",
+      "criterion": "quote currency",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Exact same-product currency declaration and field applicability, independently reviewed.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r04"
+    },
+    {
+      "id": "S05-R05A",
+      "criterion": "every row business date",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Exact official returned-row business-date contract or admitted response evidence with explicit date semantics.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r05a"
+    },
+    {
+      "id": "S05-R05B",
+      "criterion": "requested quotationDate to returned row binding",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "NOT_PROVEN",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Official query semantics guaranteeing requested quotationDate binding for every returned cash row, with fallback behavior addressed.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r05b"
+    },
+    {
+      "id": "S05-R06B",
+      "criterion": "curTimeStr timezone/date-time combination",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "TIME_ONLY_UNZONED",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Exact source timezone and independent row-date binding; otherwise strongest valid representation stays time-only unzoned.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r06b"
+    },
+    {
+      "id": "S05-R07A",
+      "criterion": "empty/no quote cashBondList",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Official no-quote/empty cash response contract or purpose-specific independently admitted observation plus official semantic interpretation.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r07a"
+    },
+    {
+      "id": "S05-R07B",
+      "criterion": "one-sided quote response",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Exact buy-only/sell-only representation and side availability meaning, plus security/schema treatment of such a future shape.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r07b"
+    },
+    {
+      "id": "S05-R07C",
+      "criterion": "suspension/unavailable response",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Official suspension/unavailable quotation contract tied to this same product and cash response.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r07c"
+    },
+    {
+      "id": "S05-R07D",
+      "criterion": "stale/previous quote behavior",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Official server retention/fallback/expiry contract and actual accepted quote-date evidence; stale state cannot be derived from fetched_at.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r07d"
+    },
+    {
+      "id": "S05-R08",
+      "criterion": "genuine normal publication cycles",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "QUALIFIED_CYCLES_0",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Minimum sufficient real admitted publication events with time/quote changes, expected business-day relationship and retained/replaced value behavior; precise purpose before opportunity.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r08"
+    },
+    {
+      "id": "S05-R09",
+      "criterion": "holiday/non-trading/weekend response",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "closed": false,
+      "recommend_closed": false,
+      "inherited_exact_gap": "Same-product official endpoint holiday/non-trading behavior, or minimal purpose-specific admitted opportunity; no historical-date sweep.",
+      "next_action": "SOURCE05-business-official-questions-20261015.md#s05-r09"
+    }
+  ],
+  "new_closed_count": 0,
+  "remaining_required_blocking_count": 10,
+  "currency": "UNKNOWN",
+  "row_business_date": "UNKNOWN_NULL_ONLY_OBSERVED",
+  "requested_date_binding": "NOT_PROVEN",
+  "curTimeStr": "TIME_ONLY_UNZONED",
+  "timezone": "UNKNOWN",
+  "qualified_normal_cycles": 0,
+  "lag": "NOT_EVALUATED",
+  "FRESH_claimed": false,
+  "evidence_inventory": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source05-business-20261015\\business-evidence-inventory.json",
+    "bytes": 27443,
+    "sha256": "68d8422da202fc4a5fbec36d71921471f558714db30807d05be9be0d999da374",
+    "hash_domain": "ORIGINAL_FILE_BYTES"
+  },
+  "bounded_search_tool_calls": 4,
+  "bounded_search_query_count": 14,
+  "new_local_static_HTTP_GET": 0,
+  "new_official_HTTP_raw_documents": 0,
+  "quote_POST": 0,
+  "private_raw_reads": 0,
+  "BodyStore_writes": 0,
+  "official_contact_outreach": "DRAFT_ONLY_NOT_SENT",
+  "observation_decision": "PROPOSED_NOT_ADMITTED_NOT_EXECUTED; no recurring automation",
+  "independent_review": "PENDING_FRESH_EXACT_SHA",
+  "SOURCE05": "NOT_PASS",
+  "WU017": "NOT_IMPLEMENTED",
+  "runtime_changed": false,
+  "frozen_changed": false,
+  "frozen_blobs_verified": 55,
+  "full_backend": "NOT_RUN_DOCS_ONLY; no new regression claim",
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "Release": "NOT_PASSED",
+  "Deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED",
+  "server_authorization": "NOT_AUTHORIZED",
+  "operation_count_evidence_basis": {
+    "classification": "AUTHOR_REPORTED_OPERATION_DECLARATION",
+    "applies_to_fields": [
+      "bounded_search_tool_calls",
+      "bounded_search_query_count",
+      "new_local_static_HTTP_GET",
+      "new_official_HTTP_raw_documents",
+      "quote_POST",
+      "private_raw_reads",
+      "BodyStore_writes",
+      "official_contact_outreach",
+      "observation_decision"
+    ],
+    "independently_generated_complete_tool_audit_available": false,
+    "independent_complete_absence_proof": false,
+    "existing_inventory_is_complete_tool_audit": false,
+    "verification_limit": "Git/tree/frozen/hash/doc checks are independently rerunnable. Verification assertions of numeric operation counts only check author-declared JSON values; they do not prove event-stream absence.",
+    "safe_author_operation_summary": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source05-business-20261015\\author-operation-summary-20261015.json",
+      "bytes": 5073,
+      "sha256": "cb9715c8f981688b2aeb4d047be9799ef7f8e23e5b9f96dc6e0084782a4950e6",
+      "hash_domain": "ORIGINAL_FILE_BYTES",
+      "complete_audit": false
+    },
+    "final_search_response_scope": "Only final batch tool-return text retained; no original complete responses or exact timestamps independently retained for first three batches."
+  }
+}
