@@ -50,3 +50,7 @@
 所有新行 `absence_rule_used=false`；没有把模板、失败、超时、脚注、非直销暂停或未命中搜索换成正面资格。recurring-use继续独立 `NOT_ADMITTED_NOT_IMPLEMENTED`，未扩大来源准入，未调网络设置或生产抓取实现。直接请求沿用PublicHTTP/SourceSpec，匿名、TLS、公网DNS、单次、限体积、拒redirect；未对已关闭direct host重试。不同官方文档的web可读性有界检查已逐项记录，工具内部传输不冒充本地guarded收据。
 
 提交前外部 `author-verification.json`核验新raw、短摘录/转录hash、继承输入blob、82分类/4delta、40 manager/13relation、307矩阵、五missing集合、55起点冻结正文及Git范围、`git diff --check`。这是作者自检，不能替代独立review或SOURCE PASS；docs-only不运行不相关full backend，也不把用户既有1946PASS写成fresh测试。无main合并或push。Scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED，Gate8/Gate9 UNCLAIMED。
+
+最终有界跟进：国泰7条官方域查询未取得160213的2026-09-28精确普通暂停原件，发现的节假日公告仍不能替代；但成功读取[管理人2025年第二号招募说明书](https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf)（84页，P6–P7投资者/直销定义、P34管理人销售、P35最低1元、P37人民币）。结合既有精确160213身份，该份额的历史个人自身直销补成候选；精确类别/完整向量连续性和当前充分检查仍缺，未决计数不变。法律候选总数18；未对失败的direct host重试，停止该查询路径。新增两条关系和个人直销关键行另外以原文逐行摘录及各行UTF8 hash保留在机器包。
+
+CNINFO承载角色另核：[平台关于我们](https://www.cninfo.com.cn/new/index?lang=zh)实际成功打开的L241明确其为深交所信息披露官方网站，由深交所全资子公司深圳证券信息有限公司运营。该角色及短摘录hash独立记录，不把发行人法律披露平台当管理人自身直销接口，也不据此推断recurring-use许可。

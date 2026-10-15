@@ -118,7 +118,29 @@
         "w_open1",
         "w_pdf_views"
       ],
-      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed.",
+      "critical_exact_extracted_lines": [
+        {
+          "tool_line_locator": "L69@P2",
+          "exact_line": "2.1.1 目标基金基本情况",
+          "utf8_sha256": "de5b252bfde034c3bf28191ef6539bb1215bacf435db5572c278e39403ef313f"
+        },
+        {
+          "tool_line_locator": "L70@P2",
+          "exact_line": "基金名称 嘉实纳斯达克 100 交易型开放式指数证券投资基金（QDII）",
+          "utf8_sha256": "6d812911ea5dbeaeca16c31a21c4642707ec3cd346bba1fbd4e3bf7cb4510314"
+        },
+        {
+          "tool_line_locator": "L71@P2",
+          "exact_line": "基金主代码 159501",
+          "utf8_sha256": "5de747eac7f31184b785296932e84b8024d4d5cc561abe612c8d06997702fbb9"
+        },
+        {
+          "tool_line_locator": "L77@P3",
+          "exact_line": "基金管理人名称 嘉实基金管理有限公司",
+          "utf8_sha256": "205b5467e3d2bf1b76807fbab5fdf297430b04b1c9245d7378e9eb199421d0e2"
+        }
+      ]
     },
     {
       "id": "htpb-2025q2-target",
@@ -149,7 +171,29 @@
         "w_open1",
         "w_pdf_views"
       ],
-      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed.",
+      "critical_exact_extracted_lines": [
+        {
+          "tool_line_locator": "L89@P3",
+          "exact_line": "2.1.1 目标基金基本情况",
+          "utf8_sha256": "de5b252bfde034c3bf28191ef6539bb1215bacf435db5572c278e39403ef313f"
+        },
+        {
+          "tool_line_locator": "L90@P3",
+          "exact_line": "基金名称 华泰柏瑞纳斯达克 100 交易型开放式指数证券投资基金（QDII）",
+          "utf8_sha256": "f4be053a9cada18db654bc1132923a44868c988f96c3f3e5d62875e14dada104"
+        },
+        {
+          "tool_line_locator": "L91@P3",
+          "exact_line": "基金主代码 513110",
+          "utf8_sha256": "136aa2054b2b698c4182bd657734698c363134dc9682ab288deca6f95944e36b"
+        },
+        {
+          "tool_line_locator": "L96@P3",
+          "exact_line": "§3 主要财务指标和基金净值表现",
+          "utf8_sha256": "2d70d116c0bce60df98c39bcc74482ea71bf75ca68965c9ccfb1cae96e925e78"
+        }
+      ]
     },
     {
       "id": "js-2022-open",
@@ -180,7 +224,44 @@
       "tool_transcript_keys": [
         "w_jias_direct_legal_open"
       ],
-      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed.",
+      "critical_exact_extracted_lines": [
+        {
+          "tool_line_locator": "L40@P0",
+          "exact_line": "注：投资者范围：符合法律法规规定的可投资于证券投资基金的个人投资者、机构投资者、合格境外投资者、发起资金提供",
+          "utf8_sha256": "53719d92b5c4276b901de76b6a7da0ebaef0d8c3d957c56b84e54ab0037e23f4"
+        },
+        {
+          "tool_line_locator": "L54@P1",
+          "exact_line": "对于人民币份额的申购，投资者通过代销机构或嘉实基金管理有限公司网上直销首次申购单笔最低限",
+          "utf8_sha256": "81715954114b7dd8f236245a8895fc28def4301e5bd9d5f9f0f977b9184332c8"
+        },
+        {
+          "tool_line_locator": "L55@P1",
+          "exact_line": "额为人民币 1 元（含申购费），追加申购单笔最低限额为人民币 1 元（含申购费），投资者通过代销机构申",
+          "utf8_sha256": "bdc9d8d7da72bc751731f5bb56b8351f4737209b353844a703c0e5457f6bd548"
+        },
+        {
+          "tool_line_locator": "L56@P1",
+          "exact_line": "购本基金人民币份额的具体申购最低限额以各代销机构规定为准；投资者通过直销中心柜台首次申购单笔",
+          "utf8_sha256": "9f3fc2f4e4c11dca2a2cdc3a0256a5063008b2bc9183f3055aa4d47dceae42c1"
+        },
+        {
+          "tool_line_locator": "L57@P1",
+          "exact_line": "最低限额为人民币 20,000 元（含申购费），追加申购单笔最低限额为人民币 1 元（含申购费）。对于美元份",
+          "utf8_sha256": "7b4045cb3b35ec4e9f784923726b83e27eaa6b700e94215d76f30ca8be8ce993"
+        },
+        {
+          "tool_line_locator": "L58@P1",
+          "exact_line": "额的申购，投资者通过代销机构首次申购单笔最低限额为 1 美元（含申购费），追加申购单笔最低限额为 1",
+          "utf8_sha256": "1c1c672addc6a7aa67f58ccd76ffad19681f0e0305838809f9c41767aa6a0222"
+        },
+        {
+          "tool_line_locator": "L59@P1",
+          "exact_line": "美元（含申购费），各代销机构对最低申购限额和追加限额有其他规定的，以各代销机构的业务规定为准；",
+          "utf8_sha256": "afe1a35b9a39c6b26ec1cdb8aaf74175becc8feef611c424b26b313660f91ec3"
+        }
+      ]
     },
     {
       "id": "js-2024-add-I",
@@ -582,6 +663,71 @@
         "w_gap20"
       ],
       "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "gt-ndx-2025-prospectus",
+      "url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf",
+      "title": "国泰纳斯达克100指数证券投资基金更新招募说明书（2025年第二号）",
+      "document_date": "2025-03; exact send date not extracted",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:39:50.103101+00:00",
+      "locator": "PDF P6-P7 investor/manager direct definitions; P34 §九.一 subscription via manager; P35 minimum1CNY; P37 §九.六.5 currency CNY",
+      "claims": {
+        "fund": "国泰纳斯达克100指数证券投资基金",
+        "existing_exact_code_binding": "160213 inherited legal identity; prospectus itself not treated as code table",
+        "personal_historical_manager_own_direct": "Investor includes personal; direct institution expressly 国泰基金管理有限公司; subscription sales institution expressly includes manager",
+        "currency": "CNY",
+        "class_vector": "No lettered class inferred from an unlettered document; exact vector continuity remains unresolved",
+        "current_status": "NOT_PROVEN; bounded current query found no readable exact ordinary September suspension/reopen original"
+      },
+      "exact_short_excerpt": "本基金的销售机构包括基金管理人",
+      "excerpt_utf8_sha256": "49a789fb8ff7e83de61475454bef847913d700e150b4a098b7602427545800ac",
+      "relevant_tool_rendering_utf8_sha256": "cf2dcba8c08fce14d385a9557dd805867e088ac39a131258a91d83ca264faaa4",
+      "tool_transcript_keys": [
+        "w_final_gt_follow",
+        "w_final_gt_windows"
+      ],
+      "raw_replay_limit": "No official PDF bytes or successful screenshot retained; derived text hashes only.",
+      "critical_exact_extracted_lines": [
+        {
+          "tool_line_locator": "L162@P6",
+          "exact_line": "19、个人投资者：指依据有关法律法规规定可投资于证券投资基金的自然人",
+          "utf8_sha256": "3141ac119eb97cb4f764261f0921aff5ee22d27f084e2e2e32bdf94c5d2ca67d"
+        },
+        {
+          "tool_line_locator": "L166@P6",
+          "exact_line": "21、投资人：指个人投资者、机构投资者和合格境外机构投资者以及法律法规或中国证",
+          "utf8_sha256": "2922ff5119a32b7f5a3043b92385b38917726362a55b1f30c49112bc83bea916"
+        },
+        {
+          "tool_line_locator": "L172@P7",
+          "exact_line": "25、直销机构：指国泰基金管理有限公司",
+          "utf8_sha256": "55566bf80cdd911283ae57784239821d2c740c8d582c030c99b3396410a01d0d"
+        },
+        {
+          "tool_line_locator": "L1132@P34",
+          "exact_line": "本基金的申购与赎回将通过销售机构进行。本基金的销售机构包括基金管理人和基金管",
+          "utf8_sha256": "93824203f51525c9a24d797469c269f935b53ccd88436e2667f25ed62be488b0"
+        },
+        {
+          "tool_line_locator": "L1133@P34",
+          "exact_line": "理人委托的代销机构。",
+          "utf8_sha256": "9b336e955b296cb32448dc614065e69d233fc87aead8247af40c2ca79ba6fa55"
+        },
+        {
+          "tool_line_locator": "L1186@P35",
+          "exact_line": "1、投资人每笔申购最低金额为 1 元人民币(含申购费)。",
+          "utf8_sha256": "c2618349f51c937919178f27a9acb9e5dc19c820ac788c8937db3db8db9d3bbf"
+        },
+        {
+          "tool_line_locator": "L1230@P37",
+          "exact_line": "5、本基金申购、赎回的币种为人民币，基金管理人可以在不违反法律法规规定的情况下，",
+          "utf8_sha256": "21df4a2e8552b6ec40e25e11a886f2eb1498eac81293448bd94408d0dd629dee"
+        }
+      ]
     }
   ],
   "rows": [
@@ -1883,14 +2029,19 @@
       "changed": false,
       "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/55",
       "base_seven_prerequisites_preserved_by_reference": true,
-      "new_fact_ids": [],
+      "new_fact_ids": [
+        "gt-ndx-2025-prospectus"
+      ],
       "absence_rule_used": false,
       "remaining": [
-        "160213 exact class label/whole class vector remains not expressly established by retained unlabelled summary.",
-        "Prior exact mainland-individual manager-own-direct subscription eligibility remains unproven.",
-        "Actual sufficient current manager-official restriction/state check not completed; closed e.gtfund.com/API not retried."
+        "Personal historical manager-own-direct and CNY are now explicit in2025 legal prospectus combined with inherited exact identity. Exact share-class/whole-vector continuity and sufficient current check remain. No class letter inferred."
       ],
-      "accepted_source_fact": false
+      "accepted_source_fact": false,
+      "new_prerequisite_delta": {
+        "prior_mainland_individual_manager_own_direct": "ESTABLISHED_HISTORICAL_LEGAL_AUTHOR_CANDIDATE; gt-ndx-2025-prospectus",
+        "current_official_check": "NOT_COMPLETED",
+        "share_class": "NO_NEW_LETTER_OR_FULL_VECTOR_INFERENCE"
+      }
     },
     {
       "code": "159632",
@@ -2511,6 +2662,20 @@
       "bytes": 127306,
       "recorded_at_utc": "2026-10-15 04:22:06 UTC",
       "hash_role": "DERIVED_TOOL_TRANSCRIPT_BYTES_NOT_OFFICIAL_RAW"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results-v4.json",
+      "sha256": "000f46dc864460b9a17fbc9d8c415fa302eba785bc2c5a6954ca0b3adad762ff",
+      "bytes": 69897,
+      "recorded_at_utc": "2026-10-15 04:39:49 UTC",
+      "hash_role": "DERIVED_TOOL_TRANSCRIPT_BYTES_NOT_OFFICIAL_RAW"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results-v5.json",
+      "sha256": "c1159632d9a85afdb2e6fe7bcf338d562f5b1269498066b457f832a4924d3b0d",
+      "bytes": 43705,
+      "recorded_at_utc": "2026-10-15 04:40:50 UTC",
+      "hash_role": "DERIVED_TOOL_TRANSCRIPT_BYTES_NOT_OFFICIAL_RAW"
     }
   ],
   "evidence_standard": {
@@ -2704,8 +2869,30 @@
         "017028"
       ],
       "result": "CURRENT_SUFFICIENT_CHECK_NOT_COMPLETED",
-      "next_minimum": "Exact personal own-direct grant plus readable current official restriction;160213 class/vector continuity still explicit gap. Holiday reopen notices do not prove full ordinary availability.",
+      "next_minimum": "160213 historical personal own-direct now recovered; exact class/vector continuity and current still missing.017028 exact personal scope/current remain. Seven final bounded official-domain queries yielded unrelated products/holiday leads, no exact readable September ordinary restriction literal; stop this discovery path.",
       "absence_rule_used": false
     }
-  ]
+  ],
+  "final_bounded_followup": {
+    "authored_at_utc": "2026-10-15T04:39:50.103101+00:00",
+    "first_candidate_commit": "ba6e0c26f4e480e5fda2b5ea719b084c3aabe7a8",
+    "new_fact_count": 1,
+    "classification_changes": 0,
+    "current_September160213_literal_discovered": false,
+    "network_retry_of_failed_direct_hosts": false,
+    "next_step": "Independent review of this exact final candidate and specific remaining source gaps; no cyclic search."
+  },
+  "source_platform_role": {
+    "url": "https://www.cninfo.com.cn/new/index?lang=zh",
+    "form": "WEB_TEXT_ONLY",
+    "locator": "HTML L239-L250 About us/footer; actual successful open",
+    "exact_short_excerpt": "巨潮资讯网是深圳证券交易所信息披露官方网站",
+    "excerpt_utf8_sha256": "fed28e10b27d7cf61b3640f5718297b35e6aa44f0385495f8265f4d349448fc6",
+    "operator": "深圳证券信息有限公司，深交所全资子公司",
+    "role": "Official disclosure platform hosting issuer legal reports; no claim of manager own-direct sales endpoint or blanket recurring-use permission.",
+    "source_original_sha256": null,
+    "upstream_fetch_timestamp_utc": "UNKNOWN",
+    "tool_key": "w_cninfo_role_open",
+    "prior_root_home_find": "No match on earlier page text; distinct observed /new/index?lang=zh literal successfully exposes role atL241."
+  }
 }
