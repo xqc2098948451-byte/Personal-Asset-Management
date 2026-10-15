@@ -1,4 +1,6 @@
-Status: IMPLEMENTATION_PLAN_V8_FROZEN
+Status: IMPLEMENTATION_PLAN_V9_FROZEN
+
+2026-10-15 governance publication — IPCR-008: IMPLEMENTATION_PLAN_V9 frozen/published，exact Work `c366e83a0c1a691c958f094762ce1570df190a52` fresh独立security review PASS/0 material，receipt SHA256 `06e603cb298508753c4479c78785fbc525871ec5a6e22c9db42e1844e3715d11`。Architecture V12 / Plan V9新root分层运输已治理对齐，固定registry source/host预算、quote3600秒/host5秒双债务、strict v1独立响应和BodyStore独立准入；旧Wave8永久STOP。下一步才新branch test-first实现/native验证→fresh独立code security review→fresh完整backend→integration；transport/BodyStore仍NOT_ADMITTED，SOURCE02/05 NOT_PASS、014/016/017/020未实施。Product/Frontend V3，冻结57（7+34+16）发布后逐blob核验；031..038formalFigmaHOLD，scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED，serverNOT_AUTHORIZED。
 
 2026-10-15 governance publication — ACR-011: ARCHITECTURE_BASELINE_V12 frozen/published，exact Work `b46056f39fdf8ec0dba327f56ebfef9d07682be7` fresh独立security review PASS/0 material，receipt SHA256 `ff2ed4cabd733395d684fc8007a8843c1be4e329548e361a7c9ed5ade9869c79`。新的registry来源预算/五责任分层只治理接受；旧Wave8永久STOP，新runtime未实施，BodyStore/transport NOT_ADMITTED；对应Plan仍V8待单独IPCR对齐。Product/Frontend V3不改，冻结总数56（7+34+15）逐blob发布后核验；SOURCE02/05 NOT_PASS，014/016/017/020未实施，031..038formalFigmaHOLD，scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED，serverNOT_AUTHORIZED。1946属旧未变runtime树，本轮无fresh full。
 
