@@ -1,5 +1,7 @@
 # Dependency DAG
 
+V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
+
 Plan: `IMPLEMENTATION_PLAN_V2`
 
 Status: `FROZEN / READY FOR PUBLICATION`
@@ -267,3 +269,11 @@ WU-020等待全部source adapters及019；WU-021等待人工facts、计算/风�
 - WU-040 已依赖 WU-038/039，汇合 runtime；WU-041 → WU-042 串行最终自动/真实环境验收，Gate1→9 顺序不变。
 
 WU-001..009 历史集成不追加 ACR 义务。WU-010/011 依赖与金融合同不变；任何未来 WU 都仍需明确独立授权。
+
+## IPCR-010 dependency decision
+
+当前仍44nodes，直接表与Mermaid各100edges，依赖集合不改、无环；source/admission/用户授权/maintenance gate均为准入条件，不虚构新技术边。
+
+WU020必须等待013/014/015/016/017/018/019全部集成，目前014/016/017未实现，仍NOT_ELIGIBLE。SOURCE02 PASS→014→016；SOURCE05经新设计/transport/BodyStore/十业务→SOURCE05 PASS→017，只记录下一波方向，本轮不得执行。
+
+新MMA-PREDEPLOY放在[既有WU044](WORK_UNITS.md#mma-predeploy)执行授权前：040维护图与实际拓扑、041确定性验证、044对最终main freshreview/freeze有效性重查。既有040→041→042→043→044及Gate1..9不跳、不加045、不添加反向循环。此波冻结完成需STOP，未来用户继续才下一开发波。

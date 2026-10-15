@@ -1,5 +1,7 @@
 # IMPLEMENTATION_PLAN_V7 — Implementation Plan
 
+V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
+
 V10候选：[IPCR-009](changes/IPCR-009-source05-option-a-reservation-ledger.md)对齐ArchitectureV13/ACR012 Option-A固定SQLite先消费机会与最后发包授时。两旧STOP不复用；normalfailure/crash/clock/concurrency仍严格，malicioussameOSuser防篡改不作准入。须ACR/IPCR exact独立review、publication/main后才新runtime；transport/BodyStore/来源准入各自独立，旧段落只保留历史时点。
 
 V9 candidate：[IPCR-008](changes/IPCR-008-source05-layered-transport-source-budget.md)对齐已发布Architecture V12 / ACR011。新registry source/host budget、纯固定network、独立ResponseValidator/AcceptedResponse及GET/POST共享退避分任务test-first；旧Wave8永久STOP，不导入旧实现。fresh治理review→publication/main后才实施；targeted/native/security→fresh独立code review→fresh COMPLETE backend→普通integration后才transport ADMITTED。BodyStore独立NOT_ADMITTED，SOURCE05十业务项/017及SOURCE02→014→016前置不变，无scheduler/cleanup启动。

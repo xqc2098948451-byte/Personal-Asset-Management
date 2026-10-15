@@ -1,5 +1,7 @@
 # Work Units
 
+V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
+
 PlanV10候选补充：SOURCE05新的Option-A reserve/spend-before-wire实现按[IPCR-009](changes/IPCR-009-source05-option-a-reservation-ledger.md)；替代V9 registry整链/TxR方向，SQLite原子SPENT_PENDING与完整债务READY，无同SID对抗要求，但正常失败/跨进程/实际send时序不放宽。014/016/017/020前置、44节点/DAG及031..038formalFigmaHOLD均不改，未新授权scheduler/cleanup。
 
 V9 current-authority alignment：[IPCR-008](changes/IPCR-008-source05-layered-transport-source-budget.md) / Architecture V12 / ACR011，新增运输基础不开始WU017。固定source身份非DB/file path；Windows HKU registry预算、host GET/POST共享锁/退避、strict v1独立门禁和BodyStore独立准入。旧Wave8永久STOP，新root三次同根因STOP；具体模块/接口/native tests及fresh完整后端门槛见IPCR008。其他43WU、44节点/73primary/100directedges保持；SOURCE02/05未PASS，014/016/017/020未实施。
@@ -439,7 +441,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | --- | --- |
 | WU ID | WU-014 |
 | Name | S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe |
-| Objective | 建立两个中国大陆个人投资者可通过基金管理人官方直销当前申购的场外份额池的证据化完整性协议。 |
+| Objective | 未来实现source-independent/versioned FundUniverseSnapshot，固定官方快照→official QDII exact intersection→legal SP500/Nasdaq target/ETF/feeder→complete OTC shares→current manager-direct state。 |
 | Governance alignment (IPCR-005) | 官方快照与五分类/双 evidence_basis 按 BCR-002 / ACR-008；旧七种/仅当前正面/开放世界无新增规则被覆盖。 |
 | Frozen Requirement IDs | EQ-003、OPS-001、OPS-002；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[DB-02](../architecture/03-database-design.md#db-02)；[DB-03](../architecture/03-database-design.md#db-03)；[DM-02](../architecture/02-domain-model.md#dm-02)；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md)；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
@@ -451,14 +453,16 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | API changes | 基金池DTO由WU-024输出coverage/source，不由列表长度推complete。 |
 | Frontend changes | 无前端代码变更 |
 | Tests required | 固定官方快照内基金/份额缺口、重复/错误benchmark、同code不同class/currency/feeder、第三方/机构/境外资格失败；两 evidence_basis API/证据可区分；历史资格不足、当前访问DNS/TLS/WAF/文件失败/冲突不得推可购；明示全面暂停临时排除；未知保持未决；快照日期与截止分开、未来revision不改历史；partial不能替换旧accepted complete manifest/member及释放保护。保留retention/pins/shared body/合法PRUNED语义测试。 |
-| Manual validation | SOURCE-02 exact PASS与fresh独立零实质审查前不实施；对固定最新适用官方快照全部目标/精确向量及当前官方网站/法律文件检查、五分类/双basis和terms/recurring-use分别核验。snapshot闭合不表示许可，历史1740不能继承到改动runtime；targeted→独立code review→fresh complete backend→普通集成。 |
+| Manual validation | SOURCE02 exact PASS与fresh独立零实质审查前不实施；当前用途按CURRENT_SOURCE_USE_ADMITTED_FOR_V1审核，不要求无限未来可用。完整scope代码/target/share/class/currency/manager/current facts仍必须。source capability不先启用020。 |
 | Security checks | 逐来源许可/限速；禁止未知scraping替代；目录访问成功不等于complete。 |
 | Acceptance criteria | 两个池各有完整性证据或明确未通过；核心覆盖未验证阻止相关Gate3。 SOURCE checkpoint 的验证证据在 owner 声明的完整有效窗口内受 SOURCE_VALIDATION 保护，不由 body TTL 或进程退出解除。 |
 | Rollback strategy | R3：禁用不完整 replacement，保留 current complete snapshot/成员/coverage 与全部必要 owner 保护；其他旧版本仅在 ACR-001 全资格成立后 eligible。 |
 | Evidence to return to GPT | E0 + 两个池的source/date/member/coverage manifest、比对记录、缺口清单。 |
 | Whether user decision is required | 来源需要付费时仅提出COND-001，不默认购买。 |
-| Interfaces / consumes / produces | 产生FundUniverseManifest及分池coverage，供purchase constraints/页面/API使用。 向 WU-012/020 resolver 登记本源 semantic scope、fallback/current/conflict/validation 依赖及 body requirement，释放保护后重查其他 owner。 |
-| Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| Interfaces / consumes / produces | 消费受审Source Adapter规范化candidate/provenance/validation/date向量；产出版本化FundUniverseSnapshot/manifest/member，完整验证后原子发布；partial/失败保留last valid、原日期/pins/history，不从列表长度推complete。 |
+| Current execution status | NOT_IMPLEMENTED / BLOCKED_BY_SOURCE02_NOT_PASS / NO_RUNTIME_AUTHORIZATION_THIS_WAVE |
+
+V11验收增量：继承BCR002双basis/五分类，失败访问不得用absence；不硬绑EID页面/API或manager selector到业务服务。date/publication/fetch/snapshot/version分开，source/adapter可替换。新增OPS008/010及EQ010适用测试，改动runtime后targeted/security→fresh独立review0→最终tree fresh full→ordinaryintegration。
 
 <a id="wu-015"></a>
 ## WU-015 — Index / Gold Reference & Conditional FX
@@ -512,8 +516,10 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Rollback strategy | R3：保留原公告状态/日期或unknown，不能以回退改战略目标。 旧值/真实日期/保护继续保留；仅 reviewed retention service 证明全资格后可 GC，不因 refresh/回退变 MISSING。 |
 | Evidence to return to GPT | E0 + 限额/渠道/date/source/coverage、执行不改目标负向证据。 |
 | Whether user decision is required | COND-001仅条件提出。 |
-| Interfaces / consumes / produces | 输出PurchaseConstraintObservation和ExecutionInputs；RiskEvaluation使用但不重写StrategyParameters。 向 WU-012/020 resolver 登记本源 semantic scope、fallback/current/conflict/validation 依赖及 body requirement，释放保护后重查其他 owner。 |
-| Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| Interfaces / consumes / produces | 只消费已集成014的规范化snapshot/version/精确份额availability与manager-own-direct limits；更新Execution Status/feasibility，绝不重写StrategyVersion、allocation ranges或DCA strategic targets，不自动替代/申购。 |
+| Current execution status | NOT_IMPLEMENTED / BLOCKED_BY_WU014 / NO_RUNTIME_AUTHORIZATION_THIS_WAVE |
+
+V11：刷新只更新可执行状态/约束及出处，访问失败/冲突不把未知当可购；旧战略和历史snapshot不因新current来源重算。cadence在运维配置，业务策略范围不承载源调频。
 
 <a id="wu-017"></a>
 ## WU-017 — ABC Bond Market Treasure Quotes
@@ -522,7 +528,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | --- | --- |
 | WU ID | WU-017 |
 | Name | ABC Bond Market Treasure Quotes |
-| Objective | 实现农行匿名双边报价与全部11项核心字段。 |
+| Objective | 未来从已准入可替换adapter消费规范化accepted BondQuoteSnapshot/等价合同，覆盖五类债production scope，不依赖adapter外ChinaBond endpoint/JSON，不使用六code whitelist。 |
 | Source-role alignment (IPCR-003) | ChinaBond 专业市场披露为农业银行公开双边报价主候选，ABC 官网在安全可访问时作 fallback/cross-check；角色生效不等于 SOURCE-05/production adapter/POST 已批准。SOURCE-06/WU-018 独立字段组合合同/conventions，不要求 ChinaBond 一站提供。 |
 | Transport/evidence alignment (IPCR-004) | [ACR-007](../architecture/changes/ACR-007-source05-minimum-production-transport.md)仅新增固定农行0002七字段单日报价POST与闭合schema原件的有条件准入；旧手工投影不是raw，六券非永久名单。完整schema/无敏感/transport需独立准入；SOURCE-05精确PASS+fresh零实质审查后才实施017。 |
 | Quarantine evidence alignment (IPCR-006) | ACR-009 / UDR-008仅SOURCE-05前置评估：一次固定端点/0002/七字段/单日机会，具体工具独立安全review后完整JSON暂存仓库外private quarantine；full离线结构/敏感分析→fresh schema/security/fixtures review，禁止自动BodyStore。actual prohibited secrets停/销毁，K02不全局改，unknown future schema fail closed。不是017实现或SOURCE PASS。 |
@@ -537,14 +543,16 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | API changes | 报价只读DTO由WU-024；11字段无法取得仍显式null/reason。 |
 | Frontend changes | 无前端代码变更 |
 | Tests required | ACR-007固定请求拒自由输入、TLS/SSRF/DNS实际连接/无cookie proxy、2MiB/5秒/一次attempt、严格JSON MIME/闭合schema/无敏感/未知字段不落盘、raw/prefix/projection区分与BodyStore保护。 用户buy=向农行买，sell=卖回；单侧缺失、停牌、无quote、未来/旧date、price_type未知；失败不换日期；字段与数量单位冲突保留证据。 C/F stale-old quote 回归：最新有效旧 sell/buy 分别保护，保留真实 quote date/STALE 与已验证 basis/unit；不得因另一侧新值或 GC 变 MISSING；unresolved side/conflict/correction 与 validation pins 保留。 |
-| Manual validation | SOURCE-05逐一核对11字段可得性、ChinaBond provider与每行农业银行quote institution、投资者双侧、full-price、价格分母/face unit、币种、业务date/time；多个正常报价周期与休市。curTimeStr TIME_ONLY_UNZONED不补date/zone；quotationDate仅有官方query semantics与独立review证实各行业务日期绑定后可用；否则 freshness/lag安全降级。 |
+| Manual validation | SOURCE05当前production transport、schema/security、必要BodyStore和10业务项独立闭合，经fresh exact来源review才SOURCE05 PASS；不要求无限未来可用。不在本波设计/实施新运输根或发真实quote。 |
 | Security checks | 仅经审查ChinaBond/农行匿名合同；旧assessment-only POST不变，ACR-007仅固定quote端点有条件生产角色，generic detail POST不批准。UDR-005风险接受与terms不确定分开，明确禁止优先；安全/资源限制不弱化，schema/无敏感与真实连接须独立review。SOURCE-05精确PASS+新独立零实质审查前不实施WU-017；之后targeted→独立code review/补充修复→fresh完整backend→普通集成，不启用scheduler/cleanup。 |
 | Acceptance criteria | 不稳定/缺核心字段记录degraded并阻止相关Gate3；不能用降级UI声称T1已验证。 SOURCE checkpoint 的验证证据在 owner 声明的完整有效窗口内受 SOURCE_VALIDATION 保护，不由 body TTL 或进程退出解除。 |
 | Rollback strategy | R3：禁止故障源新发布；有旧有效 fallback 时保留原报价/date/STALE，GC 不将其变 MISSING；原本无数据仍按原规则 MISSING。 |
 | Evidence to return to GPT | E0 + exact request/schema/no-sensitive与transport审查、完整原件或明确prefix/不可用状态、SOURCE/code新独立回执、targeted/full exit/XML/log/hash； 11字段可得性矩阵、原始hash、侧向/单位/price basis核对、SOURCE-05失败记录。 |
 | Whether user decision is required | 金融登录不可作为决策选项；新技术来源走架构review，能力缩减走BCR。 |
-| Interfaces / consumes / produces | 产生BondQuote，与官方YTM事实/计算YTM分开，估值仍按RC-03 client sell口径。 向 WU-012/020 resolver 登记本源 semantic scope、fallback/current/conflict/validation 依赖及 body requirement，释放保护后重查其他 owner。 |
-| Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| Interfaces / consumes / produces | 消费规范化accepted bond quote、source/adapter/version、validation/provenance及独立业务日期/币种/侧向；发布完整版本化snapshot，失败保留last valid及原日期，缺contract/conventions对应指标NOT_EVALUATED。 |
+| Current execution status | NOT_IMPLEMENTED / BLOCKED_BY_SOURCE05_NOT_PASS / TRANSPORT_AND_BODYSTORE_NOT_ADMITTED |
+
+V11：OptionA、固定request/strict-v1/exactissuerAcct禁止业务使用/globalK02及ACR012所有安全预算继承。08:00–19:00/hour1/day12/quote3600/host5/RetryAfter是hard ceilings，下调运行频率是配置；不得借config放宽安全。最新59d11fa及两旧根永久STOP，未来新路线只在本freeze返回、用户继续后另做设计与准入；本合同不设计新root。
 
 <a id="wu-018"></a>
 ## WU-018 — Bond Contract Information & Conventions
@@ -607,7 +615,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | --- | --- |
 | WU ID | WU-020 |
 | Name | Public Refresh & Retention Jobs |
-| Objective | 将已review的公开适配器接入持久刷新调度。 实际 MarketDataRetentionJob 的唯一实施 owner，消费 WU-012 retention contracts 与 WU-019 scheduler primitives。 |
+| Objective | 在013..019全部冻结技术前置已集成且适用source/transport/storage准入后，未来接入可配置生产自动刷新/受控retention；正常客户运行不依赖manual refresh。 |
 | Frozen Requirement IDs | SYS-007、EQ-003、EQ-004、BOND-003、GOLD-004、RISK-008、OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、SYS-010、UI-007、EQ-007、EQ-009、BOND-005、BOND-006、RISK-001、RISK-002、RISK-003、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004；另受README全局约束 |
 | Architecture sections | [JOB-02](../architecture/08-background-jobs.md#job-02)；[JOB-03](../architecture/08-background-jobs.md#job-03)；[MD-03](../architecture/05-market-data-architecture.md#md-03)；[MD-04](../architecture/05-market-data-architecture.md#md-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[JOB-05](../architecture/08-background-jobs.md#job-05)；[JOB-04](../architecture/08-background-jobs.md#job-04) ；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07)；[MD-08](../architecture/05-market-data-architecture.md#md-08) |
 | Dependencies / predecessor WUs | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014)、[WU-015](WORK_UNITS.md#wu-015)、[WU-016](WORK_UNITS.md#wu-016)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018)、[WU-019](WORK_UNITS.md#wu-019) |
@@ -620,12 +628,14 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Tests required | fetch/parse事务外、短事务发布；partial universe不complete；重复旧NAV日期不变；429/timeout/parse/许可失败；web写锁有界；job失败不更新成功数据日。 [TEST-06 / A–T](../architecture/10-testing-strategy.md#test-06) 中 A–K 及 N 的适用 service/integration 场景：旧无引用删、近期/等 cutoff 保留、STALE fallback/pin/window/conflict 保留、共享 body、重复 run/checkpoint 不重计数、PRUNING 每个崩溃点、未知保护/版本变化/FK/路径拒删；同 hash collector 并发；cleanup lock/权限/IO/disk 失败只 maintenance warning，完整性损害单独停止受影响 GC/发布。 |
 | Manual validation | 未来授权时按approved registry运行少量实际sources，核对attempt/success/new-data三类时间；未通过checkpoint不得标source VALIDATED。 |
 | Security checks | 匿名allowlist与有限资源；无push告警、无金融账户权限。 |
-| Acceptance criteria | 每个刷新job有来源验证前置与幂等slot，失败保留旧数据/date，不能刷新全部账户确认。 普通 cleanup 失败不直接改变 Investment Risk/Data Status/valuation；部分提交保留真实结果，未提交回滚，不假报全成功。未知/new owner 自动跳过或停止；后续 owner 上线前 resolver 必须识别其登记并完成同批重查。 |
+| Acceptance criteria | 全部013..019与适用SOURCE02/05及adapter/transport/BodyStore准入有效；同RC/config/registry/safety versions绑定，cadence在hard ceilings内，atomic validated snapshot、failed-refresh last-valid/date/history安全；具体生产激活另经独立review，不能由本docs启用。 |
 | Rollback strategy | R3/R1：停 retention/source job 并保留当前数据、JobRun、prune intent/checkpoint 和 metadata；只有 reviewed service 全资格允许删除。已 GC 数据不能凭 Git/config 恢复；需要包含目标数据的核验备份/明确 restore 或 forward-fix，旧代码先核验 PRUNED/引用兼容性。 |
 | Evidence to return to GPT | E0 + 任务目录/配置版本、各失败路径、generation与真实date记录。 A–K/N 命令结果、actual candidates/deleted observations/pruned body count/bytes/protected-skipped reasons、版本/cutoff/checkpoint 与异常维护状态；列出已登记 owner 及后续集成边界。 |
 | Whether user decision is required | 源未稳定时先GPT；COND-001仅实际触发时。 |
 | Interfaces / consumes / produces | 消费SourceRegistry与JobContext，产生AcceptedMarketManifest/DataGeneration；由WU-021进行估值风险刷新。 |
-| Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| Current execution status | NOT_IMPLEMENTED / NOT_ELIGIBLE / SCHEDULER_AND_DESTRUCTIVE_CLEANUP_DISABLED |
+
+V11：运维cadence非永久策略常量；记录last attempt/success/data date/fetch/closed failure/latency/changed/stale/adapter/version，禁止敏感raw/凭证/headers/原异常文本。retry/missed/coalesce不能增加source机会。source admission可在020正式激活前证明capability，不反向制造循环。OPS009 primary在本WU；OPS008/010受其前置和source合同共同约束。
 
 <a id="wu-021"></a>
 ## WU-021 — Valuation / Risk Publication、Rebalance & Lifecycle
@@ -1167,6 +1177,8 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Interfaces / consumes / produces | 产生ReleaseCandidateManifest与NativeRuntimeStatus，供统一Gate1及本地验收。 |
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
 
+V11维护职责：未来组装真实runtime时生成/reconcile Machine Maintenance Architecture人读/机器两件，实际module/publicinterface/source/adapter/job/config/storage/backup/health/path与拓扑分implemented/planned；登记exact integrated main/trees，不把当前TBD变成部署事实。为OPS-DEPLOY002提供输入，不宣称未来部署gate已通过。
+
 <a id="wu-041"></a>
 ## WU-041 — Full Release Automated Test Suite
 
@@ -1193,6 +1205,8 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Whether user decision is required | 无需新增用户决策 |
 | Interfaces / consumes / produces | 产生Gate1Evidence候选及ReviewPackage，不授予部署。 |
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
+
+V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测试；核验机器YAML schema、路径/AST symbols、source-adapter registry、scheduler/config、部署拓扑及md一致性。历史73测试清单不代表新要求可漏；exact-main mismatch/materially stale/关键TBD应拒maintenance gate。运行完整backend义务用于未来runtime RC，本次docs无fresh full。
 
 <a id="wu-042"></a>
 ## WU-042 — Local Real Environment Acceptance
@@ -1259,18 +1273,23 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、OPS-007、OPS-DEPLOY-001；另受README全局约束 |
 | Architecture sections | [DEPLOY-03](../architecture/12-deployment-design.md#deploy-03)；[DEPLOY-04](../architecture/12-deployment-design.md#deploy-04)；[SEC-03](../architecture/09-security.md#sec-03)；[BR-04](../architecture/11-backup-recovery.md#br-04) |
 | Dependencies / predecessor WUs | [WU-043](WORK_UNITS.md#wu-043) |
-| In scope | 只有Gate1–8同RC有效且用户独立明确Gate9后，才可签发本WU执行授权；随后才准备Linux原生服务、入口/TLS/持久目录/备份/发布回退。 |
+| In scope | 仅Gate1–8同RC有效、独立明确Gate9与下述MMA-PREDEPLOY全部通过后，才可签发本WU执行授权；随后在批准scope内准备Linux原生服务/TLS/持久目录/备份/发布回退。 |
 | Explicit out of scope | 当前任何server access、服务文件创建、资源购买、DNS变更、部署或自动CI/CD。 |
 | Files/directories expected | 未来授权后ops/server/与release/deployment证据目录；本轮只在planning文档记录，不创建这些目录或文件。 |
 | Database changes | 未来仅明确维护授权的schema操作，先backup/restore计划；服务启动不得自动migration。 |
 | API changes | 未来只发布已review相同API，后端/DB/scheduler不直接公网开放。 |
 | Frontend changes | 无前端代码变更 |
-| Tests required | 未来执行前核验全部Gate bindings；授权后另有Linuxbinary/权限/TLS/health/source/date/UI/backup恢复回归。 |
+| Tests required | 执行前核验Gate1..9绑定及MMA-PREDEPLOY：exact integrated main/实际拓扑reconcile、code/path/publicinterface/source-adapter registry/scheduler/config/storage/backup/health核对，fresh独立architecture/security/maintainability review零实质及freeze/publication。runtime变更后对应回归及fresh full，授权后才Linux真实安全/恢复验证。 |
 | Manual validation | 未来授权范围内维护窗口、pre-release backup、stage、批准迁移、切换、健康/安全/来源日期/关键UI、maintenance记录。 |
 | Security checks | 专用非root服务身份、secret与local分离、受授权入口/费用/network；无金融账户/交易/通知。 |
 | Acceptance criteria | 本计划中的状态固定PLANNED / NOT AUTHORIZED；Gate9必须明确release/host/entry/cost/scope，不能由main push/架构review/用户验收推导。 |
 | Rollback strategy | R4/R1：未来经批准代码/config回退；schema变动按明确forward/restore方案，禁止破坏性降级。 |
 | Evidence to return to GPT | E0 + 当前仅授权前置清单；未来回传Gate9原始授权绑定与真实部署/维护/回退记录。 |
 | Whether user decision is required | UDR-003与独立Gate9都必须在未来执行前明确；本轮不询问、不创建授权对象。 |
-| Interfaces / consumes / produces | 前置Gate1–8 evidence + ExplicitDeploymentAuthorization；缺任何一项不创建执行授权。 |
-| Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| Interfaces / consumes / produces | 消费Gate1–8 evidence + 独立ExplicitDeploymentAuthorization + 有效MMA-PREDEPLOY exact-main核对/review/freeze证据；缺任一项不创建执行授权。 |
+| Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED / MMA_PREDEPLOY_NOT_PASSED |
+
+<a id="mma-predeploy"></a>
+### MMA-PREDEPLOY — 既有WU044新增强制前置合同
+
+OPS-DEPLOY002 primary owner为WU044，WU040提供实际图/拓扑材料，WU041提供确定性检查。部署前必须用最终integrated main重做Machine Maintenance Architecture reconciliation、fresh独立architecture/security/maintainability零实质review、FROZEN/PUBLISHED；当前图允许明确TBD，但关键部署TBD/materially stale必须fail。只有后续metadata-only publication/纯合并且runtime/config/topology/map正文无差异时，才用ancestor/tree/blob等价seal补final-main绑定，不能用旧map覆盖真实代码变化。不能以本轮freeze称已满足未来门槛。保留原043依赖和Gate1→9次序，无新WU/直接依赖边；新门槛不授server授权。
