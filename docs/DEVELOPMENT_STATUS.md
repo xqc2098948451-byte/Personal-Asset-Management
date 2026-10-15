@@ -1,4 +1,6 @@
-Status: ARCHITECTURE_BASELINE_V13_FROZEN / OPTION_A_PLAN_ALIGNMENT_PENDING
+Status: IMPLEMENTATION_PLAN_V10_FROZEN / OPTION_A_RUNTIME_NOT_STARTED
+
+2026-10-15 next-wave IPCR-009 publication：PlanV10/17正文按exact Workd02765603414348ac5163dbd6ea9f5ee21641847 fresh独立securityPASS0发布；ArchitectureV13/ACR012已先行发布集成，Product/FrontendV3保持。当前59冻结（7+35+17）；publication后逐blob再核。OptionA新SQLite先消费机会实现尚未开始/rootcount0，须新隔离branch TDD→targeted/security→fresh独立code review零实质→fresh完整backend→ordinaryintegration才transportADMITTED。两旧STOP封存不复用。BodyStoreNOT_ADMITTED，SOURCE02/05 NOT_PASS、014/016/017/020未实施，031..038formalFigmaHOLD；scheduler/cleanupDISABLED、Release/DeploymentNOT_PASSED、Gate8/9UNCLAIMED、serverNOT_AUTHORIZED。历史1946只属未变main runtime，本轮docs-only无fresh full；下面段落保留各自历史时点。
 
 2026-10-15 next-wave ACR-012 publication：ArchitectureV13/35正文已按exact Work5aa3cc4598090cd6ac5576904cd763001e55c7e4 fresh独立securityPASS0发布。OptionA选择固定KnownFolder SQLite、先消费机会、postpersist及postTLS最后授时、原子完整反馈/债务；HTTP-date双clock锚与安全assessment/业务PASS门禁已在普通修正后复审闭合。原FAIL保留，两旧STOP永久封存，新runtime root count0/未开始，Plan仍V9待IPCR009独立对齐。Product/FrontendV3保持，当前冻结58（7+35+16）；publication后逐blob再核。SOURCE02/05 NOT_PASS、014/016/017/020未实施；BodyStore/transportNOT_ADMITTED，031..038formalFigmaHOLD；scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED、Gate8/9UNCLAIMED、serverNOT_AUTHORIZED。1946仅未变main backend历史结果，本轮docs-only无fresh full。下面均保留各自历史时点。
 
@@ -28,7 +30,7 @@ Requirements traceability: FROZEN
 
 BCR-001 direct-sales-only EQ-003: independently reviewed Work Commit `fcd3dfa5f894a9dc3417b4878c045c339a18d3c8` / PASS. Product V2 and Frontend V2 publication aligned the frozen product rule; at that publication stage, ACR/IPCR alignment remained pending.
 Architecture baseline: ARCHITECTURE_BASELINE_V13 / FROZEN / PUBLISHED
-Implementation plan: IMPLEMENTATION_PLAN_V9 / FROZEN / PUBLISHED
+Implementation plan: IMPLEMENTATION_PLAN_V10 / FROZEN / PUBLISHED
 
 Latest SOURCE closure wave6 (2026-10-14): [完整A–J返回包](work-units/SOURCE-CLOSURE-WAVE6-RETURN-20261014.md)。SOURCE02 exact2967f67/mapping4c11053及SOURCE05 role5a48f36/business81a55cc/银行辅助b2ff740已fresh独立PASS/0 material并普通集成至a81a32c；审查仅限本轮partial证据准确性，非SOURCE PASS。SOURCE02仍82评估行22正面/0absence/22temp/18ineligible/20unresolved+5missing，嘉实5当前暂停原件/国泰历史个人直销认购/摩根美钞历史开放新增；固定snapshot307候选/40名称主码/35覆盖及13反向candidate edges（2明确code/8名称待连接/3缺绑定），target/完整shares仍UNKNOWN，recurringNOT_ADMITTED，未替换manifest/history。SOURCE05 bounded13公开static GET，无新quote/detail/未知rawcapture；issuerAcct正式角色未找到，K02仍block，A/B精确提案待决，strict schema/BodyStore/生产transport未准入，12业务required/0qualifiedcycle/TIME_ONLY_UNZONED保持，SOURCE05NOT_PASS。53frozen及全部runtime树不变，无新full backend，1740仅历史unchanged-tree证据。014/016/017/020未实施；031..038 formalFigma HOLD；scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED。最终main/clean/实时remote/frozen及返回独立review见发布后seal；下面先前批次记录保留各自历史scope。
 
