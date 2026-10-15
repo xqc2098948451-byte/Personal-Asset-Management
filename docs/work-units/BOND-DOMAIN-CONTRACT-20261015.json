@@ -1,0 +1,335 @@
+{
+  "kind": "BOND_NORMALIZED_BUSINESS_DOMAIN_CONTRACT_DOC_ONLY",
+  "version": "BOND-BUSINESS-v1-20261015",
+  "status": "REVIEWABLE_CONTRACT_NOT_RUNTIME_OR_SOURCE_ADMISSION",
+  "scope": {
+    "provider": "ChinaBond",
+    "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+    "method": "POST_NOT_AUTHORIZED_THIS_WAVE",
+    "response_branch": "cashBondList",
+    "institution": "ABC/0002",
+    "excluded": [
+      "newIssueBondList",
+      "other institutions",
+      "issuerAcct business use",
+      "account/transaction access",
+      "automatic quote collection this wave"
+    ]
+  },
+  "normative_rules": [
+    "Every field below is required unless explicitly conditional; a missing field is a contract error, not an automatic unknown.",
+    "No default UNKNOWN values. A non-established value is explicitly constructed with a reason_code and evidence_refs. Empty reasons or omitted states are invalid.",
+    "This document does not widen S05-REAL-OBSERVED-STRICT-v1. Any new raw null/type/key/sentinel variant still needs independent schema/security review before normalization.",
+    "Institution identity uses the accepted composed evidence plus a checked row institution label; do not substitute request.traderCode for a NULL row.traderCode.",
+    "Observed price strings retain exact decimal precision. Numeric appearance proves presence, not a valid, current or executable offer.",
+    "Unknown row date, unzoned time and non-evaluable freshness remain valid observational representations; they do not meet accepted-source/snapshot publication requirements.",
+    "Current strict source profile fixes five empty filters. Conditional future scenarios cannot silently use nonempty selectors, new methods or historical-query guarantees; any change requires its own later governed scope review."
+  ],
+  "fields": {
+    "bond_code": {
+      "type": "nonempty source code string",
+      "upstream": "$.cashBondList[i].bondCode",
+      "rules": [
+        "Preserve exact code; no numeric cast, padding, inferred sibling or issuerAcct join."
+      ]
+    },
+    "provider": {
+      "type": "constant ChinaBond",
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS"
+      ]
+    },
+    "institution": {
+      "type": "{code:string,name:string,identity_state:VERIFIED_ACCEPTED_SCOPE,evidence_refs:nonempty array}",
+      "mapping": "ABC/0002 only with accepted identity scope and matching row traderNameAbbr; row traderCode NULL is retained in provenance as null, never fabricated.",
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS",
+        "SCHEMA-NULL-DATES"
+      ]
+    },
+    "currency": {
+      "type": "constant CNY",
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS"
+      ],
+      "limits": "Current accepted exact cash full-price product only; no historical/future/all-bank extrapolation."
+    },
+    "investor_buy_price": {
+      "type": "PriceValue",
+      "upstream": "$.cashBondList[i].sellDirtyPrice",
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS"
+      ]
+    },
+    "investor_sell_price": {
+      "type": "PriceValue",
+      "upstream": "$.cashBondList[i].buyDirtyPrice",
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS"
+      ]
+    },
+    "price_type": {
+      "type": "constant FULL_PRICE",
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS"
+      ]
+    },
+    "price_basis": {
+      "type": "constant PER_100_FACE_VALUE",
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS"
+      ]
+    },
+    "requested_date": {
+      "type": "ASCII YYYY-MM-DD valid calendar date",
+      "upstream": "request.quotationDate",
+      "meaning": "The date actually requested. No implicit assertion of any returned row's business date."
+    },
+    "row_business_date": {
+      "type": "ExplicitDateValue",
+      "upstream": "quotationDate / quotationDateStr OR separately reviewed exact official binding",
+      "current_representation": {
+        "state": "NOT_ESTABLISHED",
+        "value": null,
+        "reason_code": "S05_R05A_NULL_WITHOUT_ROW_DATE_CONTRACT",
+        "evidence_refs": [
+          "SCHEMA-NULL-DATES",
+          "UI-DATE-TITLE"
+        ]
+      }
+    },
+    "publication_time": {
+      "type": "PublicationTimeValue",
+      "upstream": "curTimeStr",
+      "event_meaning": "HANDLING_BANK_QUOTE_PUBLICATION",
+      "current_supported_kind": "TIME_ONLY_UNZONED",
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS",
+        "UI-CASH-RENDER"
+      ]
+    },
+    "publication_timezone": {
+      "type": "ExplicitTimezoneValue",
+      "current_representation": {
+        "state": "NOT_ESTABLISHED",
+        "zone": null,
+        "offset": null,
+        "reason_code": "S05_R06B_NO_EXACT_FIELD_TIMEZONE_BRIDGE",
+        "evidence_refs": [
+          "ABC-RULE-TIMEZONE",
+          "UI-CASH-RENDER"
+        ]
+      }
+    },
+    "fetched_at": {
+      "type": "RFC3339 UTC instant ending Z",
+      "meaning": "Completed acquisition timestamp of that particular source response, produced by future admitted acquisition; not publication time, row date or proof of a normal cycle."
+    },
+    "buy_side_status": {
+      "type": "SideStatus",
+      "perspective": "Investor buying; source sellDirtyPrice"
+    },
+    "sell_side_status": {
+      "type": "SideStatus",
+      "perspective": "Investor selling; source buyDirtyPrice"
+    },
+    "quote_status": {
+      "type": "QuoteStatus"
+    },
+    "freshness_status": {
+      "type": "FreshnessStatus"
+    },
+    "provenance": {
+      "type": "{source_url, response_reference, response_sha256, request_profile_version, request_parameters, fetched_at, row_locator, institution_label_observation, source_raw_time_lexeme, source_date_field_states, evidence_refs, mapping_version}",
+      "rules": [
+        "Response reference must obey future admitted privacy/raw-retention contracts; this document grants no BodyStore or raw retention permission.",
+        "issuerAcct and other excluded private/sensitive raw values are forbidden in normalized output or business identity joins.",
+        "Request date, UI selected date, source date fields, capture timestamps and document publication/effective dates are separately named.",
+        "Every semantic mapping carries exact evidence identity/version/locator; a pure hash is not semantic evidence."
+      ]
+    }
+  },
+  "types": {
+    "PriceValue": {
+      "required": [
+        "state",
+        "decimal_value",
+        "reason_code",
+        "evidence_refs"
+      ],
+      "variants": {
+        "NUMERIC_OBSERVED": "A strictly parsed finite base-10 decimal from an admitted price lexeme; decimal_value is an exact decimal string. No rounding, scale forcing, validity or tradability assertion.",
+        "NO_PRICE_CONFIRMED": "decimal_value=null only with an exact reviewed no-price mapping and nonempty evidence_refs.",
+        "NOT_ESTABLISHED": "decimal_value=null with an explicit cause and raw-field structural observation reference; never infer no quote from null/blank/zero."
+      }
+    },
+    "ExplicitDateValue": {
+      "required": [
+        "state",
+        "value",
+        "reason_code",
+        "evidence_refs"
+      ],
+      "variants": {
+        "SOURCE_DECLARED": "value valid date plus reviewed exact field semantics.",
+        "OFFICIALLY_BOUND": "value valid date plus exact official request/event-to-row guarantee with applicable version and exceptions.",
+        "NOT_ESTABLISHED": "value=null; specify source NULL, absent field, conflict or unproven binding as the reason."
+      }
+    },
+    "PublicationTimeValue": {
+      "required": [
+        "kind",
+        "value",
+        "reason_code",
+        "evidence_refs"
+      ],
+      "variants": {
+        "TIME_ONLY_UNZONED": "value is source time-of-day HH:MM:SS, bounds-checked; no timezone or date is implied.",
+        "SOURCE_LOCAL_TIME_DECLARED": "value is time-of-day; only with independently proven row date and timezone references, still stored separately.",
+        "NOT_ESTABLISHED": "value=null with precise absence/unrecognized/conflicting-source reason. Do not manufacture midnight."
+      }
+    },
+    "ExplicitTimezoneValue": {
+      "required": [
+        "state",
+        "zone",
+        "offset",
+        "reason_code",
+        "evidence_refs"
+      ],
+      "variants": {
+        "SOURCE_DECLARED_ZONE": "IANA zone or exact UTC offset and official effective/version evidence; an IANA zone must come from evidence, not institution nationality.",
+        "NOT_ESTABLISHED": "zone=null,offset=null. Operational Asia/Shanghai and fetched_at/HTTP Date cannot fill this field."
+      }
+    },
+    "SideStatus": {
+      "required": [
+        "state",
+        "reason_code",
+        "evidence_refs"
+      ],
+      "enum": {
+        "AVAILABLE_CONFIRMED": "Reviewed exact mapping establishes that this investor side currently offers a quote; numeric presence alone is insufficient.",
+        "NO_CURRENT_QUOTE_CONFIRMED": "Source explicitly establishes no current quote for this side.",
+        "SUSPENDED_CONFIRMED": "Source identifies a currently suspended side with exact scope.",
+        "UNAVAILABLE_CONFIRMED": "Source identifies unavailability with exact scope, not an inferred suspension.",
+        "UNDETERMINED": "Price presence may be known but availability semantics are not established; explicit evidence-specific reason required."
+      }
+    },
+    "QuoteStatus": {
+      "required": [
+        "state",
+        "reason_code",
+        "evidence_refs"
+      ],
+      "enum": {
+        "AVAILABLE_TWO_SIDED": "Both side statuses AVAILABLE_CONFIRMED; makes no freshness or executable-bank-order assertion.",
+        "AVAILABLE_BUY_ONLY": "Investor buy AVAILABLE_CONFIRMED and investor sell NO_CURRENT_QUOTE_CONFIRMED/UNAVAILABLE_CONFIRMED/SUSPENDED_CONFIRMED; other-side unknown is insufficient.",
+        "AVAILABLE_SELL_ONLY": "Mirror of AVAILABLE_BUY_ONLY.",
+        "NO_CURRENT_QUOTE": "Both sides explicitly NO_CURRENT_QUOTE_CONFIRMED, or exact row-wide official no-quote state.",
+        "SUSPENDED": "Exact reviewed row/institution suspension mapping plus scope; do not infer from empty result.",
+        "UNAVAILABLE": "Exact reviewed row/institution unavailability mapping plus scope.",
+        "UNDETERMINED": "No supported mapping or conflicting side/row state. No default."
+      }
+    },
+    "FreshnessStatus": {
+      "required": [
+        "state",
+        "reason_code",
+        "evidence_refs"
+      ],
+      "enum": {
+        "FRESH_CONFIRMED": "Source publication event, row date, timezone and applicable validity/cadence rule support current validity at a separately specified assessment instant; no arbitrary TTL.",
+        "STALE_CONFIRMED": "Reviewed source age/retention rule or source stale flag proves stale; fetched_at age alone does not.",
+        "EXPIRED_CONFIRMED": "Reviewed source expiry condition demonstrably met.",
+        "WITHDRAWN_CONFIRMED": "Exact source withdrawal evidence identifies this quote/event.",
+        "NOT_EVALUABLE": "Missing date/zone/event/validity evidence named explicitly; this is the supported current semantic state."
+      }
+    }
+  },
+  "upstream_mapping_registry": [
+    {
+      "id": "MAP-IDENTITY-PRICE-TIME-MEANING",
+      "state": "INHERITED_ACCEPTED",
+      "targets": [
+        "provider",
+        "institution",
+        "currency",
+        "investor_buy_price",
+        "investor_sell_price",
+        "price_type",
+        "price_basis",
+        "publication_time.event_meaning"
+      ],
+      "evidence_refs": [
+        "PRESERVED-ACCEPTED-FACTS"
+      ],
+      "limits": "Only bounded accepted scope; does not map availability/freshness."
+    },
+    {
+      "id": "MAP-DATE-TIMEZONE",
+      "state": "WITHHELD_PENDING_EXACT_EVIDENCE",
+      "targets": [
+        "row_business_date proven variants",
+        "publication_timezone.SOURCE_DECLARED_ZONE"
+      ],
+      "evidence_refs": [
+        "UI-DATE-TITLE",
+        "UI-CASH-RENDER",
+        "ABC-RULE-TIMEZONE"
+      ]
+    },
+    {
+      "id": "MAP-RAW-SENTINELS-TO-SIDE-STATUS",
+      "state": "WITHHELD_PENDING_EXACT_EVIDENCE",
+      "targets": [
+        "SideStatus except explicit UNDETERMINED",
+        "QuoteStatus except explicit UNDETERMINED"
+      ],
+      "forbidden_assumptions": [
+        "null/blank/zero => unavailable",
+        "one positive side => legal one-sided quote",
+        "[] => holiday/suspended/no-current-quote",
+        "HTTP200 => business success"
+      ]
+    },
+    {
+      "id": "MAP-FRESHNESS",
+      "state": "WITHHELD_PENDING_EXACT_EVIDENCE",
+      "targets": [
+        "FRESH_CONFIRMED",
+        "STALE_CONFIRMED",
+        "EXPIRED_CONFIRMED",
+        "WITHDRAWN_CONFIRMED"
+      ],
+      "evidence_refs": [
+        "S05-R05A",
+        "S05-R06B",
+        "S05-R07D"
+      ],
+      "current_safe_representation": "NOT_EVALUABLE with named missing prerequisites"
+    }
+  ],
+  "result_envelope_contract": {
+    "scope": "A query result is not a BondQuote.",
+    "enum": {
+      "ROWS_OBSERVED": "One or more structurally admitted rows; not source success by itself.",
+      "EMPTY_RESULT_UNDIFFERENTIATED": "Zero rows with otherwise admitted structure; preserve requested date/filter context without assigning cause.",
+      "TRANSPORT_FAILURE": "No usable response; no no-quote/suspension assertion.",
+      "SCHEMA_OR_SECURITY_REJECTED": "No normalized quote emitted; new raw variants do not silently widen schema.",
+      "SEMANTICALLY_UNDETERMINED": "A response exists but required date/status/freshness or identity semantics remain unproven."
+    },
+    "empty_result_rule": "Do not synthesize a zero-price or no-quote BondQuote per held bond when no row is returned."
+  },
+  "derived_instant_rule": "A publication instant can be derived only when an independently evidenced row date, time and timezone are all known. Store its derivation evidence; otherwise omit the derived instant and preserve separate representations.",
+  "snapshot_handoff_boundary": "Documented observational representation is complete; accepted-source/business-snapshot admission is incomplete. No last-good overwrite from transport-only, empty-undifferentiated, schema-rejected or semantically unconfirmed data.",
+  "inherited_structural_admission": {
+    "state": "ADMITTED_EXACT_V1_STRUCTURE_ONLY",
+    "schema": "S05-REAL-OBSERVED-STRICT-v1",
+    "authority": "docs/work-units/SOURCE05-exact-schema-security-admission-20261014.md",
+    "implementation_work": "9e0a2f951c47bdf5fc26378d244fa4a6aa6507a0",
+    "canonical_profile_sha256": "8d5bdc64575db67d1ce8eeb9afa613bea3221c5f4fe09fe582f10bf99edfd54a",
+    "historical_candidate_note": "Old strict-v1 JSON NOT_ADMITTED fields are immutable historical author metadata. Separate later admission governs structure only.",
+    "limits": "Existing immutable validation exposes no response values. Structure admission does not authorize acquisition, quote use, normalized storage, business/transport/BodyStore or snapshot admission; a future reviewed consuming contract is still required."
+  }
+}

@@ -1,0 +1,579 @@
+{
+  "kind": "BUSINESS_FIRST_SOURCE_A_N_RETURN",
+  "author_package_bindings": {
+    "fund": {
+      "work": "98f01242d315778e319786f2cb88e9ccaa904ddc",
+      "path": "docs/work-units/FUND-BUSINESS-20261015.json",
+      "git_blob": "783e8c20a0381e5a986f645de924a90f1ed64eed",
+      "sha256_worktree_utf8": "0fdf1f67f6949bb3b4eb56394d7d60e3b101bf279786043ed9ac1c73eb330ea4"
+    },
+    "bond": {
+      "work": "e49e1437d39ff2852c6ec449bcb032cb8437502f",
+      "path": "docs/work-units/BOND-BUSINESS-20261015.json",
+      "git_blob": "84644395d3047fb55a6164bcc4e375d36a7225a2",
+      "sha256_worktree_utf8": "d3d2625cf0e5512293571597199c9624a0875ea1d9409769d5de5dd1aa5b80b9"
+    }
+  },
+  "A_main": {
+    "starting_main": "86b34227271d217252a3f3ec87839359a4297e39",
+    "final_main": "BOUND_AFTER_REVIEW_ORDINARY_INTEGRATION_BY_EXTERNAL_FINAL_MAIN_SEAL",
+    "final_seal": "D:\\Asset Manage\\business-first-evidence-20261015\\final-main-seal.json",
+    "expected_frozen_count": 66,
+    "expected_frozen_mismatch": 0,
+    "expected_backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "backend_changed": false
+  },
+  "B_source_scope": {
+    "CSRC_fixed_index": "UNIVERSE_ANCHOR_14170",
+    "CSRC_EID": "OFFICIAL_LEGAL_DISCLOSURE_NAV_AND_HISTORY",
+    "manager_official": "EXACT_LEGAL_SUPPLEMENT_PERSONAL_OWN_DIRECT_AND_CURRENT_STATUS"
+  },
+  "C_coverage": {
+    "counts": {
+      "fixed_primary_codes": 14170,
+      "official_wide_target_name_catalog_codes": 70,
+      "new_eid_only_vs307": [
+        "515450"
+      ],
+      "both": 69,
+      "old_candidate_only": 238,
+      "old307": 307,
+      "combined_candidate_codes": 308,
+      "cutoff_legal_documents_reviewed": 74,
+      "document_validated_known_sp500_targets": 10,
+      "document_validated_known_nasdaq100_targets": 29,
+      "document_validated_known_targets": 39,
+      "listed_target_etfs": 16,
+      "known_target_funds_with_otc_side": 23,
+      "non_target_proven_in_cutoff_documents": 35,
+      "still_unresolved_old_candidates": 234,
+      "not_reviewed_outside_candidate_scope": 13862,
+      "complete_sp500_target_fund_count": "UNKNOWN",
+      "complete_nasdaq100_target_fund_count": "UNKNOWN",
+      "complete_total_target_fund_count": "UNKNOWN",
+      "complete_required_otc_share_count": "UNKNOWN",
+      "known_otc_share_codes": 78,
+      "known_otc_current_taxonomy": {
+        "INELIGIBLE": 2,
+        "OFFICIAL_CURRENT_POSITIVE": 25,
+        "TEMPORARY_CURRENT_EXCLUSION": 27,
+        "UNRESOLVED": 24,
+        "NO_CURRENT_RESTRICTION_PUBLISHED": 0
+      },
+      "inherited82_taxonomy_after_three_current_deltas": {
+        "INELIGIBLE": 18,
+        "OFFICIAL_CURRENT_POSITIVE": 25,
+        "TEMPORARY_CURRENT_EXCLUSION": 27,
+        "UNRESOLVED": 12,
+        "NO_CURRENT_RESTRICTION_PUBLISHED": 0
+      },
+      "new_successful_required_current_checks": 3
+    },
+    "gap": {
+      "id": "FUND-TARGET-CORPUS-GAP-001",
+      "count": 14096,
+      "description": "For the 14,096 fixed identities outside the 74 legally read cutoff reports, no acquired public EID query/export offers complete search or a complete code-index/ETF relation mapping of legal document BODY content at 2026-06-30. Report queries filter short name; autocomplete matches current full/share names and lacks historical/complete coverage semantics. A legal target or feeder whose identity lacks all target aliases can still be missed; old307 is only discovery. This single corpus-relation coverage gap includes the 234 historical unreviewed candidates and 13,862 outside candidate scope. No claim that such products actually exist or that a public method is unavailable.",
+      "minimum_closing_input": "An official EID/CSRC code-level target-index/ETF/feeder export applicable to the fixed cutoff with complete coverage semantics, OR complete target-sensitive legal-body search corpus with historical identity/rename/transformation and report-exemption coverage plus exact primary-code join. Not an abstract national QDII total; not another dated 6020-6050 NAV crawl."
+    }
+  },
+  "D_exact_universe": {
+    "complete_counts": {
+      "S&P500": "UNKNOWN",
+      "NASDAQ100": "UNKNOWN",
+      "total": "UNKNOWN"
+    },
+    "known_validated_codes": {
+      "S&P500": [
+        "007721",
+        "017028",
+        "017641",
+        "018064",
+        "050025",
+        "159612",
+        "159655",
+        "161125",
+        "513500",
+        "513650"
+      ],
+      "NASDAQ100": [
+        "000834",
+        "015299",
+        "016055",
+        "016452",
+        "016532",
+        "018043",
+        "018966",
+        "019172",
+        "019441",
+        "019524",
+        "019547",
+        "019736",
+        "040046",
+        "159501",
+        "159513",
+        "159632",
+        "159659",
+        "159660",
+        "159696",
+        "159941",
+        "160213",
+        "161130",
+        "270042",
+        "513100",
+        "513110",
+        "513300",
+        "513390",
+        "513870",
+        "539001"
+      ]
+    }
+  },
+  "E_shares": {
+    "complete_count": "UNKNOWN",
+    "known_count": 78,
+    "exact_vector_csv": "docs/work-units/FUND-BUSINESS-20261015-known-otc-shares.csv",
+    "scope": {
+      "status": "PARTIAL_KNOWN_VECTOR_NOT_COMPLETE_MANIFEST",
+      "known_otc_codes": [
+        "000055",
+        "000834",
+        "003718",
+        "003722",
+        "006075",
+        "006479",
+        "006480",
+        "007721",
+        "007722",
+        "008971",
+        "012751",
+        "012752",
+        "012753",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "013425",
+        "013499",
+        "014978",
+        "015299",
+        "015300",
+        "016055",
+        "016056",
+        "016057",
+        "016058",
+        "016452",
+        "016453",
+        "016532",
+        "016533",
+        "016534",
+        "016535",
+        "017028",
+        "017030",
+        "017641",
+        "017642",
+        "017643",
+        "018043",
+        "018044",
+        "018064",
+        "018065",
+        "018066",
+        "018738",
+        "018966",
+        "018967",
+        "018968",
+        "018969",
+        "019172",
+        "019173",
+        "019174",
+        "019175",
+        "019305",
+        "019441",
+        "019442",
+        "019524",
+        "019525",
+        "019547",
+        "019548",
+        "019736",
+        "019737",
+        "021000",
+        "021773",
+        "021778",
+        "021838",
+        "022523",
+        "022525",
+        "022664",
+        "023422",
+        "024237",
+        "040046",
+        "040047",
+        "040048",
+        "050025",
+        "160213",
+        "161125",
+        "161130",
+        "270042",
+        "539001"
+      ],
+      "new_share_vs_prior82_and_missing_vectors": [
+        "017030"
+      ],
+      "prior_legal_codes_not_relisted_in_own_cutoff_report": [
+        "012751",
+        "012753",
+        "013425",
+        "013499",
+        "016056",
+        "016058",
+        "017642",
+        "017643",
+        "018066",
+        "040047",
+        "040048"
+      ],
+      "reason_not_complete": "Global target completeness remains open; reporting tables omit some zero-balance USD share codes already legally proven in retained evidence, so a report table/autocomplete is not a complete legal class-history export. This packet has not re-audited the complete cutoff-effective additions/conversions/currency-form history for those exact prior codes. Existing reviewed legal facts remain preserved; omission is not deletion and no siblings are invented.",
+      "listed_513110": "TARGET_ETF_ONLY_NO_OTC_SIBLINGS",
+      "class_currency_rule": "Use explicit own-share code/class/currency facts. Report accounting currency is never used as share currency. Inherited unresolved US-dollar class/form predicates remain unresolved."
+    }
+  },
+  "F_current": {
+    "three_new_positive_rows": [
+      {
+        "share_code": "016452",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_evidence": "INHERITED_REVIEWED_EXACT_CLASS_FACT_NOT_DERIVED_FROM_CURRENT_STATUS_TABLE",
+        "fund_primary_code": "016452",
+        "target_index": "NASDAQ100",
+        "prior_availability": "UNRESOLVED",
+        "availability": "CURRENTLY_AVAILABLE",
+        "evidence_basis": "OFFICIAL_CURRENT_POSITIVE",
+        "official_status": "开放申购",
+        "official_redeem": "开放赎回",
+        "positive_limit_CNY": 10,
+        "limit_applies_from": "2026-07-09",
+        "limit_scope": "single fund account daily cumulative subscription+DCA+conversion-in; exact current table note; July8 PDF elaborates A/C; do not transfer A/C application-allocation rule to I",
+        "current_evidence_url": "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html",
+        "current_evidence_capture_utc": "2026-10-15T10:58:32.612Z",
+        "source_row_number": 491,
+        "locator": "table header 基金代码/申购状态/备注; exact code 016452; row ordinal cell 491; subscription cell开放申购",
+        "current_check_succeeded": true,
+        "absence_rule_used": false,
+        "historical_personal_manager_own_direct_eligibility": "INHERITED_PRECONDITION_FROM_REVIEWED_SOURCE02_PACKAGE; must independently bind exact share before applying delta",
+        "limitations": [
+          "Browser rendered DOM and serialized HTML are evidence captures, not original HTTP response bytes",
+          "Browser network/DNS/peer/TLS/cookies/cache/retry internals not audited; no production transport admission",
+          "No login/trade/registration initiated; successful status check does not promise transaction acceptance",
+          "Current state measured at capture; no indefinite guarantee or source-data FRESH claim"
+        ]
+      },
+      {
+        "share_code": "016453",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_evidence": "INHERITED_REVIEWED_EXACT_CLASS_FACT_NOT_DERIVED_FROM_CURRENT_STATUS_TABLE",
+        "fund_primary_code": "016452",
+        "target_index": "NASDAQ100",
+        "prior_availability": "UNRESOLVED",
+        "availability": "CURRENTLY_AVAILABLE",
+        "evidence_basis": "OFFICIAL_CURRENT_POSITIVE",
+        "official_status": "开放申购",
+        "official_redeem": "开放赎回",
+        "positive_limit_CNY": 10,
+        "limit_applies_from": "2026-07-09",
+        "limit_scope": "single fund account daily cumulative subscription+DCA+conversion-in; exact current table note; July8 PDF elaborates A/C; do not transfer A/C application-allocation rule to I",
+        "current_evidence_url": "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html",
+        "current_evidence_capture_utc": "2026-10-15T10:58:32.612Z",
+        "source_row_number": 492,
+        "locator": "table header 基金代码/申购状态/备注; exact code 016453; row ordinal cell 492; subscription cell开放申购",
+        "current_check_succeeded": true,
+        "absence_rule_used": false,
+        "historical_personal_manager_own_direct_eligibility": "INHERITED_PRECONDITION_FROM_REVIEWED_SOURCE02_PACKAGE; must independently bind exact share before applying delta",
+        "limitations": [
+          "Browser rendered DOM and serialized HTML are evidence captures, not original HTTP response bytes",
+          "Browser network/DNS/peer/TLS/cookies/cache/retry internals not audited; no production transport admission",
+          "No login/trade/registration initiated; successful status check does not promise transaction acceptance",
+          "Current state measured at capture; no indefinite guarantee or source-data FRESH claim"
+        ]
+      },
+      {
+        "share_code": "021000",
+        "share_class": "I",
+        "currency": "CNY",
+        "currency_evidence": "INHERITED_REVIEWED_EXACT_CLASS_FACT_NOT_DERIVED_FROM_CURRENT_STATUS_TABLE",
+        "fund_primary_code": "016452",
+        "target_index": "NASDAQ100",
+        "prior_availability": "UNRESOLVED",
+        "availability": "CURRENTLY_AVAILABLE",
+        "evidence_basis": "OFFICIAL_CURRENT_POSITIVE",
+        "official_status": "开放申购",
+        "official_redeem": "开放赎回",
+        "positive_limit_CNY": 200,
+        "limit_applies_from": "2026-07-21",
+        "limit_scope": "single fund account daily cumulative subscription+DCA+conversion-in; exact current table note; July8 PDF elaborates A/C; do not transfer A/C application-allocation rule to I",
+        "current_evidence_url": "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html",
+        "current_evidence_capture_utc": "2026-10-15T10:58:32.612Z",
+        "source_row_number": 613,
+        "locator": "table header 基金代码/申购状态/备注; exact code 021000; row ordinal cell 613; subscription cell开放申购",
+        "current_check_succeeded": true,
+        "absence_rule_used": false,
+        "historical_personal_manager_own_direct_eligibility": "INHERITED_PRECONDITION_FROM_REVIEWED_SOURCE02_PACKAGE; must independently bind exact share before applying delta",
+        "limitations": [
+          "Browser rendered DOM and serialized HTML are evidence captures, not original HTTP response bytes",
+          "Browser network/DNS/peer/TLS/cookies/cache/retry internals not audited; no production transport admission",
+          "No login/trade/registration initiated; successful status check does not promise transaction acceptance",
+          "Current state measured at capture; no indefinite guarantee or source-data FRESH claim"
+        ]
+      }
+    ],
+    "new_current_package": {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-current-evidence.json",
+      "sha256": "9f0a99de8f3fb81e8273b6d0407921a0d6bd6512590212284912f8bea1e1805f",
+      "bytes": 8583
+    },
+    "inherited_prerequisites_package": {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-inherited-prerequisites.json",
+      "sha256": "3c2919a494dc6f744c8c2246f1be0081db1c2154f0edb2a4904582338f376365",
+      "bytes": 18107
+    },
+    "existing82_exact_remaining_unresolved": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "017028",
+      "017642",
+      "019175",
+      "160213",
+      "161125",
+      "161130"
+    ],
+    "known_otc_exact_remaining_unresolved": [
+      "003718",
+      "003722",
+      "007721",
+      "007722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "017028",
+      "017030",
+      "017642",
+      "018043",
+      "018044",
+      "019175",
+      "019524",
+      "019525",
+      "019736",
+      "019737",
+      "022523",
+      "022525",
+      "022664",
+      "160213",
+      "161125",
+      "161130"
+    ],
+    "fresh_checks": 3,
+    "absence_rule_used": false,
+    "current_check_scope": "Only the three exact legally required known south shares were freshly checked. Other statuses retain their original source times; new legal vectors do not imply current availability.",
+    "old15_relevance": "All old15 map to legally validated known target parents; no row was discarded as irrelevant. Three south current gaps closed; twelve remain.",
+    "current_limit_note": "A016452/C016453 current10 CNY from July9; I021000 current200 CNY from July21. July8 historical PDF I1000 is not the current I limit."
+  },
+  "G_fund_gate": "PARTIAL",
+  "H_bond_static": [
+    {
+      "id": "S05-R05A",
+      "number": 1,
+      "criterion": "row business date",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "quotationDate/quotationDateStr are NULL in the reviewed structural observation; row_business_date is NOT_ESTABLISHED. A requested date or UI title is not a row date.",
+      "evidence_refs": [
+        "UI-DATE-TITLE",
+        "UI-REQUEST",
+        "SCHEMA-NULL-DATES",
+        "RULE-QUOTE-SPEC"
+      ],
+      "document_gap": "Current applicable quote-field/date definition and cross-day/previous-value exceptions for cashBondList, including the version of the named quote specification and its dbiw applicability.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R05B",
+      "number": 2,
+      "criterion": "requested quotationDate to every returned row binding",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "The page sends the selected quotationDate and renders the selected date before success. No observed per-row date or current/historical/fallback guarantee is provided.",
+      "evidence_refs": [
+        "UI-DATE-TITLE",
+        "UI-REQUEST",
+        "SCHEMA-NULL-DATES"
+      ],
+      "document_gap": "Exact endpoint request-date predicate, historical-query support, no-publication and fallback contract; a current quote product narrative does not supply it.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R06B",
+      "number": 3,
+      "criterion": "curTimeStr timezone",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "TIME_ONLY_UNZONED retained. ABC2026-1 time convention covers the bank rule's dates/times, while the page concatenates curTimeStr unchanged. The precise serialization/field bridge remains absent.",
+      "evidence_refs": [
+        "UI-CASH-RENDER",
+        "ABC-RULE-TIMEZONE",
+        "ABC-RULE-WINDOW"
+      ],
+      "document_gap": "Official curTimeStr timezone/offset definition and provenance, including date binding; matching wall-clock hours cannot uniquely prove the zone.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R07A",
+      "number": 4,
+      "criterion": "empty/no quote behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "Only the UI's zero-length display text is closed as a subsidiary fact. Empty cashBondList is an undifferentiated empty result; no-match, no-publication, suspension, non-trading and source failure cannot be mapped from it.",
+      "evidence_refs": [
+        "UI-EMPTY",
+        "UI-ERROR",
+        "ABC-PERSONAL-PAUSE"
+      ],
+      "document_gap": "Endpoint result/error/status semantics, including an official statement if causes are intentionally indistinguishable.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R07B",
+      "number": 5,
+      "criterion": "one-sided quote behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "Bank rules describe two-sided quotes and a separate RFQ workflow. UI renders both raw sides without conditional sentinel logic. A no-one-sided guarantee or missing-side encoding has not been obtained.",
+      "evidence_refs": [
+        "UI-CASH-RENDER",
+        "ABC-CASH-VS-RFQ",
+        "SCHEMA-STRING-SIDES"
+      ],
+      "document_gap": "Exact side encoding and sentinel meanings or a source guarantee excluding legitimate one-sided rows, with exception handling. RFQ rules do not transfer.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R07C",
+      "number": 6,
+      "criterion": "suspension/unavailable behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "The bank may pause all/part of business; interest-payment/redemption blackout periods exist. None specifies whether dbiw omits a row, clears a side, retains a quote or emits a status.",
+      "evidence_refs": [
+        "ABC-PERSONAL-PAUSE",
+        "ABC-CASH-BLACKOUT",
+        "UI-CASH-RENDER"
+      ],
+      "document_gap": "Exact endpoint scope/encoding and recovery for per-bond, side, institution or service unavailability; bank-channel/account maintenance is not a quote API mapping.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R07D",
+      "number": 7,
+      "criterion": "stale/previous quote behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "UI request errors leave existing table content untouched, proving only browser display retention. No public-cash server TTL, cross-day fallback, withdrawal or expiry rule has been obtained. RFQ 45-minute rules are excluded.",
+      "evidence_refs": [
+        "UI-ERROR",
+        "UI-CASH-RENDER",
+        "ABC-CASH-VS-RFQ",
+        "CB-TERMS-SERVICE"
+      ],
+      "document_gap": "Public cash service retention/rollover/replacement/withdrawal/validity contract, including how a stale quote is reliably identifiable.",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R08",
+      "number": 8,
+      "criterion": "genuine normal publication cycles",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "Qualified cycles remain 0. Static documents can define an event and its identifiers, but cannot prove that this project has observed distinct real normal publication events. Only future admitted actual observations or newly supplied independently auditable actual source-event evidence can satisfy the empirical requirement.",
+      "evidence_refs": [
+        "ACCEPTED-CYCLES-ZERO",
+        "USER-SECTION-32"
+      ],
+      "document_gap": "An exact event identity definition is still useful and is an observation precondition; it would not itself turn an unexecuted project cycle into a real one.",
+      "remaining_path": "OBS-NORMAL-01",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R09",
+      "number": 9,
+      "criterion": "holiday/non-trading behavior",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "conclusion": "The reviewed 2026 bank notice identifies closure and adjusted-business dates, not endpoint output. Market holiday, bank service state and API result remain separate.",
+      "evidence_refs": [
+        "ABC-HOLIDAY-2026",
+        "ABC-RULE-WINDOW",
+        "UI-REQUEST"
+      ],
+      "document_gap": "Exact institution/product calendar applicability and non-trading current/historical-request behavior (empty, prior row, error or explicit unavailable).",
+      "remaining_path": "DOC-PATH-EXACT-API",
+      "closed": false,
+      "newly_closed": false
+    }
+  ],
+  "I_terms": {
+    "state": "RESIDUAL_TERMS_UNCERTAINTY",
+    "matrix": "docs/work-units/BOND-TERMS-APPLICABILITY-20261015.json",
+    "withhold": [
+      "new ABC quote requests",
+      "repeated acquisition",
+      "operational normalization and retention",
+      "quote snapshot publication",
+      "historical harvesting",
+      "redistribution"
+    ]
+  },
+  "J_domain": "docs/work-units/BOND-DOMAIN-CONTRACT-20261015.json",
+  "K_observation": {
+    "plan": "docs/work-units/BOND-OBSERVATION-MATRIX-20261015.json",
+    "executed": false,
+    "required_items": [
+      "S05-R08"
+    ],
+    "qualified_cycles": 0
+  },
+  "L_bond_gate": "PARTIAL",
+  "M_handoff": {
+    "path": "docs/work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-20261015.json",
+    "gate": "NOT_READY"
+  },
+  "N_system": {
+    "SOURCE-02": "NOT_PASS",
+    "SOURCE-05": "NOT_PASS",
+    "Transport": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED",
+    "WU014": "NOT_IMPLEMENTED",
+    "WU016": "NOT_IMPLEMENTED",
+    "WU017": "NOT_IMPLEMENTED",
+    "WU020": "NOT_IMPLEMENTED / NOT_ELIGIBLE",
+    "Scheduler": "DISABLED",
+    "Cleanup": "DISABLED",
+    "Figma": "PENDING",
+    "WU031..038": "HOLD",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "Server": "NOT_AUTHORIZED"
+  },
+  "review": "PENDING_FRESH_INDEPENDENT_EXACT_WORK_REVIEW",
+  "STOP": true
+}
