@@ -1,0 +1,5 @@
+code,in_fixed_snapshot,nav_observed,q2_observed,interim_observed,legal_facts,actual_omission_reason,exact_missing_official_evidence,law_basis_ref,document_ref
+018336,TRUE,TRUE,TRUE,FALSE,2026-06-30仍在运作；Q2已报；2026-07-20最后运作，07-21清算，不按后续清算排除截止日。,UNKNOWN,精确官方中报免编/缺报决定或EID目录覆盖说明；法规许可本身不证明实际原因。,SOURCE02-linux-unified-evidence-20261015.json#/coverage_semantics/official_rules,eid-018336-q2-report
+026492,TRUE,TRUE,FALSE,FALSE,2026-05-27生效；截至06-30不足两个月，可免编定期报告，不能倒推出真实免编原因。,UNKNOWN,管理人针对当期报告的实际免编/缺报说明或可证明该决定的官方全量披露资料。,SOURCE02-linux-unified-evidence-20261015.json#/coverage_semantics/official_rules,eid-026492-inception
+027205,TRUE,TRUE,FALSE,FALSE,2026-06-24生效；截至06-30不足两个月，可免编定期报告，绝非截止日后基金。,UNKNOWN,管理人针对当期报告的实际免编/缺报说明或可证明该决定的官方全量披露资料。,SOURCE02-linux-unified-evidence-20261015.json#/coverage_semantics/official_rules,eid-027205-inception
+027379,TRUE,TRUE,FALSE,TRUE,新生效公告及中报确认2026-06-02生效；中报实报期间06-02至06-30；不足两月可免编并不要求必免编。,UNKNOWN,为何Q2目录无而中报有的官方实际报告决定/目录覆盖说明；未按法规可能性填成已知原因。,SOURCE02-linux-unified-evidence-20261015.json#/coverage_semantics/official_rules,eid-027379-inception
