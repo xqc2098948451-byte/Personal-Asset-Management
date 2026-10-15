@@ -1,5 +1,7 @@
 # 架构索引
 
+V12 candidate：[ACR-011](changes/ACR-011-source05-layered-transport-source-budget.md)落实用户2026-10-15批准的新分层transport。旧Wave8同F5三次失败分支永久STOP；新root以固定source/host/role和TokenUser SID注册表预算取代DB/file path身份，独立network、budget、validator、BodyStore、quarantine。host跨GET/POST共享退避、整条registry链/锁ACL与crash fail closed；须fresh安全review、publication/main及单独Plan对齐后实施，准入仍需独立code/security review与fresh完整backend。Product/Frontend V3、SOURCE02规则/DAG不改；BodyStore独立NOT_ADMITTED、SOURCE05 NOT_PASS，031..038formal Figma HOLD。
+
 V11 candidate：[ACR-010](changes/ACR-010-source05-exact-issueracct-role-risk.md) / [UDR-009](../decisions/UDR-009-source05-exact-issueracct-role-risk.md)只接受exact issuerAcct字段的用户残余角色风险，正式角色仍UNKNOWN。仅固定endpoint/POST/0002/七字段/同一v1结构/path/ASCII形状，其他K02/敏感值/unknown拒绝，排除所有业务使用。fresh安全review→publication/main及对应Plan对齐后才实施；schema、BodyStore、production transport、SOURCE05和017仍各自独立准入。Product/Frontend V3和SOURCE02规则不改。
 
 V10 candidate：[ACR-009](changes/ACR-009-source05-one-time-private-quarantine.md) / [UDR-008](../decisions/UDR-008-source05-one-time-private-quarantine.md) 仅新增一次私有本地quarantine完整JSON保全及离线结构/安全分析例外，解除未知schema证据死锁。须fresh exact security review、publication/main集成及具体capture工具精确文件独立审查后才执行。未知raw暂存不等于production/BodyStore准入，不改K02，不启动017。
