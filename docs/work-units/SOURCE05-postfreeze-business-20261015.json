@@ -1,0 +1,274 @@
+{
+  "kind": "SOURCE05_POSTFREEZE_BUSINESS_AUTHOR_EVIDENCE_NOT_SOURCE_PASS",
+  "author_not_independent_reviewer": true,
+  "base_commit": "a84d0eb37ae382cdd591f26d487cf7ef8a29acd6",
+  "branch": "postfreeze-business-20261015",
+  "worktree": "D:/Asset Manage/PAM-postfreeze-business-20261015",
+  "authority": {
+    "Product": "PRODUCT_BASELINE_V4 / FROZEN / PUBLISHED",
+    "Frontend": "FRONTEND_BASELINE_V3 / FROZEN / PUBLISHED",
+    "Architecture": "ARCHITECTURE_BASELINE_V14 / FROZEN / PUBLISHED",
+    "Plan": "IMPLEMENTATION_PLAN_V11 / FROZEN / PUBLISHED",
+    "governance": "MANUAL_GIT_GOVERNANCE"
+  },
+  "preserved_closed_scope": [
+    "ChinaBond provider",
+    "Agricultural Bank 0002",
+    "investor buy=sellDirtyPrice",
+    "investor sell=buyDirtyPrice",
+    "full-price presentation",
+    "reviewed default per100 face denominator",
+    "curTimeStr handling-bank quote publication event"
+  ],
+  "closed_scope_reopened": false,
+  "business_criteria": [
+    {
+      "id": "S05-R04",
+      "criterion": "quote currency",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "candidate": "RMB_COMPOSITE_EVIDENCE_PROPOSED_PENDING_INDEPENDENT_ACCEPTANCE",
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "Same-product cash full-price mapping -> ChinaBond FAQ same-bank-outlet statement -> ABC 2026-1 cash transaction RMB rule; exact tool text and old original locators retained. Fresh independent acceptance needed; no local current-bank-rule raw."
+    },
+    {
+      "id": "S05-R05A",
+      "criterion": "row business date",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN_NULL_ONLY_OBSERVED",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "No official every-row business-date definition; prior null-only accepted structural summary preserved; no private quote body read."
+    },
+    {
+      "id": "S05-R05B",
+      "criterion": "requested quotationDate to returned row binding",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "NOT_PROVEN",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "No exact binding/fallback contract. UI request date and current-day publishing obligations do not establish returned-row date."
+    },
+    {
+      "id": "S05-R06B",
+      "criterion": "curTimeStr timezone",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "TIME_ONLY_UNZONED",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "No authoritative source offset/date binding; bank dealing hours do not prove quote-field timezone."
+    },
+    {
+      "id": "S05-R07A",
+      "criterion": "empty/no quote",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "No official cash empty/no-match/no-publication/source-failure response contract."
+    },
+    {
+      "id": "S05-R07B",
+      "criterion": "one-sided quote",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "No exact buy-only/sell-only null/empty/zero/sentinel encoding or side-availability semantics."
+    },
+    {
+      "id": "S05-R07C",
+      "criterion": "suspension/unavailable",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "ABC agreement allows dealing suspension, but no per-bond/side/institution/service dbiw encoding or recovery semantics."
+    },
+    {
+      "id": "S05-R07D",
+      "criterion": "stale/previous quote",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "No public cash quote retention/replacement/withdrawal/expiry/previous-day fallback contract. Customer RFQ expiry applies to another workflow."
+    },
+    {
+      "id": "S05-R08",
+      "criterion": "genuine normal publication cycles",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "QUALIFIED_CYCLES_0",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "No admitted actual quote event; tool rereads/fetched_at/hash differences do not create qualified publication cycles."
+    },
+    {
+      "id": "S05-R09",
+      "criterion": "holiday/non-trading",
+      "classification": "REQUIRED_BLOCKING",
+      "status": "UNKNOWN",
+      "candidate": null,
+      "closed": false,
+      "recommend_closed": false,
+      "remaining_gap": "ABC holiday calendar is official limited banking evidence, but does not define cash API holiday behavior; no date sweep."
+    }
+  ],
+  "new_accepted_closure_count": 0,
+  "remaining_required_blocking_count": 10,
+  "qualified_normal_cycles": 0,
+  "currency": "UNKNOWN",
+  "timezone": "UNKNOWN",
+  "curTimeStr": "TIME_ONLY_UNZONED",
+  "lag": "NOT_EVALUATED",
+  "FRESH_claimed": false,
+  "r04_composite_candidate": {
+    "status": "PROPOSED_NOT_YET_INDEPENDENTLY_ACCEPTED",
+    "proposal_currency": "CNY",
+    "accepted_currency": "UNKNOWN",
+    "method": "Explicit same-product/same-bank-outlet cash quote transmission chain; no market-convention inference",
+    "chain": [
+      {
+        "URL": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/",
+        "evidence": "Reused public original HTML; new current web page text; existing accepted cash field/0002 mappings only",
+        "original_sha256": "45067cf0a994918662e315c5ec894e396a7b02cfe0f45ae6b3d87af9b402d2f6",
+        "locators": [
+          "L170-183 fixed endpoint/profile",
+          "L289-303 two full-price render fields",
+          "L582-587 bank selector",
+          "L649-666 cash buy/sell transaction heading and labels"
+        ]
+      },
+      {
+        "URL": "https://www.chinabond.com.cn/sczy/sczy_ywzy/ywzy_gtscfw_ath/202307/t20230716_852972564.html",
+        "evidence": "Reused hash-verified public original; new web open inaccessible",
+        "original_sha256": "d0e596e3b014b1ece0dab378db1f0077a6ef59199a28dc1b57d97eee0e9b7265",
+        "locators": [
+          "L319-322 bank/transaction-type scope and same-outlet quote data statement"
+        ],
+        "published_date": "2008-10-14; not URL date"
+      },
+      {
+        "URL": "https://www.abchina.com.cn/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf",
+        "evidence": "Official web tool text only; local original retrieval refused before HTTP by public DNS guard",
+        "version": "2026-1",
+        "locators": [
+          "PDF zero-based P1-P2 (printed pages2-3), L48-81 customer/channel/time scope",
+          "PDF zero-based P6 (printed page7), L232-246 cash transaction definition, RMB currency, two-sided quote mode"
+        ],
+        "bank_transaction_currency_text": "现券买卖的交易币种为人民币",
+        "scope": "Listed cash bonds, all covered personal/nonpersonal customers, bank outlets and stated bank electronic channels; not distribution-only/single-example bond/face-value inference"
+      },
+      {
+        "URL": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm",
+        "evidence": "Official web tool text only",
+        "locators": [
+          "L169-194 announcement",
+          "L175 effective date",
+          "L185 rule attachment",
+          "L188-190 personal/corporate agreements"
+        ],
+        "effective_date": "2026-02-05"
+      }
+    ],
+    "not_required_assumption": "No requirement that bank legal document explicitly spells JSON key names; independent reviewer must establish actual product/field applicability.",
+    "remaining_proof_limits": [
+      "Bank-rule original PDF not locally retained; exact web tool text retained with hash and invocation windows.",
+      "Continuity of older FAQ to current cash API and any currency-transform/exceptions require fresh independent evidentiary acceptance.",
+      "No claim of absence of all future/later rule revisions from bounded search."
+    ]
+  },
+  "terms": {
+    "decision_preserved": "USER_ACCEPTED_BOUNDED_NONCOMMERCIAL_USE / RESIDUAL_TERMS_UNCERTAINTY; no new explicit licence",
+    "official_new_lead": "https://www.abchina.com/cn/PersonalServices/zcxy221101/tzlcdl221101/202301/t20230111_2228287.htm",
+    "locators": [
+      "L157-211 title/signed-service definition/customer obligations/3.2.7 information-use restriction",
+      "L316-340 agreement effectiveness and acceptance"
+    ],
+    "state": "CUSTOMER_AGREEMENT_RESTRICTION_EXISTS; APPLICABILITY_TO_THIS_ANONYMOUS_CHINABOND_RESEARCH_NOT_DETERMINED",
+    "assessment": "Clause3.2.7 binds contractual customer; clauses1.1/8 specify signed business and effectiveness. Text alone neither proves an arbitrary anonymous ChinaBond visitor became party nor exempts any customer who already accepted agreement. No customer account/agreement facts inspected; no legal waiver.",
+    "no_new_direct_chinabond_prohibition_or_permission_determination": true,
+    "directly_applicable_future_prohibition": "STOP_AFFECTED_COLLECTION; user residual risk acceptance cannot override",
+    "protected_rules_changed": false
+  },
+  "external_evidence_manifest": {
+    "path": "D:/Asset Manage/postfreeze-development-evidence-20261015/business/evidence-manifest.json",
+    "bytes": 11698,
+    "sha256": "43b2ae63d7adde08c55bad269a52d4a3c5bcf162d17af1b3f972ae2465c26f7c",
+    "hash_domain": "LOCAL_METADATA_AND_TOOL_TEXT_NOT_OFFICIAL_RAW"
+  },
+  "web_tool_returns": {
+    "path": "D:/Asset Manage/postfreeze-development-evidence-20261015/business/web-tool-returns.json",
+    "bytes": 154508,
+    "sha256": "4cbabff11089ac9a4e47166b47892e390606916f0ecab3012b37b6a0b8120325",
+    "hash_domain": "SERIALIZED_REQUEST_CLOCK_AND_EXACT_TOOL_RETURN_TEXT_NOT_OFFICIAL_RAW"
+  },
+  "evidence_time_rule": "Each invocation start/end UTC is retained in evidence manifest; it is not upstream publication time nor asserted exact internal HTTP fetched_at. Prior original files retain their capture offsets.",
+  "operation_summary": {
+    "search_calls": 4,
+    "search_queries": 16,
+    "open_calls": 3,
+    "open_targets": 12,
+    "find_calls": 1,
+    "find_targets": 5,
+    "screenshot_calls": 1,
+    "screenshot_targets": 3,
+    "local_static_GET_opportunities": 1,
+    "local_static_HTTP_wire_attempts": 0,
+    "new_local_official_raw_bodies": 0,
+    "quote_POST": 0,
+    "detail_POST": 0,
+    "other_business_API": 0,
+    "private_quote_quarantine_reads": 0,
+    "production_budget_BodyStore_writes": 0,
+    "outreach": 0,
+    "basis": "AUTHOR_REPORTED; not independent complete event-stream absence proof",
+    "tool_internals": "HTTP cache/retries/proxy/DNS/peer/TLS unavailable, no production transport claim"
+  },
+  "static_failure": {
+    "URL": "https://www.abchina.com.cn/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf",
+    "DNS": [
+      "198.18.0.35"
+    ],
+    "state": "PUBLIC_DNS_GUARD_REFUSED_BEFORE_HTTP",
+    "retry_count": 0
+  },
+  "tool_limits": [
+    "find no-match also occurred for RMB text later actually returned by open, so find negatives do not prove absence",
+    "PDF screenshot tool text has page7 timeout and page2/page3 source markers but no image bytes visible to author; no successful visual verification claim"
+  ],
+  "validation": {
+    "frozen_count": 64,
+    "frozen_mismatch_count": 0,
+    "reused_public_original_count": 8,
+    "original_locator_groups": 6,
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "runtime_changed": false,
+    "frozen_changed": false,
+    "historical_changed": false,
+    "full_backend": "NOT_RUN_DOCS_ONLY; no fresh regression PASS inherited",
+    "independent_review": "PENDING_FRESH_EXACT_SHA_NON_AUTHOR",
+    "SOURCE05": "NOT_PASS",
+    "transport": "NOT_ADMITTED_BY_THIS_PACKAGE",
+    "BodyStore": "NOT_ADMITTED_BY_THIS_PACKAGE",
+    "WU017": "NOT_IMPLEMENTED",
+    "stopped_roots_reopened": false,
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "server": "NOT_AUTHORIZED"
+  },
+  "next_action": "Fresh non-author exact-SHA review of this evidence and R04 composite applicability/strength; remaining observations only via admitted transport/evidence path and approved bounded opportunity."
+}
