@@ -28,6 +28,15 @@
       "stored_path": "docs/work-units/reviews/POSTFREEZE-SOURCE05-STOP-review-20261015.json",
       "stored_git_blob": "c9327a186437dfb363d6f7738224ccbafe8a59f1",
       "admission": "NOT_GRANTED"
+    },
+    {
+      "reviewed_work": "33ed473e56c6e48a63a3f9ef9e3ba12724980087",
+      "original_external_path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\reviews\\return-review-33ed473e.json",
+      "original_external_bytes": 11751,
+      "original_external_sha256": "41e0f66937b22fbeff8d395fb4ca69265e04f70960f75377c12290ae2006e213",
+      "stored_path": "docs/work-units/reviews/POSTFREEZE-return-review-20261015.json",
+      "stored_git_blob": "3d2ee971c2acab0e2f27b7be528cdb3d67a2327b",
+      "admission": "NOT_GRANTED"
     }
   ],
   "source_raw_hash_domain": "Strict original body bytes; no newline normalization allowance for source originals."
