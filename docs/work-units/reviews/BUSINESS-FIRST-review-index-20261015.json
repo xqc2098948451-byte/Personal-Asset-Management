@@ -1,0 +1,68 @@
+{
+  "kind": "BUSINESS_FIRST_SOURCE_REVIEW_PUBLICATION_METADATA_ONLY",
+  "starting_main": "86b34227271d217252a3f3ec87839359a4297e39",
+  "reviewed_handoff_work": "961ce2c5dac2b0963d1e59936338813bd2000024",
+  "reviewed_body_blobs": {
+    "docs/work-units/BOND-BUSINESS-20261015.json": "84644395d3047fb55a6164bcc4e375d36a7225a2",
+    "docs/work-units/BOND-BUSINESS-20261015.md": "f5da82ac8103f1b5fc37b3a001c2456ecbae07cf",
+    "docs/work-units/BOND-DOMAIN-CONTRACT-20261015.json": "7873bf61e34f56154c68b66a0752d93730317f16",
+    "docs/work-units/BOND-EVIDENCE-CATALOG-20261015.json": "a8a25a7be6a1a2b524c112fd824685b74e8c4991",
+    "docs/work-units/BOND-OBSERVATION-MATRIX-20261015.json": "a4a0195d60b9b55b8ed646b3ab770150a01f511f",
+    "docs/work-units/BOND-REVIEW-MATERIAL-20261015.json": "05c47179016007ceff132485836f6823d186f5ee",
+    "docs/work-units/BOND-SEMANTIC-AUDIT-20261015.csv": "67acced25d4c6e27fe9772986fb0f38e51d7a2d2",
+    "docs/work-units/BOND-TERMS-APPLICABILITY-20261015.json": "d04fb4bdbe41e1499ce4025e58746ebef05934f6",
+    "docs/work-units/BUSINESS-FIRST-SOURCE-RETURN-20261015.json": "66d7a3745d81a533d80c93a0e2f6108bea572eb9",
+    "docs/work-units/BUSINESS-FIRST-SOURCE-RETURN-20261015.md": "8ba2f28b6b3a331e51f7f873c59311a865491cca",
+    "docs/work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-20261015.json": "61b4ebcb488b0a97c48b94feabdad2010c81ae06",
+    "docs/work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-20261015.md": "f9e1970b01d2c8e4942e75e298aac3cd5c25ef66",
+    "docs/work-units/FUND-BUSINESS-20261015-known-otc-shares.csv": "2247f4a6366df79bbd6a65163c6090e7e925a519",
+    "docs/work-units/FUND-BUSINESS-20261015-query-coverage.csv": "4000a28398fc47cc32607afeb853fc0130515cf4",
+    "docs/work-units/FUND-BUSINESS-20261015-reconciliation.csv": "023361aee907c63b8892cdf74331eb4039d6e9cd",
+    "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv": "63598fa03dd476bb84af2ad39d7aa29aee46f70e",
+    "docs/work-units/FUND-BUSINESS-20261015.json": "783e8c20a0381e5a986f645de924a90f1ed64eed",
+    "docs/work-units/FUND-BUSINESS-20261015.md": "1d2597903cc5446cac4e908d57f50ed52f8a8da1"
+  },
+  "reviews": [
+    {
+      "scope": "FUND_BUSINESS_EVIDENCE_ACCURACY_ONLY",
+      "exact_work": "98f01242d315778e319786f2cb88e9ccaa904ddc",
+      "receipt_path": "D:\\Asset Manage\\business-first-evidence-20261015\\independent-fund-business-review-r1.json",
+      "receipt_sha256": "7d0d890720a78735c38c41439fa2f8482e0fea8621c6c734587db02818244154",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings": 0
+    },
+    {
+      "scope": "BOND_STATIC_BUSINESS_ACCURACY_ONLY",
+      "exact_work": "e49e1437d39ff2852c6ec449bcb032cb8437502f",
+      "receipt_path": "D:\\Asset Manage\\business-first-evidence-20261015\\independent-bond-business-review-r1.json",
+      "receipt_sha256": "4bdf549b3c9b943b0a1d06a1c50d70989f057463a1612dfff3e8b96acd37c12d",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings": 0
+    },
+    {
+      "scope": "INFRASTRUCTURE_HANDOFF_AND_A_N_ACCURACY_ONLY",
+      "exact_work": "961ce2c5dac2b0963d1e59936338813bd2000024",
+      "receipt_path": "D:\\Asset Manage\\business-first-evidence-20261015\\independent-handoff-review-r1.json",
+      "receipt_sha256": "765f3602e4f03a1c48e93363bc4a1a2f3bc059b0b316a01657fbbd57e8a679f0",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings": 0
+    }
+  ],
+  "business_gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "BOND_BUSINESS": "PARTIAL",
+    "INFRASTRUCTURE_PHASE": "NOT_READY"
+  },
+  "current_source_states": {
+    "SOURCE02": "NOT_PASS",
+    "SOURCE05": "NOT_PASS",
+    "Transport": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED"
+  },
+  "body_pending_wording": "Author creation-time pending wording retained; this exact-review index binds later reviews without modifying reviewed bodies.",
+  "runtime_changed": false,
+  "frozen_count": 66,
+  "frozen_mismatch": 0,
+  "final_main_binding": "D:\\Asset Manage\\business-first-evidence-20261015\\final-main-seal.json",
+  "STOP": "No new transport/runtime/design root; no historical STOP repair/retry/rerun; no implementation, activation or quote acquisition."
+}
