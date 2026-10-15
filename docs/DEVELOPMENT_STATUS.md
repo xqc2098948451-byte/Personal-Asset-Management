@@ -1,3 +1,29 @@
+Status: LINUX_UNIFIED_RETURN_ACCURACY_REVIEWED / ROOT_STOPPED / STOP_TIMELINESS_FAIL_DISCLOSED
+
+2026-10-15 corrected A–Q/STOP counter audit exactWork `f611091b90a1e5ead24e8dc8f6a18e14d50b9105` 经fresh独立准确性复审PASS/0实质，receipt SHA256 `b793ec8ad1b4c51e31f664be9508e2a681da7bb4e3a2eec4dfe8f0bf28e964d4`；本metadata publication仅新增[回执索引](work-units/reviews/LINUX-UNIFIED-review-index-20261015.json)与当前状态，不改受审正文。原79979be作者三次说法及r1FAIL/1实质不改；[当前计数审计](work-units/LINUX-UNIFIED-SOURCE-COUNTER-AUDIT-20261015.md)确认实际4项/用户cap3，第三项last_success已应STOP但仍做修复/2PASS及第四时钟反例，停止纪律FAIL/PROCEDURAL_DEVIATION仍保持。准确性PASS不抹去流程偏差，也不等于runtime或source准入。停止HEAD5ff63ce继续封存、不修复/重试/合入/新建根。
+
+治理ArchitectureV15/PlanV12/MachineV2、ProductV4/FrontendV3与两组来源受审证据集成保持；main backendccccfc77及frontend/ops/.gpt-codex与起点相同，66冻结/mismatch0由publication后及最终seal核验。Linux环境可用但新root Linux preflight/真实TLS/security/full均未完成，没有fresh完整backend，历史1946不转给候选。SOURCE02/05NOT_PASS、transport/BodyStoreNOT_ADMITTED；014/016/017/020未实施、020NOT_ELIGIBLE，scheduler/cleanupDISABLED，formalFigma031..038HOLD、Release/DeploymentNOT_PASSED、Gate8/9UNCLAIMED、serverNOT_AUTHORIZED。当前phase到此停止；后续仅本受审docs普通main集成/remote/clean/frozen seal，不产生另一运行根授权。[完整A–Q](work-units/LINUX-UNIFIED-SOURCE-RETURN-20261015.md)。
+
+Prior reviewed authoring and historical records retained below:
+
+Status: LINUX_UNIFIED_ROOT_STOPPED / COUNTER_AUDIT_4 / STOP_TIMELINESS_FAIL_DISCLOSED
+
+2026-10-15独立计数审查纠正：原作者Work79979be把初期missing registered host状态被acquire自动重建（policy-missing-host-red.log，1FAIL）误归预期TDD，实际同根真实platform-neutral生产缺陷顺序为：host-state fail-closed1、feedback误分类2、HTTP提前标source last_success3、claim后clock rollback仍sendall4。用户cap3应在last_success处停止；作者漏计后仍作该项修复/2PASS与下一反例，停止时点FAIL/PROCEDURAL_DEVIATION，如实保留，不能声称严格第三次即停。实际STOP后的root40e20bfd/归档5ff63ce保持不改不重试/不修复/不合入、不新建根。原三项作者STOP记录和r1准确性FAIL均immutable历史保留，当前count由[新审计](work-units/LINUX-UNIFIED-SOURCE-COUNTER-AUDIT-20261015.md)及JSON前瞻纠正；fresh exact复审仍待另绑定。另一个restart额外保守5s的29PASS/1FAIL单列披露，无缩短债务/额外机会证据且冻结合同不保证最早可用，不按生产合同缺陷计数。
+
+本补充仅docs准确性纠正，不改变治理ArchitectureV15/PlanV12/MachineV2已受审发布和两组来源证据已受审集成事实。ProductV4/FrontendV3/66冻结正文与main runtime backendccccfc77不改；当前候选未准入、无fresh完整backend或runtime安全PASS，SOURCE02/05NOT_PASS，BodyStore/transportNOT_ADMITTED，014/016/017/020未实施、020NOT_ELIGIBLE。scheduler/cleanupDISABLED、Figma031..038HOLD、Release/DeploymentNOT_PASSED、Gate8/9UNCLAIMED、serverNOT_AUTHORIZED。以下原“三次/立即停”描述仅为原作者被纠正的历史计数，不能作当前准确状态；最终A-Q与seal以纠正/独立复审后的版本为准。
+
+Prior author report with superseded failure count retained below:
+
+Status: LINUX_UNIFIED_NEW_ROOT_PERMANENT_STOP / GOVERNANCE_V15_V12_PUBLISHED / SOURCES_NOT_PASS
+
+2026-10-15 Linux unified wave: user instructionSHA256 698f5a68e47319f476aa0148df4d9f2c33af25843a8cfd7e097bc03115c9efc2; starting maind6a31d4a48b361e633db50468322e0d957af1370. ACR014/ArchitectureV15、IPCR011/PlanV12、MachineV2经exactWorkc535c51 fresh独立Architecture/security/maintainability与Plan/DAG PASS0，publication481f00b后普通集成；ProductV4/FrontendV3保持，66 frozen/mismatch0，79requirements/44WU100edges不变。治理r1 FAIL和普通修正/r2 PASS保留。两来源新证据WorkSOURCE02fd2193f7、SOURCE059069ca6各准确性独立PASS0后普通集成至3af3f0df6386575bee62f27501dafcab916dc483；不是SOURCE准入。
+
+Linux GitHub Ubuntu CI环境真实可用（run38709028418，CI-only5242071，Python3.13.16/SQLite3.45.1/OpenSSL3.0.13、锁依赖安装、1946仅collection）。新共享运行根40e20bfd1e243dcb50b86f826e48102d036cfbd9未进入Linux完整preflight前，发生三项真实platform-neutral缺陷：反馈阻断错误分类、HTTP成功提前标source last_success（均普通草稿修复并定向验证），以及claim观察02:01后wall回退02:00:30仍sendall（第三次未修立即永久STOP）。新停止HEAD5ff63ce7c7c8e363b7259c8ad7b454767a82f956、backend2d77a1a82f76819c19fe3298a601be3f1786b537已普通push同名分支归档，CI false guard/skip-ci阻止归档执行；无STOP后修复/重测/新根/runtime合入。合成连接记录write不是官方实际报价网络观测；三项不是Windows-only，不得从生产计数排除。原四STOP及event归档均不改。最后该反例1FAIL/exit1；中间37策略PASS等不继承为最终结果；没有fresh完整backend或runtime准入审查，不能继承旧1946到新candidate。
+
+main backend仍ccccfc77c8c7a7dc78e59707830e12bdd15d677d，frontend/ops/.gpt-codex与起点相同。SOURCE02 NOT_PASS、完整QDII/target/share UNKNOWN，82 taxonomy22/0/27/18/15、15exactunresolved/13relations/40managers保持。SOURCE05 NOT_PASS、CNY仅接受exactscope、九required/cycles0/TIME_ONLY_UNZONED；transport/BodyStoreNOT_ADMITTED，adapters未实施。014/016/017/020 NOT_IMPLEMENTED、020NOT_ELIGIBLE；fund/bond设计初始参数相同/状态独立/disabled，非已集成job。scheduler/cleanupDISABLED，formalFigma031..038HOLD，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED，serverNOT_AUTHORIZED；最终main/实际Linux部署拓扑reconcile+review+freeze仍pending。 [A–Q返回](work-units/LINUX-UNIFIED-SOURCE-RETURN-20261015.md)、[STOP](work-units/LINUX-UNIFIED-SOURCE-STOP-20261015.md)。此汇总fresh独立准确性审查/metadata publication及finalmain seal后续单独绑定，不等于runtime/source PASS。
+
+Prior status and historical entries retained below:
+
 Status: LINUX_UNIFIED_GOVERNANCE_PUBLISHED / ARCHITECTURE_V15_PLAN_V12 / RUNTIME_NOT_STARTED
 
 2026-10-15 Linux unified source wave: starting main/origin `d6a31d4a48b361e633db50468322e0d957af1370` clean,64 frozen bodies mismatch0,backend `ccccfc77c8c7a7dc78e59707830e12bdd15d677d`. Exact authorized instruction SHA256 `698f5a68e47319f476aa0148df4d9f2c33af25843a8cfd7e097bc03115c9efc2`. ACR014/ArchitectureV15,IPCR011/PlanV12 and MachineV2 fixed in Work `c535c51218df726c08648f4b9a0b4876ddb53d44`. ProductV4/FrontendV3 and all product blobs remain unchanged. Fresh independent architecture/security/maintainability and Plan/DAG review r2 PASS/0 material; receipt SHA256 `ac32dedd528d17d1e903ead56ad65c819fb592d26bfc4957ef4c0bc67760c2c9`. r1 FAIL/current-state+citation issues retained and corrected by ordinary commit. Publication only two manifests and this status;66 frozen bodies expected/verified separately,79 requirements/44 WUs/100 edges unchanged. No backend full run for docs-only work.

@@ -1,0 +1,79 @@
+{
+  "kind": "LINUX_UNIFIED_SOURCE_REVIEW_PUBLICATION_INDEX",
+  "reviewed_return_work": "f611091b90a1e5ead24e8dc8f6a18e14d50b9105",
+  "scope": "Metadata-only publication after corrected return accuracy PASS; no reviewed body/runtime changes.",
+  "reviews": [
+    {
+      "scope": "GOVERNANCE_ARCHITECTURE_SECURITY_MAINTAINABILITY_AND_PLAN",
+      "exact_work": "c535c51218df726c08648f4b9a0b4876ddb53d44",
+      "receipt_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\independent-governance-review-r2.json",
+      "receipt_sha256": "ac32dedd528d17d1e903ead56ad65c819fb592d26bfc4957ef4c0bc67760c2c9",
+      "verdict": "PASS",
+      "material_count": 0,
+      "admission_limit": "This receipt does not authorize runtime/source/storage/activation/deployment or erase historical failures."
+    },
+    {
+      "scope": "SOURCE02_EVIDENCE_ACCURACY_ONLY",
+      "exact_work": "fd2193f7ca03eebdd3e9ff8f7b62b78f18f561fd",
+      "receipt_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\independent-source02-evidence-review-r1.json",
+      "receipt_sha256": "b08bb1968e0e5704b36dd3a2284261be9a15b85544714b742f2e5d660b6c5d23",
+      "verdict": "PASS_EVIDENCE_ACCURACY_ONLY",
+      "material_count": 0,
+      "admission_limit": "This receipt does not authorize runtime/source/storage/activation/deployment or erase historical failures."
+    },
+    {
+      "scope": "SOURCE05_EVIDENCE_ACCURACY_ONLY",
+      "exact_work": "9069ca6b90c6bd82743d4ee1ba76765e8f72e918",
+      "receipt_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\independent-source05-evidence-review-r1.json",
+      "receipt_sha256": "0113f82a7b2a583a1291d46642830f39d8ae6bab8d0f63af750e8140356031ed",
+      "verdict": "PASS_EVIDENCE_ACCURACY_ONLY",
+      "material_count": 0,
+      "admission_limit": "This receipt does not authorize runtime/source/storage/activation/deployment or erase historical failures."
+    },
+    {
+      "scope": "ORIGINAL_STOP_RETURN_ACCURACY",
+      "exact_work": "79979be44c63e70eb539c9bfaf00d861da90fdf2",
+      "receipt_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\independent-stop-return-review-r1.json",
+      "receipt_sha256": "1f13b96260d6ea556460797d5b287dd13c41a14016d7928193e7120b25e6697b",
+      "verdict": "FAIL",
+      "material_count": 1,
+      "admission_limit": "This receipt does not authorize runtime/source/storage/activation/deployment or erase historical failures."
+    },
+    {
+      "scope": "CORRECTED_STOP_RETURN_ACCURACY",
+      "exact_work": "f611091b90a1e5ead24e8dc8f6a18e14d50b9105",
+      "receipt_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\independent-stop-return-review-r2.json",
+      "receipt_sha256": "b793ec8ad1b4c51e31f664be9508e2a681da7bb4e3a2eec4dfe8f0bf28e964d4",
+      "verdict": "PASS",
+      "material_count": 0,
+      "admission_limit": "This receipt does not authorize runtime/source/storage/activation/deployment or erase historical failures."
+    }
+  ],
+  "original_governance_r1_fail_retained": {
+    "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\independent-governance-review-r1.json",
+    "sha256": "bbf5f91fcbcbc6fe399e5127849dfc9cc32dfd6c9887b3d435a12610e4d6c0da"
+  },
+  "implementation_root": "40e20bfd1e243dcb50b86f826e48102d036cfbd9",
+  "stopped_head": "5ff63ce7c7c8e363b7259c8ad7b454767a82f956",
+  "stopped_backend": "2d77a1a82f76819c19fe3298a601be3f1786b537",
+  "observed_real_failure_count": 4,
+  "required_stop_cap": 3,
+  "stop_timeliness": "FAIL_PROCEDURAL_DEVIATION_DISCLOSED",
+  "runtime_admission": "NOT_ADMITTED",
+  "runtime_integrated": false,
+  "main_backend": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+  "fresh_complete_backend": "NOT_RUN",
+  "source02": "NOT_PASS",
+  "source05": "NOT_PASS",
+  "BodyStore": "NOT_ADMITTED",
+  "WU014_016_017_020": "NOT_IMPLEMENTED;020NOT_ELIGIBLE",
+  "frozen_count": 66,
+  "final_main_remote_clean_binding": "External final-main-seal.json after ordinary integration; no future/self SHA here.",
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "release": "NOT_PASSED",
+  "deployment": "NOT_PASSED",
+  "Gate8": "UNCLAIMED",
+  "Gate9": "UNCLAIMED",
+  "server": "NOT_AUTHORIZED"
+}
