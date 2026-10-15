@@ -1,0 +1,158 @@
+{
+  "kind": "TERMS_APPLICABILITY_MATRIX_BUSINESS_REVIEW_NOT_LEGAL_ADVICE_OR_PERMISSION",
+  "as_of": "2026-10-15",
+  "reviewed_use": {
+    "access": "Anonymous ChinaBond public ABC/0002 cash quotes",
+    "purpose": "Individual private noncommercial asset management",
+    "storage": "Proposed repeated collection and local normalized retention",
+    "redistribution": false,
+    "resale": false,
+    "external_API": false,
+    "user_ABC_contract_status": "NOT_ESTABLISHED_NO_ACCOUNT_INSPECTION",
+    "written_quote_use_authorization": "NOT_ESTABLISHED"
+  },
+  "final_state": "RESIDUAL_TERMS_UNCERTAINTY",
+  "matrix": [
+    {
+      "id": "T-ABC-PERSONAL-327",
+      "document": "ABC(2023)7004-1 personal agreement clause3.2.7",
+      "url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599393311510.pdf",
+      "party_scope": "甲方（客户） under this bank/customer agreement; not every internet visitor by this clause alone",
+      "activation_signing_requirement": "Read with1.1 and8.1/8.2: new signing/online confirmation or specified existing contracted customer amendment.",
+      "product_scope": "ABC 债市宝 business; institution/product accepted facts support the relevance of bank quote information, not universal contractual assent.",
+      "quote_information_scope": "Broad any-form use, including copying/processing/distribution/republication of related quote/trade-price data without bank written authorization.",
+      "anonymous_public_access_relevance": "Anonymous HTTP access does not establish that the user is not already a party. The clause does not expressly limit the information restriction to authenticated acquisition channels.",
+      "private_use_relevance": "The text contains no private/noncommercial exception for a bound Party A. A confirmed bound customer cannot rely on noncommercial purpose alone to avoid the literal restriction.",
+      "redistribution_relevance": "Explicitly within the examples; outside authorized project scope regardless.",
+      "conclusion": "An explicit conditional restriction exists. Its application to this user and independently obtained ChinaBond factual quote data is not established. Do not turn it into either all-user ban or anonymous exemption.",
+      "confidence": "HIGH for literal clause/party scope; UNRESOLVED for user's contractual status and channel/data scope.",
+      "evidence_refs": [
+        "ABC-PERSONAL-PARTIES",
+        "ABC-PERSONAL-327",
+        "ABC-PERSONAL-81-82",
+        "ABC-2026-NOTICE"
+      ],
+      "conditional_transition": "If user is confirmed bound and no written authorization/other authoritative scope exception covers this use, affected copying/processing must remain withheld; user risk acceptance cannot override the restriction."
+    },
+    {
+      "id": "T-ABC-PERSONAL-81-82",
+      "document": "ABC(2023)7004-1 clauses8.1/8.2 plus1.1",
+      "url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599393311510.pdf",
+      "party_scope": "New and pre-existing contracted personal debt-business customers",
+      "activation_signing_requirement": "8.1 effective by business-voucher signing/seal or online/mobile confirmation for post-2023-05-29 new customers;8.2 amendment mechanism for prior contracted customers who did not object and terminate within announcement period.",
+      "product_scope": "Same agreement and effective incorporated materials",
+      "quote_information_scope": "Context for3.2.7; creates no separate public-data license.",
+      "anonymous_public_access_relevance": "ChinaBond public browsing is not itself identified here as the act of signing this bank agreement. Conversely, a customer already bound remains potentially covered when using an anonymous channel.",
+      "private_use_relevance": "Signing is not proven or disproven by private/noncommercial purpose.",
+      "redistribution_relevance": "No extra exception or permission.",
+      "conclusion": "Cannot determine user party status from URL/login mode. No private account, contract or transaction inspection undertaken.",
+      "confidence": "HIGH for operative text; user fact remains unestablished.",
+      "evidence_refs": [
+        "ABC-PERSONAL-PARTIES",
+        "ABC-PERSONAL-81-82"
+      ]
+    },
+    {
+      "id": "T-ABC-SITE",
+      "document": "ABC website declaration intellectual-property1/2/5/6",
+      "url": "https://www.abchina.com/cn/PublicPlate/documents/201512/t20151228_817036.htm",
+      "party_scope": "Visitors/users of ABC website and related pages/functions",
+      "activation_signing_requirement": "Website says browsing/use indicates acceptance; distinct from debt-business signing.",
+      "product_scope": "ABC website content, with third-party content rights separately reserved.",
+      "quote_information_scope": "General site copying/reuse restrictions and conditional noncommercial browse/download clause.",
+      "anonymous_public_access_relevance": "Relevant for this audit's ABC document access; no demonstrated rule extending the whole ABC website statement to every copy of bank facts hosted on ChinaBond.",
+      "private_use_relevance": "Conditional browse/download permission does not expressly authorize periodic machine collection/normalized data retention from ChinaBond.",
+      "redistribution_relevance": "Written-permission/source requirements apply within its scope; no project redistribution authorized.",
+      "conclusion": "Provides no exact ChinaBond quote-use permission or universal ban. Bank website conditions do not erase3.2.7 for bound customers.",
+      "confidence": "HIGH for reviewed text; cross-site quote-use scope is limited.",
+      "evidence_refs": [
+        "ABC-SITE-SCOPE",
+        "ABC-SITE-NONCOMMERCIAL"
+      ]
+    },
+    {
+      "id": "T-CB-4",
+      "document": "ChinaBond website declaration paragraph4",
+      "url": "https://www.chinabond.com.cn/xxwsy/wzsm/202306/t20230613_852964577.html",
+      "party_scope": "ChinaBond visitors/users including anonymous individuals",
+      "activation_signing_requirement": "Website preamble treats visiting/use by any means as acceptance; no bank customer signing prerequisite stated.",
+      "product_scope": "Third-party provided content on ChinaBond; not automatically identical to every normalized factual datum.",
+      "quote_information_scope": "Paragraph4 requires contacting and obtaining authorization from the relevant rightsholder for reuse of third-party provided content.",
+      "anonymous_public_access_relevance": "Directly relevant even if not an ABC party. Bank quote origin is accepted; copyright/content scope and whether planned factual normalization is covered reuse require exact clarification.",
+      "private_use_relevance": "No express private-purpose exception in paragraph4. Paragraph5 browse/download permission is subject to the declaration, so it cannot silently waive paragraph4.",
+      "redistribution_relevance": "Reuse/public redistribution risk is clear; current scope excludes it.",
+      "conclusion": "Explicit potentially applicable reuse restriction must be carried into the gate. It is not proof that noncommercial browsing/download is universally prohibited; neither proves the proposed recurring retained quote-use is licensed.",
+      "confidence": "HIGH text and visitor relevance; RESIDUAL on content/rightsholder and proposed-action boundary.",
+      "evidence_refs": [
+        "CB-TERMS-THIRD-PARTY",
+        "CB-TERMS-NONCOMMERCIAL"
+      ],
+      "withheld_action": "Repeated source quote acquisition plus copying/normalizing/retaining derived quotations for ongoing use pending exact scope/authorization determination."
+    },
+    {
+      "id": "T-CB-5",
+      "document": "ChinaBond website declaration paragraph5",
+      "url": "https://www.chinabond.com.cn/xxwsy/wzsm/202306/t20230613_852964577.html",
+      "party_scope": "Any organization or individual",
+      "activation_signing_requirement": "Website visitor context",
+      "product_scope": "ChinaBond website content subject to laws and the declaration",
+      "quote_information_scope": "Conditional noncommercial browse/download; profitable reuse barred absent written/legal permission.",
+      "anonymous_public_access_relevance": "Supports conditional anonymous noncommercial browsing/download, not authenticated-customer requirements.",
+      "private_use_relevance": "This project's private purpose avoids the expressly profitable-use category, but the text does not settle recurring automation/retained normalized quote use or paragraph4.",
+      "redistribution_relevance": "No resale/public external service under project scope. Noncommercial distribution is not positively licensed here.",
+      "conclusion": "CURRENT_USE_NOT_PROHIBITED_BY_REVIEWED_TERMS can describe bounded static document browsing/download, but is not the final status of the proposed quote-use workflow.",
+      "confidence": "HIGH for text; proposed workflow boundary remains uncertain.",
+      "evidence_refs": [
+        "CB-TERMS-NONCOMMERCIAL",
+        "CB-TERMS-THIRD-PARTY"
+      ]
+    },
+    {
+      "id": "T-UDR005",
+      "document": "UDR-005 user bounded noncommercial risk acceptance",
+      "url": null,
+      "party_scope": "Project user governance; not a source/rightsholder license",
+      "activation_signing_requirement": "Existing explicit user decision",
+      "product_scope": "Only personal private asset management; no resale/public redistribution/bulk historical harvest",
+      "quote_information_scope": "Residual source-terms risk acceptance, subject to explicit authoritative prohibitions.",
+      "anonymous_public_access_relevance": "Does not decide contractual identity, copyright scope or third-party permission.",
+      "private_use_relevance": "Already accepted; do not ask user to repeat generic risk acceptance.",
+      "redistribution_relevance": "Prohibited by user scope.",
+      "conclusion": "Preserved. Newly identified exact applicable restriction cannot be overridden by UDR005; unestablished applicability cannot be rewritten as explicit source prohibition.",
+      "confidence": "HIGH project-governance scope.",
+      "evidence_refs": [
+        "UDR005"
+      ]
+    }
+  ],
+  "exact_residuals": [
+    {
+      "clause": "ABC3.2.7 +8.1/8.2",
+      "unclear": "Whether the user is bound under this agreement and whether its broad quote-information clause covers independent anonymous ChinaBond factual-data normalization.",
+      "affected_behavior": "Copying/processing/retaining bank quotations even without resale; signing status changes applicability, anonymous access does not decide it."
+    },
+    {
+      "clause": "ChinaBond paragraph4 read with paragraph5",
+      "unclear": "Whether the proposed repeated private acquisition and normalized retention constitutes third-party content reuse requiring authorization, as distinct from conditional noncommercial browse/download, and what exact rights/authorization cover these facts.",
+      "affected_behavior": "ChinaBond bank-quote acquisition and retained normalized use. No blanket internet-use prohibition or automatic private-use exemption is asserted."
+    }
+  ],
+  "infrastructure_consequence": {
+    "this_wave": "No infrastructure implementation authorized regardless of terms outcome.",
+    "future_generic_non_source_specific_infrastructure": "The restriction is not a ban on writing generic infrastructure or independent fund work. Future phase still requires overall business gate; this BOND package is PARTIAL so it supplies no READY authorization.",
+    "future_ABC_quote_specific_behavior": "Withhold new quote calls, periodic collection, bank-quote normalization/storage for operational use, derived snapshot publication, bulk historical collection and redistribution until exact applicability/authorization is resolved. Definitions and static evidence work may continue.",
+    "resolution_paths": [
+      "An exact official clarification/license covering anonymous bounded private repeated collection and normalization/retention, including ABC-origin rights.",
+      "Establish relevant user contract status if needed without unnecessary account access; confirmed applicability without authorization transitions to APPLICABLE_RESTRICTION_FOUND for affected acts.",
+      "Clarify third-party factual-data reuse boundary. A generic user risk acceptance alone does not supply permission."
+    ]
+  },
+  "not_claimed": [
+    "ChinaBond anonymous use universally banned",
+    "Anonymous access inherently exempts bank contracts",
+    "No newer agreements or amendments exist",
+    "User must disclose account information to continue this static package"
+  ],
+  "final_state_rationale": "Both pro-restriction and scope-limiting evidence are concrete. The user's party status and cross-site factual reuse boundary are unresolved, so neither definite prohibition of the exact project use nor permission has been established.",
+  "review_state": "PENDING_FRESH_INDEPENDENT_EXACT_SHA_REVIEW"
+}

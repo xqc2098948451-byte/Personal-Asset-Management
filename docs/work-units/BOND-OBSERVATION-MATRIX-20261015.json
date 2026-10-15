@@ -1,0 +1,123 @@
+{
+  "kind": "BOND_MINIMUM_OBSERVATION_PLAN_NOT_EXECUTED",
+  "authorized_to_execute": false,
+  "new_quote_POST_this_package": 0,
+  "normal_cycle_acceptance_contract": {
+    "id": "NORMAL_CYCLE_ACCEPTANCE_CONTRACT",
+    "unit": "One independently identifiable real normal bank publication event captured and validated for the fixed source/institution/instrument scope. Two qualified events must be distinguishable on source evidence, and form at least one genuine publication transition.",
+    "minimum_qualifying_events": 2,
+    "qualified_events_current": 0,
+    "required": [
+      "Same exact bond_code and ABC/0002 identity across at least two actual source publication events.",
+      "Officially interpretable event identity: reviewed source sequence/event id OR independently bound row date + publication time + timezone with semantics sufficient to distinguish events. curTimeStr alone cannot distinguish cross-day events.",
+      "Genuine event change supported by source event metadata/official corroboration. A price may stay equal if source proves a distinct republication; a price change or payload hash alone is insufficient.",
+      "Both events occur in a verified normal publication scenario, excluding known bank blackout, maintenance, holiday or error/fallback paths.",
+      "Each admitted response binds request context, selected safe row projection, response reference/hash, capture time, event identity, semantic mapping evidence and applicable calendar/rule version.",
+      "Schema/security/terms admission and exact future observation scope authorization precede any real acquisition. This package performs no such acquisition."
+    ],
+    "disqualifiers": [
+      "fetched_at changed only",
+      "different HTTP Date or response hash only",
+      "same payload fetched twice",
+      "synthetic fixtures or static HTML change",
+      "unbound time-only strings",
+      "request date used as row date without proof",
+      "RFQ expiry/cycle borrowed for public cash",
+      "two different instruments standing in for two events of one instrument"
+    ],
+    "acceptance": "Fresh independent reviewer verifies exact event evidence and distinguishes documentary event definition from empirical occurrence. No automatic SOURCE-05 PASS or FRESH flag follows.",
+    "counting_limit": "This business contract proposes a clear event-count unit; it does not silently amend a stricter frozen gate. Any conflict with frozen acceptance must be reconciled before observing."
+  },
+  "required_items": [
+    {
+      "id": "OBS-NORMAL-01",
+      "criterion": "S05-R08",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "dates_scenarios": "On a future D_open newly verified from current official ABC/market schedule, during normal ABC cash-quote service (reviewed rule10:00-16:50 Beijing time); obtain two distinct actual publication events of one currently held/authorized bond. This bank service time does not assign curTimeStr timezone. Earliest candidate2026-10-16 is conditional, not a calendar admission or scheduled action.",
+      "preconditions": [
+        "Terms/applicability resolved for affected acts",
+        "Future infrastructure/source/schema/security admissions and explicit observation budget",
+        "Exact event/date/timezone identity semantics or independently verifiable official event evidence",
+        "Verify current official D_open calendar and no bond/side blackout or service incident"
+      ],
+      "minimum_observation": "Two actual admitted responses that independently identify two normal publication events for the same bond; reuse the same two responses for other date/status checks where applicable.",
+      "discriminating_evidence": [
+        "Event E1 and E2 distinguishable by accepted source event metadata, not just captures/hashes.",
+        "At least one genuine E1→E2 source transition while same instrument/provider/institution and normal scenario remain fixed.",
+        "Exact requested_date / source row date / source publication time / timezone / fetched_at kept separately."
+      ],
+      "maximum_necessary_scope": "One institution0002; one held/authorized bond as the business target; two acquisition opportunities and no automatic retries/polling, no historical sweep or other institution. The fixed endpoint may return the ABC list; that incidental response scope must be independently authorized and minimized by the future evidence projection.",
+      "stop_rule": "If two genuinely distinguishable events are unavailable within the approved two opportunities, return INCONCLUSIVE with qualified count unchanged or only proven events; do not increase calls until a new bounded plan is authorized.",
+      "result_boundary": "Proves only these real events/scenarios, not universal side/null/holiday/fallback behavior."
+    }
+  ],
+  "conditional_scenarios_for_document_path_items": [
+    {
+      "id": "OBS-DATE-BOUNDARY",
+      "criteria": [
+        "S05-R05A",
+        "S05-R05B",
+        "S05-R07D"
+      ],
+      "classification": "CONDITIONAL_PLAN_NOT_OBSERVATION_ONLY",
+      "dates_scenarios": "D_open before/after a source publication and next officially verified D_next_open; optionally one request for D_open at D_next_open only if exact historical query is documented and separately authorized.",
+      "evidence": "Independent bank/source per-event publication date/identifier matched to returned same-bond row; compare current and documented historical-query behavior. A finite match does not prove every row or all fallback paths.",
+      "maximum_scope": "One bank, one target bond, at most3 responses total across boundary; shared with normal plan; no bulk history. Any universal guarantee still needs exact contract or explicit documented limitation."
+    },
+    {
+      "id": "OBS-ZONE",
+      "criteria": [
+        "S05-R06B"
+      ],
+      "classification": "CONDITIONAL_CORROBORATION_NOT_ZONE_PROOF",
+      "dates_scenarios": "Same official publication event with independently zoned source record, on D_open; use already obtained event evidence.",
+      "evidence": "Exact correspondence to an official zoned event; wall-clock proximity/China location/browser zone/HTTP Date are insufficient.",
+      "maximum_scope": "No extra quote calls beyond shared normal plan. If official precise zoned event or exact field contract absent, do not spend observation calls trying to infer timezone."
+    },
+    {
+      "id": "OBS-EMPTY",
+      "criteria": [
+        "S05-R07A"
+      ],
+      "classification": "CONDITIONAL_PLAN_NOT_OBSERVATION_ONLY",
+      "dates_scenarios": "A naturally occurring empty ABC list under the current exact seven-key/five-empty-filter profile, independently confirmed as no publication or another explicit source cause, compared with one already captured normal result.",
+      "evidence": "Complete admitted envelope plus independent authoritative same-event cause. No empty-result cause is inferred from UI text. Current profile cannot create a no-match selector case without separately governed scope change.",
+      "maximum_scope": "At most one opportunistic empty case plus one shared normal reference, one bank; no nonempty selector, forced fault or attempt to manufacture a cause."
+    },
+    {
+      "id": "OBS-SIDE",
+      "criteria": [
+        "S05-R07B"
+      ],
+      "classification": "CONDITIONAL_PLAN_NOT_OBSERVATION_ONLY",
+      "dates_scenarios": "Naturally occurring officially confirmed buy-only/sell-only case for an authorized held bond, if the source permits such states.",
+      "evidence": "Exact raw lexeme/type and independent same-event side status; schema/security review before any novel-null/sentinel normalization.",
+      "maximum_scope": "At most2 event cases covering the two directions; no trade/order or attempt to manufacture unavailable state. Absence of such a case does not prove one-sided quotes impossible."
+    },
+    {
+      "id": "OBS-SUSPEND",
+      "criteria": [
+        "S05-R07C"
+      ],
+      "classification": "CONDITIONAL_PLAN_NOT_OBSERVATION_ONLY",
+      "dates_scenarios": "One independently announced quote/product suspension or same-bond statutory blackout and one verified recovery; unrelated account-query maintenance is excluded.",
+      "evidence": "Notice identifies affected bank/product/bond/sides and times; before/during/after same instrument representation determines only observed mapping.",
+      "maximum_scope": "At most3 responses, one bank/one affected held bond, sharing normal/date responses when possible; no induced interruption, no account access."
+    },
+    {
+      "id": "OBS-HOLIDAY",
+      "criteria": [
+        "S05-R09",
+        "S05-R07A",
+        "S05-R07D"
+      ],
+      "classification": "CONDITIONAL_PLAN_NOT_OBSERVATION_ONLY",
+      "dates_scenarios": "One future official D_preopen→D_closed→D_reopen boundary, and at most one adjusted business day D_adjusted if exact calendar contrast remains material. Reviewed2026 notice examples09-30..10-07 closed and10-10 adjusted open are calendar examples, not new historical-query authorization.",
+      "evidence": "Separate market/bank calendar and service state from endpoint envelope/row/time; classify old/empty/error only on exact evidence, never from closed date alone.",
+      "maximum_scope": "At most3 boundary responses plus1 adjusted-day case if needed, one bank and same held bond; overlap normal/date plan; no historical sweep."
+    }
+  ],
+  "global_budget_rule": "Per-row maxima are conditional ceilings, not additive approval or a new transport budget. Future unified plan must share opportunities, declare one finite combined cap, respect stricter frozen/source budget and terms, and be approved before any execution.",
+  "fallback_rule": "If an exact official document settles a conditional item, remove that item's extra observations. If a source cannot expose a distinction, record an explicit supported limitation rather than invent a mapping.",
+  "review_state": "PENDING_FRESH_INDEPENDENT_EXACT_SHA_REVIEW"
+}
