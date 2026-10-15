@@ -1,0 +1,2711 @@
+{
+  "kind": "SOURCE02_CLOSURE_AUTHOR_CANDIDATE",
+  "role": "EVIDENCE_AUTHOR_NOT_INDEPENDENT_REVIEWER",
+  "base_commit": "81c7ea4a27189bfc3681ff63246d365ef3682160",
+  "branch": "source02-closure-20261015",
+  "authored_at_utc": "2026-10-15T04:36:27.267316+00:00",
+  "source02_status": "NOT_PASS",
+  "fresh_independent_review": "PENDING_EXACT_SHA",
+  "accepted_manifest_changed": false,
+  "fixed_snapshot": {
+    "date": "2026-06-30",
+    "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+    "complete_target_count": "UNKNOWN",
+    "complete_required_share_count": "UNKNOWN",
+    "discovery_candidates": 307,
+    "explicit_name_main_codes": 40,
+    "new_deterministic_matrix_counts": {
+      "REMAINING_LEGAL_RELATION_AMBIGUITY": 268,
+      "KNOWN_TARGET_RELATION_AUTHOR_CANDIDATE": 38,
+      "EXPLICIT_IRRELEVANT_WRONG_INDEX": 1
+    },
+    "matrix_not_exhaustive_legal_exclusion_proof": true
+  },
+  "counts_author_candidate": {
+    "evaluated_existing_rows": 82,
+    "OFFICIAL_CURRENT_POSITIVE": 22,
+    "NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+    "TEMPORARY_CURRENT_EXCLUSION": 26,
+    "INELIGIBLE": 18,
+    "UNRESOLVED": 16,
+    "newly_classified_existing_rows": 4,
+    "new_rows_added_to_82": 0,
+    "known_relation_edges": 13,
+    "proved_relation_edges_before": 11,
+    "proved_relation_edges_author_candidate": 13,
+    "manager_before": 39,
+    "manager_author_candidate": 40,
+    "manager_denominator_existing_name_mapping": 40,
+    "independent_missing_vectors": 5,
+    "missing_vector_exact_known_legal_candidates": 3,
+    "missing_vector_resolved_as_exchange_ETF": 1,
+    "missing_vector_still_unreadable": 1
+  },
+  "new_relation_fact_ids": [
+    "js-2023q4-target",
+    "htpb-2025q2-target"
+  ],
+  "new_manager_fact": {
+    "url": "https://www.jsfund.cn/Services/cn/jsp/pcf/index.jsp?SiteID=1&fundcode=159501",
+    "purpose": "159501 exact per-product management company binding; historical PCF dated2024-08-23 not current availability",
+    "discovery": "2026-10-15 bounded official web search and direct page open; exact literal only",
+    "started_at_utc": "2026-10-15T04:20:24.828049+00:00",
+    "role": "EVIDENCE_AUTHOR_NOT_REVIEWER",
+    "scope": "SOURCE02_CLOSURE_FIXED_SNAPSHOT_EXACT_GAPS_ONLY",
+    "result": "RETAINED_OFFICIAL_RAW_ASSESSMENT_ONLY",
+    "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\dd4c21f597050063e0af3357bf9f5b93c0765ad9a309df4eb1e3133797adedc9.body",
+    "sha256": "dd4c21f597050063e0af3357bf9f5b93c0765ad9a309df4eb1e3133797adedc9",
+    "bytes": 74145,
+    "mime": "text/html",
+    "captured_at_utc": "2026-10-15T04:20:25.414877+00:00",
+    "dns": [
+      {
+        "host": "www.jsfund.cn",
+        "started_at_utc": "2026-10-15T04:20:25.184003+00:00",
+        "addresses": [
+          "120.221.97.174"
+        ],
+        "completed_at_utc": "2026-10-15T04:20:25.313640+00:00"
+      }
+    ],
+    "dns_calls": 1,
+    "observed_transport": [
+      {
+        "url": "https://www.jsfund.cn/Services/cn/jsp/pcf/index.jsp?SiteID=1&fundcode=159501",
+        "status_code": 200
+      }
+    ],
+    "http_attempts": 1,
+    "ended_at_utc": "2026-10-15T04:20:25.415998+00:00",
+    "id": "js-159501-pcf-raw",
+    "evidence_form": "OFFICIAL_RAW_BYTES",
+    "locator": "HTML UTF8 LF522-535; dated 2024-08-23; product code + management-company field",
+    "fragment_utf8": "        <td class=\"text\">2024-08-23</td>\n    </tr>\n    <tr>\n        <td class=\"label\">基金名称：</td>\n        <td class=\"text\">嘉实纳斯达克100ETF</td>\n    </tr>\n    <tr>\n        <td class=\"label\">基金管理公司名称：</td>\n        <td class=\"text\">嘉实基金管理有限公司</td>\n    </tr>\n    <tr>\n        <td class=\"label\">基金代码：</td>\n        <td class=\"text\">159501</td>\n    </tr>  ",
+    "fragment_utf8_sha256": "f8fbc01e7391eae91fd963f4ed63eae5eaa43a7b4d839919d7dc0eb1ff67b0b8",
+    "claim": {
+      "code": "159501",
+      "manager": "嘉实基金管理有限公司"
+    },
+    "historical_identity_only": true,
+    "privacy_note": "Initial inherited ACL was corrected after capture; exact failure and before/after SDDL retained. This is not an atomic-private-from-start claim. Public fund material; content hashes unchanged."
+  },
+  "new_legal_facts": [
+    {
+      "id": "js-2023q4-target",
+      "url": "https://www.jsfund.cn/plat_files/upload/product_ann/20240118/202401181705568859743/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892023%E5%B9%B4%E7%AC%AC4%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf",
+      "title": "嘉实纳斯达克100ETF发起联接（QDII）2023年第4季度报告",
+      "document_date": "2024-01-19",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF physical P1 old/new name; P2 §2.1.1; P3 target identity/manager",
+      "claims": {
+        "source_code": "016532",
+        "target_code": "159501",
+        "target_name": "嘉实纳斯达克100交易型开放式指数证券投资基金（QDII）",
+        "target_manager": "嘉实基金管理有限公司",
+        "source_benchmark": "NASDAQ100 95% + deposit 5%",
+        "target_benchmark": "NASDAQ100",
+        "A": "016532",
+        "C": "016533"
+      },
+      "exact_short_excerpt": "159501",
+      "excerpt_utf8_sha256": "c1015286756ae60cb49cb3fa9b4b75e8a30521399d6d340941732561ab517b4b",
+      "relevant_tool_rendering_utf8_sha256": "57ff3542caed0d558a517b512088b1f8170ed825095ca7a0109435c1573d2c2f",
+      "tool_transcript_keys": [
+        "w_open1",
+        "w_pdf_views"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "htpb-2025q2-target",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-07-21/1224226574.PDF",
+      "title": "华泰柏瑞纳斯达克100ETF发起式联接（QDII）2025年第2季度报告",
+      "document_date": "2025-07-21",
+      "source_role": "ISSUER_LEGAL_ON_CNINFO_OFFICIAL_DISCLOSURE",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P1 source identity; P2 target strategy; P3 classes and §2.1.1 target table",
+      "claims": {
+        "source_code": "019524",
+        "target_code": "513110",
+        "target_name": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金（QDII）",
+        "manager": "华泰柏瑞基金管理有限公司",
+        "classes": {
+          "019524": "A",
+          "019525": "C",
+          "022664": "I"
+        }
+      },
+      "exact_short_excerpt": "513110",
+      "excerpt_utf8_sha256": "04e36d7739f3f881b104abd911194d4d0b10d30475b79db714129d6e282ee2b1",
+      "relevant_tool_rendering_utf8_sha256": "57ff3542caed0d558a517b512088b1f8170ed825095ca7a0109435c1573d2c2f",
+      "tool_transcript_keys": [
+        "w_open1",
+        "w_pdf_views"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "js-2022-open",
+      "url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
+      "title": "嘉实纳斯达克100指数型发起式证券投资基金（QDII）开放日常申购、赎回及定投业务公告",
+      "document_date": "2022-09-19",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0 classes/codes/investor; P1 §3.1; P5 §6.1 direct institution",
+      "claims": {
+        "personal_investors_explicit": true,
+        "codes": [
+          "016532",
+          "016533",
+          "016534",
+          "016535"
+        ],
+        "CNY_own_direct": "manager online and counter",
+        "USD_SPOT_own_direct": "manager counter; no USD online inference",
+        "fund_rename_continuity_fact": "js-2023q4-target"
+      },
+      "exact_short_excerpt": "个人投资者",
+      "excerpt_utf8_sha256": "8f74adc3c44504716417ed48a4d509ffb704c0d98163f1efa1b7047b01b23b7b",
+      "relevant_tool_rendering_utf8_sha256": "aab8d2c2967955f300f388489c6d54fb8200b891b16792b0dd7a52268717b9dc",
+      "tool_transcript_keys": [
+        "w_jias_direct_legal_open"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "js-2024-add-I",
+      "url": "https://paper.cnstock.com/html/2024-07/17/content_1944256.htm",
+      "title": "嘉实旗下基金增加I类份额公告",
+      "document_date": "2024-07-17",
+      "source_role": "ISSUER_LEGAL_ON_SHANGHAI_SECURITIES_NEWS",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "HTML L138 title; L152 I CNY; L159 investors select class/code; L188-218 opening/direct center and online",
+      "claims": {
+        "code": "021838",
+        "class": "I",
+        "currency": "CNY",
+        "start": "2024-07-18",
+        "I_own_direct_opening_explicit": true,
+        "remaining": "Whether generic investor scope plus this I-class opening and original individual-investor definition establishes exact personal I grant requires independent factual adjudication; no automatic sibling inheritance."
+      },
+      "exact_short_excerpt": "直销",
+      "excerpt_utf8_sha256": "79477f7214d013d24b9aabd8e418ff80f942583430213d5675257c19d95bc72b",
+      "relevant_tool_rendering_utf8_sha256": "32f2ffd335ed4d0cf88a71a098811f86a06cfbbfeab0f6e86622bc6934071365",
+      "tool_transcript_keys": [
+        "w_jias_official_legal_notice",
+        "w_jias_direct_legal_open",
+        "w_gap15"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "th-sp-initial",
+      "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/c44da0a5844f6bb2e1145b7b5604d9c1.pdf",
+      "title": "天弘标普500发起式证券投资基金（QDII-FOF）产品资料概要",
+      "document_date": "2021-08-11",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0 identity A/C/CNY; P1 investment objective",
+      "claims": {
+        "classes": {
+          "007721": "A",
+          "007722": "C"
+        },
+        "currency": "CNY",
+        "relation": "SP500 index tracking via funds/ETF; not exclusive one-target feeder"
+      },
+      "exact_short_excerpt": "人民币",
+      "excerpt_utf8_sha256": "ba9771ca730db58fec6782e8bb84034a1e7d8d2f8ab26f897168a2c175fe8419",
+      "relevant_tool_rendering_utf8_sha256": "4be74be43f91076815fb28ef9dc1a80af78f5d85fc4cd44a6dd9c6de07c4d428",
+      "tool_transcript_keys": [
+        "w_gap3",
+        "w_gap4"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "th-sp-D",
+      "url": "https://static.cninfo.com.cn/finalpage/2024-12-25/1222134470.PDF",
+      "title": "天弘标普500发起（QDII-FOF）业务限额公告",
+      "document_date": "2024-12-25",
+      "source_role": "ISSUER_LEGAL_ON_CNINFO_OFFICIAL_DISCLOSURE",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0-P1 three-class table and CNY limit unit",
+      "claims": {
+        "classes": {
+          "007721": "A",
+          "007722": "C",
+          "022523": "D"
+        },
+        "currency_all_three": "CNY",
+        "current_availability_claim": false
+      },
+      "exact_short_excerpt": "022523",
+      "excerpt_utf8_sha256": "0ba0fd2ad781debe348a80d48d9bb9b6f6baa7686f73a485fefce88409457513",
+      "relevant_tool_rendering_utf8_sha256": "71630b19978da8d68f0ad70095e765bf41a8b924bae4f8ef02aec391d39073b5",
+      "tool_transcript_keys": [
+        "w_gap6",
+        "w_gap7"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "th-sp-2026-vector",
+      "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/5cdac8158d1b8ac199ae56edbc4ff329.pdf",
+      "title": "天弘标普500发起（QDII-FOF）恢复申购及定期定额投资业务公告",
+      "document_date": "2026-03-31",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0-P1 three exact codes and CNY limits",
+      "claims": {
+        "classes": {
+          "007721": "A",
+          "007722": "C",
+          "022523": "D"
+        },
+        "currency_all_three": "CNY",
+        "current_availability_claim": false,
+        "reason": "March legal status is historical; later actual manager current restriction check is still required."
+      },
+      "exact_short_excerpt": "022523",
+      "excerpt_utf8_sha256": "0ba0fd2ad781debe348a80d48d9bb9b6f6baa7686f73a485fefce88409457513",
+      "relevant_tool_rendering_utf8_sha256": "6d5e3418e7439bd8327f2ddce451c1360465a83becc5898b21c49aca0b4ef8cf",
+      "tool_transcript_keys": [
+        "w_gap9"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "th-ndx-initial",
+      "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/20230314%E5%A4%A9%E5%BC%98%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E4%BA%A7%E5%93%81%E8%B5%84%E6%96%99%E6%A6%82%E8%A6%81.pdf",
+      "title": "天弘纳斯达克100指数型发起式证券投资基金（QDII）产品资料概要",
+      "document_date": "2023-03-14",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0 code A/C/CNY; P1 target index",
+      "claims": {
+        "classes": {
+          "018043": "A",
+          "018044": "C"
+        },
+        "currency": "CNY",
+        "benchmark": "NASDAQ100",
+        "pre_inception_document": true
+      },
+      "exact_short_excerpt": "018044",
+      "excerpt_utf8_sha256": "c0cbadbd7c382a71d79237ca00fefb3b840bfe4ae4bac8ba11d8b882405e1785",
+      "relevant_tool_rendering_utf8_sha256": "4be74be43f91076815fb28ef9dc1a80af78f5d85fc4cd44a6dd9c6de07c4d428",
+      "tool_transcript_keys": [
+        "w_gap3",
+        "w_gap4"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "th-ndx-D-open",
+      "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/b6bdf5e2f30c6292d5d958a86b391f2d.pdf",
+      "title": "天弘纳斯达克100指数（QDII）D类开放公告",
+      "document_date": "2024-11-01",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0-P1 class table; P1 §3.1 exact D and manager direct center/online CNY minimum",
+      "claims": {
+        "classes": {
+          "018043": "A",
+          "018044": "C",
+          "022525": "D"
+        },
+        "D_currency": "CNY",
+        "D_own_direct": "center including online; personal scope/current availability not yet adjudicated"
+      },
+      "exact_short_excerpt": "022525",
+      "excerpt_utf8_sha256": "1f560dc7905cc2e8f00fe687f83d2d67e2ef9623ee399240089980e315268ae2",
+      "relevant_tool_rendering_utf8_sha256": "fb1e37afd66fc9479e74b4c4d76b037dba11bef305b21ecea8f122290fd673e2",
+      "tool_transcript_keys": [
+        "w_gap22"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "th-ndx-D-summary",
+      "url": "https://static.cninfo.com.cn/finalpage/2024-11-01/1221597714.PDF",
+      "title": "天弘纳斯达克100指数（QDII）D类产品资料概要（更新）",
+      "document_date": "2024-11-01",
+      "source_role": "ISSUER_LEGAL_ON_CNINFO_OFFICIAL_DISCLOSURE",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0 D exact code and CNY; P1 index NASDAQ100",
+      "claims": {
+        "code": "022525",
+        "class": "D",
+        "currency": "CNY",
+        "benchmark": "NASDAQ100"
+      },
+      "exact_short_excerpt": "交易币种 人民币",
+      "excerpt_utf8_sha256": "cb300c1c544c3a92ec89aa04fae72af5a89b08d0fc7d0fd42e389ac361d27bbb",
+      "relevant_tool_rendering_utf8_sha256": "fb1e37afd66fc9479e74b4c4d76b037dba11bef305b21ecea8f122290fd673e2",
+      "tool_transcript_keys": [
+        "w_gap22"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "htpb-class-currency",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-06-19/1223912171.PDF",
+      "title": "华泰柏瑞纳斯达克100ETF联接（QDII）大额申购限额公告",
+      "document_date": "2025-06-19",
+      "source_role": "ISSUER_LEGAL_ON_CNINFO_OFFICIAL_DISCLOSURE",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P1 A/C/I exact code columns and CNY unit",
+      "claims": {
+        "classes": {
+          "019524": "A",
+          "019525": "C",
+          "022664": "I"
+        },
+        "currency_all_three": "CNY",
+        "current_availability_claim": false
+      },
+      "exact_short_excerpt": "022664",
+      "excerpt_utf8_sha256": "a111beb3f6d3a8c1570d4387b15bbf5c5333d76fa8b9cab4ea5ecc9297db1da3",
+      "relevant_tool_rendering_utf8_sha256": "71630b19978da8d68f0ad70095e765bf41a8b924bae4f8ef02aec391d39073b5",
+      "tool_transcript_keys": [
+        "w_gap6",
+        "w_gap7"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "htpb-A-summary",
+      "url": "https://static.cninfo.com.cn/finalpage/2024-06-18/1220381617.PDF",
+      "title": "华泰柏瑞纳斯达克100ETF联接（QDII）A类概要",
+      "document_date": "2024-06-18",
+      "source_role": "ISSUER_LEGAL_ON_CNINFO_OFFICIAL_DISCLOSURE",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0 exact A019524 CNY; P1 target investment",
+      "claims": {
+        "code": "019524",
+        "class": "A",
+        "currency": "CNY"
+      },
+      "exact_short_excerpt": "019524",
+      "excerpt_utf8_sha256": "56934fefed62db3fd53bff9550dc055025c6c4c457b4d0e8167790cae4406f87",
+      "relevant_tool_rendering_utf8_sha256": "e48bb83573333bb739f257cc866895fc387e26845f96e4702c076981b3d4b976",
+      "tool_transcript_keys": [
+        "w_gap5"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "htpb-etf-2026",
+      "url": "https://www.sse.com.cn/disclosure/fund/announcement/c/new/2026-03-18/513110_20260318_VEFR.pdf",
+      "title": "华泰柏瑞纳斯达克100ETF（QDII）产品资料概要",
+      "document_date": "2026-03-18",
+      "source_role": "ISSUER_LEGAL_ON_SSE_OFFICIAL_DISCLOSURE",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0 exact 513110/CNY/SSE listing/交易型开放式",
+      "claims": {
+        "code": "513110",
+        "currency": "CNY",
+        "instrument": "EXCHANGE_TRADED_ETF",
+        "otc_required_share_disposition": "NO_OTC_SHARE_VECTOR_INVENTED",
+        "manager": "华泰柏瑞基金管理有限公司"
+      },
+      "exact_short_excerpt": "交易型开放式",
+      "excerpt_utf8_sha256": "3e7b267994868297422e2a4d077a04165c5fc67c024c3ce5be6f4140df6bb4a1",
+      "relevant_tool_rendering_utf8_sha256": "ce2b1285e3c8b8b7bdcdfc6f7c97db447f59f4ff00de0dc042fba576cd84de42",
+      "tool_transcript_keys": [
+        "w_gap10"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "ef-ndx-prospectus",
+      "url": "https://cdn.efunds.com.cn/owch/data/bulletin/20240627/%E6%98%93%E6%96%B9%E8%BE%BE%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88LOF%EF%BC%89%E6%9B%B4%E6%96%B0%E7%9A%84%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf?from=person",
+      "title": "易方达纳斯达克100ETF联接（LOF）更新招募说明书",
+      "document_date": "2024-06-27",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P9 investor definitions; P55 OTC classes; P57 §五.1 channel/currency restrictions",
+      "claims": {
+        "RMB_codes": [
+          "161130",
+          "012870"
+        ],
+        "RMB_historical_own_direct": "center and manager online",
+        "USD_codes": [
+          "003722",
+          "012871"
+        ],
+        "USD_historical_own_direct": "institutions only at manager center; explicitly no personal foreign-currency subscription",
+        "classification_impact": "Historical legal facts only; no current availability upgrade or migration-as-direct inference"
+      },
+      "exact_short_excerpt": "个人投资者外币申购业务",
+      "excerpt_utf8_sha256": "4e52896af901c81a6a8b5b1140f2b9ac02d2561139428313c6ff7caa57dbb14c",
+      "relevant_tool_rendering_utf8_sha256": "069d02b858a94ce66fe0a5b12bc902aaa8df95925352d448e34d91ed89ca339e",
+      "tool_transcript_keys": [
+        "w_efund_legal_and_current",
+        "w_efund_exact_windows",
+        "w_efund_direct_limits_and_identity",
+        "w_gap20"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "ef-sp-2026-prospectus",
+      "url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260601/%E6%98%93%E6%96%B9%E8%BE%BE%E6%A0%87%E6%99%AE500%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88LOF%EF%BC%89%E6%9B%B4%E6%96%B0%E7%9A%84%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf",
+      "title": "易方达标普500指数（LOF）更新招募说明书",
+      "document_date": "2026-06-01",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P51 classes/currencies; P57 §五.1 exact own direct currency restriction",
+      "claims": {
+        "RMB_codes": [
+          "161125",
+          "012860"
+        ],
+        "RMB_own_direct": "center and manager online",
+        "USD_codes": [
+          "003718",
+          "012861"
+        ],
+        "USD_own_direct": "institutions only at center; personal foreign currency explicitly not opened",
+        "current_restriction_scan": "NOT_COMPLETED; prospectus is dated June, not successful October status refresh"
+      },
+      "exact_short_excerpt": "个人投资者外币申购业务",
+      "excerpt_utf8_sha256": "4e52896af901c81a6a8b5b1140f2b9ac02d2561139428313c6ff7caa57dbb14c",
+      "relevant_tool_rendering_utf8_sha256": "fb1e37afd66fc9479e74b4c4d76b037dba11bef305b21ecea8f122290fd673e2",
+      "tool_transcript_keys": [
+        "w_gap22"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "ef-ndx-2026-suspension",
+      "url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260318/%E6%98%93%E6%96%B9%E8%BE%BE%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88LOF%EF%BC%89%E6%9A%82%E5%81%9C%E7%94%B3%E8%B4%AD%E5%8F%8A%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf?from=person",
+      "title": "易方达纳斯达克100ETF联接（LOF）暂停申购及定投公告",
+      "document_date": "2026-03-19",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0 L14-36 exact all four classes and suspension until later announcement",
+      "claims": {
+        "codes": [
+          "161130",
+          "012870",
+          "003722",
+          "012871"
+        ],
+        "suspension_start": "2026-03-19",
+        "end": "reopening to be announced",
+        "current_state": "Later reopening/restriction scan unsuccessful; not treated as fresh October current state"
+      },
+      "exact_short_excerpt": "003722",
+      "excerpt_utf8_sha256": "df20037d16b3c438a81d6a01a44ed41de42568fb4645e34f900b15b17ef1fcde",
+      "relevant_tool_rendering_utf8_sha256": "f41f038b648c9cebc8dc9a34e19b55388c5105566b9c45bbb94cb40070932529",
+      "tool_transcript_keys": [
+        "w_gap21"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    },
+    {
+      "id": "gt-sp-direct-limit",
+      "url": "https://st.gtfund.com/report/2025/01/%E5%85%B3%E4%BA%8E%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E9%9D%9E%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E7%94%B3%E8%B4%AD%E5%8F%8A%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E5%B9%B6%E8%B0%83%E6%95%B4%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E4%BA%A4%E6%98%93%E9%99%90%E9%A2%9D%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
+      "title": "国泰标普500ETF联接（QDII）暂停非直销并调整直销限额公告",
+      "document_date": "2025-01-07",
+      "source_role": "MANAGER_OFFICIAL_LEGAL",
+      "evidence_form": "WEB_TEXT_ONLY",
+      "source_original_sha256": null,
+      "source_fetch_timestamp_utc": "UNKNOWN_NOT_EXPOSED_BY_WEB_TOOL",
+      "observed_tool_text_archived_no_later_than_utc": "2026-10-15T04:36:27.267316+00:00",
+      "locator": "PDF P0 exact A/C CNY, direct1000/non-direct suspension; P1 later notice rule",
+      "claims": {
+        "classes": {
+          "017028": "A",
+          "017030": "C"
+        },
+        "currency": "CNY",
+        "historical_own_direct_limit_CNY": "1000",
+        "remaining": "Exact personal scope and actual sufficient current status check"
+      },
+      "exact_short_excerpt": "017028 017030",
+      "excerpt_utf8_sha256": "90d58679a6c30ceeab06dd07211f21579b34b0a7c19bddef8cfb7306cdc69e0d",
+      "relevant_tool_rendering_utf8_sha256": "8cb81bde9b726cb151ee1842d21c6bdd0cd6459b1535894d0a0b8fc25c87580d",
+      "tool_transcript_keys": [
+        "w_gap20"
+      ],
+      "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed."
+    }
+  ],
+  "rows": [
+    {
+      "code": "000834",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/0",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "008971",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/1",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "015299",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/2",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "016055",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/3",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "016056",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD_SPOT",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/4",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "016057",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/5",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "016058",
+      "share_class": "C",
+      "currency": {
+        "iso": "USD_SPOT",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/6",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "024237",
+      "share_class": "I",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/7",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "016532",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "UNRESOLVED",
+      "changed": true,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/8",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "js-2023q4-target",
+        "js-2022-open",
+        "SOURCE02-wave6-exact-evidence-20261014.json#retained-exact-Jiashi-suspension"
+      ],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false,
+      "new_prerequisite_delta": {
+        "identity_class_currency": "js-2022-open exact four-code class/currency table + retained identity",
+        "benchmark_feeder_target": "js-2023q4-target exact legal conversion continuity and 159501 table",
+        "prior_mainland_individual_manager_own_direct": "js-2022-open personal investor and CNY online/counter, USD SPOT counter grant; no USD online grant inferred",
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "current_check_not_refreshed": true
+    },
+    {
+      "code": "016533",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "UNRESOLVED",
+      "changed": true,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/9",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "js-2023q4-target",
+        "js-2022-open",
+        "SOURCE02-wave6-exact-evidence-20261014.json#retained-exact-Jiashi-suspension"
+      ],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false,
+      "new_prerequisite_delta": {
+        "identity_class_currency": "js-2022-open exact four-code class/currency table + retained identity",
+        "benchmark_feeder_target": "js-2023q4-target exact legal conversion continuity and 159501 table",
+        "prior_mainland_individual_manager_own_direct": "js-2022-open personal investor and CNY online/counter, USD SPOT counter grant; no USD online grant inferred",
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 111312,
+                "byte_length": 876,
+                "fragment_sha256": "111adeaedb265dab3d2a31388f30e2fb80bf1dc87201182a3bbee25b8725134f",
+                "row_text": "016532/016533/ 021838 嘉实纳斯达克100ETF发起联接（QDII）A/C/I人民币 暂停申购 暂未开通 暂停定投 2026/2/3 人民币A/C/I类及美元现汇均不共用额度",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "current_check_not_refreshed": true
+    },
+    {
+      "code": "016534",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "UNRESOLVED",
+      "changed": true,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/10",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "js-2023q4-target",
+        "js-2022-open",
+        "SOURCE02-wave6-exact-evidence-20261014.json#retained-exact-Jiashi-suspension"
+      ],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false,
+      "new_prerequisite_delta": {
+        "identity_class_currency": "js-2022-open exact four-code class/currency table + retained identity",
+        "benchmark_feeder_target": "js-2023q4-target exact legal conversion continuity and 159501 table",
+        "prior_mainland_individual_manager_own_direct": "js-2022-open personal investor and CNY online/counter, USD SPOT counter grant; no USD online grant inferred",
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 112188,
+                "byte_length": 710,
+                "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+                "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 112188,
+                "byte_length": 710,
+                "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+                "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "current_check_not_refreshed": true
+    },
+    {
+      "code": "016535",
+      "share_class": "C",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "UNRESOLVED",
+      "changed": true,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/11",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "js-2023q4-target",
+        "js-2022-open",
+        "SOURCE02-wave6-exact-evidence-20261014.json#retained-exact-Jiashi-suspension"
+      ],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false,
+      "new_prerequisite_delta": {
+        "identity_class_currency": "js-2022-open exact four-code class/currency table + retained identity",
+        "benchmark_feeder_target": "js-2023q4-target exact legal conversion continuity and 159501 table",
+        "prior_mainland_individual_manager_own_direct": "js-2022-open personal investor and CNY online/counter, USD SPOT counter grant; no USD online grant inferred",
+        "current_official_check": {
+          "value": "EXACT_CURRENT_FULL_SUBSCRIPTION_AND_DCA_SUSPENSION_VERIFIED",
+          "proof_status": "SUCCESSFUL_MANAGER_ORIGINAL_EXACT_STATUS_TABLE",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 112188,
+                "byte_length": 710,
+                "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+                "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ],
+          "checked_at_utc": "2026-10-14T11:57:16.657638+00:00",
+          "scope": "Only current restrictions for the five listed exact share codes; not a whole-manager absence scan."
+        },
+        "no_conflicting_current_official_evidence": {
+          "value": "CURRENT_EXPLICIT_PROHIBITION_PRESENT",
+          "proof_status": "ABSENCE_RULE_PRECLUDED_BY_EXACT_SUSPENSION",
+          "new_references": [
+            {
+              "artifact_id": "js_current_limits",
+              "url": "https://www.jsfund.cn/main/a/20151216/191092.shtml",
+              "sha256": "782b239e72e7744a23633daa804b4a2bfcc367797091fbf795a2424ad3e28cc3",
+              "source_date": {
+                "page_displayed_date": "2015-12-16",
+                "last_content_update_date": "UNKNOWN",
+                "exact_target_suspension_start": "2026-02-03"
+              },
+              "locator": {
+                "kind": "UTF8_ORIGINAL_TABLE_ROW_BYTES",
+                "offset_zero_based": 112188,
+                "byte_length": 710,
+                "fragment_sha256": "a3a994a26d4922b6a2c3cfc301375f901cf6b0b0cd6bb7efe04ceef390eb725f",
+                "row_text": "016534/016535 嘉实纳斯达克100ETF发起联接（QDII）A/C美元现汇 暂停申购 暂未开通 暂停定投 2026/2/3",
+                "table_headers": [
+                  "基金代码",
+                  "基金名称",
+                  "单日单户累计申购（含）",
+                  "单日单户累计转入（含）",
+                  "单日单户累计定投（含）",
+                  "暂停/限制/恢复起始日",
+                  "备注"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "current_check_not_refreshed": true
+    },
+    {
+      "code": "021838",
+      "share_class": "I",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/12",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "js-2023q4-target",
+        "js-2024-add-I"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "I own-direct opening and relation now explicit; independent adjudication still needed for exact personal I scope. No generic sibling inheritance."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "018966",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/13",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "018967",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/14",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "018968",
+      "share_class": "美元现汇",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/15",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "018969",
+      "share_class": "美元现钞",
+      "currency": {
+        "iso": "USD",
+        "form": "CASH"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/16",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "021773",
+      "share_class": "E",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/17",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019441",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/18",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019547",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/19",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019548",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/20",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "014978",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/21",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "040046",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/22",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159696",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/23",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "003722",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/24",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "ef-ndx-prospectus",
+        "ef-ndx-2026-suspension"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact historical 2024 legal RMB own-direct / personal-USD exclusion and 2026-03-19 all-class suspension now explicit; sufficient later reopening/current-state check still unsuccessful."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "012870",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/25",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "ef-ndx-prospectus",
+        "ef-ndx-2026-suspension"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact historical 2024 legal RMB own-direct / personal-USD exclusion and 2026-03-19 all-class suspension now explicit; sufficient later reopening/current-state check still unsuccessful."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "012871",
+      "share_class": "C",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/26",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "ef-ndx-prospectus",
+        "ef-ndx-2026-suspension"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact historical 2024 legal RMB own-direct / personal-USD exclusion and 2026-03-19 all-class suspension now explicit; sufficient later reopening/current-state check still unsuccessful."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "161130",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/27",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "ef-ndx-prospectus",
+        "ef-ndx-2026-suspension"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact historical 2024 legal RMB own-direct / personal-USD exclusion and 2026-03-19 all-class suspension now explicit; sufficient later reopening/current-state check still unsuccessful."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "270042",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/28",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "513870",
+      "share_class": "ETF",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/29",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "017028",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/30",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "gt-sp-direct-limit"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Historical exact A/C CNY own-direct 1000 limit now explicit; exact personal scope and sufficient current check remain."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "018064",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/31",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "006075",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/32",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "013425",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD_SPOT",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/33",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "013499",
+      "share_class": "C",
+      "currency": {
+        "iso": "USD_SPOT",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/34",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "018738",
+      "share_class": "E",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/35",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "050025",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/36",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "003718",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/37",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "ef-sp-2026-prospectus"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact 2026-06-01 legal RMB own-direct / personal-USD exclusion now explicit; current restriction/state check still unsuccessful. No absence rule or migration inference."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "012860",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/38",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "ef-sp-2026-prospectus"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact 2026-06-01 legal RMB own-direct / personal-USD exclusion now explicit; current restriction/state check still unsuccessful. No absence rule or migration inference."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "012861",
+      "share_class": "C",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/39",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "ef-sp-2026-prospectus"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact 2026-06-01 legal RMB own-direct / personal-USD exclusion now explicit; current restriction/state check still unsuccessful. No absence rule or migration inference."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "161125",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/40",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [
+        "ef-sp-2026-prospectus"
+      ],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact 2026-06-01 legal RMB own-direct / personal-USD exclusion now explicit; current restriction/state check still unsuccessful. No absence rule or migration inference."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159612",
+      "share_class": "ETF",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/41",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "513650",
+      "share_class": "ETF",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/42",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159655",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/43",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "513500",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/44",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159660",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/45",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159941",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/46",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "513100",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/47",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "513300",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/48",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "513390",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/49",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159659",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/50",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "016452",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/51",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [
+        "The sufficient current manager-official restriction/state check is NOT_COMPLETED: product/legal/announcement/status fields are dynamic and empty in retained raw; later2026-07-08(or later) relevant limit/status original remains inaccessible through admissible literal discovery."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "017641",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/52",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019172",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/53",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "096001",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/54",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "160213",
+      "share_class": "UNLABELLED_IN_DATED_SUMMARY",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/55",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [
+        "160213 exact class label/whole class vector remains not expressly established by retained unlabelled summary.",
+        "Prior exact mainland-individual manager-own-direct subscription eligibility remains unproven.",
+        "Actual sufficient current manager-official restriction/state check not completed; closed e.gtfund.com/API not retried."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159632",
+      "share_class": "ETF",
+      "currency": {
+        "iso": "CNY",
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/56",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "539001",
+      "share_class": "A",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/57",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "012752",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/58",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159501",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/59",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "159513",
+      "share_class": "ETF",
+      "currency": {
+        "iso": null,
+        "form": null
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/60",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019442",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/61",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "040047",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "CASH"
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/62",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "040048",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "INELIGIBLE",
+      "inherited_classification": "INELIGIBLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/63",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "000055",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/64",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "006479",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/65",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "006480",
+      "share_class": "C",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/66",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "012751",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/67",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "012753",
+      "share_class": "C",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/68",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "015300",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/69",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "016453",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/70",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [
+        "The sufficient current manager-official restriction/state check is NOT_COMPLETED: product/legal/announcement/status fields are dynamic and empty in retained raw; later2026-07-08(or later) relevant limit/status original remains inaccessible through admissible literal discovery."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "017642",
+      "share_class": "UNLETTERED_USD_CASH",
+      "currency": {
+        "iso": "USD",
+        "form": "CASH"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/71",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact 017642 mainland-personal USD CASH manager-own-direct grant remains unproven: own current sales table is empty. No SPOT/CNY/sibling/bank substitution."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "017643",
+      "share_class": "UNLETTERED_USD_SPOT",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/72",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "018065",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/73",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "018066",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "inherited_classification": "TEMPORARY_CURRENT_EXCLUSION",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/74",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019173",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/75",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019174",
+      "share_class": "A",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/76",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019175",
+      "share_class": "C",
+      "currency": {
+        "iso": "USD",
+        "form": "SPOT"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/77",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [
+        "Exact019175 current first-purchase minimum1CNY / additional1USD conflicts with USD share/legal1USD context; preserve official conflict until authoritative correction; do not silently replace currency or use sibling."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "019305",
+      "share_class": "C",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/78",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "021000",
+      "share_class": "I",
+      "currency": {
+        "iso": "CNY",
+        "form": "RMB"
+      },
+      "author_candidate_classification": "UNRESOLVED",
+      "inherited_classification": "UNRESOLVED",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/79",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [
+        "The sufficient current manager-official restriction/state check is NOT_COMPLETED: product/legal/announcement/status fields are dynamic and empty in retained raw; later2026-07-08(or later) relevant limit/status original remains inaccessible through admissible literal discovery."
+      ],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "021778",
+      "share_class": "F",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/80",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    },
+    {
+      "code": "023422",
+      "share_class": "D",
+      "currency": {
+        "iso": "CNY",
+        "form": "CNY"
+      },
+      "author_candidate_classification": "CURRENTLY_AVAILABLE",
+      "inherited_classification": "CURRENTLY_AVAILABLE",
+      "changed": false,
+      "base_row_ref": "SOURCE02-direct-sales-assessment-20261014-v10.json#/rows/81",
+      "base_seven_prerequisites_preserved_by_reference": true,
+      "new_fact_ids": [],
+      "absence_rule_used": false,
+      "remaining": [],
+      "accepted_source_fact": false
+    }
+  ],
+  "five_missing_vectors": [
+    {
+      "main_code": "007721",
+      "identity": "天弘标普500发起式证券投资基金（QDII-FOF）",
+      "vector": [
+        {
+          "code": "007721",
+          "class": "A",
+          "currency": "CNY"
+        },
+        {
+          "code": "007722",
+          "class": "C",
+          "currency": "CNY"
+        },
+        {
+          "code": "022523",
+          "class": "D",
+          "currency": "CNY"
+        }
+      ],
+      "vector_state": "EXACT_KNOWN_LEGAL_VECTOR_AUTHOR_CANDIDATE",
+      "fact_ids": [
+        "th-sp-initial",
+        "th-sp-D",
+        "th-sp-2026-vector"
+      ],
+      "remaining": "Snapshot-complete vector continuity and exact personal manager-own-direct/current status; not admitted available."
+    },
+    {
+      "main_code": "018043",
+      "identity": "天弘纳斯达克100指数型发起式证券投资基金（QDII）",
+      "vector": [
+        {
+          "code": "018043",
+          "class": "A",
+          "currency": "CNY"
+        },
+        {
+          "code": "018044",
+          "class": "C",
+          "currency": "CNY"
+        },
+        {
+          "code": "022525",
+          "class": "D",
+          "currency": "CNY"
+        }
+      ],
+      "vector_state": "EXACT_KNOWN_LEGAL_VECTOR_AUTHOR_CANDIDATE",
+      "fact_ids": [
+        "th-ndx-initial",
+        "th-ndx-D-open",
+        "th-ndx-D-summary"
+      ],
+      "remaining": "Snapshot-complete vector continuity, personal scope for manager-own-direct and current status."
+    },
+    {
+      "main_code": "513110",
+      "identity": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金（QDII）",
+      "vector": [],
+      "vector_state": "EXCHANGE_ETF_NO_REQUIRED_OTC_VECTOR_AUTHOR_CANDIDATE",
+      "fact_ids": [
+        "htpb-etf-2026"
+      ],
+      "remaining": "Target ETF identity established; no fictitious A/C/USD OTC siblings."
+    },
+    {
+      "main_code": "019524",
+      "identity": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "vector": [
+        {
+          "code": "019524",
+          "class": "A",
+          "currency": "CNY"
+        },
+        {
+          "code": "019525",
+          "class": "C",
+          "currency": "CNY"
+        },
+        {
+          "code": "022664",
+          "class": "I",
+          "currency": "CNY"
+        }
+      ],
+      "vector_state": "EXACT_KNOWN_LEGAL_VECTOR_AUTHOR_CANDIDATE",
+      "fact_ids": [
+        "htpb-2025q2-target",
+        "htpb-class-currency",
+        "htpb-A-summary"
+      ],
+      "remaining": "Snapshot-complete vector continuity, exact personal manager-own-direct/current status."
+    },
+    {
+      "main_code": "019736",
+      "identity": "UNRESOLVED_EXACT_LEGAL_VECTOR",
+      "vector": [],
+      "vector_state": "OFFICIAL_SEARCH_LEADS_ONLY_OPEN_FAILED",
+      "fact_ids": [],
+      "discovery_only_vector": "A019736/C019737 CNY suggested by official search excerpts, not upgraded after repeated distinct document opens failed.",
+      "remaining": "Readable exact official legal vector and personal/current evidence; no C-to-A sibling borrowing."
+    }
+  ],
+  "inputs": [
+    {
+      "path": "docs/work-units/SOURCE02-direct-sales-assessment-20261014-v10.json",
+      "sha256_git_normalized_lf": "7cbcda6f6ce26b2f99a0f075aaf5472d497f060d4364b8100e511bbe0072d853",
+      "git_blob": "c88eb6bbc238a7cb867e68dfa0840f78768b1d13"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-wave6-exact-evidence-20261014.json",
+      "sha256_git_normalized_lf": "622860796e42719347106a187126762eab72c425a271ebd4c8079cc2cf2a5da9",
+      "git_blob": "a80e37258582379cd1ef6303d39b4102877ce556"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-wave6-mapping-candidates-20261014.csv",
+      "sha256_git_normalized_lf": "5bdad8da8205411e9831c01b2248075d12c447cf9c6316e41146bd64693ef587",
+      "git_blob": "c8087f41f82a1b4a9728a45db49fe98b4a05349d"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-wave6-mapping-snapshot-20261014.csv",
+      "sha256_git_normalized_lf": "4d956984efdec8a4566e2568d6de1ba304391747cc1a9fd85872a60ee0e07204",
+      "git_blob": "4f4c0e517fc60416560b84aacc3979ccb18c936d"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-wave6-mapping-shares-20261014.csv",
+      "sha256_git_normalized_lf": "dd4531dbc5b8458b57bd96effbeb415141632ec423b638ff95cd1af5329ae7b0",
+      "git_blob": "6bd7b9e9af386ca6097840e816a60b477c8ad967"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-wave7-relations-evidence-20261014.json",
+      "sha256_git_normalized_lf": "9e8a9b9358db02368b2753cc2e1eb94811b8fb56069482f7e35d83ef925b501a",
+      "git_blob": "7a7217d53ee192731cd155ebe6dbf484d2d0c120"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-wave8-exact-evidence-20261014.json",
+      "sha256_git_normalized_lf": "9a81e10de4b5809a4cfdae683110c4d9b2482a13e175d5945cd319bacda646e3",
+      "git_blob": "672dc7c071b06a096a5c03ea4a28e94953a7face"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-wave8-legal-relations-20261014.json",
+      "sha256_git_normalized_lf": "7172b78f79dfe0bf822cd4827485f838592aaf1f149797b00847d8c5827e1744",
+      "git_blob": "d621a1f70fb426d63d8d194a0153629da842b196"
+    }
+  ],
+  "web_tool_archives": [
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results-v2.json",
+      "sha256": "b2fcff48eb0c8d21b5dfd5d0b53c538ed18be6a18f21d2aa198d60f41e86ba07",
+      "bytes": 720378,
+      "recorded_at_utc": "2026-10-15 04:32:20 UTC",
+      "hash_role": "DERIVED_TOOL_TRANSCRIPT_BYTES_NOT_OFFICIAL_RAW"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results-v3.json",
+      "sha256": "6a79e9661be27e78a9d28c06fb795e0f2a4e0c7c418dc25b1c6a990769950c74",
+      "bytes": 52240,
+      "recorded_at_utc": "2026-10-15 04:33:16 UTC",
+      "hash_role": "DERIVED_TOOL_TRANSCRIPT_BYTES_NOT_OFFICIAL_RAW"
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\web-tool-results.json",
+      "sha256": "114691406a6b551af2cb2b0b8124f2cda1c49515d276851d38f03d1827251da6",
+      "bytes": 127306,
+      "recorded_at_utc": "2026-10-15 04:22:06 UTC",
+      "hash_role": "DERIVED_TOOL_TRANSCRIPT_BYTES_NOT_OFFICIAL_RAW"
+    }
+  ],
+  "evidence_standard": {
+    "official_legal_web_text_usable_for_exact_historical_facts": "AUTHOR_CANDIDATE_SUBJECT_TO_INDEPENDENT_REVIEW",
+    "no_global_full_pdf_bytes_hard_gate_found_in_frozen_contract": true,
+    "production_MD03_raw_hash_contract_unchanged": true,
+    "web_tool_transport_DNS_HTTP_counts": "NOT_OBSERVABLE",
+    "pdf_screenshots": "INTERNAL_ERROR_NO_VISUAL_VERIFICATION_CLAIM",
+    "direct_guarded_network": {
+      "DNS": 1,
+      "HTTP": 1,
+      "status": 200,
+      "unique_raw": 1
+    },
+    "old_closed_hosts_not_retried_by_direct_transport": true,
+    "privacy_correction_record": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261015\\privacy-bootstrap-failure-and-correction.json",
+    "privacy_correction_sha256": "d98031f82c9d6da5c7dde854ed9818321dd792911afeb6f4631c34a1aae57b8d"
+  },
+  "absence_rule_used": false,
+  "recurring_use": "NOT_ADMITTED_NOT_IMPLEMENTED",
+  "not_implemented": [
+    "WU-014",
+    "WU-016"
+  ],
+  "gates": {
+    "Scheduler/cleanup": "DISABLED",
+    "Release/Deployment": "NOT_PASSED",
+    "Gate8/Gate9": "UNCLAIMED"
+  },
+  "remaining_decision_packet": {
+    "complete_universe": "307-row deterministic matrix has explicit remaining rows. Need legally supported classification of remaining ambiguities; name-based dismissal not permitted. No request to reopen beyond2026-06-30.",
+    "current_rows": "16 explicit code-level rows and remaining checks in rows CSV; failed/empty/template/timeout never proves absence.",
+    "source_terms": "No new recurring-use authorization. Production recurring HTTP admission remains separate and unimplemented.",
+    "web_only_replay": "Review exact primary legal fact claims using URL/title/section and archived tool text; no PDF byte/visual replay claimed."
+  },
+  "known_relation_projection": [
+    {
+      "source_main_code": "000834",
+      "target_etf_code": "159513",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=000834]"
+    },
+    {
+      "source_main_code": "015299",
+      "target_etf_code": "513300",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=015299]"
+    },
+    {
+      "source_main_code": "016055",
+      "target_etf_code": "513390",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=016055]"
+    },
+    {
+      "source_main_code": "016532",
+      "target_etf_code": "159501",
+      "author_candidate_status": "NEW_EXACT_WEB_LEGAL_FACT",
+      "proof_ref": "js-2023q4-target"
+    },
+    {
+      "source_main_code": "017028",
+      "target_etf_code": "159612",
+      "author_candidate_status": "INHERITED_WAVE8_EXACT_RAW_LEGAL",
+      "proof_ref": "SOURCE02-wave8-legal-relations-20261014.json#/new_relation_facts"
+    },
+    {
+      "source_main_code": "040046",
+      "target_etf_code": "159632",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=040046]"
+    },
+    {
+      "source_main_code": "050025",
+      "target_etf_code": "513500",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=050025]"
+    },
+    {
+      "source_main_code": "161130",
+      "target_etf_code": "159696",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=161130]"
+    },
+    {
+      "source_main_code": "270042",
+      "target_etf_code": "159941",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=270042]"
+    },
+    {
+      "source_main_code": "018064",
+      "target_etf_code": "159655",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=018064]"
+    },
+    {
+      "source_main_code": "018966",
+      "target_etf_code": "159660",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=018966]"
+    },
+    {
+      "source_main_code": "019524",
+      "target_etf_code": "513110",
+      "author_candidate_status": "NEW_EXACT_WEB_LEGAL_FACT",
+      "proof_ref": "htpb-2025q2-target"
+    },
+    {
+      "source_main_code": "019547",
+      "target_etf_code": "159659",
+      "author_candidate_status": "INHERITED_WAVE7_COMPOSITE_OFFICIAL_FACT",
+      "proof_ref": "SOURCE02-wave7-relations-evidence-20261014.json#relations[feeder_snapshot_code=019547]"
+    }
+  ],
+  "failed_or_insufficient_checks": [
+    {
+      "codes": [
+        "016452",
+        "016453",
+        "021000"
+      ],
+      "url": "https://www.nffund.com/main/nffund/personal-financing/detail.shtml?fundCode=016452",
+      "result": "ACTUAL_OPEN_DYNAMIC_EMPTY_TEMPLATE",
+      "next_minimum": "Readable current exact restriction announcement or successfully rendered manager current status; historical personal direct eligibility already established.",
+      "absence_rule_used": false
+    },
+    {
+      "codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "161125",
+        "161130"
+      ],
+      "urls": [
+        "https://www.efunds.com.cn/Mobile/fund/161130.shtml",
+        "https://www.efunds.com.cn/Mobile/fund/161125.shtml"
+      ],
+      "result": "INITIAL_INCOMPLETE_TEMPLATE_THEN_ACTUAL_OPEN_TIMEOUT",
+      "next_minimum": "Successful current manager restriction/state source; new legal own-direct currency restrictions retained separately.",
+      "absence_rule_used": false
+    },
+    {
+      "codes": [
+        "019736",
+        "019737"
+      ],
+      "urls": [
+        "https://www.byfunds.com/2026/wsnotice/20260320/a59ff5af3b9548a2ab04dc048dd7a43f.pdf",
+        "https://www.byfunds.com/2026/wsnotice/20260330/0b70184b4e484cfeb507c47b9e946b98.pdf",
+        "https://static.cninfo.com.cn/finalpage/2025-03-28/1222936382.PDF",
+        "https://www.byfunds.com/2026/wsnotice/20260320/f20c91341c8a4649a9671a0b2c98ddc4.pdf",
+        "https://www.byfunds.com/baoying/upload/pdf/20250829090840/%E5%AE%9D%E7%9B%88%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892025%E5%B9%B4%E4%B8%AD%E6%9C%9F%E6%8A%A5%E5%91%8A.pdf"
+      ],
+      "result": "DISTINCT_OFFICIAL_DOCUMENT_WEB_OPEN_INTERNAL_ERROR; official snippets lead only",
+      "next_minimum": "One readable official report table proving both codes/classes/currencies, or separate exact A and C legal summaries. No retry of previously closed direct transport host.",
+      "absence_rule_used": false
+    },
+    {
+      "codes": [
+        "018043"
+      ],
+      "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/e43cfbd0355ce78911df4551c2e84313.pdf",
+      "result": "WEB_OPEN_INTERNAL_ERROR",
+      "effect": "No fact taken from failed document; D vector recovered independently from readable2024 opening and exact D summary.",
+      "absence_rule_used": false
+    },
+    {
+      "codes": [
+        "017642"
+      ],
+      "result": "BOUNDED_OFFICIAL_DOMAIN_SEARCH_NO_NEW_QUALIFYING_CASH_PERSONAL_OWN_DIRECT_GRANT",
+      "next_minimum": "Exact USD CASH mainland personal manager-own-direct permission and channel; no CNY/SPOT substitute.",
+      "absence_rule_used": false
+    },
+    {
+      "codes": [
+        "019175"
+      ],
+      "result": "INHERITED_OFFICIAL_CNY/USD_MINIMUM_CONFLICT_UNCORRECTED",
+      "next_minimum": "Authoritative exact019175 correction or legal/current channel statement reconciling first1CNY/additional1USD.",
+      "absence_rule_used": false
+    },
+    {
+      "codes": [
+        "160213",
+        "017028"
+      ],
+      "result": "CURRENT_SUFFICIENT_CHECK_NOT_COMPLETED",
+      "next_minimum": "Exact personal own-direct grant plus readable current official restriction;160213 class/vector continuity still explicit gap. Holiday reopen notices do not prove full ordinary availability.",
+      "absence_rule_used": false
+    }
+  ]
+}
