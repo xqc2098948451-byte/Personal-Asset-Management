@@ -121,24 +121,91 @@
       "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed.",
       "critical_exact_extracted_lines": [
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20240118/202401181705568859743/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892023%E5%B9%B4%E7%AC%AC4%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf",
           "tool_line_locator": "L69@P2",
           "exact_line": "2.1.1 目标基金基本情况",
-          "utf8_sha256": "de5b252bfde034c3bf28191ef6539bb1215bacf435db5572c278e39403ef313f"
+          "utf8_sha256": "de5b252bfde034c3bf28191ef6539bb1215bacf435db5572c278e39403ef313f",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_open1",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "1f50e3b17585810d9df8b115fba1dfbf97e7932762dc9995bfe6ab2c816b3fc8"
+            },
+            {
+              "tool_transcript_key": "w_pdf_views",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "498af2192cae12c9af21ef741cb9b0b3024bd44d24c600dbe9952562d8847320"
+            },
+            {
+              "tool_transcript_key": "w_pdf_views",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "39838801f81288a5cb67216246c4b007bc029c11d0a8bce77e13261c91ade09d"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20240118/202401181705568859743/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892023%E5%B9%B4%E7%AC%AC4%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf",
           "tool_line_locator": "L70@P2",
           "exact_line": "基金名称 嘉实纳斯达克 100 交易型开放式指数证券投资基金（QDII）",
-          "utf8_sha256": "6d812911ea5dbeaeca16c31a21c4642707ec3cd346bba1fbd4e3bf7cb4510314"
+          "utf8_sha256": "6d812911ea5dbeaeca16c31a21c4642707ec3cd346bba1fbd4e3bf7cb4510314",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_open1",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "1f50e3b17585810d9df8b115fba1dfbf97e7932762dc9995bfe6ab2c816b3fc8"
+            },
+            {
+              "tool_transcript_key": "w_pdf_views",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "498af2192cae12c9af21ef741cb9b0b3024bd44d24c600dbe9952562d8847320"
+            },
+            {
+              "tool_transcript_key": "w_pdf_views",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "39838801f81288a5cb67216246c4b007bc029c11d0a8bce77e13261c91ade09d"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20240118/202401181705568859743/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892023%E5%B9%B4%E7%AC%AC4%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf",
           "tool_line_locator": "L71@P2",
           "exact_line": "基金主代码 159501",
-          "utf8_sha256": "5de747eac7f31184b785296932e84b8024d4d5cc561abe612c8d06997702fbb9"
+          "utf8_sha256": "5de747eac7f31184b785296932e84b8024d4d5cc561abe612c8d06997702fbb9",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_open1",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "1f50e3b17585810d9df8b115fba1dfbf97e7932762dc9995bfe6ab2c816b3fc8"
+            },
+            {
+              "tool_transcript_key": "w_pdf_views",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "498af2192cae12c9af21ef741cb9b0b3024bd44d24c600dbe9952562d8847320"
+            },
+            {
+              "tool_transcript_key": "w_pdf_views",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "39838801f81288a5cb67216246c4b007bc029c11d0a8bce77e13261c91ade09d"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20240118/202401181705568859743/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892023%E5%B9%B4%E7%AC%AC4%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf",
           "tool_line_locator": "L77@P3",
           "exact_line": "基金管理人名称 嘉实基金管理有限公司",
-          "utf8_sha256": "205b5467e3d2bf1b76807fbab5fdf297430b04b1c9245d7378e9eb199421d0e2"
+          "utf8_sha256": "205b5467e3d2bf1b76807fbab5fdf297430b04b1c9245d7378e9eb199421d0e2",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_pdf_views",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "498af2192cae12c9af21ef741cb9b0b3024bd44d24c600dbe9952562d8847320"
+            },
+            {
+              "tool_transcript_key": "w_pdf_views",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "39838801f81288a5cb67216246c4b007bc029c11d0a8bce77e13261c91ade09d"
+            }
+          ]
         }
       ]
     },
@@ -174,24 +241,56 @@
       "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed.",
       "critical_exact_extracted_lines": [
         {
+          "document_url": "https://static.cninfo.com.cn/finalpage/2025-07-21/1224226574.PDF",
           "tool_line_locator": "L89@P3",
           "exact_line": "2.1.1 目标基金基本情况",
-          "utf8_sha256": "de5b252bfde034c3bf28191ef6539bb1215bacf435db5572c278e39403ef313f"
+          "utf8_sha256": "de5b252bfde034c3bf28191ef6539bb1215bacf435db5572c278e39403ef313f",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_open1",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "a3f443aed94e52b6602bb9ce081149a40ae422f99fa0eb61f3c3fcb31f0b6633"
+            }
+          ]
         },
         {
+          "document_url": "https://static.cninfo.com.cn/finalpage/2025-07-21/1224226574.PDF",
           "tool_line_locator": "L90@P3",
           "exact_line": "基金名称 华泰柏瑞纳斯达克 100 交易型开放式指数证券投资基金（QDII）",
-          "utf8_sha256": "f4be053a9cada18db654bc1132923a44868c988f96c3f3e5d62875e14dada104"
+          "utf8_sha256": "f4be053a9cada18db654bc1132923a44868c988f96c3f3e5d62875e14dada104",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_open1",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "a3f443aed94e52b6602bb9ce081149a40ae422f99fa0eb61f3c3fcb31f0b6633"
+            }
+          ]
         },
         {
+          "document_url": "https://static.cninfo.com.cn/finalpage/2025-07-21/1224226574.PDF",
           "tool_line_locator": "L91@P3",
           "exact_line": "基金主代码 513110",
-          "utf8_sha256": "136aa2054b2b698c4182bd657734698c363134dc9682ab288deca6f95944e36b"
+          "utf8_sha256": "136aa2054b2b698c4182bd657734698c363134dc9682ab288deca6f95944e36b",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_open1",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "a3f443aed94e52b6602bb9ce081149a40ae422f99fa0eb61f3c3fcb31f0b6633"
+            }
+          ]
         },
         {
+          "document_url": "https://static.cninfo.com.cn/finalpage/2025-07-21/1224226574.PDF",
           "tool_line_locator": "L96@P3",
-          "exact_line": "§3 主要财务指标和基金净值表现",
-          "utf8_sha256": "2d70d116c0bce60df98c39bcc74482ea71bf75ca68965c9ccfb1cae96e925e78"
+          "exact_line": "基金管理人名称 华泰柏瑞基金管理有限公司",
+          "utf8_sha256": "de215901a47a9704a1a4aec6536a1fa9bc0648255be28e2b917af53e8e652aee",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_open1",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "a3f443aed94e52b6602bb9ce081149a40ae422f99fa0eb61f3c3fcb31f0b6633"
+            }
+          ]
         }
       ]
     },
@@ -228,49 +327,134 @@
       "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed.",
       "critical_exact_extracted_lines": [
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L40@P0",
           "exact_line": "注：投资者范围：符合法律法规规定的可投资于证券投资基金的个人投资者、机构投资者、合格境外投资者、发起资金提供",
-          "utf8_sha256": "53719d92b5c4276b901de76b6a7da0ebaef0d8c3d957c56b84e54ab0037e23f4"
+          "utf8_sha256": "53719d92b5c4276b901de76b6a7da0ebaef0d8c3d957c56b84e54ab0037e23f4",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L54@P1",
           "exact_line": "对于人民币份额的申购，投资者通过代销机构或嘉实基金管理有限公司网上直销首次申购单笔最低限",
-          "utf8_sha256": "81715954114b7dd8f236245a8895fc28def4301e5bd9d5f9f0f977b9184332c8"
+          "utf8_sha256": "81715954114b7dd8f236245a8895fc28def4301e5bd9d5f9f0f977b9184332c8",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L55@P1",
           "exact_line": "额为人民币 1 元（含申购费），追加申购单笔最低限额为人民币 1 元（含申购费），投资者通过代销机构申",
-          "utf8_sha256": "bdc9d8d7da72bc751731f5bb56b8351f4737209b353844a703c0e5457f6bd548"
+          "utf8_sha256": "bdc9d8d7da72bc751731f5bb56b8351f4737209b353844a703c0e5457f6bd548",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L56@P1",
           "exact_line": "购本基金人民币份额的具体申购最低限额以各代销机构规定为准；投资者通过直销中心柜台首次申购单笔",
-          "utf8_sha256": "9f3fc2f4e4c11dca2a2cdc3a0256a5063008b2bc9183f3055aa4d47dceae42c1"
+          "utf8_sha256": "9f3fc2f4e4c11dca2a2cdc3a0256a5063008b2bc9183f3055aa4d47dceae42c1",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L57@P1",
           "exact_line": "最低限额为人民币 20,000 元（含申购费），追加申购单笔最低限额为人民币 1 元（含申购费）。对于美元份",
-          "utf8_sha256": "7b4045cb3b35ec4e9f784923726b83e27eaa6b700e94215d76f30ca8be8ce993"
+          "utf8_sha256": "7b4045cb3b35ec4e9f784923726b83e27eaa6b700e94215d76f30ca8be8ce993",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L58@P1",
           "exact_line": "额的申购，投资者通过代销机构首次申购单笔最低限额为 1 美元（含申购费），追加申购单笔最低限额为 1",
-          "utf8_sha256": "1c1c672addc6a7aa67f58ccd76ffad19681f0e0305838809f9c41767aa6a0222"
+          "utf8_sha256": "1c1c672addc6a7aa67f58ccd76ffad19681f0e0305838809f9c41767aa6a0222",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L59@P1",
           "exact_line": "美元（含申购费），各代销机构对最低申购限额和追加限额有其他规定的，以各代销机构的业务规定为准；",
-          "utf8_sha256": "afe1a35b9a39c6b26ec1cdb8aaf74175becc8feef611c424b26b313660f91ec3"
+          "utf8_sha256": "afe1a35b9a39c6b26ec1cdb8aaf74175becc8feef611c424b26b313660f91ec3",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L2@P0",
           "exact_line": "公告送出日期：2022 年 9 月 20 日",
-          "utf8_sha256": "cfa509a619179319867b5fcb11c537399421d2c53e58c0c151ab1c625b4a0c74"
+          "utf8_sha256": "cfa509a619179319867b5fcb11c537399421d2c53e58c0c151ab1c625b4a0c74",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         },
         {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L16@P0",
           "exact_line": "申购起始日 2022 年 9 月 22 日",
-          "utf8_sha256": "464c95798b73ff50315c1b98b7ab7565531a46e7a05249398d24affebcbb9989"
+          "utf8_sha256": "464c95798b73ff50315c1b98b7ab7565531a46e7a05249398d24affebcbb9989",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
+        },
+        {
+          "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
+          "tool_line_locator": "L60@P1-2",
+          "exact_line": "投资者通过直销中心柜台首次申购单笔最低限额为 2,000 美元（含申购费），追加申购单笔最低限额为 1 美元（含申购费）。",
+          "utf8_sha256": "c99a287032a0902fcb2a19df4bec95ce36a48d40060ea97172759dfa2cf5b767",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_jias_direct_legal_open",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "b8eba4d63c4d78ec7b1c1f744545a6a443c5fbf9f71db527462f6c8460b72299"
+            }
+          ]
         }
       ],
       "document_date_basis": "Official PDF L2@P0 公告送出日期; not URL directory date",
@@ -678,29 +862,69 @@
       "raw_replay_limit": "No official PDF bytes retained. Full document parsed by web tool; stated relevant page/line windows inspected. Derived text hash is not a PDF response hash. No visual screenshot success claimed.",
       "critical_exact_extracted_lines": [
         {
+          "document_url": "https://st.gtfund.com/report/2025/01/%E5%85%B3%E4%BA%8E%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E9%9D%9E%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E7%94%B3%E8%B4%AD%E5%8F%8A%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E5%B9%B6%E8%B0%83%E6%95%B4%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E4%BA%A4%E6%98%93%E9%99%90%E9%A2%9D%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L32@P0",
           "exact_line": "下属分级基金的基金简称 国泰标普 500ETF 发起联接（QDII）",
-          "utf8_sha256": "b1c8f0620db9ba3ebca1cd20326a043803cb090ffc7f63e801f98191005448f0"
+          "utf8_sha256": "b1c8f0620db9ba3ebca1cd20326a043803cb090ffc7f63e801f98191005448f0",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_gap20",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "fb5d25a172d269fc214d64a113bf91a67026828872a2bbb7e98f9d957d12d6a2"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report/2025/01/%E5%85%B3%E4%BA%8E%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E9%9D%9E%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E7%94%B3%E8%B4%AD%E5%8F%8A%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E5%B9%B6%E8%B0%83%E6%95%B4%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E4%BA%A4%E6%98%93%E9%99%90%E9%A2%9D%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L33@P0",
           "exact_line": "A 人民币",
-          "utf8_sha256": "88f2b82972ea88674b33affa71426a92148164182515f8d04993cdf1fa29f53a"
+          "utf8_sha256": "88f2b82972ea88674b33affa71426a92148164182515f8d04993cdf1fa29f53a",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_gap20",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "fb5d25a172d269fc214d64a113bf91a67026828872a2bbb7e98f9d957d12d6a2"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report/2025/01/%E5%85%B3%E4%BA%8E%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E9%9D%9E%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E7%94%B3%E8%B4%AD%E5%8F%8A%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E5%B9%B6%E8%B0%83%E6%95%B4%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E4%BA%A4%E6%98%93%E9%99%90%E9%A2%9D%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L34@P0",
           "exact_line": "国泰标普 500ETF 发 起 联 接",
-          "utf8_sha256": "f86dbf72f7618c7f2bf40ef542180cb5e30bd930b104643986814d7892bf3f86"
+          "utf8_sha256": "f86dbf72f7618c7f2bf40ef542180cb5e30bd930b104643986814d7892bf3f86",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_gap20",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "fb5d25a172d269fc214d64a113bf91a67026828872a2bbb7e98f9d957d12d6a2"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report/2025/01/%E5%85%B3%E4%BA%8E%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E9%9D%9E%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E7%94%B3%E8%B4%AD%E5%8F%8A%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E5%B9%B6%E8%B0%83%E6%95%B4%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E4%BA%A4%E6%98%93%E9%99%90%E9%A2%9D%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L35@P0",
           "exact_line": "（QDII）C 人民币",
-          "utf8_sha256": "2cb82f1e9bc3e5a7c83040ea43786151873435a6c9eb9c081b36810eabaa4a31"
+          "utf8_sha256": "2cb82f1e9bc3e5a7c83040ea43786151873435a6c9eb9c081b36810eabaa4a31",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_gap20",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "fb5d25a172d269fc214d64a113bf91a67026828872a2bbb7e98f9d957d12d6a2"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report/2025/01/%E5%85%B3%E4%BA%8E%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E9%9D%9E%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E7%94%B3%E8%B4%AD%E5%8F%8A%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E5%B9%B6%E8%B0%83%E6%95%B4%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E4%BA%A4%E6%98%93%E9%99%90%E9%A2%9D%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
           "tool_line_locator": "L36@P0",
           "exact_line": "下属分级基金的交易代码 017028 017030",
-          "utf8_sha256": "a5eb6b7507ce79d967bef7f90e42ee91fba1e8c070208fc5b20e44fa28801ad3"
+          "utf8_sha256": "a5eb6b7507ce79d967bef7f90e42ee91fba1e8c070208fc5b20e44fa28801ad3",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_gap20",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "fb5d25a172d269fc214d64a113bf91a67026828872a2bbb7e98f9d957d12d6a2"
+            }
+          ]
         }
       ]
     },
@@ -733,39 +957,110 @@
       "raw_replay_limit": "No official PDF bytes or successful screenshot retained; derived text hashes only.",
       "critical_exact_extracted_lines": [
         {
+          "document_url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf",
           "tool_line_locator": "L162@P6",
           "exact_line": "19、个人投资者：指依据有关法律法规规定可投资于证券投资基金的自然人",
-          "utf8_sha256": "3141ac119eb97cb4f764261f0921aff5ee22d27f084e2e2e32bdf94c5d2ca67d"
+          "utf8_sha256": "3141ac119eb97cb4f764261f0921aff5ee22d27f084e2e2e32bdf94c5d2ca67d",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_final_gt_follow",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "c8502223b949b347e94c9488070001d57d87f39b988bd78c4b811de33d72c402"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf",
           "tool_line_locator": "L166@P6",
           "exact_line": "21、投资人：指个人投资者、机构投资者和合格境外机构投资者以及法律法规或中国证",
-          "utf8_sha256": "2922ff5119a32b7f5a3043b92385b38917726362a55b1f30c49112bc83bea916"
+          "utf8_sha256": "2922ff5119a32b7f5a3043b92385b38917726362a55b1f30c49112bc83bea916",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_final_gt_follow",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "c8502223b949b347e94c9488070001d57d87f39b988bd78c4b811de33d72c402"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf",
           "tool_line_locator": "L172@P7",
           "exact_line": "25、直销机构：指国泰基金管理有限公司",
-          "utf8_sha256": "55566bf80cdd911283ae57784239821d2c740c8d582c030c99b3396410a01d0d"
+          "utf8_sha256": "55566bf80cdd911283ae57784239821d2c740c8d582c030c99b3396410a01d0d",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_final_gt_follow",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "c8502223b949b347e94c9488070001d57d87f39b988bd78c4b811de33d72c402"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf",
           "tool_line_locator": "L1132@P34",
           "exact_line": "本基金的申购与赎回将通过销售机构进行。本基金的销售机构包括基金管理人和基金管",
-          "utf8_sha256": "93824203f51525c9a24d797469c269f935b53ccd88436e2667f25ed62be488b0"
+          "utf8_sha256": "93824203f51525c9a24d797469c269f935b53ccd88436e2667f25ed62be488b0",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_final_gt_windows",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "8845711a3110ab5f6498008536c8cb4e661fa33c29437d033605d73a7052f110"
+            },
+            {
+              "tool_transcript_key": "w_final_gt_windows",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "bfcc2b8572d73f7ed77f68b39fd14426882b83d14bfe99bcdd8e88a370ab04fc"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf",
           "tool_line_locator": "L1133@P34",
           "exact_line": "理人委托的代销机构。",
-          "utf8_sha256": "9b336e955b296cb32448dc614065e69d233fc87aead8247af40c2ca79ba6fa55"
+          "utf8_sha256": "9b336e955b296cb32448dc614065e69d233fc87aead8247af40c2ca79ba6fa55",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_final_gt_windows",
+              "section_ordinal_zero_based": 0,
+              "section_utf8_sha256": "8845711a3110ab5f6498008536c8cb4e661fa33c29437d033605d73a7052f110"
+            },
+            {
+              "tool_transcript_key": "w_final_gt_windows",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "bfcc2b8572d73f7ed77f68b39fd14426882b83d14bfe99bcdd8e88a370ab04fc"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf",
           "tool_line_locator": "L1186@P35",
           "exact_line": "1、投资人每笔申购最低金额为 1 元人民币(含申购费)。",
-          "utf8_sha256": "c2618349f51c937919178f27a9acb9e5dc19c820ac788c8937db3db8db9d3bbf"
+          "utf8_sha256": "c2618349f51c937919178f27a9acb9e5dc19c820ac788c8937db3db8db9d3bbf",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_final_gt_windows",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "bfcc2b8572d73f7ed77f68b39fd14426882b83d14bfe99bcdd8e88a370ab04fc"
+            }
+          ]
         },
         {
+          "document_url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf",
           "tool_line_locator": "L1230@P37",
           "exact_line": "5、本基金申购、赎回的币种为人民币，基金管理人可以在不违反法律法规规定的情况下，",
-          "utf8_sha256": "21df4a2e8552b6ec40e25e11a886f2eb1498eac81293448bd94408d0dd629dee"
+          "utf8_sha256": "21df4a2e8552b6ec40e25e11a886f2eb1498eac81293448bd94408d0dd629dee",
+          "document_section_sources": [
+            {
+              "tool_transcript_key": "w_final_gt_follow",
+              "section_ordinal_zero_based": 2,
+              "section_utf8_sha256": "c8502223b949b347e94c9488070001d57d87f39b988bd78c4b811de33d72c402"
+            },
+            {
+              "tool_transcript_key": "w_final_gt_windows",
+              "section_ordinal_zero_based": 1,
+              "section_utf8_sha256": "bfcc2b8572d73f7ed77f68b39fd14426882b83d14bfe99bcdd8e88a370ab04fc"
+            }
+          ]
         }
       ]
     }
@@ -2967,5 +3262,57 @@
     "classification_count_changes": 0,
     "complete_universe_or_share_count_changes": false,
     "raw_changed": false
+  },
+  "document_scoped_critical_line_audit": {
+    "at_utc": "2026-10-15T04:45:08.337428+00:00",
+    "prior_candidate_commit": "a1e30772c26f34548916d00c2cd1ab93fd7df9f1",
+    "method": "Split each archived web result by observed title URL first; require exact document URL; then require full line/page or page-range locator. All repeated exact locator matches must have identical text. No global cross-document line match and no silent missing line.",
+    "facts_checked": [
+      {
+        "fact_id": "js-2023q4-target",
+        "checked_lines": 4,
+        "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20240118/202401181705568859743/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%892023%E5%B9%B4%E7%AC%AC4%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf"
+      },
+      {
+        "fact_id": "htpb-2025q2-target",
+        "checked_lines": 4,
+        "document_url": "https://static.cninfo.com.cn/finalpage/2025-07-21/1224226574.PDF"
+      },
+      {
+        "fact_id": "js-2022-open",
+        "checked_lines": 10,
+        "document_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20220919/202209191663570601383/%E5%85%B3%E4%BA%8E%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%BC%80%E6%94%BE%E6%97%A5%E5%B8%B8%E7%94%B3%E8%B4%AD%E3%80%81%E8%B5%8E%E5%9B%9E%E5%8F%8A%E5%AE%9A%E6%8A%95%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf"
+      },
+      {
+        "fact_id": "gt-sp-direct-limit",
+        "checked_lines": 5,
+        "document_url": "https://st.gtfund.com/report/2025/01/%E5%85%B3%E4%BA%8E%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E9%9D%9E%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E7%94%B3%E8%B4%AD%E5%8F%8A%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E5%B9%B6%E8%B0%83%E6%95%B4%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E4%BA%A4%E6%98%93%E9%99%90%E9%A2%9D%E7%9A%84%E5%85%AC%E5%91%8A.pdf"
+      },
+      {
+        "fact_id": "gt-ndx-2025-prospectus",
+        "checked_lines": 7,
+        "document_url": "https://st.gtfund.com/report_root/2025/03/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9B%B4%E6%96%B0%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%882025%E5%B9%B4%E7%AC%AC%E4%BA%8C%E5%8F%B7%EF%BC%89.pdf"
+      }
+    ],
+    "line_count": 30,
+    "corrected_or_added_lines": [
+      {
+        "fact_id": "htpb-2025q2-target",
+        "locator": "L96@P3",
+        "change": "CORRECTED_WRONG_DOCUMENT_MATCH",
+        "old_line": "§3 主要财务指标和基金净值表现",
+        "new_line": "基金管理人名称 华泰柏瑞基金管理有限公司"
+      },
+      {
+        "fact_id": "js-2022-open",
+        "locator": "L60@P1-2",
+        "change": "ADDED_MISSING_CROSS_PAGE_LINE",
+        "old_line": null,
+        "new_line": "投资者通过直销中心柜台首次申购单笔最低限额为 2,000 美元（含申购费），追加申购单笔最低限额为 1 美元（含申购费）。"
+      }
+    ],
+    "classification_count_changes": 0,
+    "raw_changed": false,
+    "source_status": "NOT_PASS"
   }
 }
