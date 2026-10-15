@@ -1,0 +1,205 @@
+{
+  "kind": "SOURCE02_OFFICIAL_QDII_CLASSIFIER_DISCOVERY_AUTHOR_CANDIDATE",
+  "role": "EVIDENCE_AUTHOR_NOT_INDEPENDENT_REVIEWER",
+  "base_commit": "31a50569c70233d7d88fd3fdc775677ae5c768e0",
+  "branch": "source02-qdii-official-next-20261015",
+  "authored_at_utc": "2026-10-15T05:47:12.575511+00:00",
+  "source02_status": "NOT_PASS",
+  "independent_review": "PENDING_EXACT_SHA",
+  "fixed_snapshot": {
+    "snapshot_id": "CSRC_PUBLIC_FUND_PRODUCT_INDEX_20260630",
+    "snapshot_cutoff": "2026-06-30",
+    "official_issue_field": "2026-07-19",
+    "web_PubDate_generated": "2026-08-22T19:47:19",
+    "date_timezone": "NOT_INFERRED",
+    "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+    "raw": {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+      "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+      "bytes": 1062379
+    },
+    "dimension": "A1:D14172",
+    "headers_row2": {
+      "A": "序号",
+      "B": "基金代码",
+      "C": "基金简称",
+      "D": "设立日期"
+    },
+    "main_code_rows": 14170,
+    "exact_unique_main_codes": 14170,
+    "classification_field_present": false
+  },
+  "method": {
+    "scope": "fixed snapshot exact main-code projection; no per-fund network search",
+    "code_join": "XLSX B-cell decimal digits padded to six; no fuzzy/name joins",
+    "classifier_coverage": "NO_COMPLETE_APPLICABLE_CODE_LEVEL_CLASSIFIER_ACQUIRED",
+    "target_stage": "NOT_EXECUTED_QDII_GATE_UNESTABLISHED",
+    "state_semantics": "This lane makes no new row-level QDII assertions or target assertions. Target placeholders mean stage not executed here, not revocation of inherited 38 target relations/5 exclusions. Prior 307 discovery states retained only as references.",
+    "name_classifier_used": false,
+    "unknown_excluded": false,
+    "third_party_classification_used": false,
+    "institution_qualification_used_as_fund_list": false,
+    "aggregate_used_as_code_mapping": false,
+    "existing_13_relations_and_40_managers_reopened": false
+  },
+  "counts": {
+    "snapshot_main_codes": 14170,
+    "this_lane_OFFICIAL_QDII_CONFIRMED_assertions": 0,
+    "this_lane_OFFICIAL_NON_QDII_CONFIRMED_assertions": 0,
+    "this_lane_QDII_CLASSIFICATION_UNRESOLVED": 14170,
+    "complete_official_qdii_fund_count_in_fixed_snapshot": "UNKNOWN",
+    "exact_complete_qdii_intersection_count": "UNKNOWN",
+    "complete_proven_non_qdii_count": "UNKNOWN",
+    "complete_target_SP500_fund_count": "UNKNOWN",
+    "complete_target_NASDAQ100_fund_count": "UNKNOWN",
+    "complete_target_fund_count": "UNKNOWN",
+    "complete_required_OTC_share_count": "UNKNOWN",
+    "prior_discovery_reference_rows": 307,
+    "prior_unreferenced_snapshot_rows": 13863
+  },
+  "public_originals": [
+    {
+      "id": "csrc-index-page",
+      "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/content.shtml",
+      "started_at_utc": "2026-10-15T05:43:53.650200+00:00",
+      "attempts_in_this_script": 1,
+      "tls": "DEFAULT_VERIFIED",
+      "redirect": "NO_FOLLOW",
+      "proxy": "DISABLED",
+      "authentication": "NONE",
+      "http_status": 200,
+      "mime": "text/html",
+      "complete": true,
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\b8aabe0a1545f229851f23e6ebe230db3ae8b588d9e0fe75a6eab5133824f590.body",
+      "sha256": "b8aabe0a1545f229851f23e6ebe230db3ae8b588d9e0fe75a6eab5133824f590",
+      "bytes": 11973
+    },
+    {
+      "id": "amac-202606-summary",
+      "url": "https://www.amac.org.cn/sjtj/tjbg/gmjj/202607/P020260723642575271747.pdf",
+      "started_at_utc": "2026-10-15T05:43:53.841622+00:00",
+      "attempts_in_this_script": 1,
+      "tls": "DEFAULT_VERIFIED",
+      "redirect": "NO_FOLLOW",
+      "proxy": "DISABLED",
+      "authentication": "NONE",
+      "http_status": 200,
+      "mime": "application/pdf",
+      "complete": true,
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\75c35897686f44ab88d855e08bf68de1976a6235b18f64ef78bf9a5bd4721056.body",
+      "sha256": "75c35897686f44ab88d855e08bf68de1976a6235b18f64ef78bf9a5bd4721056",
+      "bytes": 84212
+    },
+    {
+      "id": "amac-product-directory",
+      "url": "https://www.amac.org.cn/fwdt/wyc/jgcprycx/cpcx/",
+      "started_at_utc": "2026-10-15T05:43:53.933186+00:00",
+      "attempts_in_this_script": 1,
+      "tls": "DEFAULT_VERIFIED",
+      "redirect": "NO_FOLLOW",
+      "proxy": "DISABLED",
+      "authentication": "NONE",
+      "http_status": 200,
+      "mime": "text/html",
+      "complete": true,
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\ac938e85d9e5e09d418912c3994a8bc15dc7eb302f4e60c4433cfbd2d1ab2e17.body",
+      "sha256": "ac938e85d9e5e09d418912c3994a8bc15dc7eb302f4e60c4433cfbd2d1ab2e17",
+      "bytes": 326909
+    },
+    {
+      "id": "amac-benchmark-library",
+      "url": "https://www.amac.org.cn/fwdt/wyc/jgcprycx/cpcx/gmjjyjbjjzyskcx/",
+      "started_at_utc": "2026-10-15T05:44:43.456537+00:00",
+      "attempts_in_this_script": 1,
+      "tls": "DEFAULT_VERIFIED",
+      "redirect": "NO_FOLLOW",
+      "proxy": "DISABLED",
+      "authentication": "NONE",
+      "complete": true,
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\e945a48c4b4bc2f4416f716b41d996b6904e08582b7229fcacd25b7a98100e26.body",
+      "sha256": "e945a48c4b4bc2f4416f716b41d996b6904e08582b7229fcacd25b7a98100e26",
+      "bytes": 350968,
+      "http_status": 200,
+      "mime": "text/html"
+    }
+  ],
+  "amac_aggregate_boundary": {
+    "url": "https://www.amac.org.cn/sjtj/tjbg/gmjj/202607/P020260723642575271747.pdf",
+    "as_of": "2026-06-30",
+    "publication_link_date": "2026-07-23",
+    "qdii_aggregate_fund_count": 342,
+    "all_funds_aggregate_count": 14353,
+    "pdf_pages": 1,
+    "visual_inspection": "2026-10-15 author inspected full rendered page",
+    "footnote": "基金数量统计不包含向证监会报送清盘的基金；数据来源于中国证监会。",
+    "code_level_rows_present": false,
+    "mapping_coverage": "NONE",
+    "use": "CONTEXT_ONLY_NOT_INTERSECTION_OR_COMPLETENESS_PROOF",
+    "population_reconciliation": "UNRESOLVED; do not subtract 342 from 14170 or assume its full membership is inside fixed XLSX."
+  },
+  "amac_benchmark_library_boundary": {
+    "url": "https://www.amac.org.cn/fwdt/wyc/jgcprycx/cpcx/gmjjyjbjjzyskcx/",
+    "source_type": "PUBLIC_HTML_TEMPLATE_NOT_EXECUTED",
+    "observed_note": "注：上述指数名称源自对应指数公司中文官方网站。",
+    "observed_body": "一类库/二类库 headings, empty dynamic table; comment-only sample QDII row is not actual classification data",
+    "fund_code_classification_acquired": false,
+    "further_fetches": "NONE_NO_GUESSED_API"
+  },
+  "bounded_discovery": {
+    "method": "official-domain search queries and explicit public directory links only",
+    "author_declared_web_tool_calls": 9,
+    "author_declared_search_queries": 16,
+    "author_declared_direct_public_HTTP_attempts": 4,
+    "audit_strength": "AUTHOR_DECLARATION_NOT_COMPLETE_TOOL_AUDIT; early tool outputs not fully persisted. Transcript files cover named later calls only.",
+    "EID": "DELEGATED_TO_ROOT_NO_EID_ACCESS_BY_THIS_LANE",
+    "source_facts_not_acquired": "Complete applicable historical QDII code set and coverage semantics",
+    "stop_reason": "No official fund-level complete historical classifier acquired from inspected sources. Avoid per-14170 or blind prior264 discovery expansion.",
+    "absence_claim": "No claim that such a source does not exist."
+  },
+  "remaining_minimum_evidence": [
+    "Applicable as-of-2026-06-30 official QDII code-level list or explicit public classification export with complete coverage semantics.",
+    "If historical EID metadata offers exact QDII code list: verify pagination, active/terminated coverage, main-code/share-code identity, cutoff applicability, and official type meaning before join.",
+    "Then exact snapshot intersection, followed by legal primary tracked-index/target-ETF classification, without treating benchmark mention as target qualification."
+  ],
+  "inputs": [
+    {
+      "path": "docs/work-units/SOURCE02-universe-audit-20261015.json",
+      "sha256_file_bytes": "5ed954889747b78e0fa52392b1f37fa6096f31e2b514762588cb3344f81fd69d"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-universe-audit-20261015.csv",
+      "sha256_file_bytes": "8150b0ba76867268eb62686117d79f9c9bfdeedf062e7a2ac67c64f6063a4e52"
+    }
+  ],
+  "outputs": {
+    "csv": {
+      "path": "docs/work-units/SOURCE02-official-QDII-next-20261015.csv",
+      "sha256": "4666bbb016f88fc0de7e89dfb6e41cb0f332bd62325d7fc9e322c8dfdd4bdb2d",
+      "rows": 14170,
+      "encoding": "UTF8_NO_BOM",
+      "line_endings": "LF"
+    },
+    "generator": {
+      "path": "D:\\Asset Manage\\next-wave-evidence-20261015\\source02-qdii\\build_mapping.py",
+      "sha256": "ff546119abeb5bb5177ff453240892973eec9f12661599d34d3032fc0f022b53"
+    }
+  },
+  "verification": {
+    "frozen_documents": 57,
+    "frozen_mismatches": 0,
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "runtime_changed": false,
+    "full_backend_regression": "NOT_RUN_DOCS_EVIDENCE_ONLY",
+    "scope": "Only three new SOURCE02-official-QDII-next-20261015 docs artifacts; no baseline/status/main edits"
+  },
+  "non_mutation": {
+    "accepted_manifest_changed": false,
+    "recurring_use": "NOT_ADMITTED_NOT_IMPLEMENTED",
+    "WU014": "NOT_IMPLEMENTED",
+    "WU016": "NOT_IMPLEMENTED",
+    "scheduler": "DISABLED",
+    "cleanup": "DISABLED",
+    "release_deployment": "NOT_PASSED",
+    "gate8_gate9": "UNCLAIMED"
+  }
+}
