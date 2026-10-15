@@ -148,3 +148,14 @@ Requirement IDs: SYS-010、UI-006、UI-007、EQ-003、EQ-004、EQ-007、EQ-009�
 补充：未知 policy/日期/保护解析 fail closed；新持仓/新 pin/窗口/来源 revision 在选候选后变化使 generation 校验失败并重查；FX as-of floor、quote side/price basis/currency、最新 universe 完整依赖；backup lease 与 GC/同 hash collector 同时运行；PRESENT 意外缺失与正常 PRUNED 区分；原 manifest 缺自足字段时保留 legacy 引用；误删必要输入必须报 integrity failure；较短 body TTL 不能消除 SOURCE_VALIDATION 或精确 replay pin；可选压缩必须独立维护，不在 GC 测试中隐式执行。
 
 Gate3 验证证据按独立有效窗口保护，Gate4 验证权限/FK/persistence及O/P生命周期，Gate5 覆盖M/S/T，Gate7 覆盖J/K/N；历史/HistoryDTO与amendment回归L/Q/R，并发发布/释放覆盖O/P。自动测试不能替代实际 source/restore/user acceptance 或部署授权。
+
+<a id="test-07"></a>
+## TEST-07 当前用途、机器地图与部署前确定性验证
+
+Requirement IDs: SYS-011、OPS-008、OPS-009、OPS-010、EQ-010、OPS-DEPLOY-002。
+
+docs-only freeze运行schema、内部link/anchor、79稳定需求/primary唯一、44nodes/100directedges table与Mermaid一致无环、manifest/blob及runtime未变检查；无runtime变化不重跑backend full，不把历史1946称fresh。机器YAML采用JSON语法/YAML1.2子集，stdlib json严格加载，schema_version/topkeys/enums/uniqueIDs/actualpaths/publicsymbols/source/adapter/config/job绑定均需确定性检查，不能只检测文件存在。
+
+未来adapter/快照变更必须正反例验证：当前用途与明示禁止、精确身份/日期/币种/target/coverage、schema/敏感值、atomic publish、失败/partial保留last valid且不刷新日期、adapter替换后业务模型/StrategyVersion及历史hash不变、自动cadence在hard ceilings内且retry不增机会。运输/native/security既有门槛继承；future runtime变更在targeted/security及fresh独立review零实质后，完整backend在最终受审tree执行，相关frontend行为变更执行对应frontend测试；不将这种未来义务当本轮已运行。
+
+部署前机器地图必须绑定最终integrated main及实际部署拓扑，核对module/path/symbol/source-adapter registry/scheduler/config/storage/backup/health/deploy。materially stale、关键TBD或声明implemented但路径不在main、unknownadmission伪装PASS均使maintenance gate FAIL。fresh独立architecture/security/maintainability review零实质后重新freeze/publish，仍不替代Gate1..9与用户server授权。

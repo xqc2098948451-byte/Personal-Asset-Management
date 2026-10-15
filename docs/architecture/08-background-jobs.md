@@ -87,3 +87,12 @@ Requirement IDs: OPS-001、OPS-002、OPS-004、OPS-005、OPS-006、OPS-007、UI-
 使用现有单 scheduler/JobRun/fencing，不另设 scheduler。幂等、有界、retry-safe、短事务；每批主动让出 writer，不把网络/全库检查或文件 IO 放在长写事务。部分已验证提交可保留，未提交批次回滚；失败不误报整体 SUCCEEDED，不修改 market as_of/last-success-data-date。保护变化必须重查，缺配置/未知保护跳过或停止。
 
 删不掉意味着数据仍保留，只发布 maintenance/storage warning，不直接产生 Investment Risk RED、Data Status MISSING/CONFLICT 或 valuation NOT_EVALUATED。误删必要输入/证据、FK/hash 损坏才是 correctness/integrity failure，停止受影响 GC/发布并处理恢复。无每轮 VACUUM；压缩是独立 [DEPLOY-06](12-deployment-design.md#deploy-06) 维护。此处没有 job/scheduler 实现。
+
+<a id="job-06"></a>
+## JOB-06 当前用途与可调自动刷新合同
+
+Requirement IDs: OPS-008、OPS-009、OPS-010。依[MD09/10](05-market-data-architecture.md#md-09)区分当前用途准入、adapter capability、生产job注册和激活。job正常自动执行，维护工具可选不成为客户日常依赖；人工账户确认不变。本轮所有production source scheduling与destructive cleanup仍DISABLED。
+
+配置必须记录job_id、enabled、source/adapter/version、cadence/disclosure/calendar规则、hard safety ceilings版本与observability；合法配置低于或等于已冻结安全预算；无效/未知/更激进配置拒绝激活。变更configuration有版本/审计，不改StrategyVersion或旧snapshot；source禁止/不可用时停受影响job，保留last valid及原日期。missed slot/coalesce/retry不得增加source机会或重放已spendslot。
+
+JOB02为初始运维例子，不是永久频率承诺；bond“收盘”仍占同小时/日预算，不新增机会。生产激活仍需WU020依赖013..019已集成、适用source/adapter/transport/BodyStore准入与独立review，且安全激活证据精确绑定配置/RC；source当前能力证明不要求先正式激活WU020。完整观测字段见MD09，并由机器维护架构列每job inputs/outputs/mutex/cadence/dependencies/failure；未实现项必须明确planned。

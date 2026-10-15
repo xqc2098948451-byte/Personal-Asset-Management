@@ -1,31 +1,33 @@
-# ARCHITECTURE_BASELINE_V13 冻结清单
+# ARCHITECTURE_BASELINE_V14 冻结清单
 
 Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`
 
-Baseline: `ARCHITECTURE_BASELINE_V13` / `FROZEN / PUBLISHED`
+Baseline: `ARCHITECTURE_BASELINE_V14` / `FROZEN / PUBLISHED`
 
-Governance: `MANUAL_GIT_GOVERNANCE`。Authority: 用户2026-10-15 consolidated next-wave instruction，原字节SHA256 `d54bcf81375105be6afad59fbe2db3c063bb61d58c87c450dba31d763d74884e`。Product/Frontend V3保持。
+Frontend Baseline: `FRONTEND_BASELINE_V3` / `FROZEN / PUBLISHED` / 本波正文blob继承不变。
 
-Change record: `ACR-012`。精确Work `5aa3cc4598090cd6ac5576904cd763001e55c7e4`，parent `fb7890233265379f43e9f3931f7ed6882383581a`，fresh独立security review PASS / zero material findings。回执 `D:/Asset Manage/next-wave-evidence-20261015/independent-acr012-security-review-final.json`，SHA256 `04d69532598cb409803119356376c8f51a05d3371d4557abbea11dc5ab93f88f`。原fb789023的两项FAIL及回执原样保留，普通修正不改历史。
+Governance: `MANUAL_GIT_GOVERNANCE`。Authority: 用户2026-10-15 GOVERNANCE / WU FREEZE WAVE；instruction原字节SHA256 `e3799acb695ca01d90aff24a6e48eb10a9e474eb3e5ba5a0d5e99666fd52fb3c`。
 
-旧V12/34正文及manifest保留于 `31a50569c70233d7d88fd3fdc775677ae5c768e0:docs/architecture/ARCHITECTURE_MANIFEST.md`。全部blob从exact Work取得；31 inherited沿旧manifest追溯origin。本publication只manifest/DEVELOPMENT_STATUS，不修改受审正文或引用自身/未来SHA。OptionA仅治理接受；对应Plan另行对齐，运行实现尚未开始。
+Change record: `ACR-013`。精确共同review Work `03b1be74fd516f4b974922b17cb219b6318e4536`，parent `55695057bc60e0d8fd91d5614db6df7343d2810b`。对应独立Architecture审查PASS / zero material findings：`D:\Asset Manage\governance-freeze-evidence-20261015\independent-architecture-freeze-review-final2.json`，SHA256 `4ff46550aab3a620ceda21f42e4730b5c290d18a23560725f44767adfb445bbc`。全部受影响scope独立PASS0后，本publication原子发布三个manifest；各scope互不代签，review不授予runtime或来源PASS。
+
+旧版本正文与origin chain保留于 `508e325425c84b046af25fc1543e0a10cd9e658f:docs/architecture/ARCHITECTURE_MANIFEST.md`。下表全部blob从exact Work取得，INHERITED逐项与旧manifest相同；旧review/STOP/FAIL/历史不可重写。publication只manifest/DEVELOPMENT_STATUS/发布元数据，不改任何受审正文，不引用自身或未来SHA。候选正文中的CANDIDATE/NOT PUBLISHED只表示原Work创作时点，当前已发布状态以本manifest为准。
 
 | Path | Git blob SHA | Classification |
 | --- | --- | --- |
-| [docs/architecture/README.md](README.md) | `076f2f95b45c36220d5095b04f877948d3f227f2` | CHANGED |
-| [docs/architecture/01-system-architecture.md](01-system-architecture.md) | `0e38d2ee1c124eeccfbfddf347b757471e2e74c4` | INHERITED |
+| [docs/architecture/README.md](README.md) | `261872970e9ec7ad505eb889326f7d69c4b4197f` | CHANGED |
+| [docs/architecture/01-system-architecture.md](01-system-architecture.md) | `116b8ddbebfde7bfe78493dbca075288ea00c3b6` | CHANGED |
 | [docs/architecture/02-domain-model.md](02-domain-model.md) | `ee8d21730f5ac481cfa7d6e30189bdacdf38f30f` | INHERITED |
 | [docs/architecture/03-database-design.md](03-database-design.md) | `2ba919388ced2cdf3d81f83e5422f4bcd9bbc655` | INHERITED |
 | [docs/architecture/04-api-design.md](04-api-design.md) | `0fa5e9314d9e0f9cdbe9e25448ebaa6206383628` | INHERITED |
-| [docs/architecture/05-market-data-architecture.md](05-market-data-architecture.md) | `02feda05f31e6971f2aeb28598eda6c905cb7b5f` | CHANGED |
+| [docs/architecture/05-market-data-architecture.md](05-market-data-architecture.md) | `a03f99221ea2d95704d680f980a01a704394baf7` | CHANGED |
 | [docs/architecture/06-risk-calculation-engine.md](06-risk-calculation-engine.md) | `5478341a50bf6da64e26d13c9d67394c6a9cf1f6` | INHERITED |
 | [docs/architecture/07-frontend-architecture.md](07-frontend-architecture.md) | `8dc7f583ae9e76390f8a81901021cf086ebb22ff` | INHERITED |
-| [docs/architecture/08-background-jobs.md](08-background-jobs.md) | `28d9955ac7c62034becaadcec06588bd35fa278d` | INHERITED |
-| [docs/architecture/09-security.md](09-security.md) | `889cdaff781a33f145725fbf021cc0604d53bc33` | CHANGED |
-| [docs/architecture/10-testing-strategy.md](10-testing-strategy.md) | `3426b00d483fa004e35084a09112f40e2566109f` | INHERITED |
+| [docs/architecture/08-background-jobs.md](08-background-jobs.md) | `befcd2f3256f2ec3ce53162160ba48b01e87b42a` | CHANGED |
+| [docs/architecture/09-security.md](09-security.md) | `889cdaff781a33f145725fbf021cc0604d53bc33` | INHERITED |
+| [docs/architecture/10-testing-strategy.md](10-testing-strategy.md) | `bce0e0b75057f1960bf7a871257991a01bea5ab6` | CHANGED |
 | [docs/architecture/11-backup-recovery.md](11-backup-recovery.md) | `a606077b3a902a784bd29c33e0aed8931fd700c6` | INHERITED |
-| [docs/architecture/12-deployment-design.md](12-deployment-design.md) | `73ddddb76cf94df59da1786dee3a9ac7a2e18c4a` | INHERITED |
-| [docs/architecture/13-requirements-mapping.md](13-requirements-mapping.md) | `91b122e2477671a04672547526e7941280e28899` | INHERITED |
+| [docs/architecture/12-deployment-design.md](12-deployment-design.md) | `aa16f7be6a97e13294876698bb11dd7a9a5d0b60` | CHANGED |
+| [docs/architecture/13-requirements-mapping.md](13-requirements-mapping.md) | `e3a9e25f2ba88d643ab92a18452fed95a86de1d5` | CHANGED |
 | [docs/architecture/adr/ADR-001-backend.md](adr/ADR-001-backend.md) | `d5c8c6192cf3e57b6944f4e4f820240c1dd3924d` | INHERITED |
 | [docs/architecture/adr/ADR-002-frontend.md](adr/ADR-002-frontend.md) | `4d00dd94e4628dbbe60a2e25e9b8acced3746c0d` | INHERITED |
 | [docs/architecture/adr/ADR-003-database.md](adr/ADR-003-database.md) | `bf281b701309ffef90f9f93fed4899d13518a6a1` | INHERITED |
@@ -46,6 +48,11 @@ Change record: `ACR-012`。精确Work `5aa3cc4598090cd6ac5576904cd763001e55c7e4`
 | [docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md](changes/ACR-009-source05-one-time-private-quarantine.md) | `570c3359d9f4a134309fa987b9de6fec4c383e1e` | INHERITED |
 | [docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md](changes/ACR-010-source05-exact-issueracct-role-risk.md) | `4bfee9609eccb02b1c37241813c486993014cc90` | INHERITED |
 | [docs/architecture/changes/ACR-011-source05-layered-transport-source-budget.md](changes/ACR-011-source05-layered-transport-source-budget.md) | `6840df6a353cd3c2643dcd45b1126e26b6cf29ad` | INHERITED |
-| [docs/architecture/changes/ACR-012-source05-option-a-reservation-ledger.md](changes/ACR-012-source05-option-a-reservation-ledger.md) | `e872e7c4e56ab001b2563971ef5cd13b5cad1f90` | NEW |
+| [docs/architecture/changes/ACR-012-source05-option-a-reservation-ledger.md](changes/ACR-012-source05-option-a-reservation-ledger.md) | `e872e7c4e56ab001b2563971ef5cd13b5cad1f90` | INHERITED |
+| [docs/architecture/changes/ACR-013-current-use-adapters-machine-maintenance.md](changes/ACR-013-current-use-adapters-machine-maintenance.md) | `7de1bb242878b70c62f336ede74a036270743000` | NEW |
+| [docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md](MACHINE-MAINTENANCE-ARCHITECTURE.md) | `0615c56e1ec03d6b5508d7848e37ac9f2bcc99e0` | NEW |
+| [docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml](MACHINE-MAINTENANCE-ARCHITECTURE.yaml) | `7b04e046c4e307224395ca6959cb9f246d4a2bf0` | NEW |
 
-35正文（3 changed / 1 new / 31 inherited）。固定SQLite先消费机会与post-persist/post-TLS最终时间授权为新合同；两个旧STOP分支永久封存，新runtime root计数0。transport/BodyStore NOT_ADMITTED，SOURCE02/05 NOT_PASS、014/016/017/020未实施，031..038formalFigmaHOLD。scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED、Gate8/9UNCLAIMED，serverNOT_AUTHORIZED。runtime未改，无fresh full；1946仅旧exact-tree历史证据。
+38正文（7changed/3new/28inherited）。当前ProductV4、FrontendV3、ArchitectureV14、PlanV11全部完成治理冻结；总64（8+38+18）须publication后逐blob核验。79需求/primary、44WU/100直接依赖边；维护部署前exact-main门槛落既有WU044，不跳Gate1..9。
+
+SOURCE02/05 NOT_PASS，transport/BodyStore NOT_ADMITTED，014/016/017/020未实现、020 NOT_ELIGIBLE，三个STOP根永久封存。031..038formalFigmaHOLD；scheduler/cleanupDISABLED，Release/DeploymentNOT_PASSED、Gate8/9UNCLAIMED，serverNOT_AUTHORIZED。runtime未改，不跑fresh full；1946仅ccccfc77 unchanged tree历史证据。机器图本波冻结不等于未来最终main/拓扑部署前核对已通过。发布后STOP并返回A–M，下一开发波待用户继续。

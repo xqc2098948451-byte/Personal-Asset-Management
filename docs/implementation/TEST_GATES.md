@@ -1,5 +1,7 @@
 # Test Gate Policy
 
+V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
+
 Plan: `IMPLEMENTATION_PLAN_V2`
 
 Status: `FROZEN / READY FOR PUBLICATION`
@@ -93,3 +95,11 @@ WU-041 必须覆盖全部 A–T 核心用例，不删断言/skip 求绿；真实
 Automated tests alone must never authorize server deployment.
 
 任何release、关键依赖/配置/schema/算法/source变化都要评估证据失效：更新绑定，先重跑适用Gate1，随后按顺序重验受影响Gate；改变用户体验或验收范围须重新用户Gate8，部署授权不得复用于另一release/host。禁止把旧PASS复制给新候选。
+
+## IPCR010 / V11当前用途与机器维护附加门槛
+
+新79需求正反例遵[TEST07](../architecture/10-testing-strategy.md#test-07)；当前docs-only只测schema/path/symbol/link/anchor/traceability/79primary/44nodes100edges/manifest/runtime diff。无runtime变更不跑backend full，不复制历史1946为fresh。
+
+未来Source02/05 tests保持当前完整facts/strict安全与业务阻断；仅排除无限未来可用证明。验证自动刷新capability不先激活020，运维cadence≠sourcefreshness≠StrategyVersion。source failure/partial/禁止/adapterchange保持lastvalid/原date/history，未知≠0。
+
+MMA-PREDEPLOY是[WU044强制前置](WORK_UNITS.md#mma-predeploy)，不等于Gate8/9或自动部署授权。未来finalmain的模块/路径/publicsymbols、source/adapter registry、scheduler/config/safety、storage/backup/health/topology必须核对，fresh独立architecture/security/maintainability review0并freeze/publish。materialstale/关键TBD/fakeimplemented状态FAIL；metadata-only publication与runtime-equivalent纯合并仅可用明确等价seal补finalmain绑定。原九Gate次序/RC绑定/独立用户结论不变。

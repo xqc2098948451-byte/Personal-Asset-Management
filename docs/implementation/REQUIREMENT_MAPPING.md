@@ -1,5 +1,7 @@
 # Requirement Implementation Mapping
 
+V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
+
 Plan: `IMPLEMENTATION_PLAN_V2`
 
 Status: `FROZEN / READY FOR PUBLICATION`
@@ -117,3 +119,16 @@ Frozen Requirement IDs、原摘要、architecture mapping 与每条唯一 primar
 | OPS-007、OPS-DEPLOY-001 | 原 mapping 不变，现有 WU-019/020/027/038/039/040/041/042 分担 runtime/测试/真实 Gate；Gate1→9 与授权边界不变 |
 
 73/73 且每 Requirement 恰好一个 primary；文档验证检查 ID 集合/primary 与 V1 相同、supporting 无未知或重复、未来 WU 反向集合一致。本次不把 planning coverage 当实现验收 PASS。
+
+## ProductV4 / PlanV11新增primary映射
+
+当前79/79，每个稳定ID恰1primary，unknown/duplicate/unmapped=NONE；原73 primary责任不改，以下6为新增。原primary WU已集成只描述旧scope，不声称新增要求自动完成；supporting与source/完整RC/部署门槛仍须闭合。更早73/73及旧阶段措辞均为当时范围。
+
+| Requirement ID | Frozen requirement summary | Primary WU | Supporting WUs | Frozen architecture mapping | Implementation Mapping |
+| --- | --- | --- | --- | --- | --- |
+| SYS-011 | 项目三类change authority及用户exactscope覆盖、历史不可改 | [WU-001](WORK_UNITS.md#wu-001) | [WU-041](WORK_UNITS.md#wu-041)、[WU-044](WORK_UNITS.md#wu-044) | [01-system-architecture.md#as-07](../architecture/01-system-architecture.md#as-07) | CONTRACT ALIGNED / NEW REQUIREMENT COMPLETION NOT CLAIMED |
+| OPS-008 | 当前有界用途准入，不要求无限未来；明示禁止failclosed | [WU-012](WORK_UNITS.md#wu-012) | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014)、[WU-015](WORK_UNITS.md#wu-015)、[WU-016](WORK_UNITS.md#wu-016)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018)、[WU-020](WORK_UNITS.md#wu-020)、[WU-042](WORK_UNITS.md#wu-042) | [05-market-data-architecture.md#md-09](../architecture/05-market-data-architecture.md#md-09) | CONTRACT ALIGNED / NEW REQUIREMENT COMPLETION NOT CLAIMED |
+| OPS-009 | 正常自动刷新、cadence运维可配置、hard ceilings与观测 | [WU-020](WORK_UNITS.md#wu-020) | [WU-019](WORK_UNITS.md#wu-019)、[WU-027](WORK_UNITS.md#wu-027)、[WU-038](WORK_UNITS.md#wu-038)、[WU-040](WORK_UNITS.md#wu-040)、[WU-041](WORK_UNITS.md#wu-041) | [08-background-jobs.md#job-06](../architecture/08-background-jobs.md#job-06) | CONTRACT ALIGNED / NEW REQUIREMENT COMPLETION NOT CLAIMED |
+| OPS-010 | 可替换adapter/规范化/原子版本snapshot，失败保留lastvalid/history | [WU-012](WORK_UNITS.md#wu-012) | [WU-013](WORK_UNITS.md#wu-013)、[WU-014](WORK_UNITS.md#wu-014)、[WU-015](WORK_UNITS.md#wu-015)、[WU-016](WORK_UNITS.md#wu-016)、[WU-017](WORK_UNITS.md#wu-017)、[WU-018](WORK_UNITS.md#wu-018)、[WU-020](WORK_UNITS.md#wu-020)、[WU-021](WORK_UNITS.md#wu-021)、[WU-022](WORK_UNITS.md#wu-022)、[WU-023](WORK_UNITS.md#wu-023)、[WU-041](WORK_UNITS.md#wu-041) | [05-market-data-architecture.md#md-09](../architecture/05-market-data-architecture.md#md-09) | CONTRACT ALIGNED / NEW REQUIREMENT COMPLETION NOT CLAIMED |
+| EQ-010 | 官方NAV非实时、日期分开、披露holdings带reportdate | [WU-013](WORK_UNITS.md#wu-013) | [WU-014](WORK_UNITS.md#wu-014)、[WU-024](WORK_UNITS.md#wu-024)、[WU-032](WORK_UNITS.md#wu-032)、[WU-041](WORK_UNITS.md#wu-041) | [05-market-data-architecture.md#md-09](../architecture/05-market-data-architecture.md#md-09) | CONTRACT ALIGNED / NEW REQUIREMENT COMPLETION NOT CLAIMED |
+| OPS-DEPLOY-002 | 最终main机器维护图核对/独立review/freeze部署硬门槛 | [WU-044](WORK_UNITS.md#wu-044) | [WU-040](WORK_UNITS.md#wu-040)、[WU-041](WORK_UNITS.md#wu-041)、[WU-042](WORK_UNITS.md#wu-042)、[WU-043](WORK_UNITS.md#wu-043) | [12-deployment-design.md#deploy-07](../architecture/12-deployment-design.md#deploy-07) | CONTRACT ALIGNED / NEW REQUIREMENT COMPLETION NOT CLAIMED |

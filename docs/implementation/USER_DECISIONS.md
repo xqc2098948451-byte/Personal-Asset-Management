@@ -1,5 +1,7 @@
 # User Decision Points
 
+V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
+
 Plan: `IMPLEMENTATION_PLAN_V2`
 
 Status: `FROZEN / READY FOR PUBLICATION`
@@ -39,3 +41,9 @@ Status: USER_DECISION_REQUIRED / UNRESOLVED。Authority: ARCHITECTURE_BASELINE_V
 exact batch size、SQLite lock/time budget、compaction threshold 等技术调优由实施按真实规模测量选择；只有实质改变用户保留承诺时才回到此决策。期限是 operational config/version，不是 StrategyVersion 或 freshness；本计划不填任意 day counts，不授权自动 VACUUM。
 
 未解决：WU-012 不得启用 destructive retention；未知/未配置/非法 policy 一律 deletion disabled 并显示维护原因，不能自造默认值。后续 scope 若需先做非破坏性基础合同，也须单独明确授权，不能由本候选推导。扩大 horizon/window 不会恢复已 GC 数据，启用前必须验证实际输入覆盖。
+
+## 2026-10-15已确认治理冻结范围
+
+用户instruction SHA256 `e3799acb695ca01d90aff24a6e48eb10a9e474eb3e5ba5a0d5e99666fd52fb3c`明确授权本轮必要protected Product/Architecture/Plan/WU/traceability/sourcecriteria/maintenance/authority规则分析、change records、review、freeze/publication及普通集成；无需再索取同scope许可。该授权不免review/testing/versioning，不改历史immutable/平台法律，不扩大为runtime/scheduler/cleanup/Gate8/9/server授权。
+
+确认当前用途不需无限未来证明、正常自动低频且cadence可配置、adapter可替换和snapshotfail-safe、机器维护架构版本化及部署前最终mainfresh核对，详BCR003/ACR013/IPCR010。source明确未来禁止仍failclosed；ChinaBond有界非商业/残余terms风险和OptionA不放宽。本轮相当于选B保持运输停止，不设计新root；完成freeze并返回后才等待用户继续下一开发波。原UDR、旧baseline/STOP/FAIL/回执原样保留，未决主机/成本/Gate9不在此自动批准。

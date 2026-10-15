@@ -121,3 +121,19 @@ SYS-006/007/008/009的禁交易、禁金融凭证/账户API、人工输入和绩
 独立评审修正显式核对affected集合与上一候选相同29个ID，SEC-04/05补齐同一存储/恢复要求，未新增冻结需求；原73行主映射逐行保持。后续WU-026/038/040影响已补入ACR-12，仍不改Implementation Plan。
 
 Implementation Plan影响仅记录于 [ACR-12](changes/ACR-001-market-data-rolling-retention.md#acr-12-后续-implementation-plan-影响表)。docs/implementation/**不修改，涉及WU均不因本表获得执行权限。
+
+<a id="map-04"></a>
+## MAP-04 ProductV4增量映射
+
+旧73稳定ID/映射语义保留，当前79需求=73既有+以下6新要求；上方73/73是旧架构阶段范围，不代表新版本漏掉6项。无新增产品前端能力/版本。
+
+| Requirement ID | Architecture component | Architecture document / section | Implementation Mapping |
+| --- | --- | --- | --- |
+| SYS-011 | Exact-scope project authority and history | [AS-07](01-system-architecture.md#as-07) / PROJECT_GOVERNANCE | PlanV11对应增量映射，不宣称实现完成 |
+| OPS-008 | Bounded current source admission | [MD-09](05-market-data-architecture.md#md-09) / [MD-10](05-market-data-architecture.md#md-10) | PlanV11对应增量映射 |
+| OPS-009 | Configured normal automatic refresh | [JOB-06](08-background-jobs.md#job-06) / MD09 | PlanV11对应增量映射 |
+| OPS-010 | Replaceable adapter / atomic immutable snapshot | [AS-07](01-system-architecture.md#as-07) / MD09 | PlanV11对应增量映射 |
+| EQ-010 | Official NAV and report-date separation | [MD-09](05-market-data-architecture.md#md-09) | PlanV11对应增量映射 |
+| OPS-DEPLOY-002 | Current machine-maintenance hard gate | [DEPLOY-07](12-deployment-design.md#deploy-07) / [TEST-07](10-testing-strategy.md#test-07) | PlanV11 WU040/041/044合同 |
+
+这6项以及EQ003/OPSDEPLOY001原约束须在后续所属WU和完整RC保留可核对测试/证据；当前只冻结合同，旧primary所属WU已集成不自动证明新要求已实现或完整需求已闭合。

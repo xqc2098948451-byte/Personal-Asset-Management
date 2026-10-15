@@ -1,0 +1,294 @@
+# Machine Maintenance Architecture V1
+
+Target: `PRODUCT_BASELINE_V4` / `ARCHITECTURE_BASELINE_V14` / `IMPLEMENTATION_PLAN_V11`；Frontend 保持 `FRONTEND_BASELINE_V3`。
+
+Publication status: `CANDIDATE_UNTIL_MANIFEST`。精确独立审查、冻结正文 blob 和 Work SHA 由正式 manifest / 外部回执绑定；本正文不引用自身或未来 SHA。当前已发布起点仍为 Product/Frontend V3、Architecture V13、Plan V10。
+
+本文与 [机器合同](MACHINE-MAINTENANCE-ARCHITECTURE.yaml) 是维护导航及变更约束索引，不是新的产品规则权威。业务含义来自已发布 [BUSINESS_BASELINE](../BUSINESS_BASELINE.md)、[Product Boundaries](../PRODUCT_BOUNDARIES.md) 和 [项目治理](../PROJECT_GOVERNANCE.md)。代码用于核对实际实施拓扑，不能以实现偏差覆盖冻结产品规则；发现冲突须停止受影响变更并按当前授权纠正/调和。
+
+<a id="mma-scope"></a>
+## 1. 起点与状态
+
+`generated_from_main = 508e325425c84b046af25fc1543e0a10cd9e658f`。只读盘点得到：
+
+| 组件 | 精确 Git tree |
+| --- | --- |
+| backend | `ccccfc77c8c7a7dc78e59707830e12bdd15d677d` |
+| frontend | `e847ae2331797cda47ae039ae92bc2d36e0947c8` |
+| ops | `15900aa9ffabaea9c6c09b1eab5a5162bd459e40` |
+
+这波只修改治理文档；不导入或执行应用，不运行 pytest/完整后端回归、不查询来源、不读取私有 DB/body、不扫描或修补 STOP 分支。历史 `1946 PASS / 0 failures / 0 errors / 0 skipped / exit 0` 仅对应上述 backend tree；本文不声称 fresh regression。
+
+SOURCE-02 / SOURCE-05 `NOT_PASS`；transport / SOURCE05 BodyStore `NOT_ADMITTED`；WU-014/016/017/020 `NOT_IMPLEMENTED`，WU-020 `NOT_ELIGIBLE`。scheduler / destructive cleanup `DISABLED`，Release / Deployment `NOT_PASSED`，Gate8 / Gate9 `UNCLAIMED`，server `NOT_AUTHORIZED`。WU-031..038 formal Figma `HOLD`。已停止的 transport root 保持永久封存，本波不设计新 root。
+
+<a id="mma-authority"></a>
+## 2. 变更权限与版本
+
+精确适用 [GOV-02](../PROJECT_GOVERNANCE.md#gov-02-当前权威来源)、[GOV-06](../PROJECT_GOVERNANCE.md#gov-06-项目修改权限分类)、[GOV-07](../PROJECT_GOVERNANCE.md#gov-07-精确用户授权与工程控制)。项目顺序在更高层平台、安全及适用法律约束下为：当前用户精确明确授权 → 当前已发布基线/治理 → 已发布维护架构 → 实施惯例 → Codex 判断。
+
+| 类别 | 维护边界 |
+| --- | --- |
+| MUTABLE | 仅在既有明确实施授权范围修改；仍需适用测试、审查和普通集成。本治理波不产生 runtime 授权。 |
+| PROTECTED_FROM_AUTONOMOUS_CHANGE | 冻结产品/架构/计划、安全/来源政策、scheduler 启用、部署及受保护配置不得自主变更。当前用户明确指令可授权精确范围，并履行 change record、版本化、独立审查、发布等控制。 |
+| HISTORICAL_IMMUTABLE | 历史 FAIL/STOP、回执、旧发布正文、快照及 Git 事实不得重写；更正/新决定另行追加。已授权 market retention 生命周期按其独立合同，不借此取消合法 GC 或允许改业务历史。 |
+
+维护架构自身版本化；实质模块、路径、接口、依赖、source、snapshot、job、config、存储或部署变化必须同步新版本和验证。维护文档与代码/基线不一致时，不默认为旧文档永远正确，也不以文档静默授权行为变化。
+
+<a id="mma-code-map"></a>
+## 3. 系统与代码地图
+
+运行设计为静态 Vue SPA + 同源 Django/DRF/Waitress 模块化单体 + 独立 APScheduler + 本机 SQLite；完整生产运行尚未组装。表内仅列实际可读路径；未来路径在 YAML 的 `planned_paths` 中逐条标 `PLANNED_NOT_IMPLEMENTED`。完整 interface `path/symbol/line` 绑定、静态 imports 和禁止依赖见 YAML `modules` / `code_file_map`。
+
+| 模块 / 状态 | 当前路径 | 责任与公开接口 | 依赖 / 禁止边界 |
+| --- | --- | --- | --- |
+| frontend_shell / IMPLEMENTED | `frontend/src/main.ts`<br>`frontend/src/App.vue`<br>`frontend/src/router/index.ts`<br>`frontend/src/layouts/AppShell.vue`<br>`frontend/src/components/`<br>`frontend/src/charts/options.ts` | Vue SPA shell, exactly nine fixed navigation entries, authentication guard, common independent status displays and chart options.<br>navigation, nextRoute, createAppRouter, AppShell.vue | 依赖：Vue, Vue Router, Element Plus, ECharts, frontend/src/api/client.ts<br>禁止：financial calculation/risk source of truth, direct database or external source access, financial-account login, additional product navigation |
+| frontend_api / IMPLEMENTED | `frontend/src/api/client.ts`<br>`frontend/src/api/types.ts` | Same-origin JSON/session/CSRF client, safe errors, tab-memory draft continuity.<br>ApiClient, ApiError, api, draftMemory | 依赖：Fetch API, Vue reactive<br>禁止：arbitrary cross-origin URLs, persistent credential/draft storage, raw exception/error leakage |
+| frontend_strategy / IMPLEMENTED | `frontend/src/features/strategy/`<br>`frontend/src/views/StrategyView.vue` | Preview and create immutable strategy versions using backend schema and challenge binding.<br>parameterFields, goalFields, parseInput, StrategyView.vue, FieldControl.vue | 依赖：frontend_api, strategy API<br>禁止：client-only financial-rule authority, history rewrite, save without backend preview |
+| frontend_manual / IMPLEMENTED | `frontend/src/features/manual/` | Shared manual confirmation protocol for fund/bond/cash facts, preview/high-impact/commit flow.<br>ManualSession, basesForDraft, admitContext, admitPreview, ManualConfirmationDrawer.vue, HighImpactDialog.vue | 依赖：frontend_api, accounts confirmation API<br>禁止：account imports, trade/order creation, automatic balance changes |
+| frontend_asset_pages / SHELL_ONLY_BUSINESS_IMPLEMENTATION_HOLD | `frontend/src/views/OverviewView.vue`<br>`frontend/src/views/EquityView.vue`<br>`frontend/src/views/BondsView.vue`<br>`frontend/src/views/GoldView.vue`<br>`frontend/src/views/CashView.vue`<br>`frontend/src/views/RiskView.vue`<br>`frontend/src/views/HistoryView.vue`<br>`frontend/src/views/SettingsView.vue` | Current shell placeholders; WU-031..038 product screens remain HOLD for formal Figma confirmation.<br>PagePlaceholder.vue | 依赖：frontend_shell<br>禁止：claiming complete asset/risk/history/health UI |
+| backend_bootstrap_api / IMPLEMENTED | `backend/manage.py`<br>`backend/pam/config/settings.py`<br>`backend/pam/config/urls.py`<br>`backend/pam/config/wsgi.py` | Django/DRF development/test bootstrap, same-origin route composition and anonymous minimal liveness.<br>alive, urlpatterns | 依赖：Django, DRF, authentication, accounts, strategy, SQLite<br>禁止：production environment acceptance, scheduler startup inside web, automatic migrations, public detailed health |
+| authentication / IMPLEMENTED | `backend/pam/authentication/` | Exactly one owner using Django auth.User, Argon2 passwords, DB sessions, CSRF, idle/absolute expiry, login rate limits and local recovery.<br>csrf, login, logout, session, IsOwner, get_owner, is_owner, change_owner_password | 依赖：Django auth/session, settings, authentication.LoginAttempt<br>禁止：registration/admin/public password recovery, bearer authentication, financial credentials, raw secrets in logs |
+| core / IMPLEMENTED | `backend/pam/core/` | Exact typed values, references, UTC/business-date distinction, immutable revision/audit primitives and short-write generation CAS.<br>DecimalValue, ScaledInteger, BusinessDate, EntityRef, RevisionRef, SourceRef, EvidenceRef, ImmutableModel, AcceptedRevision, run_short_write, read_generation, compare_generation, bump_generation, publish, record_audit | 依赖：Python stdlib, Django/SQLite in persistence modules<br>禁止：float financial facts, hidden external network, generic unprotected entity revisions |
+| strategy / IMPLEMENTED | `backend/pam/strategy/` | Frozen schema and immutable StrategyVersion/parameters/goal with append-only activation; owner/session-bound preview before save.<br>preview, create_version, configuration, current_activation, reactivate, StrategyVersion, StrategyParameter, GoalDefinition, StrategyActivation | 依赖：core, authentication, Django signing, SQLite<br>禁止：market-source selection changes, purchase constraints changing strategy, historical version mutation |
+| accounts / IMPLEMENTED | `backend/pam/accounts/` | Manual account facts for equity/gold fund holdings, DCA, bonds and three cash kinds; atomic confirmation/carry/archive/audit.<br>context, preview, commit, context, normalize_candidate, quantity, normalize_change, normalize_candidate | 依赖：core, authentication, SQLite<br>禁止：public NAV/contract substitution for account facts, scheduler confirmation, trading, account ingestion/financial login |
+| calculation / IMPLEMENTED | `backend/pam/calculation/` | Pure explicit dated immutable inputs -> valuation/allocation/goal/drawdown metrics. Bonds use explicit pure contracts plus isolated QuantLib technical adapter; portfolio consumes typed risk domain.<br>CalculationContext, CalculatedMetric, value_fund, calculate_allocation, assess_goal, maximum_drawdown, calculate_single_bond, calculate_bond_portfolio | 依赖：Python stdlib, core.values, core.references, isolated QuantLib adapter for bonds, risk typed domain for bond portfolio evaluation<br>禁止：database/network/environment/clock sampling in pure domain, account model lookups, implicit current strategy, guessing bond conventions |
+| quantlib_adapter / IMPLEMENTED | `backend/pam/calculation/bonds/quantlib_adapter.py` | Narrow technical adapter to QuantLib using explicit bond terms/quote/date; isolates mutable global evaluation date.<br>redemption_payment_date, accrued_amount_per_100, solve_ytm, modified_duration, symmetric_dv01_prices, normalized_cashflows | 依赖：QuantLib, calculation.bonds.contracts<br>禁止：parallel unsafe global evaluation date, assumed missing terms, production quote source admission |
+| risk / IMPLEMENTED | `backend/pam/risk/` | Pure typed interval/execution rules, coverage and ordered investment/data status aggregation; persistence/lifecycle still planned.<br>evaluate_interval, evaluate_execution, aggregate_data_status, RuleEvaluation, DataEvaluation, aggregate_risk, RiskEvaluation, evaluation_coverage, EvaluationCoverage | 依赖：calculation context/metrics, core references/values, Python stdlib<br>禁止：database/network/clock/environment, Goal Path assigned risk severity, unknown represented as GREEN/zero, strategy mutation |
+| market_foundation / IMPLEMENTED | `backend/pam/market/registry.py`<br>`backend/pam/market/http.py`<br>`backend/pam/market/contracts.py`<br>`backend/pam/market/observations.py`<br>`backend/pam/market/freshness.py`<br>`backend/pam/market/models.py` | Reviewed literal anonymous public GET contract, typed semantic inputs, atomic accepted observations/corrections, independent dates/freshness.<br>SourceSpec, SourceRegistry, register_source, BUSINESS_SOURCES, PublicHTTP.get, NAV, FX, Index, Gold, Quote, Constraint, accept, select_latest, record_attempt, publish_complete_manifest, Calendar, evaluate | 依赖：core short writes, SQLite, httpx<br>禁止：arbitrary caller URL/header/query/auth/cookie/proxy, generic production POST, HTTP success implies freshness, partial universe promotion, account fact writes |
+| fund_nav_adapter / IMPLEMENTED | `backend/pam/market/funds.py`<br>`backend/pam/market/adapters/fund_nav.py`<br>`backend/pam/market/data/source01-v1.json` | Six exact independently admitted held-fund official unit NAV contracts, identity metadata revision and current fallback/protection.<br>NAVContract, NAV_CONTRACTS, NAV_SOURCES, FundNAVAdapter.current, FundNAVAdapter.refresh, parse_nav, DisclosureSchedule | 依赖：market_foundation, BodyStore, retention.OwnerRegistry, xlrd for SOUTH_BIFF8<br>禁止：fund-universe completeness inference, shared assumed QDII calendar, metadata status guessed from identity, cumulative NAV substitution |
+| reference_adapter / IMPLEMENTED | `backend/pam/market/adapters/references.py` | Accepted typed input consumers for optional references, exact dated FX floor and complete history capture; no admitted live feeds/calendars.<br>unavailable_reference, fx_requirements, capture_fx, convert_amount, capture_history, calendar_digest, ADMITTED_INPUT_SOURCES, ADMITTED_CALENDARS | 依赖：market_foundation, retention pins, core<br>禁止：invented active source, FX default 1/inversion/wrong pair, unknown inventory treated no FX, fixture feed admission |
+| bond_contract_adapter / IMPLEMENTED | `backend/pam/market/bond_conventions.py`<br>`backend/pam/market/adapters/bond_contracts.py`<br>`backend/pam/market/data/source06-v1.json` | Seven admitted CFETS literal documents as limited venue-reported dated facts, immutable C revisions and generic missing/enrichment queue.<br>DocumentContract, DOCUMENTS, parse_listing, select_facts, calculation_readiness, ADMITTED_ABC_QUOTE_SOURCES, BondContractAdapter.publish, BondContractAdapter.select, BondContractAdapter.readiness, BondContractAdapter.read_revision, BondContractAdapter.collect_code, BondContractAdapter.enrich_codes, BondContractAdapter.enrich_quote_snapshot | 依赖：market_foundation, BodyStore, retention, five-category contract<br>禁止：complete legal effectivity/conventions inferred from listing, six-code production whitelist, unadmitted ABC quote bridge, arbitrary discovery URL |
+| source05_schema_security / IMPLEMENTED | `backend/pam/market/source05_security.py`<br>`backend/pam/market/data/source05-shape-v1.json` | Integrated strict exact-context/schema/sensitive-content validator; distinct from production transport, BodyStore admission and business source acceptance.<br>validate_source05_response, SecurityResult | 依赖：Python stdlib, reviewed exact strict schema resource<br>禁止：network transport, BodyStore persistence, business quote normalization, global K02 relaxation, unknown-field tolerance |
+| source05_assessment_ops / ASSESSMENT_ONLY_PRODUCTION_NOT_ADMITTED | `backend/pam/market/chinabond_assessment.py`<br>`ops/source05_assessment/`<br>`ops/source05_quarantine/`<br>`ops/source05_schema_review/` | Historical/manual bounded assessment, diagnostic/quarantine/schema tooling. Preserved STOP roots are not reusable production adapters.<br>ChinaBondAssessment.quote, ChinaBondAssessment.detail | 依赖：existing assessment/security documents, private operator-controlled quarantine only when separately authorized<br>禁止：scheduler registration, production POST adapter, quarantine raw in repository/log/chat/normal BodyStore/backup/cloud, reopen stopped transport roots |
+| evidence / IMPLEMENTED | `backend/pam/market/evidence.py`<br>`backend/pam/market/guards.py` | Atomic content-addressed raw byte files before DB provenance; controlled private root, hash verification and guarded physical removal.<br>BodyStore.path, BodyStore.read, BodyStore.write, archive | 依赖：core short writes, RawBody, RawMarketEvidence, filesystem<br>禁止：caller arbitrary browser paths, links/reparse/hardlink aliases, silently repairing PRESENT loss, unqualified deletion, SOURCE05 raw automatic admission |
+| retention / IMPLEMENTED | `backend/pam/market/retention.py`<br>`backend/pam/market/migrations/0002_market_guards.py`<br>`backend/pam/market/migrations/0003_undeclared_protection.py` | Fail-closed policy/owner/pin/read-lease/eligibility primitives and sole qualified market B delete/body prune boundary; no production job activation.<br>Policy, configure_policy, OwnerRegistry, activate_scope, pin_inputs, release_pin_group, declare_window, read_lease, RetentionService.candidate, RetentionService.body_candidate, RetentionService.delete_observation, RetentionService.prune_body, universe_eligible | 依赖：core generation/short writes, market models, BodyStore<br>禁止：business/history/strategy/audit deletion, unknown protection assumed empty, age-only deletion, automatic VACUUM, activation without WU-020 |
+| jobs / IMPLEMENTED | `backend/pam/jobs/` | Independent APScheduler foundation, process lock and DB CAS lease, explicit handlers, durable slots/attempts/batches, versioned settings and health.<br>SchedulerRuntime, begin_run, commit_batch, finish_run, recover_interrupted, reconcile_slots, set_setting, read_health, record_maintenance, ProcessLock, FencingToken, acquire, heartbeat, release | 依赖：core short writes, Django/SQLite, APScheduler BlockingScheduler/MemoryJobStore<br>禁止：web-started scheduler, dynamic handler import, network/file IO inside DB batch mutation, delete lease/run history, implicit market deletion permission, business activation now |
+| valuation_publication_history / PLANNED_NOT_IMPLEMENTED | 无当前模块；见未来路径 | Future WU-021/022/023 run/risk persistence, immutable monthly snapshot/reports/amendments and history API.<br>PLANNED: CurrentAssessmentView；PLANNED: MonthlySnapshotRef/FrozenSnapshotPayload；PLANNED: HistoricalReportRef/HistoryView/AmendmentPreview | 依赖：planned WU-020, implemented pure calculation/risk, core/strategy/accounts/market protection<br>禁止：overwrite original history, current values fill missing old inputs, ordinary snapshot duplicates full raw/series for replay |
+| backup_restore / PLANNED_NOT_IMPLEMENTED | 无当前模块；见未来路径 | Future WU-039 consistent SQLite Online Backup + required body/config manifest + encrypted independent copy and isolated restore verification.<br>PLANNED: BackupPackageManifest；PLANNED: BackupRecord；PLANNED: RestoreTestRecord | 依赖：planned history/health services, read/backup leases, SQLite Online Backup API, age<br>禁止：live main DB file copy while writing, browser restore upload, quarantine raw included, restore activates network, running DB switch without specific authorization |
+| native_operations_deployment / DEVELOPMENT_ONLY_PRODUCTION_PLANNED | `ops/local/dev.ps1`<br>`ops/local/Caddyfile.smoke`<br>`ops/local/native-runtime.json`<br>`ops/local/README.md` | Current development entrypoints and native compatibility record; complete local-production/server topology remains planned.<br>ops/local/dev.ps1 -Target backend\|frontend -Port/-PythonPath/-NodeDirectory；ops/local/Caddyfile.smoke: fixed loopback liveness only | 依赖：Waitress, Node/Vite development, Caddy smoke binary<br>禁止：deployment authorization inference, automatic migrations/services/CA install, Codex-dependent production supervision, secrets in repository |
+
+Web 启动不创建 scheduler。`run_scheduler` 仅构造无业务 handlers 的 `SchedulerRuntime`；当前代码不 seed 生产采集/cleanup JobDefinition。`JobDefinition.enabled` 的模型默认值不等于已启用任何任务。`BodyStore` 基础已实现不等于 SOURCE05 原件准入；strict validator 集成不等于 transport、BodyStore 或 business PASS。
+
+<a id="mma-domain"></a>
+## 4. 领域对象与数据流
+
+| 概念 | 实际名称 / 状态 | 边界 |
+| --- | --- | --- |
+| Holdings / Equity / Gold | FundInstrument, Holding, HoldingRevision, DCAPlan, DCAPlanRevision, AccountConfirmation<br>IMPLEMENTED_ACCOUNT_FACTS | Holding.module equity\|gold; equity buckets sp500/nasdaq100/china_low_vol_dividend; gold bucket null. Public metadata/NAV separate from user facts. |
+| Bonds | BondInstrument, BondHolding, BondHoldingRevision<br>IMPLEMENTED_MANUAL_FACTS | Five-category market scope TREASURY/LOCAL_GOVERNMENT/CDB/ADBC/EXIMBANK. Manual quantity basis DIRECT_FACE_AMOUNT or exact UNITS_CONVERSION with explicit original_units, face_value_per_unit and USER_MANUAL unit_source. |
+| Investment Cash / Emergency Cash / Pending Allocation | CashPosition, CashPositionRevision<br>IMPLEMENTED | EMERGENCY/INVESTMENT/PENDING_ALLOCATION; intended future asset does not change actual cash; emergency excluded from strategic denominator by default. |
+| StrategyVersion | StrategyVersion, StrategyParameter, GoalDefinition, StrategyActivation<br>IMPLEMENTED_IMMUTABLE_VERSIONED | 对应源码/机器合同；持久事实与 pure dataclass 分开。 |
+| FundUniverseSnapshot | FundUniverseSnapshot (architecture only)<br>PLANNED_WU014_NO_TABLE_OR_ADAPTER | Versioned source-independent accepted complete snapshot, provenance/current member states; failed/partial refresh preserves last accepted complete snapshot. No current persisted accepted complete universe. |
+| Fund / NAV snapshots | NAV, Observation, FundMetadataRevision, SourceAdmission<br>IMPLEMENTED_TYPED_NAV_OBSERVATIONS_NOT_FUNDUNIVERSE | No separate implemented NAVSnapshot model. Date/value/revision/hash/source/evidence form accepted NAV; read returns NAVResult. |
+| BondQuoteSnapshot | Quote (typed foundation), BondQuote (pure calculation input)<br>NORMALIZED_PRODUCTION_SNAPSHOT_PLANNED_WU017 | No BondQuoteSnapshot table/model exists; do not mistake pure input/assessment data for accepted production quotes. |
+| Bond contractual facts | BondSourceAdmission, BondInstrumentRevision, BondRevisionEvidence, BondEnrichmentRequest, BondCollectionFailure<br>IMPLEMENTED_LIMITED_DATED_FACTS | 对应源码/机器合同；持久事实与 pure dataclass 分开。 |
+| RiskFinding / RiskAssessment | RuleEvaluation, RiskEvaluation, DataEvaluation, EvaluationCoverage<br>PURE_DOMAIN_IMPLEMENTED_PERSISTENCE_PLANNED_WU021 | Architecture RiskAssessment/RiskFinding and WU-021 Finding/ResolvedRiskEvent are future persistence concepts, no current ORM table. |
+| History / Snapshot | MonthlySnapshot, SnapshotItem, HistoricalReport, SnapshotAmendment, ReportAmendment (architecture/WU concepts)<br>PLANNED_WU022_WU023_NO_MODULE_TABLE | Append-only original payload/strategy/date/source/hash with separate correction chain. No implemented historical artifacts yet. |
+| ValuationRun / CalculatedMetric | CalculatedMetric, CalculationContext<br>PURE_DATACLASSES_IMPLEMENTED_PERSISTENT_RUN_PLANNED | Pure context/metrics are not ORM records; consistent publication/input lifecycle WU-021 remains future. |
+| Backup state | BackupRecord, RestoreTestRecord, BackupPackageManifest (planned)<br>PLANNED_WU039_NO_TABLE | 对应源码/机器合同；持久事实与 pure dataclass 分开。 |
+
+`FundUniverseSnapshot`、规范化生产 `BondQuoteSnapshot`、持久 `ValuationRun/RiskFinding`、history 与 backup 表均未实现。现有 `CalculatedMetric` / `CalculationContext` 是纯值对象；`Quote`/`BondQuote` 是基础或纯计算输入，不能冒充已接受生产快照。
+
+| 数据流 | 当前能力 → 未来发布边界 |
+| --- | --- |
+| fund | manual HoldingRevision -> explicit units/cost/date；SOURCE01 literal official body -> parse_nav -> typed NAV + RawMarketEvidence -> atomic Observation/FundMetadataRevision -> exact current/fallback pins；explicit inputs -> pure value_fund/allocation/risk<br>未来：SOURCE02 official QDII snapshot -> legal target/share classification -> FundUniverseSnapshot；SOURCE04 constraints -> execution feasibility；WU020 refresh -> WU021 persistent consistent run -> API/UI |
+| bond | manual BondHoldingRevision with explicit units/date；SOURCE06 exact dated documents -> C BondInstrumentRevision/partial facts -> readiness with missing fields；explicit validated BondTerms/BondQuote -> isolated QuantLib single/portfolio -> pure risk<br>未来：SOURCE05 accepted transport/schema/business semantics -> normalized accepted bond quote snapshot；WU017 -> WU020 -> WU021 persistent valuation/risk |
+| gold | manual gold HoldingRevision -> SOURCE01 exact held gold fund unit NAV -> pure valuation/allocation<br>未来：consistent WU021 publication -> gold page WU034<br>禁止：Gold market spot/reference cannot substitute held fund unit NAV; no full gold universe. |
+| cash | owner typed confirmation preview -> atomic CashPositionRevision + AccountConfirmation + audit/generation；explicit EMERGENCY/INVESTMENT/PENDING_ALLOCATION values -> pure allocation/goal/risk<br>未来：<br>禁止：Scheduler balance/confirmation changes; pending treated as bought target asset. |
+| strategy | schema/current version/generation -> preview -> owner/session challenge -> immutable StrategyVersion/parameters/goal + activation + audit<br>未来：invalidate/rebuild consistent run; future snapshots bind actual cutoff activation<br>禁止：Purchase availability mutates strategy intent or historical versions. |
+| risk | explicit versioned strategy + metrics + required dependency reliability -> pure rules -> coverage/known_findings/unknown_rules -> ordered risk and independent data status<br>未来：WU021 persist lifecycle -> WU025 read API -> WU036 UI<br>禁止：Goal Path as Investment Risk, missing=zero/GREEN, resolved/historical findings in current aggregate. |
+| history | <br>未来：WU021 consistent assessment -> WU022 cutoff snapshot -> compact self-contained immutable manifest/root/hash -> WU023 reports/amendments -> WU026 read/preview/commit API -> WU037 UI -> WU039 backup<br>禁止：Today values backfilled into old dates; ordinary history depends on live rows after valid GC; rewrite original payload. |
+
+<a id="mma-sources"></a>
+## 5. 来源与可替换边界
+
+SOURCE-01..06 是治理 checkpoint；具体生产身份是 `MarketSource.identifier/version` 与精确 `SourceSpec`。generic `BUSINESS_SOURCES=()` 不否定专用已准入 SOURCE01 `NAV_SOURCES` 和 SOURCE06 `DOCUMENTS`；source validation 基础记录的 `NOT_VALIDATED` 不能被擅自改写为全源或 Gate3 PASS。SOURCE-00 是全源协议 checkpoint，SOURCE-07 是未来完整 RC 实际采集 checkpoint，均不是新增外部 feed。
+
+| 来源 | 角色 / 当前 adapter / 准入 | 输出、配置与失败 |
+| --- | --- | --- |
+| SOURCE-01 | Official dated unit NAV and identity metadata for exact held fund shares; equity/QDII/gold current holdings only.<br>adapter: backend/pam/market/adapters/fund_nav.py, backend/pam/market/funds.py<br>PASS_OFFICIAL_DATED_NAV_ONLY | NAV typed contract, Observation(kind=nav), FundMetadataRevision, RawMarketEvidence, SourceValidationRecord, current/validation/conflict protection<br>cadence: WU-020 JobDefinition.interval_seconds/config/version_bindings, non-secret SystemSetting; no active fund refresh job.<br>Refresh failure preserves accepted exact NAV/source/date and returns CONFLICT, else STALE if old NAV exists, else MISSING; calendar absence yields CALENDAR_UNKNOWN/STALE, no fabricated FRESH. |
+| SOURCE-02 | Official QDII-first fixed published snapshot -> legal S&P500/Nasdaq100 target relations/exact share vector -> manager personal direct-sales current eligibility.<br>adapter: 无生产 adapter<br>NOT_PASS | PLANNED FundUniverseSnapshot/versioned complete manifest/member states<br>cadence: WU-020 operational interval/config; daily incremental/weekly reconcile are initial policy candidates, exact operational values require future implementation.<br>Planned atomic complete publication only; failed/partial refresh retains last accepted complete snapshot/version. No currently implemented accepted universe exists. |
+| SOURCE-03 | Optional official index/actual benchmark/gold references and conditional reliable FX for verified non-CNY exposure.<br>adapter: backend/pam/market/adapters/references.py<br>CLOSED_AS_ALLOWED_OPTIONAL_UNAVAILABILITY_CONDITIONAL_FX_FAIL_CLOSED | ReferenceResult, FXRequirement, typed FX/index accepted-input capture + exact pins<br>cadence: WU-020 operational config after separate exact feed/calendar admission.<br>Optional missing reference is MISSING/UNAVAILABLE_AS_ALLOWED; unknown currency inventory UNKNOWN; actual foreign exposure with unavailable exact dated FX makes related totals NOT_EVALUATED; no default FX=1. |
+| SOURCE-04 | QDII purchase status/limits per exact share/channel/currency/scope/effective date; execution feasibility only.<br>adapter: 无生产 adapter<br>NOT_IMPLEMENTED_NOT_VALIDATED_NO_PASS_EVIDENCE | PLANNED Constraint typed observations and execution availability state<br>cadence: WU-020 JobDefinition/SystemSetting operational config after SOURCE-04 validation.<br>Unknown/conflict never fabricates purchasability; exact prior source/date/constraints retained with degraded state. Does not change StrategyVersion/target ranges/DCA strategic intent. |
+| SOURCE-05 | ChinaBond professional public market candidate as provider of exact ABC quote institution rows; safe ABC official fallback/cross-check only.<br>adapter: 无生产 adapter<br>NOT_PASS | PLANNED accepted bond quote/normalized snapshot; no current production quote output<br>cadence: WU-020 versioned operational frequency; frozen safety ceilings/source budget separately reviewed. No scheduled job/production transport exists.<br>Unknown schema/sensitive/context/time/unit/institution/side fails closed before business publication; no inferred row date/zone/FRESH. Retain valid previous normalized snapshot when future implementation exists; current accepted quotes=0. |
+| SOURCE-06 | Limited CFETS VENUE_REPORTED_DATED_LISTING_FACT for five allowed bond categories; not complete currently effective contract/conventions.<br>adapter: backend/pam/market/adapters/bond_contracts.py, backend/pam/market/bond_conventions.py<br>PASS_LIMITED_DATED_FACT_ROLE | BondInstrumentRevision immutable C partial facts, BondRevisionEvidence, BondEnrichmentRequest, BondCollectionFailure, readiness with explicit missing fields<br>cadence: WU-020 initial/weekly/event config; static dated facts do not use quote freshness TTL.<br>Unmapped new code queues MISSING without arbitrary URL fetch; partial facts/unknown current effectivity stay explicit; inadequate conventions make corresponding yield/duration/DV01/cashflow NOT_EVALUATED. |
+
+SOURCE01 为 6 个精确 held-fund share contracts；SOURCE06 为 7 份精确 CFETS 原件的有限 dated-listing-fact 角色；维护图仅列 code/category/url 并绑定 resource canonical hash/role，legal name/issuer 以受审 resource/parser 为准，不作新身份认定。SOURCE03 仅可选不可用/条件 FX 安全退化闭合，`ADMITTED_INPUT_SOURCES` / `ADMITTED_CALENDARS` 仍空；SOURCE04 无 adapter、无 PASS 证据，不发明新的已准入状态。SOURCE02 已评估 82 行为 `22/0/27/18/15`，关系 `13/13`、manager `40/40`；完整 QDII/target/share universe 仍 UNKNOWN。SOURCE05 10 required business blockers、正常周期 0、`curTimeStr=TIME_ONLY_UNZONED`。
+
+全部 source adapter 可替换为符合已审查规范化 domain/snapshot 合同的新版本；这不是自动准入或绕过受保护边界。当前使用准入要求当前事实、限定 V1 用途、无明确当前禁止、精确安全运输/适配和自动刷新能力；不要求证明来源/API/schema/自动可用性无限期不变。当前私人非商业有界使用/残余 terms uncertainty 不能写成 explicit source licence；后续明确禁止须 fail closed。
+
+基金未来 SOURCE02 固定官方 QDII 快照 → 官方法律关系 → 精确 target/share vector → 当前状态 → `FundUniverseSnapshot`；EID 法律/身份角色、NAV 披露新鲜度与可申购状态分开。债券未来 SOURCE05 只在 adapter 内处理 ChinaBond endpoint/schema，业务消费 accepted normalized snapshot。staging 全量校验后原子发布；失败/partial 不替换最后有效版本。已有 holder/DCA 不因池资格变化删除；申购约束不改 StrategyVersion/target/DCA 战略意图。
+
+SOURCE05 保持 Option A：防正常程序 bug、重复/并发、重启/retry/crash、clock/persistence failure，不追加恶意当前 OS owner 自删改状态的 anti-tamper 准入要求。硬上限仍为配置时区 `08:00≤time≤19:00`、每小时最多一次、每天最多 12 次、同 quote 至少 3600 秒、同 host 请求至少 5 秒；它们是 ceiling，实际频率可以更低。降低/调整 ceiling 内的运维频率不要求产品治理；改变 hard ceiling 走适用治理。
+
+<a id="mma-freshness"></a>
+## 6. 时间、状态与快照合同
+
+| 字段 / 状态 | 语义 |
+| --- | --- |
+| source_date | Exact official date field/meaning, not fetch clock. Source-specific and may be unknown. |
+| business_date | core.BusinessDate/as_of_date with explicit calendar/timezone; DateField rejects accidental datetime conversion. |
+| nav_date | Typed NAV.as_of_date from official unit NAV disclosure, separately from publication date, fetched_at and collected event. |
+| publication_date | Only official published_at/disclosure metadata when source supplies it; not page URL/fetch time or time-only field. |
+| fetched_at | UTC collection system timestamp in RawMarketEvidence; cannot advance NAV/quote business date or last_success_data_date. |
+| snapshot_version | Future complete immutable source-independent accepted snapshot/manifest revision; not HTTP response time or merely successful access. |
+| STALE | Accepted dated value remains but exceeds known calendar/disclosure freshness, or freshness calendar unknown; value/date preserved. |
+| MISSING | No reliable accepted required input. Null never becomes zero. |
+| CONFLICT | Unresolved same semantic source/date surviving revisions with differing payloads; preserve conflicting inputs and lineage. |
+| NOT_EVALUATED | Calculation/risk evaluation state caused by unreliable/insufficient applicable inputs; separate from DataStatus and known risk severity. |
+| current_source05_time | curTimeStr=TIME_ONLY_UNZONED. Request quotationDate is not proof of returned row date/timezone. |
+
+future snapshot 必须绑定 source/adapter/schema/version、真实 business/source/publication/fetched dates、provenance/hash、coverage/completeness/current state 及失败原因。普通历史保留紧凑自足 payload/manifest、leaf digests、input root/hash、output/hash、原 strategy/calculator/rule/date/source；完整 exact replay 必须有覆盖全部输入/必要 body/version 的显式 evidence pin，不能把单 hash 或普通原件 integrity 当完整 replay。
+
+<a id="mma-jobs"></a>
+## 7. Scheduler 与任务目录
+
+所有下列业务任务均为 `PLANNED_NOT_REGISTERED_DISABLED`；job identifier 来自架构目录，不是当前 handler_key。WU-020 的 7 个前置为 013/014/015/016/017/018/019，014/016/017 未实施，所以 NOT_ELIGIBLE。未来统一使用独立 `SchedulerRuntime`、实际 DB 绝对路径派生进程锁、CAS lease/fencing、每 job max_instances=1/coalesce、唯一 slot、原 config/version checkpoint；`JobDefinition.interval_seconds/config/version_bindings` 与非秘密 `SystemSetting` 保存频率。未知 handler 不能动态 import 或假成功。
+
+| Job / owner | 输入 → 输出 / 依赖 | cadence 与失败 |
+| --- | --- | --- |
+| market-reference-refresh / WU-020 | admitted sources/calendars/scope/version → typed observations/evidence<br>依赖：WU-015, SOURCE-03 live feed admission when applicable | source disclosure windows<br>Optional unavailable reference does not block unrelated T1; conditional FX fails closed. |
+| fund-nav-refresh / WU-020 | SOURCE-01 exact contracts, per-fund disclosure cycle → NAV Observation + evidence + date<br>依赖：WU-013 | per-fund disclosure window; configurable<br>Same old NAV never advances NAV business date; retain valid fallback. |
+| fund-universe-refresh / WU-020 | SOURCE-02, FundUniverseSnapshot → new atomic complete manifest/version<br>依赖：WU-014 | incremental/full cadence configurable; prior daily/weekly initial design<br>Partial/failed refresh cannot replace accepted complete snapshot. |
+| purchase-constraint-refresh / WU-020 | SOURCE-04, exact share/channel/date → Constraint state<br>依赖：WU-016 | business-day/announcement cadence configurable<br>Does not rewrite strategy or automatically substitute/purchase. |
+| bond-quote-refresh / WU-020 | SOURCE-05 admitted transport/schema/business contract → normalized quote snapshot + evidence/status<br>依赖：WU-017 | actual cadence configurable within separately frozen safety ceilings<br>Fail closed on schema/unit/time/institution/side; retain last valid snapshot. |
+| bond-contract-refresh / WU-020 | SOURCE-06, exact codes/protected identities → C revisions/enrichment/failure evidence<br>依赖：WU-018 | initial/periodic/event configurable<br>No inferred conventions/effectivity; incomplete calculation remains NOT_EVALUATED. |
+| freshness-evaluation / WU-020 | accepted dates, admitted calendar/disclosure cycle → current data status view<br>依赖：WU-013, WU-015, WU-017 | lightweight periodic/read-time check<br>Unknown calendar never fabricates FRESH or changes business dates. |
+| valuation-risk-refresh / WU-021 | fact/strategy/data generations, exact refs/metrics → ValuationRun/assessment/resolved events<br>依赖：WU-020, WU-008, WU-009, WU-011 | generation/freshness changes<br>Changed generation/fence discards stale result; no partial/green default. |
+| monthly-snapshot / WU-022 | historical cutoff, existing account confirmations, strategy activation, assessment → MonthlySnapshot/Item immutable payload/manifest<br>依赖：WU-021, WU-019 | Asia/Shanghai cutoff after next-month confirmation window<br>Missing facts record incomplete; never backfill past with today balance. |
+| semiannual/annual-report / WU-023 | specific snapshots, original strategy → HistoricalReport and amendments<br>依赖：WU-022 | configured review months/year-end<br>Missing months visible; original artifacts never overwritten. |
+| system-health / WU-027 | DB/lease/heartbeat/attempt/source/backup/maintenance records → private SystemHealth DTO/log view<br>依赖：WU-019, WU-021, WU-023 | architecture approximate 60 seconds; foundation heartbeat currently separate 5 seconds<br>Unknown remains null/unknown; web liveness does not prove scheduler healthy. |
+| backup / WU-039 | DB snapshot, required body/config/source/pin versions → BackupPackageManifest/BackupRecord<br>依赖：WU-023, WU-027 | future approved operational schedule, candidate daily/pre-maintenance<br>No READY/SUCCESS before DB/body/hash/manifest completion; partial package failed. |
+| restore-verification / WU-039 | specified validated package/key/schema → RestoreTestRecord<br>依赖：WU-039 backup implementation | future approved cycle/pre-deploy<br>No production DB overwrite/network activation; corruption/key/schema/missing required body fails. |
+| MarketDataRetentionJob / WU-020 | versioned Policy, all owners/pins/windows/current fallback/read-backup lease, fixed run time/generations → actual bounded deletes/prunes/checkpoints/maintenance summary<br>依赖：WU-012, WU-019, WU-013..018 | Policy.cadence plus bounded budgets; default primitive WEEKLY is not activation<br>Unknown config/protection/generation/fence denies deletion; partial actual commits retained, no false success; ordinary failure only maintenance warning. |
+
+foundation 默认 lease TTL 30s / heartbeat 5s；TTL 2..300s、heartbeat < TTL/2。最多 3 attempts，config/checkpoint 4096 UTF-8 bytes，MemoryJobStore 只存本进程触发器。`commit_batch` 仅 DB-only 实际 mutation，在短事务复核 fence/version、保存实际 BatchResult/checkpoint；网络、解析、全库扫描及文件 IO 均不占长写事务。中断保存 attempt/batch/history，不清 lease/run 绕 fence。完整 GC job 与 PRUNING 中断/backup 协调仍属未来 WU-020/039。
+
+<a id="mma-storage"></a>
+## 8. 实际存储与 retention
+
+当前有 46 个 concrete application ORM tables，静态源码及迁移核对；未检查任何运行 DB。Django auth/session/contenttypes/migration 表是 framework-owned，机器合同另列预期集合。`ImmutableModel`、`AcceptedRevision`、`ExactRevision` 为 abstract，无独立表。
+
+| App | 实际应用表 | 生命周期 |
+| --- | --- | --- |
+| core | `core_systemstate`, `core_coreaudit` | SystemState generation mutable；CoreAudit immutable。 |
+| authentication | `authentication_loginattempt` | LoginAttempt mutable rate-limit evidence；真实用户/session 用 Django。 |
+| strategy | `strategy_strategyversion`, `strategy_strategyparameter`, `strategy_goaldefinition`, `strategy_strategyactivation` | 版本/参数/goal/activation append-only immutable。 |
+| accounts | `accounts_fundinstrument`, `accounts_holding`, `accounts_accountconfirmation`, `accounts_holdingrevision`, `accounts_dcaplan`, `accounts_dcaplanrevision`, `accounts_bondinstrument`, `accounts_bondholding`, `accounts_bondholdingrevision`, `accounts_cashposition`, `accounts_cashpositionrevision` | 确认/revisions/identity immutable；Holding/BondHolding controlled archive lifecycle。 |
+| market | `market_marketsource`, `market_retentionpolicy`, `market_marketstate`, `market_rawbody`, `market_rawmarketevidence`, `market_observation`, `market_evidenceparse`, `market_bodyreference`, `market_protectionowner`, `market_retentionpin`, `market_pinrelease`, `market_activescope`, `market_sourcevalidationrecord`, `market_sourceadmission`, `market_fundmetadatarevision`, `market_bondsourceadmission`, `market_bondinstrumentrevision`, `market_bondrevisionevidence`, `market_bondenrichmentrequest`, `market_bondcollectionfailure` | metadata/admission/revision/protection immutable；Observation/BodyReference 仅 retention exception；MarketState operational；RawBody guarded lifecycle。 |
+| jobs | `jobs_jobdefinition`, `jobs_schedulerlease`, `jobs_schedulerheartbeat`, `jobs_jobrun`, `jobs_jobattempt`, `jobs_jobbatch`, `jobs_systemsetting`, `jobs_maintenancerecord` | definition/setting versioned mutable；lease/heartbeat operational；run/attempt controlled terminal evidence；batch/maintenance immutable，无删除历史。 |
+
+A 类账户/策略/审计/未来历史原件长期保留；B 类公开 observations/universe 可滚动但必须解析全部 current/fallback/windows/conflict/correction/pins/FK/backup/read lease 后重查；C 类 identity/contracts/conventions/sources/calendars 不盲套 quote TTL。`MarketState.protection_complete=False`，空 owner registry 不证明保护完整。
+
+`BodyStore(root)` 为 operator 传入的私有根，无已配置生产全局路径；文件为 `root/hash[:2]/hash`。完整原字节 durable 后才建 RawMarketEvidence FK，read 校验 SHA256；links/reparse/shared hardlink identities 拒绝。RawBody hash/size immutable，availability 经 `PRESENT→PRUNING→PRUNED`；合法同 hash 新采集可在协调后恢复 PRESENT。意外 PRESENT 缺失/损坏必须失败，不能静默修补或改 PRUNED 掩盖。RawMarketEvidence metadata/hash 在合法 body prune 后保留。
+
+`RetentionService` 是唯一具资格的 market B 删除/prune 入口，typed candidate 与同事务 generation/policy/protection/FK 复查。Policy primitive defaults `730/180/365 days, WEEKLY` 不表示正式运维配置、job 或 destructive cleanup 已获准。旧 latest accepted STALE fallback 仍保护；未知 owner/date/reference/integrity/config fail closed；普通删不动只维护警告，真实必要证据损坏另报 integrity failure。无每轮 VACUUM。
+
+BackupRecord/RestoreTestRecord/backup package 均未来 WU-039。Online Backup 副本 + required/PRESENT/pinned body/config/hash manifest + age 独立加密副本；先协调 PRUNING/read-backup lease，不直接 copy 写入中的 live DB。合法 pre-backup GC/PRUNED 缺席允许，unexpected required/PRESENT 缺席拒绝 restore。quarantine raw 永不进入正常 BodyStore/DB/backup/cloud/Git/chat/log。
+
+<a id="mma-config"></a>
+## 9. 配置分类
+
+| 配置组 | 类别 | 当前位置 / 状态 |
+| --- | --- | --- |
+| four strategic assets, cash denominator, pending semantics, ranges/tolerances, risk order | business-frozen | docs/BUSINESS_BASELINE.md, backend/pam/strategy/schema.py, backend/pam/calculation/allocation.py, backend/pam/risk/aggregate.py<br>EXISTING_BUSINESS_INVARIANTS |
+| exact source target/schema/allowed categories/SSRF/TLS/no auth/size and request ceilings | security-frozen | backend/pam/market/registry.py, backend/pam/market/http.py, backend/pam/market/source05_security.py, backend/pam/market/bond_conventions.py<br>EXISTING_SECURITY_CONTRACTS; SOURCE05 transport not admitted |
+| PAM_ENVIRONMENT | deployment-configurable | backend/pam/config/settings.py<br>EXISTING; production rejected |
+| PAM_DB_PATH / PAM_AUTH_DB_PATH | deployment-configurable | backend/pam/config/settings.py<br>Canonical and legacy paths must resolve equal when both provided; single auth/core DB; no automatic move/migration. |
+| PAM_SECRET_KEY | secret/external | backend/pam/config/settings.py<br>Never include actual value, command argument, file content or logs in artifacts. |
+| PAM_TRANSPORT_MODE | deployment-configurable | backend/pam/config/settings.py<br>Secure session/CSRF cookies when https; current value choice does not pass HTTPS Gate. |
+| session and login limits | security-frozen | backend/pam/config/settings.py<br>Existing knobs accept positive integers, current defaults explicitly dev/test; changing protected security policy needs exact authorization/review, not autonomous operational weakening. |
+| ALLOWED_HOSTS / SQLite pragmas / timezone / upload bound | security-frozen | backend/pam/config/settings.py<br>具体类型/默认/上限见 YAML |
+| JobDefinition.interval_seconds/config/version_bindings | runtime-configurable | backend/pam/jobs/models.py, backend/pam/jobs/scheduler.py<br>FOUNDATION_IMPLEMENTED_NO_BUSINESS_DEFINITIONS_SEEDED |
+| SystemSetting | runtime-configurable | backend/pam/jobs/models.py, backend/pam/jobs/scheduler.py<br>EXISTING_NON_SECRET_CAS_VERSIONED_CONTAINER |
+| scheduler lease/heartbeat/log path | runtime-configurable | backend/pam/jobs/scheduler.py, backend/pam/jobs/lease.py, backend/pam/jobs/health.py, backend/pam/jobs/management/commands/run_scheduler.py<br>具体类型/默认/上限见 YAML |
+| RetentionPolicy/Policy | runtime-configurable | backend/pam/market/retention.py, backend/pam/market/models.py<br>IMPLEMENTED_PRIMITIVE_NO_ACTIVATION |
+| fund and bond automatic refresh cadence | runtime-configurable | <br>PLANNED_NOT_IMPLEMENTED_DISABLED |
+| SOURCE01 disclosure schedules / calendars | runtime-configurable | backend/pam/market/adapters/fund_nav.py<br>DISCLOSURE_DATACLASS_EXISTS_ADMITTED_NAV_CALENDARS_EMPTY |
+| persistent BodyStore / logs / backup root / service owner / TLS host | deployment-configurable | backend/pam/market/evidence.py, docs/architecture/12-deployment-design.md<br>BODYSTORE_EXPLICIT_CONSTRUCTOR_ROOT_EXISTS_FINAL_PERSISTENT_DEPLOYMENT_PATHS_TBD |
+| backup recipient/identity/medium/retention/RPO/RTO | secret/external | docs/architecture/11-backup-recovery.md<br>PLANNED_WU039_USER_DECISION_BEFORE_EXECUTION |
+| SOURCE05 safety ceiling versus actual cadence | security-frozen | docs/decisions/UDR-006-initial-collection-cadence.md, docs/architecture/changes/ACR-012-source05-option-a-reservation-ledger.md<br>Actual lower cadence is runtime-configurable and empirically tuned using observability; changing a hard ceiling requires applicable governance, no source/transport activation granted. |
+
+业务冻结约束与可配置 strategy 参数版本分开；security knobs 当前只允许受控正整数且仍是 dev/test defaults，不能借 runtime-configurable 弱化冻结安全前提。`PAM_SECRET_KEY` / backup private identity 只在独立秘密渠道，本文不保存真实值。`SystemSetting` 禁 secret/password/balance/session/CSRF/token 内容；settings/definitions 变更须递增版本，不能重绑旧 checkpoint。
+
+最终刷新最优频率不必预先预测。未来观察 last attempt/success、真实 source date、fetched_at、outcome/category、latency、changed/unchanged、stale、adapter/version 后经验调节；完整生产观测 DTO/job 仍待 WU-020/027。
+
+<a id="mma-tests"></a>
+## 10. 最小测试与变更矩阵
+
+| 变更类别 | 当前最小 targeted / security / frontend 路径 |
+| --- | --- |
+| authentication/security bootstrap | `backend/tests/security/`<br>`backend/tests/api/test_authentication.py`<br>`backend/tests/test_runtime_smoke.py`<br>`backend/tests/security/test_owner.py`<br>`backend/tests/security/test_session.py`<br>`backend/tests/security/test_rate_limit.py`<br>`backend/tests/security/test_http_auth.py` |
+| core values/revisions/audit/storage | `backend/tests/unit/`<br>`backend/tests/database/test_values.py`<br>`backend/tests/database/test_core_persistence.py`<br>`backend/tests/security/` |
+| strategy schema/preview/versioning | `backend/tests/unit/test_strategy_schema.py`<br>`backend/tests/database/test_strategy_publish.py`<br>`backend/tests/database/test_strategy_immutable.py`<br>`backend/tests/database/test_strategy_upgrade.py`<br>`backend/tests/api/test_strategy_versions.py`<br>`backend/tests/api/test_authentication.py`<br>`backend/tests/security/`<br>`frontend/src/features/strategy/strategy.spec.ts`<br>`frontend/src/features/strategy/review.spec.ts`<br>`frontend/tests/strategy.spec.ts` |
+| manual fund/bond/cash/confirmation | `backend/tests/database/`<br>`backend/tests/api/test_confirmation_challenge.py`<br>`backend/tests/api/test_bond_confirmation.py`<br>`backend/tests/api/test_cash_confirmation.py`<br>`backend/tests/api/test_authentication.py`<br>`backend/tests/security/`<br>`frontend/src/features/manual/manual.spec.ts`<br>`frontend/src/features/manual/manual-components.spec.ts`<br>`frontend/tests/manual-confirmation.spec.ts` |
+| pure valuation/allocation/goal/drawdown | `backend/tests/calculation/`<br>`backend/tests/calculation/test_purity.py` |
+| pure risk/coverage | `backend/tests/risk/`<br>`backend/tests/risk/test_purity.py` |
+| bond QuantLib/single/portfolio | `backend/tests/calculation/test_single_bond_vectors.py`<br>`backend/tests/calculation/test_bond_portfolio.py`<br>`backend/tests/unit/test_bond_quantity.py`<br>`backend/tests/calculation/test_purity.py` |
+| market transport/semantic contract/evidence/retention | `backend/tests/collector/test_source_contract.py`<br>`backend/tests/collector/test_exact_public_query.py`<br>`backend/tests/collector/test_retention_foundation.py`<br>`backend/tests/collector/test_source05_security.py` |
+| SOURCE01 NAV adapter | `backend/tests/collector/test_fund_nav.py`<br>`backend/tests/collector/test_fund_nav_regressions.py`<br>`backend/tests/collector/test_source_contract.py` |
+| SOURCE03 references/conditional FX | `backend/tests/collector/test_reference_data.py`<br>`backend/tests/collector/test_source_contract.py` |
+| SOURCE06 bond dated facts | `backend/tests/collector/test_bond_contracts.py`<br>`backend/tests/collector/test_source_contract.py` |
+| SOURCE05 strict schema/security | `backend/tests/collector/test_source05_security.py` |
+| scheduler/lease/settings/health | `backend/tests/integration/test_scheduler_lifecycle.py` |
+| frontend shell/API/client/navigation/common components | `frontend/src/api/client.spec.ts`<br>`frontend/src/router/router.spec.ts`<br>`frontend/src/components/status.spec.ts`<br>`frontend/src/runtime.spec.ts`<br>`frontend/tests/auth-real.spec.ts`<br>`frontend/tests/shell.spec.ts`<br>`frontend/tests/smoke.spec.ts` |
+| future WU014/016/017/020/021/022/023/039/runtime topology | 未来适用测试合同；YAML planned_test_paths_not_existing 明示未实施。 |
+
+runtime 变化：适用 targeted/security → fresh exact 独立 code review 零实质问题 → fresh 完整 backend regression → 普通集成；结果绑定实际 tree/版本。frontend/API/schema/session/manual/strategy 变更还需受影响 Vitest/component/Playwright + typecheck/build，release 全适用套件由 WU-041 统一。
+
+本 docs-only 波 runtime tree 未改，仅做机器结构/路径/符号、links/anchors、requirements/WU DAG/IDs/traceability、baseline/frozen manifests、Git diff/check 与精确独立审查；不跑不必要 backend 全回归。future snapshot/backup/GC/integration tests 不是现有文件，YAML 单独列 PLANNED_NOT_IMPLEMENTED。源真实周期、restore、Gate8 用户验收与 Gate9 独立授权不能被 fixture/自动测试替代。
+
+<a id="mma-failure"></a>
+## 11. 故障与恢复地图
+
+| 故障 | 安全状态 | 恢复 |
+| --- | --- | --- |
+| data_source_failure | Keep accepted old source/semantic key/date; STALE or MISSING; dependent unreliable calculations NOT_EVALUATED. No automatic source substitution. | Review source current-use availability/adapter contract, bounded operational retry only when admitted; append new evidence/revision. |
+| schema_change | Reject publication; SOURCE05 unknown response never normal BodyStore; maintain last valid accepted snapshot when implemented. | New adapter/schema version + fixtures/security + fresh independent review + required regression + ordinary integration; old STOP roots immutable. |
+| stale_data | Preserve date/value with STALE; missing is no accepted value; unresolved same-key/date differing values CONFLICT; no FRESH with unknown calendar/time. | New accepted actual dated observation or reviewed calendar; no overwrite/zero fill. |
+| corrupt_snapshot | Fail read/publication/restore integrity; preserve original bytes and disable affected publication. | Verified backup or append independently evidenced amendment; never silently regenerate original with current inputs. |
+| body_integrity_failure | Fail closed; no silent repair or reclassify to PRUNED to hide unexpected loss. | Investigate and controlled verified restore/new evidence event; keep metadata/failed evidence. |
+| db_failure | Rollback short writes/publication; refuse false persistent success; scheduler health in-memory error when DB unavailable. | Resolve actual storage/locking cause; preserve current database; schema/restore operations separately controlled. |
+| scheduler_failure | No stale owner publication; current data dates unchanged; healthy web not scheduler health. | Stop faulty process, preserve run/attempt/batches/checkpoint, wait real lease expiry, fresh process lock/CAS owner recovers boundedly without deleting history. |
+| adapter_replacement | Normalize source-independent domain boundary; last accepted complete version preserved; independent source/date provenance and conflicts. | Change record if protected boundary affected -> current-use evidence + new exact source/adapter/schema version -> targeted/security -> independent review zero material -> fresh full backend for runtime -> ordinary integration -> registry/maintenance architecture reconcile; no automatic activation. |
+| backup_restore | Failed/partial stays failed; isolate restore with collectors/scheduler network disabled; legitimate pre-backup GC/PRUNED absent allowed, unexpected required/PRESENT absent fails. | Choose verified supported package and separately controlled key, restore new directory, validate current/fallback/history/config, measure; running database cutover separately authorized and rollback copy retained. |
+| retention_failure | Refuse delete/prune; ordinary failure is maintenance warning not artificial investment RED/DataStatus missing. Partial actual commits and PRUNING intents retained. | Resolve exact protection/config/storage issue and re-evaluate whole eligibility under fresh generation/fence; production recovery job remains future WU020. |
+
+<a id="mma-deployment"></a>
+## 12. 当前部署拓扑与最终硬门槛
+
+| 组件 | 当前实际 / 未来 TBD |
+| --- | --- |
+| environment | development/test only; production PAM_ENVIRONMENT rejected |
+| frontend | Vite loopback development through dev.ps1; Vue static build tooling exists, complete prod static runtime not assembled. |
+| backend | Waitress loopback dev entrypoint with Django config.settings, no production.py |
+| reverse_proxy | ops/local/Caddyfile.smoke responds alive only on 127.0.0.1:18080 with auto_https off; not frontend/API routing/TLS deployment. |
+| scheduler | Independent command/foundation exists, no production handlers activated, DISABLED |
+| database | SQLite single default file; DELETE journal/IMMEDIATE short transactions; canonical env path; explicit migrations only. |
+| persistent_paths | Default dev DB ops/local/.artifacts/auth.sqlite3; scratch test DB separate. No live/private file inspected. BodyStore root explicit argument; production data/body/log/config/backup roots not finalized. |
+| logs | Scheduler JSON allowlisted events/fields; private optional --log-path rotates 1MiB x3. Full native operator logging/service topology future. |
+| health | /alive/ anonymous minimal web liveness; read_health private Python foundation; full system-health HTTP/UI future WU027/038. |
+| backup | No package/restore/encryption module or tables; age binary selection metadata does not imply implemented backups. |
+| service_manager | No complete local native start/stop/status/services; current dev.ps1 foreground command. Full WU040 not implemented. |
+
+未来 Linux 候选：Caddy HTTPS/静态 Vue，同源 loopback Waitress Web 与独立 APScheduler systemd units，本地 SQLite/私有 evidence/config/log/backup roots，age 加密独立副本。Node 只 build。真实主机/provider/规格/入口/域名/TLS/费用、service owner/权限、持久路径、日志、backup key/介质/保留/RPO/RTO、完整 health checks 仍 TBD；此初始拓扑允许记录 TBD，任何安全关键 TBD 未解决均阻止实际部署。
+
+**部署前必须重新以最终 exact integrated main 调和本文及 YAML**，不是沿用本 V1 冻结来宣称未来 Gate：
+
+1. 对最终代码/modules/paths/public interfaces、实际 source adapter registry、scheduler/jobs/config、存储/persistent paths、reverse proxy/frontend/backend/worker/DB/logs/backup/health 拓扑逐项核对并完成版本更新。
+2. 关闭重大 stale/missing/critical TBD，取得 fresh 独立 architecture/security/maintainability review，零 material findings，精确 Work/blob 绑定后 FROZEN / PUBLISHED。
+3. 全部原 Gate1→Gate9 仍有效：automated tests、完整 local-production-like、真实 applicable public data、disk persistence、真实 backup/restore、full UI、failure/degradation、用户实际验收、独立精确 server deployment authorization。
+4. 维护架构 materially stale、registry/config/topology 未核对、critical TBD、review 未完成或未发布，deployment readiness 必须 FAIL。当前本文件以后发布也不授予 server authorization、scheduler/cleanup activation 或真实部署。
+
+对应正式维护/predeployment WU 及需求见 [Implementation Work Units](../implementation/WORK_UNITS.md) 与 [Requirements Traceability](../REQUIREMENTS_TRACEABILITY.md)；最终 ID/依赖由同期 Plan/traceability 冻结，不能跳过现有 predecessor 或改变 Gate8/9 用户权威。
+
+<a id="mma-change"></a>
+## 13. 维护变更流程
+
+确认 main/基线/status/source/WU 与精确授权 → 区分实际缺陷/受保护规则/历史事实 → impact + 必需 BCR/ACR/IPCR → source-independent/versioned contract → 当前实施授权下的定向/security 验证 → fresh exact 独立 review → runtime 变化时 fresh 完整回归 → 普通集成 → 维护架构/registry/config/topology/traceability/status 同步。历史 FAIL/STOP 不变，后续 PASS 只能新证据。
+
+治理本波则为：impact/change records → 新 MD + deterministic YAML → schema/path/symbol/DAG/link/manifest 检查 → fresh 独立审查零实质 → 普通冻结/发布/集成 → 最终 seal → STOP，返回包后不自动开启下一 runtime 波。
+
+机器合同 `metadata.schema_version=1`，`contract_schema` 固定 required/allowed top-level keys、权限/配置/状态 enums、unique ID fields、entry required fields 与 actual/planned path 规则。静态验证按此执行，JSON 禁 duplicate object keys，不增加项目依赖。当前静态规模：25 major modules、46 application tables、88 Python source files、6 external checkpoints + SOURCE00/07、14 planned jobs；实际接口绑定数与配置/测试组数以 YAML `metadata.counts` 为准。
+
+验证限制：表/路径/接口由源码、迁移文本和 AST 核对，未连接运行 DB；未实施能力明确保留未来状态。旧冻结正文的阶段性“未建 migration”等描述保留历史时点，实际拓扑由当前代码与最新 DEVELOPMENT_STATUS 核对，不能从旧阶段文字推导当前完成或权限。

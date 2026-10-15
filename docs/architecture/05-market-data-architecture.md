@@ -134,3 +134,51 @@ Requirement IDs: UI-007、OPS-001、OPS-004、OPS-005、OPS-006、OPS-007、RISK
 期限为运维/system 配置，独立于投资策略参数与 freshness。分别支持 observation、raw body、universe version retention、batch size、cadence/预算、可选维护阈值，保存 policy version/cutoff 依据。无效/未配置禁删；不在 ACR 确定任意最终天数，WU-012 执行前决定默认值。未来 job/health 见 [JOB-05](08-background-jobs.md#job-05)，历史 GC 后证据契约见 [ACR-05](changes/ACR-001-market-data-rolling-retention.md#acr-05-历史产物独立证据契约)。
 
 普通 cleanup 失败意味着存储继续保留与 maintenance warning，不直接产生 RED、MISSING/CONFLICT 或 NOT_EVALUATED；实际误删必要数据是独立 system integrity failure，必须停止受影响清理/发布并走恢复。保留过多可告警，不能以磁盘目标绕过保护。
+
+<a id="md-09"></a>
+## MD-09 当前用途准入、统一adapter与基金刷新
+
+Requirement IDs: OPS-008、OPS-009、OPS-010、EQ-003、EQ-010。ACR013生效后，本节有界解释替代旧正文/历史记录对terms/recurring-use的未限定解释；不改旧证据。
+
+### 当前V1准入
+
+`CURRENT_SOURCE_USE_ADMITTED_FOR_V1`必须逐source绑定用途/scope、检查时点、source/adapter/version、当前可用访问路径及当前已知条款。要求来源身份可靠、当前能安全取得所需数据、当前已知条件没有明示禁止该用途、不绕认证/访问控制、返回值可校验、出处可记录、自动刷新可配置、失败fail closed并保留last valid snapshot，且adapter可替换。审查必须记录发现/未解决的当前条款和用途限制；没有明示禁止不等于explicit licence。不能把未知的当前禁止风险用“无须预测未来”掩盖。
+
+不要求来源、URL、格式或自动化条件在任何未定义长期、1年/10年/100年永远不变。未来有权威明示禁止时，停受影响adapter/use，保留最后有效snapshot及原日期，标STALE/SOURCE_UNAVAILABLE，受控替换或另获授权；先前准入不能覆盖后来禁止。旧recurring-use/NOT_ADMITTED_NOT_IMPLEMENTED记录保留为历史；本轮不把任何source改成ADMITTED。
+
+### Adapter / normalized snapshot合同
+
+每adapter至少声明source_id、adapter_id、adapter_version、normalized output contract/version、provenance及validation result、capture/fetch timestamp、适用source/business data date、failure state。获取在预算/transport层，源字段解释在adapter/normalization层，业务服务不向transport回传任意URL/schema/cookie或caller admission bool。替换adapter不重写Strategy/Risk/Rebalance/持仓语义；替代源仍须当前用途与源身份/条款/安全/输出兼容审查，涉及已保护来源范围/安全边界变更仍走相应change record，不自动继承旧SOURCE PASS。
+
+候选必须含snapshot type/version、scope、source/adapter/output-contract版本、所需精确身份和单位/币种、data-status、日期向量、validation/provenance/evidence refs。先在事务外拉取校验，再短事务原子发布完整版本及current pointer；partial/conflict/失去lease/失败不得半写覆盖旧accepted完整snapshot，允许仅存独立candidate/attempt。失败保留last valid snapshot，不改其源日期/fetched_at，不把missing当0或当前有效。状态按实际可用STALE/SOURCE_UNAVAILABLE/PARTIAL/MISSING/CONFLICT/NOT_EVALUATED，状态更新不改历史payload；修正append-only新revision。
+
+snapshot artifact自足/required input/pin及BodyStore准入仍遵ACR001/010/012，last valid保护不等于保留所有旧raw forever；必须保留current/latest fallback、history/window、validation/pin与backup要求。SOURCE05未知/未准入材料不因统一adapter合同写入BodyStore。
+
+### 基金合法范围与来源职责
+
+当前manifest固定CSRC《公募基金产品索引（截至20260630）》cutoff2026-06-30、issue2026-07-19、web PubDate/generated2026-08-22 19:47:19，分别记录，不推断同一日期/时区。先官方/法律适用QDII完整集合与固定主代码精确交集，再法律target index/ETF/feeder关系筛SP500/Nasdaq100，之后完整OTC share/class/currency向量；不得用短名QDII、第三方分类、机构额度或汇总统计代替代码级集合。混合benchmark仅包含指数不自动纳入，ETF target不制造OTC A/C；以后产品/份额进入新manifest revision。
+
+EID `http://eid.csrc.gov.cn/fund/disclose/index.html`为高优先级官方披露adapter候选，仅在其当前实际支持范围用于身份/法律分类/合同/招募/产品概要/标的/份额变化/NAV；不假定已取得可用API或授权，不固化页面到业务模型。管理人官网仍承担精确份额大陆个人/自身直销/当前申购、限额、暂停、恢复和渠道限制证据。BCR002双evidence_basis/五分类不变；NO_CURRENT_RESTRICTION_PUBLISHED必须成功完成当前官方检查，访问失败不是absence。
+
+NAV采用正常披露周期内最新有效官方值，无intraday实时要求；适用时分开nav_date、published_at、fetched_at、snapshot_version、source_id，未知publication/timezone保持未知。季/半年/年报持仓带report_date，不当实时持仓，不以第三方实时估算当官方数据。
+
+SOURCE02 PASS仍须固定范围与官方QDII集合/交集、SP500/Nasdaq100/合计target及required share精确数、全部法律关系/身份/class/currency/manager/current资格状态/provenance完整，以及经验证的当前来源路径/adapter与自动刷新能力、可替换及快照fail-safe，fresh独立审查零实质。自动刷新能力可以通过受审adapter/job兼容合同及相应源能力验证证明，生产scheduler正式激活仍等WU020全部前置，不能循环要求先启用WU020才SOURCE02 PASS。现在官方完整集合与当前事实不足，仍NOT_PASS，已知82行22/0/27/18/15不等于完整universe。
+
+### Cadence / observability
+
+运行cadence是版本化运维配置，与freshness阈值和半年战略rebalance分离。已有日/周/小时示例均是初始配置；安全上限内调频不需Product变更，改变冻结hard ceiling/源访问安全边界仍需治理。实际最优频率运行后按更新频度、成功率、延迟、403/412/429/503/timeout、变更率、freshness/决策价值及资源实测调整，不需预测永久最佳值。
+
+未来安全观测至少last attempted/successful refresh、source data date(可用时)、fetched_at、success/failure及closed category、latency、可安全确定的changed/unchanged、stale、adapter/version；不记录credentials/auth tokens/金融cookies/源合同禁止的敏感raw fields、原headers或原异常文本。scheduler/cleanup本轮均DISABLED。
+
+<a id="md-10"></a>
+## MD-10 债券当前用途与运维频率
+
+SOURCE05同样只要求当前用途准入，不保证ChinaBond永久URL/API/schema/自动可用。保留`USER_ACCEPTED_BOUNDED_NONCOMMERCIAL_USE / RESIDUAL_TERMS_UNCERTAINTY`，不是explicit licence：仅个人私有、非商业、不转售/公开再分发/public feed或API，不批量历史抓取；后来权威明示禁止即fail closed。
+
+OptionA威胁模型与ACR012安全合同继承：bugs/重复jobs/正常跨进程/restart/retry/crash/clock/正常持久化故障须保护；故意当前OS用户编辑/删除自己状态不作准入对抗要求，其他principal隐私和网络/schema要求不放宽。三个停止根`5f8547d6d54b743bb164ecb1a5de19e25d1a572c`、`54e0525616dfc895d0c43043b8a8b128fe154601`、`59d11fa5cc9578b16ae37e64aaaf5ca679715cff`永久封存；本轮不设计/实现新transport、不修复任何STOP。
+
+现有hard ceilings仍为Asia/Shanghai请求策略08:00:00≤local wall≤19:00:00、每local date/hour最多1机会、每日至多12、quote至少3600秒、同host GET/POST至少5秒及更严格Retry-After，均是上限/下界而非目标频率；严格19点边界不延到19:59。旧JOB02“约每60分钟+收盘”只是例子，收盘不是额外第13次或重试豁免，必须进入同一预算。真实cadence可更低，配置调频不能绕过post-persist/post-TLS最终检查、预算、重启等待和失败消费合同。请求策略时区不证明curTimeStr时区。
+
+WU017仅消费规范化accepted BondQuoteSnapshot/同义合同，adapter外不依赖ChinaBond源JSON；保留五类债production scope，不用六code assessment whitelist。SOURCE05 PASS仍需admitted当前production transport、strict v1 schema/security、必要BodyStore独立准入，以及币种、行业务日、请求日绑定、TIME_ONLY_UNZONED时区、空/无报价、单边、暂停/不可用、stale/previous、真实normal cycles、holiday/nontrading十项REQUIRED_BLOCKING。现在10项/qualified cycles0不变。准入transport/schema/必要存储及独立受审assessment入口后，具体获批机会的安全观察可用于闭合业务，不循环要求业务PASS先于必要观察；任何source PASS均不由本docs取得。
+
+ACR010 exact issuerAcct风险/形状例外、globalK02、禁止业务使用、固定endpoint/method/0002/七stringfields、TLS/DNS/peer/限额/无认证代理cookiesredirectretry，以及BodyStore pre-write/retention/pin独立门槛均保留；本节未修改其数值或授予新I/O。

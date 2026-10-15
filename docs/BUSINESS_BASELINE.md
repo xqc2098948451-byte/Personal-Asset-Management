@@ -1,12 +1,14 @@
 # 业务需求基线
 
+Current candidate: `PRODUCT_BASELINE_V4 / NOT PUBLISHED`；[BCR-003](changes/BCR-003-current-use-refresh-maintenance.md)。Frontend V3 继承不变。V4 的新来源 / 刷新 / 维护要求只在精确独立审查、冻结和 publication 后生效；下述初始冻结过程文字与 §16 为历史阶段记录，当前状态由 manifest 和 DEVELOPMENT_STATUS 决定，本波不实施 runtime。
+
 项目：Personal-Asset-Management
 
 本文件整理已经确认的业务需求，作为新项目的正式业务基线。当前状态为 `BUSINESS_BASELINE_READY_FOR_FREEZE`，等待 GPT 对修正后的业务基线进行独立冻结审查。本文件不授权架构设计或业务实现，也不选择后端框架、前端框架、数据库结构或部署技术。
 
 ## 1. 项目定位与范围
 
-系统是个人资产管理看板，主要用于：
+系统是长期个人投资管理与再平衡系统，以个人资产管理看板展示，主要用于：
 
 - 当前资产状态展示。
 - 风险提示。
@@ -15,6 +17,8 @@
 - 历史资产状态查看。
 
 四大资产类别为股票基金、债券、黄金和现金。
+
+主要战略再平衡周期约为半年，数据正确性、来源可追溯、失败安全和合理新鲜度优先于不必要的实时更新。本系统不建设日内交易终端、高频交易或实时做市能力。
 
 系统不负责：
 
@@ -81,6 +85,10 @@ S&P 500 与 Nasdaq 100 分别覆盖：
 
 基金池按 S&P 500 与 Nasdaq 100 分别完整覆盖评估截止时最新适用官方已发布快照/权威集合内的目标基金及所需精确份额，包括符合条件的 ETF 联接。记录官方来源、发布/版本日期、评估截止、发现方法及 manifest 版本；以后官方新增进入新 revision，不改旧历史。无需证明快照发布之后开放世界没有新增。[BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) 固定完整分类与证据条件。
 
+当前选定官方 scope 为中国证监会《公募基金产品索引（截至20260630）》：snapshot cutoff `2026-06-30`、官方发文字段 `2026-07-19`、网页 PubDate / generated `2026-08-22 19:47:19` 分别保留，不互相替代。完整性发现顺序为固定 CSRC 快照 → 官方 / 法律 QDII 分类集合 → 精确代码交集 → 合法目标关系 → S&P500 / Nasdaq100 → ETF / feeder 映射 → 完整所需场外份额向量。不得用简称含“QDII”作为权威分类，也不要求从全部中国公募逐只证明非目标。QDII 只是第一层；混合 / 全球基金 benchmark 引用目标指数，不自动证明其属于目标产品。
+
+CSRC EID `http://eid.csrc.gov.cn/fund/disclose/index.html` 是高优先级官方法律 / 披露数据 adapter 候选，可在当前实际支持范围内核对身份、QDII / 法律分类、合同 / 招募说明书 / 产品概要、目标指数 / ETF 联接、份额变化与官方净值。EID 及法律披露说明基金法律上是什么；管理人自身官方来源继续证明精确份额对大陆个人当前自身直销资格、申购 / 限额 / 暂停 / 恢复及渠道限制。EID 页面或 API 结构不进入业务域，候选地位不代表当前已准入或可用。
+
 官方直销仅包括基金管理人自行运营并明确标识为直销的渠道；银行、券商、支付宝、天天基金及其他第三方代销不计入。当前可申购可由管理人当前官方正面确认（OFFICIAL_CURRENT_POSITIVE），或精确身份/class/currency/benchmark或联接关系与此前大陆个人管理人自身直销官方证明齐备、成功完成当前官方来源检查且无后来限制/冲突（NO_CURRENT_RESTRICTION_PUBLISHED）支持。两者 evidence_basis 必须在 UI/API/evidence 分开披露。历史证明单独不足以确认当前状态；访问失败、身份缺证或冲突保持 UNRESOLVED，跳转代销或未证实渠道不能入池。核验不要求也不授权登录金融账户。
 
 申购限额单独记录：官方直销当前仍允许新增申购的份额，即使限额很低，仍属于基金池；完全暂停新增申购的份额暂不属于当前可申购池，并保留暂停及恢复证据。当前持仓与当前定投计划继续独立跟踪，不因基金池资格变化而删除；QDII 执行约束只影响执行状态，不改变可配置战略目标，也不产生交易能力。
@@ -110,6 +118,10 @@ S&P 500 与 Nasdaq 100 分别覆盖：
 - QDII 限购只能影响 `Execution Status`，不能改变战略目标。
 - 不自动替换基金。
 - 不自动产生买入指令。
+
+### 3.6 基金净值与持仓披露日期
+
+基金 NAV 不要求日内实时数据，使用符合来源正常披露周期的最新有效官方净值。按实际可得事实分别保存 `nav_date`、`published_at`、`fetched_at`、`snapshot_version`、`source_id`；未知发布时刻不得补造，也不合并成含义不明的 `updated_at`。季度 / 半年 / 年度披露持仓保留报告日期，不能冒充实时基金持仓；第三方实时估算持仓不能作为官方当前持仓。
 
 ## 4. 债券模块
 
@@ -395,7 +407,7 @@ S&P 500 与 Nasdaq 100 分别覆盖：
 
 ## 15. 公开数据与运行边界
 
-公开市场数据可以自动采集，但必须标记来源和数据日期。旧数据不能伪装成最新数据。
+公开市场数据的正常运行模式是按配置自动刷新，必须标记来源和数据日期。旧数据不能伪装成最新数据；账户事实的人工确认规则保持独立。
 
 获取困难、来源不稳定、业务价值低的数据可以不展示。数据可靠性优先于页面指标数量。
 
@@ -403,10 +415,56 @@ S&P 500 与 Nasdaq 100 分别覆盖：
 
 生产系统未来部署到服务器，必须能够在 Codex Desktop 不运行时独立工作。Codex Desktop 只用于开发、测试、维护和部署，未来用于每周远程维护。
 
-## 16. 当前阶段与后续门槛
+### 15.1 当前有界来源准入
+
+基金与债券来源的 V1 准入问题是：在当前已知访问 / 使用条件下，来源现在能否满足当前系统的有界用途，并通过可替换、失败安全的集成使用。无需证明来源未来永远、一年、十年、百年或任何未定义“长期”持续可用；也不要求 URL、schema 或自动化条件永不变化。
+
+`CURRENT_SOURCE_USE_ADMITTED_FOR_V1` 至少按适用情况要求：来源身份已知；当前可用于指定有界目的；当前已知条款没有明确禁止该用途；无需绕过认证 / 访问控制；当前可获取并验证必需数据；记录 provenance；失败 fail closed；失败刷新不破坏最后有效 snapshot；集成位于可替换 adapter 后；自动刷新可配置；来源失败可呈现 stale / unavailable；未来来源变化作为维护事件处理。该工程准入结论不等于来源明示许可证据，不把用户决定写成来源授予许可。
+
+后续权威来源若明确禁止拟议用途：停止受影响 adapter / 用途 → 保留最后有效 snapshot → 标记来源 unavailable / 数据 stale → 替换来源或取得新的有效授权。不得因过去已准入而继续。ChinaBond 仍为 `USER_ACCEPTED_BOUNDED_NONCOMMERCIAL_USE / RESIDUAL_TERMS_UNCERTAINTY`：个人私有、非商业、不出售、不公开重分发、不提供公共 feed / API、不批量历史采集；其当前安全、schema、预算与业务语义门槛均不放宽。
+
+历史 recurring-use、`NOT_ADMITTED_NOT_IMPLEMENTED` 记录原样保留。新的前瞻准入依据是当前已知条件、有界用途、adapter 控制、可配置 cadence、无当前明确禁止及未来变化 fail closed；不是不可能的无限未来证明。此定义本身不令任何当前来源自动通过。
+
+### 15.2 可替换 adapter 与规范化边界
+
+共同流程为：官方 / 已接受来源 → Source Adapter → transport / access layer → schema / content validation → normalization → staged candidate → atomic versioned snapshot publication → business services。
+
+每个外部来源集成必须可替换，至少表达 `source_id`、`adapter_id`、`adapter_version`、normalized output contract、provenance、validation result、capture / fetch timestamp、适用的 source / business data date 和 failure state。业务服务只依赖规范化领域模型，不直接依赖 HTML selector、具体来源 URL、EID / ChinaBond 页面布局或 adapter / normalization 边界外的来源专属 JSON 字段。
+
+来源失效时保留旧有效 snapshot，替换并验证 adapter 后发布新版本；不通过重写 Strategy / Risk / Rebalance / holdings 业务逻辑完成换源。具体接口与安全边界由 Architecture 冻结，产品合同不放宽现有运输准入。
+
+### 15.3 正常自动刷新与可配置 cadence
+
+正常流程为 configured scheduler / job → source adapter → validation → snapshot publication。基金采用当前已接受 CSRC / EID / 管理人等官方 adapter 的低频刷新；债券采用其已准入 adapter。手工 / operator 工具可用于维护或测试，但不是正常投资操作必需步骤，客户工作流不得依赖手动刷新。
+
+实际 cadence 是运行配置，初始保守，独立于投资策略 / 再平衡周期与业务 freshness 阈值；无需在 V1 前预测最终最优频率。运行后依来源更新频率、成功率、latency、403 / 412 / 429 / 503、timeout、数据变化、新鲜度、再平衡价值及资源消耗实证调整。正常 cadence 在冻结安全上限内调整属于运维配置，不需 Product baseline 变更；改变冻结硬上限仍按相应治理处理。既有 ChinaBond 08:00–19:00、每小时最多 1 opportunity / 每日最多 12 的上限及更严格 backoff / host / source 限制继续有效，是 ceiling 而非 target，实际频率可更低；具体 Option A 预算合同仍由冻结 Architecture 约束。
+
+本波只冻结正常自动刷新架构；scheduler 与 destructive cleanup 继续 `DISABLED`，不激活生产任务或真实 quote collection。
+
+### 15.4 Snapshot-first 与历史
+
+成功刷新：validated candidate → atomic publication → 新 immutable snapshot version。失败刷新不覆盖最后有效 snapshot；保留旧版本及真实日期，按适用范围标记 `STALE`、`SOURCE_UNAVAILABLE`、`PARTIAL`、`MISSING`、`CONFLICT` 或依赖结果 `NOT_EVALUATED`，不把这些概念混为投资风险等级。缺失 / 失败新数据不等于零，也不等于有效当前数据。
+
+历史快照 / 报告继续使用当时数据、当时 StrategyVersion 与当时数据状态；后续来源刷新不得静默重写旧历史，更正仅追加版本 / amendment。最后有效 snapshot 保留不取消其真实陈旧状态，也不豁免原有完整性、retention / pin / BodyStore 保护。
+
+### 15.5 自动刷新可观察性
+
+后续 runtime 至少支持 last successful refresh、last attempted refresh、适用 source data date、`fetched_at`、success / failure、failure category、response latency、可安全判定时的 changed / unchanged、stale state、当前 adapter / version。访问成功、重抓旧数据和取得新有效数据要区分。不得记录凭证、auth tokens、金融 Cookie 或来源合同禁止的敏感 raw 字段；本波不虚构运行观察值。
+
+### 15.6 机器维护架构
+
+正式维护 artifact 为 [MACHINE-MAINTENANCE-ARCHITECTURE.md](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md) 与 [YAML](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml)，包含系统 / 代码模块及依赖 / 领域模型 / 来源与 adapter / 数据流与 freshness / snapshot 与存储 / scheduler / config / tests / failure-recovery / deployment / change workflow，并明确实际、计划、未知状态，不保存 secret。
+
+该 artifact 随实质架构 / runtime topology 变化更新；当前合同可以记录显式 TBD。服务器部署前必须根据届时 exact integrated main 与最终部署拓扑重新 reconcile，完成 code-map / module / path、source-adapter registry、scheduler / config、deployment-topology 验证，通过 fresh 独立架构 / 安全 / 可维护性审查且零实质问题，并 `FROZEN / PUBLISHED`。维护架构实质过时则部署 readiness 失败；此条件不替代任何原 Gate 或独立服务器授权，见 [产品硬边界](PRODUCT_BOUNDARIES.md#machine-maintenance-pre-deployment-requirement)。
+
+## 16. 初始冻结阶段记录（历史）
 
 当前阶段只建立最小文档基线，不创建业务代码、数据库 schema、migration、API、自动采集器、前端实现、Docker 部署、CI/CD、自动交易能力或金融账户连接能力。
 
 不选择具体后端框架、前端框架、数据库结构或部署技术。
 
 下一步将修正后的业务基线提交交给 GPT 独立冻结审查。在 GPT 明确冻结业务基线之前，不开始架构设计或实现。
+
+## 17. 本次治理冻结范围
+
+当前以 authoritative starting main `508e325425c84b046af25fc1543e0a10cd9e658f` 开始本次 docs-only 治理冻结。SOURCE-02 仍 `NOT_PASS`：完整官方 QDII / 精确目标 / 所需份额总数及当前事实缺口不因新准入定义消失；SOURCE-05 仍 `NOT_PASS`，transport / BodyStore `NOT_ADMITTED`，10 个 `REQUIRED_BLOCKING`、正常发布 cycles=0、`TIME_ONLY_UNZONED` 保留。旧三个 STOP transport root、FAIL 与 review 原样保留，本波不建新 root、不探测来源、不实施 WU-014 / 016 / 017 / 020。发布后停止并返回，下一波实施须基于新冻结规则另行继续；既有 Release / Deployment / Gate8 / Gate9 与服务器授权状态不升级。

@@ -1,5 +1,7 @@
 # Compatibility、Source Checkpoints & Local Acceptance
 
+V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
+
 PlanV10候选验证补充：[IPCR-009](changes/IPCR-009-source05-option-a-reservation-ledger.md)要求真实SQLite/Windows多进程、crash/normalpersistencefailure/commit-after-publish/rollbackfailure、postpersist及postTLS实际首次write的整点/19/date/clock、HTTP-date RetryAfter锚及5/3600完整债务。targeted/security→fresh独立code review零实质→fresh完整backend→ordinarymain后才transport准入；BodyStore/业务独立。故意同SID改删本机状态/symlink抗篡改不作准入条件，其他普通用户私密边界与网络/schema安全保留。
 
 IPCR-008 / Plan V9：[新分层运输计划](changes/IPCR-008-source05-layered-transport-source-budget.md)要求真实Windows的来源预算持久/ACL/父链/links/multiprocess/restart/clock/crash及path-alias/DB独立性验证，所有A–L必须有输出且不得skip；synthetic只本地行为，不是来源语义。旧Wave8停止/旧失败保留；新transport须targeted→fresh独立安全review零实质→fresh COMPLETE backend→integration才ADMITTED，BodyStore/十业务项/SOURCE05/017另审。scheduler/cleanup保持DISABLED，Release/DeploymentNOT_PASSED，Gate8/9UNCLAIMED，serverNOT_AUTHORIZED。
@@ -61,3 +63,17 @@ Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELI
 任何失败停在该Gate并回报实际缺口，修复回所属WU后发布新RC，按TEST_GATES重验受影响证据。源窗口可能跨多个交易/披露日，不能以一次请求或自行假定观察时间结束。不能用备用非可靠来源/缩范围/绕用户决策求PASS。
 
 Gate2–7通过后仅进入WU-043材料与用户本人实际验收；Gate8后仍server NOT AUTHORIZED。WU-044只在同RC Gate1–8有效且独立Gate9明确授权后可签发执行授权。
+
+## V11 source checkpoint governing clarification
+
+本节前置覆盖旧表terms/recurring-use/许可的未限定未来含义；旧“所有checkpoint NOT RUN”只代表原规划阶段。当前SOURCE01/03/06、各已集成WU保持已有独立状态，SOURCE02/05仍NOT_PASS，不改历史证据。
+
+SOURCE00/所有external source按MD09 CURRENT_SOURCE_USE_ADMITTED_FOR_V1：source身份/当前有界用途、实际安全可用路径、当前已知条件没有明示禁止、所需数据可校验/provenance、可替换adapter/自动配置能力与失败snapshot保留；审查时点/scope/限制/未知明确记录，非explicit licence，不要求永久URL/格式/未来自动化保证。后来权威明示禁止停受影响use/adapter、保留lastvalid与原日期、stale/unavailable，受控替换或另获授权。
+
+SOURCE02还须CSRC固定20260630及分开的issue20260719/web20260822T19:47:19，官方代码级QDII集合/精确交集、两指数及合计精确target数/required share数、全部法律/ETF/feeder/share/class/currency/manager/current资格与provenance。EID仅当前实际支持的高优先级官方adapter候选；manager-own-direct当前状态不被EID身份替代。五分类/双basis不变，成功当前check才absence。自动能力不先激活020；目前完整universe/current facts缺失，仍NOTPASS。
+
+SOURCE05保留当前admitted production transport、strictv1/schema/security、必要BodyStore与十业务阻断，OptionA/ACR012所有预算/时间/故障边界不变；用户有界非商业风险接受不是explicitsource licence。三STOP不复活，本波不设计新root/发quote。admitted transport/schema/必要storage与独立具体机会后才可必要观察，不把businessPASS先置成死循环。现在10required、cycles0、TIME_ONLY_UNZONED、NOTPASS均保持。
+
+替换source/adapter需评估当前用途/条款/身份、规范化输出兼容与安全；不需重写businessdomain。受保护allowlist/源政策/安全范围变化仍须相应change control，新source不继承旧PASS，所有retention/validation pins及独立BodyStore合同保留。
+
+部署前除Gate1..9另核MMA-PREDEPLOY；本轮冻结不代表其未来最终main/host证据。

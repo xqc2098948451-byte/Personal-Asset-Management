@@ -1,5 +1,7 @@
 # IMPLEMENTATION_PLAN_V7 — Implementation Plan
 
+V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
+
 V10候选：[IPCR-009](changes/IPCR-009-source05-option-a-reservation-ledger.md)对齐ArchitectureV13/ACR012 Option-A固定SQLite先消费机会与最后发包授时。两旧STOP不复用；normalfailure/crash/clock/concurrency仍严格，malicioussameOSuser防篡改不作准入。须ACR/IPCR exact独立review、publication/main后才新runtime；transport/BodyStore/来源准入各自独立，旧段落只保留历史时点。
 
 V9 candidate：[IPCR-008](changes/IPCR-008-source05-layered-transport-source-budget.md)对齐已发布Architecture V12 / ACR011。新registry source/host budget、纯固定network、独立ResponseValidator/AcceptedResponse及GET/POST共享退避分任务test-first；旧Wave8永久STOP，不导入旧实现。fresh治理review→publication/main后才实施；targeted/native/security→fresh独立code review→fresh COMPLETE backend→普通integration后才transport ADMITTED。BodyStore独立NOT_ADMITTED，SOURCE05十业务项/017及SOURCE02→014→016前置不变，无scheduler/cleanup启动。
@@ -65,6 +67,7 @@ Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱�
 - 普通implementation WU不得改五份产品冻结文件、产品manifest、24份架构V2冻结正文或架构manifest；冻结记录里的旧阶段文字按历史保留，新权限来自当前用户指令。
 - 产品业务规则变化STOP并独立Baseline Change Request；架构变化STOP并独立Architecture Change Request/review，不能夹在实现提交中。
 - SYS-001..SYS-009、OPS-007、OPS-DEPLOY-001是全局约束，所有WU均受约束；mapping中的primary/supporting表示落实与验证责任，不豁免其他WU。
+- V11新增SYS-011的exact-scope权限/历史规则同样约束所有WU；OPS-008/009/010、EQ-010、OPS-DEPLOY-002按各自适用scope执行。79需求映射的新40项primary/supporting责任已逐项进入WORK_UNITS反向字段；旧WU集成不自动闭合新增要求，后续相关变更/supporting与最终RC仍须验证。
 - 禁交易/自动调仓、金融账户登录/API/凭证、账户文件导入、主动通知、完整交易流水、XIRR和组合精确年化；账户事实必须用户人工确认。
 - 所有投资目标/容忍/freshness/再平衡/goal参数可配置且版本化；冻结参考值仅可修改seed，缺必要容忍或假设不能补造业务默认。
 - 风险聚合按可靠RED→适用关键未知NOT_EVALUATED→YELLOW→GREEN；Data Status、Goal Path及INFO独立；null不能转0。

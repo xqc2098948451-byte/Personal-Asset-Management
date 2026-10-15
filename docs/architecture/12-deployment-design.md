@@ -110,3 +110,14 @@ Requirement IDs: UI-007、OPS-001、OPS-007、HIST-003、HIST-004、OPS-DEPLOY-0
 Win/local与future Linux共享policy/schema和GC保护语义，路径/权限/磁盘测量按平台验证。未配置或冲突不删保护数据，System Health记录maintenance warning；retention schedule依附单scheduler，无新守护依赖或部署权限。backup/restore携带policy/pins/lifecycle，代码发布和日志轮转不能替代retention删除边界。
 
 SQLite row delete释放可重用页，不保证文件立即缩小。可选VACUUM/物理压缩独立于每轮GC，只有明确健康/磁盘阈值、可恢复backup与integrity前置条件、维护窗口/写入协调、足够临时磁盘和失败回退时才可执行；不改DELETE journal/WAL/DB线，不自动执行压缩或migration。见 [DB-05](03-database-design.md#db-05)、[ACR-09](changes/ACR-001-market-data-rolling-retention.md#acr-09-sqlite迁移备份与回退)。本轮仅文档，无维护命令、配置文件或service实现。
+
+<a id="deploy-07"></a>
+## DEPLOY-07 Machine Maintenance Architecture部署前硬门槛
+
+Requirement ID: OPS-DEPLOY-002。Machine artifacts为[人读版](MACHINE-MAINTENANCE-ARCHITECTURE.md)与[机器版](MACHINE-MAINTENANCE-ARCHITECTURE.yaml)。本轮允许将未完成runtime/主机拓扑明确记PLANNED/TBD，不因此宣称部署readiness。
+
+在任何server deployment之前，必须针对最终integrated main重新生成/核对地图：exact main、runtime component trees/相关版本、代码路径与publicinterfaces、source-adapter registry/current admission、scheduler/job/config/safety ceilings、DB/immutable/mutable/raw/evidence/retention/backup、reverse proxy/frontend/backend/worker/DB/persistentpaths/logs/health拓扑。当前图与目标main有差异时，必须确定差异是否影响地图；任何material差异或未完成关键拓扑/安全项均拒绝通过，不能以旧freeze/未来期望路径代替当前代码。
+
+核对记录绑定exact integrated main与reviewed artifact blob。仅后续metadata-only publication/其纯合并导致commit SHA变化且不改变runtime、拓扑、配置、map正文时，可用明确ancestor/tree/blob等价seal补足最终main绑定，不能自引用未来SHA、不能把runtime差异当metadata差异。fresh独立architecture/security/maintainability review零实质→FROZEN/PUBLISHED及真实核对证据，是WU044中部署前必要条件。WU040维护生成/拓扑核对材料，WU041确定性检查，WU044执行前再次验其final-main有效性；不新增循环DAG边。
+
+此条件是既有Gate1→9之外的附加维护门槛，不更名/合并/代替任一Gate。Gate8仅用户真实验收；Gate9仍须独立明确具体release/host/entry/cost/scope的server部署授权。当前Release/Deployment NOT_PASSED、Gate8/9UNCLAIMED、serverNOT_AUTHORIZED，未创建ops/server或任何服务。

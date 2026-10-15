@@ -111,3 +111,16 @@ Requirement IDs: SYS-003、SYS-004、SYS-008、SYS-010、UI-007、OPS-001、OPS-
 retention service 属于 Public Data/Jobs 的后台维护边界，由单 scheduler 调用，是滚动公开数据唯一 GC 入口；无普通 API/UI/collector 删除能力，不增加产品导航/通知。计算/快照发布登记 current inputs 与 required-history，backup 登记一致性 lease，来源验证和 durable 原件依赖登记 pins；GC 完整解析并在短事务重查，未知保护不删。
 
 历史 payload/manifest 保持自足、原策略/算法/日期/source/hash 绑定，账户/策略/审计/历史不在市场 GC 范围。cleanup 失败是 System Health 的维护/存储问题，不直接成为投资风险或改写 Data Status。精确合同见 [ACR-001](changes/ACR-001-market-data-rolling-retention.md)，本图和边界描述冻结架构，无 service/job 实现。
+
+<a id="as-07"></a>
+## AS-07 当前用途、可维护边界与项目权限
+
+Requirement IDs: SYS-011、OPS-008、OPS-009、OPS-010、EQ-010、OPS-DEPLOY-002。
+
+当前V1只要求在当前已知条件下满足有界用途，不要求承诺来源永久可用。外部来源进入Source Adapter，经transport/access、schema/content validation、normalization、staged candidate、atomic versioned snapshot publication后才供业务服务使用。Strategy/Risk/Rebalance/holdings消费规范化领域模型，不直接依赖EID/ChinaBond URL、selector、页面或源JSON字段。统一合同见[MD-09](05-market-data-architecture.md#md-09)；这是依赖边界，不要求本轮增加实现或重复现有模型。
+
+正常运行由配置化scheduler/job自动刷新，manual/operator工具仅维护/测试可选；人工账户确认仍由用户完成。cadence、来源freshness和StrategyVersion是三类不同概念，调运维频率不改战略意图或历史报告。
+
+项目权限以[PROJECT_GOVERNANCE](../PROJECT_GOVERNANCE.md)三分类及exact-scope规则为准；当前明确用户授权可启动受保护项目规则的变更流程，不覆盖历史事实、平台/安全/法律、review/testing或Gate8/9。机器维护架构是版本化维护地图，不能自行创造产品需求或授予实现/部署权限。
+
+部署前必须落实[DEPLOY-07](12-deployment-design.md#deploy-07)，不能以本轮机器图冻结替代未来最终代码/主机核对。
