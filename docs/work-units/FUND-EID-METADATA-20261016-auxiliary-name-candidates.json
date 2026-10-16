@@ -1,0 +1,1009 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+  "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+  "rule_regex": "标普\\s*500|S\\s*(?:&|＆|and)\\s*P\\s*500|NASDAQ\\s*[- ]?100|纳斯达克\\s*100|纳指\\s*100",
+  "rule_role": "AUXILIARY_RECALL_ONLY_NOT_TARGET_COMPLETENESS",
+  "rows": [
+    {
+      "fundCode": "000834",
+      "in_fixed_universe": true,
+      "fundIds": [
+        2358
+      ],
+      "report_ids": [
+        23581580
+      ],
+      "matching_short_names": [
+        "大成纳斯达克100ETF联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "007721",
+      "in_fixed_universe": true,
+      "fundIds": [
+        6653
+      ],
+      "report_ids": [
+        23597530
+      ],
+      "matching_short_names": [
+        "天弘标普500发起（QDII-FOF）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "015299",
+      "in_fixed_universe": true,
+      "fundIds": [
+        11107
+      ],
+      "report_ids": [
+        23598769
+      ],
+      "matching_short_names": [
+        "华夏纳斯达克100ETF发起式联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "016055",
+      "in_fixed_universe": true,
+      "fundIds": [
+        11466
+      ],
+      "report_ids": [
+        23597668
+      ],
+      "matching_short_names": [
+        "博时纳斯达克100ETF发起式联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "016452",
+      "in_fixed_universe": true,
+      "fundIds": [
+        11976
+      ],
+      "report_ids": [
+        23603702
+      ],
+      "matching_short_names": [
+        "南方纳斯达克100指数发起（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "016532",
+      "in_fixed_universe": true,
+      "fundIds": [
+        11689
+      ],
+      "report_ids": [
+        23621481
+      ],
+      "matching_short_names": [
+        "嘉实纳斯达克100ETF发起联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "017028",
+      "in_fixed_universe": true,
+      "fundIds": [
+        11945
+      ],
+      "report_ids": [
+        23580810
+      ],
+      "matching_short_names": [
+        "国泰标普500ETF发起联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "017641",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12471
+      ],
+      "report_ids": [
+        23604707
+      ],
+      "matching_short_names": [
+        "摩根标普500指数发起式(QDII)"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "018043",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12482
+      ],
+      "report_ids": [
+        23597564
+      ],
+      "matching_short_names": [
+        "天弘纳斯达克100指数发起（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "018064",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12615
+      ],
+      "report_ids": [
+        23598560
+      ],
+      "matching_short_names": [
+        "华夏标普500ETF发起式联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "018966",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12909
+      ],
+      "report_ids": [
+        23599386
+      ],
+      "matching_short_names": [
+        "汇添富纳斯达克100ETF发起式联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "019172",
+      "in_fixed_universe": true,
+      "fundIds": [
+        13017
+      ],
+      "report_ids": [
+        23604732
+      ],
+      "matching_short_names": [
+        "摩根纳斯达克100指数(QDII)"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "019441",
+      "in_fixed_universe": true,
+      "fundIds": [
+        13137
+      ],
+      "report_ids": [
+        23601652
+      ],
+      "matching_short_names": [
+        "万家纳斯达克100指数发起式（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "019524",
+      "in_fixed_universe": true,
+      "fundIds": [
+        13177
+      ],
+      "report_ids": [
+        23606005
+      ],
+      "matching_short_names": [
+        "华泰柏瑞纳斯达克100ETF发起式联接（QDII）A/C"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "019547",
+      "in_fixed_universe": true,
+      "fundIds": [
+        13181
+      ],
+      "report_ids": [
+        23606548
+      ],
+      "matching_short_names": [
+        "招商纳斯达克100ETF发起式联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "019736",
+      "in_fixed_universe": true,
+      "fundIds": [
+        13697
+      ],
+      "report_ids": [
+        23582670
+      ],
+      "matching_short_names": [
+        "宝盈纳斯达克100指数发起（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "040046",
+      "in_fixed_universe": true,
+      "fundIds": [
+        3456
+      ],
+      "report_ids": [
+        23601372
+      ],
+      "matching_short_names": [
+        "华安纳斯达克100ETF联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "050025",
+      "in_fixed_universe": true,
+      "fundIds": [
+        3201
+      ],
+      "report_ids": [
+        23598064
+      ],
+      "matching_short_names": [
+        "博时标普500ETF联接"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "096001",
+      "in_fixed_universe": true,
+      "fundIds": [
+        3067
+      ],
+      "report_ids": [
+        23581583
+      ],
+      "matching_short_names": [
+        "大成标普500等权重指数QDII"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159501",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12724
+      ],
+      "report_ids": [
+        23621650
+      ],
+      "matching_short_names": [
+        "嘉实纳斯达克100ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159513",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12819
+      ],
+      "report_ids": [
+        23581562
+      ],
+      "matching_short_names": [
+        "大成纳斯达克100ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159612",
+      "in_fixed_universe": true,
+      "fundIds": [
+        11143
+      ],
+      "report_ids": [
+        23580807
+      ],
+      "matching_short_names": [
+        "国泰标普500ETF"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159632",
+      "in_fixed_universe": true,
+      "fundIds": [
+        11314
+      ],
+      "report_ids": [
+        23601664
+      ],
+      "matching_short_names": [
+        "华安纳斯达克100ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159655",
+      "in_fixed_universe": true,
+      "fundIds": [
+        11707
+      ],
+      "report_ids": [
+        23598590
+      ],
+      "matching_short_names": [
+        "华夏标普500ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159659",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12301
+      ],
+      "report_ids": [
+        23606479
+      ],
+      "matching_short_names": [
+        "招商纳斯达克100ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159660",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12265
+      ],
+      "report_ids": [
+        23599503
+      ],
+      "matching_short_names": [
+        "汇添富纳斯达克100ETF"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159696",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12782
+      ],
+      "report_ids": [
+        23604239
+      ],
+      "matching_short_names": [
+        "易方达纳斯达克100ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "159941",
+      "in_fixed_universe": true,
+      "fundIds": [
+        4057
+      ],
+      "report_ids": [
+        23581519
+      ],
+      "matching_short_names": [
+        "广发纳指100ETF"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "160213",
+      "in_fixed_universe": true,
+      "fundIds": [
+        2932
+      ],
+      "report_ids": [
+        23580847
+      ],
+      "matching_short_names": [
+        "国泰纳斯达克100指数(QDII)"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "161125",
+      "in_fixed_universe": true,
+      "fundIds": [
+        1093
+      ],
+      "report_ids": [
+        23604238
+      ],
+      "matching_short_names": [
+        "易方达标普500指数(QDII-LOF)"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "161130",
+      "in_fixed_universe": true,
+      "fundIds": [
+        1827
+      ],
+      "report_ids": [
+        23604225
+      ],
+      "matching_short_names": [
+        "易方达纳斯达克100ETF联接（QDII-LOF）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "270042",
+      "in_fixed_universe": true,
+      "fundIds": [
+        2051
+      ],
+      "report_ids": [
+        23581527
+      ],
+      "matching_short_names": [
+        "广发纳指100ETF联接（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "513100",
+      "in_fixed_universe": true,
+      "fundIds": [
+        3388
+      ],
+      "report_ids": [
+        23580876
+      ],
+      "matching_short_names": [
+        "国泰纳斯达克100（QDII-ETF）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "513110",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12336
+      ],
+      "report_ids": [
+        23605705
+      ],
+      "matching_short_names": [
+        "华泰柏瑞纳斯达克100ETF(QDII)"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "513300",
+      "in_fixed_universe": true,
+      "fundIds": [
+        8246
+      ],
+      "report_ids": [
+        23598329
+      ],
+      "matching_short_names": [
+        "华夏纳斯达克100ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "513390",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12569
+      ],
+      "report_ids": [
+        23597315
+      ],
+      "matching_short_names": [
+        "博时纳斯达克100ETF"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "513500",
+      "in_fixed_universe": true,
+      "fundIds": [
+        3534
+      ],
+      "report_ids": [
+        23598053
+      ],
+      "matching_short_names": [
+        "博时标普500ETF"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "513650",
+      "in_fixed_universe": true,
+      "fundIds": [
+        12261
+      ],
+      "report_ids": [
+        23604050
+      ],
+      "matching_short_names": [
+        "南方标普500ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "513870",
+      "in_fixed_universe": true,
+      "fundIds": [
+        13167
+      ],
+      "report_ids": [
+        23597061
+      ],
+      "matching_short_names": [
+        "富国纳斯达克100ETF（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    },
+    {
+      "fundCode": "539001",
+      "in_fixed_universe": true,
+      "fundIds": [
+        2987
+      ],
+      "report_ids": [
+        23580603
+      ],
+      "matching_short_names": [
+        "建信纳斯达克100指数（QDII）"
+      ],
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "classification": "CANDIDATE_ONLY_NOT_LEGAL_TARGET",
+      "cutoff_applicability": "NOT_PROVEN_BY_METADATA"
+    }
+  ],
+  "known39_controls": [
+    {
+      "code": "000834",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23581580
+      ]
+    },
+    {
+      "code": "007721",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23597530
+      ]
+    },
+    {
+      "code": "015299",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23598769
+      ]
+    },
+    {
+      "code": "016055",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23597668
+      ]
+    },
+    {
+      "code": "016452",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23603702
+      ]
+    },
+    {
+      "code": "016532",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23621481
+      ]
+    },
+    {
+      "code": "017028",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23580810
+      ]
+    },
+    {
+      "code": "017641",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23604707
+      ]
+    },
+    {
+      "code": "018043",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23597564
+      ]
+    },
+    {
+      "code": "018064",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23598560
+      ]
+    },
+    {
+      "code": "018966",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23599386
+      ]
+    },
+    {
+      "code": "019172",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23604732
+      ]
+    },
+    {
+      "code": "019441",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23601652
+      ]
+    },
+    {
+      "code": "019524",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23606005
+      ]
+    },
+    {
+      "code": "019547",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23606548
+      ]
+    },
+    {
+      "code": "019736",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23582670
+      ]
+    },
+    {
+      "code": "040046",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23601372
+      ]
+    },
+    {
+      "code": "050025",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23598064
+      ]
+    },
+    {
+      "code": "159501",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23621650
+      ]
+    },
+    {
+      "code": "159513",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23581562
+      ]
+    },
+    {
+      "code": "159612",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23580807
+      ]
+    },
+    {
+      "code": "159632",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23601664
+      ]
+    },
+    {
+      "code": "159655",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23598590
+      ]
+    },
+    {
+      "code": "159659",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23606479
+      ]
+    },
+    {
+      "code": "159660",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23599503
+      ]
+    },
+    {
+      "code": "159696",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23604239
+      ]
+    },
+    {
+      "code": "159941",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23581519
+      ]
+    },
+    {
+      "code": "160213",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23580847
+      ]
+    },
+    {
+      "code": "161125",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23604238
+      ]
+    },
+    {
+      "code": "161130",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23604225
+      ]
+    },
+    {
+      "code": "270042",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23581527
+      ]
+    },
+    {
+      "code": "513100",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23580876
+      ]
+    },
+    {
+      "code": "513110",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23605705
+      ]
+    },
+    {
+      "code": "513300",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23598329
+      ]
+    },
+    {
+      "code": "513390",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23597315
+      ]
+    },
+    {
+      "code": "513500",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23598053
+      ]
+    },
+    {
+      "code": "513650",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23604050
+      ]
+    },
+    {
+      "code": "513870",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23597061
+      ]
+    },
+    {
+      "code": "539001",
+      "catalog_present": true,
+      "keyword_recalled": true,
+      "recall_mechanism": "AUXILIARY_CURRENT_CATALOG_SHORT_NAME_KEYWORD",
+      "catalog_report_ids": [
+        23580603
+      ]
+    }
+  ],
+  "input_bindings": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-normalized-metadata.csv",
+      "sha256": "82b1505f4f0acfa5e436096bb4df7d8cadcc0bc7f6b67941bc74b5b9305c6bd8",
+      "bytes": 6809221
+    }
+  ]
+}
