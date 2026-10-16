@@ -1,0 +1,93 @@
+{
+  "schema_version": "FUND_CANDIDATE264_BOUNDED_REASSESSMENT_V1",
+  "fixed_cutoff": "2026-06-30",
+  "selected264_complete_own_body_review": true,
+  "selected264_complete_fund_universe": false,
+  "outside264_terminal_exclusions": 0,
+  "summary": {
+    "selected_candidates": 264,
+    "reviewed_own_originals": 264,
+    "new_non_target_proven": 114,
+    "selected_remaining_possible_target_unknown": 150,
+    "new_SP500_NDX_targets": 0,
+    "prior_target_lower_bound": 39,
+    "prior_legal_class_corpus": 84,
+    "new_legal_class_corpus_total": 198,
+    "prior_non_target": 45,
+    "non_target_total": 159,
+    "fixed_primary_code_universe": 14170,
+    "prior_remaining_possible_target_unknown": 14086,
+    "remaining_possible_target_unknown": 13972,
+    "complete_target_count": "UNKNOWN",
+    "new_legal_QDII_positive_codes": 204,
+    "prior_legal_QDII_positive_codes": 59,
+    "legal_QDII_positive_exact_union": 263,
+    "complete_legal_QDII_membership": "NOT_CLOSED",
+    "outside264_terminal_exclusions": 0,
+    "support_only_codes": [
+      "520620"
+    ],
+    "new_current_status_observations": 0,
+    "prior_strong_own_legal_QDII_positive_codes": 58,
+    "new_strong_own_legal_QDII_positive_codes": 204,
+    "strong_own_legal_QDII_positive_exact_union": 262,
+    "inherited_non_strongown_basis_not_upgraded": [
+      "018336"
+    ]
+  },
+  "accepted_research_target_etf_relations_in_new_case_ledger": 30,
+  "target_etf_name_alias_pending": [
+    "014424→513060"
+  ],
+  "recursive_foreign_target_pending": {
+    "015310": "513130",
+    "020515": "513730",
+    "020712": "513880"
+  },
+  "foreign_wrapper_pending": [
+    "513000",
+    "513130",
+    "513520",
+    "513730",
+    "513800",
+    "513880",
+    "520580",
+    "520830",
+    "520870"
+  ],
+  "strategy_only_conservative_unknown": [
+    "160140"
+  ],
+  "yearless_effective_date_unknown": [],
+  "full_lifetime_history_complete": false,
+  "original_report_selected_events_not_full_history": true,
+  "full_required_otc_count": "UNKNOWN",
+  "full_current_refresh_not_started": true,
+  "body_budget": {
+    "actual": 540,
+    "metadata_separate": 16,
+    "threshold_before_exceeding": 2000,
+    "additional_body_authorized_after_threshold": false,
+    "default_new_body_queue": 0
+  },
+  "next_bounded_paths": [
+    {
+      "scope": "Resolve12 direct/recursive foreign-wrapper cases",
+      "need": "Original own legal identity and primary tracking facts of the actually designated foreign ETF, exact legal name/ticker as disclosed; first reuse common counterparts, no guessed ticker or holding-based relation. Current source definitions remain incomplete for some9 wrappers.",
+      "planning_only_not_executed": true
+    },
+    {
+      "scope": "National target-set closure outside subset",
+      "need": "Official code-level filled index/ETF relationship input with cutoff/history coverage, or complete legalQDII code membership/history map. Current EID labels369, accepted positive union263 and aggregate342 do not establish completeness.",
+      "planning_only_not_executed": true
+    }
+  ],
+  "whole_catalog_scenario": "Prior13743×2=27486 was a conditional then-unreviewed-catalog scenario, preserved historical only. After264 acquisitions it is not a current request estimate or irreducible lower bound. Recompute from raw IDs and unresolved legal obligations before any broad expansion.",
+  "new_runtime_admission": false,
+  "017071_material_effective_year_resolved": "Actual notice1514150 P1/P2/P4/P10 proves2026-07-27, old/new comparator pair. ActiveUNKNOWN, full lifetime history still not complete.",
+  "completed_stage2_path": {
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\stage2-verification.json",
+    "sha256": "a631fdf334785d79bf167b46d65389a9f6c043adc2c42562ff0089a2343040a7",
+    "bytes": 2603
+  }
+}
