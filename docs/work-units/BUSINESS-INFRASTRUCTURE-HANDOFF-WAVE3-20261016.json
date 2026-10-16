@@ -1,0 +1,376 @@
+{
+  "kind": "BUSINESS_WAVE3_HANDOFF_DOCS_ONLY",
+  "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+  "author_bindings": {
+    "fund": {
+      "work": "68c95cceb3e8561112c1310d0686436508b4b3bf",
+      "path": "docs/work-units/FUND-EID-WAVE3-20261016.json",
+      "git_blob": "d77274efc6314c4974d841c93b0c2125064b5b33",
+      "hash_domain": "Exact immutable Git blob; local checkout EOL hashes are separate domains."
+    },
+    "bond": {
+      "work": "b0ab2ae2d8c5dfac2fe514cae2537dabc726e98c",
+      "path": "docs/work-units/BOND-STATIC-WAVE3-20261016.json",
+      "git_blob": "88c9e54c52052f31b5c8a6504f063ed43746e7b2",
+      "hash_domain": "Exact immutable Git blob; local checkout EOL hashes are separate domains."
+    }
+  },
+  "business_gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "BOND_BUSINESS": "PARTIAL",
+    "SEMANTICS_READY": "NO",
+    "IMPLEMENTABLE_SOURCE_PATH": "NO",
+    "INFRASTRUCTURE_PHASE": "NOT_READY"
+  },
+  "fund": {
+    "contract_ready": false,
+    "source_roles": "EID-first within actual legal-disclosure capability; manager exception/fallback, frozen own-direct/current source requirements retained.",
+    "counts": {
+      "fixed_primary_codes": 14170,
+      "code_driven_eid_identity_resolved": 81,
+      "identity_unresolved": 14089,
+      "cutoff_target_sensitive_corpus_covered": 74,
+      "new_rendered_labelled_field_controls_covered": 39,
+      "remaining_possible_target_unknown": 14096,
+      "coverage_status_partition": {
+        "IDENTITY_UNRESOLVED": 14056,
+        "NO_TARGET_SENSITIVE_DOCUMENT_COVERAGE": 40,
+        "RELATION_PROVEN_TARGET": 39,
+        "RELATION_PROVEN_NON_TARGET": 35
+      },
+      "original_strata": {
+        "UNREVIEWED_RELATION_NO_MATCH_IN_CAPTURED_CURRENT_NAME_QUERIES": 11188,
+        "UNREVIEWED_RELATION_CURRENT_NAME_OBSERVED": 2908,
+        "LEGAL_TARGET_RELATION_REVIEWED": 74
+      },
+      "known39_code_method_recall": 39,
+      "known39_fresh_network_controls": 38,
+      "known39_inherited_code_control": 1,
+      "known39_identity_document_recall": 39,
+      "known39_structured_relation_without_named_text_fallback": 38,
+      "known39_strict_legal_fullname_fallback": 1,
+      "known13_structured_etf_code_edges": 12,
+      "known35_inherited_negative_preserved": 35,
+      "known35_fresh_code_method_network_tests": 0,
+      "known_sp500_lower_bound": 10,
+      "known_nasdaq100_lower_bound": 29,
+      "known_total_lower_bound": 39,
+      "complete_sp500": "UNKNOWN",
+      "complete_nasdaq100": "UNKNOWN",
+      "complete_total_target": "UNKNOWN",
+      "complete_required_otc_share": "UNKNOWN",
+      "known_otc_union": 78,
+      "new_current_checks": 0
+    },
+    "proof": "NOT_COMPLETE; known39 controls alone do not prove complete candidate generation; full identity/legal corpus, history and report-omission classes open.",
+    "coverage_gaps": [
+      {
+        "risk": "A_SHORTNAME_NO_TARGET_TOKEN",
+        "test": "Compare fresh report and fullname controls; fullname independently recalls39/39, but this only tests known controls.",
+        "result": "OPEN_FOR_UNREVIEWED14096; current full name may help, no body search guarantee."
+      },
+      {
+        "risk": "B_LEGAL_NAME_NO_INDEX_NAME",
+        "test": "Audit fullname result fields, current templates, and CSRC2021No2 legal naming/strategy provisions.",
+        "result": "OPEN; no established literal-index-name obligation or body-relation search for all fixed codes."
+      },
+      {
+        "risk": "C_ONLY_TARGET_ETF_RELATION_HAS_INDEX",
+        "test": "Inspect annual/interim target-fund2607/2608 and target-product2616-2619 template fields; preserve13 exact inherited feeder edges.",
+        "result": "OPEN_GLOBALLY; fields are report-local, no public cross-code reverse index discovered in audited contracts."
+      },
+      {
+        "risk": "D_FEEDER_BODY_ONLY_TARGET_ETF_CODE",
+        "test": "017028 identity and159612 ETF resolve to different fundIds; legal edge is independently retained. Audit query/response fields for targetETF code.",
+        "result": "OPEN_GLOBALLY; code-only legal edge cannot be found by fundShortName/fullName target words alone."
+      },
+      {
+        "risk": "E_RENAMED",
+        "test": "Audit UI identity results, dates and disclosure-category metadata for historical identities.",
+        "result": "OPEN; current fullname has no historical-effective alias binding. Legal report dates alone do not supply a complete rename chain."
+      },
+      {
+        "risk": "F_CONVERTED",
+        "test": "Official report filters include conversion/merger categoriesFC050 and other legal documents; query contract still filters identity names.",
+        "result": "OPEN; availability of a document category does not enumerate every fixed code conversion or bind predecessor target relations at cutoff."
+      },
+      {
+        "risk": "G_SHARE_PARENT_DIFFERENT_CODE",
+        "test": "017030 and017028 both map to11945, and returned primary detail is017028; both official HTTP200 pages byte-identical.",
+        "result": "EXACT_SAMPLE_CLOSED_IDENTITY_MAPPING_ONLY; no global parent/share complete-history guarantee. Known78 preserved,11 priorUSD codes not deleted."
+      },
+      {
+        "risk": "H_LISTED_ETF_FEEDER_SEPARATE_PRIMARY",
+        "test": "017028→159612 is inherited legal edge; current two official identityIDs differ. Existing listed513110 is retained solely as targetETF.",
+        "result": "EXACT_PAIR_CORROBORATED_NOT_GLOBAL_REVERSE_RELATION_COVERAGE; no OTC siblings inferred for513110."
+      }
+    ],
+    "source_role_candidate": {
+      "status": "NOT_APPROVED_NOT_APPLIED_FUTURE_NARROW_CANDIDATE_ONLY",
+      "current_rule": "MD05 table row48 and MD09 manager current own-direct/channel role; BCR002 legal-document positive basis retained.",
+      "proposed_rule": "Only after proven exact manager-authored EID disclosure equivalence, prefer EID legal restrictions/current notices; manager fallback for unresolved mainland-individual own-direct applicability and operational current channel facts.",
+      "equivalence_evidence": "NOT_ESTABLISHED; this wave probes cutoff legal reports, not complete current restrictions corpus.",
+      "recommendation": "Do not immediately modify frozen source-role rules; continue legal corpus research under existing authority.",
+      "manager_fallback_remaining": "Own-direct eligibility/current channel operation and any exact notice scope/conflict EID cannot close.",
+      "impact": "Product: BCR002 legal-document positive basis and exact own-direct eligibility unchanged. Architecture: narrow MD05/MD09 source-role wording candidate only if later approved. PlanV12: officialQDII precursor and completeness gates unchanged. WU014: evidence-path acceptance may need explicit alignment/review. No relaxation of identity/class/currency/current checks, no NAV priority or production transport change.",
+      "security": "Public HTTP bytes have no TLS origin authentication; legal evidence/source-use/recurring-use/source admission gates remain independent.",
+      "frozen_modified": false
+    },
+    "qdii_precursor": {
+      "status": "NOT_CLOSED",
+      "frozen_locator": "docs/implementation/WORK_UNITS.md#wu-014",
+      "required": "fixed official snapshot -> official QDII exact intersection -> legal target/ETF/feeder",
+      "minimum_input": "Official code-level legal-QDII classification covering each fixed identity with cutoff applicability; no need for an abstract nationwide QDII count.",
+      "current_name_QDII_query": "Inventory only, no complete legal type membership guarantee; current category samples and retained 11 cross-type legal QDII facts are not a complete precursor.",
+      "protected_boundary_modified": false,
+      "source_role_change_needed_to_research": false,
+      "PLAN_V12_QDII_PRECURSOR_ONLY_BLOCKER": false,
+      "reason": "Global target universe also incomplete; no complete legalQDII membership for fixed14170."
+    },
+    "share_scope": {
+      "status": "PARTIAL_KNOWN_VECTOR_NOT_COMPLETE_MANIFEST",
+      "known_otc_codes": [
+        "000055",
+        "000834",
+        "003718",
+        "003722",
+        "006075",
+        "006479",
+        "006480",
+        "007721",
+        "007722",
+        "008971",
+        "012751",
+        "012752",
+        "012753",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "013425",
+        "013499",
+        "014978",
+        "015299",
+        "015300",
+        "016055",
+        "016056",
+        "016057",
+        "016058",
+        "016452",
+        "016453",
+        "016532",
+        "016533",
+        "016534",
+        "016535",
+        "017028",
+        "017030",
+        "017641",
+        "017642",
+        "017643",
+        "018043",
+        "018044",
+        "018064",
+        "018065",
+        "018066",
+        "018738",
+        "018966",
+        "018967",
+        "018968",
+        "018969",
+        "019172",
+        "019173",
+        "019174",
+        "019175",
+        "019305",
+        "019441",
+        "019442",
+        "019524",
+        "019525",
+        "019547",
+        "019548",
+        "019736",
+        "019737",
+        "021000",
+        "021773",
+        "021778",
+        "021838",
+        "022523",
+        "022525",
+        "022664",
+        "023422",
+        "024237",
+        "040046",
+        "040047",
+        "040048",
+        "050025",
+        "160213",
+        "161125",
+        "161130",
+        "270042",
+        "539001"
+      ],
+      "new_share_vs_prior82_and_missing_vectors": [
+        "017030"
+      ],
+      "prior_legal_codes_not_relisted_in_own_cutoff_report": [
+        "012751",
+        "012753",
+        "013425",
+        "013499",
+        "016056",
+        "016058",
+        "017642",
+        "017643",
+        "018066",
+        "040047",
+        "040048"
+      ],
+      "reason_not_complete": "Global target completeness remains open; reporting tables omit some zero-balance USD share codes already legally proven in retained evidence, so a report table/autocomplete is not a complete legal class-history export. This packet has not re-audited the complete cutoff-effective additions/conversions/currency-form history for those exact prior codes. Existing reviewed legal facts remain preserved; omission is not deletion and no siblings are invented.",
+      "listed_513110": "TARGET_ETF_ONLY_NO_OTC_SIBLINGS",
+      "class_currency_rule": "Use explicit own-share code/class/currency facts. Report accounting currency is never used as share currency. Inherited unresolved US-dollar class/form predicates remain unresolved.",
+      "fresh_share_research": false,
+      "reason": "Global target corpus not complete; inherit full known78 vector without launching indiscriminate share/current work."
+    },
+    "known78_current_ref": "FUND-EID-WAVE3-20261016.json#/known78_current",
+    "bulk": {
+      "status": "BULK_ENUMERATION_REQUIREMENT_STOP_BULK_NOT_EXECUTED",
+      "scope": "fixed14170 to code-bound cutoff legal target-sensitive corpus",
+      "official_purpose": "Read publicly disclosed fund information; no authentication/EKey/submission platform/quote action",
+      "metadata": {
+        "current_xbrl_interim_report_rows": 13999,
+        "observed_page_length": 20,
+        "complete_request_count": 700,
+        "distinct_pages_captured": 2,
+        "remaining_requests": 698,
+        "size100_response_clamped20": true,
+        "current_general_pdf_prior_capture_rows": 14004,
+        "different_catalog_and_capture_time_not_identity_gap": true
+      },
+      "body_requests": {
+        "known_observed_route": "query-returned instanceid ->302 -> separately disclosed HTML URL",
+        "conditional_formula": "If all13999 rows are distinct documents and each uses observed2-hop body path,27998 additional document requests. Distinct document total, direct200 cases, access failures and fallback totals not established.",
+        "distinct_documents_total": "UNKNOWN",
+        "all_fixed_body_history_exemption_fallback_requests": "UNKNOWN",
+        "naive_per_code_identity_validate_requests": 14170,
+        "naive_per_code_work": "NOT_EXECUTED; full listing is preferable to per-code validate"
+      },
+      "minimum_wait_only_at_5_1_seconds": {
+        "700_metadata_requests_seconds": 3564.8999999999996,
+        "698_remaining_metadata_requests_seconds": 3554.7,
+        "conditional27998_body_requests_seconds": 142784.69999999998,
+        "network_response_time_additional": true
+      },
+      "terms": "Actually read statutory no-charge public disclosure access; recurring automated bulk permission/retention scope NOT_ESTABLISHED. EID site legal statement301 path stopped. No new source prohibition found in read material.",
+      "better_official_batch": "No complete identity/relation export found in audited active contracts; page size100 clamped20; homepage cache not complete. Ask official public downloadable code-bound XBRL/relations export or approved bounded pagination plan before bulk.",
+      "research_budget_eid_requests": 120,
+      "end_to_start_seconds": 5.1,
+      "single_process_serial": true,
+      "future_runtime12_per_day_config": "Not applied to this separately authorized bounded research; no runtime configuration changed.",
+      "not_authorized": "No14170 individual requests; no automatic cap expansion; no source/runtime admission."
+    },
+    "NAV_contract": "Exact share/class/currency, positive finite Decimal NAV, nav_date, known published_at, independent fetched_at/provenance/calendar. Do not infer freshness from fetch or advance source data date from old NAV.",
+    "snapshot_contract": "Complete target/share/current validation per fixed scope before complete candidate; failure/partial/conflict retains accepted last-good snapshot and original dates."
+  },
+  "bond": {
+    "contract_ready": false,
+    "SEMANTICS_READY": "NO",
+    "IMPLEMENTABLE_SOURCE_PATH": "NO",
+    "gate": {
+      "SEMANTICS_READY": "NO",
+      "SEMANTICS_READY_test": "All9 required blocker facts/mappings/events must be supported in accepted source scope, not merely modeled or searched.0/9 closed this wave;9 remain.",
+      "IMPLEMENTABLE_SOURCE_PATH": "NO",
+      "IMPLEMENTABLE_SOURCE_PATH_test": "Affected ABC quote-use chain lacks written authorization; no candidate has both explicit project-use permission and complete frozen-required semantics/coverage.",
+      "BOND_BUSINESS": "PARTIAL",
+      "BOND_READY_FOR_INFRASTRUCTURE": false,
+      "INFRASTRUCTURE_PHASE": "NOT_READY_FROM_BOND_PACKAGE",
+      "SOURCE05": "NOT_PASS",
+      "Transport": "NOT_ADMITTED",
+      "BodyStore": "NOT_ADMITTED",
+      "qualified_cycles": 0
+    },
+    "criteria_ref": "BOND-STATIC-WAVE3-20261016.json#/criteria",
+    "terms_state": "APPLICABLE_RESTRICTION_FOUND",
+    "ABC_quote_chain": "WITHHELD",
+    "bank_written_authorization_found": "NO",
+    "alternatives_ref": "BOND-STATIC-WAVE3-20261016-alternative-candidates.json",
+    "alternatives_candidate_only": true,
+    "viable_candidate_now": "NO",
+    "protected_source_change_candidate": "NO_QUALIFYING_SOURCE_IDENTIFIED; PROPOSED_GOVERNANCE_RESEARCH_CANDIDATES_ONLY",
+    "request_intent": {
+      "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+      "method": "POST_NOT_EXECUTED_THIS_WAVE",
+      "fields": {
+        "quotationDate": "explicit valid ASCII YYYY-MM-DD request intent only",
+        "traderCode": "0002",
+        "bondFeature": "",
+        "bondNameAbbr": "",
+        "remTerm": "",
+        "sortInfoForFirstTab": "",
+        "sortInfoForSecondTab": ""
+      }
+    },
+    "structure": "S05-REAL-OBSERVED-STRICT-v1 ADMITTED_EXACT_V1_STRUCTURE_ONLY; all55 exact keys/types/null/security limits unchanged. No transport/storage/business admission or new raw variants.",
+    "data_model": "Keep requested_date, row_business_date, publication_time, publication_timezone and fetched_at independent; explicit NOT_ESTABLISHED/TIME_ONLY_UNZONED with reasons. Side/quote/freshness enum existence is not raw mapping. Empty envelope does not synthesize per-bond zero/no-quote.",
+    "privacy": "issuerAcct excluded from normalized identity/join/calculation/display/provenance. No private quote raw read/replay or new retention this wave.",
+    "observation_limit": "OBSERVATION_REQUIRED is not a promise that finite samples prove universal date/error behavior. Independent source event/date/zone evidence required; otherwise INCONCLUSIVE, never extra polling or source PASS.",
+    "domain_observation_delta_ref": "BOND-STATIC-WAVE3-20261016-domain-observation-delta.json",
+    "executed_this_wave": 0,
+    "qualified_cycles": 0
+  },
+  "common": {
+    "transport_success": "Admitted bounded request/response completion only, not domain or SOURCE or snapshot success.",
+    "source_validation_success": "Source-specific schema/privacy/identity/date/unit/currency/domain validation produces staged candidate, not published current pointer.",
+    "snapshot_success": "Complete validated immutable version/current pointer atomically publish with provenance/source dates and applicable job ownership/fence. Only full prescribed chain advances source semantic success; actual source date alone advances data-date.",
+    "failure": "Keep last-good snapshot and original dates; preserve typed stale/unavailable/partial/missing/conflict/not-evaluated states; missing is not zero; append revisions, do not rewrite history.",
+    "refresh_inherited": {
+      "authority": "ArchitectureV15/ACR014 and PlanV12/IPCR011, unchanged",
+      "instances": [
+        "fund_refresh",
+        "bond_refresh"
+      ],
+      "separate": [
+        "configuration",
+        "state",
+        "budget",
+        "Retry-After",
+        "metrics"
+      ],
+      "equal_initial": {
+        "timezone": "Asia/Shanghai",
+        "window_inclusive": [
+          "08:00:00",
+          "19:00:00"
+        ],
+        "minimum_interval_seconds": 3600,
+        "max_one_per_local_date_hour": true,
+        "max_per_day": 12,
+        "enabled": false
+      },
+      "request_unit": "Every actual underlying request including pagination consumes opportunity; stricter host/source backoff retained; cadence is not freshness TTL or strategy."
+    }
+  },
+  "system": {
+    "SOURCE-02": "NOT_PASS",
+    "SOURCE-05": "NOT_PASS",
+    "Transport": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED",
+    "WU-014": "NOT_IMPLEMENTED",
+    "WU-016": "NOT_IMPLEMENTED",
+    "WU-017": "NOT_IMPLEMENTED",
+    "WU-020": "NOT_IMPLEMENTED / NOT_ELIGIBLE",
+    "Scheduler": "DISABLED",
+    "Cleanup": "DISABLED",
+    "Figma": "PENDING",
+    "WU031..038": "HOLD",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "Server authorization": "NOT_AUTHORIZED"
+  },
+  "implementation_authorized": false,
+  "new_transport_runtime_or_design_root": false,
+  "frozen_source_roles_modified": false,
+  "review": "PENDING_FRESH_INDEPENDENT_EXACT_WORK_REVIEW",
+  "STOP": true
+}

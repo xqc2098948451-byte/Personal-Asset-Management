@@ -1,0 +1,36 @@
+{
+  "status": "BULK_ENUMERATION_REQUIREMENT_STOP_BULK_NOT_EXECUTED",
+  "scope": "fixed14170 to code-bound cutoff legal target-sensitive corpus",
+  "official_purpose": "Read publicly disclosed fund information; no authentication/EKey/submission platform/quote action",
+  "metadata": {
+    "current_xbrl_interim_report_rows": 13999,
+    "observed_page_length": 20,
+    "complete_request_count": 700,
+    "distinct_pages_captured": 2,
+    "remaining_requests": 698,
+    "size100_response_clamped20": true,
+    "current_general_pdf_prior_capture_rows": 14004,
+    "different_catalog_and_capture_time_not_identity_gap": true
+  },
+  "body_requests": {
+    "known_observed_route": "query-returned instanceid ->302 -> separately disclosed HTML URL",
+    "conditional_formula": "If all13999 rows are distinct documents and each uses observed2-hop body path,27998 additional document requests. Distinct document total, direct200 cases, access failures and fallback totals not established.",
+    "distinct_documents_total": "UNKNOWN",
+    "all_fixed_body_history_exemption_fallback_requests": "UNKNOWN",
+    "naive_per_code_identity_validate_requests": 14170,
+    "naive_per_code_work": "NOT_EXECUTED; full listing is preferable to per-code validate"
+  },
+  "minimum_wait_only_at_5_1_seconds": {
+    "700_metadata_requests_seconds": 3564.8999999999996,
+    "698_remaining_metadata_requests_seconds": 3554.7,
+    "conditional27998_body_requests_seconds": 142784.69999999998,
+    "network_response_time_additional": true
+  },
+  "terms": "Actually read statutory no-charge public disclosure access; recurring automated bulk permission/retention scope NOT_ESTABLISHED. EID site legal statement301 path stopped. No new source prohibition found in read material.",
+  "better_official_batch": "No complete identity/relation export found in audited active contracts; page size100 clamped20; homepage cache not complete. Ask official public downloadable code-bound XBRL/relations export or approved bounded pagination plan before bulk.",
+  "research_budget_eid_requests": 120,
+  "end_to_start_seconds": 5.1,
+  "single_process_serial": true,
+  "future_runtime12_per_day_config": "Not applied to this separately authorized bounded research; no runtime configuration changed.",
+  "not_authorized": "No14170 individual requests; no automatic cap expansion; no source/runtime admission."
+}
