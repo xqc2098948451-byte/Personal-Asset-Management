@@ -76,11 +76,15 @@ def name_analysis(name):
     scope=n[index_start.start():] if index_start else n
     foreign=bool(re.search(FOREIGN_PATTERN,scope))
     definite_foreign=bool(re.search(r"港股|港通|香港|恒生|沪港深|沪深港|海外|境外|全球|美国|中美|中韩|中日|亚太|日经|TOPIX|DAX|CAC|NASDAQ|纳斯达克|沙特|巴西",scope))
-    mixed=bool(re.search(r"A股上限|A.?SHARES.?CAPPED|沪港深|沪深港|中韩|中美|全球",scope))
+    mixed=bool(re.search(r"A股上限|A.?SHARES.?CAPPED|A[-/+]?H|沪港深|沪深港|中韩|中美|全球",scope))
     # The concrete China A-share index remains mainland even with a foreign provider.
     specific_a_share=bool(re.search(r"(?:标普|S&P)中国A股(?:红利100|大盘红利低波50|红利机会)(?:指数|ETF|交易型)",n))
     foreign=foreign and not specific_a_share
-    active=bool(re.search(r"混合|灵活配置|精选股票|量化股票|主动",n)) and not re.search(r"ETF|指数|增强|交易型",n)
+    active=bool(re.search(r"混合|灵活配置|精选股票|优选股票|量化股票|主动",n)) and not re.search(r"ETF|指数|增强|交易型",n)
+    # A distinct concrete cutoff identity must not be erased because its short
+    # name is outside the positive mainland dictionary. These mentions only veto;
+    # they never supply hard-exclusion evidence or assume two indices equivalent.
+    unresolved_identities={"UNRESOLVED_INDEX_NAME:"+m.group() for m in re.finditer(r"深创(?:100|龙头)",n)} if re.search(FRAME_PATTERN,n) else set()
     commodity_token=None
     if not re.search(INDUSTRY_PATTERN,n):
         for pattern,reason in ((r"(?:饲料)?豆粕期货|白银期货|(?:铜|有色金属|工业金属|农产品|天然气)期货|商品期货","OFFICIAL_NAME_EXPLICIT_COMMODITY_FUTURES"),
@@ -121,7 +125,8 @@ def name_analysis(name):
     elif active:structure="ACTIVE"
     else:structure="UNSPECIFIED"
     return {"hits":hits,"target":target,"foreign":foreign or mixed,"foreign_definite":definite_foreign or mixed,"active":active,"structure":structure,
-            "theme":bool(re.search(r"黄金|能源|石油|资源|煤炭|有色|金属|商品|贵金属",n)),"normalized":n}
+            "theme":bool(re.search(r"黄金|能源|石油|资源|煤炭|有色|金属|商品|贵金属",n)),"normalized":n,
+            "unresolved_concrete_identities":unresolved_identities}
 
 
 def validate_reference(code,name,reference,source_bindings):
@@ -253,6 +258,8 @@ def classify(code,observations,structured):
     # Concrete incompatible index identities are a material conflict. A name lacking a
     # concrete identity does not assert a different index merely by being abbreviated.
     identities={hit["signature"] for a in unique_analysis.values() for hit in a["hits"]}
+    if name_hits:
+        identities.update(identity for a in unique_analysis.values() for identity in a["unresolved_concrete_identities"])
     if len(identities)>1:
         conflicts.append({"type":"EXPLICIT_INDEX_OR_ASSET_IDENTITY_CHANGED","identities":sorted(identities)})
     structures={a["structure"] for a in unique_analysis.values()}-{"UNSPECIFIED"}
@@ -269,6 +276,12 @@ def classify(code,observations,structured):
         a=name_analysis(s["index_name"])
         if name_hits and a["foreign_definite"] and not protected:
             structured_conflicts.append({"type":"NAMED_PRODUCT_VS_STRUCTURED_FOREIGN_INDEX","field":s})
+        if name_hits and a["hits"] and not protected:
+            named_identities={x["signature"] for x in name_hits}
+            field_identities={x["signature"] for x in a["hits"]}
+            if field_identities-named_identities:
+                structured_conflicts.append({"type":"NAMED_PRODUCT_VS_STRUCTURED_EXPLICIT_IDENTITY",
+                    "named_identities":sorted(named_identities),"structured_identities":sorted(field_identities),"field":s})
         if not s.get("current_only"):
             for hit in a["hits"]:
                 structured_hits.append({**hit,"evidence_level":s["evidence_level"],"structured":s,
@@ -287,12 +300,13 @@ def classify(code,observations,structured):
     if not categories:
         if structured_conflicts:reasons=["STRUCTURED_FIELD_CONFLICT"]
         elif conflicts:
-            has_cutoff_assertion=any(o["priority"]<=1 and (a["hits"] or a["active"]) for o,a in analysis)
+            has_cutoff_assertion=any(o["priority"]<=1 and (a["hits"] or a["active"] or a["unresolved_concrete_identities"]) for o,a in analysis)
             reasons=["CUTOFF_CONFLICT" if has_cutoff_assertion else "OFFICIAL_NAME_CONFLICT"]
         elif protected:reasons=["TARGET_PROTECTED"]
         elif any(a["foreign"] and re.search(FRAME_PATTERN,a["normalized"]) for a in unique_analysis.values()) or any(name_analysis(s.get("index_name",""))["foreign"] for s in structured.get(code,[])):
             reasons=["OTHER_INDEX_DEFERRED_TO_WAVE3"]
         elif any(a["theme"] for a in unique_analysis.values()):reasons=["NAME_THEME_ONLY"]
+        elif any(a["active"] for a in unique_analysis.values()):reasons=["ACTIVE_FUND_DEFERRED"]
         elif any(re.search(r"国证|中证|上证|深证|科创|创业板|北证|A股",a["normalized"]) for a in unique_analysis.values()):reasons=["INDEX_NAME_NOT_SPECIFIC_ENOUGH"]
         elif any(s.get("label")=="业绩比较基准" for s in structured.get(code,[])):reasons=["BENCHMARK_ONLY"]
         elif any(re.search(r"ETF|联接|FOF|基金中基金",a["normalized"]) for a in unique_analysis.values()):reasons=["TARGET_ETF_UNRESOLVED"]
@@ -315,6 +329,10 @@ def safeguards():
     assert not name_analysis("某中证沪深港黄金产业股票ETF")["hits"]
     assert not name_analysis("某上证ETF")["hits"]
     assert not name_analysis("某中国A股混合")["hits"]
+    for name in ("华夏中证AH经济蓝筹股票指数","招商中证银行AH价格优选ETF","华夏上证50AH优选指数(LOF)","某上证50A/H优选ETF","某中证A+H指数"):
+        assert not name_analysis(name)["hits"] and name_analysis(name)["foreign_definite"]
+    for name in ("富国中证1000优选股票","国泰海通中证1000优选股票发起"):
+        assert not name_analysis(name)["hits"] and name_analysis(name)["active"]
     assert name_analysis("兴证全球中证A500指数增强")["hits"][0]["class"]==MAINLAND
     for name in ("某标普500ETF","某标准普尔500ETF","某S&P 500ETF","某纳斯达克100ETF","某NASDAQ-100ETF","某纳指100ETF"):
         assert name_analysis(name)["target"]
@@ -322,7 +340,13 @@ def safeguards():
     assert not classify("159999",{"159999":[o("某标普500ETF"),o("某沪深300ETF")]},{})["hard_exclusion"]
     assert not classify("000000",{"000000":[o("某中证500指数增强"),o("某中证A500指数增强")]},{})["hard_exclusion"]
     assert not classify("000000",{"000000":[o("某量化驱动混合"),o("某沪深300指数增强")]},{})["hard_exclusion"]
+    for cutoff,current in (("华宝深创100ETF","华宝深证100ETF"),("深创龙头ETF","深证100ETF广赢")):
+        decision=classify("000000",{"000000":[o(cutoff),o(current)]},{})
+        assert not decision["hard_exclusion"] and decision["ambiguity_reasons"]==["CUTOFF_CONFLICT"]
     assert classify("000000",{"000000":[o("标普红利ETF"),o("华宝标普中国A股红利机会ETF")]},{})["hard_exclusion"]
+    decision=classify("000000",{"000000":[o("某中证500指数")]},{"000000":[{
+        "index_name":"沪深300","evidence_level":"B","current_only":True,"evidence_ref":"test"}]})
+    assert not decision["hard_exclusion"] and decision["ambiguity_reasons"]==["STRUCTURED_FIELD_CONFLICT"]
 
 
 def write_csv(suffix,rows,columns):
@@ -346,7 +370,9 @@ def save(source,observations,structured,targets,negatives,old_ambiguous,diagnost
             "name_source":[o["name_source"] for o in name_proofs] or [default["name_source"]],
             "source_field":[o["source_field"] for o in name_proofs] or [default["source_field"]],
             "source_ref":[o["name_source"]+"#"+o["source_ref"] for o in name_proofs] or [default["name_source"]+"#"+default["source_ref"]],
-            "cutoff_conflict":d["cutoff_conflict"],"target_protection":d["target_protection"],"wave":"WAVE2_R2",
+            "cutoff_conflict":d["cutoff_conflict"],
+            "cutoff_conflict_reason":"CUTOFF_NAME_OR_PRODUCT_CONFLICT" if d["cutoff_conflict"] else "",
+            "target_protection":d["target_protection"],"wave":"WAVE2_R2",
             "exclusion_class":d["classes"],"exclusion_reason":[x["reason"] for x in chosen],
             "explicit_non_target_token":[x["token"] for x in chosen],"explicit_non_target_object":[x["object"] for x in chosen],
             "evidence_level":[x["evidence_level"] for x in chosen],
@@ -436,7 +462,9 @@ def save(source,observations,structured,targets,negatives,old_ambiguous,diagnost
             "C":"Existing official legal mandate/target relationships; own benchmark alone is insufficient",
             "D":"Ordinary thematic words, generic provider/country labels and missing target identities are routing only",
             "priority":"legal_name_at_cutoff > cutoff official snapshot name > unconflicted exact-code official name",
-            "cutoff_conflict":"Concrete index identity change, active/index product mismatch, feeder/direct product change or definite geographic contradiction is retained",
+            "cutoff_conflict":"Concrete index identity change (including unresolved deep-innovation cutoff identities), active/index product mismatch, feeder/direct product change or definite geographic contradiction is retained; CUTOFF_NAME_OR_PRODUCT_CONFLICT",
+            "mixed_market_scope":"AH/A-H/A/H/A+H and other explicit mixed-market indices are retained for Wave3",
+            "active_scope":"Concrete numeric index words do not turn an explicitly active stock-selection product into an index product",
             "target_protection":"Any official name or own structured field explicitly naming SP500/Nasdaq100 forces KEEP; no existing legal classification is rewritten",
             "provider_vs_geography":"Issuer brand such as 兴证全球 and provider brand such as 标普 are not geographic conflicts by themselves",
             "name_provenance":"Every official name/ref used in this run revalidated against fixed Git field, own code and exact name; inherited own-identity text extracts rechecked against bound local pages",
@@ -469,11 +497,11 @@ Wave1固定输入9,829码，本轮有证排除{len(E):,}码，剩余{len(R):,}�
 
 独立`-diagnostic.json`在硬排除前输出：大陆强名称命中{diagnostic['official_name_mainland_strong_hits']}码，商品强名称命中{diagnostic['official_name_commodity_strong_hits']}码，含两类前100条示例及全部原始命中。诊断命中不直接等于最终排除；随后逐码应用源权威、exact-code、截止日冲突与目标保护。
 
-优先截止日法律名，其次2026-06-30官方快照，再次无实质冲突的官方exact-code名称。具体指数身份变动、主动/指数类型不一致、ETF联接与直接指数产品不一致、明确地域冲突一律保留。`001074`出现量化驱动混合与沪深300增强名称，`023668`出现中证500与中证A500名称，均未排除。简称差异、发行人品牌和指数供应商品牌本身不等于地域冲突；仍无法证明等价的具体指数别名保守保留。
+优先截止日法律名，其次2026-06-30官方快照，再次无实质冲突的官方exact-code名称。具体指数身份变动、主动/指数类型不一致、ETF联接与直接指数产品不一致、明确地域冲突一律保留，记录CUTOFF_NAME_OR_PRODUCT_CONFLICT并路由相应冲突桶。`001074`出现量化驱动混合与沪深300增强名称，`023668`出现中证500与中证A500名称，均未排除。`159716`的深创100/深证100、`159721`的深创龙头/深证100名称无现有等价证明，保留；深创名称仅作冲突提示，不新增硬排除规则。简称差异、发行人品牌和指数供应商品牌本身不等于地域冲突；仍无法证明等价的具体指数别名保守保留。
 
 TARGET_PROTECTION先于排除：任何正式名称或自有结构化字段出现标普500/标准普尔500/S&P500、纳斯达克100/纳指100/NASDAQ100等目标表达即KEEP。本轮输入目标保护命中{len(summary['target_protected_input_codes'])}码。未用代码前缀、SSE/SZSE上市地点推底层。
 
-商品集合只按原油、明确商品/价格、豆粕/白银/有色金属等期货产品，不把黄金产业股票、石油产业股票、资源主题或国证石油天然气ETF机械当商品。明确中证/上证/深证等具体指数产品可以依大陆指数规则排除；泛称中国/中华/A股/国证/中证本身不触发。港股/境外/沪深港、A股上限等混合地域不判纯大陆；其他境外指数和普通主动基金不在本轮排除。
+商品集合只按原油、明确商品/价格、豆粕/白银/有色金属等期货产品，不把黄金产业股票、石油产业股票、资源主题或国证石油天然气ETF机械当商品。明确中证/上证/深证等具体指数产品可以依大陆指数规则排除；泛称中国/中华/A股/国证/中证本身不触发。港股/境外/沪深港、AH/A-H/A/H/A+H、A股上限等混合地域不判纯大陆；其他境外指数和普通主动基金不在本轮排除。`017038`、`019505`的中证1000优选股票名称缺少指数/ETF/增强语义，按主动产品保留；明确指数增强仍可排除。
 
 ## Sentinel与控制
 

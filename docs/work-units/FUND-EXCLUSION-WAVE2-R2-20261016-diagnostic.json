@@ -1,7 +1,7 @@
 {
   "stage": "DIAGNOSTIC_ONLY_BEFORE_AUTHORITY_CONFLICT_TARGET_GATES",
   "source_rows": 9829,
-  "official_name_mainland_strong_hits": 2460,
+  "official_name_mainland_strong_hits": 2454,
   "official_name_commodity_strong_hits": 5,
   "first100_mainland_examples": [
     {
@@ -2779,18 +2779,6 @@
       "object": "创业板动量成长",
       "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
       "signature": "INDEX:创业板动量成长"
-    },
-    {
-      "primary_code": "007505",
-      "official_name": "华夏中证AH经济蓝筹股票指数",
-      "name_source": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
-      "source_field": "snapshot_official_short_name",
-      "source_ref": "row=3387/snapshot_official_short_name",
-      "class": "PROVEN_MAINLAND_CHINA_UNDERLYING",
-      "token": "中证AH经济蓝筹股票",
-      "object": "中证AH经济蓝筹股票",
-      "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
-      "signature": "INDEX:中证AH经济蓝筹股票"
     },
     {
       "primary_code": "007538",
@@ -5817,18 +5805,6 @@
       "signature": "INDEX:中证电池主题"
     },
     {
-      "primary_code": "016572",
-      "official_name": "招商中证银行AH价格优选ETF发起式联接",
-      "name_source": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
-      "source_field": "snapshot_official_short_name",
-      "source_ref": "row=7158/snapshot_official_short_name",
-      "class": "PROVEN_MAINLAND_CHINA_UNDERLYING",
-      "token": "中证银行AH价格优选",
-      "object": "中证银行AH价格优选",
-      "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
-      "signature": "INDEX:中证银行AH价格优选"
-    },
-    {
       "primary_code": "016587",
       "official_name": "浦银安盛中证同业存单AAA指数7天持有",
       "name_source": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
@@ -6151,18 +6127,6 @@
       "object": "中证500",
       "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
       "signature": "INDEX:中证500"
-    },
-    {
-      "primary_code": "017038",
-      "official_name": "富国中证1000优选股票",
-      "name_source": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
-      "source_field": "snapshot_official_short_name",
-      "source_ref": "row=7307/snapshot_official_short_name",
-      "class": "PROVEN_MAINLAND_CHINA_UNDERLYING",
-      "token": "中证1000",
-      "object": "中证1000",
-      "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
-      "signature": "INDEX:中证1000"
     },
     {
       "primary_code": "017067",
@@ -7879,18 +7843,6 @@
       "object": "中证软件服务",
       "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
       "signature": "INDEX:中证软件服务"
-    },
-    {
-      "primary_code": "019505",
-      "official_name": "国泰君安中证1000优选股票发起",
-      "name_source": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
-      "source_field": "snapshot_official_short_name",
-      "source_ref": "row=10447/snapshot_official_short_name",
-      "class": "PROVEN_MAINLAND_CHINA_UNDERLYING",
-      "token": "中证1000",
-      "object": "中证1000",
-      "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
-      "signature": "INDEX:中证1000"
     },
     {
       "primary_code": "019508",
@@ -23433,18 +23385,6 @@
       "signature": "INDEX:中证全指证券公司"
     },
     {
-      "primary_code": "501050",
-      "official_name": "华夏上证50AH优选指数（LOF）",
-      "name_source": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
-      "source_field": "snapshot_official_short_name",
-      "source_ref": "row=8808/snapshot_official_short_name",
-      "class": "PROVEN_MAINLAND_CHINA_UNDERLYING",
-      "token": "上证50",
-      "object": "上证50",
-      "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
-      "signature": "INDEX:上证50"
-    },
-    {
       "primary_code": "501057",
       "official_name": "汇添富中证新能源汽车产业指数（LOF）A",
       "name_source": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
@@ -26311,18 +26251,6 @@
       "object": "中证长江保护主题",
       "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
       "signature": "INDEX:中证长江保护主题"
-    },
-    {
-      "primary_code": "517900",
-      "official_name": "招商中证银行AH价格优选ETF",
-      "name_source": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
-      "source_field": "snapshot_official_short_name",
-      "source_ref": "row=9257/snapshot_official_short_name",
-      "class": "PROVEN_MAINLAND_CHINA_UNDERLYING",
-      "token": "中证银行AH价格优选",
-      "object": "中证银行AH价格优选",
-      "reason": "OFFICIAL_NAME_EXPLICIT_MAINLAND_INDEX",
-      "signature": "INDEX:中证银行AH价格优选"
     },
     {
       "primary_code": "519034",

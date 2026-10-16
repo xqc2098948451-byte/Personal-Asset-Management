@@ -7,32 +7,32 @@
   "input_rows": 9829,
   "input_unique_codes": 9829,
   "cutoff": "2026-06-30",
-  "official_name_mainland_strong_hits": 2460,
+  "official_name_mainland_strong_hits": 2454,
   "official_name_commodity_strong_hits": 5,
   "diagnostic_artifact": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-diagnostic.json",
   "proven_other_commodity": 5,
-  "proven_mainland_china_underlying": 2380,
-  "raw_category_sum": 2385,
+  "proven_mainland_china_underlying": 2372,
+  "raw_category_sum": 2377,
   "overlap_code_count": 0,
   "overlap_codes_and_classes": [],
-  "unique_r2_exclusion": 2385,
-  "ambiguous_r2": 7444,
+  "unique_r2_exclusion": 2377,
+  "ambiguous_r2": 7452,
   "ambiguous_reason_counts": {
     "NAME_THEME_ONLY": 157,
-    "INDEX_NAME_NOT_SPECIFIC_ENOUGH": 217,
-    "TARGET_ETF_UNRESOLVED": 751,
-    "CUTOFF_CONFLICT": 79,
+    "INDEX_NAME_NOT_SPECIFIC_ENOUGH": 177,
+    "TARGET_ETF_UNRESOLVED": 231,
+    "CUTOFF_CONFLICT": 81,
     "OFFICIAL_NAME_CONFLICT": 22,
     "BENCHMARK_ONLY": 0,
     "STRUCTURED_FIELD_CONFLICT": 0,
-    "OTHER_INDEX_DEFERRED_TO_WAVE3": 391,
-    "ACTIVE_FUND_DEFERRED": 5259,
+    "OTHER_INDEX_DEFERRED_TO_WAVE3": 395,
+    "ACTIVE_FUND_DEFERRED": 5821,
     "NO_RELEVANT_EVIDENCE": 568
   },
   "additional_ambiguity_reason_counts": {},
   "ambiguity_policy": "Every retained code is in ambiguous.csv with one exclusive primary routing reason; routing does not rewrite legal classification",
-  "r2_excluded": 2385,
-  "r2_remaining": 7444,
+  "r2_excluded": 2377,
+  "r2_remaining": 7452,
   "sentinels": [
     {
       "primary_code": "000008",
@@ -465,7 +465,9 @@
     "C": "Existing official legal mandate/target relationships; own benchmark alone is insufficient",
     "D": "Ordinary thematic words, generic provider/country labels and missing target identities are routing only",
     "priority": "legal_name_at_cutoff > cutoff official snapshot name > unconflicted exact-code official name",
-    "cutoff_conflict": "Concrete index identity change, active/index product mismatch, feeder/direct product change or definite geographic contradiction is retained",
+    "cutoff_conflict": "Concrete index identity change (including unresolved deep-innovation cutoff identities), active/index product mismatch, feeder/direct product change or definite geographic contradiction is retained; CUTOFF_NAME_OR_PRODUCT_CONFLICT",
+    "mixed_market_scope": "AH/A-H/A/H/A+H and other explicit mixed-market indices are retained for Wave3",
+    "active_scope": "Concrete numeric index words do not turn an explicitly active stock-selection product into an index product",
     "target_protection": "Any official name or own structured field explicitly naming SP500/Nasdaq100 forces KEEP; no existing legal classification is rewritten",
     "provider_vs_geography": "Issuer brand such as 兴证全球 and provider brand such as 标普 are not geographic conflicts by themselves",
     "name_provenance": "Every official name/ref used in this run revalidated against fixed Git field, own code and exact name; inherited own-identity text extracts rechecked against bound local pages",
@@ -1084,33 +1086,33 @@
   "stable_artifact_bindings": [
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-classifier.py",
-      "sha256": "f084d9dbef72edd967bbe00d2ce3ffdc14906b8593b2d35bbdf7e614d06993e2",
-      "bytes": 41668
+      "sha256": "50a7e1d95ec9a7bf6c24ededb6b411fc0964d3d0f2fdff4d882606e051d3f3b5",
+      "bytes": 44755
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-diagnostic.json",
-      "sha256": "0d4a13f79dbfc10536380a72a01315f5405ba11a8c144beccf70a561ca7a0b31",
-      "bytes": 1362560
+      "sha256": "47fe3a3d5549c1ec4e71b28241f1d45e5461cd1716265aee191e99c4ae61f2a4",
+      "bytes": 1359343
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-excluded.csv",
-      "sha256": "51747e87e66444c888adce505a72b4ec17d40348073b847a2fa8e11e8e49aa91",
-      "bytes": 2279467
+      "sha256": "b1bfbf22d4c5e218af5eb1ba1da4bfed969537c118c96f923ecd875bfcc5f041",
+      "bytes": 2274151
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-remaining.csv",
-      "sha256": "cce0533d9fcc5102b21eecd403f88d6397d4c4aaebf785144552999b2e4d6fcb",
-      "bytes": 4901801
+      "sha256": "efe89b5841d9c40cddcdefccb27a50d06736d93c7a61233d6783e60a12aeb751",
+      "bytes": 4906255
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-ambiguous.csv",
-      "sha256": "535cc0af264b352a081893d8af34aa8ab173b17eace58587541b0acac4ed1c9b",
-      "bytes": 3499451
+      "sha256": "110d793968cc795289ac559c92b5203413efc4863a4c6bb1589d6a07ae7c0a95",
+      "bytes": 3513306
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-evidence.csv",
-      "sha256": "550ea590c40d17e9faa0b9e961cc40dac944b45615312da57806b54e05f6815c",
-      "bytes": 6391687
+      "sha256": "7ca35086ce21bd6153cc2248451bc899721826564133080da1772435a229502c",
+      "bytes": 6400586
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-sentinels.csv",
