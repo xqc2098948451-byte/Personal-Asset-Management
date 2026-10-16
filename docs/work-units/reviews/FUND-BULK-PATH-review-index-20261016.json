@@ -1,0 +1,42 @@
+{
+  "schema_version": "FUND_BULK_PATH_REVIEW_PUBLICATION_V1",
+  "generated_at_utc": "2026-10-16T05:03:13.689058+00:00",
+  "base_commit": "b39cc7d4f6f092867465aadf72adfadc7b48b0ea",
+  "author_work": "e2aadcb649077a314bb8d0a4f4ea743e5eb428a2",
+  "reviews": [
+    {
+      "scope": "CURRENT_QDII_METADATA_ENUMERATION_OFFICIAL_BULK_PATHS_AND_CLOSURE_CLAIMS",
+      "exact_work": "e2aadcb649077a314bb8d0a4f4ea743e5eb428a2",
+      "receipt_path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\independent-bulk-path-review-r1.json",
+      "receipt_sha256": "b42b7f8d245e8c18e3d2edbc333ba8a5fe4387d9276a05ec4ba314e7e2834efc",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    }
+  ],
+  "reviewed_body_blobs": {
+    "docs/work-units/FUND-BULK-PATH-20261016-bounded-path-reassessment.json": "fcaac8750a7d6373cfc2d8487a0d294ffdadf3bd",
+    "docs/work-units/FUND-BULK-PATH-20261016-capability-matrix.json": "14195c2f8ce977e982c1f98fb71af7b16e2f76e3",
+    "docs/work-units/FUND-BULK-PATH-20261016-eid-qdii-registry-seal.json": "11d15c3ea194558bc7858205191bf35c20e198d7",
+    "docs/work-units/FUND-BULK-PATH-20261016-eid-qdii-registry.csv": "7ed53da5d1d239473e8cbc6d4f93c0fb2e1d81c7",
+    "docs/work-units/FUND-BULK-PATH-20261016-qdii-counterexamples.csv": "cd48d9214508c791b81ad612a7c98a5bf0d24fac",
+    "docs/work-units/FUND-BULK-PATH-20261016-raw-manifest.json": "3d2e0986f153d02c7dcec69a6cfd7ce6b0f461dc",
+    "docs/work-units/FUND-BULK-PATH-20261016-sse-index-relations.csv": "da1da15fb39b9631ff0ed92ab4300b2493467ebc",
+    "docs/work-units/FUND-BULK-PATH-20261016.json": "b49c01ac6b989ab5e2817c95253625cf920dceb9",
+    "docs/work-units/FUND-BULK-PATH-20261016.md": "e6add9e9e1583ecc72ac3aae3ae0399d2d1bc050"
+  },
+  "business_gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "SOURCE02": "NOT_PASS",
+    "TARGET_COMPLETENESS": "NOT_PROVEN",
+    "complete_target_count": "UNKNOWN",
+    "remaining_possible_target_unknown": 14086,
+    "complete_required_otc_count": "UNKNOWN",
+    "PLAN_V12_QDII_PRECURSOR": "NOT_CLOSED",
+    "SOURCE05_inherited": "NOT_PASS",
+    "bond_new_work": false,
+    "runtime_changed": false
+  },
+  "publication_scope": "Only this index and DEVELOPMENT_STATUS prefix; preserve all9 reviewed body blobs and old status suffix",
+  "accuracy_review_is_not_source_or_runtime_admission": true,
+  "final_main_binding": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\final-main-seal.json"
+}
