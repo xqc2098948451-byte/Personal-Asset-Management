@@ -2967,13 +2967,13 @@
   "stable_artifact_bindings": [
     {
       "path": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-reconciler.py",
-      "sha256": "0ecc7ce15711a21864585f4f665041cbfaf9c321ffa003627fe083551eaa6c0d",
-      "bytes": 46783
+      "sha256": "4a45b94e809c2d19e8d81f5f91740a320a8520b6c328c094dfdf06ee373076ea",
+      "bytes": 47876
     },
     {
       "path": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-master.csv",
-      "sha256": "265cac992eae112294237a966fc47a911130f0fdd3d94c84e12f28356236bd88",
-      "bytes": 17656040
+      "sha256": "66a15922ca29d0ef0f7bdee7eb5cd8ce4d62d0da67964c2facb21df708a013c1",
+      "bytes": 17656039
     },
     {
       "path": "docs/work-units/FUND-FINAL-IDENTIFICATION-INPUT-20261016.csv",
@@ -2982,13 +2982,13 @@
     },
     {
       "path": "docs/work-units/FUND-FINAL-TERMINAL-EXCLUSIONS-20261016.csv",
-      "sha256": "d63cc71c2f5c698a24548881942ec993a7993c581da39d66acb45f06def9c98a",
-      "bytes": 14487255
+      "sha256": "464c122360a69e5eba4b23aace8c11d3784afc5fd9fbe3e33312df05097fa81c",
+      "bytes": 14487254
     },
     {
       "path": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-early-branch-revalidation.csv",
-      "sha256": "6f6c86736ca958507d630802e4caf44acbd702ffdc2a69bba601fbff99a3ba8a",
-      "bytes": 5565594
+      "sha256": "90c50b3b9c06a6aa16f2f7711f6b2d96c4a7eb060f79713d328236259b9fc6fd",
+      "bytes": 5579283
     },
     {
       "path": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-diagnostic.json",

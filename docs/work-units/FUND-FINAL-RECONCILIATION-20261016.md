@@ -15,7 +15,7 @@ INDEPENDENT_ACCURACY_REVIEW = PENDING
 
 ## 早期150复核
 
-直接加载固定Git的Wave1/Wave2 R2/Wave3/Wave4/Wave5原分类函数，禁止调用其writer。重用原官方名称、case264自有法律字段和原SSE结构化关系，运作/上市字段使用固定Wave5原解析器。原分类器业务规则未修改；发行人/管理人名称正规化仅按原Wave4准备逻辑注入既有官方数据。
+直接加载固定Git的Wave1/Wave2 R2/Wave3/Wave4/Wave5原分类函数，禁止调用其writer。重用原官方名称、case264自有法律字段和原SSE结构化关系，运作/上市字段使用固定Wave5原解析器。原分类器业务规则未修改；发行人/管理人名称正规化及accepted QDII_LEGAL_MEMBERSHIP附录阳性均按原Wave4准备逻辑注入。QDII仅修饰已有正面主动类别，不独立形成排除；master的QDII研究flag同时保留该自有法律阳性。
 
 早期终态排除100，继续识别4，冲突46；终态按原policy阶段 `{"WAVE4":77,"WAVE1":20,"WAVE2_R2":3}`。旧分类交叉表 `{"ETF_FEEDER":{"EARLY_BRANCH_CONFLICT":3},"INDEX_STATUS_UNKNOWN":{"EARLY_BRANCH_TERMINAL_EXCLUDE":36,"EARLY_BRANCH_CONFLICT":10,"EARLY_BRANCH_FINAL_IDENTIFICATION_REQUIRED":4},"NON_INDEX_ACTIVE":{"EARLY_BRANCH_TERMINAL_EXCLUDE":64,"EARLY_BRANCH_CONFLICT":23},"PASSIVE_FOF_OR_TARGET_ETF_WRAPPER":{"EARLY_BRANCH_CONFLICT":8},"STRICT_PASSIVE_INDEX":{"EARLY_BRANCH_CONFLICT":2}}`。每一只的五个原policy结果、自有法律字段、正证、冲突和旧标签均保存在 early-branch-revalidation.csv。未知本身不构成排除：只有现行原policy正证且无任何冲突才可终态；早期UNKNOWN可由确切债券/资产或主动正证闭合，但未决结果、未闭合wrapper和冲突全部保留。旧主动未被当前正证重新证明、旧渠道未重验成立，按用户要求标CONFLICT。跨不同policy的任何未解决冲突也保留，不以另一项正证强排。
 

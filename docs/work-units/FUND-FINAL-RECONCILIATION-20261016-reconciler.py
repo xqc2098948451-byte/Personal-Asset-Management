@@ -203,6 +203,16 @@ def revalidate_early(reader, modules, early, raw_names, own_fields):
     for c in K:
         for f in own_fields[c]:
             structured[c].append({"label": f["label"], "text": f["text"], "evidence_level": "C", "evidence_ref": f["source"] + "#" + f["ref"], "raw_sha256": f["raw_sha256"], "current_only": False})
+    # Preserve the original Wave4 load_inputs preparation, including legal QDII
+    # membership. It decorates proven activity and never creates activity alone.
+    appendix_name = "FUND-CANDIDATE264-20261016-legal-qdii-positive-appendix.json"
+    for i, row in enumerate(reader.read(appendix_name)["rows"]):
+        c = row["primary_code"]
+        if c not in K or not row["accepted"]:
+            continue
+        assert row["own_main_code_verified"] and row["own_identity_table"]["fund_main_code"] == c
+        reader.local_bytes(row["raw"], "ACCEPTED_OWN_LEGAL_QDII_MEMBERSHIP")
+        structured[c].append({"role": "QDII_LEGAL_MEMBERSHIP", "evidence_level": "C", "text": row["basis_kind"], "evidence_ref": DOCS + appendix_name + "#/rows/" + str(i), "raw_sha256": row["raw"]["sha256"]})
     for i, r in enumerate(reader.read("FUND-BULK-PATH-20261016-sse-index-relations.csv"), 2):
         if r["fund_code"] in K:
             structured[r["fund_code"]].append({"index_name": r["index_name"], "index_code": r["index_code"], "evidence_level": "B", "evidence_ref": DOCS + "FUND-BULK-PATH-20261016-sse-index-relations.csv#row=" + str(i), "current_only": True, "raw_sha256": r["raw_sha256"]})
@@ -283,7 +293,7 @@ def flags_for(names, current_channel, active_context, conflict, own_fields, old_
             "etf_feeder_signal": feeder, "etf_signal": etf, "index_signal": index,
             "plain_index_signal": index and not (feeder or etf or fof or enhanced), "index_enhanced_signal": enhanced,
             "lof_signal": any(re.search(r"LOF|上市开放式", n) for n in values), "fof_signal": fof,
-            "qdii_signal": any("QDII" in n for n in values), "target_etf_relation_signal": target_relation,
+            "qdii_signal": any("QDII" in n for n in values) or bool(active_context.get("qdii")), "target_etf_relation_signal": target_relation,
             "wrapper_signal": wrapper, "index_or_passive_relation_unresolved": passive_unresolved,
             "channel_unknown": current_channel == "CHANNEL_STILL_UNKNOWN", "cutoff_conflict": bool(conflict)}
 
@@ -498,7 +508,7 @@ INDEPENDENT_ACCURACY_REVIEW = {summary['independent_accuracy_review']}
 
 ## 早期150复核
 
-直接加载固定Git的Wave1/Wave2 R2/Wave3/Wave4/Wave5原分类函数，禁止调用其writer。重用原官方名称、case264自有法律字段和原SSE结构化关系，运作/上市字段使用固定Wave5原解析器。原分类器业务规则未修改；发行人/管理人名称正规化仅按原Wave4准备逻辑注入既有官方数据。
+直接加载固定Git的Wave1/Wave2 R2/Wave3/Wave4/Wave5原分类函数，禁止调用其writer。重用原官方名称、case264自有法律字段和原SSE结构化关系，运作/上市字段使用固定Wave5原解析器。原分类器业务规则未修改；发行人/管理人名称正规化及accepted QDII_LEGAL_MEMBERSHIP附录阳性均按原Wave4准备逻辑注入。QDII仅修饰已有正面主动类别，不独立形成排除；master的QDII研究flag同时保留该自有法律阳性。
 
 早期终态排除{len(early_terminal)}，继续识别{len(early_required)}，冲突{len(early_conflict)}；终态按原policy阶段 `{packed(diagnostic['early_terminal_by_revalidated_stage'])}`。旧分类交叉表 `{packed(diagnostic['early_old_index_by_terminal_status'])}`。每一只的五个原policy结果、自有法律字段、正证、冲突和旧标签均保存在 early-branch-revalidation.csv。未知本身不构成排除：只有现行原policy正证且无任何冲突才可终态；早期UNKNOWN可由确切债券/资产或主动正证闭合，但未决结果、未闭合wrapper和冲突全部保留。旧主动未被当前正证重新证明、旧渠道未重验成立，按用户要求标CONFLICT。跨不同policy的任何未解决冲突也保留，不以另一项正证强排。
 
@@ -548,6 +558,7 @@ def self_test():
     assert flags_for(["某 NASDAQ-100 基金"], "CHANNEL_STILL_UNKNOWN", {}, False, [])["nasdaq100_strong_signal"]
     assert not flags_for(["某纳指1000指数"], "CHANNEL_STILL_UNKNOWN", {}, False, [])["nasdaq100_strong_signal"]
     assert not flags_for(["某标普5000指数"], "CHANNEL_STILL_UNKNOWN", {}, False, [])["sp500_strong_signal"]
+    assert flags_for(["某海外混合基金"], "PROVEN_OTC_ACCESSIBLE", {"qdii": True}, False, [])["qdii_signal"]
     assert route(flags_for(["某纳指100联接"], "CHANNEL_STILL_UNKNOWN", {}, True, [])) == ROUTES[0]
     assert route(flags_for(["某ETF联接"], "CHANNEL_STILL_UNKNOWN", {}, True, [])) == ROUTES[5]
     print("EXACT_PARTITION_AND_NO_UNKNOWN_EXCLUSION_GUARDS=PASS")
