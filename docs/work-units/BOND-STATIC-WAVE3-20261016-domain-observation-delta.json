@@ -5,13 +5,17 @@
     "repository_path": "docs/work-units/BOND-DOMAIN-CONTRACT-20261016.json",
     "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
     "git_blob": "b638785b1ad87dd44f52b19f0584f90efcbd0ba1",
-    "sha256": "200af702a814d5e73ac3a19190b29985ffa09903fd6826b80a93d1d24f6ad452"
+    "sha256": "200af702a814d5e73ac3a19190b29985ffa09903fd6826b80a93d1d24f6ad452",
+    "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+    "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
   },
   "observation_inherited": {
     "repository_path": "docs/work-units/BOND-OBSERVATION-MATRIX-20261016.json",
     "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
     "git_blob": "f49906f73c6565820d48ffa9b898c111efd4ab1e",
-    "sha256": "e94037e987a988b00cfddef21712b7516c5ec9f7790dcfd6fb3d64c29dee730f"
+    "sha256": "e94037e987a988b00cfddef21712b7516c5ec9f7790dcfd6fb3d64c29dee730f",
+    "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+    "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
   },
   "accepted_facts": {
     "provider": "ChinaBond",

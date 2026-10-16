@@ -299,7 +299,9 @@
         "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
         "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
         "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+        "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+        "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
       },
       "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R05A]",
       "inherited_official_paths_and_locators_preserved": true,
@@ -402,7 +404,9 @@
         "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
         "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
         "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+        "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+        "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
       },
       "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R05B]",
       "inherited_official_paths_and_locators_preserved": true,
@@ -505,7 +509,9 @@
         "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
         "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
         "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+        "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+        "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
       },
       "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R06B]",
       "inherited_official_paths_and_locators_preserved": true,
@@ -608,7 +614,9 @@
         "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
         "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
         "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+        "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+        "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
       },
       "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R07A]",
       "inherited_official_paths_and_locators_preserved": true,
@@ -711,7 +719,9 @@
         "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
         "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
         "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+        "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+        "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
       },
       "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R07B]",
       "inherited_official_paths_and_locators_preserved": true,
@@ -814,7 +824,9 @@
         "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
         "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
         "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+        "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+        "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
       },
       "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R07C]",
       "inherited_official_paths_and_locators_preserved": true,
@@ -917,7 +929,9 @@
         "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
         "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
         "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+        "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+        "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
       },
       "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R07D]",
       "inherited_official_paths_and_locators_preserved": true,
@@ -1020,7 +1034,9 @@
         "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
         "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
         "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+        "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+        "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
       },
       "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R09]",
       "inherited_official_paths_and_locators_preserved": true,

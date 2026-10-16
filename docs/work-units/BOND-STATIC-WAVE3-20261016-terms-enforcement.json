@@ -5,7 +5,9 @@
     "repository_path": "docs/work-units/BOND-TERMS-WAVE2-20261016.json",
     "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
     "git_blob": "1c28d27a9397685dc082a7c1c33fdd0da24404f1",
-    "sha256": "c16de5ba592bb7a9075c0c8f9d1195bd3fa0b86a6d8bc0bc7942dbeca00b06bb"
+    "sha256": "c16de5ba592bb7a9075c0c8f9d1195bd3fa0b86a6d8bc0bc7942dbeca00b06bb",
+    "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+    "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
   },
   "state": "APPLICABLE_RESTRICTION_FOUND",
   "ABC_quote_chain": "WITHHELD",

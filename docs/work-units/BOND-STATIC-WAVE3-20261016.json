@@ -36,43 +36,57 @@
       "repository_path": "docs/work-units/BOND-BUSINESS-20261016.json",
       "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
       "git_blob": "9bb1627da36030e8aa74a0a73ab20f431cbd6539",
-      "sha256": "86845d6e35cabbc8c11feeaf9c3b07d854bab0e0e7686bccb6334e2bb19b45de"
+      "sha256": "86845d6e35cabbc8c11feeaf9c3b07d854bab0e0e7686bccb6334e2bb19b45de",
+      "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+      "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
     },
     {
       "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
       "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
       "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
-      "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb",
+      "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+      "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
     },
     {
       "repository_path": "docs/work-units/BOND-DOMAIN-CONTRACT-20261016.json",
       "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
       "git_blob": "b638785b1ad87dd44f52b19f0584f90efcbd0ba1",
-      "sha256": "200af702a814d5e73ac3a19190b29985ffa09903fd6826b80a93d1d24f6ad452"
+      "sha256": "200af702a814d5e73ac3a19190b29985ffa09903fd6826b80a93d1d24f6ad452",
+      "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+      "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
     },
     {
       "repository_path": "docs/work-units/BOND-OBSERVATION-MATRIX-20261016.json",
       "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
       "git_blob": "f49906f73c6565820d48ffa9b898c111efd4ab1e",
-      "sha256": "e94037e987a988b00cfddef21712b7516c5ec9f7790dcfd6fb3d64c29dee730f"
+      "sha256": "e94037e987a988b00cfddef21712b7516c5ec9f7790dcfd6fb3d64c29dee730f",
+      "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+      "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
     },
     {
       "repository_path": "docs/work-units/BOND-EVIDENCE-CATALOG-20261016.json",
       "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
       "git_blob": "dbcb413c6df4ebbc1345d40aeeff73a0f57613ed",
-      "sha256": "3d53cd7f8637fe9d5ca010b67aaae17ea47f3c80f119561e95433fdca6ef84aa"
+      "sha256": "3d53cd7f8637fe9d5ca010b67aaae17ea47f3c80f119561e95433fdca6ef84aa",
+      "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+      "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
     },
     {
       "repository_path": "docs/work-units/BOND-EVIDENCE-CATALOG-20261015.json",
       "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
       "git_blob": "a8a25a7be6a1a2b524c112fd824685b74e8c4991",
-      "sha256": "dcf26e5e30a8b748fb44b93f2916fb36fc8a1b1850b617ce2680f5c12ad321db"
+      "sha256": "dcf26e5e30a8b748fb44b93f2916fb36fc8a1b1850b617ce2680f5c12ad321db",
+      "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+      "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
     },
     {
       "repository_path": "docs/work-units/BOND-TERMS-WAVE2-20261016.json",
       "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
       "git_blob": "1c28d27a9397685dc082a7c1c33fdd0da24404f1",
-      "sha256": "c16de5ba592bb7a9075c0c8f9d1195bd3fa0b86a6d8bc0bc7942dbeca00b06bb"
+      "sha256": "c16de5ba592bb7a9075c0c8f9d1195bd3fa0b86a6d8bc0bc7942dbeca00b06bb",
+      "hash_domain": "LOCAL_WORKTREE_FILE_BYTES_WITH_GIT_BLOB_IDENTITY",
+      "hash_domain_limits": "SHA256 covers actual local worktree bytes, including its line endings; git_blob separately binds canonical Git content at exact Base. Do not equate the local SHA256 with git-show output bytes."
     }
   ],
   "accepted_facts": {
