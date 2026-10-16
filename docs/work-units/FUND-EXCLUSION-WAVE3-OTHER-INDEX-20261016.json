@@ -1,5 +1,5 @@
 {
-  "result": "AUTHOR_CANDIDATE_PENDING_INDEPENDENT_ACCURACY_REVIEW",
+  "result": "FUND_EXCLUSION_WAVE3_OTHER_INDEX_COMPLETE",
   "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
   "wave2_r2_sha": "2791666ca2c0c268bd3d6a656e92f9f4b6e37b47",
   "input_rows": 7452,
@@ -853,9 +853,9 @@
       "bytes": 474
     }
   ],
-  "independent_accuracy_review": "PENDING",
-  "accuracy_review_receipt": null,
-  "reviewed_author_candidate_commit": null,
+  "independent_accuracy_review": "PASS",
+  "accuracy_review_receipt": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-accuracy-review.json",
+  "reviewed_author_candidate_commit": "1753bf072fe1d659ac4b9215a89fb5ba8107a3ee",
   "branch": "fund-exclusion-wave3-other-index-20261016",
   "branch_base": "2791666ca2c0c268bd3d6a656e92f9f4b6e37b47",
   "push": "NOT_PERFORMED",

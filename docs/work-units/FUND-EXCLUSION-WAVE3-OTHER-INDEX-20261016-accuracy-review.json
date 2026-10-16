@@ -1,0 +1,149 @@
+{
+  "status": "PASS",
+  "reviewed_author_candidate_commit": "1753bf072fe1d659ac4b9215a89fb5ba8107a3ee",
+  "reviewed_stable_artifact_bindings": [
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-classifier.py",
+      "sha256": "6242939473f0079883b21ba897954b21d9ce2a28b7c115eb6447d44db403d4a5",
+      "bytes": 38476
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-diagnostic.json",
+      "sha256": "886cf15724c56cbbfa0bbe6ff3a256375516fa76df38320ea6c9f441a70dc70a",
+      "bytes": 497075
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-excluded.csv",
+      "sha256": "921c52d769a7b9c7e1a46bcf64d4a43b4078ed219446daa143cf335e263bc2e8",
+      "bytes": 3610112
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-remaining.csv",
+      "sha256": "896ad5affc2b6690482d637d3ce0173257831e6cb8e2da790acf56af0db752d7",
+      "bytes": 4760118
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-ambiguous.csv",
+      "sha256": "ffde24f9943928377b27c567c20c3b9388128384e733651de219177c3d50aeee",
+      "bytes": 4032833
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-evidence.csv",
+      "sha256": "791546345dced3b0bc81428d59ec622987484adb78aff751d18bf51c97e3ca22",
+      "bytes": 10333653
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-20261016-SP-NASDAQ-BOUNDARY.csv",
+      "sha256": "e43cf274e8f2ef09809f96a4c96a7aa1fc6276e08ed31360b9ddbfffbb1ce4e8",
+      "bytes": 474
+    }
+  ],
+  "reviewer": "independent_accuracy_reviewer:/root/wave3_accuracy_review",
+  "review_scope": "Repository/Git read-only; no network; no default/diagnostic/save execution. runpy/load_inputs/classify/safeguards and independent read-only verification; receipt outside repository.",
+  "checks": [
+    {
+      "id": 1,
+      "name": "Fixed R2 all7452 exact input",
+      "status": "PASS",
+      "details": "Direct immutable R2 Git blob equals loaded input;7452 unique codes. Prior395 only reference;714 raw unique candidates and331 outside395."
+    },
+    {
+      "id": 2,
+      "name": "Official own-code evidence",
+      "status": "PASS",
+      "details": "69747 name references validated against own primary_code fixed source fields. No fundId/fuzzy/adjacent-share join. Three B selections513160/513620/520610 individually inspected against own SSE rows19/48/86."
+    },
+    {
+      "id": 3,
+      "name": "Cutoff and conflicts",
+      "status": "PASS",
+      "details": "Legal/cutoff/current priority inspected. All103 R2 material conflicts retained; total186 conflicts retained (184 cutoff,2 official). Unsupported alias equivalence not assumed."
+    },
+    {
+      "id": 4,
+      "name": "Target/derivative/unknown boundaries",
+      "status": "PASS",
+      "details": "Independent full-target, explicit-derived and unknown-qualified cases pass. All7452 names and own fields scanned: boundary exactly520610 own B SP low-volatility dividend. No input SP/Nasdaq official-name occurrence."
+    },
+    {
+      "id": 5,
+      "name": "Known39 same-rule regression",
+      "status": "PASS",
+      "details": "10 SP500+29 Nasdaq100 independently classified;FP0;all39 protected. Repaired English-sector and hyphenated-equal-weight regression verified."
+    },
+    {
+      "id": 6,
+      "name": "Known159 positive controls and history",
+      "status": "PASS",
+      "details": "159 controls independently classified;104 hits. Only10 Wave3 files added versus R2; no legal/history mutations."
+    },
+    {
+      "id": 7,
+      "name": "Conservation and original values/order",
+      "status": "PASS",
+      "details": "533+6919 exact disjoint7452 union;duplicates/missing/extra0;ambiguous=remaining;30 original fields and source-minus-excluded order unchanged;198 controls evidence-only. All7650 evidence decisions/hits/conflicts/selected proof recomputed."
+    },
+    {
+      "id": 8,
+      "name": "Specificity and A/B/C policy",
+      "status": "PASS",
+      "details": "Actual530A+3B,noC. Reviewed concrete nonprovider index exclusions and retained index names; no demonstrated false exclusion or clearly sufficient missed proof. Active/themeETF/provider/benchmark/bare500300180/genericA-share retained;AAA and1-5vs15 preserved."
+    }
+  ],
+  "findings": [
+    {
+      "id": "W3-ACC-001",
+      "severity": "blocking",
+      "status": "RESOLVED",
+      "original_candidate_commit": "1a8613bc7fbab1e1c6603be676b5a6c87a8171e9",
+      "resolved_candidate_commit": "1753bf072fe1d659ac4b9215a89fb5ba8107a3ee",
+      "problem": "English sectors and hyphenated Equal-Weight were incorrectly classified as full targets.",
+      "verification": "Independent16 derivative,10 full target and unknown qualifier tests pass;39 actual targets protected. Current533/6919 input decisions unchanged. Control evidence-only changes independently verified."
+    }
+  ],
+  "open_findings": [],
+  "verified_counts": {
+    "input_rows": 7452,
+    "input_unique_codes": 7452,
+    "excluded": 533,
+    "remaining": 6919,
+    "ambiguous": 6919,
+    "diagnostic_counts": {
+      "HANG_SENG_FAMILY": 101,
+      "NIKKEI_TOPIX": 0,
+      "EUROPE_INDEX": 0,
+      "MSCI_FTSE_GLOBAL": 48,
+      "DOW_RUSSELL_US_OTHER": 0,
+      "SP_FAMILY_NON500": 0,
+      "NASDAQ_FAMILY_NON100": 0,
+      "OTHER_EXPLICIT_INDEX": 574
+    },
+    "previously_deferred": 395,
+    "new_candidates": 331,
+    "raw_unique_candidates": 714,
+    "known39_false_positives": 0,
+    "known_target_sp500": 10,
+    "known_target_nasdaq100": 29,
+    "known159_matches": 104,
+    "inherited_fields": 30,
+    "inherited_material_conflicts": 103,
+    "retained_conflicts": 186,
+    "boundary_rows": 1,
+    "boundary_other_excluded": 1,
+    "stable_bindings_verified": 7,
+    "name_references": 69747,
+    "source_git_bindings_including_helper": 26,
+    "local_bindings": 80,
+    "evidence_levels": {
+      "A": 530,
+      "B": 3,
+      "C": 0
+    }
+  },
+  "limitations": [
+    "No new official-source requests; limited to existing bound official evidence.",
+    "Unresolved aliases or distinct-name identities conservatively retained; no new legal equivalence inferred.",
+    "Input has no SP/Nasdaq official-name occurrence; boundary parser additionally validated through known39 and synthetic cases.",
+    "This research review does not perform final legal target identification, channel classification or Wave4."
+  ]
+}
