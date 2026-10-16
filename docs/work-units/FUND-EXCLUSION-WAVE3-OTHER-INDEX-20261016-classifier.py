@@ -40,6 +40,8 @@ def index_body(n):
     return re.sub(r"(?:基金|发起式|发起|量化|策略|型)$","",n).strip("-()")
 def identity(x):
     x=norm(x).replace("标准普尔","标普").replace("S&P","标普").replace("纳斯达克","NASDAQ").replace("纳指","NASDAQ")
+    # Normalize English compound spelling without erasing numeric duration ranges.
+    x=re.sub(r"(?<=[A-Z])-(?=[A-Z])","",x)
     x=x.replace("恒指港股通","恒生指数港股通").replace("EQUALWEIGHTED","等权重").replace("EQUALWEIGHT","等权重")
     return x.replace("指数","").replace("INDEX","")
 
@@ -58,7 +60,8 @@ def resolve_index(text,structured=False):
         if m:
             tail=re.split(r"ETF|联接|交易型|证券投资基金|基金|LOF",s[m.end():],maxsplit=1)[0]
             prefix=s[max(0,m.start()-20):m.start()]
-            derivative=re.search(r"等权|EQUALWEIGHT|ESG|低波|LOWVOL|红利|DIVIDEND|成长|GROWTH|价值|VALUE|行业|SECTOR|医疗|HEALTH|生物|BIOTECH|科技|TECHNOLOGY|信息技术|能源|ENERGY|消费|金融|SUSTAIN|可持续|TOP\d+|精选|优选",tail+prefix)
+            derivative_scope=re.sub(r"(?<=[A-Z])-(?=[A-Z])","",tail+prefix)
+            derivative=re.search(r"等权|EQUALWEIGHT|ESG|低波|LOWVOL|红利|DIVIDEND|成长|GROWTH|价值|VALUE|行业|SECTOR|医疗|HEALTH|生物|BIOTECH|科技|TECH(?:NOLOGY)?|信息技术|能源|ENERGY|消费|CONSUMER|金融|FINANCIAL|UTILIT|COMMUNICATION|MATERIALS|REALESTATE|INDUSTRIALS|QUALITY|MOMENTUM|FACTOR|SUSTAIN|可持续|TOP\d+|精选|优选",derivative_scope)
             if derivative:
                 return [hit(m.group()+tail,target+":"+identity(tail or prefix),family)] if framed else []
             return [hit(m.group(),target,"TARGET_"+target,True)]
@@ -136,6 +139,8 @@ def safeguards():
     for n in ("某STOXXETF","某MSCIESGETF","某MSCI质量ETF"):
         assert not resolve_index(n),n
     assert identity("中债1-5年国开债")!=identity("中债15年国开债")
+    for n in ("S&P 500 Consumer Staples ETF","S&P 500 Financials ETF","S&P 500 Utilities ETF","S&P 500 Communication Services ETF","S&P 500 Equal-Weight ETF","NASDAQ-100 Equal-Weighted ETF","S&P 500 Materials Index","S&P 500 Quality Index","NASDAQ-100 Low-Volatility Index"):
+        assert resolve_index(n) and all(not x["target"] for x in resolve_index(n)),n
     print("RESOLVER_SAFEGUARDS=PASS")
 
 

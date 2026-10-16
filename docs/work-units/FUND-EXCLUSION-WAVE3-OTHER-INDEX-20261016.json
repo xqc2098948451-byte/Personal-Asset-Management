@@ -819,8 +819,8 @@
   "stable_artifact_bindings": [
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-classifier.py",
-      "sha256": "045b599b154e5ba23f0152638c3f56ef566f73105bf283e2d0404753ac9e9f7c",
-      "bytes": 36817
+      "sha256": "db95e9250752287163abb91dfa869f9e974ae84aebee067509cae1c21df49c5a",
+      "bytes": 37487
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-diagnostic.json",
