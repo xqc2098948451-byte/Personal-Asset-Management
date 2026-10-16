@@ -1,0 +1,76 @@
+{
+  "schema_version": "FUND_CANDIDATE264_BUSINESS_RESEARCH_V1",
+  "generated_at_utc": "2026-10-16T07:35:39.597427+00:00",
+  "base_commit": "032da207a4a95f61cd87df098030e261a3e33c2e",
+  "fixed_cutoff": "2026-06-30",
+  "summary": {
+    "selected_candidates": 264,
+    "reviewed_own_originals": 264,
+    "new_non_target_proven": 114,
+    "selected_remaining_possible_target_unknown": 150,
+    "new_SP500_NDX_targets": 0,
+    "prior_target_lower_bound": 39,
+    "prior_legal_class_corpus": 84,
+    "new_legal_class_corpus_total": 198,
+    "prior_non_target": 45,
+    "non_target_total": 159,
+    "fixed_primary_code_universe": 14170,
+    "prior_remaining_possible_target_unknown": 14086,
+    "remaining_possible_target_unknown": 13972,
+    "complete_target_count": "UNKNOWN",
+    "new_legal_QDII_positive_codes": 204,
+    "prior_legal_QDII_positive_codes": 59,
+    "legal_QDII_positive_exact_union": 263,
+    "complete_legal_QDII_membership": "NOT_CLOSED",
+    "outside264_terminal_exclusions": 0,
+    "support_only_codes": [
+      "520620"
+    ],
+    "new_current_status_observations": 0
+  },
+  "requests": {
+    "body_requests": 539,
+    "metadata_requests": 15,
+    "total_requests": 554,
+    "failures": 0,
+    "retries": 0,
+    "minimum_end_to_start_seconds": 5.100073
+  },
+  "selected_candidate_source": "Prior currently-labelled EID QDII fixed-universe unreviewed264; label is a positive discovery filter only",
+  "new_accepted_research_target_etf_relations": 30,
+  "canonical_prior_target_share_graph_unchanged": {
+    "nodes": 197,
+    "accepted_legal_share_edges": 117,
+    "observation_links": 78,
+    "new_candidate_relation_proofs_live_in_this_case_ledger_not_added_to_historical_graph": true
+  },
+  "known_shares": 78,
+  "current_status_inherited": [
+    25,
+    0,
+    27,
+    2,
+    24
+  ],
+  "new_current_observations": 0,
+  "business_gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "SOURCE02": "NOT_PASS",
+    "TARGET_COMPLETENESS": "NOT_PROVEN",
+    "PLAN_V12_QDII_PRECURSOR": "NOT_CLOSED",
+    "SOURCE05_inherited": "NOT_PASS"
+  },
+  "frozen": {
+    "bond_new_requests": 0,
+    "bond_evidence_changed": false,
+    "infrastructure_changed": false,
+    "runtime_admitted": false,
+    "backend_full_tests": "NOT_RUN_UNCHANGED_TREE;1946 historical only",
+    "frozen_count": 66,
+    "frozen_mismatch": 0,
+    "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d"
+  },
+  "accuracy_review_state": "AUTHOR_WORK_PENDING_FRESH_INDEPENDENT_EXACT_WORK_REVIEW",
+  "canonical_target_count_complete": "UNKNOWN",
+  "national_legal_QDII_positive_appendix_not_membership_complete": true
+}

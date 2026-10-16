@@ -1,0 +1,3236 @@
+{
+  "schema_version": "SIGNAL_PDF_INDEPENDENT_LEGAL_SUPPLEMENT_REVIEW_B_V1",
+  "generated_at_utc": "2026-10-16T07:33:48.747839+00:00",
+  "research_only": true,
+  "role": "INDEPENDENT_LEGAL_TEXT_READING_SUPPLEMENT_PENDING_ROOT",
+  "fixed_cutoff": "2026-06-30",
+  "network_requests": 0,
+  "network_retries_added": 0,
+  "repository_mutations": 0,
+  "selected264_denominator_changed": false,
+  "input_signal_state": {
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-body-state.jsonl",
+    "sha256": "c90d3cc521061bf094ad61efc83a9809972cd654f7fcdd118dadaf0eac2b21e6",
+    "bytes": 49540
+  },
+  "all264_identity_review_bindings": [
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-initial.json",
+      "sha256": "1c3267a93f56a86bd13790442e7359b188941ac2b28634e7aecdaa35ca075d50",
+      "bytes": 348255
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-next.json",
+      "sha256": "dfadbccdb1cf50ca22abd12d3ea02abdb1b42aa3e95c2c8812435ce13a41dfe9",
+      "bytes": 542400
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-third.json",
+      "sha256": "aa7503e652490ea23d113249763192ced2e3ed4cf216df219fc0011272b33b21",
+      "bytes": 552414
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-final.json",
+      "sha256": "855a298e9b6c93b12cddbd5062079c8a9fcc210ef975c14e5f32a785416aa224",
+      "bytes": 353192
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-b-initial.json",
+      "sha256": "f0d978df351997fedfde6c92e861c2749cca5e0d497200c77838832bff9154ca",
+      "bytes": 546878
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-b-next.json",
+      "sha256": "a73d4fa40514e793f99568ef4314b91b134143df2906b63651abf5f6823ba175",
+      "bytes": 1151818
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-b-final.json",
+      "sha256": "0c56b1eadc5e2c15fb549ec27e17dc964c2dcbe1ea6bcfcfcf4aba1c203eb4cf",
+      "bytes": 279654
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-c-initial.json",
+      "sha256": "58e8abc09c19d5c3a5e45bf8a4b560c1933823cd15b827b853bd47ddad6507dc",
+      "bytes": 466694
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-c-next.json",
+      "sha256": "23106d805ceef9ffd5d619150992c6491425245356f96e0769749c2ed760d41c",
+      "bytes": 616110
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-c-final.json",
+      "sha256": "4c926db5fc21e915841531180cdcc442b58532766aad323c659b522311ccbb7e",
+      "bytes": 1372987
+    }
+  ],
+  "documents": [
+    {
+      "uploadInfoId": "1353270",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\100f6af33bd14f5a822b0ec0ebc9e471.body",
+        "sha256": "5cc2711906e898ef4adf85177f4a0dc66ef9a7a88d687dd726b8f26da5a24b42",
+        "bytes": 350408
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1353270",
+      "catalog_row": {
+        "reportName": "浦银安盛全球智能科技股票型证券投资基金（QDII）基金产品资料概要更新",
+        "reportYear": "2025",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2025年09月04日",
+        "uploadDate": "2025-09-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2025-09-05",
+        "uploadInfoId": 1353270,
+        "fundId": 5922,
+        "operationUploadType": "9090-1010",
+        "fundCode": "006555",
+        "fundShortName": "浦银全球智能科技（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1397573,
+        "organName": "浦银基金",
+        "correctionsNum": 0
+      },
+      "catalog_profile_id": "signal-006555-FA-2025-01-01-2025-12-31",
+      "catalog_receipt_sha256": "8fef1ae9adaf4590e16b52bb417d8847816cae5768696b4960e44ef5abec5d7e",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1353270.json",
+        "sha256": "31ac429bc4d562f6ef0bf2afc237bfa20e8ace8f4d42ca8528f41728920f8030",
+        "bytes": 19287
+      },
+      "physical_page_count": 6,
+      "actual_physically_numbered_pages_read": [
+        1,
+        2
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1233355",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\597237779f0b4e1abd89ed74b27fec35.body",
+        "sha256": "34aac6a5cf5b56839a043b4f4e211fc5d8b65c3990d5e1e5774af2e0aa5ee416",
+        "bytes": 1096494
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1233355",
+      "catalog_row": {
+        "reportName": "浦银安盛全球智能科技股票型证券投资基金（QDII）基金合同",
+        "reportYear": "2025",
+        "reportDesp": "基金合同",
+        "isShowInfo": "1",
+        "reportCode": "FA020010",
+        "createTime": "2025年02月26日",
+        "uploadDate": "2025-02-26",
+        "reportDespNew": "基金合同",
+        "reportSendDate": "2025-02-27",
+        "uploadInfoId": 1233355,
+        "fundId": 5922,
+        "operationUploadType": "9090-1010",
+        "fundCode": "006555",
+        "fundShortName": "浦银全球智能科技（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1270103,
+        "organName": "浦银基金",
+        "correctionsNum": 0
+      },
+      "catalog_profile_id": "signal-006555-FA-2025-01-01-2025-12-31",
+      "catalog_receipt_sha256": "8fef1ae9adaf4590e16b52bb417d8847816cae5768696b4960e44ef5abec5d7e",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1233355.json",
+        "sha256": "8415257a36fd5a9f840b490f4de7a6836d12e070302e1d8476053a234f6ced76",
+        "bytes": 182807
+      },
+      "physical_page_count": 84,
+      "actual_physically_numbered_pages_read": [
+        1,
+        11,
+        48,
+        49,
+        50,
+        54
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1551201",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\26c36e46dd6c43f6b6f3898c1ac8bcd6.body",
+        "sha256": "75e2ef24a6df673d411d5992dddb6b533059530f41865622e4c2fefa67b3efed",
+        "bytes": 382407
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1551201",
+      "catalog_row": {
+        "reportName": "浦银基金管理有限公司关于旗下基金名称变更的公告",
+        "reportYear": "2026",
+        "reportDesp": "其他重大事项公告",
+        "isShowInfo": "1",
+        "reportCode": "FC900010",
+        "createTime": "2026年08月12日",
+        "uploadDate": "2026-08-12",
+        "reportDespNew": "临时公告",
+        "reportSendDate": "2026-08-13",
+        "uploadInfoId": 1551201,
+        "operationUploadType": "9090-1010",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1601836,
+        "organName": "浦银基金",
+        "correctionsNum": 0
+      },
+      "catalog_profile_id": "signal-common-rename-FC-2026-08-12-2026-08-13",
+      "catalog_receipt_sha256": "a3dbf13f72c896d84e5ee15a20ad0b28febc025a64eb91ad3ba3f25afe1cf99e",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1551201.json",
+        "sha256": "bbba16da9ba7f8d5cc240c6e25023faa468ca1cb9a3347b3b6bcc9e6bd2d0e03",
+        "bytes": 26859
+      },
+      "physical_page_count": 9,
+      "actual_physically_numbered_pages_read": [
+        1,
+        3,
+        8,
+        9
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1514130",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+        "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+        "bytes": 639100
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+      "catalog_row": {
+        "reportName": "申万菱信全球新能源股票型发起式证券投资基金（QDII）基金合同",
+        "reportYear": "2026",
+        "reportDesp": "基金合同更新",
+        "isShowInfo": "1",
+        "reportCode": "FA020020",
+        "createTime": "2026年06月26日",
+        "uploadDate": "2026-06-26",
+        "reportDespNew": "基金合同更新",
+        "reportSendDate": "2026-06-27",
+        "uploadInfoId": 1514130,
+        "fundId": 13228,
+        "operationUploadType": "9090-1010",
+        "fundCode": "017071",
+        "fundShortName": "申万菱信全球新能源股票型发起式（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1563728,
+        "organName": "申万菱信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "catalog_profile_id": "signal-017071-FA-2026-01-01-2026-06-30",
+      "catalog_receipt_sha256": "e76297ffdb2b698482701f02965e084afeb35ff091e6b0b68e54ed4dbbab6dde",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+        "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+        "bytes": 313549
+      },
+      "physical_page_count": 144,
+      "actual_physically_numbered_pages_read": [
+        1,
+        13,
+        56,
+        57,
+        58,
+        69,
+        70
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1360221",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4d48cc80668940f9a1b586bf7ee5165a.body",
+        "sha256": "a23350b3c71e9f4017d85fbcb15ce80f0fdc3a1cd7359437b4e94b3214ffd57c",
+        "bytes": 238347
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1360221",
+      "catalog_row": {
+        "reportName": "建信恒生科技指数型发起式证券投资基金（QDII）(A类份额)基金产品资料概要更新",
+        "reportYear": "2025",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2025年09月24日",
+        "uploadDate": "2025-09-24",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2025-09-25",
+        "uploadInfoId": 1360221,
+        "fundId": 11669,
+        "operationUploadType": "9090-1010",
+        "fundCode": "012570",
+        "fundShortName": "建信恒生科技指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1404798,
+        "organName": "建信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "catalog_profile_id": "signal-012570-FA-2025-01-01-2025-12-31",
+      "catalog_receipt_sha256": "12fb10156edef4261ef4debb41c736386b167c89300cec3ad410b479aceaea29",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1360221.json",
+        "sha256": "02c02d0b44e868d70d609a9a9de474bb816c017b486b05b787ef944788f59cd5",
+        "bytes": 19718
+      },
+      "physical_page_count": 5,
+      "actual_physically_numbered_pages_read": [
+        1,
+        2,
+        5
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1414275",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\9d66662f3ff049e59c2699e4409152f8.body",
+        "sha256": "e6e9edd42ca663939264c41dff3bbf6d50222321828563e32fbda450366135a3",
+        "bytes": 311779
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1414275",
+      "catalog_row": {
+        "reportName": "汇添富全球移动互联灵活配置混合型证券投资基金人民币A类份额更新基金产品资料概要(2026年01月16日更新)",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年01月15日",
+        "uploadDate": "2026-01-15",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-01-16",
+        "uploadInfoId": 1414275,
+        "fundId": 1377,
+        "operationUploadType": "9090-1010",
+        "fundCode": "001668",
+        "fundShortName": "汇添富全球移动互联混合（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1460291,
+        "organName": "汇添富",
+        "correctionsNum": 0
+      },
+      "catalog_profile_id": "signal-001668-FA-2026-01-01-2026-06-30",
+      "catalog_receipt_sha256": "d6a777200c433d7712d99bb515b5c69def36d9ba5687f791060cbe17f3a02e6e",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1414275.json",
+        "sha256": "72e06a8d230c2268e82ff0346ee0edcab5c2a49f8e6799a5ee602530b84ff9b1",
+        "bytes": 20081
+      },
+      "physical_page_count": 6,
+      "actual_physically_numbered_pages_read": [
+        1,
+        2
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1400154",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\520f4e9baf004795af60902958bfe9b8.body",
+        "sha256": "2b8db1ab7732eb179230b6c4b10b765a60b80fc5606297503854203ab7931b50",
+        "bytes": 259279
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1400154",
+      "catalog_row": {
+        "reportName": "华宝致远混合型证券投资基金（QDII）基金产品资料概要更新",
+        "reportYear": "2025",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2025年12月08日",
+        "uploadDate": "2025-12-08",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2025-12-09",
+        "uploadInfoId": 1400154,
+        "fundId": 6857,
+        "operationUploadType": "9090-1010",
+        "fundCode": "008253",
+        "fundShortName": "华宝致远混合",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1445704,
+        "organName": "华宝",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "catalog_profile_id": "signal-008253-FA-2025-01-01-2025-12-31",
+      "catalog_receipt_sha256": "6ce81c59c81c1e52aca07f80afaf61bc394a51714b35faa43e496de3b343982d",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1400154.json",
+        "sha256": "0fb7d33331ba945f663c66648d0a22bfec1384119c82d8f4fad8da00c459d3b5",
+        "bytes": 17081
+      },
+      "physical_page_count": 5,
+      "actual_physically_numbered_pages_read": [
+        1,
+        2
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1436816",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\d14261ebb6a1482fa49d3114bda8989e.body",
+        "sha256": "532e08ab69c0e30736edf02c2a127bd6f1d236cb1e18fb554ccb53da58df3bb7",
+        "bytes": 769601
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1436816",
+      "catalog_row": {
+        "reportName": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年02月12日",
+        "uploadDate": "2026-02-12",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-02-13",
+        "uploadInfoId": 1436816,
+        "fundId": 10961,
+        "operationUploadType": "9090-1010",
+        "fundCode": "015204",
+        "fundShortName": "银华全球新能源车量化优选股票发起式（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1483404,
+        "organName": "银华",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "catalog_profile_id": "signal-015204-FA-2026-01-01-2026-06-30",
+      "catalog_receipt_sha256": "a1bdb14488aa4968de72ad9b4cdde4047dc7d0fc70adc5dd68bf0b52dbb380a7",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1436816.json",
+        "sha256": "deaacefc6e7849a35269d9c9aa4c5e7ecf48d625170e4ddf4b2c690c564fc4a4",
+        "bytes": 23970
+      },
+      "physical_page_count": 7,
+      "actual_physically_numbered_pages_read": [
+        1,
+        2,
+        3
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1515773",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+        "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+        "bytes": 473442
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+      "catalog_row": {
+        "reportName": "易方达基金管理有限公司关于旗下部分基金调整业绩比较基准并修订基金合同的公告",
+        "reportYear": "2026",
+        "reportDesp": "修改基金合同的公告",
+        "isShowInfo": "1",
+        "reportCode": "FC220010",
+        "createTime": "2026年06月26日",
+        "uploadDate": "2026-06-26",
+        "reportDespNew": "临时公告",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1515773,
+        "operationUploadType": "9090-1010",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1565473,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "catalog_profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+      "catalog_receipt_sha256": "0108e28fc805d5ba2bd4942eefa5a6610280bd3c8a19000586ab184294fa855b",
+      "extraction": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+        "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+        "bytes": 64746
+      },
+      "physical_page_count": 27,
+      "actual_physically_numbered_pages_read": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        10,
+        11,
+        27
+      ],
+      "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
+      "not_all_historical_versions": true
+    }
+  ],
+  "cases": [
+    {
+      "primary_code": "006555",
+      "legal_identity_at_cutoff": "浦银安盛全球智能科技股票型证券投资基金（QDII）",
+      "later_report_legal_name": "浦银全球智能科技股票型证券投资基金（QDII）",
+      "identity_binding": {
+        "old_summary_has_exact_code_and_full_name": {
+          "uploadInfoId": "1353270",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\100f6af33bd14f5a822b0ec0ebc9e471.body",
+            "sha256": "5cc2711906e898ef4adf85177f4a0dc66ef9a7a88d687dd726b8f26da5a24b42",
+            "bytes": 350408
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1353270",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,1014)",
+          "exact_excerpt": "浦银安盛全球智能科技股票型证券投资基金（QDII）基金产品资料概要更新 \n第 1 页 共 6 页  \n浦银安盛全球智能科技股票型证券投资基金（QDII） \n基金产品资料概要更新 \n编制日期：2025 年 8 月12 日 \n送出日期：2025 年 9 月 5 日 \n本概要提供本基金的重要信息，是招募说明书的一部分。  \n作出投资决定前，请阅读完整的招募说明书等销售文件。  \n一、 产品概况  \n基金简称  浦 银 安 盛 全 球 智 能 科 技\n（QDII）  基金代码  006555  \n下属基金简称  浦 银 安 盛 全 球 智 能 科 技\n（QDII）A  下属基金交易代码  006555  \n下属基金简称  浦 银 安 盛 全 球 智 能 科 技\n（QDII）C  下属基金交易代码  014002  \n基金管理人  浦银安盛基金管理有限公司 基金托管人  招商银行股份有限公司 \n境外投资顾问  AXA Investment Manager\ns UK Ltd. 境外托管人  \nBrown Broth\ners Harrima\nn & Co. \n布朗兄弟哈\n里曼银行 \n基金合同生效日  2019年 1月29日 上市交易所及上市日\n期  - \n基金类型  股票型 交易币种  人民币 \n运作方式  普通开放式 开放频率  每个开放日 \n基金经理  Ikeda Kae \n开始担任本基金基金\n经理的日期  2019年 1月29日 \n证券从业日期  1999年 4月1日 \n基金经理  俞瑾 \n开始担任本基金基金\n经理的日期  2022年 8月11日 \n证券从业日期  2001年 1月8日 \n注：自 2021年11月3日起，本基金增加C类份额。  \n二、 基金投资与净值表现  \n(一) 投资目标与投资策略  \n请投资者阅读《招募说明书》第十一章了解详细情况  \n投资目标  本基金重点关注受益于代表全球智能科技等相关行业股票，在严格控制投资风险的前提\n下，谋求基金资产的长期稳定增值。  \n投资范围  \n本基金主要投资于境内银行存款及现金；境外市场依法发行的股票、债券等金融工具及\n法律法规或中国证监会允许基金投资的其他金融工具，具体包括：已与中国证监会签署\n双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股、优先股、全球存托\n凭证和美国存托凭证、房地产信托凭证；银行存款、可转让存单、银行承兑汇票、银行",
+          "page_text_sha256_utf8": "9f14a712bf3f681693ee771bebf9938c8d7d9ab938bd3b6291ce08490a02c40b",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1353270.json",
+            "sha256": "31ac429bc4d562f6ef0bf2afc237bfa20e8ace8f4d42ca8528f41728920f8030",
+            "bytes": 19287
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1014
+        },
+        "old_contract_same_full_legal_name": {
+          "uploadInfoId": "1233355",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\597237779f0b4e1abd89ed74b27fec35.body",
+            "sha256": "34aac6a5cf5b56839a043b4f4e211fc5d8b65c3990d5e1e5774af2e0aa5ee416",
+            "bytes": 1096494
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1233355",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,123)",
+          "exact_excerpt": " \n \n \n \n \n \n浦银安盛基金管理有限公司 \n \n \n浦银安盛全球智能科技股票型证券投资\n基金（QDII）基金合同 \n \n \n \n \n \n \n基金管理人：浦银安盛基金管理有限公司 \n基金托管人：招商银行股份有限公司 \n \n \n二零二五年二月",
+          "page_text_sha256_utf8": "47dfcd3713dbaca063772213e0b40e04bbf3aa22eb8b25361bd96c70ea0faaa6",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1233355.json",
+            "sha256": "8415257a36fd5a9f840b490f4de7a6836d12e070302e1d8476053a234f6ced76",
+            "bytes": 182807
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 123
+        },
+        "common_notice_code32_old_new_row": {
+          "uploadInfoId": "1551201",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\26c36e46dd6c43f6b6f3898c1ac8bcd6.body",
+            "sha256": "75e2ef24a6df673d411d5992dddb6b533059530f41865622e4c2fefa67b3efed",
+            "bytes": 382407
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1551201",
+          "physical_pdf_page_1": 3,
+          "locator": "physical PDF page 3; extracted page text chars [0,963)",
+          "exact_excerpt": "3 \n券投资基金 基金 \n32 006555 \n浦银安盛全球智能科技股票型证券投资\n基金（QDII） \n浦银全球智能科技股票型证券投资基金\n（QDII） \n33 006466 浦银安盛双债增强债券型证券投资基金 浦银双债增强债券型证券投资基金 \n34 519334 \n浦银安盛盛勤 3 个月定期开放债券型发\n起式证券投资基金 \n浦银盛勤 3 个月定期开放债券型发起式证\n券投资基金 \n35 007163 \n浦银安盛环保新能源混合型证券投资基\n金 \n浦银环保新能源混合型证券投资基金 \n36 007064 \n浦银安盛上海清算所高等级优选短期融\n资券指数证券投资基金 \n浦银上海清算所高等级优选短期融资券指\n数证券投资基金 \n37 007772 \n浦银安盛盛煊 3 个月定期开放债券型发\n起式证券投资基金 \n浦银盛煊 3 个月定期开放债券型发起式证\n券投资基金 \n38 007889 \n浦银安盛盛诺 3 个月定期开放债券型发\n起式证券投资基金 \n浦银盛诺 3 个月定期开放债券型发起式证\n券投资基金 \n39 007068 浦银安盛普丰纯债债券型证券投资基金 浦银普丰纯债债券型证券投资基金 \n40 007401 \n浦银安盛颐和稳健养老目标一年持有期\n混合型基金中基金（FOF） \n浦银颐和稳健养老目标一年持有期混合型\n基金中基金（FOF） \n41 007066 浦银安盛先进制造混合型证券投资基金 浦银先进制造混合型证券投资基金 \n42 009045 \n浦银安盛盛智一年定期开放债券型发起\n式证券投资基金 \n浦银盛智一年定期开放债券型发起式证券\n投资基金 \n43 008802 \n浦银安盛盛晖一年定期开放债券型发起\n式证券投资基金 \n浦银盛晖一年定期开放债券型发起式证券\n投资基金 \n44 008516 \n浦银安盛盛熙一年定期开放债券型发起\n式证券投资基金 \n浦银盛熙一年定期开放债券型发起式证券\n投资基金 \n45 009048 \n浦银安盛科技创新优选混合型证券投资\n基金 \n浦银科技创新优选混合型证券投资基金 \n46 159810 \n浦银安盛创业板交易型开放式指数证券\n投资基金 \n浦银创业板交易型开放式指数证券投资基\n金 \n47 009632 浦银安盛普嘉 87 个月定期开放债券型证 浦银普嘉87 个月定期开放债券型证券投资",
+          "page_text_sha256_utf8": "6ef62f372068bc621fd49ee642c3340058c10c81c396f066130b03b5776adb5d",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1551201.json",
+            "sha256": "bbba16da9ba7f8d5cc240c6e25023faa468ca1cb9a3347b3b6bcc9e6bd2d0e03",
+            "bytes": 26859
+          },
+          "extraction_json_pointer": "/pages/2/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 963
+        },
+        "post_cutoff_rename_effective_clause": {
+          "uploadInfoId": "1551201",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\26c36e46dd6c43f6b6f3898c1ac8bcd6.body",
+            "sha256": "75e2ef24a6df673d411d5992dddb6b533059530f41865622e4c2fefa67b3efed",
+            "bytes": 382407
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1551201",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,879)",
+          "exact_excerpt": "1 \n浦银基金管理有限公司关于旗下基金名称变更的公告 \n \n浦银基金管理有限公司（以下简称“本公司”）已办理完成工商变更登记，\n本公司法定名称于 2026 年 8 月 12 日起由“浦银安盛基金管理有限公司”变更为\n“浦银基金管理有限公司” 。根据《公开募集证券投资基金信息披露管理办法》\n的要求，本公司已公告法定名称变更事宜。 \n经与各基金托管人协商一致，并履行适当程序，下列本公司旗下的公开募集\n证券投资基金2026 年8 月13 日起变更基金名称 （各基金的基金代码保持不变） ，\n具体情况如下： \n序\n号 \n基金主代码 变更前基金全称 变更后基金全称 \n1 519110 浦银安盛价值成长混合型证券投资基金 浦银价值成长混合型证券投资基金 \n2 519111 浦银安盛优化收益债券型证券投资基金 浦银优化收益债券型证券投资基金 \n3 519113 \n浦银安盛精致生活灵活配置混合型证券\n投资基金 \n浦银精致生活灵活配置混合型证券投资基\n金 \n4 519115 浦银安盛红利精选混合型证券投资基金 浦银红利精选混合型证券投资基金 \n5 519116 \n浦银安盛沪深 300 指数增强型证券投资\n基金 \n浦银沪深300 指数增强型证券投资基金 \n6 519509 浦银安盛货币市场证券投资基金 浦银货币市场证券投资基金 \n7 166401 \n浦银安盛稳健增利债券型证券投资基金\n（LOF） \n浦银稳健增利债券型证券投资基金（LOF） \n8 519120 \n浦银安盛战略新兴产业混合型证券投资\n基金 \n浦银战略新兴产业混合型证券投资基金 \n9 519125 \n浦银安盛消费升级灵活配置混合型证券\n投资基金 \n浦银消费升级灵活配置混合型证券投资基\n金 \n10 519566 浦银安盛日日盈货币市场基金 浦银日日盈货币市场基金 \n11 519126 \n浦银安盛新经济结构灵活配置混合型证\n券投资基金 \n浦银新经济结构灵活配置混合型证券投资\n基金 \n12 519127 \n浦银安盛盛世精选灵活配置混合型证券\n投资基金 \n浦银盛世精选灵活配置混合型证券投资基\n金 ",
+          "page_text_sha256_utf8": "17a591968508ad13b14e64c9f8f2693618caadc063be6bef6035c0f9ddfc8539",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1551201.json",
+            "sha256": "bbba16da9ba7f8d5cc240c6e25023faa468ca1cb9a3347b3b6bcc9e6bd2d0e03",
+            "bytes": 26859
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 879
+        },
+        "code_unchanged_and_existing_legal_files_effect_statement": {
+          "uploadInfoId": "1551201",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\26c36e46dd6c43f6b6f3898c1ac8bcd6.body",
+            "sha256": "75e2ef24a6df673d411d5992dddb6b533059530f41865622e4c2fefa67b3efed",
+            "bytes": 382407
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1551201",
+          "physical_pdf_page_1": 8,
+          "locator": "physical PDF page 8; extracted page text chars [0,998)",
+          "exact_excerpt": "8 \n资基金 \n111 025181 \n浦银安盛国证港股通科技指数型发起式\n证券投资基金 \n浦银国证港股通科技指数型发起式证券投\n资基金 \n112 025268 \n浦银安盛盈丰多元配置 3 个月持有期混\n合型基金中基金（FOF） \n浦银盈丰多元配置 3 个月持有期混合型基\n金中基金（FOF） \n113 025940 \n浦银安盛港股通消费混合型发起式证券\n投资基金 \n浦银港股通消费混合型发起式证券投资基\n金 \n114 025808 \n浦银安盛盈鑫多元配置 90 天持有期混合\n型基金中基金（ETF-FOF） \n浦银盈鑫多元配置90 天持有期混合型基金\n中基金（ETF-FOF） \n115 025270 浦银安盛稳健双利债券型证券投资基金 浦银稳健双利债券型证券投资基金 \n116 025810 \n浦银安盛盈福多元配置 3 个月持有期混\n合型基金中基金（FOF） \n浦银盈福多元配置 3 个月持有期混合型基\n金中基金（FOF） \n117 026826 \n浦银安盛盈泰多元配置 3 个月持有期混\n合型基金中基金（FOF） \n浦银盈泰多元配置 3 个月持有期混合型基\n金中基金（FOF） \n118 589250 \n浦银安盛上证科创板芯片设计主题交易\n型开放式指数证券投资基金 \n浦银上证科创板芯片设计主题交易型开放\n式指数证券投资基金 \n119 027381 \n浦银安盛产业机遇混合型发起式证券投\n资基金 \n浦银产业机遇混合型发起式证券投资基金 \n120 027328 \n浦银安盛半导体产业混合型发起式证券\n投资基金 \n浦银半导体产业混合型发起式证券投资基\n金 \n121 026191 浦银安盛稳健鑫利债券型证券投资基金 浦银稳健鑫利债券型证券投资基金 \n122 159060 \n浦银安盛国证粮食产业交易型开放式指\n数证券投资基金 \n浦银国证粮食产业交易型开放式指数证券\n投资基金 \n123 027854 \n浦银安盛资源精选混合型发起式证券投\n资基金 \n浦银资源精选混合型发起式证券投资基金 \n上述各基金的基金代码均不做变更，基金更名对基金份额持有人利益无实质\n性不利影响，无需召开基金份额持有人大会。本次变更也不影响上述基金已签署\n的全部法律文件的效力和履行。 \n根据上述更名，本公司对旗下基金的基金合同、托管协议等文件内容进行\n修改，招募说明书及基金产品资料概要对应内容也将随之相应修改。具体修改",
+          "page_text_sha256_utf8": "8b82d2352cf5aa20e1c40a230194ec54f440dedc4f0bfa49286e043749891402",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1551201.json",
+            "sha256": "bbba16da9ba7f8d5cc240c6e25023faa468ca1cb9a3347b3b6bcc9e6bd2d0e03",
+            "bytes": 26859
+          },
+          "extraction_json_pointer": "/pages/7/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 998
+        },
+        "source_report": {
+          "primary_code": "006555",
+          "full_legal_name": "浦银全球智能科技股票型证券投资基金（QDII）",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3893ab3cb54b43239fd84ebb5f3fab82.body",
+            "sha256": "7a9f89488e81d78243226c991b6495b2e3dc1eebf3ca4001c31437057802e852",
+            "bytes": 715347
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50590000_006555_FB020010_20260005/CN_50590000_006555_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "006555",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 006555"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "浦银全球智能科技股票型证券投资基金（QDII）",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 浦银全球智能科技股票型证券投资基金（QDII）"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金重点关注受益于代表全球智能科技等相关行业股票，在严格控制投资风险的前提下，谋求基金资产的长期稳定增值。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 22,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 本基金重点关注受益于代表全球智能科技等相关行业股票，在严格控制投资风险的前提下，谋求基金资产的长期稳定增值。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "在正常的市场条件下，本基金将在基金合同以及法律法规所允许的投资范围内，最大程度的持有股票类资产。当基金经理认为足够审慎时，本基金亦可以将小部分资产配置于债券类和现金类等大类资产上。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 23,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 在正常的市场条件下，本基金将在基金合同以及法律法规所允许的投资范围内，最大程度的持有股票类资产。当基金经理认为足够审慎时，本基金亦可以将小部分资产配置于债券类和现金类等大类资产上。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "MSCI All Country World Index（MSCI ACWI指数）总收益",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 24,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 MSCI All Country World Index（MSCI ACWI指数）总收益"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金为股票型基金，其预期风险和预期收益高于混合型基金、债券型基金和货币市场基金。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 25,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 本基金为股票型基金，其预期风险和预期收益高于混合型基金、债券型基金和货币市场基金。"
+            }
+          ],
+          "cover": {
+            "exact_text": "浦银全球智能科技股票型证券投资基金（QDII） 2026年中期报告 2026-06-30 基金管理人：浦银基金管理有限公司 基金托管人：招商银行股份有限公司 报告送出日期：2026-08-31",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 34
+              },
+              {
+                "value": "2026-08-31",
+                "matched": "2026-08-31",
+                "char_0": 86
+              }
+            ],
+            "locator": "first physical HTML table"
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-next.json",
+            "sha256": "dfadbccdb1cf50ca22abd12d3ea02abdb1b42aa3e95c2c8812435ce13a41dfe9",
+            "bytes": 542400
+          },
+          "review_json_pointer": "/rows/23"
+        }
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1233355",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\597237779f0b4e1abd89ed74b27fec35.body",
+            "sha256": "34aac6a5cf5b56839a043b4f4e211fc5d8b65c3990d5e1e5774af2e0aa5ee416",
+            "bytes": 1096494
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1233355",
+          "physical_pdf_page_1": 11,
+          "locator": "physical PDF page 11; extracted page text chars [0,645)",
+          "exact_excerpt": "浦银安盛全球智能科技股票型证券投资基金（QDII）                                    基金合同 \n 9 \n第三部分基金的基本情况 \n \n一、基金名称 \n浦银安盛全球智能科技股票型证券投资基金（QDII） \n二、基金的类别 \n股票型 \n三、基金的运作方式  \n契约型开放式 \n四、基金的投资目标 \n本基金重点关注受益于代表全球智能科技等相关行业股票， 在严格控制投资\n风险的前提下，谋求基金资产的长期稳定增值。 \n五、基金的最低募集份额总额 \n本基金的最低募集份额总额为 2 亿份， 基金募集金额不少于2 亿元人民币或\n等值货币。 \n六、募集币种 \n人民币。在不违反法律法规的情况下，基金管理人可以增加新的募集币种、\n调整现有募集币种设置、停止现有币种的募集等，调整前基金管理人需公告。 \n七、基金份额面值和认购费用 \n本基金基金份额初始发售面值为人民币 1.00 元。 \n本基金认购费率按招募说明书的规定执行。 \n八、基金存续期限 \n不定期 \n九、基金份额类别 \n本基金根据认购/申购费、销售服务费收取方式的不同，将基金份额分为不\n同的类别。在投资者认购/申购基金份额时收取认购/申购费，但不从本类别基金\n资产中计提销售服务费的基金份额，称为 A 类基金份额；在投资者认购/申购基\n金份额时不收取认购/申购费，而从本类别基金资产中计提销售服务费的基金份\n额，称为C 类基金份额。 \n本基金 A 类和 C 类基金份额分别设置不同的基金代码。由于基金费用的不",
+          "page_text_sha256_utf8": "39ffb1f905677db11c10d5966e977ba1b702febc6d9f6803b35fccacf99a8db1",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1233355.json",
+            "sha256": "8415257a36fd5a9f840b490f4de7a6836d12e070302e1d8476053a234f6ced76",
+            "bytes": 182807
+          },
+          "extraction_json_pointer": "/pages/10/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 645
+        },
+        {
+          "uploadInfoId": "1233355",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\597237779f0b4e1abd89ed74b27fec35.body",
+            "sha256": "34aac6a5cf5b56839a043b4f4e211fc5d8b65c3990d5e1e5774af2e0aa5ee416",
+            "bytes": 1096494
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1233355",
+          "physical_pdf_page_1": 48,
+          "locator": "physical PDF page 48; extracted page text chars [0,884)",
+          "exact_excerpt": "浦银安盛全球智能科技股票型证券投资基金（QDII）                                    基金合同 \n 46 \n第十二部分基金的投资 \n \n一、投资目标 \n本基金重点关注受益于代表全球智能科技等相关行业股票， 在严格控制投资\n风险的前提下，谋求基金资产的长期稳定增值。 \n二、投资范围 \n本基金主要投资于境内银行存款及现金；境外市场依法发行的股票、债券等\n金融工具及法律法规或中国证监会允许基金投资的其他金融工具，具体包括：已\n与中国证监会签署双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的\n普通股、优先股、全球存托凭证和美国存托凭证、房地产信托凭证；银行存款、\n可转让存单、银行承兑汇票、银行票据、商业票据、短期政府债券等货币市场工\n具；政府债券、公司债券、可转换债券、住房按揭支持证券、资产支持证券等及\n经中国证监会认可的国际金融组织发行的证券； 在已与中国证监会签署双边监管\n合作谅解备忘录的国家或地区证券监管机构登记注册的公募基金（包括 ETF）；\n法律、法规或中国证监会允许基金投资的其他金融工具。如法律法规或监管机构\n以后允许基金投资的其他品种，基金管理人在履行适当程序后，可以将其纳入投\n资范围。 \n基金的投资组合比例为： 本基金投资组合中股票市值占基金资产的比例不低\n于80%， 其中投资于与智能科技相关股票的比例不低于非现金基金资产的80%；\n现金和到期日在一年以内的政府债券不低于基金资产净值的 5%，其中现金不包\n括结算备付金、存出保证金、应收申购款等。 \n本基金投资于全球市场，其中主要境外市场有：美国、欧洲、日本等国家或\n地区。其中，投资各个市场股票及其他权益类证券市值占基金资产净值的比例上\n限如下：美国为95%，欧洲为 50%，日本为 50%，其他国家或地区为 50%。 \n三、投资策略 \n（一）资产配置策略 \n在正常的市场条件下， 本基金将在基金合同以及法律法规所允许的投资范围\n内，最大程度的持有股票类资产。当基金经理认为足够审慎时，本基金亦可以将\n小部分资产配置于债券类和现金类等大类资产上。 ",
+          "page_text_sha256_utf8": "4b332d642a8b6017ccf27e25f20ea0c81661a3cd40b270e818b25804e524cf89",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1233355.json",
+            "sha256": "8415257a36fd5a9f840b490f4de7a6836d12e070302e1d8476053a234f6ced76",
+            "bytes": 182807
+          },
+          "extraction_json_pointer": "/pages/47/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 884
+        },
+        {
+          "uploadInfoId": "1233355",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\597237779f0b4e1abd89ed74b27fec35.body",
+            "sha256": "34aac6a5cf5b56839a043b4f4e211fc5d8b65c3990d5e1e5774af2e0aa5ee416",
+            "bytes": 1096494
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1233355",
+          "physical_pdf_page_1": 49,
+          "locator": "physical PDF page 49; extracted page text chars [0,827)",
+          "exact_excerpt": "浦银安盛全球智能科技股票型证券投资基金（QDII）                                    基金合同 \n 47 \n（二）股票投资策略 \n本基金在股票投资方面主要采用主题投资策略， 通过重点投资受益于代表全\n球智能科技开发等相关行业股票， 并保持对全球经济发展的趋势对相关行业及上\n市公司影响的密切跟踪和研究分析，投资于具备高成长性的上市公司，对属于全\n球智能科技投资主题范畴的上市公司进行重点投资。 \n1、智能科技主题的定义 \n本基金所指的智能科技主题，是指在全球研究、开发、设计和生产机器人及\n自动化系统，重点关注智能科技将机器人及自动化技术、传感系统应用到工业、\n交通、医疗和消费行业并带来商业机会的上市公司。包括智能机器人、智能网联\n汽车、智能医疗、智能家居等等。 \n2、投资对象初选 \n本基金在智能科技主题覆盖的范围内投资包括成熟市场和新兴市场的股票 ,\n但市值规模过小的个股将被排除在外。 \n3、确定备选股票库 \n本基金采取“自上而下”宏观经济分析结合主题投资范畴选出行业中长期具\n有成长性的领域。如工业机器人，无人驾驶汽车，医疗机器人，物联网。投资领\n域取决于全球最新技术及商业模式的发展，综合考虑成长率，规模，进入壁垒，\n供求情况。我们将选取最具有投资价值的股票构成基金的备选股票库。 \n4、股票分析 \n本基金将采取精选个股的策略， 主要从基本面分析和估值分析对上市公司进\n行考察。 \n（1）基本面分析 \n我们关注中长期智能科技给业绩带来巨大贡献， 具有核心竞争力能够持续增\n长的上市公司。主要通过研究公司的商业模式，结合上市公司的财务数据，从上\n市公司的盈利能力、增长趋势、运营能力、偿债能力、现金流指标以及公司治理\n状况，有无长期销售合同等方面对相关上市公司进行筛选，挖掘财务健康度很高\n的公司作为进一步选择的目标。 \n（2）估值分析 \n对通过基本面分析筛选出的上市公司进行投资前的估值分析， 选择估值水平",
+          "page_text_sha256_utf8": "5c876e6a27cd9e740718d293a793199ca811bdcb155412551827d640c9420e83",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1233355.json",
+            "sha256": "8415257a36fd5a9f840b490f4de7a6836d12e070302e1d8476053a234f6ced76",
+            "bytes": 182807
+          },
+          "extraction_json_pointer": "/pages/48/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 827
+        },
+        {
+          "uploadInfoId": "1233355",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\597237779f0b4e1abd89ed74b27fec35.body",
+            "sha256": "34aac6a5cf5b56839a043b4f4e211fc5d8b65c3990d5e1e5774af2e0aa5ee416",
+            "bytes": 1096494
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1233355",
+          "physical_pdf_page_1": 50,
+          "locator": "physical PDF page 50; extracted page text chars [0,792)",
+          "exact_excerpt": "浦银安盛全球智能科技股票型证券投资基金（QDII）                                    基金合同 \n 48 \n相对合理的上市公司进行重点投资。 \n本基金认为，通过基本面分析筛选出那些财务健康、获利能力强、核心竞争\n优势明显、成长性高、公司治理完善的上市公司，再将筛选出的上市公司纳入估\n值指标进行考察，结合深入的基本面分析和实地调查研究，选择出最具有估值吸\n引力的股票，精选个股构建组合。 \n5、组合构建 \n基金将在备选股票池基础上构建组合 , 可根据组合的风险特征分析,对个股\n的投资比例进行调整。 \n（三）固定收益类投资策略 \n本基金将主要以投资组合流动性管理为目的，综合考虑流动性和收益性，构\n建本基金债券和货币市场工具的投资组合。 \n四、投资决策依据及流程 \n为了保证整个投资组合计划的顺利贯彻与实施， 本基金遵循以下投资决策依\n据以及具体的决策程序： \n1、决策依据 \n（1）遵守国家有关法律法规和本基金合同的有关规定； \n（2）全球宏观经济发展态势和区域经济发展情况,各国证券市场走势等因素\n是本基金投资决策的基础； \n（3）依据投资对象收益和风险的配比关系，在承担适度风险的范围内作出\n投资决策，维护基金份额持有人利益。 \n2、决策流程 \n本基金采用投资决策委员会领导下的基金经理负责制。 投资决策委员会定期\n就投资管理业务的重大问题进行讨论。 本基金的投资研究将境外投资顾问的全球\n投资研究平台以及基金管理人自身的投资研究平台相结合。 基金管理人在投资管\n理过程中与境外投资顾问密切合作。 \n（1）境外投资顾问定期或不定期向基金管理人提交投资策略建议。基金管\n理人与境外投资顾问定期地举行会议， 就全球宏观经济形势、 各国资本市场情况、\n行业以及个股的投资分析交换意见， 并可随时视国际重大事件的发生或重大形势\n的变化召开临时会议； ",
+          "page_text_sha256_utf8": "33bbf6ca42d7df9632ba11d2b6adcd9bdb75bfe2cf56040a21ca484b26d43c07",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1233355.json",
+            "sha256": "8415257a36fd5a9f840b490f4de7a6836d12e070302e1d8476053a234f6ced76",
+            "bytes": 182807
+          },
+          "extraction_json_pointer": "/pages/49/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 792
+        },
+        {
+          "uploadInfoId": "1233355",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\597237779f0b4e1abd89ed74b27fec35.body",
+            "sha256": "34aac6a5cf5b56839a043b4f4e211fc5d8b65c3990d5e1e5774af2e0aa5ee416",
+            "bytes": 1096494
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1233355",
+          "physical_pdf_page_1": 54,
+          "locator": "physical PDF page 54; extracted page text chars [0,911)",
+          "exact_excerpt": "浦银安盛全球智能科技股票型证券投资基金（QDII）                                    基金合同 \n 52 \n六、业绩比较基准 \n1、业绩比较基准 \n本基金业绩比较基准为：MSCI All Country World Index（MSCI ACWI 指数）\n总收益 \n2、选择比较基准的理由 \nMSCI All Country World Index （MSCI ACWI 指数）是由摩根斯坦利—巴诺\n公司（MSCI Barra）编制的具有投资性的全球股票指数，该指数覆盖了包含发达\n国家以及新兴国家证券市场上市的股票， 反映了全球主要股票市场价格走势的总\n体状况。MSCI ACWI 指数总收益包括指数价格变化及红利收益。 \n本基金投资世界各地参与智能科技的研发、设计和生产的公司股票，包括为\n机器人与自动化在工业生产过程、运输、医疗保健和消费者应用中提供服务的人\n工智能软件公司。现阶段以发达国家为主，随着新兴国家经济的崛起，未来越来\n越多来自新兴国家的股票也有望成为本基金的投资标的。 由于智能科技主题范围\n广，涉及众多行业，境外市场目前没有一只可以完全覆盖本基金投资标的的行业\n主题指数， 因此选择覆盖所有行业的MSCI 全球指数适合作为本基金的业绩比较\n基准。 \n如果上述基准指数停止计算编制或更改名称，或者今后法律法规发生变化，\n或者是市场中出现更具有代表性的业绩比较基准， 或者更科学的复合指数权重比\n例， 本基金将根据实际情况在与基金托管人协商一致的情况下对业绩比较基准予\n以调整。业绩比较基准的变更应履行适当的程序，报中国证监会备案，并予以公\n告。若标的指数变更对基金投资无实质性影响（包括但不限于编制机构变更、指\n数更名、指数编制方法变化等） ，则无需召开基金份额持有人大会。 \n七、风险收益特征 \n本基金为股票型证券投资基金，其预期风险与收益高于混合型基金、债券型\n基金和货币市场基金。 \n八、基金管理人代表基金行使相关权利的处理原则及方法 \n1、基金管理人按照国家有关规定代表基金独立行使相关权利，保护基金份\n额持有人的利益； \n2、有利于基金财产的安全与增值； ",
+          "page_text_sha256_utf8": "6cced9f731e52d81656c7fec8df2e26b0c3326af558a4132ecc449a92d15b51b",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1233355.json",
+            "sha256": "8415257a36fd5a9f840b490f4de7a6836d12e070302e1d8476053a234f6ced76",
+            "bytes": 182807
+          },
+          "extraction_json_pointer": "/pages/53/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 911
+        },
+        {
+          "uploadInfoId": "1353270",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\100f6af33bd14f5a822b0ec0ebc9e471.body",
+            "sha256": "5cc2711906e898ef4adf85177f4a0dc66ef9a7a88d687dd726b8f26da5a24b42",
+            "bytes": 350408
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1353270",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,1014)",
+          "exact_excerpt": "浦银安盛全球智能科技股票型证券投资基金（QDII）基金产品资料概要更新 \n第 1 页 共 6 页  \n浦银安盛全球智能科技股票型证券投资基金（QDII） \n基金产品资料概要更新 \n编制日期：2025 年 8 月12 日 \n送出日期：2025 年 9 月 5 日 \n本概要提供本基金的重要信息，是招募说明书的一部分。  \n作出投资决定前，请阅读完整的招募说明书等销售文件。  \n一、 产品概况  \n基金简称  浦 银 安 盛 全 球 智 能 科 技\n（QDII）  基金代码  006555  \n下属基金简称  浦 银 安 盛 全 球 智 能 科 技\n（QDII）A  下属基金交易代码  006555  \n下属基金简称  浦 银 安 盛 全 球 智 能 科 技\n（QDII）C  下属基金交易代码  014002  \n基金管理人  浦银安盛基金管理有限公司 基金托管人  招商银行股份有限公司 \n境外投资顾问  AXA Investment Manager\ns UK Ltd. 境外托管人  \nBrown Broth\ners Harrima\nn & Co. \n布朗兄弟哈\n里曼银行 \n基金合同生效日  2019年 1月29日 上市交易所及上市日\n期  - \n基金类型  股票型 交易币种  人民币 \n运作方式  普通开放式 开放频率  每个开放日 \n基金经理  Ikeda Kae \n开始担任本基金基金\n经理的日期  2019年 1月29日 \n证券从业日期  1999年 4月1日 \n基金经理  俞瑾 \n开始担任本基金基金\n经理的日期  2022年 8月11日 \n证券从业日期  2001年 1月8日 \n注：自 2021年11月3日起，本基金增加C类份额。  \n二、 基金投资与净值表现  \n(一) 投资目标与投资策略  \n请投资者阅读《招募说明书》第十一章了解详细情况  \n投资目标  本基金重点关注受益于代表全球智能科技等相关行业股票，在严格控制投资风险的前提\n下，谋求基金资产的长期稳定增值。  \n投资范围  \n本基金主要投资于境内银行存款及现金；境外市场依法发行的股票、债券等金融工具及\n法律法规或中国证监会允许基金投资的其他金融工具，具体包括：已与中国证监会签署\n双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股、优先股、全球存托\n凭证和美国存托凭证、房地产信托凭证；银行存款、可转让存单、银行承兑汇票、银行",
+          "page_text_sha256_utf8": "9f14a712bf3f681693ee771bebf9938c8d7d9ab938bd3b6291ce08490a02c40b",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1353270.json",
+            "sha256": "31ac429bc4d562f6ef0bf2afc237bfa20e8ace8f4d42ca8528f41728920f8030",
+            "bytes": 19287
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1014
+        },
+        {
+          "uploadInfoId": "1353270",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\100f6af33bd14f5a822b0ec0ebc9e471.body",
+            "sha256": "5cc2711906e898ef4adf85177f4a0dc66ef9a7a88d687dd726b8f26da5a24b42",
+            "bytes": 350408
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1353270",
+          "physical_pdf_page_1": 2,
+          "locator": "physical PDF page 2; extracted page text chars [0,729)",
+          "exact_excerpt": "浦银安盛全球智能科技股票型证券投资基金（QDII）基金产品资料概要更新 \n第 2 页 共 6 页  \n票据、商业票据、短期政府债券等货币市场工具；政府债券、公司债券、可转换债券、\n住房按揭支持证券、资产支持证券等及经中国证监会认可的国际金融组织发行的证券；\n在已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券监管机构登记注册\n的公募基金（包括ETF） ；法律、法规或中国证监会允许基金投资的其他金融工具。 \n基金的投资组合比例为：本基金投资组合中股票市值占基金资产的比例不低于 80%，其\n中投资于与智能科技相关股票的比例不低于非现金基金资产的 80%；现金和到期日在一\n年以内的政府债券不低于基金资产净值的5%， 其中现金不包括结算备付金、 存出保证金、\n应收申购款等。 \n本基金投资于全球市场，其中主要境外市场有：美国、欧洲、日本等国家或地区。其中，\n投资各个市场股票及其他权益类证券市值占基金资产净值的比例上限如下： 美国为95%，\n欧洲为50%，日本为50%，其他国家或地区为50%。 \n主要投资策略  \n在正常的市场条件下，本基金将在基金合同以及法律法规所允许的投资范围内，最大程\n度的持有股票类资产。当基金经理认为足够审慎时，本基金亦可以将小部分资产配置于\n债券类和现金类等大类资产上。  \n业绩比较基准  MSCI All Country World Index（MSCI ACWI指数）总收益 \n风险收益特征  本基金为股票型基金，其预期风险和预期收益高于混合型基金、债券型基金和货币市场\n基金。 \n(二) 投资组合资产配置图表/区域配置图表  \n \n注：由于四舍五入原因，上述各类资产市值占资产比例的分项之和与合计可能存在尾差。  ",
+          "page_text_sha256_utf8": "43e3c497d678874560c80967e7f5772fb2042588b8150972e7dd7199e2448717",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1353270.json",
+            "sha256": "31ac429bc4d562f6ef0bf2afc237bfa20e8ace8f4d42ca8528f41728920f8030",
+            "bytes": 19287
+          },
+          "extraction_json_pointer": "/pages/1/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 729
+        }
+      ],
+      "timeline": [
+        {
+          "event": "MANAGER_LEGAL_NAME_CHANGE",
+          "date": "2026-08-12"
+        },
+        {
+          "event": "FUND_RENAMED_CODE_UNCHANGED",
+          "date": "2026-08-13",
+          "old_full_name": "浦银安盛全球智能科技股票型证券投资基金（QDII）",
+          "new_full_name": "浦银全球智能科技股票型证券投资基金（QDII）"
+        }
+      ],
+      "review_conclusion": "PRECUTOFF_NAME_RESOLVED_ACTIVE_MANDATE_NO_TARGET_ESTABLISHED_PENDING_ROOT",
+      "reason": "旧2025合同P48-50明确智能科技主题及精选个股、基本面和估值分析；2025概要P1-2同样主题股票目标。2026-08-13更名在cutoff之后，代码006555在公告P3明确不变，cutoff法律名称用旧名。不能从更名本身推断策略变化或追溯当前名称。主动mandate不自动升级为排除。",
+      "possibleunknown": true,
+      "accepted_graph_edges": []
+    },
+    {
+      "primary_code": "017071",
+      "identity_binding": {
+        "method": "EXACT_FULL_BASE_LEGAL_NAME_IN_PDF_TITLE_PLUS_REPORT_OWN_PRIMARY_CODE",
+        "full_legal_name": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
+        "pdf_title_evidence": {
+          "uploadInfoId": "1514130",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+            "bytes": 639100
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,84)",
+          "exact_excerpt": "申万菱信基金管理有限公司\n申万菱信全球新能源股票型发起式\n证券投资基金（QDII）\n基金合同\n基金管理人：申万菱信基金管理有限公司\n基金托管人：中国农业银行股份有限公司",
+          "page_text_sha256_utf8": "4b2d8b627918d9777c4535f80a068aef71ef62f3679a702aa83c2d5a1869eb10",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+            "bytes": 313549
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 84
+        },
+        "source_own_report": {
+          "primary_code": "017071",
+          "full_legal_name": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\bab51a3cfb134672881295cb7846d74f.body",
+            "sha256": "c405d5a16c67c15cd9ec0a79391f10d6fe5849314389640e39ba52344e07ae63",
+            "bytes": 758502
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50340000_017071_FB020010_20260005/CN_50340000_017071_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "017071",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 017071"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 申万菱信全球新能源股票型发起式证券投资基金（QDII）"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 22,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当规避外汇风险及其他相关风险之目的。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 23,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当规避外汇风险及其他相关风险之目的。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)* 10%",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 24,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)* 10%"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金为股票型基金，本基金主要投资于全球新能源主题相关公司的股票。其预期风险和预期收益水平高于货币市场基金、债券型基金、混合型基金。 本基金主要投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还将面临汇率 风险、境外证券市场风险等特殊投资风险。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 25,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 本基金为股票型基金，本基金主要投资于全球新能源主题相关公司的股票。其预期风险和预期收益水平高于货币市场基金、债券型基金、混合型基金。 本基金主要投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还将面临汇率 风险、境外证券市场风险等特殊投资风险。"
+            }
+          ],
+          "cover": {
+            "exact_text": "申万菱信全球新能源股票型发起式证券投资基金（QDII）2026年中期报告 2026-06-30 基金管理人：申万菱信基金管理有限公司 基金托管人：中国农业银行股份有限公司 报告送出日期：2026-08-31",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 37
+              },
+              {
+                "value": "2026-08-31",
+                "matched": "2026-08-31",
+                "char_0": 93
+              }
+            ],
+            "locator": "first physical HTML table"
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-final.json",
+            "sha256": "855a298e9b6c93b12cddbd5062079c8a9fcc210ef975c14e5f32a785416aa224",
+            "bytes": 353192
+          },
+          "review_json_pointer": "/rows/13"
+        },
+        "name_match_ignores_only_whitespace_and_parenthesis_style": true
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1514130",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+            "bytes": 639100
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+          "physical_pdf_page_1": 13,
+          "locator": "physical PDF page 13; extracted page text chars [0,492)",
+          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-11\n第三部分 基金的基本情况\n一、基金名称\n申万菱信全球新能源股票型发起式证券投资基金（QDII）\n二、基金的类别\n股票型发起式证券投资基金（QDII）\n三、基金的运作方式\n契约型开放式\n四、基金的投资目标\n本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于\n全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。\n五、基金发起资金的来源\n基金发起资金来自于基金管理人的股东资金、基金管理人固有资金、基金管\n理人高级管理人员或基金经理等人员参与认购的资金。\n六、发起资金的认购金额和认购份额的锁定期\n本基金为发起式基金。使用发起资金认购基金的金额不少于 1000万元人民\n币，且持有期限自基金合同生效之日起不少于 3年（基金合同生效不满 3年提前\n终止的情况除外，下同），法律法规和监管机构另有规定的除外。\n七、销售币种\n人民币。在不违反法律法规的情况下，基金管理人可以增加新的销售币种，\n或者调整现有基金销售币种设置、或者停止现有币种的销售等，调整前基金管理\n人需公告并报中国证监会备案。",
+          "page_text_sha256_utf8": "333d6f23f4cfa6489d21dbaeb1fcf3454906724581af11e9c3e3012c50e4f107",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+            "bytes": 313549
+          },
+          "extraction_json_pointer": "/pages/12/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 492
+        },
+        {
+          "uploadInfoId": "1514130",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+            "bytes": 639100
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+          "physical_pdf_page_1": 56,
+          "locator": "physical PDF page 56; extracted page text chars [0,813)",
+          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-54\n第十二部分 基金的投资\n一、投资目标\n本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于\n全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。\n二、投资范围\n1、本基金在境外的投资范围如下：\n针对境外投资，本基金可投资于银行存款、可转让存单、银行承兑汇票、银\n行票据、商业票据、回购协议、短期政府债券等货币市场工具；政府债券、公司\n债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的\n国际金融组织发行的证券；已与中国证监会签署双边监管合作谅解备忘录的国家\n或地区证券市场挂牌交易的普通股（包括港股通标的股票）、优先股、全球存托\n凭证和美国存托凭证、房地产信托凭证；在已与中国证监会签署双边监管合作谅\n解备忘录的国家或地区证券监管机构登记注册的公募基金；与固定收益、股权、\n信用、商品指数、基金等标的物挂钩的结构性投资产品；远期合约、互换及经中\n国证监会认可的境外交易所上市交易的权证、期权、期货等金融衍生产品；法律、\n法规或中国证监会允许基金投资的其他金融工具(但须符合中国证监会的相关规\n定)。\n本基金还可进行境外证券借贷交易、境外正回购交易、逆回购交易。\n本基金为对冲外币的汇率风险，可以投资于外汇远期合约、结构性外汇远期\n合约、外汇期权及外汇期权组合、外汇互换协议、与汇率挂钩的结构性投资产品\n等金融工具。\n2、本基金在境内的投资范围如下：\n本基金境内可投资于具有良好流动性的金融工具，具体包括国内依法发行或\n上市的股票（包括主板、创业板及其他依法发行、上市的股票及存托凭证）、国\n债、央行票据、金融债、企业债、公司债、地方政府债、公开发行的次级债、短\n期融资券、超短期融资券、中期票据、可转换债券（含可分离交易可转换债券）、\n可交换债券、资产支持证券、债券回购、同业存单、银行存款、现金、股指期货、",
+          "page_text_sha256_utf8": "b903f522b1d55070cef2304a04f8f4e4d226b5c49fdaf2f7da1c0e15e6b77931",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+            "bytes": 313549
+          },
+          "extraction_json_pointer": "/pages/55/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 813
+        },
+        {
+          "uploadInfoId": "1514130",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+            "bytes": 639100
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+          "physical_pdf_page_1": 57,
+          "locator": "physical PDF page 57; extracted page text chars [0,866)",
+          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-55\n国债期货、股票期权及法律法规或中国证监会允许投资的其他金融工具（但必须\n符合中国证监会的相关规定）。\n本基金可根据相关法律法规和基金合同的约定，参与境内融资业务。\n本基金可通过合格境内机构投资者（QDII）境外投资额度或港股通机制投资\n香港股票市场。\n3、基金的投资组合比例为：本基金股票投资占基金资产的比例为 80%以上，\n其中投资于全球新能源主题相关公司股票的资产占非现金基金资产的比例不低\n于 80%。本基金投资于境外市场的股票占基金资产的比例不低于 20%，本基金\n投资于境内市场的股票占基金资产的比例不低于 20%。每个交易日日终在扣除股\n指期货和国债期货合约需缴纳的交易保证金以及股票期权合约需缴纳的现金保\n证金后，本基金应当保持不低于基金资产净值 5%的现金或者到期日在一年以内\n的政府债券，其中现金不包括结算备付金、存出保证金及应收申购款等。\n4、如法律法规或监管机构以后允许本基金投资其他品种，基金管理人在履\n行适当程序后，可以将其纳入投资范围。如法律法规或中国证监会变更投资品种\n比例限制的，基金管理人在与基金托管人协商一致并履行相关程序后，可相应调\n整本基金的投资比例规定。\n三、投资策略\n本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利\n用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。\n本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结\n合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当\n规避外汇风险及其他相关风险之目的。\n1、资产配置策略\n（1）战略资产配置\n本基金通过研究经济周期趋势，进行大类资产配置。本基金基于对宏观经济、\n政策面、市场面等因素的综合分析，结合对股票、债券、现金等大类资产的收益\n特征的前瞻性研究，形成对各类别资产未来表现的预判，在严格控制投资组合风\n险的前提下，确定和调整基金资产中股票、债券、货币市场工具以及其他金融工",
+          "page_text_sha256_utf8": "c13e894c114c8f97e39dbd152153bd10a71985282974637ddb5327142b271823",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+            "bytes": 313549
+          },
+          "extraction_json_pointer": "/pages/56/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 866
+        },
+        {
+          "uploadInfoId": "1514130",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+            "bytes": 639100
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+          "physical_pdf_page_1": 58,
+          "locator": "physical PDF page 58; extracted page text chars [0,757)",
+          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-56\n具的配置比例。\n2、股票投资策略\n本基金主要结合定量和定性分析，分析其投资价值，结合风险控制模型，对\n股票组合进行优化，力求获得长期稳定的超额收益。\n（1）全球新能源主题相关范畴的界定\n本基金对全球新能源相关行业的定义包括：\n1）新型能源、再生能源生产和利用相关行业（包括太阳能、光伏、水能、\n海洋能、风能、生物质能、核能、氢能、地热能的生产和利用）；\n2）新能源汽车产业链相关行业（包括新能源汽车整车制造、汽车电子以及\n关键零部件、热管理组件和子系统、通信模组、通信终端、物联网终端、充电桩\n运营及相关技术服务）；\n3）动力电池、锂电池相关行业（包括动力电池、装备、原材料及上游矿产\n资源的生产与制造）；\n同时，本基金必须对全球新能源主题相关产业的发展进行密切跟踪，随着产\n业结构的不断升级，全球新能源主题相关公司的范围也会相应改变。本基金将根\n据实际情况调整全球新能源主题概念投资范围的认定。\n（2）个股选择\n从估值、股票质量及趋势三个维度在相关上市公司股票中进行筛选，估值方\n面主要考虑基于市盈率、自由现金流收益率和其他相关价值衡量指标，横向对比\n选取估值相对便宜的股票；股票质量方面主要考虑企业盈利的可持续性、企业资\n本的运用配置情况及实际盈利能力，选取拥有可持续利润及严谨的资本管理的盈\n利公司；股票趋势方面，通过跟踪公司盈利公告、订单及产品计划，选取正处于\n正面盈利趋势及正面价格趋势双支撑的股票。除前述三个维度外，本基金还将综\n合分析企业的财务状况、商业模式以及公司管理层三个方面，从中筛选出优秀的\n上市公司。\n（3）投资组合构建\n根据上述精选出的个股，结合各项定量和定性指标挑选出最具上涨潜力的标\n的自下而上构建投资组合。",
+          "page_text_sha256_utf8": "24506eba6db019c388a57a04f46f81441447dd23820a5c82a128d81be292fb4a",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+            "bytes": 313549
+          },
+          "extraction_json_pointer": "/pages/57/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 757
+        },
+        {
+          "uploadInfoId": "1514130",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+            "bytes": 639100
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+          "physical_pdf_page_1": 69,
+          "locator": "physical PDF page 69; extracted page text chars [0,980)",
+          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-67\n制，按照市场公平合理价格执行。相关交易必须事先得到基金托管人的同意，并\n按法律法规予以披露。重大关联交易应提交基金管理人董事会审议，并经过三分\n之二以上的独立董事通过。基金管理人董事会应至少每半年对关联交易事项进行\n审查。\n如法律、行政法规或监管部门取消或变更上述禁止性规定，如适用于本基金，\n在履行适当程序后，本基金可不受上述规定的限制或按变更后的规定执行，且该\n等事项无需召开基金份额持有人大会。\n五、业绩比较基准\n本基金的业绩比较基准为：纳斯达克清洁先进绿色能源指数(NASDAQ Clean\nEdge Green Energy Index)收益率*70%+中证新能源指数收益率*20%+人民币活期\n存款基准利率*10%\n1、业绩比较基准设定的原因\n（1）基于基金投资范围以及预期投资的主要资产类别，本基金主要投资于\n境外股票（包括港股通标的股票）、A 股股票、现金等资产，相应选取与之匹配\n的境外股票指数、A 股指数与人民币活期存款基准利率作为基准要素；同时基于\n本基金股票投资占基金资产的比例为 80%以上（其中投资于全球新能源主题相关\n公司股票的资产占非现金基金资产的比例不低于 80%），投资于境外市场的股票\n占基金资产的比例不低于 20%，投资于境内市场的股票占基金资产的比例不低于\n20%等投资比例限制，以及预期的资产配置比例，本基金将股票资产与现金资产\n所对应的基准要素权重分别设置为 90%与 10%，其中股票资产中的境外股票、A\n股股票所对应的基准要素权重分别设置为 70%、20%。\n（2）基于基金投资目标、投资范围和投资策略，本基金的股票资产重点投\n资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。综合考\n虑基准指数与产品定位、投资风格与主题库的匹配度，同时兼顾考虑基准指数的\n表征性、认可度，以及指数主题界定、市值覆盖、行业与个股分布等，本基金选\n取纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)、\n中证新能源指数分别作为境外股票、A 股股票部分的基准要素，具体情况如下：\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)，",
+          "page_text_sha256_utf8": "49ada144f26ccae8bb755ce475634de39e046980f1f57dfe0f1cad1d42848544",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+            "bytes": 313549
+          },
+          "extraction_json_pointer": "/pages/68/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 980
+        },
+        {
+          "uploadInfoId": "1514130",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+            "bytes": 639100
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+          "physical_pdf_page_1": 70,
+          "locator": "physical PDF page 70; extracted page text chars [0,943)",
+          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-68\n追踪与新兴清洁能源技术的制造、开发、分销和安装相关上市公司的表现，适合\n作为本基金境外股票部分的业绩比较基准要素。\n中证新能源指数，选取涉及可再生能源生产、新能源应用、新能源存储以及\n新能源交互设备等业务的上市公司证券作为指数样本，以反映新能源产业相关上\n市公司证券的整体表现，适合作为本基金 A股股票部分的业绩比较基准要素。\n（3）人民币活期存款基准利率具有较强的权威性和市场影响力，适合作为\n本基金流动性管理部分的业绩比较基准要素。如果人民币活期存款基准利率或利\n息税发生调整，则新的业绩比较基准将从调整当日起开始生效。\n综上，本基金选取的业绩比较基准与基金投资目标、投资范围、投资策略、\n投资比例限制相匹配。\n2、业绩比较基准要素的基本信息\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)\n由 NASDAQ 集团编制发布，指数代码为 CELS，指数具体信息详见纳斯达克网站，\n网址：www.nasdaq.com。\n中证新能源指数由中证指数有限公司编制发布，指数代码为 399808，指数\n具体信息详见中证指数有限公司网站，网址：www.csindex.com.cn。\n人民币活期存款基准利率由中国人民银行公布，具体信息详见中国人民银行\n网站，网址：www.pbc.gov.cn。\n3、业绩比较基准收益率的计算方法\n本基金业绩比较基准收益率的计算方法以每日收益率为基础，以时间加权为\n计算原则。本基金先分别计算业绩比较基准中纳斯达克清洁先进绿色能源指数\n(NASDAQ Clean Edge Green Energy Index)、中证新能源指数、人民币活期存款\n基准利率的每日收益率，再按照预设权重比例计算当日组合要素基准的日收益率，\n并连乘每日收益率。其中纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge\nGreen Energy Index)收益率采用估值汇率进行调整，由美元计价折算为人民币\n计价后，再纳入计算。\n4、管理投资偏离业绩比较基准的定性或定量方法\n本基金管理人对基金实际投资与业绩比较基准的偏离情况进行动态跟踪与",
+          "page_text_sha256_utf8": "26f45adb062f935c689b5c0e88430235406351a63357ddc55cd04f06356a557b",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+            "bytes": 313549
+          },
+          "extraction_json_pointer": "/pages/69/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 943
+        }
+      ],
+      "catalog_dates": {
+        "reportName": "申万菱信全球新能源股票型发起式证券投资基金（QDII）基金合同",
+        "reportYear": "2026",
+        "reportDesp": "基金合同更新",
+        "isShowInfo": "1",
+        "reportCode": "FA020020",
+        "createTime": "2026年06月26日",
+        "uploadDate": "2026-06-26",
+        "reportDespNew": "基金合同更新",
+        "reportSendDate": "2026-06-27",
+        "uploadInfoId": 1514130,
+        "fundId": 13228,
+        "operationUploadType": "9090-1010",
+        "fundCode": "017071",
+        "fundShortName": "申万菱信全球新能源股票型发起式（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1563728,
+        "organName": "申万菱信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "original_report_yearless_change_evidence": {
+        "keyword": "变更",
+        "history_context": "OTHER_CHANGE_OR_ACCOUNTING_CONTEXT_NOT_IDENTITY_TRANSITION",
+        "dom_text_node_ordinal_0": 21493,
+        "node_char_0": 15,
+        "anchor": "tabItem15_otherMessage",
+        "anchor_occurrence_0": 0,
+        "table_ordinal_0": 751,
+        "text_node": "本基金管理人决定自7月27日起变更本基金业绩比较基准。详见本基金管理人发布的相关公告。",
+        "excerpt": "本基金管理人决定自7月27日起变更本基金业绩比较基准。详见本基金管理人发布的相关公告。",
+        "dates_in_text_node": []
+      },
+      "reported_interim_comparator": "纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)*10%",
+      "captured_contract_comparator": "纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)收益率*70%+中证新能源指数收益率*20%+人民币活期存款基准利率*10%",
+      "index_identity_precision": {
+        "NASDAQ_CLEAN_EDGE_code": "CELS",
+        "CSI_NEW_ENERGY_code": "399808",
+        "not_NASDAQ100": true,
+        "evidence": {
+          "uploadInfoId": "1514130",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+            "bytes": 639100
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+          "physical_pdf_page_1": 70,
+          "locator": "physical PDF page 70; extracted page text chars [0,943)",
+          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-68\n追踪与新兴清洁能源技术的制造、开发、分销和安装相关上市公司的表现，适合\n作为本基金境外股票部分的业绩比较基准要素。\n中证新能源指数，选取涉及可再生能源生产、新能源应用、新能源存储以及\n新能源交互设备等业务的上市公司证券作为指数样本，以反映新能源产业相关上\n市公司证券的整体表现，适合作为本基金 A股股票部分的业绩比较基准要素。\n（3）人民币活期存款基准利率具有较强的权威性和市场影响力，适合作为\n本基金流动性管理部分的业绩比较基准要素。如果人民币活期存款基准利率或利\n息税发生调整，则新的业绩比较基准将从调整当日起开始生效。\n综上，本基金选取的业绩比较基准与基金投资目标、投资范围、投资策略、\n投资比例限制相匹配。\n2、业绩比较基准要素的基本信息\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)\n由 NASDAQ 集团编制发布，指数代码为 CELS，指数具体信息详见纳斯达克网站，\n网址：www.nasdaq.com。\n中证新能源指数由中证指数有限公司编制发布，指数代码为 399808，指数\n具体信息详见中证指数有限公司网站，网址：www.csindex.com.cn。\n人民币活期存款基准利率由中国人民银行公布，具体信息详见中国人民银行\n网站，网址：www.pbc.gov.cn。\n3、业绩比较基准收益率的计算方法\n本基金业绩比较基准收益率的计算方法以每日收益率为基础，以时间加权为\n计算原则。本基金先分别计算业绩比较基准中纳斯达克清洁先进绿色能源指数\n(NASDAQ Clean Edge Green Energy Index)、中证新能源指数、人民币活期存款\n基准利率的每日收益率，再按照预设权重比例计算当日组合要素基准的日收益率，\n并连乘每日收益率。其中纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge\nGreen Energy Index)收益率采用估值汇率进行调整，由美元计价折算为人民币\n计价后，再纳入计算。\n4、管理投资偏离业绩比较基准的定性或定量方法\n本基金管理人对基金实际投资与业绩比较基准的偏离情况进行动态跟踪与",
+          "page_text_sha256_utf8": "26f45adb062f935c689b5c0e88430235406351a63357ddc55cd04f06356a557b",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+            "bytes": 313549
+          },
+          "extraction_json_pointer": "/pages/69/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 943
+        }
+      },
+      "effective_date_from_yearless_report": null,
+      "year_not_imputed": true,
+      "review_conclusion": "ACTIVE_MANDATE_REVIEWED_BENCHMARK_EFFECTIVE_YEAR_UNRESOLVED_PENDING_ROOT",
+      "reason": "合同P56-58主张基本面新能源公司选择、积极主动资产配置及自下而上证券筛选，非被动NDX跟踪。合同P69-70比较式是CELS70%+中证新能源20%+现金10%，与中报90%+现金10%不同；目录2026-06-26上传/2026-06-27送出不等于合同有效日。原报告只有7月27日无年份，不能补成2026；此合同未提供可闭合该日期的明确生效条款，继续保留比较条款版本适用性缺口。",
+      "possibleunknown": true,
+      "accepted_graph_edges": []
+    },
+    {
+      "primary_code": "012570",
+      "identity_binding": {
+        "method": "EXACT_FULL_BASE_LEGAL_NAME_IN_PDF_TITLE_PLUS_REPORT_OWN_PRIMARY_CODE",
+        "full_legal_name": "建信恒生科技指数型发起式证券投资基金（QDII）",
+        "pdf_title_evidence": {
+          "uploadInfoId": "1360221",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4d48cc80668940f9a1b586bf7ee5165a.body",
+            "sha256": "a23350b3c71e9f4017d85fbcb15ce80f0fdc3a1cd7359437b4e94b3214ffd57c",
+            "bytes": 238347
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1360221",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,953)",
+          "exact_excerpt": "建信恒生科技指数型发起式证券投资基金（QDII）(A 类份额) \n基金产品资料概要更新 \n编制日期：2025 年 9 月22 日 \n送出日期：2025 年 9 月 25 日 \n本概要提供本基金的重要信息，是招募说明书的一部分。  \n作出投资决定前，请阅读完整的招募说明书等销售文件。  \n一、 产品概况  \n基金简称  建信恒生科技指数发起\n（QDII）  基金代码  012570  \n下属基金简称  建信恒生科技指数发起\n（QDII）A  下属基金交易代码  012570  \n基金管理人  建信基金管理有限责任公司 基金托管人  中国农业银行股份有限公司 \n境外投资顾问  - 境外托管人  花旗银行 Citibank \nN.A \n基金合同生效日  2022年9月21日 上市交易所及上市日期  - \n基金类型  其他类型 交易币种  人民币 \n运作方式  普通开放式 开放频率  每个开放日 \n基金经理  薛玲 \n开始担任本基金基金经\n理的日期  2022年9月21日 \n证券从业日期  2013年4月22日 \n基金经理  刘明辉 \n开始担任本基金基金经\n理的日期  2022年10月17日 \n证券从业日期  2015年7月16日 \n其他  \n本基金为QDII 基金。 \n基金合同生效满三年后的对应日，若本基金资产净值低于两亿元，本基金合同自动终\n止，且不得通过召开基金份额持有人大会延续基金合同期限。基金合同生效三年后继\n续存续的，基金存续期内，若连续 50 个工作日出现基金份额持有人数量不满200 人\n或者基金资产净值低于 5000 万元情形的，本基金将自动进行基金财产清算并终止，\n而无需召开基金份额持有人大会。 \n若将来本基金管理人推出跟踪同一标的指数的交易型开放式指数基金（ETF） ，则基金\n管理人有权决定本基金是否采取ETF联接基金模式运作并相应修改基金合同，如决定\n以 ETF联接基金模式运作，在履行适当的程序后予以转型并提前公告，无须召开基金\n份额持有人大会。 \n二、 基金投资与净值表现  \n(一) 投资目标与投资策略  \n请投资者阅读《招募说明书》第四部分了解详细情况了解详细情况  \n投资目标  本基金采用被动式指数化投资策略，力求实现对标的指数的有效跟踪，追求跟踪偏离度",
+          "page_text_sha256_utf8": "edc1d9b5a3ef4140a428626cda18fd044460d3c77cf652be3309e97c5592c582",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1360221.json",
+            "sha256": "02c02d0b44e868d70d609a9a9de474bb816c017b486b05b787ef944788f59cd5",
+            "bytes": 19718
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 953
+        },
+        "source_own_report": {
+          "primary_code": "012570",
+          "full_legal_name": "建信恒生科技指数型发起式证券投资基金（QDII）",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\1ca0487a85174f73affb03f268e0a02e.body",
+            "sha256": "37c0427aceb3051e7bf1718a426bbf22c723715f7486b1af34f24ceb6ef1d9f9",
+            "bytes": 680620
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50500000_012570_FB020010_20260005/CN_50500000_012570_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "012570",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 012570"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "建信恒生科技指数型发起式证券投资基金（QDII）",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 建信恒生科技指数型发起式证券投资基金（QDII）"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金采用被动式指数化投资策略，力求实现对标的指数的有效跟踪，追求跟踪偏离度和跟踪误差的最小化。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 22,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 本基金采用被动式指数化投资策略，力求实现对标的指数的有效跟踪，追求跟踪偏离度和跟踪误差的最小化。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "（一）资产配置策略 本基金以实现对标的指数的有效跟踪为宗旨,在降低跟踪误差和控制流动性风险的双重约束下构建指数化的投资组合。本基金力争控制基金净值增长率与业绩比较基准之间的日均跟踪偏离度小于0.35%，基金净值增长率与业绩比较基准之间的年跟踪误差不超过4%。 （二）股票投资策略 本基金主要采用完全复制法,即完全按照标的指数的成份股组成及其权重构建基金股票投资组合,并根据标的指数成份股及其权重的变动进行相应调整。当预期成份股发生调整和成份股发生配股、增发、分红等行为时,以及因基金的申购和赎回对本基金跟踪标的指数的效果可能带来影响时,基金管理人会对投资组合进行适当调整,降低跟踪误差。如有因受股票停牌、股票流动性或其他一些影响指数复制的市场因素的限制,使基金管理人无法依指数权重购买成份股,基金管理人可以根据市场情况,结合经验判断,对投资组合进行适当调整, 使用其他合理方法进行适当的替代，以获得更接近标的指数的收益率。 （三）其他投资策略 其他投资策略主要有债券投资策略、目标基金投资策略、衍生品投资策略、参与转融通证券出借业务策略、融资业务策略。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 23,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 （一）资产配置策略 本基金以实现对标的指数的有效跟踪为宗旨,在降低跟踪误差和控制流动性风险的双重约束下构建指数化的投资组合。本基金力争控制基金净值增长率与业绩比较基准之间的日均跟踪偏离度小于0.35%，基金净值增长率与业绩比较基准之间的年跟踪误差不超过4%。 （二）股票投资策略 本基金主要采用完全复制法,即完全按照标的指数的成份股组成及其权重构建基金股票投资组合,并根据标的指数成份股及其权重的变动进行相应调整。当预期成份股发生调整和成份股发生配股、增发、分红等行为时,以及因基金的申购和赎回对本基金跟踪标的指数的效果可能带来影响时,基金管理人会对投资组合进行适当调整,降低跟踪误差。如有因受股票停牌、股票流动性或其他一些影响指数复制的市场因素的限制,使基金管理人无法依指数权重购买成份股,基金管理人可以根据市场情况,结合经验判断,对投资组合进行适当调整, 使用其他合理方法进行适当的替代，以获得更接近标的指数的收益率。 （三）其他投资策略 其他投资策略主要有债券投资策略、目标基金投资策略、衍生品投资策略、参与转融通证券出借业务策略、融资业务策略。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "人民币计价的恒生科技指数收益率*95% +活期存款利率（税后）*5%",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 24,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 人民币计价的恒生科技指数收益率*95% +活期存款利率（税后）*5%"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金为股票型基金，风险与收益高于混合型基金、债券型基金与货币市场基金。本基金为指数型基金，主要采用完全复制法跟踪标的指数的表现，具有与标的指数、以及标的指数所代表的股票市场相似的风险收益特征。 若本基金通过港股通机制投资于港股，将会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 25,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 本基金为股票型基金，风险与收益高于混合型基金、债券型基金与货币市场基金。本基金为指数型基金，主要采用完全复制法跟踪标的指数的表现，具有与标的指数、以及标的指数所代表的股票市场相似的风险收益特征。 若本基金通过港股通机制投资于港股，将会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+            }
+          ],
+          "cover": {
+            "exact_text": "建信恒生科技指数型发起式证券投资基金（QDII） 2026年中期报告 2026-06-30 基金管理人：建信基金管理有限责任公司 基金托管人：中国农业银行股份有限公司 报告送出日期：2026-08-28",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 35
+              },
+              {
+                "value": "2026-08-28",
+                "matched": "2026-08-28",
+                "char_0": 91
+              }
+            ],
+            "locator": "first physical HTML table"
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-third.json",
+            "sha256": "aa7503e652490ea23d113249763192ced2e3ed4cf216df219fc0011272b33b21",
+            "bytes": 552414
+          },
+          "review_json_pointer": "/rows/19"
+        },
+        "name_match_ignores_only_whitespace_and_parenthesis_style": true
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1360221",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4d48cc80668940f9a1b586bf7ee5165a.body",
+            "sha256": "a23350b3c71e9f4017d85fbcb15ce80f0fdc3a1cd7359437b4e94b3214ffd57c",
+            "bytes": 238347
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1360221",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,953)",
+          "exact_excerpt": "建信恒生科技指数型发起式证券投资基金（QDII）(A 类份额) \n基金产品资料概要更新 \n编制日期：2025 年 9 月22 日 \n送出日期：2025 年 9 月 25 日 \n本概要提供本基金的重要信息，是招募说明书的一部分。  \n作出投资决定前，请阅读完整的招募说明书等销售文件。  \n一、 产品概况  \n基金简称  建信恒生科技指数发起\n（QDII）  基金代码  012570  \n下属基金简称  建信恒生科技指数发起\n（QDII）A  下属基金交易代码  012570  \n基金管理人  建信基金管理有限责任公司 基金托管人  中国农业银行股份有限公司 \n境外投资顾问  - 境外托管人  花旗银行 Citibank \nN.A \n基金合同生效日  2022年9月21日 上市交易所及上市日期  - \n基金类型  其他类型 交易币种  人民币 \n运作方式  普通开放式 开放频率  每个开放日 \n基金经理  薛玲 \n开始担任本基金基金经\n理的日期  2022年9月21日 \n证券从业日期  2013年4月22日 \n基金经理  刘明辉 \n开始担任本基金基金经\n理的日期  2022年10月17日 \n证券从业日期  2015年7月16日 \n其他  \n本基金为QDII 基金。 \n基金合同生效满三年后的对应日，若本基金资产净值低于两亿元，本基金合同自动终\n止，且不得通过召开基金份额持有人大会延续基金合同期限。基金合同生效三年后继\n续存续的，基金存续期内，若连续 50 个工作日出现基金份额持有人数量不满200 人\n或者基金资产净值低于 5000 万元情形的，本基金将自动进行基金财产清算并终止，\n而无需召开基金份额持有人大会。 \n若将来本基金管理人推出跟踪同一标的指数的交易型开放式指数基金（ETF） ，则基金\n管理人有权决定本基金是否采取ETF联接基金模式运作并相应修改基金合同，如决定\n以 ETF联接基金模式运作，在履行适当的程序后予以转型并提前公告，无须召开基金\n份额持有人大会。 \n二、 基金投资与净值表现  \n(一) 投资目标与投资策略  \n请投资者阅读《招募说明书》第四部分了解详细情况了解详细情况  \n投资目标  本基金采用被动式指数化投资策略，力求实现对标的指数的有效跟踪，追求跟踪偏离度",
+          "page_text_sha256_utf8": "edc1d9b5a3ef4140a428626cda18fd044460d3c77cf652be3309e97c5592c582",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1360221.json",
+            "sha256": "02c02d0b44e868d70d609a9a9de474bb816c017b486b05b787ef944788f59cd5",
+            "bytes": 19718
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 953
+        },
+        {
+          "uploadInfoId": "1360221",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4d48cc80668940f9a1b586bf7ee5165a.body",
+            "sha256": "a23350b3c71e9f4017d85fbcb15ce80f0fdc3a1cd7359437b4e94b3214ffd57c",
+            "bytes": 238347
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1360221",
+          "physical_pdf_page_1": 2,
+          "locator": "physical PDF page 2; extracted page text chars [0,1472)",
+          "exact_excerpt": "建信恒生科技指数型发起式证券投资基金（QDII）(A 类份额)基金产品资料概要更新 \n第 2 页 共 5 页  \n和跟踪误差的最小化。  \n投资范围  \n本基金投资于标的指数成份股、备选成份股及其他香港联合交易所上市的股票（含港股\n通标的股票） 。此外，本基金可投资于在已与中国证监会签署双边监管合作谅解备忘录\n的国家或地区证券监管机构登记注册的跟踪同一标的指数的公募基金（含ETF） 、还可投\n资于远期合约、互换及经中国证监会认可的境外交易所上市交易的期权、期货等金融衍\n生产品、与固定收益、股权、信用、商品指数、基金等标的物挂钩的结构性投资产品、\n政府债券、公司债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监\n会认可的国际金融组织发行的证券、银行存款、可转让存单、银行承兑汇票、银行票据、\n商业票据、回购协议、短期政府债券等货币市场工具、境内依法发行上市的股票（含存\n托凭证） 、债券、银行存款、货币市场工具和法律法规或中国证监会允许基金投资的其\n他金融工具(但须符合中国证监会相关规定)。 \n本基金可根据法律法规的规定参与融资业务和转融通证券出借业务。 \n如法律法规或监管机构以后允许基金投资其他品种，基金管理人在履行适当程序后，可\n以将其纳入投资范围。 \n基金的投资组合比例为：本基金投资于标的指数的成份股、备选成份股的比例不低于基\n金资产净值的 90%，且不低于非现金基金资产的 80%；本基金持有的现金或者到期日在\n一年以内的政府债券不低于基金资产净值的5%，其中现金不包括结算备付金、存出保证\n金、应收申购款等。 \n如法律法规或中国证监会变更投资品种的投资比例限制，基金管理人在履行适当程序\n后，可以调整上述投资品种的投资比例，不需经基金份额持有人大会审议。 \n主要投资策略  \n（一）资产配置策略 \n本基金以实现对标的指数的有效跟踪为宗旨,在降低跟踪误差和控制流动性风险的双重\n约束下构建指数化的投资组合。本基金力争控制基金净值增长率与业绩比较基准之间的\n日均跟踪偏离度小于 0.35%，基金净值增长率与业绩比较基准之间的年跟踪误差不超过\n4%。 \n（二）股票投资策略 \n本基金主要采用完全复制法,即完全按照标的指数的成份股组成及其权重构建基金股票\n投资组合,并根据标的指数成份股及其权重的变动进行相应调整。 \n当预期成份股发生调整和成份股发生配股、增发、分红等行为时,以及因基金的申购和\n赎回对本基金跟踪标的指数的效果可能带来影响时,基金管理人会对投资组合进行适当\n调整,降低跟踪误差。 \n如有因受股票停牌、股票流动性或其他一些影响指数复制的市场因素的限制,使基金管\n理人无法依指数权重购买成份股,基金管理人可以根据市场情况,结合经验判断,对投资\n组合进行适当调整, 使用其他合理方法进行适当的替代，以获得更接近标的指数的收益\n率。 \n（二）其他投资策略 \n其他投资策略主要有债券投资策略、目标基金投资策略、衍生品投资策略、参与转融通\n证券出借业务策略、融资业务策略。  \n业绩比较基准  人民币计价的恒生科技指数收益率*95% +活期存款利率（税后）*5%  \n风险收益特征  \n本基金为股票型基金，风险与收益高于混合型基金、债券型基金与货币市场基金。本基\n金为指数型基金，主要采用完全复制法跟踪标的指数的表现，具有与标的指数、以及标\n的指数所代表的股票市场相似的风险收益特征。  若本基金通过港股通机制投资于港\n股，将会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来\n的特有风险。  ",
+          "page_text_sha256_utf8": "940e4691883a3f6b6108ecd9b993b376eb78d23297f581c4f8a7fa9eace9150f",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1360221.json",
+            "sha256": "02c02d0b44e868d70d609a9a9de474bb816c017b486b05b787ef944788f59cd5",
+            "bytes": 19718
+          },
+          "extraction_json_pointer": "/pages/1/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1472
+        },
+        {
+          "uploadInfoId": "1360221",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4d48cc80668940f9a1b586bf7ee5165a.body",
+            "sha256": "a23350b3c71e9f4017d85fbcb15ce80f0fdc3a1cd7359437b4e94b3214ffd57c",
+            "bytes": 238347
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1360221",
+          "physical_pdf_page_1": 5,
+          "locator": "physical PDF page 5; extracted page text chars [0,1170)",
+          "exact_excerpt": "建信恒生科技指数型发起式证券投资基金（QDII）(A 类份额)基金产品资料概要更新 \n第 5 页 共 5 页  \n本基金不提供任何保证。投资者可能损失投资本金。 \n    投资有风险，投资者购买基金时应认真阅读本基金的《招募说明书》等销售文件。 \n  1、港股投资风险。本基金可通过港股通投资于港股，也可通过合格境内机构投资者（QDII）境外投资\n额度投资于港股，会面临因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险，包括港\n股市场股价波动较大的风险（港股市场实行 T+0 回转交易，且对个股不设涨跌幅限制，港股股价可能表现\n出比 A 股更为剧烈的股价波动）、汇率风险（汇率波动可能对基金的投资收益造成损失）、港股通机制下\n交易日不连贯可能带来的风险（在内地开市香港休市的情形下，港股通不能正常交易，港股不能及时卖出，\n可能带来一定的流动性风险）、香港联合交易所停牌、退市等制度性差异带来的风险、港股通交收制度带\n来的基金流动性风险（港市场实行 T+2 日的交收安排，本基金可能面临卖出港股后资金不能及时到账，造\n成支付赎回款日期比正常情况延后的风险）等。 \n  2、指数投资风险。标的指数变更风险、标的指数下跌风险、标的指数波动的风险、跟踪偏离风险、指\n数编制机构停止服务的风险、跟踪误差控制未达约定目标的风险、成份券停牌或违约等潜在风险。 \n  3、 基金合同生效后， 连续50个工作日出现基金份额持有人数量不满200人或者基金资产净值低于5000\n万元的，本基金将自动进行基金财产清算并终止，而无需召开基金份额持有人大会。投资人面临《基金合\n同》自动终止的风险。  \n(二) 重要提示  \n中国证监会对本基金募集的注册，并不表明其对本基金的投资价值、市场前景和收益等做出实质性判\n断或保证，也不表明投资于本基金没有风险。 \n  基金管理人依照恪尽职守、诚实信用、谨慎勤勉的原则管理和运用基金财产，但不保证基金一定盈利，\n也不保证最低收益。 \n  基金投资者自依基金合同取得基金份额，即成为基金份额持有人和基金合同的当事人。 \n  基金产品资料概要信息发生重大变更的，基金管理人将在三个工作日内更新，其他信息发生变更的，\n基金管理人每年更新一次。因此，本文件内容相比基金的实际情况可能存在一定的滞后，如需及时、准确\n获取基金的相关信息，敬请同时关注基金管理人发布的相关临时公告等。  \n五、 其他资料查询方式  \n以下资料详见基金管理人官方网站［www.ccbfund.cn］［客服电话：400-81-95533］  \n  ●  基金合同、托管协议、招募说明书  \n  ●  定期报告，包括基金季度报告、中期报告和年度报告  \n  ●  基金份额净值  \n  ●  基金销售机构及联系方式  \n  ●  其他重要资料  ",
+          "page_text_sha256_utf8": "07dae309e6b2c8f4addc4df55a01428ca197a3e6034bf141376b9027922d9dbb",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1360221.json",
+            "sha256": "02c02d0b44e868d70d609a9a9de474bb816c017b486b05b787ef944788f59cd5",
+            "bytes": 19718
+          },
+          "extraction_json_pointer": "/pages/4/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1170
+        }
+      ],
+      "precise_other_index_name": "恒生科技指数",
+      "exact_comparator_expression": "人民币计价的恒生科技指数收益率*95% +活期存款利率（税后）*5%",
+      "literal_designated_index_definition_in_this_summary": false,
+      "definition_limit": "概要无“标的指数为XX”字面定义；不把基金名称或比较式冒充该字面定义。own目标被动跟踪、策略以有效跟踪为宗旨并完全复制、唯一恒生科技比较式及风险联合印证，使用旧39contextual规则，待root。",
+      "conditional_future_feeder_clause": "P1“若将来管理人推出同指数ETF…是否采取联接模式”是未来条件，非已转型或实际目标ETF关系。",
+      "review_conclusion": "CONTEXTUAL_CORROBORATED_OTHER_INDEX_PENDING_ROOT",
+      "reason": "代码与全称明确、2025概要提供cutoff前补证，且2026中报own目标/策略及比较式一致；精确指数是恒生科技，不是NASDAQ100或SP500。无全国或全历史覆盖证明。",
+      "possibleunknown": false,
+      "accepted_graph_edges": []
+    },
+    {
+      "primary_code": "001668",
+      "identity_binding": {
+        "method": "EXACT_FULL_BASE_LEGAL_NAME_IN_PDF_TITLE_PLUS_REPORT_OWN_PRIMARY_CODE",
+        "full_legal_name": "汇添富全球移动互联灵活配置混合型证券投资基金",
+        "pdf_title_evidence": {
+          "uploadInfoId": "1414275",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\9d66662f3ff049e59c2699e4409152f8.body",
+            "sha256": "e6e9edd42ca663939264c41dff3bbf6d50222321828563e32fbda450366135a3",
+            "bytes": 311779
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1414275",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,1015)",
+          "exact_excerpt": "汇添富全球移动互联灵活配置混合型证券投资基金人民币 A 类份额更\n新基金产品资料概要(2026 年01 月16 日更新) \n                         编制日期：2026年01月15日 \n送出日期：2026年 01月16日  \n本概要提供本基金的重要信息，是招募说明书的一部分。 \n作出投资决定前，请阅读完整的招募说明书等销售文件。\n一、 产品概况 \n \n基金简称 汇添富全球移动互联混\n合（QDII） 基金代码 001668 \n下属基金简称 汇添富全球移动互联混\n合（QDII）人民币A 下属基金代码 001668 \n基金管理人 汇添富基金管理股份有\n限公司 基金托管人 中国工商银行股份有\n限公司 \n境外投资顾问 - 境外托管人 布朗兄弟哈里曼银行 \n基金合同生效日 2017年01月25日 上市交易所 - \n上市日期 - 基金类型 混合型 \n交易币种 人民币 运作方式 普通开放式 \n开放频率 每个开放日 \n基金经理 杨瑨 \n开始担任本基金基\n金经理的日期 2017年01月25日 \n证券从业日期 2010年07月27日 \n其他 \n（1）自2022年3月7 日起增设汇添富全球移动互联灵活配置混合型\n证券投资基金人民币C 类、人民币D类基金份额。 \n（2）自2024年4月2 日起增设汇添富全球移动互联灵活配置混合型\n证券投资基金美元现汇基金份额。 \n \n二、 基金投资与净值表现 \n（一）投资目标与投资策略 \n投资目标 \n本基金主要投资于全球移动互联主题相关公司的股票，通过对投资对象的\n精选和组合管理，在科学严格管理风险的前提下，谋求基金资产的中长期\n稳健增值。 \n投资范围 \n本基金可投资于下列金融产品或工具：在已与中国证监会签署双边监管合\n作谅解备忘录的国家或地区证券监管机构登记注册的公募基金（以下无特\n别说明，均包括exchange traded fund, ETF） ；已与中国证监会签署双边\n监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股、优先股、\n全球存托凭证和美国存托凭证、房地产信托凭证；政府债券、公司债券、\n可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的\n国际金融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银行\n票据、商业票据、回购协议、短期政府债券等货币市场工具；远期合约、\n互换及经中国证监会认可的境外交易所上市交易的权证、期权、期货等金",
+          "page_text_sha256_utf8": "756f7097356a968636661694f57b33c79acc36f665f42e956e76c41b7f454505",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1414275.json",
+            "sha256": "72e06a8d230c2268e82ff0346ee0edcab5c2a49f8e6799a5ee602530b84ff9b1",
+            "bytes": 20081
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1015
+        },
+        "source_own_report": {
+          "primary_code": "001668",
+          "full_legal_name": "汇添富全球移动互联灵活配置混合型证券投资基金",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3650ec6f5633488faea113812d7a039a.body",
+            "sha256": "31841467558ce3e60a7cc8a3a903153bc829d86abc3173b239336f52aefa5dce",
+            "bytes": 879381
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50460000_001668_FB020010_20260005/CN_50460000_001668_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "001668",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 001668"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "汇添富全球移动互联灵活配置混合型证券投资基金",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 汇添富全球移动互联灵活配置混合型证券投资基金"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金主要投资于全球移动互联主题相关公司的股票，通过对投资对象的精选和组合管理，在科学严格管理风险的前提下，谋求基金资产的中长期稳健增值。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 22,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 本基金主要投资于全球移动互联主题相关公司的股票，通过对投资对象的精选和组合管理，在科学严格管理风险的前提下，谋求基金资产的中长期稳健增值。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金资产配置策略及股票投资策略适用于境内市场投资、境外市场投资及港股通机制下允许买卖的规定范围内的香港联合交易所上市的股票的投资。本基金主要采用稳健的资产配置和积极的股票投资策略。在资产配置中，根据宏观经济和证券市场状况，通过分析全球经济形势、经济结构特征、地区及产业竞争优势以及股票市场、固定收益产品及货币市场工具等的预期风险收益特征，确定投资组合的投资范围和比例。在股票投资中，采用“自下而上”的策略，精选出全球移动互联主题相关公司中商业模式清晰、竞争优势明显、具有长期持续增长模式且估值水平相对合理的上市公司，精心科学构建股票投资组合，并辅以严格的投资组合风险控制，以获得中长期的较高投资收益。本基金投资策略的重点是精选股票策略。本基金的投资策略还包括：债券投资、衍生品投资。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 23,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 本基金资产配置策略及股票投资策略适用于境内市场投资、境外市场投资及港股通机制下允许买卖的规定范围内的香港联合交易所上市的股票的投资。本基金主要采用稳健的资产配置和积极的股票投资策略。在资产配置中，根据宏观经济和证券市场状况，通过分析全球经济形势、经济结构特征、地区及产业竞争优势以及股票市场、固定收益产品及货币市场工具等的预期风险收益特征，确定投资组合的投资范围和比例。在股票投资中，采用“自下而上”的策略，精选出全球移动互联主题相关公司中商业模式清晰、竞争优势明显、具有长期持续增长模式且估值水平相对合理的上市公司，精心科学构建股票投资组合，并辅以严格的投资组合风险控制，以获得中长期的较高投资收益。本基金投资策略的重点是精选股票策略。本基金的投资策略还包括：债券投资、衍生品投资。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "75%×纳斯达克100指数（使用估值汇率折算）收益率+15%×人民币计价的中证海外中国互联网指数收益率+10%×银行活期存款利率（税后）",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 24,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 75%×纳斯达克100指数（使用估值汇率折算）收益率+15%×人民币计价的中证海外中国互联网指数收益率+10%×银行活期存款利率（税后）"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金为主要投资于全球移动互联主题相关公司股票的混合型基金，属于证券投资基金中高预期风险高预期收益的品种，其预期风险与预期收益低于股票型基金、高于债券型基金和货币市场基金。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 25,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 本基金为主要投资于全球移动互联主题相关公司股票的混合型基金，属于证券投资基金中高预期风险高预期收益的品种，其预期风险与预期收益低于股票型基金、高于债券型基金和货币市场基金。"
+            }
+          ],
+          "cover": {
+            "exact_text": "汇添富全球移动互联灵活配置混合型证券投资基金2026年中期报告 2026-06-30 基金管理人：汇添富基金管理股份有限公司 基金托管人：中国工商银行股份有限公司 报告送出日期：2026-08-31",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 32
+              },
+              {
+                "value": "2026-08-31",
+                "matched": "2026-08-31",
+                "char_0": 89
+              }
+            ],
+            "locator": "first physical HTML table"
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-initial.json",
+            "sha256": "1c3267a93f56a86bd13790442e7359b188941ac2b28634e7aecdaa35ca075d50",
+            "bytes": 348255
+          },
+          "review_json_pointer": "/rows/14"
+        },
+        "name_match_ignores_only_whitespace_and_parenthesis_style": true
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1414275",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\9d66662f3ff049e59c2699e4409152f8.body",
+            "sha256": "e6e9edd42ca663939264c41dff3bbf6d50222321828563e32fbda450366135a3",
+            "bytes": 311779
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1414275",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,1015)",
+          "exact_excerpt": "汇添富全球移动互联灵活配置混合型证券投资基金人民币 A 类份额更\n新基金产品资料概要(2026 年01 月16 日更新) \n                         编制日期：2026年01月15日 \n送出日期：2026年 01月16日  \n本概要提供本基金的重要信息，是招募说明书的一部分。 \n作出投资决定前，请阅读完整的招募说明书等销售文件。\n一、 产品概况 \n \n基金简称 汇添富全球移动互联混\n合（QDII） 基金代码 001668 \n下属基金简称 汇添富全球移动互联混\n合（QDII）人民币A 下属基金代码 001668 \n基金管理人 汇添富基金管理股份有\n限公司 基金托管人 中国工商银行股份有\n限公司 \n境外投资顾问 - 境外托管人 布朗兄弟哈里曼银行 \n基金合同生效日 2017年01月25日 上市交易所 - \n上市日期 - 基金类型 混合型 \n交易币种 人民币 运作方式 普通开放式 \n开放频率 每个开放日 \n基金经理 杨瑨 \n开始担任本基金基\n金经理的日期 2017年01月25日 \n证券从业日期 2010年07月27日 \n其他 \n（1）自2022年3月7 日起增设汇添富全球移动互联灵活配置混合型\n证券投资基金人民币C 类、人民币D类基金份额。 \n（2）自2024年4月2 日起增设汇添富全球移动互联灵活配置混合型\n证券投资基金美元现汇基金份额。 \n \n二、 基金投资与净值表现 \n（一）投资目标与投资策略 \n投资目标 \n本基金主要投资于全球移动互联主题相关公司的股票，通过对投资对象的\n精选和组合管理，在科学严格管理风险的前提下，谋求基金资产的中长期\n稳健增值。 \n投资范围 \n本基金可投资于下列金融产品或工具：在已与中国证监会签署双边监管合\n作谅解备忘录的国家或地区证券监管机构登记注册的公募基金（以下无特\n别说明，均包括exchange traded fund, ETF） ；已与中国证监会签署双边\n监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股、优先股、\n全球存托凭证和美国存托凭证、房地产信托凭证；政府债券、公司债券、\n可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的\n国际金融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银行\n票据、商业票据、回购协议、短期政府债券等货币市场工具；远期合约、\n互换及经中国证监会认可的境外交易所上市交易的权证、期权、期货等金",
+          "page_text_sha256_utf8": "756f7097356a968636661694f57b33c79acc36f665f42e956e76c41b7f454505",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1414275.json",
+            "sha256": "72e06a8d230c2268e82ff0346ee0edcab5c2a49f8e6799a5ee602530b84ff9b1",
+            "bytes": 20081
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1015
+        },
+        {
+          "uploadInfoId": "1414275",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\9d66662f3ff049e59c2699e4409152f8.body",
+            "sha256": "e6e9edd42ca663939264c41dff3bbf6d50222321828563e32fbda450366135a3",
+            "bytes": 311779
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1414275",
+          "physical_pdf_page_1": 2,
+          "locator": "physical PDF page 2; extracted page text chars [0,1412)",
+          "exact_excerpt": "融衍生产品、结构性投资产品；本基金还可投资于国内依法发行上市的股\n票、债券等金融工具，具体包括：股票（包含中小板、创业板、其他依法\n上市的股票） 、存托凭证、股指期货、权证、债券（国债、金融债、企业（公\n司）债、次级债、可转换债券（含分离交易可转债） 、央行票据、短期融资\n券、超短期融资券、中期票据等） 、资产支持证券、债券回购、银行存款等\n固定收益类资产以及现金；法律法规或中国证监会允许基金投资的其他金\n融工具（但须符合中国证监会相关规定） 。 \n本基金为对冲外币的汇率风险，可以投资于外汇远期合约、结构性外汇远\n期合约、外汇期权及外汇期权组合、外汇互换协议、与汇率挂钩的结构性\n投资产品等金融工具。 \n本基金可以进行证券借贷交易，有关证券借贷交易的内容以专门签署的三\n方或多方协议约定为准。 \n如法律法规或监管机构以后允许基金投资其他品种，基金管理人在履行适\n当程序后，可以将其纳入投资范围。 \n基金的投资组合比例为：股票及存托凭证投资占基金资产的比例为 0%-\n95%。本基金以全球移动互联主题相关公司股票及存托凭证为主要投资对\n象，投资于全球移动互联主题相关公司股票及存托凭证的资产占非现金基\n金资产的比例不低于 80%。现金或者到期日在一年以内的政府债券投资比\n例合计不低于基金资产净值的5%，本基金所指的现金不包括结算备付金、\n存出保证金、应收申购款等。 \n本基金投资于全球市场， 包括境内市场和境外市场，其中主要境外市场有：\n美国、香港、欧洲和日本等国家或地区。投资各个市场股票及其他权益类\n证券市值占基金资产的比例上限如下：美国为 95%，香港为 95%，欧洲为\n50%，日本为50%，境内市场为95%，其他国家或地区为50%。 \n香港市场可通过合格境内机构投资者（QDII）境外投资额度和港股通机制\n进行投资，投资于港股通标的股票的比例占基金资产的0%-95%。 \n主要投资策略 \n本基金资产配置策略及股票投资策略适用于境内市场投资、境外市场投资\n及港股通机制下允许买卖的规定范围内的香港联合交易所上市的股票的投\n资。本基金主要采用稳健的资产配置和积极的股票投资策略。在资产配置\n中，根据宏观经济和证券市场状况，通过分析全球经济形势、经济结构特\n征、地区及产业竞争优势以及股票市场、固定收益产品及货币市场工具等\n的预期风险收益特征，确定投资组合的投资范围和比例。在股票投资中，\n采用“自下而上”的策略，精选出全球移动互联主题相关公司中商业模式\n清晰、竞争优势明显、具有长期持续增长模式且估值水平相对合理的上市\n公司，精心科学构建股票投资组合，并辅以严格的投资组合风险控制，以\n获得中长期的较高投资收益。本基金投资策略的重点是精选股票策略。本\n基金的投资策略还包括：债券投资、衍生品投资。 \n业绩比较基准 75%×纳斯达克100指数（使用估值汇率折算） 收益率+15%×人民币计价的\n中证海外中国互联网指数收益率+10%×银行活期存款利率（税后） \n风险收益特征 \n本基金为主要投资于全球移动互联主题相关公司股票的混合型基金，属于\n证券投资基金中高预期风险高预期收益的品种，其预期风险与预期收益低\n于股票型基金、高于债券型基金和货币市场基金。 \n注： 投资者欲了解本基金的详细情况， 请仔细阅读本基金的 《招募说明书》 。 本基金产品有风险，\n投资需谨慎。\n（二）投资组合资产配置图表和区域配置图表   ",
+          "page_text_sha256_utf8": "8d060e45c94123390c0b664a5f6aa02d2341d0ca21613f1b88da09a76e056cba",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1414275.json",
+            "sha256": "72e06a8d230c2268e82ff0346ee0edcab5c2a49f8e6799a5ee602530b84ff9b1",
+            "bytes": 20081
+          },
+          "extraction_json_pointer": "/pages/1/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1412
+        }
+      ],
+      "mixed_comparator_observed": "75%纳斯达克100+15%中证海外中国互联网+10%现金",
+      "review_conclusion": "ACTIVE_MIXED_COMPARATOR_NO_TRACKING_RELATION_ESTABLISHED_PENDING_ROOT",
+      "reason": "P1目标为主题公司精选，P2明确积极股票、自下而上且重点精选；NDX75%只是混合比较基准。 保持UNKNOWN；不把主动mandate当完整法律排除，也不把量化二字当被动。",
+      "possibleunknown": true,
+      "accepted_graph_edges": []
+    },
+    {
+      "primary_code": "008253",
+      "identity_binding": {
+        "method": "EXACT_FULL_BASE_LEGAL_NAME_IN_PDF_TITLE_PLUS_REPORT_OWN_PRIMARY_CODE",
+        "full_legal_name": "华宝致远混合型证券投资基金（QDII）",
+        "pdf_title_evidence": {
+          "uploadInfoId": "1400154",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\520f4e9baf004795af60902958bfe9b8.body",
+            "sha256": "2b8db1ab7732eb179230b6c4b10b765a60b80fc5606297503854203ab7931b50",
+            "bytes": 259279
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1400154",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,987)",
+          "exact_excerpt": "1 \n华宝致远混合型证券投资基金（ QDII） （A 类份额）  \n基金产品资料概要（更新）   \n编制日期：2025 年 12 月 08 日 \n送出日期：2025 年 12 月 09 日 \n本概要提供本基金的重要信息，是招募说明书的一部分。  \n作出投资决定前，请阅读完整的招募说明书等销售文件。  \n一、产品概况 \n基金简称 华宝致远混合 基金主代码 008253 \n下属基金简称 华宝致远混合 A 下属基金代码 008253 \n基金管理人 华宝基金管理有 \n限公司 基金托管人 交通银行股份有限公司 \n境外投资顾问 - 境外托管人 香港上海汇丰银行有 \n限公司 \n基金合同生效日 2019 年 11 月27日 上市交易所 \n及上市时间 - \n基金类型 混合型 交易币种 人民币 \n运作方式 普通开放式 开放频率 每个开放日 \n基金经理 周晶 \n开始担任本基金 \n基金经理的日期 2019 年 11 月27日 \n证券从业日期 2004 年 05 月01日 \n基金经理 杨洋 \n开始担任本基金 \n基金经理的日期 2022 年 01 月27日 \n证券从业日期 2010 年 08 月01日 \n本基金为偏股混合型基金 \n二、基金投资与净值表现  \n（一）投资目标与投资策略 \n投资目标 本基金通过精选个股和严格的风险控制，追求超越业绩比较基准的投资回 \n报，力争实现基金资产的长期稳健增值。 \n投资范围 \n本基金的投资范围为具有良好流动性的金融工具，包括已与中国证监会签 \n署双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股（包括 \n港股通机制下允许买卖的规定范围内的香港联合交易所上市的股票）、优先 \n股、全球存托凭证和美国存托凭证、房地产信托凭证；已与中国证监会签署 \n双边监管合作谅解备忘录的国家或地区证券监管机构登记注册的公募基金（ \n以下无特别说明，均包括交易型开放式指数基金（ETF））；政府债券、公司 \n债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认 \n可的国际金融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银 \n行票据、商业票据、回购协议、短期政府债券等货币市场工具；远期合约、 \n互换及经中国证监会认可的境外交易所上市交易的权证、期权、期货等金融 \n衍生产品；与固定收益、股权、信用、商品指数、基金等标的物挂钩的结构 ",
+          "page_text_sha256_utf8": "83f4c91f38c4d4f8e7564b36e7d23f01e6d153791f907c1b5b90e07441135c0c",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1400154.json",
+            "sha256": "0fb7d33331ba945f663c66648d0a22bfec1384119c82d8f4fad8da00c459d3b5",
+            "bytes": 17081
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 987
+        },
+        "source_own_report": {
+          "primary_code": "008253",
+          "full_legal_name": "华宝致远混合型证券投资基金（QDII）",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ac5919a986b94fe7843011eff597fb46.body",
+            "sha256": "06d314f6c25b2e4362cae453f72cf666f997c958a8a8f9e01a017cbec387859e",
+            "bytes": 772928
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50220000_008253_FB020010_20260005/CN_50220000_008253_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "008253",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 008253"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "华宝致远混合型证券投资基金（QDII）",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 华宝致远混合型证券投资基金（QDII）"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金通过精选个股和严格的风险控制，追求超越业绩比较基准的投资回报，力争实现基金资产的长期稳健增值。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 22,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 本基金通过精选个股和严格的风险控制，追求超越业绩比较基准的投资回报，力争实现基金资产的长期稳健增值。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金采取积极的资产配置策略，通过宏观策略研究，综合考虑宏观经济、政策形势、证券市场走势以及市场流动性等方面因素，对相关资产类别的预期收益进行动态跟踪，从而决定在美国和中国香港特别行政区的资产配置比例。本基金将依靠定量与定性相结合的方法，自下而上地精选个股。 定量的方法包括分析相关的财务指标和市场指标，选择财务健康，成长性好，估值合理的股票。定性的方法则是结合本基金研究团队的案头研究和实地调研，深入分析企业的基本面和长期发展前景，及短期重大影响事件，精选符合以下一项或数项定性判断标准的股票。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 23,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 本基金采取积极的资产配置策略，通过宏观策略研究，综合考虑宏观经济、政策形势、证券市场走势以及市场流动性等方面因素，对相关资产类别的预期收益进行动态跟踪，从而决定在美国和中国香港特别行政区的资产配置比例。本基金将依靠定量与定性相结合的方法，自下而上地精选个股。 定量的方法包括分析相关的财务指标和市场指标，选择财务健康，成长性好，估值合理的股票。定性的方法则是结合本基金研究团队的案头研究和实地调研，深入分析企业的基本面和长期发展前景，及短期重大影响事件，精选符合以下一项或数项定性判断标准的股票。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "经人民币汇率调整的恒生指数收益率×65%＋经人民币汇率调整的标普500指数收益率×15%＋境内银行活期存款利率（税后）×20%",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 24,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 经人民币汇率调整的恒生指数收益率×65%＋经人民币汇率调整的标普500指数收益率×15%＋境内银行活期存款利率（税后）×20%"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金为混合型基金，预期收益和风险水平低于股票型基金，高于债券型基金与货币市场基金。本基金主要投资于美国和中国香港特别行政区证券市场挂牌交易的股票，除了需要承担与国内证券投资基金类似的市场波动风险之外，本基金还面临汇率风险等海外市场投资所面临的特别投资风险。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 25,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 本基金为混合型基金，预期收益和风险水平低于股票型基金，高于债券型基金与货币市场基金。本基金主要投资于美国和中国香港特别行政区证券市场挂牌交易的股票，除了需要承担与国内证券投资基金类似的市场波动风险之外，本基金还面临汇率风险等海外市场投资所面临的特别投资风险。"
+            }
+          ],
+          "cover": {
+            "exact_text": "华宝致远混合型证券投资基金（QDII） 2026年中期报告 2026-06-30 基金管理人：华宝基金管理有限公司 基金托管人：交通银行股份有限公司 报告送出日期：2026-08-31",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 30
+              },
+              {
+                "value": "2026-08-31",
+                "matched": "2026-08-31",
+                "char_0": 82
+              }
+            ],
+            "locator": "first physical HTML table"
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-third.json",
+            "sha256": "aa7503e652490ea23d113249763192ced2e3ed4cf216df219fc0011272b33b21",
+            "bytes": 552414
+          },
+          "review_json_pointer": "/rows/5"
+        },
+        "name_match_ignores_only_whitespace_and_parenthesis_style": true
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1400154",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\520f4e9baf004795af60902958bfe9b8.body",
+            "sha256": "2b8db1ab7732eb179230b6c4b10b765a60b80fc5606297503854203ab7931b50",
+            "bytes": 259279
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1400154",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,987)",
+          "exact_excerpt": "1 \n华宝致远混合型证券投资基金（ QDII） （A 类份额）  \n基金产品资料概要（更新）   \n编制日期：2025 年 12 月 08 日 \n送出日期：2025 年 12 月 09 日 \n本概要提供本基金的重要信息，是招募说明书的一部分。  \n作出投资决定前，请阅读完整的招募说明书等销售文件。  \n一、产品概况 \n基金简称 华宝致远混合 基金主代码 008253 \n下属基金简称 华宝致远混合 A 下属基金代码 008253 \n基金管理人 华宝基金管理有 \n限公司 基金托管人 交通银行股份有限公司 \n境外投资顾问 - 境外托管人 香港上海汇丰银行有 \n限公司 \n基金合同生效日 2019 年 11 月27日 上市交易所 \n及上市时间 - \n基金类型 混合型 交易币种 人民币 \n运作方式 普通开放式 开放频率 每个开放日 \n基金经理 周晶 \n开始担任本基金 \n基金经理的日期 2019 年 11 月27日 \n证券从业日期 2004 年 05 月01日 \n基金经理 杨洋 \n开始担任本基金 \n基金经理的日期 2022 年 01 月27日 \n证券从业日期 2010 年 08 月01日 \n本基金为偏股混合型基金 \n二、基金投资与净值表现  \n（一）投资目标与投资策略 \n投资目标 本基金通过精选个股和严格的风险控制，追求超越业绩比较基准的投资回 \n报，力争实现基金资产的长期稳健增值。 \n投资范围 \n本基金的投资范围为具有良好流动性的金融工具，包括已与中国证监会签 \n署双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股（包括 \n港股通机制下允许买卖的规定范围内的香港联合交易所上市的股票）、优先 \n股、全球存托凭证和美国存托凭证、房地产信托凭证；已与中国证监会签署 \n双边监管合作谅解备忘录的国家或地区证券监管机构登记注册的公募基金（ \n以下无特别说明，均包括交易型开放式指数基金（ETF））；政府债券、公司 \n债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认 \n可的国际金融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银 \n行票据、商业票据、回购协议、短期政府债券等货币市场工具；远期合约、 \n互换及经中国证监会认可的境外交易所上市交易的权证、期权、期货等金融 \n衍生产品；与固定收益、股权、信用、商品指数、基金等标的物挂钩的结构 ",
+          "page_text_sha256_utf8": "83f4c91f38c4d4f8e7564b36e7d23f01e6d153791f907c1b5b90e07441135c0c",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1400154.json",
+            "sha256": "0fb7d33331ba945f663c66648d0a22bfec1384119c82d8f4fad8da00c459d3b5",
+            "bytes": 17081
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 987
+        },
+        {
+          "uploadInfoId": "1400154",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\520f4e9baf004795af60902958bfe9b8.body",
+            "sha256": "2b8db1ab7732eb179230b6c4b10b765a60b80fc5606297503854203ab7931b50",
+            "bytes": 259279
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1400154",
+          "physical_pdf_page_1": 2,
+          "locator": "physical PDF page 2; extracted page text chars [0,610)",
+          "exact_excerpt": "2 \n性投资产品。 \n本基金主要投资的境外市场有：美国和中国香港特别行政区。 \n本基金的股票投资比例为基金资产的60%-95%。 \n主要投资策略 \n本基金采取积极的资产配置策略，通过宏观策略研究，综合考虑宏观经 \n济、政策形势、证券市场走势以及市场流动性等方面因素，对相关资产类别 \n的预期收益进行动态跟踪，从而决定在美国和中国香港特别行政区的资产配 \n置比例。本基金将依靠定量与定性相结合的方法，自下而上地精选个股。 \n定量的方法包括分析相关的财务指标和市场指标，选择财务健康，成长性 \n好，估值合理的股票。定性的方法则是结合本基金研究团队的案头研究和实 \n地调研，深入分析企业的基本面和长期发展前景，及短期重大影响事件，精 \n选符合以下一项或数项定性判断标准的股票。 \n业绩比较基准 经人民币汇率调整的恒生指数收益率×65%＋经人民币汇率调整的标普500 \n指数收益率×15%＋境内银行活期存款利率（税后）×20% \n风险收益特征 \n本基金为混合型基金，预期收益和风险水平低于股票型基金，高于债券型 \n基金与货币市场基金。本基金主要投资于美国和中国香港特别行政区证券市 \n场挂牌交易的股票，除了需要承担与国内证券投资基金类似的市场波动风险 \n之外，本基金还面临汇率风险等海外市场投资所面临的特别投资风险。 \n（二）投资组合资产配置图表及区域配置图表 \n \n \n（三）基金每年的净值增长率及同期业绩比较基准的比较图 \n",
+          "page_text_sha256_utf8": "df7139c0e7f161ca2536de5404939005482099a68cc0bb77f2c3c80c9f41620a",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1400154.json",
+            "sha256": "0fb7d33331ba945f663c66648d0a22bfec1384119c82d8f4fad8da00c459d3b5",
+            "bytes": 17081
+          },
+          "extraction_json_pointer": "/pages/1/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 610
+        }
+      ],
+      "mixed_comparator_observed": "65%恒生+15%标普500+20%现金",
+      "review_conclusion": "ACTIVE_MIXED_COMPARATOR_NO_TRACKING_RELATION_ESTABLISHED_PENDING_ROOT",
+      "reason": "P1明确精选个股、追求超越；P2积极资产配置和自下而上基本面选股；SP50015%不是主跟踪目标。 保持UNKNOWN；不把主动mandate当完整法律排除，也不把量化二字当被动。",
+      "possibleunknown": true,
+      "accepted_graph_edges": []
+    },
+    {
+      "primary_code": "015204",
+      "identity_binding": {
+        "method": "EXACT_FULL_BASE_LEGAL_NAME_IN_PDF_TITLE_PLUS_REPORT_OWN_PRIMARY_CODE",
+        "full_legal_name": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII）",
+        "pdf_title_evidence": {
+          "uploadInfoId": "1436816",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\d14261ebb6a1482fa49d3114bda8989e.body",
+            "sha256": "532e08ab69c0e30736edf02c2a127bd6f1d236cb1e18fb554ccb53da58df3bb7",
+            "bytes": 769601
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1436816",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,1088)",
+          "exact_excerpt": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII）基金产品资料概要(更新) \n1 \n \n银华全球新能源车量化优选股票型发起式证券投资\n基金（QDII）基金产品资料概要更新 \n编制日期：2026-01-14 \n送出日期：2026-02-13  \n本概要提供本基金的重要信息，是招募说明书的一部分。 \n作出投资决定前，请阅读完整的招募说明书等销售文件。 \n一、产品概况 \n基 金 简\n称 \n银华全球新能源车量化优选股票发起式\n（QDII） \n基金代码 015204 \n下 属 基\n金简称 \n银华全球新能源车量化优选股票发起式\n（QDII）A \n下属基金\n代码 \n015204 \n下 属 基\n金简称 \n银华全球新能源车量化优选股票发起式\n（QDII）C \n下属基金\n代码 \n015205 \n基 金 管\n理人 \n银华基金管理股份有限公司 基金托管\n人 \n招商银行股份有限公司 \n境 外 托\n管人 \n美国花旗银行有限公司 Citibank N.A \n基 金 合\n同 生 效\n日 \n2022-04-07 \n基 金 类\n型 \n股票型 交易币种 人民币 \n运 作 方\n式 \n普通开放式 开放频率 每个开放日 \n基 金 经\n理 \n开始担任本基金基金经理的日期 证券从业日期 \n李宜璇 2022-04-07 2013-08-01 \n注：《基金合同》生效之日起三年后的对应自然日，若基金资产净值低于2亿元，本基金\n应当按照《基金合同》约定的程序进行清算并终止，且不得通过召开基金份额持有人大会\n的方式延续。若届时的法律法规或中国证监会规定发生变化，上述终止规定被取消、更改\n或补充时，则本基金可以参照届时有效的法律法规或中国证监会规定执行。   《基金合\n同》生效满三年后本基金继续存续的，连续20个工作日出现基金份额持有人数量不满200\n人或者基金资产净值低于5,000万元情形的，基金管理人应当在定期报告中予以披露；连\n续50个工作日出现前述情形的，基金管理人将终止基金合同，并按照基金合同约定程序进\n行清算，此事项不需要召开基金份额持有人大会进行表决。 \n二、基金投资与净值表现 \n（一）投资目标与投资策略 \n投资有风险，投资人在进行投资决策前，请仔细阅读本基金《招募说明书》 “第十部分 基\n金的投资”了解本基金的风险收益特征，并根据自身的投资目的、投资期限、投资经验、\n资产状况等判断基金是否和投资人的风险承受能力相适应。 \n投资目标 本基金在有效控制组合风险并保持良好流动性的前提下，重点投资于新能源及智\n能汽车产业链，在全球市场范围挖掘快速、稳健、可持续增长的优质企业，追求",
+          "page_text_sha256_utf8": "450d1380b667652fea7268e317dfc63208936278f7cac512c095e89b1cb205ad",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1436816.json",
+            "sha256": "deaacefc6e7849a35269d9c9aa4c5e7ecf48d625170e4ddf4b2c690c564fc4a4",
+            "bytes": 23970
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1088
+        },
+        "source_own_report": {
+          "primary_code": "015204",
+          "full_legal_name": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII）",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\6d658f3d906e443e9d50d84ba3761a5a.body",
+            "sha256": "b004d9be959dc932927fd74bfded19201bdd1c38f5c42e945f705ab8b6308aa7",
+            "bytes": 714538
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50140000_015204_FB020010_20260005/CN_50140000_015204_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "015204",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 015204"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII）",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 银华全球新能源车量化优选股票型发起式证券投资基金（QDII）"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金在有效控制组合风险并保持良好流动性的前提下，重点投资于新能源及智能汽车产业链，在全球市场范围挖掘快速、稳健、可持续增长的优质企业，追求超越业绩比较基准的投资回报，力求实现基金资产的长期稳健增值。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 22,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 本基金在有效控制组合风险并保持良好流动性的前提下，重点投资于新能源及智能汽车产业链，在全球市场范围挖掘快速、稳健、可持续增长的优质企业，追求超越业绩比较基准的投资回报，力求实现基金资产的长期稳健增值。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金主要投资于符合新能源车主题相关的上市公司股票，在界定的主题公司中，采用主动量化策略进行股票筛选并进行权重的优化，在全球市场范围挖掘快速、稳健、可持续增长的优质企业，追求超越业绩比较基准的投资回报，力求实现基金资产的长期稳健增值。 本基金的投资组合比例：本基金投资于股票、存托凭证资产占基金资产的比例为80%-95%，其中投资于符合本基金界定的“新能源车”主题的相关证券不低于非现金基金资产的80%。本基金投资于境外市场的资产占基金资产的比例不低于20%，本基金投资于境内市场的资产占基金资产的比例不低于20%。每个交易日日终在扣除需缴纳的交易保证金后，应保持不低于基金资产净值5%的现金或者到期日在一年以内的政府债券。其中，现金不包括结算备付金、存出保证金和应收申购款等。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 23,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 本基金主要投资于符合新能源车主题相关的上市公司股票，在界定的主题公司中，采用主动量化策略进行股票筛选并进行权重的优化，在全球市场范围挖掘快速、稳健、可持续增长的优质企业，追求超越业绩比较基准的投资回报，力求实现基金资产的长期稳健增值。 本基金的投资组合比例：本基金投资于股票、存托凭证资产占基金资产的比例为80%-95%，其中投资于符合本基金界定的“新能源车”主题的相关证券不低于非现金基金资产的80%。本基金投资于境外市场的资产占基金资产的比例不低于20%，本基金投资于境内市场的资产占基金资产的比例不低于20%。每个交易日日终在扣除需缴纳的交易保证金后，应保持不低于基金资产净值5%的现金或者到期日在一年以内的政府债券。其中，现金不包括结算备付金、存出保证金和应收申购款等。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "中证新能源汽车指数收益率*45%+标普500指数（经估值汇率调整）收益率*45%+人民币活期存款利率（税后）*10%",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 24,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 中证新能源汽车指数收益率*45%+标普500指数（经估值汇率调整）收益率*45%+人民币活期存款利率（税后）*10%"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金属于股票型证券投资基金，其预期风险和预期收益水平高于债券型基金和货币市场基金。本基金可投资于境外证券，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇率风险等境外证券市场投资所面临的特别投资风险。本基金若通过港股通机制投资港股通标的股票，需承担港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 25,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 本基金属于股票型证券投资基金，其预期风险和预期收益水平高于债券型基金和货币市场基金。本基金可投资于境外证券，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇率风险等境外证券市场投资所面临的特别投资风险。本基金若通过港股通机制投资港股通标的股票，需承担港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+            }
+          ],
+          "cover": {
+            "exact_text": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII） 2026年中期报告 2026-06-30 基金管理人：银华基金管理股份有限公司 基金托管人：招商银行股份有限公司 报告送出日期：2026-08-29",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 41
+              },
+              {
+                "value": "2026-08-29",
+                "matched": "2026-08-29",
+                "char_0": 95
+              }
+            ],
+            "locator": "first physical HTML table"
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-final.json",
+            "sha256": "855a298e9b6c93b12cddbd5062079c8a9fcc210ef975c14e5f32a785416aa224",
+            "bytes": 353192
+          },
+          "review_json_pointer": "/rows/5"
+        },
+        "name_match_ignores_only_whitespace_and_parenthesis_style": true
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1436816",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\d14261ebb6a1482fa49d3114bda8989e.body",
+            "sha256": "532e08ab69c0e30736edf02c2a127bd6f1d236cb1e18fb554ccb53da58df3bb7",
+            "bytes": 769601
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1436816",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,1088)",
+          "exact_excerpt": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII）基金产品资料概要(更新) \n1 \n \n银华全球新能源车量化优选股票型发起式证券投资\n基金（QDII）基金产品资料概要更新 \n编制日期：2026-01-14 \n送出日期：2026-02-13  \n本概要提供本基金的重要信息，是招募说明书的一部分。 \n作出投资决定前，请阅读完整的招募说明书等销售文件。 \n一、产品概况 \n基 金 简\n称 \n银华全球新能源车量化优选股票发起式\n（QDII） \n基金代码 015204 \n下 属 基\n金简称 \n银华全球新能源车量化优选股票发起式\n（QDII）A \n下属基金\n代码 \n015204 \n下 属 基\n金简称 \n银华全球新能源车量化优选股票发起式\n（QDII）C \n下属基金\n代码 \n015205 \n基 金 管\n理人 \n银华基金管理股份有限公司 基金托管\n人 \n招商银行股份有限公司 \n境 外 托\n管人 \n美国花旗银行有限公司 Citibank N.A \n基 金 合\n同 生 效\n日 \n2022-04-07 \n基 金 类\n型 \n股票型 交易币种 人民币 \n运 作 方\n式 \n普通开放式 开放频率 每个开放日 \n基 金 经\n理 \n开始担任本基金基金经理的日期 证券从业日期 \n李宜璇 2022-04-07 2013-08-01 \n注：《基金合同》生效之日起三年后的对应自然日，若基金资产净值低于2亿元，本基金\n应当按照《基金合同》约定的程序进行清算并终止，且不得通过召开基金份额持有人大会\n的方式延续。若届时的法律法规或中国证监会规定发生变化，上述终止规定被取消、更改\n或补充时，则本基金可以参照届时有效的法律法规或中国证监会规定执行。   《基金合\n同》生效满三年后本基金继续存续的，连续20个工作日出现基金份额持有人数量不满200\n人或者基金资产净值低于5,000万元情形的，基金管理人应当在定期报告中予以披露；连\n续50个工作日出现前述情形的，基金管理人将终止基金合同，并按照基金合同约定程序进\n行清算，此事项不需要召开基金份额持有人大会进行表决。 \n二、基金投资与净值表现 \n（一）投资目标与投资策略 \n投资有风险，投资人在进行投资决策前，请仔细阅读本基金《招募说明书》 “第十部分 基\n金的投资”了解本基金的风险收益特征，并根据自身的投资目的、投资期限、投资经验、\n资产状况等判断基金是否和投资人的风险承受能力相适应。 \n投资目标 本基金在有效控制组合风险并保持良好流动性的前提下，重点投资于新能源及智\n能汽车产业链，在全球市场范围挖掘快速、稳健、可持续增长的优质企业，追求",
+          "page_text_sha256_utf8": "450d1380b667652fea7268e317dfc63208936278f7cac512c095e89b1cb205ad",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1436816.json",
+            "sha256": "deaacefc6e7849a35269d9c9aa4c5e7ecf48d625170e4ddf4b2c690c564fc4a4",
+            "bytes": 23970
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1088
+        },
+        {
+          "uploadInfoId": "1436816",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\d14261ebb6a1482fa49d3114bda8989e.body",
+            "sha256": "532e08ab69c0e30736edf02c2a127bd6f1d236cb1e18fb554ccb53da58df3bb7",
+            "bytes": 769601
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1436816",
+          "physical_pdf_page_1": 2,
+          "locator": "physical PDF page 2; extracted page text chars [0,1522)",
+          "exact_excerpt": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII）基金产品资料概要(更新) \n2 \n \n超越业绩比较基准的投资回报，力求实现基金资产的长期稳健增值。 \n投资范围 本基金主要投资于境内市场和境外市场依法发行的金融工具。 \n境外市场投资工具包括已与中国证监会签署双边监管合作谅解备忘录的国家或地\n区证券监管机构登记注册的公募基金（含交易型开放式指数基金ETF） ；已与中国\n证监会签署双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股、\n优先股、全球存托凭证和美国存托凭证、房地产信托凭证；政府债券、公司债券、\n可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的国际金\n融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银行票据、商业票\n据、回购协议、短期政府债券等货币市场工具；远期合约、互换及经中国证监会\n认可的境外交易所上市交易的权证、期权、期货等金融衍生产品；与固定收益、\n股权、信用、商品指数、基金等标的物挂钩的结构性投资产品。本基金可以进行\n境外证券借贷交易、境外正回购交易、逆回购交易。有关证券借贷交易的内容以\n专门签署的三方或多方协议约定为准。 \n境内市场投资工具包括国内依法发行或上市的股票 （包含主板股票、 创业板股票、\n存托凭证及其他经中国证监会核准或注册上市的股票） 、 港股通标的股票、 债券 （包\n含国债、央行票据、金融债券、企业债券、公司债券、中期票据、短期融资券、\n超短期融资券、次级债券、政府支持机构债券、地方政府债券、可转换公司债券\n（含可分离交易的可转换公司债券的纯债部分） 、 可交换债券及其他经中国证监会\n允许投资的债券） 、资产支持证券、债券回购、银行存款（包括协议存款、定期存\n款及其他银行存款） 、同业存单、现金、金融衍生品（包含股指期货、国债期货、\n股票期权等）以及法律法规或中国证监会允许基金投资的其他境内金融工具（但\n须符合中国证监会相关规定） 。 \n本基金投资于股票、 存托凭证资产占基金资产的比例为80%-95%， 其中投资于符合\n本基金界定的“新能源车”主题的相关证券不低于非现金基金资产的80%。本基金\n投资于境外市场的资产占基金资产的比例不低于20%， 本基金投资于境内市场的资\n产占基金资产的比例不低于20%。每个交易日日终在扣除需缴纳的交易保证金后，\n应保持不低于基金资产净值5%的现金或者到期日在一年以内的政府债券。其中，\n现金不包括结算备付金、存出保证金和应收申购款等。 \n主要投资策略 （1）主题界定 \n本基金所指的新能源车主题主要包含新能源化、智能化、网联化三个层面。新能\n源化包括但不限于汽车电动化环节以及未来新型清洁能源应用的发展；智能化主\n要指通过搭载先进传感器等装置，运用人工智能等新技术，具有自动驾驶功能，\n逐步成为智能移动空间和应用终端的新一代汽车相关设备发展；网联化主要指通\n过融合现代网络通讯技术实现车内、车与车、车与路、车与人、车与服务平台的\n全方位网络连接。本基金所投资的新能源车主题包括以下细分行业： \n1）汽车行业：包括汽车整车、汽车零部件、汽车服务等； \n2）机械行业：包括汽车生产设备、电池生产设备等； \n3）电力设备行业、化工行业、有色行业：包括动力电池、电池材料、锂钴原材料、\n充电设施等； \n4）计算机行业、电子行业、通信行业：包括汽车电子、车联网、智能驾驶等； \n5）交通运输行业：主要是新能源车的下游应用。 \n本基金所界定的新能源车主题相关金融资产应当符合以下标准之一： \n1）相关公司主营业务属于新能源车主题的范畴； \n2） 相关公司主营业务不属于新能源车主题的范畴， 但是未来转型方向属于新能源",
+          "page_text_sha256_utf8": "564b448457c5776b7cec980352ba7e4166c376a8c9e89efb4e3b389d2b6fd5f5",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1436816.json",
+            "sha256": "deaacefc6e7849a35269d9c9aa4c5e7ecf48d625170e4ddf4b2c690c564fc4a4",
+            "bytes": 23970
+          },
+          "extraction_json_pointer": "/pages/1/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1522
+        },
+        {
+          "uploadInfoId": "1436816",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\d14261ebb6a1482fa49d3114bda8989e.body",
+            "sha256": "532e08ab69c0e30736edf02c2a127bd6f1d236cb1e18fb554ccb53da58df3bb7",
+            "bytes": 769601
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1436816",
+          "physical_pdf_page_1": 3,
+          "locator": "physical PDF page 3; extracted page text chars [0,621)",
+          "exact_excerpt": "银华全球新能源车量化优选股票型发起式证券投资基金（QDII）基金产品资料概要(更新) \n3 \n \n车主题的范畴。 \n本基金将对新能源车主题相关行业及上市公司及相关金融资产进行密切跟踪，未\n来随着科技进步及商业模式发展，新能源车行业的外延将可能会不断扩大，相关\n行业、 上市公司及相关金融资产的范围也会相应改变。 在履行适当必要的程序后，\n本基金将根据实际情况调整新能源车主题的界定标准。 \n（2）股票投资策略 \n本基金主要投资于符合新能源车主题相关的上市公司股票， 在界定的主题公司中，\n采用主动量化策略进行股票筛选并进行权重的优化，在全球市场范围挖掘快速、\n稳健、可持续增长的优质企业，追求超越业绩比较基准的投资回报，力求实现基\n金资产的长期稳健增值。 \n业绩比较基准 中证新能源汽车指数收益率*45%+标普500指数 （经估值汇率调整） 收益率*45%+人\n民币活期存款利率（税后）*10%。 \n风险收益特征 本基金属于股票型证券投资基金，其预期风险和预期收益水平高于债券型基金和\n货币市场基金。 \n本基金可投资于境外证券，除了需要承担与境内证券投资基金类似的市场波动风\n险等一般投资风险之外，本基金还面临汇率风险等境外证券市场投资所面临的特\n别投资风险。 \n本基金若通过港股通机制投资港股通标的股票， 需承担港股通机制下因投资环境、\n投资标的、市场制度以及交易规则等差异带来的特有风险。 \n（二）投资组合资产配置图表/区域配置图表 \n ",
+          "page_text_sha256_utf8": "afcdcab3974105c5777159a56f22ae77ce11da4934b4bb75c90ebf59a253cddc",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1436816.json",
+            "sha256": "deaacefc6e7849a35269d9c9aa4c5e7ecf48d625170e4ddf4b2c690c564fc4a4",
+            "bytes": 23970
+          },
+          "extraction_json_pointer": "/pages/2/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 621
+        }
+      ],
+      "mixed_comparator_observed": "45%中证新能源汽车+45%标普500+10%现金",
+      "review_conclusion": "ACTIVE_MIXED_COMPARATOR_NO_TRACKING_RELATION_ESTABLISHED_PENDING_ROOT",
+      "reason": "P1目标全球新能源车优质企业、超越基准；P3明确主动量化股票筛选和权重优化；SP50045%不产生复制/跟踪法律关系。 保持UNKNOWN；不把主动mandate当完整法律排除，也不把量化二字当被动。",
+      "possibleunknown": true,
+      "accepted_graph_edges": []
+    },
+    {
+      "primary_code": "118001",
+      "identity_binding": {
+        "method": "EXACT_FULL_LEGAL_NAME_IN_COMMON_NOTICE_ROW_TO_OWN_PRIMARY_CODE_REPORT",
+        "source_report": {
+          "primary_code": "118001",
+          "full_legal_name": "易方达亚洲精选股票型证券投资基金",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ee7c7318c4734cdd98522efb4aaa0802.body",
+            "sha256": "1b48164939ebe5ed15113b616b53c13218762e639647572fc67985fa893f1170",
+            "bytes": 670387
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50110000_118001_FB020010_20260005/CN_50110000_118001_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "118001",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 118001"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "易方达亚洲精选股票型证券投资基金",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 易方达亚洲精选股票型证券投资基金"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金主要投资于亚洲企业，追求在有效控制风险的前提下，实现基金资产的持续、稳健增值。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 18,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 本基金主要投资于亚洲企业，追求在有效控制风险的前提下，实现基金资产的持续、稳健增值。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "资产配置方面，本基金将基于对宏观经济因素、各类资产的风险与收益水平的综合分析，进行权益类资产、固定收益类资产和货币市场工具的配置。股票投资方面，本基金主要投资于亚洲企业；本基金坚持价值投资的理念，以自下而上的基本面分析、深入的公司研究、对股票价值的评估作为股票投资的根本依据，辅以自上而下的宏观经济分析、国别/地区因素分析、行业分析。固定收益品种和货币市场工具方面，本基金主要用于回避投资风险、取得稳定回报，同时保持必要的灵活性，及时把握重大的投资机会。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 19,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 资产配置方面，本基金将基于对宏观经济因素、各类资产的风险与收益水平的综合分析，进行权益类资产、固定收益类资产和货币市场工具的配置。股票投资方面，本基金主要投资于亚洲企业；本基金坚持价值投资的理念，以自下而上的基本面分析、深入的公司研究、对股票价值的评估作为股票投资的根本依据，辅以自上而下的宏观经济分析、国别/地区因素分析、行业分析。固定收益品种和货币市场工具方面，本基金主要用于回避投资风险、取得稳定回报，同时保持必要的灵活性，及时把握重大的投资机会。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "MSCI AC 亚洲除日本指数",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 20,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 MSCI AC 亚洲除日本指数"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金为股票型基金，理论上其风险和收益高于货币市场基金、债券型基金和混合型基金。一方面，本基金投资于境外市场，承担了汇率风险、国家风险、新兴市场风险等境外投资面临的特殊风险；另一方面，本基金对亚洲主要国家/地区进行分散投资，基金整体风险低于对单一国家/地区投资的风险。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 21,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 本基金为股票型基金，理论上其风险和收益高于货币市场基金、债券型基金和混合型基金。一方面，本基金投资于境外市场，承担了汇率风险、国家风险、新兴市场风险等境外投资面临的特殊风险；另一方面，本基金对亚洲主要国家/地区进行分散投资，基金整体风险低于对单一国家/地区投资的风险。"
+            }
+          ],
+          "cover": {
+            "exact_text": "易方达亚洲精选股票型证券投资基金2026年中期报告 2026-06-30 基金管理人：易方达基金管理有限公司 基金托管人：中国工商银行股份有限公司 报告送出日期：2026-08-31",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 26
+              },
+              {
+                "value": "2026-08-31",
+                "matched": "2026-08-31",
+                "char_0": 81
+              }
+            ],
+            "locator": "first physical HTML table",
+            "exact_cutoff_observed": true
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-b-next.json",
+            "sha256": "a73d4fa40514e793f99568ef4314b91b134143df2906b63651abf5f6823ba175",
+            "bytes": 1151818
+          },
+          "review_json_pointer": "/rows/39"
+        },
+        "notice_row_ordinal_1": 1,
+        "notice_row_page": 1,
+        "notice_has_code": false,
+        "full_name_match_ignores_only_whitespace_and_parenthesis_style": true,
+        "name_evidence": {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [291,308)",
+          "exact_excerpt": "易方达亚洲精选股票\n型证券投资基金",
+          "page_text_sha256_utf8": "9f713fbd4ef27713793a1c6f3921a113641a86251422b076a44597ebbd70c1f5",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 291,
+          "char_end_exclusive_0": 308
+        }
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,755)",
+          "exact_excerpt": "1 \n \n易方达基金管理有限公司关于旗下部分基金调整业绩比较基准 \n并修订基金合同的公告 \n \n根据《公开募集证券投资基金业绩比较基准指引》的相关规定，为更好地反\n映基金投资风格，提高基金业绩表现与业绩比较基准的可比性，经与各基金托管\n人协商一致，易方达基金管理有限公司（以下简称“基金管理人”）决定自2026\n年7 月 27日起调整旗下部分基金的业绩比较基准并对基金合同有关条款进行修\n订。现将相关事宜公告如下： \n一、业绩比较基准调整情况 \n本次调整业绩比较基准的基金及调整前后的业绩比较基准情况如下： \n序号 基金全称 原基金合同业绩比较基准 调整后的新业绩比较基准 \n1 \n易方达亚洲精选股票\n型证券投资基金 \nMSCI AC 亚洲除日本指数 \nMSCI AC 亚洲除日本指数（MSCI AC \nAsia Ex Japan Index）收益率×\n90%+中债-总全价（总值）指数收益\n率×10% \n2 \n易方达高端制造混合\n型发起式证券投资基\n金 \n中证高端装备制造指数收益率\n×85%+中债总指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n3 \n易方达智造优势混合\n型证券投资基金 \n中证 800 指数收益率×65%+中证港\n股通综合指数收益率×20%+中债总\n指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n4 易方达环保主题灵活\n配置混合型证券投资\n65%×中证环保产业指数收益率＋\n35%×一年期人民币定期存款利率\n中证环保产业指数收益率×85%+中债\n-总全价（总值）指数收益率×15% ",
+          "page_text_sha256_utf8": "9f713fbd4ef27713793a1c6f3921a113641a86251422b076a44597ebbd70c1f5",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 755
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,755)",
+          "exact_excerpt": "1 \n \n易方达基金管理有限公司关于旗下部分基金调整业绩比较基准 \n并修订基金合同的公告 \n \n根据《公开募集证券投资基金业绩比较基准指引》的相关规定，为更好地反\n映基金投资风格，提高基金业绩表现与业绩比较基准的可比性，经与各基金托管\n人协商一致，易方达基金管理有限公司（以下简称“基金管理人”）决定自2026\n年7 月 27日起调整旗下部分基金的业绩比较基准并对基金合同有关条款进行修\n订。现将相关事宜公告如下： \n一、业绩比较基准调整情况 \n本次调整业绩比较基准的基金及调整前后的业绩比较基准情况如下： \n序号 基金全称 原基金合同业绩比较基准 调整后的新业绩比较基准 \n1 \n易方达亚洲精选股票\n型证券投资基金 \nMSCI AC 亚洲除日本指数 \nMSCI AC 亚洲除日本指数（MSCI AC \nAsia Ex Japan Index）收益率×\n90%+中债-总全价（总值）指数收益\n率×10% \n2 \n易方达高端制造混合\n型发起式证券投资基\n金 \n中证高端装备制造指数收益率\n×85%+中债总指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n3 \n易方达智造优势混合\n型证券投资基金 \n中证 800 指数收益率×65%+中证港\n股通综合指数收益率×20%+中债总\n指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n4 易方达环保主题灵活\n配置混合型证券投资\n65%×中证环保产业指数收益率＋\n35%×一年期人民币定期存款利率\n中证环保产业指数收益率×85%+中债\n-总全价（总值）指数收益率×15% ",
+          "page_text_sha256_utf8": "9f713fbd4ef27713793a1c6f3921a113641a86251422b076a44597ebbd70c1f5",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 755
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 5,
+          "locator": "physical PDF page 5; extracted page text chars [0,538)",
+          "exact_excerpt": "5 \n阅读各基金的基金合同、招募说明书（更新）、基金产品资料概要（更新） 、风险\n提示及相关业务规则和操作指南等文件。 \n \n三、上述基金修订后的基金合同 内容自2026年7月27日起生效。 \n \n四、其他事项 \n（一）投资者可通过以下途径咨询有关详情 \n客户服务中心电话：400-881-8088 \n网址：www.efunds.com.cn \n（二）基金管理人承诺以诚实信用、 勤勉尽责的原则管理和运用基金资产，\n但不保证基金一定盈利，也不保证最低收益。销售机构根据法规要求对投资者\n类别、 风险承受能力和基金的风险等级进行划分， 并提出适当性匹配意见。 投资\n者在投资基金前应认真阅读基金合同、 招募说明书 （更新） 和基金产品资料概要\n（更新） 等基金法律文件， 全面认识基金产品的风险收益特征， 在了解产品情况\n及销售机构适当性意见的基础上，根据自身的风险承受能力、投资期限和投资\n目标， 对基金投资作出独立决策， 选择合适的基金产品。 基金管理人提醒投资者\n基金投资的“买者自负”原则，在投资者作出投资决策后，基金运营状况与基金净\n值变化引致的投资风险，由投资者自行负责。 \n \n特此公告。 \n \n易方达基金管理有限公司 \n2026 年 6 月 27 日 \n \n  ",
+          "page_text_sha256_utf8": "54bf35eafc0a2f77e18416006ce645f31e5ebf3faf024180819059506484012f",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/4/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 538
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 6,
+          "locator": "physical PDF page 6; extracted page text chars [0,700)",
+          "exact_excerpt": "6 \n附：业绩比较基准调整原因及合理性说明  \n1、易方达亚洲精选股票型证券投资基金 \n（1）当前业绩比较基准：  \nMSCI AC 亚洲除日本指数 \n调整后新业绩比较基准：  \nMSCI AC 亚洲除日本指数（MSCI AC Asia Ex Japan Index）收益率× 90%+中\n债-总全价（总值）指数收益率× 10% \n（2）新的业绩比较基准选择原因、差异及影响：  \n此次本基金业绩比较基准调整同时涉及基准指数、基准要素权重调整，并按\n照要求对业绩比较基准表述进行了规范。 \n基于本基金的投资目标、投资范围和债券资产的投资策略，综合考虑基准指\n数与产品定位、投资风格的匹配度，同时兼顾考虑基准指数的表征性、认可度，\n以及基准指数券种等， 新增中债-总全价 （总值） 指数作为债券资产的业绩比较基\n准要素。中债-总全价（总值）指数（指数代码CBA00303）成份券由在境内公开\n发行且上市流通的记账式国债、央行票据和政策性银行债组成，反映境内利率类\n债券整体价格走势，适合作为本基金债券部分的业绩比较基准要素。 \n此外，基于本基金的产品定位、投资策略和投资比例限制，将业绩比较基准\n中的股票资产所对应的基准要素权重从 100%调低至 90%，并将债券资产所对应\n的基准要素权重设置为 10%。调整后新业绩比较基准中各大资产类别所对应的\n基准要素权重与产品的长期定位相匹配。 \n上述调整对本基金投资运作、基金份额持有人利益无实质性不利影响。 \n \n2、易方达高端制造混合型发起式证券投资基金 \n（1）当前业绩比较基准：  \n中证高端装备制造指数收益率× 85%+中债总指数收益率× 15% ",
+          "page_text_sha256_utf8": "43fe0728e6f79aa3bf2a724a140269b40cbde00902d648e14ca2cee1597c79e1",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/5/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 700
+        }
+      ],
+      "notice_pdf_date": "2026-06-27",
+      "new_benchmark_and_revised_contract_effective_date": "2026-07-27",
+      "fixed_cutoff": "2026-06-30",
+      "old_benchmark_at_cutoff": "MSCI AC 亚洲除日本指数",
+      "new_benchmark_after_effective_date": "MSCI AC 亚洲除日本指数（MSCI AC Asia Ex Japan Index）收益率×90%+中债-总全价（总值）指数收益率×10%",
+      "timeline_override": "APPLY_OLD_COMPARATOR_AT_2026_06_30_NEW_CLAUSE_STARTS_2026_07_27_DO_NOT_BACKDATE",
+      "review_conclusion": "POSTCUTOFF_BENCHMARK_CHANGE_TIMELINE_RESOLVED_MANDATE_UNKNOWN_PENDING_ROOT",
+      "reason": "P1明确决定自2026-07-27调整，P5再明确修订合同内容同日生效；公告披露日不能当生效日。名字无代码但与独立own报告全法律名精确绑定。旧比较式与中报当前比较语境相符，cutoff用旧条款；不因新比较基准或公告推定被动转型或新增排除。",
+      "possibleunknown": true,
+      "accepted_graph_edges": []
+    },
+    {
+      "primary_code": "018229",
+      "identity_binding": {
+        "method": "EXACT_FULL_LEGAL_NAME_IN_COMMON_NOTICE_ROW_TO_OWN_PRIMARY_CODE_REPORT",
+        "source_report": {
+          "primary_code": "018229",
+          "full_legal_name": "易方达全球优质企业混合型证券投资基金（QDII）",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\302aec63ccb641a1a9872081bb8dafef.body",
+            "sha256": "f1e36f8ebd558ca6aff78ada1849db1b0d4b9a31af8be0dfa0d373110f2d0423",
+            "bytes": 862613
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50110000_018229_FB020010_20260005/CN_50110000_018229_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "018229",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 018229"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "易方达全球优质企业混合型证券投资基金（QDII）",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 易方达全球优质企业混合型证券投资基金（QDII）"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金在控制风险的前提下，追求基金资产的长期增值。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 23,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 本基金在控制风险的前提下，追求基金资产的长期增值。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "在资产配置方面，本基金基于定量与定性相结合的宏观及市场分析，确定组合中股票、债券、货币市场工具及其他金融工具的比例。在进行国别/地区配置时，本基金可参考基金管理人对相关国家或地区企业投资价值的判断、相关国家或地区政治经济因素、基金管理人对相关国家或地区的相对估值水平的判断等。在股票投资方面，本基金通过对企业基本面的分析，积极挖掘优质企业。本基金所指的优质企业是指具有持续竞争优势、持续成长能力和优秀管理团队的企业。本基金投资存托凭证的策略依照上述股票投资策略执行。在债券投资方面，本基金将主要通过类属配置与券种选择两个层次进行投资管理。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 24,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 在资产配置方面，本基金基于定量与定性相结合的宏观及市场分析，确定组合中股票、债券、货币市场工具及其他金融工具的比例。在进行国别/地区配置时，本基金可参考基金管理人对相关国家或地区企业投资价值的判断、相关国家或地区政治经济因素、基金管理人对相关国家或地区的相对估值水平的判断等。在股票投资方面，本基金通过对企业基本面的分析，积极挖掘优质企业。本基金所指的优质企业是指具有持续竞争优势、持续成长能力和优秀管理团队的企业。本基金投资存托凭证的策略依照上述股票投资策略执行。在债券投资方面，本基金将主要通过类属配置与券种选择两个层次进行投资管理。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "MSCI全球指数（MSCI All Country World Index）（使用估值汇率折算）收益率×65%+中证800指数收益率×20%+中债总指数收益率×15%",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 25,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 MSCI全球指数（MSCI All Country World Index）（使用估值汇率折算）收益率×65%+中证800指数收益率×20%+中债总指数收益率×15%"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金为混合型基金，理论上其预期风险与预期收益水平低于股票型基金，高于债券型基金和货币市场基金。 本基金可投资境外市场，除了需要承担市场波动风险等一般投资风险之外，本基金还面临汇率风险、国家/地区风险等境外投资面临的特有风险。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 26,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 本基金为混合型基金，理论上其预期风险与预期收益水平低于股票型基金，高于债券型基金和货币市场基金。 本基金可投资境外市场，除了需要承担市场波动风险等一般投资风险之外，本基金还面临汇率风险、国家/地区风险等境外投资面临的特有风险。"
+            }
+          ],
+          "cover": {
+            "exact_text": "易方达全球优质企业混合型证券投资基金（QDII）2026年中期报告 2026-06-30 基金管理人：易方达基金管理有限公司 基金托管人：招商银行股份有限公司 报告送出日期：2026-08-31",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 34
+              },
+              {
+                "value": "2026-08-31",
+                "matched": "2026-08-31",
+                "char_0": 87
+              }
+            ],
+            "locator": "first physical HTML table",
+            "exact_cutoff_observed": true
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-b-initial.json",
+            "sha256": "f0d978df351997fedfde6c92e861c2749cca5e0d497200c77838832bff9154ca",
+            "bytes": 546878
+          },
+          "review_json_pointer": "/rows/6"
+        },
+        "notice_row_ordinal_1": 6,
+        "notice_row_page": 2,
+        "notice_has_code": false,
+        "full_name_match_ignores_only_whitespace_and_parenthesis_style": true,
+        "name_evidence": {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 2,
+          "locator": "physical PDF page 2; extracted page text chars [151,177)",
+          "exact_excerpt": "易方达全球优质企业\n混合型证券投资基金\n(QDII)",
+          "page_text_sha256_utf8": "ed3118d59bb2a2f43a462bed1d1c7a13fcca4c275b8f4d74e8f3e638e9c5ecfc",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/1/text",
+          "char_start_0": 151,
+          "char_end_exclusive_0": 177
+        }
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 2,
+          "locator": "physical PDF page 2; extracted page text chars [0,1033)",
+          "exact_excerpt": "2 \n基金 （税后） \n5 \n易方达产业升级混合\n型证券投资基金 \n中证 800 指数收益率×65%+中证港\n股通综合指数收益率×20%+中债总\n指数收益率×15% \n中证 A500 指数收益率×70%+中证港\n股通综合指数（人民币）收益率×\n15%+中债-总全价（总值）指数收益\n率×15% \n6 \n易方达全球优质企业\n混合型证券投资基金\n(QDII) \nMSCI 全球指数（MSCI All \nCountry World Index）（使用估\n值汇率折算）收益率×65%+中证\n800 指数收益率×20%+中债总指数\n收益率×15% \nMSCI 全球指数（MSCI All Country \nWorld Index）收益率×70%+中证\n800 指数收益率×20%+中债-总全价\n（总值）指数收益率×10% \n7 \n易方达价值精选混合\n型证券投资基金 \n80%×沪深 300 指数+20%×上证国\n债指数 \n中证 800 指数收益率×90%+中债-总\n财富（总值）指数收益率×10% \n8 \n易方达港股通红利灵\n活配置混合型证券投\n资基金 \n恒生中国企业指数（使用估值汇率\n折算）收益率×70%+人民币活期存\n款利率（税后）×30% \n中证港股通高股息投资指数(人民币)\n收益率×85%+中债-总全价（总值）\n指数收益率×15% \n9 \n易方达价值成长混合\n型证券投资基金 \n沪深 300 指数收益率×70%+上证国\n债指数收益率×30% \n中证 800 指数收益率×90%+中债-总\n财富（总值）指数收益率×10% \n10 \n易方达新丝路灵活配\n置混合型证券投资基\n金 \n中证 800 指数收益率×65%+一年期\n人民币定期存款利率（税后）\n×35% \n中证 800 指数收益率×85%+中债-总\n全价（总值）指数收益率×15% \n11 \n易方达科瑞灵活配置\n混合型证券投资基金 \n沪深 300 指数收益率×80%+中债新\n综合财富指数收益率×20% \n中证 800 指数收益率×85%+中债-新\n综合财富（总值）指数收益率×15% \n12 \n易方达瑞祥灵活配置\n混合型证券投资基金 \n中债新综合指数（财富）收益率\n×75%+沪深 300 指数收益率×25% \n中债-新综合财富（总值）指数收益\n率×80%+中证 800 指数收益率×15%+\n活期存款基准利率×5% \n13 易方达稳泰一年持有 中债新综合指数（财富）收益率 中债-新综合财富(总值)指数收益率",
+          "page_text_sha256_utf8": "ed3118d59bb2a2f43a462bed1d1c7a13fcca4c275b8f4d74e8f3e638e9c5ecfc",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/1/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 1033
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,755)",
+          "exact_excerpt": "1 \n \n易方达基金管理有限公司关于旗下部分基金调整业绩比较基准 \n并修订基金合同的公告 \n \n根据《公开募集证券投资基金业绩比较基准指引》的相关规定，为更好地反\n映基金投资风格，提高基金业绩表现与业绩比较基准的可比性，经与各基金托管\n人协商一致，易方达基金管理有限公司（以下简称“基金管理人”）决定自2026\n年7 月 27日起调整旗下部分基金的业绩比较基准并对基金合同有关条款进行修\n订。现将相关事宜公告如下： \n一、业绩比较基准调整情况 \n本次调整业绩比较基准的基金及调整前后的业绩比较基准情况如下： \n序号 基金全称 原基金合同业绩比较基准 调整后的新业绩比较基准 \n1 \n易方达亚洲精选股票\n型证券投资基金 \nMSCI AC 亚洲除日本指数 \nMSCI AC 亚洲除日本指数（MSCI AC \nAsia Ex Japan Index）收益率×\n90%+中债-总全价（总值）指数收益\n率×10% \n2 \n易方达高端制造混合\n型发起式证券投资基\n金 \n中证高端装备制造指数收益率\n×85%+中债总指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n3 \n易方达智造优势混合\n型证券投资基金 \n中证 800 指数收益率×65%+中证港\n股通综合指数收益率×20%+中债总\n指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n4 易方达环保主题灵活\n配置混合型证券投资\n65%×中证环保产业指数收益率＋\n35%×一年期人民币定期存款利率\n中证环保产业指数收益率×85%+中债\n-总全价（总值）指数收益率×15% ",
+          "page_text_sha256_utf8": "9f713fbd4ef27713793a1c6f3921a113641a86251422b076a44597ebbd70c1f5",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 755
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 5,
+          "locator": "physical PDF page 5; extracted page text chars [0,538)",
+          "exact_excerpt": "5 \n阅读各基金的基金合同、招募说明书（更新）、基金产品资料概要（更新） 、风险\n提示及相关业务规则和操作指南等文件。 \n \n三、上述基金修订后的基金合同 内容自2026年7月27日起生效。 \n \n四、其他事项 \n（一）投资者可通过以下途径咨询有关详情 \n客户服务中心电话：400-881-8088 \n网址：www.efunds.com.cn \n（二）基金管理人承诺以诚实信用、 勤勉尽责的原则管理和运用基金资产，\n但不保证基金一定盈利，也不保证最低收益。销售机构根据法规要求对投资者\n类别、 风险承受能力和基金的风险等级进行划分， 并提出适当性匹配意见。 投资\n者在投资基金前应认真阅读基金合同、 招募说明书 （更新） 和基金产品资料概要\n（更新） 等基金法律文件， 全面认识基金产品的风险收益特征， 在了解产品情况\n及销售机构适当性意见的基础上，根据自身的风险承受能力、投资期限和投资\n目标， 对基金投资作出独立决策， 选择合适的基金产品。 基金管理人提醒投资者\n基金投资的“买者自负”原则，在投资者作出投资决策后，基金运营状况与基金净\n值变化引致的投资风险，由投资者自行负责。 \n \n特此公告。 \n \n易方达基金管理有限公司 \n2026 年 6 月 27 日 \n \n  ",
+          "page_text_sha256_utf8": "54bf35eafc0a2f77e18416006ce645f31e5ebf3faf024180819059506484012f",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/4/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 538
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 10,
+          "locator": "physical PDF page 10; extracted page text chars [0,854)",
+          "exact_excerpt": "10 \n照要求对业绩比较基准表述进行了规范。 \n基于本基金的投资目标、投资范围和投资策略，本基金的股票资产主要投资\n于产业升级主题相关证券，包括在产业结构升级过程中出现的，符合经济发展方\n向、技术创新方向或受益于产业政策，未来有望能够驱动经济增长的新兴企业；\n运用技术创新、流程优化或资产重组等方式实现原有业务升级、提升原有业务竞\n争优势的传统企业，或开拓了新的业务模式的传统企业。经审慎评估，综合考虑\n基准指数与产品定位、投资风格的匹配度，同时兼顾考虑基准指数的表征性、认\n可度，以及指数市值覆盖、行业与个股分布等，将股票资产中的A 股股票资产所\n对应的基准指数从中证 800 指数调整为中证 A500 指数。中证 A500 指数（指数\n代码 000510） 从各行业选取市值较大、 流动性较好的500 只证券作为指数样本，\n以反映各行业最具代表性上市公司证券的整体表现，适合作为本基金 A 股股票\n部分的业绩比较基准要素。 \n此外，基于本基金的产品定位、投资策略和投资比例限制，将业绩比较基准\n中的 A 股股票资产所对应的基准要素权重从 65%提高至 70%，并将港股通股票\n资产所对应的基准要素权重从 20%调低至 15%。调整后新业绩比较基准中各大\n资产类别所对应的基准要素权重与产品的长期定位相匹配。 \n上述调整对本基金投资运作、基金份额持有人利益无实质性不利影响。 \n \n6、易方达全球优质企业混合型证券投资基金(QDII) \n（1）当前业绩比较基准：  \nMSCI 全球指数（MSCI All Country World Index）（使用估值汇率折算）收\n益率× 65%+中证 800 指数收益率× 20%+中债总指数收益率× 15% \n调整后新业绩比较基准：  \nMSCI 全球指数（MSCI All Country World Index）收益率× 70%+中证 800 指\n数收益率× 20%+中债-总全价（总值）指数收益率× 10% \n（2）新的业绩比较基准选择原因、差异及 影响： ",
+          "page_text_sha256_utf8": "1007888af736b9057f533e69467cf208fa36b3982289ec8c6fdcc2539fa04716",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/9/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 854
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 11,
+          "locator": "physical PDF page 11; extracted page text chars [0,829)",
+          "exact_excerpt": "11 \n此次本基金业绩比较基准调整涉及基准要素权重调整， 不涉及具体指数调整，\n并按照要求对业绩比较基准表述进行了规范。 \n基于本基金的产品定位、投资策略和投资比例限制，将业绩比较基准中的股\n票资产所对应的基准要素权重从 85%提高至 90%（其中将境外股票资产所对应\n的基准要素权重从 65%提高至 70%，A 股股票资产所对应的基准要素权重保持\n不变），并将债券资产所对应的基准要素权重从15%调低至 10%。调整后新业绩\n比较基准中各大资产类别所对应的基准要素权重与产品的长期定位相匹配。 \n上述调整对本基金投资运作、基金份额持有人利益无实质性不利影响。 \n \n7、易方达价值精选混合型证券投资基金 \n（1）当前业绩比较基准：  \n80%×沪深 300 指数+20%×上证国债指数 \n调整后新业绩比较基准：  \n中证 800 指数收益率× 90%+中债-总财富（总值）指数收益率× 10% \n（2）新的业绩比较基准选择原因、差异及影响：  \n此次本基金业绩比较基准调整同时涉及基准指数、基准要素权重调整。 \n基于本基金的投资目标、投资范围和投资策略，本基金股票投资上采取自下\n而上与自上而下相结合的投资策略， 通过自下而上方法精选能保持中长期持续增\n长或阶段性高速成长、且股票估值水平偏低的股票进行投资，并结合自上而下的\n行业优化配置，寻找优势企业与景气行业的最佳结合。经审慎评估，综合考虑基\n准指数与产品定位、投资风格的匹配度，同时兼顾考虑基准指数的表征性、认可\n度，以及指数市值覆盖、行业与个股分布等，将股票资产所对应的基准指数从沪\n深 300 指数调整为中证 800 指数。中证 800 指数（指数代码 000906）由沪深市\n场市值较大、流动性较好的800 只股票构成，反映沪深市场大中盘上市公司证券\n的整体表现，适合作为本基金股票部分的业绩比较基准要素。此外，综合考虑本\n基金对于债券资产的投资策略，将债券资产所对应的基准指数从上证国债指数调",
+          "page_text_sha256_utf8": "43f356d9964d5163b8c78e142d2be55ab47af99d3085bda7c31e3e49b9c1394e",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/10/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 829
+        }
+      ],
+      "notice_pdf_date": "2026-06-27",
+      "new_benchmark_and_revised_contract_effective_date": "2026-07-27",
+      "fixed_cutoff": "2026-06-30",
+      "old_benchmark_at_cutoff": "MSCI 全球指数（MSCI All Country World Index）（使用估值汇率折算）收益率×65%+中证800指数收益率×20%+中债总指数收益率×15%",
+      "new_benchmark_after_effective_date": "MSCI 全球指数（MSCI All Country World Index）收益率×70%+中证800指数收益率×20%+中债-总全价（总值）指数收益率×10%",
+      "timeline_override": "APPLY_OLD_COMPARATOR_AT_2026_06_30_NEW_CLAUSE_STARTS_2026_07_27_DO_NOT_BACKDATE",
+      "review_conclusion": "POSTCUTOFF_BENCHMARK_CHANGE_TIMELINE_RESOLVED_MANDATE_UNKNOWN_PENDING_ROOT",
+      "reason": "P1明确决定自2026-07-27调整，P5再明确修订合同内容同日生效；公告披露日不能当生效日。名字无代码但与独立own报告全法律名精确绑定。旧比较式与中报当前比较语境相符，cutoff用旧条款；不因新比较基准或公告推定被动转型或新增排除。",
+      "possibleunknown": true,
+      "accepted_graph_edges": []
+    },
+    {
+      "primary_code": "161116",
+      "identity_binding": {
+        "method": "EXACT_FULL_LEGAL_NAME_IN_COMMON_NOTICE_ROW_TO_OWN_PRIMARY_CODE_REPORT",
+        "source_report": {
+          "primary_code": "161116",
+          "full_legal_name": "易方达黄金主题证券投资基金（LOF）",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\8fa1fde41ab347d88540a1a761b33e53.body",
+            "sha256": "7bded1d45ec5f1cf0aaaaf36d5faec1417be8c7b580a881cd49747aeb850aac8",
+            "bytes": 665502
+          },
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50110000_161116_FB020010_20260005/CN_50110000_161116_FB020010_20260005.html",
+          "own_identity_evidence": [
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "161116",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 10,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 4,
+                "anchor_leaf_row_ordinal_0": 5
+              },
+              "label": "基金主代码",
+              "row_text": "基金主代码 161116"
+            },
+            {
+              "role": "OWN_PRIMARY_IDENTITY",
+              "value": "易方达黄金主题证券投资基金（LOF）",
+              "locator": {
+                "anchor": "tabItem1_fundIntro",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 7,
+                "table_ordinal_0": 12,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "基金名称",
+              "row_text": "基金名称 易方达黄金主题证券投资基金（LOF）"
+            }
+          ],
+          "own_product_field_evidence": [
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "追求基金资产的长期稳定增值。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 25,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 0,
+                "anchor_leaf_row_ordinal_0": 1
+              },
+              "label": "投资目标",
+              "row_text": "投资目标 追求基金资产的长期稳定增值。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "本基金主要通过对国际黄金价格中长期趋势的判断，在不同资产类别中进行资产配置。本基金在选择黄金ETF时，将综合考虑基金规模、跟踪偏离度与跟踪误差、折溢价、二级市场流动性等。本基金对黄金采掘公司股票进行投资时，主要考虑金矿的储量、开采难度；开采技术、生产能力以及产量的预期变化；经营成本的变化等。本基金对黄金股票基金进行投资时，重点考察跟踪误差、超额收益、投资策略等。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 26,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 1,
+                "anchor_leaf_row_ordinal_0": 2
+              },
+              "label": "投资策略",
+              "row_text": "投资策略 本基金主要通过对国际黄金价格中长期趋势的判断，在不同资产类别中进行资产配置。本基金在选择黄金ETF时，将综合考虑基金规模、跟踪偏离度与跟踪误差、折溢价、二级市场流动性等。本基金对黄金采掘公司股票进行投资时，主要考虑金矿的储量、开采难度；开采技术、生产能力以及产量的预期变化；经营成本的变化等。本基金对黄金股票基金进行投资时，重点考察跟踪误差、超额收益、投资策略等。"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "以伦敦黄金市场下午定盘价计价的国际现货黄金（经汇率折算）×50%+MSCI全球金矿股指数（MSCI ACWI SELECT GOLD MINERS IMI INDEX）×50%",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 27,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 2,
+                "anchor_leaf_row_ordinal_0": 3
+              },
+              "label": "业绩比较基准",
+              "row_text": "业绩比较基准 以伦敦黄金市场下午定盘价计价的国际现货黄金（经汇率折算）×50%+MSCI全球金矿股指数（MSCI ACWI SELECT GOLD MINERS IMI INDEX）×50%"
+            },
+            {
+              "role": "OWN_LEGAL_PRODUCT_FIELD",
+              "value": "基金管理人根据对黄金价格走势的判断，在黄金基金、黄金采掘公司股票及其他资产之间进行主动配置。本基金的表现与黄金价格相关性较高。本基金是预期收益与预期风险较高的基金品种。此外，本基金主要投资海外，存在汇率风险。",
+              "locator": {
+                "anchor": "tabItem1_explain",
+                "anchor_occurrence_0": 0,
+                "global_leaf_row_ordinal_0": 28,
+                "table_ordinal_0": 16,
+                "table_leaf_row_ordinal_0": 3,
+                "anchor_leaf_row_ordinal_0": 4
+              },
+              "label": "风险收益特征",
+              "row_text": "风险收益特征 基金管理人根据对黄金价格走势的判断，在黄金基金、黄金采掘公司股票及其他资产之间进行主动配置。本基金的表现与黄金价格相关性较高。本基金是预期收益与预期风险较高的基金品种。此外，本基金主要投资海外，存在汇率风险。"
+            }
+          ],
+          "cover": {
+            "exact_text": "易方达黄金主题证券投资基金（LOF）2026年中期报告 2026-06-30 基金管理人：易方达基金管理有限公司 基金托管人：中国农业银行股份有限公司 报告送出日期：2026-08-31",
+            "dates": [
+              {
+                "value": "2026-06-30",
+                "matched": "2026-06-30",
+                "char_0": 28
+              },
+              {
+                "value": "2026-08-31",
+                "matched": "2026-08-31",
+                "char_0": 83
+              }
+            ],
+            "locator": "first physical HTML table"
+          },
+          "review_binding": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-c-initial.json",
+            "sha256": "58e8abc09c19d5c3a5e45bf8a4b560c1933823cd15b827b853bd47ddad6507dc",
+            "bytes": 466694
+          },
+          "review_json_pointer": "/rows/6"
+        },
+        "notice_row_ordinal_1": 24,
+        "notice_row_page": 4,
+        "notice_has_code": false,
+        "full_name_match_ignores_only_whitespace_and_parenthesis_style": true,
+        "name_evidence": {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 4,
+          "locator": "physical PDF page 4; extracted page text chars [297,316)",
+          "exact_excerpt": "易方达黄金主题证券\n投资基金(LOF)",
+          "page_text_sha256_utf8": "33cdf6e871610fff714d20013355150108f6ec44721443fd5b0876d1ef7a9369",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/3/text",
+          "char_start_0": 297,
+          "char_end_exclusive_0": 316
+        }
+      },
+      "evidence": [
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 4,
+          "locator": "physical PDF page 4; extracted page text chars [0,937)",
+          "exact_excerpt": "4 \n基金 期整存整取存款利率（税后）+1% 益率 \n22 \n易方达如意安诚六个\n月持有期混合型基金\n中基金(FOF) \n中证债券型基金指数收益率×75%+\n中证偏股型基金指数收益率×20%+\n活期存款利率（税后）×5% \n中证债券型基金指数收益率×80%+中\n证偏股型基金指数收益率×15%+活期\n存款基准利率×5% \n23 \n易方达如意招享混合\n型基金中基金(FOF-\nLOF) \n中证债券型基金指数收益率×80%+\n中证偏股型基金指数收益率×15%+\n活期存款利率（税后）×5% \n中证债券型基金指数收益率×85%+中\n证偏股型基金指数收益率×10%+活期\n存款基准利率×5% \n24 \n易方达黄金主题证券\n投资基金(LOF) \n以伦敦黄金市场下午定盘价计价的\n国际现货黄金（经汇率折算）\n×50%+MSCI 全球金矿股指数\n（MSCI ACWI SELECT GOLD MINERS \nIMI INDEX）×50% \n以伦敦黄金市场下午定盘价计价的国\n际现货黄金收益率×95%+活期存款基\n准利率×5% \n上述基金调整业绩比较基准要素的原因、差异及影响详见附件《业绩比较基\n准调整原因及合理性说明》 。 \n \n二、基金合同等法律文件修订内容 \n（一）基金合同具体修订内容包括：在“基金的投资”章节中的“业绩比较\n基准”部分列明基金调整后的业绩比较基准、设定原因（包括与基金产品投资目\n标、投资范围、投资策略、投资比例限制的匹配情况）、基准要素相关信息（包\n括发布机构、代码、查询途径等）、业绩比较基准的计算方法、管理投资偏离业\n绩比较基准的定性或定量方法，以及未来可能变更业绩比较基准的情形和程序。\n基金管理人将更新招募说明书、基金产品资料概要相关内容。 \n（二）本次修订对基金份额持有人利益无实质性不利影响，基金管理人已履\n行规定的程序，符合相关法律法规规定和基金合同约定，修订后的基金合同、招\n募说明书（更新）和基金产品资料概要（更新）将在 基金管理人 网站\n（ www.efunds.com.cn ） 和 中 国 证 监 会 基 金 电 子 披 露 网 站\n（http://eid.csrc.gov.cn/fund）发布。投资者办理基金交易等相关业务前，应仔细",
+          "page_text_sha256_utf8": "33cdf6e871610fff714d20013355150108f6ec44721443fd5b0876d1ef7a9369",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/3/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 937
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 1,
+          "locator": "physical PDF page 1; extracted page text chars [0,755)",
+          "exact_excerpt": "1 \n \n易方达基金管理有限公司关于旗下部分基金调整业绩比较基准 \n并修订基金合同的公告 \n \n根据《公开募集证券投资基金业绩比较基准指引》的相关规定，为更好地反\n映基金投资风格，提高基金业绩表现与业绩比较基准的可比性，经与各基金托管\n人协商一致，易方达基金管理有限公司（以下简称“基金管理人”）决定自2026\n年7 月 27日起调整旗下部分基金的业绩比较基准并对基金合同有关条款进行修\n订。现将相关事宜公告如下： \n一、业绩比较基准调整情况 \n本次调整业绩比较基准的基金及调整前后的业绩比较基准情况如下： \n序号 基金全称 原基金合同业绩比较基准 调整后的新业绩比较基准 \n1 \n易方达亚洲精选股票\n型证券投资基金 \nMSCI AC 亚洲除日本指数 \nMSCI AC 亚洲除日本指数（MSCI AC \nAsia Ex Japan Index）收益率×\n90%+中债-总全价（总值）指数收益\n率×10% \n2 \n易方达高端制造混合\n型发起式证券投资基\n金 \n中证高端装备制造指数收益率\n×85%+中债总指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n3 \n易方达智造优势混合\n型证券投资基金 \n中证 800 指数收益率×65%+中证港\n股通综合指数收益率×20%+中债总\n指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n4 易方达环保主题灵活\n配置混合型证券投资\n65%×中证环保产业指数收益率＋\n35%×一年期人民币定期存款利率\n中证环保产业指数收益率×85%+中债\n-总全价（总值）指数收益率×15% ",
+          "page_text_sha256_utf8": "9f713fbd4ef27713793a1c6f3921a113641a86251422b076a44597ebbd70c1f5",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/0/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 755
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 5,
+          "locator": "physical PDF page 5; extracted page text chars [0,538)",
+          "exact_excerpt": "5 \n阅读各基金的基金合同、招募说明书（更新）、基金产品资料概要（更新） 、风险\n提示及相关业务规则和操作指南等文件。 \n \n三、上述基金修订后的基金合同 内容自2026年7月27日起生效。 \n \n四、其他事项 \n（一）投资者可通过以下途径咨询有关详情 \n客户服务中心电话：400-881-8088 \n网址：www.efunds.com.cn \n（二）基金管理人承诺以诚实信用、 勤勉尽责的原则管理和运用基金资产，\n但不保证基金一定盈利，也不保证最低收益。销售机构根据法规要求对投资者\n类别、 风险承受能力和基金的风险等级进行划分， 并提出适当性匹配意见。 投资\n者在投资基金前应认真阅读基金合同、 招募说明书 （更新） 和基金产品资料概要\n（更新） 等基金法律文件， 全面认识基金产品的风险收益特征， 在了解产品情况\n及销售机构适当性意见的基础上，根据自身的风险承受能力、投资期限和投资\n目标， 对基金投资作出独立决策， 选择合适的基金产品。 基金管理人提醒投资者\n基金投资的“买者自负”原则，在投资者作出投资决策后，基金运营状况与基金净\n值变化引致的投资风险，由投资者自行负责。 \n \n特此公告。 \n \n易方达基金管理有限公司 \n2026 年 6 月 27 日 \n \n  ",
+          "page_text_sha256_utf8": "54bf35eafc0a2f77e18416006ce645f31e5ebf3faf024180819059506484012f",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/4/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 538
+        },
+        {
+          "uploadInfoId": "1515773",
+          "raw": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+            "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+            "bytes": 473442
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+          "physical_pdf_page_1": 27,
+          "locator": "physical PDF page 27; extracted page text chars [0,596)",
+          "exact_excerpt": "27 \n24、易方达黄金主题证券投资基金（LOF） \n（1）当前业绩比较基准：  \n以伦敦黄金市场下午定盘价计价的国际现货黄金 （经汇率折算）× 50%+MSCI\n全球金矿股指数（MSCI ACWI SELECT GOLD MINERS IMI INDEX）× 50% \n调整后新业绩比较基准：  \n以伦敦黄金市场下午定盘价计价的国际现货黄金收益率 × 95%+活期存款基\n准利率× 5% \n（2）新的业绩比较基准选择原因、差异及影响： \n此次本基金业绩比较基准调整同时涉及基准指数、基准要素权重调整，并按\n照要求对业绩比较基准表述进行了规范。 \n基于本基金的投资目标、投资范围和投资策略，本基金通过对影响黄金价格\n的核心要素进行深入研究，把握黄金价格的中长期趋势，追求基金资产的长期稳\n定增值。经审慎评估，综合考虑基准要素与产品定位以及投资策略的匹配度，将\n业绩比较基准中的国际现货黄金所对应的基准要素权重从 50%提高至 95%；同\n时考虑到基金合同约定，本基金投资于现金或者到期日在一年以内的政府债券的\n投资比例合计不低于本基金基金资产净值的 5%，在基准中增加活期存款基准利\n率作为现金类资产的业绩比较基准要素并将权重设置为 5%。调整后新业绩比较\n基准中各大资产类别所对应的基准要素权重与产品的长期定位相匹配。 \n上述调整对本基金投资运作、基金份额持有人利益无实质性不利影响。 \n ",
+          "page_text_sha256_utf8": "635436192db71360684fbb8fc0fb0a788e3331b33b7f485400af44a8742f17fa",
+          "extraction": {
+            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+            "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+            "bytes": 64746
+          },
+          "extraction_json_pointer": "/pages/26/text",
+          "char_start_0": 0,
+          "char_end_exclusive_0": 596
+        }
+      ],
+      "notice_pdf_date": "2026-06-27",
+      "new_benchmark_and_revised_contract_effective_date": "2026-07-27",
+      "fixed_cutoff": "2026-06-30",
+      "old_benchmark_at_cutoff": "以伦敦黄金市场下午定盘价计价的国际现货黄金（经汇率折算）×50%+MSCI 全球金矿股指数（MSCI ACWI SELECT GOLD MINERS IMI INDEX）×50%",
+      "new_benchmark_after_effective_date": "以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%",
+      "timeline_override": "APPLY_OLD_COMPARATOR_AT_2026_06_30_NEW_CLAUSE_STARTS_2026_07_27_DO_NOT_BACKDATE",
+      "review_conclusion": "POSTCUTOFF_BENCHMARK_CHANGE_TIMELINE_RESOLVED_MANDATE_UNKNOWN_PENDING_ROOT",
+      "reason": "P1明确决定自2026-07-27调整，P5再明确修订合同内容同日生效；公告披露日不能当生效日。名字无代码但与独立own报告全法律名精确绑定。旧比较式与中报当前比较语境相符，cutoff用旧条款；不因新比较基准或公告推定被动转型或新增排除。",
+      "possibleunknown": true,
+      "accepted_graph_edges": []
+    }
+  ],
+  "common_benchmark_notice_catalogue_join": {
+    "uploadInfoId": "1515773",
+    "notices_are_name_rows_without_codes": true,
+    "matching_basis": "Full legal names normalized only for whitespace/parenthesis style, independently bound to own parsed main code identity, across all264 names.",
+    "manual_table_name_transcription_limit": "Some nonselected names continue across physical pages and interleaved columns. Main24 names were transcribed as table rows; selected3 exact full titles also occur contiguously on their individual pages, and manual-set intersection equals literal text intersection. Root renders key pages.",
+    "selected264_match_codes": [
+      "018229",
+      "118001",
+      "161116"
+    ],
+    "selected264_match_count": 3,
+    "all_main_notice_name_rows": [
+      "易方达亚洲精选股票型证券投资基金",
+      "易方达高端制造混合型发起式证券投资基金",
+      "易方达智造优势混合型证券投资基金",
+      "易方达环保主题灵活配置混合型证券投资基金",
+      "易方达产业升级混合型证券投资基金",
+      "易方达全球优质企业混合型证券投资基金(QDII)",
+      "易方达价值精选混合型证券投资基金",
+      "易方达港股通红利灵活配置混合型证券投资基金",
+      "易方达价值成长混合型证券投资基金",
+      "易方达新丝路灵活配置混合型证券投资基金",
+      "易方达科瑞灵活配置混合型证券投资基金",
+      "易方达瑞祥灵活配置混合型证券投资基金",
+      "易方达稳泰一年持有期混合型证券投资基金",
+      "易方达稳健添利混合型证券投资基金",
+      "易方达磐泰一年持有期混合型证券投资基金",
+      "易方达丰华债券型证券投资基金",
+      "易方达稳鑫30天滚动持有短债债券型证券投资基金",
+      "易方达稳丰90天滚动持有短债债券型证券投资基金",
+      "易方达稳悦120天滚动持有短债债券型证券投资基金",
+      "易方达永旭添利定期开放债券型证券投资基金",
+      "易方达纯债1年定期开放债券型证券投资基金",
+      "易方达如意安诚六个月持有期混合型基金中基金(FOF)",
+      "易方达如意招享混合型基金中基金(FOF-LOF)",
+      "易方达黄金主题证券投资基金(LOF)"
+    ],
+    "main_notice_row_count": 24,
+    "nonselected_name_rows_count": 21,
+    "nonselected_name_rows_disposition": "NO_SELECTED264_CLASSIFICATION_OR_EXCLUSION_CREATED",
+    "effective_date_evidence": [
+      {
+        "uploadInfoId": "1515773",
+        "raw": {
+          "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+          "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+          "bytes": 473442
+        },
+        "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+        "physical_pdf_page_1": 1,
+        "locator": "physical PDF page 1; extracted page text chars [0,755)",
+        "exact_excerpt": "1 \n \n易方达基金管理有限公司关于旗下部分基金调整业绩比较基准 \n并修订基金合同的公告 \n \n根据《公开募集证券投资基金业绩比较基准指引》的相关规定，为更好地反\n映基金投资风格，提高基金业绩表现与业绩比较基准的可比性，经与各基金托管\n人协商一致，易方达基金管理有限公司（以下简称“基金管理人”）决定自2026\n年7 月 27日起调整旗下部分基金的业绩比较基准并对基金合同有关条款进行修\n订。现将相关事宜公告如下： \n一、业绩比较基准调整情况 \n本次调整业绩比较基准的基金及调整前后的业绩比较基准情况如下： \n序号 基金全称 原基金合同业绩比较基准 调整后的新业绩比较基准 \n1 \n易方达亚洲精选股票\n型证券投资基金 \nMSCI AC 亚洲除日本指数 \nMSCI AC 亚洲除日本指数（MSCI AC \nAsia Ex Japan Index）收益率×\n90%+中债-总全价（总值）指数收益\n率×10% \n2 \n易方达高端制造混合\n型发起式证券投资基\n金 \n中证高端装备制造指数收益率\n×85%+中债总指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n3 \n易方达智造优势混合\n型证券投资基金 \n中证 800 指数收益率×65%+中证港\n股通综合指数收益率×20%+中债总\n指数收益率×15% \n中证高端装备制造指数收益率×70%+\n中证港股通综合指数（人民币）收益\n率×15%+中债-总全价（总值）指数\n收益率×15% \n4 易方达环保主题灵活\n配置混合型证券投资\n65%×中证环保产业指数收益率＋\n35%×一年期人民币定期存款利率\n中证环保产业指数收益率×85%+中债\n-总全价（总值）指数收益率×15% ",
+        "page_text_sha256_utf8": "9f713fbd4ef27713793a1c6f3921a113641a86251422b076a44597ebbd70c1f5",
+        "extraction": {
+          "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+          "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+          "bytes": 64746
+        },
+        "extraction_json_pointer": "/pages/0/text",
+        "char_start_0": 0,
+        "char_end_exclusive_0": 755
+      },
+      {
+        "uploadInfoId": "1515773",
+        "raw": {
+          "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e528808226ce481faa6fd59eecfe72ea.body",
+          "sha256": "4ce61887e0a38c6650e8ffce5d982877a6f34b2cc78987ea9114a7beff038550",
+          "bytes": 473442
+        },
+        "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1515773",
+        "physical_pdf_page_1": 5,
+        "locator": "physical PDF page 5; extracted page text chars [0,538)",
+        "exact_excerpt": "5 \n阅读各基金的基金合同、招募说明书（更新）、基金产品资料概要（更新） 、风险\n提示及相关业务规则和操作指南等文件。 \n \n三、上述基金修订后的基金合同 内容自2026年7月27日起生效。 \n \n四、其他事项 \n（一）投资者可通过以下途径咨询有关详情 \n客户服务中心电话：400-881-8088 \n网址：www.efunds.com.cn \n（二）基金管理人承诺以诚实信用、 勤勉尽责的原则管理和运用基金资产，\n但不保证基金一定盈利，也不保证最低收益。销售机构根据法规要求对投资者\n类别、 风险承受能力和基金的风险等级进行划分， 并提出适当性匹配意见。 投资\n者在投资基金前应认真阅读基金合同、 招募说明书 （更新） 和基金产品资料概要\n（更新） 等基金法律文件， 全面认识基金产品的风险收益特征， 在了解产品情况\n及销售机构适当性意见的基础上，根据自身的风险承受能力、投资期限和投资\n目标， 对基金投资作出独立决策， 选择合适的基金产品。 基金管理人提醒投资者\n基金投资的“买者自负”原则，在投资者作出投资决策后，基金运营状况与基金净\n值变化引致的投资风险，由投资者自行负责。 \n \n特此公告。 \n \n易方达基金管理有限公司 \n2026 年 6 月 27 日 \n \n  ",
+        "page_text_sha256_utf8": "54bf35eafc0a2f77e18416006ce645f31e5ebf3faf024180819059506484012f",
+        "extraction": {
+          "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1515773.json",
+          "sha256": "058014d376851289db228b09a4d86f4facac97a2d2ece507048283e58d3f7002",
+          "bytes": 64746
+        },
+        "extraction_json_pointer": "/pages/4/text",
+        "char_start_0": 0,
+        "char_end_exclusive_0": 538
+      }
+    ]
+  },
+  "date_and_terminal_semantics": {
+    "erratum": {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\date-and-terminal-semantics-erratum.json",
+      "sha256": "e825b864cd99db0e276d7adc753c9283c471886c1387417c17e3ce4a9af08ff3",
+      "bytes": 5422
+    },
+    "catalogue_scope_description": "请求日期参数范围的实际返回catalogue",
+    "literal_parameter_names": [
+      "startUploadDate",
+      "endUploadDate"
+    ],
+    "strict_upload_date_window_claim": false,
+    "observation": "Parameters are literally startUploadDate/endUploadDate; all observed rows have reportSendDate in requested bounds, but some uploadDate is outside. This is an observed counterexample to calling these results strictly upload-date-bounded. Do not infer universal server implementation; preserve dates individually. Old plans/proposals describe upload windows and remain immutable historical drafts, superseded in new final report by this erratum.",
+    "all_observed_reportSendDate_in_requested_bounds": true,
+    "uploadDate_outside_bounds_examples": [
+      {
+        "profile_id": "signal-common-rename-FC-2026-08-12-2026-08-13",
+        "uploadInfoId": 1550505,
+        "uploadDate": "2026-08-11",
+        "reportSendDate": "2026-08-12",
+        "start_parameter": "2026-08-12",
+        "end_parameter": "2026-08-13"
+      },
+      {
+        "profile_id": "signal-common-rename-FC-2026-08-12-2026-08-13",
+        "uploadInfoId": 1550507,
+        "uploadDate": "2026-08-11",
+        "reportSendDate": "2026-08-12",
+        "start_parameter": "2026-08-12",
+        "end_parameter": "2026-08-13"
+      },
+      {
+        "profile_id": "signal-common-rename-FC-2026-08-12-2026-08-13",
+        "uploadInfoId": 1550508,
+        "uploadDate": "2026-08-11",
+        "reportSendDate": "2026-08-12",
+        "start_parameter": "2026-08-12",
+        "end_parameter": "2026-08-13"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511460,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511461,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511462,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511463,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511464,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511465,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1512452,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513256,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513258,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513294,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513446,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513447,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513532,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      }
+    ],
+    "no_universal_server_implementation_inferred": true,
+    "terminal_empty_page_reported_total_preserved": 0,
+    "prior_nonempty_total_preserved": 20,
+    "network_retries_added": 0,
+    "old_plans_and_proposals_unchanged": true
+  },
+  "summary": {
+    "pdf_originals_read": 9,
+    "selected264_cases_reviewed": 9,
+    "postcutoff_rename_identity_resolved": 1,
+    "postcutoff_benchmark_timeline_overrides": 3,
+    "yearless_017071_effective_year_still_unknown": true,
+    "012570_literal_index_definition_found": false,
+    "contextual_other_index_suggestion_pending_root": 1,
+    "possibleunknown_cases": 8,
+    "accepted_graph_edges": 0,
+    "standalone_nonselected_exclusions": 0,
+    "conclusion_counts": {
+      "PRECUTOFF_NAME_RESOLVED_ACTIVE_MANDATE_NO_TARGET_ESTABLISHED_PENDING_ROOT": 1,
+      "ACTIVE_MANDATE_REVIEWED_BENCHMARK_EFFECTIVE_YEAR_UNRESOLVED_PENDING_ROOT": 1,
+      "CONTEXTUAL_CORROBORATED_OTHER_INDEX_PENDING_ROOT": 1,
+      "ACTIVE_MIXED_COMPARATOR_NO_TRACKING_RELATION_ESTABLISHED_PENDING_ROOT": 3,
+      "POSTCUTOFF_BENCHMARK_CHANGE_TIMELINE_RESOLVED_MANDATE_UNKNOWN_PENDING_ROOT": 3
+    }
+  },
+  "limits": [
+    "All legal acceptance remains pending root; zero accepted graph edges.",
+    "PDF text reading is not a claim of visual page rendering; root will render key original pages.",
+    "Catalog publication/upload/report-send dates do not replace legal effective dates.",
+    "Old documents plus current reports supply bounded evidence, not a complete historical version catalogue.",
+    "Active stock selection, quant optimization or mixed benchmark does not become passive tracking or a complete legal exclusion."
+  ],
+  "publication_role": "ROOT_ACCEPTED_SELECTED_HISTORY_FACTS_AND_LIMITS; original author pending labels retained as historical proposals, final decisions are in cases.json",
+  "date_parameter_semantics_erratum": {
+    "kind": "OBSERVED_DATE_PARAMETER_AND_TERMINAL_SEMANTICS_ERRATUM",
+    "strict_upload_window_claim_rejected": true,
+    "observation": "Parameters are literally startUploadDate/endUploadDate; all observed rows have reportSendDate in requested bounds, but some uploadDate is outside. This is an observed counterexample to calling these results strictly upload-date-bounded. Do not infer universal server implementation; preserve dates individually. Old plans/proposals describe upload windows and remain immutable historical drafts, superseded in new final report by this erratum.",
+    "upload_date_outside_requested_bounds": [
+      {
+        "profile_id": "signal-common-rename-FC-2026-08-12-2026-08-13",
+        "uploadInfoId": 1550505,
+        "uploadDate": "2026-08-11",
+        "reportSendDate": "2026-08-12",
+        "start_parameter": "2026-08-12",
+        "end_parameter": "2026-08-13"
+      },
+      {
+        "profile_id": "signal-common-rename-FC-2026-08-12-2026-08-13",
+        "uploadInfoId": 1550507,
+        "uploadDate": "2026-08-11",
+        "reportSendDate": "2026-08-12",
+        "start_parameter": "2026-08-12",
+        "end_parameter": "2026-08-13"
+      },
+      {
+        "profile_id": "signal-common-rename-FC-2026-08-12-2026-08-13",
+        "uploadInfoId": 1550508,
+        "uploadDate": "2026-08-11",
+        "reportSendDate": "2026-08-12",
+        "start_parameter": "2026-08-12",
+        "end_parameter": "2026-08-13"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511460,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511461,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511462,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511463,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511464,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1511465,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1512452,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513256,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513258,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513294,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513446,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513447,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      },
+      {
+        "profile_id": "signal-common-benchmark-FC-2026-06-26-2026-06-27",
+        "uploadInfoId": 1513532,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26",
+        "start_parameter": "2026-06-26",
+        "end_parameter": "2026-06-27"
+      }
+    ],
+    "all_observed_reportSendDate_in_requested_bounds": true,
+    "terminal_empty_page_reported_total": 0,
+    "prior_nonempty_total": 20,
+    "initial_verifier_errors": "First terminal assertion incorrectly expected total20; later identity key typo own_primary_code corrected to actual parser primary_code; strict upload-date assertion rejected by retained raw responses. None triggered a network retry or changed a raw receipt.",
+    "network_retries_added": 0
+  },
+  "notice1515773_date_fields_kept_separate": {
+    "catalog_uploadDate": "2026-06-26",
+    "catalog_reportSendDate": "2026-06-26",
+    "printed_PDF_date_physical5": "2026-06-27",
+    "revised_terms_effective_date": "2026-07-27",
+    "no_date_overwrite": true
+  }
+}
