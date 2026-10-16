@@ -1,0 +1,386 @@
+{
+  "schema_version": "FUND_BULK_PATH_RESEARCH_V1",
+  "generated_at_utc": "2026-10-16T04:56:49.359986+00:00",
+  "base_commit": "b39cc7d4f6f092867465aadf72adfadc7b48b0ea",
+  "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_SOURCE_ADMISSION",
+  "query_profile": {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_fund.do",
+    "request_example": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_fund.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A4%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22code%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22idStr%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fundCompany%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fundType%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6050%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%5D",
+    "fundType": "6020-6050",
+    "page_size": 20,
+    "actual_field_contract_source": {
+      "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\6662a37b2b0e48cbba2ef411882fea0c.body",
+      "sha256": "c3c3c51d2bbd0e8a7fe62e988981f7b4b74e388aac05fa37d69248ccd25e9bd0",
+      "bytes": 5025
+    }
+  },
+  "METADATA_ENUMERATION_COMPLETE": "YES_CURRENT_PLATFORM_QDII_FILTER_CAPTURE_WINDOW_ONLY",
+  "expected_pages": 19,
+  "successful_pages": 19,
+  "missing_offsets": [],
+  "failed_pages": 0,
+  "retries": 0,
+  "rows": 369,
+  "unique_codes": 369,
+  "unique_fund_ids": 369,
+  "pages": [
+    {
+      "offset": 0,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset0",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\aeabbb19504544b2817bbec4ebbd2398.body",
+        "sha256": "df3d318d633c5e8e44d50bba4ceb6d704238368b19c7e44718f5279263b89b17",
+        "bytes": 2665
+      },
+      "started_at_utc": "2026-10-16T04:51:03.795457+00:00",
+      "completed_at_utc": "2026-10-16T04:51:04.280595+00:00"
+    },
+    {
+      "offset": 20,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset20",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\2b95777e217c497e870653cadb696753.body",
+        "sha256": "a5e3132ba4d553388b9a5c5f918088cc856e5be4d2d2f69defcae77315afb5c4",
+        "bytes": 2687
+      },
+      "started_at_utc": "2026-10-16T04:51:32.051259+00:00",
+      "completed_at_utc": "2026-10-16T04:51:32.521956+00:00"
+    },
+    {
+      "offset": 40,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset40",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\5fbc74ea9d99428f88a8d771b24e0115.body",
+        "sha256": "83d2983a7c63a30e198f39653aef6691c69c5c11252f300acecc41c5d87f39b3",
+        "bytes": 2691
+      },
+      "started_at_utc": "2026-10-16T04:51:37.622076+00:00",
+      "completed_at_utc": "2026-10-16T04:51:38.040182+00:00"
+    },
+    {
+      "offset": 60,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset60",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\84eace3cb5b74356b78cb983a23a22e0.body",
+        "sha256": "c11b82352825d2619cb7e85c9c31cb7c45e22082e19d8fd2a67dea779ea4b050",
+        "bytes": 2629
+      },
+      "started_at_utc": "2026-10-16T04:51:43.140738+00:00",
+      "completed_at_utc": "2026-10-16T04:51:43.535352+00:00"
+    },
+    {
+      "offset": 80,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset80",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\5b51ff227232406dacd3cc19009a4234.body",
+        "sha256": "c951e707454320e4b28557364d43a8f1e1953cb73621d63cc2a943e6e80bf384",
+        "bytes": 2635
+      },
+      "started_at_utc": "2026-10-16T04:51:48.636314+00:00",
+      "completed_at_utc": "2026-10-16T04:51:49.051342+00:00"
+    },
+    {
+      "offset": 100,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset100",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\f1c8fe2e3b1c4d2c8329bccdb6d16152.body",
+        "sha256": "96fb46a041df2a17c7beccc913044e6d05e8034a92cad558794fc4ddb47c1531",
+        "bytes": 2589
+      },
+      "started_at_utc": "2026-10-16T04:51:54.151601+00:00",
+      "completed_at_utc": "2026-10-16T04:51:54.548978+00:00"
+    },
+    {
+      "offset": 120,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset120",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\2324a0b849b24db8a399d09f6775ec6a.body",
+        "sha256": "0cd80e692662c598118eac67bd1367bd7a1954ca22cfae30eda3d8e5897f30ed",
+        "bytes": 2685
+      },
+      "started_at_utc": "2026-10-16T04:51:59.649139+00:00",
+      "completed_at_utc": "2026-10-16T04:52:00.046872+00:00"
+    },
+    {
+      "offset": 140,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset140",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\7de5e09cd4474ba9b5e6c6ae88127074.body",
+        "sha256": "04cb583ff814595733488e7f488996b935cc3ae82ded6e0b8479a7019472a94e",
+        "bytes": 2641
+      },
+      "started_at_utc": "2026-10-16T04:52:05.147729+00:00",
+      "completed_at_utc": "2026-10-16T04:52:05.586694+00:00"
+    },
+    {
+      "offset": 160,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset160",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\2c77e86ee7f14c32aaae969a4d10fc5a.body",
+        "sha256": "8b666c6fa5eb6d8fb12557b87bf38a5c5963d9017f957366333c327d569f10a0",
+        "bytes": 2641
+      },
+      "started_at_utc": "2026-10-16T04:52:10.686934+00:00",
+      "completed_at_utc": "2026-10-16T04:52:11.073306+00:00"
+    },
+    {
+      "offset": 180,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset180",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\4b3c46bc36e149bcb60aaa96e3f663a5.body",
+        "sha256": "8795c4c75759197a49dd5827f7603751cf824653ee79995691769a67b71347a8",
+        "bytes": 2653
+      },
+      "started_at_utc": "2026-10-16T04:52:16.173838+00:00",
+      "completed_at_utc": "2026-10-16T04:52:16.568467+00:00"
+    },
+    {
+      "offset": 200,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset200",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\ed744be074b04f2ebb68f5b92e29fb17.body",
+        "sha256": "ee36bf78fc940713df23f9b8af813852ee97084901b16c7667b4c0577d3668c7",
+        "bytes": 2787
+      },
+      "started_at_utc": "2026-10-16T04:52:21.668565+00:00",
+      "completed_at_utc": "2026-10-16T04:52:22.089504+00:00"
+    },
+    {
+      "offset": 220,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset220",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\2324bc99e38a4447a3d16a67c9cc432d.body",
+        "sha256": "d3d2a3e77658511c82005382ced96c123cdc1eaa9e72d51e8fec34ea0d63082c",
+        "bytes": 2517
+      },
+      "started_at_utc": "2026-10-16T04:52:27.189916+00:00",
+      "completed_at_utc": "2026-10-16T04:52:27.644294+00:00"
+    },
+    {
+      "offset": 240,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset240",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\82db338488a348aa9b223d3f737009e1.body",
+        "sha256": "013401fdcabbbc265d226181a326778361f590ac1c9cc3480f1c89b9dc28d1e0",
+        "bytes": 2567
+      },
+      "started_at_utc": "2026-10-16T04:52:32.744624+00:00",
+      "completed_at_utc": "2026-10-16T04:52:33.119174+00:00"
+    },
+    {
+      "offset": 260,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset260",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\7c89b691dc004888a1857769c632d3ec.body",
+        "sha256": "06f07b3e7af4485a131ae51e60e6ac57c20c4ae5e195f6dfa0966efe423e9b0b",
+        "bytes": 2762
+      },
+      "started_at_utc": "2026-10-16T04:52:38.219731+00:00",
+      "completed_at_utc": "2026-10-16T04:52:38.604534+00:00"
+    },
+    {
+      "offset": 280,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset280",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\21af28d3fba84401908f6e585946493a.body",
+        "sha256": "8ab8848c03179ee2a7f30630a419ed8c8469422c8349ed03d67fe321c6fdbb79",
+        "bytes": 2658
+      },
+      "started_at_utc": "2026-10-16T04:52:43.705648+00:00",
+      "completed_at_utc": "2026-10-16T04:52:44.175679+00:00"
+    },
+    {
+      "offset": 300,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset300",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\31773f02bac94ef18be14c29b1412fae.body",
+        "sha256": "029f182bcd28b250410bc0eac693fc27d5e5a9eed368e8d4e5aeb9c73114cb40",
+        "bytes": 2558
+      },
+      "started_at_utc": "2026-10-16T04:52:49.275834+00:00",
+      "completed_at_utc": "2026-10-16T04:52:49.674090+00:00"
+    },
+    {
+      "offset": 320,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset320",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\c0112a2fb0c64efbb94bbadc4188b52b.body",
+        "sha256": "b9a1d4481274ddec4f0fd9bb509c61708f639066de7de282f74971e7dd0242ca",
+        "bytes": 2588
+      },
+      "started_at_utc": "2026-10-16T04:52:54.774512+00:00",
+      "completed_at_utc": "2026-10-16T04:52:55.174532+00:00"
+    },
+    {
+      "offset": 340,
+      "rows": 20,
+      "capture_id": "eid-current-qdii-registry-offset340",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\8397d55e0d8742dab555006d102b8aa6.body",
+        "sha256": "15802f00e69fa4b831369c80e2fd60a8b8a04c9d7173c23bd391cce3d19d7e26",
+        "bytes": 2752
+      },
+      "started_at_utc": "2026-10-16T04:53:00.275069+00:00",
+      "completed_at_utc": "2026-10-16T04:53:00.665242+00:00"
+    },
+    {
+      "offset": 360,
+      "rows": 9,
+      "capture_id": "eid-current-qdii-registry-offset360",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\35507b7c827b479ba460dcf6cfcb7487.body",
+        "sha256": "f5f9c574a9603488ef3b8ebeaf2c471047e82795970883cb57a33cd88875082f",
+        "bytes": 1145
+      },
+      "started_at_utc": "2026-10-16T04:53:05.765423+00:00",
+      "completed_at_utc": "2026-10-16T04:53:06.158537+00:00"
+    }
+  ],
+  "terminal": {
+    "offset": 380,
+    "returned": {
+      "iTotalRecords": 369,
+      "aaData": [],
+      "iTotalDisplayRecords": 369,
+      "sEcho": 1
+    },
+    "receipt": {
+      "event": "REQUEST_COMPLETED",
+      "id": "eid-current-qdii-registry-terminal380",
+      "attempt_id": "0ed824fb770043ecb9f4e3a40f281bfd",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_fund.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A4%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A380%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22code%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22idStr%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22fundCompany%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22fundType%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%226020-6050%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%5D",
+      "method": "GET",
+      "READ_REASON": "METADATA_TERMINAL_AFTER_REPORTED369_ROWS",
+      "started_at_utc": "2026-10-16T04:53:15.106972+00:00",
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "environment_proxy": false,
+      "automatic_redirects": false,
+      "retry_count": 0,
+      "max_body_bytes": 16777216,
+      "source_owner": "CSRC EID",
+      "minimum_start_interval_seconds": 5.1,
+      "throttle": "END_TO_START_5.1S",
+      "scope": "ONE_OFF_RESEARCH_ONLY_NOT_TRANSPORT_OR_SOURCE_ADMISSION",
+      "research_script_sha256": "af3183f3debc4c658c07f9d27d75314414f2d4b4bdb6159d6fe9e0ed3deac943",
+      "status": 200,
+      "complete": true,
+      "dns_addresses": [
+        "120.220.81.172",
+        "120.220.81.173",
+        "120.220.81.174",
+        "120.220.81.175",
+        "120.220.81.176",
+        "120.220.81.177",
+        "120.220.81.178",
+        "120.220.81.179",
+        "120.220.81.180",
+        "120.220.81.181",
+        "120.220.81.182",
+        "120.220.81.183"
+      ],
+      "response_headers": {
+        "server": "Tengine",
+        "content-type": "text/html;charset=UTF-8",
+        "content-length": "70",
+        "connection": "keep-alive",
+        "date": "Fri, 16 Oct 2026 04:53:21 GMT",
+        "set-cookie": "acw_tc=276077fc17921264016385776ec41cb5b001ecfbe7c6c8bbf89587096fd424;path=/;HttpOnly;Max-Age=1800, tgw_l7_route=b35fe636e71db75fb7bbe960f6922f10; Expires=Fri, 16-Oct-2026 05:10:01 GMT; Path=/",
+        "pragma": "No-cache",
+        "cache-control": "no-cache",
+        "expires": "Thu, 01 Jan 1970 00:00:00 GMT",
+        "x-frame-options": "SAMEORIGIN",
+        "airfone": "100",
+        "via": "cache67.l2ea120-8[155,155,200-0,M], cache8.l2ea120-8[156,0], kunlun10.cn8094[181,180,200-0,M], kunlun1.cn8094[183,0]",
+        "ali-swift-global-savetime": "1792126401",
+        "x-cache": "MISS TCP_MISS dirn:-2:-2",
+        "x-swift-savetime": "Fri, 16 Oct 2026 04:53:21 GMT",
+        "x-swift-cachetime": "0",
+        "timing-allow-origin": "*",
+        "eagleid": "78dc519517921264015852655e"
+      },
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.180",
+        80
+      ],
+      "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\0ed824fb770043ecb9f4e3a40f281bfd.body",
+      "sha256": "096b946e53d5f7e02e141c2af10ad8d24bed69c391806aa05b9d3cf0bcc2e8f0",
+      "bytes": 70,
+      "outcome": "CAPTURED",
+      "completed_at_utc": "2026-10-16T04:53:15.609072+00:00"
+    }
+  },
+  "revalidations": [
+    {
+      "offset": 0,
+      "row_order_and_totals_match": true,
+      "raw_bytes_match": false,
+      "reason": "sEcho correlation1 vs2 differs; compare full ordered rows/totals"
+    },
+    {
+      "offset": 180,
+      "row_order_and_totals_match": true,
+      "raw_bytes_match": false,
+      "reason": "sEcho correlation1 vs2 differs; compare full ordered rows/totals"
+    }
+  ],
+  "validation_requests": 3,
+  "network_requests_for_registry_enumeration": 22,
+  "fixed_exact_members": 326,
+  "outside_fixed": 43,
+  "known_target_recall": {
+    "recalled": 39,
+    "denominator": 39,
+    "missing": [],
+    "mechanism": "EXACT_CODE_JOIN_AFTER_GENERIC_QDII_FILTER_NO_MANUAL_ADDITIONS"
+  },
+  "legal_qdii_positive_recall": {
+    "recalled": 52,
+    "denominator": 59,
+    "missing": [
+      "018475",
+      "021044",
+      "025852",
+      "026259",
+      "027164",
+      "027765",
+      "520590"
+    ]
+  },
+  "fields": [
+    "idStr",
+    "fundType",
+    "code",
+    "fundCompany",
+    "shortName"
+  ],
+  "has_cutoff_or_history_field": false,
+  "legal_qdii_complete": false,
+  "legal_non_qdii_inference_allowed": false,
+  "limits": [
+    "Not a server transaction snapshot",
+    "Current UI labels are mutually exclusive and miss7 proven legal-QDII positives",
+    "326 fixed matches do not equal legal-QDII intersection",
+    "43 outside-fixed codes are not automatically post-cutoff or irrelevant",
+    "Known39 recall does not prove recall of unknown targets or historical transformed funds"
+  ]
+}

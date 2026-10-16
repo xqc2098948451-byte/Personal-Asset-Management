@@ -1,0 +1,89 @@
+{
+  "schema_version": "FUND_BULK_PATH_RESEARCH_V1",
+  "generated_at_utc": "2026-10-16T04:56:49.359986+00:00",
+  "base_commit": "b39cc7d4f6f092867465aadf72adfadc7b48b0ea",
+  "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_SOURCE_ADMISSION",
+  "starting_main": "b39cc7d4f6f092867465aadf72adfadc7b48b0ea",
+  "summary": {
+    "fund_business": "PARTIAL",
+    "SOURCE02": "NOT_PASS",
+    "target_completeness": "NOT_PROVEN",
+    "target_lower_bound": 39,
+    "SP500_lower_bound": 10,
+    "Nasdaq100_lower_bound": 29,
+    "complete_target_count": "UNKNOWN",
+    "legal_classified_fixed": 84,
+    "remaining_possible_target_unknown": 14086,
+    "known_legal_QDII_positive_union": 59,
+    "complete_legal_QDII": "NOT_CLOSED",
+    "known_shares": 78,
+    "complete_required_OTC_count": "UNKNOWN",
+    "new_current": 0,
+    "known78_current_counts_inherited": [
+      25,
+      0,
+      27,
+      2,
+      24
+    ],
+    "new_legal_targets": 0,
+    "new_legal_non_targets": 0,
+    "new_legal_QDII_positives": 0,
+    "EID_current_QDII_metadata_rows": 369,
+    "EID_current_QDII_fixed_exact": 326,
+    "EID_current_QDII_outside_fixed": 43,
+    "known39_recall": 39,
+    "known59_QDII_recall": 52,
+    "known59_missing": [
+      "018475",
+      "021044",
+      "025852",
+      "026259",
+      "027164",
+      "027765",
+      "520590"
+    ],
+    "SSE_current_crossborder_rows": 128,
+    "SSE_fixed_exact": 124,
+    "SSE_SPX_NDX_rows": 7,
+    "SSE_SPX_NDX_new_outside_known39": 0,
+    "root_EID_requests": 39,
+    "other_official_direct_attempts": 20,
+    "new_fund_legal_body_requests": 0,
+    "guide_archive_requests": 1,
+    "body_bulk_expansion_executed": false,
+    "bonds_frozen": true,
+    "infrastructure_frozen": true
+  },
+  "graph_and_35_negative_controls": "UNCHANGED_GIT_BLOBS; NO_NEW_LEGAL_CLASSIFIER_OR_EDGES",
+  "cutoff_dates": {
+    "fixed_cutoff": "2026-06-30",
+    "official_issue_field": "2026-07-19",
+    "web_generated_local_field_no_assumed_timezone": "2026-08-22 19:47:19"
+  },
+  "authority_limits": [
+    "New labels and exchange relations are retrieval-time observations only",
+    "No negative exclusions made from label/name/absence",
+    "Current registry relationships are not backdated",
+    "Known controls do not prove national target completeness"
+  ],
+  "inputs": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-bulk-path-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-legal-classifications.json",
+      "sha256": "ca31675abfcb664894269b0252cb50c670df7fc5c75ae05bcb88368b414bcc83",
+      "bytes": 479716
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-bulk-path-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-qdii-precursor.json",
+      "sha256": "d82bc92e0ed78199ed4db1a09ede046481dc0964e12fd95f65cfec121ac12869",
+      "bytes": 217148
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-bulk-path-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-fixed-coverage.csv",
+      "sha256": "7026dcc6c1832704deedfec93550b2fd6f8592b2fa879863b26ffbe2cd0e3bef",
+      "bytes": 5101180
+    }
+  ],
+  "review_state": "AUTHOR_WORK_PENDING_FRESH_EXACT_WORK_INDEPENDENT_ACCURACY_REVIEW",
+  "final_main_binding": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\final-main-seal.json"
+}

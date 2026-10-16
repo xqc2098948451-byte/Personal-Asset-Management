@@ -1,0 +1,136 @@
+{
+  "schema_version": "FUND_BULK_PATH_RESEARCH_V1",
+  "generated_at_utc": "2026-10-16T04:56:49.359986+00:00",
+  "base_commit": "b39cc7d4f6f092867465aadf72adfadc7b48b0ea",
+  "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_SOURCE_ADMISSION",
+  "checked": [
+    {
+      "path": "EID advanced_search.js -> fund_query/report_query HTML -> actual businessJS",
+      "result": "VERIFIED_UI_QUERY_CONTRACTS_NO_RAW_XML_OR_BATCH_FILLED_RELATION_EXPORT_DISCLOSED_IN_THESE_SCRIPTS",
+      "evidence": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\offline-inventory\\root-query-registry-offline-supplement2.json",
+        "sha256": "7b8ffa9f466c7ad388f146be7ae6b585db7f9e879ec324d2a297d0f1b643205a",
+        "bytes": 31434
+      }
+    },
+    {
+      "path": "instance_detail.js",
+      "result": "DISPLAY_NAVIGATION_AND_HIDE_EMPTY_COLUMNS; NO_DATA_DOWNLOAD_ENDPOINT_IN_THIS_SCRIPT",
+      "unbound_show_function": "webPath/url unknown; not probed"
+    },
+    {
+      "path": "xbrl_standard_subpage.html",
+      "result": "IFRAME_TO_ALREADY_RETAINED_TaxonomyFrameworkOverview_ONLY",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\031fd44f5f694d30a8139935a0fd218c.body",
+        "sha256": "a85977ba03321de358f5f6ade929edc2ba4bb31d25419eb7575d5a0673319d0e",
+        "bytes": 394
+      }
+    },
+    {
+      "path": "download_guide_file.do",
+      "result": "SUBMISSION_SERVICE_ZIP_NOT_POPULATED_XBRL_CORPUS",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\http\\1fb2e6d9cda7494db3721bb9db5e8a8c.body",
+        "sha256": "eb761cbbaf0b87bae68b0ed92eeb78d6b313f794fa8e5d432ba278d2cb648940",
+        "bytes": 342091
+      },
+      "guide_pdf_member": "基金电子披露网站信息披露义务人用户指引.pdf",
+      "guide_date": "2023-05",
+      "current_attachment_label_date_separate": "2025-12",
+      "physical_pages": [
+        2,
+        3
+      ],
+      "submission_platform": "https://fundxbrl.seid.com.cn",
+      "authentication": "BOUND_IP_AND_CA_EKEY_REQUIRED",
+      "platform_requests": 0,
+      "action": "DO_NOT_OPEN_AUTHENTICATED_SUBMISSION_PLATFORM; PUBLIC_EID_DISCLOSURE_SEPARATE"
+    },
+    {
+      "path": "EID current fund registry",
+      "result": "369_CURRENT_QDII_LABEL_ROWS; 7_PROVEN_LEGAL_QDII_COUNTEREXAMPLES_OUTSIDE_FILTER"
+    },
+    {
+      "path": "SSE FUND_LIST subclass33",
+      "result": "128_CURRENT_POPULATED_CODE_INDEX_RELATIONS; ALL7_SPX_NDX_ALREADY_KNOWN",
+      "cutoff_coverage": false,
+      "OTC_and_feeder_coverage": false,
+      "complete_legal_QDII": false
+    },
+    {
+      "path": "AMAC getFundPage oneClass",
+      "result": "INDEX_ELEMENT_DICTIONARY_TOTAL82; ACTUAL_ROWS_HAVE_NO_FUND_CODE"
+    },
+    {
+      "path": "SZSE current fund list first page",
+      "result": "TOTAL1071_BUT_RETURNED_SCHEMA_NO_TRACKED_INDEX_QDII_OR_FEEDER; FULL_LIST_NOT_FETCHED"
+    }
+  ],
+  "retained_schema_only": {
+    "0036": "cfid-fgi:BiaoDeZhiShu",
+    "3344": "cfid-fgi:GaiJiJinDeJiJinLeiXing",
+    "source": {
+      "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\offline-inventory\\offline-inventory.json",
+      "sha256": "57bd0364c16ad5808e6abd3b33776d4704e2817413ec3c210c5b9930dc31b2e5",
+      "bytes": 17104
+    },
+    "populated_national_instance_values": false
+  },
+  "remaining_disclosed_paths": [
+    {
+      "url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/resource/window_src.js",
+      "reason_not_fetched": "Schema/guidance or display-only lead without public populated bulk contract; not necessary for proving current data result",
+      "initial_inventory": {
+        "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50090000_000834_FB020010_20260005/CN_50090000_000834_FB020010_20260005.html",
+        "source_path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac.body",
+        "source_sha256": "6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac",
+        "line": 12,
+        "literal": "../../../resource/window_src.js",
+        "resolved_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/resource/window_src.js",
+        "excerpt": "<script language=\"javascript\" type=\"text/javascript\" src=\"../../../resource/window_src.js\"></script>"
+      }
+    },
+    {
+      "url": "http://eid.csrc.gov.cn/fund-xbrl/cfid-DTS20260309.zip",
+      "reason_not_fetched": "Schema/guidance or display-only lead without public populated bulk contract; not necessary for proving current data result",
+      "initial_inventory": {
+        "source_url": "http://eid.csrc.gov.cn/fund-xbrl/TaxonomyFrameworkOverview.htm",
+        "source_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\c8dabded3f442242292c0492a46e24ddec508bd4a9e2eab7abe38f0098b41ce4.body",
+        "source_sha256": "c8dabded3f442242292c0492a46e24ddec508bd4a9e2eab7abe38f0098b41ce4",
+        "line": 1684,
+        "literal": "/fund-xbrl/cfid-DTS20260309.zip",
+        "resolved_url": "http://eid.csrc.gov.cn/fund-xbrl/cfid-DTS20260309.zip",
+        "excerpt": "mso-font-kerning:0pt'>最新分类标准参见<span lang=EN-US>:<a href=\"/fund-xbrl/cfid-DTS20260309.zip\"><span"
+      }
+    },
+    {
+      "url": "http://eid.csrc.gov.cn/fund-xbrl/CSRC_4_20170518.doc",
+      "reason_not_fetched": "Schema/guidance or display-only lead without public populated bulk contract; not necessary for proving current data result",
+      "initial_inventory": {
+        "source_url": "http://eid.csrc.gov.cn/fund-xbrl/TaxonomyFrameworkOverview.htm",
+        "source_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\c8dabded3f442242292c0492a46e24ddec508bd4a9e2eab7abe38f0098b41ce4.body",
+        "source_sha256": "c8dabded3f442242292c0492a46e24ddec508bd4a9e2eab7abe38f0098b41ce4",
+        "line": 298,
+        "literal": "/fund-xbrl/CSRC_4_20170518.doc",
+        "resolved_url": "http://eid.csrc.gov.cn/fund-xbrl/CSRC_4_20170518.doc",
+        "excerpt": "mso-font-kerning:0pt'><a href=\"/fund-xbrl/CSRC_4_20170518.doc\"><b><span"
+      }
+    },
+    {
+      "url": "http://eid.csrc.gov.cn/fund-xbrl/CSRC_6_20200817.doc",
+      "reason_not_fetched": "Schema/guidance or display-only lead without public populated bulk contract; not necessary for proving current data result",
+      "initial_inventory": {
+        "source_url": "http://eid.csrc.gov.cn/fund-xbrl/TaxonomyFrameworkOverview.htm",
+        "source_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\c8dabded3f442242292c0492a46e24ddec508bd4a9e2eab7abe38f0098b41ce4.body",
+        "source_sha256": "c8dabded3f442242292c0492a46e24ddec508bd4a9e2eab7abe38f0098b41ce4",
+        "line": 330,
+        "literal": "/fund-xbrl/CSRC_6_20200817.doc",
+        "resolved_url": "http://eid.csrc.gov.cn/fund-xbrl/CSRC_6_20200817.doc",
+        "excerpt": "mso-font-kerning:0pt'><a href=\"/fund-xbrl/CSRC_6_20200817.doc\"><b><span"
+      }
+    }
+  ],
+  "global_absence_claim": false,
+  "public_bulk_XBRL_availability": "NOT_ESTABLISHED_AFTER_THIS_BOUNDED_AUDIT"
+}
