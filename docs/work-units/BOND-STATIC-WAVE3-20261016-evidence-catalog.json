@@ -1,7 +1,7 @@
 {
   "kind": "BOND_WAVE3_OFFICIAL_STATIC_EVIDENCE_CATALOG",
   "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
-  "created_utc": "2026-10-16T01:53:39.111306+00:00",
+  "created_utc": "2026-10-16T01:55:10.341600+00:00",
   "evidence_root": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond",
   "inherited": [
     {
@@ -498,6 +498,10 @@
     "source_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
     "source_owner": "China Central Depository & Clearing Co., Ltd. / ChinaBond",
     "document_identity": "2025年金融教育宣传周丨柜台债券小提示（下篇）",
+    "parent_document_identity": "2025年金融教育宣传周丨柜台债券小提示（下篇）",
+    "image_internal_title": "柜台债券小提示（下篇）",
+    "capture_record_label": "柜台债券交易小贴士（linked official education image）",
+    "capture_record_label_limits": "The capture-script image_title is a pre-reading generic bookkeeping label, not the formal image-internal title. The original acquisition receipt is preserved; documentary identity uses the visually verified title and inherited parent-page title.",
     "publication_date": "2025-09-17 per inherited parent HTML, not URL filename",
     "parent_source_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/t20250909_854755889.html",
     "parent_source_sha256": "5006056afd3d1f919fde9f47a5c91852794c0c6510146660837b53cfdd0a2503",
@@ -505,7 +509,8 @@
     "effective_date": "NOT_STATED",
     "image_internal_dates": [
       "2025年金融教育宣传周9.15–9.21",
-      "截至2025年8月末31家柜台开办机构"
+      "截至2025年8月末31家柜台开办机构",
+      "Embedded static UI illustration shows2025-08-22; it is not a current query or API date-binding guarantee"
     ],
     "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond\\counter-tips-2025-original.png",
     "sha256": "ec825817d5261fa2de6ef61458b1988e4f6c9ea59a735a55d0507e345c141ee2",

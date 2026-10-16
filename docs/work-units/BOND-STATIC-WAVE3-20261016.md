@@ -20,7 +20,7 @@ Base `ec3131048d2a7626c53ae630e570a26f58e62ad9`，branch `bond-static-closure-3-
 
 R05B需适用的逐行日期保证与例外边界，R06B需精确字段时区声明或官方带区同事件对照；二者的“观察NO”表示单靠报价样本不足，并非已闭合或删除必要前置。其余观察YES为未来条件性证据需求，本轮无执行许可。有限样本只证明可核验的场景；缺少来源日期/时区/事件/状态佐证时仍INCONCLUSIVE。继承的逐项条件计划、联合预算限制和不少于两个可区分真实发布事件的合同均保留；不是本轮新预算或新transport设计。
 
-图片唯一新增尝试是1次HEAD200和1次GET200，无重试、无redirect。原件 `8780210` bytes，`3126×22536`，SHA-256 `ec825817d5261fa2de6ef61458b1988e4f6c9ea59a735a55d0507e345c141ee2`。母页发布时间2025-09-17，图内宣传周9.15–9.21，31家开办机构截至2025-08末，URL文件名20250909与HTTP Last-Modified各自独立。完整原图通过view_image视觉阅读；工具显示缩放到832×6000，四问答正文可读，已记录覆盖全图的重叠坐标带。它证明正规渠道、报价查询和投资者买卖方向等教育概念，不描述public dbiw字段/异常映射。嵌入的静态UI示意不转录价格，不作当前报价、字段保证或发布cycle。详见[BOND-STATIC-WAVE3-20261016-evidence-catalog.json](BOND-STATIC-WAVE3-20261016-evidence-catalog.json)。
+图片唯一新增尝试是1次HEAD200和1次GET200，无重试、无redirect。原件 `8780210` bytes，`3126×22536`，SHA-256 `ec825817d5261fa2de6ef61458b1988e4f6c9ea59a735a55d0507e345c141ee2`。母页正式标题为《2025年金融教育宣传周丨柜台债券小提示（下篇）》，图内标题为《柜台债券小提示（下篇）》；采集记录的泛化image_title只是阅读前脚本标签，不作为正式标题，原记录保留。母页发布时间2025-09-17，图内宣传周9.15–9.21，31家开办机构截至2025-08末，静态UI示意日期2025-08-22，URL文件名20250909与HTTP Last-Modified各自独立。完整原图通过view_image视觉阅读；工具显示缩放到832×6000，四问答正文可读，已记录覆盖全图的重叠坐标带。它证明正规渠道、报价查询和投资者买卖方向等教育概念，不描述public dbiw字段/异常映射。嵌入的静态UI示意不转录价格，不作当前报价、字段保证或发布cycle；授权保存教育原件不属于受限运营报价链的获取/加工。详见[BOND-STATIC-WAVE3-20261016-evidence-catalog.json](BOND-STATIC-WAVE3-20261016-evidence-catalog.json)。
 
 2002规则第6条确实命名《债券柜台交易报价系统数据发送内容与格式规范》，但命名、2023迁移路径、现行版本和public dbiw适用性分别判断；后两者仍NOT_ESTABLISHED。成员专线/XML材料的注册协议要求不能桥接public dbiw，也不能推导public规范一律不公开。原路径与locator原样绑定在[BOND-STATIC-WAVE3-20261016-exhaustion.json](BOND-STATIC-WAVE3-20261016-exhaustion.json)，不重跑旧capture。
 

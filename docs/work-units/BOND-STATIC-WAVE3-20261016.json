@@ -485,6 +485,7 @@
     "cleanup_activated": false,
     "outreach_sent": false
   },
+  "operations_count_scope": "Zero quote-use counters describe the affected operational quote acquisition/copy/process/normalization/retention/replay/distribution chain. The specifically authorized education original contains an incidental static historical UI illustration, which is retained solely as education evidence and never ingested/transcribed as quote data. Search discovery snippets likewise are not operational ingestion.",
   "search_incidental_material": "Unrequested dynamic valuation/VaR snippets appeared in search discovery results. They were not opened or used/parsed/normalized into evidence facts; direct business/quote URL calls remain0. Raw search-tool returns are separate discovery records, never admitted quotations.",
   "immutable_boundary": {
     "frozen_expected": 66,
