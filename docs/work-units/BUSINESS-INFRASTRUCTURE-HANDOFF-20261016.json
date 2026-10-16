@@ -1,0 +1,274 @@
+{
+  "kind": "BUSINESS_INFRASTRUCTURE_HANDOFF_WAVE2_DOC_ONLY",
+  "base_commit": "4cc99760f171072368fcfbf7fe246827939eff7e",
+  "author_bindings": {
+    "fund": {
+      "work": "56aca5a516f414e36ded1c7fdce83e999d5954ce",
+      "path": "docs/work-units/FUND-BUSINESS-WAVE2-20261016.json",
+      "git_blob": "d9f4e4626c2ffdc76a85a5cfb8b208f5dff2b261",
+      "hash_domain": "Immutable Git blob at author Work; working-tree line endings may differ"
+    },
+    "bond": {
+      "work": "f93befd8973914b82a921f17e54ab11dc0a1e8ca",
+      "path": "docs/work-units/BOND-BUSINESS-20261016.json",
+      "git_blob": "9bb1627da36030e8aa74a0a73ab20f431cbd6539",
+      "hash_domain": "Immutable Git blob at author Work; working-tree line endings may differ"
+    },
+    "terms": {
+      "work": "8386e87c158f85b34f6c6726718737fedc9b2bad",
+      "path": "docs/work-units/BOND-TERMS-WAVE2-20261016.json",
+      "git_blob": "1c28d27a9397685dc082a7c1c33fdd0da24404f1",
+      "hash_domain": "Immutable Git blob at author Work; working-tree line endings may differ"
+    }
+  },
+  "business_gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "BOND_BUSINESS": "PARTIAL",
+    "INFRASTRUCTURE_PHASE": "NOT_READY"
+  },
+  "implementation_authorized": false,
+  "new_transport_design_or_implementation_root": false,
+  "fund": {
+    "contract_ready": false,
+    "complete_candidate_generation_proof": "NOT_ESTABLISHED",
+    "counts": {
+      "fixed_primary_codes": 14170,
+      "old308": 308,
+      "new_target_name_candidates": 70,
+      "new_report_candidates": 70,
+      "new_fullname_target_candidates": 40,
+      "both": 70,
+      "old_only": 238,
+      "new_only": 0,
+      "known_target_recalled": 39,
+      "known_non_target_recalled": 31,
+      "old_unresolved_recalled": 0,
+      "resolved_target": 39,
+      "resolved_non_target": 35,
+      "still_unresolved": 234,
+      "current_name_inventory_fixed_codes": 2979,
+      "current_name_inventory_unreviewed_codes": 2908,
+      "coverage_classes": {
+        "UNREVIEWED_RELATION_NO_MATCH_IN_CAPTURED_CURRENT_NAME_QUERIES": 11188,
+        "UNREVIEWED_RELATION_CURRENT_NAME_OBSERVED": 2908,
+        "LEGAL_TARGET_RELATION_REVIEWED": 74
+      },
+      "known_sp500_lower_bound": 10,
+      "known_nasdaq100_lower_bound": 29,
+      "known_total_lower_bound": 39,
+      "complete_sp500": "UNKNOWN",
+      "complete_nasdaq100": "UNKNOWN",
+      "complete_total_target": "UNKNOWN",
+      "complete_required_otc_share": "UNKNOWN",
+      "known_otc_union": 78,
+      "current_known78_counts": {
+        "OFFICIAL_CURRENT_POSITIVE": 25,
+        "TEMPORARY": 27,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 24,
+        "NO_CURRENT_RESTRICTION_PUBLISHED": 0
+      },
+      "new_current_checks": 0
+    },
+    "coverage_gaps": [
+      {
+        "coverage_class": "UNREVIEWED_RELATION_CURRENT_NAME_OBSERVED",
+        "count": 2908,
+        "old_unresolved_count": 208,
+        "outside_old308_count": 2700,
+        "why_can_hide_target": "Current name matches or nonmatches cannot exclude a legal relation appearing only in investment text, target ETF code, predecessor/renamed/converted identity, or omitted report. No exposed body/relationship search and no complete historical identity binding were established.",
+        "minimum_closing_input": "Official cutoff-effective master-code export of investment objective/scope/strategy/benchmark with legal context (0035/0039/0041/0062), target fund identity (2607/2608) and target product2616-2619, or equivalent legal full-text corpus; each fixed code must have a relation or explicit nonapplicability plus predecessor/rename/conversion and absent-report resolution. Generic/ambiguous fields require exact candidate contract/prospectus fallback.",
+        "names_are_not_negative_evidence": true
+      },
+      {
+        "coverage_class": "UNREVIEWED_RELATION_NO_MATCH_IN_CAPTURED_CURRENT_NAME_QUERIES",
+        "count": 11188,
+        "old_unresolved_count": 26,
+        "outside_old308_count": 11162,
+        "why_can_hide_target": "Current name matches or nonmatches cannot exclude a legal relation appearing only in investment text, target ETF code, predecessor/renamed/converted identity, or omitted report. No exposed body/relationship search and no complete historical identity binding were established.",
+        "minimum_closing_input": "Official cutoff-effective master-code export of investment objective/scope/strategy/benchmark with legal context (0035/0039/0041/0062), target fund identity (2607/2608) and target product2616-2619, or equivalent legal full-text corpus; each fixed code must have a relation or explicit nonapplicability plus predecessor/rename/conversion and absent-report resolution. Generic/ambiguous fields require exact candidate contract/prospectus fallback.",
+        "names_are_not_negative_evidence": true
+      }
+    ],
+    "exact_known_target_codes": {
+      "S&P500": [
+        "007721",
+        "017028",
+        "017641",
+        "018064",
+        "050025",
+        "159612",
+        "159655",
+        "161125",
+        "513500",
+        "513650"
+      ],
+      "NASDAQ100": [
+        "000834",
+        "015299",
+        "016055",
+        "016452",
+        "016532",
+        "018043",
+        "018966",
+        "019172",
+        "019441",
+        "019524",
+        "019547",
+        "019736",
+        "040046",
+        "159501",
+        "159513",
+        "159632",
+        "159659",
+        "159660",
+        "159696",
+        "159941",
+        "160213",
+        "161130",
+        "270042",
+        "513100",
+        "513110",
+        "513300",
+        "513390",
+        "513870",
+        "539001"
+      ]
+    },
+    "complete_target_and_required_share_counts": "UNKNOWN",
+    "known_share_count": 78,
+    "share_vector_reference": "docs/work-units/FUND-BUSINESS-20261015-known-otc-shares.csv",
+    "availability_reference": "docs/work-units/FUND-BUSINESS-WAVE2-20261016.json#/known78_current",
+    "NAV_contract": "Exact share/class/currency, positive finite Decimal NAV, nav_date, known published_at, independent fetched_at/provenance/calendar. Do not infer freshness from fetch or advance source data date from old NAV.",
+    "snapshot_contract": "Complete target/share/current validation per fixed scope before complete candidate; failure/partial/conflict retains accepted last-good snapshot and original dates.",
+    "PlanV12_QDII_precursor": {
+      "status": "NOT_CLOSED_SEPARATE_FROZEN_GATE_PRESERVED",
+      "frozen_locator": "docs/implementation/WORK_UNITS.md#wu-014",
+      "required": "fixed official snapshot -> official QDII exact intersection -> legal target/ETF/feeder",
+      "minimum_input": "Official code-level legal-QDII classification covering each fixed identity with cutoff applicability; no need for an abstract nationwide QDII count.",
+      "current_name_QDII_query": "Inventory only, no complete legal type membership guarantee; current category samples and retained 11 cross-type legal QDII facts are not a complete precursor.",
+      "protected_boundary_modified": false
+    }
+  },
+  "bond": {
+    "contract_ready_for_selected_operational_use": false,
+    "normalized_representation_stable": true,
+    "business_matrix": "docs/work-units/BOND-BUSINESS-20261016.json",
+    "static_exhaustion": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+    "counts": {
+      "criteria": 9,
+      "CLOSED_BY_OFFICIAL_DOCUMENT": 0,
+      "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION": 1,
+      "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS": 8,
+      "USER_DECISION_REQUIRED": 0,
+      "NOT_APPLICABLE_PROVEN": 0,
+      "newly_closed": 0,
+      "remaining_required_blocking": 9,
+      "qualified_normal_cycles": 0,
+      "subsidiary_normal_business_facts_closed": 4,
+      "original_static_path_exhaustion_logs": 8,
+      "known_access_limited_static_paths": 1
+    },
+    "normalized_contract": "docs/work-units/BOND-DOMAIN-CONTRACT-20261016.json",
+    "observation_contract": "docs/work-units/BOND-OBSERVATION-MATRIX-20261016.json",
+    "terms_contract": "docs/work-units/BOND-TERMS-WAVE2-20261016.json",
+    "terms_state": "APPLICABLE_RESTRICTION_FOUND",
+    "terms_action_scope": "This user as a signed, not formally terminated ABC bond-business party; proposed ABC0002 cash quotation copying/processing pipeline. Not a universal ChinaBond anonymous-use ban.",
+    "terms_decision": {
+      "USER_DECISION_REQUIRED": true,
+      "decision_kind": "NEW_EXACT_PATH_SELECTION_OR_AUTHORIZATION_EVIDENCE; NOT_RISK_ACCEPTANCE_OVERRIDE",
+      "can_user_acceptance_alone_unlock_affected_actions": false,
+      "minimal_paths": [
+        {
+          "id": "KEEP_WITHHELD",
+          "choice": "Keep current ABC quote acquisition/copying/processing disabled; continue authorized static/unaffected fund work",
+          "unlocks": "No quotation collection or runtime this wave"
+        },
+        {
+          "id": "BANK_WRITTEN_AUTHORIZATION",
+          "choice": "If already held, establish exact written authorization covering this user and third-party anonymous ABC quote copying/normalization/local retention; otherwise user may choose to seek it",
+          "unlocks": "Only potential removal of this terms blocker after independent scope verification; no automatic source/transport/storage/WU/runtime admission"
+        },
+        {
+          "id": "LATER_GOVERNED_ALTERNATIVE",
+          "choice": "User may request a later source/product-scope decision or lawful alternative; existing frozen ABC source/product boundaries must follow BCR/ACR/IPCR review/version/publication where applicable",
+          "unlocks": "Only the separately authorized protected-scope review; no silent source replacement"
+        }
+      ],
+      "not_an_unlock_path": "A new residual-risk acceptance, anonymous channel, positive price response, or low request cadence cannot supply bank written permission or remove explicit applicable copying/processing restrictions.",
+      "this_wave": "Complete remaining allowed static evidence/contracts/reviews/docs integration then STOP; no permission request to execute affected quotation workflow."
+    },
+    "request_intent": {
+      "endpoint": "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation",
+      "method": "POST_NOT_EXECUTED_THIS_WAVE",
+      "fields": {
+        "quotationDate": "explicit valid ASCII YYYY-MM-DD request intent only",
+        "traderCode": "0002",
+        "bondFeature": "",
+        "bondNameAbbr": "",
+        "remTerm": "",
+        "sortInfoForFirstTab": "",
+        "sortInfoForSecondTab": ""
+      }
+    },
+    "inherited_structure": "S05-REAL-OBSERVED-STRICT-v1 ADMITTED_EXACT_V1_STRUCTURE_ONLY; all55 exact keys/types/null/security limits unchanged. No transport/storage/business admission or new raw variants.",
+    "data_model": "Keep requested_date, row_business_date, publication_time, publication_timezone and fetched_at independent; explicit NOT_ESTABLISHED/TIME_ONLY_UNZONED with reasons. Side/quote/freshness enum existence is not raw mapping. Empty envelope does not synthesize per-bond zero/no-quote.",
+    "privacy": "issuerAcct excluded from normalized identity/join/calculation/display/provenance. No private quote raw read/replay or new retention this wave.",
+    "observation_limit": "OBSERVATION_REQUIRED is not a promise that finite samples prove universal date/error behavior. Independent source event/date/zone evidence required; otherwise INCONCLUSIVE, never extra polling or source PASS.",
+    "execution_this_wave": 0,
+    "qualified_cycles": 0
+  },
+  "common": {
+    "transport_success": "Admitted bounded request/response completion only, not domain or SOURCE or snapshot success.",
+    "source_validation_success": "Source-specific schema/privacy/identity/date/unit/currency/domain validation produces staged candidate, not published current pointer.",
+    "snapshot_success": "Complete validated immutable version/current pointer atomically publish with provenance/source dates and applicable job ownership/fence. Only full prescribed chain advances source semantic success; actual source date alone advances data-date.",
+    "failure": "Keep last-good snapshot and original dates; preserve typed stale/unavailable/partial/missing/conflict/not-evaluated states; missing is not zero; append revisions, do not rewrite history.",
+    "refresh_inherited": {
+      "authority": "ArchitectureV15/ACR014 and PlanV12/IPCR011, unchanged",
+      "instances": [
+        "fund_refresh",
+        "bond_refresh"
+      ],
+      "separate": [
+        "configuration",
+        "state",
+        "budget",
+        "Retry-After",
+        "metrics"
+      ],
+      "equal_initial": {
+        "timezone": "Asia/Shanghai",
+        "window_inclusive": [
+          "08:00:00",
+          "19:00:00"
+        ],
+        "minimum_interval_seconds": 3600,
+        "max_one_per_local_date_hour": true,
+        "max_per_day": 12,
+        "enabled": false
+      },
+      "request_unit": "Every actual underlying request including pagination consumes opportunity; stricter host/source backoff retained; cadence is not freshness TTL or strategy."
+    }
+  },
+  "system": {
+    "SOURCE-02": "NOT_PASS",
+    "SOURCE-05": "NOT_PASS",
+    "Transport": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED",
+    "WU-014": "NOT_IMPLEMENTED",
+    "WU-016": "NOT_IMPLEMENTED",
+    "WU-017": "NOT_IMPLEMENTED",
+    "WU-020": "NOT_IMPLEMENTED / NOT_ELIGIBLE",
+    "Scheduler": "DISABLED",
+    "Cleanup": "DISABLED",
+    "Figma": "PENDING",
+    "WU031..038": "HOLD",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "Server authorization": "NOT_AUTHORIZED"
+  },
+  "review": "PENDING_FRESH_INDEPENDENT_EXACT_WORK_REVIEW",
+  "STOP": true
+}
