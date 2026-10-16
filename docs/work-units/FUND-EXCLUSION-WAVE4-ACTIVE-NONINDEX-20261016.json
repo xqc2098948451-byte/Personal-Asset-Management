@@ -1,5 +1,5 @@
 {
-  "result": "AUTHOR_CANDIDATE_PENDING_INDEPENDENT_ACCURACY_REVIEW",
+  "result": "FUND_EXCLUSION_WAVE4_ACTIVE_NONINDEX_COMPLETE",
   "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
   "wave3_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
   "input_rows": 6919,
@@ -3304,9 +3304,9 @@
       "bytes": 2144856
     }
   ],
-  "independent_accuracy_review": "PENDING",
-  "accuracy_review_receipt": null,
-  "reviewed_author_candidate_commit": null,
+  "independent_accuracy_review": "PASS",
+  "accuracy_review_receipt": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-accuracy-review.json",
+  "reviewed_author_candidate_commit": "7aa969d1f6b7d938440db2ea13518325c2ded1ed",
   "branch": "fund-exclusion-wave4-active-nonindex-20261016",
   "branch_base": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
   "push": "NOT_PERFORMED",
