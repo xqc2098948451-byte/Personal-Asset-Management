@@ -1901,8 +1901,8 @@
   "stable_artifact_bindings": [
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-classifier.py",
-      "sha256": "d22de940ded7af67c8a0eecce2558dc14b9e85d8a421ef916725458d76b81e48",
-      "bytes": 43294
+      "sha256": "bdbe68b6c0bd34b6d0241476109d81a94e67f5e575d84f3a2e96862ca38972fe",
+      "bytes": 44099
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-diagnostic.json",
@@ -1931,8 +1931,8 @@
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-controls.csv",
-      "sha256": "eaa6ede914c16bf6af45ef572cefac013f7b3c329040a340e5eb6983c8a25fa0",
-      "bytes": 1250914
+      "sha256": "f37dda771d82dbc23ada0bda984f268f1b4ff9ff87559cbb02691b6f6408c667",
+      "bytes": 1251514
     }
   ],
   "independent_accuracy_review": "PENDING",

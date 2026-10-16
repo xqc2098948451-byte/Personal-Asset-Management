@@ -35,6 +35,12 @@ def sha(b):
 def packed(x):
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
+def resolve_pointer(document, pointer):
+    for part in pointer.split("/")[1:]:
+        key = part.replace("~1", "/").replace("~0", "~")
+        document = document[int(key)] if isinstance(document, list) else document[key]
+    return document
+
 def name_facts(name):
     n = norm(name)
     feeder = "联接" in n
@@ -222,10 +228,14 @@ def load_inputs():
             c = codes[0]
             name = html.unescape(re.sub(r"<[^>]*>", "", r["jjjcurl"]))
             exchange[c].append({"primary_code": c, "exchange": "SZSE", "product_type": r["jjlb"], "official_name": name, "listing_date": date_iso(r["ssrq"]), "raw_listing_date": r["ssrq"], "ref": zr["path"] + f"#/{ti}/data/{i}", "source_url": zr["url"], "capture_utc": zr["started_at_utc"], "raw_sha256": zr["sha256"], "current_record": True})
-    graph = helper["read"]("FUND-TARGET-CLOSURE-20261016-relation-graph.json")["graph"]
+    graph_document = helper["read"]("FUND-TARGET-CLOSURE-20261016-relation-graph.json")
+    graph = graph_document["graph"]
     expected_exchange = {e["from"].removeprefix("FUND_PRIMARY:") for e in graph["edges"] if e["type"] == "ETF_TRACKS_INDEX"}
     assert len(expected_exchange) == 16 and expected_exchange <= set(targets) and len(set(targets) - expected_exchange) == 23
-    cases = helper["read"]("FUND-CANDIDATE264-20261016-cases.json")["rows"]
+    cases_document = helper["read"]("FUND-CANDIDATE264-20261016-cases.json")
+    cases = cases_document["rows"]
+    identity_documents = {DOCS + "FUND-TARGET-CLOSURE-20261016-relation-graph.json": graph_document,
+                          DOCS + "FUND-CANDIDATE264-20261016-cases.json": cases_document}
     # Controls are discovered by legal own names, never by primary-code prefixes.
     control_cases = [r for r in cases if re.search(r"LOF|联接", r["legal_name_at_cutoff"])]
     control_codes = set(targets) | {r["primary_code"] for r in control_cases} | {"160140"}
@@ -234,13 +244,13 @@ def load_inputs():
     documents = {}
     for ni, node in enumerate(graph["nodes"]):
         if node.get("code") in targets and node["type"] == "FUND_PRIMARY":
-            documents[node["code"]] = (node["legal_name_evidence"]["raw"], node["legal_name"], DOCS + "FUND-TARGET-CLOSURE-20261016-relation-graph.json#/graph/nodes/" + str(ni))
+            documents[node["code"]] = (node["legal_name_evidence"]["raw"], node["legal_name"], DOCS + "FUND-TARGET-CLOSURE-20261016-relation-graph.json#/graph/nodes/" + str(ni), "legal_name")
     assert set(documents) == set(targets)
     for i, r in enumerate(cases):
         if r["primary_code"] in needed:
-            documents[r["primary_code"]] = (r["raw"], r["legal_name_at_cutoff"], DOCS + "FUND-CANDIDATE264-20261016-cases.json#/rows/" + str(i))
+            documents[r["primary_code"]] = (r["raw"], r["legal_name_at_cutoff"], DOCS + "FUND-CANDIDATE264-20261016-cases.json#/rows/" + str(i), "legal_name_at_cutoff")
     legal = {}
-    for code, (binding, expected_name, ref) in sorted(documents.items()):
+    for code, (binding, expected_name, ref, name_key) in sorted(documents.items()):
         b = local(binding, "OWN_CUTOFF_LEGAL_CHANNEL_REPORT")
         parser = Rows()
         parser.feed(b.decode("utf-8-sig"))
@@ -261,7 +271,11 @@ def load_inputs():
         assert norm(field("基金名称")) == norm(expected_name), (code, expected_name, field("基金名称"))
         channel_fields = [r for r in intro if re.search(r"名称|主代码|运作方式|上市|场内简称|下属.*交易代码", r["label"])]
         legal[code] = {"primary_code": code, "name": field("基金名称"), "operation": field("基金运作方式"), "exchange": field("基金份额上市的证券交易所"), "listing_date": date_iso(field("上市日期")), "raw_listing_date": field("上市日期"), "ref": ref, "raw": binding, "fields": channel_fields, "period_basis": "OWN_2026_INTERIM_AT_2026-06-30_REPARSED_FROM_HASH_BOUND_RAW"}
-        observations[code].append({"name": field("基金名称"), "priority": 0, "name_source": ref.split("#")[0], "source_ref": ref.split("#")[1] + "/legal_name", "raw_sha256": binding["sha256"]})
+        name_source, base_pointer = ref.split("#", 1)
+        name_pointer = base_pointer + "/" + name_key
+        # Validate the persisted field locator, not only the value read from raw.
+        assert resolve_pointer(identity_documents[name_source], name_pointer) == expected_name
+        observations[code].append({"name": expected_name, "priority": 0, "name_source": name_source, "source_ref": name_pointer, "raw_sha256": binding["sha256"]})
     extras.append({"source_sha": PARENT, "path": script_path, "sha256": sha(script), "bytes": len(script), "git_blob_oid": git("rev-parse", PARENT + ":" + script_path).decode().strip()})
     assert all(observations[c] for c in needed)
     return source, observations, exchange, legal, targets, expected_exchange, control_codes, helper, extras
