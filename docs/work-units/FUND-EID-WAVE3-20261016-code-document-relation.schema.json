@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixed14170 Code Document Relation Matrix; no network schema resolution required",
+  "type": "object",
+  "required": [
+    "kind",
+    "fixed_primary_codes",
+    "cutoff",
+    "tri_state_values",
+    "field_semantics",
+    "coverage_status_allowed",
+    "rows"
+  ],
+  "properties": {
+    "kind": {
+      "const": "CODE_DOCUMENT_RELATION_MATRIX"
+    },
+    "fixed_primary_codes": {
+      "const": 14170
+    },
+    "cutoff": {
+      "const": "2026-06-30"
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 14170,
+      "maxItems": 14170,
+      "items": {
+        "type": "object",
+        "required": [
+          "primary_code",
+          "eid_fund_id",
+          "eid_identity_resolved",
+          "current_name",
+          "historical_name_available",
+          "disclosure_index_available",
+          "cutoff_document_available",
+          "target_sensitive_structured_field_available",
+          "direct_index_relation",
+          "target_etf_code",
+          "feeder_relation",
+          "legal_qdii_status",
+          "candidate_status",
+          "coverage_status",
+          "evidence_refs"
+        ],
+        "properties": {
+          "eid_identity_resolved": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "historical_name_available": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "disclosure_index_available": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "cutoff_document_available": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "target_sensitive_structured_field_available": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "direct_index_relation": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "feeder_relation": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "legal_qdii_status": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "cutoff_legal_identity_confirmed": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "target_sensitive_corpus_covered": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "raw_xbrl_qname_payload_available": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "name_only_inventory_used_as_identity": {
+            "type": "string",
+            "enum": [
+              "TRUE",
+              "FALSE",
+              "UNKNOWN"
+            ]
+          },
+          "primary_code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "eid_fund_id": {
+            "type": "string",
+            "pattern": "^([0-9]+|UNKNOWN)$"
+          },
+          "current_name": {
+            "type": "string"
+          },
+          "target_etf_code": {
+            "type": "string",
+            "pattern": "^([0-9]{6}|UNKNOWN)$"
+          },
+          "candidate_status": {
+            "type": "string",
+            "enum": [
+              "TARGET_S&P500",
+              "TARGET_NASDAQ100",
+              "NON_TARGET_PROVEN",
+              "UNCLASSIFIED_POSSIBLE_TARGET"
+            ]
+          },
+          "coverage_status": {
+            "type": "string",
+            "enum": [
+              "RELATION_PROVEN_TARGET",
+              "RELATION_PROVEN_NON_TARGET",
+              "TARGET_SENSITIVE_CORPUS_COVERED_NO_RELATION",
+              "DOCUMENT_AVAILABLE_RELATION_UNRESOLVED",
+              "NO_TARGET_SENSITIVE_DOCUMENT_COVERAGE",
+              "IDENTITY_UNRESOLVED"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}
