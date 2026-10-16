@@ -3,8 +3,8 @@
   "generated_at_utc": "2026-10-16T07:35:39.597427+00:00",
   "source": "CSRC EID public anonymous",
   "capture_verification": {
-    "kind": "FUND_CANDIDATE264_CAPTURE_COMBINED_R2",
-    "generated_at_utc": "2026-10-16T07:28:32.528589+00:00",
+    "kind": "FUND_CANDIDATE264_CAPTURE_COMBINED_R3_METADATA_CORRECTED",
+    "generated_at_utc": "2026-10-16T07:50:59.091236+00:00",
     "body_requests": 540,
     "metadata_requests": 16,
     "total_requests": 556,
@@ -99,7 +99,13 @@
         "sha256": "d58002e5eb968da6dea9c99ebdc1111014a7888a0fd6c3f3035e47585bb768b6",
         "bytes": 8537
       }
-    ]
+    ],
+    "sealed_R1_generated_at_utc": "2026-10-16T07:28:32.528589+00:00",
+    "prior_R2_combined_verification": {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\capture-combined-r2-verification.json",
+      "sha256": "7a0bd8b445aecc1fd7aab8b1269edb06568a71666541fca01ce7801d3893b5a1",
+      "bytes": 3734
+    }
   },
   "capture_log": {
     "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\capture-events.jsonl",
@@ -37648,5 +37654,6 @@
     "user_threshold": 2000,
     "new_stage_only_request_self_review_point": 5,
     "reason": "017071 report yearless July27 plus retainedJune26contract, common manager notice hypothesis only"
-  }
+  },
+  "last_author_revision_at_utc": "2026-10-16T07:50:59.091236+00:00"
 }

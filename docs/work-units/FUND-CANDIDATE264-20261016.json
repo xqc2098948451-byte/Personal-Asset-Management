@@ -81,8 +81,9 @@
   "national_legal_QDII_positive_appendix_not_membership_complete": true,
   "stage2_017071_temporal_proof_resolved": true,
   "combined_capture_verification": {
-    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\capture-combined-r2-verification.json",
-    "sha256": "7a0bd8b445aecc1fd7aab8b1269edb06568a71666541fca01ce7801d3893b5a1",
-    "bytes": 3734
-  }
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\capture-combined-r3-verification.json",
+    "sha256": "cf0e03d189798b44c85480d9215ab60c78e4ae37c6aa4e47f7917a5cc5f4b83f",
+    "bytes": 4072
+  },
+  "last_author_revision_at_utc": "2026-10-16T07:50:59.091236+00:00"
 }

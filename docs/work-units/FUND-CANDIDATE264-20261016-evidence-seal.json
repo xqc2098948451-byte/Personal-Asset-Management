@@ -23,14 +23,14 @@
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016-legal-history-supplement.json",
-      "sha256": "922788a3d76e4bc476916a9677d965a7ef95bd05641866d378d01596952312dd",
-      "bytes": 300293,
+      "sha256": "b95cb008e6df7ba73d1fdc2b0753a1812765d411c78fec3472247feed29e30b4",
+      "bytes": 300441,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016-legal-history-supplement.json"
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016-raw-manifest.json",
-      "sha256": "6ddd75930db4852c7b093c1707416e5390f9340d24bf412562f075704ffc79e1",
-      "bytes": 1609161,
+      "sha256": "712cc8fedb31758ee48cd28a8473e56d6a59ad919ef2e9db45d0eaac61337216",
+      "bytes": 1609580,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016-raw-manifest.json"
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016.json",
-      "sha256": "a03da893425b686ee7c2688aa3583cf1b9918fe2f139866c432acd5c078c46c6",
-      "bytes": 3126,
+      "sha256": "876d7994765eb8604ceeb9aef3805d6d1a2c3ef27f7c3febe8d8e76ea826582d",
+      "bytes": 3195,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016.json"
     },
     {
@@ -151,9 +151,9 @@
   ],
   "not_business_or_runtime_admission": true,
   "combined_capture_binding": {
-    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\capture-combined-r2-verification.json",
-    "sha256": "7a0bd8b445aecc1fd7aab8b1269edb06568a71666541fca01ce7801d3893b5a1",
-    "bytes": 3734
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\capture-combined-r3-verification.json",
+    "sha256": "cf0e03d189798b44c85480d9215ab60c78e4ae37c6aa4e47f7917a5cc5f4b83f",
+    "bytes": 4072
   },
   "stage2_bindings": [
     {
@@ -187,5 +187,6 @@
       "bytes": 1486
     }
   ],
-  "ordinary_author_followup_from_work": "3a7a4fc3c6b27cd46740847a7907a1073729b541"
+  "ordinary_author_followup_from_work": "3a7a4fc3c6b27cd46740847a7907a1073729b541",
+  "last_author_revision_at_utc": "2026-10-16T07:50:59.091236+00:00"
 }

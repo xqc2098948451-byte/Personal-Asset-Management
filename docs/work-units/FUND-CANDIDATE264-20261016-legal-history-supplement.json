@@ -3226,12 +3226,13 @@
     "standalone_nonselected_exclusions": 0,
     "conclusion_counts": {
       "PRECUTOFF_NAME_RESOLVED_ACTIVE_MANDATE_NO_TARGET_ESTABLISHED_PENDING_ROOT": 1,
-      "ACTIVE_MANDATE_REVIEWED_BENCHMARK_EFFECTIVE_YEAR_UNRESOLVED_PENDING_ROOT": 1,
+      "MATERIAL_EFFECTIVE_YEAR_AND_OLD_NEW_BENCHMARK_PROVEN_FROM_ACTUAL_COMMON_NOTICE": 1,
       "CONTEXTUAL_CORROBORATED_OTHER_INDEX_PENDING_ROOT": 1,
       "ACTIVE_MIXED_COMPARATOR_NO_TRACKING_RELATION_ESTABLISHED_PENDING_ROOT": 3,
       "POSTCUTOFF_BENCHMARK_CHANGE_TIMELINE_RESOLVED_MANDATE_UNKNOWN_PENDING_ROOT": 3
     },
-    "017071_effective_year_resolved_by_stage2": true
+    "017071_effective_year_resolved_by_stage2": true,
+    "current_conclusion_counts_are_not_original_author_R1_counts": true
   },
   "limits": [
     "All legal acceptance remains pending root; zero accepted graph edges.",
@@ -3416,5 +3417,6 @@
     "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\root-visual-review.json",
     "sha256": "9ce5e80d29df6d5cfa12d20dc35b662bf3b19e354423c68cd1d1ffc9c01570ef",
     "bytes": 1486
-  }
+  },
+  "last_author_revision_at_utc": "2026-10-16T07:50:59.091236+00:00"
 }
