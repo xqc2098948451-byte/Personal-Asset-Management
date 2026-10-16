@@ -26,12 +26,18 @@
     "support_only_codes": [
       "520620"
     ],
-    "new_current_status_observations": 0
+    "new_current_status_observations": 0,
+    "prior_strong_own_legal_QDII_positive_codes": 58,
+    "new_strong_own_legal_QDII_positive_codes": 204,
+    "strong_own_legal_QDII_positive_exact_union": 262,
+    "inherited_non_strongown_basis_not_upgraded": [
+      "018336"
+    ]
   },
   "requests": {
-    "body_requests": 539,
-    "metadata_requests": 15,
-    "total_requests": 554,
+    "body_requests": 540,
+    "metadata_requests": 16,
+    "total_requests": 556,
     "failures": 0,
     "retries": 0,
     "minimum_end_to_start_seconds": 5.100073
@@ -72,5 +78,11 @@
   },
   "accuracy_review_state": "AUTHOR_WORK_PENDING_FRESH_INDEPENDENT_EXACT_WORK_REVIEW",
   "canonical_target_count_complete": "UNKNOWN",
-  "national_legal_QDII_positive_appendix_not_membership_complete": true
+  "national_legal_QDII_positive_appendix_not_membership_complete": true,
+  "stage2_017071_temporal_proof_resolved": true,
+  "combined_capture_verification": {
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\capture-combined-r2-verification.json",
+    "sha256": "7a0bd8b445aecc1fd7aab8b1269edb06568a71666541fca01ce7801d3893b5a1",
+    "bytes": 3734
+  }
 }

@@ -3,34 +3,34 @@
   "generated_at_utc": "2026-10-16T07:35:39.597427+00:00",
   "source": "CSRC EID public anonymous",
   "capture_verification": {
-    "kind": "FUND_CANDIDATE264_CAPTURE_INTEGRITY_FINAL",
+    "kind": "FUND_CANDIDATE264_CAPTURE_COMBINED_R2",
     "generated_at_utc": "2026-10-16T07:28:32.528589+00:00",
-    "body_requests": 539,
-    "metadata_requests": 15,
-    "total_requests": 554,
+    "body_requests": 540,
+    "metadata_requests": 16,
+    "total_requests": 556,
     "body_breakdown": {
       "selected264_view": 264,
       "selected264_html": 264,
       "necessary_support_view_html": 2,
-      "selected_signal_legal_PDF": 9
+      "selected_signal_legal_PDF": 10
     },
-    "completed_attempts": 554,
+    "completed_attempts": 556,
     "failures": 0,
     "retries": 0,
     "unfinished_requests": 0,
     "statuses": {
       "302": 265,
-      "200": 289
+      "200": 291
     },
     "minimum_end_to_start_seconds": 5.100073,
-    "throttle_gaps_verified": 553,
+    "throttle_gaps_verified": 555,
     "exact264_primary_code_own_identity_cover_and_routes_verified": true,
-    "raw_response_hashes_verified": 554,
-    "raw_bytes": 192445968,
+    "raw_response_hashes_verified": 556,
+    "raw_bytes": 192623237,
     "support_only_codes": [
       "520620"
     ],
-    "metadata_profiles": 14,
+    "metadata_profiles": 15,
     "terminal_page_requests": 1,
     "terminal_total_reset_preserved": true,
     "full_lifetime_history": false,
@@ -75,7 +75,31 @@
       "sha256": "e825b864cd99db0e276d7adc753c9283c471886c1387417c17e3ce4a9af08ff3",
       "bytes": 5422
     },
-    "strict_upload_window_claim": false
+    "strict_upload_window_claim": false,
+    "sealed_r1_verification": {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\capture-final-verification.json",
+      "sha256": "a4f4c11f818cbe4a45ffc700a26e37acf56f7ec4c150ace63c2432650a1bef50",
+      "bytes": 2769
+    },
+    "stage2_verification": {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\stage2-verification.json",
+      "sha256": "a631fdf334785d79bf167b46d65389a9f6c043adc2c42562ff0089a2343040a7",
+      "bytes": 2603
+    },
+    "all_profile_rows_including_overlap": 62,
+    "upload_date_outside_query_parameter_bounds": 21,
+    "capture_log_bindings": [
+      {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\capture-events.jsonl",
+        "sha256": "4d243155bc091e02a9437de55bde65fbc251ccac24a64599ca4bc408056016a6",
+        "bytes": 1694717
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\http\\capture-events.jsonl",
+        "sha256": "d58002e5eb968da6dea9c99ebdc1111014a7888a0fd6c3f3035e47585bb768b6",
+        "bytes": 8537
+      }
+    ]
   },
   "capture_log": {
     "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\capture-events.jsonl",
@@ -36918,6 +36942,137 @@
       "bytes": 473442,
       "outcome": "CAPTURED",
       "completed_at_utc": "2026-10-16T07:24:13.666049+00:00"
+    },
+    {
+      "event": "REQUEST_COMPLETED",
+      "id": "stage2-yearless-common-notice-metadata",
+      "attempt_id": "ccca54aaecc945efaf79edd6f17e7649",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%E7%94%B3%E4%B8%87%E8%8F%B1%E4%BF%A1%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222026-06-26%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-06-27%22%7D%5D",
+      "method": "GET",
+      "READ_REASON": "METADATA_SELECTED264_017071_CONCRETE_YEARLESS_JULY27_COMMON_NOTICE_HYPOTHESIS",
+      "started_at_utc": "2026-10-16T07:42:38.385821+00:00",
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "environment_proxy": false,
+      "automatic_redirects": false,
+      "retry_count": 0,
+      "max_body_bytes": 16777216,
+      "source_owner": "CSRC EID",
+      "minimum_start_interval_seconds": 5.1,
+      "throttle": "END_TO_START_5.1S",
+      "scope": "ONE_OFF_RESEARCH_ONLY_NOT_TRANSPORT_OR_SOURCE_ADMISSION",
+      "research_script_sha256": "af3183f3debc4c658c07f9d27d75314414f2d4b4bdb6159d6fe9e0ed3deac943",
+      "status": 200,
+      "complete": true,
+      "dns_addresses": [
+        "120.220.81.172",
+        "120.220.81.173",
+        "120.220.81.174",
+        "120.220.81.175",
+        "120.220.81.176",
+        "120.220.81.177",
+        "120.220.81.178",
+        "120.220.81.179",
+        "120.220.81.180",
+        "120.220.81.181",
+        "120.220.81.182",
+        "120.220.81.183"
+      ],
+      "response_headers": {
+        "server": "Tengine",
+        "content-type": "text/html;charset=UTF-8",
+        "content-length": "4490",
+        "connection": "keep-alive",
+        "date": "Fri, 16 Oct 2026 07:42:44 GMT",
+        "set-cookie": "acw_tc=276077e917921365649168030e11d15d2cd72859821dc4bbe292a2c6f88b1c;path=/;HttpOnly;Max-Age=1800, tgw_l7_route=45499cab9c4239a7e92ac084f8d4c711; Expires=Fri, 16-Oct-2026 07:59:24 GMT; Path=/",
+        "vary": "Accept-Encoding",
+        "pragma": "No-cache",
+        "cache-control": "no-cache",
+        "expires": "Thu, 01 Jan 1970 00:00:00 GMT",
+        "x-frame-options": "SAMEORIGIN",
+        "airfone": "100",
+        "via": "cache78.l2ea120-8[106,105,200-0,M], cache65.l2ea120-8[107,0], kunlun10.cn8094[137,136,200-0,M], kunlun9.cn8094[140,0]",
+        "ali-swift-global-savetime": "1792136565",
+        "x-cache": "MISS TCP_MISS dirn:-2:-2",
+        "x-swift-savetime": "Fri, 16 Oct 2026 07:42:45 GMT",
+        "x-swift-cachetime": "0",
+        "timing-allow-origin": "*",
+        "eagleid": "78dc519d17921365648835913e"
+      },
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.173",
+        80
+      ],
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\http\\ccca54aaecc945efaf79edd6f17e7649.body",
+      "sha256": "428b21f2125baa698d8c4911306b7c526fc474466b536d4d6f9bc506338a5c1a",
+      "bytes": 4490,
+      "outcome": "CAPTURED",
+      "completed_at_utc": "2026-10-16T07:42:38.851442+00:00"
+    },
+    {
+      "event": "REQUEST_COMPLETED",
+      "id": "stage2-common-notice-1514150",
+      "attempt_id": "5c8163ffa0584ead8675377567bcc611",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514150",
+      "method": "GET",
+      "READ_REASON": "BODY_SELECTED264_017071_ACTUAL_RETURNED_COMMON_NOTICE_EFFECTIVE_YEAR_AND_OLD_NEW_BENCHMARK",
+      "started_at_utc": "2026-10-16T07:43:06.546077+00:00",
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "environment_proxy": false,
+      "automatic_redirects": false,
+      "retry_count": 0,
+      "max_body_bytes": 16777216,
+      "source_owner": "CSRC EID",
+      "minimum_start_interval_seconds": 5.1,
+      "throttle": "END_TO_START_5.1S",
+      "scope": "ONE_OFF_RESEARCH_ONLY_NOT_TRANSPORT_OR_SOURCE_ADMISSION",
+      "research_script_sha256": "af3183f3debc4c658c07f9d27d75314414f2d4b4bdb6159d6fe9e0ed3deac943",
+      "status": 200,
+      "complete": true,
+      "dns_addresses": [
+        "120.220.81.172",
+        "120.220.81.173",
+        "120.220.81.174",
+        "120.220.81.175",
+        "120.220.81.177",
+        "120.220.81.179",
+        "120.220.81.180",
+        "120.220.81.181",
+        "120.220.81.182",
+        "120.220.81.183"
+      ],
+      "response_headers": {
+        "server": "Tengine",
+        "content-type": "application/pdf",
+        "transfer-encoding": "chunked",
+        "connection": "keep-alive",
+        "date": "Fri, 16 Oct 2026 07:43:13 GMT",
+        "set-cookie": "acw_tc=2760822117921365930918337e801980f9f06ae4bd7017efa8614aa9c24015;path=/;HttpOnly;Max-Age=1800, tgw_l7_route=45499cab9c4239a7e92ac084f8d4c711; Expires=Fri, 16-Oct-2026 07:59:53 GMT; Path=/",
+        "content-disposition": "inline;filename=¹ØÓÚÆìÏÂ²¿·Ö»ù½ðµ÷ÕûÒµ¼¨±È½Ï»ù×¼²¢ÐÞ¶©»ù½ðºÏÍ¬µÄ¹«¸æ.pdf",
+        "x-frame-options": "SAMEORIGIN",
+        "airfone": "100",
+        "via": "cache51.l2cn2627[74,73,200-0,M], cache25.l2cn2627[75,0], kunlun8.cn7968[120,120,200-0,M], kunlun4.cn7968[122,0]",
+        "ali-swift-global-savetime": "1792136593",
+        "x-cache": "MISS TCP_MISS dirn:-2:-2",
+        "x-swift-savetime": "Fri, 16 Oct 2026 07:43:13 GMT",
+        "x-swift-cachetime": "0",
+        "timing-allow-origin": "*",
+        "eagleid": "b7c9e99817921365930457445e"
+      },
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.175",
+        80
+      ],
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\http\\5c8163ffa0584ead8675377567bcc611.body",
+      "sha256": "5a2c1468d504ce1e2b2732cebe25a8bb6432c5ac4de6fa7e737fae807d13fce9",
+      "bytes": 172779,
+      "outcome": "CAPTURED",
+      "completed_at_utc": "2026-10-16T07:43:07.085900+00:00"
     }
   ],
   "body_request_reassessment_threshold": 2000,
@@ -37061,6 +37216,437 @@
     "terminal_empty_page_reported_total": 0,
     "prior_nonempty_total": 20,
     "initial_verifier_errors": "First terminal assertion incorrectly expected total20; later identity key typo own_primary_code corrected to actual parser primary_code; strict upload-date assertion rejected by retained raw responses. None triggered a network retry or changed a raw receipt.",
-    "network_retries_added": 0
+    "network_retries_added": 0,
+    "upload_date_outside_requested_bounds_stage2": [
+      {
+        "uploadInfoId": 1511534,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26"
+      },
+      {
+        "uploadInfoId": 1511535,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26"
+      },
+      {
+        "uploadInfoId": 1513327,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26"
+      },
+      {
+        "uploadInfoId": 1513396,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26"
+      },
+      {
+        "uploadInfoId": 1513783,
+        "uploadDate": "2026-06-25",
+        "reportSendDate": "2026-06-26"
+      }
+    ],
+    "combined_outside_upload_date_count": 21
+  },
+  "sealed_r1_capture_verification": {
+    "kind": "FUND_CANDIDATE264_CAPTURE_INTEGRITY_FINAL",
+    "generated_at_utc": "2026-10-16T07:28:32.528589+00:00",
+    "body_requests": 539,
+    "metadata_requests": 15,
+    "total_requests": 554,
+    "body_breakdown": {
+      "selected264_view": 264,
+      "selected264_html": 264,
+      "necessary_support_view_html": 2,
+      "selected_signal_legal_PDF": 9
+    },
+    "completed_attempts": 554,
+    "failures": 0,
+    "retries": 0,
+    "unfinished_requests": 0,
+    "statuses": {
+      "302": 265,
+      "200": 289
+    },
+    "minimum_end_to_start_seconds": 5.100073,
+    "throttle_gaps_verified": 553,
+    "exact264_primary_code_own_identity_cover_and_routes_verified": true,
+    "raw_response_hashes_verified": 554,
+    "raw_bytes": 192445968,
+    "support_only_codes": [
+      "520620"
+    ],
+    "metadata_profiles": 14,
+    "terminal_page_requests": 1,
+    "terminal_total_reset_preserved": true,
+    "full_lifetime_history": false,
+    "selected_subset_is_complete_fund_universe": false,
+    "outside_subset_exclusions": 0,
+    "new_bond_requests": 0,
+    "new_infrastructure_work": false,
+    "inputs": [
+      {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\capture-events.jsonl",
+        "sha256": "4d243155bc091e02a9437de55bde65fbc251ccac24a64599ca4bc408056016a6",
+        "bytes": 1694717
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\legal-body-state.jsonl",
+        "sha256": "79c06c294b2baf33b2098ffb96c815f7b3041de0bc3b71302aa313571f4a2e7e",
+        "bytes": 1497838
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\counterpart-body-state.jsonl",
+        "sha256": "4016c38f3cecbabc3b030f2f5bdf6bf0ff3fe6664e0a65326f731e0aed5b78c8",
+        "bytes": 5994
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-body-state.jsonl",
+        "sha256": "c90d3cc521061bf094ad61efc83a9809972cd654f7fcdd118dadaf0eac2b21e6",
+        "bytes": 49540
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-catalog-pages.jsonl",
+        "sha256": "511dcc949f092a6293eb6d4916e6c938455ff2dfc6efd91b1e307096c3c92e9f",
+        "bytes": 100377
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\candidate264-field-final-r1.json",
+        "sha256": "3c68a5fb4a1be7d4f284f3e3be3b4d757f98c941da94d405eb60cc5dc7dcecd4",
+        "bytes": 24612223
+      }
+    ],
+    "date_semantics_erratum": {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\date-and-terminal-semantics-erratum.json",
+      "sha256": "e825b864cd99db0e276d7adc753c9283c471886c1387417c17e3ce4a9af08ff3",
+      "bytes": 5422
+    },
+    "strict_upload_window_claim": false
+  },
+  "capture_logs": [
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\capture-events.jsonl",
+      "sha256": "4d243155bc091e02a9437de55bde65fbc251ccac24a64599ca4bc408056016a6",
+      "bytes": 1694717
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\http\\capture-events.jsonl",
+      "sha256": "d58002e5eb968da6dea9c99ebdc1111014a7888a0fd6c3f3035e47585bb768b6",
+      "bytes": 8537
+    }
+  ],
+  "stage2_metadata_catalog": {
+    "parameters": [
+      {
+        "name": "sEcho",
+        "value": 1
+      },
+      {
+        "name": "iColumns",
+        "value": 6
+      },
+      {
+        "name": "sColumns",
+        "value": ""
+      },
+      {
+        "name": "iDisplayStart",
+        "value": 0
+      },
+      {
+        "name": "iDisplayLength",
+        "value": 20
+      },
+      {
+        "name": "mDataProp_0",
+        "value": "fundcode"
+      },
+      {
+        "name": "mDataProp_1",
+        "value": "fundshortName"
+      },
+      {
+        "name": "mDataProp_2",
+        "value": "name"
+      },
+      {
+        "name": "mDataProp_3",
+        "value": "name"
+      },
+      {
+        "name": "mDataProp_4",
+        "value": "reportDesp"
+      },
+      {
+        "name": "mDataProp_5",
+        "value": "reportSendDate"
+      },
+      {
+        "name": "fundType",
+        "value": ""
+      },
+      {
+        "name": "reportType",
+        "value": "FC"
+      },
+      {
+        "name": "reportYear",
+        "value": ""
+      },
+      {
+        "name": "fundCompanyShortName",
+        "value": "申万菱信"
+      },
+      {
+        "name": "fundCode",
+        "value": ""
+      },
+      {
+        "name": "fundShortName",
+        "value": ""
+      },
+      {
+        "name": "startUploadDate",
+        "value": "2026-06-26"
+      },
+      {
+        "name": "endUploadDate",
+        "value": "2026-06-27"
+      }
+    ],
+    "receipt": {
+      "event": "REQUEST_COMPLETED",
+      "id": "stage2-yearless-common-notice-metadata",
+      "attempt_id": "ccca54aaecc945efaf79edd6f17e7649",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%E7%94%B3%E4%B8%87%E8%8F%B1%E4%BF%A1%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222026-06-26%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-06-27%22%7D%5D",
+      "method": "GET",
+      "READ_REASON": "METADATA_SELECTED264_017071_CONCRETE_YEARLESS_JULY27_COMMON_NOTICE_HYPOTHESIS",
+      "started_at_utc": "2026-10-16T07:42:38.385821+00:00",
+      "authentication": "NONE",
+      "cookies": "NONE",
+      "environment_proxy": false,
+      "automatic_redirects": false,
+      "retry_count": 0,
+      "max_body_bytes": 16777216,
+      "source_owner": "CSRC EID",
+      "minimum_start_interval_seconds": 5.1,
+      "throttle": "END_TO_START_5.1S",
+      "scope": "ONE_OFF_RESEARCH_ONLY_NOT_TRANSPORT_OR_SOURCE_ADMISSION",
+      "research_script_sha256": "af3183f3debc4c658c07f9d27d75314414f2d4b4bdb6159d6fe9e0ed3deac943",
+      "status": 200,
+      "complete": true,
+      "dns_addresses": [
+        "120.220.81.172",
+        "120.220.81.173",
+        "120.220.81.174",
+        "120.220.81.175",
+        "120.220.81.176",
+        "120.220.81.177",
+        "120.220.81.178",
+        "120.220.81.179",
+        "120.220.81.180",
+        "120.220.81.181",
+        "120.220.81.182",
+        "120.220.81.183"
+      ],
+      "response_headers": {
+        "server": "Tengine",
+        "content-type": "text/html;charset=UTF-8",
+        "content-length": "4490",
+        "connection": "keep-alive",
+        "date": "Fri, 16 Oct 2026 07:42:44 GMT",
+        "set-cookie": "acw_tc=276077e917921365649168030e11d15d2cd72859821dc4bbe292a2c6f88b1c;path=/;HttpOnly;Max-Age=1800, tgw_l7_route=45499cab9c4239a7e92ac084f8d4c711; Expires=Fri, 16-Oct-2026 07:59:24 GMT; Path=/",
+        "vary": "Accept-Encoding",
+        "pragma": "No-cache",
+        "cache-control": "no-cache",
+        "expires": "Thu, 01 Jan 1970 00:00:00 GMT",
+        "x-frame-options": "SAMEORIGIN",
+        "airfone": "100",
+        "via": "cache78.l2ea120-8[106,105,200-0,M], cache65.l2ea120-8[107,0], kunlun10.cn8094[137,136,200-0,M], kunlun9.cn8094[140,0]",
+        "ali-swift-global-savetime": "1792136565",
+        "x-cache": "MISS TCP_MISS dirn:-2:-2",
+        "x-swift-savetime": "Fri, 16 Oct 2026 07:42:45 GMT",
+        "x-swift-cachetime": "0",
+        "timing-allow-origin": "*",
+        "eagleid": "78dc519d17921365648835913e"
+      },
+      "location": null,
+      "retry_after": null,
+      "peer": [
+        "120.220.81.173",
+        80
+      ],
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\http\\ccca54aaecc945efaf79edd6f17e7649.body",
+      "sha256": "428b21f2125baa698d8c4911306b7c526fc474466b536d4d6f9bc506338a5c1a",
+      "bytes": 4490,
+      "outcome": "CAPTURED",
+      "completed_at_utc": "2026-10-16T07:42:38.851442+00:00"
+    },
+    "parsed": {
+      "iTotalRecords": 7,
+      "aaData": [
+        {
+          "reportName": "关于旗下部分基金调整业绩比较基准并修订基金合同的公告",
+          "reportYear": "2026",
+          "reportDesp": "修改基金合同的公告",
+          "isShowInfo": "1",
+          "reportCode": "FC220010",
+          "createTime": "2026年06月26日",
+          "uploadDate": "2026-06-26",
+          "reportDespNew": "临时公告",
+          "reportSendDate": "2026-06-27",
+          "uploadInfoId": 1514150,
+          "operationUploadType": "9090-1010",
+          "tableName": "PDF",
+          "uploadInfoDetailId": 1563748,
+          "organName": "申万菱信",
+          "correctionsNum": 0,
+          "attachFileName": ""
+        },
+        {
+          "reportName": "关于调整申万菱信天天增货币市场基金管理费适用费率的公告",
+          "reportYear": "2026",
+          "reportDesp": "基金管理费/托管费/销售服务费/申购费/赎回费等费用计提标准、方式和费率发生变更的公告",
+          "isShowInfo": "1",
+          "reportCode": "FC140010",
+          "createTime": "2026年06月26日",
+          "uploadDate": "2026-06-26",
+          "reportDespNew": "临时公告",
+          "reportSendDate": "2026-06-27",
+          "uploadInfoId": 1516502,
+          "fundId": 16296,
+          "operationUploadType": "9090-1010",
+          "fundCode": "026122",
+          "fundShortName": "申万菱信天天增货币",
+          "fundSign": "9010-1020",
+          "tableName": "PDF",
+          "uploadInfoDetailId": 1566245,
+          "organName": "申万菱信",
+          "correctionsNum": 0,
+          "attachFileName": ""
+        },
+        {
+          "reportName": "申万菱信天添利货币市场基金货币市场基金收益支付公告",
+          "reportYear": "2026",
+          "reportDesp": "货币市场基金收益支付公告",
+          "isShowInfo": "1",
+          "reportCode": "FC130060",
+          "createTime": "2026年06月25日",
+          "uploadDate": "2026-06-25",
+          "reportDespNew": "临时公告",
+          "reportSendDate": "2026-06-26",
+          "uploadInfoId": 1511534,
+          "fundId": 16297,
+          "operationUploadType": "9090-1010",
+          "fundCode": "026123",
+          "fundShortName": "申万菱信天添利货币",
+          "fundSign": "9010-1020",
+          "tableName": "PDF",
+          "uploadInfoDetailId": 1561098,
+          "organName": "申万菱信",
+          "correctionsNum": 0
+        },
+        {
+          "reportName": "申万菱信天天增货币市场基金货币市场基金收益支付公告",
+          "reportYear": "2026",
+          "reportDesp": "货币市场基金收益支付公告",
+          "isShowInfo": "1",
+          "reportCode": "FC130060",
+          "createTime": "2026年06月25日",
+          "uploadDate": "2026-06-25",
+          "reportDespNew": "临时公告",
+          "reportSendDate": "2026-06-26",
+          "uploadInfoId": 1511535,
+          "fundId": 16296,
+          "operationUploadType": "9090-1010",
+          "fundCode": "026122",
+          "fundShortName": "申万菱信天天增货币",
+          "fundSign": "9010-1020",
+          "tableName": "PDF",
+          "uploadInfoDetailId": 1561099,
+          "organName": "申万菱信",
+          "correctionsNum": 0
+        },
+        {
+          "reportName": "关于调整申万菱信中证同业存单AAA指数7天持有期证券投资基金申购、转换转入、定期定额投资限额的公告",
+          "reportYear": "2026",
+          "reportDesp": "基金暂停（大额）申购（转换转入、赎回、转换转出、定期定额投资）公告",
+          "isShowInfo": "1",
+          "reportCode": "FC190100",
+          "createTime": "2026年06月25日",
+          "uploadDate": "2026-06-25",
+          "reportDespNew": "临时公告",
+          "reportSendDate": "2026-06-26",
+          "uploadInfoId": 1513327,
+          "fundId": 11949,
+          "operationUploadType": "9090-1010",
+          "fundCode": "017111",
+          "fundShortName": "申万菱信中证同业存单AAA指数7天持有期",
+          "fundSign": "9010-1020",
+          "tableName": "PDF",
+          "uploadInfoDetailId": 1562895,
+          "organName": "申万菱信",
+          "correctionsNum": 0
+        },
+        {
+          "reportName": "关于申万菱信安泰丰利债券型证券投资基金基金资产净值连续低于5000万元的提示性公告",
+          "reportYear": "2026",
+          "reportDesp": "基金上市交易/发布公告等其他提示性公告",
+          "isShowInfo": "1",
+          "reportCode": "FC210090",
+          "createTime": "2026年06月25日",
+          "uploadDate": "2026-06-25",
+          "reportDespNew": "临时公告",
+          "reportSendDate": "2026-06-26",
+          "uploadInfoId": 1513396,
+          "fundId": 6463,
+          "operationUploadType": "9090-1010",
+          "fundCode": "007391",
+          "fundShortName": "申万菱信安泰丰利债券",
+          "fundSign": "9010-1020",
+          "tableName": "PDF",
+          "uploadInfoDetailId": 1562964,
+          "organName": "申万菱信",
+          "correctionsNum": 0,
+          "attachFileName": ""
+        },
+        {
+          "reportName": "关于恢复申万菱信天添利货币市场基金管理费适用费率的公告",
+          "reportYear": "2026",
+          "reportDesp": "基金管理费/托管费/销售服务费/申购费/赎回费等费用计提标准、方式和费率发生变更的公告",
+          "isShowInfo": "1",
+          "reportCode": "FC140010",
+          "createTime": "2026年06月25日",
+          "uploadDate": "2026-06-25",
+          "reportDespNew": "临时公告",
+          "reportSendDate": "2026-06-26",
+          "uploadInfoId": 1513783,
+          "fundId": 16297,
+          "operationUploadType": "9090-1010",
+          "fundCode": "026123",
+          "fundShortName": "申万菱信天添利货币",
+          "fundSign": "9010-1020",
+          "tableName": "PDF",
+          "uploadInfoDetailId": 1563358,
+          "organName": "申万菱信",
+          "correctionsNum": 0,
+          "attachFileName": ""
+        }
+      ],
+      "iTotalDisplayRecords": 7,
+      "sEcho": 1
+    },
+    "year2026_is_query_hypothesis_only": true,
+    "strict_upload_window": false,
+    "not_lifetime_history": true
+  },
+  "stage2_request_budget_and_release": {
+    "metadata_network_complete": true,
+    "root_selective_fund_network_authorized": true,
+    "last_metadata_request_completed_at_utc": "2026-10-16T07:24:13.666049+00:00",
+    "sealed_r1_log_sha256": "4d243155bc091e02a9437de55bde65fbc251ccac24a64599ca4bc408056016a6",
+    "sealed_r1_body_requests": 539,
+    "source_owner": "root sole EID requester",
+    "user_threshold": 2000,
+    "new_stage_only_request_self_review_point": 5,
+    "reason": "017071 report yearless July27 plus retainedJune26contract, common manager notice hypothesis only"
   }
 }

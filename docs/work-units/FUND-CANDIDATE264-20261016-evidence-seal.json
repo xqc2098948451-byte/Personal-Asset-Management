@@ -5,8 +5,8 @@
   "body_files": [
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016-cases.json",
-      "sha256": "7bc0254ba31c2b69dba58b555ba222dfc69bea6b61ed2836ba802cd2dda306a5",
-      "bytes": 2918319,
+      "sha256": "e13c0963a15e4ae330860a60de77468ab1238aeca5b7b289731489bad19b7a7a",
+      "bytes": 2932721,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016-cases.json"
     },
     {
@@ -17,38 +17,38 @@
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016-legal-qdii-positive-appendix.json",
-      "sha256": "481fd6d4f0e063940c08ffde009cafd2bd240f218ef7d77e2b0f23cc7d181897",
-      "bytes": 1565081,
+      "sha256": "6a58b98ce558d3a8290aa6710336469afb626d9ce2d167ef22fbb7c18cd06c09",
+      "bytes": 1565269,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016-legal-qdii-positive-appendix.json"
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016-legal-history-supplement.json",
-      "sha256": "a85cf771108ad889be6866f85cb3eee27320171ca327409ee0da863cda0b8a12",
-      "bytes": 283739,
+      "sha256": "922788a3d76e4bc476916a9677d965a7ef95bd05641866d378d01596952312dd",
+      "bytes": 300293,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016-legal-history-supplement.json"
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016-raw-manifest.json",
-      "sha256": "a2061c0e86a1074756dc0bb6a1d1a003fbb52fb4430069c7fb6bd68dcb01ca3f",
-      "bytes": 1584606,
+      "sha256": "6ddd75930db4852c7b093c1707416e5390f9340d24bf412562f075704ffc79e1",
+      "bytes": 1609161,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016-raw-manifest.json"
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016-bounded-reassessment.json",
-      "sha256": "3f81a8ec8fedf6ac2667537a9ea1e6a9cdb6f8da2f7073ff9ae185075d441220",
-      "bytes": 3453,
+      "sha256": "1b453c53eb857ad145558bf0ec6707d1d2066707a1e33c03614bf604e01b45e8",
+      "bytes": 3807,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016-bounded-reassessment.json"
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016.json",
-      "sha256": "34c4176fdc88b7f3537b14f7d025b2b0f8eb38d1069fb93e21e5b6ea0de69ba2",
-      "bytes": 2591,
+      "sha256": "a03da893425b686ee7c2688aa3583cf1b9918fe2f139866c432acd5c078c46c6",
+      "bytes": 3126,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016.json"
     },
     {
       "path": "D:\\Asset Manage\\PAM-fund-candidate264-20261016\\docs\\work-units\\FUND-CANDIDATE264-20261016.md",
-      "sha256": "b25f8739f45a89897fbdbdcff8cc234bef89d7117bbb9bad15cef5e81848e43c",
-      "bytes": 6986,
+      "sha256": "571994997c4e6fd1302affbc56592668f2c7f05c02bcee143e32aed8c12667a5",
+      "bytes": 7579,
       "repository_path": "docs/work-units/FUND-CANDIDATE264-20261016.md"
     }
   ],
@@ -149,5 +149,43 @@
       "bytes": 5422
     }
   ],
-  "not_business_or_runtime_admission": true
+  "not_business_or_runtime_admission": true,
+  "combined_capture_binding": {
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\capture-combined-r2-verification.json",
+    "sha256": "7a0bd8b445aecc1fd7aab8b1269edb06568a71666541fca01ce7801d3893b5a1",
+    "bytes": 3734
+  },
+  "stage2_bindings": [
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\network-authorization.json",
+      "sha256": "4fdcb5e2da023db705a698f1a21fdb415494c630dc20477c5418fb0e6dbecde4",
+      "bytes": 530
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\http\\capture-events.jsonl",
+      "sha256": "d58002e5eb968da6dea9c99ebdc1111014a7888a0fd6c3f3035e47585bb768b6",
+      "bytes": 8537
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\common-notice-catalog.json",
+      "sha256": "d462229c9aa8ca8876487d89d4dbc377428ccddbd19a94fdc2540fd79313bba1",
+      "bytes": 11293
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\notice1514150.json",
+      "sha256": "41ef4dc89d0510bb057770acacd86e4e97de295aeff9bb2ae000b49427eba46e",
+      "bytes": 38404
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\stage2-verification.json",
+      "sha256": "a631fdf334785d79bf167b46d65389a9f6c043adc2c42562ff0089a2343040a7",
+      "bytes": 2603
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\root-visual-review.json",
+      "sha256": "9ce5e80d29df6d5cfa12d20dc35b662bf3b19e354423c68cd1d1ffc9c01570ef",
+      "bytes": 1486
+    }
+  ],
+  "ordinary_author_followup_from_work": "3a7a4fc3c6b27cd46740847a7907a1073729b541"
 }

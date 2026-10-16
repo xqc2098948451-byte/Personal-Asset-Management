@@ -27,7 +27,13 @@
     "support_only_codes": [
       "520620"
     ],
-    "new_current_status_observations": 0
+    "new_current_status_observations": 0,
+    "prior_strong_own_legal_QDII_positive_codes": 58,
+    "new_strong_own_legal_QDII_positive_codes": 204,
+    "strong_own_legal_QDII_positive_exact_union": 262,
+    "inherited_non_strongown_basis_not_upgraded": [
+      "018336"
+    ]
   },
   "accepted_research_target_etf_relations_in_new_case_ledger": 30,
   "target_etf_name_alias_pending": [
@@ -52,16 +58,14 @@
   "strategy_only_conservative_unknown": [
     "160140"
   ],
-  "yearless_effective_date_unknown": [
-    "017071"
-  ],
+  "yearless_effective_date_unknown": [],
   "full_lifetime_history_complete": false,
   "original_report_selected_events_not_full_history": true,
   "full_required_otc_count": "UNKNOWN",
   "full_current_refresh_not_started": true,
   "body_budget": {
-    "actual": 539,
-    "metadata_separate": 15,
+    "actual": 540,
+    "metadata_separate": 16,
     "threshold_before_exceeding": 2000,
     "additional_body_authorized_after_threshold": false,
     "default_new_body_queue": 0
@@ -73,16 +77,17 @@
       "planning_only_not_executed": true
     },
     {
-      "scope": "017071 material yearless benchmark event",
-      "need": "Actual dated common notice/old legal version establishing effective year and old/new terms; June26 contract alone does not prove year of July27 statement.",
-      "planning_only_not_executed": true
-    },
-    {
       "scope": "National target-set closure outside subset",
       "need": "Official code-level filled index/ETF relationship input with cutoff/history coverage, or complete legalQDII code membership/history map. Current EID labels369, accepted positive union263 and aggregate342 do not establish completeness.",
       "planning_only_not_executed": true
     }
   ],
   "whole_catalog_scenario": "Prior13743×2=27486 was a conditional then-unreviewed-catalog scenario, preserved historical only. After264 acquisitions it is not a current request estimate or irreducible lower bound. Recompute from raw IDs and unresolved legal obligations before any broad expansion.",
-  "new_runtime_admission": false
+  "new_runtime_admission": false,
+  "017071_material_effective_year_resolved": "Actual notice1514150 P1/P2/P4/P10 proves2026-07-27, old/new comparator pair. ActiveUNKNOWN, full lifetime history still not complete.",
+  "completed_stage2_path": {
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\stage2-verification.json",
+    "sha256": "a631fdf334785d79bf167b46d65389a9f6c043adc2c42562ff0089a2343040a7",
+    "bytes": 2603
+  }
 }

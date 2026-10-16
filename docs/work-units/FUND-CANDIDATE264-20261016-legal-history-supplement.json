@@ -476,6 +476,40 @@
       ],
       "reading_mode": "PDF_TEXT_LAYER_INDEPENDENT_LEGAL_READING_ROOT_RENDERS_KEY_PAGES",
       "not_all_historical_versions": true
+    },
+    {
+      "uploadInfoId": "1514150",
+      "raw": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\http\\5c8163ffa0584ead8675377567bcc611.body",
+        "sha256": "5a2c1468d504ce1e2b2732cebe25a8bb6432c5ac4de6fa7e737fae807d13fce9",
+        "bytes": 172779
+      },
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514150",
+      "catalog_row": {
+        "reportName": "关于旗下部分基金调整业绩比较基准并修订基金合同的公告",
+        "reportYear": "2026",
+        "reportDesp": "修改基金合同的公告",
+        "isShowInfo": "1",
+        "reportCode": "FC220010",
+        "createTime": "2026年06月26日",
+        "uploadDate": "2026-06-26",
+        "reportDespNew": "临时公告",
+        "reportSendDate": "2026-06-27",
+        "uploadInfoId": 1514150,
+        "operationUploadType": "9090-1010",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1563748,
+        "organName": "申万菱信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "physical_page_count": 14,
+      "stage2_extraction_binding": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\notice1514150.json",
+        "sha256": "41ef4dc89d0510bb057770acacd86e4e97de295aeff9bb2ae000b49427eba46e",
+        "bytes": 38404
+      },
+      "normal_ui_pdf_branch_verified": true
     }
   ],
   "cases": [
@@ -878,348 +912,468 @@
     },
     {
       "primary_code": "017071",
-      "identity_binding": {
-        "method": "EXACT_FULL_BASE_LEGAL_NAME_IN_PDF_TITLE_PLUS_REPORT_OWN_PRIMARY_CODE",
-        "full_legal_name": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
-        "pdf_title_evidence": {
-          "uploadInfoId": "1514130",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
-            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
-            "bytes": 639100
-          },
-          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
-          "physical_pdf_page_1": 1,
-          "locator": "physical PDF page 1; extracted page text chars [0,84)",
-          "exact_excerpt": "申万菱信基金管理有限公司\n申万菱信全球新能源股票型发起式\n证券投资基金（QDII）\n基金合同\n基金管理人：申万菱信基金管理有限公司\n基金托管人：中国农业银行股份有限公司",
-          "page_text_sha256_utf8": "4b2d8b627918d9777c4535f80a068aef71ef62f3679a702aa83c2d5a1869eb10",
-          "extraction": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
-            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
-            "bytes": 313549
-          },
-          "extraction_json_pointer": "/pages/0/text",
-          "char_start_0": 0,
-          "char_end_exclusive_0": 84
-        },
-        "source_own_report": {
-          "primary_code": "017071",
-          "full_legal_name": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\bab51a3cfb134672881295cb7846d74f.body",
-            "sha256": "c405d5a16c67c15cd9ec0a79391f10d6fe5849314389640e39ba52344e07ae63",
-            "bytes": 758502
-          },
-          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50340000_017071_FB020010_20260005/CN_50340000_017071_FB020010_20260005.html",
-          "own_identity_evidence": [
-            {
-              "role": "OWN_PRIMARY_IDENTITY",
-              "value": "017071",
-              "locator": {
-                "anchor": "tabItem1_fundIntro",
-                "anchor_occurrence_0": 0,
-                "global_leaf_row_ordinal_0": 10,
-                "table_ordinal_0": 12,
-                "table_leaf_row_ordinal_0": 4,
-                "anchor_leaf_row_ordinal_0": 5
-              },
-              "label": "基金主代码",
-              "row_text": "基金主代码 017071"
-            },
-            {
-              "role": "OWN_PRIMARY_IDENTITY",
-              "value": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
-              "locator": {
-                "anchor": "tabItem1_fundIntro",
-                "anchor_occurrence_0": 0,
-                "global_leaf_row_ordinal_0": 7,
-                "table_ordinal_0": 12,
-                "table_leaf_row_ordinal_0": 1,
-                "anchor_leaf_row_ordinal_0": 2
-              },
-              "label": "基金名称",
-              "row_text": "基金名称 申万菱信全球新能源股票型发起式证券投资基金（QDII）"
-            }
-          ],
-          "own_product_field_evidence": [
-            {
-              "role": "OWN_LEGAL_PRODUCT_FIELD",
-              "value": "本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。",
-              "locator": {
-                "anchor": "tabItem1_explain",
-                "anchor_occurrence_0": 0,
-                "global_leaf_row_ordinal_0": 22,
-                "table_ordinal_0": 16,
-                "table_leaf_row_ordinal_0": 0,
-                "anchor_leaf_row_ordinal_0": 1
-              },
-              "label": "投资目标",
-              "row_text": "投资目标 本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。"
-            },
-            {
-              "role": "OWN_LEGAL_PRODUCT_FIELD",
-              "value": "本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当规避外汇风险及其他相关风险之目的。",
-              "locator": {
-                "anchor": "tabItem1_explain",
-                "anchor_occurrence_0": 0,
-                "global_leaf_row_ordinal_0": 23,
-                "table_ordinal_0": 16,
-                "table_leaf_row_ordinal_0": 1,
-                "anchor_leaf_row_ordinal_0": 2
-              },
-              "label": "投资策略",
-              "row_text": "投资策略 本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当规避外汇风险及其他相关风险之目的。"
-            },
-            {
-              "role": "OWN_LEGAL_PRODUCT_FIELD",
-              "value": "纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)* 10%",
-              "locator": {
-                "anchor": "tabItem1_explain",
-                "anchor_occurrence_0": 0,
-                "global_leaf_row_ordinal_0": 24,
-                "table_ordinal_0": 16,
-                "table_leaf_row_ordinal_0": 2,
-                "anchor_leaf_row_ordinal_0": 3
-              },
-              "label": "业绩比较基准",
-              "row_text": "业绩比较基准 纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)* 10%"
-            },
-            {
-              "role": "OWN_LEGAL_PRODUCT_FIELD",
-              "value": "本基金为股票型基金，本基金主要投资于全球新能源主题相关公司的股票。其预期风险和预期收益水平高于货币市场基金、债券型基金、混合型基金。 本基金主要投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还将面临汇率 风险、境外证券市场风险等特殊投资风险。",
-              "locator": {
-                "anchor": "tabItem1_explain",
-                "anchor_occurrence_0": 0,
-                "global_leaf_row_ordinal_0": 25,
-                "table_ordinal_0": 16,
-                "table_leaf_row_ordinal_0": 3,
-                "anchor_leaf_row_ordinal_0": 4
-              },
-              "label": "风险收益特征",
-              "row_text": "风险收益特征 本基金为股票型基金，本基金主要投资于全球新能源主题相关公司的股票。其预期风险和预期收益水平高于货币市场基金、债券型基金、混合型基金。 本基金主要投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还将面临汇率 风险、境外证券市场风险等特殊投资风险。"
-            }
-          ],
-          "cover": {
-            "exact_text": "申万菱信全球新能源股票型发起式证券投资基金（QDII）2026年中期报告 2026-06-30 基金管理人：申万菱信基金管理有限公司 基金托管人：中国农业银行股份有限公司 报告送出日期：2026-08-31",
-            "dates": [
-              {
-                "value": "2026-06-30",
-                "matched": "2026-06-30",
-                "char_0": 37
-              },
-              {
-                "value": "2026-08-31",
-                "matched": "2026-08-31",
-                "char_0": 93
-              }
-            ],
-            "locator": "first physical HTML table"
-          },
-          "review_binding": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-final.json",
-            "sha256": "855a298e9b6c93b12cddbd5062079c8a9fcc210ef975c14e5f32a785416aa224",
-            "bytes": 353192
-          },
-          "review_json_pointer": "/rows/13"
-        },
-        "name_match_ignores_only_whitespace_and_parenthesis_style": true
-      },
+      "status": "MATERIAL_EFFECTIVE_YEAR_AND_OLD_NEW_BENCHMARK_PROVEN_FROM_ACTUAL_COMMON_NOTICE",
+      "identity_method": "Exact full formal name in common notice row8 to own primary-code report, plus exact old/new comparator pair matching retained report/contract; no target classification from comparator alone",
+      "own_formal_legal_name": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
+      "notice_uploadInfoId": 1514150,
+      "catalog_uploadDate": "2026-06-26",
+      "catalog_reportSendDate": "2026-06-27",
+      "printed_pdf_date": "2026-06-27",
+      "effective_date": "2026-07-27",
+      "old_benchmark_at_cutoff": "纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)*90%+银行人民币活期存款利率(税后)*10%",
+      "new_benchmark_after_effective_date": "纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)收益率*70%+中证新能源指数收益率*20%+人民币活期存款基准利率*10%",
       "evidence": [
         {
-          "uploadInfoId": "1514130",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
-            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
-            "bytes": 639100
-          },
-          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
-          "physical_pdf_page_1": 13,
-          "locator": "physical PDF page 13; extracted page text chars [0,492)",
-          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-11\n第三部分 基金的基本情况\n一、基金名称\n申万菱信全球新能源股票型发起式证券投资基金（QDII）\n二、基金的类别\n股票型发起式证券投资基金（QDII）\n三、基金的运作方式\n契约型开放式\n四、基金的投资目标\n本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于\n全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。\n五、基金发起资金的来源\n基金发起资金来自于基金管理人的股东资金、基金管理人固有资金、基金管\n理人高级管理人员或基金经理等人员参与认购的资金。\n六、发起资金的认购金额和认购份额的锁定期\n本基金为发起式基金。使用发起资金认购基金的金额不少于 1000万元人民\n币，且持有期限自基金合同生效之日起不少于 3年（基金合同生效不满 3年提前\n终止的情况除外，下同），法律法规和监管机构另有规定的除外。\n七、销售币种\n人民币。在不违反法律法规的情况下，基金管理人可以增加新的销售币种，\n或者调整现有基金销售币种设置、或者停止现有币种的销售等，调整前基金管理\n人需公告并报中国证监会备案。",
-          "page_text_sha256_utf8": "333d6f23f4cfa6489d21dbaeb1fcf3454906724581af11e9c3e3012c50e4f107",
-          "extraction": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
-            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
-            "bytes": 313549
-          },
-          "extraction_json_pointer": "/pages/12/text",
-          "char_start_0": 0,
-          "char_end_exclusive_0": 492
+          "physical_page_1": 1,
+          "exact_text": "申万菱信基金管理有限公司\n关于旗下部分基金调整业绩比较基准并修订基金合同等法律文\n件的公告\n根据《公开募集证券投资基金业绩比较基准指引》的相关规定，\n为更好地反映基金投资风格，提高基金业绩表现与业绩比较基准的可\n比性，经与各基金托管人协商一致，申万菱信基金管理有限公司（以\n下简称“基金管理人”）决定自 2026 年7 月 27日起调整旗下部分\n基金的业绩比较基准并对基金合同等法律文件有关条款进行修订。现\n将相关事宜公告如下：\n一、业绩比较基准调整情况\n本次调整业绩比较基准的基金及调整前后的业绩比较基准情况\n如下：\n序号 基金全称 原基金合同业绩比较基准 调整后的新业绩比较基准\n1\n申万菱信\n新能源汽\n车主题灵\n活配置混\n合型证券\n投资基金\n中证新能源汽车指数收益\n率*50%+中证综合债指数收\n益率*50%\n中证新能源汽车指数收益率\n*85%+中证综合债指数收益率\n*15%\n2\n申万菱信\n乐同混合\n型证券投\n资基金\n沪深 300 指数收益率*70%+\n中证全债指数收益率*20%+\n恒生指数收益率*10%\n中证800指数收益率*75%+中证\n全债指数收益率*15%+恒生指\n数收益率*10%\n3\n申万菱信\n兴乐优选\n混合型证\n券投资基\n金\n沪深 300 指数收益率*65%+\n中证全债指数收益率*25%+\n恒生指数收益率*10%\n中证800指数收益率*75%+中证\n全债指数收益率*15%+恒生指\n数收益率*10%"
         },
         {
-          "uploadInfoId": "1514130",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
-            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
-            "bytes": 639100
-          },
-          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
-          "physical_pdf_page_1": 56,
-          "locator": "physical PDF page 56; extracted page text chars [0,813)",
-          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-54\n第十二部分 基金的投资\n一、投资目标\n本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于\n全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。\n二、投资范围\n1、本基金在境外的投资范围如下：\n针对境外投资，本基金可投资于银行存款、可转让存单、银行承兑汇票、银\n行票据、商业票据、回购协议、短期政府债券等货币市场工具；政府债券、公司\n债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的\n国际金融组织发行的证券；已与中国证监会签署双边监管合作谅解备忘录的国家\n或地区证券市场挂牌交易的普通股（包括港股通标的股票）、优先股、全球存托\n凭证和美国存托凭证、房地产信托凭证；在已与中国证监会签署双边监管合作谅\n解备忘录的国家或地区证券监管机构登记注册的公募基金；与固定收益、股权、\n信用、商品指数、基金等标的物挂钩的结构性投资产品；远期合约、互换及经中\n国证监会认可的境外交易所上市交易的权证、期权、期货等金融衍生产品；法律、\n法规或中国证监会允许基金投资的其他金融工具(但须符合中国证监会的相关规\n定)。\n本基金还可进行境外证券借贷交易、境外正回购交易、逆回购交易。\n本基金为对冲外币的汇率风险，可以投资于外汇远期合约、结构性外汇远期\n合约、外汇期权及外汇期权组合、外汇互换协议、与汇率挂钩的结构性投资产品\n等金融工具。\n2、本基金在境内的投资范围如下：\n本基金境内可投资于具有良好流动性的金融工具，具体包括国内依法发行或\n上市的股票（包括主板、创业板及其他依法发行、上市的股票及存托凭证）、国\n债、央行票据、金融债、企业债、公司债、地方政府债、公开发行的次级债、短\n期融资券、超短期融资券、中期票据、可转换债券（含可分离交易可转换债券）、\n可交换债券、资产支持证券、债券回购、同业存单、银行存款、现金、股指期货、",
-          "page_text_sha256_utf8": "b903f522b1d55070cef2304a04f8f4e4d226b5c49fdaf2f7da1c0e15e6b77931",
-          "extraction": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
-            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
-            "bytes": 313549
-          },
-          "extraction_json_pointer": "/pages/55/text",
-          "char_start_0": 0,
-          "char_end_exclusive_0": 813
+          "physical_page_1": 2,
+          "exact_text": "4\n申万菱信\n乐成混合\n型证券投\n资基金\n中证 500 指数收益率*65%+\n中证全债指数收益率*25%+\n恒生指数收益率(经汇率调\n整后)*10%\n中证800指数收益率*70%+中证\n全债指数收益率*15%+恒生指\n数收益率*15%\n5\n申万菱信\n乐融一年\n持有期混\n合型证券\n投资基金\n沪深 300 指数收益率*65%+\n中证全债指数收益率*25%+\n恒生指数收益率*10%\n中证800指数收益率*60%+中证\n全债指数收益率*15%+恒生指\n数收益率*25%\n6\n申万菱信\n乐道三年\n持有期混\n合型证券\n投资基金\n沪深 300 指数收益率*65%+\n中证全债指数收益率*25%+\n恒生指数收益率*10%\n中证800指数收益率*70%+中证\n全债指数收益率*20%+恒生指\n数收益率*10%\n7\n申万菱信\n量化小盘\n股票型证\n券投资基\n金(LOF)\n中证 500 指数收益率*90%+\n银行同业存款收益率(税\n后)*10%\n中证 1000 指数收益率*90%+活\n期存款基准利率*10%\n8\n申万菱信\n全球新能\n源股票型\n发起式证\n券投资基\n金(QDII)\n纳斯达克清洁先进绿色能\n源指数(NASDAQ Clean Edge\nGreen Energy Index)*90%+\n银行人民币活期存款利率\n(税后)* 10%\n纳斯达克清洁先进绿色能源指\n数(NASDAQ Clean Edge Green\nEnergy Index)收益率*70%+中\n证新能源指数收益率*20%+人\n民币活期存款基准利率*10%\n9\n申万菱信\n稳益宝债\n券型证券\n投资基金\n中国债券总指数(全价)\n中债-综合全价(1-3 年)指数收\n益率*85%+沪深300指数收益率\n*10%+活期存款基准利率*5%\n10\n申万菱信\n合利纯债\n债券型证\n券投资基\n中国债券总指数(全价)收\n益率*90%+银行活期存款利\n率(税后)*10%\n中债-综合全价(1-3 年)指数收\n益率*95%+活期存款基准利率\n*5%"
         },
         {
-          "uploadInfoId": "1514130",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
-            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
-            "bytes": 639100
-          },
-          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
-          "physical_pdf_page_1": 57,
-          "locator": "physical PDF page 57; extracted page text chars [0,866)",
-          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-55\n国债期货、股票期权及法律法规或中国证监会允许投资的其他金融工具（但必须\n符合中国证监会的相关规定）。\n本基金可根据相关法律法规和基金合同的约定，参与境内融资业务。\n本基金可通过合格境内机构投资者（QDII）境外投资额度或港股通机制投资\n香港股票市场。\n3、基金的投资组合比例为：本基金股票投资占基金资产的比例为 80%以上，\n其中投资于全球新能源主题相关公司股票的资产占非现金基金资产的比例不低\n于 80%。本基金投资于境外市场的股票占基金资产的比例不低于 20%，本基金\n投资于境内市场的股票占基金资产的比例不低于 20%。每个交易日日终在扣除股\n指期货和国债期货合约需缴纳的交易保证金以及股票期权合约需缴纳的现金保\n证金后，本基金应当保持不低于基金资产净值 5%的现金或者到期日在一年以内\n的政府债券，其中现金不包括结算备付金、存出保证金及应收申购款等。\n4、如法律法规或监管机构以后允许本基金投资其他品种，基金管理人在履\n行适当程序后，可以将其纳入投资范围。如法律法规或中国证监会变更投资品种\n比例限制的，基金管理人在与基金托管人协商一致并履行相关程序后，可相应调\n整本基金的投资比例规定。\n三、投资策略\n本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利\n用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。\n本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结\n合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当\n规避外汇风险及其他相关风险之目的。\n1、资产配置策略\n（1）战略资产配置\n本基金通过研究经济周期趋势，进行大类资产配置。本基金基于对宏观经济、\n政策面、市场面等因素的综合分析，结合对股票、债券、现金等大类资产的收益\n特征的前瞻性研究，形成对各类别资产未来表现的预判，在严格控制投资组合风\n险的前提下，确定和调整基金资产中股票、债券、货币市场工具以及其他金融工",
-          "page_text_sha256_utf8": "c13e894c114c8f97e39dbd152153bd10a71985282974637ddb5327142b271823",
-          "extraction": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
-            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
-            "bytes": 313549
-          },
-          "extraction_json_pointer": "/pages/56/text",
-          "char_start_0": 0,
-          "char_end_exclusive_0": 866
+          "physical_page_1": 4,
+          "exact_text": "管理人已履行规定的程序，符合相关法律法规规定和基金合同约定，\n修订后的基金合同、托管协议（如有）、招募说明书（更新）和基金\n产品资料概要（更新）将在基金管理人网站（www.swsmu.com）和 中\n国 证 监 会 基 金 电 子 披 露 网 站\n（http://eid.csrc.gov.cn/fund）发布。投资者办理基金交易等相\n关业务前，应仔细阅读各基金的基金合同、招募说明书、基金产品资\n料概要、风险提示及相关业务规则和操作指南等文件。\n三、上述基金修订后的基金合同、托管协议（如有）自 2026 年\n7 月27 日起生效。\n四、其他事项\n（一）投资者可通过以下途径咨询有关详情\n客户服务中心电话：400-880-8588\n网址：www.swsmu.com\n（二）基金管理人承诺以诚实信用、勤勉尽责的原则管理和运用\n基金资产，但不保证基金一定盈利，也不保证最低收益。销售机构根\n据法规要求对投资者类别、风险承受能力和基金的风险等级进行划分，\n并提出适当性匹配意见。投资者在投资基金前应认真阅读基金合同、\n招募说明书（更新）和基金产品资料概要（更新）等基金法律文件，\n全面认识基金产品的风险收益特征，在了解产品情况及销售机构适当\n性意见的基础上，根据自身的风险承受能力、投资期限和投资目标，\n对基金投资作出独立决策，选择合适的基金产品。基金管理人提醒投\n资者基金投资的“买者自负”原则，在投资者作出投资决策后，基金\n运营状况与基金净值变化引致的投资风险，由投资者自行负责。\n特此公告。\n申万菱信基金管理有限公司\n2026年6月27日"
         },
         {
-          "uploadInfoId": "1514130",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
-            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
-            "bytes": 639100
-          },
-          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
-          "physical_pdf_page_1": 58,
-          "locator": "physical PDF page 58; extracted page text chars [0,757)",
-          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-56\n具的配置比例。\n2、股票投资策略\n本基金主要结合定量和定性分析，分析其投资价值，结合风险控制模型，对\n股票组合进行优化，力求获得长期稳定的超额收益。\n（1）全球新能源主题相关范畴的界定\n本基金对全球新能源相关行业的定义包括：\n1）新型能源、再生能源生产和利用相关行业（包括太阳能、光伏、水能、\n海洋能、风能、生物质能、核能、氢能、地热能的生产和利用）；\n2）新能源汽车产业链相关行业（包括新能源汽车整车制造、汽车电子以及\n关键零部件、热管理组件和子系统、通信模组、通信终端、物联网终端、充电桩\n运营及相关技术服务）；\n3）动力电池、锂电池相关行业（包括动力电池、装备、原材料及上游矿产\n资源的生产与制造）；\n同时，本基金必须对全球新能源主题相关产业的发展进行密切跟踪，随着产\n业结构的不断升级，全球新能源主题相关公司的范围也会相应改变。本基金将根\n据实际情况调整全球新能源主题概念投资范围的认定。\n（2）个股选择\n从估值、股票质量及趋势三个维度在相关上市公司股票中进行筛选，估值方\n面主要考虑基于市盈率、自由现金流收益率和其他相关价值衡量指标，横向对比\n选取估值相对便宜的股票；股票质量方面主要考虑企业盈利的可持续性、企业资\n本的运用配置情况及实际盈利能力，选取拥有可持续利润及严谨的资本管理的盈\n利公司；股票趋势方面，通过跟踪公司盈利公告、订单及产品计划，选取正处于\n正面盈利趋势及正面价格趋势双支撑的股票。除前述三个维度外，本基金还将综\n合分析企业的财务状况、商业模式以及公司管理层三个方面，从中筛选出优秀的\n上市公司。\n（3）投资组合构建\n根据上述精选出的个股，结合各项定量和定性指标挑选出最具上涨潜力的标\n的自下而上构建投资组合。",
-          "page_text_sha256_utf8": "24506eba6db019c388a57a04f46f81441447dd23820a5c82a128d81be292fb4a",
-          "extraction": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
-            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
-            "bytes": 313549
-          },
-          "extraction_json_pointer": "/pages/57/text",
-          "char_start_0": 0,
-          "char_end_exclusive_0": 757
-        },
-        {
-          "uploadInfoId": "1514130",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
-            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
-            "bytes": 639100
-          },
-          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
-          "physical_pdf_page_1": 69,
-          "locator": "physical PDF page 69; extracted page text chars [0,980)",
-          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-67\n制，按照市场公平合理价格执行。相关交易必须事先得到基金托管人的同意，并\n按法律法规予以披露。重大关联交易应提交基金管理人董事会审议，并经过三分\n之二以上的独立董事通过。基金管理人董事会应至少每半年对关联交易事项进行\n审查。\n如法律、行政法规或监管部门取消或变更上述禁止性规定，如适用于本基金，\n在履行适当程序后，本基金可不受上述规定的限制或按变更后的规定执行，且该\n等事项无需召开基金份额持有人大会。\n五、业绩比较基准\n本基金的业绩比较基准为：纳斯达克清洁先进绿色能源指数(NASDAQ Clean\nEdge Green Energy Index)收益率*70%+中证新能源指数收益率*20%+人民币活期\n存款基准利率*10%\n1、业绩比较基准设定的原因\n（1）基于基金投资范围以及预期投资的主要资产类别，本基金主要投资于\n境外股票（包括港股通标的股票）、A 股股票、现金等资产，相应选取与之匹配\n的境外股票指数、A 股指数与人民币活期存款基准利率作为基准要素；同时基于\n本基金股票投资占基金资产的比例为 80%以上（其中投资于全球新能源主题相关\n公司股票的资产占非现金基金资产的比例不低于 80%），投资于境外市场的股票\n占基金资产的比例不低于 20%，投资于境内市场的股票占基金资产的比例不低于\n20%等投资比例限制，以及预期的资产配置比例，本基金将股票资产与现金资产\n所对应的基准要素权重分别设置为 90%与 10%，其中股票资产中的境外股票、A\n股股票所对应的基准要素权重分别设置为 70%、20%。\n（2）基于基金投资目标、投资范围和投资策略，本基金的股票资产重点投\n资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。综合考\n虑基准指数与产品定位、投资风格与主题库的匹配度，同时兼顾考虑基准指数的\n表征性、认可度，以及指数主题界定、市值覆盖、行业与个股分布等，本基金选\n取纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)、\n中证新能源指数分别作为境外股票、A 股股票部分的基准要素，具体情况如下：\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)，",
-          "page_text_sha256_utf8": "49ada144f26ccae8bb755ce475634de39e046980f1f57dfe0f1cad1d42848544",
-          "extraction": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
-            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
-            "bytes": 313549
-          },
-          "extraction_json_pointer": "/pages/68/text",
-          "char_start_0": 0,
-          "char_end_exclusive_0": 980
-        },
-        {
-          "uploadInfoId": "1514130",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
-            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
-            "bytes": 639100
-          },
-          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
-          "physical_pdf_page_1": 70,
-          "locator": "physical PDF page 70; extracted page text chars [0,943)",
-          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-68\n追踪与新兴清洁能源技术的制造、开发、分销和安装相关上市公司的表现，适合\n作为本基金境外股票部分的业绩比较基准要素。\n中证新能源指数，选取涉及可再生能源生产、新能源应用、新能源存储以及\n新能源交互设备等业务的上市公司证券作为指数样本，以反映新能源产业相关上\n市公司证券的整体表现，适合作为本基金 A股股票部分的业绩比较基准要素。\n（3）人民币活期存款基准利率具有较强的权威性和市场影响力，适合作为\n本基金流动性管理部分的业绩比较基准要素。如果人民币活期存款基准利率或利\n息税发生调整，则新的业绩比较基准将从调整当日起开始生效。\n综上，本基金选取的业绩比较基准与基金投资目标、投资范围、投资策略、\n投资比例限制相匹配。\n2、业绩比较基准要素的基本信息\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)\n由 NASDAQ 集团编制发布，指数代码为 CELS，指数具体信息详见纳斯达克网站，\n网址：www.nasdaq.com。\n中证新能源指数由中证指数有限公司编制发布，指数代码为 399808，指数\n具体信息详见中证指数有限公司网站，网址：www.csindex.com.cn。\n人民币活期存款基准利率由中国人民银行公布，具体信息详见中国人民银行\n网站，网址：www.pbc.gov.cn。\n3、业绩比较基准收益率的计算方法\n本基金业绩比较基准收益率的计算方法以每日收益率为基础，以时间加权为\n计算原则。本基金先分别计算业绩比较基准中纳斯达克清洁先进绿色能源指数\n(NASDAQ Clean Edge Green Energy Index)、中证新能源指数、人民币活期存款\n基准利率的每日收益率，再按照预设权重比例计算当日组合要素基准的日收益率，\n并连乘每日收益率。其中纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge\nGreen Energy Index)收益率采用估值汇率进行调整，由美元计价折算为人民币\n计价后，再纳入计算。\n4、管理投资偏离业绩比较基准的定性或定量方法\n本基金管理人对基金实际投资与业绩比较基准的偏离情况进行动态跟踪与",
-          "page_text_sha256_utf8": "26f45adb062f935c689b5c0e88430235406351a63357ddc55cd04f06356a557b",
-          "extraction": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
-            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
-            "bytes": 313549
-          },
-          "extraction_json_pointer": "/pages/69/text",
-          "char_start_0": 0,
-          "char_end_exclusive_0": 943
+          "physical_page_1": 10,
+          "exact_text": "现，适合作为本基金股票部分的业绩比较基准要素，从而使新业绩比较基准中各\n大类资产类别所对应的基准要素权重与基金实际投资运作相匹配。现金类资产的\n基准要素未做实质性调整，仅规范表达方式。\n影响：上述调整对本基金投资运作、基金份额持有人利益无实质性不利影响。\n8、申万菱信全球新能源股票型发起式证券投资基金（QDII）\n当前业绩比较基准：纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge\nGreen Energy Index）*90% + 银行人民币活期存款利率(税后)* 10%\n调整后新业绩比较基准：纳斯达克清洁先进绿色能源指数(NASDAQ Clean\nEdge Green Energy Index)收益率*70%+中证新能源指数收益率*20%+人民币活期\n存款基准利率*10%\n差异：权益部分增加中证新能源指数作为A股股票基准要素并设置20%权重，\n同时将境外股票基准要素权重调整为 70%，整体权益基准要素比例保持不变。\n调整原因：基于基金投资目标、投资范围和投资策略，本基金的股票资产重\n点投资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。综\n合考虑基准指数与产品定位、投资风格与主题库的匹配度，同时兼顾考虑基准指\n数的表征性、认可度，以及指数主题界定、市值覆盖、行业与个股分布等，本基\n金新增中证新能源指数作为 A 股股票部分的基准要素。\n基于本基金历史持仓，并结合基金合同约定的投资比例限制以及本基金预期\n的资产配置比例中枢，新增 A 股股票部分的基准要素，将业绩比较基准中境外股\n票、A 股股票所对应的基准要素权重分别设置为 70%、20%，从而使得新业绩比较\n基准中各大类资产类别所对应的基准要素权重与基金实际投资运作相匹配。\n影响：上述调整对本基金投资运作、基金份额持有人利益无实质性不利影响。\n9、申万菱信稳益宝债券型证券投资基金\n当前业绩比较基准：中国债券总指数（全价）\n调整后新业绩比较基准：中债-综合全价(1-3 年)指数收益率*85%+沪深 300\n指数收益率*10%+活期存款基准利率*5%\n差异：债券部分的基准要素由中国债券总指数（全价）调整为中债-综合全"
         }
       ],
-      "catalog_dates": {
-        "reportName": "申万菱信全球新能源股票型发起式证券投资基金（QDII）基金合同",
+      "body_receipt": {
+        "event": "REQUEST_COMPLETED",
+        "id": "stage2-common-notice-1514150",
+        "attempt_id": "5c8163ffa0584ead8675377567bcc611",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514150",
+        "method": "GET",
+        "READ_REASON": "BODY_SELECTED264_017071_ACTUAL_RETURNED_COMMON_NOTICE_EFFECTIVE_YEAR_AND_OLD_NEW_BENCHMARK",
+        "started_at_utc": "2026-10-16T07:43:06.546077+00:00",
+        "authentication": "NONE",
+        "cookies": "NONE",
+        "environment_proxy": false,
+        "automatic_redirects": false,
+        "retry_count": 0,
+        "max_body_bytes": 16777216,
+        "source_owner": "CSRC EID",
+        "minimum_start_interval_seconds": 5.1,
+        "throttle": "END_TO_START_5.1S",
+        "scope": "ONE_OFF_RESEARCH_ONLY_NOT_TRANSPORT_OR_SOURCE_ADMISSION",
+        "research_script_sha256": "af3183f3debc4c658c07f9d27d75314414f2d4b4bdb6159d6fe9e0ed3deac943",
+        "status": 200,
+        "complete": true,
+        "dns_addresses": [
+          "120.220.81.172",
+          "120.220.81.173",
+          "120.220.81.174",
+          "120.220.81.175",
+          "120.220.81.177",
+          "120.220.81.179",
+          "120.220.81.180",
+          "120.220.81.181",
+          "120.220.81.182",
+          "120.220.81.183"
+        ],
+        "response_headers": {
+          "server": "Tengine",
+          "content-type": "application/pdf",
+          "transfer-encoding": "chunked",
+          "connection": "keep-alive",
+          "date": "Fri, 16 Oct 2026 07:43:13 GMT",
+          "set-cookie": "acw_tc=2760822117921365930918337e801980f9f06ae4bd7017efa8614aa9c24015;path=/;HttpOnly;Max-Age=1800, tgw_l7_route=45499cab9c4239a7e92ac084f8d4c711; Expires=Fri, 16-Oct-2026 07:59:53 GMT; Path=/",
+          "content-disposition": "inline;filename=¹ØÓÚÆìÏÂ²¿·Ö»ù½ðµ÷ÕûÒµ¼¨±È½Ï»ù×¼²¢ÐÞ¶©»ù½ðºÏÍ¬µÄ¹«¸æ.pdf",
+          "x-frame-options": "SAMEORIGIN",
+          "airfone": "100",
+          "via": "cache51.l2cn2627[74,73,200-0,M], cache25.l2cn2627[75,0], kunlun8.cn7968[120,120,200-0,M], kunlun4.cn7968[122,0]",
+          "ali-swift-global-savetime": "1792136593",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-savetime": "Fri, 16 Oct 2026 07:43:13 GMT",
+          "x-swift-cachetime": "0",
+          "timing-allow-origin": "*",
+          "eagleid": "b7c9e99817921365930457445e"
+        },
+        "location": null,
+        "retry_after": null,
+        "peer": [
+          "120.220.81.175",
+          80
+        ],
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\http\\5c8163ffa0584ead8675377567bcc611.body",
+        "sha256": "5a2c1468d504ce1e2b2732cebe25a8bb6432c5ac4de6fa7e737fae807d13fce9",
+        "bytes": 172779,
+        "outcome": "CAPTURED",
+        "completed_at_utc": "2026-10-16T07:43:07.085900+00:00"
+      },
+      "catalog_row": {
+        "reportName": "关于旗下部分基金调整业绩比较基准并修订基金合同的公告",
         "reportYear": "2026",
-        "reportDesp": "基金合同更新",
+        "reportDesp": "修改基金合同的公告",
         "isShowInfo": "1",
-        "reportCode": "FA020020",
+        "reportCode": "FC220010",
         "createTime": "2026年06月26日",
         "uploadDate": "2026-06-26",
-        "reportDespNew": "基金合同更新",
+        "reportDespNew": "临时公告",
         "reportSendDate": "2026-06-27",
-        "uploadInfoId": 1514130,
-        "fundId": 13228,
+        "uploadInfoId": 1514150,
         "operationUploadType": "9090-1010",
-        "fundCode": "017071",
-        "fundShortName": "申万菱信全球新能源股票型发起式（QDII）",
-        "fundSign": "9010-1020",
         "tableName": "PDF",
-        "uploadInfoDetailId": 1563728,
+        "uploadInfoDetailId": 1563748,
         "organName": "申万菱信",
         "correctionsNum": 0,
         "attachFileName": ""
       },
-      "original_report_yearless_change_evidence": {
-        "keyword": "变更",
-        "history_context": "OTHER_CHANGE_OR_ACCOUNTING_CONTEXT_NOT_IDENTITY_TRANSITION",
-        "dom_text_node_ordinal_0": 21493,
-        "node_char_0": 15,
-        "anchor": "tabItem15_otherMessage",
-        "anchor_occurrence_0": 0,
-        "table_ordinal_0": 751,
-        "text_node": "本基金管理人决定自7月27日起变更本基金业绩比较基准。详见本基金管理人发布的相关公告。",
-        "excerpt": "本基金管理人决定自7月27日起变更本基金业绩比较基准。详见本基金管理人发布的相关公告。",
-        "dates_in_text_node": []
+      "raw_extraction_binding": {
+        "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\notice1514150.json",
+        "sha256": "41ef4dc89d0510bb057770acacd86e4e97de295aeff9bb2ae000b49427eba46e",
+        "bytes": 38404
       },
-      "reported_interim_comparator": "纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)*10%",
-      "captured_contract_comparator": "纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)收益率*70%+中证新能源指数收益率*20%+人民币活期存款基准利率*10%",
-      "index_identity_precision": {
-        "NASDAQ_CLEAN_EDGE_code": "CELS",
-        "CSI_NEW_ENERGY_code": "399808",
-        "not_NASDAQ100": true,
-        "evidence": {
-          "uploadInfoId": "1514130",
-          "raw": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
-            "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
-            "bytes": 639100
+      "classification_remains": "POSSIBLE_TARGET_UNKNOWN",
+      "not_Nasdaq100": true,
+      "full_lifetime_history": false,
+      "prior_R1_unresolved_case_preserved_for_audit": {
+        "primary_code": "017071",
+        "identity_binding": {
+          "method": "EXACT_FULL_BASE_LEGAL_NAME_IN_PDF_TITLE_PLUS_REPORT_OWN_PRIMARY_CODE",
+          "full_legal_name": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
+          "pdf_title_evidence": {
+            "uploadInfoId": "1514130",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+              "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+              "bytes": 639100
+            },
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+            "physical_pdf_page_1": 1,
+            "locator": "physical PDF page 1; extracted page text chars [0,84)",
+            "exact_excerpt": "申万菱信基金管理有限公司\n申万菱信全球新能源股票型发起式\n证券投资基金（QDII）\n基金合同\n基金管理人：申万菱信基金管理有限公司\n基金托管人：中国农业银行股份有限公司",
+            "page_text_sha256_utf8": "4b2d8b627918d9777c4535f80a068aef71ef62f3679a702aa83c2d5a1869eb10",
+            "extraction": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+              "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+              "bytes": 313549
+            },
+            "extraction_json_pointer": "/pages/0/text",
+            "char_start_0": 0,
+            "char_end_exclusive_0": 84
           },
-          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
-          "physical_pdf_page_1": 70,
-          "locator": "physical PDF page 70; extracted page text chars [0,943)",
-          "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-68\n追踪与新兴清洁能源技术的制造、开发、分销和安装相关上市公司的表现，适合\n作为本基金境外股票部分的业绩比较基准要素。\n中证新能源指数，选取涉及可再生能源生产、新能源应用、新能源存储以及\n新能源交互设备等业务的上市公司证券作为指数样本，以反映新能源产业相关上\n市公司证券的整体表现，适合作为本基金 A股股票部分的业绩比较基准要素。\n（3）人民币活期存款基准利率具有较强的权威性和市场影响力，适合作为\n本基金流动性管理部分的业绩比较基准要素。如果人民币活期存款基准利率或利\n息税发生调整，则新的业绩比较基准将从调整当日起开始生效。\n综上，本基金选取的业绩比较基准与基金投资目标、投资范围、投资策略、\n投资比例限制相匹配。\n2、业绩比较基准要素的基本信息\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)\n由 NASDAQ 集团编制发布，指数代码为 CELS，指数具体信息详见纳斯达克网站，\n网址：www.nasdaq.com。\n中证新能源指数由中证指数有限公司编制发布，指数代码为 399808，指数\n具体信息详见中证指数有限公司网站，网址：www.csindex.com.cn。\n人民币活期存款基准利率由中国人民银行公布，具体信息详见中国人民银行\n网站，网址：www.pbc.gov.cn。\n3、业绩比较基准收益率的计算方法\n本基金业绩比较基准收益率的计算方法以每日收益率为基础，以时间加权为\n计算原则。本基金先分别计算业绩比较基准中纳斯达克清洁先进绿色能源指数\n(NASDAQ Clean Edge Green Energy Index)、中证新能源指数、人民币活期存款\n基准利率的每日收益率，再按照预设权重比例计算当日组合要素基准的日收益率，\n并连乘每日收益率。其中纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge\nGreen Energy Index)收益率采用估值汇率进行调整，由美元计价折算为人民币\n计价后，再纳入计算。\n4、管理投资偏离业绩比较基准的定性或定量方法\n本基金管理人对基金实际投资与业绩比较基准的偏离情况进行动态跟踪与",
-          "page_text_sha256_utf8": "26f45adb062f935c689b5c0e88430235406351a63357ddc55cd04f06356a557b",
-          "extraction": {
-            "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
-            "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
-            "bytes": 313549
+          "source_own_report": {
+            "primary_code": "017071",
+            "full_legal_name": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\bab51a3cfb134672881295cb7846d74f.body",
+              "sha256": "c405d5a16c67c15cd9ec0a79391f10d6fe5849314389640e39ba52344e07ae63",
+              "bytes": 758502
+            },
+            "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50340000_017071_FB020010_20260005/CN_50340000_017071_FB020010_20260005.html",
+            "own_identity_evidence": [
+              {
+                "role": "OWN_PRIMARY_IDENTITY",
+                "value": "017071",
+                "locator": {
+                  "anchor": "tabItem1_fundIntro",
+                  "anchor_occurrence_0": 0,
+                  "global_leaf_row_ordinal_0": 10,
+                  "table_ordinal_0": 12,
+                  "table_leaf_row_ordinal_0": 4,
+                  "anchor_leaf_row_ordinal_0": 5
+                },
+                "label": "基金主代码",
+                "row_text": "基金主代码 017071"
+              },
+              {
+                "role": "OWN_PRIMARY_IDENTITY",
+                "value": "申万菱信全球新能源股票型发起式证券投资基金（QDII）",
+                "locator": {
+                  "anchor": "tabItem1_fundIntro",
+                  "anchor_occurrence_0": 0,
+                  "global_leaf_row_ordinal_0": 7,
+                  "table_ordinal_0": 12,
+                  "table_leaf_row_ordinal_0": 1,
+                  "anchor_leaf_row_ordinal_0": 2
+                },
+                "label": "基金名称",
+                "row_text": "基金名称 申万菱信全球新能源股票型发起式证券投资基金（QDII）"
+              }
+            ],
+            "own_product_field_evidence": [
+              {
+                "role": "OWN_LEGAL_PRODUCT_FIELD",
+                "value": "本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。",
+                "locator": {
+                  "anchor": "tabItem1_explain",
+                  "anchor_occurrence_0": 0,
+                  "global_leaf_row_ordinal_0": 22,
+                  "table_ordinal_0": 16,
+                  "table_leaf_row_ordinal_0": 0,
+                  "anchor_leaf_row_ordinal_0": 1
+                },
+                "label": "投资目标",
+                "row_text": "投资目标 本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。"
+              },
+              {
+                "role": "OWN_LEGAL_PRODUCT_FIELD",
+                "value": "本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当规避外汇风险及其他相关风险之目的。",
+                "locator": {
+                  "anchor": "tabItem1_explain",
+                  "anchor_occurrence_0": 0,
+                  "global_leaf_row_ordinal_0": 23,
+                  "table_ordinal_0": 16,
+                  "table_leaf_row_ordinal_0": 1,
+                  "anchor_leaf_row_ordinal_0": 2
+                },
+                "label": "投资策略",
+                "row_text": "投资策略 本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当规避外汇风险及其他相关风险之目的。"
+              },
+              {
+                "role": "OWN_LEGAL_PRODUCT_FIELD",
+                "value": "纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)* 10%",
+                "locator": {
+                  "anchor": "tabItem1_explain",
+                  "anchor_occurrence_0": 0,
+                  "global_leaf_row_ordinal_0": 24,
+                  "table_ordinal_0": 16,
+                  "table_leaf_row_ordinal_0": 2,
+                  "anchor_leaf_row_ordinal_0": 3
+                },
+                "label": "业绩比较基准",
+                "row_text": "业绩比较基准 纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)* 10%"
+              },
+              {
+                "role": "OWN_LEGAL_PRODUCT_FIELD",
+                "value": "本基金为股票型基金，本基金主要投资于全球新能源主题相关公司的股票。其预期风险和预期收益水平高于货币市场基金、债券型基金、混合型基金。 本基金主要投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还将面临汇率 风险、境外证券市场风险等特殊投资风险。",
+                "locator": {
+                  "anchor": "tabItem1_explain",
+                  "anchor_occurrence_0": 0,
+                  "global_leaf_row_ordinal_0": 25,
+                  "table_ordinal_0": 16,
+                  "table_leaf_row_ordinal_0": 3,
+                  "anchor_leaf_row_ordinal_0": 4
+                },
+                "label": "风险收益特征",
+                "row_text": "风险收益特征 本基金为股票型基金，本基金主要投资于全球新能源主题相关公司的股票。其预期风险和预期收益水平高于货币市场基金、债券型基金、混合型基金。 本基金主要投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还将面临汇率 风险、境外证券市场风险等特殊投资风险。"
+              }
+            ],
+            "cover": {
+              "exact_text": "申万菱信全球新能源股票型发起式证券投资基金（QDII）2026年中期报告 2026-06-30 基金管理人：申万菱信基金管理有限公司 基金托管人：中国农业银行股份有限公司 报告送出日期：2026-08-31",
+              "dates": [
+                {
+                  "value": "2026-06-30",
+                  "matched": "2026-06-30",
+                  "char_0": 37
+                },
+                {
+                  "value": "2026-08-31",
+                  "matched": "2026-08-31",
+                  "char_0": 93
+                }
+              ],
+              "locator": "first physical HTML table"
+            },
+            "review_binding": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\method\\legal-review-batch-a-final.json",
+              "sha256": "855a298e9b6c93b12cddbd5062079c8a9fcc210ef975c14e5f32a785416aa224",
+              "bytes": 353192
+            },
+            "review_json_pointer": "/rows/13"
           },
-          "extraction_json_pointer": "/pages/69/text",
-          "char_start_0": 0,
-          "char_end_exclusive_0": 943
-        }
-      },
-      "effective_date_from_yearless_report": null,
-      "year_not_imputed": true,
-      "review_conclusion": "ACTIVE_MANDATE_REVIEWED_BENCHMARK_EFFECTIVE_YEAR_UNRESOLVED_PENDING_ROOT",
-      "reason": "合同P56-58主张基本面新能源公司选择、积极主动资产配置及自下而上证券筛选，非被动NDX跟踪。合同P69-70比较式是CELS70%+中证新能源20%+现金10%，与中报90%+现金10%不同；目录2026-06-26上传/2026-06-27送出不等于合同有效日。原报告只有7月27日无年份，不能补成2026；此合同未提供可闭合该日期的明确生效条款，继续保留比较条款版本适用性缺口。",
-      "possibleunknown": true,
-      "accepted_graph_edges": []
+          "name_match_ignores_only_whitespace_and_parenthesis_style": true
+        },
+        "evidence": [
+          {
+            "uploadInfoId": "1514130",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+              "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+              "bytes": 639100
+            },
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+            "physical_pdf_page_1": 13,
+            "locator": "physical PDF page 13; extracted page text chars [0,492)",
+            "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-11\n第三部分 基金的基本情况\n一、基金名称\n申万菱信全球新能源股票型发起式证券投资基金（QDII）\n二、基金的类别\n股票型发起式证券投资基金（QDII）\n三、基金的运作方式\n契约型开放式\n四、基金的投资目标\n本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于\n全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。\n五、基金发起资金的来源\n基金发起资金来自于基金管理人的股东资金、基金管理人固有资金、基金管\n理人高级管理人员或基金经理等人员参与认购的资金。\n六、发起资金的认购金额和认购份额的锁定期\n本基金为发起式基金。使用发起资金认购基金的金额不少于 1000万元人民\n币，且持有期限自基金合同生效之日起不少于 3年（基金合同生效不满 3年提前\n终止的情况除外，下同），法律法规和监管机构另有规定的除外。\n七、销售币种\n人民币。在不违反法律法规的情况下，基金管理人可以增加新的销售币种，\n或者调整现有基金销售币种设置、或者停止现有币种的销售等，调整前基金管理\n人需公告并报中国证监会备案。",
+            "page_text_sha256_utf8": "333d6f23f4cfa6489d21dbaeb1fcf3454906724581af11e9c3e3012c50e4f107",
+            "extraction": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+              "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+              "bytes": 313549
+            },
+            "extraction_json_pointer": "/pages/12/text",
+            "char_start_0": 0,
+            "char_end_exclusive_0": 492
+          },
+          {
+            "uploadInfoId": "1514130",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+              "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+              "bytes": 639100
+            },
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+            "physical_pdf_page_1": 56,
+            "locator": "physical PDF page 56; extracted page text chars [0,813)",
+            "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-54\n第十二部分 基金的投资\n一、投资目标\n本基金在严格控制组合风险的前提下，以基本面分析为立足点，重点投资于\n全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。\n二、投资范围\n1、本基金在境外的投资范围如下：\n针对境外投资，本基金可投资于银行存款、可转让存单、银行承兑汇票、银\n行票据、商业票据、回购协议、短期政府债券等货币市场工具；政府债券、公司\n债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的\n国际金融组织发行的证券；已与中国证监会签署双边监管合作谅解备忘录的国家\n或地区证券市场挂牌交易的普通股（包括港股通标的股票）、优先股、全球存托\n凭证和美国存托凭证、房地产信托凭证；在已与中国证监会签署双边监管合作谅\n解备忘录的国家或地区证券监管机构登记注册的公募基金；与固定收益、股权、\n信用、商品指数、基金等标的物挂钩的结构性投资产品；远期合约、互换及经中\n国证监会认可的境外交易所上市交易的权证、期权、期货等金融衍生产品；法律、\n法规或中国证监会允许基金投资的其他金融工具(但须符合中国证监会的相关规\n定)。\n本基金还可进行境外证券借贷交易、境外正回购交易、逆回购交易。\n本基金为对冲外币的汇率风险，可以投资于外汇远期合约、结构性外汇远期\n合约、外汇期权及外汇期权组合、外汇互换协议、与汇率挂钩的结构性投资产品\n等金融工具。\n2、本基金在境内的投资范围如下：\n本基金境内可投资于具有良好流动性的金融工具，具体包括国内依法发行或\n上市的股票（包括主板、创业板及其他依法发行、上市的股票及存托凭证）、国\n债、央行票据、金融债、企业债、公司债、地方政府债、公开发行的次级债、短\n期融资券、超短期融资券、中期票据、可转换债券（含可分离交易可转换债券）、\n可交换债券、资产支持证券、债券回购、同业存单、银行存款、现金、股指期货、",
+            "page_text_sha256_utf8": "b903f522b1d55070cef2304a04f8f4e4d226b5c49fdaf2f7da1c0e15e6b77931",
+            "extraction": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+              "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+              "bytes": 313549
+            },
+            "extraction_json_pointer": "/pages/55/text",
+            "char_start_0": 0,
+            "char_end_exclusive_0": 813
+          },
+          {
+            "uploadInfoId": "1514130",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+              "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+              "bytes": 639100
+            },
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+            "physical_pdf_page_1": 57,
+            "locator": "physical PDF page 57; extracted page text chars [0,866)",
+            "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-55\n国债期货、股票期权及法律法规或中国证监会允许投资的其他金融工具（但必须\n符合中国证监会的相关规定）。\n本基金可根据相关法律法规和基金合同的约定，参与境内融资业务。\n本基金可通过合格境内机构投资者（QDII）境外投资额度或港股通机制投资\n香港股票市场。\n3、基金的投资组合比例为：本基金股票投资占基金资产的比例为 80%以上，\n其中投资于全球新能源主题相关公司股票的资产占非现金基金资产的比例不低\n于 80%。本基金投资于境外市场的股票占基金资产的比例不低于 20%，本基金\n投资于境内市场的股票占基金资产的比例不低于 20%。每个交易日日终在扣除股\n指期货和国债期货合约需缴纳的交易保证金以及股票期权合约需缴纳的现金保\n证金后，本基金应当保持不低于基金资产净值 5%的现金或者到期日在一年以内\n的政府债券，其中现金不包括结算备付金、存出保证金及应收申购款等。\n4、如法律法规或监管机构以后允许本基金投资其他品种，基金管理人在履\n行适当程序后，可以将其纳入投资范围。如法律法规或中国证监会变更投资品种\n比例限制的，基金管理人在与基金托管人协商一致并履行相关程序后，可相应调\n整本基金的投资比例规定。\n三、投资策略\n本基金在严格控制风险的前提下，通过积极主动的资产配置，充分挖掘和利\n用市场中潜在的投资机会，力求为基金份额持有人获取超过业绩比较基准的收益。\n本基金采用多重投资策略，采取自上而下的资产配置和自下而上的证券选择相结\n合的方法进行投资管理。衍生品投资不作为本基金的主要投资品种，仅用于适当\n规避外汇风险及其他相关风险之目的。\n1、资产配置策略\n（1）战略资产配置\n本基金通过研究经济周期趋势，进行大类资产配置。本基金基于对宏观经济、\n政策面、市场面等因素的综合分析，结合对股票、债券、现金等大类资产的收益\n特征的前瞻性研究，形成对各类别资产未来表现的预判，在严格控制投资组合风\n险的前提下，确定和调整基金资产中股票、债券、货币市场工具以及其他金融工",
+            "page_text_sha256_utf8": "c13e894c114c8f97e39dbd152153bd10a71985282974637ddb5327142b271823",
+            "extraction": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+              "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+              "bytes": 313549
+            },
+            "extraction_json_pointer": "/pages/56/text",
+            "char_start_0": 0,
+            "char_end_exclusive_0": 866
+          },
+          {
+            "uploadInfoId": "1514130",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+              "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+              "bytes": 639100
+            },
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+            "physical_pdf_page_1": 58,
+            "locator": "physical PDF page 58; extracted page text chars [0,757)",
+            "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-56\n具的配置比例。\n2、股票投资策略\n本基金主要结合定量和定性分析，分析其投资价值，结合风险控制模型，对\n股票组合进行优化，力求获得长期稳定的超额收益。\n（1）全球新能源主题相关范畴的界定\n本基金对全球新能源相关行业的定义包括：\n1）新型能源、再生能源生产和利用相关行业（包括太阳能、光伏、水能、\n海洋能、风能、生物质能、核能、氢能、地热能的生产和利用）；\n2）新能源汽车产业链相关行业（包括新能源汽车整车制造、汽车电子以及\n关键零部件、热管理组件和子系统、通信模组、通信终端、物联网终端、充电桩\n运营及相关技术服务）；\n3）动力电池、锂电池相关行业（包括动力电池、装备、原材料及上游矿产\n资源的生产与制造）；\n同时，本基金必须对全球新能源主题相关产业的发展进行密切跟踪，随着产\n业结构的不断升级，全球新能源主题相关公司的范围也会相应改变。本基金将根\n据实际情况调整全球新能源主题概念投资范围的认定。\n（2）个股选择\n从估值、股票质量及趋势三个维度在相关上市公司股票中进行筛选，估值方\n面主要考虑基于市盈率、自由现金流收益率和其他相关价值衡量指标，横向对比\n选取估值相对便宜的股票；股票质量方面主要考虑企业盈利的可持续性、企业资\n本的运用配置情况及实际盈利能力，选取拥有可持续利润及严谨的资本管理的盈\n利公司；股票趋势方面，通过跟踪公司盈利公告、订单及产品计划，选取正处于\n正面盈利趋势及正面价格趋势双支撑的股票。除前述三个维度外，本基金还将综\n合分析企业的财务状况、商业模式以及公司管理层三个方面，从中筛选出优秀的\n上市公司。\n（3）投资组合构建\n根据上述精选出的个股，结合各项定量和定性指标挑选出最具上涨潜力的标\n的自下而上构建投资组合。",
+            "page_text_sha256_utf8": "24506eba6db019c388a57a04f46f81441447dd23820a5c82a128d81be292fb4a",
+            "extraction": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+              "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+              "bytes": 313549
+            },
+            "extraction_json_pointer": "/pages/57/text",
+            "char_start_0": 0,
+            "char_end_exclusive_0": 757
+          },
+          {
+            "uploadInfoId": "1514130",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+              "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+              "bytes": 639100
+            },
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+            "physical_pdf_page_1": 69,
+            "locator": "physical PDF page 69; extracted page text chars [0,980)",
+            "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-67\n制，按照市场公平合理价格执行。相关交易必须事先得到基金托管人的同意，并\n按法律法规予以披露。重大关联交易应提交基金管理人董事会审议，并经过三分\n之二以上的独立董事通过。基金管理人董事会应至少每半年对关联交易事项进行\n审查。\n如法律、行政法规或监管部门取消或变更上述禁止性规定，如适用于本基金，\n在履行适当程序后，本基金可不受上述规定的限制或按变更后的规定执行，且该\n等事项无需召开基金份额持有人大会。\n五、业绩比较基准\n本基金的业绩比较基准为：纳斯达克清洁先进绿色能源指数(NASDAQ Clean\nEdge Green Energy Index)收益率*70%+中证新能源指数收益率*20%+人民币活期\n存款基准利率*10%\n1、业绩比较基准设定的原因\n（1）基于基金投资范围以及预期投资的主要资产类别，本基金主要投资于\n境外股票（包括港股通标的股票）、A 股股票、现金等资产，相应选取与之匹配\n的境外股票指数、A 股指数与人民币活期存款基准利率作为基准要素；同时基于\n本基金股票投资占基金资产的比例为 80%以上（其中投资于全球新能源主题相关\n公司股票的资产占非现金基金资产的比例不低于 80%），投资于境外市场的股票\n占基金资产的比例不低于 20%，投资于境内市场的股票占基金资产的比例不低于\n20%等投资比例限制，以及预期的资产配置比例，本基金将股票资产与现金资产\n所对应的基准要素权重分别设置为 90%与 10%，其中股票资产中的境外股票、A\n股股票所对应的基准要素权重分别设置为 70%、20%。\n（2）基于基金投资目标、投资范围和投资策略，本基金的股票资产重点投\n资于全球新能源主题相关上市公司，力争实现基金资产的长期稳健增值。综合考\n虑基准指数与产品定位、投资风格与主题库的匹配度，同时兼顾考虑基准指数的\n表征性、认可度，以及指数主题界定、市值覆盖、行业与个股分布等，本基金选\n取纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)、\n中证新能源指数分别作为境外股票、A 股股票部分的基准要素，具体情况如下：\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)，",
+            "page_text_sha256_utf8": "49ada144f26ccae8bb755ce475634de39e046980f1f57dfe0f1cad1d42848544",
+            "extraction": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+              "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+              "bytes": 313549
+            },
+            "extraction_json_pointer": "/pages/68/text",
+            "char_start_0": 0,
+            "char_end_exclusive_0": 980
+          },
+          {
+            "uploadInfoId": "1514130",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+              "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+              "bytes": 639100
+            },
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+            "physical_pdf_page_1": 70,
+            "locator": "physical PDF page 70; extracted page text chars [0,943)",
+            "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-68\n追踪与新兴清洁能源技术的制造、开发、分销和安装相关上市公司的表现，适合\n作为本基金境外股票部分的业绩比较基准要素。\n中证新能源指数，选取涉及可再生能源生产、新能源应用、新能源存储以及\n新能源交互设备等业务的上市公司证券作为指数样本，以反映新能源产业相关上\n市公司证券的整体表现，适合作为本基金 A股股票部分的业绩比较基准要素。\n（3）人民币活期存款基准利率具有较强的权威性和市场影响力，适合作为\n本基金流动性管理部分的业绩比较基准要素。如果人民币活期存款基准利率或利\n息税发生调整，则新的业绩比较基准将从调整当日起开始生效。\n综上，本基金选取的业绩比较基准与基金投资目标、投资范围、投资策略、\n投资比例限制相匹配。\n2、业绩比较基准要素的基本信息\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)\n由 NASDAQ 集团编制发布，指数代码为 CELS，指数具体信息详见纳斯达克网站，\n网址：www.nasdaq.com。\n中证新能源指数由中证指数有限公司编制发布，指数代码为 399808，指数\n具体信息详见中证指数有限公司网站，网址：www.csindex.com.cn。\n人民币活期存款基准利率由中国人民银行公布，具体信息详见中国人民银行\n网站，网址：www.pbc.gov.cn。\n3、业绩比较基准收益率的计算方法\n本基金业绩比较基准收益率的计算方法以每日收益率为基础，以时间加权为\n计算原则。本基金先分别计算业绩比较基准中纳斯达克清洁先进绿色能源指数\n(NASDAQ Clean Edge Green Energy Index)、中证新能源指数、人民币活期存款\n基准利率的每日收益率，再按照预设权重比例计算当日组合要素基准的日收益率，\n并连乘每日收益率。其中纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge\nGreen Energy Index)收益率采用估值汇率进行调整，由美元计价折算为人民币\n计价后，再纳入计算。\n4、管理投资偏离业绩比较基准的定性或定量方法\n本基金管理人对基金实际投资与业绩比较基准的偏离情况进行动态跟踪与",
+            "page_text_sha256_utf8": "26f45adb062f935c689b5c0e88430235406351a63357ddc55cd04f06356a557b",
+            "extraction": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+              "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+              "bytes": 313549
+            },
+            "extraction_json_pointer": "/pages/69/text",
+            "char_start_0": 0,
+            "char_end_exclusive_0": 943
+          }
+        ],
+        "catalog_dates": {
+          "reportName": "申万菱信全球新能源股票型发起式证券投资基金（QDII）基金合同",
+          "reportYear": "2026",
+          "reportDesp": "基金合同更新",
+          "isShowInfo": "1",
+          "reportCode": "FA020020",
+          "createTime": "2026年06月26日",
+          "uploadDate": "2026-06-26",
+          "reportDespNew": "基金合同更新",
+          "reportSendDate": "2026-06-27",
+          "uploadInfoId": 1514130,
+          "fundId": 13228,
+          "operationUploadType": "9090-1010",
+          "fundCode": "017071",
+          "fundShortName": "申万菱信全球新能源股票型发起式（QDII）",
+          "fundSign": "9010-1020",
+          "tableName": "PDF",
+          "uploadInfoDetailId": 1563728,
+          "organName": "申万菱信",
+          "correctionsNum": 0,
+          "attachFileName": ""
+        },
+        "original_report_yearless_change_evidence": {
+          "keyword": "变更",
+          "history_context": "OTHER_CHANGE_OR_ACCOUNTING_CONTEXT_NOT_IDENTITY_TRANSITION",
+          "dom_text_node_ordinal_0": 21493,
+          "node_char_0": 15,
+          "anchor": "tabItem15_otherMessage",
+          "anchor_occurrence_0": 0,
+          "table_ordinal_0": 751,
+          "text_node": "本基金管理人决定自7月27日起变更本基金业绩比较基准。详见本基金管理人发布的相关公告。",
+          "excerpt": "本基金管理人决定自7月27日起变更本基金业绩比较基准。详见本基金管理人发布的相关公告。",
+          "dates_in_text_node": []
+        },
+        "reported_interim_comparator": "纳斯达克清洁先进绿色能源指数（NASDAQ Clean Edge Green Energy Index）*90% + 银行人民币活期存款利率(税后)*10%",
+        "captured_contract_comparator": "纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)收益率*70%+中证新能源指数收益率*20%+人民币活期存款基准利率*10%",
+        "index_identity_precision": {
+          "NASDAQ_CLEAN_EDGE_code": "CELS",
+          "CSI_NEW_ENERGY_code": "399808",
+          "not_NASDAQ100": true,
+          "evidence": {
+            "uploadInfoId": "1514130",
+            "raw": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b3bed8abab6c48048870d341f9874a3f.body",
+              "sha256": "c23191bcb6321aacf41bb8b88381d5f75c0b7202fa511ed4feb6c434611fdcee",
+              "bytes": 639100
+            },
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1514130",
+            "physical_pdf_page_1": 70,
+            "locator": "physical PDF page 70; extracted page text chars [0,943)",
+            "exact_excerpt": "申万菱信全球新能源股票型发起式证券投资基金（QDII） 基金合同\n3-68\n追踪与新兴清洁能源技术的制造、开发、分销和安装相关上市公司的表现，适合\n作为本基金境外股票部分的业绩比较基准要素。\n中证新能源指数，选取涉及可再生能源生产、新能源应用、新能源存储以及\n新能源交互设备等业务的上市公司证券作为指数样本，以反映新能源产业相关上\n市公司证券的整体表现，适合作为本基金 A股股票部分的业绩比较基准要素。\n（3）人民币活期存款基准利率具有较强的权威性和市场影响力，适合作为\n本基金流动性管理部分的业绩比较基准要素。如果人民币活期存款基准利率或利\n息税发生调整，则新的业绩比较基准将从调整当日起开始生效。\n综上，本基金选取的业绩比较基准与基金投资目标、投资范围、投资策略、\n投资比例限制相匹配。\n2、业绩比较基准要素的基本信息\n纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge Green Energy Index)\n由 NASDAQ 集团编制发布，指数代码为 CELS，指数具体信息详见纳斯达克网站，\n网址：www.nasdaq.com。\n中证新能源指数由中证指数有限公司编制发布，指数代码为 399808，指数\n具体信息详见中证指数有限公司网站，网址：www.csindex.com.cn。\n人民币活期存款基准利率由中国人民银行公布，具体信息详见中国人民银行\n网站，网址：www.pbc.gov.cn。\n3、业绩比较基准收益率的计算方法\n本基金业绩比较基准收益率的计算方法以每日收益率为基础，以时间加权为\n计算原则。本基金先分别计算业绩比较基准中纳斯达克清洁先进绿色能源指数\n(NASDAQ Clean Edge Green Energy Index)、中证新能源指数、人民币活期存款\n基准利率的每日收益率，再按照预设权重比例计算当日组合要素基准的日收益率，\n并连乘每日收益率。其中纳斯达克清洁先进绿色能源指数(NASDAQ Clean Edge\nGreen Energy Index)收益率采用估值汇率进行调整，由美元计价折算为人民币\n计价后，再纳入计算。\n4、管理投资偏离业绩比较基准的定性或定量方法\n本基金管理人对基金实际投资与业绩比较基准的偏离情况进行动态跟踪与",
+            "page_text_sha256_utf8": "26f45adb062f935c689b5c0e88430235406351a63357ddc55cd04f06356a557b",
+            "extraction": {
+              "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\signal-pdf-extractions\\1514130.json",
+              "sha256": "5a87f10c89cf861b21acb4cfc3a882b86db96ffaba311ecf09b85b9e32ed773e",
+              "bytes": 313549
+            },
+            "extraction_json_pointer": "/pages/69/text",
+            "char_start_0": 0,
+            "char_end_exclusive_0": 943
+          }
+        },
+        "effective_date_from_yearless_report": null,
+        "year_not_imputed": true,
+        "review_conclusion": "ACTIVE_MANDATE_REVIEWED_BENCHMARK_EFFECTIVE_YEAR_UNRESOLVED_PENDING_ROOT",
+        "reason": "合同P56-58主张基本面新能源公司选择、积极主动资产配置及自下而上证券筛选，非被动NDX跟踪。合同P69-70比较式是CELS70%+中证新能源20%+现金10%，与中报90%+现金10%不同；目录2026-06-26上传/2026-06-27送出不等于合同有效日。原报告只有7月27日无年份，不能补成2026；此合同未提供可闭合该日期的明确生效条款，继续保留比较条款版本适用性缺口。",
+        "possibleunknown": true,
+        "accepted_graph_edges": []
+      }
     },
     {
       "primary_code": "012570",
@@ -3060,11 +3214,11 @@
     "old_plans_and_proposals_unchanged": true
   },
   "summary": {
-    "pdf_originals_read": 9,
+    "pdf_originals_read": 10,
     "selected264_cases_reviewed": 9,
     "postcutoff_rename_identity_resolved": 1,
-    "postcutoff_benchmark_timeline_overrides": 3,
-    "yearless_017071_effective_year_still_unknown": true,
+    "postcutoff_benchmark_timeline_overrides": 4,
+    "yearless_017071_effective_year_still_unknown": false,
     "012570_literal_index_definition_found": false,
     "contextual_other_index_suggestion_pending_root": 1,
     "possibleunknown_cases": 8,
@@ -3076,7 +3230,8 @@
       "CONTEXTUAL_CORROBORATED_OTHER_INDEX_PENDING_ROOT": 1,
       "ACTIVE_MIXED_COMPARATOR_NO_TRACKING_RELATION_ESTABLISHED_PENDING_ROOT": 3,
       "POSTCUTOFF_BENCHMARK_CHANGE_TIMELINE_RESOLVED_MANDATE_UNKNOWN_PENDING_ROOT": 3
-    }
+    },
+    "017071_effective_year_resolved_by_stage2": true
   },
   "limits": [
     "All legal acceptance remains pending root; zero accepted graph edges.",
@@ -3232,5 +3387,34 @@
     "printed_PDF_date_physical5": "2026-06-27",
     "revised_terms_effective_date": "2026-07-27",
     "no_date_overwrite": true
+  },
+  "original_author_summary_R1": {
+    "pdf_originals_read": 9,
+    "selected264_cases_reviewed": 9,
+    "postcutoff_rename_identity_resolved": 1,
+    "postcutoff_benchmark_timeline_overrides": 3,
+    "yearless_017071_effective_year_still_unknown": true,
+    "012570_literal_index_definition_found": false,
+    "contextual_other_index_suggestion_pending_root": 1,
+    "possibleunknown_cases": 8,
+    "accepted_graph_edges": 0,
+    "standalone_nonselected_exclusions": 0,
+    "conclusion_counts": {
+      "PRECUTOFF_NAME_RESOLVED_ACTIVE_MANDATE_NO_TARGET_ESTABLISHED_PENDING_ROOT": 1,
+      "ACTIVE_MANDATE_REVIEWED_BENCHMARK_EFFECTIVE_YEAR_UNRESOLVED_PENDING_ROOT": 1,
+      "CONTEXTUAL_CORROBORATED_OTHER_INDEX_PENDING_ROOT": 1,
+      "ACTIVE_MIXED_COMPARATOR_NO_TRACKING_RELATION_ESTABLISHED_PENDING_ROOT": 3,
+      "POSTCUTOFF_BENCHMARK_CHANGE_TIMELINE_RESOLVED_MANDATE_UNKNOWN_PENDING_ROOT": 3
+    }
+  },
+  "stage2_verification": {
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\stage2-verification.json",
+    "sha256": "a631fdf334785d79bf167b46d65389a9f6c043adc2c42562ff0089a2343040a7",
+    "bytes": 2603
+  },
+  "stage2_visual_review": {
+    "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\stage2\\root-visual-review.json",
+    "sha256": "9ce5e80d29df6d5cfa12d20dc35b662bf3b19e354423c68cd1d1ffc9c01570ef",
+    "bytes": 1486
   }
 }

@@ -12657,5 +12657,9 @@
     "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\history\\own-qdii-final-reviewed-proposals-verification.json",
     "sha256": "48d8299411bc3a9323fe2f02364baa11c091e8af2ed537b4429e36c0f44fb454",
     "bytes": 1862
-  }
+  },
+  "prior_strong_own_legal_positive_count": 58,
+  "new_strong_own_legal_positive_count": 204,
+  "strong_own_legal_positive_union_count": 262,
+  "inherited_018336_basis_not_upgraded": true
 }
