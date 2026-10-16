@@ -1,0 +1,208 @@
+{
+  "kind": "BOND_WAVE2_MINIMUM_OBSERVATION_CONTRACT_NOT_AUTHORIZED_OR_EXECUTED",
+  "authorized_to_execute": false,
+  "new_quote_POST_this_package": 0,
+  "normal_cycle_acceptance_contract": {
+    "id": "NORMAL_CYCLE_ACCEPTANCE_CONTRACT",
+    "unit": "One independently identifiable real normal bank publication event captured and validated for the fixed source/institution/instrument scope. Two qualified events must be distinguishable on source evidence, and form at least one genuine publication transition.",
+    "minimum_qualifying_events": 2,
+    "qualified_events_current": 0,
+    "required": [
+      "Same exact bond_code and ABC/0002 identity across at least two actual source publication events.",
+      "Officially interpretable event identity: reviewed source sequence/event id OR independently bound row date + publication time + timezone with semantics sufficient to distinguish events. curTimeStr alone cannot distinguish cross-day events.",
+      "Genuine event change supported by source event metadata/official corroboration. A price may stay equal if source proves a distinct republication; a price change or payload hash alone is insufficient.",
+      "Both events occur in a verified normal publication scenario, excluding known bank blackout, maintenance, holiday or error/fallback paths.",
+      "Each admitted response binds request context, selected safe row projection, response reference/hash, capture time, event identity, semantic mapping evidence and applicable calendar/rule version.",
+      "Schema/security/terms admission and exact future observation scope authorization precede any real acquisition. This package performs no such acquisition."
+    ],
+    "disqualifiers": [
+      "fetched_at changed only",
+      "different HTTP Date or response hash only",
+      "same payload fetched twice",
+      "synthetic fixtures or static HTML change",
+      "unbound time-only strings",
+      "request date used as row date without proof",
+      "RFQ expiry/cycle borrowed for public cash",
+      "two different instruments standing in for two events of one instrument"
+    ],
+    "acceptance": "Fresh independent reviewer verifies exact event evidence and distinguishes documentary event definition from empirical occurrence. No automatic SOURCE-05 PASS or FRESH flag follows.",
+    "counting_limit": "This business contract proposes a clear event-count unit; it does not silently amend a stricter frozen gate. Any conflict with frozen acceptance must be reconciled before observing.",
+    "source_event_definition": "同一bank/instrument的一次实际发布或修改动作。FAQ的“实时发布和修改”说明事件来源，未提供可直接计数的事件ID；一次HTTP获取不是发布事件。",
+    "acceptance_steps": [
+      "先证实正常场景及同券/0002身份，排除假日/黑窗/已知暂停/错误/旧值回退。",
+      "每个候选事件E1/E2须有独立source event ID/sequence，或已精确绑定的source业务日+发布时间+时区并有足以区分银行发布动作的官方证据。",
+      "保存每个事件的独立证据identity/locator与schema/security/terms准入、request context、safe row projection、response reference/hash、fetched_at；date/time/zone仍分列。",
+      "E1与E2为同一券两次来源发布；事件身份确实不同并至少证明一次E1→E2转变。价格相同也可成立，价格/hash/fetched_at变化本身均不成立。",
+      "fresh独立review逐事件核验；不能核验则INCONCLUSIVE且不计入qualified cycles；有限事件不推普遍异常规则。"
+    ],
+    "residual_document_requirement": "若source未提供可核验事件身份/日期/时区，未来采集本身不能补足；须来源方精确澄清或新增官方独立事件证据，不用轮询寻找“变化”。",
+    "terms_precondition": "受影响获取/复制/加工动作须先按独立terms包解除限制；用户风险接受不能覆盖明示禁止。"
+  },
+  "required_items": [
+    {
+      "id": "OBS-R05A",
+      "classification": "REQUIRED_FUTURE_EVIDENCE_CONTRACT_NO_EXECUTION_PERMISSION",
+      "dates_scenarios": "D_open before/after a source publication and next officially verified D_next_open; optionally one request for D_open at D_next_open only if exact historical query is documented and separately authorized.",
+      "evidence": "Independent bank/source per-event publication date/identifier matched to returned same-bond row; compare current and documented historical-query behavior. A finite match does not prove every row or all fallback paths.",
+      "maximum_scope": "One bank, one target bond, at most3 responses total across boundary; shared with normal plan; no bulk history. Any universal guarantee still needs exact contract or explicit documented limitation.",
+      "criterion": "S05-R05A",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "static_exhaustion_ref": "EXHAUST-S05-R05A",
+      "specific_remaining_gap": "每行日期或同事件官方日期对照；不得用requested_date代填。",
+      "preconditions": [
+        "terms限制已正式解除且适用该行为",
+        "future source/transport/schema/security/必要storage及exact合并预算经后续授权",
+        "新的raw null/type/key/sentinel先独立schema/security审查"
+      ],
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R05B",
+      "classification": "REQUIRED_FUTURE_EVIDENCE_CONTRACT_NO_EXECUTION_PERMISSION",
+      "dates_scenarios": "D_open before/after a source publication and next officially verified D_next_open; optionally one request for D_open at D_next_open only if exact historical query is documented and separately authorized.",
+      "evidence": "Independent bank/source per-event publication date/identifier matched to returned same-bond row; compare current and documented historical-query behavior. A finite match does not prove every row or all fallback paths. 有限同日匹配不能证明所有日期/所有行；只按实际被证实场景接受，未证实的广泛绑定继续NOT_ESTABLISHED。",
+      "maximum_scope": "One bank, one target bond, at most3 responses total across boundary; shared with normal plan; no bulk history. Any universal guarantee still needs exact contract or explicit documented limitation.",
+      "criterion": "S05-R05B",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "static_exhaustion_ref": "EXHAUST-S05-R05B",
+      "specific_remaining_gap": "在已授权同日正常事件中取得逐行source date/独立事件日期；有限样本不能证明任意日期或所有行的普遍绑定。",
+      "preconditions": [
+        "terms限制已正式解除且适用该行为",
+        "future source/transport/schema/security/必要storage及exact合并预算经后续授权",
+        "新的raw null/type/key/sentinel先独立schema/security审查"
+      ],
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R06B",
+      "classification": "REQUIRED_FUTURE_EVIDENCE_CONTRACT_NO_EXECUTION_PERMISSION",
+      "dates_scenarios": "Same official publication event with independently zoned source record, on D_open; use already obtained event evidence.",
+      "evidence": "Exact correspondence to an official zoned event; wall-clock proximity/China location/browser zone/HTTP Date are insufficient.",
+      "maximum_scope": "No extra quote calls beyond shared normal plan. If official precise zoned event or exact field contract absent, do not spend observation calls trying to infer timezone.",
+      "criterion": "S05-R06B",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "static_exhaustion_ref": "EXHAUST-S05-R06B",
+      "specific_remaining_gap": "只有同一source事件的官方带区记录或精确字段声明能桥接；同钟面/中国位置/HTTP Date/fetched_at不成立。",
+      "preconditions": [
+        "terms限制已正式解除且适用该行为",
+        "future source/transport/schema/security/必要storage及exact合并预算经后续授权",
+        "新的raw null/type/key/sentinel先独立schema/security审查"
+      ],
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R07A",
+      "classification": "REQUIRED_FUTURE_EVIDENCE_CONTRACT_NO_EXECUTION_PERMISSION",
+      "dates_scenarios": "A naturally occurring empty ABC list under the current exact seven-key/five-empty-filter profile, independently confirmed as no publication or another explicit source cause, compared with one already captured normal result.",
+      "evidence": "Complete admitted envelope plus independent authoritative same-event cause. No empty-result cause is inferred from UI text. Current profile cannot create a no-match selector case without separately governed scope change.",
+      "maximum_scope": "At most one opportunistic empty case plus one shared normal reference, one bank; no nonempty selector, forced fault or attempt to manufacture a cause.",
+      "criterion": "S05-R07A",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "static_exhaustion_ref": "EXHAUST-S05-R07A",
+      "specific_remaining_gap": "自然空列表加同事件官方原因；不能通过制造筛选/故障或仅凭UI文字定因。",
+      "preconditions": [
+        "terms限制已正式解除且适用该行为",
+        "future source/transport/schema/security/必要storage及exact合并预算经后续授权",
+        "新的raw null/type/key/sentinel先独立schema/security审查"
+      ],
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R07B",
+      "classification": "REQUIRED_FUTURE_EVIDENCE_CONTRACT_NO_EXECUTION_PERMISSION",
+      "dates_scenarios": "Naturally occurring officially confirmed buy-only/sell-only case for an authorized held bond, if the source permits such states.",
+      "evidence": "Exact raw lexeme/type and independent same-event side status; schema/security review before any novel-null/sentinel normalization.",
+      "maximum_scope": "At most2 event cases covering the two directions; no trade/order or attempt to manufacture unavailable state. Absence of such a case does not prove one-sided quotes impossible.",
+      "criterion": "S05-R07B",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "static_exhaustion_ref": "EXHAUST-S05-R07B",
+      "specific_remaining_gap": "自然出现且官方确认的buy-only/sell-only事件，逐侧保留exact raw lexeme/type并先复核新schema；没有单边样本不证明不可能。",
+      "preconditions": [
+        "terms限制已正式解除且适用该行为",
+        "future source/transport/schema/security/必要storage及exact合并预算经后续授权",
+        "新的raw null/type/key/sentinel先独立schema/security审查"
+      ],
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R07C",
+      "classification": "REQUIRED_FUTURE_EVIDENCE_CONTRACT_NO_EXECUTION_PERMISSION",
+      "dates_scenarios": "One independently announced quote/product suspension or same-bond statutory blackout and one verified recovery; unrelated account-query maintenance is excluded.",
+      "evidence": "Notice identifies affected bank/product/bond/sides and times; before/during/after same instrument representation determines only observed mapping.",
+      "maximum_scope": "At most3 responses, one bank/one affected held bond, sharing normal/date responses when possible; no induced interruption, no account access.",
+      "criterion": "S05-R07C",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "static_exhaustion_ref": "EXHAUST-S05-R07C",
+      "specific_remaining_gap": "官方精确到产品/券/侧/时间的暂停或禁交易公告，加同券during/recovery数据；只认观察到的映射。",
+      "preconditions": [
+        "terms限制已正式解除且适用该行为",
+        "future source/transport/schema/security/必要storage及exact合并预算经后续授权",
+        "新的raw null/type/key/sentinel先独立schema/security审查"
+      ],
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R07D",
+      "classification": "REQUIRED_FUTURE_EVIDENCE_CONTRACT_NO_EXECUTION_PERMISSION",
+      "dates_scenarios": "D_open before/after a source publication and next officially verified D_next_open; optionally one request for D_open at D_next_open only if exact historical query is documented and separately authorized.",
+      "evidence": "Independent bank/source per-event publication date/identifier matched to returned same-bond row; compare current and documented historical-query behavior. A finite match does not prove every row or all fallback paths. 必须有来源事件/撤回/有效期证据，或官方明确旧值标记；若缺少则NOT_EVALUABLE，不能据取数年龄判FRESH/STALE。",
+      "maximum_scope": "One bank, one target bond, at most3 responses total across boundary; shared with normal plan; no bulk history. Any universal guarantee still needs exact contract or explicit documented limitation.",
+      "criterion": "S05-R07D",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "static_exhaustion_ref": "EXHAUST-S05-R07D",
+      "specific_remaining_gap": "精确source事件/有效或撤回证据与同券响应绑定；没有官方期限时freshness保持NOT_EVALUABLE，不能用fetched_at推定。",
+      "preconditions": [
+        "terms限制已正式解除且适用该行为",
+        "future source/transport/schema/security/必要storage及exact合并预算经后续授权",
+        "新的raw null/type/key/sentinel先独立schema/security审查"
+      ],
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R09",
+      "classification": "REQUIRED_FUTURE_EVIDENCE_CONTRACT_NO_EXECUTION_PERMISSION",
+      "dates_scenarios": "One future official D_preopen→D_closed→D_reopen boundary, and at most one adjusted business day D_adjusted if exact calendar contrast remains material. Reviewed2026 notice examples09-30..10-07 closed and10-10 adjusted open are calendar examples, not new historical-query authorization.",
+      "evidence": "Separate market/bank calendar and service state from endpoint envelope/row/time; classify old/empty/error only on exact evidence, never from closed date alone.",
+      "maximum_scope": "At most3 boundary responses plus1 adjusted-day case if needed, one bank and same held bond; overlap normal/date plan; no historical sweep.",
+      "criterion": "S05-R09",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "static_exhaustion_ref": "EXHAUST-S05-R09",
+      "specific_remaining_gap": "未来经验证pre-open/closed/reopen边界同券证据；每次只请求当时允许日期，不预授历史或周末探测。",
+      "preconditions": [
+        "terms限制已正式解除且适用该行为",
+        "future source/transport/schema/security/必要storage及exact合并预算经后续授权",
+        "新的raw null/type/key/sentinel先独立schema/security审查"
+      ],
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-NORMAL-01",
+      "criterion": "S05-R08",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "dates_scenarios": "未来经当期官方calendar/ABC规则复核的D_open正常cash窗口，同一已授权持仓券两个真实发布事件；不指定自动执行日。",
+      "preconditions": [
+        "独立terms包确认该用户/该行为可做；明示限制未解除则不执行",
+        "Future infrastructure/source/schema/security admissions and explicit observation budget",
+        "Exact event/date/timezone identity semantics or independently verifiable official event evidence",
+        "Verify current official D_open calendar and no bond/side blackout or service incident"
+      ],
+      "minimum_observation": "Two actual admitted responses that independently identify two normal publication events for the same bond; reuse the same two responses for other date/status checks where applicable.",
+      "discriminating_evidence": [
+        "Event E1 and E2 distinguishable by accepted source event metadata, not just captures/hashes.",
+        "At least one genuine E1→E2 source transition while same instrument/provider/institution and normal scenario remain fixed.",
+        "Exact requested_date / source row date / source publication time / timezone / fetched_at kept separately."
+      ],
+      "maximum_necessary_scope": "One institution0002; one held/authorized bond as the business target; two acquisition opportunities and no automatic retries/polling, no historical sweep or other institution. The fixed endpoint may return the ABC list; that incidental response scope must be independently authorized and minimized by the future evidence projection.",
+      "stop_rule": "If two genuinely distinguishable events are unavailable within the approved two opportunities, return INCONCLUSIVE with qualified count unchanged or only proven events; do not increase calls until a new bounded plan is authorized.",
+      "result_boundary": "Proves only these real events/scenarios, not universal side/null/holiday/fallback behavior."
+    }
+  ],
+  "global_budget_rule": "Per-row maxima are conditional ceilings, not additive approval or a new transport budget. Future unified plan must share opportunities, declare one finite combined cap, respect stricter frozen/source budget and terms, and be approved before any execution.",
+  "fallback_rule": "If an exact official document settles a conditional item, remove that item's extra observations. If a source cannot expose a distinction, record an explicit supported limitation rather than invent a mapping.",
+  "review_state": "PENDING_FRESH_INDEPENDENT_EXACT_SHA_REVIEW",
+  "version": "20261016",
+  "qualified_cycles": 0,
+  "executed_this_wave": 0,
+  "no_preapproved_total_budget": "9项机会可复用但各scenario上限不是可相加许可。本轮0次；未来只按实际仍缺证据的场景形成一个有限联合上限，经过授权前所有项保持不执行。不得为了证明普遍性扩为历史扫描、poll或制造故障。",
+  "supported_limits": "OBSERVATION_REQUIRED表示当前公开静态路径不能完成本项目证明，并不保证有限观察能证明普遍API合同。若来源不给日期/时区/事件/状态区分，保持明确unknown，并返回精确来源澄清或后续受保护边界决定。"
+}

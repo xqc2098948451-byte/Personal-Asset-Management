@@ -1,0 +1,310 @@
+{
+  "kind": "BOND_BUSINESS_WAVE2_DOCS_ONLY_NOT_SOURCE_PASS",
+  "base_commit": "4cc99760f171072368fcfbf7fe246827939eff7e",
+  "branch": "bond-business-closure-2-20261016",
+  "authority": {
+    "instruction_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\user-instruction.txt",
+    "instruction_sha256": "65442098c6755c7cf4066a0856a5e565611baca36532a99ea2717ee89a906a15",
+    "sections": [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59
+    ]
+  },
+  "scope": "DOCS_EVIDENCE_DOMAIN_CONTRACT_ONLY_NO_NEW_TRANSPORT_ROOT",
+  "preserved_accepted_facts": {
+    "provider": "ChinaBond",
+    "institution": {
+      "name": "Agricultural Bank of China",
+      "code": "0002"
+    },
+    "currency": "CNY_CURRENT_ACCEPTED_CASH_FULL_PRICE_SCOPE",
+    "investor_buy": "sellDirtyPrice",
+    "investor_sell": "buyDirtyPrice",
+    "price_type": "FULL_PRICE",
+    "price_basis": "PER_100_FACE_VALUE",
+    "curTimeStr_meaning": "HANDLING_BANK_QUOTE_PUBLICATION_TIME",
+    "reopened": false
+  },
+  "inherited_packages": [
+    "docs/work-units/SOURCE05-stateless-static-business-20261015.json",
+    "docs/work-units/SOURCE05-linux-unified-business-20261015.json",
+    "docs/work-units/SOURCE05-postfreeze-business-accepted-20261015.json",
+    "docs/work-units/BOND-BUSINESS-20261015.json"
+  ],
+  "allowed_classification_enum": [
+    "CLOSED_BY_OFFICIAL_DOCUMENT",
+    "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+    "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+    "USER_DECISION_REQUIRED",
+    "NOT_APPLICABLE_PROVEN"
+  ],
+  "criteria": [
+    {
+      "id": "S05-R05A",
+      "number": 1,
+      "criterion": "row business date",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "返回行真实业务日期仍NOT_ESTABLISHED。FAQ的当日挂牌产品叙述与UI选中日标题均未保证每行日期。",
+      "evidence_refs": [
+        "UI-DATE-TITLE",
+        "SCHEMA-NULL-DATES",
+        "CB-FAQ-CURRENT-DESCRIPTION",
+        "FROZEN-PLAN-ROW-DATE"
+      ],
+      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
+      "remaining_path": "OBS-R05A",
+      "closed": false,
+      "newly_closed": false,
+      "static_exhaustion_log": "EXHAUST-S05-R05A",
+      "normal_business_fact_separate": true
+    },
+    {
+      "id": "S05-R05B",
+      "number": 2,
+      "criterion": "requested quotationDate to every returned row binding",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "quotationDate仅为请求日期意图。公开静态合同未给逐行日期predicate、无发布和historical/fallback例外。",
+      "evidence_refs": [
+        "UI-REQUEST",
+        "SCHEMA-NULL-DATES",
+        "CB-FAQ-CURRENT-DESCRIPTION"
+      ],
+      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
+      "remaining_path": "OBS-R05B",
+      "closed": false,
+      "newly_closed": false,
+      "static_exhaustion_log": "EXHAUST-S05-R05B",
+      "normal_business_fact_separate": true
+    },
+    {
+      "id": "S05-R06B",
+      "number": 3,
+      "criterion": "curTimeStr timezone",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "curTimeStr保留TIME_ONLY_UNZONED。ABC规则北京时间只覆盖银行规则，直联/浏览器本地时区均不能补字段来源时区。",
+      "evidence_refs": [
+        "UI-CASH-RENDER",
+        "ABC-RULE-TIMEZONE",
+        "FROZEN-PLAN-TIME",
+        "FROZEN-IPCR004-TIME"
+      ],
+      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
+      "remaining_path": "OBS-R06B",
+      "closed": false,
+      "newly_closed": false,
+      "static_exhaustion_log": "EXHAUST-S05-R06B",
+      "normal_business_fact_separate": true
+    },
+    {
+      "id": "S05-R07A",
+      "number": 4,
+      "criterion": "empty/no quote behavior",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "正常产品可能出现服务中断/延迟/异常；UI空列表文案已知，但[]的no-match/no-publication/suspended/holiday/failure原因映射未证明。",
+      "evidence_refs": [
+        "UI-EMPTY",
+        "UI-ERROR",
+        "CB-TERMS-W2-SERVICE",
+        "ABC-PERSONAL-PAUSE"
+      ],
+      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
+      "remaining_path": "OBS-R07A",
+      "closed": false,
+      "newly_closed": false,
+      "static_exhaustion_log": "EXHAUST-S05-R07A",
+      "normal_business_fact_separate": true
+    },
+    {
+      "id": "S05-R07B",
+      "number": 5,
+      "criterion": "one-sided quote behavior",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "正常双边报价业务概念CLOSED；并无永不单边的API保证。null/blank/zero/omit任一侧的编码仍未知。",
+      "evidence_refs": [
+        "CB-2016-QUOTE-MODES",
+        "CB-2024-MODES",
+        "ABC-CASH-VS-RFQ",
+        "SCHEMA-STRING-SIDES"
+      ],
+      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
+      "remaining_path": "OBS-R07B",
+      "closed": false,
+      "newly_closed": false,
+      "static_exhaustion_log": "EXHAUST-S05-R07B",
+      "normal_business_fact_separate": true
+    },
+    {
+      "id": "S05-R07C",
+      "number": 6,
+      "criterion": "suspension/unavailable behavior",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "银行可暂停及付息/兑付禁交易期业务概念CLOSED；omit row/clear side/keep previous/[]/explicit status映射未证明。",
+      "evidence_refs": [
+        "ABC-PERSONAL-PAUSE",
+        "ABC-CASH-BLACKOUT",
+        "CB-EMERGENCY-CLIENT-SCOPE",
+        "UI-CASH-RENDER"
+      ],
+      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
+      "remaining_path": "OBS-R07C",
+      "closed": false,
+      "newly_closed": false,
+      "static_exhaustion_log": "EXHAUST-S05-R07C",
+      "normal_business_fact_separate": true
+    },
+    {
+      "id": "S05-R07D",
+      "number": 7,
+      "criterion": "stale/previous quote behavior",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "银行实时发布/修改及技术不一致可能为已知产品说明；无public cash TTL/跨日保留/撤回/过期/fallback合同。2016内部留存不能借用。",
+      "evidence_refs": [
+        "UI-ERROR",
+        "CB-FAQ-REALTIME-PUBLICATION",
+        "CB-FAQ-MISMATCH-LIMIT",
+        "CB-2016-INTERNAL-RETENTION",
+        "ABC-CASH-VS-RFQ"
+      ],
+      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
+      "remaining_path": "OBS-R07D",
+      "closed": false,
+      "newly_closed": false,
+      "static_exhaustion_log": "EXHAUST-S05-R07D",
+      "normal_business_fact_separate": true
+    },
+    {
+      "id": "S05-R08",
+      "number": 8,
+      "criterion": "genuine normal publication cycles",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "QUALIFIED_CYCLES=0。本轮静态资料只能定义真实发布事件及其证据，不会产生已执行事件。",
+      "evidence_refs": [
+        "ACCEPTED-CYCLES-ZERO",
+        "CB-FAQ-REALTIME-PUBLICATION"
+      ],
+      "document_gap": "尚无独立可核验的本项目实际正常发布事件。",
+      "remaining_path": "OBS-NORMAL-01",
+      "closed": false,
+      "newly_closed": false
+    },
+    {
+      "id": "S05-R09",
+      "number": 9,
+      "criterion": "holiday/non-trading behavior",
+      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "conclusion": "market calendar、ABC服务时间与假日休市事实CLOSED；endpoint在closed date返回empty/old/error/status的映射未证明。",
+      "evidence_refs": [
+        "ABC-HOLIDAY-2026",
+        "ABC-RULE-WINDOW",
+        "UI-REQUEST",
+        "CB-TERMS-W2-SERVICE"
+      ],
+      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
+      "remaining_path": "OBS-R09",
+      "closed": false,
+      "newly_closed": false,
+      "static_exhaustion_log": "EXHAUST-S05-R09",
+      "normal_business_fact_separate": true
+    }
+  ],
+  "counts": {
+    "criteria": 9,
+    "CLOSED_BY_OFFICIAL_DOCUMENT": 0,
+    "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION": 9,
+    "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS": 0,
+    "USER_DECISION_REQUIRED": 0,
+    "NOT_APPLICABLE_PROVEN": 0,
+    "newly_closed": 0,
+    "remaining_required_blocking": 9,
+    "qualified_normal_cycles": 0,
+    "subsidiary_normal_business_facts_closed": 4,
+    "original_static_path_exhaustion_logs": 8
+  },
+  "static_path_audit": {
+    "exhaustion_document": "BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+    "original_eight_terminal": true,
+    "known_unchecked_concrete_static_paths": 0,
+    "exhaustion_scope": "原8个document-path项；匿名静态官方资料；非全网存在性证明",
+    "not_document_nonexistence_proof": true,
+    "access_failure_not_negative_evidence": true,
+    "auth_only_member_documents_not_acquired": true
+  },
+  "terms_state": "APPLICABLE_RESTRICTION_FOUND",
+  "domain_contract": "BOND-DOMAIN-CONTRACT-20261016.json",
+  "observation_matrix": "BOND-OBSERVATION-MATRIX-20261016.json",
+  "terms_matrix": "BOND-TERMS-WAVE2-20261016.json",
+  "evidence_catalog": "BOND-EVIDENCE-CATALOG-20261016.json",
+  "gate": {
+    "BOND_BUSINESS": "PARTIAL",
+    "reason": "9项语义已收敛为未来证据合同，原8项无具体未查公开static URL；但适用terms限制未解除、授权或合法替代范围未完成，不能足够允许该ABC用途进入基础设施实现。精确root terms已绑定，SOURCE05与观察仍未通过。",
+    "SOURCE05": "NOT_PASS",
+    "not_source_admission": true,
+    "infrastructure_phase_consequence": "NOT_READY_FROM_BOND_PACKAGE",
+    "business_semantic_contract_stable": true,
+    "observation_contract_stable": true,
+    "terms_permit_affected_infrastructure": false
+  },
+  "operations": {
+    "new_quote_POST": 0,
+    "other_business_API": 0,
+    "private_raw_reads": 0,
+    "private_raw_replays": 0,
+    "new_runtime_roots": 0,
+    "old_STOP_edits_or_reruns": 0,
+    "backend_tests_run": 0,
+    "scheduler_activated": false,
+    "cleanup_activated": false,
+    "outreach_sent": false,
+    "new_direct_static_GET_success": 24,
+    "new_direct_static_GET_failed": 1,
+    "search_batches": 7,
+    "observations_executed": 0
+  },
+  "review_state": "PENDING_FRESH_INDEPENDENT_EXACT_SHA_REVIEW",
+  "version": "20261016",
+  "terms_binding": {
+    "owner": "root independent terms work",
+    "state": "BOUND_EXACT_ROOT_TERMS_DOCUMENT",
+    "not_decided_by_bond_static_author": true,
+    "root_terms_work": "8386e87c158f85b34f6c6726718737fedc9b2bad",
+    "path": "docs/work-units/BOND-TERMS-WAVE2-20261016.json",
+    "file_sha256": "c16de5ba592bb7a9075c0c8f9d1195bd3fa0b86a6d8bc0bc7942dbeca00b06bb",
+    "git_blob": "1c28d27a9397685dc082a7c1c33fdd0da24404f1",
+    "final_terms_state": "APPLICABLE_RESTRICTION_FOUND",
+    "user_fact": "用户经root明确曾签约ABC债市宝且未办理正式解约；不假定非party。",
+    "scope": "限定该用户ABC/0002债市宝交易报价复制/规范化加工/运营快照留存链。不是所有ChinaBond匿名阅读全面禁止；不认定过去具体违约责任。",
+    "decision": "USER_DECISION_REQUIRED_YES_LEGAL_PATH_OR_WRITTEN_AUTHORIZATION_EVIDENCE_NOT_RISK_ACCEPTANCE_OVERRIDE",
+    "withheld": "受影响quote获取/复制/规范化加工/运营留存继续withhold。UDR005不可覆盖已确立party的明示限制。"
+  }
+}

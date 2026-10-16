@@ -1,0 +1,83 @@
+{
+  "kind": "BOND_WAVE2_FRESH_REVIEW_MATERIAL_AUTHOR_NOT_REVIEWER",
+  "base_commit": "4cc99760f171072368fcfbf7fe246827939eff7e",
+  "terms_work": "8386e87c158f85b34f6c6726718737fedc9b2bad",
+  "candidate_binding": "Review exact ordinary Work SHA supplied outside this self-referential file; no author self-review PASS.",
+  "files": [
+    "docs/work-units/BOND-BUSINESS-20261016.json",
+    "docs/work-units/BOND-BUSINESS-20261016.md",
+    "docs/work-units/BOND-DOMAIN-CONTRACT-20261016.json",
+    "docs/work-units/BOND-EVIDENCE-CATALOG-20261016.json",
+    "docs/work-units/BOND-OBSERVATION-MATRIX-20261016.json",
+    "docs/work-units/BOND-REVIEW-MATERIAL-20261016.json",
+    "docs/work-units/BOND-SEMANTIC-AUDIT-20261016.csv",
+    "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+    "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.md",
+    "docs/work-units/BOND-TERMS-WAVE2-20261016.json",
+    "docs/work-units/BOND-TERMS-WAVE2-20261016.md"
+  ],
+  "external_evidence": [
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\bond\\evidence-manifest.json",
+      "sha256": "d2cee478c93f6c68c8f4bc754ae519da7e81e8c5f4950d41ab3171ad5a1a0010"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\bond\\offline-verification.json",
+      "sha256": "00e0b96adabf0c582e6b511f23c96de205bf35efb3b9502efc58e5cb69e2f508"
+    }
+  ],
+  "verification_command": "python D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\bond\\verify_wave2.py",
+  "verification_script_sha256": "c7f66a182b5e647b62b9abfd1414154b84ff74bbb754c06b7b389d5bdaa6e18f",
+  "offline_validation_summary": {
+    "kind": "BOND_WAVE2_OFFLINE_VERIFICATION_AUTHOR_NOT_INDEPENDENT_REVIEW",
+    "result": "PASS",
+    "base_commit": "4cc99760f171072368fcfbf7fe246827939eff7e",
+    "checked_at_utc": "2026-10-16T01:06:00.909219+00:00",
+    "criteria": 9,
+    "observation_required": 9,
+    "document_path_remains": 0,
+    "exhaustion_logs": 8,
+    "source_locators": 50,
+    "duplicate_ids": 0,
+    "hash_checks": 152,
+    "csv_json": "PASS",
+    "paths_and_markdown_links": "PASS",
+    "source_capture_counts": {
+      "static_GET_success": 24,
+      "static_GET_size_bound_failure": 1,
+      "search_batches": 7,
+      "queries": 27
+    },
+    "terms_binding": "PASS_EXACT_ROOT_8386e87",
+    "terms_state": "APPLICABLE_RESTRICTION_FOUND",
+    "business_gate": "PARTIAL",
+    "qualified_cycles": 0,
+    "new_quote_POST": 0,
+    "private_raw_reads_replays": 0,
+    "backend_tests": "NOT_RUN_DOCS_ONLY_UNCHANGED_TREE",
+    "frozen_count": 66,
+    "frozen_mismatch": 0,
+    "component_trees": {
+      "backend": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+      "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+      "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+      ".gpt-codex": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+    },
+    "stop_refs_unchanged": true,
+    "git_diff_check": "PASS",
+    "not_independent_review": true
+  },
+  "claims_to_review": [
+    "9 criteria all OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION; original8 have explicit scoped exhaustion logs, zero concrete known unvisited public contract URLs; no claim the specification does not exist.",
+    "24 successful anonymous static GETs and one prebounded3MiB education-image failure;7searchbatches27exactqueries;search snippets/no-results/access failure are not semantic or document-absence proof.",
+    "Current cash-product rules/FAQ/overview directories, counter regulations, business-rule/agreements/software/FAQ/emergency/interface categories inspected. Direct-link V3.1 is member-only private-line/XML scope, with explicit registered-document boundary; not public dbiw.",
+    "2016/2024 regulatory modes/internal retention and inheritedABC cash-vs-RFQ/blackout/window/calendar support subsidiary facts only; no serverTTL/date/zone/null/empty/one-sided/suspension/holiday mappings invented.",
+    "TIME_ONLY_UNZONED remains valid observation representation;frozenPlan does not permit deriveddate/zone/FRESH from it. Date/time/zone/request/fetch distinct. Freshness enum FRESH/STALE/NOT_EVALUABLE; exact mappings withheld.",
+    "Minimum observation matrix covers all9 with independent discriminating evidence and bounded shared scope;two hashes/prices/fetches cannot prove real events or universal date binding;missingdate/zone/event metadata => INCONCLUSIVE andSOURCE NOT_PASS.",
+    "Terms exactroot8386e87 unchanged andbound;APPLICABLE_RESTRICTION_FOUND for actual continuingABCpartycopy/processchain;UDR005 cannot override explicitrestriction. BOND PARTIAL,USER_DECISION_REQUIRED legalpath/authorization evidence only.",
+    "Only newdocs/evidence;66frozen0mismatch/backendccccfc77/components/STOPrefs unchanged;quotePOST/privatebodyread/replay/observation/runtime/backendtests0. No SOURCE/WU/infrastructure readiness inflation."
+  ],
+  "independent_review_state": "PENDING_FRESH_EXACT_SHA_REVIEW",
+  "expected_gate": "PARTIAL",
+  "no_automatic_infrastructure_transition": true
+}
