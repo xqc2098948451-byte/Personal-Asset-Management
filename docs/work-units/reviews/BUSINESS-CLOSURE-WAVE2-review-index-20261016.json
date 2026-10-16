@@ -1,0 +1,118 @@
+{
+  "kind": "BUSINESS_CLOSURE_WAVE2_REVIEW_PUBLICATION_METADATA_ONLY",
+  "starting_main": "4cc99760f171072368fcfbf7fe246827939eff7e",
+  "reviewed_handoff_work": "568942ba9d3982b71f1f9f5498876b87bc3632b0",
+  "reviewed_body_blobs": {
+    "docs/work-units/BOND-BUSINESS-20261016.json": "9bb1627da36030e8aa74a0a73ab20f431cbd6539",
+    "docs/work-units/BOND-BUSINESS-20261016.md": "bbb7110f6b1552cb4636fb8f3426db57226ced04",
+    "docs/work-units/BOND-DOMAIN-CONTRACT-20261016.json": "b638785b1ad87dd44f52b19f0584f90efcbd0ba1",
+    "docs/work-units/BOND-EVIDENCE-CATALOG-20261016.json": "dbcb413c6df4ebbc1345d40aeeff73a0f57613ed",
+    "docs/work-units/BOND-OBSERVATION-MATRIX-20261016.json": "f49906f73c6565820d48ffa9b898c111efd4ab1e",
+    "docs/work-units/BOND-REVIEW-MATERIAL-20261016.json": "a29813534f515515f71d4c6502d76aa45d8a2e39",
+    "docs/work-units/BOND-SEMANTIC-AUDIT-20261016.csv": "ff1203d2f1cbf2dcea6d0937a8df8ff2b811e055",
+    "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+    "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.md": "6a5c975a1ba4bdde9711b9681e0e694fb16a55c0",
+    "docs/work-units/BOND-TERMS-WAVE2-20261016.json": "1c28d27a9397685dc082a7c1c33fdd0da24404f1",
+    "docs/work-units/BOND-TERMS-WAVE2-20261016.md": "5f99a1d61b5bcd47c0b13e6d240935ce0fa279f7",
+    "docs/work-units/BUSINESS-CLOSURE-WAVE2-RETURN-20261016.json": "cc838666f250b7ee3953bca9bcd17c5cf737cf86",
+    "docs/work-units/BUSINESS-CLOSURE-WAVE2-RETURN-20261016.md": "4bce4e0e5335b93495b963be877a004c3c77a796",
+    "docs/work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-20261016.json": "8f4a534fee18e4b9871c64094210232b365e4c9b",
+    "docs/work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-20261016.md": "dab7e7f096a0e857d1ecec0d2b2f3e27083d154c",
+    "docs/work-units/FUND-BUSINESS-WAVE2-20261016-controls.csv": "5366106a324de2613eff9f8086fc96e82415f646",
+    "docs/work-units/FUND-BUSINESS-WAVE2-20261016-query-coverage.csv": "43b937faee1e74326a2dc30fe0043b55a2becd2e",
+    "docs/work-units/FUND-BUSINESS-WAVE2-20261016-reconciliation.csv": "f0a53d99aef6691143035d3d9130d475771e0dff",
+    "docs/work-units/FUND-BUSINESS-WAVE2-20261016-target-coverage.csv": "50aeb10da205f38404580cd4994b671a18508cb0",
+    "docs/work-units/FUND-BUSINESS-WAVE2-20261016.json": "d9f4e4626c2ffdc76a85a5cfb8b208f5dff2b261",
+    "docs/work-units/FUND-BUSINESS-WAVE2-20261016.md": "19f870523bd1e96d49f5c3b22342eb52e3d33728"
+  },
+  "reviews": [
+    {
+      "scope": "TERMS_PARTY_SCOPE_AND_ACTION_ACCURACY_ONLY",
+      "exact_work": "8386e87c158f85b34f6c6726718737fedc9b2bad",
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\independent-terms-review-r1.json",
+      "receipt_sha256": "298e05308ca912ddeee50f336fd6ef300bb8aa44ca89020e7943cf259509a2ff",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    },
+    {
+      "scope": "FUND_BUSINESS_ACCURACY_ONLY",
+      "exact_work": "56aca5a516f414e36ded1c7fdce83e999d5954ce",
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\independent-fund-review-r1.json",
+      "receipt_sha256": "c40c9bbc8dd3edcfd568a07f628b4aa90bf52508e5e1b1361efa6cb388e44edc",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    },
+    {
+      "scope": "BOND_STATIC_BUSINESS_ACCURACY_ONLY",
+      "exact_work": "dc901df3d5521ae33f9f0e22b010507d3c547784",
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\independent-bond-review-r2.json",
+      "receipt_sha256": "8b000ba9d175185b0315a5e06a5dccd371c687a065fa5aadeaf5f0a8f5f9287a",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    },
+    {
+      "scope": "HANDOFF_AND_A_O_ACCURACY_ONLY",
+      "exact_work": "568942ba9d3982b71f1f9f5498876b87bc3632b0",
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\independent-handoff-review-r2.json",
+      "receipt_sha256": "2a1152a2a84fca0bfa1e839a33b351ba791b8f2ea2aea265cc1d998a7ffae0dd",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    }
+  ],
+  "prior_reviews_preserved": [
+    {
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\independent-bond-review-r1.json",
+      "receipt_sha256": "fa2cb25064a732d71759f7a8f2aabeefa4faeb48c0e190398ab53beacbaae3cd",
+      "work_commit": "f93befd8973914b82a921f17e54ab11dc0a1e8ca",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0,
+      "scope": "Historical first review; one nonmaterial directory-count typo corrected by ordinary commits and exact re-review, prior record retained."
+    },
+    {
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\independent-handoff-review-r1.json",
+      "receipt_sha256": "877cb413545bd099d8297a6b6abc24c49cb8bf01d6638eefa509c6dbe6410199",
+      "work_commit": "81c65d62c790c763ea48b7fb858341b54577d018",
+      "verdict": "FAIL",
+      "material_findings_count": 0,
+      "scope": "Historical first review; one nonmaterial directory-count typo corrected by ordinary commits and exact re-review, prior record retained."
+    }
+  ],
+  "accuracy_correction": {
+    "bond_from_work": "f93befd8973914b82a921f17e54ab11dc0a1e8ca",
+    "bond_corrected_work": "dc901df3d5521ae33f9f0e22b010507d3c547784",
+    "handoff_from_work": "81c65d62c790c763ea48b7fb858341b54577d018",
+    "handoff_corrected_work": "568942ba9d3982b71f1f9f5498876b87bc3632b0",
+    "change": "GENERAL_DOCS official trading/settlement directory contains14 entries, not13; corrected source9copies and A–O copies plus author binding, with no classification or gate change."
+  },
+  "business_gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "BOND_BUSINESS": "PARTIAL",
+    "INFRASTRUCTURE_PHASE": "NOT_READY"
+  },
+  "source_and_system_states": {
+    "SOURCE-02": "NOT_PASS",
+    "SOURCE-05": "NOT_PASS",
+    "Transport": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED",
+    "WU-014": "NOT_IMPLEMENTED",
+    "WU-016": "NOT_IMPLEMENTED",
+    "WU-017": "NOT_IMPLEMENTED",
+    "WU-020": "NOT_IMPLEMENTED / NOT_ELIGIBLE",
+    "Scheduler": "DISABLED",
+    "Cleanup": "DISABLED",
+    "Figma": "PENDING",
+    "WU031..038": "HOLD",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "Server authorization": "NOT_AUTHORIZED"
+  },
+  "body_pending_wording": "Author creation-time pending wording retained in immutable reviewed bodies; this index binds subsequent independent exact-Work reviews. Accuracy-only PASS does not establish completeness, readiness or source/runtime admission.",
+  "publication_review_binding": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\independent-publication-review-r1.json",
+  "final_main_binding": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\final-main-seal.json",
+  "runtime_changed": false,
+  "frozen_count": 66,
+  "frozen_mismatch": 0,
+  "STOP": "Business evidence/contracts, independent review and ordinary docs integration only. No new transport design/implementation root, historical STOP execution/repair/retry, quote acquisition, runtime implementation, scheduler, cleanup or deployment."
+}

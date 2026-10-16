@@ -1,3 +1,17 @@
+Status: BUSINESS_CLOSURE_WAVE2_ACCURACY_REVIEWED / BUSINESS_PARTIAL / INFRASTRUCTURE_NOT_READY / STOP
+
+2026-10-16 BUSINESS CLOSURE WAVE2：起点main `4cc99760f171072368fcfbf7fe246827939eff7e`；terms、fund、bond及handoff/A–O分别完成fresh independent exact-Work准确性审查，均PASS_ACCURACY_ONLY/0 material。exact Work、回执/hash、目录计数13→14的普通修正及21份受审正文Git blob见[发布索引](work-units/reviews/BUSINESS-CLOSURE-WAVE2-review-index-20261016.json)。本metadata publication只增加索引及当前状态，保留所有受审正文和其作者时点pending措辞；[完整A–O返回](work-units/BUSINESS-CLOSURE-WAVE2-RETURN-20261016.md)、[业务交接](work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-20261016.md)。FUND_BUSINESS=PARTIAL、BOND_BUSINESS=PARTIAL、INFRASTRUCTURE_PHASE=NOT_READY；不进入新设计/实现root，普通文档集成/最终seal后STOP。
+
+基金：EID报告检索及full-name路径分别独立召回known39/39，无手工补回；新候选70，与old308交集70、old-only238、new-only0，法律分类39target/35non-target/234unresolved保持。fixed14,170中的14,096未审关系精确分为2,908 current-name已观察、11,188未命中；两类均可能隐藏body-only/ETF-code-only/历史身份关系，不能NON_TARGET。完整target及required-OTC counts仍UNKNOWN，39目标/78份额仅已证明子集；known78 current继承25/0/27/2/24及原时点，南方三条不重查。PlanV12 official-QDII exact precursor单独NOT_CLOSED且冻结规则保留；SOURCE02 NOT_PASS。
+
+债券：九required主项仍0closed/8DOCUMENT_PATH_REMAINS/1OBSERVATION_REQUIRED，qualified cycles0；4个正常业务子事实有官方支持，51个locator不等于public dbiw字段/异常合同。明确未读lead为官方教育PNG `https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png`；单次获取达到3MiB上限后停止，本轮不重试。8份exhaustion日志均为NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED，不把访问失败/成员专线XML资料当作静态穷尽或public API证明。日期五字段、TIME_ONLY_UNZONED、raw→side/status/freshness映射保留未知；有限未来样本不证明普遍语义。真实quote POST/私有raw读取重放/观察均0。
+
+用户确认曾签约农行债市宝且未正式解约；[新条款动作矩阵](work-units/BOND-TERMS-WAVE2-20261016.json)将本用户拟议ABC报价复制、加工及运营snapshot链归为APPLICABLE_RESTRICTION_FOUND，未确立银行书面授权。旧UDR005源级残余风险接受保留，不能覆盖明确适用的3.2.7限制，也不推ChinaBond匿名静态阅读全网禁令。受影响获取/复制/加工/运营留存/发布继续withhold；最小合法后续为保持withhold、精确书面授权或权威范围核验，或另行受治理的合法替代来源/产品范围。再次接受风险本身不能解锁，未代联系银行或批准换源。
+
+仅docs/evidence；backend `ccccfc77c8c7a7dc78e59707830e12bdd15d677d`、frontend/ops/.gpt-codex及66冻结正文保持，mismatch0。无backend full，1946 PASS仅历史未变树证据。SOURCE02/05 NOT_PASS、Transport/BodyStore NOT_ADMITTED；WU014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；Scheduler/Cleanup DISABLED、Figma PENDING、WU031..038 HOLD、Release/Deployment NOT_PASSED、Gate8/9 UNCLAIMED、Server NOT_AUTHORIZED。无新transport runtime/design root、无历史STOP修复/retry/rerun/执行，六STOP refs原HEAD保持。最终main/origin/live remote equality、clean、reviewed-tree equality由外部business-closure-wave2-evidence-20261016/final-main-seal.json绑定，不自指本文commit。
+
+Prior reviewed states and historical records retained below:
+
 Status: BUSINESS_FIRST_SOURCE_PACKAGES_ACCURACY_REVIEWED / BUSINESS_PARTIAL / INFRASTRUCTURE_NOT_READY / STOP
 
 2026-10-15 BUSINESS-FIRST wave：起点main `86b34227271d217252a3f3ec87839359a4297e39`；Fund exact Work98f0124、Bond exact Work e49e143、handoff/A–N exact Work961ce2c分别fresh独立准确性PASS_ACCURACY_ONLY/0material，receipt/hash与18份受审正文blob见[发布索引](work-units/reviews/BUSINESS-FIRST-review-index-20261015.json)。本metadata publication仅增加索引及当前状态，不改受审正文；作者pending措辞保留创作时点。完整[A–N返回](work-units/BUSINESS-FIRST-SOURCE-RETURN-20261015.md)、[交接合同](work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-20261015.md)。FUND_BUSINESS=PARTIAL、BOND_BUSINESS=PARTIAL、INFRASTRUCTURE_PHASE=NOT_READY；本轮到普通文档集成/最终seal后STOP。
