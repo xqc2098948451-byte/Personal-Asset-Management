@@ -119,7 +119,7 @@ NASDAQ100 exact29：`000834, 015299, 016055, 016452, 016532, 018043, 018966, 019
 - `INHERITED_EXACT_UI`：只读继承官方HTML/JS与结构metadata，未读任何私有quote raw；页面没有字段文档链接；下载action是业务API，未调用。
 - `INHERITED_ABC_RULES`：复核既有准确摘录/hash；不向ABC另发请求；只支持银行业务概念，不桥接public dbiw raw编码。
 
-2002规则命名发送规范不能证明其现行public dbiw适用；market-member专线/XML技术文档领取路径不冒充公众API合同，未注册/签约获取。具体访问受限且未读的教育图片如果仍留日志中，必须作为残留lead保留，不能用大小上限失败证明其内容无关或全部静态资料穷尽；本轮不提高上限/换工具重试。
+2002规则命名发送规范不能证明其现行public dbiw适用；market-member专线/XML技术文档领取路径不冒充公众API合同，未注册/签约获取。唯一已知访问受限未读内容是官方教育图片 `https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png`：获取达到3MiB预设上限后已停。无法排除图内对任一项存在相关说明，也未声称图内必有API合同，故原8项exhausted均NO、仍8D/1O。不能用大小上限失败证明内容无关或全部静态资料穷尽；本轮不提高上限/换工具重试。
 
 ## J. BOND TERMS
 

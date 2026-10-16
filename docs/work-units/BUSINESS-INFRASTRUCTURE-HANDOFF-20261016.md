@@ -33,6 +33,8 @@ CSRC固定索引继续只作14,170主码universe anchor，cutoff2026-06-30、off
 
 九项语义的最终分类由业务矩阵绑定。正常双边/暂停权利/服务时间/记录留存等业务子事实可有官方依据，但不自动给出public API异常编码。静态资料未定义的row日期、request-row绑定、时区及empty/单边/暂停/旧值/holiday mapping仍需有辨别力的未来证据。
 
+本轮最终仍为8项DOCUMENT_PATH_REMAINS、1项OBSERVATION_REQUIRED。具体未读lead是官方教育图片 `https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png`，达到3MiB静态获取上限后已停止；无法排除其相关性，8份exhaustion日志均NO。本轮不重试该路径，不把“已审确切契约发现路径”偷换成全部静态资料穷尽，也不声称图片必含API契约。
+
 | 合同 | 明确边界 |
 | --- | --- |
 | Request intent | 继承exact endpoint/POST、七string字段、ABC0002及五空筛选器；requested_date只表示请求意图，不证明每行业务日。本轮quote POST=0，不改filter制造场景。 |
