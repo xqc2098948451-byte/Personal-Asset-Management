@@ -226,7 +226,7 @@
           "sha256": "914e5b8ff85b20984cbbcf9fd31b745823adad23459a55b3f6814897d811c354"
         }
       ],
-      "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。"
+      "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。"
     },
     {
       "id": "INTERFACE",
@@ -640,7 +640,7 @@
             "SEARCH-07"
           ],
           "search_execution_scope": "所列exact queries实际用于官方站点索引发现；actual_paths另作低频静态GET及目录/正文检查，不声称搜索引擎逐URL全文检索。",
-          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
+          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
           "document_identity": [
             "business_rules_directory",
             "business_rules_accounts",
@@ -1176,7 +1176,7 @@
             "SEARCH-07"
           ],
           "search_execution_scope": "所列exact queries实际用于官方站点索引发现；actual_paths另作低频静态GET及目录/正文检查，不声称搜索引擎逐URL全文检索。",
-          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
+          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
           "document_identity": [
             "business_rules_directory",
             "business_rules_accounts",
@@ -1712,7 +1712,7 @@
             "SEARCH-07"
           ],
           "search_execution_scope": "所列exact queries实际用于官方站点索引发现；actual_paths另作低频静态GET及目录/正文检查，不声称搜索引擎逐URL全文检索。",
-          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
+          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
           "document_identity": [
             "business_rules_directory",
             "business_rules_accounts",
@@ -2252,7 +2252,7 @@
             "SEARCH-06"
           ],
           "search_execution_scope": "所列exact queries实际用于官方站点索引发现；actual_paths另作低频静态GET及目录/正文检查，不声称搜索引擎逐URL全文检索。",
-          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
+          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
           "document_identity": [
             "business_rules_directory",
             "business_rules_accounts",
@@ -2797,7 +2797,7 @@
             "SEARCH-06"
           ],
           "search_execution_scope": "所列exact queries实际用于官方站点索引发现；actual_paths另作低频静态GET及目录/正文检查，不声称搜索引擎逐URL全文检索。",
-          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
+          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
           "document_identity": [
             "business_rules_directory",
             "business_rules_accounts",
@@ -3342,7 +3342,7 @@
             "SEARCH-06"
           ],
           "search_execution_scope": "所列exact queries实际用于官方站点索引发现；actual_paths另作低频静态GET及目录/正文检查，不声称搜索引擎逐URL全文检索。",
-          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
+          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
           "document_identity": [
             "business_rules_directory",
             "business_rules_accounts",
@@ -3887,7 +3887,7 @@
             "SEARCH-07"
           ],
           "search_execution_scope": "所列exact queries实际用于官方站点索引发现；actual_paths另作低频静态GET及目录/正文检查，不声称搜索引擎逐URL全文检索。",
-          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
+          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
           "document_identity": [
             "business_rules_directory",
             "business_rules_accounts",
@@ -4432,7 +4432,7 @@
             "SEARCH-07"
           ],
           "search_execution_scope": "所列exact queries实际用于官方站点索引发现；actual_paths另作低频静态GET及目录/正文检查，不声称搜索引擎逐URL全文检索。",
-          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算13条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
+          "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。",
           "document_identity": [
             "business_rules_directory",
             "business_rules_accounts",
