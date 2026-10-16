@@ -1,0 +1,1220 @@
+{
+  "status": "PASS",
+  "reviewed_author_candidate_commit": "d2c30721cd84c4abad6ee5e84af2be57d4426d64",
+  "reviewed_stable_artifact_bindings": [
+    {
+      "path": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-reconciler.py",
+      "sha256": "4a45b94e809c2d19e8d81f5f91740a320a8520b6c328c094dfdf06ee373076ea",
+      "bytes": 47876
+    },
+    {
+      "path": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-master.csv",
+      "sha256": "66a15922ca29d0ef0f7bdee7eb5cd8ce4d62d0da67964c2facb21df708a013c1",
+      "bytes": 17656039
+    },
+    {
+      "path": "docs/work-units/FUND-FINAL-IDENTIFICATION-INPUT-20261016.csv",
+      "sha256": "eeaff04aecc955cd2e255246c6e9cbe079df4635679937cfdc05c9b48b33e8e1",
+      "bytes": 3169552
+    },
+    {
+      "path": "docs/work-units/FUND-FINAL-TERMINAL-EXCLUSIONS-20261016.csv",
+      "sha256": "464c122360a69e5eba4b23aace8c11d3784afc5fd9fbe3e33312df05097fa81c",
+      "bytes": 14487254
+    },
+    {
+      "path": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-early-branch-revalidation.csv",
+      "sha256": "90c50b3b9c06a6aa16f2f7711f6b2d96c4a7eb060f79713d328236259b9fc6fd",
+      "bytes": 5579283
+    },
+    {
+      "path": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-diagnostic.json",
+      "sha256": "3ed69af79f8200a5a0c212279792fcdb606ad9483cfe894128a53b407cc3ce2b",
+      "bytes": 4196
+    }
+  ],
+  "checks": [
+    {
+      "check": "fixed_lineage_and_add_only_scope",
+      "status": "PASS",
+      "evidence": {
+        "candidate": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+        "parent": "02d24b7125fc294bf04a5c945954f8075ec377d1",
+        "main": "a949d88ca81d8994a033aa795a80c85876ac7181",
+        "added_files": 9
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "stable_working_files_and_candidate_git_blobs",
+      "status": "PASS",
+      "evidence": {
+        "independently_verified": 6
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "all_git_source_and_local_original_bindings",
+      "status": "PASS",
+      "evidence": {
+        "git": 65,
+        "local": 391
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "independent_universe_subtraction",
+      "status": "PASS",
+      "evidence": {
+        "fixed": 14170,
+        "known_targets": 39,
+        "known_non_targets": 159,
+        "unresolved": 13972
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "original_funnel_partition_and_141_old_labels",
+      "status": "PASS",
+      "evidence": {
+        "channels": {
+          "CHANNEL_UNKNOWN": 13822,
+          "OTC_ONLY": 123,
+          "DUAL_CHANNEL": 18,
+          "EXCHANGE_ONLY": 9
+        },
+        "old_index": {
+          "NON_INDEX_ACTIVE": 87,
+          "INDEX_STATUS_UNKNOWN": 50,
+          "ETF_FEEDER": 3,
+          "STRICT_PASSIVE_INDEX": 1
+        },
+        "intersection": 0,
+        "union": 13972
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "five_wave_exact_conservation_and_cross_wave_uniqueness",
+      "status": "PASS",
+      "evidence": [
+        {
+          "stage": "WAVE1",
+          "input": 13822,
+          "excluded": 3993,
+          "remaining": 9829
+        },
+        {
+          "stage": "WAVE2_R2",
+          "input": 9829,
+          "excluded": 2377,
+          "remaining": 7452
+        },
+        {
+          "stage": "WAVE3",
+          "input": 7452,
+          "excluded": 533,
+          "remaining": 6919
+        },
+        {
+          "stage": "WAVE4",
+          "input": 6919,
+          "excluded": 5204,
+          "remaining": 1715
+        },
+        {
+          "stage": "WAVE5",
+          "input": 1715,
+          "excluded": 50,
+          "remaining": 1665
+        }
+      ],
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "master_exact_filters_known_leakage_and_full_conservation",
+      "status": "PASS",
+      "evidence": {
+        "fixed_universe": 14170,
+        "known_targets": 39,
+        "known_non_targets": 159,
+        "unresolved_base": 13972,
+        "channel_known_branch": 150,
+        "channel_unknown_branch": 13822,
+        "wave_terminal_excluded": 12157,
+        "wave5_remaining": 1665,
+        "early_branch_terminal_excluded": 100,
+        "early_branch_identification_required": 4,
+        "early_branch_conflict": 46,
+        "total_terminal_excluded_from_unresolved": 12257,
+        "final_identification_input": 1715,
+        "known_leakage": 0,
+        "duplicates": 0,
+        "missing": 0,
+        "extra": 0
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "legacy_sanity_and_valid_160140_scope",
+      "status": "PASS",
+      "evidence": {
+        "old_claims": 96,
+        "old_claims_retained": 32,
+        "old_unknown_closed": 36,
+        "sanity_1719_match": false,
+        "160140": "valid early branch input retained conflict",
+        "final_is_not_old_wave4_remaining": true
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "official_xlsx_full_code_name_validation",
+      "status": "PASS",
+      "evidence": {
+        "fixed_codes": 14170,
+        "snapshot_sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0"
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "all_150_all_five_pinned_policy_function_recalculation",
+      "status": "PASS",
+      "evidence": {
+        "early_rows": 150,
+        "policy_results": 750,
+        "channel_counts": {
+          "PROVEN_OTC_ACCESSIBLE": 123,
+          "PROVEN_DUAL_CHANNEL": 16,
+          "CHANNEL_STILL_UNKNOWN": 2,
+          "PROVEN_EXCHANGE_ONLY": 9
+        }
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "all_150_original_own_product_fields",
+      "status": "PASS",
+      "evidence": {
+        "reports": 150,
+        "fields": 600,
+        "match": "own anchor + occurrence + label + full text after whitespace normalization",
+        "parser_ordinal_difference_codes": [
+          "000041",
+          "000043",
+          "000103",
+          "000274",
+          "000290",
+          "000342",
+          "000934",
+          "000988",
+          "001061",
+          "001668",
+          "001691",
+          "001984",
+          "002230",
+          "002286",
+          "002379",
+          "002391",
+          "002400",
+          "002426",
+          "002877",
+          "002891",
+          "003243",
+          "003385",
+          "003629",
+          "003972",
+          "004419",
+          "004877",
+          "004998",
+          "005243",
+          "005534",
+          "005698",
+          "005699",
+          "006105",
+          "006282",
+          "006308",
+          "006373",
+          "006445",
+          "006555",
+          "007204",
+          "007280",
+          "007360",
+          "007455",
+          "007729",
+          "008095",
+          "008253",
+          "008284",
+          "008367",
+          "008751",
+          "008763",
+          "009108",
+          "010644",
+          "011420",
+          "011583",
+          "012060",
+          "012208",
+          "012379",
+          "012584",
+          "012920",
+          "013328",
+          "013363",
+          "015204",
+          "015310",
+          "015884",
+          "016199",
+          "016664",
+          "016701",
+          "017071",
+          "017144",
+          "017429",
+          "017653",
+          "017730",
+          "017970",
+          "018155",
+          "018229",
+          "019075",
+          "019155",
+          "019230",
+          "019265",
+          "019415",
+          "020515",
+          "020712",
+          "025070",
+          "025174",
+          "025654",
+          "025787",
+          "026246",
+          "026291",
+          "026357",
+          "026442",
+          "026703",
+          "040018",
+          "040021",
+          "050015",
+          "050020",
+          "050030",
+          "070012",
+          "070031",
+          "080006",
+          "100050",
+          "100055",
+          "100061",
+          "110011",
+          "118001",
+          "160125",
+          "160140",
+          "160216",
+          "160644",
+          "160723",
+          "161116",
+          "161129",
+          "161229",
+          "161620",
+          "161815",
+          "163208",
+          "163813",
+          "164212",
+          "164701",
+          "164824",
+          "165513",
+          "202801",
+          "206006",
+          "206011",
+          "241001",
+          "262001",
+          "270023",
+          "320017",
+          "377016",
+          "378006",
+          "378546",
+          "457001",
+          "460010",
+          "470888",
+          "486001",
+          "486002",
+          "501018",
+          "501225",
+          "501226",
+          "501300",
+          "501312",
+          "513000",
+          "513130",
+          "513520",
+          "513730",
+          "513800",
+          "513880",
+          "519601",
+          "519696",
+          "520580",
+          "520830",
+          "520870",
+          "539002"
+        ],
+        "note": "Original case and Wave5 parser global ordinals are not interchangeable; NBSP/plain space differences normalized without altering words."
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "faithful_original_policy_input_preparation",
+      "status": "PASS",
+      "evidence": {
+        "id": "ACCURACY-001",
+        "priority": "P2",
+        "title": "Early-branch preparation omits accepted own legal QDII membership",
+        "primary_code": "001691",
+        "location": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-reconciler.py:196",
+        "evidence": {
+          "original_Wave4_preparation": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-classifier.py:236",
+          "accepted_early_memberships": 107,
+          "early_target_relation_graph_edges": 0,
+          "candidate_master_qdii_signal": "FALSE",
+          "sensitivity_changes": [
+            {
+              "primary_code": "001691",
+              "changed_fields": [
+                "classes",
+                "raw_active_classes",
+                "positive_evidence",
+                "chosen",
+                "qdii"
+              ],
+              "old_qdii": false,
+              "new_qdii": true,
+              "old_classes": [
+                "PROVEN_ACTIVE_MIXED",
+                "PROVEN_ACTIVE_STRATEGY"
+              ],
+              "new_classes": [
+                "PROVEN_ACTIVE_MIXED",
+                "PROVEN_ACTIVE_QDII",
+                "PROVEN_ACTIVE_STRATEGY"
+              ],
+              "old_hard_exclusion": true,
+              "new_hard_exclusion": true
+            }
+          ]
+        },
+        "impact": "The saved Wave4 result incorrectly has qdii=false and omits PROVEN_ACTIVE_QDII despite accepted exact-code own legal QDII proof. Master qdii_signal is also false. Restoring original preparation changes these evidence results, while existing ACTIVE_MIXED/STRATEGY still supports terminal exclusion and final code sets remain unchanged.",
+        "required_fix": "Restore original accepted QDII_LEGAL_MEMBERSHIP input preparation and carry accepted own legal QDII positives into research flags; regenerate outputs and obtain a fresh review against the new candidate."
+      },
+      "previous_status": "FAIL",
+      "resolution": {
+        "candidate": "d2c30721cd84c4abad6ee5e84af2be57d4426d64",
+        "finding": "ACCURACY-001",
+        "accepted_memberships_verified": 107,
+        "001691_fixed": true,
+        "all_150_rerun": true
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "100_selected_positive_proofs_all_material_conflicts_retained",
+      "status": "PASS",
+      "evidence": {
+        "terminal_by_stage": {
+          "WAVE4": 77,
+          "WAVE1": 20,
+          "WAVE2_R2": 3
+        },
+        "proofs": [
+          {
+            "code": "000041",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "c04f291072ee32e84abb0d2cbef8297b340a00c0cbac963ab15fea02fd102ac9"
+          },
+          {
+            "code": "000043",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "ccdb1750fcecdf6361995c883c37cb69b3142171571830726119871409f21ff6"
+          },
+          {
+            "code": "000103",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "8b4a043ac076558510b1e4d7fa1f3842fa4d1940473ec9e5be755f321b1100b3"
+          },
+          {
+            "code": "000274",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "63bfc8892d2418aaa0981cdd943114aeb35ec1a035e3980a76cf6ae9e673fd6e"
+          },
+          {
+            "code": "000290",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "193f311f01d6bf71072b542661104b759845ef4c9ecebfa526b53d8046056f16"
+          },
+          {
+            "code": "000342",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "1113affdcbd546788ff730875276bb7047ebc4a80dc29dc5b1719df2137c7ecc"
+          },
+          {
+            "code": "000988",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "67e5e9d133ada717f6354fcaa1ae7b905b61ff8790541ccbedf2f728e97c5782"
+          },
+          {
+            "code": "001061",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "39880de17c2bef05c9ee7f21ecbd030983c1c97e434dbfe4091d64a636a875ee"
+          },
+          {
+            "code": "001668",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "f0d1e0e1ec06ac34f6887de3dbcd152dbcb4384db18df01dd637edd457263e47"
+          },
+          {
+            "code": "001691",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "82c624500234fa65dc97ce18e50bfe4399b4ee6d908543947bc5d12874c5125f"
+          },
+          {
+            "code": "001984",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "46dcdf3e47ca888541ec7763fc6c40f7aaaf97ee9c3a0602ed25d06d52121480"
+          },
+          {
+            "code": "002230",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "f85337ea5020174698c8a5398511f9ca5fda582ab8984f5f7f1934b5b4d9d659"
+          },
+          {
+            "code": "002286",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "1ad316a06272766152c9167c33dfcc6fdb54786c56bab23e625a502febb06280"
+          },
+          {
+            "code": "002379",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "f9b7eca720bdbdd968e44fde6fb0be18e2366bf2ef3588669d7fee9abcdba0f1"
+          },
+          {
+            "code": "002391",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "3bedb2cf88a4a6c17e306cefb5d852f01e91831dba923a9ab04b96dae1b614a8"
+          },
+          {
+            "code": "002400",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "3b16757887c3eba22dfcd5e3e583d9ffcbc8e871359fbca84f2d2f95c3c16ab7"
+          },
+          {
+            "code": "002426",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "1c80d088ad2ac1e42e72e9a739af00283b8c29dc807a583a85a4d1ef62374358"
+          },
+          {
+            "code": "002891",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "f0859967796cdf0076d6a85000807220e7033e884ccdbaa76a607506fd74f338"
+          },
+          {
+            "code": "003243",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "1af93105ffaee76af84eb24d5f174c35dbe77bb27860da5789923df926d688e9"
+          },
+          {
+            "code": "003385",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "e5124e6b74a3308685ca9ce172b8adc6fa30f7c5bef293273df06e3fde45d04d"
+          },
+          {
+            "code": "003629",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "0404fc9358779065156be0fded1c62f354b810092ad0292b6cc2f50860492b8e"
+          },
+          {
+            "code": "004998",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "83b573b87182131bb08441c6129e875c32c6a719e20d9d8f29f66ed3bce0498c"
+          },
+          {
+            "code": "005243",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "5064a90c0ef2d825c9e5456b17811e22f22ceca862678bcdc468869751d2966a"
+          },
+          {
+            "code": "005534",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "fdbea744ec199b237c40619cd6e23b803dc93f8e423a8f192cc0d5fe7984ed3b"
+          },
+          {
+            "code": "005698",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "757c28a07e0ffbb30637236ad768f9ff0e64255aceff9a208149fce873e4cae5"
+          },
+          {
+            "code": "005699",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "00759cd72d7f23b75510048a03ba513904b5e7ed62c4dbd07dcf78ce92de8302"
+          },
+          {
+            "code": "006105",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "71f88b962f5d3351cd66b6b3149f59d5378bd06413ce610e869bfe02ea4e25fe"
+          },
+          {
+            "code": "006282",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "d7d2d78810fdfd52cf6551a415fd85494d1ac3d5d7416d2796f420e27ecbb0b2"
+          },
+          {
+            "code": "007204",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "c1d7ad9ee1f7f03bf8388acbed35abe61d277a4a29a7a9d160c3b1a024bb8e32"
+          },
+          {
+            "code": "007280",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "2ef7f3841de8cf7a02ae13316690fd7d495c6ad179363bd5ab03c819325d559c"
+          },
+          {
+            "code": "007360",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "10c55f414628b62533a2ce2787058dc6d841299a951e62565bbceb67bc565548"
+          },
+          {
+            "code": "008095",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "8fe37442e90fb8ce68da5ab377466ed724ec4aece56654e49082f8a6ed93c033"
+          },
+          {
+            "code": "008253",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "9f51ad5fbb9bfe3d558da89442342dbac061a5d86955498d5fb1ec4be21ad2c0"
+          },
+          {
+            "code": "008284",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "03cc4cafffd12546291493aeec19a9c788cdba0946a822820b2ff7ed96c59c16"
+          },
+          {
+            "code": "008367",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "1e19293b5586c714f35cbc21803c1f1608fcdd71ec3bc9d2cb3535cffa364ffb"
+          },
+          {
+            "code": "008751",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "5ef2b8d015300cd44ab3c1babe3835845e403c97ae945541e5cef40f2305fe7f"
+          },
+          {
+            "code": "008763",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "595ed18f1df18ff0ae5485f887edd1b2dd66926bf57c7fa5d8cd4e2d091e5f20"
+          },
+          {
+            "code": "009108",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "31c68b4f10753a3d41982ab0990cc8388a09199d35f0fa9ae6506f66bb0da675"
+          },
+          {
+            "code": "010644",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "0a7026e8c6a079f7ef41c937109fb365674c03e762e7a8b913f65a1c5cbbb5bb"
+          },
+          {
+            "code": "011583",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "b9c2e7af3ab0b6992d2e97e689e0c0ab8fc5acd36556a7448fe017723796f7d1"
+          },
+          {
+            "code": "012060",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "298e420f7d648862ca5f5215228d7e361dd0e50c1148f8785df863865ce7ad1d"
+          },
+          {
+            "code": "012208",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "fee3b546c305c19e38075f1e81b8693ce563422c39705b7dc916b798d2f54293"
+          },
+          {
+            "code": "012379",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "431efc0db56ead39fe19bf9c3ea280da66b740ba514025014178ff8f60a7007b"
+          },
+          {
+            "code": "012584",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "86b4f7a106a6af194424618053a6ea9ca4fcb91db502573e5272f77f10b9be79"
+          },
+          {
+            "code": "012920",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "5ad52802d5a9abe8558acb9de2e5b8e6252b2b483f56c027a3f49bda44ce1c6f"
+          },
+          {
+            "code": "013328",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "bee681fee3b5af845832b444a655b1a5944e0ce26db560ce0abcbb8d88b9e5ba"
+          },
+          {
+            "code": "013363",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "7fdd8082ee011bf2bbf3c2f5fe8c28f1ee16f54a5dccf9ea461180be91633e93"
+          },
+          {
+            "code": "015204",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "161be62394a9bc28cdd5fdfad3300a882aedd8fea758e0b389cee4501d914a46"
+          },
+          {
+            "code": "016199",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "4685c1891bdea3af801ddeb2b705e8a466d968178f3d3802d59832003222dc1c"
+          },
+          {
+            "code": "016664",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "b9eed6ae4b0780deadd362721737f6b1add9cd08e195fc315377e3d431688ee7"
+          },
+          {
+            "code": "016701",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "9ef3ef46a66c105dab4c4fa23ae75dabcfea7df602cf6ccffa8d8778ac56808c"
+          },
+          {
+            "code": "017071",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "4b2f46083f8fe5950b26762d6743b419c35c89b9a915dc6768209b9c47a4a795"
+          },
+          {
+            "code": "017144",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "156bba03fcb6c958414f160c9dcf210d6258554579ca4087cda7cd79b6479ea3"
+          },
+          {
+            "code": "017429",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "98cca29abe9cba3cf5a7e495edbc441c4f54a67d9ef8cfd3c8a38eecb23a1fee"
+          },
+          {
+            "code": "017653",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "86b048580b871f90a4ca16c53b46e83cbfb28e01c48334a06eb68796453b203f"
+          },
+          {
+            "code": "017730",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "cbfcb8a98b13e5e8970c6cbcd70c5289fd6a5bb224c482b6d743fea28b7db002"
+          },
+          {
+            "code": "017970",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "50f4448551491dc083f733fa3697319f59d5ee52a5658f0962e57c412539bbc2"
+          },
+          {
+            "code": "018155",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "4e6de6ab7d4270dd46d01dd731a2a9ba283489214809f02e00efd75e848e5d4e"
+          },
+          {
+            "code": "018229",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "2a4aec23e4f87aa10fee5ae41dafa791fa2270b584c655ff588e30239049bba8"
+          },
+          {
+            "code": "019075",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "b4fb41c163b8b156f0b82fb53b54a4cc3eb88e5c0c645f6e09868f1e1d36bb4e"
+          },
+          {
+            "code": "019155",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "f9fefd6cbbaf70154bf6ba1a772577a306e182b38e8da4f1cdc50d07fc6f9c5d"
+          },
+          {
+            "code": "019230",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "1273f5c1326d4400515237cbf14ae4f56094f889bb4b48ce66d5b9ca7c08f2fc"
+          },
+          {
+            "code": "019265",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "c4a6606c79d9b7b039167883f161bbcd68f543dec2aa47131b0477d45e7de38c"
+          },
+          {
+            "code": "019415",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "ebce80ab799bd94a24574dade5a45d478c2be83d229a90aa7f665012d02c00e1"
+          },
+          {
+            "code": "025070",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "74f210d2a159b2edec9d67c1fd5a3a76930838aba24ba21262613eb5ae603a13"
+          },
+          {
+            "code": "025174",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "eb9456565ea0c940465985f525ef7c9c271921c25ef585604f8d9e04cc6e0815"
+          },
+          {
+            "code": "025654",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "69e540986163735f92c7fbead88201f7523c673483d30347ad868e0c8029bfd7"
+          },
+          {
+            "code": "025787",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "e186204e0e1d09f3e7524d11bcd17b88938963bfb76c65e0584c8810fc369426"
+          },
+          {
+            "code": "026291",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "f4d478844bfb7ec4a40a1a57013f7f6d98d3098c835bbdb85dd6e241c1a03f06"
+          },
+          {
+            "code": "026357",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "3b3426b56c1a897342e8fc3db0e92bdc57dc1a41342d285d62942bb2ebd75c6e"
+          },
+          {
+            "code": "026442",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "9d3c570a15ec782e53a5801b136f834f8ef65e25760f98217a4ecead3b83f7c1"
+          },
+          {
+            "code": "026703",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "2e12fab3142b32c334add760c2f6d0e1cd64a0236c4cb3d191a02c2088f3a5d5"
+          },
+          {
+            "code": "040018",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "5cbcd75e5405fa4384b22da47f19c3952970b6a1a3d2796fbe9bab41bf10a45c"
+          },
+          {
+            "code": "040021",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "2ddd834bf3eeb04b66b0140b5cbac8aa110464135cf5f533f7024eec5a3ec46a"
+          },
+          {
+            "code": "050030",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "f092303c73cb31e684dfa60052e8e3d725a70b35f845834c43420ff365d9db4d"
+          },
+          {
+            "code": "070012",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "da61a9509144a5866ec4cf8a2a1871195b70887c028e8d6d6db4b029b934d34c"
+          },
+          {
+            "code": "070031",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "518689b0babab5241aaf58fec6275ff2c08a68b2510ac19e1c38ca9ff20dd9a6"
+          },
+          {
+            "code": "100050",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "e1a8ee28fcd5a9d8253ec754c92a5ca33e3781fb40152708f1ba73221c0e3fb5"
+          },
+          {
+            "code": "100055",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "8639d01b188eb6dab4e68cdda4b194e526dde07bb1b993286230d8b12a4be1e3"
+          },
+          {
+            "code": "100061",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "6027ac262176904ba7a5b52335d761b49fa83a3163bf77d8e4045a391dfddc6b"
+          },
+          {
+            "code": "110011",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "e390d5dd154111038bec2641aee4ec3cd12860a66ff1797b6e6a7774b02bb5da"
+          },
+          {
+            "code": "118001",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "abd9fcb853d6eacf40a6ad532c812edbf6310426dcda9bb1f9ac9858f1f5c773"
+          },
+          {
+            "code": "160723",
+            "stage": "WAVE2_R2",
+            "selected_proof_sha256": "60c75fd6bdab7473e381b911028a8c7219132d853c99888964526059eb3311ee"
+          },
+          {
+            "code": "161129",
+            "stage": "WAVE2_R2",
+            "selected_proof_sha256": "f83c2b2b646f0fce2d196d3ff61ed9cc9c897081d01df237dbbd2683aabf76f6"
+          },
+          {
+            "code": "161620",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "f73159df34d5e383f962a0c8a4136b17659b05f8907087d76db44515882cc057"
+          },
+          {
+            "code": "165513",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "b9ffea22152c51571b5670a8734919ccea7d3a000424c4cb490c10a2ed47f41a"
+          },
+          {
+            "code": "206006",
+            "stage": "WAVE1",
+            "selected_proof_sha256": "408eed5a2f2cfa72033d45fd1e698dbf72029c0a920632c5727620bd5c77123c"
+          },
+          {
+            "code": "241001",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "97fcfa881e1886f0c6347cb1f1e51fcddeb216c652d0f9429a266d5d5a115f67"
+          },
+          {
+            "code": "262001",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "ccfd3a5d912101a55599441575d4c9e728dc7b62a061d023856cf0c5b7c559c3"
+          },
+          {
+            "code": "270023",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "c0034fbbcd3613225d109a299703a3cced16c84d18d6ab61c15515cdecc38457"
+          },
+          {
+            "code": "320017",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "12c504d6ad767bdd7501e928efb4b5d3e472d4f61a9fc437f493b2897bd583cc"
+          },
+          {
+            "code": "377016",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "d6b0b6951c99c37cfd957cbab0cc5ffebf3deffe43329d064819775d58ce0edc"
+          },
+          {
+            "code": "378006",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "4663ebcfbc4c4d95d5d8ff8d1825f61fe9d5b396783dbd793e9cc3498a22b6b9"
+          },
+          {
+            "code": "378546",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "710ae1b95c9b1e3feda776f59c1092c7c5e32e9e782653e2da8fb184d8140283"
+          },
+          {
+            "code": "460010",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "7d1f1cef556727b098efa6e0f35c1fafc3d950f6ba5514da2c50513c8556da3e"
+          },
+          {
+            "code": "470888",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "2c83aecbe3e23dba7a7377e2fb02e039815e30f62553b971aa29cf3858fa1556"
+          },
+          {
+            "code": "486002",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "81aed5c9e8162238019412e81ba141d491995c2e02224b2d52d76ea844bca285"
+          },
+          {
+            "code": "501018",
+            "stage": "WAVE2_R2",
+            "selected_proof_sha256": "3c67108eecdf6a9827891a66dc5f94480a73e8eeb1b286d49662eb73754f03dd"
+          },
+          {
+            "code": "519696",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "09dc84cd2cda5a25d1b1614c07b6b595fd6d09b2dc1ad0989e90b29bb6fcffab"
+          },
+          {
+            "code": "539002",
+            "stage": "WAVE4",
+            "selected_proof_sha256": "2063de2ef1d9bcadb4a1fc868e30b3220f741adcbe4ea818037bdcbbf909b93c"
+          }
+        ],
+        "conflict_codes_in_final": [
+          "000934",
+          "002877",
+          "003972",
+          "004419",
+          "004877",
+          "006308",
+          "006373",
+          "006445",
+          "006555",
+          "007455",
+          "007729",
+          "011420",
+          "015310",
+          "020515",
+          "020712",
+          "026246",
+          "050015",
+          "050020",
+          "080006",
+          "160125",
+          "160140",
+          "160216",
+          "160644",
+          "161229",
+          "161815",
+          "163208",
+          "163813",
+          "164212",
+          "164701",
+          "164824",
+          "206011",
+          "457001",
+          "501225",
+          "501226",
+          "501300",
+          "501312",
+          "513000",
+          "513130",
+          "513520",
+          "513730",
+          "513800",
+          "513880",
+          "519601",
+          "520580",
+          "520830",
+          "520870"
+        ]
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "conflict_policy_and_unknown_semantics",
+      "status": "PASS",
+      "evidence": "User section 5 explicitly retains every conflict. All nine early exchange-only codes therefore remain final due to other policy conflicts; no historical Wave5 change. Old UNKNOWN supplies no positive proof; terminal rows have current accepted positive asset/active/other-index evidence. This logic itself introduces no new financial exclusion rule; preparation omission is separately failed.",
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "all_final_name_references_routes_and_flags",
+      "status": "PASS",
+      "evidence": {
+        "rows": 1715,
+        "name_field_refs": 15679,
+        "routes": {
+          "A_EXPLICIT_SP500_OR_NDX100_SIGNAL": 0,
+          "B_ETF_FEEDER_OR_INDEX_FUND": 42,
+          "C_FOF_OR_TARGET_ETF_WRAPPER": 353,
+          "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED": 157,
+          "E_CHANNEL_UNRESOLVED": 916,
+          "F_NAME_OR_CUTOFF_CONFLICT": 246,
+          "G_NO_SUFFICIENT_CLASSIFICATION": 1
+        },
+        "structures": {
+          "ETF_FEEDER": 133,
+          "PLAIN_INDEX": 14,
+          "INDEX_ENHANCED": 17,
+          "LOF": 59,
+          "FOF": 364,
+          "QDII": 48,
+          "TARGET_ETF_RELATION_PRESENT": 142,
+          "CHANNEL_UNKNOWN": 1667,
+          "CUTOFF_CONFLICT": 246
+        },
+        "strong_sp500": [],
+        "strong_nasdaq100": [],
+        "accepted_legal_qdii_final_codes": 33,
+        "note": "Final flags unaffected by 001691; early terminal master flag remains incorrect."
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "strong_target_number_boundaries_and_invalid_partition_guards",
+      "status": "PASS",
+      "evidence": "self-test passes: target100/500 not1000/5000, A precedes conflicts, invalid partitions reject",
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "all_master_name_and_provenance_exact_identity",
+      "status": "PASS",
+      "evidence": {
+        "rows": 13972,
+        "sources": 8,
+        "no_target_promotion": true
+      },
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "review_offline_readonly",
+      "status": "PASS",
+      "evidence": "No network, fetch, repository edits, historical edits, writer calls or commits. Only designated external receipt written.",
+      "originally_checked_candidate_commit": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "reuse_basis": "Original check retained as review history; current validity supported by new binding verification, exact byte/field regression and full early-policy recalculation checks below. Historical evidence hashes describe the original candidate where explicitly changed."
+    },
+    {
+      "check": "rereview_new_candidate_six_stable_bindings_and_scope",
+      "status": "PASS",
+      "evidence": {
+        "new_candidate": "d2c30721cd84c4abad6ee5e84af2be57d4426d64",
+        "six_bindings_match_working_files_and_git_blobs": true,
+        "only_nine_current_files_added_since_Wave5": true,
+        "main": "a949d88ca81d8994a033aa795a80c85876ac7181"
+      },
+      "originally_checked_candidate_commit": "d2c30721cd84c4abad6ee5e84af2be57d4426d64"
+    },
+    {
+      "check": "rereview_new_source_and_local_bindings",
+      "status": "PASS",
+      "evidence": {
+        "source_bindings": 65,
+        "local_bindings": 391
+      },
+      "originally_checked_candidate_commit": "d2c30721cd84c4abad6ee5e84af2be57d4426d64"
+    },
+    {
+      "check": "rereview_exact_output_regression",
+      "status": "PASS",
+      "evidence": {
+        "changed_rows": {
+          "FUND-FINAL-RECONCILIATION-20261016-master.csv": [
+            {
+              "primary_code": "001691",
+              "fields": [
+                "qdii_signal"
+              ]
+            }
+          ],
+          "FUND-FINAL-TERMINAL-EXCLUSIONS-20261016.csv": [
+            {
+              "primary_code": "001691",
+              "fields": [
+                "qdii_signal"
+              ]
+            }
+          ],
+          "FUND-FINAL-RECONCILIATION-20261016-early-branch-revalidation.csv": [
+            {
+              "primary_code": "001691",
+              "fields": [
+                "qdii_signal",
+                "current_policy_results"
+              ]
+            }
+          ]
+        },
+        "final_input_and_diagnostic_byte_identical": true,
+        "all_counts_routes_conservation_unchanged": true
+      },
+      "originally_checked_candidate_commit": "d2c30721cd84c4abad6ee5e84af2be57d4426d64"
+    },
+    {
+      "check": "rereview_all_150_five_policy_results_and_107_original_QDII_roles",
+      "status": "PASS",
+      "evidence": {
+        "policies_recomputed": 750,
+        "accepted_exact_own_code_roles": 107,
+        "001691_qdii": true,
+        "001691_classes": [
+          "PROVEN_ACTIVE_MIXED",
+          "PROVEN_ACTIVE_QDII",
+          "PROVEN_ACTIVE_STRATEGY"
+        ],
+        "001691_still_terminal": true,
+        "input_role_dict_matches_original_Wave4": true
+      },
+      "originally_checked_candidate_commit": "d2c30721cd84c4abad6ee5e84af2be57d4426d64"
+    },
+    {
+      "check": "rereview_no_new_exclusion_rule_and_QDII_flag_regression",
+      "status": "PASS",
+      "evidence": {
+        "early_rows_flags_recomputed": 150,
+        "QDII_membership_alone_never_active_or_exclusion": true,
+        "strong_name_and_partition_self_tests": "PASS",
+        "final_input_unchanged": true
+      },
+      "originally_checked_candidate_commit": "d2c30721cd84c4abad6ee5e84af2be57d4426d64"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ACCURACY-001",
+      "priority": "P2",
+      "title": "Early-branch preparation omits accepted own legal QDII membership",
+      "primary_code": "001691",
+      "location": "docs/work-units/FUND-FINAL-RECONCILIATION-20261016-reconciler.py:196",
+      "evidence": {
+        "original_Wave4_preparation": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-classifier.py:236",
+        "accepted_early_memberships": 107,
+        "early_target_relation_graph_edges": 0,
+        "candidate_master_qdii_signal": "FALSE",
+        "sensitivity_changes": [
+          {
+            "primary_code": "001691",
+            "changed_fields": [
+              "classes",
+              "raw_active_classes",
+              "positive_evidence",
+              "chosen",
+              "qdii"
+            ],
+            "old_qdii": false,
+            "new_qdii": true,
+            "old_classes": [
+              "PROVEN_ACTIVE_MIXED",
+              "PROVEN_ACTIVE_STRATEGY"
+            ],
+            "new_classes": [
+              "PROVEN_ACTIVE_MIXED",
+              "PROVEN_ACTIVE_QDII",
+              "PROVEN_ACTIVE_STRATEGY"
+            ],
+            "old_hard_exclusion": true,
+            "new_hard_exclusion": true
+          }
+        ]
+      },
+      "impact": "The saved Wave4 result incorrectly has qdii=false and omits PROVEN_ACTIVE_QDII despite accepted exact-code own legal QDII proof. Master qdii_signal is also false. Restoring original preparation changes these evidence results, while existing ACTIVE_MIXED/STRATEGY still supports terminal exclusion and final code sets remain unchanged.",
+      "required_fix": "Restore original accepted QDII_LEGAL_MEMBERSHIP input preparation and carry accepted own legal QDII positives into research flags; regenerate outputs and obtain a fresh review against the new candidate.",
+      "status": "RESOLVED",
+      "resolved_in_author_candidate_commit": "d2c30721cd84c4abad6ee5e84af2be57d4426d64",
+      "resolution": "Original accepted QDII membership preparation restored for all 107 applicable rows; 001691 Wave4 QDII proof and master flag corrected. All 750 early policy results and exact output regressions independently verified."
+    }
+  ],
+  "open_findings": [],
+  "verified_counts": {
+    "fixed_universe": 14170,
+    "known_targets": 39,
+    "known_non_targets": 159,
+    "unresolved_base": 13972,
+    "channel_known_branch": 150,
+    "channel_unknown_branch": 13822,
+    "wave_terminal_excluded": 12157,
+    "wave5_remaining": 1665,
+    "early_branch_terminal_excluded": 100,
+    "early_branch_identification_required": 4,
+    "early_branch_conflict": 46,
+    "total_terminal_excluded_from_unresolved": 12257,
+    "final_identification_input": 1715
+  },
+  "limitations": [
+    "Fixed accepted five-wave outcomes remain inherited lineage; exact sets and all declared source/local bindings were independently checked. All five pinned policies were rerun on all 150 early codes for both candidates.",
+    "First review verified 150 retained originals and 600 own product fields by own anchor/occurrence/label and whitespace-normalized full text; unchanged original bindings and fields permit reuse.",
+    "Final input CSV and diagnostic JSON are byte-identical to the first reviewed candidate; full prior routing/name-reference checks are reused after independent byte comparison.",
+    "No new external verification, final target adjudication or financial classification rule. Review is bound to this candidate and exact six stable artifacts; any stable artifact change invalidates it."
+  ],
+  "new_external_requests": 0,
+  "repository_modified": false,
+  "review_history": [
+    {
+      "status": "FAIL",
+      "candidate": "338e10bac3988e9d2b5be340bed6c20eb78a98b1",
+      "receipt_path": "D:\\Asset Manage\\fund-final-reconciliation-evidence-20261016\\independent-accuracy-review-first-pass-fail.json",
+      "receipt_sha256": "d580ef85d2f2fc48e0374032b99653df8f5a674ba5f9dd188003148246fa35c0",
+      "finding": "ACCURACY-001"
+    },
+    {
+      "status": "PASS",
+      "candidate": "d2c30721cd84c4abad6ee5e84af2be57d4426d64",
+      "resolution": "ACCURACY-001 resolved; unchanged checks reused only after byte/field comparisons"
+    }
+  ]
+}
