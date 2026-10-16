@@ -1,3 +1,17 @@
+Status: FUND_BULK_PATH_ACCURACY_REVIEWED / FUND_BUSINESS_PARTIAL / SOURCE02_NOT_PASS / STOP
+
+2026-10-16 基金官方批量/关系有界核查：起点main `b39cc7d4f6f092867465aadf72adfadc7b48b0ea`；9份新docs/evidence经fresh independent exact-Work审查PASS_ACCURACY_ONLY/0material；exact Work、回执/hash及正文Git blob见[审查索引](work-units/reviews/FUND-BULK-PATH-review-index-20261016.json)，[核查结论](work-units/FUND-BULK-PATH-20261016.md)。本publication只加索引和状态前缀，受审正文作者时点pending措辞及旧记录原Git payload保留。
+
+新增EID当前QDII类别限定范围枚举19/19页369码/fundId；fixed精确326、outside43；末页9，terminal空，首/中部ordered rows与total重验一致。[seal](work-units/FUND-BULK-PATH-20261016-eid-qdii-registry-seal.json)。known39召回39，却仅召回法律QDII阳性52/59；7个遗漏逐码证实被列股票/混合/FOF，故此标签不能作为完整法律QDII名单或清单外NON_TARGET判据。[反例](work-units/FUND-BULK-PATH-20261016-qdii-counterexamples.csv)。新SSE当前跨境ETF128行代码/指数关系、fixed124；SPX/NDX7码全在known39，新增法律目标0；当前数据不回溯cutoff、不替代OTC/feeder/转型覆盖。
+
+沿实际链接读取EID实例/高级查询脚本、XBRL标准子页和官方指引ZIP；所读UI/脚本未确立公共批量实填XBRL/指数/目标ETF出口；指南仅说明报送平台需绑定IP/CA/EKey，该认证平台请求0。不声称全站所有可能入口不存在。根EID39次均200/失败0/重试0且end→start>=5.1秒；非EID支线20次尝试16raw，早期未施加5.1秒最小间隔的限制已披露。新基金法律正文0、业务指引ZIP1；未扩张批量正文。
+
+完整target及required OTC仍UNKNOWN；目标下界39（10/29）、法律corpus84、remaining_possible_target_unknown14086、法律QDII阳性59但完整交集NOT_CLOSED；known78及current25/0/27/2/24原as-of继承，新current0。264个当前类别成员未审的view+HTML条件场景528请求不能证明全集；原27486场景不是数学下界。最小后继输入为完整按码、cutoff/历史适用的实填关系，或完整法律QDII成员及历史映射，再核算正文预算；>2000次先重评。[范围重评](work-units/FUND-BULK-PATH-20261016-bounded-path-reassessment.json)。FUND_BUSINESS PARTIAL/SOURCE02 NOT_PASS；不提前全面share/current。
+
+债券和基础设施继续冻结：新债券请求/证据/terms/quote POST0，SOURCE05 NOT_PASS继承；66frozen/mismatch0，backend `ccccfc77c8c7a7dc78e59707830e12bdd15d677d`及frontend/ops/.gpt-codex/六STOP refs不变，backend full未跑、1946仅历史同树。Transport/BodyStore NOT_ADMITTED；WU014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；Scheduler/Cleanup DISABLED；Figma PENDING/WU031..038 HOLD；Release/Deployment NOT_PASSED；Gate8/9 UNCLAIMED；Server NOT_AUTHORIZED。普通集成/remote equality/clean及受审tree最终由external fund-bulk-path-evidence-20261016/final-main-seal.json绑定；STOP。
+
+Prior reviewed states and historical records retained below:
+
 Status: FUND_ONLY_EID_METADATA_ACCURACY_REVIEWED / FUND_BUSINESS_PARTIAL / SOURCE02_NOT_PASS / STOP
 
 2026-10-16 FUND ONLY：起点main `f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889`。完整metadata acquisition及target关系/法律数据集/A–N分别fresh independent exact-Work准确性审查PASS_ACCURACY_ONLY/0material；exact Work、回执/hash和25份受审正文Git blob见[审查索引](work-units/reviews/FUND-ONLY-EID-review-index-20261016.json)，[完整A–N](work-units/FUND-ONLY-EID-RETURN-20261016.md)。本publication仅增加索引及状态前缀，所有受审正文及作者时点pending措辞保持；普通集成/final seal后STOP。
