@@ -1,0 +1,3129 @@
+{
+  "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+  "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+  "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+  "input_hashes": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+      "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+      "bytes": 16280
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+      "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+      "bytes": 16345
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+      "bytes": 13696327
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+      "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+      "bytes": 1124569
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+      "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+      "bytes": 1174875
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+      "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+      "bytes": 206056
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+      "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+      "bytes": 221994
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+      "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+      "bytes": 206665
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+      "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+      "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+      "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+      "bytes": 68930
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+      "bytes": 217214
+    }
+  ],
+  "row_count": 59,
+  "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+  "metadata_author_work": "771a2c8d8af49757f6268d07e64148a5a26bc0e7",
+  "cutoff": "2026-06-30",
+  "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_ACCEPTED_MANIFEST",
+  "official_legal_qdii": {
+    "schema_version": "FUND_SELECTED_OWN_LEGAL_QDII_AUTHOR_ADJUDICATION_V2",
+    "generated_at_utc": "2026-10-16T04:01:25.850905+00:00",
+    "source_query_profile": "OFFLINE_OWN_LEGAL_REPORT_CONTRACT_REGISTRATION_AND_QDII_PROVISIONS",
+    "input_hashes": [
+      {
+        "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\LEGAL_QDII_OWN_POSITIVE_ADDENDUM-20261016-v2.json",
+        "sha256": "03ee38b9707b8a36da8b27327ff972d6ad94ab1bd7e441d8a9e0d5fd7763b214"
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+        "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953"
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives.json",
+        "sha256": "4be81b2aa9373167be972759150ca73295f1ba63e18fe0333f57ea223c9a6519",
+        "bytes": 163041
+      },
+      {
+        "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\SELECTIVE_FOUR_OWN_QDII_EVIDENCE-20261016.json",
+        "sha256": "8aaa15ac8791e9068e637a17c6f64e7e16f1fc7dd1d0acafec78f877c4f9f244",
+        "bytes": 46383
+      }
+    ],
+    "row_count": 59,
+    "rows": [
+      {
+        "primary_code": "000834",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "大成纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "大成纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "根据大成基金管理有限公司于2023年8月30日发布的《关于大成纳斯达克100指数证券投资基金变更为大成纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)并修订法律文件的公告》，经与基金托管人协商一致，大成基金管理有限公司对《大成纳斯达克100指数证券投资基金基金合同》相关条款进行了修订和补充，修订后的《大成纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)基金合同》自2023年9月1日起生效，原《大成纳斯达克100指数证券投资基金基金合同》自同日起失效。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 80,
+          "char_end_0_exclusive": 321,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              20,
+              21
+            ],
+            "char_start_0_in_joined_compacted_pages": 21814,
+            "char_end_0_exclusive": 23117
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\1658d66005cdb117e3d334436f3bf1ef33027b67049475a1e8e0cf909478c4e5.body",
+            "sha256": "1658d66005cdb117e3d334436f3bf1ef33027b67049475a1e8e0cf909478c4e5",
+            "bytes": 1803766
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\000834-interim-pages.json",
+            "sha256": "3b1dfe1f40d0ae5524ef1175ed0de3361e178b2fda9d5d3bbf6dfa54369964d5",
+            "bytes": 178307
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1561518"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/0/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "007721",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "天弘标普500发起式证券投资基金（QDII-FOF）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予天弘标普500发起式证券投资基金(QDII-FOF)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况天弘标普500发起式证券投资基金(QDII-FOF)(以下简称“本基金”)系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2019]1261号《关于准予天弘标普500发起式证券投资基金(QDII-FOF)注册的批复》的准许，由基金管理人天弘基金管理有限公司向社会公开发行募集，基金合同于2019年9月24日生效，首次设立募集规模为13,643,085.10份基金份额。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 202,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              22,
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 19550,
+            "char_end_0_exclusive": 20584
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\source02\\97fe12d928940b76fc15df06fe09d01148100854887a75f121374b72a9dc75ee.body",
+            "sha256": "97fe12d928940b76fc15df06fe09d01148100854887a75f121374b72a9dc75ee",
+            "bytes": 1345505
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\007721-interim-pages.json",
+            "sha256": "a7c4608949a9609eda7c0ff04e072ce61ad5931583c6c7ca329fe3574c00b5c7",
+            "bytes": 183198
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1563351"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/2/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "012535",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "万家全球成长一年持有期混合型证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予万家全球成长一年持有期混合型证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况万家全球成长一年持有期混合型证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2021]1739号文《关于准予万家全球成长一年持有期混合型证券投资基金(QDII)注册的批复》的核准，由万家基金管理有限公司作为基金管理人于2021年9月3日至2021年9月16日向社会公开募集，募集期结束经立信会计师事务所(特殊普通合伙)验证并出具信会师报字[2021]第ZA31502号验资报告后，向中国证监会报送基金备案材料。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 247,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              18,
+              19
+            ],
+            "char_start_0_in_joined_compacted_pages": 17803,
+            "char_end_0_exclusive": 19101
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\531f822762089359016071780c7fbf6ea738874d24fbbb80da32f4882536ffcc.body",
+            "sha256": "531f822762089359016071780c7fbf6ea738874d24fbbb80da32f4882536ffcc",
+            "bytes": 626211
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\012535-interim-pages.json",
+            "sha256": "31f20d42600e268378d7706383108d15cb6f6dea27c1a37305310342ab539dd6",
+            "bytes": 601396
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566036"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/5/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "015299",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)(以下简称“本基金”)已获中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]322号文《关于准予华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复》，由华夏基金管理有限公司依照《中华人民共和国证券投资基金法》、《公开募集证券投资基金销售机构监督管理办法》、《公开募集证券投资基金运作管理办法》、《华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》及其他有关法律法规负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 277,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 21993,
+            "char_end_0_exclusive": 22906
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\3cf0a5c6a6565d578b9856f45367aa492894c46b65846105a5c916ab8c6f4eb2.body",
+            "sha256": "3cf0a5c6a6565d578b9856f45367aa492894c46b65846105a5c916ab8c6f4eb2",
+            "bytes": 1445141
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\015299-interim-pages.json",
+            "sha256": "9bb110f2a360e5c86adfcb3317ead72572c530e567a8c52da5d2a03f5e09dcb5",
+            "bytes": 197762
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566221"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/6/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "016055",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "根据基金管理人2023年9月22日发布的《博时基金管理有限公司关于博时纳斯达克100指数型发起式证券投资基金(QDII)变更为博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)并修改基金合同及托管协议的公告》，经向中国证监会备案，自2023年9月26日起，《博时纳斯达克100指数型发起式证券投资基金(QDII)基金合同》失效且《博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》同时生效，博时纳斯达克100指数型发起式证券投资基金(QDII)正式变更24博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)2026年中期报告为博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 374,
+          "char_end_0_exclusive": 712,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              25,
+              26
+            ],
+            "char_start_0_in_joined_compacted_pages": 19933,
+            "char_end_0_exclusive": 21326
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\7f4454918208225680c3baea32fb6f366da3f1b8c32172de83f466746e2b0635.body",
+            "sha256": "7f4454918208225680c3baea32fb6f366da3f1b8c32172de83f466746e2b0635",
+            "bytes": 636779
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016055-interim-pages.json",
+            "sha256": "d1fd7533e798b8ff815d6c1c2bfae927baf7b0e77c12b231fcae2ea339941411",
+            "bytes": 167737
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562954"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/7/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "016452",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "南方纳斯达克100指数发起式证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "南方纳斯达克100指数发起式证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况南方纳斯达克100指数发起式证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]1510号《关于准予南方纳斯达克100指数发起式证券投资基金(QDII)注册的批复》注册，由南方基金管理股份有限公司依照《中华人民共和国证券投资基金法》和《南方纳斯达克100指数发起式证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 199,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              21,
+              22
+            ],
+            "char_start_0_in_joined_compacted_pages": 19793,
+            "char_end_0_exclusive": 21610
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\e46ce6618fcfec080df2bc9a9aa7f437cf69bf84e1c371c1ed3f7e5bbb942ac9.body",
+            "sha256": "e46ce6618fcfec080df2bc9a9aa7f437cf69bf84e1c371c1ed3f7e5bbb942ac9",
+            "bytes": 631622
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016452-interim-pages.json",
+            "sha256": "40b3b9594064859571f44564b149cf85c18d19be8ef154b6c8e9d14eaecf302c",
+            "bytes": 225924
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1572961"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/8/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "016532",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "根据本基金的管理人于2023年7月13日发布的《关于嘉实纳斯达克100指数型发起式证券投资基金(QDII)变更为嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)第20页共57页嘉实纳斯达克100ETF发起联接(QDII)2026年中期报告并修改法律文件的公告》，嘉实纳斯达克100指数型发起式证券投资基金(QDII)自2023年7月14日起变更为嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)，《嘉实纳斯达克100指数型发起式证券投资基金(QDII)基金合同》修订为《嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》，原《嘉实纳斯达克100指数型发起式证券投资基金(QDII)基金合同》自2023年7月14日起失效。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 364,
+          "char_end_0_exclusive": 714,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              20,
+              21
+            ],
+            "char_start_0_in_joined_compacted_pages": 19784,
+            "char_end_0_exclusive": 20652
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\39d610ff846cc2d38c0ecc37c402fcede440901b62c8f3c8fe6d29ff0ac7d809.body",
+            "sha256": "39d610ff846cc2d38c0ecc37c402fcede440901b62c8f3c8fe6d29ff0ac7d809",
+            "bytes": 2048676
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016532-interim-pages.json",
+            "sha256": "7a161f1f6dcf29bfc51772d9538e815bdb1b352d61d2a629a4a2c97026d9c05a",
+            "bytes": 183030
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1572008"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/9/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "017028",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "国泰标普500交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况国泰标普500交易型开放式指数证券投资基金发起式联接基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]2443号《关于准予国泰标普500交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复》准予注册，由国泰基金管理有限公司依照《中华人民共和国证券投资基金法》和《国泰标普500交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 223,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              19,
+              20
+            ],
+            "char_start_0_in_joined_compacted_pages": 19175,
+            "char_end_0_exclusive": 21265
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\3dacdd3a6a5c5106e50bb09619968a149d2ab27f002d05a15ae81ab854fc96f9.body",
+            "sha256": "3dacdd3a6a5c5106e50bb09619968a149d2ab27f002d05a15ae81ab854fc96f9",
+            "bytes": 553049
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017028-interim-pages.json",
+            "sha256": "2a0ffe70a47609582cecdfe5c02d43a349bee900685666d51cbf60298863493d",
+            "bytes": 138371
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562640"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/10/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "017091",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "景顺长城纳斯达克科技市值加权交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "景顺长城纳斯达克科技市值加权交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "修改后的《景顺长城纳斯达克科技市值加权交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》于同日生效，原《景顺长城纳斯达克科技市值加权指数发起式证券投资基金(QDII)基金合同》于同日失效。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 374,
+          "char_end_0_exclusive": 475,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              21,
+              22
+            ],
+            "char_start_0_in_joined_compacted_pages": 20938,
+            "char_end_0_exclusive": 22574
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\9839d5b21d8f151046aada0a1366075d7ec1fbc30fc7ee8dc72ebda064f9d019.body",
+            "sha256": "9839d5b21d8f151046aada0a1366075d7ec1fbc30fc7ee8dc72ebda064f9d019",
+            "bytes": 1720061
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017091-interim-pages.json",
+            "sha256": "87aab28fad6c415cc04009a99b10f89c99d0ab29a033d8b8f8858cd2add963e3",
+            "bytes": 194855
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1559038"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/11/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "017436",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华宝纳斯达克精选股票型发起式证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予华宝纳斯达克精选股票型发起式证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况华宝纳斯达克精选股票型发起式证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]2772号文《关于准予华宝纳斯达克精选股票型发起式证券投资基金(QDII)注册的批复》准予注册，由华宝基金管理有限公司于2023年2月1日至2023年2月28日止期间向社会公开募集，募集期结束经安永华明会计师事务所(特殊普通合伙)验证并出具安永华明(2023)验字第61471289_B06号验资报告后，向中国证监会报送基金备案材料。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 252,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              20,
+              21
+            ],
+            "char_start_0_in_joined_compacted_pages": 20592,
+            "char_end_0_exclusive": 21958
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\11afd5836535bd1a76412a526fd22fccec48d96c217e280a9b983501da20e2af.body",
+            "sha256": "11afd5836535bd1a76412a526fd22fccec48d96c217e280a9b983501da20e2af",
+            "bytes": 2103352
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017436-interim-pages.json",
+            "sha256": "06b7cca913ea2f2da3e1c4d27d938184282d60cd33360a2a99a3d7260785e266",
+            "bytes": 199880
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1572540"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/12/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "017641",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "摩根标普500指数型发起式证券投资基金(QDII)"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "摩根标普500指数型发起式证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "经向中国证监会备案，《上投摩根标普500指数型发起式证券投资基金(QDII)基金合同》于2023年4月6日正式生效，基金合同第21页共100页摩根标普500指数型发起式证券投资基金(QDII)2026年中期报告生效日的基金份额总额为22,669,664.63份基金份额，其中认购资金利息折合2,177.61份基金份额。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 509,
+          "char_end_0_exclusive": 668,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              21,
+              22,
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 22623,
+            "char_end_0_exclusive": 24957
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\4c1754e89c807e34037182616ed3a9dd21a79036a3a82ba5ba3d217e526b1ec1.body",
+            "sha256": "4c1754e89c807e34037182616ed3a9dd21a79036a3a82ba5ba3d217e526b1ec1",
+            "bytes": 2318503
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017641-interim-pages.json",
+            "sha256": "ed3f3662c390813726a6fce3a82f2cffcc7578e444581d5ef650549b1d8273e6",
+            "bytes": 285591
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1569764"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/13/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "017894",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "汇添富纳斯达克生物科技交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予汇添富纳斯达克生物科技交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况汇添富纳斯达克生物科技交易型开放式指数证券投资基金发起式联接基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可〔2023〕200号文《关于准予汇添富纳斯达克生物科技交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复》准予注册，由汇添富基金管理股份有限公司向社会公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 178,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              27
+            ],
+            "char_start_0_in_joined_compacted_pages": 22364,
+            "char_end_0_exclusive": 22759
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\c5904e16e3661d5739563d16a8670b6bd63a77b82f36392289533f4696ab6ab9.body",
+            "sha256": "c5904e16e3661d5739563d16a8670b6bd63a77b82f36392289533f4696ab6ab9",
+            "bytes": 1821378
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017894-interim-pages.json",
+            "sha256": "01e333b8b3c78bfb0b2b4ca0a2a08a0c8d171e626a9d3aa964a71342f9436d9a",
+            "bytes": 229290
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566893"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/14/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "018043",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "天弘纳斯达克100指数型发起式证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予天弘纳斯达克100指数型发起式证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况天弘纳斯达克100指数型发起式证券投资基金(QDII)(以下简称“本基金”)系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]293号《关于准予天弘纳斯达克100指数型发起式证券投资基金(QDII)注册的批复》的准许，由基金管理人天弘基金管理有限公司向社会公开发行募集，基金合同于2023年4月11日生效，首次设立募集规模为15,992,237.58份基金份额。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 203,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              22,
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 19557,
+            "char_end_0_exclusive": 20658
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\source02\\cf3d1aa2e84e7434f58ca917758f966d0ed06bdf1eb77ad6bcc34b850d7d912f.body",
+            "sha256": "cf3d1aa2e84e7434f58ca917758f966d0ed06bdf1eb77ad6bcc34b850d7d912f",
+            "bytes": 1572230
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018043-interim-pages.json",
+            "sha256": "03c3757837b83c277a22fd7ca91a7f150722228d8e6bc148b691d174fb2958f4",
+            "bytes": 234147
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1563506"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/15/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "018064",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华夏标普500交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "华夏标普500交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况华夏标普500交易型开放式指数证券投资基金发起式联接基金(QDII)(以下简称“本基金”)已获中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]350号文《关于准予华夏标普500交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复》，由华夏基金管理有限公司依照《中华人民共和国证券投资基金法》、《公开募集证券投资基金销售机构监督管理办法》、《公开募集证券投资基金运作管理办法》、《华夏标普500交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》及其他有关法律法规负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 271,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 21825,
+            "char_end_0_exclusive": 22721
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\c0f9496c4b8fdd33fce91975e33f399f13497fd2e7cbaaa76676a36b56c369e0.body",
+            "sha256": "c0f9496c4b8fdd33fce91975e33f399f13497fd2e7cbaaa76676a36b56c369e0",
+            "bytes": 1510172
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018064-interim-pages.json",
+            "sha256": "585f8afdbfb39e70592eefba96c42fd2d989da3dda7996ea2fba8060f70285ed",
+            "bytes": 194361
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566363"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/16/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "018336",
+        "state": "INHERITED_REVIEWED_LEGAL_QDII_POSITIVE",
+        "cutoff": "2026-06-30",
+        "inherited_prior_fact": {
+          "code": "018336",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-018336-q2-report",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1533180",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\47d9c06b921c37dcdd4e93e5c7a0e9371f22439b958e3749409ce7f827e9dcae.body",
+          "raw_sha256": "47d9c06b921c37dcdd4e93e5c7a0e9371f22439b958e3749409ce7f827e9dcae",
+          "physical_pages_one_based": [
+            2,
+            3
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/difference_dispositions",
+          "basis": "法定Q2报告绑定主码、QDII合同、2023-07-18生效及截至2026-06-30报告期；不能以7月清算倒排除。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        },
+        "this_wave_reproof": false,
+        "limits": "Prior reviewed code-level fact retained; no assertion re-proven by the scanned80 report corpus."
+      },
+      {
+        "primary_code": "018475",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "万家恒生互联网科技业交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "万家恒生互联网科技业交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "修订后的《万家恒生互联网科技业交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》、《万家恒生互联网科技业交易型开放式指数证券投资基金发起式联接基金(QDII)托管协议》自2025年4月16日起生效，原《基金合同》和《托管协议》同日起失效。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 997,
+          "char_end_0_exclusive": 1123,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              21,
+              22
+            ],
+            "char_start_0_in_joined_compacted_pages": 19656,
+            "char_end_0_exclusive": 21577
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\98a129058e38724074360748c33e7e84363d93aba5c8168a1b11df294cc5cf6b.body",
+            "sha256": "98a129058e38724074360748c33e7e84363d93aba5c8168a1b11df294cc5cf6b",
+            "bytes": 1876360
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018475-interim-pages.json",
+            "sha256": "def20ecb4d9d8cec9b3b456d6603b4c71da7815ea486f1ee34b8f725cf802580",
+            "bytes": 174953
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566863"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/18/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes.",
+        "inherited_prior_fact": {
+          "code": "018475",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-018475-interim",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566863",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\98a129058e38724074360748c33e7e84363d93aba5c8168a1b11df294cc5cf6b.body",
+          "raw_sha256": "98a129058e38724074360748c33e7e84363d93aba5c8168a1b11df294cc5cf6b",
+          "physical_pages_one_based": [
+            5,
+            22
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+          "basis": "法定中报2.1与6.4.1明确基金身份、合同及可通过QDII境外额度投资；既有其他指数排除保留。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        }
+      },
+      {
+        "primary_code": "018851",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "博时标普石油天然气勘探及生产精选行业指数型发起式证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "博时标普石油天然气勘探及生产精选行业指数型发起式证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况博时标普石油天然气勘探及生产精选行业指数型发起式证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]1426号《关于准予博时标普石油天然气勘探及生产精选行业指数型发起式证券投资基金(QDII)注册的批复》核准，由博时基金管理有限公司依照《中华人民共和国证券投资基金法》和《博时标普石油天然气勘探及生产精选行业指数型发起式证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 227,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              21,
+              22,
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 18165,
+            "char_end_0_exclusive": 20406
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\7dd608b014d7cab58447cd5565613f16f6e25447c35917042579a3ce390cc634.body",
+            "sha256": "7dd608b014d7cab58447cd5565613f16f6e25447c35917042579a3ce390cc634",
+            "bytes": 627538
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018851-interim-pages.json",
+            "sha256": "4f64228798e17bca4a44e2f26ea5e9107012cc1c3c20bd39f2ed291414d20b75",
+            "bytes": 171005
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1563330"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/19/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "018966",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可〔2023〕1472号文《关于准予汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复》准予注册，由汇添富基金管理股份有限公司向社会公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 177,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              28
+            ],
+            "char_start_0_in_joined_compacted_pages": 22870,
+            "char_end_0_exclusive": 23257
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\57fffa94783cd72d7bebbb68b9d88ff73823c4b77e5634dfdbc3cba8c5a5a046.body",
+            "sha256": "57fffa94783cd72d7bebbb68b9d88ff73823c4b77e5634dfdbc3cba8c5a5a046",
+            "bytes": 2022878
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018966-interim-pages.json",
+            "sha256": "3da9523a347ac99b6e50b8ce9af54c8547fe037ada2eb29f12562493f3617b21",
+            "bytes": 245725
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566831"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/20/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "019172",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "摩根纳斯达克100指数型发起式证券投资基金(QDII)"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "摩根纳斯达克100指数型发起式证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况摩根纳斯达克100指数型发起式证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]1720号《关于准予摩根纳斯达克100指数型发起式证券投资基金(QDII)注册的批复》注册，由摩根基金管理(中国)有限公司依照《中华人民共和国证券投资基金法》和《摩根纳斯达克100指数型发起式证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 204,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              22,
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 22280,
+            "char_end_0_exclusive": 24243
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\1696c841760bf7b0d67c982b1ce8b890ce4f4ce7cc84b3476e7ea4a8e539ebcd.body",
+            "sha256": "1696c841760bf7b0d67c982b1ce8b890ce4f4ce7cc84b3476e7ea4a8e539ebcd",
+            "bytes": 1706800
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019172-interim-pages.json",
+            "sha256": "a5bb4c33a7ea0c994030f7966639c144eb14de5d83470186d7f2dd15fa125895",
+            "bytes": 210034
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1569570"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/21/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "019441",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "万家纳斯达克100指数型发起式证券投资基金(QDII)"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予万家纳斯达克100指数型发起式证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况万家纳斯达克100指数型发起式证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]1907号文《关于准予万家纳斯达克100指数型发起式证券投资基金(QDII)注册的批复》的核准，由万家基金管理有限公司作为基金管理人于2023年9月26日向社会公开募集，募集期结束经立信会计师事务所(特殊普通合伙)验证并出具信会师报字[2023]第ZA31767号验资报告后，向中国证监会报送基金备案材料。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 239,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              20,
+              21
+            ],
+            "char_start_0_in_joined_compacted_pages": 18610,
+            "char_end_0_exclusive": 19793
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\fddee574d1385976d6820d2da87e87b74eac325971466db5f83dbf1699ede96a.body",
+            "sha256": "fddee574d1385976d6820d2da87e87b74eac325971466db5f83dbf1699ede96a",
+            "bytes": 2131121
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019441-interim-pages.json",
+            "sha256": "e6a2cee6494eb10cf58895438dfe01ebc3b0a61b54566ffc0ddc06ff86444757",
+            "bytes": 197003
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1568117"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/22/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "019524",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]2078号《关于准予华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复》注册，由华泰柏瑞基金管理有限公司依照《中华人民共和国证券投资基金法》和《华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 235,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              21,
+              22,
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 20733,
+            "char_end_0_exclusive": 23051
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\source02\\333742b438af6dee9f774f34c64ea227fab5de3158488f29052e8ef578beb147.body",
+            "sha256": "333742b438af6dee9f774f34c64ea227fab5de3158488f29052e8ef578beb147",
+            "bytes": 1608066
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019524-interim-pages.json",
+            "sha256": "2629506d3d5f9018b9203cf3ac5c22d0580e35cfe0c593e04fe914d82c9c4a31",
+            "bytes": 202868
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1570989"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/23/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "019547",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "招商纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "招商纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况第18页共50页招商纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)2026年中期报告招商纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)(以下简称“本基金”)系由基金管理人招商基金管理有限公司依照《中华人民共和国证券投资基金法》、《招商纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》及其他有关法律法规的规定，经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]2079号文准予公开募集注册。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 252,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              19,
+              20,
+              21
+            ],
+            "char_start_0_in_joined_compacted_pages": 19297,
+            "char_end_0_exclusive": 21119
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\201a7aedf98f8e002697caec07d41ad0092a92e7958d88629248d8b791dd4374.body",
+            "sha256": "201a7aedf98f8e002697caec07d41ad0092a92e7958d88629248d8b791dd4374",
+            "bytes": 560573
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019547-interim-pages.json",
+            "sha256": "d9b250b02c75ffd35c8cdf52591ad1859fd1001af703c20323e2336702dd0687",
+            "bytes": 158438
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1571707"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/24/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "019736",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "宝盈纳斯达克100指数型发起式证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "宝盈纳斯达克100指数型发起式证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况宝盈纳斯达克100指数型发起式证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]2165号《关于准予宝盈纳斯达克100指数型发起式证券投资基金(QDII)注册的批复》核准，由宝盈基金管理有限公司依照《中华人民共和国证券投资基金法》和《宝盈纳斯达克100指数型发起式证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 200,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              19,
+              20
+            ],
+            "char_start_0_in_joined_compacted_pages": 19769,
+            "char_end_0_exclusive": 21923
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\postfreeze-development-evidence-20261015\\source02\\84416a6297141e795d90ec0e13d5f846904a9804ab5479d4b2000892957ed985.body",
+            "sha256": "84416a6297141e795d90ec0e13d5f846904a9804ab5479d4b2000892957ed985",
+            "bytes": 1920604
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019736-interim-pages.json",
+            "sha256": "53065f3696e925e04f9ce3136d1c3f377a5d62bbd128abda27ecec9d3802a118",
+            "bytes": 209424
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1559940"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/25/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "021044",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "国泰中证香港内地国有企业交易型开放式指数证券投资基金发起式联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "国泰中证香港内地国有企业交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况国泰中证香港内地国有企业交易型开放式指数证券投资基金发起式联接基金(QDII)(以下简称\"本基金\")经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2024]401号《关于准予国泰中证香港内地国有企业交易型开放式指数证券投资基金发起式联接基金(QDII)注册的批复》准予注册，由国泰基金管理有限公司依照《中华人民共和国证券投资基金法》和《国泰中证香港内地国有企业交易型开放式指数证券投资基金发起式联接基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 237,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              19,
+              20,
+              21
+            ],
+            "char_start_0_in_joined_compacted_pages": 19102,
+            "char_end_0_exclusive": 21372
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5d2620ac6aa039224550b9681327adcc462061732d417eefb753182b90bcab18.body",
+            "sha256": "5d2620ac6aa039224550b9681327adcc462061732d417eefb753182b90bcab18",
+            "bytes": 548499
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-021044-interim-pages.json",
+            "sha256": "99c8c9323005e289a54c24beed8a3b9f52dc739bc052d46841351367e68492f0",
+            "bytes": 104889
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562774"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/26/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes.",
+        "inherited_prior_fact": {
+          "code": "021044",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-021044-interim",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562774",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5d2620ac6aa039224550b9681327adcc462061732d417eefb753182b90bcab18.body",
+          "raw_sha256": "5d2620ac6aa039224550b9681327adcc462061732d417eefb753182b90bcab18",
+          "physical_pages_one_based": [
+            5,
+            19,
+            20
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+          "basis": "法定中报2.1与6.4.1明确注册QDII合同、主码与境外额度投资机制。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        }
+      },
+      {
+        "primary_code": "025852",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "富国港股精选混合型证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予富国港股精选混合型证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况富国港股精选混合型证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可〔2025〕2224号《关于准予富国港股精选混合型证券投资基金(QDII)注册的批复》的核准，由基金管理人富国基金管理有限公司自2025年12月8日至2025年12月10日止期间向社会公开发行募集，募集期结束经德勤华永会计师事务所(特殊普通合伙)验证并出具德师报(验)字(25)第00422号验资报告后，向中国证监会报送基金备案材料。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 241,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17,
+              18
+            ],
+            "char_start_0_in_joined_compacted_pages": 13336,
+            "char_end_0_exclusive": 14914
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\2ab5c687b869e7312727002caa07db050ce9a138e3fda484dee2dfa21690efe5.body",
+            "sha256": "2ab5c687b869e7312727002caa07db050ce9a138e3fda484dee2dfa21690efe5",
+            "bytes": 1300902
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-025852-interim-pages.json",
+            "sha256": "10cf366389acbfd19a5c76e7be0ebae4a48550153fbc35ae320444a42cdee5b3",
+            "bytes": 133311
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1571886"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/30/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes.",
+        "inherited_prior_fact": {
+          "code": "025852",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-025852-interim",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1571886",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\2ab5c687b869e7312727002caa07db050ce9a138e3fda484dee2dfa21690efe5.body",
+          "raw_sha256": "2ab5c687b869e7312727002caa07db050ce9a138e3fda484dee2dfa21690efe5",
+          "physical_pages_one_based": [
+            5,
+            17,
+            18
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+          "basis": "法定中报2.1与6.4.1明确身份、合同及境外额度投资机制。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        }
+      },
+      {
+        "primary_code": "026259",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "银华医疗创新混合型证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "银华医疗创新混合型证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况银华医疗创新混合型证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可〔2025〕2638号文《关于准予银华医疗创新混合型证券投资基金(QDII)注册的批复》注册，由银华基金管理股份有限公司依照《中华人民共和国证券投资基金法》和《银华医疗创新混合型证券投资基金(QDII)基金合同》公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 185,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17,
+              18
+            ],
+            "char_start_0_in_joined_compacted_pages": 14587,
+            "char_end_0_exclusive": 16191
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\6f94b945044449312401cbecfef7aff5fbd4a4990565e628bcd8d68112405a2e.body",
+            "sha256": "6f94b945044449312401cbecfef7aff5fbd4a4990565e628bcd8d68112405a2e",
+            "bytes": 1511327
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-026259-interim-pages.json",
+            "sha256": "e6a21731aa334c40743c9e49b0f2d008091edefdab12456077542bc2c6822666",
+            "bytes": 129564
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1565384"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/31/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes.",
+        "inherited_prior_fact": {
+          "code": "026259",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-026259-interim",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1565384",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\6f94b945044449312401cbecfef7aff5fbd4a4990565e628bcd8d68112405a2e.body",
+          "raw_sha256": "6f94b945044449312401cbecfef7aff5fbd4a4990565e628bcd8d68112405a2e",
+          "physical_pages_one_based": [
+            5,
+            17,
+            18
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+          "basis": "法定中报2.1与6.4.1明确QDII注册批复、合同及境外额度投资机制。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        }
+      },
+      {
+        "primary_code": "026492",
+        "state": "INHERITED_REVIEWED_LEGAL_QDII_POSITIVE",
+        "cutoff": "2026-06-30",
+        "inherited_prior_fact": {
+          "code": "026492",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-026492-inception",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1496187",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289.body",
+          "raw_sha256": "643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289",
+          "physical_pages_one_based": [
+            1
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/difference_dispositions",
+          "basis": "法定生效公告绑定精确代码、QDII合同、注册文号及2026-05-27生效。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        },
+        "this_wave_reproof": false,
+        "limits": "Prior reviewed code-level fact retained; no assertion re-proven by the scanned80 report corpus.",
+        "additional_constitutive_own_legal_evidence": {
+          "primary_code": "026492",
+          "fundId": "16933",
+          "own_legal_name_for_cutoff": "广发港股优选混合型证券投资基金（QDII）",
+          "fixed14170_membership": {
+            "member": true,
+            "locator": "Sheet1!B13867:D13867",
+            "snapshot_short_name": "广发港股优选混合（QDII）",
+            "snapshot_establishment_cell_value": "46169"
+          },
+          "decision": "ACCEPTABLE_SELECTED_OWN_LEGAL_QDII_POSITIVE_CANDIDATE_PENDING_EXACT_WORK_REVIEW",
+          "evidence_strength": "STRONG_OWN_REGISTRATION_AND_CONTRACT_WITH_CODE_AND_CUTOFF_CHAIN",
+          "why_more_than_name_only": [
+            "Same official constitutive document binds exact own code, fullQDII legal name, own fund-contract legal basis, registration/approval number and contract commencement.",
+            "This satisfies the existing stronger own-regulatory/contract evidence basis; QName alone would be insufficient, but the constitutive table provides the missing legal binding.",
+            "Own contract starts beforecutoff and the fixed index includes this exact primary. No contradictory earlier termination/transformation is established in the preserved evidence; a complete nationwide event corpus is not claimed."
+          ],
+          "applicable_strong_rule_families": [
+            "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+            "OWN_SELF_REGISTRATION_APPROVAL_TABLE_WITH_EXACT_CODE",
+            "OWN_CONTRACT_EFFECTIVE_BEFORE_CUTOFF"
+          ],
+          "document_scope": "Own FA050010 constitutive notice. Extends the same substantive stronger rule to an official document type outside the previous80-report corpus.",
+          "cutoff_chain": {
+            "own_cutoff_legal_identity": "广发港股优选混合型证券投资基金（QDII）",
+            "original_contract_effective": "2026-05-27",
+            "cutoff": "2026-06-30",
+            "new_contract_effective": null,
+            "asserted_own_qdii_state": "OWN_QDII_CONSTITUTIVE_CONTRACT_EFFECTIVE_BEFORE_CUTOFF",
+            "event_coverage_limit": "No complete negative history proof; selected positive own-property assertion only."
+          },
+          "exact_own_identity_cross_binding": {
+            "fundId": "16933",
+            "detail_route": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=16933",
+            "detail_raw": {
+              "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\c8840213033ade3c49b9bf7fccc515eaaf0b23710c7cfc42fb8ed3f829a52d04.body",
+              "sha256": "c8840213033ade3c49b9bf7fccc515eaaf0b23710c7cfc42fb8ed3f829a52d04",
+              "bytes": 73368
+            },
+            "own_code_locator": "#sp_fundCode",
+            "own_code_text": "026492",
+            "own_formal_name_locator": "#sp_fundName",
+            "own_formal_name_text": "广发港股优选混合型证券投资基金（QDII）",
+            "for027164_actual_link_to_document": "Primary identity is additionally explicit in own constitutive noticeP1."
+          },
+          "proofs": [
+            {
+              "role": "OWN_FORMAL_IDENTITY_AND_EXACT_PRIMARY_CODE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289.body",
+                "sha256": "643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289",
+                "bytes": 115361
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-026492-inception-pages.json",
+                "sha256": "857c52d79a9c21eac94b90585fcd0f9e9162da7cf8fc439bdf76e5056c7b7065",
+                "bytes": 3609
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1496187",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 69,
+              "page_text_char_end_0_exclusive": 131,
+              "exact_original_page_excerpt": "基金名称 广发港股优选混合型证券投资基金（QDII） \n基金简称 广发港股优选混合（QDII） \n基金代码 026492 \n",
+              "explanation": "The own legal fund-name row is bound to its exact code/main-code row in the same constitutive notice; no short-name inference."
+            },
+            {
+              "role": "OWN_CONTRACT_EFFECTIVE_DATE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289.body",
+                "sha256": "643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289",
+                "bytes": 115361
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-026492-inception-pages.json",
+                "sha256": "857c52d79a9c21eac94b90585fcd0f9e9162da7cf8fc439bdf76e5056c7b7065",
+                "bytes": 3609
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1496187",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 147,
+              "page_text_char_end_0_exclusive": 172,
+              "exact_original_page_excerpt": "基金合同生效日 2026 年 5 月 27 日 \n",
+              "explanation": "The own contract effective date precedes2026-06-30 and is not replaced by the notice publication date."
+            },
+            {
+              "role": "EXACT_OWN_QDII_CONTRACT_IN_NOTICE_LEGAL_BASIS",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289.body",
+                "sha256": "643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289",
+                "bytes": 115361
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-026492-inception-pages.json",
+                "sha256": "857c52d79a9c21eac94b90585fcd0f9e9162da7cf8fc439bdf76e5056c7b7065",
+                "bytes": 3609
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1496187",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 212,
+              "page_text_char_end_0_exclusive": 303,
+              "exact_original_page_excerpt": "公告依据 \n《中华人民共和国证券投资基金法》及其配套法规 \n《广发港股优选混合型证券投资基金（QDII）基金合同》 \n《广发港股优选混合型证券投资基金（QDII）招募说明书》 \n \n",
+              "explanation": "Own fullQDII legal name occurs in the constitutive fund contract and prospectus cited as legal basis of the exact own-code notice."
+            },
+            {
+              "role": "OWN_REGULATORY_REGISTRATION_APPROVAL_REFERENCE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289.body",
+                "sha256": "643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289",
+                "bytes": 115361
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-026492-inception-pages.json",
+                "sha256": "857c52d79a9c21eac94b90585fcd0f9e9162da7cf8fc439bdf76e5056c7b7065",
+                "bytes": 3609
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1496187",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 313,
+              "page_text_char_end_0_exclusive": 349,
+              "exact_original_page_excerpt": "基金募集申请获中国证监会注册的文号 证监许可〔2025〕2801 号 \n",
+              "explanation": "Registration/approval number is a field of this own fund notice; it is not the manager business licence or a targetETF approval."
+            }
+          ],
+          "inherited_prior11_fact": {
+            "code": "026492",
+            "state": "OFFICIAL_QDII_CONFIRMED",
+            "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+            "receipt_id": "eid-026492-inception",
+            "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1496187",
+            "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289.body",
+            "raw_sha256": "643f8356be5d6eb62f210f7a49277f80ca2a062cb330cdb18784eddba47b0289",
+            "physical_pages_one_based": [
+              1
+            ],
+            "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/difference_dispositions",
+            "basis": "法定生效公告绑定精确代码、QDII合同、注册文号及2026-05-27生效。",
+            "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+          },
+          "relationship_to59": {
+            "in_prior11": true,
+            "in_previous54_report_derived_strong_set": false,
+            "in_previous59_union": true,
+            "adds_new_primary_to59": false,
+            "effect_if_accepted": "Stronger own legal evidence for a retained prior11 member; existing59 positive union count remains59."
+          },
+          "not_proven_by_this_qdii_evidence": [
+            "Own target index classification atcutoff",
+            "Complete targetETF relation",
+            "Full required shares",
+            "Current purchase or manager-direct state",
+            "Nationwide/fixed-universe legalQDII completeness"
+          ],
+          "not_used": [
+            "Metadata fundType or short-nameQDII token",
+            "TargetETF legalQDII property",
+            "ManagerQDII licence alone",
+            "Overseas portfolio holdings"
+          ]
+        },
+        "additional_author_ruling": "ACCEPT_OWN_REGISTRATION_OR_EFFECTIVE_CONTRACT_CODE_AND_CUTOFF_CHAIN; not name-only, not borrowed targetETF property; final exact-Work independent review pending"
+      },
+      {
+        "primary_code": "027164",
+        "state": "INHERITED_REVIEWED_LEGAL_QDII_POSITIVE",
+        "cutoff": "2026-06-30",
+        "inherited_prior_fact": {
+          "code": "027164",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-027164-current-prospectus",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1593324",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c.body",
+          "raw_sha256": "d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c",
+          "physical_pages_one_based": [
+            3
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+          "basis": "详情主码及实际招募链接绑定。P3回述原QDII合同于2026-06-02生效；新联接合同2026-10-16才生效，不倒推为cutoff联接。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        },
+        "this_wave_reproof": false,
+        "limits": "Prior reviewed code-level fact retained; no assertion re-proven by the scanned80 report corpus.",
+        "additional_constitutive_own_legal_evidence": {
+          "primary_code": "027164",
+          "fundId": "16940",
+          "own_legal_name_for_cutoff": "富国恒生科技指数型证券投资基金（QDII）",
+          "fixed14170_membership": {
+            "member": true,
+            "locator": "Sheet1!B14145:D14145",
+            "snapshot_short_name": "富国恒生科技指数（QDII）",
+            "snapshot_establishment_cell_value": "46175"
+          },
+          "decision": "ACCEPTABLE_SELECTED_OWN_LEGAL_QDII_POSITIVE_CANDIDATE_PENDING_EXACT_WORK_REVIEW",
+          "evidence_strength": "STRONG_OWN_REGISTRATION_AND_CONTRACT_WITH_CODE_AND_CUTOFF_CHAIN",
+          "why_more_than_name_only": [
+            "Own primary027164/fundId16940 is separately bound by official detail #sp_fundCode and old exact #sp_fundName.",
+            "That same detail actually links the preserved prospectus instance1593324; prospectusP3 names the exact old legal fund in its own CSRC approval and original effective contract.",
+            "Original contract2026-06-02 is before cutoff; new contract/change2026-10-16 is after cutoff. The positive applies to the old own legal identity atcutoff, without importing new feeder/targetETF attributes."
+          ],
+          "applicable_strong_rule_families": [
+            "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+            "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+            "EXPLICIT_PRE_POST_EFFECTIVE_DATE_CUTOFF_CHAIN"
+          ],
+          "document_scope": "Historical self-identity/approval/effective-contract clauses inside later own prospectus; not its new current target-product section.",
+          "cutoff_chain": {
+            "own_cutoff_legal_identity": "富国恒生科技指数型证券投资基金（QDII）",
+            "original_contract_effective": "2026-06-02",
+            "cutoff": "2026-06-30",
+            "new_contract_effective": "2026-10-16",
+            "asserted_own_qdii_state": "ORIGINAL_OWN_QDII_CONTRACT_AT_CUTOFF",
+            "target_strategy_or_ETF_relation_at_cutoff": "STILL_UNASSESSED; current new-feeder provisions are not backdated."
+          },
+          "exact_own_identity_cross_binding": {
+            "fundId": "16940",
+            "detail_route": "http://eid.csrc.gov.cn/fund/disclose/fund_detail_search.do?cFundCode=16940",
+            "detail_raw": {
+              "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\361217aef9685df2aa393171175b08542bf3fb8a0fb5aa2b49a0cc5a20a5fb0f.body",
+              "sha256": "361217aef9685df2aa393171175b08542bf3fb8a0fb5aa2b49a0cc5a20a5fb0f",
+              "bytes": 78446
+            },
+            "own_code_locator": "#sp_fundCode",
+            "own_code_text": "027164",
+            "own_formal_name_locator": "#sp_fundName",
+            "own_formal_name_text": "富国恒生科技指数型证券投资基金（QDII）",
+            "for027164_actual_link_to_document": {
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1593324",
+              "locator": "Captured exact-code detail a[href=\"../disclose/instance_show_pdf_id.do?instanceid=1593324\"]"
+            }
+          },
+          "proofs": [
+            {
+              "role": "OWN_OLD_QDII_REGISTRATION_CONTRACT_AND_CHANGE_DATES",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c.body",
+                "sha256": "d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c",
+                "bytes": 1356728
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027164-current-prospectus-pages.json",
+                "sha256": "a8b4fcc4fe426832b2f68673c353248ddf7cb3fd5a3fc032f8ca710b217b958d",
+                "bytes": 390641
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1593324",
+              "physical_page_1": 3,
+              "page_text_char_start_0": 0,
+              "page_text_char_end_0_exclusive": 397,
+              "exact_original_page_excerpt": "富国恒生科技交易型开放式指数证券投资基金联接基金（QDII）                                      招募说明书 \n \n  \n重要提示 \n \n1、富国恒生科技指数型证券投资基金 （QDII）已于2026年3月20日获得中\n国证监会准予注册的批复（证监许可〔2026〕568号《关于准予富国恒生科技指\n数型证券投资基金（QDII）注册的批复》 ）， 《富国恒生科技指数型证券投资基金\n（QDII）基金合同》于2026年6月2日正式生效。富国恒生科技交易型开放式指\n数证券投资基金联接基金（QDII） （以下简称“本基金” ）由富国恒生科技指数\n型证券投资基金（QDII）变更而来。自2026年10月16日起，由《富国恒生科技\n指数型证券投资基金（QDII）基金合同》修订而成的《富国 恒生科技交易型开\n放式指数证券投资基金联接基金（QDII）基金合同》生效。 \n",
+              "explanation": "Exact old ownQDII legal name is registered under证监许可〔2026〕568号; its own original contract expressly effective2026-06-02. New feeder contract is separately effective2026-10-16. The excerpt deliberately stops before new targetETF/product definitions."
+            },
+            {
+              "role": "OLD_CONTRACT_EFFECTIVE",
+              "physical_page_1": 3,
+              "page_text_char_start_0": 0,
+              "page_text_char_end_0_exclusive": 234,
+              "exact_original_page_excerpt": "富国恒生科技交易型开放式指数证券投资基金联接基金（QDII）                                      招募说明书 \n \n  \n重要提示 \n \n1、富国恒生科技指数型证券投资基金 （QDII）已于2026年3月20日获得中\n国证监会准予注册的批复（证监许可〔2026〕568号《关于准予富国恒生科技指\n数型证券投资基金（QDII）注册的批复》 ）， 《富国恒生科技指数型证券投资基金\n（QDII）基金合同》于2026年6月2日正式生效。",
+              "exact_date_match": "2026年6月2日",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c.body",
+                "sha256": "d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c",
+                "bytes": 1356728
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027164-current-prospectus-pages.json",
+                "sha256": "a8b4fcc4fe426832b2f68673c353248ddf7cb3fd5a3fc032f8ca710b217b958d",
+                "bytes": 390641
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1593324",
+              "explanation": "Historical legal effective-date clause, not inferred from current investment strategy."
+            },
+            {
+              "role": "NEW_CONTRACT_TRANSFORMATION_EFFECTIVE",
+              "physical_page_1": 3,
+              "page_text_char_start_0": 306,
+              "page_text_char_end_0_exclusive": 395,
+              "exact_original_page_excerpt": "自2026年10月16日起，由《富国恒生科技\n指数型证券投资基金（QDII）基金合同》修订而成的《富国 恒生科技交易型开\n放式指数证券投资基金联接基金（QDII）基金合同》生效。",
+              "exact_date_match": "2026年10月16日",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c.body",
+                "sha256": "d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c",
+                "bytes": 1356728
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027164-current-prospectus-pages.json",
+                "sha256": "a8b4fcc4fe426832b2f68673c353248ddf7cb3fd5a3fc032f8ca710b217b958d",
+                "bytes": 390641
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1593324",
+              "explanation": "Historical legal effective-date clause, not inferred from current investment strategy."
+            }
+          ],
+          "inherited_prior11_fact": {
+            "code": "027164",
+            "state": "OFFICIAL_QDII_CONFIRMED",
+            "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+            "receipt_id": "eid-027164-current-prospectus",
+            "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1593324",
+            "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c.body",
+            "raw_sha256": "d8cc87654082d79dde4ae28c7a7cdcdda96fd5bb136d39e9a0ef482305e9268c",
+            "physical_pages_one_based": [
+              3
+            ],
+            "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+            "basis": "详情主码及实际招募链接绑定。P3回述原QDII合同于2026-06-02生效；新联接合同2026-10-16才生效，不倒推为cutoff联接。",
+            "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+          },
+          "relationship_to59": {
+            "in_prior11": true,
+            "in_previous54_report_derived_strong_set": false,
+            "in_previous59_union": true,
+            "adds_new_primary_to59": false,
+            "effect_if_accepted": "Stronger own legal evidence for a retained prior11 member; existing59 positive union count remains59."
+          },
+          "not_proven_by_this_qdii_evidence": [
+            "Own target index classification atcutoff",
+            "Complete targetETF relation",
+            "Full required shares",
+            "Current purchase or manager-direct state",
+            "Nationwide/fixed-universe legalQDII completeness"
+          ],
+          "not_used": [
+            "Metadata fundType or short-nameQDII token",
+            "TargetETF legalQDII property",
+            "ManagerQDII licence alone",
+            "Overseas portfolio holdings"
+          ]
+        },
+        "additional_author_ruling": "ACCEPT_OWN_REGISTRATION_OR_EFFECTIVE_CONTRACT_CODE_AND_CUTOFF_CHAIN; not name-only, not borrowed targetETF property; final exact-Work independent review pending"
+      },
+      {
+        "primary_code": "027205",
+        "state": "INHERITED_REVIEWED_LEGAL_QDII_POSITIVE",
+        "cutoff": "2026-06-30",
+        "inherited_prior_fact": {
+          "code": "027205",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-027205-inception",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1511230",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4.body",
+          "raw_sha256": "0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4",
+          "physical_pages_one_based": [
+            1
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/difference_dispositions",
+          "basis": "法定生效公告绑定精确主码、QDII合同、注册文号及2026-06-24生效。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        },
+        "this_wave_reproof": false,
+        "limits": "Prior reviewed code-level fact retained; no assertion re-proven by the scanned80 report corpus.",
+        "additional_constitutive_own_legal_evidence": {
+          "primary_code": "027205",
+          "fundId": "17097",
+          "own_legal_name_for_cutoff": "广发优势企业混合型证券投资基金（QDII）",
+          "fixed14170_membership": {
+            "member": true,
+            "locator": "Sheet1!B14015:D14015",
+            "snapshot_short_name": "广发优势企业混合（QDII）",
+            "snapshot_establishment_cell_value": "46197"
+          },
+          "decision": "ACCEPTABLE_SELECTED_OWN_LEGAL_QDII_POSITIVE_CANDIDATE_PENDING_EXACT_WORK_REVIEW",
+          "evidence_strength": "STRONG_OWN_REGISTRATION_AND_CONTRACT_WITH_CODE_AND_CUTOFF_CHAIN",
+          "why_more_than_name_only": [
+            "Same official constitutive document binds exact own code, fullQDII legal name, own fund-contract legal basis, registration/approval number and contract commencement.",
+            "This satisfies the existing stronger own-regulatory/contract evidence basis; QName alone would be insufficient, but the constitutive table provides the missing legal binding.",
+            "Own contract starts beforecutoff and the fixed index includes this exact primary. No contradictory earlier termination/transformation is established in the preserved evidence; a complete nationwide event corpus is not claimed."
+          ],
+          "applicable_strong_rule_families": [
+            "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+            "OWN_SELF_REGISTRATION_APPROVAL_TABLE_WITH_EXACT_CODE",
+            "OWN_CONTRACT_EFFECTIVE_BEFORE_CUTOFF"
+          ],
+          "document_scope": "Own FA050010 constitutive notice. Extends the same substantive stronger rule to an official document type outside the previous80-report corpus.",
+          "cutoff_chain": {
+            "own_cutoff_legal_identity": "广发优势企业混合型证券投资基金（QDII）",
+            "original_contract_effective": "2026-06-24",
+            "cutoff": "2026-06-30",
+            "new_contract_effective": null,
+            "asserted_own_qdii_state": "OWN_QDII_CONSTITUTIVE_CONTRACT_EFFECTIVE_BEFORE_CUTOFF",
+            "event_coverage_limit": "No complete negative history proof; selected positive own-property assertion only."
+          },
+          "exact_own_identity_cross_binding": {
+            "fundId": "17097",
+            "detail_route": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17097",
+            "detail_raw": {
+              "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\17495d183f17e23707d7e24bb62e32ab9ad91d5b443da0a8109f6aa2b887ac42.body",
+              "sha256": "17495d183f17e23707d7e24bb62e32ab9ad91d5b443da0a8109f6aa2b887ac42",
+              "bytes": 78448
+            },
+            "own_code_locator": "#sp_fundCode",
+            "own_code_text": "027205",
+            "own_formal_name_locator": "#sp_fundName",
+            "own_formal_name_text": "广发优势企业混合型证券投资基金（QDII）",
+            "for027164_actual_link_to_document": "Primary identity is additionally explicit in own constitutive noticeP1."
+          },
+          "proofs": [
+            {
+              "role": "OWN_FORMAL_IDENTITY_AND_EXACT_PRIMARY_CODE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4.body",
+                "sha256": "0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4",
+                "bytes": 126049
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027205-inception-pages.json",
+                "sha256": "6d19c5af8f4ddd820277ddad12f80e0db1c3dd8bb408f783b621fe82b4c750fe",
+                "bytes": 4296
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1511230",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 68,
+              "page_text_char_end_0_exclusive": 131,
+              "exact_original_page_excerpt": "基金名称 广发优势企业混合型证券投资基金（QDII） \n基金简称 广发优势企业混合（QDII） \n基金主代码 027205 \n",
+              "explanation": "The own legal fund-name row is bound to its exact code/main-code row in the same constitutive notice; no short-name inference."
+            },
+            {
+              "role": "OWN_CONTRACT_EFFECTIVE_DATE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4.body",
+                "sha256": "0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4",
+                "bytes": 126049
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027205-inception-pages.json",
+                "sha256": "6d19c5af8f4ddd820277ddad12f80e0db1c3dd8bb408f783b621fe82b4c750fe",
+                "bytes": 4296
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1511230",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 147,
+              "page_text_char_end_0_exclusive": 172,
+              "exact_original_page_excerpt": "基金合同生效日 2026 年 6 月 24 日 \n",
+              "explanation": "The own contract effective date precedes2026-06-30 and is not replaced by the notice publication date."
+            },
+            {
+              "role": "EXACT_OWN_QDII_CONTRACT_IN_NOTICE_LEGAL_BASIS",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4.body",
+                "sha256": "0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4",
+                "bytes": 126049
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027205-inception-pages.json",
+                "sha256": "6d19c5af8f4ddd820277ddad12f80e0db1c3dd8bb408f783b621fe82b4c750fe",
+                "bytes": 4296
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1511230",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 212,
+              "page_text_char_end_0_exclusive": 379,
+              "exact_original_page_excerpt": "公告依据 \n《中华人民共和国证券投资基金法》及其配套法规 \n《广发优势企业混合型证券投资基金（QDII）基金合同》 \n《广发优势企业混合型证券投资基金（QDII）招募说明书》 \n下属分级基金的基金\n简称 \n广发优势企业混合（QDII）A 广发优势企业混合（QDII）C \n下属分级基金的交易\n代码 \n027205 027206 \n \n",
+              "explanation": "Own fullQDII legal name occurs in the constitutive fund contract and prospectus cited as legal basis of the exact own-code notice."
+            },
+            {
+              "role": "OWN_REGULATORY_REGISTRATION_APPROVAL_REFERENCE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4.body",
+                "sha256": "0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4",
+                "bytes": 126049
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027205-inception-pages.json",
+                "sha256": "6d19c5af8f4ddd820277ddad12f80e0db1c3dd8bb408f783b621fe82b4c750fe",
+                "bytes": 4296
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1511230",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 389,
+              "page_text_char_end_0_exclusive": 426,
+              "exact_original_page_excerpt": "基金募集申请获中国证监会\n核准的文号 \n证监许可〔2026〕694 号 \n",
+              "explanation": "Registration/approval number is a field of this own fund notice; it is not the manager business licence or a targetETF approval."
+            }
+          ],
+          "inherited_prior11_fact": {
+            "code": "027205",
+            "state": "OFFICIAL_QDII_CONFIRMED",
+            "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+            "receipt_id": "eid-027205-inception",
+            "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1511230",
+            "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4.body",
+            "raw_sha256": "0f99b3af42a72e944682f195a4be938103ef2c13e4566c94451a2af292c95fa4",
+            "physical_pages_one_based": [
+              1
+            ],
+            "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/difference_dispositions",
+            "basis": "法定生效公告绑定精确主码、QDII合同、注册文号及2026-06-24生效。",
+            "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+          },
+          "relationship_to59": {
+            "in_prior11": true,
+            "in_previous54_report_derived_strong_set": false,
+            "in_previous59_union": true,
+            "adds_new_primary_to59": false,
+            "effect_if_accepted": "Stronger own legal evidence for a retained prior11 member; existing59 positive union count remains59."
+          },
+          "not_proven_by_this_qdii_evidence": [
+            "Own target index classification atcutoff",
+            "Complete targetETF relation",
+            "Full required shares",
+            "Current purchase or manager-direct state",
+            "Nationwide/fixed-universe legalQDII completeness"
+          ],
+          "not_used": [
+            "Metadata fundType or short-nameQDII token",
+            "TargetETF legalQDII property",
+            "ManagerQDII licence alone",
+            "Overseas portfolio holdings"
+          ]
+        },
+        "additional_author_ruling": "ACCEPT_OWN_REGISTRATION_OR_EFFECTIVE_CONTRACT_CODE_AND_CUTOFF_CHAIN; not name-only, not borrowed targetETF property; final exact-Work independent review pending"
+      },
+      {
+        "primary_code": "027379",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "中欧港股医药混合型发起式证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "中欧港股医药混合型发起式证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况中欧港股医药混合型发起式证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2026]762号《关于准予中欧港股医药混合型发起式证券投资基金(QDII)注册的批复》准予注册，由中欧基金管理有限公司依照《中华人民共和国证券投资基金法》和《中欧港股医药混合型发起式证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 192,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              16,
+              17
+            ],
+            "char_start_0_in_joined_compacted_pages": 16410,
+            "char_end_0_exclusive": 16830
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\a3ef307f28a97293f0aaa96d4d45cc91cbbdbaab178de5ca23baa6b70eccd62c.body",
+            "sha256": "a3ef307f28a97293f0aaa96d4d45cc91cbbdbaab178de5ca23baa6b70eccd62c",
+            "bytes": 598173
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-interim-pages.json",
+            "sha256": "70d3896b67414f08eac4670f4647f32862e429e93cd9d69509a72ef6f5288c45",
+            "bytes": 111451
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1569668"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/32/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes.",
+        "inherited_prior_fact": {
+          "code": "027379",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-027379-inception",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1500810",
+          "raw_path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\ccad05a5b891bd91858c4279baed797eb442ca3618f083e6209791dfc978d3ec.body",
+          "raw_sha256": "ccad05a5b891bd91858c4279baed797eb442ca3618f083e6209791dfc978d3ec",
+          "physical_pages_one_based": [
+            1
+          ],
+          "inherited_fact_ref": "NEW_RAW_LEGAL_CONFIRMATION",
+          "basis": "新取法定生效公告绑定主码、QDII合同、证监许可[2026]762号及2026-06-02生效；新取中报P2/P5/P16交叉确认。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        }
+      },
+      {
+        "primary_code": "027765",
+        "state": "INHERITED_REVIEWED_LEGAL_QDII_POSITIVE",
+        "cutoff": "2026-06-30",
+        "inherited_prior_fact": {
+          "code": "027765",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-027765-inception",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1506105",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c.body",
+          "raw_sha256": "5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c",
+          "physical_pages_one_based": [
+            1
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+          "basis": "法定生效公告以主码、QDII合同、注册号与日期绑定；不只依据简称。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        },
+        "this_wave_reproof": false,
+        "limits": "Prior reviewed code-level fact retained; no assertion re-proven by the scanned80 report corpus.",
+        "additional_constitutive_own_legal_evidence": {
+          "primary_code": "027765",
+          "fundId": "17128",
+          "own_legal_name_for_cutoff": "嘉实恒生科技交易型开放式指数证券投资基金发起式联接基金（QDII）",
+          "fixed14170_membership": {
+            "member": true,
+            "locator": "Sheet1!B14105:D14105",
+            "snapshot_short_name": "嘉实恒生科技ETF发起联接（QDII）",
+            "snapshot_establishment_cell_value": "46185"
+          },
+          "decision": "ACCEPTABLE_SELECTED_OWN_LEGAL_QDII_POSITIVE_CANDIDATE_PENDING_EXACT_WORK_REVIEW",
+          "evidence_strength": "STRONG_OWN_REGISTRATION_AND_CONTRACT_WITH_CODE_AND_CUTOFF_CHAIN",
+          "why_more_than_name_only": [
+            "Same official constitutive document binds exact own code, fullQDII legal name, own fund-contract legal basis, registration/approval number and contract commencement.",
+            "This satisfies the existing stronger own-regulatory/contract evidence basis; QName alone would be insufficient, but the constitutive table provides the missing legal binding.",
+            "Own contract starts beforecutoff and the fixed index includes this exact primary. No contradictory earlier termination/transformation is established in the preserved evidence; a complete nationwide event corpus is not claimed."
+          ],
+          "applicable_strong_rule_families": [
+            "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+            "OWN_SELF_REGISTRATION_APPROVAL_TABLE_WITH_EXACT_CODE",
+            "OWN_CONTRACT_EFFECTIVE_BEFORE_CUTOFF"
+          ],
+          "document_scope": "Own FA050010 constitutive notice. Extends the same substantive stronger rule to an official document type outside the previous80-report corpus.",
+          "cutoff_chain": {
+            "own_cutoff_legal_identity": "嘉实恒生科技交易型开放式指数证券投资基金发起式联接基金（QDII）",
+            "original_contract_effective": "2026-06-12",
+            "cutoff": "2026-06-30",
+            "new_contract_effective": null,
+            "asserted_own_qdii_state": "OWN_QDII_CONSTITUTIVE_CONTRACT_EFFECTIVE_BEFORE_CUTOFF",
+            "event_coverage_limit": "No complete negative history proof; selected positive own-property assertion only."
+          },
+          "exact_own_identity_cross_binding": {
+            "fundId": "17128",
+            "detail_route": "http://eid.csrc.gov.cn/fund/disclose/fund_detail_search.do?cFundCode=17128",
+            "detail_raw": {
+              "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\47da01db07bdc598a9fc05ddc7b7c9b350eda0261a7a86958897f556e682e2ef.body",
+              "sha256": "47da01db07bdc598a9fc05ddc7b7c9b350eda0261a7a86958897f556e682e2ef",
+              "bytes": 78548
+            },
+            "own_code_locator": "#sp_fundCode",
+            "own_code_text": "027765",
+            "own_formal_name_locator": "#sp_fundName",
+            "own_formal_name_text": "嘉实恒生科技交易型开放式指数证券投资基金发起式联接基金（QDII）",
+            "for027164_actual_link_to_document": "Primary identity is additionally explicit in own constitutive noticeP1."
+          },
+          "proofs": [
+            {
+              "role": "OWN_FORMAL_IDENTITY_AND_EXACT_PRIMARY_CODE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c.body",
+                "sha256": "5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c",
+                "bytes": 399654
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027765-inception-pages.json",
+                "sha256": "8dc1a5d669685b88cf37d1bb6ba175a1419338b98c1195aa0489a5d9ed1aa167",
+                "bytes": 6045
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1506105",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 83,
+              "page_text_char_end_0_exclusive": 165,
+              "exact_original_page_excerpt": "基金名称 嘉实恒生科技交易型开放式指数证券投资基金发起式联接\n基金（QDII） \n基金简称 嘉实恒生科技ETF 发起联接（QDII） \n基金主代码 027765 \n",
+              "explanation": "The own legal fund-name row is bound to its exact code/main-code row in the same constitutive notice; no short-name inference."
+            },
+            {
+              "role": "OWN_CONTRACT_EFFECTIVE_DATE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c.body",
+                "sha256": "5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c",
+                "bytes": 399654
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027765-inception-pages.json",
+                "sha256": "8dc1a5d669685b88cf37d1bb6ba175a1419338b98c1195aa0489a5d9ed1aa167",
+                "bytes": 6045
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1506105",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 180,
+              "page_text_char_end_0_exclusive": 203,
+              "exact_original_page_excerpt": "基金合同生效日 2026 年6 月12 日 \n",
+              "explanation": "The own contract effective date precedes2026-06-30 and is not replaced by the notice publication date."
+            },
+            {
+              "role": "EXACT_OWN_QDII_CONTRACT_IN_NOTICE_LEGAL_BASIS",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c.body",
+                "sha256": "5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c",
+                "bytes": 399654
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027765-inception-pages.json",
+                "sha256": "8dc1a5d669685b88cf37d1bb6ba175a1419338b98c1195aa0489a5d9ed1aa167",
+                "bytes": 6045
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1506105",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 243,
+              "page_text_char_end_0_exclusive": 766,
+              "exact_original_page_excerpt": "公告依据 \n《中华人民共和国证券投资基金法》、《公开募集证券投资\n基金运作管理办法》等法律法规以及《嘉实恒生科技交易型\n开放式指数证券投资基金发起式联接基金（ QDII）基金合\n同》、《嘉实恒生科技交易型开放式指数证券投资基金发起\n式联接基金（QDII）招募说明书》 \n下属分级基金的基金简称 嘉实恒生科技 ETF 发起联接\n（QDII）A \n嘉实恒生科技 ETF 发起联接\n（QDII）C \n下属分级基金的交易代码 027765 027766 \n \n2 基金募集情况 \n基金募集申请获中国证监会核准的文号 证监许可〔2026〕1190 号 \n基金募集期间 2026 年6 月3 日至 2026 年6 月10 日 \n验资机构名称 德勤华永会计师事务所（特殊普通合伙） \n募集资金划入基金托管专户的日期 2026 年6 月12 日 \n募集有效认购总户数（单位：户） 237 \n份额类别 嘉实恒生科技ETF\n发起联接（QDII）A \n嘉实恒生科技ETF\n发起联接（QDII）C 合计 \n募集期间净认购金额（单位：元） 10,170,541.01  274,223.31  10,444,764.32  \n认购资金在募集期间产生的利息（单位： 2,23",
+              "explanation": "Own fullQDII legal name occurs in the constitutive fund contract and prospectus cited as legal basis of the exact own-code notice."
+            },
+            {
+              "role": "OWN_REGULATORY_REGISTRATION_APPROVAL_REFERENCE",
+              "raw": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c.body",
+                "sha256": "5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c",
+                "bytes": 399654
+              },
+              "derivative": {
+                "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-027765-inception-pages.json",
+                "sha256": "8dc1a5d669685b88cf37d1bb6ba175a1419338b98c1195aa0489a5d9ed1aa167",
+                "bytes": 6045
+              },
+              "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1506105",
+              "physical_page_1": 1,
+              "page_text_char_start_0": 479,
+              "page_text_char_end_0_exclusive": 515,
+              "exact_original_page_excerpt": "基金募集申请获中国证监会核准的文号 证监许可〔2026〕1190 号 \n",
+              "explanation": "Registration/approval number is a field of this own fund notice; it is not the manager business licence or a targetETF approval."
+            }
+          ],
+          "inherited_prior11_fact": {
+            "code": "027765",
+            "state": "OFFICIAL_QDII_CONFIRMED",
+            "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+            "receipt_id": "eid-027765-inception",
+            "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1506105",
+            "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c.body",
+            "raw_sha256": "5445c1cbaa034bf72819cae408f987af3f12be614712d5f0a82a956c46f9671c",
+            "physical_pages_one_based": [
+              1
+            ],
+            "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+            "basis": "法定生效公告以主码、QDII合同、注册号与日期绑定；不只依据简称。",
+            "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+          },
+          "relationship_to59": {
+            "in_prior11": true,
+            "in_previous54_report_derived_strong_set": false,
+            "in_previous59_union": true,
+            "adds_new_primary_to59": false,
+            "effect_if_accepted": "Stronger own legal evidence for a retained prior11 member; existing59 positive union count remains59."
+          },
+          "not_proven_by_this_qdii_evidence": [
+            "Own target index classification atcutoff",
+            "Complete targetETF relation",
+            "Full required shares",
+            "Current purchase or manager-direct state",
+            "Nationwide/fixed-universe legalQDII completeness"
+          ],
+          "not_used": [
+            "Metadata fundType or short-nameQDII token",
+            "TargetETF legalQDII property",
+            "ManagerQDII licence alone",
+            "Overseas portfolio holdings"
+          ]
+        },
+        "additional_author_ruling": "ACCEPT_OWN_REGISTRATION_OR_EFFECTIVE_CONTRACT_CODE_AND_CUTOFF_CHAIN; not name-only, not borrowed targetETF property; final exact-Work independent review pending"
+      },
+      {
+        "primary_code": "040046",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华安纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "EXPLICIT_OWN_QDII_QUOTA_LEGAL_MECHANISM",
+          "matched_text": "本基金可通过合格境内机构投资者(QDII)境外投资额度",
+          "exact_normalized_excerpt": "本基金可通过合格境内机构投资者(QDII)境外投资额度或内地与香港股票市场交易互联互通机制投资香港联合交易所上市的股票(以下简称“港股通标的股票”)。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 857,
+          "char_end_0_exclusive": 932,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              20,
+              21
+            ],
+            "char_start_0_in_joined_compacted_pages": 20568,
+            "char_end_0_exclusive": 21802
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\d1a3fd0e7703d623ec1b3db5e306c2a4a5fb9a55a9c8cf424b759d32acae741d.body",
+            "sha256": "d1a3fd0e7703d623ec1b3db5e306c2a4a5fb9a55a9c8cf424b759d32acae741d",
+            "bytes": 1897062
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\040046-interim-pages.json",
+            "sha256": "b710232fb22d14dc4117a05b6a7019d6376ab73584e0aa92f7e91c462df75c94",
+            "bytes": 185590
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1567075"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/33/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "096001",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "大成标普500等权重指数证券投资基金"
+        ],
+        "proof": {
+          "basis_kind": "OWN_FUND_CONTRACT_WITH_EXPLICIT_QDII_LEGAL_REGIME",
+          "matched_text": "合格境内机构投资者境外证券投资管理试行办法",
+          "exact_normalized_excerpt": "根据《中华人民共和国证券投资基金法》、《合格境内机构投资者境外证券投资管理试行办法》和《大成标普500等权重指数证券投资基金基金合同》的有关规定，本基金的投资范围为标普500等权重指数成份股、备选成份股，与标普500等权重指数相关的公募基金、上市交易型基金、结构性产品等，固定收益类证券、银行存款、现金等货币市场工具以及中国证监会允许本基金投资的其他产品或金融工具。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 989,
+          "char_end_0_exclusive": 1172,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              18,
+              19
+            ],
+            "char_start_0_in_joined_compacted_pages": 18898,
+            "char_end_0_exclusive": 20346
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\8400ed0feb231427bcb6af088a8317c4ba0a4bcad151f1a441129b3aa00b456d.body",
+            "sha256": "8400ed0feb231427bcb6af088a8317c4ba0a4bcad151f1a441129b3aa00b456d",
+            "bytes": 3130736
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\096001-interim-pages.json",
+            "sha256": "8bcbddf71cb6522f1b0a35634928a5397551774b288e0e1ccf4b239cd285cc7a",
+            "bytes": 285410
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1561523"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/35/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159202",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "万家恒生互联网科技业交易型开放式指数证券投资基金(QDII)"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予万家恒生互联网科技业交易型开放式指数证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况万家恒生互联网科技业交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2025]27号文《关于准予万家恒生互联网科技业交易型开放式指数证券投资基金(QDII)注册的批复》的核准，由万家基金管理有限公司作为基金管理人于2025年3月17日至2025年3月28日向社会公开募集，募集期结束经立信会计师事务所(特殊普通合伙)验证并出具信会师报字[2025]第ZA30457号验资报告后，向中国证监会报送基金备案材料。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 254,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17,
+              18
+            ],
+            "char_start_0_in_joined_compacted_pages": 17701,
+            "char_end_0_exclusive": 19022
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\7fd95c638a0f4336f2cb857c39c4199cbccd833fa5a5abf363ab8b624795989e.body",
+            "sha256": "7fd95c638a0f4336f2cb857c39c4199cbccd833fa5a5abf363ab8b624795989e",
+            "bytes": 1722823
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159202-interim-pages.json",
+            "sha256": "e1cd503c179c910320acf653c247bcc9ce428131620fefa918047118962bbedc",
+            "bytes": 167417
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566853"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/39/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159501",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "嘉实纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予嘉实纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况嘉实纳斯达克100交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]743号《关于准予嘉实纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复》注册，由嘉实基金管理有限公司于2023年5月22日至2023年5月26日向社会公开募集，基金合同于2023年5月31日生效。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 194,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17
+            ],
+            "char_start_0_in_joined_compacted_pages": 16954,
+            "char_end_0_exclusive": 17269
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\cb25e2e67618e740e30b41a28fd5dd4aa590c852363405396f1e2e9c6caa69bd.body",
+            "sha256": "cb25e2e67618e740e30b41a28fd5dd4aa590c852363405396f1e2e9c6caa69bd",
+            "bytes": 2169916
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159501-interim-pages.json",
+            "sha256": "85fc6b70ddb28a522ab3926753cca64ef4314791f7022a9317347f1f85ff234a",
+            "bytes": 204451
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1572506"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/41/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159502",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "嘉实标普生物科技精选行业交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "嘉实标普生物科技精选行业交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况嘉实标普生物科技精选行业交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]745号《关于准予嘉实标普生物科技精选行业交易型开放式指数证券投资基金(QDII)注册的批复》注册，由嘉实基金管理有限公司依照《中华人民共和国证券投资基金法》和《嘉实标普生物科技精选行业交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 214,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              16
+            ],
+            "char_start_0_in_joined_compacted_pages": 16738,
+            "char_end_0_exclusive": 17125
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\4ecf56e8459653e29105a6218069e21bb23afcee48f9473dfc877e5418ce6611.body",
+            "sha256": "4ecf56e8459653e29105a6218069e21bb23afcee48f9473dfc877e5418ce6611",
+            "bytes": 2140755
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159502-interim-pages.json",
+            "sha256": "bdffba63899c80714c18d199e53ca3fc0aaa67f828bbe083a6400c1a5f5d6e39",
+            "bytes": 191411
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1572507"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/42/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159509",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "景顺长城纳斯达克科技市值加权交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "景顺长城纳斯达克科技市值加权交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况景顺长城纳斯达克科技市值加权交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]第1038号《关于准予景顺长城纳斯达克科技市值加权交易型开放式指数证券投资基金(QDII)的批复》注册，由景顺长城基金管理有限公司依照《中华人民共和国证券投资基金法》和《景顺长城纳斯达克科技市值加权交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 222,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17,
+              18,
+              19
+            ],
+            "char_start_0_in_joined_compacted_pages": 18419,
+            "char_end_0_exclusive": 20317
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\3ccc2e566dd4fb4d065292a0dc847aae7c98c57e098bc082608cb50eb91661de.body",
+            "sha256": "3ccc2e566dd4fb4d065292a0dc847aae7c98c57e098bc082608cb50eb91661de",
+            "bytes": 1965148
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159509-interim-pages.json",
+            "sha256": "be7d600d98263ed56c3ee0b78ac7accd2f84193965fc4e7227aabc4eec7d070c",
+            "bytes": 245868
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1559052"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/43/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159513",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "大成纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "大成纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况大成纳斯达克100交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]第1136号《关于准予大成纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复》注册，由大成基金管理有限公司依照《中华人民共和国证券投资基金法》和《大成纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 207,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              18,
+              19
+            ],
+            "char_start_0_in_joined_compacted_pages": 19801,
+            "char_end_0_exclusive": 21733
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\d8341da29288ec03260e6aec229131ed3a5748305df2afea7d56eff4f4c25552.body",
+            "sha256": "d8341da29288ec03260e6aec229131ed3a5748305df2afea7d56eff4f4c25552",
+            "bytes": 2036248
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159513-interim-pages.json",
+            "sha256": "520728477dcea60ca789745cf403c18289905cc3a3341b49defc401bb927109e",
+            "bytes": 205758
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1561486"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/44/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159518",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "嘉实标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "嘉实标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况嘉实标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]1425号《关于准予嘉实标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金(QDII)注册的批复》注册，由嘉实基金管理有限公司依照《中华人民共和国证券投资基金法》和《嘉实标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 233,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              16
+            ],
+            "char_start_0_in_joined_compacted_pages": 16436,
+            "char_end_0_exclusive": 16851
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\ecaf4ef3a06c7bbd20c2489d9e0045da82818e67f3177a85fd632b483a45faab.body",
+            "sha256": "ecaf4ef3a06c7bbd20c2489d9e0045da82818e67f3177a85fd632b483a45faab",
+            "bytes": 1925387
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159518-interim-pages.json",
+            "sha256": "da20e4285170313512e965b491ed514a699f6ffc6a5c9a5b76de58676f54418a",
+            "bytes": 179496
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1572508"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/45/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159529",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "景顺长城标普消费精选交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "景顺长城标普消费精选交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况景顺长城标普消费精选交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]1763号《关于准予景顺长城标普消费精选交易型开放式指数证券投资基金(QDII)注册的批复》注册，由景顺长城基金管理有限公司依照《中华人民共和国证券投资基金法》和《景顺长城标普消费精选交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 211,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17,
+              18
+            ],
+            "char_start_0_in_joined_compacted_pages": 17683,
+            "char_end_0_exclusive": 19390
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\2dbbd3f183eef6e5c368836846c0709b7cf16c661044af2c9137215fd540ad2b.body",
+            "sha256": "2dbbd3f183eef6e5c368836846c0709b7cf16c661044af2c9137215fd540ad2b",
+            "bytes": 1695706
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159529-interim-pages.json",
+            "sha256": "1eacc2c71d69c6bcb542a1cca0905aca7387cac27bef9bb87a8759be309c6f81",
+            "bytes": 189849
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1559078"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/46/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159612",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "国泰标普500交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "国泰标普500交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况国泰标普500交易型开放式指数证券投资基金(QDII)(简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2021]3692号《关于准予国泰标普500交易型开放式指数证券投资基金(QDII)注册的批复》准予注册，由国泰基金管理有限公司依照《中华人民共和国证券投资基金法》和《国泰标普500交易型开放式指数证券投资基金(QDII)基金合同》公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 198,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              19,
+              20
+            ],
+            "char_start_0_in_joined_compacted_pages": 18894,
+            "char_end_0_exclusive": 20371
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\504274b2583caec33ebc244c906edcc6979c84e5ee987e55b148f761fc8c22f9.body",
+            "sha256": "504274b2583caec33ebc244c906edcc6979c84e5ee987e55b148f761fc8c22f9",
+            "bytes": 743441
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159612-interim-pages.json",
+            "sha256": "c8deba31a321cbd29553f4677057f1714e68cedb42eb295a2acb037205597530",
+            "bytes": 245275
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562656"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/47/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159632",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华安纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "华安纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "根据《中华人民共和国证券投资基金法》及其配套规则、《华安纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同》和《华安纳斯达克100交易型开放式指数证券投资基金(QDII)第18页共63页华安纳斯达克100交易型开放式指数证券投资基金(QDII)2026年中期报告更新的招募说明书》的有关规定，本基金的投资范围为具有良好流动性的金融工具，包括标的指数成份股(含存托凭证)及其备选成份股(含存托凭证)、其他股票(包括创业板及其他经中国证监会核准或注册上市的股票、存托凭证)、股指期货、债券(包括国债、央行票据、金融债、企业债、公司债、公开发行的次级债、地方政府债券、中期票据、可转换债券(含分离交易可转债)、可交换债、短期融资券、超短期融资券等)、资产支持证券、债券回购、银行存款(包括协议存款、定期存款及其他银行存款)、同业存单、货币市场工具以及法律法规或中国证监会允许基金投资的其他金融工具(但须符合中国证监会相关规定)。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 350,
+          "char_end_0_exclusive": 767,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              18,
+              19
+            ],
+            "char_start_0_in_joined_compacted_pages": 19110,
+            "char_end_0_exclusive": 20574
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\dc4956dded8a94ae97113b21538b5569afe35096f87d64c4bfc14081b7fd42e7.body",
+            "sha256": "dc4956dded8a94ae97113b21538b5569afe35096f87d64c4bfc14081b7fd42e7",
+            "bytes": 2204891
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159632-interim-pages.json",
+            "sha256": "62beb3f2e3dd75511491161d785e3564e64da084cd6017996c595993053a91e3",
+            "bytes": 212841
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566981"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/48/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159655",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华夏标普500交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "华夏标普500交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况华夏标普500交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)已获中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]472号文《关于准予华夏标普500交易型开放式指数证券投资基金(QDII)注册的批复》，由华夏基金管理有限公司依照《中华人民共和国证券投资基金法》、《公开募集证券投资基金销售机构监督管理办法》、《公开募集证券投资基金运作管理办法》、《华夏标普500交易型开放式指数证券投资基金(QDII)基金合同》及其他有关法律法规负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 250,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              21,
+              22
+            ],
+            "char_start_0_in_joined_compacted_pages": 20200,
+            "char_end_0_exclusive": 21349
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\4566b699d2ab7867de9207b034126bfe2a16cefb6b81fd55157f7574088897eb.body",
+            "sha256": "4566b699d2ab7867de9207b034126bfe2a16cefb6b81fd55157f7574088897eb",
+            "bytes": 2543633
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159655-interim-pages.json",
+            "sha256": "85e46c40630d78e7dd13306174ffaf99de3e6f442a36fea5e7fdff8c09249982",
+            "bytes": 371559
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566310"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/49/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159659",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "招商纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "招商纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况招商纳斯达克100交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)系由基金管理人招商基金管理有限公司依照《中华人民共和国证券投资基金法》、《招商纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同》及其他有关法律法规的规定，经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]1776号文准予公开募集注册。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 185,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17,
+              18
+            ],
+            "char_start_0_in_joined_compacted_pages": 17453,
+            "char_end_0_exclusive": 19047
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\ab2185f1de0ce1c78e96e148be04d309151638ce806598747413726de67d2839.body",
+            "sha256": "ab2185f1de0ce1c78e96e148be04d309151638ce806598747413726de67d2839",
+            "bytes": 536442
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159659-interim-pages.json",
+            "sha256": "4624a555f591736c21de926a36e59c083c10c41406d6c6dc8a39153e18ee84e0",
+            "bytes": 190880
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1571748"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/50/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159660",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "汇添富纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予汇添富纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况汇添富纳斯达克100交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可〔2022〕1697号文《关于准予汇添富纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复》准予注册，由汇添富基金管理股份有限公司向社会公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 163,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 19246,
+            "char_end_0_exclusive": 19619
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\41884a1ec51dd3c51430dd000f0d4bdd8bc3aa316d3d71654e176f152df4dec4.body",
+            "sha256": "41884a1ec51dd3c51430dd000f0d4bdd8bc3aa316d3d71654e176f152df4dec4",
+            "bytes": 1957847
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159660-interim-pages.json",
+            "sha256": "97160446668cd77d4df7a40a92de92909dd2af914e1877d32b6f172b90d478b6",
+            "bytes": 259681
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566385"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/51/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159696",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "易方达纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "易方达纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况易方达纳斯达克100交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)根据中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]3117号《关于准予易方达纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复》进行募集，由易方达基金管理有限公司依照《中华人民共和国证券投资基金法》和《易方达纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同》公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 211,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              18
+            ],
+            "char_start_0_in_joined_compacted_pages": 19071,
+            "char_end_0_exclusive": 19478
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\aaf06aabd57571d76625a944251f59833f15ec5c34485f9caf6f5fcad06fc0aa.body",
+            "sha256": "aaf06aabd57571d76625a944251f59833f15ec5c34485f9caf6f5fcad06fc0aa",
+            "bytes": 1794474
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159696-interim-pages.json",
+            "sha256": "b910ce6a572550229be34aace6a9c78ec8ce80b5d8c3f972f266e56ea6211470",
+            "bytes": 240322
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1569030"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/52/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "159941",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "广发纳斯达克100交易型开放式指数证券投资基金"
+        ],
+        "proof": {
+          "basis_kind": "OWN_FUND_CONTRACT_WITH_EXPLICIT_QDII_LEGAL_REGIME",
+          "matched_text": "合格境内机构投资者境外证券投资管理试行办法",
+          "exact_normalized_excerpt": "6.4.1基金基本情况广发纳斯达克100交易型开放式指数证券投资基金(“本基金”)经中国证券监督管理委员会(“中国证监会”)证监许可[2015]275号文核准，由广发基金管理有限公司依照《中华人民共和国证券投资基金法》、《公开募集证券投资基金运作管理办法》和《合格境内机构投资者境外证券投资管理试行办法》等有关规定和《广发纳斯达克100交易型开放式指数证券投资基金基金合同》(“基金合第19页共60页广发纳斯达克100交易型开放式指数证券投资基金2026年中期报告同”)发起，于2015年6月10日募集成立。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 254,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              19,
+              20
+            ],
+            "char_start_0_in_joined_compacted_pages": 19778,
+            "char_end_0_exclusive": 20281
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\cc2885579c606f0cb9d2791d22d459d377bd3027dbdba77e151cb83596e9395f.body",
+            "sha256": "cc2885579c606f0cb9d2791d22d459d377bd3027dbdba77e151cb83596e9395f",
+            "bytes": 1755236
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159941-interim-pages.json",
+            "sha256": "03130b4ce753140d30924129ba8c93f0ed09d40651ef739a4d87c9ec182840d3",
+            "bytes": 244516
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1560788"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/53/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "160213",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "国泰纳斯达克100指数证券投资基金"
+        ],
+        "proof": {
+          "basis_kind": "OWN_FUND_CONTRACT_WITH_EXPLICIT_QDII_LEGAL_REGIME",
+          "matched_text": "合格境内机构投资者境外证券投资管理试行办法",
+          "exact_normalized_excerpt": "6.4.1基金基本情况国泰纳斯达克100指数证券投资基金(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2010]第208号《关于核准国泰纳斯达克100指数证券投资基金募集的批复》核准，由国泰基金管理有限公司依照《中华人民共和国证券投资基金法》、《合格境内机构投资者境外证券投资管理试行办法》和《国泰纳斯达克100指数证券投资基金基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 194,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17,
+              18
+            ],
+            "char_start_0_in_joined_compacted_pages": 18505,
+            "char_end_0_exclusive": 19451
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\3c49e1c6e4a517d9d6cd7cbb193a81399cf5e9fcbe447363dfa92b3c86ba0b32.body",
+            "sha256": "3c49e1c6e4a517d9d6cd7cbb193a81399cf5e9fcbe447363dfa92b3c86ba0b32",
+            "bytes": 570278
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\160213-interim-pages.json",
+            "sha256": "bb7257f5c737b39c2d26ecb74e51c142b573eb86f12c0c9e058473c5d88f3691",
+            "bytes": 155794
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562537"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/54/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "270042",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)基金合同",
+          "exact_normalized_excerpt": "根据本基金的管理人于2022年3月31日发布的《关于广发纳斯达克100指数证券投资基金变更广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)并修改法律文件的公告》，本基金自2022年4月1日起变更为广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)，《广发纳斯达克100指数证券投资基金基金合同》修订为《广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)基金合同》，原《广发纳斯达克100指数证券投资基金基金合同》自2022年4月1日起失效。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 550,
+          "char_end_0_exclusive": 795,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              22,
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 22480,
+            "char_end_0_exclusive": 23366
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\012f3553df7c161863f8248cc369f76804e63602bf89cd3265e9bfe5e182faff.body",
+            "sha256": "012f3553df7c161863f8248cc369f76804e63602bf89cd3265e9bfe5e182faff",
+            "bytes": 1537540
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\270042-interim-pages.json",
+            "sha256": "3f80f5d25c4a62f7e89f9779c72c9a8f03bb5b656853fe1a0798d5c980861e4b",
+            "bytes": 208497
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1561661"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/61/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "513100",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "纳斯达克100交易型开放式指数证券投资基金"
+        ],
+        "proof": {
+          "basis_kind": "OWN_FUND_CONTRACT_WITH_EXPLICIT_QDII_LEGAL_REGIME",
+          "matched_text": "合格境内机构投资者境外证券投资管理试行办法",
+          "exact_normalized_excerpt": "根据《中华人民共和国证券投资基金法》、《合格境内机构投资者境外证券投资管理试行办法》第19页共68页纳斯达克100交易型开放式指数证券投资基金2026年中期报告和《纳斯达克100交易型开放式指数证券投资基金基金合同》的有关规定，本基金的投资范围为标的指数成份股、备选成份股、境外交易的跟踪同一标的指数的公募基金(包括ETF)、依法发行或上市的其他股票、固定收益类资产、银行存款、货币市场工具、股指期货等金融衍生品和法律法规或中国证监会允许基金投资的其他金融工具，但须符合中国证监会的相关规定。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 517,
+          "char_end_0_exclusive": 763,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              19,
+              20
+            ],
+            "char_start_0_in_joined_compacted_pages": 19626,
+            "char_end_0_exclusive": 20693
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\c6046aebd66c89321f6eb0a83f149d45a889c8e45c11ce8d88ec1888d1e6cb2f.body",
+            "sha256": "c6046aebd66c89321f6eb0a83f149d45a889c8e45c11ce8d88ec1888d1e6cb2f",
+            "bytes": 610314
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513100-interim-pages.json",
+            "sha256": "52459a4b1987ab046e5ad90c7237ad0168c90a4e3c29365f4826b227dfb39e55",
+            "bytes": 207351
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562728"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/65/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "513110",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况华泰柏瑞纳斯达克100交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]2190号《关于准予华泰柏瑞纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复》注册，由华泰柏瑞基金管理有限公司依照《中华人民共和国证券投资基金法》和《华泰柏瑞纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 214,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              19,
+              20
+            ],
+            "char_start_0_in_joined_compacted_pages": 19522,
+            "char_end_0_exclusive": 21322
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\ddb23e654adb5729d0d24136eba56801fb860fd705ba9b4914f8b6469b8fc23a.body",
+            "sha256": "ddb23e654adb5729d0d24136eba56801fb860fd705ba9b4914f8b6469b8fc23a",
+            "bytes": 1864993
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513110-interim-pages.json",
+            "sha256": "080b22c89a0e97c4a146596d91af493bd3a5eb28e1824854f8617d978be97734",
+            "bytes": 242248
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1570991"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/66/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "513290",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "汇添富纳斯达克生物科技交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予汇添富纳斯达克生物科技交易型开放式指数证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况汇添富纳斯达克生物科技交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)，系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可〔2021〕3806号文《关于准予汇添富纳斯达克生物科技交易型开放式指数证券投资基金(QDII)注册的批复》准予注册，由汇添富基金管理股份有限公司向社会公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 165,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              23
+            ],
+            "char_start_0_in_joined_compacted_pages": 19231,
+            "char_end_0_exclusive": 19609
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\61de1d7766471b1d78e7a4e3798ce27f797bc76c1bbdb5a84488850adde40e46.body",
+            "sha256": "61de1d7766471b1d78e7a4e3798ce27f797bc76c1bbdb5a84488850adde40e46",
+            "bytes": 2156243
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513290-interim-pages.json",
+            "sha256": "a3ccece5815ec8ff64ff051ff8a79d11a19e8c5844af20b5660d9a0841b52bda",
+            "bytes": 288586
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1566826"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/67/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "513300",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "华夏纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "华夏纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况华夏纳斯达克100交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)已获中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2020]1852号《关于准予华夏纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复》，由华夏基金管理有限公司依照《中华人民共和国证券投资基金法》、《证券投资基金销售管理办法》、《公开募集证券投资基金运作管理办法》、《华夏纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同》及其他有关法律法规负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 248,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              21,
+              22
+            ],
+            "char_start_0_in_joined_compacted_pages": 20480,
+            "char_end_0_exclusive": 21538
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\fb6dfaacc1569c69c6d01e7bd91e070d6205d472452b7543d3be3076639e6528.body",
+            "sha256": "fb6dfaacc1569c69c6d01e7bd91e070d6205d472452b7543d3be3076639e6528",
+            "bytes": 1605677
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513300-interim-pages.json",
+            "sha256": "d206c7abed9bb2b2c5a515b2092a6552210e603a38bf717e101fa63931768c68",
+            "bytes": 242771
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1565923"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/68/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "513350",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "富国标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予富国标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况富国标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]1908号文《关于准予富国标普石油天然气勘探及生产精选行业交易型开放式指数证券投资基金(QDII)注册的批复》准予公开募集注册。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 160,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              18,
+              19,
+              20
+            ],
+            "char_start_0_in_joined_compacted_pages": 14642,
+            "char_end_0_exclusive": 16283
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\a573ad325d2e0e1c7f9803dda30bc6dc8578e2999bdddb1fbafa7ba01d157133.body",
+            "sha256": "a573ad325d2e0e1c7f9803dda30bc6dc8578e2999bdddb1fbafa7ba01d157133",
+            "bytes": 1134169
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513350-interim-pages.json",
+            "sha256": "b4afe3e8681df7629d87c741e40520d34cbb411bb6d7193782b65cd42615fba6",
+            "bytes": 192866
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1572126"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/69/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "513390",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "博时纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "博时纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况博时纳斯达克100交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]569号准予注册，由博时基金管理有限公司依照《中华人民共和国证券投资基金法》和《博时纳斯达克100交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 167,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              25
+            ],
+            "char_start_0_in_joined_compacted_pages": 19101,
+            "char_end_0_exclusive": 19849
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\80e8644c21afcc8ae9986ce167b268f20fbe85c300564685fe190e458b057406.body",
+            "sha256": "80e8644c21afcc8ae9986ce167b268f20fbe85c300564685fe190e458b057406",
+            "bytes": 633870
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513390-interim-pages.json",
+            "sha256": "e52680564121a2530dd132c82ce81023b7c61ead0c0a58f19496afe8fceea444",
+            "bytes": 221418
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562610"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/70/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "513650",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "南方标普500交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "南方标普500交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况南方标普500交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2022]1698号《关于准予南方标普500交易型开放式指数证券投资基金(QDII)注册的批复》注册，由南方基金管理股份有限公司依照《中华人民共和国证券投资基金法》和《南方标普500交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 202,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              18,
+              19
+            ],
+            "char_start_0_in_joined_compacted_pages": 18276,
+            "char_end_0_exclusive": 19919
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\db0e53a02e75e534f02fcc6fa1c377dea64cc674c61b77fbab64dfa7b83246bd.body",
+            "sha256": "db0e53a02e75e534f02fcc6fa1c377dea64cc674c61b77fbab64dfa7b83246bd",
+            "bytes": 654647
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513650-interim-pages.json",
+            "sha256": "6aff38a8ea977b07aff849761bc6de2bc23737c0d2b5961fbc2b5dd3a7aaeb86",
+            "bytes": 349477
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1573164"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/73/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "513870",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "富国纳斯达克100交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_IN_REGULATORY_APPROVAL",
+          "matched_text": "关于准予富国纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复",
+          "exact_normalized_excerpt": "6.4.1基金基本情况富国纳斯达克100交易型开放式指数证券投资基金(QDII)以下简称“本基金”)系经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2023]2023号文《关于准予富国纳斯达克100交易型开放式指数证券投资基金(QDII)注册的批复》准予公开募集注册。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 141,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              18,
+              19
+            ],
+            "char_start_0_in_joined_compacted_pages": 14590,
+            "char_end_0_exclusive": 16306
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\0c47852084a3838c6a66eacb67786b4aae7d2b9a190d498a881a359c9c0c4f95.body",
+            "sha256": "0c47852084a3838c6a66eacb67786b4aae7d2b9a190d498a881a359c9c0c4f95",
+            "bytes": 1216437
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513870-interim-pages.json",
+            "sha256": "57664f983c1a69c8f3cb127b5c7d3e6b60b2af300cd729bb5537aa4d18e19a36",
+            "bytes": 204722
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1572129"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/74/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      },
+      {
+        "primary_code": "520590",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "鹏华恒生科技交易型开放式指数证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "鹏华恒生科技交易型开放式指数证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "6.4.1基金基本情况鹏华恒生科技交易型开放式指数证券投资基金(QDII)(以下简称“本基金”)经中国证券监督管理委员会(以下简称“中国证监会”)证监许可[2025]2012号《关于准予鹏华恒生科技交易型开放式指数证券投资基金(QDII)注册的批复》准予，由鹏华基金管理有限公司依照《中华人民共和国证券投资基金法》和《鹏华恒生科技交易型开放式指数证券投资基金(QDII)基金合同》负责公开募集。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 0,
+          "char_end_0_exclusive": 197,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              17
+            ],
+            "char_start_0_in_joined_compacted_pages": 18414,
+            "char_end_0_exclusive": 18862
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\90425e324ec8436dbad353d6d5ee97a396bdf636c2f01e0ab5a03f128d4ea95a.body",
+            "sha256": "90425e324ec8436dbad353d6d5ee97a396bdf636c2f01e0ab5a03f128d4ea95a",
+            "bytes": 1708717
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-520590-interim-pages.json",
+            "sha256": "b218b684ace85464ccff70beae1a9e1602a64a3bd6b51caa64e82c083ac2ecd3",
+            "bytes": 126867
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1561255"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/77/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes.",
+        "inherited_prior_fact": {
+          "code": "520590",
+          "state": "OFFICIAL_QDII_CONFIRMED",
+          "scope": "THIS_PACKET_SELECTED_LEGAL_DOCUMENTS_ONLY_NOT_COMPLETE_UNIVERSE",
+          "receipt_id": "eid-520590-interim",
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1561255",
+          "raw_path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\90425e324ec8436dbad353d6d5ee97a396bdf636c2f01e0ab5a03f128d4ea95a.body",
+          "raw_sha256": "90425e324ec8436dbad353d6d5ee97a396bdf636c2f01e0ab5a03f128d4ea95a",
+          "physical_pages_one_based": [
+            5,
+            35
+          ],
+          "inherited_fact_ref": "SOURCE02-linux-unified-evidence-20261015.json#/cross_type_legal_facts",
+          "basis": "法定中报2.1绑定主码，6.4.13.1明确本基金为QDII基金。场内ETF不制造OTC兄弟份额。",
+          "captured_via": "HTTP_EVIDENCE_NOT_PRODUCTION_AUTHENTICITY"
+        }
+      },
+      {
+        "primary_code": "539001",
+        "state": "OFFICIAL_OWN_LEGAL_QDII_POSITIVE_AUTHOR_REVIEWED",
+        "cutoff": "2026-06-30",
+        "own_formal_legal_names": [
+          "建信纳斯达克100指数型证券投资基金（QDII）"
+        ],
+        "proof": {
+          "basis_kind": "OWN_EXACT_QDII_LEGAL_NAME_BOUND_TO_OWN_FUND_CONTRACT",
+          "matched_text": "建信纳斯达克100指数型证券投资基金(QDII)基金合同",
+          "exact_normalized_excerpt": "自2021年9月22日起《建信纳斯达克100指数型证券投资基金(QDII)基金合同》、《建信纳斯达克100指数型证券投资基金(QDII)托管协议》生效，原《建信全球机遇混合型证券投资基金基金合同》、《建信全球机遇混合型证券投资基金托管协议》自同一日起失效。",
+          "normalization": "Remove formatting whitespace; normalize full-width parentheses. Original section text retained.",
+          "char_start_0_in_normalized_section": 270,
+          "char_end_0_exclusive": 398,
+          "section_locator": {
+            "section": "6.4.1 or7.4.1 基金基本情况",
+            "physical_pages_1": [
+              20,
+              21
+            ],
+            "char_start_0_in_joined_compacted_pages": 19703,
+            "char_end_0_exclusive": 21216
+          },
+          "raw": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\4ad20bfba5ce3cc4a4d0559f5e7d79de4f6b389a57a277ee07eb60b13c955814.body",
+            "sha256": "4ad20bfba5ce3cc4a4d0559f5e7d79de4f6b389a57a277ee07eb60b13c955814",
+            "bytes": 1976917
+          },
+          "derivative": {
+            "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\539001-interim-pages.json",
+            "sha256": "a2e6705e5f97320fb5066540ce7055f8732058d229bd1acb2ba1d5db8253711e",
+            "bytes": 200199
+          },
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562024"
+        },
+        "source_owner": "CSRC EID / manager-authored own formal report",
+        "source_row_pointer": "/rows/78/strong_own_legal_qdii_evidence_candidates/0",
+        "author_review": "Explicit own legal name is bound to the registered/effective contract or regulatory approval, or own report explicitly invokes QDII legal regime/quota; never target-ETF or name-only inheritance.",
+        "limits": "Selected code-level positive only; not complete legal-QDII membership, not non-QDII classification of omitted codes."
+      }
+    ],
+    "new_author_reviewed_strong_own_report_positives": 54,
+    "retained_prior_positives": 11,
+    "overlap": 6,
+    "additional_beyond_prior11": 48,
+    "fixed_codes_without_established_positive_in_this_limited_corpus": 14111,
+    "other_codes_are_non_qdii": false,
+    "known_targets_without_this_scan_strong_own_qdii_reproof": [
+      "050025",
+      "161125",
+      "161130",
+      "513500"
+    ],
+    "complete_intersection": "NOT_CLOSED",
+    "exact_count": "UNKNOWN",
+    "review_state": "AUTHOR_ADJUDICATED_PENDING_FRESH_EXACT_WORK_INDEPENDENT_REVIEW",
+    "network_requests": 0,
+    "new_constitutive_strong_reproofs": 4,
+    "strong_own_legal_evidence_positive_union": 58,
+    "prior11_reproved_by_combined_strong_own_evidence": 10,
+    "own_legal_evidence_upgrade_added_primary_codes": 0,
+    "reproof_scope": "Original54 periodic-report-derived strong observations remain54; four retained prior11 members receive constitutive registration/contract proof. Union remains59, complete count UNKNOWN/NOT_CLOSED."
+  },
+  "complete_intersection": "NOT_CLOSED",
+  "exact_count": "UNKNOWN",
+  "PlanV12_mutated": false,
+  "only_remaining_blocker": false
+}

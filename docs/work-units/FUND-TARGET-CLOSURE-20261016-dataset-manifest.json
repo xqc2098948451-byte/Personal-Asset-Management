@@ -1,0 +1,488 @@
+{
+  "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+  "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+  "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+  "input_hashes": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+      "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+      "bytes": 16280
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+      "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+      "bytes": 16345
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+      "bytes": 13696327
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+      "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+      "bytes": 1124569
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+      "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+      "bytes": 1174875
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+      "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+      "bytes": 206056
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+      "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+      "bytes": 221994
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+      "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+      "bytes": 206665
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+      "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+      "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+      "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+      "bytes": 68930
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+      "bytes": 217214
+    }
+  ],
+  "row_count": 14,
+  "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+  "metadata_author_work": "771a2c8d8af49757f6268d07e64148a5a26bc0e7",
+  "cutoff": "2026-06-30",
+  "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_ACCEPTED_MANIFEST",
+  "files": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-fixed-coverage.csv",
+      "sha256": "f3c967f4c4c24e08d7d8758f38d8d90ac1ab2e62c892f1cc6f8eed7072248eba",
+      "bytes": 5087009,
+      "row_count": 14170,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+      "input_hashes": [
+        {
+          "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+          "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+          "bytes": 16280
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+          "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+          "bytes": 16345
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+          "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+          "bytes": 13696327
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+          "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+          "bytes": 1124569
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+          "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+          "bytes": 1174875
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+          "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+          "bytes": 206056
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+          "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+          "bytes": 221994
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+          "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+          "bytes": 206665
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+          "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+          "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+          "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+          "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+          "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+          "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+          "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+          "bytes": 68930
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+          "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+          "bytes": 217214
+        }
+      ],
+      "columns": [
+        "primary_code",
+        "snapshot_name",
+        "eid_identity_resolved",
+        "eid_fund_ids",
+        "identity_unresolved_reason",
+        "identity_reason_detail",
+        "metadata_report_count",
+        "metadata_upload_info_ids",
+        "metadata_names",
+        "metadata_receipt_ids",
+        "inherited_identity_observation_refs",
+        "legal_classification",
+        "target_sensitive_corpus_status",
+        "remaining_possible_target_unknown"
+      ]
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-inherited-identity-observations.json",
+      "sha256": "854cd2b78ad2c14cfb0628fd6f243120243e63850736da041dc17f04ccb664e3",
+      "bytes": 2284254,
+      "row_count": 1037,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-report-inventory.csv",
+      "sha256": "b8d14fbc3cd5405cc194a4f6989ab7581cc7d722b641fd24cc2394d1d324da24",
+      "bytes": 6634257,
+      "row_count": 14170,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+      "input_hashes": [
+        {
+          "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+          "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+          "bytes": 16280
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+          "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+          "bytes": 16345
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+          "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+          "bytes": 13696327
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+          "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+          "bytes": 1124569
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+          "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+          "bytes": 1174875
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+          "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+          "bytes": 206056
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+          "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+          "bytes": 221994
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+          "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+          "bytes": 206665
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+          "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+          "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+          "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+          "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+          "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+          "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+          "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+          "bytes": 68930
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+          "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+          "bytes": 217214
+        }
+      ],
+      "columns": [
+        "primary_code",
+        "has_contract",
+        "has_prospectus",
+        "has_updated_prospectus",
+        "has_product_summary",
+        "has_periodic_report",
+        "has_interim_report",
+        "has_annual_report",
+        "has_target_sensitive_XBRL_report",
+        "has_transformation_notice",
+        "has_rename_notice",
+        "cutoff_applicability",
+        "latest_pre_cutoff_doc",
+        "first_post_cutoff_doc"
+      ]
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-priority-candidates.csv",
+      "sha256": "2271e2b81f93b9d19b6b1702220dc89461ec92bab121c80cea5b46e5c7f430cf",
+      "bytes": 309430,
+      "row_count": 1293,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+      "input_hashes": [
+        {
+          "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+          "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+          "bytes": 16280
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+          "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+          "bytes": 16345
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+          "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+          "bytes": 13696327
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+          "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+          "bytes": 1124569
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+          "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+          "bytes": 1174875
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+          "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+          "bytes": 206056
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+          "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+          "bytes": 221994
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+          "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+          "bytes": 206665
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+          "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+          "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+          "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+          "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+          "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+          "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+          "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+          "bytes": 68930
+        },
+        {
+          "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+          "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+          "bytes": 217214
+        }
+      ],
+      "columns": [
+        "primary_code",
+        "snapshot_name",
+        "metadata_names",
+        "name_priority_hints",
+        "metadata_index_name_new_vs_snapshot",
+        "snapshot_index_name_not_in_metadata",
+        "legal_classification",
+        "remaining_possible_target_unknown",
+        "metadata_upload_info_ids",
+        "metadata_receipt_ids"
+      ]
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-legal-classifications.json",
+      "sha256": "5a2cd37dff975805ac380a6f73557a82128f8714be98c74c864d1eb3d41ac703",
+      "bytes": 471898,
+      "row_count": 84,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-selective-capture-manifest.json",
+      "sha256": "03a38d53bc034149574d85034c180ce511ff9aba06c3e6c0d351d8924e43e36a",
+      "bytes": 91364,
+      "row_count": 16,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-controls.json",
+      "sha256": "2a7e3c9472d1bb71eceacdbf3f749a3cf999ca6da66539d4692e252972057444",
+      "bytes": 30953,
+      "row_count": 74,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-relation-graph.json",
+      "sha256": "04dbdd121bb3b11d3c398a1cde7761035be99d02dace2c80ec25ad46076b18d3",
+      "bytes": 1196533,
+      "row_count": 117,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-share-current-seeds.json",
+      "sha256": "edc50e2f4174dc8136e04ccd13c01d63465e0f3b2f2fec2177aa151fd4badebd",
+      "bytes": 193428,
+      "row_count": 78,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-field-applicability.json",
+      "sha256": "aa9f0d118987fa4ed1175a87c996f0e7eb38a5661c18c3c7fc6c367ed0a827f7",
+      "bytes": 61924,
+      "row_count": 10,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-qdii-precursor.json",
+      "sha256": "ea4729ecb02d20bfc2532e5ac405cf7e05e7a148c3fd1cb39595a9063abc9a8f",
+      "bytes": 214019,
+      "row_count": 59,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-body-fetch-scope-reassessment.json",
+      "sha256": "070a67d33dcf2477f7345e580668b5996d1d3d53554f09d6d4b323cfcf4c0bda",
+      "bytes": 5515,
+      "row_count": 14086,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-data-schemas.json",
+      "sha256": "50a9d7f08bc2cf78611b90f961f00351afcf09b4c1945f8a5e877d6c8f497a53",
+      "bytes": 7022,
+      "row_count": 3,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016.json",
+      "sha256": "7ef735fb06cc76a8affee02a4d51b584b5b4fcd597e10d4ba7cc0a750cdeb8af",
+      "bytes": 9615,
+      "row_count": 14170,
+      "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+      "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+      "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS"
+    }
+  ],
+  "csv_metadata_semantics": "Per-file schema/query profile/generated timestamp/input hashes/row counts are in this manifest; original source fields and code strings preserved.",
+  "self_hash_excluded_to_avoid_cycle": true
+}
