@@ -267,6 +267,7 @@
       "result": "复核既有准确摘录/hash；不向ABC另发请求；只支持银行业务概念，不桥接public dbiw raw编码。"
     }
   ],
+  "inherited_path_registry_as_of": "WAVE2_HISTORICAL_REGISTRY_PRESERVED_VERBATIM; education unread disposition superseded only by wave3 education_lead and W3-EDU-IMAGE",
   "inherited_path_registry_sha256": "1eb048ecaf129a8aa4a87b05ddf1a8e616652aef458a148e112b3aacf711375d",
   "education_lead": {
     "old_id": "CB-EDU-UNREAD-IMAGE-LEAD",
@@ -329,7 +330,54 @@
         "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
         "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
         "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
-        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+        "W3-EDU-IMAGE: complete visual reading supports educational channel/query/investor-side concepts only; no required raw mapping closed."
+      ],
+      "inherited_as_of_wave2_subfact_records": [
+        {
+          "inherited_text": "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "SUPERSEDED_BY_W3_EDU_IMAGE_ACQUIRED_AND_COMPLETELY_VISUALLY_READ"
+        }
       ],
       "remaining_gap": "返回行真实业务日期仍NOT_ESTABLISHED。FAQ的当日挂牌产品叙述与UI选中日标题均未保证每行日期。",
       "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
@@ -385,7 +433,54 @@
         "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
         "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
         "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
-        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+        "W3-EDU-IMAGE: complete visual reading supports educational channel/query/investor-side concepts only; no required raw mapping closed."
+      ],
+      "inherited_as_of_wave2_subfact_records": [
+        {
+          "inherited_text": "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "SUPERSEDED_BY_W3_EDU_IMAGE_ACQUIRED_AND_COMPLETELY_VISUALLY_READ"
+        }
       ],
       "remaining_gap": "Applicable official quotationDate→each returned row guarantee with historical/fallback/no-publication exceptions, or an explicitly reviewed limitation retaining unknown outside the proven scenario; observations alone cannot establish universality.",
       "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
@@ -441,7 +536,54 @@
         "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
         "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
         "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
-        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+        "W3-EDU-IMAGE: complete visual reading supports educational channel/query/investor-side concepts only; no required raw mapping closed."
+      ],
+      "inherited_as_of_wave2_subfact_records": [
+        {
+          "inherited_text": "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "SUPERSEDED_BY_W3_EDU_IMAGE_ACQUIRED_AND_COMPLETELY_VISUALLY_READ"
+        }
       ],
       "remaining_gap": "Exact field timezone statement or independently zoned official record tied to the same source publication event; do not spend quote calls inferring from clock proximity, bank geography or browser zone.",
       "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
@@ -497,7 +639,54 @@
         "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
         "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
         "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
-        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+        "W3-EDU-IMAGE: complete visual reading supports educational channel/query/investor-side concepts only; no required raw mapping closed."
+      ],
+      "inherited_as_of_wave2_subfact_records": [
+        {
+          "inherited_text": "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "SUPERSEDED_BY_W3_EDU_IMAGE_ACQUIRED_AND_COMPLETELY_VISUALLY_READ"
+        }
       ],
       "remaining_gap": "正常产品可能出现服务中断/延迟/异常；UI空列表文案已知，但[]的no-match/no-publication/suspended/holiday/failure原因映射未证明。",
       "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
@@ -553,7 +742,54 @@
         "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
         "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
         "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
-        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+        "W3-EDU-IMAGE: complete visual reading supports educational channel/query/investor-side concepts only; no required raw mapping closed."
+      ],
+      "inherited_as_of_wave2_subfact_records": [
+        {
+          "inherited_text": "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "SUPERSEDED_BY_W3_EDU_IMAGE_ACQUIRED_AND_COMPLETELY_VISUALLY_READ"
+        }
       ],
       "remaining_gap": "正常双边报价业务概念CLOSED；并无永不单边的API保证。null/blank/zero/omit任一侧的编码仍未知。",
       "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
@@ -609,7 +845,54 @@
         "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
         "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
         "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
-        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+        "W3-EDU-IMAGE: complete visual reading supports educational channel/query/investor-side concepts only; no required raw mapping closed."
+      ],
+      "inherited_as_of_wave2_subfact_records": [
+        {
+          "inherited_text": "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "SUPERSEDED_BY_W3_EDU_IMAGE_ACQUIRED_AND_COMPLETELY_VISUALLY_READ"
+        }
       ],
       "remaining_gap": "银行可暂停及付息/兑付禁交易期业务概念CLOSED；omit row/clear side/keep previous/[]/explicit status映射未证明。",
       "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
@@ -665,7 +948,54 @@
         "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
         "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
         "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
-        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+        "W3-EDU-IMAGE: complete visual reading supports educational channel/query/investor-side concepts only; no required raw mapping closed."
+      ],
+      "inherited_as_of_wave2_subfact_records": [
+        {
+          "inherited_text": "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "SUPERSEDED_BY_W3_EDU_IMAGE_ACQUIRED_AND_COMPLETELY_VISUALLY_READ"
+        }
       ],
       "remaining_gap": "银行实时发布/修改及技术不一致可能为已知产品说明；无public cash TTL/跨日保留/撤回/过期/fallback合同。2016内部留存不能借用。",
       "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
@@ -721,7 +1051,54 @@
         "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
         "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
         "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
-        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+        "W3-EDU-IMAGE: complete visual reading supports educational channel/query/investor-side concepts only; no required raw mapping closed."
+      ],
+      "inherited_as_of_wave2_subfact_records": [
+        {
+          "inherited_text": "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "INHERITED_BOUNDED_FACT_NO_SCOPE_EXPANSION"
+        },
+        {
+          "inherited_text": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
+          "as_of": "WAVE2_HISTORICAL_ONLY",
+          "wave3_disposition": "SUPERSEDED_BY_W3_EDU_IMAGE_ACQUIRED_AND_COMPLETELY_VISUALLY_READ"
+        }
       ],
       "remaining_gap": "market calendar、ABC服务时间与假日休市事实CLOSED；endpoint在closed date返回empty/old/error/status的映射未证明。",
       "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
