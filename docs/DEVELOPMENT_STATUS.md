@@ -1,3 +1,19 @@
+Status: FUND_ONLY_EID_METADATA_ACCURACY_REVIEWED / FUND_BUSINESS_PARTIAL / SOURCE02_NOT_PASS / STOP
+
+2026-10-16 FUND ONLY：起点main `f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889`。完整metadata acquisition及target关系/法律数据集/A–N分别fresh independent exact-Work准确性审查PASS_ACCURACY_ONLY/0material；exact Work、回执/hash和25份受审正文Git blob见[审查索引](work-units/reviews/FUND-ONLY-EID-review-index-20261016.json)，[完整A–N](work-units/FUND-ONLY-EID-RETURN-20261016.md)。本publication仅增加索引及状态前缀，所有受审正文及作者时点pending措辞保持；普通集成/final seal后STOP。
+
+EID 2026/FB020 XBRL目录枚举完成：700/700页（继承2、新698），13999行、unique uploadInfoIds 13999，失败0、重试0、missing offsets0；METADATA_ENUMERATION_COMPLETE=YES。边界/首中部parity校验另计3项；本轮真实请求701。最小request-start间隔5.545882秒，end→start 5.100198秒。该完成性仅对捕获时段指定query目录成立，无服务端事务snapshot或全类型/历史目录保证。[枚举seal](work-units/FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json)。
+
+fixed14,170唯一：metadata exact-code匹配13822；结合413码历史严格身份观察，身份并集13827、未闭合343，精确原因及逐码证据见[coverage](work-units/FUND-TARGET-CLOSURE-20261016-fixed-coverage.csv)。CSRC cutoff2026-06-30、issue2026-07-19、web generated2026-08-22 19:47:19分别保留。已审cutoff法律corpus 84；known39通过通用metadata→原表法律路径39/39，26own/13feeder，35负控保留、manual exceptions0。目录匹配不当已审法律正文；未命中名称、缺字段或6020–6050类型均不作NON_TARGET。
+
+完整target/share数量仍UNKNOWN，remaining_possible_target_unknown 14086。一个当前核心数据缺口是完整代码级cutoff及历史target-sensitive法律关系语料；当前逐文档条件场景超过用户2,000次正文请求重评门槛，未执行bulk。[BODY_FETCH_SCOPE_REASSESSMENT](work-units/FUND-TARGET-CLOSURE-20261016-body-fetch-scope-reassessment.json)列出13743个未审现目录报告及两种缩减输入（官方完整关系/bulkXBRL，或完整代码级legal-QDII后有界补缺），不声称不可降低的请求下界或全EID没有其他设施。PlanV12 legal-QDII正面并集59，完整交集NOT_CLOSED，当前并非唯一阻断。
+
+known78原份额向量及current25/0/27/2/24与原as-of/offset完整继承，新current0；target未完整，未提前做全share/current审查。11旧USD未重列不等终止。FUND_BUSINESS=PARTIAL、business ready=NO、SOURCE02=NOT_PASS；业务语料缺口与未实施Adapter/Transport/refresh等基础设施分开。
+
+债券完全冻结：SOURCE05 NOT_PASS继承，新请求0、新证据0、新terms分析0、quote POST0；旧债券及其他历史证据Git blob不变。66frozen/mismatch0，backend `ccccfc77c8c7a7dc78e59707830e12bdd15d677d`、frontend/ops/.gpt-codex及六STOP refs保持；backend full未跑，1946只属历史同树。Transport/BodyStore NOT_ADMITTED；WU014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；Scheduler/Cleanup DISABLED、Figma PENDING/WU031..038 HOLD、Release/Deployment NOT_PASSED、Gate8/9 UNCLAIMED、Server NOT_AUTHORIZED。最终main/remote/clean/受审tree由external fund-only-eid-evidence-20261016/final-main-seal.json绑定；STOP。
+
+Prior reviewed states and historical records retained below:
+
 Status: BUSINESS_CLOSURE_WAVE3_ACCURACY_REVIEWED / EID_FIRST_BUSINESS_PARTIAL / ABC_QUOTE_CHAIN_WITHHELD / INFRASTRUCTURE_NOT_READY / STOP
 
 2026-10-16 BUSINESS CLOSURE WAVE3：起点main `ec3131048d2a7626c53ae630e570a26f58e62ad9`；基金EID-first、债券静态/条款/替代源、handoff/A–P分别fresh independent exact-Work审查PASS_ACCURACY_ONLY/0material，author Work/receipt/hash及22份受审正文Git blob见[审查索引](work-units/reviews/BUSINESS-CLOSURE-WAVE3-review-index-20261016.json)。本publication仅增加索引及本状态前缀，不改受审正文及其作者时点pending措辞；[完整A–P](work-units/BUSINESS-CLOSURE-WAVE3-RETURN-20261016.md)、[新handoff](work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-WAVE3-20261016.md)。FUND_BUSINESS=PARTIAL、BOND_BUSINESS=PARTIAL、SEMANTICS_READY=NO、IMPLEMENTABLE_SOURCE_PATH=NO、INFRASTRUCTURE_PHASE=NOT_READY；普通文档集成/最终seal后STOP。

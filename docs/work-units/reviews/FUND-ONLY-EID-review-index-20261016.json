@@ -1,0 +1,79 @@
+{
+  "schema_version": "FUND_ONLY_EID_REVIEW_PUBLICATION_V1",
+  "generated_at_utc": "2026-10-16T04:34:06.421355+00:00",
+  "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+  "source_query_profile": "EXACT_WORK_ACCURACY_REVIEW_METADATA_ONLY_PUBLICATION",
+  "input_hashes": [
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+      "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-target-review-r1.json",
+      "sha256": "d0af35e578a8407a75156fd0d808d95de9ba43eb374ee54cda4019c9c635c06b"
+    }
+  ],
+  "row_count": 25,
+  "reviews": [
+    {
+      "scope": "FULL_METADATA_ACQUISITION",
+      "exact_work": "771a2c8d8af49757f6268d07e64148a5a26bc0e7",
+      "receipt_path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+      "receipt_sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    },
+    {
+      "scope": "TARGET_DATASETS_RELATIONS_AND_A_N_RETURN",
+      "exact_work": "42ebec89eabb624faaaef46b701ae654346f93fc",
+      "receipt_path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-target-review-r1.json",
+      "receipt_sha256": "d0af35e578a8407a75156fd0d808d95de9ba43eb374ee54cda4019c9c635c06b",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    }
+  ],
+  "reviewed_body_blobs": {
+    "docs/work-units/FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json": "efc64516fa90d338211fa3e8c52de0c38c357482",
+    "docs/work-units/FUND-EID-METADATA-20261016-auxiliary-name-candidates.json": "b5e97c9eaf8f01754b1f412a57e5218bb1df8649",
+    "docs/work-units/FUND-EID-METADATA-20261016-field-schema.json": "6312d67f729a467e9b89547c2a63b57ca5a919d1",
+    "docs/work-units/FUND-EID-METADATA-20261016-fixed-code-identity.csv": "829b1fd1258e8ed802575a74f0517c66ca5a6fed",
+    "docs/work-units/FUND-EID-METADATA-20261016-normalized-metadata.csv": "f9eed9643f466982d83813b8ee7b11f7602b2fe3",
+    "docs/work-units/FUND-EID-METADATA-20261016-query-profile.json": "11abcfddf07e0781e814306bb0a53d9bdde84b4e",
+    "docs/work-units/FUND-EID-METADATA-20261016-raw-manifest.jsonl": "656a0d5ffe1776c75342f4947fe2865c0fad1fec",
+    "docs/work-units/FUND-EID-METADATA-20261016.md": "cc7869c03401cccb69bfe07216221039d9f5a41e",
+    "docs/work-units/FUND-ONLY-EID-RETURN-20261016.json": "45803445fd4561531b9c52c873eb13fe492f062d",
+    "docs/work-units/FUND-ONLY-EID-RETURN-20261016.md": "33acc96604f450e50bf931cf3657e55bc146ed83",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-body-fetch-scope-reassessment.json": "8a773d4fe0b5f72c14bfd60625d519f785ecd3be",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-controls.json": "60c07a8f20a04f105e8210c7376f37fa1792f83d",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-data-schemas.json": "569b7cad65ac4c810ed3490eef35ff9b136a5765",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-dataset-manifest.json": "e18384c97a7313d3c7a902f54316489954eade0d",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-field-applicability.json": "fcbcdc86f4bc986bfdbc54b42dd59bcf8b60c3d5",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-fixed-coverage.csv": "edeec45e52deef9c81ae7cb01becbe51eeb5d349",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-inherited-identity-observations.json": "7a6786de16815ebcfc6261a7c58a3859c930164a",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-legal-classifications.json": "031b28cb26730d007cd367792e1eacad6ba545b1",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-priority-candidates.csv": "ac3f543771015772c029d622df6c43e6ac8c9d06",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-qdii-precursor.json": "1f672d1b2990100f2cbe5cf0438ba4486acf300e",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-relation-graph.json": "aca8e7b2a796c3270f43ba2430f04bbb3b48560b",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-report-inventory.csv": "4cfd3ac3cff9228fe5c698471dec456531ac8bed",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-selective-capture-manifest.json": "7a817d7142e4cf344c67835c5146a2302cffd917",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-share-current-seeds.json": "1976fc7a336f97aad5bc2ad0479e019b95264035",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016.json": "1449a42714d9c2b21e316e24f68862d2726ee486"
+  },
+  "target_author_work": "42ebec89eabb624faaaef46b701ae654346f93fc",
+  "business_gates": {
+    "METADATA_ENUMERATION_COMPLETE": "YES",
+    "FUND_BUSINESS": "PARTIAL",
+    "SOURCE02": "NOT_PASS",
+    "TARGET_COMPLETENESS": "NOT_PROVEN",
+    "complete_target_count": "UNKNOWN",
+    "complete_required_otc_count": "UNKNOWN",
+    "PLAN_V12_QDII_PRECURSOR": "NOT_CLOSED",
+    "SOURCE05_inherited": "NOT_PASS",
+    "bond_new_work": false,
+    "runtime_changed": false
+  },
+  "full_share_current_review": "NOT_TRIGGERED_TARGET_NOT_COMPLETE",
+  "publication_scope": "Only new review index and DEVELOPMENT_STATUS prefix; all reviewed bodies retain exact Git blobs and author-time wording.",
+  "accuracy_review_does_not_grant_runtime_source_or_gate_admission": true,
+  "final_main_binding": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\final-main-seal.json"
+}
