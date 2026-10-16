@@ -1,0 +1,51 @@
+{
+  "schema_version": "FUND_CANDIDATE264_REVIEW_PUBLICATION_V1",
+  "generated_at_utc": "2026-10-16T07:53:09.701672+00:00",
+  "base_commit": "032da207a4a95f61cd87df098030e261a3e33c2e",
+  "author_work": "ae55603c203bc4bed8ca6c2a80cc237aeca54abc",
+  "reviews": [
+    {
+      "scope": "EXACT264_SOURCE_CAPTURE_METADATA_DATE_SEMANTICS_BUDGET_INTEGRITY",
+      "exact_work": "ae55603c203bc4bed8ca6c2a80cc237aeca54abc",
+      "receipt_path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\reviews\\independent-candidate264-capture-review-r3.json",
+      "receipt_sha256": "725931cfa4861e92d402c39a0f0eff607a22f73139dbf53b4ae2ab69de8839b7",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    },
+    {
+      "scope": "OWN_INDEX_ETF_RECURSIVE_HISTORY_QDII_LEGAL_CLASSIFICATION",
+      "exact_work": "ae55603c203bc4bed8ca6c2a80cc237aeca54abc",
+      "receipt_path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\reviews\\independent-candidate264-legal-review-r3.json",
+      "receipt_sha256": "7011a13fc11489c469dd229a00cad29b3ca9e23d664697c8acee8f076a4b8d83",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    }
+  ],
+  "reviewed_body_blobs": {
+    "docs/work-units/FUND-CANDIDATE264-20261016-bounded-reassessment.json": "6bc7b60683974480c4aecea39f41736f723212a1",
+    "docs/work-units/FUND-CANDIDATE264-20261016-cases.csv": "b93a5e8795ff4a3737a7c05eff2d4c66d8c5a63a",
+    "docs/work-units/FUND-CANDIDATE264-20261016-cases.json": "e59c827601f87e1f3879a01791a528e09d71d421",
+    "docs/work-units/FUND-CANDIDATE264-20261016-evidence-seal.json": "cdf9966582db8e822b92b922348018ce2d4d8cbf",
+    "docs/work-units/FUND-CANDIDATE264-20261016-legal-history-supplement.json": "28a1d2e186a57ae45397929311784d8106536563",
+    "docs/work-units/FUND-CANDIDATE264-20261016-legal-qdii-positive-appendix.json": "8880f74b31476b436e5901a5333460ae27fa3b38",
+    "docs/work-units/FUND-CANDIDATE264-20261016-raw-manifest.json": "90e49f4378a913b4de734e4ce46a6ffaab790832",
+    "docs/work-units/FUND-CANDIDATE264-20261016.json": "071bb031a462fb6e9c99824504c32ef776deaea8",
+    "docs/work-units/FUND-CANDIDATE264-20261016.md": "4178aa6f8631e3130b9f81d8e9278df2eef0a325"
+  },
+  "business_gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "SOURCE02": "NOT_PASS",
+    "TARGET_COMPLETENESS": "NOT_PROVEN",
+    "complete_target_count": "UNKNOWN",
+    "remaining_possible_target_unknown": 13972,
+    "complete_required_otc_count": "UNKNOWN",
+    "legal_QDII_positive_exact_union": 263,
+    "PLAN_V12_QDII_PRECURSOR": "NOT_CLOSED",
+    "SOURCE05_inherited": "NOT_PASS",
+    "bond_new_work": false,
+    "runtime_changed": false
+  },
+  "publication_scope": "Only this index and DEVELOPMENT_STATUS prefix; all9 reviewed body blobs and old status suffix retained",
+  "accuracy_review_is_not_source_or_runtime_admission": true,
+  "final_main_binding": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\final-main-seal.json"
+}

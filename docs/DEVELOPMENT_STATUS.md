@@ -1,3 +1,19 @@
+Status: FUND_CANDIDATE264_ACCURACY_REVIEWED / FUND_BUSINESS_PARTIAL / SOURCE02_NOT_PASS / STOP
+
+2026-10-16 基金264候选有界法律补证：Base `032da207a4a95f61cd87df098030e261a3e33c2e`；9份新docs/evidence经两条fresh independent exact-Work审查PASS_ACCURACY_ONLY/0material，exactWork与回执/hash/正文Git blob见[审查索引](work-units/reviews/FUND-CANDIDATE264-review-index-20261016.json)，[完整结论](work-units/FUND-CANDIDATE264-20261016.md)。本publication只加索引/状态前缀；受审作者正文pending措辞及历史记录原Git payload保留。
+
+264/264原件自身身份/cutoff/投资任务已读；新增有正面法律证据non-target114，子集内150仍possible target unknown；新已证SP500/NDX目标0，原下界39（10/29）保留。法律分类corpus84→198、non-target45→159，全国remaining_possible_target_unknown14086→13972；只减已证114，不减整264，不排除子集外。确认研究性目标ETF关系30，名称别名1条/递归境外3条pending，9个境外wrapper及主动/混合BM等缺口保留。[逐码表](work-units/FUND-CANDIDATE264-20261016-cases.json)。
+
+自身法律QDII新阳性204与旧59无交集，已证并集263；strong own为旧58+新204=262，018336继承basis不升级。60码未建立不作阴性，完整法律QDII成员仍NOT_CLOSED，不以当前EID类别或aggregate342相减证明全集。006555用6/30旧名，8/13更名不回填；1515773适用018229/118001/161116的新基准/合同7/27才生效，PDF落款6/27与目录两日期6/26分开；017071追加实际共同公告1514150后正面补证2026-07-27，6/30仍旧CELS90%+现金10%，主动任务仍UNKNOWN。[历史补证](work-units/FUND-CANDIDATE264-20261016-legal-history-supplement.json)。
+
+根为唯一EID请求者：正文540（528候选view/HTML＋2支持＋10PDF）、metadata16另计，总556；失败/重试/unfinished0，end→start最小5.100073秒。15目录profile62行（含查询重叠）+空终页；UploadDate参数实际返回存在21条上传日窗外/送出日窗内反例，不称严格上传窗；空终页total0/前页20原样保留。封存首批539/15/554记录不回写，stage2另加1正文/1metadata。匿名、无cookie发送/自动redirect/env proxy；source-body后续默认队列0，超过2000前先重评。264非完整全集、历史非完整存续史；全国目标及required OTC数仍UNKNOWN。[范围重评](work-units/FUND-CANDIDATE264-20261016-bounded-reassessment.json)。
+
+known78/current25/0/27/2/24原as-of继承，新current0；历史target/share图197nodes/117accepted/78observation Git blob不改，新研究关系保存在本次case ledger。FUND_BUSINESS PARTIAL/SOURCE02 NOT_PASS，准确性审查不授予business/source/runtime gate。
+
+债券与基础设施冻结：新债券请求/证据/terms/quote POST0，SOURCE05 NOT_PASS继承；66frozen/mismatch0，backend `ccccfc77c8c7a7dc78e59707830e12bdd15d677d`及frontend/ops/.gpt-codex、六STOP refs不变。backend full未跑、1946仅历史同树。Transport/BodyStore NOT_ADMITTED；WU014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；Scheduler/Cleanup DISABLED；Figma PENDING/WU031..038 HOLD；Release/Deployment NOT_PASSED；Gate8/9 UNCLAIMED；Server NOT_AUTHORIZED。普通main集成、remote equality/clean及受审tree由external fund-candidate264-evidence-20261016/final-main-seal.json绑定；STOP。
+
+Prior reviewed states and historical records retained below:
+
 Status: FUND_BULK_PATH_ACCURACY_REVIEWED / FUND_BUSINESS_PARTIAL / SOURCE02_NOT_PASS / STOP
 
 2026-10-16 基金官方批量/关系有界核查：起点main `b39cc7d4f6f092867465aadf72adfadc7b48b0ea`；9份新docs/evidence经fresh independent exact-Work审查PASS_ACCURACY_ONLY/0material；exact Work、回执/hash及正文Git blob见[审查索引](work-units/reviews/FUND-BULK-PATH-review-index-20261016.json)，[核查结论](work-units/FUND-BULK-PATH-20261016.md)。本publication只加索引和状态前缀，受审正文作者时点pending措辞及旧记录原Git payload保留。
