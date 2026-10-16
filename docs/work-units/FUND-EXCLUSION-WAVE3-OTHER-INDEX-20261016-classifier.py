@@ -69,7 +69,8 @@ def resolve_index(text,structured=False):
             # may accompany the exact full-index identity.
             benign=re.sub(r"(?:A/C|A|C|E|I|Y)$","",tail)
             benign=re.sub(r"NETTOTALRETURN|TOTALRETURN|PRICERETURN|CURRENCYHEDGED|HEDGED|INDEX|QDII|FOF|USD|CNY|RMB|HKD|EUR|JPY|NTR|TR|净总收益|净收益|总收益|全收益|价格|人民币|美元|港币|欧元|日元|现汇|现钞|汇率对冲|货币对冲|对冲|指数|发起式|发起|量化增强|增强|型|份额","",benign)
-            if re.sub(r"[()./\-]","",benign):return []
+            benign=re.sub(r"[().\-]","",benign)
+            if not re.fullmatch(r"(?:A/C|[ACEIY])?",benign):return []
             return [hit(m.group(),target,"TARGET_"+target,True)]
     # Family alone is not an identity. Require an identified non-target component.
     if re.search(r"S&P|标普|标准普尔",s):
@@ -149,6 +150,7 @@ def safeguards():
         assert resolve_index(n) and all(not x["target"] for x in resolve_index(n)),n
     for n in ("S&P 500 Custom Variant Index","NASDAQ-100 Unknown Variant ETF"):
         assert not resolve_index(n),n
+    assert resolve_index("建信纳斯达克100指数（QDII）A人民币")[0]["identity"]=="NASDAQ100"
     print("RESOLVER_SAFEGUARDS=PASS")
 
 
@@ -196,7 +198,7 @@ def structured_hits(code,structured):
         else:continue
         for x in resolve_index(text,True):
             out.append(dict(x,evidence_level=s["evidence_level"],structured=s,
-                reason="STRUCTURED_EXPLICIT_OTHER_INDEX" if s["evidence_level"]=="B" else "LEGAL_EXPLICIT_OTHER_INDEX"))
+                reason="TARGET_PROTECTED" if x["target"] else "STRUCTURED_EXPLICIT_OTHER_INDEX" if s["evidence_level"]=="B" else "LEGAL_EXPLICIT_OTHER_INDEX"))
     return out
 
 

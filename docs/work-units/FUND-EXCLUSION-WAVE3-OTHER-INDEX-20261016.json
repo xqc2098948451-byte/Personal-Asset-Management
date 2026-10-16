@@ -819,8 +819,8 @@
   "stable_artifact_bindings": [
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-classifier.py",
-      "sha256": "d3868e9621d1239c1b8fa9c6309c8e3f2dbfbbf13620e24878e7a919254f0d90",
-      "bytes": 38270
+      "sha256": "6242939473f0079883b21ba897954b21d9ce2a28b7c115eb6447d44db403d4a5",
+      "bytes": 38476
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-diagnostic.json",
@@ -844,8 +844,8 @@
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-evidence.csv",
-      "sha256": "0cc7be077e9c8b8520a703dd9f51484045d632b39733808b898f74d8e1a2c3e5",
-      "bytes": 10330708
+      "sha256": "791546345dced3b0bc81428d59ec622987484adb78aff751d18bf51c97e3ca22",
+      "bytes": 10333653
     },
     {
       "path": "docs/work-units/FUND-EXCLUSION-WAVE3-20261016-SP-NASDAQ-BOUNDARY.csv",
