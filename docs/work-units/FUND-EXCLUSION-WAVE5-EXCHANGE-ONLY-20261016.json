@@ -1,5 +1,5 @@
 {
-  "result": "AUTHOR_CANDIDATE_PENDING_INDEPENDENT_ACCURACY_REVIEW",
+  "result": "FUND_EXCLUSION_WAVE5_EXCHANGE_ONLY_COMPLETE",
   "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
   "wave4_sha": "88548124074e036e3425358dd45603a180aa5486",
   "fixed_cutoff": "2026-06-30",
@@ -1935,9 +1935,9 @@
       "bytes": 1251514
     }
   ],
-  "independent_accuracy_review": "PENDING",
-  "accuracy_review_receipt": null,
-  "reviewed_author_candidate_commit": null,
+  "independent_accuracy_review": "PASS",
+  "accuracy_review_receipt": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-accuracy-review.json",
+  "reviewed_author_candidate_commit": "669e7a1a09b406b2028d2c87b4277377d04dde3f",
   "branch": "fund-exclusion-wave5-exchange-only-20261016",
   "branch_base": "88548124074e036e3425358dd45603a180aa5486",
   "push": "NOT_PERFORMED",

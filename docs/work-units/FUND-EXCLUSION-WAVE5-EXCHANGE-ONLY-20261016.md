@@ -1,7 +1,7 @@
 # Fund Exclusion Wave 5 — Exchange-only（2026-10-16）
 
-RESULT = AUTHOR_CANDIDATE_PENDING_INDEPENDENT_ACCURACY_REVIEW
-INDEPENDENT_ACCURACY_REVIEW = PENDING
+RESULT = FUND_EXCLUSION_WAVE5_EXCHANGE_ONLY_COMPLETE
+INDEPENDENT_ACCURACY_REVIEW = PASS
 
 固定父输入为 Wave4 `88548124074e036e3425358dd45603a180aa5486` 的 remaining.csv，1,715 行/唯一 primary_code、36个继承字段。main `a949d88ca81d8994a033aa795a80c85876ac7181` 已核对；本轮只追加研究产物，不改 Wave1～Wave4 与指数分类历史。
 
@@ -29,4 +29,4 @@ INDEPENDENT_ACCURACY_REVIEW = PENDING
 
 Git来源SHA、blobOID、SHA256、bytes见JSON source_input_bindings；现有官方原件的路径/哈希/字节数见 retained_local_official_evidence_bindings；各行同时保存名称来源、exact交易所行或自有法律字段及定位。依赖的旧分类器仅调用只读load_inputs作绑定验证，本轮cohort只取固定Wave4 remaining。
 
-复跑 `python docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-classifier.py --self-test` 验证边界；`--diagnose`只写输入诊断，默认写本轮包。独立review须绑定作者commit及7个稳定产物，任何变化令回执失效。最终状态 PENDING，作者提交 `None`。本地提交，无push/merge，停止并交owner最终剩余集合分类。
+复跑 `python docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-classifier.py --self-test` 验证边界；`--diagnose`只写输入诊断，默认写本轮包。独立review须绑定作者commit及7个稳定产物，任何变化令回执失效。最终状态 PASS，作者提交 `669e7a1a09b406b2028d2c87b4277377d04dde3f`。本地提交，无push/merge，停止并交owner最终剩余集合分类。
