@@ -1,0 +1,921 @@
+{
+  "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+  "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+  "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+  "input_hashes": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+      "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+      "bytes": 16280
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+      "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+      "bytes": 16345
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+      "bytes": 13696327
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+      "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+      "bytes": 1124569
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+      "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+      "bytes": 1174875
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+      "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+      "bytes": 206056
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+      "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+      "bytes": 221994
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+      "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+      "bytes": 206665
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+      "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+      "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+      "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+      "bytes": 68930
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+      "bytes": 217214
+    }
+  ],
+  "row_count": 10,
+  "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+  "metadata_author_work": "771a2c8d8af49757f6268d07e64148a5a26bc0e7",
+  "cutoff": "2026-06-30",
+  "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_ACCEPTED_MANIFEST",
+  "field_analysis": {
+    "schema_version": "1.0",
+    "generated_at": "2026-10-16T03:10:35.252283+00:00",
+    "fields": [
+      {
+        "id": "0035",
+        "qname": "cfid-fgi:TouZiMuBiao",
+        "label": "投资目标",
+        "type": "stringItemType",
+        "parent_element": "JiJinTouZi",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 36,
+          "raw_values": [
+            "0035",
+            "TouZiMuBiao",
+            "投资目标",
+            "stringItemType",
+            "JiJinTouZi",
+            "中国证监会",
+            "《证券投资基金信息披露内容与格式准则第2号<年度报告的内容与格式>》",
+            2.0,
+            2.0,
+            15.0,
+            2.0,
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10261,
+            "char_end_0_exclusive": 10267,
+            "line_start_1": 147,
+            "line_end_1": 147,
+            "exact_text": "（0035）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-summary-template-20260309-piece-table.txt",
+            "sha256": "957282ebf8e869bb6692daf0fed75bc67a25bcbfc028f95207dcc3ba11a9f9b9",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 622,
+            "char_end_0_exclusive": 628,
+            "line_start_1": 62,
+            "line_end_1": 62,
+            "exact_text": "(0035)",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Ordinary annual/interim and/or product-summary template; no populated all-fixed-fund guarantee; separate REIT template and document-dependent category handling remain.",
+        "mandatory_optional": "TEMPLATE_SLOT_WITHOUT_IF_ANY_QUALIFIER; not proof of enforced nonempty instance payload",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Own objective/strategy remains applicable for feeders; designated-index text may be in target ETF context or independent ETF document.",
+        "etf_applicability": "Own objective/strategy plus designated-index context is direct ETF route; benchmark alone is insufficient.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document"
+        ]
+      },
+      {
+        "id": "0039",
+        "qname": "cfid-fgi:TouZiFanWei",
+        "label": "投资范围",
+        "type": "stringItemType",
+        "parent_element": "JiJinTouZi",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 40,
+          "raw_values": [
+            "0039",
+            "TouZiFanWei",
+            "投资范围",
+            "stringItemType",
+            "JiJinTouZi",
+            "中国证监会",
+            "《证券投资基金信息披露内容与格式准则第5号<招募说明书的内容与格式>》",
+            2.0,
+            12.0,
+            31.0,
+            "",
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": null,
+          "product_summary_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-summary-template-20260309-piece-table.txt",
+            "sha256": "957282ebf8e869bb6692daf0fed75bc67a25bcbfc028f95207dcc3ba11a9f9b9",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 636,
+            "char_end_0_exclusive": 642,
+            "line_start_1": 65,
+            "line_end_1": 65,
+            "exact_text": "(0039)",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Ordinary annual/interim and/or product-summary template; no populated all-fixed-fund guarantee; separate REIT template and document-dependent category handling remain.",
+        "mandatory_optional": "TEMPLATE_SLOT_WITHOUT_IF_ANY_QUALIFIER; not proof of enforced nonempty instance payload",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. General guidance permits absent XML element for dash/omission; annual/interim 0039 has no slot at all.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Own objective/strategy remains applicable for feeders; designated-index text may be in target ETF context or independent ETF document.",
+        "etf_applicability": "Own objective/strategy plus designated-index context is direct ETF route; benchmark alone is insufficient.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "summary_designated_index"
+        ]
+      },
+      {
+        "id": "0041",
+        "qname": "cfid-fgi:TouZiCeLueZongShu",
+        "label": "投资策略综述",
+        "type": "stringItemType",
+        "parent_element": "TouZiCeLue",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 42,
+          "raw_values": [
+            "0041",
+            "TouZiCeLueZongShu",
+            "投资策略综述",
+            "stringItemType",
+            "TouZiCeLue",
+            "中国证监会",
+            "《证券投资基金信息披露管理办法》",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10275,
+            "char_end_0_exclusive": 10281,
+            "line_start_1": 147,
+            "line_end_1": 147,
+            "exact_text": "（0041）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-summary-template-20260309-piece-table.txt",
+            "sha256": "957282ebf8e869bb6692daf0fed75bc67a25bcbfc028f95207dcc3ba11a9f9b9",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 653,
+            "char_end_0_exclusive": 659,
+            "line_start_1": 68,
+            "line_end_1": 68,
+            "exact_text": "(0041)",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Ordinary annual/interim and/or product-summary template; no populated all-fixed-fund guarantee; separate REIT template and document-dependent category handling remain.",
+        "mandatory_optional": "TEMPLATE_SLOT_WITHOUT_IF_ANY_QUALIFIER; not proof of enforced nonempty instance payload",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Own objective/strategy remains applicable for feeders; designated-index text may be in target ETF context or independent ETF document.",
+        "etf_applicability": "Own objective/strategy plus designated-index context is direct ETF route; benchmark alone is insufficient.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "strategy_summary"
+        ]
+      },
+      {
+        "id": "0062",
+        "qname": "cfid-fgi:YeJiBiJiaoJiZhun",
+        "label": "业绩比较基准",
+        "type": "stringItemType",
+        "parent_element": "JiJinTouZi",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 63,
+          "raw_values": [
+            "0062",
+            "YeJiBiJiaoJiZhun",
+            "业绩比较基准",
+            "stringItemType",
+            "JiJinTouZi",
+            "中国证监会",
+            "《证券投资基金信息披露内容与格式准则第2号<年度报告的内容与格式>》",
+            2.0,
+            2.0,
+            15.0,
+            2.0,
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10295,
+            "char_end_0_exclusive": 10301,
+            "line_start_1": 147,
+            "line_end_1": 147,
+            "exact_text": "（0062）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-summary-template-20260309-piece-table.txt",
+            "sha256": "957282ebf8e869bb6692daf0fed75bc67a25bcbfc028f95207dcc3ba11a9f9b9",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 668,
+            "char_end_0_exclusive": 674,
+            "line_start_1": 71,
+            "line_end_1": 71,
+            "exact_text": "(0062)",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Ordinary annual/interim and/or product-summary template; no populated all-fixed-fund guarantee; separate REIT template and document-dependent category handling remain.",
+        "mandatory_optional": "EXPLICIT_IF_ANY_OPTIONAL_IN_ANNUAL_INTERIM; summary slot present, no independently established universal nonblank obligation",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Own objective/strategy remains applicable for feeders; designated-index text may be in target ETF context or independent ETF document.",
+        "etf_applicability": "Own objective/strategy plus designated-index context is direct ETF route; benchmark alone is insufficient.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "optional_omission"
+        ],
+        "classification_limit": "Benchmark mentioning S&P500/Nasdaq100, even with high percentage, alone does not establish primary tracking/designated-index or feeder relation."
+      },
+      {
+        "id": "2607",
+        "qname": "cfid-fgi:MuBiaoJiJinJiJinMingCheng",
+        "label": "目标基金基金名称",
+        "type": "stringItemType",
+        "parent_element": "MuBiaoJiJinJiBenQingKuang",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 2608,
+          "raw_values": [
+            "2607",
+            "MuBiaoJiJinJiJinMingCheng",
+            "目标基金基金名称",
+            "stringItemType",
+            "MuBiaoJiJinJiBenQingKuang",
+            "中国证监会",
+            "《证券投资基金信息披露XBRL模板第3号\n《年度报告和半年度报告》\n》",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10117,
+            "char_end_0_exclusive": 10123,
+            "line_start_1": 145,
+            "line_end_1": 145,
+            "exact_text": "（2607）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": null,
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Primarily ETF feeder target-fund block; not a universal requirement for direct ETF/index/FOF.",
+        "mandatory_optional": "CONDITIONAL_PRIMARILY_ETF_FEEDER_BLOCK; conditional field template present, instance-population enforcement UNKNOWN",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Applicable conditional target identity/product context; missing block demonstrably occurs for 016055.",
+        "etf_applicability": "Own direct ETF need not populate a target-fund block. ETF target identity and objective must be independently resolved.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "target_identity_feeder_note"
+        ]
+      },
+      {
+        "id": "2608",
+        "qname": "cfid-fgi:MuBiaoJiJinJiJinJiaoYiDaiMa",
+        "label": "目标基金基金主代码",
+        "type": "stringItemType",
+        "parent_element": "MuBiaoJiJinJiBenQingKuang",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 2609,
+          "raw_values": [
+            "2608",
+            "MuBiaoJiJinJiJinJiaoYiDaiMa",
+            "目标基金基金主代码",
+            "stringItemType",
+            "MuBiaoJiJinJiBenQingKuang",
+            "中国证监会",
+            "《证券投资基金信息披露XBRL模板第3号\n《年度报告和半年度报告》\n》",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10131,
+            "char_end_0_exclusive": 10137,
+            "line_start_1": 145,
+            "line_end_1": 145,
+            "exact_text": "（2608）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": null,
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Primarily ETF feeder target-fund block; not a universal requirement for direct ETF/index/FOF.",
+        "mandatory_optional": "CONDITIONAL_PRIMARILY_ETF_FEEDER_BLOCK; conditional field template present, instance-population enforcement UNKNOWN",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Applicable conditional target identity/product context; missing block demonstrably occurs for 016055.",
+        "etf_applicability": "Own direct ETF need not populate a target-fund block. ETF target identity and objective must be independently resolved.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "target_identity_feeder_note"
+        ]
+      },
+      {
+        "id": "2616",
+        "qname": "cfid-fgi:MuBiaoJiJinTouZiMuBiao",
+        "label": "目标基金投资目标",
+        "type": "stringItemType",
+        "parent_element": "MuBiaoJiJinChanPinShuoMing",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 2617,
+          "raw_values": [
+            "2616",
+            "MuBiaoJiJinTouZiMuBiao",
+            "目标基金投资目标",
+            "stringItemType",
+            "MuBiaoJiJinChanPinShuoMing",
+            "中国证监会",
+            "《证券投资基金信息披露XBRL模板第3号\n《年度报告和半年度报告》\n》",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10389,
+            "char_end_0_exclusive": 10395,
+            "line_start_1": 150,
+            "line_end_1": 150,
+            "exact_text": "（2616）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": null,
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Primarily ETF feeder target-fund block; not a universal requirement for direct ETF/index/FOF.",
+        "mandatory_optional": "CONDITIONAL_PRIMARILY_ETF_FEEDER_BLOCK; conditional field template present, instance-population enforcement UNKNOWN",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Applicable conditional target identity/product context; missing block demonstrably occurs for 016055.",
+        "etf_applicability": "Own direct ETF need not populate a target-fund block. ETF target identity and objective must be independently resolved.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "target_product_feeder_note"
+        ]
+      },
+      {
+        "id": "2617",
+        "qname": "cfid-fgi:MuBiaoJiJinTouZiCeLue",
+        "label": "目标基金投资策略",
+        "type": "stringItemType",
+        "parent_element": "MuBiaoJiJinChanPinShuoMing",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 2618,
+          "raw_values": [
+            "2617",
+            "MuBiaoJiJinTouZiCeLue",
+            "目标基金投资策略",
+            "stringItemType",
+            "MuBiaoJiJinChanPinShuoMing",
+            "中国证监会",
+            "《证券投资基金信息披露XBRL模板第3号\n《年度报告和半年度报告》\n》",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10402,
+            "char_end_0_exclusive": 10408,
+            "line_start_1": 150,
+            "line_end_1": 150,
+            "exact_text": "（2617）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": null,
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Primarily ETF feeder target-fund block; not a universal requirement for direct ETF/index/FOF.",
+        "mandatory_optional": "CONDITIONAL_PRIMARILY_ETF_FEEDER_BLOCK; conditional field template present, instance-population enforcement UNKNOWN",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Applicable conditional target identity/product context; missing block demonstrably occurs for 016055.",
+        "etf_applicability": "Own direct ETF need not populate a target-fund block. ETF target identity and objective must be independently resolved.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "target_product_feeder_note"
+        ]
+      },
+      {
+        "id": "2618",
+        "qname": "cfid-fgi:MuBiaoJiJinYeJiBiJiaoJiZhun",
+        "label": "目标基金业绩比较基准",
+        "type": "stringItemType",
+        "parent_element": "MuBiaoJiJinChanPinShuoMing",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 2619,
+          "raw_values": [
+            "2618",
+            "MuBiaoJiJinYeJiBiJiaoJiZhun",
+            "目标基金业绩比较基准",
+            "stringItemType",
+            "MuBiaoJiJinChanPinShuoMing",
+            "中国证监会",
+            "《证券投资基金信息披露XBRL模板第3号\n《年度报告和半年度报告》\n》",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10417,
+            "char_end_0_exclusive": 10423,
+            "line_start_1": 150,
+            "line_end_1": 150,
+            "exact_text": "（2618）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": null,
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Primarily ETF feeder target-fund block; not a universal requirement for direct ETF/index/FOF.",
+        "mandatory_optional": "CONDITIONAL_PRIMARILY_ETF_FEEDER_BLOCK; conditional field template present, instance-population enforcement UNKNOWN",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Applicable conditional target identity/product context; missing block demonstrably occurs for 016055.",
+        "etf_applicability": "Own direct ETF need not populate a target-fund block. ETF target identity and objective must be independently resolved.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "target_product_feeder_note"
+        ],
+        "classification_limit": "Benchmark mentioning S&P500/Nasdaq100, even with high percentage, alone does not establish primary tracking/designated-index or feeder relation."
+      },
+      {
+        "id": "2619",
+        "qname": "cfid-fgi:MuBiaoJiJinFengXianShouYiTeZheng",
+        "label": "目标基金风险收益特征",
+        "type": "stringItemType",
+        "parent_element": "MuBiaoJiJinChanPinShuoMing",
+        "element_list_locator": {
+          "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\element-list-20260309.xls",
+          "sha256": "879b0b13bca71c5a3dadb839d3c1ba1f191655a571bd4b953706e03528cf90bc",
+          "sheet": "元素列表",
+          "row_1": 2620,
+          "raw_values": [
+            "2619",
+            "MuBiaoJiJinFengXianShouYiTeZheng",
+            "目标基金风险收益特征",
+            "stringItemType",
+            "MuBiaoJiJinChanPinShuoMing",
+            "中国证监会",
+            "《证券投资基金信息披露XBRL模板第3号\n《年度报告和半年度报告》\n》",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "cfid-fgi"
+          ]
+        },
+        "document_type_applicability": {
+          "annual_interim_template": {
+            "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+            "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+            "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+            "char_start_0": 10432,
+            "char_end_0_exclusive": 10438,
+            "line_start_1": 150,
+            "line_end_1": 150,
+            "exact_text": "（2619）",
+            "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+          },
+          "product_summary_template": null,
+          "other_document_types": "NOT_ESTABLISHED_BY_THE_CAPTURED_TEMPLATE; 0039 nominal workbook reference is prospectus format, not a verified populated prospectus field corpus."
+        },
+        "fund_type_applicability": "Primarily ETF feeder target-fund block; not a universal requirement for direct ETF/index/FOF.",
+        "mandatory_optional": "CONDITIONAL_PRIMARILY_ETF_FEEDER_BLOCK; conditional field template present, instance-population enforcement UNKNOWN",
+        "blank_semantics": "NO_TARGET_NEGATIVE_INFERENCE; distinguish unpopulated, not-applicable, abbreviated text, renderer/parser failure, and valid substantive negative.",
+        "omission_semantics": "NOT_NON_TARGET. Optional or not-applicable block may be omitted; general guidance permits absent XML for dash/omission.",
+        "historical_version_coverage": "20260309 filename template/element list and V2.7 20260415 technical guide observed. No all-version applicability table; workbook internal 说明!A1 retains 20180102; earlier/pre-transformation documents need their own dates and schema.",
+        "cutoff_applicability": "Use actual 2026-06-30 identity/report period and transformation pre/post context. A post-cutoff publication can evidence cutoff facts; reportYear/uploadDate alone cannot. Summary needs legal version effective at cutoff.",
+        "feeder_applicability": "Applicable conditional target identity/product context; missing block demonstrably occurs for 016055.",
+        "etf_applicability": "Own direct ETF need not populate a target-fund block. ETF target identity and objective must be independently resolved.",
+        "evidence_rules": [
+          "annual_interim_scope",
+          "zero_blank_omission",
+          "transformation_context",
+          "type_depends_on_document",
+          "target_product_feeder_note"
+        ],
+        "classification_limit": "Risk/return characteristic corroborates relation only; not standalone target proof."
+      }
+    ],
+    "field_count": 10,
+    "not_claimed": [
+      "Mandatory successful reporting by every fixed code",
+      "Universal populated relation fields",
+      "Raw XBRL QName payload for rendered controls",
+      "Historic version completeness"
+    ]
+  },
+  "official_rule_locators": {
+    "schema_version": "1.0",
+    "generated_at": "2026-10-16T03:10:35.252283+00:00",
+    "rules": {
+      "annual_interim_scope": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+        "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 62934,
+        "char_end_0_exclusive": 63080,
+        "line_start_1": 1356,
+        "line_end_1": 1357,
+        "exact_text": "本文件同时涵盖基金年度报告和中期报告的模板，一般的，模板中的事项同时适用于年度报告和中期报告，即对没有特别说明的事项，年度报告和中期报告都需披露；而如果某些项目仅适用于年度报告或仅适用于中期报告，本文件将在相关各项的脚注中予以说明。\n\u0002 报告期内基金转型的，报告名称为XXXX证券投资基金（原",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "optional_omission": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+        "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 63639,
+        "char_end_0_exclusive": 63692,
+        "line_start_1": 1368,
+        "line_end_1": 1369,
+        "exact_text": "对于标注（若有）的项目，如果基金没有此项，则直接省略，不必列示“－”，下同。\n\u0002 分级基金（包括分级的创新",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "strategy_summary": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+        "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 63914,
+        "char_end_0_exclusive": 63972,
+        "line_start_1": 1372,
+        "line_end_1": 1373,
+        "exact_text": "不建议将基金合同中有关投资策略的描述在此长篇列示，而应是简明、扼要的概述基金主要的投资策略。\n\u0002 对报告期内变更业绩",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "benchmark_change": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+        "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 63963,
+        "char_end_0_exclusive": 64000,
+        "line_start_1": 1373,
+        "line_end_1": 1374,
+        "exact_text": "对报告期内变更业绩比较基准的，需要对变更情况予以说明。\n\u0002 本项主要适用于",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "target_identity_feeder_note": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+        "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 63896,
+        "char_end_0_exclusive": 63911,
+        "line_start_1": 1371,
+        "line_end_1": 1371,
+        "exact_text": "本项主要适用于ETF联接基金。",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "target_product_feeder_note": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+        "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 63993,
+        "char_end_0_exclusive": 64008,
+        "line_start_1": 1374,
+        "line_end_1": 1374,
+        "exact_text": "本项主要适用于ETF联接基金。",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "transformation_report_local": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+        "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 63347,
+        "char_end_0_exclusive": 63521,
+        "line_start_1": 1364,
+        "line_end_1": 1365,
+        "exact_text": "若报告期内基金转型，则按转型前后分别列示2.1和2.2的相关项目，并在相关表下补充说明转型相关信息（例如，标注说明转型前基金的终止上市日期等）；若报告期内基金管理人、基金托管人变更，应在2.3中分列列示变更前后管理人或托管人的信息，并在2.3表下说明变更日期等信息。\n\u0002 此项采用在中国证监会基金监管部备案的基金主代码（一般是在交易代码中择一确定）",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "main_code": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-annual-template-20260309-piece-table.txt",
+        "sha256": "350aec2a0ac08c38e7b5914e4a108cb18c74f73e2fec2adff7e57aaeb761e8f6",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 63483,
+        "char_end_0_exclusive": 63524,
+        "line_start_1": 1365,
+        "line_end_1": 1366,
+        "exact_text": "此项采用在中国证监会基金监管部备案的基金主代码（一般是在交易代码中择一确定）。\n\u0002",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "summary_designated_index": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-summary-template-20260309-piece-table.txt",
+        "sha256": "957282ebf8e869bb6692daf0fed75bc67a25bcbfc028f95207dcc3ba11a9f9b9",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 3847,
+        "char_end_0_exclusive": 3889,
+        "line_start_1": 276,
+        "line_end_1": 277,
+        "exact_text": "投资范围的描述包括主要投资品种及配置比例；如为指数类产品，应写明标的指数。 \n\u0002 应",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "summary_strategy_summary": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\current-xbrl-summary-template-20260309-piece-table.txt",
+        "sha256": "957282ebf8e869bb6692daf0fed75bc67a25bcbfc028f95207dcc3ba11a9f9b9",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 3888,
+        "char_end_0_exclusive": 3942,
+        "line_start_1": 277,
+        "line_end_1": 278,
+        "exact_text": "应简明、扼要的概述基金主要投资策略，不建议将基金合同或招募说明书原文长篇列示。\n\u0002 以饼状图示方式披露截至最",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "zero_blank_omission": {
+        "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\xbrl-general-instance-guidance-20260415-word-clx.txt",
+        "sha256": "10901fda0a3267584b30d53e4d2058ad4a9d27d5a9a7b2b00afcf2a5c75f58fd",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 2647,
+        "char_end_0_exclusive": 3107,
+        "line_start_1": 42,
+        "line_end_1": 51,
+        "exact_text": "3）关于“0”和“空”的填列\n关于0和空填列的判断问题，在业务模板脚注中增加了相关说明“在报表相关表格中，对有实际数值的，按精度要求四舍五入后填列，对期末或当期无数值或不适用的项目，以－填列”，也就是说，基本原则就是“有数填数，没有数就填－”，基本不需要再区分适用不适用。\n但是，在报表附注中，还是存在需要判断是否适用的情况，例如，报表项目说明中有关QDII基金特有事项的，如果其他基金不适用，就可以省略，而不是在相关表格里填－。另外一些事项是不需列表，但必须声明的，例如，报告期内未发生关联交易的，需要声明。\n在实例文档中，若报表中填写“0”的，则也在实例文档中填“0”，若报表中填写“-”或省略，则该元素无需在实例文档中出现（空元素也不要出现）。\n4）实例文档中的数值应与Word中填报的一样，或者经过精度约束后一致。\n5）关于“-0”\n有的数据在按精度四舍五入后为-0.00，对这种情况，从重要性角度考虑，为了便于投资者阅读，一般可直接填写0.00，即可不显示负号。\n\n对实例文档中上下文的书写要求\n上下文的命名规",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "type_depends_on_document": {
+        "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\xbrl-general-instance-guidance-20260415-word-clx.txt",
+        "sha256": "10901fda0a3267584b30d53e4d2058ad4a9d27d5a9a7b2b00afcf2a5c75f58fd",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 12933,
+        "char_end_0_exclusive": 13165,
+        "line_start_1": 280,
+        "line_end_1": 283,
+        "exact_text": "基金类型根据报告类型不同，有效值范围不同，基金产品资料概要中基金类型的有效值包括股票型、混合型、债券型、货币市场基金、基金中基金、其他类型，其他报告类型中基金类型的有效值应与基金基础信息保持一致，目前包括股票型、货币型、混合型、债券型、短期理财债券型、QDII、基础设施基金、基金中基金、商品基金。是否为建仓期主要用于基金产品资料概要。\n关于报告期间数值的填列\n为进一步规范实例文档中报告期间对应数值的填列，方便后期数据核对、清洗及展现，现做如下变更：\n新建日期类",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "transformation_context": {
+        "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\xbrl-general-instance-guidance-20260415-word-clx.txt",
+        "sha256": "10901fda0a3267584b30d53e4d2058ad4a9d27d5a9a7b2b00afcf2a5c75f58fd",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 8496,
+        "char_end_0_exclusive": 8613,
+        "line_start_1": 188,
+        "line_end_1": 191,
+        "exact_text": "转型基金实例文档的上下文处理\n证券投资基金由于报告期内转型的原因，使同一份基金产品的定期报告中有对应转型前后的不同数据，也有一些共用的数据。需要通过不同“上下文context”将转型前后的数据进行区分。\n1）基金转型情况表：\n转型类别",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "transformation_effective_date": {
+        "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\xbrl-general-instance-guidance-20260415-word-clx.txt",
+        "sha256": "10901fda0a3267584b30d53e4d2058ad4a9d27d5a9a7b2b00afcf2a5c75f58fd",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 15456,
+        "char_end_0_exclusive": 15936,
+        "line_start_1": 331,
+        "line_end_1": 334,
+        "exact_text": "若基金在报告期内转型，ZhuanXingRiQi（转型日期）元素必须填报，且上下文应为普通上下文。\n在转型前和转型后将分别披露JiJinHeTongShengXiaoRi（基金合同生效日）、BaoGaoQiJianKaiShiRiQi（报告期间开始日期）、BaoGaoQiJianJieShuRiQi（报告期间结束日期）等数据，转型后的基金合同生效日的披露值应与转型日以及转型后的报告期间开始日期相同。另外转型后本期上下文的startDate的填列值应与基金合同生效日（或报告期间开始日期）披露的数值相同。\n    例如：基金在20070212日转型，在披露2007年年报时，转型前的基金合同生效日假设为2001-12-20，转型后的基金合同生效日为2007-02-12，转型日应披露为2007-02-12，报告期间开始日期应披露为2007-02-12。\n在披露转型后时间段值元素本期的上下文命名可为C_duration_20070212-20071231，其中startDate的取值必须为2007-02-12，endDate的取值必须为2007-12-31",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "new_contract_effective_period": {
+        "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\xbrl-general-instance-guidance-20260415-word-clx.txt",
+        "sha256": "10901fda0a3267584b30d53e4d2058ad4a9d27d5a9a7b2b00afcf2a5c75f58fd",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 15049,
+        "char_end_0_exclusive": 15446,
+        "line_start_1": 323,
+        "line_end_1": 329,
+        "exact_text": "报告期内生效的基金信息的填列\n报告期内生效的基金（非转型）在实例文档中，JiJinHeTongShengXiaoRi（基金合同生效日）、BaoGaoQiJianKaiShiRiQi（报告期间开始日期）两个元素披露的数据应相同。\n另外，本期上下文的startDate的填列值应与基金合同生效日（或报告期间开始日期）披露的数值相同。举例如下：\n在20070212日生效的基金，在披露2007年年报时，JiJinHeTongShengXiaoRi（基金合同生效日）和BaoGaoQiJianKaiShiRiQi（报告期间开始日期）应披露的数据均为2007-02-12。\n另外，在披露时间段值元素本期的上下文命名可为C_duration_20070212-20071231，其中startDate的取值必须为2007-02-12，endDate的取值必须为2007-12-31。\n\n转型基金的信息的填列",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "class_context": {
+        "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\xbrl-general-instance-guidance-20260415-word-clx.txt",
+        "sha256": "10901fda0a3267584b30d53e4d2058ad4a9d27d5a9a7b2b00afcf2a5c75f58fd",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 5344,
+        "char_end_0_exclusive": 5656,
+        "line_start_1": 69,
+        "line_end_1": 79,
+        "exact_text": "分类（级）基金的上下文处理\n证券投资基金由于分级/分类的原因，使同一份基金产品的定期报告、净值公告中有对应不同类（级）的不同数据，如：基金简称、基金代码和基金份额等；也有一些共用的数据，如：分级/分类基金的投资组合部分内容等。因此，根据XBRL技术规范和业务实际情况，需要通过“上下文context”将不同类（级）的数据进行区分。\n1）分类（级）基金上下文的书写方法举例：\n基金类型\u0007分类（级）类型\u0007上下文id\u0002\u0007上下文级别\u0007\u0007\n\n\n债券型基金\n\u0007A类\u0007<context id=\"C_instant_20141203_A\">\n...\n</context>\u0007<segment>\n<cfid-common:FenJiJiJinJ",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "trading_code_context": {
+        "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\xbrl-general-instance-guidance-20260415-word-clx.txt",
+        "sha256": "10901fda0a3267584b30d53e4d2058ad4a9d27d5a9a7b2b00afcf2a5c75f58fd",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 13481,
+        "char_end_0_exclusive": 14129,
+        "line_start_1": 286,
+        "line_end_1": 302,
+        "exact_text": "关于交易代码填列的规则\n1.对于存在前后端交易的普通基金，“交易代码”按以下格式披露，但在编制实例文档时，需要同时填报0012/0014/0015：\n交易代码\u0007前端\u0007后端\u0007\u0007\u0007(0014)\u0007(0015)\u0007\u0007\n2.对于存在前后端交易的分级/分类基金，“下属两级基金的交易代码”按以下格式披露（假设前一级A存在前后端交易），但在编制实例文档时，需要同时填报0012/0014/0015：\n下属两级基金的基金简称\u0007××A\u0007××B\u0007\u0007下属两级基金的交易代码\u0007前端\u0007后端\u0007(0012)\u0007\u0007\u0007(0014)\u0007(0015)\u0007\u0007\u0007\n3.对于分级/分类但不分前后端收费的两级/三级基金，“交易代码”按以下格式披露，只需填报0012；\n下属两级基金的基金简称\u0007××A\u0007××B\u0007××C\u0007\u0007下属两级基金的交易代码\u0007(0012)\u0007(0012)\u0007(0012)\u0007\u0007\n4.对于其他基金（非分级/分类），“交易代码”按以下格式披露，编制实例文档时，只需填报0012：\n交易代码\u0007(0012)\u0007\u0007\n关于随实例文档上报的图片命名规则\n1）在实际报送中，需要将模板要求或自定义的图片随实例文档打包上传。图片文件的命名规则如下：\n实例文档名称_顺序数字.jpg\n2）每个图片文件大小小于200K。\n3）应用举例：\n如XX基金2007年四季报中有五个图出现，则可分别用如下方式命名图片：\nCN_XXXXXXXXX_XXXXXX_FB030040_20080001_1.jpg\nCN_XXXXXXXXX_XXXXXX_FB030040_2008",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      },
+      "combined_context_actual_scope": {
+        "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\derivatives\\xbrl-general-instance-guidance-20260415-word-clx.txt",
+        "sha256": "10901fda0a3267584b30d53e4d2058ad4a9d27d5a9a7b2b00afcf2a5c75f58fd",
+        "representation": "UTF8_DERIVATIVE_CHARACTER_OFFSETS_NOT_RAW_BYTES",
+        "char_start_0": 10135,
+        "char_end_0_exclusive": 10398,
+        "line_start_1": 230,
+        "line_end_1": 233,
+        "exact_text": "合并上下文的使用范围\n“合并”上下文主要用于区分公募REITs年报/半年报模板中“年度/中期财务报告”章节的合并报表和个别报表。以下章节及其下属章节所有元素均需使用“合并”上下文填报：合并资产负债表、合并利润表、合并现金流量表、合并所有者权益（基金净值）变动表、合并财务报表重要项目的说明、合并范围的变更。\n“合并”必须写在KuaiJiBaoBiaoWeiDu元素标签中，示例如下：\n项目\u0007上期期末\u0007本期期初\u0007\u0007合并所有者权益变动表本期期初余额\u0007合并上下文\u0007<context id=\"C_instant_20201231_合并",
+        "role": "TECHNICAL_TEMPLATE_NOT_POPULATED_CORPUS"
+      }
+    },
+    "limits": [
+      "Quoted template text locators are decoded Word piece-table text, not original HTTP bytes.",
+      "Template filenames/revision table do not independently prove publication dates or historic transition effective dates.",
+      "General guidance merged-context extension is about REIT financial statements; do not generalize it into a complete fund/share identity rule."
+    ]
+  },
+  "limits": "Template requirements and omissions do not establish populated national values, blank-as-nontarget, or complete historical applicability."
+}

@@ -1,0 +1,800 @@
+{
+  "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+  "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+  "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+  "input_hashes": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+      "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+      "bytes": 16280
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+      "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+      "bytes": 16345
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+      "bytes": 13696327
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+      "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+      "bytes": 1124569
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+      "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+      "bytes": 1174875
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+      "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+      "bytes": 206056
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+      "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+      "bytes": 221994
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+      "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+      "bytes": 206665
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+      "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+      "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+      "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+      "bytes": 68930
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+      "bytes": 217214
+    }
+  ],
+  "row_count": 74,
+  "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+  "metadata_author_work": "771a2c8d8af49757f6268d07e64148a5a26bc0e7",
+  "cutoff": "2026-06-30",
+  "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_ACCEPTED_MANIFEST",
+  "controls": [
+    {
+      "primary_code": "000834",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "007721",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_TRACKING_OBJECTIVE_STRATEGY_WITH_INDEX_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "015299",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "016055",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "GENERAL_FULL_LEGAL_NAME_EXPLICIT_TARGET_ROLE_JOIN__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "016452",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "016532",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "017028",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "017641",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_TRACKING_OBJECTIVE_STRATEGY_WITH_INDEX_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "018043",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "018064",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "018966",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "019172",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_TRACKING_OBJECTIVE_STRATEGY_WITH_INDEX_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "019441",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "019524",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "019547",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "040046",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "050025",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159501",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_TRACKING_OBJECTIVE_STRATEGY_WITH_INDEX_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159513",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159612",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159632",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159655",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159659",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159660",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159696",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "159941",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "160213",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_TRACKING_OBJECTIVE_STRATEGY_WITH_INDEX_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "161125",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "161130",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "270042",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "ACTUAL_TARGET_PRIMARY_CODE_LABELLED_IDENTITY_BLOCK__INDEPENDENT_TARGET_ETF_OWN_LEGAL_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "513100",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "513110",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "513300",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "513390",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "513500",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "513650",
+      "expected": "SP500",
+      "derived_terminal_indices": [
+        "SP500"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "513870",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "539001",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    },
+    {
+      "primary_code": "019736",
+      "expected": "NASDAQ100",
+      "derived_terminal_indices": [
+        "NASDAQ100"
+      ],
+      "recalled_from_actual_labelled_fields": true,
+      "mechanism": "OWN_PRIMARY_TRACKING_GOAL_PLUS_UNAMBIGUOUS_LEGAL_COMPARATOR_CONTEXT",
+      "new_metadata_trace_observed": true,
+      "new_metadata_exact_document_trace_observed": true
+    }
+  ],
+  "parser_summary": {
+    "parsed_original_document_count": 39,
+    "parse_error_count": 0,
+    "expected_control_count": 39,
+    "legal_relation_control_recall_count": 39,
+    "actual_target_code_block_sources": 12,
+    "derived_feeder_paths_count": 13,
+    "general_fullname_fallback_sources": 1,
+    "new_metadata_snapshot_rows": 13999,
+    "new_metadata_priority_candidate_rows": 40,
+    "known_controls_with_actual_new_metadata_trace": 39,
+    "known_controls_with_exact_new_metadata_document_trace": 39,
+    "manual_code_specific_rules": 0,
+    "known_feeder_edges_used_for_discovery": false,
+    "expected_legal_classes_used_for_discovery": false,
+    "complete_metadata_or_target_universe_claim": false,
+    "network_calls": 0,
+    "repository_mutations": 0
+  },
+  "parser_evidence": {
+    "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+    "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+    "bytes": 1124569
+  },
+  "general_legal_name_join_audit": {
+    "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\fullname-join-audit.json",
+    "sha256": "e9220a32a04dd516139ff638d559ef94ca99e21ad776ac693a550a007256a314",
+    "bytes": 91623
+  },
+  "known35": [
+    {
+      "primary_code": "005051",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普港股通低波红利指数",
+      "source_ref": "inherited:legal:005051"
+    },
+    {
+      "primary_code": "007896",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "POSITIVE_ACTIVE_SELECTION_OBJECTIVE_NOT_BENCHMARK_ONLY",
+      "descriptor": "ACTIVE_MULTI_ASSET_FUND_SELECTION_FOF",
+      "source_ref": "inherited:legal:007896"
+    },
+    {
+      "primary_code": "008163",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普中国A股大盘红利低波50指数",
+      "source_ref": "inherited:legal:008163"
+    },
+    {
+      "primary_code": "012535",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "POSITIVE_ACTIVE_SELECTION_OBJECTIVE_NOT_BENCHMARK_ONLY",
+      "descriptor": "ACTIVE_MULTI_ASSET_SELECTION",
+      "source_ref": "inherited:legal:012535"
+    },
+    {
+      "primary_code": "017091",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "纳斯达克科技市值加权指数",
+      "source_ref": "inherited:legal:017091"
+    },
+    {
+      "primary_code": "017436",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "POSITIVE_ACTIVE_SELECTION_OBJECTIVE_NOT_BENCHMARK_ONLY",
+      "descriptor": "ACTIVE_NASDAQ_LISTED_STOCK_SELECTION",
+      "source_ref": "inherited:legal:017436"
+    },
+    {
+      "primary_code": "017894",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "纳斯达克生物科技指数",
+      "source_ref": "inherited:legal:017894"
+    },
+    {
+      "primary_code": "018475",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "恒生互联网科技业指数",
+      "source_ref": "inherited:legal:018475"
+    },
+    {
+      "primary_code": "018851",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普石油天然气勘探及生产精选行业指数",
+      "source_ref": "inherited:legal:018851"
+    },
+    {
+      "primary_code": "022887",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普港股通低波红利指数",
+      "source_ref": "inherited:legal:022887"
+    },
+    {
+      "primary_code": "024772",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普港股通低波红利指数",
+      "source_ref": "inherited:legal:024772"
+    },
+    {
+      "primary_code": "025661",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普港股通低波红利指数",
+      "source_ref": "inherited:legal:025661"
+    },
+    {
+      "primary_code": "096001",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普500等权重指数",
+      "source_ref": "inherited:legal:096001"
+    },
+    {
+      "primary_code": "118002",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普全球高端消费品指数",
+      "source_ref": "inherited:legal:118002"
+    },
+    {
+      "primary_code": "159118",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普港股通低波红利指数",
+      "source_ref": "inherited:legal:159118"
+    },
+    {
+      "primary_code": "159188",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普中国A股红利100指数",
+      "source_ref": "inherited:legal:159188"
+    },
+    {
+      "primary_code": "159202",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "恒生互联网科技业指数",
+      "source_ref": "inherited:legal:159202"
+    },
+    {
+      "primary_code": "159220",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普港股通低波红利指数",
+      "source_ref": "inherited:legal:159220"
+    },
+    {
+      "primary_code": "159502",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普生物科技精选行业指数",
+      "source_ref": "inherited:legal:159502"
+    },
+    {
+      "primary_code": "159509",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "纳斯达克科技市值加权指数",
+      "source_ref": "inherited:legal:159509"
+    },
+    {
+      "primary_code": "159518",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普石油天然气勘探及生产精选行业指数",
+      "source_ref": "inherited:legal:159518"
+    },
+    {
+      "primary_code": "159529",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普500消费精选指数",
+      "source_ref": "inherited:legal:159529"
+    },
+    {
+      "primary_code": "160416",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普全球石油指数（净总收益）",
+      "source_ref": "inherited:legal:160416"
+    },
+    {
+      "primary_code": "161126",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普500医疗保健等权重指数",
+      "source_ref": "inherited:legal:161126"
+    },
+    {
+      "primary_code": "161127",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普生物科技精选行业指数",
+      "source_ref": "inherited:legal:161127"
+    },
+    {
+      "primary_code": "161128",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普500信息科技指数",
+      "source_ref": "inherited:legal:161128"
+    },
+    {
+      "primary_code": "501021",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普香港上市中国中小盘指数",
+      "source_ref": "inherited:legal:501021"
+    },
+    {
+      "primary_code": "501029",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普中国A股红利机会指数",
+      "source_ref": "inherited:legal:501029"
+    },
+    {
+      "primary_code": "501310",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普沪港深中国增强价值指数",
+      "source_ref": "inherited:legal:501310"
+    },
+    {
+      "primary_code": "513290",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "纳斯达克生物科技指数",
+      "source_ref": "inherited:legal:513290"
+    },
+    {
+      "primary_code": "513350",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普石油天然气勘探及生产精选行业指数",
+      "source_ref": "inherited:legal:513350"
+    },
+    {
+      "primary_code": "513630",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普港股通低波红利指数",
+      "source_ref": "inherited:legal:513630"
+    },
+    {
+      "primary_code": "515450",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普中国A股大盘红利低波50指数",
+      "source_ref": "inherited:legal:515450"
+    },
+    {
+      "primary_code": "519981",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标准普尔100等权重指数",
+      "source_ref": "inherited:legal:519981"
+    },
+    {
+      "primary_code": "562060",
+      "classification": "NON_TARGET_PROVEN",
+      "rule": "LEGAL_TRACKING_OBJECTIVE_POSITIVELY_DESIGNATES_A_DIFFERENT_INDEX",
+      "descriptor": "标普中国A股红利机会指数",
+      "source_ref": "inherited:legal:562060"
+    }
+  ],
+  "mechanism_limits": [
+    "Captured exact-code HTML control corpus only. No raw QName XBRL or nationwide populated-field coverage is claimed.",
+    "Primary tracking goal plus unambiguous legal comparator/index context is reported explicitly; this parser is not a fully general legal classifier. Benchmark alone is insufficient.",
+    "New metadata traces are actual rows visible in the snapshot only; rerun after metadata seal for final trace coverage.",
+    "Unmatched identity/marker, missing field, qualified different index, period or history ambiguity remain unresolved; no false negative exclusion."
+  ],
+  "limits": "Actual full-profile metadata traces + retrospective legal control paths; not a national candidate-completeness proof."
+}

@@ -1,0 +1,431 @@
+{
+  "schema_version": "FUND_ONLY_A_N_RETURN_V1",
+  "generated_at_utc": "2026-10-16T04:23:33.290050+00:00",
+  "source_query_profile": "REVIEWED_METADATA_PLUS_LOCAL_LEGAL_CLOSURE_NO_BOND_NO_RUNTIME",
+  "input_hashes": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016.json",
+      "sha256": "7ef735fb06cc76a8affee02a4d51b584b5b4fcd597e10d4ba7cc0a750cdeb8af"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-controls.json",
+      "sha256": "2a7e3c9472d1bb71eceacdbf3f749a3cf999ca6da66539d4692e252972057444"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-legal-classifications.json",
+      "sha256": "5a2cd37dff975805ac380a6f73557a82128f8714be98c74c864d1eb3d41ac703"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-share-current-seeds.json",
+      "sha256": "edc50e2f4174dc8136e04ccd13c01d63465e0f3b2f2fec2177aa151fd4badebd"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-qdii-precursor.json",
+      "sha256": "ea4729ecb02d20bfc2532e5ac405cf7e05e7a148c3fd1cb39595a9063abc9a8f"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-TARGET-CLOSURE-20261016-body-fetch-scope-reassessment.json",
+      "sha256": "070a67d33dcf2477f7345e580668b5996d1d3d53554f09d6d4b323cfcf4c0bda"
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+      "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1"
+    }
+  ],
+  "row_count": 14,
+  "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+  "sections": {
+    "A": {
+      "starting_main": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+      "final_main_binding": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\final-main-seal.json",
+      "final_status": "TO_BE_BOUND_EXTERNALLY_AFTER_EXACT_WORK_REVIEWS_AND_ORDINARY_INTEGRATION",
+      "frozen_count": 66,
+      "mismatch": 0,
+      "backend_before": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+      "backend_after": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+      "frontend_ops_unchanged": true
+    },
+    "B": {
+      "expected_pages": 700,
+      "successful_catalog_pages": 700,
+      "inherited_catalog_pages": 2,
+      "new_catalog_pages": 698,
+      "validation_requests": 3,
+      "live_request_attempts": 701,
+      "failed_pages": 0,
+      "failed_offsets": [],
+      "missing_offsets": [],
+      "retries": 0,
+      "collected_rows": 13999,
+      "unique_uploadInfoIds": 13999,
+      "METADATA_ENUMERATION_COMPLETE": "YES",
+      "minimum_request_start_interval_seconds": 5.545882,
+      "minimum_end_to_start_seconds": 5.100198,
+      "new_capture_start_utc": "2026-10-16T03:00:54.980938+00:00",
+      "new_capture_end_utc": "2026-10-16T04:08:33.948749+00:00",
+      "reported_totals": [
+        13999
+      ],
+      "empty_terminal_reported_totals": [
+        0
+      ],
+      "all_response_reported_totals_including_empty_terminal": [
+        0,
+        13999
+      ],
+      "reported_total_stable_scope": "All700 in-range catalog pages and nonempty prefix/interior stability validations; out-of-range empty terminal is separately recorded, never substituted for catalog total.",
+      "empty_terminal_total_semantics": "Observed endpoint boundary: offset14000 returns aaData=[] and both total fields0; the following prefix0 and midpoint7000 return13999 with exact original body/hash parity. Empty terminal total0 is retained literally and is not a reported in-range catalog-total drift.",
+      "new_acquisition_duration_seconds": 4058.967811,
+      "seal": "FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+      "scope": "CSRC EID advanced_search_xbrl.do; reportYear=2026; reportTypeCode=FB020; otherwise unfiltered; page size20"
+    },
+    "C": {
+      "fixed_primary_codes": 14170,
+      "fixed_universe_anchor": {
+        "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+        "raw_sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+        "bytes": 1062379,
+        "cutoff": "2026-06-30",
+        "official_issue_field": "2026-07-19",
+        "web_pubdate_generated": "2026-08-22T19:47:19",
+        "timezone": "NOT_INFERRED",
+        "scope": "CSRC 14170 exact primary-code rows; NAV display codes include mother/share rows; match only exact six-digit code, never name or fuzzy crosswalk.",
+        "official_url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx"
+      },
+      "metadata_exact_matched_fixed_codes": 13822,
+      "inherited_exact_identity_codes": 413,
+      "identity_resolved_union": 13827,
+      "identity_unresolved": 343,
+      "unresolved_reason_counts": {
+        "NO_EID_MATCH": 343
+      },
+      "exact_rows": "FUND-TARGET-CLOSURE-20261016-fixed-coverage.csv",
+      "other_report_types_not_exhaustively_enumerated": true
+    },
+    "D": {
+      "report_type_counts": {
+        "中期报告": 13999
+      },
+      "reportYear_counts": {
+        "2026": 13999
+      },
+      "nominal_interim_catalog_fixed_coverage": 13822,
+      "reviewed_cutoff_target_sensitive_legal_corpus": 84,
+      "corpus_categories": {
+        "INTERIM_METADATA_AVAILABLE_BODY_RELATION_NOT_REVIEWED": 13743,
+        "REVIEWED_CUTOFF_TARGET_SENSITIVE_LEGAL_CORPUS": 84,
+        "NO_INTERIM_MATCH_OTHER_REPORT_HISTORY_EXEMPTION_UNAUDITED": 343
+      },
+      "report_vectors": "FUND-TARGET-CLOSURE-20261016-report-inventory.csv",
+      "limits": "Catalog presence is not reviewed body coverage or full report-type/history coverage."
+    },
+    "E": {
+      "known39_legal_control_recall": 39,
+      "metadata_index_priority_control_recall": 39,
+      "exact_metadata_to_legal_document_traces": 39,
+      "own_paths": 26,
+      "feeder_paths": 13,
+      "actual_target_code_blocks": 12,
+      "needed_full_legal_name_fallback": 1,
+      "all_legal_name_join_matches": 4,
+      "known35_negative_controls_preserved": 35,
+      "manual_exceptions": 0,
+      "controls_ref": "FUND-TARGET-CLOSURE-20261016-controls.json",
+      "limits": "Control success does not prove national candidate completeness."
+    },
+    "F": {
+      "structured_relation_candidates_from_metadata": 0,
+      "name_priority_candidates": 1293,
+      "name_hint_groups_overlap": {
+        "EXACT_TARGET_INDEX_NAME_HINT": 40,
+        "RELATED_INDEX_FAMILY_NAME_HINT": 70,
+        "INTERNATIONAL_NAME_HINT": 361,
+        "FEEDER_NAME_HINT": 945,
+        "HISTORICAL_CHANGE_NAME_HINT": 26
+      },
+      "historical_metadata_index_name_changes": [],
+      "snapshot_index_name_not_in_metadata": [],
+      "graph_control_feeders": 13,
+      "legal_name_fallback_control_sources": 1,
+      "priority_candidates_ref": "FUND-TARGET-CLOSURE-20261016-priority-candidates.csv",
+      "total_unclassified_target_capable_remainder": 14086,
+      "selective_legal_requests_executed": 16,
+      "body_read_plan": {
+        "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-body-read-plan.json",
+        "sha256": "90e7a79f709c5142866c3a7896eff2fdba4879e5ec5dde78e2a3952c17e40f65"
+      },
+      "selected_legal_pdf_requests": 5,
+      "selected_metadata_or_ui_requests": 11,
+      "query_diagnostics": [
+        {
+          "receipt_id": "selected-contract-catalog-027164",
+          "status": "EMPTY_RESULT_UNVALIDATED_DATE_PROFILE_NOT_ABSENCE"
+        },
+        {
+          "receipt_id": "selected-version-catalog-027164-0",
+          "status": "BLANK_200_NOT_ABSENCE_OR_VALID_JSON"
+        }
+      ],
+      "selected_capture_manifest": "FUND-TARGET-CLOSURE-20261016-selective-capture-manifest.json",
+      "limits": "Groups overlap; priority cues only. No name non-hit or fundType exclusion."
+    },
+    "G": {
+      "exact_sp500_count": "UNKNOWN",
+      "exact_nasdaq100_count": "UNKNOWN",
+      "exact_total_target": "UNKNOWN",
+      "proven_lower_bound_codes": {
+        "SP500": [
+          "007721",
+          "017028",
+          "017641",
+          "018064",
+          "050025",
+          "159612",
+          "159655",
+          "161125",
+          "513500",
+          "513650"
+        ],
+        "NASDAQ100": [
+          "000834",
+          "015299",
+          "016055",
+          "016452",
+          "016532",
+          "018043",
+          "018966",
+          "019172",
+          "019441",
+          "019524",
+          "019547",
+          "019736",
+          "040046",
+          "159501",
+          "159513",
+          "159632",
+          "159659",
+          "159660",
+          "159696",
+          "159941",
+          "160213",
+          "161130",
+          "270042",
+          "513100",
+          "513110",
+          "513300",
+          "513390",
+          "513870",
+          "539001"
+        ]
+      },
+      "proven_lower_bound_total": 39,
+      "remaining_possible_target_unknown": 14086,
+      "completeness": "NOT_PROVEN",
+      "scope_reassessment_ref": "FUND-TARGET-CLOSURE-20261016-body-fetch-scope-reassessment.json"
+    },
+    "H": {
+      "status": "NOT_CLOSED",
+      "exact_fixed_intersection_count": "UNKNOWN",
+      "selected_positive_union": 59,
+      "positive_rows_ref": "FUND-TARGET-CLOSURE-20261016-qdii-precursor.json",
+      "PlanV12_changed": false,
+      "PLAN_V12_QDII_PRECURSOR_ONLY_BLOCKER": "NO",
+      "remaining_blocker": "Complete official code-level cutoff membership with category/exemption/transformation coverage is not established."
+    },
+    "I": {
+      "complete_required_otc_count": "UNKNOWN",
+      "known_seed_count": 78,
+      "existing_retained": 78,
+      "new_share_rows_this_wave": 0,
+      "post_cutoff_exclusions": "NOT_REASSESSED_TARGET_NOT_COMPLETE",
+      "terminated_pre_cutoff": "NOT_REASSESSED_TARGET_NOT_COMPLETE",
+      "duplicate_alias_and_listed_only": "HISTORICAL_EXACT_SEED_DISPOSITIONS_PRESERVED",
+      "unresolved_continuity": "Full cutoff-effective vector unproven;11 oldUSD omissions are not termination.",
+      "share_vector_ref": "FUND-TARGET-CLOSURE-20261016-share-current-seeds.json"
+    },
+    "J": {
+      "final_required_denominator": "UNKNOWN",
+      "historical_known_subset_denominator": 78,
+      "historical_status_counts": {
+        "OFFICIAL_CURRENT_POSITIVE": 25,
+        "TEMPORARY": 27,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 24,
+        "NO_CURRENT_RESTRICTION_PUBLISHED": 0
+      },
+      "exact_unresolved_historical_codes": [
+        "003718",
+        "003722",
+        "007721",
+        "007722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "017028",
+        "017030",
+        "017642",
+        "018043",
+        "018044",
+        "019175",
+        "019524",
+        "019525",
+        "019736",
+        "019737",
+        "022523",
+        "022525",
+        "022664",
+        "160213",
+        "161125",
+        "161130"
+      ],
+      "current_new_checks": 0,
+      "all_original_asof_offsets_preserved": true,
+      "EID_role": "Primary formal disclosure source; complete current/cutoff equivalence not claimed.",
+      "manager_fallback": "Only when EID cannot close frozen own-direct/current requirements; frozen rules unchanged.",
+      "full_current_review": "NOT_TRIGGERED_TARGET_AND_SHARE_UNIVERSE_NOT_COMPLETE"
+    },
+    "K": {
+      "FUND_BUSINESS": "PARTIAL",
+      "immediate_blocker": "COMPLETE_CODE_BOUND_TARGET_SENSITIVE_CORPUS",
+      "exact_scope_reassessment": {
+        "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+        "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+        "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+        "input_hashes": [
+          {
+            "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+            "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+            "bytes": 16280
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+            "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+            "bytes": 16345
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+            "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+            "bytes": 13696327
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+            "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+            "bytes": 1124569
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+            "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+            "bytes": 1174875
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+            "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+            "bytes": 206056
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+            "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+            "bytes": 221994
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+            "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+            "bytes": 206665
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+            "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+            "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+            "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+            "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+            "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+            "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+            "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+            "bytes": 68930
+          },
+          {
+            "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+            "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+            "bytes": 217214
+          }
+        ],
+        "row_count": 14086,
+        "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+        "metadata_author_work": "771a2c8d8af49757f6268d07e64148a5a26bc0e7",
+        "cutoff": "2026-06-30",
+        "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_ACCEPTED_MANIFEST",
+        "status": "BODY_FETCH_SCOPE_REASSESSMENT",
+        "remaining_possible_target_unknown": 14086,
+        "unreviewed_with_interim_catalog_matches": 13743,
+        "unreviewed_without_interim_catalog_matches": 343,
+        "unique_unreviewed_catalog_report_ids": 13743,
+        "conditional_one_response_per_unreviewed_identity": 14086,
+        "conditional_all_current_unreviewed_report_ids_via_observed_view_plus_html": 27486,
+        "user_reassessment_threshold_body_requests": 2000,
+        "bulk_body_requests_executed": 0,
+        "minimum_globally_necessary_requests": "NOT_PROVEN; aggregate official corpora could reduce request count",
+        "scope_limits": "Conditional scenarios for currently established per-document access only; not an irreducible mathematical lower bound or proof no other EID facility exists. No name/type-based blanket legal exclusion has been established.",
+        "minimum_next_inputs_or_decisions": [
+          "Official populated exact-code/fundId target/designated-index/ETF relations or bulk XBRL with cutoff, omitted reports and historical contexts, for offline complete closure.",
+          "Alternatively complete official code-level cutoff legal-QDII membership across categories, exemptions and transformations, then reassess a bounded missing legal corpus.",
+          "Any expansion beyond2000 body requests requires explicit new scope reassessment; no automatic full-report sweep."
+        ]
+      },
+      "conditional_downstream": "Exact shares/currency/form/cutoff continuity and final required current/own-direct remain gated by target completion."
+    },
+    "L": {
+      "business_ready": "NO",
+      "SOURCE02": "NOT_PASS",
+      "infrastructure_blockers_separate": [
+        "NO_SOURCE_ADAPTER_OR_REFRESH_RUNTIME_IMPLEMENTED_OR_ADMITTED"
+      ],
+      "business_not_marked_partial_due_only_to_runtime": true
+    },
+    "M": {
+      "NO_NEW_WORK": true,
+      "SOURCE05_inherited": "NOT_PASS",
+      "new_requests": 0,
+      "new_evidence": 0,
+      "new_terms_analysis": 0,
+      "quote_POST": 0,
+      "prior_bond_evidence_unchanged": true
+    },
+    "N": {
+      "Transport": "NOT_ADMITTED",
+      "BodyStore": "NOT_ADMITTED",
+      "WU014": "NOT_IMPLEMENTED",
+      "WU016": "NOT_IMPLEMENTED",
+      "WU017": "NOT_IMPLEMENTED",
+      "WU020": "NOT_IMPLEMENTED / NOT_ELIGIBLE",
+      "Scheduler": "DISABLED",
+      "Cleanup": "DISABLED",
+      "Figma": "PENDING",
+      "WU031..038": "HOLD",
+      "Release": "NOT_PASSED",
+      "Deployment": "NOT_PASSED",
+      "Gate8": "UNCLAIMED",
+      "Gate9": "UNCLAIMED",
+      "Server_authorization": "NOT_AUTHORIZED"
+    }
+  },
+  "author_state": "PENDING_FRESH_EXACT_WORK_TARGET_RETURN_ACCURACY_REVIEW; publication index will bind receipt without editing body."
+}

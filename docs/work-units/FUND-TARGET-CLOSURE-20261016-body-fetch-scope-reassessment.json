@@ -1,0 +1,102 @@
+{
+  "schema_version": "FUND_TARGET_RESEARCH_DATASET_V1",
+  "generated_at_utc": "2026-10-16T04:23:30.416908+00:00",
+  "source_query_profile": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT + INHERITED_AND_SELECTED_OFFICIAL_LEGAL_REPORTS",
+  "input_hashes": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-target-closure-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-METADATA_ENUMERATION_SEAL.json",
+      "sha256": "3fc3ad30cc9efd5422d34d9a9a8b4840d7f4daa2fdd4982da4fa4a9164866ea1",
+      "bytes": 16280
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\independent-metadata-review-r1.json",
+      "sha256": "f2931e1956596dfc8d065377c16471d8b58eefeaf97a2c7843ad7f22edba925e",
+      "bytes": 16345
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+      "bytes": 13696327
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\method\\labelled-table-relation-parser-final-metadata.json",
+      "sha256": "d6aeca35ece058dbaeb31547332db0a6b4c135f345d55321246e559c3c6a39d4",
+      "bytes": 1124569
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\accepted-control-relation-graph-v2.json",
+      "sha256": "7362af6fff415269c694f362ee28a9033ecd42d2920e0643ff49beb092afa1c1",
+      "bytes": 1174875
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-shares-current.json",
+      "sha256": "f87bebe38f1a504d750c31b0bdaf0c5ffb30974645d7966c5bcc878300e72953",
+      "bytes": 206056
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-controls.json",
+      "sha256": "f8e634ac8ef367a5be390f2d5051f8dccacf14fd2978eba0889cdc08503a0a48",
+      "bytes": 221994
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\legal-qdii-author-reviewed-positives-v2.json",
+      "sha256": "2f724dfa5ce45643deac21da4507b1e027ebc720fd3ac273fb009c32ac1e4c38",
+      "bytes": 206665
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+      "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-fixed-inputs.json",
+      "sha256": "77a7ae641229a321e0439cd2c947a734b1fb2c50d149123f6e0262b903253b08"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-legal-classifications.json",
+      "sha256": "0fce080997cfe19dbe1e83d22aa20173291d91a0496c5b2c9ff43dc16a3298bc"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\inherited-exact-eid-identity-observations-v3.json",
+      "sha256": "d270d896f4164b6a2232c74703402ef6f2ca08772c9eaee9ddc60b082683601d"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\additional-legal-classifications-author.json",
+      "sha256": "eb0eb57cabb5d191e7f875fe4c5c2378067363226bbbf2a0dce12514a4a725cb",
+      "bytes": 68930
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\target\\selective-legal-classifications-author.json",
+      "sha256": "38312e1206e81f7e3edf7d713cca19efee4b51bafecdffc6e8eb420742e743ce",
+      "bytes": 217214
+    }
+  ],
+  "row_count": 14086,
+  "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+  "metadata_author_work": "771a2c8d8af49757f6268d07e64148a5a26bc0e7",
+  "cutoff": "2026-06-30",
+  "role": "RESEARCH_ONLY_NOT_PRODUCTION_RUNTIME_OR_ACCEPTED_MANIFEST",
+  "status": "BODY_FETCH_SCOPE_REASSESSMENT",
+  "remaining_possible_target_unknown": 14086,
+  "unreviewed_with_interim_catalog_matches": 13743,
+  "unreviewed_without_interim_catalog_matches": 343,
+  "unique_unreviewed_catalog_report_ids": 13743,
+  "conditional_one_response_per_unreviewed_identity": 14086,
+  "conditional_all_current_unreviewed_report_ids_via_observed_view_plus_html": 27486,
+  "user_reassessment_threshold_body_requests": 2000,
+  "bulk_body_requests_executed": 0,
+  "minimum_globally_necessary_requests": "NOT_PROVEN; aggregate official corpora could reduce request count",
+  "scope_limits": "Conditional scenarios for currently established per-document access only; not an irreducible mathematical lower bound or proof no other EID facility exists. No name/type-based blanket legal exclusion has been established.",
+  "minimum_next_inputs_or_decisions": [
+    "Official populated exact-code/fundId target/designated-index/ETF relations or bulk XBRL with cutoff, omitted reports and historical contexts, for offline complete closure.",
+    "Alternatively complete official code-level cutoff legal-QDII membership across categories, exemptions and transformations, then reassess a bounded missing legal corpus.",
+    "Any expansion beyond2000 body requests requires explicit new scope reassessment; no automatic full-report sweep."
+  ]
+}
