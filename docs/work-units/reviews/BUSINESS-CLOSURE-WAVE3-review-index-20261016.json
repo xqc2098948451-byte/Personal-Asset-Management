@@ -1,0 +1,120 @@
+{
+  "kind": "BUSINESS_CLOSURE_WAVE3_REVIEW_PUBLICATION_METADATA_ONLY",
+  "starting_main": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+  "reviewed_handoff_work": "2cad5d13b42603367eb151e0c4e87aabcc9ffe14",
+  "reviewed_body_blobs": {
+    "docs/work-units/BOND-STATIC-WAVE3-20261016-alternative-candidates.csv": "16d23852a50cd2d79b535f1daac5150b16fc91d1",
+    "docs/work-units/BOND-STATIC-WAVE3-20261016-alternative-candidates.json": "69810d0dd6e2d8d188e5c5c7825dfbded1ba23d5",
+    "docs/work-units/BOND-STATIC-WAVE3-20261016-domain-observation-delta.json": "4e772e8b8a22e4a92bf2a181199cc36e8ff1b7ea",
+    "docs/work-units/BOND-STATIC-WAVE3-20261016-evidence-catalog.json": "629cacc822b4ce44c4e2454dfca74ed84224697c",
+    "docs/work-units/BOND-STATIC-WAVE3-20261016-exhaustion.json": "a989c748243e2f65752729f3cd679784a52bbdbe",
+    "docs/work-units/BOND-STATIC-WAVE3-20261016-matrix.csv": "1e8471de3cf8a53cc84a8d7b2815e1bc52351045",
+    "docs/work-units/BOND-STATIC-WAVE3-20261016-terms-enforcement.json": "7c3a3acfce6b8a29b01193970c55ef6975772557",
+    "docs/work-units/BOND-STATIC-WAVE3-20261016.json": "88c9e54c52052f31b5c8a6504f063ed43746e7b2",
+    "docs/work-units/BOND-STATIC-WAVE3-20261016.md": "5222bb711da5db4ac17a43b06f6b3fa2b9d2e701",
+    "docs/work-units/BUSINESS-CLOSURE-WAVE3-RETURN-20261016.json": "8b4b812e757738587a4dc8bc8232fb88504164ed",
+    "docs/work-units/BUSINESS-CLOSURE-WAVE3-RETURN-20261016.md": "aafca7a735c200aa57ef108bc69c87b70d758ed3",
+    "docs/work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-WAVE3-20261016.json": "5abe108dd1904fd2846cdfc03afe1f2ea4f3b34b",
+    "docs/work-units/BUSINESS-INFRASTRUCTURE-HANDOFF-WAVE3-20261016.md": "873b6096340185052bfe50cac088741cbd54ea3d",
+    "docs/work-units/FUND-EID-WAVE3-20261016-bulk-enumeration.json": "5634be312f7211577429748756052c1f4a5b5991",
+    "docs/work-units/FUND-EID-WAVE3-20261016-code-document-relation.csv": "00c307316f2b018e6af484c09d6f9f4e61e4bfd8",
+    "docs/work-units/FUND-EID-WAVE3-20261016-code-document-relation.json": "e0be8e87ce9fa43ecdc4bb01bac966eb1d1b9812",
+    "docs/work-units/FUND-EID-WAVE3-20261016-code-document-relation.schema.json": "4b92cb0e8aeb0ceafb2a3b8487365500d0785d26",
+    "docs/work-units/FUND-EID-WAVE3-20261016-control-relations.json": "ce609f3006a5b1d0a6152fa7b82a480b615e11d5",
+    "docs/work-units/FUND-EID-WAVE3-20261016-controls.csv": "58ca9ca76f7d67db0565934fe250fafee4d2fa13",
+    "docs/work-units/FUND-EID-WAVE3-20261016-query-contract.json": "283bcbb056f415019231a2cadce705bba632bfcd",
+    "docs/work-units/FUND-EID-WAVE3-20261016.json": "d77274efc6314c4974d841c93b0c2125064b5b33",
+    "docs/work-units/FUND-EID-WAVE3-20261016.md": "8e7ee919741846f027c58dbbbfda9dd3087193c1"
+  },
+  "reviews": [
+    {
+      "scope": "FUND_EID_FIRST_ACCURACY_ONLY",
+      "exact_work": "68c95cceb3e8561112c1310d0686436508b4b3bf",
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\independent-fund-review-r1.json",
+      "receipt_sha256": "e87b6d5330ba497efe16c29458762ff83e7ccbfaea2116dbf9adacf917da933d",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    },
+    {
+      "scope": "BOND_STATIC_TERMS_ALTERNATIVE_ACCURACY_ONLY",
+      "exact_work": "b0ab2ae2d8c5dfac2fe514cae2537dabc726e98c",
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\independent-bond-review-r1.json",
+      "receipt_sha256": "a601f42617da4167b85f88fd59106bd899bff95911477671f7e597551cf20b76",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    },
+    {
+      "scope": "HANDOFF_A_P_ACCURACY_ONLY",
+      "exact_work": "2cad5d13b42603367eb151e0c4e87aabcc9ffe14",
+      "receipt_path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\independent-handoff-review-r1.json",
+      "receipt_sha256": "163853eb9c958d3dfcd73c9a604c7be61bc1ddd8b7b12d304a37d98b4b35d5d1",
+      "verdict": "PASS_ACCURACY_ONLY",
+      "material_findings_count": 0
+    }
+  ],
+  "auxiliary_evidence_receipts": [
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\authenticated-fetch-verification.json",
+      "sha256": "6766c9acbe4feb46e5b461c7ab3e3d0489862dbe99c9d29ef7d56b4ccdbb7e9e"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\existing-bank-authorization-check.json",
+      "sha256": "8f34c65eda39bbb76fa0381f29260a7737ad73acdf046cbe09becca133d065c4"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund-source-role-authority-memo.json",
+      "sha256": "75172bd5b04a23a82403866540f9a11a68562cf3c5fb3a2aa293ba1b71f019a0"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\author-work-68c95cce-verification.json",
+      "sha256": "e85949aa8c9881c57c4d006a5db385d58815c5b6bcca6970ae5ad680537f674f"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond\\AUTHOR_VERIFICATION_RECEIPT_OVERWRITE_INCIDENT.json",
+      "sha256": "01e66362a336d1cd7e07a502b8e05189c776e15327643e3c802db95bffdf3e16"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond\\verification-overwritten-fixedpath-FAIL-preserved-20261016T015721650305Z.json",
+      "sha256": "b7cbce749b10d9ffcfda8fcaa32db222ee046d0a5769731fc808b7a5f8a7e230"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond\\verification-b0ab2ae2d8c5dfac2fe514cae2537dabc726e98c-20261016T015958062494Z.json",
+      "sha256": "cd6ae7fe6652c9d8ffb59384f0c79b23d3e2bb5118936e4466c8d49c8b0a31da"
+    }
+  ],
+  "business_gates": {
+    "FUND_BUSINESS": "PARTIAL",
+    "BOND_BUSINESS": "PARTIAL",
+    "SEMANTICS_READY": "NO",
+    "IMPLEMENTABLE_SOURCE_PATH": "NO",
+    "INFRASTRUCTURE_PHASE": "NOT_READY"
+  },
+  "system": {
+    "SOURCE-02": "NOT_PASS",
+    "SOURCE-05": "NOT_PASS",
+    "Transport": "NOT_ADMITTED",
+    "BodyStore": "NOT_ADMITTED",
+    "WU-014": "NOT_IMPLEMENTED",
+    "WU-016": "NOT_IMPLEMENTED",
+    "WU-017": "NOT_IMPLEMENTED",
+    "WU-020": "NOT_IMPLEMENTED / NOT_ELIGIBLE",
+    "Scheduler": "DISABLED",
+    "Cleanup": "DISABLED",
+    "Figma": "PENDING",
+    "WU031..038": "HOLD",
+    "Release": "NOT_PASSED",
+    "Deployment": "NOT_PASSED",
+    "Gate8": "UNCLAIMED",
+    "Gate9": "UNCLAIMED",
+    "Server authorization": "NOT_AUTHORIZED"
+  },
+  "body_pending_wording": "Author-time pending wording retained in unchanged reviewed bodies; this index binds later exact independent reviews. Accuracy-only PASS is not business completion, source/runtime admission or authorization.",
+  "historical_limit": "Author old fixed-path auxiliary106346 receipt bytes were overwritten/unverifiable. Binding withdrawn; preservedFAIL/incident and new unique receipts plus fresh independent accuracy checks used. No reconstruction or claim oldbytes retained.",
+  "starting_sync": "Initial defaultcredential403/API-first history retained. Existing gh authorization via process-local Git helper subsequently fetched exactBase successfully, no global configuration change.",
+  "publication_review_binding": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\independent-publication-review-r1.json",
+  "final_main_binding": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\final-main-seal.json",
+  "frozen_count": 66,
+  "frozen_mismatch": 0,
+  "runtime_changed": false,
+  "STOP": "No new source bulk, accepted alternative source, frozen change, transport design/runtime root, STOP repair/retry/rerun, quote actions, infrastructure/WU implementation, scheduler/cleanup,release/deployment."
+}
