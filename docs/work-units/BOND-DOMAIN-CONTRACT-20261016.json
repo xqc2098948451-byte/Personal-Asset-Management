@@ -266,7 +266,7 @@
     },
     {
       "id": "MAP-DATE-TIMEZONE",
-      "state": "WITHHELD_OBSERVATION_OR_EXACT_OFFICIAL_CLARIFICATION_REQUIRED",
+      "state": "WITHHELD_DOCUMENTARY_LEAD_OR_EXACT_EVIDENCE_REQUIRED",
       "targets": [
         "row_business_date proven variants",
         "publication_timezone.SOURCE_DECLARED_ZONE"
@@ -279,7 +279,7 @@
     },
     {
       "id": "MAP-RAW-SENTINELS-TO-SIDE-STATUS",
-      "state": "WITHHELD_OBSERVATION_OR_EXACT_OFFICIAL_CLARIFICATION_REQUIRED",
+      "state": "WITHHELD_DOCUMENTARY_LEAD_OR_EXACT_EVIDENCE_REQUIRED",
       "targets": [
         "SideStatus except explicit UNDETERMINED",
         "QuoteStatus except explicit UNDETERMINED"
@@ -293,7 +293,7 @@
     },
     {
       "id": "MAP-FRESHNESS",
-      "state": "WITHHELD_OBSERVATION_OR_EXACT_OFFICIAL_CLARIFICATION_REQUIRED",
+      "state": "WITHHELD_DOCUMENTARY_LEAD_OR_EXACT_EVIDENCE_REQUIRED",
       "targets": [
         "FRESH",
         "STALE"
@@ -347,7 +347,7 @@
         "CB-2024-MODES"
       ],
       "meaning": "正常cash业务采用双边报价；不等于API不可能单边/空side。",
-      "exception_mapping": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION"
+      "exception_mapping": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS"
     },
     {
       "id": "NORMAL-SUSPENSION-BLACKOUT",
@@ -357,7 +357,7 @@
         "ABC-CASH-BLACKOUT"
       ],
       "meaning": "银行可暂停全部或部分业务，现券付息/兑付禁止期存在。",
-      "exception_mapping": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION"
+      "exception_mapping": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS"
     },
     {
       "id": "BANK-CALENDAR-WINDOW",
@@ -367,7 +367,7 @@
         "ABC-RULE-WINDOW"
       ],
       "meaning": "既有2026假日安排与交易日10:00–16:50北京时间服务窗口；未来事件前复核当期更改。",
-      "endpoint_mapping": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION"
+      "endpoint_mapping": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS"
     },
     {
       "id": "PUBLIC-SERVICE-INTERRUPTION-POSSIBLE",
@@ -376,7 +376,7 @@
         "CB-TERMS-W2-SERVICE"
       ],
       "meaning": "网站可能中断/延迟/异常；不映射empty为故障。",
-      "endpoint_mapping": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION"
+      "endpoint_mapping": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS"
     }
   ],
   "mapping_limits": "所有enum只是业务表达能力；不能由enum存在、正常双边规则、页面样式或静态路径穷尽产生raw→status/freshness映射。原strict-v1结构准入不扩大。"

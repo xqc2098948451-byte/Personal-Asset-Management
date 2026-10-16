@@ -1,6 +1,6 @@
-# 原8项静态路径穷尽日志（2026-10-16）
+# 原8项静态路径研究与未穷尽日志（2026-10-16）
 
-本文件摘要不能替代JSON中的actual URL、exact query、document identity、closed fact、gap与next path。穷尽限定为本轮可发现的匿名公开具体路径，不证明规范不存在。
+本文件摘要不能替代JSON中的actual URL、exact query、document identity、closed fact、gap与next path。8项均EXHAUSTED=NO：具体官方教育图片未读，不能把已失败访问等同内容排除。
 
 ## S05-R05A
 
@@ -8,9 +8,11 @@
 
 已检查：公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS；公开柜台产品入口/现券容器/业务规则/FAQ/overview；柜台法规目录+继承柜台市场服务目录/FAQ/2002规则；业务规则/协议/软件/FAQ/应急目录；接口服务/直联V3.1/应急规程；2016管理办法+2024柜台通知+政府债券通知；ABC2026-1现券规则/假日公告/个人协议暂停条款；当前网站声明；2025柜台债券教育提示及图片。
 
-剩余具体未查匿名static URL：无。未获该服务适用字段保证；下一步：每行日期或同事件官方日期对照；不得用requested_date代填。
+唯一具体未完成内容检查的static path：https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png。教育图像访问超限已停，不据题名排除潜在相关说明。下一步：本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。
 
-最终：`OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION`。图片超限不作阴性证据，2002规范不冒充现行，受限直联文档不借给public cash。
+条件未来证据：每行日期或同事件官方日期对照；不得用requested_date代填。
+
+当前：`UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS`；`EXHAUSTED=NO`。2002规范不冒充现行，受限直联文档不借给public cash。
 
 ## S05-R05B
 
@@ -18,9 +20,11 @@ quotationDate仅为请求日期意图。公开静态合同未给逐行日期pred
 
 已检查：公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS；公开柜台产品入口/现券容器/业务规则/FAQ/overview；柜台法规目录+继承柜台市场服务目录/FAQ/2002规则；业务规则/协议/软件/FAQ/应急目录；接口服务/直联V3.1/应急规程；2016管理办法+2024柜台通知+政府债券通知；ABC2026-1现券规则/假日公告/个人协议暂停条款；当前网站声明；2025柜台债券教育提示及图片。
 
-剩余具体未查匿名static URL：无。未获该服务适用字段保证；下一步：在已授权同日正常事件中取得逐行source date/独立事件日期；有限样本不能证明任意日期或所有行的普遍绑定。
+唯一具体未完成内容检查的static path：https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png。教育图像访问超限已停，不据题名排除潜在相关说明。下一步：本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。
 
-最终：`OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION`。图片超限不作阴性证据，2002规范不冒充现行，受限直联文档不借给public cash。
+条件未来证据：在已授权同日正常事件中取得逐行source date/独立事件日期；有限样本不能证明任意日期或所有行的普遍绑定。
+
+当前：`UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS`；`EXHAUSTED=NO`。2002规范不冒充现行，受限直联文档不借给public cash。
 
 ## S05-R06B
 
@@ -28,9 +32,11 @@ curTimeStr保留TIME_ONLY_UNZONED。ABC规则北京时间只覆盖银行规则�
 
 已检查：公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS；公开柜台产品入口/现券容器/业务规则/FAQ/overview；柜台法规目录+继承柜台市场服务目录/FAQ/2002规则；业务规则/协议/软件/FAQ/应急目录；接口服务/直联V3.1/应急规程；2016管理办法+2024柜台通知+政府债券通知；ABC2026-1现券规则/假日公告/个人协议暂停条款；当前网站声明；2025柜台债券教育提示及图片。
 
-剩余具体未查匿名static URL：无。未获该服务适用字段保证；下一步：只有同一source事件的官方带区记录或精确字段声明能桥接；同钟面/中国位置/HTTP Date/fetched_at不成立。
+唯一具体未完成内容检查的static path：https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png。教育图像访问超限已停，不据题名排除潜在相关说明。下一步：本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。
 
-最终：`OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION`。图片超限不作阴性证据，2002规范不冒充现行，受限直联文档不借给public cash。
+条件未来证据：只有同一source事件的官方带区记录或精确字段声明能桥接；同钟面/中国位置/HTTP Date/fetched_at不成立。
+
+当前：`UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS`；`EXHAUSTED=NO`。2002规范不冒充现行，受限直联文档不借给public cash。
 
 ## S05-R07A
 
@@ -38,9 +44,11 @@ curTimeStr保留TIME_ONLY_UNZONED。ABC规则北京时间只覆盖银行规则�
 
 已检查：公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS；公开柜台产品入口/现券容器/业务规则/FAQ/overview；柜台法规目录+继承柜台市场服务目录/FAQ/2002规则；业务规则/协议/软件/FAQ/应急目录；接口服务/直联V3.1/应急规程；2016管理办法+2024柜台通知+政府债券通知；ABC2026-1现券规则/假日公告/个人协议暂停条款；当前网站声明；2025柜台债券教育提示及图片。
 
-剩余具体未查匿名static URL：无。未获该服务适用字段保证；下一步：自然空列表加同事件官方原因；不能通过制造筛选/故障或仅凭UI文字定因。
+唯一具体未完成内容检查的static path：https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png。教育图像访问超限已停，不据题名排除潜在相关说明。下一步：本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。
 
-最终：`OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION`。图片超限不作阴性证据，2002规范不冒充现行，受限直联文档不借给public cash。
+条件未来证据：自然空列表加同事件官方原因；不能通过制造筛选/故障或仅凭UI文字定因。
+
+当前：`UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS`；`EXHAUSTED=NO`。2002规范不冒充现行，受限直联文档不借给public cash。
 
 ## S05-R07B
 
@@ -48,9 +56,11 @@ curTimeStr保留TIME_ONLY_UNZONED。ABC规则北京时间只覆盖银行规则�
 
 已检查：公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS；公开柜台产品入口/现券容器/业务规则/FAQ/overview；柜台法规目录+继承柜台市场服务目录/FAQ/2002规则；业务规则/协议/软件/FAQ/应急目录；接口服务/直联V3.1/应急规程；2016管理办法+2024柜台通知+政府债券通知；ABC2026-1现券规则/假日公告/个人协议暂停条款；当前网站声明；2025柜台债券教育提示及图片。
 
-剩余具体未查匿名static URL：无。未获该服务适用字段保证；下一步：自然出现且官方确认的buy-only/sell-only事件，逐侧保留exact raw lexeme/type并先复核新schema；没有单边样本不证明不可能。
+唯一具体未完成内容检查的static path：https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png。教育图像访问超限已停，不据题名排除潜在相关说明。下一步：本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。
 
-最终：`OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION`。图片超限不作阴性证据，2002规范不冒充现行，受限直联文档不借给public cash。
+条件未来证据：自然出现且官方确认的buy-only/sell-only事件，逐侧保留exact raw lexeme/type并先复核新schema；没有单边样本不证明不可能。
+
+当前：`UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS`；`EXHAUSTED=NO`。2002规范不冒充现行，受限直联文档不借给public cash。
 
 ## S05-R07C
 
@@ -58,9 +68,11 @@ curTimeStr保留TIME_ONLY_UNZONED。ABC规则北京时间只覆盖银行规则�
 
 已检查：公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS；公开柜台产品入口/现券容器/业务规则/FAQ/overview；柜台法规目录+继承柜台市场服务目录/FAQ/2002规则；业务规则/协议/软件/FAQ/应急目录；接口服务/直联V3.1/应急规程；2016管理办法+2024柜台通知+政府债券通知；ABC2026-1现券规则/假日公告/个人协议暂停条款；当前网站声明；2025柜台债券教育提示及图片。
 
-剩余具体未查匿名static URL：无。未获该服务适用字段保证；下一步：官方精确到产品/券/侧/时间的暂停或禁交易公告，加同券during/recovery数据；只认观察到的映射。
+唯一具体未完成内容检查的static path：https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png。教育图像访问超限已停，不据题名排除潜在相关说明。下一步：本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。
 
-最终：`OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION`。图片超限不作阴性证据，2002规范不冒充现行，受限直联文档不借给public cash。
+条件未来证据：官方精确到产品/券/侧/时间的暂停或禁交易公告，加同券during/recovery数据；只认观察到的映射。
+
+当前：`UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS`；`EXHAUSTED=NO`。2002规范不冒充现行，受限直联文档不借给public cash。
 
 ## S05-R07D
 
@@ -68,9 +80,11 @@ curTimeStr保留TIME_ONLY_UNZONED。ABC规则北京时间只覆盖银行规则�
 
 已检查：公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS；公开柜台产品入口/现券容器/业务规则/FAQ/overview；柜台法规目录+继承柜台市场服务目录/FAQ/2002规则；业务规则/协议/软件/FAQ/应急目录；接口服务/直联V3.1/应急规程；2016管理办法+2024柜台通知+政府债券通知；ABC2026-1现券规则/假日公告/个人协议暂停条款；当前网站声明；2025柜台债券教育提示及图片。
 
-剩余具体未查匿名static URL：无。未获该服务适用字段保证；下一步：精确source事件/有效或撤回证据与同券响应绑定；没有官方期限时freshness保持NOT_EVALUABLE，不能用fetched_at推定。
+唯一具体未完成内容检查的static path：https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png。教育图像访问超限已停，不据题名排除潜在相关说明。下一步：本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。
 
-最终：`OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION`。图片超限不作阴性证据，2002规范不冒充现行，受限直联文档不借给public cash。
+条件未来证据：精确source事件/有效或撤回证据与同券响应绑定；没有官方期限时freshness保持NOT_EVALUABLE，不能用fetched_at推定。
+
+当前：`UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS`；`EXHAUSTED=NO`。2002规范不冒充现行，受限直联文档不借给public cash。
 
 ## S05-R09
 
@@ -78,6 +92,8 @@ market calendar、ABC服务时间与假日休市事实CLOSED；endpoint在closed
 
 已检查：公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS；公开柜台产品入口/现券容器/业务规则/FAQ/overview；柜台法规目录+继承柜台市场服务目录/FAQ/2002规则；业务规则/协议/软件/FAQ/应急目录；接口服务/直联V3.1/应急规程；2016管理办法+2024柜台通知+政府债券通知；ABC2026-1现券规则/假日公告/个人协议暂停条款；当前网站声明；2025柜台债券教育提示及图片。
 
-剩余具体未查匿名static URL：无。未获该服务适用字段保证；下一步：未来经验证pre-open/closed/reopen边界同券证据；每次只请求当时允许日期，不预授历史或周末探测。
+唯一具体未完成内容检查的static path：https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png。教育图像访问超限已停，不据题名排除潜在相关说明。下一步：本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。
 
-最终：`OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION`。图片超限不作阴性证据，2002规范不冒充现行，受限直联文档不借给public cash。
+条件未来证据：未来经验证pre-open/closed/reopen边界同券证据；每次只请求当时允许日期，不预授历史或周末探测。
+
+当前：`UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS`；`EXHAUSTED=NO`。2002规范不冒充现行，受限直联文档不借给public cash。

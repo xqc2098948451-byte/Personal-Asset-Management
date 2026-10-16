@@ -2,7 +2,7 @@
   "kind": "BOND_STATIC_PATH_EXHAUSTION_LOG_DOC_ONLY",
   "base_commit": "4cc99760f171072368fcfbf7fe246827939eff7e",
   "version": "20261016",
-  "scope": "原8个document-path项；匿名静态官方资料；非全网存在性证明",
+  "scope": "原8个document-path项；匿名静态官方资料；整体未穷尽，唯一具体未读内容为访问受限教育图片",
   "search_log": [
     {
       "id": "SEARCH-01",
@@ -386,7 +386,7 @@
       "id": "EXHAUST-S05-R05A",
       "criterion": "S05-R05A",
       "original_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
-      "final_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "final_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "STATIC_PATH_EXHAUSTION_LOG": [
         {
           "official_document_path_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
@@ -903,20 +903,26 @@
           "relevance": "row business date",
           "closed_fact": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
           "remaining_gap": "每行日期或同事件官方日期对照；不得用requested_date代填。",
-          "next_static_path": null
+          "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
         }
       ],
-      "exhausted": "YES_WITHIN_BOUNDED_ANONYMOUS_PUBLIC_STATIC_PATH_SCOPE",
-      "remaining_unchecked_concrete_static_paths": [],
-      "next_static_path": null,
-      "next_nonstatic_step": "每行日期或同事件官方日期对照；不得用requested_date代填。",
-      "limits": "这是当前已知具体公开路径的研究结论，不是官网不存在任何规范的证明。已尝试超限图片不作阴性证据；受限直联文档非dbiw且不能匿名取得，不申请访问。未来新官方链接出现应增量复核，但不保留泛化“还可搜索”作为DOCUMENT_PATH_REMAINS。"
+      "exhausted": "NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED",
+      "remaining_unchecked_concrete_static_paths": [
+        "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
+      ],
+      "remaining_known_unvisited_exact_dbiw_contract_urls": [],
+      "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "path_state": "ATTEMPTED_FAILED_SIZE_BOUND_CONTENT_UNREVIEWED_NO_RETRY_THIS_WAVE",
+      "potential_relevance": "图示主题是柜台债券。未读图内内容，无法按题名排除其含本项相关日期/时间/状态/异常说明；也不能声称图内必有这些说明。",
+      "next_permitted_step": "本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。",
+      "conditional_nonstatic_step": "每行日期或同事件官方日期对照；不得用requested_date代填。",
+      "limits": "已完成公开字段契约路线的目录/正文/搜索检查，但不能把已知未读图片排除在用户§37的static path范围外。访问失败不证明无说明，2002命名规范也不构成现行适用保证。"
     },
     {
       "id": "EXHAUST-S05-R05B",
       "criterion": "S05-R05B",
       "original_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
-      "final_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "final_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "STATIC_PATH_EXHAUSTION_LOG": [
         {
           "official_document_path_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
@@ -1433,20 +1439,26 @@
           "relevance": "requested quotationDate to every returned row binding",
           "closed_fact": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
           "remaining_gap": "在已授权同日正常事件中取得逐行source date/独立事件日期；有限样本不能证明任意日期或所有行的普遍绑定。",
-          "next_static_path": null
+          "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
         }
       ],
-      "exhausted": "YES_WITHIN_BOUNDED_ANONYMOUS_PUBLIC_STATIC_PATH_SCOPE",
-      "remaining_unchecked_concrete_static_paths": [],
-      "next_static_path": null,
-      "next_nonstatic_step": "在已授权同日正常事件中取得逐行source date/独立事件日期；有限样本不能证明任意日期或所有行的普遍绑定。",
-      "limits": "这是当前已知具体公开路径的研究结论，不是官网不存在任何规范的证明。已尝试超限图片不作阴性证据；受限直联文档非dbiw且不能匿名取得，不申请访问。未来新官方链接出现应增量复核，但不保留泛化“还可搜索”作为DOCUMENT_PATH_REMAINS。"
+      "exhausted": "NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED",
+      "remaining_unchecked_concrete_static_paths": [
+        "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
+      ],
+      "remaining_known_unvisited_exact_dbiw_contract_urls": [],
+      "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "path_state": "ATTEMPTED_FAILED_SIZE_BOUND_CONTENT_UNREVIEWED_NO_RETRY_THIS_WAVE",
+      "potential_relevance": "图示主题是柜台债券。未读图内内容，无法按题名排除其含本项相关日期/时间/状态/异常说明；也不能声称图内必有这些说明。",
+      "next_permitted_step": "本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。",
+      "conditional_nonstatic_step": "在已授权同日正常事件中取得逐行source date/独立事件日期；有限样本不能证明任意日期或所有行的普遍绑定。",
+      "limits": "已完成公开字段契约路线的目录/正文/搜索检查，但不能把已知未读图片排除在用户§37的static path范围外。访问失败不证明无说明，2002命名规范也不构成现行适用保证。"
     },
     {
       "id": "EXHAUST-S05-R06B",
       "criterion": "S05-R06B",
       "original_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
-      "final_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "final_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "STATIC_PATH_EXHAUSTION_LOG": [
         {
           "official_document_path_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
@@ -1963,20 +1975,26 @@
           "relevance": "curTimeStr timezone",
           "closed_fact": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
           "remaining_gap": "只有同一source事件的官方带区记录或精确字段声明能桥接；同钟面/中国位置/HTTP Date/fetched_at不成立。",
-          "next_static_path": null
+          "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
         }
       ],
-      "exhausted": "YES_WITHIN_BOUNDED_ANONYMOUS_PUBLIC_STATIC_PATH_SCOPE",
-      "remaining_unchecked_concrete_static_paths": [],
-      "next_static_path": null,
-      "next_nonstatic_step": "只有同一source事件的官方带区记录或精确字段声明能桥接；同钟面/中国位置/HTTP Date/fetched_at不成立。",
-      "limits": "这是当前已知具体公开路径的研究结论，不是官网不存在任何规范的证明。已尝试超限图片不作阴性证据；受限直联文档非dbiw且不能匿名取得，不申请访问。未来新官方链接出现应增量复核，但不保留泛化“还可搜索”作为DOCUMENT_PATH_REMAINS。"
+      "exhausted": "NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED",
+      "remaining_unchecked_concrete_static_paths": [
+        "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
+      ],
+      "remaining_known_unvisited_exact_dbiw_contract_urls": [],
+      "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "path_state": "ATTEMPTED_FAILED_SIZE_BOUND_CONTENT_UNREVIEWED_NO_RETRY_THIS_WAVE",
+      "potential_relevance": "图示主题是柜台债券。未读图内内容，无法按题名排除其含本项相关日期/时间/状态/异常说明；也不能声称图内必有这些说明。",
+      "next_permitted_step": "本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。",
+      "conditional_nonstatic_step": "只有同一source事件的官方带区记录或精确字段声明能桥接；同钟面/中国位置/HTTP Date/fetched_at不成立。",
+      "limits": "已完成公开字段契约路线的目录/正文/搜索检查，但不能把已知未读图片排除在用户§37的static path范围外。访问失败不证明无说明，2002命名规范也不构成现行适用保证。"
     },
     {
       "id": "EXHAUST-S05-R07A",
       "criterion": "S05-R07A",
       "original_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
-      "final_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "final_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "STATIC_PATH_EXHAUSTION_LOG": [
         {
           "official_document_path_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
@@ -2502,20 +2520,26 @@
           "relevance": "empty/no quote behavior",
           "closed_fact": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
           "remaining_gap": "自然空列表加同事件官方原因；不能通过制造筛选/故障或仅凭UI文字定因。",
-          "next_static_path": null
+          "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
         }
       ],
-      "exhausted": "YES_WITHIN_BOUNDED_ANONYMOUS_PUBLIC_STATIC_PATH_SCOPE",
-      "remaining_unchecked_concrete_static_paths": [],
-      "next_static_path": null,
-      "next_nonstatic_step": "自然空列表加同事件官方原因；不能通过制造筛选/故障或仅凭UI文字定因。",
-      "limits": "这是当前已知具体公开路径的研究结论，不是官网不存在任何规范的证明。已尝试超限图片不作阴性证据；受限直联文档非dbiw且不能匿名取得，不申请访问。未来新官方链接出现应增量复核，但不保留泛化“还可搜索”作为DOCUMENT_PATH_REMAINS。"
+      "exhausted": "NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED",
+      "remaining_unchecked_concrete_static_paths": [
+        "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
+      ],
+      "remaining_known_unvisited_exact_dbiw_contract_urls": [],
+      "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "path_state": "ATTEMPTED_FAILED_SIZE_BOUND_CONTENT_UNREVIEWED_NO_RETRY_THIS_WAVE",
+      "potential_relevance": "图示主题是柜台债券。未读图内内容，无法按题名排除其含本项相关日期/时间/状态/异常说明；也不能声称图内必有这些说明。",
+      "next_permitted_step": "本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。",
+      "conditional_nonstatic_step": "自然空列表加同事件官方原因；不能通过制造筛选/故障或仅凭UI文字定因。",
+      "limits": "已完成公开字段契约路线的目录/正文/搜索检查，但不能把已知未读图片排除在用户§37的static path范围外。访问失败不证明无说明，2002命名规范也不构成现行适用保证。"
     },
     {
       "id": "EXHAUST-S05-R07B",
       "criterion": "S05-R07B",
       "original_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
-      "final_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "final_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "STATIC_PATH_EXHAUSTION_LOG": [
         {
           "official_document_path_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
@@ -3041,20 +3065,26 @@
           "relevance": "one-sided quote behavior",
           "closed_fact": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
           "remaining_gap": "自然出现且官方确认的buy-only/sell-only事件，逐侧保留exact raw lexeme/type并先复核新schema；没有单边样本不证明不可能。",
-          "next_static_path": null
+          "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
         }
       ],
-      "exhausted": "YES_WITHIN_BOUNDED_ANONYMOUS_PUBLIC_STATIC_PATH_SCOPE",
-      "remaining_unchecked_concrete_static_paths": [],
-      "next_static_path": null,
-      "next_nonstatic_step": "自然出现且官方确认的buy-only/sell-only事件，逐侧保留exact raw lexeme/type并先复核新schema；没有单边样本不证明不可能。",
-      "limits": "这是当前已知具体公开路径的研究结论，不是官网不存在任何规范的证明。已尝试超限图片不作阴性证据；受限直联文档非dbiw且不能匿名取得，不申请访问。未来新官方链接出现应增量复核，但不保留泛化“还可搜索”作为DOCUMENT_PATH_REMAINS。"
+      "exhausted": "NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED",
+      "remaining_unchecked_concrete_static_paths": [
+        "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
+      ],
+      "remaining_known_unvisited_exact_dbiw_contract_urls": [],
+      "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "path_state": "ATTEMPTED_FAILED_SIZE_BOUND_CONTENT_UNREVIEWED_NO_RETRY_THIS_WAVE",
+      "potential_relevance": "图示主题是柜台债券。未读图内内容，无法按题名排除其含本项相关日期/时间/状态/异常说明；也不能声称图内必有这些说明。",
+      "next_permitted_step": "本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。",
+      "conditional_nonstatic_step": "自然出现且官方确认的buy-only/sell-only事件，逐侧保留exact raw lexeme/type并先复核新schema；没有单边样本不证明不可能。",
+      "limits": "已完成公开字段契约路线的目录/正文/搜索检查，但不能把已知未读图片排除在用户§37的static path范围外。访问失败不证明无说明，2002命名规范也不构成现行适用保证。"
     },
     {
       "id": "EXHAUST-S05-R07C",
       "criterion": "S05-R07C",
       "original_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
-      "final_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "final_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "STATIC_PATH_EXHAUSTION_LOG": [
         {
           "official_document_path_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
@@ -3580,20 +3610,26 @@
           "relevance": "suspension/unavailable behavior",
           "closed_fact": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
           "remaining_gap": "官方精确到产品/券/侧/时间的暂停或禁交易公告，加同券during/recovery数据；只认观察到的映射。",
-          "next_static_path": null
+          "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
         }
       ],
-      "exhausted": "YES_WITHIN_BOUNDED_ANONYMOUS_PUBLIC_STATIC_PATH_SCOPE",
-      "remaining_unchecked_concrete_static_paths": [],
-      "next_static_path": null,
-      "next_nonstatic_step": "官方精确到产品/券/侧/时间的暂停或禁交易公告，加同券during/recovery数据；只认观察到的映射。",
-      "limits": "这是当前已知具体公开路径的研究结论，不是官网不存在任何规范的证明。已尝试超限图片不作阴性证据；受限直联文档非dbiw且不能匿名取得，不申请访问。未来新官方链接出现应增量复核，但不保留泛化“还可搜索”作为DOCUMENT_PATH_REMAINS。"
+      "exhausted": "NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED",
+      "remaining_unchecked_concrete_static_paths": [
+        "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
+      ],
+      "remaining_known_unvisited_exact_dbiw_contract_urls": [],
+      "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "path_state": "ATTEMPTED_FAILED_SIZE_BOUND_CONTENT_UNREVIEWED_NO_RETRY_THIS_WAVE",
+      "potential_relevance": "图示主题是柜台债券。未读图内内容，无法按题名排除其含本项相关日期/时间/状态/异常说明；也不能声称图内必有这些说明。",
+      "next_permitted_step": "本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。",
+      "conditional_nonstatic_step": "官方精确到产品/券/侧/时间的暂停或禁交易公告，加同券during/recovery数据；只认观察到的映射。",
+      "limits": "已完成公开字段契约路线的目录/正文/搜索检查，但不能把已知未读图片排除在用户§37的static path范围外。访问失败不证明无说明，2002命名规范也不构成现行适用保证。"
     },
     {
       "id": "EXHAUST-S05-R07D",
       "criterion": "S05-R07D",
       "original_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
-      "final_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "final_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "STATIC_PATH_EXHAUSTION_LOG": [
         {
           "official_document_path_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
@@ -4119,20 +4155,26 @@
           "relevance": "stale/previous quote behavior",
           "closed_fact": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
           "remaining_gap": "精确source事件/有效或撤回证据与同券响应绑定；没有官方期限时freshness保持NOT_EVALUABLE，不能用fetched_at推定。",
-          "next_static_path": null
+          "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
         }
       ],
-      "exhausted": "YES_WITHIN_BOUNDED_ANONYMOUS_PUBLIC_STATIC_PATH_SCOPE",
-      "remaining_unchecked_concrete_static_paths": [],
-      "next_static_path": null,
-      "next_nonstatic_step": "精确source事件/有效或撤回证据与同券响应绑定；没有官方期限时freshness保持NOT_EVALUABLE，不能用fetched_at推定。",
-      "limits": "这是当前已知具体公开路径的研究结论，不是官网不存在任何规范的证明。已尝试超限图片不作阴性证据；受限直联文档非dbiw且不能匿名取得，不申请访问。未来新官方链接出现应增量复核，但不保留泛化“还可搜索”作为DOCUMENT_PATH_REMAINS。"
+      "exhausted": "NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED",
+      "remaining_unchecked_concrete_static_paths": [
+        "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
+      ],
+      "remaining_known_unvisited_exact_dbiw_contract_urls": [],
+      "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "path_state": "ATTEMPTED_FAILED_SIZE_BOUND_CONTENT_UNREVIEWED_NO_RETRY_THIS_WAVE",
+      "potential_relevance": "图示主题是柜台债券。未读图内内容，无法按题名排除其含本项相关日期/时间/状态/异常说明；也不能声称图内必有这些说明。",
+      "next_permitted_step": "本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。",
+      "conditional_nonstatic_step": "精确source事件/有效或撤回证据与同券响应绑定；没有官方期限时freshness保持NOT_EVALUABLE，不能用fetched_at推定。",
+      "limits": "已完成公开字段契约路线的目录/正文/搜索检查，但不能把已知未读图片排除在用户§37的static path范围外。访问失败不证明无说明，2002命名规范也不构成现行适用保证。"
     },
     {
       "id": "EXHAUST-S05-R09",
       "criterion": "S05-R09",
       "original_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
-      "final_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "final_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "STATIC_PATH_EXHAUSTION_LOG": [
         {
           "official_document_path_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
@@ -4658,21 +4700,29 @@
           "relevance": "holiday/non-trading behavior",
           "closed_fact": "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。",
           "remaining_gap": "未来经验证pre-open/closed/reopen边界同券证据；每次只请求当时允许日期，不预授历史或周末探测。",
-          "next_static_path": null
+          "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
         }
       ],
-      "exhausted": "YES_WITHIN_BOUNDED_ANONYMOUS_PUBLIC_STATIC_PATH_SCOPE",
-      "remaining_unchecked_concrete_static_paths": [],
-      "next_static_path": null,
-      "next_nonstatic_step": "未来经验证pre-open/closed/reopen边界同券证据；每次只请求当时允许日期，不预授历史或周末探测。",
-      "limits": "这是当前已知具体公开路径的研究结论，不是官网不存在任何规范的证明。已尝试超限图片不作阴性证据；受限直联文档非dbiw且不能匿名取得，不申请访问。未来新官方链接出现应增量复核，但不保留泛化“还可搜索”作为DOCUMENT_PATH_REMAINS。"
+      "exhausted": "NO_KNOWN_OFFICIAL_IMAGE_CONTENT_ACCESS_LIMITED",
+      "remaining_unchecked_concrete_static_paths": [
+        "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png"
+      ],
+      "remaining_known_unvisited_exact_dbiw_contract_urls": [],
+      "next_static_path": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "path_state": "ATTEMPTED_FAILED_SIZE_BOUND_CONTENT_UNREVIEWED_NO_RETRY_THIS_WAVE",
+      "potential_relevance": "图示主题是柜台债券。未读图内内容，无法按题名排除其含本项相关日期/时间/状态/异常说明；也不能声称图内必有这些说明。",
+      "next_permitted_step": "本轮停止该失败路径，不改上限/不换工具重取。后续另获明确授权后检查此既有官方图像；若内容仍不闭合本项，才据实际结果判静态穷尽并使用条件观察/精确来源澄清合同。",
+      "conditional_nonstatic_step": "未来经验证pre-open/closed/reopen边界同券证据；每次只请求当时允许日期，不预授历史或周末探测。",
+      "limits": "已完成公开字段契约路线的目录/正文/搜索检查，但不能把已知未读图片排除在用户§37的static path范围外。访问失败不证明无说明，2002命名规范也不构成现行适用保证。"
     }
   ],
   "counts": {
     "original_document_path_items": 8,
     "logs": 8,
-    "exhausted_within_bounded_public_scope": 8,
-    "known_unchecked_concrete_static_paths": 0,
+    "exhausted_within_bounded_public_scope": 0,
+    "known_unchecked_concrete_static_paths": 1,
+    "known_unvisited_exact_dbiw_contract_urls": 0,
+    "affected_criteria": 8,
     "direct_static_get_success": 24,
     "direct_static_get_failed_size_bound": 1,
     "search_batches": 7,
@@ -4682,11 +4732,15 @@
     "observations": 0
   },
   "known_inaccessible_lead": {
+    "id": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
     "url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
     "outcome": "STATIC_SIZE_BOUND_EXCEEDED",
     "content_not_read": true,
     "not_negative_evidence": true,
-    "retry": false
+    "retry": false,
+    "source_article_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/t20250909_854755889.html",
+    "source_title": "2025年金融教育宣传周丨柜台债券小提示（下篇）",
+    "observed_context": "周边HTML仅标题/发布日期/单图片链接，没有可替代图示内容的字段说明或alt正文。主题不是exact dbiw文档名，但这不足以排除其内容相关性。"
   },
-  "historical_spec_limit": "2002规则第6条仅命名《债券柜台交易报价系统数据发送内容与格式规范》。命名标题与2023迁移路径不等于当前可访问精确URL/现行适用版本；官网当前产品/法规/业务/接口/下载目录和exact标题/字段搜索均已检查。无登录、无猜测URL、无来源联络发送。"
+  "historical_spec_limit": "2002规则第6条仅命名《债券柜台交易报价系统数据发送内容与格式规范》。命名标题与2023迁移路径不等于当前可访问精确URL/现行适用版本；官网当前产品/法规/业务/接口/下载目录和exact标题/字段搜索均已检查。残留不再泛化为旧发送规范“还能找”，而是精确到上列访问受限官方图像。无登录、无猜测URL、无来源联络发送。"
 }

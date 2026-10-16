@@ -1613,6 +1613,21 @@
       "limits": "不借客户端应急处理说明推dbiw异常返回。"
     },
     {
+      "id": "CB-EDU-UNREAD-IMAGE-LEAD",
+      "source_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/t20250909_854755889.html",
+      "source_path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\bond\\counter_tips_2025.raw",
+      "source_sha256": "5006056afd3d1f919fde9f47a5c91852794c0c6510146660837b53cfdd0a2503",
+      "hash_domain": "OFFICIAL_ORIGINAL_STATIC_BYTES",
+      "byte_start_0based": 5913,
+      "byte_end_exclusive": 5941,
+      "range_sha256": "485fe81c0d2b56dd644de4836dab98bf606974f5eed2860c5d76b3ca7bc04ae3",
+      "line_first_1based": 153,
+      "line_last_1based": 153,
+      "excerpt_utf8": "./W020250909513283828764.png",
+      "support": "2025柜台债券教育提示周边HTML中的具体官方图像路径。",
+      "limits": "只证明链接存在；图像超过预设大小上限未保存且不重试，内容未知。不能据题名排除与原8项的潜在相关性，也不声称必有字段合同。"
+    },
+    {
       "id": "CB-FAQ-CURRENT-DESCRIPTION",
       "source_url": "https://www.chinabond.com.cn/sczy/sczy_ywzy/ywzy_gtscfw_ath/202307/t20230716_852972564.html",
       "source_path": "D:\\Asset Manage\\business-first-evidence-20261015\\bond\\reused-counter_FAQ.static",
@@ -1847,9 +1862,9 @@
   "new_direct_static_DNS_refusal_before_HTTP": 0,
   "new_direct_business_API": 0,
   "new_direct_quote_POST": 0,
-  "access_failure_limits": "教育图片超过预设3MiB未保存且不重试；只证明本轮该路径未读取，不能证明其无业务提示/文档不存在。接口技术文档需认证/协议，明确停止在公开指引，不越界。",
+  "access_failure_limits": "教育图片超过预设3MiB未保存且不重试；不能证明其无业务提示/字段说明，原8项保留具体document path。接口技术文档需认证/协议，明确停止在公开指引，不越界。",
   "dates": "官方正文发文日/生效日/网页pub/路径日期/捕获时间/文件保存时间分开。搜索工具源抓取时刻未暴露，文件mtime仅保存时刻。",
-  "static_exhaustion_claimed": "BOUNDED_PUBLIC_PATHS_CHECKED_NO_KNOWN_UNVISITED_EXACT_CONTRACT_URL_NOT_PROOF_OF_DOCUMENT_ABSENCE",
+  "static_exhaustion_claimed": false,
   "inherited_statistics": {
     "new_direct_static_GET_success": 5,
     "new_direct_static_DNS_refusal_before_HTTP": 2,
@@ -1860,6 +1875,7 @@
   "base_commit": "4cc99760f171072368fcfbf7fe246827939eff7e",
   "inherited_catalog": "docs/work-units/BOND-EVIDENCE-CATALOG-20261015.json",
   "new_direct_static_GET_failed": 1,
+  "exact_contract_url_discovery_result": "当前目录/具体字段与标题搜索未发现未查的exact dbiw契约URL，但已知教育图片未读，不能据其标题排除相关说明，故整体静态路径未穷尽。",
   "fresh_search_log": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\bond\\search-log.json",
   "fresh_static_attempts": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\bond\\static-path-attempts.json"
 }

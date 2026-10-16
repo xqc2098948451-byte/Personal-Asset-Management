@@ -74,18 +74,21 @@
       "id": "S05-R05A",
       "number": 1,
       "criterion": "row business date",
-      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "conclusion": "返回行真实业务日期仍NOT_ESTABLISHED。FAQ的当日挂牌产品叙述与UI选中日标题均未保证每行日期。",
       "evidence_refs": [
         "UI-DATE-TITLE",
         "SCHEMA-NULL-DATES",
         "CB-FAQ-CURRENT-DESCRIPTION",
-        "FROZEN-PLAN-ROW-DATE"
+        "FROZEN-PLAN-ROW-DATE",
+        "CB-EDU-UNREAD-IMAGE-LEAD"
       ],
-      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
-      "remaining_path": "OBS-R05A",
+      "document_gap": "唯一已知尚未完成内容检查的具体官方路径：2025柜台债券教育提示图片。大小上限失败已停，标题/周边HTML不能排除图内相关字段或异常说明，故不宣称静态路径穷尽。",
+      "remaining_path": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
       "closed": false,
       "newly_closed": false,
+      "remaining_path_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "conditional_future_evidence_plan": "OBS-R05A",
       "static_exhaustion_log": "EXHAUST-S05-R05A",
       "normal_business_fact_separate": true
     },
@@ -93,17 +96,20 @@
       "id": "S05-R05B",
       "number": 2,
       "criterion": "requested quotationDate to every returned row binding",
-      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "conclusion": "quotationDate仅为请求日期意图。公开静态合同未给逐行日期predicate、无发布和historical/fallback例外。",
       "evidence_refs": [
         "UI-REQUEST",
         "SCHEMA-NULL-DATES",
-        "CB-FAQ-CURRENT-DESCRIPTION"
+        "CB-FAQ-CURRENT-DESCRIPTION",
+        "CB-EDU-UNREAD-IMAGE-LEAD"
       ],
-      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
-      "remaining_path": "OBS-R05B",
+      "document_gap": "唯一已知尚未完成内容检查的具体官方路径：2025柜台债券教育提示图片。大小上限失败已停，标题/周边HTML不能排除图内相关字段或异常说明，故不宣称静态路径穷尽。",
+      "remaining_path": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
       "closed": false,
       "newly_closed": false,
+      "remaining_path_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "conditional_future_evidence_plan": "OBS-R05B",
       "static_exhaustion_log": "EXHAUST-S05-R05B",
       "normal_business_fact_separate": true
     },
@@ -111,18 +117,21 @@
       "id": "S05-R06B",
       "number": 3,
       "criterion": "curTimeStr timezone",
-      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "conclusion": "curTimeStr保留TIME_ONLY_UNZONED。ABC规则北京时间只覆盖银行规则，直联/浏览器本地时区均不能补字段来源时区。",
       "evidence_refs": [
         "UI-CASH-RENDER",
         "ABC-RULE-TIMEZONE",
         "FROZEN-PLAN-TIME",
-        "FROZEN-IPCR004-TIME"
+        "FROZEN-IPCR004-TIME",
+        "CB-EDU-UNREAD-IMAGE-LEAD"
       ],
-      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
-      "remaining_path": "OBS-R06B",
+      "document_gap": "唯一已知尚未完成内容检查的具体官方路径：2025柜台债券教育提示图片。大小上限失败已停，标题/周边HTML不能排除图内相关字段或异常说明，故不宣称静态路径穷尽。",
+      "remaining_path": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
       "closed": false,
       "newly_closed": false,
+      "remaining_path_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "conditional_future_evidence_plan": "OBS-R06B",
       "static_exhaustion_log": "EXHAUST-S05-R06B",
       "normal_business_fact_separate": true
     },
@@ -130,18 +139,21 @@
       "id": "S05-R07A",
       "number": 4,
       "criterion": "empty/no quote behavior",
-      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "conclusion": "正常产品可能出现服务中断/延迟/异常；UI空列表文案已知，但[]的no-match/no-publication/suspended/holiday/failure原因映射未证明。",
       "evidence_refs": [
         "UI-EMPTY",
         "UI-ERROR",
         "CB-TERMS-W2-SERVICE",
-        "ABC-PERSONAL-PAUSE"
+        "ABC-PERSONAL-PAUSE",
+        "CB-EDU-UNREAD-IMAGE-LEAD"
       ],
-      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
-      "remaining_path": "OBS-R07A",
+      "document_gap": "唯一已知尚未完成内容检查的具体官方路径：2025柜台债券教育提示图片。大小上限失败已停，标题/周边HTML不能排除图内相关字段或异常说明，故不宣称静态路径穷尽。",
+      "remaining_path": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
       "closed": false,
       "newly_closed": false,
+      "remaining_path_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "conditional_future_evidence_plan": "OBS-R07A",
       "static_exhaustion_log": "EXHAUST-S05-R07A",
       "normal_business_fact_separate": true
     },
@@ -149,18 +161,21 @@
       "id": "S05-R07B",
       "number": 5,
       "criterion": "one-sided quote behavior",
-      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "conclusion": "正常双边报价业务概念CLOSED；并无永不单边的API保证。null/blank/zero/omit任一侧的编码仍未知。",
       "evidence_refs": [
         "CB-2016-QUOTE-MODES",
         "CB-2024-MODES",
         "ABC-CASH-VS-RFQ",
-        "SCHEMA-STRING-SIDES"
+        "SCHEMA-STRING-SIDES",
+        "CB-EDU-UNREAD-IMAGE-LEAD"
       ],
-      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
-      "remaining_path": "OBS-R07B",
+      "document_gap": "唯一已知尚未完成内容检查的具体官方路径：2025柜台债券教育提示图片。大小上限失败已停，标题/周边HTML不能排除图内相关字段或异常说明，故不宣称静态路径穷尽。",
+      "remaining_path": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
       "closed": false,
       "newly_closed": false,
+      "remaining_path_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "conditional_future_evidence_plan": "OBS-R07B",
       "static_exhaustion_log": "EXHAUST-S05-R07B",
       "normal_business_fact_separate": true
     },
@@ -168,18 +183,21 @@
       "id": "S05-R07C",
       "number": 6,
       "criterion": "suspension/unavailable behavior",
-      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "conclusion": "银行可暂停及付息/兑付禁交易期业务概念CLOSED；omit row/clear side/keep previous/[]/explicit status映射未证明。",
       "evidence_refs": [
         "ABC-PERSONAL-PAUSE",
         "ABC-CASH-BLACKOUT",
         "CB-EMERGENCY-CLIENT-SCOPE",
-        "UI-CASH-RENDER"
+        "UI-CASH-RENDER",
+        "CB-EDU-UNREAD-IMAGE-LEAD"
       ],
-      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
-      "remaining_path": "OBS-R07C",
+      "document_gap": "唯一已知尚未完成内容检查的具体官方路径：2025柜台债券教育提示图片。大小上限失败已停，标题/周边HTML不能排除图内相关字段或异常说明，故不宣称静态路径穷尽。",
+      "remaining_path": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
       "closed": false,
       "newly_closed": false,
+      "remaining_path_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "conditional_future_evidence_plan": "OBS-R07C",
       "static_exhaustion_log": "EXHAUST-S05-R07C",
       "normal_business_fact_separate": true
     },
@@ -187,19 +205,22 @@
       "id": "S05-R07D",
       "number": 7,
       "criterion": "stale/previous quote behavior",
-      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "conclusion": "银行实时发布/修改及技术不一致可能为已知产品说明；无public cash TTL/跨日保留/撤回/过期/fallback合同。2016内部留存不能借用。",
       "evidence_refs": [
         "UI-ERROR",
         "CB-FAQ-REALTIME-PUBLICATION",
         "CB-FAQ-MISMATCH-LIMIT",
         "CB-2016-INTERNAL-RETENTION",
-        "ABC-CASH-VS-RFQ"
+        "ABC-CASH-VS-RFQ",
+        "CB-EDU-UNREAD-IMAGE-LEAD"
       ],
-      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
-      "remaining_path": "OBS-R07D",
+      "document_gap": "唯一已知尚未完成内容检查的具体官方路径：2025柜台债券教育提示图片。大小上限失败已停，标题/周边HTML不能排除图内相关字段或异常说明，故不宣称静态路径穷尽。",
+      "remaining_path": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
       "closed": false,
       "newly_closed": false,
+      "remaining_path_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "conditional_future_evidence_plan": "OBS-R07D",
       "static_exhaustion_log": "EXHAUST-S05-R07D",
       "normal_business_fact_separate": true
     },
@@ -222,18 +243,21 @@
       "id": "S05-R09",
       "number": 9,
       "criterion": "holiday/non-trading behavior",
-      "status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
       "conclusion": "market calendar、ABC服务时间与假日休市事实CLOSED；endpoint在closed date返回empty/old/error/status的映射未证明。",
       "evidence_refs": [
         "ABC-HOLIDAY-2026",
         "ABC-RULE-WINDOW",
         "UI-REQUEST",
-        "CB-TERMS-W2-SERVICE"
+        "CB-TERMS-W2-SERVICE",
+        "CB-EDU-UNREAD-IMAGE-LEAD"
       ],
-      "document_gap": "当前可发现的匿名官方静态路径已逐项检查，未取得精确适用public dbiw合同；不宣称该合同不存在或不能由来源方提供。",
-      "remaining_path": "OBS-R09",
+      "document_gap": "唯一已知尚未完成内容检查的具体官方路径：2025柜台债券教育提示图片。大小上限失败已停，标题/周边HTML不能排除图内相关字段或异常说明，故不宣称静态路径穷尽。",
+      "remaining_path": "STATIC-EDUCATION-IMAGE-ACCESS-LIMIT",
       "closed": false,
       "newly_closed": false,
+      "remaining_path_url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+      "conditional_future_evidence_plan": "OBS-R09",
       "static_exhaustion_log": "EXHAUST-S05-R09",
       "normal_business_fact_separate": true
     }
@@ -241,21 +265,25 @@
   "counts": {
     "criteria": 9,
     "CLOSED_BY_OFFICIAL_DOCUMENT": 0,
-    "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION": 9,
-    "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS": 0,
+    "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION": 1,
+    "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS": 8,
     "USER_DECISION_REQUIRED": 0,
     "NOT_APPLICABLE_PROVEN": 0,
     "newly_closed": 0,
     "remaining_required_blocking": 9,
     "qualified_normal_cycles": 0,
     "subsidiary_normal_business_facts_closed": 4,
-    "original_static_path_exhaustion_logs": 8
+    "original_static_path_exhaustion_logs": 8,
+    "known_access_limited_static_paths": 1
   },
   "static_path_audit": {
     "exhaustion_document": "BOND-STATIC-PATH-EXHAUSTION-20261016.json",
-    "original_eight_terminal": true,
-    "known_unchecked_concrete_static_paths": 0,
-    "exhaustion_scope": "原8个document-path项；匿名静态官方资料；非全网存在性证明",
+    "original_eight_terminal": false,
+    "static_exhausted": false,
+    "known_unchecked_concrete_static_paths": 1,
+    "known_unvisited_exact_dbiw_contract_urls": 0,
+    "known_access_limited_lead": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/W020250909513283828764.png",
+    "exhaustion_scope": "原8个document-path项；匿名静态官方资料；整体未穷尽，唯一具体未读内容为访问受限教育图片",
     "not_document_nonexistence_proof": true,
     "access_failure_not_negative_evidence": true,
     "auth_only_member_documents_not_acquired": true
@@ -267,12 +295,12 @@
   "evidence_catalog": "BOND-EVIDENCE-CATALOG-20261016.json",
   "gate": {
     "BOND_BUSINESS": "PARTIAL",
-    "reason": "9项语义已收敛为未来证据合同，原8项无具体未查公开static URL；但适用terms限制未解除、授权或合法替代范围未完成，不能足够允许该ABC用途进入基础设施实现。精确root terms已绑定，SOURCE05与观察仍未通过。",
+    "reason": "原8项仍有唯一具体访问受限官方教育图像未完成内容检查，static exhaustion未成立；另有适用terms限制未解除、授权或合法替代范围未完成。精确root terms已绑定，SOURCE05与观察仍未通过。",
     "SOURCE05": "NOT_PASS",
     "not_source_admission": true,
     "infrastructure_phase_consequence": "NOT_READY_FROM_BOND_PACKAGE",
     "business_semantic_contract_stable": true,
-    "observation_contract_stable": true,
+    "conditional_observation_contract_stable": true,
     "terms_permit_affected_infrastructure": false
   },
   "operations": {
