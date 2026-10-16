@@ -1,0 +1,912 @@
+{
+  "source_rows": 13822,
+  "proven_money_market": 294,
+  "proven_bond": 3641,
+  "proven_reit": 44,
+  "proven_gold": 14,
+  "raw_category_sum": 3993,
+  "overlap_code_count": 0,
+  "unique_hard_non_target_union": 3993,
+  "ambiguous_asset_class_count": 254,
+  "wave1_remaining": 9829,
+  "known39_hard_exclusion_false_positives": 0,
+  "known_non_target_assetclass_control_matches": 2,
+  "new_external_requests": 0,
+  "classification_scope": "S&P500_AND_NASDAQ100_EXCLUSION_ONLY",
+  "result": "FUND_EXCLUSION_WAVE1_ASSETCLASS_COMPLETE",
+  "research_acceptance_state": "CANDIDATE_NOT_MERGED_NOT_PRODUCTION",
+  "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "source_funnel_sha": "803a4502ae47e21f1d50685530a3a1e30e4520d4",
+  "source_subset_sha": "39918b3148e75f93250e9fb94743cbf7d12ee05a",
+  "source_funnel_parent": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "source_subset_actual_parent": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "source_unique_codes": 13822,
+  "excluded_unique_codes": 3993,
+  "remaining_unique_codes": 9829,
+  "source_class": "CHANNEL_UNKNOWN",
+  "source_subset_selection_verified_against_funnel_blob": true,
+  "upstream_candidate_acceptance_not_upgraded": true,
+  "cutoff": "2026-06-30",
+  "official_snapshot_anchor": {
+    "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+    "raw_sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+    "bytes": 1062379,
+    "cutoff": "2026-06-30",
+    "official_issue_field": "2026-07-19",
+    "web_pubdate_generated": "2026-08-22T19:47:19",
+    "timezone": "NOT_INFERRED",
+    "scope": "CSRC 14170 exact primary-code rows; NAV display codes include mother/share rows; match only exact six-digit code, never name or fuzzy crosswalk.",
+    "official_url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx"
+  },
+  "raw_official_snapshot_all14170_exact_code_names_verified": true,
+  "known39_regression": "PASS",
+  "known39_codes": [
+    "000834",
+    "007721",
+    "015299",
+    "016055",
+    "016452",
+    "016532",
+    "017028",
+    "017641",
+    "018043",
+    "018064",
+    "018966",
+    "019172",
+    "019441",
+    "019524",
+    "019547",
+    "019736",
+    "040046",
+    "050025",
+    "159501",
+    "159513",
+    "159612",
+    "159632",
+    "159655",
+    "159659",
+    "159660",
+    "159696",
+    "159941",
+    "160213",
+    "161125",
+    "161130",
+    "270042",
+    "513100",
+    "513110",
+    "513300",
+    "513390",
+    "513500",
+    "513650",
+    "513870",
+    "539001"
+  ],
+  "known39_codes_with_own_legal_product_fields_count": 39,
+  "known_target_counts": {
+    "TARGET_NASDAQ100": 29,
+    "TARGET_S&P500": 10
+  },
+  "known_non_target_control_codes_count": 159,
+  "known_non_target_assetclass_control_match_codes": [
+    "160719",
+    "320013"
+  ],
+  "overlap_codes_and_classes": [],
+  "ambiguity_reason_counts_nonexclusive": {
+    "AMBIGUOUS_BOND_STYLE_NOT_LEGAL_BOND_TYPE": 4,
+    "ASSET_CLASS_CONFLICT": 31,
+    "ASSET_CLASS_TIMING_OR_FORMAL_EVIDENCE_INSUFFICIENT": 90,
+    "GOLD_NAME_INSUFFICIENT": 1,
+    "GOLD_THEME_OR_PRECIOUS_METALS_NOT_PROVEN_GOLD_PRODUCT": 12,
+    "NAME_HINT_WITHOUT_FORMAL_ASSET_CLASS": 130
+  },
+  "classification_method": {
+    "join_key": "EXACT_SIX_DIGIT_PRIMARY_CODE_ONLY; no name, share or fundId substitution",
+    "positive_evidence": "Own cutoff legal identity/own legal product-type or gold-price mandate; or CSRC cutoff official product name explicitly denoting one of the four permitted asset classes",
+    "official_name_sources": "All exact-code snapshot, metadata_names, observed_catalog_short_names, normalized EID fundShortName, inherited own identity names, candidate legal names, EID registry and SSE current names",
+    "current_metadata_names": "Corroboration and conflict discovery only; do not alone backdate a product type to cutoff",
+    "conflicts": "Conflicting official product types, debt/equity or debt/mixed/FOF, or mutually inconsistent hard asset-class observations are retained",
+    "gold": "Explicit gold ETF/feeder/full formal gold ETF name or own legal gold-price mandate. Gold equity/industry/theme names alone are retained",
+    "reit": "Own infrastructure fund/REIT identity; a portfolio tracking a REIT securities index is not silently treated as an infrastructure REIT",
+    "unknown": "Never negative. No other-index/active/channel classification is performed",
+    "scope_ruling": "Conservatively retain debt FOF and metadata-only type additions pending own cutoff legal evidence"
+  },
+  "conservation": {
+    "excluded_plus_remaining": 13822,
+    "intersection": 0,
+    "missing_source_codes": 0,
+    "extra_codes": 0,
+    "excluded_duplicates": 0,
+    "remaining_duplicates": 0,
+    "all_remaining_source_fields_unchanged": true,
+    "remaining_order_is_exact_source_minus_union": true,
+    "all_ambiguous_codes_retained": true
+  },
+  "source_input_bindings": [
+    {
+      "source_sha": "39918b3148e75f93250e9fb94743cbf7d12ee05a",
+      "path": "docs/work-units/FUND-CHANNEL-UNKNOWN-13822-20261016.csv",
+      "sha256": "18019abd69ed622083bb40e80d97e6c28c851df8ce40db73de06c4a0b02baf5a",
+      "git_blob_oid": "f228491589408a1a089babfefa0f8e266a43d792",
+      "bytes": 8365111
+    },
+    {
+      "source_sha": "803a4502ae47e21f1d50685530a3a1e30e4520d4",
+      "path": "docs/work-units/FUND-OTC-INDEX-FUNNEL-20261016.csv",
+      "sha256": "80acd472e8c0cb5611eba900462295d5c5b399ff7bc1df5b7d6f7bba4c54053f",
+      "git_blob_oid": "de7768750976cc88958221d567a74cc6cb74d675",
+      "bytes": 6625116
+    },
+    {
+      "source_sha": "39918b3148e75f93250e9fb94743cbf7d12ee05a",
+      "path": "docs/work-units/FUND-CHANNEL-UNKNOWN-13822-20261016.json",
+      "sha256": "5c8dad51c3cb89b1c2d9ded53e30c2cb9e2c36d2c77020962cc7c35273bfc3b4",
+      "git_blob_oid": "62a6ad3855eab4ffc4b5e2976f1e34f444170647",
+      "bytes": 15957
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-fixed-coverage.csv",
+      "sha256": "f3c967f4c4c24e08d7d8758f38d8d90ac1ab2e62c892f1cc6f8eed7072248eba",
+      "git_blob_oid": "edeec45e52deef9c81ae7cb01becbe51eeb5d349",
+      "bytes": 5087009
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-legal-classifications.json",
+      "sha256": "5a2cd37dff975805ac380a6f73557a82128f8714be98c74c864d1eb3d41ac703",
+      "git_blob_oid": "031b28cb26730d007cd367792e1eacad6ba545b1",
+      "bytes": 471898
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-cases.json",
+      "sha256": "e13c0963a15e4ae330860a60de77468ab1238aeca5b7b289731489bad19b7a7a",
+      "git_blob_oid": "e59c827601f87e1f3879a01791a528e09d71d421",
+      "bytes": 2932721
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-EID-METADATA-20261016-fixed-code-identity.csv",
+      "sha256": "9bc8228361804e6479ac634304a6be1b4281e95dc009a1c64c3a3eed2ca6a37e",
+      "git_blob_oid": "829b1fd1258e8ed802575a74f0517c66ca5a6fed",
+      "bytes": 4877919
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-EID-METADATA-20261016-normalized-metadata.csv",
+      "sha256": "82b1505f4f0acfa5e436096bb4df7d8cadcc0bc7f6b67941bc74b5b9305c6bd8",
+      "git_blob_oid": "f9eed9643f466982d83813b8ee7b11f7602b2fe3",
+      "bytes": 6809221
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-inherited-identity-observations.json",
+      "sha256": "854cd2b78ad2c14cfb0628fd6f243120243e63850736da041dc17f04ccb664e3",
+      "git_blob_oid": "7a6786de16815ebcfc6261a7c58a3859c930164a",
+      "bytes": 2284254
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BULK-PATH-20261016-eid-qdii-registry.csv",
+      "sha256": "4133c9f4ad34522cc82fdd429b15cd961840df8b222e2469a7652aff4ebd4f14",
+      "git_blob_oid": "7ed53da5d1d239473e8cbc6d4f93c0fb2e1d81c7",
+      "bytes": 132047
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BULK-PATH-20261016-sse-index-relations.csv",
+      "sha256": "257ca8ef8c2e8f92bbbb4ea3307598b21ca8548feb382c1763eb534b9aa7dbd1",
+      "git_blob_oid": "da1da15fb39b9631ff0ed92ab4300b2493467ebc",
+      "bytes": 47616
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BULK-PATH-20261016-qdii-counterexamples.csv",
+      "sha256": "62475a2e2ee896a0f2d2fddf4c4cfb9f8daeda35c8ec8798b3a858edfe4c5c9e",
+      "git_blob_oid": "cd48d9214508c791b81ad612a7c98a5bf0d24fac",
+      "bytes": 3360
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
+      "sha256": "fbacfd1b82840abe516831c1c33f9955e0bbc2f45ac2991704385ed1c1eae505",
+      "git_blob_oid": "63598fa03dd476bb84af2ad39d7aa29aee46f70e",
+      "bytes": 6221369
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BUSINESS-WAVE2-20261016-target-coverage.csv",
+      "sha256": "e24e4a4568efc979179a800adc923b4cf8e49175126d1dcedc1c93c79c694139",
+      "git_blob_oid": "50aeb10da205f38404580cd4994b671a18508cb0",
+      "bytes": 3982336
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-EID-WAVE3-20261016-code-document-relation.csv",
+      "sha256": "55ce26a1f4fe581eda699ace2c9536347a920fc7a6a6b180d510be3e031e5f9a",
+      "git_blob_oid": "00c307316f2b018e6af484c09d6f9f4e61e4bfd8",
+      "bytes": 4018740
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-cases.csv",
+      "sha256": "7d2edb74f4daa049882884d2476dbfc22ff5305ecfad198addada088a2ef3501",
+      "git_blob_oid": "b93a5e8795ff4a3737a7c05eff2d4c66d8c5a63a",
+      "bytes": 94722
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-legal-qdii-positive-appendix.json",
+      "sha256": "6a58b98ce558d3a8290aa6710336469afb626d9ce2d167ef22fbb7c18cd06c09",
+      "git_blob_oid": "8880f74b31476b436e5901a5333460ae27fa3b38",
+      "bytes": 1565269
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-legal-history-supplement.json",
+      "sha256": "b95cb008e6df7ba73d1fdc2b0753a1812765d411c78fec3472247feed29e30b4",
+      "git_blob_oid": "28a1d2e186a57ae45397929311784d8106536563",
+      "bytes": 300441
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016.json",
+      "sha256": "7ef735fb06cc76a8affee02a4d51b584b5b4fcd597e10d4ba7cc0a750cdeb8af",
+      "git_blob_oid": "1449a42714d9c2b21e316e24f68862d2726ee486",
+      "bytes": 9615
+    }
+  ],
+  "retained_local_official_evidence_bindings": [
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+      "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+      "bytes": 1062379,
+      "role": "OFFICIAL_CUTOFF_SNAPSHOT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\000834-interim-pages.json",
+      "sha256": "3b1dfe1f40d0ae5524ef1175ed0de3361e178b2fda9d5d3bbf6dfa54369964d5",
+      "bytes": 178307,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "000834"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\005051-interim-pages.json",
+      "sha256": "590e267d5bbe8122097d3da431a77229f6eb3af8efce2d08cc9fc2335bfa677e",
+      "bytes": 181444,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "005051"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\007721-interim-pages.json",
+      "sha256": "a7c4608949a9609eda7c0ff04e072ce61ad5931583c6c7ca329fe3574c00b5c7",
+      "bytes": 183198,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "007721"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\007896-interim-pages.json",
+      "sha256": "30a795ce391ab0fc1707afb87b0c98d5a4c0a4231a8fc5eb2f49ac3d6e05fb44",
+      "bytes": 210413,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "007896"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\008163-interim-pages.json",
+      "sha256": "a7e764f586d04164b9be6538244b387018e3edd0c22d588a95335a6cd1460745",
+      "bytes": 216387,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "008163"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\012535-interim-pages.json",
+      "sha256": "31f20d42600e268378d7706383108d15cb6f6dea27c1a37305310342ab539dd6",
+      "bytes": 601396,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "012535"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\015299-interim-pages.json",
+      "sha256": "9bb110f2a360e5c86adfcb3317ead72572c530e567a8c52da5d2a03f5e09dcb5",
+      "bytes": 197762,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "015299"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016055-interim-pages.json",
+      "sha256": "d1fd7533e798b8ff815d6c1c2bfae927baf7b0e77c12b231fcae2ea339941411",
+      "bytes": 167737,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "016055"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016452-interim-pages.json",
+      "sha256": "40b3b9594064859571f44564b149cf85c18d19be8ef154b6c8e9d14eaecf302c",
+      "bytes": 225924,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "016452"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016532-interim-pages.json",
+      "sha256": "7a161f1f6dcf29bfc51772d9538e815bdb1b352d61d2a629a4a2c97026d9c05a",
+      "bytes": 183030,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "016532"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017028-interim-pages.json",
+      "sha256": "2a0ffe70a47609582cecdfe5c02d43a349bee900685666d51cbf60298863493d",
+      "bytes": 138371,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "017028"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017091-interim-pages.json",
+      "sha256": "87aab28fad6c415cc04009a99b10f89c99d0ab29a033d8b8f8858cd2add963e3",
+      "bytes": 194855,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "017091"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017436-interim-pages.json",
+      "sha256": "06b7cca913ea2f2da3e1c4d27d938184282d60cd33360a2a99a3d7260785e266",
+      "bytes": 199880,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "017436"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017641-interim-pages.json",
+      "sha256": "ed3f3662c390813726a6fce3a82f2cffcc7578e444581d5ef650549b1d8273e6",
+      "bytes": 285591,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "017641"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017894-interim-pages.json",
+      "sha256": "01e333b8b3c78bfb0b2b4ca0a2a08a0c8d171e626a9d3aa964a71342f9436d9a",
+      "bytes": 229290,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "017894"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018043-interim-pages.json",
+      "sha256": "03c3757837b83c277a22fd7ca91a7f150722228d8e6bc148b691d174fb2958f4",
+      "bytes": 234147,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "018043"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018064-interim-pages.json",
+      "sha256": "585f8afdbfb39e70592eefba96c42fd2d989da3dda7996ea2fba8060f70285ed",
+      "bytes": 194361,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "018064"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018475-interim-pages.json",
+      "sha256": "def20ecb4d9d8cec9b3b456d6603b4c71da7815ea486f1ee34b8f725cf802580",
+      "bytes": 174953,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "018475"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018851-interim-pages.json",
+      "sha256": "4f64228798e17bca4a44e2f26ea5e9107012cc1c3c20bd39f2ed291414d20b75",
+      "bytes": 171005,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "018851"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018966-interim-pages.json",
+      "sha256": "3da9523a347ac99b6e50b8ce9af54c8547fe037ada2eb29f12562493f3617b21",
+      "bytes": 245725,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "018966"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019172-interim-pages.json",
+      "sha256": "a5bb4c33a7ea0c994030f7966639c144eb14de5d83470186d7f2dd15fa125895",
+      "bytes": 210034,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "019172"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019441-interim-pages.json",
+      "sha256": "e6a2cee6494eb10cf58895438dfe01ebc3b0a61b54566ffc0ddc06ff86444757",
+      "bytes": 197003,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "019441"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019524-interim-pages.json",
+      "sha256": "2629506d3d5f9018b9203cf3ac5c22d0580e35cfe0c593e04fe914d82c9c4a31",
+      "bytes": 202868,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "019524"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019547-interim-pages.json",
+      "sha256": "d9b250b02c75ffd35c8cdf52591ad1859fd1001af703c20323e2336702dd0687",
+      "bytes": 158438,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "019547"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019736-interim-pages.json",
+      "sha256": "53065f3696e925e04f9ce3136d1c3f377a5d62bbd128abda27ecec9d3802a118",
+      "bytes": 209424,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "019736"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\022887-interim-pages.json",
+      "sha256": "b736cf02d7a1327bd85376726c88e5e8fd867b03886a86be3a3f663b2745e9cd",
+      "bytes": 181048,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "022887"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\024772-interim-pages.json",
+      "sha256": "009cbbb0419dc906bacba8cb277ec26822eb44ea9dfbd439fd185cd97658ebe2",
+      "bytes": 172947,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "024772"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\025661-interim-pages.json",
+      "sha256": "72d96689100c09452864cfe0ec18e4670f9ca39f1db381510c2a84faa52913d2",
+      "bytes": 240866,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "025661"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\040046-interim-pages.json",
+      "sha256": "b710232fb22d14dc4117a05b6a7019d6376ab73584e0aa92f7e91c462df75c94",
+      "bytes": 185590,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "040046"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\050025-interim-pages.json",
+      "sha256": "58470af88c7ca3e5d0722ca33865948ee250b29b0a0da89063381ae4d3168a46",
+      "bytes": 166249,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "050025"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\096001-interim-pages.json",
+      "sha256": "8bcbddf71cb6522f1b0a35634928a5397551774b288e0e1ccf4b239cd285cc7a",
+      "bytes": 285410,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "096001"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\118002-interim-pages.json",
+      "sha256": "61b4a793fac510cd27b816492469f997db0f707b8c2c8736b9b4b0d786c8a19c",
+      "bytes": 228654,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "118002"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159118-interim-pages.json",
+      "sha256": "f659037fce950ea66e1becedf3d2fba093feb4b62c388c3819766b58a53f01e0",
+      "bytes": 174099,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159118"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159188-interim-pages.json",
+      "sha256": "2682d1a47523e5b5cec0f56716734f0de628be42f01196bbdcbd478f7ec3392e",
+      "bytes": 189058,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159188"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159202-interim-pages.json",
+      "sha256": "e1cd503c179c910320acf653c247bcc9ce428131620fefa918047118962bbedc",
+      "bytes": 167417,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159202"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159220-interim-pages.json",
+      "sha256": "1d4ed0def4ba91758fa242243f5fd993ada1f94b9df764602a72ea7bffd9be68",
+      "bytes": 183625,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159220"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159501-interim-pages.json",
+      "sha256": "85fc6b70ddb28a522ab3926753cca64ef4314791f7022a9317347f1f85ff234a",
+      "bytes": 204451,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159501"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159502-interim-pages.json",
+      "sha256": "bdffba63899c80714c18d199e53ca3fc0aaa67f828bbe083a6400c1a5f5d6e39",
+      "bytes": 191411,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159502"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159509-interim-pages.json",
+      "sha256": "be7d600d98263ed56c3ee0b78ac7accd2f84193965fc4e7227aabc4eec7d070c",
+      "bytes": 245868,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159509"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159513-interim-pages.json",
+      "sha256": "520728477dcea60ca789745cf403c18289905cc3a3341b49defc401bb927109e",
+      "bytes": 205758,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159513"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159518-interim-pages.json",
+      "sha256": "da20e4285170313512e965b491ed514a699f6ffc6a5c9a5b76de58676f54418a",
+      "bytes": 179496,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159518"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159529-interim-pages.json",
+      "sha256": "1eacc2c71d69c6bcb542a1cca0905aca7387cac27bef9bb87a8759be309c6f81",
+      "bytes": 189849,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159529"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159612-interim-pages.json",
+      "sha256": "c8deba31a321cbd29553f4677057f1714e68cedb42eb295a2acb037205597530",
+      "bytes": 245275,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159612"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159632-interim-pages.json",
+      "sha256": "62beb3f2e3dd75511491161d785e3564e64da084cd6017996c595993053a91e3",
+      "bytes": 212841,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159632"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159655-interim-pages.json",
+      "sha256": "85e46c40630d78e7dd13306174ffaf99de3e6f442a36fea5e7fdff8c09249982",
+      "bytes": 371559,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159655"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159659-interim-pages.json",
+      "sha256": "4624a555f591736c21de926a36e59c083c10c41406d6c6dc8a39153e18ee84e0",
+      "bytes": 190880,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159659"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159660-interim-pages.json",
+      "sha256": "97160446668cd77d4df7a40a92de92909dd2af914e1877d32b6f172b90d478b6",
+      "bytes": 259681,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159660"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159696-interim-pages.json",
+      "sha256": "b910ce6a572550229be34aace6a9c78ec8ce80b5d8c3f972f266e56ea6211470",
+      "bytes": 240322,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159696"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159941-interim-pages.json",
+      "sha256": "03130b4ce753140d30924129ba8c93f0ed09d40651ef739a4d87c9ec182840d3",
+      "bytes": 244516,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "159941"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\160213-interim-pages.json",
+      "sha256": "bb7257f5c737b39c2d26ecb74e51c142b573eb86f12c0c9e058473c5d88f3691",
+      "bytes": 155794,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "160213"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\160416-interim-pages.json",
+      "sha256": "52d04a5e5cf8007da9ecd0643ca20d506a3a13647c395408869baba18b216f4e",
+      "bytes": 225732,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "160416"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161125-interim-pages.json",
+      "sha256": "bd2438b714bbedecad8b4d62869d41f13779b7d0d2b242cdfa421ecc7aff411a",
+      "bytes": 341347,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "161125"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161126-interim-pages.json",
+      "sha256": "5138d0246185b2d4ee9d8ffdefd92b3dff7ca695820dc9fa16f0cf9e2cb6f7fb",
+      "bytes": 204856,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "161126"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161127-interim-pages.json",
+      "sha256": "4e589c93d32b67b2ddc3039f84e57a32ba1e6f98d5d3daf4592fd63ef80dbc58",
+      "bytes": 229726,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "161127"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161128-interim-pages.json",
+      "sha256": "4cfeb3a89877804243cc680de333c1a92da1323960f0ce623a6a3737599968a0",
+      "bytes": 219783,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "161128"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161130-interim-pages.json",
+      "sha256": "5d10a7c16ac1333eb7dea68018120c6eeb7fd351d152dd01170ca3eec66207c3",
+      "bytes": 199935,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "161130"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\270042-interim-pages.json",
+      "sha256": "3f80f5d25c4a62f7e89f9779c72c9a8f03bb5b656853fe1a0798d5c980861e4b",
+      "bytes": 208497,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "270042"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\501021-interim-pages.json",
+      "sha256": "dd3aded195251561618b6a2c39183aad22bc8275d8b7328d2ba3e49ac0f2b9a4",
+      "bytes": 418986,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "501021"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\501029-interim-pages.json",
+      "sha256": "79251741e18416d8834acf4c40c6a6e1b2eea144ee9fa2b16efb6674a74939de",
+      "bytes": 199848,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "501029"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\501310-interim-pages.json",
+      "sha256": "2547f3d10fab403bc8fc422684de261e4832d382b5d37e28c470d3c055d11941",
+      "bytes": 213447,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "501310"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513100-interim-pages.json",
+      "sha256": "52459a4b1987ab046e5ad90c7237ad0168c90a4e3c29365f4826b227dfb39e55",
+      "bytes": 207351,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513100"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513110-interim-pages.json",
+      "sha256": "080b22c89a0e97c4a146596d91af493bd3a5eb28e1824854f8617d978be97734",
+      "bytes": 242248,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513110"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513290-interim-pages.json",
+      "sha256": "a3ccece5815ec8ff64ff051ff8a79d11a19e8c5844af20b5660d9a0841b52bda",
+      "bytes": 288586,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513290"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513300-interim-pages.json",
+      "sha256": "d206c7abed9bb2b2c5a515b2092a6552210e603a38bf717e101fa63931768c68",
+      "bytes": 242771,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513300"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513350-interim-pages.json",
+      "sha256": "b4afe3e8681df7629d87c741e40520d34cbb411bb6d7193782b65cd42615fba6",
+      "bytes": 192866,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513350"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513390-interim-pages.json",
+      "sha256": "e52680564121a2530dd132c82ce81023b7c61ead0c0a58f19496afe8fceea444",
+      "bytes": 221418,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513390"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513500-interim-pages.json",
+      "sha256": "bbe51c367f4fde5319f83f2d29dfcb6322279f349f5e2c32a08f344c4c42b586",
+      "bytes": 308896,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513500"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513630-interim-pages.json",
+      "sha256": "b5d32886aa4cecdd9840e09275afae3978b33c320a161986319ea30ffa1d2e9a",
+      "bytes": 168762,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513630"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513650-interim-pages.json",
+      "sha256": "6aff38a8ea977b07aff849761bc6de2bc23737c0d2b5961fbc2b5dd3a7aaeb86",
+      "bytes": 349477,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513650"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513870-interim-pages.json",
+      "sha256": "57664f983c1a69c8f3cb127b5c7d3e6b60b2af300cd729bb5537aa4d18e19a36",
+      "bytes": 204722,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "513870"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\515450-interim-pages.json",
+      "sha256": "640bcd8053ff4877c70b98a7844fc3281d454b23348fa8c61456139abc7cc91f",
+      "bytes": 181760,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "515450"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\519981-interim-pages.json",
+      "sha256": "9e03bf9e0302f387dc67a76ffca5342966fdaec15c4d211e38e81f2ede13e511",
+      "bytes": 198184,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "519981"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\539001-interim-pages.json",
+      "sha256": "a2e6705e5f97320fb5066540ce7055f8732058d229bd1acb2ba1d5db8253711e",
+      "bytes": 200199,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "539001"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\562060-interim-pages.json",
+      "sha256": "c5cd815f866ed8beb0828f16c8d5b0ac5e1e938d45a005ddb044a41e04f390bc",
+      "bytes": 198152,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "562060"
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-021044-interim-pages.json",
+      "sha256": "99c8c9323005e289a54c24beed8a3b9f52dc739bc052d46841351367e68492f0",
+      "bytes": 104889,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "021044"
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-520590-interim-pages.json",
+      "sha256": "b218b684ace85464ccff70beae1a9e1602a64a3bd6b51caa64e82c083ac2ecd3",
+      "bytes": 126867,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "520590"
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-025852-interim-pages.json",
+      "sha256": "10cf366389acbfd19a5c76e7be0ebae4a48550153fbc35ae320444a42cdee5b3",
+      "bytes": 133311,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "025852"
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-026259-interim-pages.json",
+      "sha256": "e6a21731aa334c40743c9e49b0f2d008091edefdab12456077542bc2c6822666",
+      "bytes": 129564,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "026259"
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-018336-q2-report-pages.json",
+      "sha256": "539d364336043f18c4015c256203fac8832e6f1419f36d2105ad5ff797bf596e",
+      "bytes": 26494,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "018336"
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-interim-pages.json",
+      "sha256": "70d3896b67414f08eac4670f4647f32862e429e93cd9d69509a72ef6f5288c45",
+      "bytes": 111451,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "027379"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\selective-legal\\derived\\selected-body-026492-pages.json",
+      "sha256": "0eccb64d178c08b25891f9ed1b627fb54ac625d9eb66d398360b9c78c18ba097",
+      "bytes": 14201,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "026492"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\selective-legal\\derived\\selected-body-027205-pages.json",
+      "sha256": "eafbb2fcadb8737478a44fba0fed748af534033006f3d1e17415940dfcfa9a3b",
+      "bytes": 349608,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "027205"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\selective-legal\\derived\\selected-body-027765-pages.json",
+      "sha256": "4b42dc948ffee4187d92529d239d984c338d6fe0244ce93937b4195ea38a1c55",
+      "bytes": 325411,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "027765"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\selective-legal\\derived\\selected-body-027164-pages.json",
+      "sha256": "876ec4544ae13ecc64b56808291c20845d856b1e67df02f3c24528974b0990f2",
+      "bytes": 295798,
+      "role": "HASH_BOUND_OWN_LEGAL_CONTROL_TEXT",
+      "primary_code": "027164"
+    }
+  ],
+  "artifact_bindings": [
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-excluded.csv",
+      "bytes": 3436655,
+      "sha256": "93399e2dc759c3bc983ef592ab354762f238a2278b1d97cb88aa129c5ace90f8"
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-remaining.csv",
+      "bytes": 6196465,
+      "sha256": "cad7d1c868264bff4dcbfcdcc93ed527bff73c047a0ec4de25e2d79e9dae5b9f"
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-names.csv",
+      "bytes": 13548849,
+      "sha256": "b416e51a2759969907ac42dcf0b67b31ef092454e293936ccfe9fcf8373d2f38"
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-ambiguous.csv",
+      "bytes": 276653,
+      "sha256": "7595cf5c8c8d2a7657c667628381e1528606e38c3dc17e019bd89877baf24550"
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-controls.csv",
+      "bytes": 423591,
+      "sha256": "5feb03cbd769a39b6726e284b8b12bf9ffc9a4ec3e738160e3f438549f2ba0e3"
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-classifier.py",
+      "bytes": 43211,
+      "sha256": "3e9776ab795f6ddebd658794626bafa5347ba718cf8518787265608de704d101"
+    }
+  ],
+  "all_final_hashes_manifest": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016.sha256",
+  "hash_cycle_policy": "Manifest hashes every other delivered artifact; a manifest cannot contain its own final SHA256. Manifest SHA256 is returned separately in final handoff",
+  "network_accounting": {
+    "new_external_fund_data_http_requests": 0,
+    "authorized_git_fetch_origin_performed_for_lineage": true,
+    "distinction": "The explicitly required Git fetch is a repository lineage check, not a new fund-data acquisition request"
+  },
+  "unchanged_boundaries": [
+    "existing legal classification",
+    "existing channel_class",
+    "existing index_class",
+    "TARGET_S&P500",
+    "TARGET_NASDAQ100",
+    "production code",
+    "main"
+  ],
+  "persistence": {
+    "branch": "fund-exclusion-wave1-assetclass-20261016",
+    "base": "a949d88ca81d8994a033aa795a80c85876ac7181",
+    "scope": "New same-prefix research artifacts only",
+    "push": "NOT_REQUESTED_NOT_PERFORMED",
+    "merge": "NOT_PERFORMED"
+  },
+  "next_action": "RETURN_TO_OWNER_FOR_WAVE2"
+}
