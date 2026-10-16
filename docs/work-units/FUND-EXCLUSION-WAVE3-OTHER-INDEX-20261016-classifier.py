@@ -64,6 +64,12 @@ def resolve_index(text,structured=False):
             derivative=re.search(r"等权|EQUALWEIGHT|ESG|低波|LOWVOL|红利|DIVIDEND|成长|GROWTH|价值|VALUE|行业|SECTOR|医疗|HEALTH|生物|BIOTECH|科技|TECH(?:NOLOGY)?|信息技术|能源|ENERGY|消费|CONSUMER|金融|FINANCIAL|UTILIT|COMMUNICATION|MATERIALS|REALESTATE|INDUSTRIALS|QUALITY|MOMENTUM|FACTOR|SUSTAIN|可持续|TOP\d+|精选|优选",derivative_scope)
             if derivative:
                 return [hit(m.group()+tail,target+":"+identity(tail or prefix),family)] if framed else []
+            # Unknown qualifiers do not establish either the full target or a
+            # concrete derived index. Only known fund/currency/return suffixes
+            # may accompany the exact full-index identity.
+            benign=re.sub(r"(?:A/C|A|C|E|I|Y)$","",tail)
+            benign=re.sub(r"NETTOTALRETURN|TOTALRETURN|PRICERETURN|CURRENCYHEDGED|HEDGED|INDEX|QDII|FOF|USD|CNY|RMB|HKD|EUR|JPY|NTR|TR|净总收益|净收益|总收益|全收益|价格|人民币|美元|港币|欧元|日元|现汇|现钞|汇率对冲|货币对冲|对冲|指数|发起式|发起|量化增强|增强|型|份额","",benign)
+            if re.sub(r"[()./\-]","",benign):return []
             return [hit(m.group(),target,"TARGET_"+target,True)]
     # Family alone is not an identity. Require an identified non-target component.
     if re.search(r"S&P|标普|标准普尔",s):
@@ -141,6 +147,8 @@ def safeguards():
     assert identity("中债1-5年国开债")!=identity("中债15年国开债")
     for n in ("S&P 500 Consumer Staples ETF","S&P 500 Financials ETF","S&P 500 Utilities ETF","S&P 500 Communication Services ETF","S&P 500 Equal-Weight ETF","NASDAQ-100 Equal-Weighted ETF","S&P 500 Materials Index","S&P 500 Quality Index","NASDAQ-100 Low-Volatility Index"):
         assert resolve_index(n) and all(not x["target"] for x in resolve_index(n)),n
+    for n in ("S&P 500 Custom Variant Index","NASDAQ-100 Unknown Variant ETF"):
+        assert not resolve_index(n),n
     print("RESOLVER_SAFEGUARDS=PASS")
 
 
