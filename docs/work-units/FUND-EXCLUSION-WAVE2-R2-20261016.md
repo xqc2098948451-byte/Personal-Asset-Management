@@ -1,7 +1,7 @@
 # 基金全集排除 Wave 2 Revision 2（2026-10-16）
 
-STATUS = AUTHOR_CANDIDATE_PENDING_INDEPENDENT_ACCURACY_REVIEW
-INDEPENDENT_ACCURACY_REVIEW = PENDING
+STATUS = FUND_EXCLUSION_WAVE2_R2_COMPLETE
+INDEPENDENT_ACCURACY_REVIEW = PASS
 
 Wave1固定输入9,829码，本轮有证排除2,377码，剩余7,452码。商品5、大陆具体指数2372，类别和2377，重叠0（`[]`），唯一并集2377。R1 `36d7ecc230d47851b7fcace8df7161a0015da8c7` 仅保留为用户拒绝的诊断，不作为输入或业务权威，不覆盖、不改其历史。
 
@@ -37,7 +37,7 @@ TARGET_PROTECTION先于排除：任何正式名称或自有结构化字段出现
 
 ## 独立审查与持久化
 
-独立accuracy review状态为`PENDING`，须由独立reviewer核验exact-code、官方来源、截止日冲突、正式名称强证、主题边界、Known39、sentinels与集合守恒。Worker自证不代替审查。若已通过，`-accuracy-review.json`保存独立回执和所审作者commit；分类器重跑会核对其7个稳定产物hash，变化即拒绝复用旧审查。
+独立accuracy review状态为`PASS`，须由独立reviewer核验exact-code、官方来源、截止日冲突、正式名称强证、主题边界、Known39、sentinels与集合守恒。Worker自证不代替审查。若已通过，`-accuracy-review.json`保存独立回执和所审作者commit；分类器重跑会核对其7个稳定产物hash，变化即拒绝复用旧审查。
 
 产物为excluded/remaining/ambiguous/evidence/sentinels五CSV、diagnostic JSON、汇总JSON、本报告、离线classifier、SHA256 manifest以及通过后的独立review回执。manifest覆盖其余全部产物，自身最终hash在返回包单列以避免循环。CSV为UTF-8 BOM/LF，代码六位文本。
 

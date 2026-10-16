@@ -1,5 +1,5 @@
 {
-  "result": "AUTHOR_CANDIDATE_PENDING_INDEPENDENT_ACCURACY_REVIEW",
+  "result": "FUND_EXCLUSION_WAVE2_R2_COMPLETE",
   "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
   "wave1_sha": "c3e6e75887e987e9228bcc4b27f16d12bb84bebf",
   "rejected_wave2_r1_sha": "36d7ecc230d47851b7fcace8df7161a0015da8c7",
@@ -1120,9 +1120,9 @@
       "bytes": 7970
     }
   ],
-  "independent_accuracy_review": "PENDING",
-  "accuracy_review_receipt": null,
-  "reviewed_author_candidate_commit": null,
+  "independent_accuracy_review": "PASS",
+  "accuracy_review_receipt": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-accuracy-review.json",
+  "reviewed_author_candidate_commit": "2740b8bbc307ae0d42c075409d43b8aac61df936",
   "branch": "fund-exclusion-wave2-r2-official-name-evidence-20261016",
   "branch_base": "c3e6e75887e987e9228bcc4b27f16d12bb84bebf",
   "push": "NOT_REQUESTED_NOT_PERFORMED",
