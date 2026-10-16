@@ -1,0 +1,822 @@
+{
+  "kind": "BOND_WAVE3_BOUNDED_STATIC_PATH_EXHAUSTION",
+  "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+  "scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+  "inherited_path_registry": [
+    {
+      "id": "PUBLIC_PRODUCT",
+      "official_category": "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+      "paths": [
+        {
+          "id": "public_counter_product",
+          "url": "https://www.chinabond.com.cn/xxwsy/gtyw/",
+          "document_identity": "public_counter_product",
+          "sha256": "dbbce1d693650751a11b1737333db4763286a1d15ee33b54769b70faeb0002c9"
+        },
+        {
+          "id": "public_cash_product",
+          "url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/",
+          "document_identity": "public_cash_product",
+          "sha256": "d4115681eff346bb79bc317ac17de6c10fa2e78d377e5851734032bb521f50b7"
+        },
+        {
+          "id": "public_product_rules",
+          "url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_gtyw/gtyw_ywgz/",
+          "document_identity": "public_product_rules",
+          "sha256": "dfd84b962540950f9a38b8fcd06d6a5c0550a6b56508697b57388235d004d337"
+        },
+        {
+          "id": "public_product_faq",
+          "url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_cjwt/",
+          "document_identity": "public_product_faq",
+          "sha256": "8a7203b6f6de3a43151ea35418c8580896adfbc7d85e272d394f23bf204c91ec"
+        },
+        {
+          "id": "public_product_overview",
+          "url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_gtyw/",
+          "document_identity": "public_product_overview",
+          "sha256": "31fa4db5186710b28d9db9d1cf007c4df95a0087cd9218bf9b2dc5c98fa2e4ff"
+        }
+      ],
+      "result": "产品规则目录共有2条，均为储蓄国债电子式旧规则；FAQ/overview/现券容器各显示0条；未发现public cash字段说明链接。"
+    },
+    {
+      "id": "COUNTER_GUIDE",
+      "official_category": "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+      "paths": [
+        {
+          "id": "counter_regulations_directory",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_flfg/flfg_jdbmgf/jdbmgf_gtfwl/",
+          "document_identity": "counter_regulations_directory",
+          "sha256": "cc886325d753914725eded58c36d3367dbc9179c7a7ccc3c5bfc5be154685421"
+        }
+      ],
+      "result": "柜台法规1页11条；原柜台市场服务目录1页4条；当前法规3正文已阅读；2002规则第6条命名发送规范，当前全文/适用版本/公开URL未发现。"
+    },
+    {
+      "id": "GENERAL_DOCS",
+      "official_category": "业务规则/协议/软件/FAQ/应急目录",
+      "paths": [
+        {
+          "id": "business_rules_directory",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_ywgz/",
+          "document_identity": "business_rules_directory",
+          "sha256": "b0810ebbbd1cf1af57f584eed4a2a0a956a970817c6857b6f2a901c4caeb4906"
+        },
+        {
+          "id": "business_rules_accounts",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_ywgz/ywgz_zhyw/",
+          "document_identity": "business_rules_accounts",
+          "sha256": "3b775b3a369fabfbb342890996a4c43561b564b64684a856942bbb4d8c832bb3"
+        },
+        {
+          "id": "business_rules_trading",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_ywgz/ywgz_jyjs_ath/",
+          "document_identity": "business_rules_trading",
+          "sha256": "c04cf5924bcfc564f6442db6ec9b6a7a33dbc989f09aeba37ce600f91f01a409"
+        },
+        {
+          "id": "business_rules_other",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_ywgz/ywgz_qt/",
+          "document_identity": "business_rules_other",
+          "sha256": "2dfc73fedcdf069d05302cef4ca886b9efd43ddcc9ba43b6cd186d30f3795aea"
+        },
+        {
+          "id": "business_rules_emergency",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_ywgz/ywgz_yjyw/",
+          "document_identity": "business_rules_emergency",
+          "sha256": "4c04562138a6362cd73bbcb867d38c97276d11a3d26ee3099e91df15c411f067"
+        },
+        {
+          "id": "business_agreements_directory",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_ywxy/",
+          "document_identity": "business_agreements_directory",
+          "sha256": "611eb478042906ba311dd75028f678fce51c266800f2027d5863276bcb2ac61f"
+        },
+        {
+          "id": "software_directory",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_rjxz/",
+          "document_identity": "software_directory",
+          "sha256": "e10fe7de0b7c5ec6f3250160b3f21c2ae8150ba6058ffaf73dd55eb6b91eacbf"
+        },
+        {
+          "id": "faq_directory",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_cjwt_ath/",
+          "document_identity": "faq_directory",
+          "sha256": "ca3556a1b153282216a2a88866de018ff3423651fead6518d372ebf9c880169c"
+        },
+        {
+          "id": "emergency_service",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywzy/ywzy_yjywbl/",
+          "document_identity": "emergency_service",
+          "sha256": "914e5b8ff85b20984cbbcf9fd31b745823adad23459a55b3f6814897d811c354"
+        }
+      ],
+      "result": "业务规则根HTML明示转账户目录，已按所示链接GET；交易结算14条/其他1条/应急1条/协议10条/软件2条/FAQ8条，均单页；仅成员结算/账户、安装程序等，无公开cash quote字段合同链接。"
+    },
+    {
+      "id": "INTERFACE",
+      "official_category": "接口服务/直联V3.1/应急规程",
+      "paths": [
+        {
+          "id": "interface_service",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywzy/ywzy_jkfw/",
+          "document_identity": "interface_service",
+          "sha256": "37559efa6229cba5193252a12e2289972a94e6fe950c35cd2b1b6119b1430a92"
+        },
+        {
+          "id": "interface_direct_guideline",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywzy/ywzy_jkfw/202307/t20230716_853032635.html",
+          "document_identity": "《市场成员系统与中央债券综合业务系统直接联网工作指引v3.1》附件入口",
+          "sha256": "fecaeaade313f9296cee7db081ed84b71b599f12524d4cd389373fd8c67b0755"
+        },
+        {
+          "id": "interface_guideline_pdf",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywzy/ywzy_jkfw/202307/P020251110608939332269.pdf",
+          "document_identity": "《市场成员系统与中央债券综合业务系统直接联网工作指引》V3.1/中央结算公司/2024-10/29 PDF pages",
+          "sha256": "4f959166a9cce80b7e776881c7abc44c3982c9356836301a3508aa0a3551670e"
+        },
+        {
+          "id": "emergency_rules_2018",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_ywwj/ywwj_ywgz/ywgz_yjyw/202307/t20230716_853022794.html",
+          "document_identity": "《中央国债登记结算有限责任公司应急业务操作规程（2018年修订版）》",
+          "sha256": "ac1f725a1cabb8732d6bd96bcb036daf199a92f084223e9f2ebc2896760976dd"
+        }
+      ],
+      "result": "接口目录唯一指向市场成员直联V3.1；公开PDF29页已全部阅读，专线/XML，技术文档需要注册+协议+申领；应急规程为成员客户端/纸质凭单，不是public dbiw。"
+    },
+    {
+      "id": "CURRENT_RULES",
+      "official_category": "2016管理办法+2024柜台通知+政府债券通知",
+      "paths": [
+        {
+          "id": "counter_management_2016",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_flfg/flfg_jdbmgf/jdbmgf_gtfwl/202307/t20230717_853478079.html",
+          "document_identity": "《全国银行间债券市场柜台业务管理办法》/中国人民银行公告〔2016〕第2号",
+          "sha256": "35e0661e0b48b420bdcb9a3545c68890288dafb86bb4e21c7dac87c388c611a6"
+        },
+        {
+          "id": "counter_pbc_2024",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_flfg/flfg_jdbmgf/jdbmgf_gtfwl/202410/t20241010_853907152.html",
+          "document_identity": "《中国人民银行关于银行间债券市场柜台业务有关事项的通知》/银发〔2024〕45号",
+          "sha256": "0167ff34aa13ce7db58cbc4306061768745a6744ca0ead2517e16d230fe2ef8a"
+        },
+        {
+          "id": "counter_mof_government",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_flfg/flfg_jdbmgf/jdbmgf_gtfwl/202512/t20251208_854854688.html",
+          "document_identity": "《财政部关于政府债券柜台交易业务有关事项的通知》/财库〔2024〕12号",
+          "sha256": "a1d7977fdaf28c3b7a34fb3839f059ce70ab3ee801f100b2b8588e5ba74e772d"
+        }
+      ],
+      "result": "报价方式、内部完整记录留存、机构数据报送等业务概念可闭合；无公开dbiw schema/status/date/zone/TTL合同。"
+    },
+    {
+      "id": "TERMS",
+      "official_category": "当前网站声明",
+      "paths": [
+        {
+          "id": "chinabond_terms_current",
+          "url": "https://www.chinabond.com.cn/xxwsy/wzsm/202306/t20230613_852964577.html",
+          "document_identity": "中国债券信息网《网站声明》",
+          "sha256": "4c22de60967043f5597641667c6417ac8fe65d65988e3aa0856b6634bd7bb7df"
+        }
+      ],
+      "result": "原字节与上一波相同；服务中断/延迟/异常事实可闭合，未定义endpoint响应；具体授权/限制与root独立terms包绑定。"
+    },
+    {
+      "id": "EDUCATION_LIMIT",
+      "official_category": "2025柜台债券教育提示及图片",
+      "paths": [
+        {
+          "id": "counter_tips_2025",
+          "url": "https://www.chinabond.com.cn/sczy/sczy_scgl/202509/t20250909_854755889.html",
+          "document_identity": "《2025年金融教育宣传周丨柜台债券小提示（下篇）》",
+          "sha256": "5006056afd3d1f919fde9f47a5c91852794c0c6510146660837b53cfdd0a2503"
+        }
+      ],
+      "result": "教育文章只有一张图片；图片GET达到3MiB上限后停止，未保存且不重试；不将访问限制作为无文档证明。"
+    },
+    {
+      "id": "INHERITED_EXACT_UI",
+      "official_category": "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+      "paths": [
+        {
+          "id": "UI-DATE-TITLE",
+          "source_url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/"
+        },
+        {
+          "id": "UI-REQUEST",
+          "source_url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/"
+        },
+        {
+          "id": "UI-CASH-RENDER",
+          "source_url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/"
+        },
+        {
+          "id": "UI-EMPTY",
+          "source_url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/"
+        },
+        {
+          "id": "UI-ERROR",
+          "source_url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/"
+        },
+        {
+          "id": "BROWSER-DATE-FORMAT",
+          "source_url": "https://www.chinabond.com.cn/images/DateFormat.js"
+        },
+        {
+          "id": "SITE-COMMON-DATE",
+          "source_url": "https://www.chinabond.com.cn/images/common.js"
+        },
+        {
+          "id": "RULE-QUOTE-SPEC",
+          "source_url": "https://www.chinabond.com.cn/sczy/sczy_ywzy/ywzy_gtscfw_ath/202307/P020230716044629091995.doc"
+        }
+      ],
+      "result": "只读继承官方HTML/JS与结构metadata，未读任何私有quote raw；页面没有字段文档链接；下载action是业务API，未调用。"
+    },
+    {
+      "id": "INHERITED_ABC_RULES",
+      "official_category": "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+      "paths": [
+        {
+          "id": "ABC-RULE-TIMEZONE",
+          "source_url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf"
+        },
+        {
+          "id": "ABC-RULE-WINDOW",
+          "source_url": "https://www.abchina.com.cn/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf"
+        },
+        {
+          "id": "ABC-CASH-VS-RFQ",
+          "source_url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf"
+        },
+        {
+          "id": "ABC-CASH-BLACKOUT",
+          "source_url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599391741745.pdf"
+        },
+        {
+          "id": "ABC-HOLIDAY-2026",
+          "source_url": "https://www.abchina.com/zt/PersonalServices/SvcBulletin/202512/t20251225_2525089.htm"
+        },
+        {
+          "id": "ABC-PERSONAL-PAUSE",
+          "source_url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/W020260202599393311510.pdf"
+        }
+      ],
+      "result": "复核既有准确摘录/hash；不向ABC另发请求；只支持银行业务概念，不桥接public dbiw raw编码。"
+    }
+  ],
+  "inherited_path_registry_sha256": "1eb048ecaf129a8aa4a87b05ddf1a8e616652aef458a148e112b3aacf711375d",
+  "education_lead": {
+    "old_id": "CB-EDU-UNREAD-IMAGE-LEAD",
+    "old_disposition": "3MiB failure; unread, not absent",
+    "wave3_disposition": "ACQUIRED_AND_COMPLETELY_VISUALLY_READ",
+    "evidence_ref": "W3-EDU-IMAGE",
+    "known_unread_concrete_paths_remaining": 0
+  },
+  "historical_spec": {
+    "document_identity": "债券柜台交易报价系统数据发送内容与格式规范",
+    "inherited_locator": "RULE-QUOTE-SPEC / 2002柜台规则第6条/paragraph23, exact DOC byte ranges in bound catalog",
+    "naming_proven": true,
+    "current_fulltext_acquired": false,
+    "current_effective_version": "NOT_ESTABLISHED",
+    "current_public_dbiw_applicability": "NOT_ESTABLISHED",
+    "public_document_existence": "NOT_DETERMINED",
+    "search_refs": [
+      "W3-SEARCH-01",
+      "W3-SEARCH-02",
+      "W3-SEARCH-04"
+    ],
+    "limits": "2002 rule naming and2023 migrated attachment path are not current public API specifications. Dedicated-line/XML member documents require separate eligibility/agreement; their access restriction is not a finding that every public dbiw specification is private."
+  },
+  "blocker_logs": [
+    {
+      "id": "W3-EXHAUST-S05-R05A",
+      "criterion": "S05-R05A",
+      "inherited_log": {
+        "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+        "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+        "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      },
+      "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R05A]",
+      "inherited_official_paths_and_locators_preserved": true,
+      "checked_path_categories": [
+        "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+        "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+        "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+        "业务规则/协议/软件/FAQ/应急目录",
+        "接口服务/直联V3.1/应急规程",
+        "2016管理办法+2024柜台通知+政府债券通知",
+        "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+        "当前网站声明",
+        "2025柜台债券教育提示及图片"
+      ],
+      "wave3_new_path_result": "Exact education image acquired/read fully; no raw contract/exception states. Current/historical-spec exact searches yield no new applicable public dbiw document lead.",
+      "education_ref": "W3-EDU-IMAGE",
+      "fresh_search_refs": [
+        "W3-SEARCH-01",
+        "W3-SEARCH-02",
+        "W3-SEARCH-04"
+      ],
+      "closed_subfacts": [
+        "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+        "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+        "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+        "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+        "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+        "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+        "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+        "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+      ],
+      "remaining_gap": "返回行真实业务日期仍NOT_ESTABLISHED。FAQ的当日挂牌产品叙述与UI选中日标题均未保证每行日期。",
+      "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "classification_scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+      "document_existence": "NOT_DETERMINED",
+      "static_exhausted": "YES",
+      "semantics_closed": "NO",
+      "observation_required": "YES",
+      "next_known_eligible_static_url": null,
+      "prohibited_substitutions": [
+        "2002 title naming→current field contract",
+        "member dedicated-line/XML→public dbiw",
+        "education UI screenshot→server guarantee",
+        "search absence or failure→document nonexistence",
+        "finite observations→universal mapping"
+      ]
+    },
+    {
+      "id": "W3-EXHAUST-S05-R05B",
+      "criterion": "S05-R05B",
+      "inherited_log": {
+        "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+        "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+        "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      },
+      "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R05B]",
+      "inherited_official_paths_and_locators_preserved": true,
+      "checked_path_categories": [
+        "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+        "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+        "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+        "业务规则/协议/软件/FAQ/应急目录",
+        "接口服务/直联V3.1/应急规程",
+        "2016管理办法+2024柜台通知+政府债券通知",
+        "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+        "当前网站声明",
+        "2025柜台债券教育提示及图片"
+      ],
+      "wave3_new_path_result": "Exact education image acquired/read fully; no raw contract/exception states. Current/historical-spec exact searches yield no new applicable public dbiw document lead.",
+      "education_ref": "W3-EDU-IMAGE",
+      "fresh_search_refs": [
+        "W3-SEARCH-01",
+        "W3-SEARCH-02",
+        "W3-SEARCH-04"
+      ],
+      "closed_subfacts": [
+        "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+        "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+        "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+        "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+        "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+        "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+        "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+        "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+      ],
+      "remaining_gap": "Applicable official quotationDate→each returned row guarantee with historical/fallback/no-publication exceptions, or an explicitly reviewed limitation retaining unknown outside the proven scenario; observations alone cannot establish universality.",
+      "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "classification_scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+      "document_existence": "NOT_DETERMINED",
+      "static_exhausted": "YES",
+      "semantics_closed": "NO",
+      "observation_required": "NO",
+      "next_known_eligible_static_url": null,
+      "prohibited_substitutions": [
+        "2002 title naming→current field contract",
+        "member dedicated-line/XML→public dbiw",
+        "education UI screenshot→server guarantee",
+        "search absence or failure→document nonexistence",
+        "finite observations→universal mapping"
+      ]
+    },
+    {
+      "id": "W3-EXHAUST-S05-R06B",
+      "criterion": "S05-R06B",
+      "inherited_log": {
+        "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+        "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+        "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      },
+      "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R06B]",
+      "inherited_official_paths_and_locators_preserved": true,
+      "checked_path_categories": [
+        "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+        "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+        "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+        "业务规则/协议/软件/FAQ/应急目录",
+        "接口服务/直联V3.1/应急规程",
+        "2016管理办法+2024柜台通知+政府债券通知",
+        "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+        "当前网站声明",
+        "2025柜台债券教育提示及图片"
+      ],
+      "wave3_new_path_result": "Exact education image acquired/read fully; no raw contract/exception states. Current/historical-spec exact searches yield no new applicable public dbiw document lead.",
+      "education_ref": "W3-EDU-IMAGE",
+      "fresh_search_refs": [
+        "W3-SEARCH-01",
+        "W3-SEARCH-02",
+        "W3-SEARCH-04"
+      ],
+      "closed_subfacts": [
+        "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+        "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+        "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+        "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+        "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+        "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+        "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+        "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+      ],
+      "remaining_gap": "Exact field timezone statement or independently zoned official record tied to the same source publication event; do not spend quote calls inferring from clock proximity, bank geography or browser zone.",
+      "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "classification_scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+      "document_existence": "NOT_DETERMINED",
+      "static_exhausted": "YES",
+      "semantics_closed": "NO",
+      "observation_required": "NO",
+      "next_known_eligible_static_url": null,
+      "prohibited_substitutions": [
+        "2002 title naming→current field contract",
+        "member dedicated-line/XML→public dbiw",
+        "education UI screenshot→server guarantee",
+        "search absence or failure→document nonexistence",
+        "finite observations→universal mapping"
+      ]
+    },
+    {
+      "id": "W3-EXHAUST-S05-R07A",
+      "criterion": "S05-R07A",
+      "inherited_log": {
+        "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+        "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+        "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      },
+      "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R07A]",
+      "inherited_official_paths_and_locators_preserved": true,
+      "checked_path_categories": [
+        "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+        "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+        "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+        "业务规则/协议/软件/FAQ/应急目录",
+        "接口服务/直联V3.1/应急规程",
+        "2016管理办法+2024柜台通知+政府债券通知",
+        "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+        "当前网站声明",
+        "2025柜台债券教育提示及图片"
+      ],
+      "wave3_new_path_result": "Exact education image acquired/read fully; no raw contract/exception states. Current/historical-spec exact searches yield no new applicable public dbiw document lead.",
+      "education_ref": "W3-EDU-IMAGE",
+      "fresh_search_refs": [
+        "W3-SEARCH-01",
+        "W3-SEARCH-02",
+        "W3-SEARCH-04"
+      ],
+      "closed_subfacts": [
+        "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+        "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+        "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+        "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+        "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+        "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+        "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+        "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+      ],
+      "remaining_gap": "正常产品可能出现服务中断/延迟/异常；UI空列表文案已知，但[]的no-match/no-publication/suspended/holiday/failure原因映射未证明。",
+      "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "classification_scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+      "document_existence": "NOT_DETERMINED",
+      "static_exhausted": "YES",
+      "semantics_closed": "NO",
+      "observation_required": "YES",
+      "next_known_eligible_static_url": null,
+      "prohibited_substitutions": [
+        "2002 title naming→current field contract",
+        "member dedicated-line/XML→public dbiw",
+        "education UI screenshot→server guarantee",
+        "search absence or failure→document nonexistence",
+        "finite observations→universal mapping"
+      ]
+    },
+    {
+      "id": "W3-EXHAUST-S05-R07B",
+      "criterion": "S05-R07B",
+      "inherited_log": {
+        "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+        "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+        "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      },
+      "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R07B]",
+      "inherited_official_paths_and_locators_preserved": true,
+      "checked_path_categories": [
+        "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+        "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+        "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+        "业务规则/协议/软件/FAQ/应急目录",
+        "接口服务/直联V3.1/应急规程",
+        "2016管理办法+2024柜台通知+政府债券通知",
+        "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+        "当前网站声明",
+        "2025柜台债券教育提示及图片"
+      ],
+      "wave3_new_path_result": "Exact education image acquired/read fully; no raw contract/exception states. Current/historical-spec exact searches yield no new applicable public dbiw document lead.",
+      "education_ref": "W3-EDU-IMAGE",
+      "fresh_search_refs": [
+        "W3-SEARCH-01",
+        "W3-SEARCH-02",
+        "W3-SEARCH-04"
+      ],
+      "closed_subfacts": [
+        "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+        "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+        "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+        "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+        "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+        "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+        "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+        "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+      ],
+      "remaining_gap": "正常双边报价业务概念CLOSED；并无永不单边的API保证。null/blank/zero/omit任一侧的编码仍未知。",
+      "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "classification_scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+      "document_existence": "NOT_DETERMINED",
+      "static_exhausted": "YES",
+      "semantics_closed": "NO",
+      "observation_required": "YES",
+      "next_known_eligible_static_url": null,
+      "prohibited_substitutions": [
+        "2002 title naming→current field contract",
+        "member dedicated-line/XML→public dbiw",
+        "education UI screenshot→server guarantee",
+        "search absence or failure→document nonexistence",
+        "finite observations→universal mapping"
+      ]
+    },
+    {
+      "id": "W3-EXHAUST-S05-R07C",
+      "criterion": "S05-R07C",
+      "inherited_log": {
+        "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+        "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+        "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      },
+      "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R07C]",
+      "inherited_official_paths_and_locators_preserved": true,
+      "checked_path_categories": [
+        "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+        "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+        "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+        "业务规则/协议/软件/FAQ/应急目录",
+        "接口服务/直联V3.1/应急规程",
+        "2016管理办法+2024柜台通知+政府债券通知",
+        "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+        "当前网站声明",
+        "2025柜台债券教育提示及图片"
+      ],
+      "wave3_new_path_result": "Exact education image acquired/read fully; no raw contract/exception states. Current/historical-spec exact searches yield no new applicable public dbiw document lead.",
+      "education_ref": "W3-EDU-IMAGE",
+      "fresh_search_refs": [
+        "W3-SEARCH-01",
+        "W3-SEARCH-02",
+        "W3-SEARCH-04"
+      ],
+      "closed_subfacts": [
+        "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+        "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+        "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+        "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+        "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+        "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+        "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+        "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+      ],
+      "remaining_gap": "银行可暂停及付息/兑付禁交易期业务概念CLOSED；omit row/clear side/keep previous/[]/explicit status映射未证明。",
+      "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "classification_scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+      "document_existence": "NOT_DETERMINED",
+      "static_exhausted": "YES",
+      "semantics_closed": "NO",
+      "observation_required": "YES",
+      "next_known_eligible_static_url": null,
+      "prohibited_substitutions": [
+        "2002 title naming→current field contract",
+        "member dedicated-line/XML→public dbiw",
+        "education UI screenshot→server guarantee",
+        "search absence or failure→document nonexistence",
+        "finite observations→universal mapping"
+      ]
+    },
+    {
+      "id": "W3-EXHAUST-S05-R07D",
+      "criterion": "S05-R07D",
+      "inherited_log": {
+        "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+        "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+        "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      },
+      "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R07D]",
+      "inherited_official_paths_and_locators_preserved": true,
+      "checked_path_categories": [
+        "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+        "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+        "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+        "业务规则/协议/软件/FAQ/应急目录",
+        "接口服务/直联V3.1/应急规程",
+        "2016管理办法+2024柜台通知+政府债券通知",
+        "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+        "当前网站声明",
+        "2025柜台债券教育提示及图片"
+      ],
+      "wave3_new_path_result": "Exact education image acquired/read fully; no raw contract/exception states. Current/historical-spec exact searches yield no new applicable public dbiw document lead.",
+      "education_ref": "W3-EDU-IMAGE",
+      "fresh_search_refs": [
+        "W3-SEARCH-01",
+        "W3-SEARCH-02",
+        "W3-SEARCH-04"
+      ],
+      "closed_subfacts": [
+        "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+        "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+        "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+        "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+        "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+        "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+        "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+        "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+      ],
+      "remaining_gap": "银行实时发布/修改及技术不一致可能为已知产品说明；无public cash TTL/跨日保留/撤回/过期/fallback合同。2016内部留存不能借用。",
+      "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "classification_scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+      "document_existence": "NOT_DETERMINED",
+      "static_exhausted": "YES",
+      "semantics_closed": "NO",
+      "observation_required": "YES",
+      "next_known_eligible_static_url": null,
+      "prohibited_substitutions": [
+        "2002 title naming→current field contract",
+        "member dedicated-line/XML→public dbiw",
+        "education UI screenshot→server guarantee",
+        "search absence or failure→document nonexistence",
+        "finite observations→universal mapping"
+      ]
+    },
+    {
+      "id": "W3-EXHAUST-S05-R09",
+      "criterion": "S05-R09",
+      "inherited_log": {
+        "repository_path": "docs/work-units/BOND-STATIC-PATH-EXHAUSTION-20261016.json",
+        "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+        "git_blob": "03ac7ba6c8a07cfcd17b9dfa0714f572210bd09c",
+        "sha256": "e543e824cb00308f6fcc69595f60935cb6e2e93969a109ba49dbdda11fbccbcb"
+      },
+      "inherited_json_locator": "$.blocker_logs[id=EXHAUST-S05-R09]",
+      "inherited_official_paths_and_locators_preserved": true,
+      "checked_path_categories": [
+        "公开现券页完整inline request/render/error/download逻辑及DateFormat/common JS",
+        "公开柜台产品入口/现券容器/业务规则/FAQ/overview",
+        "柜台法规目录+继承柜台市场服务目录/FAQ/2002规则",
+        "业务规则/协议/软件/FAQ/应急目录",
+        "接口服务/直联V3.1/应急规程",
+        "2016管理办法+2024柜台通知+政府债券通知",
+        "ABC2026-1现券规则/假日公告/个人协议暂停条款",
+        "当前网站声明",
+        "2025柜台债券教育提示及图片"
+      ],
+      "wave3_new_path_result": "Exact education image acquired/read fully; no raw contract/exception states. Current/historical-spec exact searches yield no new applicable public dbiw document lead.",
+      "education_ref": "W3-EDU-IMAGE",
+      "fresh_search_refs": [
+        "W3-SEARCH-01",
+        "W3-SEARCH-02",
+        "W3-SEARCH-04"
+      ],
+      "closed_subfacts": [
+        "UI请求字段/选中日期标题/原样curTimeStr与双侧渲染/空列表文案/浏览器错误保留行为；不是server-side保证。",
+        "静态产品导航与目录内容/条数已确定；无字段规范链接，不由目录缺项推规范不存在。",
+        "当前目录列出的法规及旧2002命名规范线索已核；旧规范现行版本/适用性未建立。",
+        "可见各单页业务分类/文档标题已检查；与cash quote字段合同不对应。",
+        "V3.1适用于市场成员专线/XML；技术文档经注册/协议/申领，不是匿名public dbiw接口合同。",
+        "现行2024规则确认多种报价方式并延续2016未尽事项；银行内部留存义务不等于公开endpoint保留规则。",
+        "正常双边/RFQ分离、银行规则北京时间、服务窗口、暂停/黑窗、2026假日事实；未桥接raw映射。",
+        "网站声明确认服务可能中断/延迟/异常；不定义dbiw错误/空/旧值响应；授权分析由独立terms包决定。",
+        "只确定教育文章包含图片链接；图片内容未读，不能提取或否定任何业务提示。"
+      ],
+      "remaining_gap": "market calendar、ABC服务时间与假日休市事实CLOSED；endpoint在closed date返回empty/old/error/status的映射未证明。",
+      "classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "classification_scope": "Only the inherited exact official directory/UI/JS/rule/FAQ/interface paths, their already-reviewed locators, four bounded discovery batches and the one newly acquired exact education image; no claim of entire-web exhaustion or document nonexistence.",
+      "document_existence": "NOT_DETERMINED",
+      "static_exhausted": "YES",
+      "semantics_closed": "NO",
+      "observation_required": "YES",
+      "next_known_eligible_static_url": null,
+      "prohibited_substitutions": [
+        "2002 title naming→current field contract",
+        "member dedicated-line/XML→public dbiw",
+        "education UI screenshot→server guarantee",
+        "search absence or failure→document nonexistence",
+        "finite observations→universal mapping"
+      ]
+    }
+  ],
+  "counts": {
+    "static_items": 8,
+    "semantics_closed": 0,
+    "terminal_bounded_contract_not_established": 8,
+    "static_exhausted_in_bounded_scope": 8,
+    "known_unread_eligible_urls": 0
+  },
+  "failure_policy": "No network retry/replay during build or validation. One failed ICBC candidate406 path is recorded and excluded from semantics closure; unrelated alternatives do not reopen ABC raw mappings.",
+  "exhaustion_not_readiness": true,
+  "searches": [
+    {
+      "id": "W3-SEARCH-01",
+      "exact_queries": [
+        "site:chinabond.com.cn \"债券柜台交易报价系统数据发送内容与格式规范\"",
+        "site:chinabond.com.cn \"中债估值\" \"产品\" \"数据服务\"",
+        "site:chinamoney.com.cn \"本币交易\" \"行情\" \"市场数据\" \"服务\"",
+        "site:sse.com.cn \"债券\" \"行情信息\" \"使用\""
+      ],
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond\\search-discovery-01.json",
+      "sha256": "26e34538764f01870841adf1c2a81d219925e889ec4eb798e784402fa71ad0e7",
+      "hash_domain": "SERIALIZED_WEB_TOOL_RETURN_NOT_OFFICIAL_HTTP_BYTES",
+      "classification": "DISCOVERY_ONLY",
+      "capture_time": "NOT_EXPOSED_BY_TOOL; saved-file-mtime only",
+      "saved_mtime_utc": "2026-10-16T01:39:23.023741+00:00",
+      "result": "No exact current public dbiw field contract identified among returned discovery results; selected static primary documents captured separately.",
+      "limits": "Search snippets neither prove absence nor close semantics/permission. Batches3/4 incidentally returned dynamic valuation/VaR table snippets; these were not opened, copied into fact matrices, normalized or used; their business URLs were excluded from retrieval."
+    },
+    {
+      "id": "W3-SEARCH-02",
+      "exact_queries": [
+        "site:chinabond.com.cn \"中债估值\" \"授权\" \"数据\"",
+        "site:chinabond.com.cn \"数据发送内容\" \"柜台\"",
+        "site:icbc.com.cn \"柜台记账式债券\" \"报价\" \"业务\" \"国债\"",
+        "site:sse.com.cn \"债券交易规则\" \"行情\" \"净价\""
+      ],
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond\\search-discovery-02.json",
+      "sha256": "63fc5ff29d4f931ffe046098dbec4c3535d0e2ff065dcdfe977aa5651de2da1b",
+      "hash_domain": "SERIALIZED_WEB_TOOL_RETURN_NOT_OFFICIAL_HTTP_BYTES",
+      "classification": "DISCOVERY_ONLY",
+      "capture_time": "NOT_EXPOSED_BY_TOOL; saved-file-mtime only",
+      "saved_mtime_utc": "2026-10-16T01:39:23.023741+00:00",
+      "result": "No exact current public dbiw field contract identified among returned discovery results; selected static primary documents captured separately.",
+      "limits": "Search snippets neither prove absence nor close semantics/permission. Batches3/4 incidentally returned dynamic valuation/VaR table snippets; these were not opened, copied into fact matrices, normalized or used; their business URLs were excluded from retrieval."
+    },
+    {
+      "id": "W3-SEARCH-03",
+      "exact_queries": [
+        "site.chinabond.com.cn 中债估值 产品介绍",
+        "site:chinabond.com.cn \"中债估值\" \"产品介绍\"",
+        "site:chinabond.com.cn \"中债数据\" \"数据获取介绍\"",
+        "site:icbc.com.cn \"柜台记账式债券\" \"未经\" \"授权\""
+      ],
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond\\search-discovery-03.json",
+      "sha256": "a2ee2f76a865a059c4a048c89d23d9a913ca2271bcf3c4edb9ffef6e24abc26f",
+      "hash_domain": "SERIALIZED_WEB_TOOL_RETURN_NOT_OFFICIAL_HTTP_BYTES",
+      "classification": "DISCOVERY_ONLY",
+      "capture_time": "NOT_EXPOSED_BY_TOOL; saved-file-mtime only",
+      "saved_mtime_utc": "2026-10-16T01:41:56.065041+00:00",
+      "result": "No exact current public dbiw field contract identified among returned discovery results; selected static primary documents captured separately.",
+      "limits": "Search snippets neither prove absence nor close semantics/permission. Batches3/4 incidentally returned dynamic valuation/VaR table snippets; these were not opened, copied into fact matrices, normalized or used; their business URLs were excluded from retrieval."
+    },
+    {
+      "id": "W3-SEARCH-04",
+      "exact_queries": [
+        "site:chinabond.com.cn \"中债估值\" \"编制说明\" filetype:pdf",
+        "site:chinabond.com.cn \"中债信息产品\" \"获取\" -val_query_list -single_index_query -ydwIndex -hbsc -login",
+        "site:chinabond.com.cn \"债券柜台交易报价系统\" -val_query_list -single_index_query",
+        "site:chinabond.com.cn \"quotationDate\" \"curTimeStr\""
+      ],
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\bond\\search-discovery-04.json",
+      "sha256": "e8504afb2f3c7915bf2a08c503970cc34a9de61ca4edffea5d45f4a818680522",
+      "hash_domain": "SERIALIZED_WEB_TOOL_RETURN_NOT_OFFICIAL_HTTP_BYTES",
+      "classification": "DISCOVERY_ONLY",
+      "capture_time": "NOT_EXPOSED_BY_TOOL; saved-file-mtime only",
+      "saved_mtime_utc": "2026-10-16T01:41:56.065041+00:00",
+      "result": "No exact current public dbiw field contract identified among returned discovery results; selected static primary documents captured separately.",
+      "limits": "Search snippets neither prove absence nor close semantics/permission. Batches3/4 incidentally returned dynamic valuation/VaR table snippets; these were not opened, copied into fact matrices, normalized or used; their business URLs were excluded from retrieval."
+    }
+  ]
+}

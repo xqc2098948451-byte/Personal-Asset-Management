@@ -1,0 +1,207 @@
+{
+  "kind": "BOND_WAVE3_ADDITIVE_DOMAIN_AND_OBSERVATION_DELTA_NO_RUNTIME",
+  "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+  "domain_inherited": {
+    "repository_path": "docs/work-units/BOND-DOMAIN-CONTRACT-20261016.json",
+    "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+    "git_blob": "b638785b1ad87dd44f52b19f0584f90efcbd0ba1",
+    "sha256": "200af702a814d5e73ac3a19190b29985ffa09903fd6826b80a93d1d24f6ad452"
+  },
+  "observation_inherited": {
+    "repository_path": "docs/work-units/BOND-OBSERVATION-MATRIX-20261016.json",
+    "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+    "git_blob": "f49906f73c6565820d48ffa9b898c111efd4ab1e",
+    "sha256": "e94037e987a988b00cfddef21712b7516c5ec9f7790dcfd6fb3d64c29dee730f"
+  },
+  "accepted_facts": {
+    "provider": "ChinaBond",
+    "institution": {
+      "name": "Agricultural Bank of China",
+      "code": "0002"
+    },
+    "currency": "CNY_CURRENT_ACCEPTED_CASH_FULL_PRICE_SCOPE",
+    "investor_buy": "sellDirtyPrice",
+    "investor_sell": "buyDirtyPrice",
+    "price_type": "FULL_PRICE",
+    "price_basis": "PER_100_FACE_VALUE",
+    "curTimeStr_meaning": "HANDLING_BANK_QUOTE_PUBLICATION_TIME",
+    "reopened": false
+  },
+  "accepted_fact_changes": 0,
+  "raw_mapping_changes": 0,
+  "normal_concepts_additive": [
+    "W3-EDU-CHANNELS",
+    "W3-EDU-QUERY",
+    "W3-EDU-SIDES"
+  ],
+  "static_lead_delta": "Education image no longer unread. Its content does not close any required raw mapping. Exact documentary contract is still not established after bounded audit.",
+  "current_representation": {
+    "row_business_date": "NOT_ESTABLISHED",
+    "publication_time": "TIME_ONLY_UNZONED",
+    "publication_timezone": "NOT_ESTABLISHED",
+    "buy_side_status": "UNDETERMINED unless separately proven",
+    "sell_side_status": "UNDETERMINED unless separately proven",
+    "quote_status": "UNDETERMINED",
+    "freshness_status": "NOT_EVALUABLE",
+    "empty_result": "EMPTY_RESULT_UNDIFFERENTIATED"
+  },
+  "model_enum_presence_is_not_semantics_readiness": true,
+  "normal_subfact_not_raw_mapping": true,
+  "observation_item_delta": [
+    {
+      "id": "OBS-R05A",
+      "criterion": "S05-R05A",
+      "inherited_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "new_classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "observation_required": "YES",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-R05A]",
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R05B",
+      "criterion": "S05-R05B",
+      "inherited_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "new_classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "observation_required": "NO",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-R05B]",
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R06B",
+      "criterion": "S05-R06B",
+      "inherited_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "new_classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "observation_required": "NO",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-R06B]",
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R07A",
+      "criterion": "S05-R07A",
+      "inherited_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "new_classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "observation_required": "YES",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-R07A]",
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R07B",
+      "criterion": "S05-R07B",
+      "inherited_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "new_classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "observation_required": "YES",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-R07B]",
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R07C",
+      "criterion": "S05-R07C",
+      "inherited_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "new_classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "observation_required": "YES",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-R07C]",
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R07D",
+      "criterion": "S05-R07D",
+      "inherited_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "new_classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "observation_required": "YES",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-R07D]",
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-R09",
+      "criterion": "S05-R09",
+      "inherited_status": "UNRESOLVED_BUT_DOCUMENT_PATH_REMAINS",
+      "new_classification": "PUBLIC_DBIW_CONTRACT_NOT_ESTABLISHED_AFTER_BOUNDED_STATIC_AUDIT",
+      "observation_required": "YES",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-R09]",
+      "executed_this_wave": 0
+    },
+    {
+      "id": "OBS-NORMAL-01",
+      "criterion": "S05-R08",
+      "inherited_status": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "new_classification": "OBSERVATION_REQUIRED_FOR_FINAL_CONFIRMATION",
+      "observation_required": "YES",
+      "image_prerequisite": "CONTENT_REVIEW_COMPLETED_NO_CLOSING_RAW_CONTRACT",
+      "authorization": "NOT_GRANTED; ABC terms block acquisition/copy/process/retention",
+      "source_corroboration": "Required before drawing date/zone/status/event conclusions; missing corroboration→INCONCLUSIVE",
+      "inherited_exact_scenario_locator": "$.required_items[id=OBS-NORMAL-01]",
+      "executed_this_wave": 0
+    }
+  ],
+  "normal_cycle_acceptance_contract": {
+    "id": "NORMAL_CYCLE_ACCEPTANCE_CONTRACT",
+    "unit": "One independently identifiable real normal bank publication event captured and validated for the fixed source/institution/instrument scope. Two qualified events must be distinguishable on source evidence, and form at least one genuine publication transition.",
+    "minimum_qualifying_events": 2,
+    "qualified_events_current": 0,
+    "required": [
+      "Same exact bond_code and ABC/0002 identity across at least two actual source publication events.",
+      "Officially interpretable event identity: reviewed source sequence/event id OR independently bound row date + publication time + timezone with semantics sufficient to distinguish events. curTimeStr alone cannot distinguish cross-day events.",
+      "Genuine event change supported by source event metadata/official corroboration. A price may stay equal if source proves a distinct republication; a price change or payload hash alone is insufficient.",
+      "Both events occur in a verified normal publication scenario, excluding known bank blackout, maintenance, holiday or error/fallback paths.",
+      "Each admitted response binds request context, selected safe row projection, response reference/hash, capture time, event identity, semantic mapping evidence and applicable calendar/rule version.",
+      "Schema/security/terms admission and exact future observation scope authorization precede any real acquisition. This package performs no such acquisition."
+    ],
+    "disqualifiers": [
+      "fetched_at changed only",
+      "different HTTP Date or response hash only",
+      "same payload fetched twice",
+      "synthetic fixtures or static HTML change",
+      "unbound time-only strings",
+      "request date used as row date without proof",
+      "RFQ expiry/cycle borrowed for public cash",
+      "two different instruments standing in for two events of one instrument"
+    ],
+    "acceptance": "Fresh independent reviewer verifies exact event evidence and distinguishes documentary event definition from empirical occurrence. No automatic SOURCE-05 PASS or FRESH flag follows.",
+    "counting_limit": "This business contract proposes a clear event-count unit; it does not silently amend a stricter frozen gate. Any conflict with frozen acceptance must be reconciled before observing.",
+    "source_event_definition": "同一bank/instrument的一次实际发布或修改动作。FAQ的“实时发布和修改”说明事件来源，未提供可直接计数的事件ID；一次HTTP获取不是发布事件。",
+    "acceptance_steps": [
+      "先证实正常场景及同券/0002身份，排除假日/黑窗/已知暂停/错误/旧值回退。",
+      "每个候选事件E1/E2须有独立source event ID/sequence，或已精确绑定的source业务日+发布时间+时区并有足以区分银行发布动作的官方证据。",
+      "保存每个事件的独立证据identity/locator与schema/security/terms准入、request context、safe row projection、response reference/hash、fetched_at；date/time/zone仍分列。",
+      "E1与E2为同一券两次来源发布；事件身份确实不同并至少证明一次E1→E2转变。价格相同也可成立，价格/hash/fetched_at变化本身均不成立。",
+      "fresh独立review逐事件核验；不能核验则INCONCLUSIVE且不计入qualified cycles；有限事件不推普遍异常规则。"
+    ],
+    "residual_document_requirement": "若source未提供可核验事件身份/日期/时区，未来采集本身不能补足；须来源方精确澄清或新增官方独立事件证据，不用轮询寻找“变化”。",
+    "terms_precondition": "受影响获取/复制/加工动作须先按独立terms包解除限制；用户风险接受不能覆盖明示禁止。"
+  },
+  "observation_limits": [
+    "R05B universal every-row/request-date binding needs an applicable official guarantee or explicit reviewed limitation; finite matches do not close it",
+    "R06B timezone needs exact field statement or official zoned same-event corroboration; clock proximity/China location/HTTP Date/fetched_at cannot close it",
+    "Other YES observation_required flags are conditional evidence needs; finite confirmed mappings only for proven scenarios, never universal guarantees",
+    "No newly authorized quote request or total budget; old maxima are not additive approvals; no history/polling/induced error",
+    "New null/type/key/sentinel variants need separate schema/security review; inherited strict-v1 remains unchanged"
+  ],
+  "qualified_cycles": 0,
+  "quote_actions": 0,
+  "private_raw_read_replay": 0,
+  "transport_runtime_or_design_roots_created": 0
+}

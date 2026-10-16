@@ -1,0 +1,224 @@
+{
+  "kind": "BOND_WAVE3_TERMS_ENFORCEMENT_DOC_ONLY",
+  "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+  "inherited_terms": {
+    "repository_path": "docs/work-units/BOND-TERMS-WAVE2-20261016.json",
+    "base_commit": "ec3131048d2a7626c53ae630e570a26f58e62ad9",
+    "git_blob": "1c28d27a9397685dc082a7c1c33fdd0da24404f1",
+    "sha256": "c16de5ba592bb7a9075c0c8f9d1195bd3fa0b86a6d8bc0bc7942dbeca00b06bb"
+  },
+  "state": "APPLICABLE_RESTRICTION_FOUND",
+  "ABC_quote_chain": "WITHHELD",
+  "user_facts": {
+    "previously_signed": true,
+    "formally_terminated": false,
+    "origin": "Direct user facts inherited from exact reviewed wave2 terms package; no account inspection"
+  },
+  "source_clause": {
+    "evidence_ref": "T2-ABC-327",
+    "source_owner": "Agricultural Bank of China",
+    "document_identity": "ABC(2023)7004-1 individual agreement",
+    "source_url": "https://www.abchina.com/cn/PersonalServices/zcxy221101/tzlcdl221101/202301/t20230111_2228287.htm",
+    "locator": "official web-tool textL211/3.2.7; binding, original tool hash and capture time in inherited exact terms JSON",
+    "meaning": "Written bank authorization exception is required for the affected copy/process/distribute/republication of the party’s bond-business quotations. No anonymous-channel or private-purpose bypass inferred."
+  },
+  "written_bank_authorization_found": "NO",
+  "authorization_check": {
+    "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\existing-bank-authorization-check.json",
+    "sha256": "8f34c65eda39bbb76fa0381f29260a7737ad73acdf046cbe09becca133d065c4",
+    "result": "NO_BANK_WRITTEN_AUTHORIZATION_ESTABLISHED_IN_REVIEWED_PROJECT_MATERIAL",
+    "scope": "Tracked docs plus archived governance text and authorization-named project files only; no user accounts, contract archive, private correspondence or outside-file scan.",
+    "limits": "Not proof that no such document exists outside reviewed project material. Do not search repeatedly for hypothetical permission, ask risk acceptance, contact bank or infer authorization."
+  },
+  "enforcement": [
+    {
+      "inherited_action": {
+        "action": "STATIC_DOCUMENT_VIEW",
+        "state": "CONDITIONALLY_CONTINUE",
+        "conclusion": "Noncommercial official agreement/rule/notice reading with source attribution;3.2.8 itself requires business document consultation. Not a live quotation-copy pipeline.",
+        "evidence_refs": [
+          "T2-ABC-PARTIES",
+          "T2-ABC-327",
+          "T2-ABC-SITE"
+        ]
+      },
+      "execution_state": "PERFORMED_BOUNDED_STATIC_RESEARCH"
+    },
+    {
+      "inherited_action": {
+        "action": "STATIC_DOCUMENT_DOWNLOAD",
+        "state": "CONDITIONALLY_CONTINUE",
+        "conclusion": "Bounded noncommercial legal/rule-document download under site conditions; not permission to harvest quotations or republish third-party content.",
+        "evidence_refs": [
+          "T2-ABC-SITE",
+          "T2-CB-TERMS-INHERITED"
+        ]
+      },
+      "execution_state": "PERFORMED_BOUNDED_STATIC_RESEARCH"
+    },
+    {
+      "inherited_action": {
+        "action": "ISOLATED_HUMAN_QUOTE_VIEW",
+        "state": "RESIDUAL_SCOPE_NOT_USED_TO_UNLOCK_PIPELINE",
+        "conclusion": "Reviewed clause does not enumerate all isolated viewing situations. Do not declare every personal read unlawful; no live quotation viewing is executed here and this uncertainty cannot authorize copying/normalization.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-CB-TERMS-INHERITED"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "QUOTE_DOWNLOAD_FOR_STORAGE",
+        "state": "WITHHELD_APPLICABLE_RESTRICTION",
+        "conclusion": "Downloading ABC quotation data to retain/build a database is copying within the planned workflow; no written authorization covering it is established.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-SAME-QUOTE-SCOPE",
+          "T2-USER-PARTY-FACTS"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "MACHINE_ACQUISITION_FOR_SNAPSHOT",
+        "state": "WITHHELD_APPLICABLE_RESTRICTION",
+        "conclusion": "The planned acquisition serves quotation copying and processing. Calling it anonymous or low frequency does not supply the required written-authorization exception.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-SAME-QUOTE-SCOPE",
+          "T2-USER-PARTY-FACTS"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "PERIODIC_LOW_FREQUENCY_REFRESH",
+        "state": "WITHHELD_APPLICABLE_RESTRICTION",
+        "conclusion": "No frequency safe harbor in reviewed clause; the repeated copy/process chain remains affected. This is separate from transport budget rules.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-UDR005"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "NORMALIZE_PROCESS_QUOTATIONS",
+        "state": "WITHHELD_APPLICABLE_RESTRICTION",
+        "conclusion": "Normalization and derived snapshot creation are the project-specific processing/copying actions directly reached by clause3.2.7; private purpose is not an expressed exception.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-SAME-QUOTE-SCOPE"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "PERSIST_RAW_OR_NORMALIZED_QUOTATIONS",
+        "state": "WITHHELD_APPLICABLE_RESTRICTION",
+        "conclusion": "Operational retention entails the affected copying/processing. No BodyStore permission exists independently; do not inspect/replay/delete old sealed evidence.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-USER-PARTY-FACTS"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "PRIVATE_ANALYSIS_USING_PROPOSED_PIPELINE",
+        "state": "WITHHELD_APPLICABLE_RESTRICTION",
+        "conclusion": "Private/noncommercial purpose remains bounded user scope, but does not exempt the affected price copying/processing chain. No ban on all mental calculations or unrelated own-account facts is asserted.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-UDR005"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "HISTORICAL_QUOTE_RETENTION",
+        "state": "WITHHELD_APPLICABLE_RESTRICTION",
+        "conclusion": "No new operational ABC quote history under this pipeline; bulk historical harvest is also excluded by UDR005. Preserve historical immutable sealed evidence without reading/replaying it.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-UDR005"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "REDISTRIBUTION_PUBLICATION_PUBLIC_API",
+        "state": "FORBIDDEN_BY_USER_SCOPE_AND_RESTRICTED_SOURCE_USE",
+        "conclusion": "User scope excludes resale/public redistribution/API; bank clause also expressly reaches distribution/republication absent authorization. No unasked scope expansion.",
+        "evidence_refs": [
+          "T2-ABC-327",
+          "T2-CB-TERMS-INHERITED",
+          "T2-UDR005"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    },
+    {
+      "inherited_action": {
+        "action": "STATIC_BUSINESS_CONTRACT_RESEARCH",
+        "state": "CONTINUE_THIS_WAVE",
+        "conclusion": "No quote acquisition: evidence interpretation, field/state definitions and independent accuracy review remain authorized.",
+        "evidence_refs": [
+          "T2-ABC-PARTIES",
+          "T2-UDR005"
+        ]
+      },
+      "execution_state": "PERFORMED_BOUNDED_STATIC_RESEARCH"
+    },
+    {
+      "inherited_action": {
+        "action": "GENERIC_INFRASTRUCTURE_OR_FUND_WORK",
+        "state": "NOT_GLOBALLY_BANNED_BY_THIS_TERMS_FINDING",
+        "conclusion": "Independent fund static work continues. This wave separately forbids all infrastructure implementation/design roots; future generic code requires a new wave even if source-specific terms resolve.",
+        "evidence_refs": [
+          "T2-UDR005"
+        ]
+      },
+      "execution_state": "NOT_EXECUTED_BY_THIS_PACKAGE"
+    }
+  ],
+  "affected_actions": [
+    "ABC quote POST/acquisition for snapshot",
+    "quotation copying",
+    "processing/normalization",
+    "operational snapshot retention",
+    "raw BodyStore",
+    "polling/periodic collection",
+    "historical sweep/new history retention",
+    "private raw read/replay",
+    "publication/distribution"
+  ],
+  "all_affected_actions_executed": 0,
+  "allowed_actions": [
+    "Bounded noncommercial public static official rule/agreement/education research with attribution",
+    "Static public HTML/JS contract interpretation without quote action",
+    "Governance candidate research and documentation"
+  ],
+  "UDR005": {
+    "path": "docs/decisions/UDR-005-chinabond-bounded-use.md",
+    "role": "Retain original bounded residual risk acceptance; not a source license and cannot override applicable express bank restriction",
+    "no_mutation": true,
+    "no_new_risk_acceptance_question": true
+  },
+  "non_scope": "No judicial conclusion about past breach; no global ban on all ChinaBond reading, unrelated fund work or human mental calculation. No banking account/private correspondence scan or outreach.",
+  "future_release": "Only verified exact written source-use permission or a later explicitly authorized protected source/product change can address this source-path blocker. Neither automatically admits transport/schema/BodyStore/SOURCE/WUs.",
+  "new_terms_capture_this_wave": 0,
+  "contacts_sent": 0,
+  "quote_actions": 0,
+  "private_quote_raw_read_replay": 0,
+  "inherited_action_matrix_location": "Exact wave2 JSON, action matrix/affected-actions sections; no action is broadened by this additive enforcement document."
+}
