@@ -1,0 +1,487 @@
+{
+  "kind": "BOND_TERMS_WAVE2_APPLICABILITY_AND_ACTION_CONTRACT",
+  "base_commit": "4cc99760f171072368fcfbf7fe246827939eff7e",
+  "as_of_local_date": "2026-10-16",
+  "timezone": "Asia/Shanghai",
+  "final_terms_state": "APPLICABLE_RESTRICTION_FOUND",
+  "scope": "This user as a signed, not formally terminated ABC bond-business party; proposed ABC0002 cash quotation copying/processing pipeline. Not a universal ChinaBond anonymous-use ban.",
+  "source_permission": "NOT_ESTABLISHED; no written-authorization exception inspected or demonstrated",
+  "party_findings": {
+    "hypothetical_never_signed_reader": "Reviewed agreement intro/1.1/8.1/8.2 do not by themselves make a never-signed anonymous ChinaBond reader Party A. No contractual-joining act or cross-site acceptance provision is identified. This does not waive site/third-party/statutory rights, and is not the actual user scenario.",
+    "actual_user_facts": {
+      "has_signed_before": true,
+      "formally_terminated": false,
+      "basis": "Direct user replies; no private records inspected"
+    },
+    "activation": "New-customer signing/online confirmation and existing-customer amendment mechanisms in8.1/8.2; absence of formal termination is materially distinct from bond sale/maturity per9.2/9.3.",
+    "anonymous_channel": "No reviewed text limits3.2.7 to data fetched through authenticated ABC channels. Anonymous ChinaBond acquisition does not remove this user’s existing party status.",
+    "qualification": "Engineering admission finding on reviewed text and user-provided facts; not a determination that past breach occurred, a verified executed-contract version, or an adjudication of legal liability."
+  },
+  "content_scope_proof": [
+    "Accepted ChinaBond/ABC0002 same-bank counter-quote identity within exact accepted product scope",
+    "ABC3.2.7 covers related trading-quote data and enumerates copying/processing",
+    "The proposed acquisition→normalization→retained private snapshot necessarily includes those acts",
+    "No applicable written bank authorization/channel exception is established"
+  ],
+  "udr005_consistency": {
+    "known_ChinaBond_residual": "Already explicitly covered in UDR005: repeated automatic acquisition and locally long-term retained derived quote facts, third-party reuse uncertainty, bounded private purpose. Do not ask the same generic residual acceptance again.",
+    "no_licence_inference": "UDR005 is risk acceptance, never source/rightsholder permission or a waiver of third-party rights.",
+    "new_exact_applicability_fact": "Signed and not formally terminated status makes the previously conditional ABC3.2.7 restriction actionable for this user/project copying-processing scope.",
+    "stop_rule_applies": "UDR005 expressly prioritizes a confirmed applicable prohibition; do not enlarge its residual-risk scope to override3.2.7.",
+    "historical_wave1": "Wave1 residual/withhold conclusion remains immutable as-of prior facts. This is a prospective new conclusion under wave2 evidence and direct user facts, not correction of historical author evidence."
+  },
+  "action_matrix": [
+    {
+      "action": "STATIC_DOCUMENT_VIEW",
+      "state": "CONDITIONALLY_CONTINUE",
+      "conclusion": "Noncommercial official agreement/rule/notice reading with source attribution;3.2.8 itself requires business document consultation. Not a live quotation-copy pipeline.",
+      "evidence_refs": [
+        "T2-ABC-PARTIES",
+        "T2-ABC-327",
+        "T2-ABC-SITE"
+      ]
+    },
+    {
+      "action": "STATIC_DOCUMENT_DOWNLOAD",
+      "state": "CONDITIONALLY_CONTINUE",
+      "conclusion": "Bounded noncommercial legal/rule-document download under site conditions; not permission to harvest quotations or republish third-party content.",
+      "evidence_refs": [
+        "T2-ABC-SITE",
+        "T2-CB-TERMS-INHERITED"
+      ]
+    },
+    {
+      "action": "ISOLATED_HUMAN_QUOTE_VIEW",
+      "state": "RESIDUAL_SCOPE_NOT_USED_TO_UNLOCK_PIPELINE",
+      "conclusion": "Reviewed clause does not enumerate all isolated viewing situations. Do not declare every personal read unlawful; no live quotation viewing is executed here and this uncertainty cannot authorize copying/normalization.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-CB-TERMS-INHERITED"
+      ]
+    },
+    {
+      "action": "QUOTE_DOWNLOAD_FOR_STORAGE",
+      "state": "WITHHELD_APPLICABLE_RESTRICTION",
+      "conclusion": "Downloading ABC quotation data to retain/build a database is copying within the planned workflow; no written authorization covering it is established.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-SAME-QUOTE-SCOPE",
+        "T2-USER-PARTY-FACTS"
+      ]
+    },
+    {
+      "action": "MACHINE_ACQUISITION_FOR_SNAPSHOT",
+      "state": "WITHHELD_APPLICABLE_RESTRICTION",
+      "conclusion": "The planned acquisition serves quotation copying and processing. Calling it anonymous or low frequency does not supply the required written-authorization exception.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-SAME-QUOTE-SCOPE",
+        "T2-USER-PARTY-FACTS"
+      ]
+    },
+    {
+      "action": "PERIODIC_LOW_FREQUENCY_REFRESH",
+      "state": "WITHHELD_APPLICABLE_RESTRICTION",
+      "conclusion": "No frequency safe harbor in reviewed clause; the repeated copy/process chain remains affected. This is separate from transport budget rules.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-UDR005"
+      ]
+    },
+    {
+      "action": "NORMALIZE_PROCESS_QUOTATIONS",
+      "state": "WITHHELD_APPLICABLE_RESTRICTION",
+      "conclusion": "Normalization and derived snapshot creation are the project-specific processing/copying actions directly reached by clause3.2.7; private purpose is not an expressed exception.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-SAME-QUOTE-SCOPE"
+      ]
+    },
+    {
+      "action": "PERSIST_RAW_OR_NORMALIZED_QUOTATIONS",
+      "state": "WITHHELD_APPLICABLE_RESTRICTION",
+      "conclusion": "Operational retention entails the affected copying/processing. No BodyStore permission exists independently; do not inspect/replay/delete old sealed evidence.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-USER-PARTY-FACTS"
+      ]
+    },
+    {
+      "action": "PRIVATE_ANALYSIS_USING_PROPOSED_PIPELINE",
+      "state": "WITHHELD_APPLICABLE_RESTRICTION",
+      "conclusion": "Private/noncommercial purpose remains bounded user scope, but does not exempt the affected price copying/processing chain. No ban on all mental calculations or unrelated own-account facts is asserted.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-UDR005"
+      ]
+    },
+    {
+      "action": "HISTORICAL_QUOTE_RETENTION",
+      "state": "WITHHELD_APPLICABLE_RESTRICTION",
+      "conclusion": "No new operational ABC quote history under this pipeline; bulk historical harvest is also excluded by UDR005. Preserve historical immutable sealed evidence without reading/replaying it.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-UDR005"
+      ]
+    },
+    {
+      "action": "REDISTRIBUTION_PUBLICATION_PUBLIC_API",
+      "state": "FORBIDDEN_BY_USER_SCOPE_AND_RESTRICTED_SOURCE_USE",
+      "conclusion": "User scope excludes resale/public redistribution/API; bank clause also expressly reaches distribution/republication absent authorization. No unasked scope expansion.",
+      "evidence_refs": [
+        "T2-ABC-327",
+        "T2-CB-TERMS-INHERITED",
+        "T2-UDR005"
+      ]
+    },
+    {
+      "action": "STATIC_BUSINESS_CONTRACT_RESEARCH",
+      "state": "CONTINUE_THIS_WAVE",
+      "conclusion": "No quote acquisition: evidence interpretation, field/state definitions and independent accuracy review remain authorized.",
+      "evidence_refs": [
+        "T2-ABC-PARTIES",
+        "T2-UDR005"
+      ]
+    },
+    {
+      "action": "GENERIC_INFRASTRUCTURE_OR_FUND_WORK",
+      "state": "NOT_GLOBALLY_BANNED_BY_THIS_TERMS_FINDING",
+      "conclusion": "Independent fund static work continues. This wave separately forbids all infrastructure implementation/design roots; future generic code requires a new wave even if source-specific terms resolve.",
+      "evidence_refs": [
+        "T2-UDR005"
+      ]
+    }
+  ],
+  "ChinaBond_source_terms": {
+    "state": "RESIDUAL_TERMS_UNCERTAINTY_ALREADY_WITHIN_UDR005_BOUNDED_SCOPE",
+    "clauses": "Statement paragraph4 third-party reuse/rightsholder authorization; paragraph5 conditional noncommercial browse/download subject to the statement",
+    "not_resolved": "No dedicated grant for periodic machine acquisition, normalized long-term retention or private computation; no private-use exception silently inferred for paragraph4",
+    "effect": "This residual is retained even though the actual party’s bank restriction independently blocks the proposed copying-processing pipeline."
+  },
+  "decision_contract": {
+    "USER_DECISION_REQUIRED": true,
+    "decision_kind": "NEW_EXACT_PATH_SELECTION_OR_AUTHORIZATION_EVIDENCE; NOT_RISK_ACCEPTANCE_OVERRIDE",
+    "can_user_acceptance_alone_unlock_affected_actions": false,
+    "minimal_paths": [
+      {
+        "id": "KEEP_WITHHELD",
+        "choice": "Keep current ABC quote acquisition/copying/processing disabled; continue authorized static/unaffected fund work",
+        "unlocks": "No quotation collection or runtime this wave"
+      },
+      {
+        "id": "BANK_WRITTEN_AUTHORIZATION",
+        "choice": "If already held, establish exact written authorization covering this user and third-party anonymous ABC quote copying/normalization/local retention; otherwise user may choose to seek it",
+        "unlocks": "Only potential removal of this terms blocker after independent scope verification; no automatic source/transport/storage/WU/runtime admission"
+      },
+      {
+        "id": "LATER_GOVERNED_ALTERNATIVE",
+        "choice": "User may request a later source/product-scope decision or lawful alternative; existing frozen ABC source/product boundaries must follow BCR/ACR/IPCR review/version/publication where applicable",
+        "unlocks": "Only the separately authorized protected-scope review; no silent source replacement"
+      }
+    ],
+    "not_an_unlock_path": "A new residual-risk acceptance, anonymous channel, positive price response, or low request cadence cannot supply bank written permission or remove explicit applicable copying/processing restrictions.",
+    "this_wave": "Complete remaining allowed static evidence/contracts/reviews/docs integration then STOP; no permission request to execute affected quotation workflow."
+  },
+  "evidence": [
+    {
+      "id": "T2-ABC-PARTIES",
+      "source_url": "https://www.abchina.com/cn/PersonalServices/zcxy221101/tzlcdl221101/202301/t20230111_2228287.htm",
+      "capture_tool_time_utc": "2026-10-16 00:49:35 UTC",
+      "capture": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-3.json",
+        "sha256": "3ac60db429e8b99c264d25795dc22a904ad8ba2a6766909f0402cf476360042f",
+        "bytes": 28929
+      },
+      "selected_lines": [
+        {
+          "line": 157,
+          "tool_rendered_text": "### 中国农业银行股份有限公司债市宝业务协议（个人版）ABC(2023)7004-1"
+        },
+        {
+          "line": 161,
+          "tool_rendered_text": "乙方（中国农业银行股份有限公司）为甲方（客户）提供债市宝业务服务，甲方充分了解债市宝的相关业务规则和风险。双方当事人经协商一致，在平等自愿的基础上，订立本协议。"
+        },
+        {
+          "line": 164,
+          "tool_rendered_text": "1.1债市宝业务或本业务：指本协议签署后，甲方在乙方规定的交易时间内，按照乙方提供的交易价格及《中国农业银行股份有限公司债市宝业务规则》（以下简称《业务规则》），通过乙方指定境内营业网点、网上银行、掌上银行等方式，开展柜台记账式债券的分销认购、债券买卖、转托管、债券质押、债券回购及其他中国人民银行认可的业务。各款债市宝产品的具体细节详见约定信息披露途径（乙方境内营业网点公告、官方网站（www.abchina.com）、网上银行、掌上银行或其他乙方官方渠道等），包括对应的债券发行公告、债券招标结果公告或与本业务相关的其他公告、通知、提示、费用目录等文件。"
+        },
+        {
+          "line": 177,
+          "tool_rendered_text": "2.1债市宝业务项下甲乙方权利义务关系按照本协议执行，《业务规则》、《中国农业银行债市宝业务投资风险揭示书》（以下简称《风险揭示书》）以及在约定信息披露途径对外公布的，乙方根据实际业务情况制定的或转载的债券发行公告、债券招标结果公告及与本业务相关的其他公告、通知、提示、费用目录等信息材料均为本协议的有效组成部分。"
+        },
+        {
+          "line": 178,
+          "tool_rendered_text": "2.2本协议是规定相关当事人之间权利义务的基础法律文件，其他涉及各方权利义务关系的债市宝产品文件与本协议不一致的，以本协议为准；但发行办法、发售公告另有约定的，以发行办法、发售公告为准。有关甲方所交易债市宝产品的任何介绍、说明、承诺均以本协议、对应债券发行办法、发售公告和乙方通过约定信息披露途径发布的信息为准。"
+        },
+        {
+          "line": 186,
+          "tool_rendered_text": "3.1.1甲方有权通过乙方网上银行、掌上银行或指定境内营业网点办理本业务签约、解约等业务。"
+        },
+        {
+          "line": 188,
+          "tool_rendered_text": "3.1.2甲方有权自主决定根据乙方系统报价及《业务规则》，通过网上银行、掌上银行或指定境内营业网点开展债市宝业务。"
+        },
+        {
+          "line": 190,
+          "tool_rendered_text": "3.1.3甲方有权通过乙方指定境内营业网点、网上银行、掌上银行等查询账户资金变动情况、交易明细等相关交易信息。"
+        },
+        {
+          "line": 193,
+          "tool_rendered_text": "3.2.1甲方应为年满十八周岁具有完全民事行为能力的自然人，并在申请开办本业务时根据乙方要求向乙方提供合法、真实、准确、完整、有效的签约资料，签约借记卡处于正常可用状态。若甲方提供的前述信息或资料发生变化，甲方应及时通过乙方指定境内营业网点、网上银行、掌上银行渠道进行信息变更或提交变更后的资料，否则相关不利后果由甲方自行承担。"
+        },
+        {
+          "line": 195,
+          "tool_rendered_text": "3.2.2甲方申请开办本业务前，应配合并通过乙方进行风险承受能力评估，认真阅读并签署《风险揭示书》。"
+        },
+        {
+          "line": 197,
+          "tool_rendered_text": "3.2.3甲方在签署本协议时，应充分了解本业务特点及相关风险，认真阅读并承诺遵守《业务规则》的全部内容，并在签署本协议后，严格按照《业务规则》进行债市宝业务交易并接受相关交易的盈亏结果。如甲方未遵守《业务规则》的要求，由此带来的任何不利后果均由甲方自行承担。"
+        }
+      ],
+      "original_HTTP_bytes_available": false,
+      "hash_domain": "Serialized web-tool return, not original HTML/PDF bytes",
+      "limits": "Tool indexed/cache/HTTP/DNS/TLS/redirect behavior is not independently audited. Captured text proves only the displayed bounded document statements; no production source/transport admission."
+    },
+    {
+      "id": "T2-ABC-327",
+      "source_url": "https://www.abchina.com/cn/PersonalServices/zcxy221101/tzlcdl221101/202301/t20230111_2228287.htm",
+      "capture_tool_time_utc": "2026-10-16 00:49:24 UTC",
+      "capture": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-2.json",
+        "sha256": "36570f2c2d5aaf03913b29799e10364977ea03927280cf6613004e5d707923c4",
+        "bytes": 29726
+      },
+      "selected_lines": [
+        {
+          "line": 211,
+          "tool_rendered_text": "3.2.7甲方不得诋毁、损害乙方声誉，不得攻击本业务相关系统。未经乙方书面授权，甲方不得以任何形式使用（包括但不限于复制、加工、分发或再发布等）乙方债市宝业务相关信息（包括但不限于交易报价、成交价等数据），否则相关不利后果由甲方自行承担。"
+        },
+        {
+          "line": 212,
+          "tool_rendered_text": "3.2.8甲方应通过约定信息披露途径及时获取并遵守中国农业银行披露的涉及本业务的文件资料，包括但不限于《业务规则》等。甲方同意，乙方通过约定信息披露途径对任何文件和信息的公布视为对甲方的有效送达。"
+        }
+      ],
+      "original_HTTP_bytes_available": false,
+      "hash_domain": "Serialized web-tool return, not original HTML/PDF bytes",
+      "limits": "Tool indexed/cache/HTTP/DNS/TLS/redirect behavior is not independently audited. Captured text proves only the displayed bounded document statements; no production source/transport admission."
+    },
+    {
+      "id": "T2-ABC-ACTIVATION-TERMINATION",
+      "source_url": "https://www.abchina.com/cn/PersonalServices/zcxy221101/tzlcdl221101/202301/t20230111_2228287.htm",
+      "capture_tool_time_utc": "2026-10-16 00:49:35 UTC",
+      "capture": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-3.json",
+        "sha256": "3ac60db429e8b99c264d25795dc22a904ad8ba2a6766909f0402cf476360042f",
+        "bytes": 28929
+      },
+      "selected_lines": [
+        {
+          "line": 316,
+          "tool_rendered_text": "第八条 协议生效"
+        },
+        {
+          "line": 318,
+          "tool_rendered_text": "8.1对于2023年5月29日（含）后新签约客户，本协议自双方在本协议有关业务凭证上签字、盖章或网上银行、掌上银行确认之日起生效。"
+        },
+        {
+          "line": 320,
+          "tool_rendered_text": "8.2对于2023年5月29日前已签约的存量客户，本协议（包括本协议其他有效组成部分）视为对原业务协议的变更。甲方未在公告期内对本协议（包括本协议其他有效组成部分）提出异议并解约的，本协议（包括本协议其他有效组成部分）自公告期满后自动生效，并与双方之间原业务协议构成同一份协议。本协议（包括本协议其他有效组成部分）与原业务协议有冲突的，或本协议（包括本协议其他有效组成部分）对原业务协议未尽事宜作出了明确约定的，以本协议（包括本协议其他有效组成部分）为准。"
+        },
+        {
+          "line": 323,
+          "tool_rendered_text": "9.1乙方可基于执行国家法律法规、维护客户权益、保障交易安全、进行系统升级、提升服务质量等原因变更本协议、暂停或终止本业务服务，并通过约定信息披露途径对外公告。公告期内甲方不同意的，有权解除本协议并应及时办理解除手续，公告期满甲方未解约的，视为接受变更协议并对其产生效力。如甲方未及时办理解除手续，因此带来的损失由甲方承担。法律法规包括现行有效的法律、行政法规、部门规章和相关监管部门颁布的具有约束效力的规范性文件。"
+        },
+        {
+          "line": 325,
+          "tool_rendered_text": "9.2甲方在卖出或转托管全部持有债券，并终止全部债市宝相关业务后，可解除本协议。解除协议需凭借本人有效身份证件及签约借记卡到乙方指定境内营业网点办理相关手续，或通过网上银行、掌上银行渠道办理相关手续，手续办妥后，本协议终止。"
+        },
+        {
+          "line": 327,
+          "tool_rendered_text": "9.3本协议不因甲方所交易的单期债券被卖出、到期、冻结或其他情形而失效。"
+        },
+        {
+          "line": 332,
+          "tool_rendered_text": "10.2本协议的成立、生效、履行、变更、终止、解释及争议解决，均适用中华人民共和国法律。"
+        },
+        {
+          "line": 340,
+          "tool_rendered_text": "乙方已依法提请我方注意对本协议各条款，特别是含有黑体字标题或黑体字文字的条款作全面、准确的理解，并应我方要求对相应条款的概念、内容及法律效果作了说明，我方已经知悉并理解上述条款。签约各方对本协议的含义认识一致，认同并接受本协议全部条款。"
+        }
+      ],
+      "original_HTTP_bytes_available": false,
+      "hash_domain": "Serialized web-tool return, not original HTML/PDF bytes",
+      "limits": "Tool indexed/cache/HTTP/DNS/TLS/redirect behavior is not independently audited. Captured text proves only the displayed bounded document statements; no production source/transport admission."
+    },
+    {
+      "id": "T2-ABC-CURRENT-ATTACHMENT",
+      "source_url": "https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm",
+      "capture_tool_time_utc": "2026-10-16 00:49:35 UTC",
+      "capture": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-3.json",
+        "sha256": "3ac60db429e8b99c264d25795dc22a904ad8ba2a6766909f0402cf476360042f",
+        "bytes": 28929
+      },
+      "selected_lines": [
+        {
+          "line": 173,
+          "tool_rendered_text": "为更好满足投资者交易需求，我行对债市宝业务相关法律文本《中国农业银行股份有限公司债市宝业务规则》（以下简称“《业务规则》”）请求报价相关内容进行了修订。"
+        },
+        {
+          "line": 175,
+          "tool_rendered_text": "修订后的《业务规则》将自2026年2月5日（含）起正式生效，我行根据《中国农业银行股份有限公司债市宝业务协议》约定向投资者进行充分告知，2026年2月2日（含）至2026年2月4日（含）为公告期。修订后的《业务规则》视为对现行版本的变更，敬请您务必仔细阅读相关文本。"
+        },
+        {
+          "line": 188,
+          "tool_rendered_text": "cite75†3.《中国农业银行股份有限公司债市宝业务协议（个人版）》（ABC(2023)7004-1）"
+        },
+        {
+          "line": 194,
+          "tool_rendered_text": "2026年2月2日"
+        }
+      ],
+      "original_HTTP_bytes_available": false,
+      "hash_domain": "Serialized web-tool return, not original HTML/PDF bytes",
+      "limits": "Tool indexed/cache/HTTP/DNS/TLS/redirect behavior is not independently audited. Captured text proves only the displayed bounded document statements; no production source/transport admission.",
+      "publication_date": "2026-02-02",
+      "rules_effective_date": "2026-02-05",
+      "limits_extra": "The notice amends RFQ business rules, not proof that the individual agreement was newly amended in2026. It links agreement ABC(2023)7004-1. No all-future/no-later-amendment claim."
+    },
+    {
+      "id": "T2-ABC-SITE",
+      "source_url": "https://www.abchina.com/cn/PublicPlate/documents/201512/t20151228_817036.htm",
+      "capture_tool_time_utc": "2026-10-16 00:53:24 UTC",
+      "capture": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-4.json",
+        "sha256": "f455116c0bd932c6dc6ba4c2b9c79375bf32281e5bca4c03d54b33acff1668ec",
+        "bytes": 10704
+      },
+      "selected_lines": [
+        {
+          "line": 29,
+          "tool_rendered_text": "本声明为有关网络使用的条款，凡浏览本网站及相关网页或使用相关功能的用户，即表示接受以下条款。中国农业银行股份有限公司（以下简称“农业银行”或“我行”）保留该网页包含的信息和资料及其显示的条款、条件和说明变更的权利。变更自公布时生效，如您继续使用本网站，则视为您接受这些变更。您应当经常浏览本网站声明，以了解本网站政策的变化。"
+        },
+        {
+          "line": 39,
+          "tool_rendered_text": "1.除特别指明外，本网站的设计思路、整体结构、网页设计、文字、图片、图表、软件、视音频文件、广告和其它信息等所有内容，其著作权均属我行所有。任何他人或他方不得复制或在非我行网站所属的服务器上做镜像或者以其它方式进行非法使用。"
+        },
+        {
+          "line": 40,
+          "tool_rendered_text": "2.本网站著作权归属于我行，他人或他方如需引用、摘录、转载或以其它方式使用，必须取得我行的书面许可，并在使用时注明来源和著作权方。对于任何违反国家有关法律法规，不遵守本网站声明，未经本网站同意，擅自使用本网站内容并不注明出处的行为，我行保留追究其法律责任的权利。"
+        },
+        {
+          "line": 48,
+          "tool_rendered_text": "5.遵从知识产权法律法规和农业银行关于本网站内容的声明，您可在非商业用途的情况下浏览、下载本网站的内容。如出于商业用途的使用，则必须经过农业银行的书面许可，并在使用时注明来源和著作权方。对于不经本网站同意，擅自使用本网站内容并不注明出处的行为，我行保留追究其法律责任的权力。"
+        },
+        {
+          "line": 49,
+          "tool_rendered_text": "6.本网站部分内容由其它组织、团体、机构或个人提供，这些内容的著作权属于相应的提供者。本网站引用、摘录或转载这些内容时均已获得著作权持有人的许可，并按约定注明。任何人需要使用本网站包含的由其它组织、团体、机构或个人提供的内容，请直接与著作权人联系，与之相关的任何事务以及法律责任均与本站点无关。"
+        }
+      ],
+      "original_HTTP_bytes_available": false,
+      "hash_domain": "Serialized web-tool return, not original HTML/PDF bytes",
+      "limits": "Tool indexed/cache/HTTP/DNS/TLS/redirect behavior is not independently audited. Captured text proves only the displayed bounded document statements; no production source/transport admission."
+    },
+    {
+      "id": "T2-USER-PARTY-FACTS",
+      "capture": {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\user-party-facts.json",
+        "sha256": "286d93dd7cc193548051882e8950478d15671bda00c3a9af9df4b4ef6f54801e",
+        "bytes": 1487
+      },
+      "origin": "Direct user replies, not account inspection",
+      "facts": {
+        "previously_signed": true,
+        "formally_terminated": false
+      },
+      "limits": "Exact executed version/date and any separate written authorization not inspected or established."
+    },
+    {
+      "id": "T2-CB-TERMS-INHERITED",
+      "binding": {
+        "repository_path": "docs/work-units/BOND-TERMS-APPLICABILITY-20261015.json",
+        "base_git_blob": "d04fb4bdbe41e1499ce4025e58746ebef05934f6"
+      },
+      "catalog_binding": {
+        "repository_path": "docs/work-units/BOND-EVIDENCE-CATALOG-20261015.json",
+        "base_git_blob": "a8a25a7be6a1a2b524c112fd824685b74e8c4991"
+      },
+      "locators": [
+        "CB-TERMS-THIRD-PARTY",
+        "CB-TERMS-NONCOMMERCIAL"
+      ],
+      "original_static_HTML_sha256": "4c22de60967043f5597641667c6417ac8fe65d65988e3aa0856b6634bd7bb7df",
+      "limits": "Same two clauses remain source-level residual boundaries; UDR005 analysis is separate from license evidence."
+    },
+    {
+      "id": "T2-SAME-QUOTE-SCOPE",
+      "bindings": [
+        {
+          "repository_path": "docs/work-units/SOURCE05-postfreeze-business-accepted-20261015.json",
+          "base_git_blob": "35472a6b24ff5152efa6506c8afaec9ae84d1595",
+          "locator": "$.scope"
+        },
+        {
+          "repository_path": "docs/work-units/SOURCE05-linux-unified-business-20261015.json",
+          "base_git_blob": "6782355a4b84af3e9cde0cc01977bd0a7fe67fc5",
+          "locator": "$.preserved_closed_scope"
+        },
+        {
+          "repository_path": "docs/work-units/BOND-EVIDENCE-CATALOG-20261015.json",
+          "base_git_blob": "a8a25a7be6a1a2b524c112fd824685b74e8c4991",
+          "locator": "$.locators[id=UI-CASH-RENDER/PRESERVED-ACCEPTED-FACTS]"
+        }
+      ],
+      "meaning": "Reviewed composed identity links ChinaBond public cashBondList/ABC0002 prices to the handling bank counter cash quotations, within ABC2026-1 listed-cash full-price scope. It does not identify ChinaBond as ABC website or expand to every institution/API."
+    },
+    {
+      "id": "T2-UDR005",
+      "binding": {
+        "repository_path": "docs/decisions/UDR-005-chinabond-bounded-use.md",
+        "base_git_blob": "b01999ae474439319d5bba1b1faea20d3fab17e3"
+      },
+      "locators": [
+        "批准边界 paragraphs1–2",
+        "条款证据与用户决定分别保存 paragraphs1–3"
+      ],
+      "meaning": "Explicitly accepted repeated automatic acquisition and long-term locally retained derived quote facts as source-terms residual uncertainty; explicit applicable source prohibitions prevail."
+    }
+  ],
+  "independent_scope_analysis": {
+    "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\independent-scope-analysis.json",
+    "sha256": "63b13a04db680c184d4fff8794185d14effbaeeda473b216e0a3fa92baaf38c3",
+    "bytes": 33172
+  },
+  "access_log": {
+    "new_ABC_quote_requests": 0,
+    "new_ChinaBond_quote_POST": 0,
+    "private_body_read_or_replay": 0,
+    "web_tool_record_files": [
+      {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-1.json",
+        "sha256": "f418d474d9047e51922dd6d14230106d1c77a64850802819ac423cbcf1c19d0a",
+        "bytes": 29801
+      },
+      {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-2.json",
+        "sha256": "36570f2c2d5aaf03913b29799e10364977ea03927280cf6613004e5d707923c4",
+        "bytes": 29726
+      },
+      {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-3.json",
+        "sha256": "3ac60db429e8b99c264d25795dc22a904ad8ba2a6766909f0402cf476360042f",
+        "bytes": 28929
+      },
+      {
+        "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\terms\\official-web-tool-4.json",
+        "sha256": "f455116c0bd932c6dc6ba4c2b9c79375bf32281e5bca4c03d54b33acff1668ec",
+        "bytes": 10704
+      }
+    ],
+    "personal_agreement_PDF": "One official attachment click timed out in web tool; stopped. Existing reviewed PDF-tool text and full current official HTML supply bounded clauses; no original PDF bytes/hash claimed.",
+    "web_find_limit": "find returned no match for8.1/8.2, but direct page segment visibly includes them atL318/320. A find miss was not treated as absence.",
+    "third_party_search_results": "Discovery only; failed court-page open and statute search not used for final legal/permission conclusion."
+  },
+  "review": "PENDING_FRESH_INDEPENDENT_EXACT_WORK_ACCURACY_REVIEW",
+  "runtime_changed": false,
+  "STOP": true
+}
