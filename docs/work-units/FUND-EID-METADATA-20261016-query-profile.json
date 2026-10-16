@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+  "base_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do",
+  "parameters": [
+    {
+      "name": "sEcho",
+      "value": 1
+    },
+    {
+      "name": "iColumns",
+      "value": 6
+    },
+    {
+      "name": "sColumns",
+      "value": ""
+    },
+    {
+      "name": "iDisplayStart",
+      "value": 0
+    },
+    {
+      "name": "iDisplayLength",
+      "value": 20
+    },
+    {
+      "name": "mDataProp_0",
+      "value": "fundcode"
+    },
+    {
+      "name": "mDataProp_1",
+      "value": "fundshortName"
+    },
+    {
+      "name": "mDataProp_2",
+      "value": "name"
+    },
+    {
+      "name": "mDataProp_3",
+      "value": "name"
+    },
+    {
+      "name": "mDataProp_4",
+      "value": "reportDesp"
+    },
+    {
+      "name": "mDataProp_5",
+      "value": "reportSendDate"
+    },
+    {
+      "name": "fundType",
+      "value": ""
+    },
+    {
+      "name": "reportTypeCode",
+      "value": "FB020"
+    },
+    {
+      "name": "reportYear",
+      "value": "2026"
+    },
+    {
+      "name": "fundCompanyShortName",
+      "value": ""
+    },
+    {
+      "name": "fundCode",
+      "value": ""
+    },
+    {
+      "name": "fundShortName",
+      "value": ""
+    },
+    {
+      "name": "startUploadDate",
+      "value": ""
+    },
+    {
+      "name": "endUploadDate",
+      "value": ""
+    }
+  ],
+  "offset_parameter": "iDisplayStart",
+  "page_size": 20,
+  "min_request_start_interval_seconds": 5.1,
+  "throttle_implemented": "END_TO_START_5.1S",
+  "sorting": "INHERITED_UI_DEFAULT_NO_PUBLIC_EXPLICIT_SORT_PARAMETER; empirical unique-row boundary and prefix parity validation required",
+  "retry": "At most one delayed retry on clearly transient failure; 403/412/429/WAF/auth/redirect stop immediately.",
+  "scope": "2026 interim XBRL catalog only; no report bodies; no claim all report types/years",
+  "planned_revalidation": "One inherited prefix offset0 parity request after enumeration plus one empty terminal offset; necessary to detect old/current prefix shift and establish current termination. No arbitrary refetches."
+}

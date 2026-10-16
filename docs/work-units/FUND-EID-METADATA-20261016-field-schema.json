@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+  "normalized_metadata_fields": [
+    "classificationCode",
+    "fundCode",
+    "fundId",
+    "fundShortName",
+    "fundSign",
+    "organName",
+    "reportDesp",
+    "reportSendDate",
+    "reportYear",
+    "uploadDate",
+    "uploadInfoId",
+    "schema_version",
+    "query_profile_id",
+    "reportTypeCode_filter",
+    "reportYear_filter",
+    "page_offset",
+    "page_row_ordinal_0",
+    "catalog_ordinal_0",
+    "receipt_id",
+    "raw_response_sha256",
+    "capture_started_at_utc",
+    "capture_completed_at_utc",
+    "evidence_origin",
+    "text_replacement_character_count",
+    "instance_view_reference"
+  ],
+  "original_source_fields": [
+    "classificationCode",
+    "fundCode",
+    "fundId",
+    "fundShortName",
+    "fundSign",
+    "organName",
+    "reportDesp",
+    "reportSendDate",
+    "reportYear",
+    "uploadDate",
+    "uploadInfoId"
+  ],
+  "identifier_types": {
+    "fundCode": "six-digit text; leading zeros retained",
+    "fundId": "integer operational EID identity",
+    "uploadInfoId": "integer EID report identity"
+  },
+  "provenance": "row -> receipt_id/page_offset/ordinal/raw_response_sha256 -> raw-manifest entry -> immutable raw_response_path; full query URL and headers in manifest; query-profile exact parameters except offset.",
+  "instance_view_reference_semantics": "Query-returned uploadInfoId combined with inherited official instance_html_view.do route; catalog does not itself return this URL; no instance reference fetched during metadata acquisition.",
+  "filter_field_semantics": "reportTypeCode_filter/reportYear_filter are exact query filters, not invented fields in the original metadata row. classificationCode/reportYear/reportDesp retain their independent source values.",
+  "row_identity_rules": {
+    "row_key": [
+      "page_offset",
+      "page_row_ordinal_0"
+    ],
+    "report_id": "uploadInfoId",
+    "catalog_identity_key": [
+      "uploadInfoId",
+      "fundId",
+      "fundCode"
+    ],
+    "same_fundId_multiple_report_ids": "Distinct reports retained; neither deduplicated by fund nor code.",
+    "same_fundId_multiple_display_codes": "Retain code associations and enumerate reverse fanout; no primary/share equivalence or legal identity merge inferred.",
+    "same_code_multiple_fundIds": "Identity ambiguity; no automatic primary/share/legal-history equivalence.",
+    "same_report_id_multiple_associations": "Retain and enumerate exact associations; not silently deduplicated.",
+    "same_catalog_identity_repeated": "Evidence of duplicate catalog rows or pagination overlap; blocks clean enumeration seal until explained."
+  },
+  "nulls": "Empty source strings retained, absent source field is empty CSV cell; none interprets non-target/non-QDII/terminated share.",
+  "fixed_join_scope": "All14170 retained; exact six-digit fundCode match; unresolved exact categories; inherited identity and alias leads kept separate.",
+  "query_profile_binding": {
+    "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\query-profile.json",
+    "sha256": "b1a41f4fda7b34031febb7be5d77f884a54b7e876009def4a8c82e48cae64738",
+    "bytes": 2143
+  }
+}

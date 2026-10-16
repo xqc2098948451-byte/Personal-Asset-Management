@@ -1,0 +1,365 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+  "base_commit": "f28c40a3e1ea1ebce5f6ef5def2178ae7b24f889",
+  "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+  "scope": "CSRC EID advanced_search_xbrl.do; reportYear=2026; reportTypeCode=FB020; otherwise unfiltered; page size20",
+  "METADATA_ENUMERATION_COMPLETE": "YES",
+  "complete_meaning": "Observed complete paginated 2026 interim XBRL metadata catalog with empirical prefix parity and no gaps/overlaps, not a source-side immutable transaction or all document types/years.",
+  "checks": {
+    "all_expected_offsets_covered": true,
+    "unexpected_offsets_absent": true,
+    "successful_offset_unique": true,
+    "row_counts_match_total_boundaries": true,
+    "no_duplicate_page_raw_body": true,
+    "no_duplicate_page_identity_vector": true,
+    "catalog_composite_row_identity_unique": true,
+    "collected_row_count_matches_reported_total": true,
+    "reported_total_stable": true,
+    "terminal_empty_page_verified": true,
+    "inherited_prefix_current_raw_hash_parity": true,
+    "raw_hashes_and_row_bindings_verified": true,
+    "interior_anchor_current_raw_hash_parity": true,
+    "page_query_profile_same_except_offset": true,
+    "failed_page_count_zero": true,
+    "rate_discipline_observed": true,
+    "retry_budget_respected": true,
+    "original_metadata_utf8_strict": true,
+    "all_fixed_primary_codes_unique": true,
+    "no_inherited_code_fundId_identity_conflict": true
+  },
+  "expected_pages": 700,
+  "successful_catalog_pages": 700,
+  "inherited_catalog_pages": 2,
+  "new_catalog_pages": 698,
+  "validation_requests": 3,
+  "live_request_attempts": 701,
+  "failed_pages": 0,
+  "failed_offsets": [],
+  "missing_offsets": [],
+  "unexpected_offsets": [],
+  "retries": 0,
+  "failed_attempts": 0,
+  "reported_totals": [
+    13999
+  ],
+  "all_response_reported_totals_including_empty_terminal": [
+    0,
+    13999
+  ],
+  "reported_total_stable_scope": "All700 in-range catalog pages and nonempty prefix/interior stability validations; out-of-range empty terminal is separately recorded, never substituted for catalog total.",
+  "empty_terminal_reported_totals": [
+    0
+  ],
+  "empty_terminal_total_semantics": "Observed endpoint boundary: offset14000 returns aaData=[] and both total fields0; the following prefix0 and midpoint7000 return13999 with exact original body/hash parity. Empty terminal total0 is retained literally and is not a reported in-range catalog-total drift.",
+  "collected_rows": 13999,
+  "unique_uploadInfoIds": 13999,
+  "unique_fundIds": 13999,
+  "unique_catalog_codes": 13999,
+  "fundIds_with_multiple_catalog_codes": [],
+  "fundIds_associated_with_multiple_fixed_codes": [],
+  "repeated_uploadInfoIds": {},
+  "repeated_composite_identities": [],
+  "repeated_report_associations": {},
+  "row_identity_rules": {
+    "row_key": [
+      "page_offset",
+      "page_row_ordinal_0"
+    ],
+    "report_id": "uploadInfoId",
+    "catalog_identity_key": [
+      "uploadInfoId",
+      "fundId",
+      "fundCode"
+    ],
+    "same_fundId_multiple_report_ids": "Distinct reports retained; neither deduplicated by fund nor code.",
+    "same_fundId_multiple_display_codes": "Retain code associations and enumerate reverse fanout; no primary/share equivalence or legal identity merge inferred.",
+    "same_code_multiple_fundIds": "Identity ambiguity; no automatic primary/share/legal-history equivalence.",
+    "same_report_id_multiple_associations": "Retain and enumerate exact associations; not silently deduplicated.",
+    "same_catalog_identity_repeated": "Evidence of duplicate catalog rows or pagination overlap; blocks clean enumeration seal until explained."
+  },
+  "rowcount_boundary_mismatch_offsets": [],
+  "last_catalog_page": {
+    "offset": 13980,
+    "row_count": 19,
+    "raw_response_sha256": "791220fe0702df3befd81e5dfc58e73a6c394d3cfa7298899ecfec78e17e5cf0"
+  },
+  "terminal_validation_receipt_ids": [
+    "page-014000-a1-20261016T040753893547Z-4207c101"
+  ],
+  "prefix_stability_validation_receipt_ids": [
+    "page-000000-a1-20261016T040759543843Z-88a9cb0b"
+  ],
+  "interior_stability_validation_receipt_ids": [
+    "page-007000-a1-20261016T040833378006Z-1f6ce332"
+  ],
+  "new_capture_start_utc": "2026-10-16T03:00:54.980938+00:00",
+  "new_capture_end_utc": "2026-10-16T04:08:33.948749+00:00",
+  "new_capture_wall_seconds": 4058.967811,
+  "inherited_as_of": [
+    {
+      "offset": 0,
+      "started_at": "2026-10-16T01:38:57.979633+00:00",
+      "completed_at": "2026-10-16T01:38:58.363490+00:00",
+      "sha256": "7eb6a1232d98aa87d6c74bbb48c0839d8e9ba9c34bd9717558f4a35774bba284"
+    },
+    {
+      "offset": 20,
+      "started_at": "2026-10-16T01:39:03.463695+00:00",
+      "completed_at": "2026-10-16T01:39:03.893094+00:00",
+      "sha256": "32bf23d37c9f03b6afff995602e4537b95638de9381c49d11fb6f897b705ba42"
+    }
+  ],
+  "minimum_request_start_interval_seconds": 5.545882,
+  "minimum_end_to_start_seconds": 5.100198,
+  "timing_definition": "started_at is logical capture start before DNS/request dispatch; completed_at follows response stream completion/failure. Conservative completed-to-next-start>=5.1s also guarantees actual dispatch intervals>=5.1s.",
+  "request_limits": {
+    "connect_timeout_seconds": 8,
+    "io_timeout_seconds": 25,
+    "max_decoded_body_bytes": 4194304,
+    "follow_redirects": false,
+    "trust_environment_proxy": false,
+    "max_connections": 1,
+    "max_retries_per_page": 1,
+    "minimum_transient_retry_delay_seconds": 30
+  },
+  "retry_after_headers": [],
+  "auth_requests": 0,
+  "cookie_requests": 0,
+  "concurrent_requests": 0,
+  "body_requests": 0,
+  "bond_requests": 0,
+  "raw_catalog_bytes": 4018454,
+  "text_replacement_character_count": 0,
+  "metadata_original_fields": [
+    "classificationCode",
+    "fundCode",
+    "fundId",
+    "fundShortName",
+    "fundSign",
+    "organName",
+    "reportDesp",
+    "reportSendDate",
+    "reportYear",
+    "uploadDate",
+    "uploadInfoId"
+  ],
+  "source_snapshot_limit": "No official snapshot token or explicit total ordering is exposed by inherited active query contract. Stable total plus exact prefix parity plus exhaustive unique composite IDs and correct terminal provide observed consistency, not proof of transaction isolation.",
+  "pagination_order": "SERVER_DEFAULT; no unsupported sort parameter added; no assertion that uploadInfoId is globally ordered.",
+  "report_type_counts": {
+    "中期报告": 13999
+  },
+  "reportYear_counts": {
+    "2026": 13999
+  },
+  "classificationCode_counts": {
+    "": 13999
+  },
+  "fundSign_counts": {
+    "9010-1020": 13924,
+    "9010-1040": 55,
+    "9010-1060": 20
+  },
+  "uploadDate_counts": {
+    "2026-08-24": 2,
+    "2026-08-25": 133,
+    "2026-08-26": 418,
+    "2026-08-27": 3062,
+    "2026-08-28": 10245,
+    "2026-08-29": 43,
+    "2026-08-31": 48,
+    "2026-09-03": 1,
+    "2026-09-09": 1,
+    "2026-09-11": 46
+  },
+  "reportSendDate_counts": {
+    "2026-07-30": 1,
+    "2026-08-25": 2,
+    "2026-08-26": 33,
+    "2026-08-27": 226,
+    "2026-08-28": 2527,
+    "2026-08-29": 1853,
+    "2026-08-31": 9357
+  },
+  "cutoff_semantics": "2026/FB020 filter is a period lead, not per-fund legal cutoff confirmation. Upload/publication after2026-06-30 does not mean post-cutoff-only identity; actual report/body effective dates must be checked separately.",
+  "identity_counts": {
+    "fixed_codes": 14170,
+    "exact_catalog_resolved": 13822,
+    "unresolved": 348,
+    "unresolved_categories": {
+      "NO_EID_MATCH": 348
+    },
+    "catalog_codes_outside_fixed": 177,
+    "inherited_fundId_alias_candidates_without_exact_code": 0
+  },
+  "inherited_identity_conflicts": [],
+  "identity_limit": "Exact catalog code/fundId association only. No share-code equivalence, legal name change, transformation, QDII completeness or cutoff-active share universe inferred.",
+  "auxiliary_candidates": {
+    "keyword_count": 40,
+    "known39_catalog_present": 39,
+    "known39_auxiliary_keyword_recall": 39,
+    "manual_code_exceptions": 0,
+    "not_complete_candidate_generator": true
+  },
+  "fixed_snapshot": {
+    "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+    "raw_sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+    "bytes": 1062379,
+    "cutoff": "2026-06-30",
+    "official_issue_field": "2026-07-19",
+    "web_pubdate_generated": "2026-08-22T19:47:19",
+    "timezone": "NOT_INFERRED",
+    "scope": "CSRC 14170 exact primary-code rows; NAV display codes include mother/share rows; match only exact six-digit code, never name or fuzzy crosswalk.",
+    "official_url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx"
+  },
+  "input_bindings": [
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\query-profile.json",
+      "sha256": "b1a41f4fda7b34031febb7be5d77f884a54b7e876009def4a8c82e48cae64738",
+      "bytes": 2143
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\metadata-enumeration-state.jsonl",
+      "sha256": "5437da853ebc20b93264a43392216769aa84ab2fad2e67ac95a09fc8b123837d",
+      "bytes": 3679337
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\metadata-enumeration-events.jsonl",
+      "sha256": "bec6502b1a534dead9cef69eb6470abd8273b4b8785260f5d611a4d9239fc973",
+      "bytes": 1562356
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-BUSINESS-WAVE2-20261016-target-coverage.csv",
+      "sha256": "c2fc5597f1fca79b79291b02eda4a6e3ce604cbddfbc34798e5c10b897b796e2",
+      "bytes": 3996507
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-EID-WAVE3-20261016-code-document-relation.json",
+      "sha256": "1817fce8579fcf5ccf9878c925cc5fd54bdf072e51c2fd6302b221ea93f613bb",
+      "bytes": 15926276
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-BUSINESS-WAVE2-20261016.json",
+      "sha256": "2de3ffe210cd9f7710a2b3011ebdaff1342cff74767996579198b82561b49a17",
+      "bytes": 256486
+    }
+  ],
+  "collector_version_bindings": [
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\enumerate_metadata_research.v1-9c0fe214.py",
+      "sha256": "9c0fe214fcaa281eebb05442e4d0f6e65402d717d869575b1ae189c6768bb9c6",
+      "bytes": 18540
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\enumerate_metadata_research.v2.py",
+      "sha256": "4a1c5e36a5c10e08bdab02cc93586ac18202a689a316d8fef5e408357da4b4e5",
+      "bytes": 21048
+    }
+  ],
+  "offline_tool_bindings": [
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\build_metadata_evidence_research.py",
+      "sha256": "78444e5fae47b8c16fda2e178b366955fe9f90a41c41137476e37e13c8e58071",
+      "bytes": 36736
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\verify_metadata_evidence_research.py",
+      "sha256": "29c53b479e0bcf09b5ea5acebf240aa281b7bcf5c61946528fafc33b19dd5c88",
+      "bytes": 7561
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\validate_interior_anchor_research.py",
+      "sha256": "220fe7b5e63974940ce358cf6aff443b0d650c64ef7ff692faf06922fff2bc72",
+      "bytes": 3539
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\offline_collector_fault_checks.py",
+      "sha256": "4d7d3d568b87e9dcb2e8da453173bcb9e181b903b505c548cc9ec0d1e603d523",
+      "bytes": 4202
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\preserve_collector_versions.py",
+      "sha256": "5ff7a4ccd8f8c49b4798858d7a3284e178c85d92d5a5b3e1ca892606d5647405",
+      "bytes": 3183
+    }
+  ],
+  "offline_fault_check_bindings": [
+    {
+      "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\offline-fault-checks-20261016T030756357322Z.json",
+      "sha256": "b1ba072ff652d283cfcb7bbe25793382639a4d4ffaeb947f5688bf89d044d8a1",
+      "bytes": 677
+    }
+  ],
+  "independent_review": "PENDING_FRESH_EXACT_WORK_METADATA_REVIEW",
+  "backend_full_regression_run": false,
+  "sealed_normalized_jsonl_binding": {
+    "path": "D:\\Asset Manage\\fund-only-eid-evidence-20261016\\metadata\\normalized-metadata.sealed.rows.jsonl",
+    "sha256": "b1a7da07e80bddf94b4d73b0e8c74b4d73fe6642b0f1898d741ac4ef7f54c51c",
+    "bytes": 13696327,
+    "row_count": 13999,
+    "schema_version": "1.0",
+    "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT"
+  },
+  "output_bindings": [
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-normalized-metadata.csv",
+      "sha256": "82b1505f4f0acfa5e436096bb4df7d8cadcc0bc7f6b67941bc74b5b9305c6bd8",
+      "bytes": 6809221,
+      "row_count": 13999,
+      "schema_version": "1.0",
+      "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+      "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+      "input_hashes_reference": "This seal input_bindings; each data row retains its raw_response_sha256/receipt_id."
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-fixed-code-identity.csv",
+      "sha256": "9bc8228361804e6479ac634304a6be1b4281e95dc009a1c64c3a3eed2ca6a37e",
+      "bytes": 4877919,
+      "row_count": 14170,
+      "schema_version": "1.0",
+      "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+      "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+      "input_hashes_reference": "This seal input_bindings; each data row retains its raw_response_sha256/receipt_id."
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-raw-manifest.jsonl",
+      "sha256": "e468d34ebd854f4c43c60ec2398544b1e7b3b54c49f64fa0a941838eeba5a274",
+      "bytes": 3848813,
+      "row_count": 703,
+      "schema_version": "1.0",
+      "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+      "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+      "input_hashes_reference": "This seal input_bindings; each data row retains its raw_response_sha256/receipt_id."
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-auxiliary-name-candidates.json",
+      "sha256": "b0f717d40bcadfdd8faba5713b2e40c25d4b04032b362f107ae2c331de40d733",
+      "bytes": 27219,
+      "row_count": 40,
+      "schema_version": "1.0",
+      "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+      "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+      "input_hashes_reference": "This seal input_bindings; each data row retains its raw_response_sha256/receipt_id."
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-field-schema.json",
+      "sha256": "c55a75cb1b49a0ab5b6c3cf2a1026e7ea2cf72d427b0f2efdfb3b57656b04501",
+      "bytes": 3198,
+      "row_count": 1,
+      "schema_version": "1.0",
+      "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+      "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+      "input_hashes_reference": "This seal input_bindings; each data row retains its raw_response_sha256/receipt_id."
+    },
+    {
+      "path": "D:\\Asset Manage\\PAM-fund-eid-metadata-complete-20261016\\docs\\work-units\\FUND-EID-METADATA-20261016-query-profile.json",
+      "sha256": "b1a41f4fda7b34031febb7be5d77f884a54b7e876009def4a8c82e48cae64738",
+      "bytes": 2143,
+      "row_count": 1,
+      "schema_version": "1.0",
+      "query_profile_id": "EID_XBRL_INTERIM_2026_UNFILTERED_PAGE20_WAVE3_EXACT",
+      "generated_at_utc": "2026-10-16T04:08:51.580561+00:00",
+      "input_hashes_reference": "This seal input_bindings; each data row retains its raw_response_sha256/receipt_id."
+    }
+  ]
+}
