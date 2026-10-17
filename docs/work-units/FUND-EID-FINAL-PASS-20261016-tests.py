@@ -111,12 +111,12 @@ class DecisionTests(unittest.TestCase):
             elif isinstance(value,list):
                 for child in value:collect(child)
             elif isinstance(value,str) and len(value)==6 and value.isascii() and value.isdigit():codes.add(value)
-        for suffix in ['-accuracy-review-initial-fail.json','-accuracy-review-second-fail.json']:
+        for suffix in ['-accuracy-review-initial-fail.json','-accuracy-review-second-fail.json','-accuracy-review-third-fail.json']:
             receipt=json.loads((HERE/('FUND-EID-FINAL-PASS-20261016'+suffix)).read_text('utf-8'))
             for finding in receipt['findings']:
                 for key,value in finding.items():
                     if key.startswith('affected'):collect(value)
-        self.assertGreaterEqual(len(codes),100)
+        self.assertGreaterEqual(len(codes),153)
         d=m.Dataset()
         for code in codes:
             with self.subTest(primary_code=code):
@@ -167,6 +167,47 @@ class DecisionTests(unittest.TestCase):
     def test_explicit_commodity_allocation_name_is_distinct_from_equity_theme(self):
         self.assertEqual(m.asset_identity('国泰大宗商品配置证券投资基金(LOF)'),'COMMODITY')
         self.assertEqual(m.asset_identity('某大宗商品股票型证券投资基金'),'')
+    def test_macro_allocation_decisions_include_determining_ratios_and_classes(self):
+        values=['本基金研究宏观经济周期，确定组合中股票、债券和现金的比例。','本基金把握宏观经济及投资市场变化，动态调整投资组合比例，自上而下配置资产。','资产配置策略采用资产配置模型，通过宏观经济和估值分析，进行股票、固定收益证券和现金等大类资产的合理配置。','本基金综合宏观经济和资产估值，选取合适的资产种类。','本基金根据宏观经济和市场政策变化进行适度动态配置。','本基金根据宏观经济、信用风险和风险预算进行合理的资产配置。','本基金依据宏观经济和经济周期不同阶段表现，在大类资产中进行配置。','通过宏观政策和经济环境研究，综合评估各类资产的风险收益，动态调整策略。']
+        for value in values:
+            with self.subTest(value=value):self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.NON)
+    def test_allocation_context_without_positive_decision_stays_unresolved(self):
+        for value in ['本基金研究宏观经济，关注股票、债券和现金。','资产配置策略、股票投资策略、债券投资策略。','本基金的权益资产比例不低于80%。','本基金定期动态调整持仓。']:
+            with self.subTest(value=value):self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.INSUFF)
+    def test_company_selection_includes_affirmative_excavation_not_opportunity_theme_alone(self):
+        for value in ['本基金挖掘具有领先优势的企业。','本基金努力挖掘质地优秀且具有增长潜力的上市公司。','挖掘相关产业链优质公司。','本基金以竞争优势挖掘为核心，投资具备较高内在价值的股票并构建组合。']:
+            self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资目标',value=value)])['status'],m.NON)
+        for value in ['本基金挖掘科技创新主题的投资机会。','本基金不挖掘股票。','本基金不甄选上市公司。','本基金所投资基金采用挖掘优质公司策略。']:
+            self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资目标',value=value)])['status'],m.INSUFF)
+    def test_subportfolio_passive_words_do_not_veto_independent_own_active_decisions(self):
+        values=['本基金采用将自上而下的资产配置与自下而上的个股选择相结合、构造被动的通胀跟踪组合与适度的主动投资相结合的策略。','本基金根据宏观经济确定股票、债券和现金的比例。本基金主题投资相匹配的股票组合，进行被动式投资。']
+        for value in values:self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.NON)
+    def test_genuine_own_unknown_passive_mandate_keeps_veto(self):
+        for value in ['本基金被动跟踪目标指数。本基金精选股票。','本基金旨在被动复制某未知指数。本基金精选股票。','本基金是一只被动投资产品。本基金优选股票。','本基金采用完全复制法。本基金挖掘优质上市公司。']:
+            with self.subTest(value=value):self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.INSUFF)
+    def test_sector_timing_and_own_instrument_selection_are_positive_decisions(self):
+        for value in ['本基金对看好的行业适当增加投资，对看淡的行业适当减少投资。','本基金通过大类资产配置，优选投资标的。','本基金采用股债轮动。']:
+            self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.NON)
+    def test_fof_risk_parity_allocation_differs_from_style_and_generic_fund_quality(self):
+        name='某混合型基金中基金(FOF)'
+        self.assertEqual(m.classify_legal(name,[dict(label='投资目标',value='本基金通过风险平价策略进行大类资产配置，分散投资于不同风险收益特征的基金。')])['status'],m.NON)
+        for value in ['本基金以积极投资风格构建与风险收益水平匹配的基金组合。','本基金投资于不同资产类别中的优质基金。','本基金使用多策略量化模型。']:
+            self.assertEqual(m.classify_legal(name,[dict(label='投资目标',value=value)])['status'],m.INSUFF)
+    def test_new_active_language_in_benchmark_or_child_or_optional_object_is_not_own_proof(self):
+        value='本基金根据宏观经济确定股票、债券和现金的配置比例。'
+        self.assertEqual(m.classify_legal('某普通基金',[dict(label='业绩比较基准',value=value)])['status'],m.INSUFF)
+        for value in ['本基金可以投资于根据宏观经济确定股票、债券比例的基金。','本基金所投资基金采用股债轮动策略。','本基金不确定股票、债券和现金的配置比例。']:
+            self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.INSUFF)
+    def test_observed_cutoff_conflicts_cannot_be_overridden_by_new_active_language(self):
+        d=m.Dataset()
+        for code in ['000894','501208']:
+            with self.subTest(primary_code=code):
+                a=d.decision(code);self.assertEqual((a['final_eid_status'],a['decision_reason']),(m.INSUFF,'CUTOFF_CONFLICT'))
+    def test_further_actual_company_selection_cases_closed_by_the_same_rule(self):
+        d=m.Dataset()
+        for code in ['000996','002229','018045']:
+            with self.subTest(primary_code=code):
+                a=d.decision(code);self.assertEqual(a['final_eid_status'],m.NON);self.assertTrue(a['positive_proof'] and a['evidence_hash'])
     def test_bare_growth_word_does_not_become_active(self):self.assertEqual(m.classify_legal('美国成长')['status'],m.INSUFF)
     def test_plain_fof_does_not_become_active_by_absence(self):self.assertEqual(m.classify_legal('某混合型基金中基金(FOF)')['status'],m.INSUFF)
     def test_risk_or_date_fof_name_alone_needs_positive_active_strategy(self):
