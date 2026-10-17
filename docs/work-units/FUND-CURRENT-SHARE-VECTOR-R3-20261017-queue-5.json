@@ -1,0 +1,31 @@
+[
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_COMPLETE_LEGAL_VERSION_DIRECTORY",
+    "document_title": "国泰160213成立至当前完整法律版本目录"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1226198",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_CONTRACT_CHANGE_SCOPE_ONLY",
+    "document_title": "国泰纳指2025-01-27基金合同修订范围（仅核份额类别影响）",
+    "document_date": "2025-01-27"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=629598",
+    "parents": [
+      "000834"
+    ],
+    "shares": [
+      "008971"
+    ],
+    "role": "PRECISION_D_EARLY_LEGAL_SUMMARY_CHECK",
+    "document_title": "大成纳指2021-08-27产品概要（仅核C独立日期）",
+    "document_date": "2021-08-27"
+  }
+]

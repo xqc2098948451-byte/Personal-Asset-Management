@@ -1,0 +1,17 @@
+{
+  "work_unit": "FUND-CURRENT-SHARE-VECTOR-R3-20261017",
+  "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "source_freeze_sha": "569150f908a87ea5266ef6c55e5691ea762ee65c",
+  "r2_sha": "5a1aac2167c604b973434fd2b098d8712ffbdcef",
+  "branch": "fund-current-share-vector-r3-gap-closure-20261017",
+  "head_before_work": "5a1aac2167c604b973434fd2b098d8712ffbdcef",
+  "r2_status": "REJECTED",
+  "r2_final_manifest_sha256": "f1bd19c4ac695763d0f09b8641b1d1140dff4fc241eaa4b524b1329b077724d6",
+  "r2_review_sha256": "f5387f4f3b93b624f04f71c6f1332269bcee19c1b5d60d38e046c2f99f62e54d",
+  "instruction_sha256": "66d36885b87c91e763297aa6ab51af8e023c2a13f8b0e11c337cdad997ad6776",
+  "original_78_input_sha256": "2036e4eb6a7de4173a24bcd2fda0d7234d4850d86721454e442b66cbb407558d",
+  "network_scope": "Only3 blockers +3 date precision +161130 ETF relation. Other20 parent current proofs reused offline.",
+  "research_direct_requests": 40,
+  "search_locator_queries": 10,
+  "commit_byte_policy": "Only new R3 artifacts; no old .gitattributes edits. R3 root metadata CRLF; stage with -c core.autocrlf=false; evidence subtree has its own new .gitattributes with -text."
+}
