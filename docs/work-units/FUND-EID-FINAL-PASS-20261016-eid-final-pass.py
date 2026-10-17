@@ -88,10 +88,15 @@ def index_module():
 
 def index_identity(text,structured=False):
     n=norm(text)
+    if structured or re.search(r'指数|ETF|交易型|联接',n):
+        if re.search(r'创业板(?:指数|指(?=ETF|交易型|型|$))',n):
+            return {'identity':'创业板指数','family':'MAINLAND_CHINA_OTHER_INDEX','target':False}
+        clearing=re.search(r'上海清算所[^。；;]{2,70}?指数',n)
+        if clearing:return {'identity':clearing.group(),'family':'BOND_OTHER_INDEX','target':False}
     if (structured or re.search(r'指数|ETF|交易型|联接',n)) and re.search(r'中证A股(?:指数|ETF|交易型|增强)|战略新兴成(?:份)?指(?:数)?',n):
         return {'identity':'中证A股指数' if '中证A股' in n else '战略新兴成指','family':'MAINLAND_CHINA_OTHER_INDEX','target':False}
     if structured and re.fullmatch(r'(?:目标|标的|相关|该|上述|本|参考|市场)?(?:股票)?(?:指数|INDEX)',n):return None
-    provider=bool(re.search(r'标普|标准普尔|S&P|SP500|NASDAQ|纳斯达克|纳指|沪深|中证|上证|深证|国证|北证|科创|创业板|恒生(?!前海)|恒指|日经|NIKKEI|TOPIX|东证|DAX|CAC|STOXX|MSCI|FTSE|富时|RUSSELL|罗素|道琼斯|DOWJONES|中债|华证|央视|CES|中概互联|湾创100|创精选88',n))
+    provider=bool(re.search(r'标普|标准普尔|S&P|SP500|NASDAQ|纳斯达克|纳指|沪深|沪港深|沪深港|新华|上海清算所|中证|上证|深证|国证|北证|科创|创业板|恒生(?!前海)|恒指|日经|NIKKEI|TOPIX|东证|DAX|CAC|STOXX|MSCI|FTSE|富时|RUSSELL|罗素|道琼斯|DOWJONES|中债|华证|央视|CES|中概互联|湾创100|创精选88',n))
     if structured and not provider:return None
     # Explicit composite/next-generation/equal-weight variants, including names
     # that do not contain the number 100, must not become full Nasdaq100.
@@ -132,10 +137,10 @@ def own_passive(fields,name):
     if re.search(r'联接|指数|INDEX',norm(name)):return True
     if re.search(r'ETF|交易型开放式',norm(name)) and not re.search(r'FOF|基金中基金',norm(name)):return True
     text=' '.join(f['value'] for f in fields if f['label'] in ('投资目标','投资策略'))
-    if re.search(r'(?:不|并不)(?:进行|采用|实施|以)?(?:主动管理|主动投资)|非主动(?:管理|投资)',norm(text)):return True
+    if re.search(r'(?:不|并不|不是)(?:进行|采用|实施|以)?(?:主动管理|主动投资|主动(?:的)?资产配置|主动配置)|非主动(?:管理|投资|资产配置|配置)',norm(text)):return True
     if re.search(r'FOF|基金中基金',norm(name)):
-        return bool(re.search(r'目标ETF|目标基金(?:为|是)|本基金(?:的)?标的指数|本基金[^。；;]{0,40}(?:紧密|被动)(?:跟踪|复制)',norm(text)))
-    return bool(re.search(r'标的指数|目标ETF|目标基金(?:为|是)|(?:紧密|被动|有效|持续)?(?:跟踪|追踪)(?:目标指数|指数|标的|误差|偏离)|(?:完全|抽样)复制(?:法|策略|指数)|本基金.{0,35}被动',norm(text)))
+        return bool(re.search(r'目标ETF|目标基金(?:为|是)|本基金(?:的)?标的指数|本基金[^。；;，,]{0,40}(?:紧密|被动)(?:跟踪|复制)[^。；;，,]{0,35}(?:指数|INDEX|目标ETF)',norm(text)))
+    return bool(re.search(r'标的指数|目标ETF|目标基金(?:为|是)|(?:紧密|被动|有效|持续)?(?:跟踪|追踪)(?:目标指数|指数|标的)|本基金[^。；;，,]{0,40}(?:紧密|被动|有效|持续)(?:跟踪|追踪)[^。；;，,]{0,35}(?:指数|INDEX)|(?:完全|抽样)复制(?:法|策略|指数)|本基金.{0,35}被动',norm(text)))
 
 @lru_cache(maxsize=2000)
 def parse_report(path,expected_hash,code):
@@ -205,6 +210,22 @@ def classify_legal(name,fields=(),channel='CHANNEL_STILL_UNKNOWN',formal=True):
         for f in fields:
             if f['label'] not in ('投资目标','投资策略'):continue
             n=norm(f['value'])
+            # Resolve an explicitly labelled index and the reverse wording
+            # "select X index as the tracking target" within the fund's own
+            # affirmative mandate, never a comparator or optional holding.
+            for sentence in re.split(r'[。；;]',n):
+                if re.search(r'不以|不跟踪|不追踪|不复制|并非|不是.{0,20}标的|如果|假如|若|(?:可以|可|允许).{0,8}(?:投资|选择|采用|将)',sentence):continue
+                if not re.search(r'本基金|^标的指数(?:为|是|采用|[-—:：])',sentence):continue
+                if re.search(r'FOF|基金中基金',norm(name)) and not re.search(r'本基金(?:的)?标的指数|本基金(?:紧密|被动)(?:跟踪|复制)',sentence):continue
+                for role,pattern in enumerate((r'标的指数(?:为|是|采用|[-—:：])+([^。；;]{2,150}?(?:指数|INDEX))',r'(?:选择|以|将)([^。；;]{2,100}?(?:指数|INDEX))(?:作为|为)(?:本基金(?:的)?)?(?:标的|跟踪目标|目标)指数')):
+                    if role==0 and not re.search(r'本基金(?:的)?标的指数|^标的指数|本基金[^。；;]{0,40}(?:紧密|被动|持续|有效)?(?:跟踪|追踪|复制)标的指数',sentence):continue
+                    for match in re.finditer(pattern,sentence):
+                        if role==1 and re.search(r'目标基金|目标ETF|所投资基金|该ETF|该基金|投资于',sentence[:match.start()]):continue
+                        candidate=index_identity(match.group(1),structured=True)
+                        if candidate:identity=candidate;break
+                    if identity:break
+                if identity:break
+            if identity:break
             # The selected phrase must positively state the fund's own target
             # or tracking mandate. A comparator/reference sentence is excluded.
             for m in re.finditer(r'(?:标的指数(?:为|是|采用)?|(?:紧密|被动|有效|持续)?(?:跟踪|追踪)|复制)([^。；;]{2,150}?(?:指数|INDEX))',n):
@@ -233,8 +254,9 @@ def classify_legal(name,fields=(),channel='CHANNEL_STILL_UNKNOWN',formal=True):
             n=norm(f['value'])
             positive=re.search(r'主动管理|主动投资|积极主动.{0,5}投资管理|积极(?:的)?股票投资|自下而上|精选个股|精选股票|股票精选|个股选择|个股精选|股票选择|基本面研究|价值投资|成长投资|行业轮动|定量选股|主动量化选股|基金精选|精选基金|优选基金|动态.{0,15}资产配置|资产动态调整|资产配置.{0,20}(?:调整|优化)',n)
             positive=positive or re.search(r'资产在[^。；;]{0,70}投资比例[^。；;]{0,12}动态调整',n)
+            positive=positive or re.search(r'主动(?:的)?资产配置|主动配置|动态调整策略[^。；;]{0,100}(?:增加|提高)[^。；;]{0,12}权益类资产配置比例[^。；;]{0,100}(?:降低|减少)[^。；;]{0,12}权益类资产配置比例',n)
             if not re.search(r'FOF|基金中基金',norm(name)):
-                positive=positive or re.search(r'个股的(?:精选|选择)|优选[^，、。；;]{0,16}(?:股票|个股)|挑选[^。；;]{0,40}(?:企业|公司|股票)|挖掘[^。；;]{0,40}上市公司股票',n)
+                positive=positive or re.search(r'股票筛选|个股的(?:精选|选择)|(?:精选|优选|筛选)[^，、。；;]{0,25}(?:股票|个股|上市公司)|挑选[^。；;]{0,40}(?:企业|公司|股票)|挖掘[^。；;]{0,40}上市公司股票',n)
             if re.search(r'FOF|基金中基金',norm(name)):
                 positive=positive or re.search(r'(?:精选|优选|筛选).{0,15}(?:基金|管理人)|基金(?:组合)?.{0,25}(?:筛选|评分)|(?:定性|定量).{0,50}(?:选择|精选|筛选)|灵活投资于多种|基金投资选择策略',n)
             if positive:active='POSITIVE_OWN_ACTIVE_STRATEGY';break
@@ -387,14 +409,14 @@ class Dataset:
             if d['contract_date'] and d['contract_date']>CUTOFF:
                 result['cutoff_conflict_reviewed']=True
                 return finish(INSUFF,'CUTOFF_CONFLICT')
-            if not metas or not d['contract_date']:return finish(INSUFF,'REPORT_BODY_NOT_AVAILABLE')
+            if not d['contract_date']:return finish(INSUFF,'REPORT_BODY_NOT_AVAILABLE')
             if len(ids)>1:return finish(INSUFF,'LEGAL_NAME_CONFLICT')
             channel='PROVEN_OTC_ACCESSIBLE' if '开放式' in d['operation'] and '交易型' not in d['operation'] else 'CHANNEL_STILL_UNKNOWN'
             facts=classify_legal(d['name'],channel=channel)
             if facts['status']!=INSUFF:
                 result.update(resolved_index_identity=facts['identity'],resolved_index_family=facts['family'],channel_status=channel,
-                    evidence_type='FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY',evidence_url=r['source_url'],evidence_hash=r['sha256'],evidence_period=CUTOFF,
-                    evidence_upload_info_id=metas[0]['uploadInfoId'],evidence_report_id=metas[0]['uploadInfoId'],positive_proof=[dict(label='基金名称',value=d['name']),dict(label='基金类别',value=d['category']),dict(label='基金合同生效日期',value=d['contract_date']),dict(label='2026_interim_fundShortName',value=metas[0]['fundShortName'])])
+                    evidence_type='FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY' if metas else 'FRESH_EXACT_CODE_EID_FORMAL_NAME_NO_VISIBLE_CUTOFF_CONFLICT',evidence_url=r['source_url'],evidence_hash=r['sha256'],evidence_period=CUTOFF if metas else '',
+                    evidence_upload_info_id=metas[0]['uploadInfoId'] if metas else '',evidence_report_id=metas[0]['uploadInfoId'] if metas else '',positive_proof=[dict(label='基金名称',value=d['name']),dict(label='基金类别',value=d['category']),dict(label='基金合同生效日期',value=d['contract_date'])]+([dict(label='2026_interim_fundShortName',value=metas[0]['fundShortName'])] if metas else []))
                 return finish(facts['status'],facts['reason'])
         if reports and reports.get('rows'):
             result['eid_identity_found']=True;result['eid_report_count']=max(result['eid_report_count'],int(reports.get('reported_total') or len(reports['rows'])))
@@ -554,7 +576,7 @@ def build_outputs(allow_incomplete=False):
         result_counts=counts,eid_closed_total=sum(counts[s] for s in (SP,ND,NON)),manager_site_required=len(manager),
         manager_site_reason_counts={s:counts[s] for s in UNRESOLVED},insufficient_reason_counts=dict(collections.Counter(r['decision_reason'] for r in manager)),
         requests=requests,controls=stats,conservation=dict(final_rows=1715,unique_codes=1715,duplicates=0,missing=0,extra=0),raw_evidence=raw_stats,
-        cutoff_policy='2026-06-30; inherited and newly observed conflicts retained; current exact EID formal name direct exclusion follows user section11 with interim identity corroboration; no full lifetime history completeness claim',
+        cutoff_policy='2026-06-30; inherited and newly observed conflicts retained; current exact EID formal name direct exclusion follows user section11 with own-code identity, contract effective by cutoff, and available interim corroboration; an interim catalog is not mandatory; no full lifetime history completeness claim',
         report_count_semantics='Retained cutoff-relevant report associations, or returned all-year catalog total where queried; not a full-history download count',
         independent_accuracy_review='NOT_YET_PERFORMED',branch='fund-eid-final-pass-20261016',push='NOT_PERFORMED',merge='NOT_PERFORMED',
         blockers=[] if complete else ['INCOMPLETE_DIRECT_QUERY_OR_FOLLOWUP_OR_TECHNICAL_FAILURE'],
@@ -573,7 +595,7 @@ def build_outputs(allow_incomplete=False):
         f"EID 闭合 {summary['eid_closed_total']} 只；官网补证集合 {len(manager)} 只。七状态守恒 1,715，重复、遗漏、额外代码均为零。",'',
         f"Known39 指数识别 {stats['known39']['index_recall']}/39，误排 {stats['known39']['false_non_target']}；Known159 误保留为目标 {stats['known159']['false_targets']}。",'',
         '## 证据与判定','',
-        '每个输入均从 primary_code 精确查询基金目录。基金详情页的正式名称按用户第11条可直接证明互斥身份，并结合已保留的2026中期目录身份；仅简称、普通主题、平台股票类别或缺少指数词不能证明主动。FOF须有明确主动身份或自身基金选择、动态配置等正面策略；目标风险/目标日期名称单独不作主动排除证据。',
+        '每个输入均从 primary_code 精确查询基金目录。基金详情页自身代码准确、合同生效不晚于截止日且无可见截止日冲突时，正式名称按用户第11条可直接证明互斥身份；已有中期目录用于身份佐证，但没有中期目录不是拒绝正式名称证据的额外门槛。仅简称、普通主题、平台股票类别或缺少指数词不能证明主动。FOF须有明确主动身份或自身基金选择、动态配置等正面策略；目标风险/目标日期名称单独不作主动排除证据。',
         '已有截止日/名称冲突继续保留；新增可见类别、结构、指数或生效日冲突同样保留。当前详情页未标为历史快照，个别基金完整历史更名时间线未重建；当前名称不会用于覆盖已知截止日冲突。',
         '需要正文时读取与精确主代码关联的2026年中期报告，仅使用自身简介、投资目标和投资策略；目标ETF块与自身字段分开。业绩比较基准与普通持仓不建立跟踪关系。指定目标ETF的递归仅沿EID自身证据和精确代码继续。',
         'EID_NO_INFORMATION必须有成功空基金目录与成功空全年度XBRL报告目录；缺页、超时、HTTP错误和解析失败不会成为无信息或负面证据。报告正文不存在与传输技术失败分别记录。','',
@@ -583,6 +605,7 @@ def build_outputs(allow_incomplete=False):
         '早期采集日志script_sha256字段为请求时磁盘脚本哈希；运行中增加过一个未执行的资源缺失分支。执行版本的追加绑定保存在control-events，不重写旧日志；后续进程在导入时固定脚本哈希并记录PID。响应字节及其SHA256未受影响。','',
         '补查期间发现一次旧进程已退出而锁文件残留；确认旧PID不存在、请求开始与完成记录完整配对且无在途请求后，保留旧锁与恢复事件，按已有成功查询检查点恢复。未将进程中断解释为基金无信息或负面证据。','',
         '## 独立审查与后续','',
+        '首轮独立审查对候选ebfc6ca指出四类保守漏判：风险或市场观察中的跟踪表述误阻断主动证据、主动策略表达遗漏、明确其他指数遗漏、将中期目录设为正式名称证据的额外门槛。首轮FAIL回执原样保留；按机制修复并基于相同原始响应离线重算，未增加EID请求。最终状态以精确修复候选的复审回执为准。','',
         '独立accuracy review待对精确候选完成。未push、未merge，未访问管理人官网。',
         summary['next_action'],'']
     (DOCS/(PREFIX+'.md')).write_text('\n'.join(report),encoding='utf-8')

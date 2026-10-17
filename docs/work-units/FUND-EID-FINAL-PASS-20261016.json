@@ -15,26 +15,26 @@
   "result_counts": {
     "EID_TARGET_SP500": 0,
     "EID_TARGET_NASDAQ100": 0,
-    "EID_NON_TARGET_PROVEN": 1259,
+    "EID_NON_TARGET_PROVEN": 1326,
     "EID_TARGET_INDEX_CHANNEL_UNRESOLVED": 0,
-    "EID_INFORMATION_INSUFFICIENT": 456,
+    "EID_INFORMATION_INSUFFICIENT": 389,
     "EID_NO_INFORMATION": 0,
     "EID_QUERY_TECHNICAL_FAILURE": 0
   },
-  "eid_closed_total": 1259,
-  "manager_site_required": 456,
+  "eid_closed_total": 1326,
+  "manager_site_required": 389,
   "manager_site_reason_counts": {
     "EID_TARGET_INDEX_CHANNEL_UNRESOLVED": 0,
-    "EID_INFORMATION_INSUFFICIENT": 456,
+    "EID_INFORMATION_INSUFFICIENT": 389,
     "EID_NO_INFORMATION": 0,
     "EID_QUERY_TECHNICAL_FAILURE": 0
   },
   "insufficient_reason_counts": {
-    "BENCHMARK_ONLY": 192,
+    "BENCHMARK_ONLY": 151,
     "CUTOFF_CONFLICT": 199,
-    "ACTIVE_OR_PASSIVE_AMBIGUOUS": 20,
-    "REPORT_BODY_NOT_AVAILABLE": 39,
-    "FOF_RELATION_NOT_RESOLVED": 6
+    "ACTIVE_OR_PASSIVE_AMBIGUOUS": 7,
+    "REPORT_BODY_NOT_AVAILABLE": 28,
+    "FOF_RELATION_NOT_RESOLVED": 4
   },
   "requests": {
     "total": 5505,
@@ -88,7 +88,7 @@
     "evidence_rows": 7526,
     "hash_validation": "PASS"
   },
-  "cutoff_policy": "2026-06-30; inherited and newly observed conflicts retained; current exact EID formal name direct exclusion follows user section11 with interim identity corroboration; no full lifetime history completeness claim",
+  "cutoff_policy": "2026-06-30; inherited and newly observed conflicts retained; current exact EID formal name direct exclusion follows user section11 with own-code identity, contract effective by cutoff, and available interim corroboration; an interim catalog is not mandatory; no full lifetime history completeness claim",
   "report_count_semantics": "Retained cutoff-relevant report associations, or returned all-year catalog total where queried; not a full-history download count",
   "independent_accuracy_review": "NOT_YET_PERFORMED",
   "branch": "fund-eid-final-pass-20261016",

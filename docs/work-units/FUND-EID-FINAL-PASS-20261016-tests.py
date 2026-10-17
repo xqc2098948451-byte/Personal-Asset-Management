@@ -103,6 +103,47 @@ class DecisionTests(unittest.TestCase):
         a=m.classify_legal('某标普500指数证券投资基金',[{'label':'投资策略','value':'本基金跟踪标普500指数，优选股票，并对本基金资产在股票、债券、现金之间的投资比例进行动态调整。'}],channel='PROVEN_OTC_ACCESSIBLE')
         self.assertEqual(a['status'],m.SP)
     def test_theme_with_stock_type_needs_positive_active_evidence(self):self.assertEqual(m.classify_legal('某科技股票型证券投资基金')['status'],m.INSUFF)
+    def test_independent_review_actual_positive_evidence_regressions(self):
+        codes='001974 001915 000893 000991 007064 007664 013888 164402 519180 018674 019843 003424 006498 159049 159061 159062 159063 159066 159078 159161 560650 589280 001938 002621 003190 003853 004189 004616 004812 005620 005628 006228 007965 010615 015131 001008 001043 001054 001171 001195 001245 001409 001714 001717 001718 001719 002861 005106 006002 007674 008166'.split()
+        d=m.Dataset()
+        for code in codes:
+            with self.subTest(primary_code=code):
+                a=d.decision(code);self.assertEqual(a['final_eid_status'],m.NON);self.assertTrue(a['positive_proof'] and a['evidence_hash'])
+    def test_incidental_tracking_error_does_not_veto_own_active_selection(self):
+        value='本基金精选个股构建组合。债券投资需考量流动性、跟踪误差。'
+        self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.NON)
+    def test_fof_tracking_market_conditions_is_not_a_passive_mandate(self):
+        value='本基金灵活投资于多种基金。本基金将紧密跟踪市场环境的变化，精选基金并调整资产配置。'
+        self.assertEqual(m.classify_legal('某混合型基金中基金(FOF)',[dict(label='投资策略',value=value)])['status'],m.NON)
+    def test_explicit_other_formal_index_names(self):
+        for name in ['永赢创业板指数型发起式证券投资基金','浦银上海清算所高等级优选短期融资券指数证券投资基金','天弘新华沪港深新兴消费品牌指数证券投资基金']:
+            with self.subTest(name=name):self.assertEqual(m.classify_legal(name)['status'],m.NON)
+    def test_named_own_index_after_label_or_before_tracking_role(self):
+        for value in ['本基金紧密跟踪标的指数---中证中航军工主题指数。','本基金指数化投资部分选择上证180指数作为跟踪目标指数，并作为业绩衡量基准。']:
+            self.assertEqual(m.classify_legal('某基金',[dict(label='投资目标',value=value)])['status'],m.NON)
+        self.assertEqual(m.classify_legal('某基金',[dict(label='投资目标',value='本基金的标的指数为标普500指数。')],channel='PROVEN_OTC_ACCESSIBLE')['status'],m.SP)
+    def test_optional_or_child_index_role_does_not_become_own_target(self):
+        values=['本基金可选择标普500指数作为跟踪目标指数。','本基金可以投资于ETF，该ETF标的指数为标普500指数。','本基金投资于将标普500指数作为标的指数的ETF。','本基金所投资基金选择标普500指数作为跟踪目标指数。']
+        for value in values:
+            with self.subTest(value=value):self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.INSUFF)
+    def test_formal_name_without_interim_is_usable_but_conflict_is_preserved(self):
+        own=dict(primary_code='000000',name='某中证500指数证券投资基金',identity_valid=True,contract_date='2019-01-01',category='股票型',operation='开放式')
+        for conflict in (False,True):
+            d=dataset(rows=[FUND],conflict=conflict);d.queries[('000000','detail')]=dict(outcome='SUCCESS',receipt={'raw_path':'TEST_ONLY','sha256':'TEST_ONLY','source_url':'http://eid.csrc.gov.cn/fund/disclose/fund_detail.do'})
+            with patch.object(m,'parse_detail',return_value=own):a=d.decision('000000')
+            self.assertEqual(a['final_eid_status'],m.INSUFF if conflict else m.NON)
+            if not conflict:self.assertEqual((a['evidence_report_id'],a['evidence_upload_info_id'],a['evidence_period']),('','',''))
+        own['contract_date']='2026-07-01';d=dataset(rows=[FUND]);d.queries[('000000','detail')]=dict(outcome='SUCCESS',receipt={'raw_path':'TEST_ONLY','sha256':'TEST_ONLY','source_url':'http://eid.csrc.gov.cn/fund/disclose/fund_detail.do'})
+        with patch.object(m,'parse_detail',return_value=own):a=d.decision('000000')
+        self.assertEqual((a['final_eid_status'],a['decision_reason']),(m.INSUFF,'CUTOFF_CONFLICT'))
+    def test_new_active_allocation_requires_positive_language(self):
+        for value in ['本基金通过积极主动的资产配置获取超额收益。','本基金采用动态调整策略，在市场上涨阶段适当增加权益类资产配置比例，在市场下行周期适当降低权益类资产配置比例。']:
+            self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.NON)
+        for value in ['本基金不进行主动资产配置。','本基金不是主动资产配置。','本基金并非主动资产配置。','本基金定期动态调整持仓。']:
+            self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.INSUFF)
+    def test_unresolved_own_passive_index_cannot_be_overridden_by_selection_words(self):
+        value='本基金紧密跟踪某全球指数。本基金精选股票构建组合。'
+        self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.INSUFF)
     def test_bare_growth_word_does_not_become_active(self):self.assertEqual(m.classify_legal('美国成长')['status'],m.INSUFF)
     def test_plain_fof_does_not_become_active_by_absence(self):self.assertEqual(m.classify_legal('某混合型基金中基金(FOF)')['status'],m.INSUFF)
     def test_risk_or_date_fof_name_alone_needs_positive_active_strategy(self):
