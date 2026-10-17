@@ -1,0 +1,18 @@
+$(function() {
+    var ali = $('.tabTitle ul li');
+    var aDiv = $('.tabContent div');
+    var timeId = null;
+    ali.mouseover(function() {
+        var _this = $(this);
+        timeId = setTimeout(function() {
+            _this.addClass('current').siblings().removeClass('current');
+            var index = _this.index();
+            aDiv.eq(index).show().siblings().hide();
+        }, 300);
+    }).mouseout(function() {
+        clearTimeout(timeId);
+    });
+});
+$(function() {
+    var ali = $('tabTitle ul li')
+})

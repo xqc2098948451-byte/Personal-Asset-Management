@@ -1,0 +1,481 @@
+{
+  "work_unit": "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017",
+  "RESULT": "FUND_CURRENT_DIRECT_SALES_PHASEB_COMPLETE",
+  "SOURCE_MAIN_SHA": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "R5_SHA": "55b734b0d1f105f1319019bac2cf4b9f32a23b87",
+  "INPUT_ROWS": 79,
+  "INPUT_SHA256": "59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+  "UNIQUE_MANAGERS": 17,
+  "RESULT_COUNTS": {
+    "UNRESOLVED": 47,
+    "CURRENTLY_AVAILABLE": 7,
+    "TEMPORARY_CURRENT_EXCLUSION": 23,
+    "INELIGIBLE": 2,
+    "OFFICIAL_CURRENT_POSITIVE": 7,
+    "NO_CURRENT_RESTRICTION_PUBLISHED": 0
+  },
+  "PURCHASE_STATUS": {
+    "OPEN": 0,
+    "LIMITED_OPEN": 7,
+    "TEMPORARILY_SUSPENDED": 23,
+    "CLOSED": 2,
+    "UNRESOLVED": 47
+  },
+  "PURCHASE_LIMIT": {
+    "RESOLVED": 27,
+    "UNRESOLVED": 52
+  },
+  "PARENT_STATUS": {
+    "ALL_SHARES_AVAILABLE": 2,
+    "PARTIALLY_AVAILABLE": 1,
+    "NO_CURRENTLY_AVAILABLE_SHARE": 6,
+    "HAS_UNRESOLVED_SHARE": 14
+  },
+  "TOTAL_SOURCE01_CONTRACTS": 6,
+  "ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01": 1,
+  "ELIGIBLE_SHARES_NEED_NAV_SOURCE": 6,
+  "NAV_NEXT_INPUT_ROWS": 7,
+  "SOURCE02_BUSINESS_UNIVERSE_STATUS": "PARTIAL",
+  "SOURCE02_STATUS": "NOT_PASS",
+  "CONSERVATION": {
+    "FINAL_ROWS": 79,
+    "UNIQUE_CODES": 79,
+    "DUPLICATES": 0,
+    "MISSING": 0,
+    "EXTRA": 0
+  },
+  "NAV_ADAPTER": "NOT_PERFORMED",
+  "FEES_CLOSURE": "NOT_PERFORMED",
+  "SCHEDULER": "NOT_PERFORMED",
+  "PRODUCTION_SOURCE_ADMISSION": "NOT_PERFORMED",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED",
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_DIRECT_SALES_GAP_REVIEW",
+  "SP500": {
+    "AVAILABLE": 0,
+    "TEMPORARY": 8,
+    "INELIGIBLE": 0,
+    "UNRESOLVED": 13
+  },
+  "NASDAQ100": {
+    "AVAILABLE": 7,
+    "TEMPORARY": 15,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 34
+  },
+  "NETWORK_REQUESTS": 76,
+  "SUCCESS": 67,
+  "FAILURES": 8,
+  "REDIRECTS": 1,
+  "RETRIES": 0,
+  "HTTP_RESPONSES": 73,
+  "SEARCH_LOCATOR_QUERIES": 0,
+  "THIRD_PARTY_SOURCES_USED": 0,
+  "FINANCIAL_LOGIN_USED": "NO",
+  "semantics": "NETWORK_REQUESTS counts bounded source attempts including DNS preflight/TLS failures. SUCCESS means complete HTTP200 not WAF, not successful business binding. Redirects are recorded/unfollowed and separate from failures; all literal followups are their own requests.",
+  "first_request_started_at": "2026-10-17T13:15:20.726972+00:00",
+  "last_request_finished_at": "2026-10-17T13:30:20.328783+00:00",
+  "INDEPENDENT_ACCURACY_REVIEW": "PASS",
+  "SOURCE01_EXACT_JOIN": {
+    "source01_path": "backend/pam/market/data/source01-v1.json",
+    "source01_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+    "total_contracts": 6,
+    "eligible_codes": [
+      "000834",
+      "008971",
+      "014978",
+      "016452",
+      "016453",
+      "021000",
+      "040046"
+    ],
+    "covered_eligible_codes": [
+      "016452"
+    ],
+    "eligible_needing_nav_source": [
+      "000834",
+      "008971",
+      "014978",
+      "016453",
+      "021000",
+      "040046"
+    ]
+  },
+  "LIMIT_SEMANTICS": "RESOLVED includes explicitly non-applicable while fully suspended or ineligible in the assessed direct channel. Five positive caps remain scope-partial rather than guessing account/period scope. No numeric zero or unlimited amount is invented.",
+  "PARENT_STATUS_SEMANTICS": "Exclusive parent_status gives HAS_UNRESOLVED_SHARE priority, then all/partial/no available; availability_pattern is also saved.",
+  "REVIEW_APPROVAL_SCOPE": "Frozen Phase B research classifications, exact eligible/NAV-next manifest filter and evidence preservation only; unresolved outcomes explicitly accepted as unresolved. No production admission or complete direct-sales universe claim.",
+  "REVIEW_RECEIPT": "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-accuracy-review.json",
+  "REVIEW_INPUT_MANIFEST_SHA256": "8d89b2a4992d9fa35d54f2b50fa73fbe7b4938f2921dbecb002c2c01846c66d2",
+  "REVIEW_FINDINGS": [
+    {
+      "id": "OBS-01",
+      "severity": "INFORMATIONAL",
+      "blocking": false,
+      "subject": "H0002 citation precision",
+      "detail": "Registry E0047 quotes historical认购 on p75 and spans a synthetic page marker. This review independently binds the same immutable original p83 ordinary subscription clauses, p69 personal sales object and p136 own channels. This strengthens the qualification locator; current suspension remains solely B0076/B0060. No result correction required."
+    },
+    {
+      "id": "OBS-02",
+      "severity": "INFORMATIONAL",
+      "blocking": false,
+      "subject": "CSV protected-record serialization",
+      "detail": "JSON cell whitespace differs in R2 CSV, so byte-identical cells must not be claimed. JSON structures and all business values remain unchanged; original old CSV is immutable."
+    }
+  ],
+  "REVIEW_ORIGINAL_LOCATOR_SUPPLEMENT": [
+    {
+      "request_id": "A0174",
+      "registry_ids": [
+        "E0012",
+        "E0062",
+        "E0064"
+      ],
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1580202",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063.body",
+      "raw_sha256": "d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063",
+      "locator": "physical p1, p62 (printed61), p106 (printed105), p155",
+      "short_quote": "直销机构不开通个人投资者外币申购业务以及美元现钞申购业务",
+      "adjudication": "p106将电子交易平台列在1、直销机构下，解决p62限制是否仅线下中心的疑问；接受当前结构性排除，不使用--作负面。"
+    },
+    {
+      "request_id": "H0002",
+      "registry_ids": [
+        "E0046",
+        "E0047"
+      ],
+      "source_url": "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.body",
+      "raw_sha256": "3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722",
+      "locator": "physical p69/p81/p83 (printed77)/p136",
+      "short_quote": "通过基金管理人线上直销系统申购的单笔最低金额为1美元",
+      "adjudication": "p83补强E0047的p75认购定位；p81列人民币A/C、美元以及E的日常申购开放历史，p83给各币种线上直销申购规则，仅证明资格。"
+    },
+    {
+      "request_id": "H0001",
+      "registry_ids": [
+        "E0032"
+      ],
+      "source_url": "https://www.nffund.com/main/files/2025/01/10/033626380323.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1.body",
+      "raw_sha256": "4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1",
+      "locator": "physical p2: exact-code columns, note, sections2(1)-(3); retained rendered PNG visually inspected",
+      "short_quote": "本基金此次调整仅针对本公司直销渠道个人投资者",
+      "adjudication": "原raw52108字节及视觉衍生物保全；历史HTTP元数据UNKNOWN不伪造200；旧1000元不是当前限额。"
+    },
+    {
+      "request_id": "B0064",
+      "registry_ids": [
+        "E0033",
+        "E0035",
+        "E0057"
+      ],
+      "source_url": "https://www.nffund.com/nfwebApi/customer/subscriptionAndRedemptionStatus",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290.body",
+      "raw_sha256": "01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290",
+      "locator": "data.currentDate and data.fundlist[fundCode=016452|016453|021000]; B0028 mapping; B0054 public endpoint definition",
+      "short_quote": "",
+      "adjudication": "公开匿名空form只读POST，currentDate2026年10月17日；普通sgStatus与dtStatus区分。"
+    },
+    {
+      "request_id": "B0009",
+      "registry_ids": [
+        "E0002"
+      ],
+      "source_url": "https://www.dcfund.com.cn/main/home/index.shtml",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/c9c1d085a41b977c3bc55a90ba749c09881cbb238a1f011a0309251a9b26100a.body",
+      "raw_sha256": "c9c1d085a41b977c3bc55a90ba749c09881cbb238a1f011a0309251a9b26100a",
+      "locator": "li[data-value-fund_code='000834'] .p1 and ordinary purchase anchor",
+      "short_quote": "A/C各限额100元，支持日定投",
+      "adjudication": "当前明确A/C共同列示正数cap，不借A状态；周期与账户聚合仍未决。"
+    },
+    {
+      "request_id": "A0159",
+      "registry_ids": [
+        "E0001"
+      ],
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1364173",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb.body",
+      "raw_sha256": "6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb",
+      "locator": "physical p151",
+      "short_quote": "本基金管理人已开通个人投资者网上交易业务",
+      "adjudication": "个人官网/移动平台申购资格；与当前横幅组合，历史招募不单独证明当前开放。"
+    },
+    {
+      "request_id": "R0086",
+      "registry_ids": [
+        "E0016",
+        "E0017"
+      ],
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=721000",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/999922dad3b5b376858243e1be8a427cd1a353cde39981309c36ca4b5c5e82dd.body",
+      "raw_sha256": "999922dad3b5b376858243e1be8a427cd1a353cde39981309c36ca4b5c5e82dd",
+      "locator": "physical p1 exact015518/USD; p2 manager-own USD subscription",
+      "short_quote": "",
+      "adjudication": "015518历史资格单独闭合，不从人民币份额借证；2022开放日不冒充当前。"
+    },
+    {
+      "request_id": "B0042",
+      "registry_ids": [
+        "E0055"
+      ],
+      "source_url": "https://www.cmfchina.com/web/noticedetails/226476/index.html",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/e74bbec6e50ad1c5a1aeb1a802ef218ed07ba82cfc526e033fcdbf240bbecb47.body",
+      "raw_sha256": "e74bbec6e50ad1c5a1aeb1a802ef218ed07ba82cfc526e033fcdbf240bbecb47",
+      "locator": "notice table and section2; effective2026-10-14",
+      "short_quote": "",
+      "adjudication": "019547/019548全暂停覆盖旧直销10元。"
+    },
+    {
+      "request_id": "B0076",
+      "registry_ids": [
+        "E0048",
+        "E0049"
+      ],
+      "source_url": "https://www.99fund.com/announcement/zx/upload/2026/20260923/37d76102d2a341e5bf1825a9b369e2da.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/a0f00484caea28014183b8fc58489289de210bfc1c3525595baf0ddb9ae30973.body",
+      "raw_sha256": "a0f00484caea28014183b8fc58489289de210bfc1c3525595baf0ddb9ae30973",
+      "locator": "physical p1 effective date; p3 five-code aligned columns; p3-p4 restoration notice",
+      "short_quote": "",
+      "adjudication": "五份额全暂停，不借currency/E；B0060为当前公告版本检查。"
+    }
+  ],
+  "MATRIX_AND_GAP_AUDIT": {
+    "protected_JSON_records_unchanged": 1092,
+    "protected_field_groups": 14,
+    "allowed_business_groups": [
+      "DIRECT_SALES_ELIGIBILITY",
+      "PURCHASE_STATUS",
+      "PURCHASE_LIMIT"
+    ],
+    "identity_projection": "79 rows from approved R5 only",
+    "CSV_json_cell_serialization_changes": {
+      "identity_parameters": 1092,
+      "field_value_or_scope": 272
+    },
+    "CSV_normalization": "Parse JSON-valued cells with json.loads; only separator whitespace changed. Every other original cell is exact string-equal; semantic business differences=0.",
+    "non_direct_gap_rows_original_fields_preserved": 2189,
+    "original_gap_fields": [
+      "share_code",
+      "field_group",
+      "missing_requirement",
+      "candidate_source",
+      "reason_not_fixed",
+      "next_validation_needed"
+    ],
+    "new015518_only_four_matrix_groups": true,
+    "new015518_non_sales_gaps_explicit": true,
+    "NAV_fees_index_FX_not_upgraded": true
+  },
+  "BLOCKERS": [
+    {
+      "type": "DIRECT_SALES_UNRESOLVED",
+      "rows": 47,
+      "action": "Owner review of targeted public-source gaps; no automatic AVAILABLE/INELIGIBLE inference"
+    },
+    {
+      "type": "POSITIVE_LIMIT_SCOPE_PARTIAL",
+      "rows": 5,
+      "codes": [
+        "000834",
+        "008971",
+        "016452",
+        "016453",
+        "021000"
+      ],
+      "action": "Clarify account/period/channel aggregation before executable limit logic"
+    },
+    {
+      "type": "PRODUCTION_ADMISSION_NOT_PERFORMED",
+      "action": "NAV coverage, adapter/refresh/fail-safe and terms/source-use remain separate work; SOURCE02 NOT_PASS"
+    }
+  ],
+  "ARTIFACT_PATH_BASE": "D:\\Asset Manage\\PAM-fund-current-direct-sales-phase-b-20261017\\docs\\work-units",
+  "ARTIFACTS": [
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-accuracy-review.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-accuracy-review.md",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-available.csv",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-baseline.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-capture.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-common.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-content-classification-audit.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-curate.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-decisions.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-evidence.csv",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-historical-raw-catalog.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-ineligible.csv",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-instruction.txt",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-manager-inventory.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-manager-summary.csv",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-parent-summary.csv",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-plan.md",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-1.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-2.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-3.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-4.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-5.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-rebuild.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-request-manifest.jsonl",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-results.csv",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-sha256.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-temporary-exclusion.csv",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-unresolved.csv",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-validation.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-verify.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017.md",
+    "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261017.csv",
+    "FUND-NAV-SOURCE-NEXT-INPUT-20261017.csv",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261017-R2.csv",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017-R2.csv",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017-R2.json",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017-R2.md",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-owner-return.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-owner-return.md",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-final-sha256.json"
+  ],
+  "SHA256": {
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-accuracy-review.json": "808acc59de16f6e2f391b399a891cf98009e96a02b045e1180cafcb3eac77cf9",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-accuracy-review.md": "2f0a28a5b652590fccdcf18a03dd17e18dc962ffb7f48624df9e352fc2fabecf",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-available.csv": "00b704afc8953116fb922ea622b70e09917f4626b40be190d41d0a3ec34c62ca",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-baseline.json": "5c13765194f61836fc1ea462689d9a2d9e961bf21eefa8cd34d270ea64173c39",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-capture.py": "fc36aac040592784e8d33684258b67d68f4ce907767bd2315ff32283ddf25820",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-common.py": "fbe448a39dc5d55343b5dd7d10e8dc11b2bc0d934d06ab056f699872cd4c8349",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-content-classification-audit.json": "6e897d32001d5b4fc0aacd2f078604d9f0f4c7d4c0b5abec51e4950dcd381e33",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-curate.py": "02926cdb65a0bce268f093d718af27b8d7801f718dd07f3ce3420b9249eb9e88",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-decisions.json": "4920767d3e8c7c6cb97e53497c23c173941218f946d8fdb227484372af617ecd",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-evidence.csv": "f88dad0404bc84e22406a12ab4fc73e67fe045a0a763ef0b939d98b27dd20b81",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-historical-raw-catalog.json": "428ee7c8e07032eabd0c9c3644e7f0c6c39510e4c1b4d52d17e3e1f3808f0504",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-ineligible.csv": "cf2e4521475ad057610fcadcb472f2213a8dbe456a09ac59dd5b5c2e368d695a",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-instruction.txt": "8a211414c41a752dfe3e3918b93930cb1a6edfd62a32278932283bd97e6476fa",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-manager-inventory.json": "dc93f61b784652ef81f646bc610a0e77f0c76cd1e91bb5b4d5d65a519bb409e2",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-manager-summary.csv": "4fb4fd9044aafe9f6a2aafcfd9ab09ac98d7f500b40ceaccb3284cd7f5641b21",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-parent-summary.csv": "752648c3ea912158bc923bb27386a0152e4797923a1f99d4a8b3e735789efd27",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-plan.md": "344fe788bd1d435d976ee143ef33e07beb4daeb2785f3fdfcfc7c502b51a9dd3",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-1.json": "a1f2efc67f2c537573e0194da099d38568f26bcd67dbd682870e7016820b42ac",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-2.json": "a6b4996285f4bd5d36d59eb447ad7dbab3bc9a82ca089dc05d406cc5a615953e",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-3.json": "4affebb78a165dc152fbec4e8171ef255e4a6280881de4f15f9ddf7f6949aa9f",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-4.json": "c9281b02eab80dc6c6fbc10808a825d1e76142820bc32bade2631a66778f2a6e",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-queue-5.json": "95d381509fca906456fafb8406af6a1c1126f78285af0acc995cc0db1ae58e16",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-rebuild.py": "19abe4611e229ad9adca24e26216cbcf5d9995bb49a49f5a02bcce273c6ee77c",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-request-manifest.jsonl": "48deb2664f806116d06e97374c13a5d1eba6ac85f28509fc782d8d2c05249189",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-results.csv": "9a1dc3559b513e5c3bb57ed638f12ea0d176511f64535aaeb236f04979070d8c",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-sha256.json": "8d89b2a4992d9fa35d54f2b50fa73fbe7b4938f2921dbecb002c2c01846c66d2",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-temporary-exclusion.csv": "410e6d0494f586b78e1edbae6bc141b834e73f469ac49a1c56081408f541fcea",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-unresolved.csv": "0152520961c27baa7a785bcfee23204110dcb0a17cd8b046464a2e8dbc68dd95",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-validation.json": "23012d7065413951f6d1920f415200fd71882073cad610a493290ddccb5d3566",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-verify.py": "0e435594bdbab9212a1b0e8edea5b75ba52697bdc37ae8c2bcacfa8c08afd2cd",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017.json": "9a5466a51001c6014b928730e3b570b9a19f50416975b6268bb97b654df4db70",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017.md": "db7a10a050eda71e9454b18c8954513fd397ab7dc93ac4b00d62307492887cac",
+    "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261017.csv": "c9bea80aa4a4ff9ac8b78c7b30affea8828a8ac67db835cd2b7f349905311ae0",
+    "FUND-NAV-SOURCE-NEXT-INPUT-20261017.csv": "83f72ee33e8c0153f853db4996979f5317d6e48c373b97a94aa59921dc3b464b",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261017-R2.csv": "64d049d31d17818203519a18abfc00f3d6bbc2bb55cc875325a7ba48ac28bd96",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017-R2.csv": "5e0afb43ab7beae3ba23ad2ae62c84e2c62a8382a4d420b903eeb161f42b8424",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017-R2.json": "b7447354aeaf7887337d92bb3209f0674dee7c341f84cb5dc6c88b353d26662f",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017-R2.md": "57a85e368fd784be2500f30baaad5ebfb5c918a40dedb7e3804becfe77977e90"
+  },
+  "RAW_EVIDENCE_MANIFEST": "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-request-manifest.jsonl",
+  "COMMIT": "LOCAL_RESEARCH_COMMIT_CONTAINING_THIS_FILE",
+  "COMMIT_RESOLUTION": "git log -1 --format=%H -- docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-owner-return.json",
+  "BRANCH": "fund-current-direct-sales-phase-b-20261017",
+  "FINALIZATION_POLICY": "Frozen candidate, validation and plan preserve pre-review pending fields. Formal PASS and completion are recorded by independent review and this appended return, without rewriting frozen input. PASS accepts classification accuracy, not unresolved business closure or production admission. Local commit parent/blob/default-checkout/hash/clean checks must pass before final response; actual commit resolves from this file history.",
+  "LEDGER_COMPLETION": {
+    "Task4": "Offline checks, deterministic rebuild, frozen1150-file review package and fresh independent PASS completed.",
+    "Task5": "Owner return and final manifest appended; local commit and postcommit checks follow these frozen bytes and are reported with actual commit in final response."
+  },
+  "SHA256_POLICY": "Final manifest binds1150 frozen inputs, input manifest, two review receipts and two Owner returns; excludes only itself. Paths relative to repository root.",
+  "OWNER_RETURN_STATEMENT": "本轮以R5批准的79条当前运营精确份额为固定输入，逐份额核验管理人官方直销资格、当前申购状态和限额。只有CURRENTLY_AVAILABLE份额进入下一阶段NAV来源闭合；暂停、不可用和未决份额均不会提前建立生产NAV adapter。SOURCE-02仍保持NOT_PASS。",
+  "FROZEN_PRE_REVIEW_VALIDATION": {
+    "status": "OFFLINE_CURRENT_SALES_SCOPE_AND_PROVENANCE_PASS",
+    "input_rows": 79,
+    "r5_bound_files_unchanged": 961,
+    "unique_current_codes": 79,
+    "eligibility_counts": {
+      "UNRESOLVED": 47,
+      "CURRENTLY_AVAILABLE": 7,
+      "TEMPORARY_CURRENT_EXCLUSION": 23,
+      "INELIGIBLE": 2
+    },
+    "target_counts": {
+      "NASDAQ100": {
+        "AVAILABLE": 7,
+        "TEMPORARY": 15,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 34
+      },
+      "SP500": {
+        "AVAILABLE": 0,
+        "TEMPORARY": 8,
+        "INELIGIBLE": 0,
+        "UNRESOLVED": 13
+      }
+    },
+    "source01_join": {
+      "source01_path": "backend/pam/market/data/source01-v1.json",
+      "source01_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+      "total_contracts": 6,
+      "eligible_codes": [
+        "000834",
+        "008971",
+        "014978",
+        "016452",
+        "016453",
+        "021000",
+        "040046"
+      ],
+      "covered_eligible_codes": [
+        "016452"
+      ],
+      "eligible_needing_nav_source": [
+        "000834",
+        "008971",
+        "014978",
+        "016453",
+        "021000",
+        "040046"
+      ]
+    },
+    "evidence_claims": 70,
+    "all_quotes_and_body_hashes_match": true,
+    "negative_controls_rejected": [
+      "available_without_own_personal_direct_proof",
+      "unsubstantiated_absence_rule",
+      "zero_cap_not_available",
+      "dca_or_suspension_cannot_replace_subscription",
+      "sibling_or_manager_evidence_borrowing"
+    ],
+    "network": {
+      "source_attempts": 76,
+      "success": 67,
+      "failures": 8,
+      "redirects": 1,
+      "retries": 0,
+      "minimum_end_to_start_seconds_by_host": {
+        "www.wjasset.com": 5.200239,
+        "www.chinaamc.com": 5.200242,
+        "www.huaan.com.cn": 5.200355,
+        "www.nffund.com": 182.64039,
+        "www.bosera.com": 5.200248,
+        "www.jsfund.cn": 164.336254,
+        "www.dcfund.com.cn": 281.125301,
+        "www.ccbfund.cn": 160.503902,
+        "www.cmfchina.com": 5.200611,
+        "cifm.com_SHARED_ROOT": 30.101226,
+        "www.efunds.com.cn": 5.200241,
+        "www.99fund.com": 5.200242,
+        "www.gtfund.com": 5.200376
+      }
+    },
+    "protected_matrix_records_unchanged": 1092,
+    "non_direct_gap_original_fields_unchanged": true,
+    "legal_only_forms_excluded": true,
+    "runtime_unchanged": true,
+    "SOURCE02_STATUS": "NOT_PASS",
+    "fresh_business_accuracy_review_still_required": true
+  },
+  "CHECKS": {
+    "OFFLINE_PROVENANCE_SEMANTICS_AND_CONSERVATION": "PASS",
+    "FROZEN_INPUT_SHA256": "1150/1150_MATCH",
+    "FRESH_INDEPENDENT_ACCURACY_REVIEW": "PASS",
+    "LOCAL_COMMIT_AND_POSTCOMMIT_CHECKS": "REQUIRED_AFTER_THIS_RETURN_IS_WRITTEN; ACTUAL_RESULTS_IN_FINAL_RESPONSE"
+  }
+}

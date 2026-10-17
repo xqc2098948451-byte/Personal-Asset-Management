@@ -1,0 +1,1945 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta  name="format-detection" content="telephone=no" />
+<meta name="baidu-site-verification" content="code-z8AUMCn1uZ" />
+<meta name="360-site-verification" content="20adb441172ea19b43d0647a714355a5" />
+<meta name="sogou_site_verification" content="WSNesTp6sh"/>
+<meta name="renderer" content="webkit">
+<meta name="Keywords" content="嘉实基金,基金销售,基金销售机构,基金直销,基金代销,基金估值" />
+<meta name="Description" content="嘉实纳斯达克100ETF发起联接（QDII）A人民币(016532)嘉实基金是一家提供专业基金管理服务的机构，证监会核准的独立基金销售机构，主营业务是公募基金的直销（PC端、移动端、微信端）与代销（银行、证券公司等）和其他金融产品代销。" />
+<title>【官网】嘉实纳斯达克100ETF发起联接（QDII）A人民币(016532)_基金直销销售机构_银行券商理财代销-嘉实基金</title>
+
+<link rel="stylesheet" type="text/css" href="/ws/css/style.css">
+<link rel="stylesheet" type="text/css" href="/ws/css/style_add.css">
+<link rel="stylesheet" type="text/css" href="/ws/css/swiper.min.css">
+<link rel="stylesheet" type="text/css" href="/ws/css/idangerous.swiper2.7.6.css">
+<script type="text/javascript" src="/ws/js/jquery-3.5.1.min.js"></script>
+<script type="text/javascript" src="/ws/js/jquery-migrate-3.3.0.js"></script>
+<script type="text/javascript" src="/ws/js/idangerous.swiper2.7.6.min.js"></script>
+<link rel="stylesheet" type="text/css" href="/ws/css/style_mobile.css">
+<script type="text/javascript" src="/ws/js/swiper.min.js"></script>
+<script type="text/javascript" src="/ws/js/superslide.js"></script>
+<link rel="stylesheet" type="text/css" href="/ws/css/style_mobile_add.css">
+<!--节庆模式样式配置-->
+<!--春节-->
+<!--<link rel="stylesheet" type="text/css" href="/ws/css/model/cj_style.css">-->
+<!--端午-->
+<!--<link rel="stylesheet" type="text/css" href="/ws/css/model/dw_style.css">-->
+<!--国庆-->
+<!--<link rel="stylesheet" type="text/css" href="/ws/css/model/gq_style.css">-->
+<!--中秋-->
+<!--<link rel="stylesheet" type="text/css" href="/ws/css/model/zq_style.css">-->
+<!--节庆模式样式配置-->
+<script charset='UTF-8' src="https://static.jsfund.cn/lcj/zipfile/noshare/f6cf9971c38a4c7199ae4d5f33f42555/sensorsdata.min.js"></script>
+<script>
+	var sensors = window['sensorsDataAnalytic201505'];
+	sensors.init({
+  		server_url: 'https://uadata.jsfund.cn:8106/sa?project=production&token=schemaLimited-EJ4UNFsh',
+        show_log:false,
+		heatmap: {
+			scroll_notice_map:'not_collect',
+            custom_property: function (ele) {
+                if (ele.getAttribute('sensors-name')) {
+                    return {
+                        sensors_name:!!window.ActiveXObject || "ActiveXObject" in window ? 'IE' : 'not IE'
+                    }
+                }
+            }
+		}   
+	});
+	sensors.quick('autoTrack');
+</script>
+<link rel="stylesheet" href="/ws/css/scrollBar.css">
+<script src="/ws/js/scrollBar.js"></script>
+<!-- <script type="text/javascript" src="/ws/scripts/utils/hChart/highstock.js"></script>
+<script type="text/javascript" src="/ws/scripts/utils/hChart/highcharts-zh_CN.js"></script> -->
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $(".header_search .btn").click(function () {
+            $(this).hide().siblings(".btn2").show();
+            $(".top_search_wp").fadeIn();
+        });
+        $(".header_search .btn2").click(function () {
+            $(this).hide().siblings(".btn").show();
+            $(".top_search_wp").fadeOut();
+        });
+
+        $(window).scroll(function () {
+            if ($(window).scrollTop() > 50) {
+                $('.header').addClass('fixed');
+            } else {
+                $('.header').removeClass('fixed');
+            }
+        });
+
+        $(".weichart_info .link").hover(function(){
+            $(this).toggleClass("on");
+            $(this).siblings(".ly").fadeToggle();
+        });
+
+        $(".index_data .close").click(function () {
+            $(".index_data").slideUp();
+        });
+        $(".time_select_layer").scrollBar();
+      setTimeout(function () {
+            var productAreds=$("#productInfo .ared");
+                for(var i=0;i<productAreds.length;i++){ 
+                    console.log( $("#productInfo .ared").eq(i).text().length);
+                    var itemlength= $("#productInfo .ared").eq(i).text().length;
+                    if(itemlength>8){
+                        $("#productInfo .ared").css("font-size","46px")
+                    }
+                }
+        },800);
+      
+    })
+</script>
+<style type="text/css">
+    .data_table2 td sub{
+        font-size: 10px !important;
+    }
+</style>
+</head>
+<body id="main_fund_funddetail">
+<!--header start-->
+<div id="headerContent">
+    <div id="main_include_header">
+<div class="header">
+<div class="top_nav">
+<div class="wrapfix">
+	<ul class="left_nav">
+		<li><a href="http://www.harvestglobal.com.hk/" target="_blank">嘉实国际</a></li>
+		<li><a href="https://www.harvestcm.com/" target="_blank">嘉实资本</a></li>
+		<li><a href="http://www.harvestwm.cn/" target="_blank">嘉实财富</a></li>
+		<li><a href="http://jsgy.org.cn/home" target="_blank" >嘉实公益</a></li>
+        <li><a href="https://edu.jsfund.cn/" target="_blank" >投资者教育基地</a></li>
+	
+	</ul>
+	<ul class="right_nav">
+		<li  class="qrcode"><a href="javascript:void(0);">移动理财</a></li>
+		<li><a href="/main/CustomerServices/index.shtml" target="_blank">帮助中心</a></li>
+		<li><a href="https://im.jsfund.cn/im-client/sign?sign=kYsCx2jsb2KxpESGUngSW8L7V4%2Bj%2B9sUpGJJIdYErrHHhs0pjGvklPGSFMFZ%2BoPuZWyl%2FeaM87w%2B%0A5b7mUH0NZppDURRPn8mYnLdy%2FMEAYJxi4tLBHB6ZjtFprxhce4iB" target="_blank" >在线客服</a></li>
+		<li><a href="/main/AboutHarvest/ContactUs/index.shtml">联系我们</a></li>
+		<li><a href="/main/AboutHarvest/JoinUs/index.shtml">加入我们</a></li>
+					<div class="lcj_codelayer" style="display: none;">
+				<i class="arrow"></i>
+				<div class="pic"><img src="/plat_files/upload/png_upload/20210409/202104091617960328414.png" /></div>
+				<p>理财嘉APP</p>
+				<span>一站式专业基金理财</span>
+			</div>
+
+	</ul>
+</div>
+</div>
+<div class="nav_box">
+<div class="wrapfix" style="display:flex">
+<div class="logo"><a href="javascript:void(0);"></a></div>
+
+<div class="nav_list">
+<ul>
+<li><a href="/main/home/index.shtml">首页</a></li>
+<li><a href="/main/AboutHarvest/KnowJiashi/index.shtml">关于嘉实</a></li>
+<li><a href="/main/InvestmentResearch/InvestmentCapacity/index.shtml">投研实力</a></li>
+<li><a href="/main/fund/index.shtml">旗下基金</a></li>
+<li><a href="/main/finance/index.shtml">理财嘉</a></li>
+<li><a href="/main/AgencyBusiness/index.shtml">机构投资</a></li>
+<li><a href="/main/pensions/index.shtml">养老投资</a></li>
+<li>
+<a href="/main/InformationCenter/index.shtml">观点 <em>|</em> 学院</a>
+</li>
+<li>
+<a href="javascript:void(0);">公告 <em>|</em> 工具</a>
+</li>
+</ul>
+</div>
+<a href="javascript:void(0);" class="search"></a>
+<a href="javascript:void(0);" class="login"><span>登录</span></a>
+</div>
+<div class="nav_slide" data-index="1">
+<div class="wrapfix">
+<table border="0" cellspacing="0" cellpadding="0" width="100%">
+<tr>
+<th width="600">
+
+<strong>关于嘉实</strong>
+<p>
+服务财富增长，助力产业腾飞。嘉实致力于成为中国领先，具有国际竞争力的资产管理集团
+</p>
+<a href="/main/AboutHarvest/KnowJiashi/index.shtml">认识嘉实</a>
+</th>
+<td>
+<ul>
+<!-- <li><a href="/main/AboutHarvest/ChairmanSpeech/index.shtml">董事长致辞</a></li> -->
+<li><a href="/main/AboutHarvest/MangerPeople/index.shtml">管理人员信息</a></li>
+<li><a href="/main/AboutHarvest/BrandHonor/index.shtml">荣誉奖项</a></li>
+<li><a href="/main/AboutHarvest/SocialResponsibility/index.shtml">企业社会责任</a></li>
+<li><a href="/main/InvestmentResearch/SustainableInvestment/index.shtml">可持续投资</a></li>
+<li><a href="/main/AboutHarvest/MediaCoverage/index.shtml">媒体报道</a></li>
+</ul>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="nav_slide" data-index="2">
+<div class="wrapfix">
+<table border="0" cellspacing="0" cellpadding="0" width="100%">
+<tr>
+<th width="600">
+<strong>投研实力</strong>
+<p>致力于积极的长期主义</p>
+<a href="/main/InvestmentResearch/InvestmentCapacity/index.shtml">投研体系</a>
+</th>
+<td>
+<ul>
+<li><a href="/main/InvestmentResearch/StockSelection/index.shtml">精品股票</a></li>
+<li><a href="/main/InvestmentResearch/Cornerstonefixation/index.shtml">基石固收</a></li>
+<li><a href="/main/InvestmentResearch/Spueretf/index.shtml">超级ETF</a></li>
+<li><a href="/main/pensions/index.shtml">养老投资</a></li>
+<li><a href="/main/InvestmentResearch/AssetAllocation/index.shtml">多元资产配置</a></li>
+</ul>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="nav_slide" data-index="5">
+<div class="wrapfix">
+<table border="0" cellspacing="0" cellpadding="0" width="100%">
+<tr>
+<th width="600">
+<strong>机构投资</strong>
+<p>为全球机构客户提供综合金融解决方案</p>
+<a href="/main/AgencyBusiness/index.shtml">机构投资主页</a>
+</th>
+<td>
+<ul>
+<li><a href="/main/AgencyBusiness/CorpFinancialServices/index.shtml">金融同业</a></li>
+<li><a href="/main/AgencyBusiness/InsuranceBusiness/index.shtml">企业客户</a></li>
+<li><a href="/main/AgencyBusiness/Asset/index.shtml">资管嘉</a></li>
+</ul>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="nav_slide" data-index="6">
+<div class="wrapfix">
+<table border="0" cellspacing="0" cellpadding="0" width="100%">
+<tr>
+<th width="600">
+<strong>养老投资</strong>
+<p>
+嘉实将养老金业务定位为长期战略业务，深度涉足包括主权财富和基本养老保险基金、企业/职业年金、养老目标基金在内的三大养老业务
+</p>
+<a href="/main/pensions/index.shtml">养老投资主页</a>
+</th>
+<td>
+<ul>
+<li><a href="/main/pensions/EndowmentInsuranceFund/index.shtml">主权财富与基本养老保险</a></li>
+<li><a href="/main/pensions/AnnuityBusiness/index.shtml">企业/职业年金</a></li>
+<li><a href="/main/pensions/PensionTargetFund/index.shtml">个人养老专区</a></li>
+</ul>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="nav_slide" data-index="7">
+<div class="wrapfix">
+<table border="0" cellspacing="0" cellpadding="0" width="100%">
+<tr>
+<th width="600">
+<strong>观点 <em>|</em> 学院</strong>
+<p>聚焦行业动向，传递嘉实声音，你想知道的都在这里</p>
+<a href="/main/InformationCenter/index.shtml">观点学院主页</a>
+</th>
+<td>
+<ul>
+<!-- <li><a href="/main/InformationCenter/PostdoctoralWorkstation/index.shtml">博士后科研工作站</a></li> -->
+<li><a href="/main/InformationCenter/HarvestPointView/index.shtml">嘉实观点</a></li>
+<li><a href="/main/InformationCenter/MarketPointView/index.shtml">理财学院</a></li>
+<li><a href="/main/InformationCenter/VideoCenter/index.shtml">视频中心</a></li>
+</ul>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="nav_slide" data-index="8">
+<div class="wrapfix">
+<table border="0" cellspacing="0" cellpadding="0" width="100%">
+<tr>
+<th width="600">
+<strong>公告 <em>|</em> 工具</strong>
+<p>你的实用工具箱，让投资变得更简单</p>
+</th>
+<td>
+<ul>
+<li><a href="/main/home/InformationDisclosure/index.shtml">信息披露</a></li>
+<li><a href="/main/CustomerServices/SelfService/DownloadForm/index.shtml?tab=3">表单下载</a></li>
+<li><a href="/main/fund/Gadgets/fundcompare/index.shtml">基金比较</a></li>
+<!--<li><a href="/main/fund/Gadgets/estimation/index.shtml">净值估算</a></li>-->
+<!--<li><a href="/main/fund/Gadgets/indexlight/index.shtml">指数宝</a></li>-->
+<!--<li><a href="/main/fund/Gadgets/calculator/index.shtml">定投计算器</a></li>-->
+<li><a href="/main/CustomerServices/SelfService/SoonOpenFund/index.shtml?tab=6">即将开放基金</a></li>
+<li><a href="/main/CustomerServices/SelfService/Integrity/index.shtml?tab=7">廉洁从业</a></li>
+
+
+</ul>
+</td>
+</tr>
+</table>
+</div>
+</div>
+
+<!--搜索框start-->
+<div class="top_search_wp" style="top:64px;display: none;"  id="searchwp">
+                <div class="wrapfix">
+                    <div class="top_search">
+                        <i class="icon"></i>
+                        <input class="t1" type="text" placeholder="基金名称/代码/基金经理/关键词">
+                        <a href="javascript:void(0);" class="btn">搜索</a>
+                        <div class="query_ly01" style="display: none;" id="vagueSearchList">
+                            <ul>
+            
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+  </div> 
+<!--搜索框end-->
+
+</div>
+</div>
+</div>
+
+
+<!-- 登录弹出框 -->
+<div id="login_btn" style="display:none">
+<div class="overlay_box"></div>
+<div class="login_layer">
+<a href="javascript:void(0)" class="login_close"></a>
+<div class="login_tabnav01 clearfix">
+<div class="item act"><span><a href="javascript:void(0);" id="pre_btn" >个人用户</a><em></em></span></div>
+<div class="item"><span><a href="javascript:void(0);" id="org_btn" target="_blank" data-sensors-click sensors-name="机构用户">机构用户</a><em></em></span></div>
+</div>
+<!-- 个人用户 -->
+<div id="per_select1" >
+<div class="login_btn01">
+<a href="https://e.jsfund.cn/lcj/trade/login" class="act">立即登录</a>
+<a href="https://e.jsfund.cn/lcj/trade/register">30秒注册<em></em></a>
+</div>
+<ul class="login_code_list clearfix">
+<li>
+<img src="/ws/images/login_code01.png" alt="">
+<p class="p1">嘉实理财嘉APP</p>
+<p class="p2">一站式专业基金理财</p>
+</li>
+<li>
+<img src="/ws/images/login_code02.png" alt="">
+<p class="p1">嘉实基金服务号</p>
+<p class="p2">最新资讯和账户服务</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- 登录弹出框 -->
+<script type="text/javascript">
+if (!!window.ActiveXObject || "ActiveXObject" in window){
+$('#org_btn').attr('href','https://e.jsfund.cn/passportorgan')
+} else{
+$('#org_btn').attr('href','https://zgj-trade.jsfund.cn/#/online-transaction/login')
+}
+$(document).ready(function(){
+//$(".login_tabnav01 .item").hover(function () {
+//if($(this).hasClass("act")){
+//$(this).siblings().removeClass("act");
+//}else{
+// $(this).addClass("act").siblings().removeClass("act");
+//}
+//});
+
+$(".login_btn01 a").hover(function () {
+if ($(this).hasClass("act")) {
+$(this).siblings().removeClass("act");
+} else {
+$(this).addClass("act").siblings().removeClass("act");
+}
+});
+
+var path = window.location.pathname;
+if(path == '/main/home/index.shtml'||path=='/'){
+if($(window).scrollTop()==0){
+$('.header').removeClass('inner');
+}
+}
+
+if(path == '/main/AboutHarvest/VideoCenter/detail.shtml'){
+if($(window).scrollTop()==0){
+$('.header').removeClass('inner');
+}
+}
+
+if(path == '/main/home/index.shtml'){
+$("#upgrade").hide();
+}else{
+$("#upgrade").show();
+$(window).scroll(function(enevt){
+if($(window).scrollTop()!=0){
+//$("#upgradeBox").slideUp(200);
+$("#upgradeBox").hide();
+}
+})
+
+}
+$("#upgradeBox .close").click(function(){
+//$("#upgradeBox").slideUp(200);
+$("#upgradeBox").hide();
+
+})
+$("#upgrade").click(function(){
+//$("#upgradeBox").slideToggle(200);
+$("#upgradeBox").show();
+})
+$("#idApp").hover(function(){
+$(this).addClass("on");
+$(".lcj_codelayer").stop().fadeIn();
+},function(){
+$(this).removeClass("on");
+$(".lcj_codelayer").stop().fadeOut();
+});
+
+
+//判断结束
+});
+//网站地图JS入场效果
+$("#website_btn0001").click(function () {
+$("body").addClass("no_scroll");
+$(".wap_maplayer").addClass("active");
+});
+$(".wap_maplayer .close").click(function () {
+$("body").removeClass("no_scroll");
+$(".wap_maplayer").removeClass("active");
+
+});
+
+$(".wap_map_item .out_list>li>a").click(function () {
+if($(this).parent().has("ul").length){
+$(this).parent().removeClass("hid").siblings().addClass("hid");
+$(this).parent().find("ul").fadeIn(200).parent().siblings().find("ul").fadeOut(200);
+}else {
+$(".wap_map_item .out_list>li").removeClass("hid");
+$(".wap_map_item .out_list>li").find("ul").fadeOut();
+}
+});
+
+</script>
+
+   <script src="https://tam.cdn-go.cn/aegis-sdk/latest/aegis.min.js"></script>
+      <script>
+        const aegis = new Aegis({
+          id: '16pDJTlz1yeREmXaP6', // 上报 id
+          reportApiSpeed: true, // 接口测速
+          reportAssetSpeed: true, // 静态资源测速
+          spa: true, // spa 应用页面跳转的时候开启 pv 计算
+          hostUrl: 'https://aegis.qq.com/',
+          beforeRequest: (res) => {
+    		const { msg } = res.logs || {};
+    		// 过滤没必要的上报内容
+    		const ignoreMsg = msg.indexOf('ResizeObserver loop limit exceeded');
+    		if (ignoreMsg > -1) {
+        		return false;
+   			 }
+   			 return res;
+  		}
+        });
+      </script>
+</div>
+<!--header end-->
+
+<input id="product_id" value="1950" type="hidden" />
+<input id="showusfundcode" type="hidden" value="000990,000989,000044,000341,013329"/>
+<input id="etfspecialfundcode" type="hidden" value="562200,158056,589480,158001,158010,158003,159083,589410,159070,159052,517130,589320,159123,159129,520960,159501,159607,159613,159625,159638,159675,159683,159695,159741,159823,159831,159852,159875,159910,159918,159919,159922,512550,512600,512640,512750,515300,515680,515860,515960,516150,516550,517200,562800,562860,562880,588100,588200,588400,562850,159535,159351,159518,159661,588700,159502,562890,562820,159526,159561,159557,511960,159373,513830,562810,589300,588850,159221,159389,588670,159600,562870,520970,520620,520670"/>
+<input id="etffundcode" type="hidden" value="562200,158001,158010,159083,159070,159052,517130,159123,159613,159625,159638,159675,159683,159695,159831,159852,159875,159919,159922,512550,512600,512640,512750,515300,515680,515860,515960,516150,516550,517200,562800,562860,562880,588100,588400,562850,159535,159351,159661,562890,562820,159526,159221,159389,562870,562810,159129"/>
+<input id="eftbothlistcode" type="hidden" value="159919,159922,159831"/>
+<input id="riskpageurl" type="hidden" value="/main/a/20251211/484035.shtml"/>
+  <input id="lcjbuyfundcode" type="hidden" value="017296,017319,017397,017327,017338,017250,017249"/>
+<div class="page_main">
+    <div class="local_address">
+        <div class="wrapfix">
+            <a href="/main/home/index.shtml">首页<em>></em></a>
+            <a href="/main/fund/index.shtml">旗下基金<em>></em></a>
+            <span>基金详情</span>
+        </div>
+    </div>
+    <div class="index_data" style="display: none;">
+        <div class="wrapfix">
+            <ul class="_hq_ul">
+                <li id="hq_str_s_sh000001">上证指数<strong class="ared"></strong><b class="ared"><i></i></b></li>
+                <li id="hq_str_s_sz399001">深证指数<strong class="ared"></strong><b class="ared"><i></i></b></li>
+                <li id="hq_str_s_sz399006">创业板<strong class="ared"></strong><b class="ared"><i></i></b></li>
+            </ul>
+            <a class="close" href="javascript:void(0);"></a>
+        </div>
+    </div>
+    <div class="fund_recom_page" style="padding-top: 0px;">
+    <div class="bg_box" id="bgBoxImg">
+          
+    </div>
+	<div class="wrapfix">
+		<div class="fund_recom_btn" id="fundRecomBtn" style="display: none;">
+            <a href="javascript:void(0);"><img src="" alt=""><em></em><span></span></a>
+        </div>
+		<div id="fundRecomImg" style="display: none;">
+			
+		</div>
+		<div class="fund_recom_video" id="fundRecomVideo" style="display: none;">
+			<a href="javascript:void(0);" class="arrow-left"></a>
+			<a href="javascript:void(0);" class="arrow-right"></a>
+			<div class="recom_video_list">
+				<ul class="swiper-wrapper">
+					
+				</ul>
+				<div class="ban_dot"></div>
+			</div>
+		</div>
+		<div class="fund_recom_img" id="fundRecomTitle" style="display: none;">
+			<img src="/ws/images/fund_img03.png" alt="">
+			<ul class="fund_recom_news clearfix">
+				
+			</ul>
+		</div>
+    <div class="main_cont">
+                    <div class="product_data clearfix">
+                <div class="left_box">
+                    <div class="product_title">
+                        <h2 id="product_title"><i class="ic_01" style="background: #CC101B"></i>嘉实纳斯达克100ETF发起联接（QDII）A人民币<em>016532</em></h2>
+                        <div class="label">
+                            <span id="product_type">股票指数类</span>
+                        <div class="spel" id="fund_labeljson">
+                </div>
+                    <em id="risk_level" class="risk_ic02">
+                        中高风险</em>
+            </div>
+
+    </div>
+    <div id="productInfo" class="product_info clearfix">
+
+
+    </div>
+</div>
+
+<div class="right_box">
+    <div class="pd_opeabox" id="pd_opeabox">
+
+    </div>
+      <div class="download_code clearfix">
+        <div class="img"> 
+            <img src="/plat_files/upload/png_upload/20210409/202104091617962783983.png" alt="">						
+
+</div>  
+<div class="words">
+  <p class="p1">移动理财轻松购基</p>
+  <p class="p2">费率<span>0</span>折起</p>
+  <p class="p3">扫码下载理财嘉App</p>
+</div>
+      </div>
+</div>
+</div>
+
+
+<div class="product_detail clearfix">
+    <div class="left_box">
+                    <div class="pd_module">
+
+                <ul id="fundChartType" class="tab_ul">
+                    <li class="act nohb" data-type="1" style="display: none;"><a href="javaScript:void(0);" class="animate">收益曲线</a></li>
+                    <li class="nohb" data-type="2" style="display: none;"><a href="javaScript:void(0);" class="animate">单位净值</a></li>
+                    <li class="nohb" data-type="3" style="display: none;"><a href="javaScript:void(0);" class="animate">累计净值</a></li>
+                      <!--<li class="nohb" data-type="4" style="display: none;"><a href="javaScript:void(0);" class="animate">净值估算</a></li>-->
+                    <li class="act yeshb" data-type="5" style="display: none;"><a href="javaScript:void(0);"
+                                                                                  class="animate">七日年化</a></li>
+                    <li class="yeshb" data-type="6" style="display: none;"><a href="javaScript:void(0);"
+                                                                              class="animate">万份收益</a></li>
+                </ul>
+                <div id="fundChartTime" class="pd_tabcont">
+                    <div class="filter_date1">
+                        <input id="start_time" class="t1" type="text" placeholder="开始时间">
+                        <span class="line">~</span>
+                        <input id= "end_time" class="t1" type="text" placeholder="结束时间">
+                        <i class="icon"></i>
+                    </div>
+                    <div class="chart_switch">
+                        <span data-type="1">近1月</span>
+                        <span data-type="2">近3月</span>
+                        <span data-type="3">近6月</span>
+                        <span data-type="4">近1年</span>
+                        <span data-type="5">近3年</span>
+                        <span data-type="6">近5年</span>
+                        <span data-type="7">今年以来</span>
+                        <span class="act" data-type="8">成立以来</span>
+                    </div>
+                    <div class="clearfix" id="attach" style="display: none;">
+                        <div class="weichart_info">
+                            <span class="link animate">微信公众号</span>
+                            <div class="ly" style="display: none;">
+                                <i class="arrow"></i>
+                                <div class="pic"><img src="/plat_files/upload/png_upload/20210409/202104091617962687111.png" /></div>
+                                <p>微信公众号：嘉实基金</p>
+                                <em>轻松关注，重要通知不错过</em>
+                            </div>
+                        </div>
+                        <div class="chart_info1">
+                            <span>实时估值：<strong class="ared"></strong></span>
+                            <span>估值涨幅：<strong class="ared"></strong></span>
+                            <span><strong></strong></span>
+                        </div>
+                    </div>
+
+                    <div class="chart_imgbox1" style="width: 858px; height: 400px;"><!--<img src="/ws/images/chart_img01.png" />-->
+                        <div id="container" style="height: 380px;"></div>
+                        <div id="chart_no_data" class="compare_no_data" style="display: none;"><img src="/ws/images/compare_no_data.png" alt="">
+                            <p class="p1">暂无数据</p>
+                        </div>
+                    </div>
+                    <p class="imp_tips" style="display: none;">免责声明：净值估算在每个交易日
+                        9:30-15:00
+                    盘中实时更新，不对应基金的实际价值，也不代表投资者实际交易价格。基金申购赎回严格遵循未知价原则，即基金申购赎回价格以受理申请当日收市后计算的基金份额净值为基准进行计算。如遇基金分红，当日净值估算可能和收市后正式发布的净值存在一定差异。您可在收市后关注净值披露信息。净值估算仅供参考。</p>
+                </div>
+
+
+            </div>
+
+        <div class="pd_module">
+            <ul id="product_tab" class="tab_ul">
+                <li style="display: none;"><a href="javaScript:void(0);" class="animate">基金特色</a></li>
+        <li class="act"><a href="javaScript:history.replaceState({},'','/main/fund/016532/fundManager.shtml')" class="animate">基金经理</a></li>
+        <li><a href="javaScript:history.replaceState({},'','/main/fund/016532/fundRecord.shtml')" class="animate">基金档案</a></li>
+        <li><a href="javaScript:history.replaceState({},'','/main/fund/016532/fundRate.shtml')" class="animate">基金费率</a></li>
+        <li><a href="javaScript:history.replaceState({},'','/main/fund/016532/fundHolding.shtml')" class="animate">持仓情况</a></li>
+        <li><a href="javaScript:history.replaceState({},'','/main/fund/016532/fundNav.shtml')" class="animate">基金净值</a></li>
+        <li><a href="javaScript:history.replaceState({},'','/main/fund/016532/fundAnn.shtml')" class="animate">产品公告</a></li>
+        <li><a href="javaScript:history.replaceState({},'','/main/fund/016532/fundSaleOrg.shtml')" class="animate">销售机构</a></li>
+    </ul>
+
+
+    <div class="pd_tabcont" id="fundDetailsList0" style="display: none;">
+        <div class="detail_img"><img src="" /></div>
+    </div>
+
+    <div class="pd_tabcont" id="fundDetailsList1" >
+        <div class="sub_tabnav">
+            <ul>
+                <li class="act"><a class="animate" href="javaScript:void(0);">基金经理</a></li>
+                <li><a class="animate" href="javaScript:void(0);">管理人投资回顾与展望</a></li>
+                
+            </ul>
+        </div>
+        <div class="sub_tabcont sub_tabcont1">
+            <div class="pd_detail_box">
+            </div>
+        </div>
+        <div class="sub_tabcont sub_tabcont2" style="display: none;">
+            <div class="pd_detail_box">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>回顾与展望</h3>
+                </div>
+                <div class="detail_info">
+                    <p class="text_indent"></p>
+                </div>
+            </div>
+        </div>
+        <!--huangkun 2021/2/20 添加了历任基金经理-->
+        <div class="sub_tabcont sub_tabcont3" style="display: none;">
+            <div class="pd_detail_box">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>历任基金经理</h3>
+                </div>
+                <div class="data_table2">
+                    <table class="lr_str3" border="0" width="100%" cellpadding="0" cellspacing="0">
+                        <tbody>
+                        <tr>
+                            <th>基金经理</th>
+                            <th>起始日期</th>
+                            <th>截止日期</th>
+                        </tr>
+                        </tbody>
+                        <!--huangkun 2021/2/21 查询历史基金经理-->
+                        <tbody id="queryHistoryManagerList">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="pd_tabcont" id="fundDetailsList2" style="display: none;">
+        <div class="sub_tabnav">
+            <ul>
+                <li class="act"><a class="animate" href="javaScript:void(0);">基金详情</a></li>
+                <li style="display: none;"><a class="animate" href="javaScript:void(0);">风险提示函</a></li>
+            </ul>
+        </div>
+        <div class="sub_tabcont sub_tabcont1">
+            <div class="link_list" id="pcfDiv" style="display: none;">
+                <a href="javaScript:void(0);" target="_blank" id="pcfMoney">实物申赎清单</a>
+                <a href="javaScript:void(0);" target="_blank" id="pcfList">场内申赎清单</a>
+                <a href="http://www.jsfund.cn/Services/cn/jsp/buquan/ETF_Login.jsp" target="_blank"
+                   id="pcfCouponList">场内申赎补券信息查询</a>
+                <a href="javaScript:void(0);" target="_blank" id="collectionCouponList">集合申购清单</a>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>基本信息</h3>
+                </div>
+                <div class="data_table2">
+                    <table class="lr_str2" border="0" width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                            <th width="18%">基金全称</th>
+                            <td width="32%" id="tem_name">--</td>
+                            <th width="18%">运作方式</th>
+                            <td width="32%" id="run_way">--</td>
+                        </tr>
+                        <tr>
+                            <th>基金简称</th>
+                            <td id="tem_abbr">--</td>
+                            <th>成立日期</th>
+                            <td id="tem_start">--</td>
+                        </tr>
+                        <tr>
+                            <th>基金代码</th>
+                            <td id="tem_code">--</td>
+                            <th>资产净值</th>
+                            <td id="tem_zcjz">--</td>
+                        </tr>
+                        <tr>
+                            <th>基金类型</th>
+                            <td id="tem_type">--</td>
+                            <th>最新份额</th>
+                            <td id="tem_scale">--</td>
+                        </tr>
+                        <tr>
+                            <th>风险等级</th>
+                            <td id="tem_risk">--</td>
+                            <th>基金管理人</th>
+                            <td id="tem_manage">--</td>
+                        </tr>
+                        <tr>
+                            <th>基金经理</th>
+                            <td id="tem_manager">--</td>
+                            <th>基金托管人</th>
+                            <td id="tem_custodian">--</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>业绩比较基准</h3>
+                </div>
+                <div class="detail_info">
+                    <p id="floating_income_rate">--</p>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>投资目标</h3>
+                </div>
+                <div class="detail_info">
+                    <p id="invest_objective">--</p>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>投资范围</h3>
+                </div>
+                <div class="detail_info">
+                    <p id="invest_scope">--</p>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>投资策略</h3>
+                </div>
+                <div class="detail_info">
+                    <p id="invest_strategy">--</p>
+                </div>
+            </div>
+        </div>
+        <div class="sub_tabcont sub_tabcont2" style="display: none;">
+            <div class="pd_detail_box">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>风险提示函</h3>
+                </div>
+                <div class="detail_info">
+                    <p class="text_indent" id="risk_tips">--</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="pd_tabcont" id="fundDetailsList3" style="display: none;">
+        <div class="sub_tabnav">
+            <ul>
+                <li class="act"><a class="animate" href="javascript:void(0);">基金费率</a></li>
+                <li><a class="animate" href="javascript:void(0);">基金转换</a></li>
+            </ul>
+        </div>
+        <div class="sub_tabcont" id="fundRate1">
+			<div class="pd_detail_box pd_detail_box0">
+                     <div class="pd_detail_tit">
+                                <h3><i class="ic_01"></i>认购费率</h3>
+                     </div>
+                     <div class="detail_info">
+                               
+                     </div>
+             </div> 
+            <div class="pd_detail_box pd_detail_box1">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>申购费率</h3>
+                </div>
+                <div class="detail_info">
+
+                </div>
+            </div>
+            <div class="pd_detail_box mt40 pd_detail_box2">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>赎回费率</h3>
+                </div>
+                <div class="detail_info">
+
+
+
+                </div>
+            </div>
+            <div class="pd_detail_box mt40 pd_detail_box3">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>转换费用</h3>
+                </div>
+                <div class="detail_info">
+                    <p>1、基金转换是指投资者可将其持有的本公司旗下某只开放式基金的全部或部分基金份额，通过代销机构、本公司直销柜台及网上直销转换为本公司管理的另一只开放式基金的份额。</p>
+                    <p>2、具体转换费用可参见
+                        <a href="/main/fund/noticedetails.shtml?adId=197835" class="fund_ad" target="_blank">嘉实基金公告</a></p>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40 pd_detail_box5 mg_fee_dev">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>管理费率 <span class="fr" ><a id="mgFeeDescBtn"  style="color: blue">详细说明 </a> </span></h3>
+
+                </div>
+                <div class="detail_info">
+
+                </div>
+            </div>
+            <div class="pd_detail_box mt40 pd_detail_box4">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>运作费用</h3>
+                </div>
+                <div class="detail_info">
+                    <div class="data_table2">
+                        <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <th width="25%">管理费率</th>
+                                <th width="">托管费率</th>
+                                <th width="">销售服务费率</th>
+                                <th width="">指数使用费</th>
+                            </tr>
+                            <tr>
+                                <td id="tgFee">--</td>
+                                <td id="glFee">--</td>
+                                <td id="xsFee">--</td>
+                                <td id="zsFee">--</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="wx_tipbox mt40">
+                <h5>温馨提示：</h5>
+                <p>1、基金销售机构可以在不违反法律法规规定及基金合同约定的情形下根据市场情况制定基金促销计划，定期或不定期地开展基金促销活动。</p>
+                <p>
+                    2、工作日的当日交易申请至15:00截止（认购除外，认购交易当日截止时间以相关公告为准），工作日当日交易截止时间后及非工作日提交的交易申请按下一个工作日的申请处理。海外基金申购和赎回交易申请将于T+2日确认，交易确认结果可于T+3日及之后查询，其他交易申请将于T+1日确认，交易确认结果可于T+2日及之后查询。</p>
+                <p>3、以上内容仅供参考，具体以嘉实基金官网发布的<a href="/main/home/InformationDisclosure/index.shtml" target="_blank" class="fund_ad">相关公告</a>为准。或致电嘉实客服热线<a
+                        href="javaScript:void(0);">400-600-8800</a></p>
+            </div>
+        </div>
+        <div class="sub_tabcont" id="fundRate2" style="display:none">
+            <div class="pd_detail_box">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>基金转换</h3>
+                </div>
+                <div class="detail_info black">
+                    <p class="text_indent">基金转换率说明：基金的转换费率=转出基金的赎回费+转出与转入基金申购费补差。</p>
+                    <p class="text_indent">赎回费用：转出基金的赎回费率按持有年限递减，具体各基金的赎回费率请参照各基金的招募说明书或在基金购买信息（费率表）页面查询。</p>
+                    <p class="text_indent">转出与转入基金申购费补差：转入基金申购费率减去转出基金申购费率，具体各基金转换费计算方法因基金公司的不同规定率有差异。</p>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>可转入主动股票类基金</h3>
+                </div>
+                <div class="detail_info">
+                    <div class="fund_table profit_table">
+                        <table cellspacing="0" cellpadding="0">
+                            <tbody>
+                            <tr>
+                                <th>  </th>
+                                <th class="title_name">基金名称/代码</th>
+                                <th width="12%">单位净值</th>
+                                <th width="12%">累计净值</th>
+                                <th width="8%">日涨跌</th>
+                                <th width="8%">今年以来</th>
+                                <th width="8%">近1月</th>
+                                <th width="8%">近3月</th>
+                                <th width="8%">近1年</th>
+                                <th class="th_opea">操作</th>
+                            </tr>
+                            </tbody>
+                            <tbody id="queryConvertibleStockFund">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>可转入其他类基金</h3>
+                </div>
+                <div class="detail_info">
+                    <div class="fund_table profit_table">
+                        <table cellspacing="0" cellpadding="0">
+                            <tbody>
+                            <tr>
+                                <th> </th>
+                                <th class="title_name">基金名称/代码</th>
+                                <th width="12%">单位净值</th>
+                                <th width="12%">累计净值</th>
+                                <th width="8%">日涨跌</th>
+                                <th width="8%">今年以来</th>
+                                <th width="8%">近1月</th>
+                                <th width="8%">近3月</th>
+                                <th width="8%">近1年</th>
+                                <th class="th_opea">操作</th>
+                            </tr>
+                            </tbody>
+                            <tbody id="queryConvertibleMixFund">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>可转入股票指数类基金</h3>
+                </div>
+                <div class="detail_info">
+                    <div class="fund_table profit_table">
+                        <table cellspacing="0" cellpadding="0">
+                            <tbody>
+                            <tr>
+                                <th> </th>
+                                <th class="title_name">基金名称/代码</th>
+                                <th width="12%">单位净值</th>
+                                <th width="12%">累计净值</th>
+                                <th width="8%">日涨跌</th>
+                                <th width="8%">今年以来</th>
+                                <th width="8%">近1月</th>
+                                <th width="8%">近3月</th>
+                                <th width="8%">近1年</th>
+                                <th class="th_opea">操作</th>
+                            </tr>
+                            </tbody>
+                            <tbody id="queryConvertibleIndexFund">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>可转入债券类基金</h3>
+                </div>
+                <div class="detail_info">
+                    <div class="fund_table profit_table">
+                        <table cellspacing="0" cellpadding="0">
+                            <tbody>
+                            <tr>
+                                <th> </th>
+                                <th class="title_name">基金名称/代码</th>
+                                <th width="12%">单位净值</th>
+                                <th width="12%">累计净值</th>
+                                <th width="8%">日涨跌</th>
+                                <th width="8%">今年以来</th>
+                                <th width="8%">近1月</th>
+                                <th width="8%">近3月</th>
+                                <th width="8%">近1年</th>
+                                <th class="th_opea">操作</th>
+                            </tr>
+                            </tbody>
+                            <tbody id="queryConvertibleBondFund">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>可转入货币类基金</h3>
+                </div>
+                <div class="detail_info">
+                    <div class="fund_table profit_table">
+                        <table cellspacing="0" cellpadding="0">
+                            <tbody>
+                            <tr>
+                                <th> </th>
+                                <th class="title_name">基金名称/代码</th>
+                                <th width="12%">万份收益</th>
+                                <th width="12%">七日年化</th>
+                                <th width="13.2%">今年以来</th>
+                                <th width="13.2%">过去一年</th>
+                                <th width="13.2%">成立以来</th>
+                                <th class="th_opea">操作</th>
+                            </tr>
+                            </tbody>
+                            <tbody id="queryConvertibleMoneyFund">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="pd_tabcont" id="fundDetailsList4" style="display:none;">
+        <div class="sub_tabnav">
+            <ul>
+                <li class="act"><a class="animate" href="javascript:void(0);">资产配置</a></li>
+                <li><a class="animate" href="javascript:void(0);">行业分布</a></li>
+                <li><a class="animate" href="javascript:void(0);">股票持仓</a></li>
+                <li><a class="animate" href="javascript:void(0);">债券持仓</a></li>
+            </ul>
+        </div>
+        <div class="sub_tabcont" id="positionSituationList1">
+            <div class="pd_detail_box">
+                <div class="time_select">
+                    统计时间：<span class="value"><i></i></span>
+                    <div class="time_select_layer" style="display: none;">
+                        <ul class="list">
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>资产配置<span></span></h3>
+                </div>
+                <div class="mt20 clearfix" id="assetAllocationDetails">
+                    <div class="chart_imgbox2" id="pieChart1"></div>
+                    <div class="chart_info2">
+                        <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                            <tbody>
+                            <tr>
+                                <th class="first">资产分布</th>
+                                <th>金额(元)</th>
+                                <th>占总资产比例(％)</th>
+                                <th class="last">较上期</th>
+                            </tr>
+                            </tbody>
+                            <tbody id="assetAllocationList">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="sub_tabcont" id="positionSituationList2" style="display: none;">
+            <div class="pd_detail_box">
+                <div class="time_select">
+                    统计时间：<span class="value"><i></i></span>
+                    <div class="time_select_layer" style="display: none;">
+                        <ul class="list">
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>行业分布<span></span></h3>
+                </div>
+                <div class="mt20 clearfix">
+                    <div class="chart_imgbox3" id='pieChart2'></div>
+                    <div class="chart_info3">
+                        <ul class="two clearfix" id='pieChart2List'>
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="data_table2 mt40">
+                    <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                        <tbody>
+                        <tr>
+                            <th width="37%">行业名称</th>
+                            <th width="24%">市值（万元）</th>
+                            <th width="24%">占基金净值比例(％)</th>
+                            <th width="15%">较上期</th>
+                        </tr>
+                        </tbody>
+                        <tbody id="ndustryDistribution">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="sub_tabcont" id="positionSituationList3" style="display: none;">
+            <div class="pd_detail_box">
+                <div class="time_select">
+                    指定季度行业配置：<span class="value"><i></i></span>
+                    <div class="time_select_layer" style="display: none;">
+                        <ul class="list">
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>十大重仓股票<span></span></h3>
+                </div>
+                <div class="mt20 clearfix">
+                    <div class="chart_imgbox3" id="pieChart3"></div>
+                    <div class="chart_info3">
+                        <ul class="two clearfix" id="pieChart3List">
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="data_table2 mt40">
+                    <div class="table_top_tit">
+                        <span class="info">数据取自【基金最新季报】报告日期：2020-06-30</span>
+                        <h5>2020年2季度重仓股票明细</h5>
+                    </div>
+                    <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                        <tbody>
+                        <tr>
+                            <th width="12%">股票代码</th>
+                            <th width="23%">股票名称</th>
+                            <th width="17%">持股数量（股）</th>
+                            <th width="17%">市值（万元）</th>
+                            <th width="17%">占总资产比例</th>
+                            <th width="14%">较上期</th>
+                        </tr>
+                        </tbody>
+                        <tbody id="heavyPositionsList">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40" id="changesInShareholding">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>持股变动<span></span></h3>
+                </div>
+                <div class="clearfix">
+                    <div class="time_select">
+                        指定报告时间：<span class="value"><i></i></span>
+                        <div class="time_select_layer" style="display: none;">
+                            <ul class="list">
+
+                            </ul>
+                        </div>
+                    </div>
+                    <ul class="spel_tabnav">
+                        <li class="act"><a class="animate" href="javascript:void(0);">累计买入</a></li>
+                        <li><a class="animate" href="javascript:void(0);">累计卖出</a></li>
+                    </ul>
+                </div>
+                <div class="">
+                    <div class="table_top_tit">
+
+                    </div>
+                    <div id="changesInShareholdingList">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="sub_tabcont" id="positionSituationList4" style="display: none;">
+            <div class="pd_detail_box">
+                <div class="time_select">
+                    统计时间：<span class="value"><i></i></span>
+                    <div class="time_select_layer" style="display: none;">
+                        <ul class="list">
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>五大重仓债券<span></span></h3>
+                </div>
+                <div class="data_table2">
+                    <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                        <tbody>
+                        <tr>
+                            <th>债券代码</th>
+                            <th>债券简称</th>
+                            <th>数量（张）</th>
+                            <th>持仓市值（万元）</th>
+                            <th>占净值比例（%）</th>
+                        </tr>
+                        </tbody>
+                        <tbody id="fiveLargePositionsList">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>券种组合</h3>
+                </div>
+                <div class="clearfix">
+                    <div class="chart_imgbox2" id="pieChart4"></div>
+                    <div class="chart_info2">
+                        <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                            <tbody>
+                            <tr>
+                                <th class="first">资产分布</th>
+                                <th>金额(元)</th>
+                                <th>占总资产比例(％)</th>
+                                <th class="last">较上期</th>
+                            </tr>
+                            </tbody>
+                            <tbody id="portfolioOfSecuritiesList">
+
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pd_tabcont" id="fundDetailsList5" style="display: none;">
+        <div class="sub_tabnav">
+            <ul>
+                <li class="act"><a class="animate" href="javascript:void(0);">历史净值</a></li>
+                <li><a class="animate" href="javascript:void(0);">分红/拆分</a></li>
+                <li id="beforeTran" style="display: none;"><a class="animate" href="javascript:void(0);">转型前历史收益</a></li>
+            </ul>
+        </div>
+        <div class="sub_tabcont" id="netFundValueList1">
+            <div class="pd_detail_box">
+                <div class="pd_detail_tit clearfix">
+                    <div class="filter_date1 fr">
+                        <input class="t1" type="text" placeholder="开始时间" id="fund_start2" readonly style="cursor: pointer;">
+                        <span class="line">~</span>
+                        <input class="t1" type="text" placeholder="结束时间" id="fund_end2" readonly style="cursor: pointer;">
+                        <i class="icon"></i>
+                    </div>
+                    <h3><i class="ic_01"></i>历史净值</h3>
+                </div>
+                <div id="historicalNavList">
+
+                </div>
+                <div class="export_wrap" id='exportWrap' style="display: none;"><a style="top:-60px;" class="export_link" href="javascript:void(0);">导出数据</a></div>
+            </div>
+        </div>
+        <div class="sub_tabcont" id="netFundValueList2" style="display: none;">
+            <div class="pd_detail_box">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>分红记录</h3>
+                </div>
+                <div class="data_table2">
+                    <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                        <tbody>
+                        <tr>
+                            <th width="12%">年份</th>
+                            <th width="22%">权益登记日</th>
+                            <th width="22%">除息日</th>
+                            <th width="22%">每10份分红(元)</th>
+                            <th width="22%">分红发放日</th>
+                        </tr>
+                        </tbody>
+                        <tbody id="dividendRecordsList">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="pd_detail_box mt40">
+                <div class="pd_detail_tit">
+                    <h3><i class="ic_01"></i>拆分记录</h3>
+                </div>
+                <div class="data_table2">
+                    <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                        <tbody>
+                        <tr>
+                            <th width="25%">拆分日期</th>
+                            <th width="25%">权益登记日</th>
+                            <th width="25%">拆分后净值</th>
+                            <th width="25%">拆分比例</th>
+                        </tr>
+                        <tr>
+                            <td colspan="4">
+                                <span class="no_data01">暂无拆分记录</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="sub_tabcont" id="netFundValueList3" style="display: none;">
+            <div class="pd_detail_box">
+                <div class="pd_detail_tit clearfix">
+                    <div class="filter_date1 fr">
+                        <input class="t1" type="text" placeholder="开始时间" id="fund_start3" readonly style="cursor: pointer;">
+                        <span class="line">~</span>
+                        <input class="t1" type="text" placeholder="结束时间" id="fund_end3" readonly style="cursor: pointer;">
+                        <i class="icon"></i>
+                    </div>
+                    <h3><i class="ic_01"></i>转型前历史收益</h3>
+                </div>
+                <div id="beforeHistoricalList">
+
+                </div>
+                <div class="export_wrap" id='beforeExportWrap' style="display: none;"><a style="top:-60px;" class="export_link" href="javascript:void(0);">导出数据</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pd_tabcont" id="fundDetailsList6" style="display: none;">
+        <div class="pd_filter">
+            <div class="filter_search1">
+                <i class="icon"></i>
+                <input class="t1" type="text" placeholder="请输入关键词" id="fundAnnounKey">
+                <a id="fundAnnounSearch" href="javascript:void(0);" class="btn">搜索</a>
+            </div>
+            <div class="filter_box1 clearfix">
+                <div class="filter_date1">
+                    <input class="t1" type="text" placeholder="开始时间" readonly style="cursor: pointer;"
+                           id="fund_start">
+                    <span class="line">~</span>
+                    <input class="t1" type="text" placeholder="结束时间" readonly style="cursor: pointer;"
+                           id="fund_end">
+                    <i class="icon"></i>
+                </div>
+                <ul class="filter_list1">
+                    <li><a href="javascript:void(0);">近一年</a></li>
+                    <li><a href="javascript:void(0);">近3年</a></li>
+                    <li><a href="javascript:void(0);">近5年</a></li>
+                    <li class="act"><a href="javascript:void(0);">全部</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="sub_tabnav">
+            <ul>
+                <li class="act"><a class="animate" href="javascript:void(0);">全部</a></li>
+                <li><a class="animate" href="javascript:void(0);">发行文件</a></li>
+                <li><a class="animate" href="javascript:void(0);">定期公告</a></li>
+                <li><a class="animate" href="javascript:void(0);">临时公告</a></li>
+                <li><a class="animate" href="javascript:void(0);">其它公告</a></li>
+            </ul>
+        </div>
+        <div class="sub_tabcont" id="productAnnouncementList">
+
+        </div>
+    </div>
+
+    <div class="pd_tabcont" id="fundDetailsList7" style="display: none;">
+        <div class="sub_tabnav">
+            <ul>
+                <li class="act"><a class="animate" href="javascript:void(0);">销售机构</a></li>
+            </ul>
+        </div>
+        <div class="sub_tabcont" id="salesOrganizationList1">
+            <div class="pd_detail_box">
+                <div class="pd_detail_tit">
+                    <h3 class="img"><img src="/ws/images/sub_icon06.png">理财嘉</h3>
+                </div>
+                <ul class="lcj_linklist clearfix">
+                    <li>
+                        <div class="libox">
+                            <h5>PC端</h5>
+                            <p>购基0折起</p>
+                            <div class="pc_link"><a target="_blank" href="https://e.jsfund.cn/lcj/trade/login">https://e.jsfund.cn</a>
+                            </div>
+                            <a target="_blank" class="link" href="https://e.jsfund.cn/lcj/trade/login">立即登录</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="libox">
+                            <h5>移动端</h5>
+                            <p>随时随地享理财</p>
+																	<div class="pic"><img src="/plat_files/upload/png_upload/20210409/202104091617962783983.png"></div>
+										<a class="link" href="javascript:void(0);">扫一扫下载</a>
+
+							<!-- <div class="pic"><img src="/ws/images/app_code.png"></div>
+                            <a class="link" href="javascript:void(0);"></a> -->
+                        </div>
+                    </li>
+                    <li>
+                        <div class="libox">
+                            <h5>微信端</h5>
+                            <p>陪伴您的理财助手</p>
+							 										<div class="pic"><img src="/plat_files/upload/png_upload/20210409/202104091617962687111.png"></div>
+										<a class="link" href="javascript:void(0);">微信扫一扫关注</a>
+
+                            
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="pd_detail_box mt40">
+                <a class="download_link fr"
+                   href="/main/CustomerServices/SelfService/DownloadForm/index.shtml?tab=3">表单下载</a>
+                <div class="pd_detail_tit">
+                    <h3 class="img"><img src="/ws/images/sub_icon07.png">直销柜台</h3>
+                </div>
+                <div class="zx_counter">
+                    <ul>
+                        <li><i class="ic01"></i>北京市丰台区丽泽路16号院4号楼汇亚大厦12层</li>
+                        <li class="tel"><i class="ic02"></i>400-600-8800</li>
+                    </ul>
+                    <div class="cont"><img src="https://static.jsfund.cn/lcj/zipfile/noshare/43ed5d320bca4e489bbba7f601c0a254/zx_img01.png"></div>
+                </div>
+            </div>
+            <!--
+            <div class="pd_agency_list">
+                <div class="detail_info mt30" id="bankList">
+                    <h3>银行</h3>
+                    <ul class="dx_cplist clearfix">
+
+                    </ul>
+                </div>
+                <div class="detail_info mt40" id="securitiesCompanyList">
+                    <h3>证券公司</h3>
+                    <ul class="dx_cplist clearfix">
+
+                    </ul>
+                </div>
+                <div class="detail_info mt40" id="salesAgencyList">
+                    <h3>第三方销售机构</h3>
+                    <ul class="dx_cplist clearfix">
+
+                    </ul>
+                </div>
+            </div>
+            -->
+            <div class="pd_agency_list" id="agencyOrgContainer">
+                <!-- 分类区域由JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+
+
+</div>
+
+
+</div>
+<div class="right_box" id="right_box2">
+            <p class="pd_imptips">市场短期会存在波动，建议理性看待基金净值波动，关注长期业绩！</p>
+
+    <div class="pd_right_module pd_right_module1">
+
+    </div>
+
+
+
+
+
+</div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+<!--footer start-->
+<div id="footerContent">
+    <div class="footer" id="main_include_footer">
+<div class="wrapfix">
+<div class="service_box">
+<div class="qrcode">
+<ul>
+<li>
+<span><img src="/plat_files/upload/png_upload/20210409/202104091617962783983.png"/></span>
+<p>理财嘉app</p>
+</li>
+
+<li>
+<span><img src="/plat_files/upload/png_upload/20210409/202104091617962738957.png"/></span>
+<p>官方微博</p>
+</li>
+
+<li>
+<span><img src="/plat_files/upload/png_upload/20210409/202104091617962687111.png"/></span>
+<p>官方微信</p>
+</li>
+
+
+</ul>
+</div>
+<div class="logo"><span></span></div>
+<div class="tel">
+<p>客服热线</p>
+<strong>400-600-8800 / 010-85712266</strong>
+<small>周一至周五8:30-21:00 周六至周日
+9:00-17:00（法定节假日除外）</small>
+</div>
+</div>
+<div class="nav_box">
+<div class="item">
+<strong>关于嘉实</strong>
+<ul>
+<li><a href="/main/AboutHarvest/KnowJiashi/index.shtml" target="_blank" >认识嘉实</a></li>
+<!-- <li><a href="/main/AboutHarvest/ChairmanSpeech/index.shtml">董事长致辞</a></li> -->
+<li><a href="/main/AboutHarvest/MangerPeople/index.shtml">管理人员信息</a></li>
+<li><a href="/main/AboutHarvest/BrandHonor/index.shtml">荣誉奖项</a></li>
+<li><a href="/main/AboutHarvest/SocialResponsibility/index.shtml">企业社会责任</a></li>
+<li><a href="/main/InvestmentResearch/SustainableInvestment/index.shtml">可持续投资</a></li>
+<li><a href="/main/AboutHarvest/MediaCoverage/index.shtml">媒体报道</a></li>
+</ul>
+</div>
+<div class="item">
+<strong>投研实力</strong>
+<ul>
+<li><a href="/main/InvestmentResearch/InvestmentCapacity/index.shtml">投研体系</a></li>
+<li><a href="/main/InvestmentResearch/StockSelection/index.shtml">精品股票</a></li>
+<li><a href="/main/InvestmentResearch/Cornerstonefixation/index.shtml">基石固收</a></li>
+<li><a href="/main/InvestmentResearch/Spueretf/index.shtml">Super ETF</a></li>
+<li><a href="/main/pensions/index.shtml">养老投资</a></li>
+<li><a href="/main/InvestmentResearch/AssetAllocation/index.shtml">多元资产配置</a></li>
+</ul>
+</div>
+<div class="item">
+<strong>旗下基金</strong>
+<ul>
+<li><a href="/main/fund/index.shtml?fundType=HFM01">主动股票类</a></li>
+<li><a href="/main/fund/index.shtml?fundType=HFM02">股票指数类</a></li>
+<li><a href="/main/fund/index.shtml?fundType=HFM03">债券类</a></li>
+<li><a href="/main/fund/index.shtml?fundType=HFM04">货币类</a></li>
+<li><a href="/main/fund/index.shtml?fundType=HFM05">其他类</a></li>
+</ul>
+</div>
+<div class="item">
+<strong>理财嘉</strong>
+<ul>
+<li><a href="/main/finance/index.shtml">收获看得见</a></li>
+ <li><a href="/main/finance/index.shtml">投资服务升级</a></li>
+<li><a href="/main/finance/index.shtml">智能止盈定投</a></li>
+</ul>
+</div>
+<div class="item">
+<strong>机构投资</strong>
+<ul>
+<li><a href="/main/AgencyBusiness/index.shtml">概览</a></li>
+<li><a href="/main/AgencyBusiness/CorpFinancialServices/index.shtml">金融同业</a></li>
+<li><a href="/main/AgencyBusiness/InsuranceBusiness/index.shtml">企业客户</a></li>
+<li><a href="/main/AgencyBusiness/Asset/index.shtml">资管嘉</a></li>
+</ul>
+</div>
+<div class="item">
+<strong>养老投资</strong>
+<ul>
+<li><a href="/main/pensions/index.shtml">概览</a></li>
+<li><a href="/main/pensions/EndowmentInsuranceFund/index.shtml">主权财富与基本养老保险</a></li>
+<li><a href="/main/pensions/AnnuityBusiness/index.shtml">企业/职业年金</a></li>
+<li><a href="/main/pensions/PensionTargetFund/index.shtml">个人养老专区</a></li>
+</ul>
+</div>
+<div class="item">
+<strong>观点 | 学院</strong>
+<ul>
+<li><a href="/main/InformationCenter/index.shtml">概览</a></li>
+<!--<li><a href="/main/InformationCenter/PostdoctoralWorkstation/index.shtml">博士后科研工作站</a></li>-->
+<li><a href="/main/InformationCenter/HarvestPointView/index.shtml">嘉实观点</a></li>
+<li><a href="/main/InformationCenter/MarketPointView/index.shtml">理财学院</a></li>
+<li><a href="/main/InformationCenter/VideoCenter/index.shtml">视频中心</a></li>
+</ul>
+</div>
+<div class="item item_last">
+<strong>公告 | 工具</strong>
+<ul>
+<li><a href="/main/home/InformationDisclosure/index.shtml">信息披露</a></li>
+<li><a href="/main/CustomerServices/SelfService/DownloadForm/index.shtml?tab=3">表单下载</a></li>
+<li><a href="/main/fund/Gadgets/fundcompare/index.shtml">基金比较</a></li>
+
+
+    <!--<li><a href="/main/fund/Gadgets/estimation/index.shtml">净值估算</a></li>-->
+    <li><a href="/main/CustomerServices/SelfService/SoonOpenFund/index.shtml?tab=6">即将开放基金</a></li>
+    <!--<li><a href="/main/fund/Gadgets/indexlight/index.shtml">指数宝</a></li>-->
+    <!--<li><a href="/main/fund/Gadgets/calculator/index.shtml">定投计算器</a></li>-->
+    <li><a href="/main/CustomerServices/SelfService/Integrity/index.shtml?tab=7">廉洁从业</a></li>
+  </ul>
+</div>
+</div>
+<div class="site_box">
+<div class="about">
+<ul>
+<li><a href="/plat_files/upload/png_upload/20201211/202012111607684425629.pdf" target="_blank">投资者权益须知</a></li>
+<li><a href="/main/include/privacy/index.shtml" target="_blank">隐私政策</a></li>
+</ul>
+<ul>
+<li><a href="https://gs.amac.org.cn/amac-infodisc/res/pof/person/personList.html?userId=1700000000699002" target="_blank">从业人员公示</a></li>
+<li><a href="/main/AboutHarvest/PersonnelPublicity/index.shtml" target="_blank">债券人员公示</a></li>
+</ul>
+<ul>
+<li><a href="/main/a/20201211/482087.shtml" target="_blank">风险提示</a></li>
+<li><a href="/main/AboutHarvest/ContactUs/index.shtml" target="_blank">联系我们</a></li>
+</ul>
+<ul>
+<li><a href="/main/AboutHarvest/JoinUs/index.shtml" target="_blank">加入我们</a></li>
+<li><a href="/main/include/Busicense/index.shtml" target="_blank">业务许可证</a></li>
+</ul>
+<ul>
+<li><a href="https://static.jsfund.cn/lcj/zipfile/share/6b8679c377954bc2b60e6099f2d19e8c/index.html" target="_blank">网络营销披露</a></li>
+<li><a href="" target="_blank"></a></li>
+</ul>
+
+</div>
+<div class="links">
+<strong>友情链接：</strong>
+<ul>
+<li><a href="http://www.csrc.gov.cn/pub/newsite/" rel="nofollow" target="_blank">中国证券监督管理委员会</a></li>
+<li><a href="http://www.amac.org.cn/" target="_blank" rel="nofollow" >中国证券投资基金协会</a></li>
+<li><a href="http://www.samr.gov.cn/" target="_blank" rel="nofollow" >中国人民共和国国家市场监督管理总局</a></li>
+</ul>
+</div>
+</div>
+<div class="copy_box">
+<p>
+嘉实基金管理有限公司2025版权所有
+<a href="javascript:void(0);"  id="recordnumber">沪ICP备18045877号-3</a>
+<img src="https://beian.mps.gov.cn/img/logo01.dd7ff50e.png" style="height:16px;margin-left:30px;vertical-align:text-bottom;"><a href="javascript:void(0);" id="domain" data-searchcode="11010502042071" style="margin-left:0;">京公网安备 11010502042071号</a>
+<span>本网站支持IPv6访问</span>
+</p>
+</div>
+</div>
+</div>
+
+  <!--备案号切换 -->
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var hostname = window.location.hostname;
+            if (hostname.indexOf("chinaharvest") != -1) {
+                $("#recordnumber").text("沪ICP备18045877号-1");
+                $("#domain").text("京公网安备 11010502042421号");
+                $("#domain").data("searchcode", "11010502042421");
+            } else if (hostname.indexOf("harvestam") != -1) {
+                $("#recordnumber").text("沪ICP备18045877号-2");
+                $("#domain").text("京公网安备 11010502042422号");
+                $("#domain").data("searchcode", "11010502042422");
+            } else {
+                $("#recordnumber").text("沪ICP备18045877号-3");
+                $("#domain").text("京公网安备 11010502042071号");
+                $("#domain").data("searchcode", "11010502042071");
+            }
+            $(".overlay_box").click(function(){
+                $(this).parent().hide();
+                $("body").css("overflow","");
+		    })
+               
+		    $("#recordnumber").click(function(){
+		    window.open("https://beian.miit.gov.cn/","_block");
+		    });
+		    $("#domain").click(function(){
+		    window.open("https://beian.mps.gov.cn/#/query/webSearch?code=" + $("#domain").data("searchcode"),"_block");
+		    });     
+        });
+    </script>
+</div>
+<!--footer end-->
+<!-- 浮动链接  -->
+<div class="float_ctbox" id="gadgets">
+	<a class="tool_more on" href="javascript:void(0);">小工具</a>
+	<div class="tool_layer02" style="display: none;" id="gadgetsList">
+		<i class="arrow"></i>
+		<ul class="ly_toollist">
+          	<li><a href="/main/fund/Gadgets/fundcompare/index.shtml"><img src="/ws/images/tool_ic01.png">基金比较</a></li>
+          	<!--<li><a href="/main/fund/Gadgets/estimation/index.shtml"><img src="/ws/images/tool_ic03.png">净值估算</a></li>-->
+          	<!--<li><a href="/main/fund/Gadgets/indexlight/index.shtml"><img src="/ws/images/tool_ic04.png">指数宝</a></li>-->
+          	<!--<li><a href="/main/fund/Gadgets/calculator/index.shtml"><img src="/ws/images/tool_ic02.png">定投计算器</a></li>-->
+			<!--<li><a href="/ws/views/main/fund/oldCalculator.shtml"><img src="/ws/images/tool_ic05.png">养老计算器</a></li>
+			<li><a href="javascript:void(0);"><img src="/ws/images/tool_ic06.png">建仓宝</a></li>-->
+		</ul>
+	</div>
+</div>
+<script>
+	$("#gadgets").hover(function(){
+		$("#gadgetsList").stop().slideDown(200);
+	},function(){
+		$("#gadgetsList").stop().slideUp(200);
+	})
+</script>
+
+<div id="fundyy" style="display:none;">
+    <div class="shade_box"></div>
+    <div class="message_test">
+        <a href="javaScript:void(0);" class="layer_close"></a>
+        <div class="msg_input">
+            <span>手机号</span>
+            <input type="text" maxlength="11" placeholder="请输入手机号码"/>
+        </div>
+        <div class="msg_input">
+            <span>图片验证</span>
+            <input type="text"  maxlength="4" placeholder="请输入"/>
+            <img class="img" src="" alt=""/>
+        </div>
+        <div class="msg_input">
+            <span>短信验证码</span>
+            <input type="text" maxlength="6" placeholder="请输入"/>
+            <a href="javaScript:void(0);" class="btn">获取短信验证码</a>
+        </div>
+        <a href="javaScript:void(0);" class="message_btn default">确认预约</a>
+    </div>
+</div>
+<!---购买与定投弹框-->
+<div id="fixedInvestment" style="display: none;">
+	<div class="overlay_box"></div>
+	<div class="buy_layer">
+		<div class="type_ctbox clearfix">
+			<div class="item fl">
+				<h5>我从未</h5>
+				<p>在嘉实网站、APP、微信买过基金</p>
+				<a target="_blank" class="more_link01 animate" href="https://e.jsfund.cn/lcj/trade/register">立即注册</a>
+			</div>
+			<div class="item fr">
+				<h5>我曾经</h5>
+				<p>在嘉实网站、APP、微信买过基金</p>
+				<a target="_blank" class="more_link01 animate" href="javascript:void(0);" id="loginFixed">在线定投</a>
+			</div>
+		</div>
+		<div class="dt_benefit_tit">
+			<a class="link" href="javascript:void(0);">更多好处</a>
+			<p>嘉实网上购买享直销优惠，可以省不少钱哦！</p>
+		</div>
+		<div class="dt_benefit_cont" style="display: none;">
+			<div class="dt_expbox clearfix">
+				<dl class="fl">
+					<dt>为什么要定投？</dt>
+					<dd>聚沙成塔，积少成多。</dd>
+					<dd>培养勤俭节约习惯及理财意识。</dd>
+					<dd>摊低成本，分散风险。</dd>
+					<dd>轻松投资，省时省力。</dd>
+				</dl>
+				<dl class="fr">
+					<dt>为什么要在嘉实网上定投？</dt>
+					<dd><b>真便宜</b>用后端收费模式买基，手续费大幅下降。</dd>
+					<dd><b>真安全</b>绑定银行卡，资金闭环。</dd>
+					<dd><b>太简单</b>智能交易使操作更简便。</dd>
+					<dd><b>全天候</b>提供7x24小时无间断服务。</dd>
+				</dl>
+			</div>
+			<div class="dt_hotline">
+				<span class="fr">基金有风险，投资需谨慎</span>
+				<span class="tel">咨询热线<b>400-600-8800</b></span>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="purchase" style="display: none;">
+	<div class="overlay_box"></div>
+	<div class="buy_layer">
+		<div class="type_ctbox clearfix">
+			<div class="item fl">
+				<h5>我从未</h5>
+				<p>在嘉实网站、APP、微信买过基金</p>
+				<a target="_blank" class="more_link01 animate" href="https://e.jsfund.cn/lcj/trade/register">立即注册</a>
+			</div>
+			<div class="item fr">
+				<h5>我曾经</h5>
+				<p>在嘉实网站、APP、微信买过基金</p>
+				<a target="_blank" class="more_link01 animate" href="javascript:void(0);" id="loginBuy">登录购买</a>
+			</div>
+		</div>
+		<div class="dt_benefit_tit">
+			<a class="link" href="javascript:void(0);">更多好处</a>
+			<p>嘉实网上购买享直销优惠，可以省不少钱哦！</p>
+		</div>
+		<div class="dt_benefit_cont" style="display: none;">
+			<div class="dt_expbox clearfix">
+				<dl class="w100">
+					<dd><b>真便宜</b>用后端收费模式买基金， 手续费大幅下降，甚至可0费率申购基金。</dd>
+					<dd><b>真安全</b>绑定银行卡， 资金闭环。</dd>
+					<dd><b>全天候</b>提供7x24小时无间断服务。</dd>
+					<dd><b>全基金</b>可购买、 定投嘉实所有开放式基金(ETF等场内基 金及暂停申购基金除外)。</dd>
+				</dl>
+			</div>
+			<div class="dt_hotline">
+				<span class="fr">基金有风险，投资需谨慎</span>
+				<span class="tel">咨询热线<b>400-600-8800</b></span>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div id="lcj_purchase" class="lcj_cont_by"   style="display:none">
+    <div class="overlay_box"></div>
+    <div class="buy_layer" style=" width: 603px;"> 
+        <div class="fl" style="text-align: center;width: 280px;">
+            <div id="lcj_productdesc" style="padding-bottom: 10px;padding-top: 10px; font-weight: bold;">
+            请到理财嘉App购买
+            </div>
+                                        <img src="/plat_files/upload/png_upload/20210409/202104091617962783983.png"/>
+
+        </div>
+        <div class="right fl">
+            <em></em>
+            <p class="p1">一站式专业基金理财</p>
+            <p class="p2">扫码下载理财嘉App</p>
+        </div>
+    </div>
+         <style>
+               .lcj_cont_by .right{
+                     margin-left: 50px;
+                }
+                .lcj_cont_by .right em{
+                    display: block;
+                    width: 180px;
+                    height: 67px;
+                    background: url("/ws/images/lcj_icon01.png") no-repeat center;
+                }
+                .lcj_cont_by .right .p1{
+                    margin-top: 37px;
+                    font-size: 24px;
+                    color: #404040;
+                    font-weight: 500;
+                    line-height: 36px;
+                }
+                .lcj_cont_by .right .p2{
+                    margin-top: 4px;
+                    font-size: 16px;
+                    color: #808080;
+                    line-height: 26px;
+                }
+                .buy_layer {
+                  
+                    background: #fff;
+                    padding-top: 45px;
+                    padding-bottom:40px;
+                    border-top: 5px solid #D50000;
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    margin: -300px 0 0 -300px;
+                    z-index: 9999; 
+                }
+            </style>
+    </div>
+
+<script>
+		$("#purchase div.dt_benefit_tit a.link").click(function(){
+			if($(this).hasClass('on')==true){
+				$(this).removeClass('on');
+				$("#purchase .dt_benefit_cont").slideUp(200);
+			}else{
+				$(this).addClass('on');
+				$("#purchase .dt_benefit_cont").slideDown(200);
+			}
+		})
+		$("#fixedInvestment div.dt_benefit_tit a.link").click(function(){
+			if($(this).hasClass('on')==true){
+				$(this).removeClass('on');
+				$("#fixedInvestment .dt_benefit_cont").slideUp(200);
+			}else{
+				$(this).addClass('on');
+				$("#fixedInvestment .dt_benefit_cont").slideDown(200);
+			}
+		})
+		$(".overlay_box").click(function(){
+			$(this).parent().hide();
+			$("body").css("overflow","");
+		})
+</script>
+<div class="fixed_code" id="fixedCode" style="display: none;">
+    <img src="" alt="">
+    <p></p>
+    <a href="javascript:void(0);" class="btn"></a>
+</div>
+<div class="footer_recom" id="footerRecom" style="display: none;">
+    <p class="txt"></p>
+    <a href="javascript:void(0);" class="buy_btn"><img src=""><span></span></a>
+</div>
+<input id="catalogId" value="4" type="hidden"/>
+         <!--广告推荐开始-->      
+	<!--广告管理start-->
+
+<!--广告管理end-->	
+    <!--广告推荐结束-->      
+   
+<!-- 管理费提示弹出框 -->
+<div id="mgfee_btn" style="display:none;width: 50%;left: 25%;top:10%">
+    <div class="overlay_box"></div>
+    <div class="login_layer" style="width: 760px; height: 605px;
+    background: #fff;
+    border-bottom: 4px solid #D52626;
+    position: fixed;
+    top: 40%;
+    /*margin-top: -210px;*/
+    left: 38%;
+    padding-top: 0px;
+    z-index: 6666;">
+        <a href="javascript:void(0)" class="login_close" id="mgfee_close"> <img src="/ws/images/close06.png" width="18px" alt=""/></a>
+
+        <!-- 费率说明 -->
+        <div id="mgfee_desc">
+
+        </div>
+    </div>
+</div>
+   
+      
+<script>
+    //项目主体页面 pageCode:页面路径编码,jsonParam:参数，isLoad:是否每次都加载
+    var _defaultPage = {
+        "pageCode": "main/fund/funddetail",
+        "jsonParam": {},
+        "isLoad": false
+    };
+</script>
+<!--<script type="text/javascript" src="/ws/scripts/version.js"></script>
+<script type="text/javascript" src="/ws/scripts/thinkiveJs.min.js"></script>-->
+<script type="text/javascript" src="/ws/scripts/startup.js"></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?ae7b4313a639694e9cbc1b3bcec347f4";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+<script>
+(function(){
+    var bp = document.createElement('script');
+    var curProtocol = window.location.protocol.split(':')[0];
+    if (curProtocol === 'https'){
+   bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';
+  }
+  else{
+  bp.src = 'http://push.zhanzhang.baidu.com/push.js';
+  }
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(bp, s);
+})();
+</script>
+
+</body>
+</html>

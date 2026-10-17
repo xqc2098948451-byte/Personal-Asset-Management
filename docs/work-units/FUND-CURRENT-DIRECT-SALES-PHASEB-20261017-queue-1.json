@@ -1,0 +1,217 @@
+[
+  {
+    "url": "https://www.wjasset.com/common/index.html.js",
+    "manager_name": "万家基金管理有限公司",
+    "target_share_codes": [
+      "019441",
+      "019442"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.chinaamc.com/fund/015299/index.shtml",
+    "manager_name": "华夏基金管理有限公司",
+    "target_share_codes": [
+      "015299",
+      "015300",
+      "018064",
+      "018065",
+      "018066",
+      "015518"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.huaan.com.cn/funds/040046/index.shtml",
+    "manager_name": "华安基金管理有限公司",
+    "target_share_codes": [
+      "014978",
+      "040046",
+      "040047",
+      "040048"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.huatai-pb.com/",
+    "manager_name": "华泰柏瑞基金管理有限公司",
+    "target_share_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html",
+    "manager_name": "南方基金管理股份有限公司",
+    "target_share_codes": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.bosera.com/fund/016055.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "006075",
+      "013425",
+      "013499",
+      "016055",
+      "016056",
+      "016057",
+      "016058",
+      "018738",
+      "024237",
+      "050025"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.jsfund.cn/Services/cn/jsp/FundList.jsp",
+    "manager_name": "嘉实基金管理有限公司",
+    "target_share_codes": [
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "021838"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://e.gtfund.com/etrade/Jijin/view/id/017028",
+    "manager_name": "国泰基金管理有限公司",
+    "target_share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.dcfund.com.cn/main/home/index.shtml",
+    "manager_name": "大成基金管理有限公司",
+    "target_share_codes": [
+      "000834",
+      "008971"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.thfund.com.cn/fundlist",
+    "manager_name": "天弘基金管理有限公司",
+    "target_share_codes": [
+      "007721",
+      "007722",
+      "018043",
+      "018044",
+      "022523",
+      "022525"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.byfunds.com/",
+    "manager_name": "宝盈基金管理有限公司",
+    "target_share_codes": [
+      "019736",
+      "019737"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.gffunds.com.cn/funds/",
+    "manager_name": "广发基金管理有限公司",
+    "target_share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=539001",
+    "manager_name": "建信基金管理有限责任公司",
+    "target_share_codes": [
+      "012751",
+      "012752",
+      "012753",
+      "023422",
+      "539001"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.cmfchina.com/web/fundDetail/019547/",
+    "manager_name": "招商基金管理有限公司",
+    "target_share_codes": [
+      "019547",
+      "019548"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.cifm.com/fund/017641/",
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "target_share_codes": [
+      "017641",
+      "017642",
+      "017643",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.efunds.com.cn/fund/161125_org.shtml",
+    "manager_name": "易方达基金管理有限公司",
+    "target_share_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "161125",
+      "161130"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  },
+  {
+    "url": "https://www.99fund.com/main/products/pofund/018966/fundgk.shtml",
+    "manager_name": "汇添富基金管理股份有限公司",
+    "target_share_codes": [
+      "018966",
+      "018967",
+      "018968",
+      "018969",
+      "021773"
+    ],
+    "role": "CURRENT_MANAGER_UNIFIED_STATUS_OR_PUBLIC_PRODUCT_DISCOVERY",
+    "discovery_basis": "Retained official navigation/source binding; this field is not an assertion of exact-code coverage."
+  }
+]
