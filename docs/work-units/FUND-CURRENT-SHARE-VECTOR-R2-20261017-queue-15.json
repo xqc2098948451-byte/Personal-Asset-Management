@@ -1,0 +1,18 @@
+[
+  {
+    "url": "http://www.byfunds.com/baoying/products/index.html",
+    "parents": [
+      "019736"
+    ],
+    "role": "OFFICIAL_CURRENT_PRODUCT_CATALOG",
+    "discovery": "R0162 official 基金产品 anchor"
+  },
+  {
+    "url": "http://www.byfunds.com/ws6/entry.js",
+    "parents": [
+      "019736"
+    ],
+    "role": "OFFICIAL_PUBLIC_WEBSITE_CATALOG_SCRIPT",
+    "discovery": "R0162 public site frontend entry script; only product identity endpoints may be read"
+  }
+]

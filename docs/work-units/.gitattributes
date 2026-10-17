@@ -5,3 +5,8 @@ FUND-FINAL-OTC-TARGET-SHARES-20261017.* -text
 FUND-OFFICIAL-SOURCE-CHANNEL-*20261017* -text
 FUND-OWNER-SOURCE-FREEZE-20261017* -text
 evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/*.body -text -diff
+
+# Exact bytes for this R2 research package and its copied raw references.
+FUND-CURRENT-SHARE-VECTOR-R2-20261017* -text
+evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/** -text
+evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/**/*.body -diff

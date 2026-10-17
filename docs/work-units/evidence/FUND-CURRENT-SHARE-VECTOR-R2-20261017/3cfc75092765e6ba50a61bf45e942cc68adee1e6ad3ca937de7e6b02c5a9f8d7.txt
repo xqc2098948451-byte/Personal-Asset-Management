@@ -1,0 +1,63 @@
+function setdate() {
+    var sd = new Date();
+    sd.setDate(sd.getDate());
+    var sy = sd.getFullYear();
+    var sm = sd.getMonth() + 1;
+    var sdd = sd.getDate();
+    if (sm >= 1 && sm <= 9) {
+        sm = "0" + sm;
+    }
+    if (sdd >= 0 && sdd <= 9) {
+        sdd = "0" + sdd;
+    }
+
+    var ed = new Date();
+    ed.setDate(ed.getDate() + 1);
+    var ey = ed.getFullYear();
+    var em = ed.getMonth() + 1;
+    var edd = ed.getDate();
+    if (em >= 1 && em <= 9) {
+        em = "0" + em;
+    }
+    if (edd >= 0 && edd <= 9) {
+        edd = "0" + edd;
+    }
+    return sy + "-" + sm + "-" + sdd
+}
+function setStartdate() {
+    var sd = new Date();
+    sd.setDate(sd.getDate());
+    var sy = sd.getFullYear()-1;
+    var sm = sd.getMonth() + 1;
+    var sdd = sd.getDate();
+    if (sm >= 1 && sm <= 9) {
+        sm = "0" + sm;
+    }
+    if (sdd >= 0 && sdd <= 9) {
+        sdd = "0" + sdd;
+    }
+
+    var ed = new Date();
+    ed.setDate(ed.getDate() + 1);
+    var ey = ed.getFullYear();
+    var em = ed.getMonth() + 1;
+    var edd = ed.getDate();
+    if (em >= 1 && em <= 9) {
+        em = "0" + em;
+    }
+    if (edd >= 0 && edd <= 9) {
+        edd = "0" + edd;
+    }
+    return sy + "-" + sm + "-" + sdd
+}
+ function funddetail_debounce(fn,wait){
+   if(!wait) wait=100
+   var timer=null
+   return function(){
+        var this_=this
+       if(timer) clearTimeout(timer)
+       timer=setTimeout(function(){
+         fn.apply(this_,arguments)
+       },wait)
+   }
+ } 

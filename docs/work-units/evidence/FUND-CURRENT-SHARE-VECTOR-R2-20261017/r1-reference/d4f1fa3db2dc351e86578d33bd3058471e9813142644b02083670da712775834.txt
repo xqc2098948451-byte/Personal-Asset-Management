@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comment>
+  <pageCount>2</pageCount>
+  <recordCount>14</recordCount>
+  <items>
+    
+      <item time="2026.08.26" url="https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币A份额）基金产品资料概要更新" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)（...]]></item>
+    
+      <item time="2026.08.26" url="https://www.cifm.com/fund/019172/lawfile/202608/P020260826319450044446.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)招募说明书（更新）" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)招...]]></item>
+    
+      <item time="2025.12.04" url="https://www.cifm.com/fund/019172/lawfile/202512/P020251204322891246642.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币A份额）基金产品资料概要更新" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)（...]]></item>
+    
+      <item time="2025.12.04" url="https://www.cifm.com/fund/019172/lawfile/202512/P020251204322658100519.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)招募说明书（更新）" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)招...]]></item>
+    
+      <item time="2025.10.23" url="https://www.cifm.com/fund/019172/lawfile/202510/P020251022829321675330.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)招募说明书（更新）" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)招...]]></item>
+    
+      <item time="2025.10.23" url="https://www.cifm.com/fund/019172/lawfile/202510/P020251022828655289247.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币A份额）基金产品资料概要更新" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)（...]]></item>
+    
+      <item time="2024.08.23" url="https://www.cifm.com/fund/019172/lawfile/202408/P020240823339233053240.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币A）基金产品资料概要更新" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)（...]]></item>
+    
+      <item time="2024.08.23" url="https://www.cifm.com/fund/019172/lawfile/202408/P020240823338915404613.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)招募说明书（更新）" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)招...]]></item>
+    
+      <item time="2024.06.28" url="https://www.cifm.com/fund/019172/lawfile/202406/P020240628324829315992.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币A）基金产品资料概要更新" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)（...]]></item>
+    
+      <item time="2023.08.25" url="https://www.cifm.com/fund/019172/lawfile/202308/P020230825308684455050.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币A）基金产品资料概要" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)（...]]></item>
+    
+  </items>
+</comment>

@@ -1,0 +1,858 @@
+Date.prototype.formatDate = function (fmt) {
+    var o = {
+        "M+": this.getMonth() + 1, //月份
+        "d+": this.getDate(), //日
+        "h+": this.getHours(), //小时
+        "m+": this.getMinutes(), //分
+        "s+": this.getSeconds(), //秒
+        "q+": Math.floor((this.getMonth() + 3) / 3), //季度
+        "S": this.getMilliseconds() //毫秒
+    };
+    if (/(y+)/.test(fmt)) fmt = fmt.replace(RegExp.$1, (this.getFullYear() + "").substr(4 - RegExp.$1.length));
+    for (var k in o)
+        if (new RegExp("(" + k + ")").test(fmt)) fmt = fmt.replace(RegExp.$1, (RegExp.$1.length == 1) ? (o[k]) : (("00" + o[k]).substr(("" + o[k]).length)));
+    return fmt;
+}
+var getValue = function (pram1) {
+    var str = window.location.search;
+    if (str.indexOf(pram1) != -1) {
+        var pos_start = str.indexOf(pram1) + pram1.length + 1;
+        var pos_end = str.indexOf("&", pos_start);
+        if (pos_end == -1) {
+            return str.substring(pos_start);
+        } else {
+            return str.substring(pos_start, pos_end);
+        }
+    } else {
+        return "";
+    }
+};
+
+//时间比较
+function compareDate(s1, s2) {
+    return ((new Date(s1.replace(/-/g, "\/"))) > (new Date(s2.replace(/-/g, "\/"))));
+}
+
+//日期相减
+function daysSub(day, date) {
+    var newDate = new Date(); //获取当前时间
+    if (date != undefined) {
+        newDate = new Date(date);
+    }
+    newDate.setDate(newDate.getDate() - (day)); //设置天数 -1 天
+    var time = newDate.formatDate("yyyy-MM-dd");
+    return time;
+}
+
+//日期相加
+function daysAdd(day, add) {
+    var date = new Date(day); //获取当前时间
+    date.setDate(date.getDate() + (add)); //设置天数 -1 天
+    var time = date.formatDate("yyyy-MM-dd");
+    return time;
+}
+
+//计算天数差的函数，通用
+function DateDiff(sDate1, sDate2) { //sDate1和sDate2是2017-9-25格式
+    var aDate, oDate1, oDate2, iDays
+    aDate = sDate1.split("-")
+    oDate1 = new Date(aDate[1] + '-' + aDate[2] + '-' + aDate[0]) //转换为9-25-2017格式
+    aDate = sDate2.split("-")
+    oDate2 = new Date(aDate[1] + '-' + aDate[2] + '-' + aDate[0])
+    iDays = parseInt(Math.abs(oDate1 - oDate2) / 1000 / 60 / 60 / 24) //把相差的毫秒数转换为天数
+    return iDays
+}
+
+function chartLine() {
+    var myChart = echarts.init(document.getElementById('main'));
+    var nMax = Math.max.apply(null, seriesData);
+    var nMin = Math.min.apply(null, seriesData);
+    var nMin1 = nMin - (nMax - nMin) / 5;
+    nMin1 = nMin1.toFixed(2);
+    if (nMin1 > nMin) {
+        nMin1 = nMin - 0.001;
+    }
+    //xAxisData=xAxisData.reverse();
+    //seriesData=seriesData.reverse();
+    // 使用刚指定的配置项和数据显示图表。
+    var option = {
+        title: {
+            //text: 'AAA单位净值',
+            text: '单位净值',
+            //backgroundColor:'red',
+            x: 60,
+            y: 20,
+            textStyle: {
+                fontSize: 13,
+                fontWeight: 'bolder',
+
+                color: '#333'
+            }
+        },
+        legend: {
+            data: ['单位净值']
+        },
+        calculable: false,
+        tooltip: {
+            trigger: 'axis'
+        },
+        grid: {
+            top: '1.2%',
+            left: '3%',
+            right: '5%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            boundaryGap: false,
+            data: xAxisData
+        },
+        yAxis: {
+            type: 'value',
+            //boundaryGap: [0.02, 0.02],
+            //min: 'dataMin',
+            min: nMin1,
+            //max:nMax,
+            scale: true,
+            //splitNumber: 10
+        },
+        toolbox: {
+            show: false,
+            feature: {
+                mark: {show: true},
+                dataView: {show: true, readOnly: false},
+                magicType: {show: true, type: ['line', 'bar']},
+                restore: {show: true},
+                saveAsImage: {show: true}
+            }
+        },
+        series: [{
+            //name: '单位净值',
+            type: 'line',
+            itemStyle: {
+                normal: {
+                    color: "#f79528",
+                    lineStyle: {
+                        color: "#f79528"
+                    }
+                }
+            },
+            /***markPoint : {
+					data : [
+							{type : 'max', name: '最大值'},
+							{type : 'min', name: '最小值'}
+						]
+				},
+             markLine : {
+					data : [
+						{type : 'average', name: '平均值'}
+					]
+				},***/
+            data: seriesData
+        }]
+    };
+    myChart.setOption(option);
+}
+
+function htmlData(xmlDoc, data) {
+    var $html = $('#table').find('tbody');
+    $html.hide();
+    seriesData = [];
+    xAxisData = [];
+    var htmlArr = [];
+	xlsData = [];
+    $(xmlDoc).find("Fund").each(function () {
+        var fund = $(this);
+        if (null == fundCode || "" == fundCode) {
+            fundCode = "378010";
+        }
+        var _fundCode = fund.attr("FundCode");
+        if (_fundCode != fundCode) {
+            return true;//跳出当前循环
+        }
+        var Ftype = fund.attr("type");
+        var FundNum = fund.attr("FundNum");
+        var FundDate = fund.attr("FundDate");
+        var FundType = fund.attr("FundType");
+        var FundName = fund.attr("FundName");
+        var NetValue = fund.attr("NetValue");
+        var TotalNetValue = fund.attr("TotalNetValue");
+        var FundState = fund.attr("FundState");
+        var PreMyriadYield = fund.find("PreMyriad-Yield").text();
+        var TodayWaver = fund.find("Today-Waver").text();
+        if (bMerge) {
+            //FundNum=parseInt(FundNum)+1;
+        }
+        if (FundType == "货币型") {
+            data.type = 3;
+            NetValue = PreMyriadYield;
+            TotalNetValue = fund.find("Lately7-Waver").text();
+        }
+        if (_fundCode == "370010") {
+            var FshareClass = fund.find("Share-Class").text();
+            if (shareClass == "A") {
+                if (FshareClass.indexOf("B") > -1) {
+                    return true;//跳出当前循环
+                }
+            } else if (shareClass == "B") {
+                if (FshareClass.indexOf("A") > -1) {
+                    return true;//跳出当前循环
+                }
+            }
+        }
+        if (null != TodayWaver || TodayWaver != "") {
+            TodayWaver = TodayWaver.replace("%", "");
+        }
+		var TodayWaver1=TodayWaver;
+		if(TodayWaver1!="--"){
+			TodayWaver1=TodayWaver1+"%";
+		}
+
+//<Fund type='9' FundCode='375010' FundDate='2018-12-21' FundType='混合型'  FundName='中国优势' NetValue='0.7917' TotalNetValue='4.8437'><Fund-State>正常开放</Fund-State>	<PreMyriad-Yield></PreMyriad-Yield>	<Today-Waver>-0.81%</Today-Waver></Fund>
+        //if (compareDate(FundDate, daysSub(data.oldDate)) && data.type == 1) {
+        if (data.type == 1) {
+            seriesData.push(NetValue);
+            xAxisData.push(FundDate);
+			xlsData.push([FundNum, FundName, FundDate, NetValue,TotalNetValue,TodayWaver1,FundState]);
+			if(FundNum==1){
+				xlsData.push(['序号', '基金名称', '净值日期', '单位净值','累计净值','涨跌幅','状态']);
+	//序号	基金名称	净值日期	单位净值	累计净值	涨跌幅	状态
+			}
+						
+            htmlArr.push('<tr>');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundNum + '</td>');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+            htmlArr.push(FundName);
+            htmlArr.push('    </td>');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundDate + '</td>');
+            htmlArr.push('    <!-- 普通基金 -->');
+            htmlArr.push('    <!-- 单位净值 -->');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + NetValue + '</td>');
+            htmlArr.push('    <!-- 累计净值 -->');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+            htmlArr.push(TotalNetValue);
+            htmlArr.push('    </td>');
+            htmlArr.push('    <!-- 涨跌幅 -->');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF" class="' + (TodayWaver > 0 ? 'red' : 'green') + '">');
+			if(TodayWaver=='--'){
+				 htmlArr.push('        <font >' + TodayWaver + '</font>');
+			}else{
+				 htmlArr.push('        <font color="' + (TodayWaver >= 0 ? 'red' : 'green') + '">' + TodayWaver + '%</font>');
+			}
+           
+            htmlArr.push('    </td>');
+
+            if(_fundCode!=="515770"){
+                htmlArr.push('    <!-- 状态 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(FundState);
+                htmlArr.push('    </td>');
+            }
+
+            htmlArr.push('</tr>');
+            //i++;
+        } else if (data.type == 2) {
+            if (compareDate(data.txtEndDate, FundDate) && compareDate(FundDate, data.txtBeginDate)) {
+                seriesData.push(NetValue);
+                xAxisData.push(FundDate);
+				xlsData.push([FundNum, FundName, FundDate, NetValue,TotalNetValue,TodayWaver,FundState]);
+				if(FundNum==1){
+				xlsData.push(['序号', '基金名称', '净值日期', '单位净值','累计净值','涨跌幅','状态']);
+				//序号	基金名称	净值日期	单位净值	累计净值	涨跌幅	状态
+				}
+				
+                htmlArr.push('<tr>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundNum + '</td>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(FundName);
+                htmlArr.push('    </td>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundDate + '</td>');
+                htmlArr.push('    <!-- 普通基金 -->');
+                htmlArr.push('    <!-- 单位净值 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + NetValue + '</td>');
+                htmlArr.push('    <!-- 累计净值 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(TotalNetValue);
+                htmlArr.push('    </td>');
+                htmlArr.push('    <!-- 涨跌幅 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF" class="' + (TodayWaver > 0 ? 'red' : 'green') + '">');
+               	if(TodayWaver=='--'){
+				 htmlArr.push('        <font >' + TodayWaver + '</font>');
+				}else{
+					 htmlArr.push('        <font color="' + (TodayWaver >= 0 ? 'red' : 'green') + '">' + TodayWaver + '%</font>');
+				}
+                htmlArr.push('    </td>');
+                htmlArr.push('    <!-- 状态 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(FundState);
+                htmlArr.push('    </td>');
+                htmlArr.push('</tr>');
+                //i++;
+            }
+        } else if (data.type == 3) {
+			xlsData.push([FundNum, FundName, FundDate, NetValue,TotalNetValue,FundState]);	
+			if(FundNum==1){
+				xlsData.push(['序号', '基金名称', '净值日期', '万份单位收益','累计净值','状态']);
+				//序号	基金名称	净值日期	单位净值	累计净值	涨跌幅	状态
+			}			
+            htmlArr.push('<tr>');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundNum + '</td>');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+            htmlArr.push(FundName);
+            htmlArr.push('    </td>');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundDate + '</td>');
+            htmlArr.push('    <!-- 上投货币 -->');
+            htmlArr.push('    <!-- 万份单位收益 -->');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + NetValue + '</td>');
+            htmlArr.push('    <!-- 累计净值 -->');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+            htmlArr.push(TotalNetValue);
+            htmlArr.push('    </td>');
+            htmlArr.push('    <!-- 状态 -->');
+            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+            htmlArr.push(FundState);
+            htmlArr.push('    </td>');
+            htmlArr.push('</tr>');
+            //i++;
+        }
+    });
+    if (bMerge) {
+        //htmlArr=htmlArr.concat(getWeeKMaxDayHTML(fund7Xml));
+    }
+    $html.html(htmlArr.join('')).show;
+    if (xAxisData.length == 0) {
+        $('#main').hide();
+    } else {
+        chartLine();
+        $('#main').show();
+    }
+    initTable();
+	xlsData.reverse();
+}
+
+function getWASData(dataURL, pageIndex, fundCode, startDate, endDate) {
+    var $html = $('#table').find('tbody');
+    $html.hide();
+    $html.html("");
+    sorter = "";
+    var htmlArr = [];
+    $.ajax({
+        type: "post",
+        url: dataURL,
+        async: false,
+        dataType: 'json',
+        data: {
+            "channelid": "269512",
+            "searchword": "c_fundcode=" + fundCode,
+            "startDate": startDate,
+            "endDate": endDate,
+            "page": pageIndex,
+            "perpage": "10000"
+        },
+        cache: false,
+        success: function (dataJson) {
+            //pageCount=dataJson.pageTotal;
+            //pageIndex=dataJson.pageIndex;
+            nCount = dataJson.total;
+            if (nCount <= 0) {
+                $('#main').hide();
+                initTable();
+                return false;
+            }
+
+            seriesData = [];
+            xAxisData = [];
+			xlsData = [];
+            var nSize = dataJson.rows.length;
+            if (nSize > 0) {
+                var type = 1;
+                var Fnum = nSize;
+                for (var j = 0; j < dataJson.rows.length; j++) {
+                    var row = dataJson.rows[j];
+                    if (null == fundCode || "" == fundCode) {
+                        fundCode = "378010";
+                    }
+                    var _fundCode = row.FUNDCODE;
+                    if (_fundCode != fundCode) {
+                        return true;//跳出当前循环
+                    }
+                    var Ftype = row.TYPE;
+                    var FundNum = row.FUNDNUM;
+                    var FundDate = row.FUNDDATE;
+                    var FundType = row.FUNDTYPE;
+                    var FundName = row.FUNDNAME;
+                    var NetValue = row.NETVALUE;
+                    var TotalNetValue = row.TOTALNETVALUE;
+                    var FundState = row.FUNDSTATE;
+                    var PreMyriadYield = row.PREMYRIADYIELD;
+                    var TodayWaver = row.TODAYWAVER;
+                    if (FundType == "货币型") {
+                        type = 3;
+                        NetValue = PreMyriadYield;
+                        TotalNetValue = row.LATELY7WAVER;
+                    }
+                    Fnum = nSize - FundNum + 1;
+                    if (_fundCode == "370010") {
+                        var FshareClass = row.SHARECLASS;
+                        if (shareClass == "A") {
+                            if (FshareClass.indexOf("B") > -1) {
+                                continue;
+                            }
+                        } else if (shareClass == "B") {
+                            if (FshareClass.indexOf("A") > -1) {
+                                continue;
+                            }
+                        }
+                        Fnum = Math.round(Fnum / 2);
+                    }
+
+                    if (null != TodayWaver || TodayWaver != "") {
+                        TodayWaver = TodayWaver.replace("%", "");
+                    }
+					var TodayWaver1=TodayWaver;
+					if(TodayWaver1!="--"){
+						TodayWaver1=TodayWaver1+"%";
+					}
+                    if (type == 1) {
+                        seriesData.push(NetValue);
+                        xAxisData.push(FundDate);
+						xlsData.push([Fnum, FundName, FundDate, NetValue,TotalNetValue,TodayWaver1,FundState]);	
+						if(Fnum==1){
+							xlsData.push(['序号', '基金名称', '净值日期', '单位净值','累计净值','涨跌幅','状态']);
+							//序号	基金名称	净值日期	单位净值	累计净值	涨跌幅	状态
+							}
+						
+                        htmlArr.push('<tr>');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + Fnum + '</td>');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                        htmlArr.push(FundName);
+                        htmlArr.push('    </td>');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundDate + '</td>');
+                        htmlArr.push('    <!-- 普通基金 -->');
+                        htmlArr.push('    <!-- 单位净值 -->');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + NetValue + '</td>');
+                        htmlArr.push('    <!-- 累计净值 -->');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                        htmlArr.push(TotalNetValue);
+                        htmlArr.push('    </td>');
+                        htmlArr.push('    <!-- 涨跌幅 -->');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF" class="' + (TodayWaver > 0 ? 'red' : 'green') + '">');
+						if(TodayWaver=='--'){
+						 htmlArr.push('        <font >' + TodayWaver + '</font>');
+						}else{
+							 htmlArr.push('        <font color="' + (TodayWaver >= 0 ? 'red' : 'green') + '">' + TodayWaver + '%</font>');
+						}
+                        htmlArr.push('    </td>');
+
+                        if(_fundCode!=="515770"){
+                            htmlArr.push('    <!-- 状态 -->');
+                            htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                            htmlArr.push(FundState);
+                            htmlArr.push('    </td>');
+                        }
+
+                        htmlArr.push('</tr>');
+                    } else if (type == 3) {
+						xlsData.push([Fnum, FundName, FundDate, NetValue,TotalNetValue,FundState]);
+						if(Fnum==1){
+							xlsData.push(['序号', '基金名称', '净值日期', '万份单位收益','累计净值','状态']);
+							//序号	基金名称	净值日期	单位净值	累计净值	涨跌幅	状态
+						}
+						
+                        htmlArr.push('<tr>');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + Fnum + '</td>');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                        htmlArr.push(FundName);
+                        htmlArr.push('    </td>');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundDate + '</td>');
+                        htmlArr.push('    <!-- 上投货币 -->');
+                        htmlArr.push('    <!-- 万份单位收益 -->');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + NetValue + '</td>');
+                        htmlArr.push('    <!-- 累计净值 -->');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                        htmlArr.push(TotalNetValue);
+                        htmlArr.push('    </td>');
+                        htmlArr.push('    <!-- 状态 -->');
+                        htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                        htmlArr.push(FundState);
+                        htmlArr.push('    </td>');
+                        htmlArr.push('</tr>');
+                    }
+						
+                }
+            }			
+            $html.html(htmlArr.join(''));
+            initTable();
+			xlsData.reverse();
+            if (xAxisData.length == 0) {
+                $('#main').hide();
+            } else {
+                //xAxisData=xAxisData.reverse();
+                // seriesData=seriesData.reverse();
+                chartLine();
+                $('#main').show();
+            }
+
+        },
+        error: function (data) {
+            console.log("出错了");
+            $('#main').hide();
+            initTable();
+        }
+    });
+}
+
+function initData(url, data) {
+    jQuery.ajax({
+        type: "POST",
+        url: url,
+        dataType: "xml",
+        cache: false,
+        timeout: 30000,
+        success: function (xmlData) {
+            var xmlDoc = $(xmlData);
+            htmlData(xmlDoc, data)
+            // htmlData(dataJson, data);
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+            if (textStatus == "timeout") {
+                console.log("超时了");
+                // window.location.href = "/500.htm";
+            } else {
+                // window.location.href = "/500.htm";
+            }
+        }
+    });
+}
+
+var bMerge = false;
+
+function gogogo(data) {
+    var days = data.oldDate;
+    if (days < 8) {
+        dataURL = fund7Xml;
+    } else if (days < 32) {
+        dataURL = his30xml;
+    } else if (days < 181) {
+        dataURL = his180xml;
+    } else {
+        dataURL = his365xml;
+    }
+    $("#txtBeginDate1").val(daysSub(days));
+    /***
+     if(dataURL!=fund7Xml){
+		var maxDay=getWeeKMaxDay(fund7Xml);
+		var maxDay1=getWeeKMaxDay(dataURL);
+		if(null!=maxDay&&typeof(maxDay)!= "undefined"){
+			bMerge=(maxDay!=maxDay1);
+		}		
+	}***/
+    initData(dataURL, data);
+}
+
+function getWeeKMaxDay(fund7Xml) {
+    var maxRQ = "";
+    jQuery.ajax({
+        type: "POST",
+        url: fund7Xml,
+        dataType: "xml",
+        cache: false,
+        async: false,
+        timeout: 30000,
+        success: function (xmlData) {
+            var xmlDoc = $(xmlData);
+            var funds = xmlDoc.find("Fund");
+            maxRQ = funds.eq(funds.length - 1).attr("FundDate");
+            fund = funds.filter(
+                function (i) {
+                    var s = $(this).attr("FundDate") == maxRQ && $(this).attr("FundCode") == fundCode ? this : null;
+                    return s;
+                }
+            );
+            maxRQ = fund.attr("FundDate");
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+            if (textStatus == "timeout") {
+                console.log("getWeeKMaxDay超时了");
+                // window.location.href = "/500.htm";
+            } else {
+                // window.location.href = "/500.htm";
+            }
+        }
+    });
+    return maxRQ;
+}
+
+function getWeeKMaxDayHTML(fund7Xml) {
+    var htmlArr = [];
+    var type = 1;
+    jQuery.ajax({
+        type: "POST",
+        url: fund7Xml,
+        dataType: "xml",
+        cache: false,
+        async: false,
+        timeout: 30000,
+        success: function (xmlData) {
+            var xmlDoc = $(xmlData);
+            var funds = xmlDoc.find("Fund");
+            var maxRQ = funds.eq(funds.length - 1).attr("FundDate");
+            fund = funds.filter(
+                function (i) {
+                    var s = $(this).attr("FundDate") == maxRQ && $(this).attr("FundCode") == fundCode ? this : null;
+                    return s;
+                }
+            );
+            var _fundCode = fund.attr("FundCode");
+            if (_fundCode != fundCode) {
+                return true;//跳出当前循环
+            }
+            var Ftype = fund.attr("type");
+            var FundNum = fund.attr("FundNum");
+            var FundDate = fund.attr("FundDate");
+            var FundType = fund.attr("FundType");
+            var FundName = fund.attr("FundName");
+            var NetValue = fund.attr("NetValue");
+            var TotalNetValue = fund.attr("TotalNetValue");
+            var FundState = fund.attr("FundState");
+            var PreMyriadYield = fund.find("PreMyriad-Yield").text();
+            var TodayWaver = fund.find("Today-Waver").text();
+            currDate = FundDate;
+            if (FundType == "货币型") {
+                type = 3;
+                NetValue = PreMyriadYield;
+                TotalNetValue = fund.find("Lately7-Waver").text();
+            }
+            if (_fundCode == "370010") {
+                if (shareClass == "A") {
+                    if (FundState.indexOf("B") > -1) {
+                        return true;//跳出当前循环
+                    }
+                } else if (shareClass == "B") {
+                    if (FundState.indexOf("A") > -1) {
+                        return true;//跳出当前循环
+                    }
+                }
+            }
+            if (null != TodayWaver || TodayWaver != "") {
+                TodayWaver = TodayWaver.replace("%", "");
+            }
+
+            if (type == 1) {
+                seriesData.push(NetValue);
+                xAxisData.push(FundDate);
+
+                htmlArr.push('<tr>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundNum + '</td>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(FundName);
+                htmlArr.push('    </td>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundDate + '</td>');
+                htmlArr.push('    <!-- 普通基金 -->');
+                htmlArr.push('    <!-- 单位净值 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + NetValue + '</td>');
+                htmlArr.push('    <!-- 累计净值 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(TotalNetValue);
+                htmlArr.push('    </td>');
+                htmlArr.push('    <!-- 涨跌幅 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF" class="' + (TodayWaver > 0 ? 'red' : 'green') + '">');
+                htmlArr.push('        <font color="' + (TodayWaver >= 0 ? 'red' : 'green') + '">' + TodayWaver + '%</font>');
+                htmlArr.push('    </td>');
+
+                if(_fundCode!=="515770") {
+                    htmlArr.push('    <!-- 状态 -->');
+                    htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                    htmlArr.push(FundState);
+                    htmlArr.push('    </td>');
+                }
+                htmlArr.push('</tr>');
+                //i++;
+            } else if (type == 3) {
+                htmlArr.push('<tr>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundNum + '</td>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(FundName);
+                htmlArr.push('    </td>');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + FundDate + '</td>');
+                htmlArr.push('    <!-- 上投货币 -->');
+                htmlArr.push('    <!-- 万份单位收益 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">' + NetValue + '</td>');
+                htmlArr.push('    <!-- 累计净值 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(TotalNetValue);
+                htmlArr.push('    </td>');
+                htmlArr.push('    <!-- 状态 -->');
+                htmlArr.push('    <td align="center" bgcolor="#C9E5FF">');
+                htmlArr.push(FundState);
+                htmlArr.push('    </td>');
+                htmlArr.push('</tr>');
+                //i++;
+            }
+
+            return htmlArr;
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+            if (textStatus == "timeout") {
+                console.log("getWeeKMaxDay超时了");
+                // window.location.href = "/500.htm";
+            } else {
+                // window.location.href = "/500.htm";
+            }
+        }
+    });
+    return htmlArr;
+}
+
+function search() {
+    var txtBeginDate = $("#txtBeginDate1").val();
+    var txtEndDate = $("#txtEndDate1").val();
+    if (compareDate(txtBeginDate, txtEndDate)) {
+        alert("开始时间不能比结束时间大！");
+        return false;
+    }
+    dataURL = "/web/search";
+    pageIndex = 1;
+    getWASData(dataURL, pageIndex, fundCode, txtBeginDate, txtEndDate);
+    /***
+     if(compareDate(txtBeginDate,daysSub(365))){
+			dataURL=his365xml;
+		}else{
+			 dataURL="/web/search";
+		}
+     if(dataURL.indexOf("web")>-1){
+			pageIndex=1;
+			 getWASData(dataURL,pageIndex,fundCode,txtBeginDate,txtEndDate);
+		}else{
+			 initData(dataURL, { txtBeginDate: daysSub(1, txtBeginDate), txtEndDate: daysAdd(txtEndDate, 1), type: 1 });
+		}***/
+}
+
+function initTable() {
+    sorter = new TINY.table.sorter("sorter", 20);
+    sorter.head = "head";//指定表头的class
+    sorter.asc = "asc"; //指定升序列的class
+    sorter.desc = "desc"; //指定降序列的class
+    sorter.even = "evenrow";//指定奇数行的class
+    sorter.odd = "oddrow";//指定偶数列行class
+    sorter.evensel = "evenselected";//指定当前排序列奇数行的class
+    sorter.oddsel = "oddselected";//指定当前排序列偶数行的class
+    sorter.paginate = true;//指定表格数据是否排序
+    sorter.currentid = "currentpage";//获取当前页码的dom对象id
+    sorter.limitid = "pagelimit"; //获取总页数dom对象id
+    // sorter.init("table", 1, sr);//升序
+    //sorter.init("table", 0, sr);//倒序
+    sorter.init("table", 1, 1);//初始化表格，第一个参数是要初始化表格table的id，第二个参数是默认的排序列索引，0为第一列
+}
+
+// 将一个sheet转成最终的excel文件的blob对象，然后利用URL.createObjectURL下载
+	function sheet2blob(sheet, sheetName) {
+		sheetName = sheetName || 'sheet1';
+		var workbook = {
+			SheetNames: [sheetName],
+			Sheets: {}
+		};
+		workbook.Sheets[sheetName] = sheet;
+		// 生成excel的配置项
+		var wopts = {
+			bookType: 'xlsx', // 要生成的文件类型
+			bookSST: false, // 是否生成Shared String Table，官方解释是，如果开启生成速度会下降，但在低版本IOS设备上有更好的兼容性
+			type: 'binary'
+		};
+		var wbout = XLSX.write(workbook, wopts);
+		var blob = new Blob([s2ab(wbout)], {type:"application/octet-stream"});
+		// 字符串转ArrayBuffer
+		function s2ab(s) {
+			var buf = new ArrayBuffer(s.length);
+			var view = new Uint8Array(buf);
+			for (var i=0; i!=s.length; ++i) view[i] = s.charCodeAt(i) & 0xFF;
+			return buf;
+		}
+		return blob;
+	}
+
+ /**
+	 * 通用的打开下载对话框方法
+	 * @param url 下载地址，也可以是一个blob对象，必选
+	 * @param saveName 保存文件名，可选
+	 */
+	function openDownloadDialog(url, saveName)
+	{
+		var userAgent = navigator.userAgent.toLowerCase();
+         var isChrome =userAgent.indexOf('chrome') > -1;
+         var isSafari = userAgent.indexOf('safari') > -1;
+		 var isIE = userAgent.indexOf("compatible") > -1 && userAgent.indexOf("msie") > -1; //判断是否IE<11浏览器  
+		if (isChrome || isSafari) {
+			if(typeof url == 'object' && url instanceof Blob)
+			{
+				url = URL.createObjectURL(url); // 创建blob地址
+			}
+			var aLink = document.createElement('a');
+			aLink.href = url;
+			aLink.download = saveName || ''; // HTML5新增的属性，指定保存文件名，可以不要后缀，注意，file:///模式下不会生效
+			var event;
+			if(window.MouseEvent) event = new MouseEvent('click');
+			else
+			{
+				event = document.createEvent('MouseEvents');
+				event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+			}
+			aLink.dispatchEvent(event);
+			return;
+		 }
+		 if(isIE){
+			alert("您的浏览器版本太低，不支持净值导出，请您升级IE浏览器或者用chrome浏览器");
+			window.location.href="https://www.cifm.com/images/browser-warning.png";
+			 return false;
+		}
+		 var isEdge = userAgent.indexOf("edge") > -1 && !isIE; //判断是否IE的Edge浏览器  
+         var isIE11 = userAgent.indexOf('trident') > -1 && userAgent.indexOf("rv:11.0") > -1;
+		if(isEdge||isIE11){			
+			//openDownloadDialog(sETFUrl,fileName);
+			openDownloadDialog1(url,saveName);
+		}else{
+			alert("您的浏览器版本太低，不支持净值导出，请您升级IE浏览器或者用chrome浏览器！！！！");
+			window.location.href="https://www.cifm.com/images/browser-warning.png";
+			 return false;
+		}
+	}
+	function openDownloadDialog1(url, saveName) {
+		if (window.navigator.msSaveBlob) {
+			try {
+			window.navigator.msSaveBlob(url, saveName);
+			}catch (e) {
+				alert("文件不存在！");
+				console.log(e);
+			}
+		}else {
+			if (typeof url == 'object' && url instanceof Blob) {
+				url = URL.createObjectURL(url); // 创建blob地址
+			}
+			var aLink = document.createElement('a');
+			aLink.href = url;
+			aLink.download = saveName || '';
+			var event;
+			if (window.MouseEvent) {
+				event = new MouseEvent('click');
+			}
+			else {
+				event = document.createEvent('MouseEvents');
+				event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+			}
+			aLink.dispatchEvent(event);
+			return; 
+		}
+	}
+
+
+	function expxls() {
+		
+		var sheet = XLSX.utils.aoa_to_sheet(xlsData);
+		/***
+		sheet['!merges'] = [
+			// 设置A1-C1的单元格合并
+			{s: {r: 0, c: 0}, e: {r: 0, c: 2}}
+		];***/
+		openDownloadDialog(sheet2blob(sheet), '净值导出.xlsx');
+	}

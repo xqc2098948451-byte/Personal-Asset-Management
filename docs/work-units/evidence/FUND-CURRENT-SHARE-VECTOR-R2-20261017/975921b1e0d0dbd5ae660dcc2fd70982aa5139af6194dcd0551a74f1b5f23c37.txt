@@ -1,0 +1,1296 @@
+'use strict'
+var overview = {
+    init:function () {
+        if(!ismutualrecogfund){
+            this.initEvent();
+            this.initData();
+        }
+    },
+    initEvent:function(){
+        var _this = this;
+        ovOpera.setupDate = setupDate||"2001/04/17";
+        //历史业绩，单位净值，累计净值 （七日年化）切换
+        $("#overview .tab-container li a").click(function(){
+            var node = $(this).parent();
+            if(!node.hasClass("active")){
+                $("#overview .tab-container li").removeClass("active");
+                node.addClass("active");
+                if(node.data("index")==="hisPer"){//历史业绩
+                    $(".s-pro-type").show();
+                    if(ovOpera.proTypeIndex === "totalPro"&&$("#overview .hisPer-totalPro").length){//累计收益
+                        $(".hisPer-totalPro").show();
+                        $(".hisPer-hisSetPro").hide();
+                        $(".s-date").show();
+                        ovOpera.setTotalProChart();
+                    }else{//历史定期收益
+                        $(".hisPer-totalPro").hide();
+                        $(".hisPer-hisSetPro").show();
+                        $(".s-date").hide();
+                    }
+                    $(".netVal").hide();
+                    $(".totalNetVal").hide();
+                    $(".seventYear").hide();
+                }else if(node.data("index")==="netVal"){//单位净值
+                    $(".s-pro-type").hide();
+                    $(".s-date").show();
+                    $(".hisPer-totalPro").hide();
+                    $(".hisPer-hisSetPro").hide();
+                    $(".netVal").show();
+                    $(".totalNetVal").hide();
+                    ovOpera.setNetValueChart();
+                }else if(node.data("index")==="seventYear"){//七日年化
+                    $(".s-pro-type").hide();
+                    $(".s-date").show();
+                    $(".hisPer-totalPro").hide();
+                    $(".hisPer-hisSetPro").hide();
+                    $(".seventYear").show();
+                    ovOpera.setSeventYearChart();
+                }else if(node.data("index")==="totalNetVal"){//累计净值
+                    $(".s-pro-type").hide();
+                    $(".s-date").show();
+                    $(".hisPer-totalPro").hide();
+                    $(".hisPer-hisSetPro").hide();
+                    $(".netVal").hide();
+                    $(".totalNetVal").show();
+                    ovOpera.setTotalNetValChart();
+                }
+            }
+        });
+        //累计收益 历史定期收益 切换
+        $("#overview .s-pro-type li").click(function(){
+            if(!$(this).hasClass("active")){
+                $("#overview .s-pro-type li").removeClass("active");
+                $(this).addClass("active");
+                if($(this).data("index")==="totalPro"){//累计收益
+                    $(".hisPer-totalPro").show();
+                    $(".hisPer-hisSetPro").hide();
+                    $(".s-date").show();
+                    ovOpera.proTypeIndex = "totalPro";
+                    ovOpera.setTotalProChart();
+                }else if($(this).data("index")==="hisSetPro"){//历史定期收益
+                    $(".hisPer-totalPro").hide();
+                    $(".hisPer-hisSetPro").show();
+                    $(".s-date").hide();
+                    ovOpera.proTypeIndex = "hisSetPro";
+                    ovOpera.setAllHisSetProChart();
+                }
+            }
+        });
+
+        //时间切换
+        $("#overview .s-date li a").click(function(){
+            var node = $(this).parent();
+            if(!node.hasClass("active")){
+                ovOpera.changeDateIndex(node.data("index"))
+            }
+        });
+         /*转型下拉 有两个转型前的样式*/
+         $('#overview .tran-select p').on('click', function (e) {
+            $('#overview .tran-select').toggleClass('open');
+            e.stopPropagation();
+        })
+        $('#overview .tran-select ul li').on('click', function (e) {
+            e.stopPropagation();
+            var _this = $(this);
+            $('#overview .tran-select > p').text(e.target.innerText);
+            $('#overview .tran-select > p').addClass("on");
+            _this.addClass("on").siblings().removeClass("on");
+            $('#overview .tran-select').removeClass("open");
+            tranChange(_this);
+        })
+        $(document).on('click', function () {
+            $('#overview .tran-select').removeClass("open");
+        })
+        function tranChange(element){ 
+            var url =  element.attr("jsReg");
+            var fundName =  element.attr("transShortName");
+            var fundCode =  element.attr("transfundcode");
+            var transDate = element.attr("transDate");
+            if (transDate) {
+                isShowTransBench = false
+            }else {
+                isShowTransBench = true
+            }
+            if(url){
+                _this.getBenchinfo(url,function(){
+                    ovOpera.setHisSetProChart(fundCode,fundName,url);
+                });
+            }
+        }
+    },
+    //初始化数据
+    initData:function(){
+        var _this = this;
+        ovOpera.setEChartData();
+        if(scomment&&scomment.length){
+            scomment.forEach(function(fund){
+                if (isofflinefund) {
+                    if (fund.fundCode == mainCode) {
+                         _this.getBenchinfo("benchmark/js/"+fund.fundCode+".js",function(){
+                            if(!$("#overview .hisPer-totalPro").length){
+                                ovOpera.setAllHisSetProChart();
+                            }
+                        });
+                    }
+                } else {
+                    _this.getBenchinfo("benchmark/js/"+fund.fundCode+".js",function(){
+                        if(!$("#overview .hisPer-totalPro").length){
+                            ovOpera.setAllHisSetProChart();
+                        }
+                    });
+                }
+            });
+        }
+
+    },
+    //获取历史定期收益数据
+    getBenchinfo:function(url,callBack){
+        var urlPrefix = window.officialSiteURL ? window.officialSiteURL : siteURL
+        var index = url;
+        if(benchmarkJs){
+            index = benchmarkJs;
+        }
+        if(ovOpera.benchinfoData[index]){
+            if(callBack){
+                callBack();
+            }
+        }else{
+            ovOpera.benchinfoData[index] = {};
+            ovOpera.benchinfoData[index].date = [];
+            ovOpera.benchinfoData[index].nav = [];
+            ovOpera.benchinfoData[index].benchReturnSinceFound = [];
+            ovOpera.benchinfoData[index].newList = [];
+            isShowTransBench && $.ajax({
+                type:'get',
+                url : urlPrefix + "fund/"+fundCode+"/bt_86_xbrl_return.json",
+                dataType:'json',
+                cache:false,
+                async:false,
+                success: function (result) {
+                    result.sort((a,b) => new Date(a.graphDate) - new Date(b.graphDate) );
+                    ovOpera.benchinfoData[index].newList = [...result]
+                }
+            })
+            $.ajax({
+                type:'get',
+                url : urlPrefix + (index?index:("benchmark/js/"+fundCode+".js")),
+                cache:false,
+                success: function(resData) {
+                    try {
+                        var arr = JSON.parse(resData);
+                        if(Array.isArray(arr)){
+                            arr.forEach(function(item){
+                                ovOpera.benchinfoData[index].date.push(item.date);
+                                ovOpera.benchinfoData[index].nav.push(item.nav?item.nav.replace(/,/g,""):item.nav);
+                                ovOpera.benchinfoData[index].benchReturnSinceFound.push(item.benchReturnSinceFound?item.benchReturnSinceFound.replace(/,/g,""):item.benchReturnSinceFound);
+                            })
+                        }
+
+                    } catch (error) {
+                    }
+                    if(ovDateRange&&ovOpera.benchinfoData[index].date.length==0){
+                        $("#overview").hide();
+                    }
+                    if(callBack){
+                        callBack();
+                    }
+                },
+                error : function(){
+                    if(ovDateRange&&ovOpera.benchinfoData[index].date.length==0){
+                        $("#overview").hide();
+                    }
+                    if(callBack){
+                        callBack();
+                    }
+                }
+            });
+        }
+    }
+}
+
+
+var ovOpera = {
+    // 累计收益，单位净值，七日年化，累计净值
+    allDt:[],//所有数据
+    xDate:[],//x轴日期
+    proTypeIndex:"totalPro",//历史业绩，单位净值，七日年化，累计净值，被选中的标记
+    dateIndex:"all",
+    dateRange:"",
+    setupDate:"",
+    benchinfoData:{},//历史定期收益数据
+    //累计收益，单位净值，累计净值js
+    setEChartData:function(){
+        var _this = this;
+        var data = {};//两个js有重复日期
+        var js_y = window["mk_"+fundCode+"_1y"];
+        if(js_y){
+            var temp = this.analyzeData(js_y);
+            $.extend(data,temp);
+        }
+        var js_all = window["mk_"+fundCode+"_all"];
+        if(js_all){
+            var temp = this.analyzeData(js_all);
+            $.extend(data,temp,data);
+        }
+        var date = this.sortDate(Object.keys(data));
+        if(ovDateRange&&ovDateRange.length){
+            var beginDate = ovDateRange[0].replace(/-/g,"/");
+            var endDate = ovDateRange[1].replace(/-/g,"/");
+            var beginTime = Date.parse(beginDate);
+            var endTime = Date.parse(endDate);
+            date.forEach(function(d){
+                var time = Date.parse(d.replace(/-/g,"/"));
+                if(time-beginTime>=0&&time-endTime<=0){
+                    _this.xDate.push(d);
+                    _this.allDt.push(data[d]);
+                }
+            });
+        }else if(this.setupDate){
+            date.forEach(function(d){
+                if((Date.parse(d.replace(/-/g,"/"))-Date.parse(_this.setupDate.replace(/-/g,"/")))>=0){
+                    _this.xDate.push(d);
+                    _this.allDt.push(data[d]);
+                }
+            });
+        }else{
+            date.forEach(function(d){
+                    _this.xDate.push(d);
+                    _this.allDt.push(data[d]);
+            });
+        }
+        this.setDateRange();
+        this.setTotalProChart();
+    },
+    setDateRange:function(){
+        if(ovDateRange){
+           return
+        }
+        var _this = this;
+        var maxDate = "";
+        var minDate = "";
+        var defDate = this.defDate();
+        if(this.xDate.length){
+            maxDate = this.xDate[this.xDate.length-1].replace(/\//g,"-");
+            minDate = this.xDate[0].replace(/\//g,"-");
+        }else{
+            maxDate = defDate.replace(/\//g,"-");
+            minDate = defDate.replace(/\//g,"-");
+        }
+        if(ovDateRange){
+            minDate = ovDateRange[0];
+            maxDate = ovDateRange[1];
+        }
+        useTwoRelatedDaterange("cum-start-date","cum-end-date",{startDate:minDate,endDate:maxDate,minDate:minDate,maxDate:maxDate},function(startDate,endDate){
+                _this.dateRange = {startDate:startDate,endDate:endDate};
+                _this.changeDateIndex("cum");
+        });
+        if ($("#cum-start-date").length) {
+            $("#cum-start-date").val(minDate);
+            $("#cum-start-date").data('daterangepicker').setStartDate(minDate);
+        }
+        if ($("#cum-end-date").length) {
+            $("#cum-end-date").val(maxDate);
+            $("#cum-end-date").data('daterangepicker').setStartDate(maxDate);
+        }
+
+        $("#over-date-img").click(function(){
+            $("#cum-start-date").focus();
+        });
+    },
+    changeDateIndex:function(index){
+        ovOpera.dateIndex = index;
+        $("#overview .s-date li").removeClass("active");
+        $("#overview .s-date li[data-index="+index+"]").addClass("active");
+        if($(".tab-container [data-index=hisPer]").hasClass("active")&&$(".s-pro-type [data-index=totalPro]").hasClass("active")){
+            ovOpera.setTotalProChart();
+        }else if($(".tab-container [data-index=hisPer]").hasClass("active")&&$(".s-pro-type [data-index=hisSetPro]").hasClass("active")){
+            ovOpera.setAllHisSetProChart();
+        }else if($(".tab-container [data-index=netVal]").hasClass("active")){
+            ovOpera.setNetValueChart();
+        }else if($(".tab-container [data-index=totalNetVal]").hasClass("active")){
+            ovOpera.setTotalNetValChart();
+        }else if($(".tab-container [data-index=seventYear]").hasClass("active")){
+            ovOpera.setSeventYearChart();
+        }
+    },
+    /**
+     * 0 EnumSourceTypeDate                 日期
+     * 1 EnumSourceTypeAccIncomeRatio       累计收益率
+     * 2 EnumSourceTypeNetValue             单位净值
+     * 3 EnumSourceTypeAccNetValue          累计净值
+     * 4 EnumSourceTypeChange               当日涨跌幅
+     * 5 EnumSourceTypeIncomeRatio          七日年化收益率
+     * 6 EnumSourceTypeIncomeUnit           每万份收益
+     * 7 EnumSourceTypeHundredIncomeUnit    每百份收益
+     * 8 EnumSourceTypeTrackIndex           跟踪指数
+     */
+    analyzeData:function(str){
+        if(!str) return [];
+        var _this = this;
+        var  yNames = ["EnumSourceTypeDate","EnumSourceTypeAccIncomeRatio","EnumSourceTypeNetValue","EnumSourceTypeAccNetValue","EnumSourceTypeChange","EnumSourceTypeIncomeRatio","EnumSourceTypeIncomeUnit","EnumSourceTypeHundredIncomeUnit","EnumSourceTypeTrackIndex"];
+        var list = str.split(';');
+        var yn = [];
+        var keys = [];
+        var items = {};
+        (list[0].split('_')||[]).forEach(function(s) {
+            yn.push(yNames[parseInt(s)]);
+        });
+        for(var i=1;i<list.length;i++){
+            if(list[i]){
+                var splits = list[i].split("_");
+                var EnumSourceTypeDate = "";
+                var sub = {};
+                splits.forEach(function(value,index){
+                    var n = yn[index];
+                    if(n){
+                        if(n == "EnumSourceTypeDate"){
+                            EnumSourceTypeDate = value.substring(0, 4)+"-"+value.substring(4, 6)+"-"+value.substring(6);
+                        }else {
+                            var val = "";
+                            if(value){
+                                val = Number(value);
+                            }
+                            if(n == "EnumSourceTypeAccIncomeRatio"){
+                                sub["EnumSourceTypeAccIncomeRatio"] = val;
+                            }else if(n == "EnumSourceTypeNetValue"){
+                                sub["EnumSourceTypeNetValue"] = val;
+                            }else if(n == "EnumSourceTypeAccNetValue"){
+                                sub["EnumSourceTypeAccNetValue"] = val;
+                            }else if(n == "EnumSourceTypeChange"){
+                                sub["EnumSourceTypeChange"] = val;
+                            }else if(n == "EnumSourceTypeIncomeRatio"){
+                                sub["EnumSourceTypeIncomeRatio"] = val;
+                            }else if(n == "EnumSourceTypeIncomeUnit"){
+                                sub["EnumSourceTypeIncomeUnit"] = val;
+                            }else if(n == "EnumSourceTypeHundredIncomeUnit"){
+                                sub["EnumSourceTypeHundredIncomeUnit"] = val;
+                            }else if(n == "EnumSourceTypeTrackIndex"){
+                                sub["EnumSourceTypeTrackIndex"] = val;
+                            }
+                        }
+                    }
+                });
+                if(EnumSourceTypeDate){
+                    items[EnumSourceTypeDate] = sub;
+                }
+            }
+        }
+        return items;
+    },
+    //日期排序
+    sortDate:function(dates){
+        if(Array.isArray(dates)){
+            var temp = dates.sort(function(a,b){
+                return Date.parse(a.replace(/-/g,"/")) -  Date.parse(b.replace(/-/g,"/"))
+            })
+            return temp;
+        }
+        return [];
+    },
+    //获取日期内存在的数据
+    getExistData:function(start,end){
+        var dates = [];
+        var data = [];
+        var lastTdata =[];//日期内往前一个T日的数据
+        for(var index = this.xDate.length-1; index>-1; index-- ){
+            var date = this.xDate[index];
+            var fristDate = this.xDate[0];//净值初始日期
+            var fristDateInt = Date.parse(fristDate.replace(/-/g,"/"));
+            var dateInt = Date.parse(date.replace(/-/g,"/"));
+            var startInt = Date.parse(start.replace(/-/g,"/"));
+            var endInt = Date.parse(end.replace(/-/g,"/"));
+            lastTdata=this.allDt[index]
+            if(startInt < fristDateInt){//基金成立开始时间比所选的区间的开始时间大时
+                lastTdata = []
+            }
+            if(dateInt<startInt){
+                lastTdata=this.allDt[index]
+                break;
+            }
+            if(dateInt<=endInt){
+                dates.unshift(date);
+                data.unshift(this.allDt[index]);
+                if(dateInt==startInt){
+                    lastTdata=this.allDt[index-1]
+                }
+            }
+        }
+        return {date:dates,data:data,lastTdata:lastTdata};
+    },
+    dateFormat:function(date){
+        var y = date.getFullYear();
+        var m = date.getMonth()+1;
+        var d = date.getDate();
+        var str = y + "-" + this.co(m) + "-" + this.co(d);
+        return str;
+    },
+    //日期个位补零
+    co:function(v){
+        if(parseInt(v)<10){
+            return "0"+v;
+        }else{
+            return v;
+        }
+    },
+    // 格式化日期为 "YYYY-MM-DD" 的字符串
+    formatDate:function(date) {
+        var year = date.getFullYear();
+        var month = ("0" + (date.getMonth() + 1)).slice(-2);
+        var day = ("0" + date.getDate()).slice(-2);
+        return year + "-" + month + "-" + day;
+    },
+    getStartDate:function(type,end){
+        var today = new Date(end);
+        today.setDate(today.getDate() + 1);
+        if(type === "1m"){//近1月
+            end = today.toLocaleDateString().replace(/\//g,"-");
+            var arr = end.split('-');
+            var year = arr[0]; //获取当前日期的年份
+            var month = arr[1]; //获取当前日期的月份
+            var day = arr[2]; //获取当前日期的日
+            var days = new Date(year, month, 0);
+            days = days.getDate(); //获取当前日期中月的天数
+            var startDay,month2,day2;
+            var year2 = year;
+            month2 = parseInt(month) - 1;
+            if (month2 == 0) {
+                year2 = parseInt(year2) - 1;
+                month2 = 12;
+            }
+            day2 = day;
+            var days2 = new Date(year2, month2, 0);
+            days2 = days2.getDate();
+            if (day2 > days2) {
+                day2 = days2 ;
+            }
+            if (month2 < 10) {
+                month2 = '0' + month2;
+            }
+            startDay = year2 + '-' + month2 + '-' + day2;
+        }else if(type === "3m"){
+            //近3月
+            startDay = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
+            startDay = this.formatDate(startDay);
+        }else if(type === "6m"){
+            //近6月
+            startDay = new Date(today.getFullYear(), today.getMonth() - 6, today.getDate());
+            startDay = this.formatDate(startDay);
+        }else if(type === "1y"){
+            //近1年
+            startDay = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
+            startDay = this.formatDate(startDay);
+        }else if(type === "3y"){
+            //近3年
+            startDay = new Date(today.getFullYear() - 3, today.getMonth(), today.getDate());
+            startDay = this.formatDate(startDay);
+        }else if(type === "5y"){
+            //近5年
+            startDay = new Date(today.getFullYear() - 5, today.getMonth(), today.getDate());
+            startDay = this.formatDate(startDay);
+        }else if(type === "theY"){
+            //今年
+            var year = today.getFullYear();
+            startDay = year + '-01-01';
+        }
+        return startDay;
+    },
+    defDate:function(){
+        var now = new Date();
+        //是前一天
+        var pre = new Date(now.getTime() - 24*60*60*1000)
+        var year = pre.getFullYear(), month = pre.getMonth()+1, day = pre.getDate(); //前一天年月日
+        var end = year + "/" + this.co(month) + "/" + this.co(day);
+        return end;
+    },
+    getShowData:function(){
+        var data = [];
+        var xAxis = [];
+        var lastTdata=[];//前一个T日的数据
+        var end = this.defDate();
+        if(this.xDate.length){
+            end = this.xDate[this.xDate.length-1];
+        }
+        if(this.allDt){
+            if(this.dateIndex == "cum"){
+                var temp = this.getExistData(this.dateRange.startDate,this.dateRange.endDate)
+                data = temp.data;
+                xAxis = temp.date;
+                lastTdata = temp.lastTdata;
+            }else if(this.dateIndex == "all"){
+                data = this.allDt;
+                xAxis = this.xDate;
+                lastTdata=[];
+            }else{
+                var start = this.getStartDate(this.dateIndex,end);
+                var temp = this.getExistData(start,end);
+                data = temp.data;
+                xAxis = temp.date;
+                lastTdata = temp.lastTdata;
+            }
+        }
+        if(this.dateIndex != "cum"&&!ovDateRange){
+            var start = this.defDate();
+            var end = start;
+            if(xAxis.length){
+                start = xAxis[0];
+                end = xAxis[xAxis.length-1];
+            };
+            start = start.replace(/\//g,"-");
+            end = end.replace(/\//g,"-");
+            $("#cum-start-date").val(start);
+            $("#cum-end-date").val(end);
+            $("#cum-start-date").data('daterangepicker').setStartDate(start);
+            $("#cum-end-date").data('daterangepicker').setStartDate(end);
+            // $("#cum-date").data('daterangepicker').setStartDate(start.replace(/-/g,"\/"));
+            // $("#cum-date").data('daterangepicker').setEndDate(end.replace(/-/g,"\/"));
+        }
+        return {xAxis:xAxis,data:data,lastTdata:lastTdata}
+    },
+    getInterval:function(number){
+        //获取最小差距的刻度间隔
+        var splitNumbers = [7,8,9,10,11,6];//间隔
+        var min = 11;
+        var interval = 0;
+        splitNumbers.forEach(function(split){
+            var temp = (number-split-1)%split;
+            if(temp<min){
+                min = temp;
+                interval = parseInt((number-split-1)/split);
+            }
+        });
+        return interval;
+    },
+    //累计收益图表
+    setTotalProChart:function(){
+        if(!$("#overview .hisPer-totalPro").length) return;
+        var _this = this;
+        var data = [];
+        var days = [];
+        var sData = this.getShowData();
+        if(sData.lastTdata){
+            var preTdata = sData.lastTdata;//前一个T日的数据
+        }
+        if(sData.data.length){
+            $("#totalProChartNoData").hide();
+            var profit0 = "";
+            sData.data.forEach(function(item,index){
+                var profit = item.EnumSourceTypeAccIncomeRatio;
+                if(profit !== ""){
+                    if(profit0 === ""){
+                        profit0 = (preTdata && preTdata.EnumSourceTypeAccIncomeRatio) ? preTdata.EnumSourceTypeAccIncomeRatio : 0;
+                    }
+                    var toFixedNum = typeof window.ismoneyfund === 'boolean' ? (window.ismoneyfund ? 4 : 2) : 0;
+                    var tooltipFormat = toFixedNum == 0 ? (((profit+1)/(profit0+1) -1) *100).toPrecision(4) : (((profit+1)/(profit0+1) -1) *100).toFixed(toFixedNum);
+                    var tooltip = tooltipFormat;
+                    data.push(tooltip);
+                    days.push(sData.xAxis[index]);
+                }
+            });
+        }
+
+        if(data.length==0){
+            $("#sectionProfit span").text('0.00%');
+            $("#sectionMaxDrawBack span").text('0.00%');
+            $("#totalProChartNoData").show();
+            if(isNew == "1" && !isofflinefund){
+                $("#totalProChartNoData").text("新基金");
+            }else{
+                $("#totalProChartNoData").text("无数据");
+            }
+        }else{
+            var temp = this.computeMaxDrawBack(sData.data);
+            $("#sectionProfit span").text(data[data.length-1]+'%');
+            $("#sectionMaxDrawBack span").text(temp.maxDrawBack);
+        }
+
+        var interval = _this.getInterval(data.length);
+        var myChart = echarts.init(document.getElementById("totalProChart"));
+        var options = {
+            legend:{
+                show:true,
+                selectedMode:false,
+                bottom:10,
+                left:'center',
+                itemHeight:10,
+                itemWidth:10,
+                icon:'rect',
+                textStyle:{
+                    padding:[2,0,0,0]
+                }
+            },
+            tooltip:{
+                trigger:'axis',
+                axisPointer:{
+                    type:'line',
+                    lineStyle:{
+                        type:'dashed'
+                    }
+                },
+                className:"chart-tooltip",
+                backgroundColor:"#fff",
+                padding:0,
+                textStyle:{
+                    color:"#333"
+                },
+                formatter:function(params){
+                    var value = params[0].value!=undefined?(params[0].value+"%"):"0";
+                    if(window.ismoneyfund !=undefined){
+                        if(window.ismoneyfund){
+                            value = params[0].value!=undefined?(parseFloat(params[0].value).toFixed(4)+'%'):"0";  
+                        }else{
+                            value = params[0].value!=undefined?(parseFloat(params[0].value).toFixed(2)+'%'):"0";
+                        }
+                    }
+                    var rStr = "<div class='chart-tooltip'>"+
+                    "日期："+days[0] + " ~ " + params[0].name +
+                    "<div style='margin-bottom:5px'></div>" +
+                    "<span class='icon'></span>" + "区间收益率："+ value;
+                    return  rStr + "</div>";
+                }
+            },
+            grid:{x:50,x2:35,y:20},
+            yAxis:{
+                type:'value',
+                scale:true,
+                axisLabel:{
+                    formatter:'{value}%'
+                },
+                axisTick:{
+                    show:false
+                },
+                axisLine:{
+                    show:false
+                },
+                splitLine:{
+                    lineStyle:{
+                        color:"#e6e6e6"
+                    }
+                }
+            },
+            xAxis:{
+                type:'category',
+                data:days,
+                boundaryGap:false,
+                axisLabel:{
+                    textStyle:{
+                        color:"#333"
+                    },
+                    showMinLabel:true,
+                    showMaxLabel:true,
+                    interval:interval
+                },
+                axisLine:{
+                    onZero:false,
+                    lineStyle:{
+                        color:"#ccd6eb"
+                    }
+                },
+                // axisTick:{
+                //     interval:50
+                // },
+
+            },
+            series:[
+                {
+                    id:13,
+                    name:shortName,
+                    type:"line",
+                    color:"#005096",
+                    lineStyle:{
+                        color:"#005096",
+                        with:1
+                    },
+                    symbol:"emptyCircle",
+                    symbolSize:10,
+                    showSymbol:(data.length==1),
+                    connectNulls:true,
+                    data:data,
+                }
+            ]
+        }
+        myChart.setOption(options);
+    },
+    computeMaxDrawBack:function(data){
+        var maxYield = data[0].EnumSourceTypeAccIncomeRatio,
+            leftPoint = 0,
+            rightPoint = 0,
+            currentMaxPoint = 0;
+            var maxDrawBack = 0;
+            var drawBack;
+            for(var i = 0; i < data.length; i++){
+                var profit = data[i].EnumSourceTypeAccIncomeRatio;
+                if(profit > maxYield){
+                    maxYield = profit;
+                    currentMaxPoint =i;
+                }
+                drawBack = (profit-maxYield)/(1+maxYield);
+                if(drawBack<maxDrawBack){
+                    maxDrawBack = drawBack;
+                    leftPoint = currentMaxPoint;
+                    rightPoint = i;
+                }
+            }
+            var toFixedNum = typeof window.ismoneyfund === 'boolean' ? (window.ismoneyfund ? 4 : 2) : 2;
+            return {
+                "maxDrawBack" : (maxDrawBack*100).toFixed(toFixedNum)+'%',
+                "leftPoint" : leftPoint,
+                "rightPoint" : rightPoint
+            }
+    },
+    //设置单位净值图表
+    setNetValueChart:function(){
+        var _this = this;
+        var data = [];
+        var days = [];
+        var sData = this.getShowData();
+        if(sData.data.length){
+            $("#netValChartNoData").hide();
+            sData.data.forEach(function(item,index){
+                if(item.EnumSourceTypeNetValue!==""){
+                    days.push(sData.xAxis[index]);
+                    data.push(item.EnumSourceTypeNetValue);
+                }
+            });
+        }
+
+        if(data.length==0){
+            $("#netValChartNoData").show();
+            if(isNew == "1" && !isofflinefund){
+                $("#netValChartNoData").text("新基金");
+            }else{
+                $("#netValChartNoData").text("无数据");
+            }
+        }
+        var interval = _this.getInterval(data.length);
+        var myChart = echarts.init(document.getElementById("netValChart"));
+        var options = {
+            legend:{
+                show:true,
+                selectedMode:false,
+                bottom:10,
+                left:'center',
+                itemHeight:10,
+                itemWidth:10,
+                icon:'rect',
+                textStyle:{
+                    padding:[2,0,0,0]
+                }
+            },
+            tooltip:{
+                trigger:'axis',
+                axisPointer:{
+                    type:'line',
+                    lineStyle:{
+                        type:'dashed'
+                    }
+                },
+                className:"chart-tooltip",
+                backgroundColor:"#fff",
+                padding:0,
+                textStyle:{
+                    color:"#333"
+                },
+                formatter:function(params){
+                    var value = params[0].value!=undefined?params[0].value:"0";
+                    return "<div class='chart-tooltip'>"+
+                    "日期："+params[0].name +
+                    "<div style='margin-bottom:5px'></div>" +
+                    "<span class='icon'></span>" + "单位净值："+ value +
+                    "</div>";
+                }
+            },
+            grid:{x:50,x2:35,y:20},
+            xAxis:{
+                data:days,
+                boundaryGap:false,
+                axisLabel:{
+                    textStyle:{
+                        color:"#333"
+                    },
+                    showMinLabel:true,
+                    showMaxLabel:true,
+                    interval:interval
+                },
+                axisLine:{
+                    onZero:false,
+                    lineStyle:{
+                        color:"#ccd6eb"
+                    }
+                },
+            },
+            yAxis:{
+                type:'value',
+                scale:true,
+                axisTick:{
+                    show:false
+                },
+                axisLine:{
+                    show:false
+                },
+                splitLine:{
+                    lineStyle:{
+                        color:"#e6e6e6"
+                    }
+                }
+            },
+            series:[
+                {
+                    name:shortName,
+                    type:"line",
+                    color:"#005096",
+                    symbol:"emptyCircle",
+                    symbolSize:10,
+                    showSymbol:(data.length==1),
+                    connectNulls:true,
+                    data:data
+                }
+            ]
+        }
+        myChart.setOption(options);
+    },
+    // 累计净值图表
+    setTotalNetValChart:function(){
+        var _this = this;
+        var data = [];
+        var days = [];
+        var sData = this.getShowData();
+        var d = sData.data;
+        if(d.length){
+            $("#totalNetValChartNoData").hide();
+            d.forEach(function(item,index){
+                if(item.EnumSourceTypeAccNetValue !== ""){
+                    days.push(sData.xAxis[index]);
+                    data.push(item.EnumSourceTypeAccNetValue);
+                }
+            });
+        }
+
+        if(data.length==0){
+            $("#totalNetValChartNoData").show();
+            if(isNew == "1" && !isofflinefund){
+                $("#totalNetValChartNoData").text("新基金");
+            }else{
+                $("#totalNetValChartNoData").text("无数据");
+            }
+        }
+        var interval = _this.getInterval(data.length);
+        var myChart = echarts.init(document.getElementById("totalNetValChart"));
+        var options = {
+            legend:{
+                show:true,
+                selectedMode:false,
+                bottom:10,
+                left:'center',
+                itemHeight:10,
+                itemWidth:10,
+                icon:'rect',
+                textStyle:{
+                    padding:[2,0,0,0]
+                }
+            },
+            tooltip:{
+                trigger:'axis',
+                axisPointer:{
+                    type:'line',
+                    lineStyle:{
+                        type:'dashed'
+                    }
+                },
+                className:"chart-tooltip",
+                backgroundColor:"#fff",
+                padding:0,
+                textStyle:{
+                    color:"#333"
+                },
+                formatter:function(params){
+                    var value = params[0].value!=undefined?params[0].value:"0";
+                    return "<div class='chart-tooltip'>"+
+                    "日期："+params[0].name +
+                    "<div style='margin-bottom:5px'></div>" +
+                    "<span class='icon'></span>" + "累计净值："+ value +
+                    "</div>";
+                }
+            },
+            grid:{x:50,x2:35,y:20},
+            xAxis:{
+                data:days,
+                boundaryGap:false,
+                axisLabel:{
+                    textStyle:{
+                        color:"#333"
+                    },
+                    showMinLabel:true,
+                    showMaxLabel:true,
+                    interval:interval
+                },
+                axisLine:{
+                    onZero:false,
+                    lineStyle:{
+                        color:"#ccd6eb"
+                    }
+                },
+            },
+            yAxis:{
+                type:'value',
+                scale:true,
+                axisTick:{
+                    show:false
+                },
+                axisLine:{
+                    show:false
+                },
+                splitLine:{
+                    lineStyle:{
+                        color:"#e6e6e6"
+                    }
+                }
+            },
+            series:[
+                {
+                    name:shortName,
+                    type:"line",
+                    color:"#005096",
+                    symbol:"emptyCircle",
+                    symbolSize:10,
+                    showSymbol:(data.length==1),
+                    connectNulls:true,
+                    data:data
+                }
+            ]
+        }
+        myChart.setOption(options);
+    },
+    isFirstAll:true,
+    //设置历史定期收益图表
+    setAllHisSetProChart:function(){
+        if(this.isFirstAll){
+            this.isFirstAll = false;
+            var _this = this;
+            if(scomment&&scomment.length){
+                scomment.forEach(function(item){
+                    if (isofflinefund) {
+                        if (item.fundCode == mainCode) {
+                            _this.setHisSetProChart(item.fundCode,item.fundName);
+                        }
+                    } else {
+                        _this.setHisSetProChart(item.fundCode,item.fundName);
+                    }
+                })
+            }
+        }
+    },
+    setHisSetProChart:function(fundCode,fundName,url){
+        if (!($("#totalProTitle1-"+fundCode) && $("#totalProTitle1-"+fundCode).length>0) && isofflinefund) {
+            return;
+        }
+        $("#totalProTitle1-"+fundCode).text(fundName + "累计净值增长率与业绩比较基准收益率历史走势对比图");
+        var myChart = echarts.init(document.getElementById("hisSetProChart-"+fundCode));
+        var _this = this;
+        var dates = [];
+        var navs = [];
+        var newList = []
+        var lista = []
+        var benchReturnSinceFounds = [];
+        var index = "benchmark/js/"+fundCode+".js";
+        if(url){
+            index = url;
+        }
+        if(benchmarkJs){
+            index = benchmarkJs;
+        }
+        if(_this.benchinfoData[index]){
+            dates = _this.benchinfoData[index].date||[];
+            navs = _this.benchinfoData[index].nav||[];
+            newList = _this.benchinfoData[index].newList||[];
+            benchReturnSinceFounds = _this.benchinfoData[index].benchReturnSinceFound||[];
+        }
+        // 添加季度最后天数 需求
+        var date1 = (dates[dates.length -1] );
+        if(date1){
+            date1 = new Date(date1);
+            lista = newList.filter(v => {
+                let date2 =new Date(v.graphDate) ;
+                return date1 < date2;
+            })
+            dates = dates.concat(lista.map(function(v){return v.graphDate;}))
+            navs = navs.concat(lista.map(function(v){return parseFloat(v.yieldRate) * 100 ;}))
+            benchReturnSinceFounds = benchReturnSinceFounds.concat(lista.map(function(v){return parseFloat(v.yieldRateBase)*100;} ))
+        }
+        
+        if(Array.isArray(dates)&&dates.length){
+            var s =  dates[0];
+            s = s.replace(/-/,'年');
+            s = s.replace(/-/,'月');
+            s += '日';
+            var e = dates[dates.length-1];
+            e = e.replace(/-/,'年');
+            e = e.replace(/-/,'月');
+            e += '日';
+            $("#hisSetPro-" +fundCode + " .hisSetProDateRange").html('('+s + '至' +e +')');
+        }else{
+            $("#hisSetPro-" +fundCode + " .hisSetProDateRange").html('');
+        }
+        if(dates.length){
+            $("#hisSetPro-" +fundCode + " .noData").hide();
+        }else{
+            $("#hisSetPro-" +fundCode + " .noData").show();
+            if(isNew == "1" && !isofflinefund){
+                $("#hisSetPro-" +fundCode + " .noData").text("新基金");
+            }else{
+                $("#hisSetPro-" +fundCode + " .noData").text("无数据");
+            }
+        }
+        var interval = _this.getInterval(dates.length);
+        var options = {
+            legend:{
+                show:true,
+                selectedMode:false,
+                bottom:10,
+                left:'center',
+            },
+            tooltip:{
+                trigger:'axis',
+                axisPointer:{
+                    type:'line',
+                    lineStyle:{
+                        type:'dashed'
+                    }
+                },
+                className:"chart-tooltip",
+                backgroundColor:"#fff",
+                padding:0,
+                textStyle:{
+                    color:"#333"
+                },
+                formatter:function(params){
+                    var value = params[0].value!=undefined?(params[0].value+'%'):"0";
+                    var value1 = params[1].value!=undefined?(params[1].value+'%'):"0";
+                    if(window.ismoneyfund !=undefined){
+                        if(window.ismoneyfund){
+                            value = params[0].value!=undefined?(parseFloat(params[0].value).toFixed(4)+'%'):"0";
+                            value1 = params[1].value!=undefined?(parseFloat(params[1].value).toFixed(4)+'%'):"0";
+                        }else{
+                            value = params[0].value!=undefined?(parseFloat(params[0].value).toFixed(2)+'%'):"0";
+                            value1 = params[1].value!=undefined?(parseFloat(params[1].value).toFixed(2)+'%'):"0";
+                        }
+                    }
+                    const list = lista.map(function(v){return v.graphDate;})
+                    if(window.isNeed && list.includes(params[0].axisValueLabel)) {
+                        return '<div></div>'
+                    };
+                    return "<div class='chart-tooltip'>"+
+                    "日期："+params[0].name +
+                    "<div style='margin-bottom:5px'></div>" +
+                    "<span class='icon'></span>" + fundName + "收益率："+ value +
+                    "<div style='margin-bottom:5px'></div>" +
+                    "<span class='icon2'></span>" + "业绩基准："+ value1 +
+                    "</div>";
+                }
+            },
+            grid:{x:50,x2:35,y:20},
+            xAxis:{
+                data:dates,
+                boundaryGap:false,
+                axisLabel:{
+                    textStyle:{
+                        color:"#333"
+                    },
+                    showMinLabel:true,
+                    showMaxLabel:true,
+                    interval:interval
+                },
+                axisLine:{
+                    onZero:false,
+                    lineStyle:{
+                        color:"#ccd6eb"
+                    }
+                },
+            },
+            yAxis:{
+                type:'value',
+                scale:true,
+                axisLabel:{
+                    formatter:'{value}%'
+                },
+                axisTick:{
+                    show:false
+                },
+                axisLine:{
+                    show:false
+                },
+                splitLine:{
+                    lineStyle:{
+                        color:"#e6e6e6"
+                    }
+                }
+            },
+            series:[
+                {
+                    name:fundName,
+                    type:"line",
+                    color:"#005096",
+                    symbol:"emptyCircle",
+                    symbolSize:10,
+                    showSymbol:(navs.length==1),
+                    connectNulls:true,
+                    data:navs
+                },
+                {
+                    name:"业绩基准",
+                    type:"line",
+                    color:"#1eb9e1",
+                    symbol:"emptyCircle",
+                    symbolSize:10,
+                    showSymbol:(benchReturnSinceFounds.length==1),
+                    connectNulls:true,
+                    data:benchReturnSinceFounds
+                }
+            ]
+        }
+        myChart.setOption(options);
+    },
+    // 设置七日年化图表
+    setSeventYearChart:function(){
+        var _this = this;
+        var data = [];
+        var days = [];
+        var sData = this.getShowData();
+        if(sData.data.length){
+            $("#seventYearChartNoData").hide();
+            sData.data.forEach(function(item,index){
+                var value = item.EnumSourceTypeIncomeRatio;
+                if(value !== ""){
+                    var incomeUnit = item.EnumSourceTypeIncomeUnit;
+                    var hundredIncomeUnit = item.EnumSourceTypeHundredIncomeUnit;
+                    incomeUnit = incomeUnit?incomeUnit:hundredIncomeUnit;
+                    data.push({value:value,incomeUnit:incomeUnit});
+                    days.push(sData.xAxis[index]);
+                }
+            });
+        }
+
+        if(data.length==0){
+            $("#seventYearChartNoData").show();
+            if(isNew == "1" && !isofflinefund){
+                $("#seventYearChartNoData").text("新基金");
+            }else{
+                $("#seventYearChartNoData").text("无数据");
+            }
+        }
+        var interval = _this.getInterval(data.length);
+        var myChart = echarts.init(document.getElementById("seventYearChart"));
+        var options = {
+            legend:{
+                show:true,
+                selectedMode:false,
+                bottom:10,
+                left:'center',
+                itemHeight:10,
+                itemWidth:10,
+                icon:'rect',
+                textStyle:{
+                    padding:[2,0,0,0]
+                }
+            },
+            tooltip:{
+                trigger:'axis',
+                axisPointer:{
+                    type:'line',
+                    lineStyle:{
+                        type:'dashed'
+                    }
+                },
+                className:"chart-tooltip",
+                backgroundColor:"#fff",
+                padding:0,
+                textStyle:{
+                    color:"#333"
+                },
+                formatter:function(params){
+                    var proStr = "万份收益(元)";
+                    if(isBFSY){
+                        proStr = "百份收益(元)";
+                        if(startDateOfPercentGains){
+                            var sd = new Date(startDateOfPercentGains);
+                            var cd = new Date(params[0].name);
+                            if(sd&&cd&&cd<sd){
+                                proStr = "万份收益(元)"
+                            }
+                        }
+                    }
+                    var incomeUnit = params[0].data.incomeUnit!=undefined?params[0].data.incomeUnit:"0";
+                    var value = params[0].data.value!=undefined?(params[0].data.value + '%') : "0";
+                    if(window.ismoneyfund !=undefined){
+                        if(window.ismoneyfund){
+                            value = params[0].value!=undefined?(parseFloat(params[0].value).toFixed(4)+'%'):"0";
+                        }else{
+                            value = params[0].value!=undefined?(parseFloat(params[0].value).toFixed(2)+'%'):"0";
+                        }
+                    }
+                    return "<div class='chart-tooltip'>"+
+                    "日期："+params[0].name +
+                    "<div style='margin-bottom:5px'></div>" +
+                    "<span class='icon'></span>" + proStr + "：" + incomeUnit +
+                    "<div style='margin-bottom:5px'></div>" +
+                    "<span class='icon2'></span>" + "七日年化收益率："+ value +
+                    "</div>";
+                }
+            },
+            grid:{x:50,x2:35,y:20},
+            xAxis:{
+                data:days,
+                boundaryGap:false,
+                axisLabel:{
+                    textStyle:{
+                        color:"#333"
+                    },
+                    showMinLabel:true,
+                    showMaxLabel:true,
+                    interval:interval
+                },
+                axisLine:{
+                    onZero:false,
+                    lineStyle:{
+                        color:"#ccd6eb"
+                    }
+                },
+            },
+            yAxis:{
+                type:'value',
+                scale:true,
+                axisLabel:{
+                    formatter:'{value}%'
+                },
+                axisTick:{
+                    show:false
+                },
+                axisLine:{
+                    show:false
+                },
+                splitLine:{
+                    lineStyle:{
+                        color:"#e6e6e6"
+                    }
+                }
+            },
+            series:[
+                {
+                    name:shortName,
+                    type:"line",
+                    color:"#005096",
+                    symbol:"emptyCircle",
+                    symbolSize:10,
+                    showSymbol:(data.length==1),
+                    connectNulls:true,
+                    data:data
+                }
+            ]
+        }
+        myChart.setOption(options);
+    }
+}
+
+$(function(){
+    overview.init();
+    // window.addEventListener('load', overview.init.bind(overview))
+})

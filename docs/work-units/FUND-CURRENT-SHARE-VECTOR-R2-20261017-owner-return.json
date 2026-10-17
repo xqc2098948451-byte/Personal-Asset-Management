@@ -1,0 +1,330 @@
+{
+  "work_unit": "FUND-CURRENT-SHARE-VECTOR-R2-20261017",
+  "RESULT": "STOPPED_BY_PHASE_A_R2_REVIEW_FAIL",
+  "SOURCE_MAIN_SHA": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "SOURCE_FREEZE_SHA": "569150f908a87ea5266ef6c55e5691ea762ee65c",
+  "REJECTED_R1_SHA": "8ee8f98f0aa847d1a1f426b996a8b20b5ae57453",
+  "TARGET_PARENT_FUNDS": 23,
+  "SP500_PARENT": 6,
+  "NASDAQ100_PARENT": 17,
+  "PRIOR_KNOWN_SHARES": 78,
+  "CURRENT_ACTIVE_EXACT_SHARES": 79,
+  "NEWLY_DISCOVERED_CURRENT_SHARES": 1,
+  "TERMINATED_PRIOR_SHARES": 0,
+  "SHARE_IDENTITY_CONFLICTS": 0,
+  "PARENTS_CLOSED_EXACT": 14,
+  "PARENTS_CLOSED_CURRENT_HISTORY_PARTIAL": 6,
+  "PARENTS_UNRESOLVED": 3,
+  "SHARES_WITH_EXACT_EFFECTIVE_FROM": 70,
+  "SHARES_WITH_EFFECTIVE_DATE_UPPER_BOUND_ONLY": 9,
+  "SHARES_WITH_EFFECTIVE_DATE_UNRESOLVED": 0,
+  "DATE_STATISTICS_DENOMINATOR": "CONFIRMED_CURRENT_ACTIVE_EXACT_SHARES_ONLY",
+  "ADDITIONAL_LEGAL_SHARE_RECORDS": 4,
+  "ADDITIONAL_EXACT_CODES_CURRENT_STATUS_UNRESOLVED": 2,
+  "LEGAL_SHARE_RECORDS_CODE_UNRESOLVED": 2,
+  "ADDITIONAL_LEGAL_RECORDS_DATE_UNRESOLVED": 4,
+  "CURRENT_TARGET_IDENTITY_DRIFT": 0,
+  "CURRENT_TARGET_IDENTITY_DRIFT_SCOPE": "No current index-family drift observed in all 23 own legal documents; current ETF names/statements retained, historical exact ETF codes are not claimed freshly revalidated.",
+  "COMPLETE_CURRENT_SHARE_VECTOR": "UNRESOLVED",
+  "PHASE_B_INPUT_IDENTITY_SUFFICIENT": "NO",
+  "PHASE_B_READINESS": "NOT_READY",
+  "PHASE_B_STATUS": "NOT_PERFORMED",
+  "INDEPENDENT_ACCURACY_REVIEW": "FAIL",
+  "CANDIDATE_APPROVAL_STATUS": "REJECTED",
+  "NETWORK_REQUESTS": 163,
+  "FAILURES": 2,
+  "EMPTY_HTTP_200_BODIES": 3,
+  "HTTP_REDIRECTS": 3,
+  "REUSED_R1_REQUEST_RECEIPTS": 237,
+  "RETRIES": 0,
+  "THIRD_PARTY_SOURCES_USED": 0,
+  "FINANCIAL_LOGIN_USED": "NO",
+  "019736_REVIEW": {
+    "confirmed_current_vector": [
+      "019736:A:CNY:RMB",
+      "019737:C:CNY:RMB"
+    ],
+    "additional_legal_vector": [
+      "019738:A:USD:SPOT:current_active_UNKNOWN",
+      "019739:C:USD:SPOT:current_active_UNKNOWN"
+    ],
+    "USD_SHARE_STATUS": "EXACT_CODES_PROVEN_CURRENT_ACTIVE_UNRESOLVED",
+    "COMPLETENESS": "UNRESOLVED",
+    "judgment": "原始仅人民币发售和当前人民币观察不能排除现行法律保留的美元份额；必须继续UNKNOWN。"
+  },
+  "040046_REVIEW": {
+    "CURRENT_SHARE_VECTOR": [
+      "040046:A:CNY:RMB",
+      "014978:C:CNY:RMB",
+      "040047:A:USD:CASH",
+      "040048:A:USD:SPOT"
+    ],
+    "USD_SHARE_STATUS": "A_CASH_AND_A_SPOT_CURRENT; C_CURRENT_ONLY_RMB_BY_SPECIFIC_CURRENT_CLAUSE",
+    "COMPLETENESS": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL",
+    "current_input_identity_accepted_for_this_parent": true
+  },
+  "015518_REVIEW": {
+    "parent_code": "015299",
+    "CURRENT_SHARE_VECTOR": [
+      "015299:A:CNY:RMB",
+      "015300:C:CNY:RMB",
+      "015518:A:USD:SPOT"
+    ],
+    "USD_SPOT_SHARE": "PROVEN",
+    "EXACT_CODE": "015518",
+    "COMPLETENESS": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL",
+    "effective_from_exact": "UNKNOWN",
+    "effective_from_upper_bound": "2022-04-20",
+    "operational_launch_date": "2022-04-21",
+    "current_input_identity_accepted_for_this_parent": true
+  },
+  "CURRENT_COMPLETE_ENUMERATIONS_ACCEPTED_BY_REVIEWER": 20,
+  "CURRENT_ACTIVE_EXACT_SHARES_MEANING": "79 is the confirmed subset, not an approved final pool size. Four additional legal records remain separate: two exact codes with unknown current status, and two unknown codes with unknown current status.",
+  "DATE_STATISTICS_SCOPE": "70 exact + 9 upper-bound = 79 confirmed current shares only. Four additional legal records have unresolved dates. Three upper bounds underuse earlier saved evidence; see R2-F04.",
+  "CANDIDATE_PRESERVATION": "The 756 frozen inputs and their original pre-review status fields are unchanged. The bound independent receipt and this append-only owner return determine final FAIL/REJECTED status. No repair after rejection.",
+  "BLOCKERS": [
+    {
+      "id": "R2-F01",
+      "severity": "P1",
+      "blocking": true,
+      "category": "CURRENT_STATUS_GAP",
+      "path": "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017.json",
+      "locator": "parents.019736; additional_legal_share_records[share_code=019738,019739]; CSV LEGAL_SIGNAL_1/2",
+      "description": "019738/019739美元现汇法律类别与代码已经证明，但截至冻结取证时当前是否启用未闭合。2024年初始不发售不能推出2026年不存在；现行招募说明书仍保留四类。候选如实保留UNKNOWN是正确处理，但Owner要求的23父基金完整当前枚举因此未完成。",
+      "source_evidence": [
+        {
+          "request_id": "R0084",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1039346",
+          "body_sha256": "2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068",
+          "text_sha256": "d2aed6b6b5f32936b44e0108fa2e6b53bf7ef185666c827016c28689878a9b42",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.body",
+          "locator": "PDF page 1 (also repeated page 5): four exact code/name rows; initial RMB-only qualification"
+        },
+        {
+          "request_id": "A0173",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445514",
+          "body_sha256": "e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0",
+          "text_sha256": "7bca35bcc4cd6416e5b020eecd7a6a20280d340c25fe643bc24b20b7d289db12",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.body",
+          "locator": "Fund raising / category settings, physical pages 59-60"
+        },
+        {
+          "request_id": "R0083",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1047146",
+          "body_sha256": "a44c6f003306b99fae06be0009adca1741c1ed3fae470c802e98b60d49ac2af9",
+          "text_sha256": "c2a62b54c2e55fb95a495bab3b113b0d7123b9b801170b333e562e63945a1712",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/a44c6f003306b99fae06be0009adca1741c1ed3fae470c802e98b60d49ac2af9.body",
+          "locator": "Original effectiveness announcement only lists RMB initial classes"
+        },
+        {
+          "request_id": "R0130",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1559940",
+          "body_sha256": "84416a6297141e795d90ec0e13d5f846904a9804ab5479d4b2000892957ed985",
+          "text_sha256": "92cbce8aabf97895c5be394325c265401132d8ae778d9bfaf1e37e662c7c5bdc",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/84416a6297141e795d90ec0e13d5f846904a9804ab5479d4b2000892957ed985.body",
+          "locator": "Current interim legal class observations; no current USD activation/nonactivation proof"
+        },
+        {
+          "request_id": "R0163",
+          "source_url": "http://www.byfunds.com/baoying/products/index.html",
+          "body_sha256": "5ae9fbace030e9ca04d7e1c3775d642867fb59b2d9cd38216c1d9cce7cf2dba1",
+          "text_sha256": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/5ae9fbace030e9ca04d7e1c3775d642867fb59b2d9cd38216c1d9cce7cf2dba1.body",
+          "locator": "HTTP403 official public product directory; technical gap only"
+        }
+      ],
+      "required_resolution": "取得官方当前激活或明确当前未启用的证据并绑定两个代码；不得以初始未发售、零余额、空结果或HTTP失败作不存在证明。"
+    },
+    {
+      "id": "R2-F02",
+      "severity": "P1",
+      "blocking": true,
+      "category": "EXACT_CODE_AND_CURRENT_STATUS_GAP",
+      "path": "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-parent-closure.csv",
+      "locator": "parent_code=017028; JSON additional_legal_share_records[parent_code=017028]",
+      "description": "国泰017028现行法律明确A/C各人民币与美元现汇、四类分别赋码，但候选只确认017028/017030人民币。两条美元法律记录代码及当前激活状态均未证；原始发售美元暂不开放仅为初始事实，不能作为当前排除依据。",
+      "source_evidence": [
+        {
+          "request_id": "A0165",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1581724",
+          "body_sha256": "d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33",
+          "text_sha256": "ed986559a4023f0c8b3ef8408f91b94a629327355147694123be6b95d85ba5db",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33.body",
+          "locator": "Definitions item 67-69: four class/currency slots and four different fund codes"
+        },
+        {
+          "request_id": "R0131",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=812234",
+          "body_sha256": "8cbd5117be86e846a5c65c8fc0a5c6212476639a2cc5953b5499a2f2435c638d",
+          "text_sha256": "4bb62f949a959dceb2fb0ba91e29e0e9132465a3fcc743a59a8fdc37ad1fa577",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/8cbd5117be86e846a5c65c8fc0a5c6212476639a2cc5953b5499a2f2435c638d.body",
+          "locator": "Original offering / currency settings and initial USD nonopening qualification"
+        },
+        {
+          "request_id": "R0102",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=813745",
+          "body_sha256": "02dfb4af9ecb80109bd26ca902a7da4d415eb0a34cf2aec6f4f282578dd33436",
+          "text_sha256": "f9a2e3a6d472e631281db28d6328133cad65758f3600b676caec647f493bd05b",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/02dfb4af9ecb80109bd26ca902a7da4d415eb0a34cf2aec6f4f282578dd33436.body",
+          "locator": "Original effectiveness announcement initial RMB A/C table"
+        }
+      ],
+      "required_resolution": "官方材料逐一绑定A/C美元现汇exact code，并证明当前有效或明确当前未启用；维持额外法律记录可见直到闭合。"
+    },
+    {
+      "id": "R2-F03",
+      "severity": "P1",
+      "blocking": true,
+      "category": "EXHAUSTIVENESS_PROOF_GAP",
+      "path": "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-parent-closure.csv",
+      "locator": "parent_code=160213 / completeness_basis / current_share_code_list_is_exhaustive",
+      "description": "160213当前单代码身份可接受，但完整枚举尚缺足够肯定性证明。当前招募说明书的募集与存续段、单一产品对象和目录单一结果并不自动证明现行只有这一类。候选保持UNRESOLVED与Owner标准一致，该未决父基金仍阻断全局23/23准入。",
+      "source_evidence": [
+        {
+          "request_id": "A0176",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1581733",
+          "body_sha256": "e07097780c26e302776b5b40c98022c9ff11a407a04ce79f32620737702488c8",
+          "text_sha256": "5bc05e1d3b6cbe9160f3872f87aafbc88e24c333258d11cb1eaaee376ba5d9ad",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e07097780c26e302776b5b40c98022c9ff11a407a04ce79f32620737702488c8.body",
+          "locator": "Current prospectus sections 7-9; no explicit exhaustive current category statement fixed"
+        },
+        {
+          "request_id": "A0185",
+          "source_url": "https://www.gtfund.com/Etrade/Jijin/index.html",
+          "body_sha256": "4a04b22c56cdff9f12b9cc48d96ffc093524035183b5c92ee4a10f6ebdceb4c8",
+          "text_sha256": "1fc431e6a48deb99290370e7bfb7bc03a4cbd6c7d4146aa05afcb7bb7b00cac6",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/4a04b22c56cdff9f12b9cc48d96ffc093524035183b5c92ee4a10f6ebdceb4c8.body",
+          "locator": "Public product object code=160213 / name / liquidated=false"
+        }
+      ],
+      "required_resolution": "取得当前完整类别设置说明或足以穷尽枚举的多文档连续链；不得把未检出其他类别当否定证明。"
+    }
+  ],
+  "NONBLOCKING_FINDINGS": [
+    {
+      "id": "R2-F04",
+      "severity": "P2",
+      "blocking": false,
+      "category": "UPPER_BOUND_PRECISION_UNDERUSED",
+      "path": "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-effective-dates.csv",
+      "locator": "share_code=018066,000055,008971; research-facts.effective_dates",
+      "description": "三条日期上界仍为保守有效值，但与“earliest positively obtained dated legal/class record”定义不符：018066给2026-05-29，而已保存A0023于2023-05-20送出并明确018066美元现汇（开放日另为2023-05-22）；000055给2026-06-05，而R0138已在2018-10-25增C公告中明示原美元现汇000055；008971给2026-06-30，而A0035于2026-06-03已明示C代码。以上可收紧上界，不能据此推定精确创设日；70精确/9上界分类数不受影响。",
+      "source_evidence": [
+        {
+          "request_id": "A0023",
+          "source_url": "https://www.chinaamc.com/front/ui/contentcore/resource/download?ID=393107",
+          "body_sha256": "a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33",
+          "text_sha256": "8bf516cee5bbc68584bdd1df9cb4a40fa1ef85b4cf22cf9522c6013285b011b6",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33.body",
+          "locator": "PDF page 1: sent 2023-05-20; A code018066 USD spot; business opening2023-05-22"
+        },
+        {
+          "request_id": "R0138",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=127629",
+          "body_sha256": "7715d14efb540d9ce79d24ae42f47a8c37ff7cb392199f6da65e73f6b9a11918",
+          "text_sha256": "fcdadf800c5df767360dd2d5fa52b4c8f0d809ac2c5d4ff956108f1591d9c074",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/7715d14efb540d9ce79d24ae42f47a8c37ff7cb392199f6da65e73f6b9a11918.body",
+          "locator": "PDF pages 1 and 3: original A identity; USD code000055 in the 2018-10-25 legal change notice"
+        },
+        {
+          "request_id": "A0035",
+          "source_url": "https://www.dcfund.com.cn/plat_files/upload/ann_upload/20260602/202606021780401593666.pdf",
+          "body_sha256": "1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb",
+          "text_sha256": "5c746425c10bed47fa1a86f3931e2a1aed7b1b005929b3438e71586652cfe534",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.body",
+          "locator": "PDF pages 1-2: sent2026-06-03; subordinate C code008971"
+        }
+      ],
+      "required_resolution": "后续专项修订应纳入已保存的更早正面证据，收紧上界；保持EXACT为UNKNOWN。该问题不会使当前身份失效，故不单独阻断当前状态输入。"
+    },
+    {
+      "id": "R2-F05",
+      "severity": "P2",
+      "blocking": false,
+      "category": "CURRENT_TARGET_ETF_FIELD_OMISSION",
+      "path": "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-facts-builder.py",
+      "locator": "current_target_etf_statement condition product_form=='ETF_FEEDER'; parents.161130.current_target_etf_statement",
+      "description": "161130历史产品形式为LOF，脚本据product_form条件将当前target ETF字段写成NOT_APPLICABLE_OR_SEPARATE_ETF_NAME_LOCATOR_UNRESOLVED。其当前招募说明书明确为ETF联接基金，主要投资易方达纳斯达克100ETF；LOF外壳不排除ETF联接关系。独立审阅未见指数族漂移，但候选字段没有完整保留这项当前关系。",
+      "source_evidence": [
+        {
+          "request_id": "R0037",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1396328",
+          "body_sha256": "d6bf0774e3bee4d15ab5f41f1542c22831293ea373ecbc5f0456cbca56abe86f",
+          "text_sha256": "da13d02240fe45b9005bca344e5cef3827bc7c101e4da2265bc26de569a87280",
+          "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/d6bf0774e3bee4d15ab5f41f1542c22831293ea373ecbc5f0456cbca56abe86f.body",
+          "locator": "Physical PDF page5: 本基金为ETF联接基金 / 本基金主要通过投资于易方达纳斯达克100ETF; page2 and historical section: 2023-10-17 transformation"
+        }
+      ],
+      "required_resolution": "后续修订按当前法律的目标ETF关系提取，而非仅按历史product_form筛选；不据此虚构已fresh核验的精确ETF代码。当前share identity和目标指数族不因此失效。"
+    }
+  ],
+  "OWNER_DECISION_REQUIRED": "If continued work is desired, authorize a new bounded revision for 019736/017028/160213 and the two nonblocking precision findings. Missing identity proofs prevent Phase B readiness.",
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_TARGETED_SHARE_VECTOR_GAP_REVIEW",
+  "BRANCH": "fund-current-share-vector-r2-20261017",
+  "COMMIT_RESOLUTION": "git log -1 --format=%H -- docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-owner-return.json; exact containing-commit SHA is reported after local commit in the final handoff.",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED",
+  "BOUNDARY_VERIFICATION": {
+    "runtime_unchanged": true,
+    "source01_contracts_unchanged": 6,
+    "original_r1_unchanged": true,
+    "phase_b_executed": false
+  },
+  "ARTIFACTS": [
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-accuracy-review.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-accuracy-review.md",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-baseline.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-capture-diagnostics.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-capture.py",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-classified.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-classifier.py",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-delta.csv",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-effective-dates.csv",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-evidence.csv",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-facts-builder.py",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-instruction.txt",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-parent-closure.csv",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-plan.md",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-1.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-10.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-11.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-12.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-13.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-14.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-15.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-2.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-3.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-4.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-5.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-6.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-7.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-8.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-queue-9.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-reconciler.py",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-request-manifest.jsonl",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-research-facts.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-research.py",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-reused-evidence.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-sentinels.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-sha256.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-validation.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-verify.py",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017.csv",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017.md",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-owner-return.json",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-owner-return.md",
+    "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-final-sha256.json",
+    "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/"
+  ],
+  "SHA256": {
+    "FUND-CURRENT-SHARE-VECTOR-R2-20261017.json": "6446bdedf86fa7712a0512a9ecfeecfacd68d17529204d85a3640de640b2b496",
+    "FUND-CURRENT-SHARE-VECTOR-R2-20261017.csv": "9e756d7e59455b87ffcc085bfb27ca326fd4fc41f41660b7d9018d57b8826d0b",
+    "FUND-CURRENT-SHARE-VECTOR-R2-20261017-sha256.json": "a82f874a0317ffabf95794e3b98e26ee7e032bcb6c15c5659c4600250862d7d0",
+    "FUND-CURRENT-SHARE-VECTOR-R2-20261017-accuracy-review.json": "f5387f4f3b93b624f04f71c6f1332269bcee19c1b5d60d38e046c2f99f62e54d",
+    "FUND-CURRENT-SHARE-VECTOR-R2-20261017-accuracy-review.md": "85cc12a0181114ac9e5cfe80baacb649c3671b62e02c8a8f7900bf61794e3095",
+    "FUND-CURRENT-SHARE-VECTOR-R2-20261017-validation.json": "489a2fb32e7eeb770f5952eb02f82c1f78cfec891f517bf6cca8c2b35d6cd572"
+  },
+  "FULL_PACKAGE_HASH_MANIFEST": "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-final-sha256.json; binds original frozen inputs, their manifest, review and owner return; excludes itself.",
+  "final_scope_statement": "本Revision只解决23个目标父基金的当前精确份额完整性，不执行直销状态、限额或NAV工作。只有当前share identity输入经独立审查证明足够完整后，才允许进入Phase B。"
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "url": "http://www.byfunds.com/",
+    "parents": [
+      "019736"
+    ],
+    "role": "OFFICIAL_ALTERNATE_PUBLIC_PROTOCOL",
+    "discovery": "Official root printed in R0083/R0084 legal documents; independent plain public HTTP attempt after HTTPS TLS failure, no authentication or challenge bypass"
+  }
+]
