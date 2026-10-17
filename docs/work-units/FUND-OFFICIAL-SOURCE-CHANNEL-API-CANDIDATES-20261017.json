@@ -1,0 +1,594 @@
+[
+  {
+    "method": "GET_CANDIDATE_VERIFY_ORIGINAL_REQUEST_METHOD_BEFORE_ADMISSION",
+    "host": "www.gffunds.com.cn",
+    "path_pattern": "/api/v1/funds/fund-person-limit.shtml",
+    "observed_literal_urls": [
+      "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=006480",
+      "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=006479",
+      "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=021778",
+      "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=270042"
+    ],
+    "exact_share_allowlist": [
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "required_parameters": {
+      "fundcode": [
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ]
+    },
+    "content_type": "NOT_RETAINED_IN_V10_RAW_PROVENANCE; no MIME invented",
+    "response_shape": [
+      {
+        "format": "JSON",
+        "top_level": "dict",
+        "top_keys": [
+          "ERROR"
+        ],
+        "first_item_keys": []
+      },
+      {
+        "format": "JSON",
+        "top_level": "dict",
+        "top_keys": [
+          "CUSTTYPE",
+          "FUNDCODE",
+          "MAX_ALLOT_BALA",
+          "MIN_ALLOT_BALA",
+          "SPEC"
+        ],
+        "first_item_keys": []
+      }
+    ],
+    "evidence_refs": [
+      {
+        "share_code": "000055",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\17a8e86883b1c0da59a44d2d27249216847fd29fafe6de3c10234182c1bb2060.body",
+          "sha256": "17a8e86883b1c0da59a44d2d27249216847fd29fafe6de3c10234182c1bb2060",
+          "url": "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=006480",
+          "captured_at": "2026-10-14T06:29:54.784137+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true
+        },
+        "binding_role": "PARENT_OR_SIBLING_CONTEXT_ONLY_NOT_EXACT_REQUEST_BINDING"
+      },
+      {
+        "share_code": "006479",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\53b22833b80f92139887102613f09462d2a4b9848debd1b56e958fc1317aa712.body",
+          "sha256": "53b22833b80f92139887102613f09462d2a4b9848debd1b56e958fc1317aa712",
+          "url": "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=006479",
+          "captured_at": "2026-10-14T05:50:30.210250+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "006480",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\17a8e86883b1c0da59a44d2d27249216847fd29fafe6de3c10234182c1bb2060.body",
+          "sha256": "17a8e86883b1c0da59a44d2d27249216847fd29fafe6de3c10234182c1bb2060",
+          "url": "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=006480",
+          "captured_at": "2026-10-14T06:29:54.784137+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "APPLICATION_ERROR_ONLY"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "021778",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\b495832321850f6aa0d2341b2ba076f100e8672c1be8b4d4a0af0b49370d2c97.body",
+          "sha256": "b495832321850f6aa0d2341b2ba076f100e8672c1be8b4d4a0af0b49370d2c97",
+          "url": "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=021778",
+          "captured_at": "2026-10-14T05:50:35.496514+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "270042",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\32f92e4836104a8323891844a090e616da37960a1d289c61713de1449fc36e02.body",
+          "sha256": "32f92e4836104a8323891844a090e616da37960a1d289c61713de1449fc36e02",
+          "url": "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=270042",
+          "captured_at": "2026-10-14T05:42:42.093356+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      }
+    ],
+    "validation_status": "CANDIDATE_NEEDS_ADAPTER_VALIDATION",
+    "rate_behavior": "Inherited captures only; provider rate limits not established; no concurrency/load probe or retry inference",
+    "runtime_admission": "NOT_GRANTED; caller cannot choose arbitrary URL/share"
+  },
+  {
+    "method": "GET_CANDIDATE_VERIFY_ORIGINAL_REQUEST_METHOD_BEFORE_ADMISSION",
+    "host": "www.gffunds.com.cn",
+    "path_pattern": "/apistore/JsonService",
+    "observed_literal_urls": [
+      "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
+      "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480"
+    ],
+    "exact_share_allowlist": [
+      "000055",
+      "006480"
+    ],
+    "required_parameters": {
+      "service": [
+        "BaseInfo"
+      ],
+      "method": [
+        "Fund"
+      ],
+      "op": [
+        "queryFundByGFFundcode"
+      ],
+      "fundcode": [
+        "000055",
+        "006480"
+      ]
+    },
+    "content_type": "NOT_RETAINED_IN_V10_RAW_PROVENANCE; no MIME invented",
+    "response_shape": [
+      {
+        "format": "JSON",
+        "top_level": "dict",
+        "top_keys": [
+          "data",
+          "curpage",
+          "errormsg",
+          "errorno",
+          "memtime",
+          "pagelines",
+          "totalpages",
+          "totalrows",
+          "fromNodeRed"
+        ],
+        "first_item_keys": []
+      }
+    ],
+    "evidence_refs": [
+      {
+        "share_code": "000055",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a.body",
+          "sha256": "c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a",
+          "url": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
+          "captured_at": "2026-10-14T06:30:55.391798+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "006480",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59.body",
+          "sha256": "c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59",
+          "url": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480",
+          "captured_at": "2026-10-14T06:31:25.668756+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      }
+    ],
+    "validation_status": "CANDIDATE_NEEDS_ADAPTER_VALIDATION",
+    "rate_behavior": "Inherited captures only; provider rate limits not established; no concurrency/load probe or retry inference",
+    "runtime_admission": "NOT_GRANTED; caller cannot choose arbitrary URL/share"
+  },
+  {
+    "method": "GET_CANDIDATE_VERIFY_ORIGINAL_REQUEST_METHOD_BEFORE_ADMISSION",
+    "host": "www.ccbfund.cn",
+    "path_pattern": "/website/v1/api/fund/detail",
+    "observed_literal_urls": [
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012751",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012752",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012753",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=023422",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=539001"
+    ],
+    "exact_share_allowlist": [
+      "012751",
+      "012752",
+      "012753",
+      "023422",
+      "539001"
+    ],
+    "required_parameters": {
+      "fundCode": [
+        "012751",
+        "012752",
+        "012753",
+        "023422",
+        "539001"
+      ]
+    },
+    "content_type": "NOT_RETAINED_IN_V10_RAW_PROVENANCE; no MIME invented",
+    "response_shape": [
+      {
+        "format": "JSON",
+        "top_level": "dict",
+        "top_keys": [
+          "errcode",
+          "msg",
+          "data"
+        ],
+        "first_item_keys": []
+      }
+    ],
+    "evidence_refs": [
+      {
+        "share_code": "012751",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\2d22c0d8ff600d8e391664126d5471e5c2a8e52ef20766c0ecc9078b4fd35acb.body",
+          "sha256": "2d22c0d8ff600d8e391664126d5471e5c2a8e52ef20766c0ecc9078b4fd35acb",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012751",
+          "captured_at": "2026-10-14T05:55:32.832150+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "012752",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\fd0e5120ea8e8139528667be9f608ac860f7fb3561b1cc4f9974e6da2e7835ab.body",
+          "sha256": "fd0e5120ea8e8139528667be9f608ac860f7fb3561b1cc4f9974e6da2e7835ab",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012752",
+          "captured_at": "2026-10-14T05:55:27.628654+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "012753",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\a0e28ef13637bfd7f4e0258bd2f3327b5b06c3b6e69aae70998363ff979b5bb1.body",
+          "sha256": "a0e28ef13637bfd7f4e0258bd2f3327b5b06c3b6e69aae70998363ff979b5bb1",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012753",
+          "captured_at": "2026-10-14T05:55:38.040871+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "023422",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\00ed2fd5a08d010ff10c615d228c478677d068fbd1bf90fe7c08395f103ae657.body",
+          "sha256": "00ed2fd5a08d010ff10c615d228c478677d068fbd1bf90fe7c08395f103ae657",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=023422",
+          "captured_at": "2026-10-14T05:55:43.258764+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "539001",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\d96ed663ba2e6cdecc1923e5010f912141d5412ea40083ecfed3aa4920122010.body",
+          "sha256": "d96ed663ba2e6cdecc1923e5010f912141d5412ea40083ecfed3aa4920122010",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=539001",
+          "captured_at": "2026-10-14T05:49:31.519191+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "STRUCTURED_RESPONSE_REQUIRES_EXACT_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      }
+    ],
+    "validation_status": "CANDIDATE_NEEDS_ADAPTER_VALIDATION",
+    "rate_behavior": "Inherited captures only; provider rate limits not established; no concurrency/load probe or retry inference",
+    "runtime_admission": "NOT_GRANTED; caller cannot choose arbitrary URL/share"
+  },
+  {
+    "method": "GET_CANDIDATE_VERIFY_ORIGINAL_REQUEST_METHOD_BEFORE_ADMISSION",
+    "host": "www.ccbfund.cn",
+    "path_pattern": "/website/v1/api/fund/notice",
+    "observed_literal_urls": [
+      "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=&start=&end=&page=1"
+    ],
+    "exact_share_allowlist": [
+      "539001"
+    ],
+    "required_parameters": {
+      "fundCode": [
+        "539001"
+      ],
+      "categoryId": [
+        ""
+      ],
+      "keyword": [
+        ""
+      ],
+      "start": [
+        ""
+      ],
+      "end": [
+        ""
+      ],
+      "page": [
+        "1"
+      ]
+    },
+    "content_type": "NOT_RETAINED_IN_V10_RAW_PROVENANCE; no MIME invented",
+    "response_shape": [
+      {
+        "format": "JSON",
+        "top_level": "dict",
+        "top_keys": [
+          "errcode",
+          "msg",
+          "data"
+        ],
+        "first_item_keys": []
+      }
+    ],
+    "evidence_refs": [
+      {
+        "share_code": "012751",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71.body",
+          "sha256": "4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=&start=&end=&page=1",
+          "captured_at": "2026-10-14T05:49:36.723342+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true
+        },
+        "binding_role": "PARENT_OR_SIBLING_CONTEXT_ONLY_NOT_EXACT_REQUEST_BINDING"
+      },
+      {
+        "share_code": "012752",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71.body",
+          "sha256": "4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=&start=&end=&page=1",
+          "captured_at": "2026-10-14T05:49:36.723342+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true
+        },
+        "binding_role": "PARENT_OR_SIBLING_CONTEXT_ONLY_NOT_EXACT_REQUEST_BINDING"
+      },
+      {
+        "share_code": "012753",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71.body",
+          "sha256": "4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=&start=&end=&page=1",
+          "captured_at": "2026-10-14T05:49:36.723342+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true
+        },
+        "binding_role": "PARENT_OR_SIBLING_CONTEXT_ONLY_NOT_EXACT_REQUEST_BINDING"
+      },
+      {
+        "share_code": "023422",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71.body",
+          "sha256": "4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=&start=&end=&page=1",
+          "captured_at": "2026-10-14T05:49:36.723342+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true
+        },
+        "binding_role": "PARENT_OR_SIBLING_CONTEXT_ONLY_NOT_EXACT_REQUEST_BINDING"
+      },
+      {
+        "share_code": "539001",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71.body",
+          "sha256": "4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71",
+          "url": "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=&start=&end=&page=1",
+          "captured_at": "2026-10-14T05:49:36.723342+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      }
+    ],
+    "validation_status": "CANDIDATE_NEEDS_ADAPTER_VALIDATION",
+    "rate_behavior": "Inherited captures only; provider rate limits not established; no concurrency/load probe or retry inference",
+    "runtime_admission": "NOT_GRANTED; caller cannot choose arbitrary URL/share"
+  },
+  {
+    "method": "GET_CANDIDATE_VERIFY_ORIGINAL_REQUEST_METHOD_BEFORE_ADMISSION",
+    "host": "www.wjasset.com",
+    "path_pattern": "/common/index.html.js",
+    "observed_literal_urls": [
+      "https://www.wjasset.com/common/index.html.js"
+    ],
+    "exact_share_allowlist": [
+      "019441",
+      "019442"
+    ],
+    "required_parameters": {},
+    "content_type": "NOT_RETAINED_IN_V10_RAW_PROVENANCE; no MIME invented",
+    "response_shape": [
+      {
+        "format": "HTML_OR_JS_OR_BINARY_NOT_YET_PARSED",
+        "shape": "UNRESOLVED; do not infer field schema from URL"
+      }
+    ],
+    "evidence_refs": [
+      {
+        "share_code": "019441",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856.body",
+          "sha256": "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856",
+          "url": "https://www.wjasset.com/common/index.html.js",
+          "captured_at": "2026-10-13T17:43:12.476409+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "RETAINED_IDENTITY_CONTEXT_REQUIRES_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      },
+      {
+        "share_code": "019442",
+        "source": {
+          "path": "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856.body",
+          "sha256": "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856",
+          "url": "https://www.wjasset.com/common/index.html.js",
+          "captured_at": "2026-10-13T17:43:12.476409+00:00",
+          "source_date": null,
+          "locator": null,
+          "local_bytes_verified": true,
+          "semantic_source_status": "RETAINED_IDENTITY_CONTEXT_REQUIRES_FIELD_PROOF"
+        },
+        "binding_role": "EXACT_QUERY_OR_STATIC_CODE_OBJECT_CANDIDATE"
+      }
+    ],
+    "validation_status": "CANDIDATE_NEEDS_ADAPTER_VALIDATION",
+    "rate_behavior": "Inherited captures only; provider rate limits not established; no concurrency/load probe or retry inference",
+    "runtime_admission": "NOT_GRANTED; caller cannot choose arbitrary URL/share"
+  },
+  {
+    "method": "GET",
+    "host": "www.nffund.com",
+    "path_pattern": "/nfwebApi/fund/historyNewValue",
+    "observed_literal_urls": [
+      "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452"
+    ],
+    "exact_share_allowlist": [
+      "016452"
+    ],
+    "required_parameters": {
+      "fundCode": "016452",
+      "startDate": "",
+      "endDate": ""
+    },
+    "content_type": "application/vnd.ms-excel;charset=UTF-8",
+    "response_shape": {
+      "format": "BIFF8",
+      "sheet": 0,
+      "columns": [
+        "截止时间",
+        "份额净值(元)",
+        "份额累计净值(元)",
+        "日涨跌幅(%)"
+      ]
+    },
+    "evidence_refs": [
+      {
+        "role": "SOUTH_016452_EXISTING_NAV",
+        "url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+        "method": "GET",
+        "started_at": "2026-10-17T09:14:03.697076+00:00",
+        "account_state": "NONE",
+        "redirect_policy": "DO_NOT_FOLLOW",
+        "retries": 0,
+        "status_code": 200,
+        "content_type": "application/vnd.ms-excel;charset=UTF-8",
+        "location": "",
+        "sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+        "bytes": 97280,
+        "body_path": "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec.body",
+        "outcome": "HTTP_SUCCESS_BODY_REQUIRES_SEMANTIC_CHECK",
+        "finished_at": "2026-10-17T09:14:04.807189+00:00"
+      }
+    ],
+    "validation_status": "EXISTING_SOURCE01_ONLY_FOR_016452_019172_017641; OTHER_EXACT_SHARES_CANDIDATE",
+    "rate_behavior": "One new stateless GET for each family; no observed 429; provider limit UNKNOWN; existing local SOURCE01 min interval 5s south/30s morgan is local contract policy, not provider license",
+    "runtime_admission": "Only existing three exact SOURCE01 target contracts; shared family does not extend allowlist"
+  },
+  {
+    "method": "GET",
+    "host": "www.cifm.com",
+    "path_pattern": "/images/week/net_value_week.xml",
+    "observed_literal_urls": [
+      "https://www.cifm.com/images/week/net_value_week.xml"
+    ],
+    "exact_share_allowlist": [
+      "017641",
+      "017642",
+      "017643",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "required_parameters": {
+      "FundCode": "Exact code selector inside XML, not a request URL parameter"
+    },
+    "content_type": "text/xml",
+    "response_shape": {
+      "format": "XML",
+      "root": "Root",
+      "elements": "Fund",
+      "attributes": [
+        "FundCode",
+        "FundDate",
+        "FundName",
+        "NetValue",
+        "TotalNetValue",
+        "FundState"
+      ],
+      "multiplicity": "Multiple dated Fund nodes per exact code"
+    },
+    "evidence_refs": [
+      {
+        "role": "MORGAN_EXISTING_NAV_XML",
+        "url": "https://www.cifm.com/images/week/net_value_week.xml",
+        "method": "GET",
+        "started_at": "2026-10-17T09:14:04.807221+00:00",
+        "account_state": "NONE",
+        "redirect_policy": "DO_NOT_FOLLOW",
+        "retries": 0,
+        "status_code": 200,
+        "content_type": "text/xml",
+        "location": "",
+        "sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+        "bytes": 577534,
+        "body_path": "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044.body",
+        "outcome": "HTTP_SUCCESS_BODY_REQUIRES_SEMANTIC_CHECK",
+        "finished_at": "2026-10-17T09:14:05.911293+00:00"
+      }
+    ],
+    "validation_status": "EXISTING_SOURCE01_ONLY_FOR_016452_019172_017641; OTHER_EXACT_SHARES_CANDIDATE",
+    "rate_behavior": "One new stateless GET for each family; no observed 429; provider limit UNKNOWN; existing local SOURCE01 min interval 5s south/30s morgan is local contract policy, not provider license",
+    "runtime_admission": "Only existing three exact SOURCE01 target contracts; shared family does not extend allowlist"
+  }
+]

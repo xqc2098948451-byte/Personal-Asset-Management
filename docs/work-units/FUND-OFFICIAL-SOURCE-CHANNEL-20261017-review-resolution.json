@@ -1,0 +1,42 @@
+{
+  "first_review_result": "FAIL",
+  "first_review_sha256": "2560b8f08adaf26cc4b4ff76595e74bdd84581ee2ea01563187f502aa0a14894",
+  "historical_first_review_preserved": true,
+  "resolution_status": "IMPLEMENTED_PENDING_INDEPENDENT_REREVIEW",
+  "fixes": [
+    {
+      "finding": "B-F1",
+      "change": "Error-only006480 source excluded from all selected channels; same-code valid BaseInfo candidate used, no new fixed own-direct/limit contract claimed; rejected bytes retained",
+      "codes": [
+        "006480"
+      ]
+    },
+    {
+      "finding": "B-F2",
+      "change": "Bind all accepted South current deltas and original browser tool records; reject empty template; preserve original 2026-10-15 snapshot and 10/10/200 CNY effective limits; current2026-10-17 remainsUNRESOLVED",
+      "codes": [
+        "016452",
+        "016453",
+        "021000"
+      ]
+    }
+  ],
+  "adjacent_field_role_checks": "Status/limit-only endpoints and promotional homepage banner cannot be used as NAV candidate. DCFund original data-value-fund_code attribute and exact A/C banner retain existing accepted direct-status binding, with precise locator.",
+  "summary_after_fix": {
+    "fixed_direct_sales_channels": 46,
+    "fixed_limit_status_channels": 46,
+    "fixed_nav_channels": 3,
+    "gap_rows": 2816
+  },
+  "south_current_evidence": {
+    "package_path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-current-evidence.json",
+    "package_sha256": "9f0a99de8f3fb81e8273b6d0407921a0d6bd6512590212284912f8bea1e1805f",
+    "browser_record": {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-existing-public-browser-tool-records.json",
+      "sha256": "2565b44790b88a28234b96cf49c35387c14580e0306d94ba6b6610fd23482b23",
+      "hash_object": "TOOL_RECORD_BYTES_NOT_HTTP_RAW"
+    }
+  },
+  "network_requests_for_fixes": 0,
+  "verification": "FUND-OFFICIAL-SOURCE-CHANNEL-20261017-validation.json"
+}

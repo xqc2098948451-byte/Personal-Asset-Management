@@ -1,0 +1,588 @@
+[
+  {
+    "manager_name": "万家基金管理有限公司",
+    "official_domain": "www.wjasset.com",
+    "parent_codes": [
+      "019441"
+    ],
+    "share_codes": [
+      "019441",
+      "019442"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.wjasset.com/upload/pdf/1790250891945-gywjnsdk100zsxfqszqtzjj(QDII)qxzgmsxdgg.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.wjasset.com/common/index.html.js"
+    ],
+    "nav_source_family": [
+      "https://www.wjasset.com/common/index.html.js"
+    ],
+    "fee_source_family": [
+      "https://www.wjasset.com/upload/pdf/1790250891945-gywjnsdk100zsxfqszqtzjj(QDII)qxzgmsxdgg.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "华夏基金管理有限公司",
+    "official_domain": "www.chinaamc.com",
+    "parent_codes": [
+      "015299",
+      "018064"
+    ],
+    "share_codes": [
+      "015299",
+      "015300",
+      "018064",
+      "018065",
+      "018066"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.chinaamc.com/front/ui/contentcore/resource/download?ID=393107",
+        "https://www.chinaamc.com/upload/resources/file/2026/05/29/5187f305d91f4971bfb1f227f35c21f0.pdf",
+        "https://www.chinaamc.com/upload/resources/file/2026/05/29/d45e72deedaa447fa26b2a60df89e4f7.pdf",
+        "https://www.chinaamc.com/upload/resources/file/2026/08/07/12aa88c189214ed9b660755e4cd5bf35.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.chinaamc.com/fund/015299/index.shtml",
+      "https://www.chinaamc.com/fund/015300/index.shtml",
+      "https://www.chinaamc.com/fund/018064/index.shtml",
+      "https://www.chinaamc.com/fund/018065/index.shtml",
+      "https://www.chinaamc.com/fund/018066/index.shtml"
+    ],
+    "nav_source_family": [
+      "https://www.chinaamc.com/fund/015299/index.shtml",
+      "https://www.chinaamc.com/fund/015300/index.shtml",
+      "https://www.chinaamc.com/fund/018064/index.shtml",
+      "https://www.chinaamc.com/fund/018065/index.shtml",
+      "https://www.chinaamc.com/fund/018066/index.shtml"
+    ],
+    "fee_source_family": [
+      "https://www.chinaamc.com/front/ui/contentcore/resource/download?ID=393107",
+      "https://www.chinaamc.com/upload/resources/file/2026/05/29/5187f305d91f4971bfb1f227f35c21f0.pdf",
+      "https://www.chinaamc.com/upload/resources/file/2026/05/29/d45e72deedaa447fa26b2a60df89e4f7.pdf",
+      "https://www.chinaamc.com/upload/resources/file/2026/08/07/12aa88c189214ed9b660755e4cd5bf35.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "华安基金管理有限公司",
+    "official_domain": "www.huaan.com.cn",
+    "parent_codes": [
+      "040046"
+    ],
+    "share_codes": [
+      "014978",
+      "040046",
+      "040047",
+      "040048"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.huaan.com.cn/funds/014978/index.shtml",
+      "https://www.huaan.com.cn/funds/040046/index.shtml"
+    ],
+    "nav_source_family": [
+      "https://www.huaan.com.cn/funds/014978/index.shtml",
+      "https://www.huaan.com.cn/funds/040046/index.shtml"
+    ],
+    "fee_source_family": [
+      "https://www.huaan.com.cn/upload2010/2026/09/17/145708961_fc09e72f-efea-39ae-a433-06e05cc88c54.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "华泰柏瑞基金管理有限公司",
+    "official_domain": "www.huatai-pb.com",
+    "parent_codes": [
+      "019524"
+    ],
+    "share_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": []
+    },
+    "direct_sales_status_source_family": [],
+    "nav_source_family": [],
+    "fee_source_family": [],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "南方基金管理股份有限公司",
+    "official_domain": "www.nffund.com",
+    "parent_codes": [
+      "016452"
+    ],
+    "share_codes": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.nffund.com/main/files/2024/03/18/437286911241.pdf",
+        "https://www.nffund.com/main/files/2025/01/10/033626380323.pdf",
+        "https://www.nffund.com/main/files/2025/10/21/372412993470.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html"
+    ],
+    "nav_source_family": [
+      "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452"
+    ],
+    "fee_source_family": [
+      "https://www.nffund.com/main/files/2025/01/10/033626380323.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "博时基金管理有限公司",
+    "official_domain": "www.bosera.com",
+    "parent_codes": [
+      "016055",
+      "050025"
+    ],
+    "share_codes": [
+      "006075",
+      "013425",
+      "013499",
+      "016055",
+      "016056",
+      "016057",
+      "016058",
+      "018738",
+      "024237",
+      "050025"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15",
+        "https://www.bosera.com/common/downloadFile.do?fileId=690DFC8BAF0AF1BB673D2021AE10E034"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.bosera.com/fund/006075.html",
+      "https://www.bosera.com/fund/013425.html",
+      "https://www.bosera.com/fund/013499.html",
+      "https://www.bosera.com/fund/016055.html",
+      "https://www.bosera.com/fund/016056.html",
+      "https://www.bosera.com/fund/016057.html",
+      "https://www.bosera.com/fund/016058.html",
+      "https://www.bosera.com/fund/018738.html",
+      "https://www.bosera.com/fund/024237.html",
+      "https://www.bosera.com/fund/050025.html"
+    ],
+    "nav_source_family": [
+      "https://www.bosera.com/fund/006075.html",
+      "https://www.bosera.com/fund/013425.html",
+      "https://www.bosera.com/fund/013499.html",
+      "https://www.bosera.com/fund/016055.html",
+      "https://www.bosera.com/fund/016056.html",
+      "https://www.bosera.com/fund/016057.html",
+      "https://www.bosera.com/fund/016058.html",
+      "https://www.bosera.com/fund/018738.html",
+      "https://www.bosera.com/fund/024237.html",
+      "https://www.bosera.com/fund/050025.html"
+    ],
+    "fee_source_family": [
+      "https://www.bosera.com/common/downloadFile.do?fileId=6071FD6BD68DEF4E3BF696289DADEB15",
+      "https://www.bosera.com/common/downloadFile.do?fileId=690DFC8BAF0AF1BB673D2021AE10E034"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "嘉实基金管理有限公司",
+    "official_domain": "www.jsfund.cn",
+    "parent_codes": [
+      "016532"
+    ],
+    "share_codes": [
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "021838"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": []
+    },
+    "direct_sales_status_source_family": [],
+    "nav_source_family": [],
+    "fee_source_family": [],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "国泰基金管理有限公司",
+    "official_domain": "www.gtfund.com",
+    "parent_codes": [
+      "017028",
+      "160213"
+    ],
+    "share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://st.gtfund.com/pis/www/CN_50010000_017028_FA010080_20240001_017028_20240613_090000_01.pdf",
+        "https://st.gtfund.com/pis/www/CN_50010000_160213_FA010080_20250001_160213_20250127_090000_01.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [],
+    "nav_source_family": [],
+    "fee_source_family": [
+      "https://st.gtfund.com/pis/www/CN_50010000_017028_FA010080_20240001_017028_20240613_090000_01.pdf",
+      "https://st.gtfund.com/pis/www/CN_50010000_160213_FA010080_20250001_160213_20250127_090000_01.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "大成基金管理有限公司",
+    "official_domain": "www.dcfund.com.cn",
+    "parent_codes": [
+      "000834"
+    ],
+    "share_codes": [
+      "000834",
+      "008971"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.dcfund.com.cn/plat_files/upload/ann_upload/20260602/202606021780401593666.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.dcfund.com.cn/main/home/index.shtml"
+    ],
+    "nav_source_family": [],
+    "fee_source_family": [
+      "https://www.dcfund.com.cn/plat_files/upload/ann_upload/20260602/202606021780401593666.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "天弘基金管理有限公司",
+    "official_domain": "www.thfund.com.cn",
+    "parent_codes": [
+      "007721",
+      "018043"
+    ],
+    "share_codes": [
+      "007721",
+      "007722",
+      "018043",
+      "018044",
+      "022523",
+      "022525"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": []
+    },
+    "direct_sales_status_source_family": [],
+    "nav_source_family": [],
+    "fee_source_family": [],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "宝盈基金管理有限公司",
+    "official_domain": "www.byfunds.com",
+    "parent_codes": [
+      "019736"
+    ],
+    "share_codes": [
+      "019736",
+      "019737"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": []
+    },
+    "direct_sales_status_source_family": [],
+    "nav_source_family": [],
+    "fee_source_family": [],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "广发基金管理有限公司",
+    "official_domain": "www.gffunds.com.cn",
+    "parent_codes": [
+      "270042"
+    ],
+    "share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.gffunds.com.cn/jjgg/flwj/202606/P020260605334092544639.pdf",
+        "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=006479",
+      "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=021778",
+      "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=270042",
+      "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
+      "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480"
+    ],
+    "nav_source_family": [
+      "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
+      "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480",
+      "https://www.gffunds.com.cn/funds/?fromsearch=1&fundcode=270042",
+      "https://www.gffunds.com.cn/funds/?fundcode=006479",
+      "https://www.gffunds.com.cn/funds/?fundcode=021778"
+    ],
+    "fee_source_family": [
+      "https://www.gffunds.com.cn/jjgg/flwj/202606/P020260605334092544639.pdf",
+      "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "建信基金管理有限责任公司",
+    "official_domain": "www.ccbfund.cn",
+    "parent_codes": [
+      "539001"
+    ],
+    "share_codes": [
+      "012751",
+      "012752",
+      "012753",
+      "023422",
+      "539001"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.ccbfund.cn/resource/upload/notice/539001/202608040837/建信纳斯达克100指数型证券投资基金（QDII）招募说明书（更新）.doc"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012751",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012752",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012753",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=023422",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=539001"
+    ],
+    "nav_source_family": [
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012751",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012752",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=012753",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=023422",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=539001"
+    ],
+    "fee_source_family": [
+      "https://www.ccbfund.cn/resource/upload/notice/539001/202608040837/建信纳斯达克100指数型证券投资基金（QDII）招募说明书（更新）.doc"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "招商基金管理有限公司",
+    "official_domain": "www.cmfchina.com",
+    "parent_codes": [
+      "019547"
+    ],
+    "share_codes": [
+      "019547",
+      "019548"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.cmfchina.com/fundarticle/20251128/20019508567691.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.cmfchina.com/web/fundDetail/019547/",
+      "https://www.cmfchina.com/web/fundDetail/019548/"
+    ],
+    "nav_source_family": [
+      "https://www.cmfchina.com/web/fundDetail/019547/",
+      "https://www.cmfchina.com/web/fundDetail/019548/"
+    ],
+    "fee_source_family": [
+      "https://www.cmfchina.com/fundarticle/20251128/20019508567691.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "official_domain": "www.cifm.com",
+    "parent_codes": [
+      "017641",
+      "019172"
+    ],
+    "share_codes": [
+      "017641",
+      "017642",
+      "017643",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.cifm.com/fund/017641/announce/202607/P020260724555676027312.pdf",
+        "https://www.cifm.com/fund/017641/lawfile/202606/P020260605324267497339.pdf",
+        "https://www.cifm.com/fund/017641/lawfile/202606/P020260605329083392313.pdf",
+        "https://www.cifm.com/fund/019172/announce/202607/P020260724555732437745.pdf",
+        "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319450044446.pdf",
+        "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319671441214.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.cifm.com/fund/017641/",
+      "https://www.cifm.com/fund/017642/",
+      "https://www.cifm.com/fund/017643/",
+      "https://www.cifm.com/fund/019172/",
+      "https://www.cifm.com/fund/019173/",
+      "https://www.cifm.com/fund/019174/",
+      "https://www.cifm.com/fund/019175/",
+      "https://www.cifm.com/fund/019305/"
+    ],
+    "nav_source_family": [
+      "https://www.cifm.com/images/week/net_value_week.xml"
+    ],
+    "fee_source_family": [
+      "https://www.cifm.com/fund/017641/announce/202607/P020260724555676027312.pdf",
+      "https://www.cifm.com/fund/017641/lawfile/202606/P020260605324267497339.pdf",
+      "https://www.cifm.com/fund/019172/announce/202607/P020260724555732437745.pdf",
+      "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319450044446.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "易方达基金管理有限公司",
+    "official_domain": "www.efunds.com.cn",
+    "parent_codes": [
+      "161125",
+      "161130"
+    ],
+    "share_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "161125",
+      "161130"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": []
+    },
+    "direct_sales_status_source_family": [
+      "https://www.efunds.com.cn/fund/161125_org.shtml",
+      "https://www.efunds.com.cn/fund/161130_org.shtml"
+    ],
+    "nav_source_family": [
+      "https://www.efunds.com.cn/fund/161125_org.shtml",
+      "https://www.efunds.com.cn/fund/161130_org.shtml"
+    ],
+    "fee_source_family": [],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  },
+  {
+    "manager_name": "汇添富基金管理股份有限公司",
+    "official_domain": "www.99fund.com",
+    "parent_codes": [
+      "018966"
+    ],
+    "share_codes": [
+      "018966",
+      "018967",
+      "018968",
+      "018969",
+      "021773"
+    ],
+    "legal_document_source_family": {
+      "primary": "CSRC EID exact legal disclosures",
+      "fallback_manager_urls": [
+        "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf"
+      ]
+    },
+    "direct_sales_status_source_family": [
+      "https://www.99fund.com/main/products/pofund/018966/fundgk.shtml",
+      "https://www.99fund.com/main/products/pofund/018967/fundgg.shtml",
+      "https://www.99fund.com/main/products/pofund/018968/fundgk.shtml",
+      "https://www.99fund.com/main/products/pofund/018969/fundgk.shtml",
+      "https://www.99fund.com/main/products/pofund/021773/fundgk.shtml"
+    ],
+    "nav_source_family": [
+      "https://www.99fund.com/main/products/pofund/018966/fundgk.shtml",
+      "https://www.99fund.com/main/products/pofund/018967/fundgg.shtml",
+      "https://www.99fund.com/main/products/pofund/018968/fundgk.shtml",
+      "https://www.99fund.com/main/products/pofund/018969/fundgk.shtml",
+      "https://www.99fund.com/main/products/pofund/021773/fundgk.shtml"
+    ],
+    "fee_source_family": [
+      "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf"
+    ],
+    "missing_family_policy": "Empty URL list means UNRESOLVED_SOURCE_CHANNEL, not manager homepage substituted for an exact channel",
+    "identity_binding": "Only enumerated exact shares and literal URL/parameters; shared family does not permit caller-chosen URL/code",
+    "production_admission": "NOT_GRANTED"
+  }
+]
