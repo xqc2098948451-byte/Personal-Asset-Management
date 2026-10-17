@@ -1,0 +1,663 @@
+你现在执行：
+
+FUND CURRENT SHARE VECTOR — R4 FINAL TWO-BLOCKER CLOSURE
+
+这是对：
+
+R3_SHA =
+c171561163fab77083d715a14fce78825473d3cb
+
+的最终定向补证。
+
+R3结论：
+
+COMPLETE_CURRENT_SHARE_VECTOR = UNRESOLVED
+PHASE_B_INPUT_IDENTITY_SUFFICIENT = NO
+PHASE_B_STATUS = NOT_PERFORMED
+INDEPENDENT_ACCURACY_REVIEW = CHANGES_REQUIRED
+CANDIDATE_APPROVAL_STATUS = REJECTED
+
+当前真正阻断 Phase B 的 parent 仅剩：
+
+1. 019736 宝盈
+2. 017028 国泰标普
+
+本轮不得重新研究其他21个已闭合/当前已闭合父基金。
+不得重新扩展整个23-parent universe。
+不得执行Phase B。
+
+==================================================
+1. Git / lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+EXPECTED_MAIN_SHA =
+a949d88ca81d8994a033aa795a80c85876ac7181
+
+SOURCE_FREEZE_SHA =
+569150f908a87ea5266ef6c55e5691ea762ee65c
+
+R3_SHA =
+c171561163fab77083d715a14fce78825473d3cb
+
+开始：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 569150f908a87ea5266ef6c55e5691ea762ee65c
+git cat-file -t c171561163fab77083d715a14fce78825473d3cb
+
+要求：
+
+origin/main ==
+a949d88ca81d8994a033aa795a80c85876ac7181
+
+否则：
+
+RESULT = BLOCKED_BY_MAIN_DRIFT
+
+建议branch：
+
+fund-current-share-vector-r4-final-two-20261017
+
+R3保持REJECTED历史状态。
+
+==================================================
+2. 严格scope
+==================================================
+
+本轮唯一允许的新业务补证：
+
+019736 parent share vector
+017028 parent share vector
+
+允许做必要的：
+
+R3全表reconciliation
+回归验证
+Fresh Review
+
+禁止新的外部业务研究对象。
+
+==================================================
+3. 已有状态必须继承，不重查
+==================================================
+
+以下R3结论保持原样，除非发现直接冲突：
+
+CURRENT_ACTIVE_EXACT_SHARES = 79
+
+PARENTS:
+16 CLOSED_EXACT
+5 CLOSED_CURRENT_BUT_HISTORY_PARTIAL
+2 UNRESOLVED
+
+160213 = CLOSED_EXACT
+
+015518_REGRESSION = PASS
+040046_REGRESSION = PASS
+
+161130_TARGET_ETF =
+159696
+RELATION = RESOLVED
+
+历史effective-date：
+71 exact
+8 upper-bound only
+
+这些历史日期缺口不得再次被当作当前share identity blocker，
+除非Reviewer证明其确实影响当前身份。
+
+==================================================
+4. Blocker A — 019736 宝盈
+==================================================
+
+当前已知：
+
+人民币当前份额：
+019736
+019737
+
+美元现汇代码：
+019738
+019739
+
+代码和历史/法律身份已有证据。
+
+唯一关键问题：
+
+019738
+019739
+
+当前是否仍为有效、启用的基金份额。
+
+必须分别回答：
+
+019738:
+official_share_name = ?
+share_class = ?
+currency = ?
+current_active = TRUE/FALSE/UNRESOLVED
+termination_status = ?
+effective_to = ?
+evidence = ?
+
+019739:
+同上。
+
+==================================================
+5. 019736允许的闭合证据
+==================================================
+
+优先寻找：
+
+A.
+宝盈基金当前有效招募说明书明确列出全部当前份额；
+
+B.
+宝盈基金当前产品资料概要存在019738 / 019739；
+
+C.
+当前管理人产品页明确列示这些share；
+
+D.
+官方份额终止/取消公告明确证明已终止；
+
+E.
+EID当前有效法律文件与管理人官网形成一致current evidence。
+
+如果当前有效法律文件完整列示：
+
+019736
+019737
+019738
+019739
+
+则可：
+
+019736_PARENT_STATUS = CLOSED_EXACT
+
+如果明确公告019738/019739已终止：
+
+从current vector移除，
+保留historical share record，
+同样可以闭合parent。
+
+如果仅有历史存在证据但没有current positive或termination证据：
+
+UNRESOLVED
+
+==================================================
+6. 019736禁止的推断
+==================================================
+
+禁止：
+
+官网当前页面没显示USD
+→ USD已终止
+
+禁止：
+
+没有搜到终止公告
+→ USD仍启用
+
+禁止：
+
+旧招募说明书有USD
+→ 当前仍有效
+
+必须得到正面current或正面termination证据。
+
+==================================================
+7. Blocker B — 017028 国泰标普
+==================================================
+
+当前确认人民币：
+
+017028
+017030
+
+当前未闭合：
+
+A类美元现汇
+C类美元现汇
+
+本轮必须解决：
+
+1. A美元现汇 exact code
+2. C美元现汇 exact code
+3. 两个share当前是否有效
+4. current完整份额列表
+
+==================================================
+8. 017028证据优先级
+==================================================
+
+优先查：
+
+1. 国泰基金当前有效招募说明书；
+2. 当前产品资料概要；
+3. 份额增设公告；
+4. 当前基金产品页；
+5. 当前基金合同/修订；
+6. CSRC EID current legal disclosure。
+
+必须形成：
+
+017028_PARENT_CURRENT_SHARES = [
+  ...
+]
+
+每条：
+
+share_code
+official_share_name
+share_class
+currency
+current_active
+effective_from
+effective_to
+evidence_ref
+
+==================================================
+9. 017028 exact code不得猜
+==================================================
+
+严格禁止：
+
+根据017028 / 017030相邻代码
+猜USD代码。
+
+只有官方exact-code材料可采纳。
+
+若官方法律文件明确存在美元A/C，
+但仍无法证明exact codes：
+
+017028_PARENT_STATUS = UNRESOLVED
+
+不能为了进入Phase B而省略USD份额。
+
+==================================================
+10. 当前target identity不重证
+==================================================
+
+本轮不重新证明：
+
+019736 / 017028是不是S&P/Nasdaq目标。
+
+target identity沿用已接受结果。
+
+只解决：
+
+current exact share enumeration。
+
+如果新材料意外发现：
+
+target identity drift
+
+则记录：
+
+CURRENT_TARGET_IDENTITY_DRIFT
+
+并立即返回Owner，
+不得自行继续。
+
+==================================================
+11. 允许的外部来源
+==================================================
+
+仅：
+
+eid.csrc.gov.cn
+
+宝盈基金官方站点/官方静态CDN
+
+国泰基金官方站点/官方静态CDN
+
+允许搜索引擎只用于定位官方URL。
+
+最终decision evidence必须是：
+
+manager official source
+或
+CSRC EID
+
+第三方决策证据 = 0
+
+==================================================
+12. 请求纪律
+==================================================
+
+EID：
+
+start-to-start >= 5.1 seconds
+
+Manager sites：
+
+低频、有界
+不并发轰击
+
+记录：
+
+URL
+method
+request time
+status
+redirect
+retry
+SHA256
+document title
+document date
+effective date
+
+==================================================
+13. 技术失败不产生negative inference
+==================================================
+
+如果：
+
+HTTP 403
+405
+WAF
+timeout
+TLS
+DNS
+
+不得据此判断share不存在。
+
+若关键官方材料因技术问题无法取得：
+
+保持UNRESOLVED。
+
+==================================================
+14. R4重新生成完整23-parent候选
+==================================================
+
+虽然新网络补证只有两个parent，
+
+最终R4必须从R3候选重新构造完整：
+
+23-parent current share vector
+
+以便Reviewer确认：
+
+22? / 23? / 23个parent的最终状态一致。
+
+不能只输出两个patch行。
+
+==================================================
+15. 当前份额总数必须重新实算
+==================================================
+
+不要预设：
+
+79
+
+如果：
+
+USD shares被证明当前有效，
+而之前尚未进入79：
+
+加入current vector。
+
+如果：
+
+某些原79份额被正面证明终止：
+
+移除current vector，
+保留historical。
+
+输出：
+
+CURRENT_ACTIVE_EXACT_SHARES = ?
+
+NEW_VS_R3_79 = ?
+REMOVED_VS_R3_79 = ?
+
+==================================================
+16. 历史日期不再作为默认Phase B blocker
+==================================================
+
+R3存在：
+
+8个effective_from upper-bound only。
+
+本R4必须明确将两个问题拆开：
+
+CURRENT_SHARE_IDENTITY_COMPLETENESS
+
+与：
+
+HISTORICAL_EFFECTIVE_DATE_COMPLETENESS
+
+如果：
+
+current exact share code
+class
+currency
+active status
+parent enumeration completeness
+
+全部闭合，
+
+则即使仍有不影响当前状态的历史日期上界：
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT
+允许为YES。
+
+Fresh Reviewer必须明确裁决。
+
+==================================================
+17. Phase B准入最低条件
+==================================================
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT = YES
+
+要求：
+
+- 23/23 parent当前share vector完整；
+- current share existence完整；
+- 每条current share exact code已知；
+- class已知；
+- currency已知；
+- current active已知；
+- 不存在额外current share signal unresolved；
+- target identity无drift；
+- 019736闭合；
+- 017028闭合；
+- Fresh Review PASS。
+
+不要求所有历史effective_from精确到日，
+前提是日期缺口不影响current identity。
+
+==================================================
+18. Phase B仍禁止执行
+==================================================
+
+即使满足准入：
+
+本Work仍：
+
+PHASE_B_STATUS = NOT_PERFORMED
+
+不要继续查：
+
+直销
+申购状态
+限额
+NAV
+费率
+
+必须返回Owner后另开Phase B。
+
+==================================================
+19. 输出
+==================================================
+
+生成：
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R4-20261017.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R4-20261017.json
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R4-20261017.md
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R4-20261017-final-two.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R4-20261017-parent-closure.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R4-20261017-evidence.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R4-20261017-request-manifest.jsonl
+
+accuracy-review
+sha256
+
+==================================================
+20. Fresh Independent Review
+==================================================
+
+Reviewer必须重点回答：
+
+A. 019736
+是否已经有current positive或termination proof？
+
+B. 017028
+USD A/C exact codes是否真正来自官方证据？
+
+C. 两个parent
+完整份额列表是否有positive completeness proof？
+
+D. 是否存在：
+“没搜到所以没有”
+的负面推断？
+
+E. 8条historical date upper-bound
+是否确实不影响current Phase B identity？
+
+F. 完整23-parent candidate是否一致？
+
+==================================================
+21. Review verdict
+==================================================
+
+只能：
+
+PASS
+CHANGES_REQUIRED
+BLOCKED
+
+若PASS：
+
+必须同时输出：
+
+COMPLETE_CURRENT_SHARE_VECTOR =
+CLOSED
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT =
+YES
+
+CANDIDATE_APPROVAL_STATUS =
+APPROVED_FOR_PHASE_B_INPUT
+
+若任一两个parent仍unresolved：
+
+CHANGES_REQUIRED
+REJECTED
+NOT_READY
+
+==================================================
+22. 最终返回
+==================================================
+
+RESULT =
+FUND_CURRENT_SHARE_VECTOR_R4_COMPLETE
+或
+STOPPED_BY_PHASE_A_R4_REVIEW_FAIL
+
+SOURCE_MAIN_SHA = ...
+SOURCE_FREEZE_SHA = 569150f908a87ea5266ef6c55e5691ea762ee65c
+R3_SHA = c171561163fab77083d715a14fce78825473d3cb
+
+TARGET_PARENT_FUNDS = 23
+
+019736:
+STATUS = ...
+CURRENT_SHARE_CODES = [...]
+019738_CURRENT_ACTIVE = ...
+019739_CURRENT_ACTIVE = ...
+COMPLETENESS_BASIS = ...
+EVIDENCE = [...]
+
+017028:
+STATUS = ...
+CURRENT_SHARE_CODES = [...]
+USD_A_CODE = ...
+USD_C_CODE = ...
+USD_A_CURRENT_ACTIVE = ...
+USD_C_CURRENT_ACTIVE = ...
+COMPLETENESS_BASIS = ...
+EVIDENCE = [...]
+
+CURRENT_ACTIVE_EXACT_SHARES = ...
+NEW_VS_R3_79 = ...
+REMOVED_VS_R3_79 = ...
+
+PARENTS_CLOSED_EXACT = ...
+PARENTS_CLOSED_CURRENT_HISTORY_PARTIAL = ...
+PARENTS_UNRESOLVED = ...
+
+CURRENT_SHARE_IDENTITY_COMPLETENESS =
+COMPLETE / PARTIAL
+
+HISTORICAL_EFFECTIVE_DATE_COMPLETENESS =
+COMPLETE / PARTIAL
+
+HISTORICAL_DATE_GAPS_BLOCK_PHASE_B =
+YES / NO
+
+CURRENT_TARGET_IDENTITY_DRIFT = ...
+
+EXTRA_CURRENT_SHARE_SIGNALS_UNRESOLVED = ...
+
+COMPLETE_CURRENT_SHARE_VECTOR =
+CLOSED / UNRESOLVED
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT =
+YES / NO
+
+PHASE_B_STATUS = NOT_PERFORMED
+
+NETWORK_REQUESTS = ...
+FAILURES = ...
+RETRIES = ...
+
+THIRD_PARTY_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+CANDIDATE_APPROVAL_STATUS =
+APPROVED_FOR_PHASE_B_INPUT / REJECTED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH = fund-current-share-vector-r4-final-two-20261017
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+BLOCKERS = ...
+
+NEXT_ACTION =
+IF APPROVED_FOR_PHASE_B_INPUT:
+RETURN_TO_OWNER_FOR_DIRECT_SALES_PHASE_B
+ELSE:
+RETURN_TO_OWNER_FOR_FINAL_TWO_BLOCKER_DECISION
