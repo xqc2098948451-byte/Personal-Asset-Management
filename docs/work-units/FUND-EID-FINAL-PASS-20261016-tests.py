@@ -1,0 +1,184 @@
+"""Offline adversarial tests. Synthetic fixtures never enter business outputs."""
+from pathlib import Path
+import hashlib,importlib.util,json,tempfile,unittest
+from unittest.mock import patch
+
+HERE=Path(__file__).parent
+s=importlib.util.spec_from_file_location('eid_final',HERE/'FUND-EID-FINAL-PASS-20261016-eid-final-pass.py')
+m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+
+def dataset(rows=(),metas=(),fund_outcome='SUCCESS',reports=None,conflict=False):
+    d=m.Dataset.__new__(m.Dataset)
+    d.bycode={'000000':{'cutoff_conflict':'TRUE' if conflict else 'FALSE','final_route':'TEST_ONLY'}}
+    d.metadata={'000000':list(metas)};d.inherited={}
+    d.queries={('000000','fund'):dict(primary_code='000000',query_kind='fund',rows=list(rows),outcome=fund_outcome,attempt_ids=['TEST_ONLY'],receipt={'source_url':'http://eid.csrc.gov.cn/fund/disclose/advanced_search_fund.do','sha256':'TEST_ONLY'})}
+    if reports:d.queries[('000000','reports')]=reports
+    d.legal=lambda code:(None,None,None)
+    return d
+
+FUND={'idStr':'123','shortName':'TEST_ONLY','fundType':'股票型','code':'000000'}
+META={'fundId':'123','fundShortName':'TEST_ONLY','fundCode':'000000','uploadInfoId':'456'}
+
+class DecisionTests(unittest.TestCase):
+    def test_all_index_boundary_safeguards(self):self.assertEqual(m.safeguards()['boundary_and_positive_evidence_safeguards'],'PASS')
+    def test_first_empty_is_insufficient(self):self.assertEqual(dataset().decision('000000')['final_eid_status'],m.INSUFF)
+    def test_two_successful_empty_paths_are_no_information(self):
+        d=dataset(reports={'outcome':'SUCCESS','rows':[],'reported_total':0})
+        self.assertEqual(d.decision('000000')['final_eid_status'],m.NOINFO)
+    def test_nonzero_report_total_never_no_information(self):
+        d=dataset(reports={'outcome':'SUCCESS','rows':[],'reported_total':20})
+        self.assertNotEqual(d.decision('000000')['final_eid_status'],m.NOINFO)
+    def test_registry_network_failure_is_technical(self):self.assertEqual(dataset(fund_outcome='TECHNICAL_FAILURE').decision('000000')['final_eid_status'],m.TECH)
+    def test_report_catalog_network_failure_is_technical(self):self.assertEqual(dataset(reports={'outcome':'TECHNICAL_FAILURE','rows':None}).decision('000000')['final_eid_status'],m.TECH)
+    def test_existing_information_cannot_erase_new_query_failure(self):
+        d=dataset(metas=[dict(META,fundShortName='某纯债债券')],fund_outcome='TECHNICAL_FAILURE')
+        self.assertEqual(d.decision('000000')['final_eid_status'],m.TECH)
+    def test_cutoff_conflict_precedes_negative_asset_type(self):
+        d=dataset(rows=[dict(FUND,fundType='债券型')],metas=[dict(META,fundShortName='某纯债债券')],conflict=True)
+        a=d.decision('000000');self.assertEqual((a['final_eid_status'],a['decision_reason']),(m.INSUFF,'CUTOFF_CONFLICT'))
+    def test_exact_own_report_aliases_resolve_inherited_name_conflict(self):
+        legal={'identity_valid':True,'period_valid':True,'post_cutoff_history':[],'name':'新正式基金名称','own_aliases':['新正式基金名称','新基金简称'],'own_history_clauses':[]}
+        self.assertTrue(m.inherited_conflict_resolved(legal,{'all_official_names':json.dumps(['新正式基金名称','新基金简称'])}))
+        self.assertFalse(m.inherited_conflict_resolved(legal,{'all_official_names':json.dumps(['新基金简称A'])}))
+    def test_own_explicit_precutoff_rename_can_resolve_history(self):
+        old='旧正式证券投资基金名称';new='新正式证券投资基金名称'
+        legal={'identity_valid':True,'period_valid':True,'post_cutoff_history':[],'name':new,'own_aliases':[new],'own_history_clauses':[{'dates':['2026-05-01'],'text':'本基金于2026年5月1日由'+old+'更名为'+new}]}
+        self.assertTrue(m.inherited_conflict_resolved(legal,{'all_official_names':json.dumps([old,new])}))
+        legal['own_history_clauses'][0]['dates']=['2026-07-01']
+        self.assertFalse(m.inherited_conflict_resolved(legal,{'all_official_names':json.dumps([old,new])}))
+    def test_positive_history_after_cutoff_does_not_clear_conflict(self):
+        legal={'identity_valid':True,'period_valid':True,'post_cutoff_history':['TEST_ONLY_POST_CUTOFF'],'name':'某基金','own_aliases':['某基金'],'own_history_clauses':[]}
+        self.assertFalse(m.inherited_conflict_resolved(legal,{'all_official_names':json.dumps(['某基金'])}))
+    def test_multiple_exact_code_fundids_are_not_silently_joined(self):
+        d=dataset(rows=[FUND,dict(FUND,idStr='124')],metas=[META]);self.assertEqual(d.decision('000000')['decision_reason'],'LEGAL_NAME_CONFLICT')
+    def test_inherited_conflict_does_not_accept_another_funds_body(self):
+        d=dataset(rows=[FUND],metas=[META],conflict=True)
+        legal=dict(primary_code='111111',identity_valid=False,period_valid=True,post_cutoff_history=[],name='TEST_ONLY_OTHER_FUND')
+        d.legal=lambda code:(legal,'http://eid.csrc.gov.cn/xbrl/REPORT/HTML/TEST_ONLY.html',{})
+        a=d.decision('000000');self.assertEqual(a['decision_reason'],'LEGAL_NAME_CONFLICT');self.assertNotEqual(a['official_name'],'TEST_ONLY_OTHER_FUND')
+    def test_positive_asset_requires_interim_corroboration(self):
+        self.assertNotEqual(dataset(rows=[dict(FUND,fundType='债券型')],metas=[META]).decision('000000')['final_eid_status'],m.NON)
+        d=dataset(rows=[dict(FUND,fundType='债券型')],metas=[dict(META,fundShortName='某纯债债券')])
+        self.assertEqual(d.decision('000000')['final_eid_status'],m.NON)
+    def test_missing_body_resource_is_insufficient(self):
+        d=dataset(rows=[FUND],metas=[META]);d.queries[('000000','body')]={'outcome':'RESOURCE_NOT_AVAILABLE'}
+        self.assertEqual(d.decision('000000')['final_eid_status'],m.INSUFF)
+    def test_body_transport_failure_is_technical(self):
+        d=dataset(rows=[FUND],metas=[META]);d.queries[('000000','body')]={'outcome':'TECHNICAL_FAILURE'}
+        self.assertEqual(d.decision('000000')['final_eid_status'],m.TECH)
+    def test_recursive_target_query_failure_propagates_to_parent(self):
+        d=dataset(rows=[FUND],metas=[META]);d.queries[('111111','fund')]=dict(outcome='TECHNICAL_FAILURE',rows=None,attempt_ids=['TEST_ONLY_CHILD'],receipt={'source_url':'http://eid.csrc.gov.cn/fund/disclose/advanced_search_fund.do','sha256':'TEST_ONLY'})
+        legal=dict(primary_code='000000',identity_valid=True,period_valid=True,post_cutoff_history=[],name='某联接基金',fields=[dict(label='投资目标',value='投资于目标ETF。')],
+            channel='PROVEN_OTC_ACCESSIBLE',target_etf_code='111111',target_etf_name='某ETF',sha256='TEST_ONLY')
+        d.legal=lambda code:(legal,'http://eid.csrc.gov.cn/xbrl/REPORT/HTML/TEST_ONLY.html',{}) if code=='000000' else (None,None,None)
+        self.assertEqual(d.decision('000000')['final_eid_status'],m.TECH)
+    def test_benchmark_target_does_not_become_tracking_mandate(self):
+        a=m.classify_legal('某普通股票型证券投资基金',[{'label':'业绩比较基准','value':'NASDAQ100指数'}])
+        self.assertEqual((a['status'],a['reason']),(m.INSUFF,'BENCHMARK_ONLY'))
+    def test_optional_etf_investment_is_not_own_tracking_mandate(self):
+        a=m.classify_legal('某普通基金',[{'label':'投资策略','value':'本基金可以投资于跟踪NASDAQ100指数的ETF。'}])
+        self.assertEqual(a['status'],m.INSUFF)
+    def test_explicit_non_tracking_statement_is_not_target(self):
+        a=m.classify_legal('某普通基金',[{'label':'投资目标','value':'本基金不跟踪标普500指数。'}])
+        self.assertEqual(a['status'],m.INSUFF)
+    def test_positive_active_mandate_with_target_benchmark_is_non_target(self):
+        a=m.classify_legal('某普通股票型证券投资基金',[{'label':'投资目标','value':'自下而上精选股票，进行主动投资。'},{'label':'业绩比较基准','value':'S&P500指数'}])
+        self.assertEqual(a['status'],m.NON)
+    def test_observed_positive_equity_selection_and_dynamic_allocation(self):
+        values=['本基金优选医疗保健行业股票。','通过行业内个股的精选实现基金资产的保值增值。','从中挑选具备卓越商业模式和较强竞争力的优质企业。','通过系统深入挖掘具有估值优势的高端制造行业上市公司股票。','对本基金资产在股票、债券、现金之间的投资比例进行动态调整。']
+        for value in values:
+            with self.subTest(value=value):
+                a=m.classify_legal('某普通股票型证券投资基金',[{'label':'投资策略','value':value},{'label':'业绩比较基准','value':'S&P500指数'}])
+                self.assertEqual((a['status'],a['reason']),(m.NON,'POSITIVE_OWN_ACTIVE_STRATEGY'))
+    def test_actual_eid_discretionary_strategy_regression(self):
+        d=m.Dataset()
+        for code in ['000711','000751','000793','000804']:
+            with self.subTest(primary_code=code):
+                a=d.decision(code)
+                self.assertEqual((a['final_eid_status'],a['decision_reason']),(m.NON,'POSITIVE_OWN_ACTIVE_STRATEGY'))
+    def test_fof_style_list_does_not_prove_equity_selection(self):
+        a=m.classify_legal('某混合型基金中基金(FOF)',[{'label':'投资策略','value':'可投资品种涵盖优选策略、股票多头等不同策略类型。'}])
+        self.assertEqual(a['status'],m.INSUFF)
+    def test_full_target_precedes_discretionary_stock_selection_words(self):
+        a=m.classify_legal('某标普500指数证券投资基金',[{'label':'投资策略','value':'本基金跟踪标普500指数，优选股票，并对本基金资产在股票、债券、现金之间的投资比例进行动态调整。'}],channel='PROVEN_OTC_ACCESSIBLE')
+        self.assertEqual(a['status'],m.SP)
+    def test_theme_with_stock_type_needs_positive_active_evidence(self):self.assertEqual(m.classify_legal('某科技股票型证券投资基金')['status'],m.INSUFF)
+    def test_bare_growth_word_does_not_become_active(self):self.assertEqual(m.classify_legal('美国成长')['status'],m.INSUFF)
+    def test_plain_fof_does_not_become_active_by_absence(self):self.assertEqual(m.classify_legal('某混合型基金中基金(FOF)')['status'],m.INSUFF)
+    def test_risk_or_date_fof_name_alone_needs_positive_active_strategy(self):
+        for name in ['某稳健目标风险混合型基金中基金(FOF)','某养老目标日期2040混合型基金中基金(FOF)']:
+            self.assertEqual(m.classify_legal(name)['status'],m.INSUFF)
+    def test_negated_active_management_is_not_positive_evidence(self):
+        a=m.classify_legal('某普通基金',[{'label':'投资策略','value':'本基金不进行主动管理。'}]);self.assertEqual(a['status'],m.INSUFF)
+    def test_fof_index_fund_selection_is_not_own_index_mandate(self):
+        a=m.classify_legal('某混合型基金中基金(FOF)',[{'label':'投资策略','value':'本基金动态调整资产配置，并精选基金。对跟踪S&P500指数的指数基金，考察跟踪误差。'}])
+        self.assertEqual(a['status'],m.NON);self.assertEqual(a['family'],'ACTIVE_NON_INDEX')
+    def test_positive_fof_scoring_and_selection_is_active(self):
+        a=m.classify_legal('某精选混合型基金中基金(FOF)',[{'label':'投资策略','value':'从收益能力、稳定性、风险水平和管理人角度对基金进行评分做二次筛选。'},{'label':'业绩比较基准','value':'沪深300指数70%+债券指数30%'}])
+        self.assertEqual(a['status'],m.NON);self.assertEqual(a['reason'],'POSITIVE_OWN_ACTIVE_STRATEGY')
+    def test_etf_fof_basket_can_be_proven_active_but_designated_target_stays_protected(self):
+        name='某混合型基金中基金(ETF-FOF)'
+        self.assertEqual(m.classify_legal(name,[{'label':'投资策略','value':'本基金主动管理，精选基金并动态调整资产配置。'}])['status'],m.NON)
+        self.assertEqual(m.classify_legal(name,[{'label':'投资目标','value':'本基金主要投资于目标ETF。'}])['status'],m.INSUFF)
+    def test_underlying_index_example_is_not_promoted_to_own_target(self):
+        a=m.classify_legal('某普通基金',[{'label':'投资策略','value':'可投资于跟踪NASDAQ100指数的ETF，也可选择其他基金。'}])
+        self.assertEqual(a['status'],m.INSUFF)
+    def test_generic_replication_phrase_does_not_invent_non_target_index(self):
+        a=m.classify_legal('某基金',[{'label':'投资策略','value':'本基金采用完全复制法，即按照标的指数构建组合。'}])
+        self.assertEqual(a['status'],m.INSUFF)
+    def test_generic_global_index_name_does_not_resolve_an_index(self):
+        self.assertEqual(m.classify_legal('某全球指数证券投资基金')['status'],m.INSUFF)
+    def test_gold_stock_index_is_not_commodity_asset_class(self):
+        a=m.classify_legal('某中证沪深港黄金产业股票指数证券投资基金')
+        self.assertEqual(a['status'],m.NON);self.assertNotEqual(a['family'],'MUTUALLY_EXCLUSIVE_ASSET_CLASS')
+    def test_explicit_shanghai_gold_and_commodity_futures_are_non_target(self):
+        for name in ['广发上海金交易型开放式证券投资基金联接基金','建信易盛郑商所能源化工期货交易型开放式指数证券投资基金发起式联接基金']:
+            self.assertEqual(m.classify_legal(name)['status'],m.NON)
+        self.assertNotEqual(m.asset_identity('某上海金融股票指数证券投资基金'),'COMMODITY')
+    def test_explicit_mainland_all_a_share_and_strategic_components_index(self):
+        for name in ['建信中证A股指数增强型发起式证券投资基金','战略新兴成指交易型开放式指数证券投资基金发起式联接基金']:
+            self.assertEqual(m.classify_legal(name)['status'],m.NON)
+    def test_positive_discretionary_fof_phrases_observed_in_eid(self):
+        for value in ['通过积极主动的投资管理，力争获取超越业绩比较基准的投资收益。','根据宏观经济、资本市场的动量因素和事件驱动做出资产动态调整决策。','通过大类资产配置，灵活投资于多种具有不同风险收益特征的基金。']:
+            a=m.classify_legal('某混合型基金中基金(FOF)',[{'label':'投资目标','value':value}]);self.assertEqual(a['status'],m.NON)
+    def test_passive_veto_overrides_growth_name(self):
+        a=m.classify_legal('某成长股票型证券投资基金',[{'label':'投资目标','value':'本基金被动跟踪目标指数。'}])
+        self.assertEqual(a['status'],m.INSUFF)
+    def test_target_index_without_otc_channel_is_separate(self):self.assertEqual(m.classify_legal('某标普500ETF')['status'],m.CHANNEL)
+    def test_feeder_is_target_when_own_otc_proven(self):self.assertEqual(m.classify_legal('某纳斯达克100ETF联接',channel='PROVEN_OTC_ACCESSIBLE')['status'],m.ND)
+    def test_report_own_and_target_blocks_stay_separate(self):
+        source='''<html><body>2026年中期报告 2026-06-30<a name="tabItem1_fundIntro"></a><table><tr><td>基金名称</td><td>某联接基金</td></tr><tr><td>基金主代码</td><td>000000</td></tr><tr><td>基金运作方式</td><td>契约型开放式</td></tr><tr><td>基金名称</td><td>某标普500ETF</td></tr><tr><td>基金主代码</td><td>159999</td></tr><tr><td>基金运作方式</td><td>交易型开放式</td></tr></table><a name="tabItem1_explain"></a><table><tr><td>投资目标</td><td>本基金投资于目标ETF。</td></tr></table></body></html>'''
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'TEST_ONLY.html';raw=source.encode();p.write_bytes(raw)
+            r=m.parse_report(str(p),hashlib.sha256(raw).hexdigest(),'000000')
+            self.assertTrue(r['identity_valid'] and r['period_valid']);self.assertEqual(r['name'],'某联接基金')
+            self.assertEqual(r['target_etf_code'],'159999');self.assertEqual(r['channel'],'PROVEN_OTC_ACCESSIBLE')
+    def test_foreign_or_unresolved_target_is_not_fuzzy_joined(self):
+        a=m.classify_legal('某混合FOF',[{'label':'投资目标','value':'投资于指定目标ETF。'}]);self.assertEqual(a['status'],m.INSUFF)
+    def test_cutoff_input_is_exact_git_blob(self):
+        rows=m.inputs();self.assertEqual(len(rows),1715);self.assertEqual(len({r['primary_code'] for r in rows}),1715)
+    def test_known39_offline_same_parser_recall(self):
+        d=m.Dataset();confirmed=[]
+        for c,e in d.known39.items():
+            legal,_,_=d.legal(c);self.assertTrue(legal['identity_valid'] and legal['period_valid'])
+            a=m.classify_legal(legal['name'],legal['fields'],legal['channel']);self.assertEqual(a['identity'],e['index']);self.assertNotEqual(a['status'],m.NON);confirmed.append(c)
+        self.assertEqual(len(confirmed),39)
+
+class CollectorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec=importlib.util.spec_from_file_location('TEST_ONLY_collector',Path(r'D:\Asset Manage\fund-eid-final-pass-evidence-20261016\collect.py'))
+        cls.collect=importlib.util.module_from_spec(spec);spec.loader.exec_module(cls.collect)
+    def test_http200_temporary_body_error_has_four_bounded_attempts(self):
+        c=self.collect;attempts=[]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);body=root/'TEST_ONLY.body';body.write_text('系统异常，请稍后重试。',encoding='utf-8')
+            def response(code,kind,url,params,retry):
+                attempts.append(retry);return dict(attempt_id='TEST_ONLY_'+str(retry),HTTP_status=200,complete=True,raw_path=str(body))
+            with patch.object(c,'STATE',root/'TEST_ONLY-state.jsonl'),patch.object(c,'LOG',root/'TEST_ONLY-events.jsonl'),patch.object(c,'request',response),patch.object(c.time,'sleep',lambda n:None):
+                a=c.obtain('000000','body','http://eid.csrc.gov.cn/xbrl/REPORT/HTML/TEST_ONLY.html',{})
+            self.assertEqual(a['outcome'],'TECHNICAL_FAILURE');self.assertEqual(attempts,[0,1,2,3])
+    def test_observed_eid_request_busy_message_is_temporary_failure(self):
+        self.assertEqual(self.collect.application_failure('{"success":false,"message":"请求繁忙，请稍后再试！"}'.encode(),'view'),'TRANSIENT_APPLICATION_ERROR')
+
+if __name__=='__main__':unittest.main(verbosity=2)

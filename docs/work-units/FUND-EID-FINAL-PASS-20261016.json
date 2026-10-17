@@ -1,0 +1,99 @@
+{
+  "schema_version": "FUND_EID_FINAL_PASS_V1",
+  "result": "FUND_EID_FINAL_PASS_CANDIDATE_REVIEW_REQUIRED",
+  "eid_pass_completion_eligible": true,
+  "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "reconciliation_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+  "eid_domain": "eid.csrc.gov.cn",
+  "fixed_cutoff": "2026-06-30",
+  "input_rows": 1715,
+  "input_unique_codes": 1715,
+  "input_sha256": "eeaff04aecc955cd2e255246c6e9cbe079df4635679937cfdc05c9b48b33e8e1",
+  "fresh_business_exact_codes": 1715,
+  "eid_identity_found": 1715,
+  "eid_no_identity": 0,
+  "result_counts": {
+    "EID_TARGET_SP500": 0,
+    "EID_TARGET_NASDAQ100": 0,
+    "EID_NON_TARGET_PROVEN": 1259,
+    "EID_TARGET_INDEX_CHANNEL_UNRESOLVED": 0,
+    "EID_INFORMATION_INSUFFICIENT": 456,
+    "EID_NO_INFORMATION": 0,
+    "EID_QUERY_TECHNICAL_FAILURE": 0
+  },
+  "eid_closed_total": 1259,
+  "manager_site_required": 456,
+  "manager_site_reason_counts": {
+    "EID_TARGET_INDEX_CHANNEL_UNRESOLVED": 0,
+    "EID_INFORMATION_INSUFFICIENT": 456,
+    "EID_NO_INFORMATION": 0,
+    "EID_QUERY_TECHNICAL_FAILURE": 0
+  },
+  "insufficient_reason_counts": {
+    "BENCHMARK_ONLY": 192,
+    "CUTOFF_CONFLICT": 199,
+    "ACTIVE_OR_PASSIVE_AMBIGUOUS": 20,
+    "REPORT_BODY_NOT_AVAILABLE": 39,
+    "FOF_RELATION_NOT_RESOLVED": 6
+  },
+  "requests": {
+    "total": 5505,
+    "success": 5501,
+    "failures": 4,
+    "http_success": 5505,
+    "application_invalid_attempts": 4,
+    "retries": 4,
+    "min_start_to_start_seconds": 5.403496,
+    "min_end_to_start_seconds": 5.100071,
+    "first_request_started_at": "2026-10-16T12:59:38.422077+00:00",
+    "last_request_finished_at": "2026-10-17T05:32:10.912873+00:00",
+    "per_query_kind": {
+      "fund": 1814,
+      "detail": 1671,
+      "view": 967,
+      "body": 967,
+      "interim": 44,
+      "reports": 42
+    },
+    "concurrent_requests": 0,
+    "auth_requests": 0,
+    "cookie_requests": 0,
+    "environment_proxy_requests": 0
+  },
+  "controls": {
+    "known39": {
+      "index_recall": 39,
+      "total": 39,
+      "eid_target_confirmed": 39,
+      "eid_insufficient": 0,
+      "eid_no_information": 0,
+      "technical_failure": 0,
+      "false_non_target": 0
+    },
+    "known159": {
+      "total": 159,
+      "false_targets": 0
+    }
+  },
+  "conservation": {
+    "final_rows": 1715,
+    "unique_codes": 1715,
+    "duplicates": 0,
+    "missing": 0,
+    "extra": 0
+  },
+  "raw_evidence": {
+    "unique_raw_files": 6374,
+    "unique_raw_bytes": 1072595388,
+    "evidence_rows": 7526,
+    "hash_validation": "PASS"
+  },
+  "cutoff_policy": "2026-06-30; inherited and newly observed conflicts retained; current exact EID formal name direct exclusion follows user section11 with interim identity corroboration; no full lifetime history completeness claim",
+  "report_count_semantics": "Retained cutoff-relevant report associations, or returned all-year catalog total where queried; not a full-history download count",
+  "independent_accuracy_review": "NOT_YET_PERFORMED",
+  "branch": "fund-eid-final-pass-20261016",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED",
+  "blockers": [],
+  "next_action": "RETURN_TO_OWNER_FOR_MANAGER_SITE_FINAL_CLOSURE"
+}
