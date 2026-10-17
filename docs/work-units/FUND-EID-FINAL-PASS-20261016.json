@@ -15,26 +15,26 @@
   "result_counts": {
     "EID_TARGET_SP500": 0,
     "EID_TARGET_NASDAQ100": 0,
-    "EID_NON_TARGET_PROVEN": 1326,
+    "EID_NON_TARGET_PROVEN": 1394,
     "EID_TARGET_INDEX_CHANNEL_UNRESOLVED": 0,
-    "EID_INFORMATION_INSUFFICIENT": 389,
+    "EID_INFORMATION_INSUFFICIENT": 321,
     "EID_NO_INFORMATION": 0,
     "EID_QUERY_TECHNICAL_FAILURE": 0
   },
-  "eid_closed_total": 1326,
-  "manager_site_required": 389,
+  "eid_closed_total": 1394,
+  "manager_site_required": 321,
   "manager_site_reason_counts": {
     "EID_TARGET_INDEX_CHANNEL_UNRESOLVED": 0,
-    "EID_INFORMATION_INSUFFICIENT": 389,
+    "EID_INFORMATION_INSUFFICIENT": 321,
     "EID_NO_INFORMATION": 0,
     "EID_QUERY_TECHNICAL_FAILURE": 0
   },
   "insufficient_reason_counts": {
-    "BENCHMARK_ONLY": 151,
+    "BENCHMARK_ONLY": 90,
     "CUTOFF_CONFLICT": 199,
-    "ACTIVE_OR_PASSIVE_AMBIGUOUS": 7,
+    "ACTIVE_OR_PASSIVE_AMBIGUOUS": 3,
     "REPORT_BODY_NOT_AVAILABLE": 28,
-    "FOF_RELATION_NOT_RESOLVED": 4
+    "FOF_RELATION_NOT_RESOLVED": 1
   },
   "requests": {
     "total": 5505,

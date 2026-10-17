@@ -104,7 +104,19 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(a['status'],m.SP)
     def test_theme_with_stock_type_needs_positive_active_evidence(self):self.assertEqual(m.classify_legal('某科技股票型证券投资基金')['status'],m.INSUFF)
     def test_independent_review_actual_positive_evidence_regressions(self):
-        codes='001974 001915 000893 000991 007064 007664 013888 164402 519180 018674 019843 003424 006498 159049 159061 159062 159063 159066 159078 159161 560650 589280 001938 002621 003190 003853 004189 004616 004812 005620 005628 006228 007965 010615 015131 001008 001043 001054 001171 001195 001245 001409 001714 001717 001718 001719 002861 005106 006002 007674 008166'.split()
+        codes=set()
+        def collect(value):
+            if isinstance(value,dict):
+                for child in value.values():collect(child)
+            elif isinstance(value,list):
+                for child in value:collect(child)
+            elif isinstance(value,str) and len(value)==6 and value.isascii() and value.isdigit():codes.add(value)
+        for suffix in ['-accuracy-review-initial-fail.json','-accuracy-review-second-fail.json']:
+            receipt=json.loads((HERE/('FUND-EID-FINAL-PASS-20261016'+suffix)).read_text('utf-8'))
+            for finding in receipt['findings']:
+                for key,value in finding.items():
+                    if key.startswith('affected'):collect(value)
+        self.assertGreaterEqual(len(codes),100)
         d=m.Dataset()
         for code in codes:
             with self.subTest(primary_code=code):
@@ -144,6 +156,17 @@ class DecisionTests(unittest.TestCase):
     def test_unresolved_own_passive_index_cannot_be_overridden_by_selection_words(self):
         value='本基金紧密跟踪某全球指数。本基金精选股票构建组合。'
         self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.INSUFF)
+    def test_additional_own_selection_and_allocation_forms(self):
+        values=['本基金精选具有竞争优势、成长潜力和合理估值的上市公司。','本基金选择具有领先优势、创新能力及成长潜力的上市公司进行投资。','本基金对股票进行筛选和研究精选。','本基金通过基金优选和动态调整基金资产在各大类资产类别间的比例实现目标。','本基金使用多因素选股模型构建市场中性策略。','本基金根据市场情况对大类资产比例进行动态调整。','本基金动态确定权益和固定收益类资产的配置比例。','本基金积极、主动的投资管理并主动判断市场时机。']
+        for value in values:
+            with self.subTest(value=value):self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.NON)
+    def test_selection_negation_optional_child_and_entity_description_are_not_own_active_proof(self):
+        values=['本基金不采用选股模型。','本基金未使用选股模型。','本基金不依赖选股模型。','本基金不选择股票。','本基金不对股票进行筛选。','本基金可以投资于采用选股模型的基金。','本基金可以投资于精选股票的基金。','本基金所投资基金采用选股模型。','主动采用技术革新的行业和公司。','公司享有产品定价主动权。']
+        for value in values:
+            with self.subTest(value=value):self.assertEqual(m.classify_legal('某普通基金',[dict(label='投资策略',value=value)])['status'],m.INSUFF)
+    def test_explicit_commodity_allocation_name_is_distinct_from_equity_theme(self):
+        self.assertEqual(m.asset_identity('国泰大宗商品配置证券投资基金(LOF)'),'COMMODITY')
+        self.assertEqual(m.asset_identity('某大宗商品股票型证券投资基金'),'')
     def test_bare_growth_word_does_not_become_active(self):self.assertEqual(m.classify_legal('美国成长')['status'],m.INSUFF)
     def test_plain_fof_does_not_become_active_by_absence(self):self.assertEqual(m.classify_legal('某混合型基金中基金(FOF)')['status'],m.INSUFF)
     def test_risk_or_date_fof_name_alone_needs_positive_active_strategy(self):

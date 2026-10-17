@@ -74,6 +74,7 @@ class Tables(HTMLParser):
 
 def asset_identity(name):
     n=norm(name)
+    if re.search(r'大宗商品配置(?:证券投资基金|基金|[（(]|$)',n):return 'COMMODITY'
     for pattern,identity in ((r'货币市场|货币型|货币基金|货币$','MONEY_MARKET'),(r'债券型|债券指数|债券证券|纯债|同业存单|债券(?:ETF|基金|[（(]|$)','BOND'),(r'基础设施证券投资基金|REIT','REIT'),(r'原油|商品期货|商品指数|能源化工期货|有色金属期货|豆粕期货|农产品期货|上海金(?:交易型|ETF|基金|联接|现货|合约|指数|[（(]|$)','COMMODITY')):
         if re.search(pattern,n):return identity
     if re.search(r'黄金|白银',n) and not re.search(r'股|产业|矿业|行业',n):return 'COMMODITY'
@@ -96,7 +97,7 @@ def index_identity(text,structured=False):
     if (structured or re.search(r'指数|ETF|交易型|联接',n)) and re.search(r'中证A股(?:指数|ETF|交易型|增强)|战略新兴成(?:份)?指(?:数)?',n):
         return {'identity':'中证A股指数' if '中证A股' in n else '战略新兴成指','family':'MAINLAND_CHINA_OTHER_INDEX','target':False}
     if structured and re.fullmatch(r'(?:目标|标的|相关|该|上述|本|参考|市场)?(?:股票)?(?:指数|INDEX)',n):return None
-    provider=bool(re.search(r'标普|标准普尔|S&P|SP500|NASDAQ|纳斯达克|纳指|沪深|沪港深|沪深港|新华|上海清算所|中证|上证|深证|国证|北证|科创|创业板|恒生(?!前海)|恒指|日经|NIKKEI|TOPIX|东证|DAX|CAC|STOXX|MSCI|FTSE|富时|RUSSELL|罗素|道琼斯|DOWJONES|中债|华证|央视|CES|中概互联|湾创100|创精选88',n))
+    provider=bool(re.search(r'标普|标准普尔|S&P|SP500|NASDAQ|纳斯达克|纳指|沪深|沪港深|沪深港|港股通|香港|中华交易服务|新华|上海清算所|中证|上证|深证|国证|北证|科创|创业板|恒生(?!前海)|恒指|日经|NIKKEI|TOPIX|东证|DAX|CAC|STOXX|MSCI|FTSE|富时|RUSSELL|罗素|道琼斯|DOWJONES|中债|华证|央视|CES|中概互联|湾创100|创精选88',n))
     if structured and not provider:return None
     # Explicit composite/next-generation/equal-weight variants, including names
     # that do not contain the number 100, must not become full Nasdaq100.
@@ -137,10 +138,10 @@ def own_passive(fields,name):
     if re.search(r'联接|指数|INDEX',norm(name)):return True
     if re.search(r'ETF|交易型开放式',norm(name)) and not re.search(r'FOF|基金中基金',norm(name)):return True
     text=' '.join(f['value'] for f in fields if f['label'] in ('投资目标','投资策略'))
-    if re.search(r'(?:不|并不|不是)(?:进行|采用|实施|以)?(?:主动管理|主动投资|主动(?:的)?资产配置|主动配置)|非主动(?:管理|投资|资产配置|配置)',norm(text)):return True
+    if re.search(r'(?:不|并不|不是)(?:进行|采用|实施|以)?(?:主动管理|主动投资|主动(?:的)?投资管理|主动(?:的)?资产配置|主动配置)|非主动(?:管理|投资|资产配置|配置)',norm(text)):return True
     if re.search(r'FOF|基金中基金',norm(name)):
         return bool(re.search(r'目标ETF|目标基金(?:为|是)|本基金(?:的)?标的指数|本基金[^。；;，,]{0,40}(?:紧密|被动)(?:跟踪|复制)[^。；;，,]{0,35}(?:指数|INDEX|目标ETF)',norm(text)))
-    return bool(re.search(r'标的指数|目标ETF|目标基金(?:为|是)|(?:紧密|被动|有效|持续)?(?:跟踪|追踪)(?:目标指数|指数|标的)|本基金[^。；;，,]{0,40}(?:紧密|被动|有效|持续)(?:跟踪|追踪)[^。；;，,]{0,35}(?:指数|INDEX)|(?:完全|抽样)复制(?:法|策略|指数)|本基金.{0,35}被动',norm(text)))
+    return bool(re.search(r'标的指数|目标ETF|目标基金(?:为|是)|(?:紧密|被动|有效|持续)?(?:跟踪|追踪)(?:目标指数|指数|标的指数|目标ETF)|本基金[^。；;，,]{0,40}(?:紧密|被动|有效|持续)(?:跟踪|追踪)[^。；;，,]{0,35}(?:指数|INDEX)|(?:完全|抽样)复制(?:法|策略|指数)|本基金.{0,35}被动',norm(text)))
 
 @lru_cache(maxsize=2000)
 def parse_report(path,expected_hash,code):
@@ -252,13 +253,19 @@ def classify_legal(name,fields=(),channel='CHANNEL_STILL_UNKNOWN',formal=True):
         for f in fields:
             if f['label'] not in ('投资目标','投资策略'):continue
             n=norm(f['value'])
+            clauses=re.split(r'[。；;]',n)
+            n='。'.join(c for c in clauses if not re.search(r'(?:不|并不|不得|禁止|非|未)(?:进行|采用|使用|做|实施|依赖|依靠)?(?:主动)?(?:选股|个股选择|基金优选|精选|优选|筛选|选取|选择|股票筛选|股票选择|股票精选|动态调整|判断市场时机|择时)|(?:不|并不|不得)对[^。；;]{0,40}(?:股票|个股|证券)[^。；;]{0,15}(?:选择|筛选|精选)|(?:可以|可)投资于|所投资基金(?:采用|进行)',c))
             positive=re.search(r'主动管理|主动投资|积极主动.{0,5}投资管理|积极(?:的)?股票投资|自下而上|精选个股|精选股票|股票精选|个股选择|个股精选|股票选择|基本面研究|价值投资|成长投资|行业轮动|定量选股|主动量化选股|基金精选|精选基金|优选基金|动态.{0,15}资产配置|资产动态调整|资产配置.{0,20}(?:调整|优化)',n)
             positive=positive or re.search(r'资产在[^。；;]{0,70}投资比例[^。；;]{0,12}动态调整',n)
-            positive=positive or re.search(r'主动(?:的)?资产配置|主动配置|动态调整策略[^。；;]{0,100}(?:增加|提高)[^。；;]{0,12}权益类资产配置比例[^。；;]{0,100}(?:降低|减少)[^。；;]{0,12}权益类资产配置比例',n)
+            positive=positive or re.search(r'主动(?:的)?投资管理|主动判断市场时机|主动择时|主动(?:的)?资产配置|主动配置|动态调整策略[^。；;]{0,100}(?:增加|提高)[^。；;]{0,12}权益类资产配置比例[^。；;]{0,100}(?:降低|减少)[^。；;]{0,12}权益类资产配置比例',n)
+            positive=positive or re.search(r'(?:动态|灵活|适时)(?:地)?调整[^。；;]{0,100}(?:各大类资产|各类资产|资产类别|资产配置|股票|债券)[^。；;]{0,60}(?:比例|权重)|(?:资产|股票|债券)[^。；;]{0,100}(?:配置比例|投资比例|配置权重|投资权重)[^。；;]{0,60}(?:动态|灵活|适时)(?:地)?调整|(?:大类资产|资产类别)[^。；;]{0,60}(?:比例|权重)[^。；;]{0,40}(?:动态|灵活|适时)(?:地)?(?:调整|优化)|资产[^。；;]{0,100}配置比例[^。；;]{0,35}动态优化(?:投资)?组合|动态确定[^。；;]{0,100}(?:配置比例|投资比例|权重)',n)
+            for statement in re.split(r'[。；;]',n):
+                if '本基金' in statement and re.search(r'宏观经济|经济周期|政策面|市场发展趋势|证券市场发展趋势|市场因素',statement):
+                    positive=positive or re.search(r'调整[^。；;]{0,100}(?:股票|债券|大类资产)[^。；;]{0,60}(?:比例|权重)|(?:股票|债券|大类资产)[^。；;]{0,100}(?:比例|权重)[^。；;]{0,40}调整',statement)
             if not re.search(r'FOF|基金中基金',norm(name)):
-                positive=positive or re.search(r'股票筛选|个股的(?:精选|选择)|(?:精选|优选|筛选)[^，、。；;]{0,25}(?:股票|个股|上市公司)|挑选[^。；;]{0,40}(?:企业|公司|股票)|挖掘[^。；;]{0,40}上市公司股票',n)
+                positive=positive or re.search(r'选股(?:模型|策略)|(?:量化|基本面|模型)[^。；;]{0,12}选股|市场中性策略|股票筛选|个股的(?:精选|选择)|(?:精选|优选|筛选|选取|选择)[^。；;]{0,100}(?:股票|个股|上市公司|企业|公司|证券)|(?:股票|个股|上市公司|证券)[^。；;]{0,40}(?:研究和)?(?:精选|筛选)|挑选[^。；;]{0,40}(?:企业|公司|股票|个股)|挖掘[^。；;]{0,40}上市公司股票',n)
             if re.search(r'FOF|基金中基金',norm(name)):
-                positive=positive or re.search(r'(?:精选|优选|筛选).{0,15}(?:基金|管理人)|基金(?:组合)?.{0,25}(?:筛选|评分)|(?:定性|定量).{0,50}(?:选择|精选|筛选)|灵活投资于多种|基金投资选择策略',n)
+                positive=positive or re.search(r'基金优选|(?:选择|选取)[^。；;]{0,60}基金[^。；;]{0,20}构建|(?:精选|优选|筛选).{0,15}(?:基金|管理人)|基金(?:组合)?.{0,25}(?:筛选|评分)|(?:定性|定量).{0,50}(?:选择|精选|筛选)|灵活投资于多种|基金投资选择策略',n)
             if positive:active='POSITIVE_OWN_ACTIVE_STRATEGY';break
     if active and not passive:return dict(status=NON,reason=active,identity='ACTIVE_NON_INDEX_MANDATE',family='ACTIVE_NON_INDEX',channel=channel)
     reason='TARGET_ETF_NOT_RESOLVED' if re.search(r'联接|目标ETF|目标基金',norm(name+' '.join(f['value'] for f in fields if f['label']!='业绩比较基准'))) else 'FOF_RELATION_NOT_RESOLVED' if re.search(r'FOF|基金中基金',norm(name)) else 'ACTIVE_OR_PASSIVE_AMBIGUOUS'
