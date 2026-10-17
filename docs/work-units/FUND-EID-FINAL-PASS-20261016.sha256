@@ -1,6 +1,7 @@
 13ccd55dfd3ec555d12327cf213f7727a9020b7727d3d92b7f7d14e974174c44  docs/work-units/FUND-EID-FINAL-PASS-20261016-accuracy-review-initial-fail.json
 4b65e008f173631bc425b7000fed1d481c95d468024d7b97009fbee36ffdf5f2  docs/work-units/FUND-EID-FINAL-PASS-20261016-accuracy-review-second-fail.json
 ec00e2b7d1f4ce8ffaf5b56348a3818255912c0cb5fd41a24e232b867377c1bb  docs/work-units/FUND-EID-FINAL-PASS-20261016-accuracy-review-third-fail.json
+886e6eb525a05e7e00af4ef51f08bb4af26eae3d2426d8dc58605f06f8f3e0fb  docs/work-units/FUND-EID-FINAL-PASS-20261016-accuracy-review.json
 0173adbeca03c8d293ca5f2f17654a5874523504b9ea15f6a5934e8098a0eb60  docs/work-units/FUND-EID-FINAL-PASS-20261016-collector.py
 d42538c6604c723586f1a197cff4b2836eba9d47ccd3aa17bbc919170764e41b  docs/work-units/FUND-EID-FINAL-PASS-20261016-control-events.jsonl
 7fa7c09869e027ca2e032ca73b974df9459c3bfebadc34622348bb6f4a3fbbbf  docs/work-units/FUND-EID-FINAL-PASS-20261016-controls.csv
@@ -22,5 +23,5 @@ d48628c9e6c2aa5252a66ea87a4c7eb66e5d3b18414b715fce01a4f806c9a1a8  docs/work-unit
 d48628c9e6c2aa5252a66ea87a4c7eb66e5d3b18414b715fce01a4f806c9a1a8  docs/work-units/FUND-EID-FINAL-PASS-20261016-technical-failures.csv
 06face2d012bcd805f375efbb10fa09c1ba5600ef36f339bd2f2f4660f8bdc65  docs/work-units/FUND-EID-FINAL-PASS-20261016-tests.py
 ef09c4c2a65fb7fb55d202ee47cb839552e9cdfa1909a2436279511ef0639ca6  docs/work-units/FUND-EID-FINAL-PASS-20261016-verify.py
-8043c45fce1bf4f77a71d8e46e43ba9e6c38981b5585f513285b18782b1c8768  docs/work-units/FUND-EID-FINAL-PASS-20261016.json
-f5eede77ffcc7c85d2ec98f5874961e2536f3873750838aab6ed19f09d5acd9c  docs/work-units/FUND-EID-FINAL-PASS-20261016.md
+e7d818db877e843c2de7361838b39f2f8613cf4ccd9c226e17dfce1d15857769  docs/work-units/FUND-EID-FINAL-PASS-20261016.json
+2585c60c83c5107d3e0d2d8e743109a179509737b09353c8b8b6a1b3f8a301e4  docs/work-units/FUND-EID-FINAL-PASS-20261016.md

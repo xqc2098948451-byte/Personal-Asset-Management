@@ -1,6 +1,6 @@
 {
   "schema_version": "FUND_EID_FINAL_PASS_V1",
-  "result": "FUND_EID_FINAL_PASS_CANDIDATE_REVIEW_REQUIRED",
+  "result": "FUND_EID_FINAL_PASS_COMPLETE",
   "eid_pass_completion_eligible": true,
   "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
   "reconciliation_sha": "d03bedef805655e271788a38545c2941b22cac3f",
@@ -89,10 +89,15 @@
   },
   "cutoff_policy": "2026-06-30; inherited and newly observed conflicts retained; current exact EID formal name direct exclusion follows user section11 with own-code identity, contract effective by cutoff, and available interim corroboration; an interim catalog is not mandatory; no full lifetime history completeness claim",
   "report_count_semantics": "Retained cutoff-relevant report associations, or returned all-year catalog total where queried; not a full-history download count",
-  "independent_accuracy_review": "NOT_YET_PERFORMED",
+  "independent_accuracy_review": "PASS",
   "branch": "fund-eid-final-pass-20261016",
   "push": "NOT_PERFORMED",
   "merge": "NOT_PERFORMED",
   "blockers": [],
-  "next_action": "RETURN_TO_OWNER_FOR_MANAGER_SITE_FINAL_CLOSURE"
+  "next_action": "RETURN_TO_OWNER_FOR_MANAGER_SITE_FINAL_CLOSURE",
+  "independent_review_binding": {
+    "path": "D:\\Asset Manage\\PAM-fund-eid-final-pass-20261016\\docs\\work-units\\FUND-EID-FINAL-PASS-20261016-accuracy-review.json",
+    "sha256": "886e6eb525a05e7e00af4ef51f08bb4af26eae3d2426d8dc58605f06f8f3e0fb",
+    "reviewed_candidate_commit": "c53856816bf0645b80c4d3717d0e52e3a61d8233"
+  }
 }

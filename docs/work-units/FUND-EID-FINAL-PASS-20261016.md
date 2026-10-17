@@ -1,6 +1,6 @@
 # FUND FINAL IDENTIFICATION — DIRECT CSRC EID PASS
 
-RESULT = FUND_EID_FINAL_PASS_CANDIDATE_REVIEW_REQUIRED
+RESULT = FUND_EID_FINAL_PASS_COMPLETE
 
 输入：固定 reconciliation 的 1,715 个唯一 primary_code；已直接查询 1715 个。截止日：2026-06-30。基金外部来源仅 eid.csrc.gov.cn。
 
@@ -39,5 +39,5 @@ EID_NO_INFORMATION必须有成功空基金目录与成功空全年度XBRL报告�
 
 前三轮独立审查发现保守漏判：局部跟踪/被动表述误阻断整体主动证据、自身主动选择及宏观配置决策表达遗漏、明确其他指数遗漏、将中期目录设为正式名称证据的额外门槛。三份完整FAIL回执原样保留；所有affected代码自动加入逐码回归，另验证普通主题、工具模型、否定/可选/子基金语句、真实被动策略和截止日冲突不会被强排。基于相同原始响应离线重算，未增加EID请求。最终状态以精确修复候选的复审回执为准。
 
-独立accuracy review待对精确候选完成。未push、未merge，未访问管理人官网。
+独立accuracy review = PASS；28项检查。未push、未merge，未访问管理人官网。
 RETURN_TO_OWNER_FOR_MANAGER_SITE_FINAL_CLOSURE
