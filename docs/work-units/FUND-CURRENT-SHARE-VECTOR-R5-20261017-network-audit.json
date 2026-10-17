@@ -1,0 +1,11 @@
+{
+  "new_external_requests": 0,
+  "source": "R4 and earlier frozen official artifacts only",
+  "eid_requests": 0,
+  "manager_requests": 0,
+  "search_queries": 0,
+  "third_party_requests": 0,
+  "phase_b_queries": 0,
+  "git_transport": "User-required git fetch is lineage transport only and is separately excluded from NEW_EXTERNAL_REQUESTS business/source accounting.",
+  "no_network_capable_imports_in_rebuild": true
+}

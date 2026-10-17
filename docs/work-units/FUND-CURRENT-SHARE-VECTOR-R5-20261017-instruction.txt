@@ -1,0 +1,787 @@
+你现在执行：
+
+FUND CURRENT SHARE VECTOR — R5 OWNER ACTIVATION POLICY ADJUDICATION
+
+这是对 R4：
+
+R4_SHA =
+22b05e223fa395e9cd45fad004c828881494f9d2
+
+的 Owner adjudication / reconciliation revision。
+
+本轮不再进行新的外部补证。
+
+目标：
+
+1. 将017028中“法律文件允许/预设的美元A/C份额”与“当前实际启用的精确份额”明确分层；
+2. 按Owner明确批准的current-share建模规则，重建23个目标父基金的CURRENT_ACTIVE_EXACT_SHARE_VECTOR；
+3. 重新进行Fresh Independent Review；
+4. 如果当前份额身份完整性成立，则批准其作为Phase B当前直销核验输入；
+5. Phase B本身仍不得执行。
+
+==================================================
+0. Owner明确决策
+==================================================
+
+Owner已明确批准以下current-share建模规则：
+
+对于基金法律文件中：
+
+- 允许设置；
+- 预设；
+- 定义；
+
+某个份额类别，
+
+但截至当前核验材料：
+
+- 没有已证明的exact share code；
+- 没有当前管理人产品页正面启用记录；
+- 没有当前NAV记录；
+- 没有当前申购/业务公告正面启用记录；
+- 没有其他官方正面current activation evidence；
+
+则该类别：
+
+不计入 CURRENT_ACTIVE_EXACT_SHARES。
+
+统一建模为：
+
+LEGAL_CONFIGURED_NOT_ACTIVATED
+
+重要：
+
+这不是官方事实断言：
+
+“该份额已终止”
+或
+“该份额法律上不存在”。
+
+它只是Owner批准的：
+
+CURRENT_OPERATIONAL_SHARE_VECTOR_POLICY
+
+必须保留provenance：
+
+decision_authority = OWNER_ADJUDICATION
+
+不得伪装为：
+
+OFFICIAL_TERMINATION_PROVEN
+或
+OFFICIAL_NON_EXISTENCE_PROVEN
+
+==================================================
+1. Git / lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+EXPECTED_MAIN_SHA =
+a949d88ca81d8994a033aa795a80c85876ac7181
+
+SOURCE_FREEZE_SHA =
+569150f908a87ea5266ef6c55e5691ea762ee65c
+
+R4_SHA =
+22b05e223fa395e9cd45fad004c828881494f9d2
+
+开始前：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 569150f908a87ea5266ef6c55e5691ea762ee65c
+git cat-file -t 22b05e223fa395e9cd45fad004c828881494f9d2
+
+要求：
+
+origin/main ==
+a949d88ca81d8994a033aa795a80c85876ac7181
+
+否则：
+
+RESULT = BLOCKED_BY_MAIN_DRIFT
+
+建议新branch：
+
+fund-current-share-vector-r5-owner-adjudication-20261017
+
+R4保持：
+
+REJECTED / CHANGES_REQUIRED
+
+不得覆盖其历史artifact。
+
+==================================================
+2. 本轮网络边界
+==================================================
+
+NEW_EXTERNAL_REQUESTS = 0
+
+禁止：
+
+- EID新请求
+- 基金管理人官网新请求
+- 搜索引擎
+- 第三方来源
+
+只使用R4及此前已经保全的官方证据。
+
+==================================================
+3. R4已接受事实必须继承
+==================================================
+
+R4当前状态：
+
+TARGET_PARENT_FUNDS = 23
+
+CURRENT_ACTIVE_EXACT_SHARES = 79
+
+PARENTS_CLOSED_EXACT = 17
+PARENTS_CLOSED_CURRENT_HISTORY_PARTIAL = 5
+PARENTS_UNRESOLVED = 1
+
+历史日期：
+
+71 exact
+8 upper-bound only
+
+并且：
+
+HISTORICAL_DATE_GAPS_BLOCK_PHASE_B = NO
+
+以下已接受结论不得回退：
+
+019736 = CLOSED_EXACT
+
+019738:
+legal identity/configuration known
+current_active = FALSE under accepted current evidence
+NOT_A_TERMINATION_FINDING
+
+019739:
+same
+
+160213 = CLOSED_EXACT
+
+015518_REGRESSION = PASS
+
+040046_REGRESSION = PASS
+
+161130 target ETF relation:
+target_etf_code = 159696
+status = RESOLVED
+
+==================================================
+4. 唯一需要Owner adjudication关闭的父基金
+==================================================
+
+017028 国泰标普。
+
+R4已确认当前人民币份额：
+
+017028
+017030
+
+R4官方材料同时保留：
+
+美元A类法律配置
+美元C类法律配置
+
+但：
+
+USD A exact code = UNKNOWN
+USD C exact code = UNKNOWN
+
+current activation evidence = INSUFFICIENT
+
+因此R4：
+
+017028_PARENT_STATUS = UNRESOLVED
+
+==================================================
+5. R5对017028的新状态模型
+==================================================
+
+按Owner批准规则：
+
+人民币：
+
+017028
+→ CURRENT_ACTIVE_EXACT_SHARE
+
+017030
+→ CURRENT_ACTIVE_EXACT_SHARE
+
+美元A：
+
+→ LEGAL_CONFIGURED_NOT_ACTIVATED
+
+美元C：
+
+→ LEGAL_CONFIGURED_NOT_ACTIVATED
+
+美元A/C不得：
+
+- 分配猜测代码；
+- 加入current active exact share count；
+- 标记terminated；
+- 标记officially inactive；
+- 标记official non-existent。
+
+必须保存：
+
+legal_share_form_defined = TRUE
+
+exact_share_code_status =
+NOT_PROVEN
+
+current_activation_status =
+NOT_PROVEN
+
+current_operational_vector_inclusion =
+FALSE_BY_OWNER_ACTIVATION_POLICY
+
+termination_event =
+NOT_PROVEN
+
+decision_authority =
+OWNER_ADJUDICATION
+
+==================================================
+6. 017028 parent closure语义
+==================================================
+
+017028在R5中允许：
+
+PARENT_CURRENT_SHARE_VECTOR_STATUS =
+CLOSED_BY_OWNER_OPERATIONAL_POLICY
+
+其当前active exact shares：
+
+[
+  017028,
+  017030
+]
+
+但必须另存：
+
+LEGAL_CONFIGURED_NON_ACTIVE_OR_UNPROVEN_FORMS = [
+  USD_A,
+  USD_C
+]
+
+不得把：
+
+CLOSED_BY_OWNER_OPERATIONAL_POLICY
+
+写成：
+
+OFFICIAL_COMPLETE_ENUMERATION_PROVEN
+
+==================================================
+7. current vector与法律配置层必须分开
+==================================================
+
+每个parent建议维护两层：
+
+A. CURRENT_OPERATIONAL_SHARE_VECTOR
+
+仅包含：
+
+current active
+exact code known
+class known
+currency known
+
+的实际current operational shares。
+
+B. LEGAL_SHARE_CONFIGURATION
+
+包含：
+
+- active shares
+- legally configured but unactivated/unproven classes
+- historical terminated shares
+- historical legal forms
+
+Phase B只消费：
+
+CURRENT_OPERATIONAL_SHARE_VECTOR
+
+不得消费未激活法律配置。
+
+==================================================
+8. 019736保持一致语义
+==================================================
+
+R4中019736已经接受：
+
+CURRENT_ACTIVE:
+019736
+019737
+
+法律配置但当前未启用：
+
+019738
+019739
+
+R5必须将019736和017028使用一致schema表达。
+
+但注意：
+
+019736的 `current_active=FALSE`
+来自R4已接受证据解释；
+
+017028美元A/C则是：
+
+activation not proven
++
+Owner operational exclusion policy
+
+二者provenance不得混淆。
+
+==================================================
+9. 重新生成完整23-parent current vector
+==================================================
+
+必须从R4全表重建：
+
+23个parent
+
+每个parent输出：
+
+parent_code
+parent_name
+target_index
+
+current_operational_share_codes
+current_operational_share_count
+
+legal_configured_not_activated_forms
+
+historical_terminated_shares
+
+parent_current_vector_status
+
+closure_basis
+decision_authority
+
+evidence_refs
+
+==================================================
+10. 当前份额总数重新实算
+==================================================
+
+不要手填79。
+
+从R5逐码current operational table程序计算：
+
+CURRENT_ACTIVE_EXACT_SHARES = ?
+
+预期可能仍为：
+
+79
+
+但只能由数据实算确认。
+
+另外输出：
+
+CHANGE_VS_R4_79 = ?
+
+如果没有active share增删：
+
+CHANGE_VS_R4_79 = 0
+
+==================================================
+11. parent closure重新统计
+==================================================
+
+重新计算：
+
+PARENTS_OFFICIAL_CLOSED_EXACT = ?
+
+PARENTS_CURRENT_CLOSED_HISTORY_PARTIAL = ?
+
+PARENTS_CLOSED_BY_OWNER_OPERATIONAL_POLICY = ?
+
+PARENTS_UNRESOLVED = ?
+
+预期目标：
+
+PARENTS_UNRESOLVED = 0
+
+但不得手填。
+
+==================================================
+12. historical effective dates继续独立
+==================================================
+
+继续保留：
+
+HISTORICAL_EFFECTIVE_DATE_COMPLETENESS =
+PARTIAL
+
+8条upper-bound不得被伪造为exact date。
+
+同时：
+
+HISTORICAL_DATE_GAPS_BLOCK_PHASE_B =
+NO
+
+前提：
+
+Fresh Reviewer再次确认这些日期缺口：
+
+不影响current share identity；
+不影响exact code/class/currency；
+不影响current active status；
+不影响Phase B当前直销核验。
+
+==================================================
+13. current target identity
+==================================================
+
+继承：
+
+CURRENT_TARGET_IDENTITY_DRIFT = 0
+
+不得重新研究target universe。
+
+如R5发现内部artifact冲突才报告，
+本轮不得新增网络补证。
+
+==================================================
+14. Phase B输入定义
+==================================================
+
+若R5 Fresh Review PASS，
+
+Phase B输入应为：
+
+全部 CURRENT_ACTIVE_EXACT_SHARES
+
+且每条至少具备：
+
+parent_code
+share_code
+official_share_name
+share_class
+currency
+target_index
+manager
+current_share_identity_status
+
+不得包括：
+
+LEGAL_CONFIGURED_NOT_ACTIVATED
+HISTORICAL_TERMINATED
+UNKNOWN_CODE_LEGAL_FORM
+
+==================================================
+15. Phase B readiness
+==================================================
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT = YES
+
+仅当：
+
+- 23/23 parent当前运营份额集合均闭合；
+- PARENTS_UNRESOLVED = 0；
+- 所有current share exact code已知；
+- class已知；
+- currency已知；
+- current operational inclusion明确；
+- 没有额外current active share signal unresolved；
+- Owner policy provenance保存完整；
+- Fresh Review PASS。
+
+==================================================
+16. Phase B仍禁止执行
+==================================================
+
+本Work Unit：
+
+PHASE_B_STATUS = NOT_PERFORMED
+
+禁止查询：
+
+DIRECT_SALES
+PURCHASE_STATUS
+PURCHASE_LIMIT
+NAV
+FEES
+
+即使R5 review通过也必须先返回Owner。
+
+==================================================
+17. 新增Owner policy artifact
+==================================================
+
+生成：
+
+docs/work-units/FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.md
+
+docs/work-units/FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.json
+
+内容必须明确：
+
+“法律配置存在”
+不等于
+“当前运营份额已启用”。
+
+以及：
+
+缺少current activation evidence的legal-only share form
+不进入Phase B current share input。
+
+同时声明：
+
+这是Owner operational modeling decision，
+不是对官方法律状态的替代或篡改。
+
+==================================================
+18. R5输出
+==================================================
+
+生成：
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017.json
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017.md
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017-parent-closure.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017-legal-configured-forms.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017-reconciliation.json
+
+accuracy-review
+sha256
+
+==================================================
+19. 017028专项输出
+==================================================
+
+必须单独记录：
+
+017028:
+CURRENT_OPERATIONAL_SHARES = [
+  017028,
+  017030
+]
+
+LEGAL_CONFIGURED_NOT_ACTIVATED = [
+  USD_A,
+  USD_C
+]
+
+USD_A_EXACT_CODE = NOT_PROVEN
+USD_C_EXACT_CODE = NOT_PROVEN
+
+USD_A_TERMINATION = NOT_PROVEN
+USD_C_TERMINATION = NOT_PROVEN
+
+PARENT_STATUS =
+CLOSED_BY_OWNER_OPERATIONAL_POLICY
+
+DECISION_AUTHORITY =
+OWNER_ADJUDICATION
+
+==================================================
+20. 019736回归
+==================================================
+
+必须：
+
+019736_REGRESSION = PASS
+
+确保：
+
+019736
+019737
+
+继续是current active。
+
+019738
+019739
+
+不进入current active vector。
+
+同时不新增termination事实。
+
+==================================================
+21. 其他回归
+==================================================
+
+必须：
+
+015518_REGRESSION = PASS
+
+040046_REGRESSION = PASS
+
+160213_REGRESSION = PASS
+
+161130_TARGET_ETF_REGRESSION = PASS
+
+==================================================
+22. Fresh Independent Review
+==================================================
+
+Reviewer必须重点审：
+
+1. Owner policy有没有被错误写成官方事实；
+2. 017028 USD A/C有没有被错误标termination；
+3. legal configuration与current operational share是否真正分层；
+4. 019736/017028是否使用一致但provenance不同的schema；
+5. current active share总数能否逐码复算；
+6. 23parent是否全部有current operational closure；
+7. 8个历史日期上界没有被改写；
+8. 历史日期确实不阻塞Phase B；
+9. Phase B input只含exact active shares；
+10. 没有新网络事实被暗中加入。
+
+==================================================
+23. Review verdict
+==================================================
+
+只能：
+
+PASS
+CHANGES_REQUIRED
+BLOCKED
+
+若PASS：
+
+必须明确：
+
+COMPLETE_CURRENT_SHARE_VECTOR =
+CLOSED_FOR_CURRENT_OPERATIONAL_SCOPE
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT =
+YES
+
+CANDIDATE_APPROVAL_STATUS =
+APPROVED_FOR_PHASE_B_INPUT
+
+注意：
+
+不要写：
+
+OFFICIAL_SHARE_UNIVERSE_ABSOLUTELY_PROVEN
+
+因为017028的美元法律配置是通过Owner operational rule处理的。
+
+==================================================
+24. Git边界
+==================================================
+
+只新增R5 artifacts。
+
+不得修改：
+
+production code
+SOURCE01
+adapters
+scheduler
+frontend
+strategy
+
+不得merge main。
+
+未经Owner授权：
+
+PUSH = NOT_PERFORMED
+
+==================================================
+25. 最终返回
+==================================================
+
+RESULT =
+FUND_CURRENT_SHARE_VECTOR_R5_COMPLETE
+
+SOURCE_MAIN_SHA = ...
+SOURCE_FREEZE_SHA = 569150f908a87ea5266ef6c55e5691ea762ee65c
+R4_SHA = 22b05e223fa395e9cd45fad004c828881494f9d2
+
+OWNER_ACTIVATION_POLICY_APPLIED = YES
+
+TARGET_PARENT_FUNDS = 23
+
+CURRENT_ACTIVE_EXACT_SHARES = ...
+CHANGE_VS_R4_79 = ...
+
+PARENTS_OFFICIAL_CLOSED_EXACT = ...
+PARENTS_CURRENT_CLOSED_HISTORY_PARTIAL = ...
+PARENTS_CLOSED_BY_OWNER_OPERATIONAL_POLICY = ...
+PARENTS_UNRESOLVED = ...
+
+017028:
+CURRENT_OPERATIONAL_SHARES = [...]
+LEGAL_CONFIGURED_NOT_ACTIVATED = [...]
+USD_A_EXACT_CODE = NOT_PROVEN
+USD_C_EXACT_CODE = NOT_PROVEN
+PARENT_STATUS = CLOSED_BY_OWNER_OPERATIONAL_POLICY
+
+019736_REGRESSION = PASS
+015518_REGRESSION = PASS
+040046_REGRESSION = PASS
+160213_REGRESSION = PASS
+161130_TARGET_ETF_REGRESSION = PASS
+
+CURRENT_SHARE_IDENTITY_COMPLETENESS =
+COMPLETE_FOR_OPERATIONAL_SCOPE
+
+HISTORICAL_EFFECTIVE_DATE_COMPLETENESS =
+PARTIAL
+
+HISTORICAL_DATE_GAPS_BLOCK_PHASE_B =
+NO
+
+EXTRA_CURRENT_SHARE_SIGNALS_UNRESOLVED = 0
+
+COMPLETE_CURRENT_SHARE_VECTOR =
+CLOSED_FOR_CURRENT_OPERATIONAL_SCOPE
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT =
+YES / NO
+
+PHASE_B_INPUT_ROWS = ...
+
+PHASE_B_STATUS = NOT_PERFORMED
+
+NEW_EXTERNAL_REQUESTS = 0
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+CANDIDATE_APPROVAL_STATUS =
+APPROVED_FOR_PHASE_B_INPUT / REJECTED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH = fund-current-share-vector-r5-owner-adjudication-20261017
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+BLOCKERS = ...
+
+NEXT_ACTION =
+IF APPROVED_FOR_PHASE_B_INPUT:
+RETURN_TO_OWNER_FOR_CURRENT_DIRECT_SALES_PHASE_B
+ELSE:
+RETURN_TO_OWNER_FOR_R5_CORRECTION
+
+最后明确写：
+
+“本R5没有新增外部事实，而是按Owner批准的current-share activation policy，将仅存在于法律配置、但缺少current activation证据的份额类别与当前运营份额分层。017028当前运营份额仅采用已证实的017028/017030；美元A/C法律配置继续保留，但不进入当前Phase B输入，也不宣称已终止。历史生效日期精度缺口继续保留，但不阻塞当前直销状态核验。”
