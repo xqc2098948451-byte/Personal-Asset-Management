@@ -1,0 +1,250 @@
+[
+  {
+    "primary_code": "027125",
+    "root_review_date": "2026-10-17",
+    "reasonable_paths_reviewed": true,
+    "unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+    "reviewed_routes": [
+      {
+        "url": "https://www.gthtzg.com/",
+        "method": "主采集器标准HTTPS GET",
+        "failure_type": "TLS_UNEXPECTED_EOF",
+        "outcome": "SSL UNEXPECTED_EOF_WHILE_READING，HTTP状态不可得；requests.jsonl记录2026-10-17T06:56:15.914610+00:00，未获取分类正文"
+      },
+      {
+        "url": "https://www.gthtzg.com/",
+        "method": "正常IAB浏览器单次官网首页导航并检查实际标签页",
+        "failure_type": "ERR_CONNECTION_CLOSED_AND_ERROR_PAGE_URL_POLICY",
+        "outcome": "Page.navigate超时；绑定实际tab33时，浏览器工具阻断data:网络错误页面，错误页内容ERR_CONNECTION_CLOSED。未绕过工具策略、证书或网络防护。"
+      }
+    ],
+    "shared_official_host_request_records": [
+      {
+        "source_url": "https://www.gthtzg.com/",
+        "retrieved_at": "2026-10-17T06:56:15.914610+00:00",
+        "HTTP_status": null,
+        "outcome": "NETWORK_FAILURE",
+        "sha256": null,
+        "transport": null,
+        "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+      }
+    ],
+    "remaining_gap": "既有EID只有精确027125登记详情、基金合同2026-05-28生效；没有本基金自身中报。尚缺同码官方产品身份与成立/当前投资目标、资产配置策略或指定指数法律关系正文，无法从多元配置名称推断为主动FOF。",
+    "unattempted_observed_necessary_url": [],
+    "search_boundary": "既有候选池无本码候选链接；官网首页正常技术路径失败，未观察到可继续的真实产品或法律文件URL；不凭空生成路径。",
+    "root_assessment": "已复核精确代码及名称导航、既有EID材料、官网首页实际公开跳转与正常浏览器访问记录；当前未观察到尚未尝试且必要的真实产品/法律文件URL。官网技术失败或验证空白不能作为不存在产品、非目标或已证明身份变更的证据。保留本码，不猜测路径、不绕访问防护、不把次级EID单独提升为本轮官网主证。",
+    "follow_up_condition": "官网正常公开产品/公告入口恢复，或取得管理人官方可复核的同码有效法律正文后重新审查。"
+  },
+  {
+    "primary_code": "027506",
+    "root_review_date": "2026-10-17",
+    "reasonable_paths_reviewed": true,
+    "unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+    "reviewed_routes": [
+      {
+        "url": "https://www.yhfund.com.cn/",
+        "method": "主采集器标准HTTPS GET",
+        "failure_type": "JAVASCRIPT_REDIRECT_SHELL_ONLY",
+        "outcome": "HTTP200取得跳转壳，raw SHA256 b56aecf0015be3df64994fb772bec96cb5478dcaaaa67cbbbfdf9fd7c329be14；无精确027506本人任务正文"
+      },
+      {
+        "url": "https://www.yhfund.com.cn/main/home/index.shtml",
+        "method": "由官网壳实际观察的跳转路径；主采集器标准HTTPS GET",
+        "failure_type": "HTTP_521",
+        "outcome": "HTTP521，requests.jsonl记录2026-10-17T07:41:36.974977+00:00，raw SHA256 9e85f9def6df1faf433fbd232c22628f7a39bedad106c7dd5bb0cd8568295819；未取得产品正文"
+      },
+      {
+        "url": "https://www.yhfund.com.cn/",
+        "method": "同管理人共享C组正常IAB首页检查（由根代理转达）",
+        "failure_type": "INITIAL_NAVIGATION_TIMEOUT_THEN_BLANK",
+        "outcome": "C组正常浏览器主页初次超时/空白；根代理已共享结果，本组未同站并发重复操作，未绕过防护。"
+      }
+    ],
+    "shared_official_host_request_records": [
+      {
+        "source_url": "https://www.yhfund.com.cn/",
+        "retrieved_at": "2026-10-17T06:55:01.258896+00:00",
+        "HTTP_status": 200,
+        "outcome": "SUCCESS",
+        "sha256": "b56aecf0015be3df64994fb772bec96cb5478dcaaaa67cbbbfdf9fd7c329be14",
+        "transport": null,
+        "error": null
+      },
+      {
+        "source_url": "https://www.yhfund.com.cn/upload/20161121/201611211479719636951.pdf",
+        "retrieved_at": "2026-10-17T07:12:55.154973+00:00",
+        "HTTP_status": 200,
+        "outcome": "SUCCESS",
+        "sha256": "eb0ff5c1e9fc6fd471a58ba9db96e5f56248c69495ac17cdc8a80964f676797b",
+        "transport": null,
+        "error": null
+      },
+      {
+        "source_url": "https://www.yhfund.com.cn/main/home/index.shtml",
+        "retrieved_at": "2026-10-17T07:41:36.974977+00:00",
+        "HTTP_status": 521,
+        "outcome": "HTTP_FAILURE",
+        "sha256": "9e85f9def6df1faf433fbd232c22628f7a39bedad106c7dd5bb0cd8568295819",
+        "transport": null,
+        "error": null
+      }
+    ],
+    "remaining_gap": "既有EID只有精确027506登记详情及2026-06-25基金合同生效日，没有自身中报；官网壳和技术失败不能证明基金投资目标/策略或指数法律关系，仍缺本人官方分类正文。",
+    "unattempted_observed_necessary_url": [],
+    "search_boundary": "既有候选池无本码产品/法律链接；官网实际跳转路径已试，C组正常浏览器共享失败，未观察到另一个必要真实URL；不无界猜路径。",
+    "root_assessment": "已复核精确代码及名称导航、既有EID材料、官网首页实际公开跳转与正常浏览器访问记录；当前未观察到尚未尝试且必要的真实产品/法律文件URL。官网技术失败或验证空白不能作为不存在产品、非目标或已证明身份变更的证据。保留本码，不猜测路径、不绕访问防护、不把次级EID单独提升为本轮官网主证。",
+    "follow_up_condition": "官网正常公开产品/公告入口恢复，或取得管理人官方可复核的同码有效法律正文后重新审查。"
+  },
+  {
+    "primary_code": "000824",
+    "root_review_date": "2026-10-17",
+    "reasonable_paths_reviewed": true,
+    "unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+    "reviewed_routes": [
+      {
+        "url": "https://www.gtsfund.com.cn/",
+        "method": "SERIAL_HTTP_BY_PARENT",
+        "result": "主页HTTP成功但未取得可核同码产品法律正文"
+      },
+      {
+        "url": "https://www.gtsfund.com.cn/",
+        "method": "NORMAL_BROWSER_VISIBLE_NAVIGATION",
+        "result": "重定向到公开验证路径后页面空白，无产品/公告可见导航；未绕挑战。"
+      },
+      {
+        "url": "https://www.gtsfund.com.cn/xOOwOa9UrU3yN2TsR7N_dQ%3D%3D?encrypt=1",
+        "method": "NORMAL_BROWSER_OBSERVED_REDIRECT",
+        "result": "仅空白可访问性页面，未执行安全脚本推测接口。"
+      }
+    ],
+    "shared_official_host_request_records": [
+      {
+        "source_url": "https://www.gtsfund.com.cn/",
+        "retrieved_at": "2026-10-17T06:53:24.890456+00:00",
+        "HTTP_status": 200,
+        "outcome": "SUCCESS",
+        "sha256": "23904645e58a1bcccf72588dcc3db79373c2ba82c9d7fe21505e3dbec3b6985a",
+        "transport": null,
+        "error": null
+      },
+      {
+        "source_url": "https://www.gtsfund.com.cn/1ywuKELSO2ahQuWZ/js/app.c5bd0d37.js",
+        "retrieved_at": "2026-10-17T07:08:07.927865+00:00",
+        "HTTP_status": 200,
+        "outcome": "SUCCESS",
+        "sha256": "fe5fa848990b489910d606e3dd1c71415452419fbeeb61a6ab49afd43f9cd346",
+        "transport": null,
+        "error": null
+      }
+    ],
+    "remaining_gap": "尚缺官网自身000824法律全名/代码及正面主动投资任务正文；EID已明确全称双红利与份额简称双利对应，但不能由EID单独替代官网主证。",
+    "unattempted_observed_necessary_url": [],
+    "search_boundary": "本轮有限正常公开路径已无可观察的进一步产品/法律链接，保留待补证。待官网正常产品/公告入口恢复或获得管理人官方可复核同码法律文件后继续，不擅自转非目标。",
+    "root_assessment": "已复核精确代码及名称导航、既有EID材料、官网首页实际公开跳转与正常浏览器访问记录；当前未观察到尚未尝试且必要的真实产品/法律文件URL。官网技术失败或验证空白不能作为不存在产品、非目标或已证明身份变更的证据。保留本码，不猜测路径、不绕访问防护、不把次级EID单独提升为本轮官网主证。",
+    "follow_up_condition": "官网正常公开产品/公告入口恢复，或取得管理人官方可复核的同码有效法律正文后重新审查。"
+  },
+  {
+    "primary_code": "023234",
+    "root_review_date": "2026-10-17",
+    "reasonable_paths_reviewed": true,
+    "unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+    "reviewed_routes": [
+      {
+        "url": "https://www.yhfund.com.cn/",
+        "method": "SERIAL_HTTP_BY_PARENT",
+        "result": "主页HTTP成功但未取得可核同码产品法律正文"
+      },
+      {
+        "url": "https://www.yhfund.com.cn/",
+        "method": "NORMAL_BROWSER_VISIBLE_NAVIGATION",
+        "result": "首次导航超时；随后只读页面状态为空AXWebArea基础网站，无产品/公告可见导航；未重试或绕过。"
+      }
+    ],
+    "shared_official_host_request_records": [
+      {
+        "source_url": "https://www.yhfund.com.cn/",
+        "retrieved_at": "2026-10-17T06:55:01.258896+00:00",
+        "HTTP_status": 200,
+        "outcome": "SUCCESS",
+        "sha256": "b56aecf0015be3df64994fb772bec96cb5478dcaaaa67cbbbfdf9fd7c329be14",
+        "transport": null,
+        "error": null
+      },
+      {
+        "source_url": "https://www.yhfund.com.cn/upload/20161121/201611211479719636951.pdf",
+        "retrieved_at": "2026-10-17T07:12:55.154973+00:00",
+        "HTTP_status": 200,
+        "outcome": "SUCCESS",
+        "sha256": "eb0ff5c1e9fc6fd471a58ba9db96e5f56248c69495ac17cdc8a80964f676797b",
+        "transport": null,
+        "error": null
+      },
+      {
+        "source_url": "https://www.yhfund.com.cn/main/home/index.shtml",
+        "retrieved_at": "2026-10-17T07:41:36.974977+00:00",
+        "HTTP_status": 521,
+        "outcome": "HTTP_FAILURE",
+        "sha256": "9e85f9def6df1faf433fbd232c22628f7a39bedad106c7dd5bb0cd8568295819",
+        "transport": null,
+        "error": null
+      }
+    ],
+    "remaining_gap": "尚缺官网自身023234法律全名/代码、当前上证180联接投资任务及目标ETF指定关系正文；EID材料仅作二级佐证。",
+    "unattempted_observed_necessary_url": [],
+    "search_boundary": "本轮有限正常公开路径已无可观察的进一步产品/法律链接，保留待补证。待官网正常产品/公告入口恢复或获得管理人官方可复核同码法律文件后继续，不擅自转非目标。",
+    "root_assessment": "已复核精确代码及名称导航、既有EID材料、官网首页实际公开跳转与正常浏览器访问记录；当前未观察到尚未尝试且必要的真实产品/法律文件URL。官网技术失败或验证空白不能作为不存在产品、非目标或已证明身份变更的证据。保留本码，不猜测路径、不绕访问防护、不把次级EID单独提升为本轮官网主证。",
+    "follow_up_condition": "官网正常公开产品/公告入口恢复，或取得管理人官方可复核的同码有效法律正文后重新审查。"
+  },
+  {
+    "primary_code": "159193",
+    "root_review_date": "2026-10-17",
+    "reasonable_paths_reviewed": true,
+    "unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+    "reviewed_routes": [
+      {
+        "url": "https://www.yhfund.com.cn/",
+        "method": "SERIAL_HTTP_BY_PARENT",
+        "result": "主页HTTP成功但未取得可核同码产品法律正文"
+      },
+      {
+        "url": "https://www.yhfund.com.cn/",
+        "method": "NORMAL_BROWSER_VISIBLE_NAVIGATION",
+        "result": "首次导航超时；随后只读页面状态为空AXWebArea基础网站，无产品/公告可见导航；未重试或绕过。"
+      }
+    ],
+    "shared_official_host_request_records": [
+      {
+        "source_url": "https://www.yhfund.com.cn/",
+        "retrieved_at": "2026-10-17T06:55:01.258896+00:00",
+        "HTTP_status": 200,
+        "outcome": "SUCCESS",
+        "sha256": "b56aecf0015be3df64994fb772bec96cb5478dcaaaa67cbbbfdf9fd7c329be14",
+        "transport": null,
+        "error": null
+      },
+      {
+        "source_url": "https://www.yhfund.com.cn/upload/20161121/201611211479719636951.pdf",
+        "retrieved_at": "2026-10-17T07:12:55.154973+00:00",
+        "HTTP_status": 200,
+        "outcome": "SUCCESS",
+        "sha256": "eb0ff5c1e9fc6fd471a58ba9db96e5f56248c69495ac17cdc8a80964f676797b",
+        "transport": null,
+        "error": null
+      },
+      {
+        "source_url": "https://www.yhfund.com.cn/main/home/index.shtml",
+        "retrieved_at": "2026-10-17T07:41:36.974977+00:00",
+        "HTTP_status": 521,
+        "outcome": "HTTP_FAILURE",
+        "sha256": "9e85f9def6df1faf433fbd232c22628f7a39bedad106c7dd5bb0cd8568295819",
+        "transport": null,
+        "error": null
+      }
+    ],
+    "remaining_gap": "尚缺官网自身159193当前完整法律名/代码及直接标的任务；截至日EID是新能源电池，现时储能电池标签是否为已生效法律/指数变更必须由官网确认。",
+    "unattempted_observed_necessary_url": [],
+    "search_boundary": "本轮有限正常公开路径已无可观察的进一步产品/法律链接，保留待补证。待官网正常产品/公告入口恢复或获得管理人官方可复核同码法律文件后继续，不擅自转非目标。",
+    "root_assessment": "已复核精确代码及名称导航、既有EID材料、官网首页实际公开跳转与正常浏览器访问记录；当前未观察到尚未尝试且必要的真实产品/法律文件URL。官网技术失败或验证空白不能作为不存在产品、非目标或已证明身份变更的证据。保留本码，不猜测路径、不绕访问防护、不把次级EID单独提升为本轮官网主证。",
+    "follow_up_condition": "官网正常公开产品/公告入口恢复，或取得管理人官方可复核的同码有效法律正文后重新审查。"
+  }
+]

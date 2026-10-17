@@ -1,0 +1,90 @@
+[
+  {
+    "primary_code": "027125",
+    "review_state": "NEEDS_MORE",
+    "final_status": "",
+    "attempted_paths": [
+      {
+        "url": "https://www.gthtzg.com/",
+        "method": "主采集器标准HTTPS GET",
+        "failure_type": "TLS_UNEXPECTED_EOF",
+        "outcome": "SSL UNEXPECTED_EOF_WHILE_READING，HTTP状态不可得；requests.jsonl记录2026-10-17T06:56:15.914610+00:00，未获取分类正文"
+      },
+      {
+        "url": "https://www.gthtzg.com/",
+        "method": "正常IAB浏览器单次官网首页导航并检查实际标签页",
+        "failure_type": "ERR_CONNECTION_CLOSED_AND_ERROR_PAGE_URL_POLICY",
+        "outcome": "Page.navigate超时；绑定实际tab33时，浏览器工具阻断data:网络错误页面，错误页内容ERR_CONNECTION_CLOSED。未绕过工具策略、证书或网络防护。"
+      }
+    ],
+    "remaining_material_gap": "既有EID只有精确027125登记详情、基金合同2026-05-28生效；没有本基金自身中报。尚缺同码官方产品身份与成立/当前投资目标、资产配置策略或指定指数法律关系正文，无法从多元配置名称推断为主动FOF。",
+    "untried_observed_necessary_urls": [],
+    "search_boundary": "既有候选池无本码候选链接；官网首页正常技术路径失败，未观察到可继续的真实产品或法律文件URL；不凭空生成路径。",
+    "bounded_recommendation": "提交根代理有限检索边界复核；可保留最终公开证据不足候选，但本分组未擅自填最终unresolved。"
+  },
+  {
+    "primary_code": "008640",
+    "review_state": "CLOSED",
+    "final_status": "",
+    "proposed_final_status": "NON_TARGET_PROVEN",
+    "attempted_paths": [
+      {
+        "url": "https://www.founderff.com/",
+        "method": "主采集器标准HTTPS GET",
+        "failure_type": "TLS_UNSAFE_LEGACY_RENEGOTIATION_DISABLED",
+        "outcome": "默认安全TLS客户端未取得正文；未开启不安全重协商"
+      },
+      {
+        "url": "https://www.founderff.com/upload/pdf/1745231380679-fzfbkjcxhhxzqtzjj2025nd1jdbg.pdf",
+        "method": "主采集器标准HTTPS GET",
+        "failure_type": "TLS_UNSAFE_LEGACY_RENEGOTIATION_DISABLED",
+        "outcome": "候选2025Q1官网PDF默认安全TLS失败，原错误保留"
+      },
+      {
+        "url": "https://www.founderff.com/funds/index.html",
+        "method": "正常IAB官网基金产品目录→混合型；既有页面只读DOM再次核存",
+        "failure_type": "",
+        "outcome": "实际可见active混合型；真实链接outerHTML <a href=\"/funds/008640/index.html\" target=\"_blank\" title=\"008640\">科技创新A</a>；已透明保存DOM节选并计算SHA256 824450120031266c47362d8b0dd5bfe828fe617687bcf3af75862a9e4ff9a7e0，非HTTP原始字节，HTTP_status=null"
+      },
+      {
+        "url": "https://www.founderff.com/funds/008640/index.html",
+        "method": "点击官网已观察真实链接→检查实际新标签页",
+        "failure_type": "ERR_EMPTY_RESPONSE_AND_BROWSER_ERROR_PAGE_URL_POLICY",
+        "outcome": "详情网络错误ERR_EMPTY_RESPONSE，随后错误页面受浏览器工具URL策略阻断。明确属于技术/工具策略限制，不是官网无该产品。未换表面或绕过。"
+      }
+    ],
+    "remaining_material_gap": "无实质分类缺口：原输入为BENCHMARK_ONLY，EID本基金2026中报身份与期间均有效，明确法定全称、主代码008640、方正富邦管理人及科技创新优质上市公司精选、超额收益/长期增值目标。官网精确同码混合型目录身份与该自身法定任务联合充分；官网仅证身份，EID证任务，各来源职责在decisions-a中明确。未观察到历史名或类型冲突。",
+    "untried_observed_necessary_urls": [],
+    "search_boundary": "详情及旧PDF失败仍如实记录；取得可复核官网同码身份加EID自身正面任务后已足够，不继续追重复正文。",
+    "bounded_recommendation": "不再建议unresolved；decisions-a已CLOSED/NON_TARGET_PROVEN，bounded记录final_status仍按根要求空置供复核。"
+  },
+  {
+    "primary_code": "027506",
+    "review_state": "NEEDS_MORE",
+    "final_status": "",
+    "attempted_paths": [
+      {
+        "url": "https://www.yhfund.com.cn/",
+        "method": "主采集器标准HTTPS GET",
+        "failure_type": "JAVASCRIPT_REDIRECT_SHELL_ONLY",
+        "outcome": "HTTP200取得跳转壳，raw SHA256 b56aecf0015be3df64994fb772bec96cb5478dcaaaa67cbbbfdf9fd7c329be14；无精确027506本人任务正文"
+      },
+      {
+        "url": "https://www.yhfund.com.cn/main/home/index.shtml",
+        "method": "由官网壳实际观察的跳转路径；主采集器标准HTTPS GET",
+        "failure_type": "HTTP_521",
+        "outcome": "HTTP521，requests.jsonl记录2026-10-17T07:41:36.974977+00:00，raw SHA256 9e85f9def6df1faf433fbd232c22628f7a39bedad106c7dd5bb0cd8568295819；未取得产品正文"
+      },
+      {
+        "url": "https://www.yhfund.com.cn/",
+        "method": "同管理人共享C组正常IAB首页检查（由根代理转达）",
+        "failure_type": "INITIAL_NAVIGATION_TIMEOUT_THEN_BLANK",
+        "outcome": "C组正常浏览器主页初次超时/空白；根代理已共享结果，本组未同站并发重复操作，未绕过防护。"
+      }
+    ],
+    "remaining_material_gap": "既有EID只有精确027506登记详情及2026-06-25基金合同生效日，没有自身中报；官网壳和技术失败不能证明基金投资目标/策略或指数法律关系，仍缺本人官方分类正文。",
+    "untried_observed_necessary_urls": [],
+    "search_boundary": "既有候选池无本码产品/法律链接；官网实际跳转路径已试，C组正常浏览器共享失败，未观察到另一个必要真实URL；不无界猜路径。",
+    "bounded_recommendation": "提交根代理有限检索边界复核；本分组维持NEEDS_MORE且final_status空，不将技术失败称官网无信息。"
+  }
+]

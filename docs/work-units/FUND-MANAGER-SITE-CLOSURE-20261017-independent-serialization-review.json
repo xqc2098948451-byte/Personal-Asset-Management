@@ -1,0 +1,189 @@
+{
+  "result": "PASS",
+  "review_type": "EXACT_BYTE_AND_PARSED_FIELD_SERIALIZATION_DELTA",
+  "reviewer_task": "/root/final_independent_accuracy",
+  "reviewed_at": "2026-10-17T08:29:21.128767+00:00",
+  "previous_reviewed_artifact_sha256": {
+    "FUND-MANAGER-SITE-CLOSURE-20261017-results.csv": "95cef436f00fbf5dbc5af7fd082717a869907857d0bfee80981e9c3616142216",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-targets.csv": "8b581493554d9ab3c006bad9734be18bf777cf58df6b1d68c408b517438271f3",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-non-targets.csv": "d408dc0335be0a24b6e0f88d8739e3f9dd480fbf74013167fd10e42e5a1ba74b",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-unresolved.csv": "3d11c4159229cf23435901e70881773deb9715fe847e6e8ae2555a99d98c94c3",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-evidence.csv": "2a98835d150bcf87f3f031a33d52cb6cbaf41f7e9b395f59b3ed85d59ece561c",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-manager-summary.csv": "d8bb7dd7fdf389bf36bfa52cf09084204a22b7774680b27e5e100a7cb6122050",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl": "2a60bc3520e082ee9395a0f881ef198aae46ba71e894cd7a65fdaa84c2dac706",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-route-audit.json": "37a9798b0c564eff03d40f740f856717f117667e5a56c22de3a58a3cb6d2328c",
+    "FUND-FINAL-UNIVERSE-20260630.csv": "903df38826a3995aa3929d75fb5068efb9b5dbf95b2c80dd1867f237d6a0dce4"
+  },
+  "new_reviewed_artifact_sha256": {
+    "FUND-MANAGER-SITE-CLOSURE-20261017-results.csv": "392e40bc76d6ef1bddbe25556bf402f44d00335f63dc1ead76ebce29148146c4",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-targets.csv": "8b581493554d9ab3c006bad9734be18bf777cf58df6b1d68c408b517438271f3",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-non-targets.csv": "f0303524916c5025e6039d7d7b888d109a18b2456fcaf831268fb5e47e2643b7",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-unresolved.csv": "3d11c4159229cf23435901e70881773deb9715fe847e6e8ae2555a99d98c94c3",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-evidence.csv": "98afbc3159c18212e18da207203290cdcf52a7561620fa795ba69623df25109b",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-manager-summary.csv": "d8bb7dd7fdf389bf36bfa52cf09084204a22b7774680b27e5e100a7cb6122050",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl": "2a60bc3520e082ee9395a0f881ef198aae46ba71e894cd7a65fdaa84c2dac706",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-route-audit.json": "37a9798b0c564eff03d40f740f856717f117667e5a56c22de3a58a3cb6d2328c",
+    "FUND-FINAL-UNIVERSE-20260630.csv": "903df38826a3995aa3929d75fb5068efb9b5dbf95b2c80dd1867f237d6a0dce4"
+  },
+  "old_reviewed_bytes_directory": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\serialization-review-before",
+  "changed_artifacts": [
+    "FUND-MANAGER-SITE-CLOSURE-20261017-evidence.csv",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-non-targets.csv",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-results.csv"
+  ],
+  "unchanged_artifacts": [
+    "FUND-FINAL-UNIVERSE-20260630.csv",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-manager-summary.csv",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-route-audit.json",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-targets.csv",
+    "FUND-MANAGER-SITE-CLOSURE-20261017-unresolved.csv"
+  ],
+  "changed_fields": [
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-results.csv",
+      "row_ordinal_1": 61,
+      "primary_code": "011934",
+      "evidence_id": null,
+      "field": "source_document_title",
+      "crlf_occurrences": 2
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-non-targets.csv",
+      "row_ordinal_1": 60,
+      "primary_code": "011934",
+      "evidence_id": null,
+      "field": "source_document_title",
+      "crlf_occurrences": 2
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-evidence.csv",
+      "row_ordinal_1": 360,
+      "primary_code": "011934",
+      "evidence_id": "011934:1",
+      "field": "source_document_title",
+      "crlf_occurrences": 2
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-evidence.csv",
+      "row_ordinal_1": 361,
+      "primary_code": "011934",
+      "evidence_id": "011934:2",
+      "field": "source_document_title",
+      "crlf_occurrences": 2
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-evidence.csv",
+      "row_ordinal_1": 362,
+      "primary_code": "011934",
+      "evidence_id": "011934:3",
+      "field": "source_document_title",
+      "crlf_occurrences": 2
+    }
+  ],
+  "checks": [
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-results.csv",
+      "old_sha256": "95cef436f00fbf5dbc5af7fd082717a869907857d0bfee80981e9c3616142216",
+      "new_sha256": "392e40bc76d6ef1bddbe25556bf402f44d00335f63dc1ead76ebce29148146c4",
+      "old_crlf_occurrences": 2,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": true,
+      "parsed_rows": 283,
+      "parsed_fields": 39,
+      "all_parsed_values_equal_after_crlf_to_lf": true
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-targets.csv",
+      "old_sha256": "8b581493554d9ab3c006bad9734be18bf777cf58df6b1d68c408b517438271f3",
+      "new_sha256": "8b581493554d9ab3c006bad9734be18bf777cf58df6b1d68c408b517438271f3",
+      "old_crlf_occurrences": 0,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": false,
+      "parsed_rows": 0,
+      "parsed_fields": 39,
+      "all_parsed_values_equal_after_crlf_to_lf": true
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-non-targets.csv",
+      "old_sha256": "d408dc0335be0a24b6e0f88d8739e3f9dd480fbf74013167fd10e42e5a1ba74b",
+      "new_sha256": "f0303524916c5025e6039d7d7b888d109a18b2456fcaf831268fb5e47e2643b7",
+      "old_crlf_occurrences": 2,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": true,
+      "parsed_rows": 278,
+      "parsed_fields": 39,
+      "all_parsed_values_equal_after_crlf_to_lf": true
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-unresolved.csv",
+      "old_sha256": "3d11c4159229cf23435901e70881773deb9715fe847e6e8ae2555a99d98c94c3",
+      "new_sha256": "3d11c4159229cf23435901e70881773deb9715fe847e6e8ae2555a99d98c94c3",
+      "old_crlf_occurrences": 0,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": false,
+      "parsed_rows": 5,
+      "parsed_fields": 39,
+      "all_parsed_values_equal_after_crlf_to_lf": true
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-evidence.csv",
+      "old_sha256": "2a98835d150bcf87f3f031a33d52cb6cbaf41f7e9b395f59b3ed85d59ece561c",
+      "new_sha256": "98afbc3159c18212e18da207203290cdcf52a7561620fa795ba69623df25109b",
+      "old_crlf_occurrences": 6,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": true,
+      "parsed_rows": 1953,
+      "parsed_fields": 18,
+      "all_parsed_values_equal_after_crlf_to_lf": true
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-manager-summary.csv",
+      "old_sha256": "d8bb7dd7fdf389bf36bfa52cf09084204a22b7774680b27e5e100a7cb6122050",
+      "new_sha256": "d8bb7dd7fdf389bf36bfa52cf09084204a22b7774680b27e5e100a7cb6122050",
+      "old_crlf_occurrences": 0,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": false,
+      "parsed_rows": 71,
+      "parsed_fields": 6,
+      "all_parsed_values_equal_after_crlf_to_lf": true
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl",
+      "old_sha256": "2a60bc3520e082ee9395a0f881ef198aae46ba71e894cd7a65fdaa84c2dac706",
+      "new_sha256": "2a60bc3520e082ee9395a0f881ef198aae46ba71e894cd7a65fdaa84c2dac706",
+      "old_crlf_occurrences": 0,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": false
+    },
+    {
+      "artifact": "FUND-MANAGER-SITE-CLOSURE-20261017-route-audit.json",
+      "old_sha256": "37a9798b0c564eff03d40f740f856717f117667e5a56c22de3a58a3cb6d2328c",
+      "new_sha256": "37a9798b0c564eff03d40f740f856717f117667e5a56c22de3a58a3cb6d2328c",
+      "old_crlf_occurrences": 0,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": false
+    },
+    {
+      "artifact": "FUND-FINAL-UNIVERSE-20260630.csv",
+      "old_sha256": "903df38826a3995aa3929d75fb5068efb9b5dbf95b2c80dd1867f237d6a0dce4",
+      "new_sha256": "903df38826a3995aa3929d75fb5068efb9b5dbf95b2c80dd1867f237d6a0dce4",
+      "old_crlf_occurrences": 0,
+      "new_crlf_occurrences": 0,
+      "byte_identity_after_crlf_to_lf": true,
+      "changed": false,
+      "parsed_rows": 14170,
+      "parsed_fields": 27,
+      "all_parsed_values_equal_after_crlf_to_lf": true
+    }
+  ],
+  "conclusion": "Only 10 embedded CRLF sequences across results/non-targets/evidence CSV became LF. All nine files equal the previously reviewed bytes after that exact byte substitution; all parsed CSV values preserve equivalence after the same substitution. Classifications, counts, relationships, dates, manager mappings, raw hashes and manifest are unchanged. Prior substantive evidence and accuracy checks remain applicable."
+}

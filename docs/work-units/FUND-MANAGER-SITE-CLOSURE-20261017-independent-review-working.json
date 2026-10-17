@@ -1,0 +1,217 @@
+{
+  "review_status": "REVIEW_IN_PROGRESS",
+  "reviewer": "fresh_accuracy_review",
+  "independent_from_implementation_groups": [
+    "a",
+    "b",
+    "c"
+  ],
+  "review_mode": "READ_ONLY_OFFLINE_WITH_RAW_AND_IMMUTABLE_GIT_VERIFICATION",
+  "reviewed_at_utc": "2026-10-17T07:54:13.203546+00:00",
+  "scope_note": "Working decisions remain mutable; this is not a PASS or final candidate-tree review. Latest user instruction permits current effective facts after 2026-06-30 while retaining historical identities. Final output must disclose this mixed temporal basis.",
+  "working_snapshot": {
+    "files": [
+      {
+        "path": "docs\\work-units\\FUND-MANAGER-SITE-CLOSURE-20261017-decisions-a.json",
+        "sha256": "b96c2abb3fb6242b4c213797ba254375ad9f3e56496e6b79cb77fb02a654e34e"
+      },
+      {
+        "path": "docs\\work-units\\FUND-MANAGER-SITE-CLOSURE-20261017-decisions-b.json",
+        "sha256": "a36e999467e64888dfb0152b8e365b2fa8a9644092ca78e28ed76b078e80495f"
+      },
+      {
+        "path": "docs\\work-units\\FUND-MANAGER-SITE-CLOSURE-20261017-decisions-c.json",
+        "sha256": "15b4f72e41904e1b15e5bd6ccef4b0d1e04c7b469b55af41603778fb57007954"
+      }
+    ],
+    "rows": 283,
+    "unique_codes": 283,
+    "review_states": {
+      "CLOSED": 253,
+      "NEEDS_MORE": 30
+    }
+  },
+  "verified_observations": [
+    {
+      "check": "INPUT_283_CODE_SET",
+      "result": "MATCH",
+      "details": "Compared exact primary-code set with immutable EID_PASS_SHA manager-site-required.csv; 283 rows, 283 unique, symmetric difference 0. Reasons recomputed: 199 CUTOFF_CONFLICT, 55 BENCHMARK_ONLY, 28 REPORT_BODY_NOT_AVAILABLE, 1 FOF_RELATION_NOT_RESOLVED."
+    },
+    {
+      "check": "INPUT_BYTE_PROVENANCE",
+      "result": "LINE_ENDING_ONLY_DIFFERENCE",
+      "git_blob_sha256": "de40e241073ed2c197a848ee26a0e6a3545535cc80c43564a4450a8ea05ca119",
+      "working_tree_sha256": "77b45a4463c3beaa5489bf972c87c013c04fe2671c4117d51765606cfc368540",
+      "details": "Git blob LF vs working-tree CRLF; normalized bytes identical."
+    },
+    {
+      "check": "RAW_HASH_248_CLOSED_SNAPSHOT",
+      "result": "NO_MISMATCH",
+      "details": "Independently read 554 distinct referenced raw documents across 1743 evidence references in 248 CLOSED rows. Raw paths exist and declared SHA256 matches actual bytes; no cited PDF page index out of bounds."
+    },
+    {
+      "check": "QUOTE_LOCATORS_252_CLOSED_SNAPSHOT",
+      "result": "NO_UNEXPLAINED_MISMATCH",
+      "details": "Checked 1759 references; composite EID excerpts checked line by line using stated non-contiguous row locators. 371 PDF-page references matched saved extraction. Official 023001 GB18030 raw contains two HTML documents; exact quote verified in second <html>. Official 024814 GB18030 quote verified after scripts/styles excluded. Independent fresh raw-PDF re-extraction also completed: 186 actual PDFs, 371 quoted references, 352 unique physical pages; zero mismatched quotes. Some malformed PDFs required pypdf recovery; original bytes and hashes preserved."
+    },
+    {
+      "check": "OFFICIAL_SOURCE_HOSTS",
+      "result": "NO_THIRD_PARTY_FINAL_EVIDENCE_OBSERVED",
+      "details": "Closed evidence falls on corresponding manager roots/subdomains, EID secondary sources, and observed official Tianhong CDN. No search-result snippets used as final source observed."
+    },
+    {
+      "check": "FOF_026668",
+      "result": "CLASSIFICATION_SUPPORTED",
+      "raw_sha256": "a092432369e3728c4927611990dad8f7aa8c5e7b43d840289174b311b1a6b662",
+      "physical_pages": [
+        53,
+        54,
+        55,
+        60
+      ],
+      "details": "Affirmative dynamic multi-asset allocation and fund selection, including discretionary passive-fund selection. S&P500 5% is explicitly a composite benchmark component on page 60; no designated single target ETF tracking mandate. NON_TARGET_PROVEN supported."
+    },
+    {
+      "check": "ETF_CURRENT_VS_TARGET",
+      "result": "HIGH_RISK_CHAINS_REVIEWED",
+      "primary_codes": [
+        "512160",
+        "516380",
+        "026265",
+        "159305",
+        "018094",
+        "018132"
+      ],
+      "details": "512160 and 516380 use explicitly labelled target-fund sections in feeder reports and their own EID identity rather than treating feeder report as current fund report. 026265/159305 own and target roles distinct. Current 018094/018132 own target-index task explicit; blank target ETF code/name is disclosed rather than guessed."
+    },
+    {
+      "check": "FRESH_FROZEN_LEGAL_CONTROLS",
+      "result": "PASS_WITH_SCOPE_LIMIT",
+      "known39": {
+        "index_recall": 39,
+        "total": 39,
+        "false_non_target": 0,
+        "technical_failure": 0
+      },
+      "known159": {
+        "total": 159,
+        "false_target": 0
+      },
+      "details": "Independently reran actual existing raw legal controls via frozen EID Dataset and controls, not read-only copied summary numbers. This verifies frozen legal policy; final shared manager-pass guard/control execution still pending."
+    },
+    {
+      "check": "BASELINE_14170",
+      "result": "MATCH",
+      "baseline_sha256": "4fc1f14ae9ae89f1babc7375d3f5fcb9a87175f842334491dce5c0374a5f90b8",
+      "rows": 14170,
+      "unique_codes": 14170,
+      "fixed_coverage_set_difference": 0,
+      "counts": {
+        "NON_TARGET_PROVEN": 13848,
+        "PENDING_MANAGER_REVIEW": 283,
+        "KNOWN_INDEX_TARGETS_ALL_CHANNELS": 39,
+        "KNOWN_TARGET_INDEX_BUT_NOT_OTC": 16
+      },
+      "all_channels": {
+        "SP500": 10,
+        "NASDAQ100": 29
+      },
+      "otc": {
+        "SP500": 6,
+        "NASDAQ100": 17
+      },
+      "details": "Baseline compared independently to immutable Git fixed coverage. Inherited 12257-wave evidence hashes are explicitly accepted-artifact lineage, not falsely identified as raw documents."
+    },
+    {
+      "check": "REQUEST_DISCIPLINE_SNAPSHOT_533_ROWS",
+      "result": "NO_SAME_HOST_INTERVAL_UNDER_3_SECONDS",
+      "details": "Compared serial urllib request starts with previous end on same exact host; no under-3-second gap observed. Browser internal subrequests are not instrumented and must not be presented as exhaustive network request counts."
+    },
+    {
+      "check": "INDEPENDENT_RAW_PDF_REEXTRACTION",
+      "result": "NO_MISMATCH",
+      "documents": 186,
+      "quoted_entries": 371,
+      "unique_physical_pages": 352,
+      "quote_mismatches": 0,
+      "details": "Re-read actual raw PDF bytes with fresh pypdf reader per document, extracted each cited physical page independently and compared normalized complete quotations; did not rely solely on saved derived JSON text."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "P2",
+      "status": "OPEN_PENDING_FINAL_BUILD",
+      "primary_codes": [
+        "026117",
+        "024192",
+        "022083",
+        "021224",
+        "023555",
+        "001074",
+        "007474",
+        "024063",
+        "024814",
+        "159757"
+      ],
+      "issue": "CLOSED working decisions have blank fund_manager_name. Some carry current_manager_name, but final required manager field must be filled from actual cited own manager identity, with old/current distinction.",
+      "recommended_action": "Normalize valid manager identity into final results and manager aggregation without guessing. Preserve current_manager_name and old_manager_name_at_cutoff when different."
+    },
+    {
+      "id": "R2",
+      "severity": "P2",
+      "status": "OPEN_PENDING_FINAL_BUILD",
+      "primary_codes": [
+        "160644",
+        "006555",
+        "501208",
+        "003125",
+        "004596"
+      ],
+      "issue": "CLOSED NON_TARGET rows have blank resolved_index_identity despite positive active/asset proof.",
+      "recommended_action": "Use explicit supported non-index identity such as ACTIVE_STOCK_SELECTION / ACTIVE_MULTI_ASSET / BOND; do not leave final identity empty."
+    },
+    {
+      "id": "R3",
+      "severity": "P2",
+      "status": "OPEN_PENDING_FINAL_BUILD",
+      "issue": "Three historical transport records labelled SUCCESS are not useful successes under current semantic checks.",
+      "records": [
+        {
+          "primary_codes": [
+            "009899",
+            "026516",
+            "026668"
+          ],
+          "sha256": "d3061f099d699ef93fe8a7fc31dd458fced3fdc198a1e914a1fd01ab957fcf6f",
+          "validated_outcome": "SOFT_BLOCK"
+        },
+        {
+          "primary_codes": [
+            "025538",
+            "026724"
+          ],
+          "sha256": "65dc8f577eaed28c958941f1f1df18120e36493c7c589cef3c62be9e43d4dcb2",
+          "validated_outcome": "APPLICATION_FAILURE"
+        }
+      ],
+      "recommended_action": "Keep original_outcome, add validated_outcome in final manifest, derive final statistics from declared consistent metric. Browser DOM excerpts and downloads must retain unknown HTTP status and explicit capture type."
+    },
+    {
+      "id": "R4",
+      "severity": "P2",
+      "status": "OPEN_PENDING_FINAL_BUILD",
+      "issue": "Input provenance uses CRLF working-tree SHA while immutable Git blob has a different LF byte hash.",
+      "recommended_action": "Label both roles explicitly in final provenance/seal; do not call CRLF SHA the Git blob byte hash."
+    }
+  ],
+  "pending_final_gates": [
+    "All 283 final result and per-code bounded-route audit",
+    "Final 14170 universe and exact set conservation",
+    "Final shared decision policy and Known39/159 controls under current pipeline",
+    "Time basis, current legal-name and manager normalization",
+    "Final raw evidence manifest and hash-role distinction",
+    "Artifact SHA set and candidate tree binding",
+    "Final independent review of all 16 user requirements on sealed candidate tree"
+  ]
+}
