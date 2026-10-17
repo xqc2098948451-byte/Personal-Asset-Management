@@ -1,5 +1,7 @@
 # 03｜AI 的资本周期与金融周期
 
+> 本文件集中解释AI的CapEx、融资和信用传播。工业革命以来的早期利润、五阶段商业化与股票定价错位，统一见 [10](./10-technological-revolutions-commercialization-and-equities.md)。
+
 ## 1. 当前 AI 与互联网泡沫的差异
 
 当前 AI 基础设施龙头拥有真实收入、利润和现金流。
