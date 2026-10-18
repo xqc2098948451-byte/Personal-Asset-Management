@@ -1,0 +1,333 @@
+{
+  "status": "CHANGES_REQUIRED",
+  "fresh_independent": true,
+  "review_round": 1,
+  "reviewer": "Fresh independent accuracy reviewer /root/gt_wj_fresh_review",
+  "reviewed_at": "2026-10-18T06:05:43.293503+00:00",
+  "scope": "Accuracy of frozen research chain repair and five-share closure only; no claim all five current purchase states are resolved.",
+  "input_freeze": {
+    "path": "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-review-input-sha256.json",
+    "sha256": "9f4e458264a36351a582e309b1c4732b1d1e0c3f60d817af58f58a2962eee0a1",
+    "file_count": 50,
+    "all_file_hashes_match": true,
+    "canonical_sections_match": true,
+    "main_json_sha256": "09f46a680aa2b53e31a497f26b1eae5607e824d11074781ed8f770aeb152d898",
+    "main_markdown_sha256": "f4001833e8c5bb6f5b3af5f6ef6a1297e910c2c6a392a8ba1006e7a3ee4e8793"
+  },
+  "lineage": {
+    "base_sha": "0392e2a6ba2e68a4528f9086a6a5a4ca56427a95",
+    "r3_sha": "f9528b1909f5771b1e3a529dc217c7b5a53b1ac7",
+    "origin_main_local_ref": "f8755c497314995171a86ea1c009ebcef819b83c",
+    "branch": "fund-direct-sales-guotai-wanjia-closure-20261018",
+    "source_manifest_14_files_match_git_base_bytes": true,
+    "upstream_manifest_file_hash_checks": 106
+  },
+  "section26_checks": [
+    {
+      "number": 1,
+      "status": "PASS",
+      "title": "五条 scope",
+      "evidence": "目标和实际变更对象均为017028/017030/160213/019441/019442；collector所有share_codes均为其子集。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-instruction.txt#§0,§18",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-request-manifest.jsonl",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json#/results"
+      ]
+    },
+    {
+      "number": 2,
+      "status": "PASS",
+      "title": "其余74条未改",
+      "evidence": "按share_code及原顺序逐对象对照R3，74条完全相同；其中24条access share无新请求。",
+      "artifacts": [
+        "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018.json",
+        "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.json#/share_revalidation"
+      ]
+    },
+    {
+      "number": 3,
+      "status": "PASS",
+      "title": "万家exact binding",
+      "evidence": "019441/A及019442/C各自overview具有exact code、法定名称；sales AX保留各自标题/code与网上直销平台、万家基金直销中心。PDF虽以019441标识基金，但明文涵盖A类和C类，两类绑定闭合。",
+      "artifacts": [
+        "evidence/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018/WJ-019441-rendered-overview.ax.txt",
+        "evidence/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018/WJ-019442-rendered-overview.ax.txt",
+        "evidence/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018/WJ-019441-rendered-sales.ax.txt",
+        "evidence/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018/WJ-019442-rendered-sales.ax.txt",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-extraction.json#/wanjia_original_pdf"
+      ]
+    },
+    {
+      "number": 4,
+      "status": "PASS",
+      "title": "万家严格100元及全部scope",
+      "evidence": "从原PDF独立pypdf提取并视觉检查，直销<100CNY、不含100、A/C合并、单日、单基金账户、单笔或多笔累计、申购含定投均保留；代销<10CNY另列。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json#/results/share_code=019441/purchase_limit_scope",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json#/results/share_code=019442/purchase_limit_scope",
+        "evidence/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018/WJ-20260928-page-1.png"
+      ]
+    },
+    {
+      "number": 5,
+      "status": "PASS",
+      "title": "国泰自营直销",
+      "evidence": "仅依据用户§4明确提供并授权admission的三张exact-page观察，均列电子交易平台及直销柜台。承认是Owner陈述的渲染观察，未独立看到截图原字节。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-instruction.txt#§4",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-owner-admission.json"
+      ]
+    },
+    {
+      "number": 6,
+      "status": "PASS",
+      "title": "Owner provenance",
+      "evidence": "source_type/evidence_acquisition为OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE，authority为OWNER_EVIDENCE_ADMISSION；captured_at为null，原截图/原时刻未提供有明文说明，未伪装本轮HTTPfetch。证据观察/引文语义另见AR-001。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-owner-admission.json",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json#/evidence/GT-017028-OWNER-DIRECT"
+      ]
+    },
+    {
+      "number": 7,
+      "status": "PASS",
+      "title": "017028/017030 current状态保守",
+      "evidence": "2026-09-02原PDF确列两条，9/8仅恢复节假日暂停且保留其他限制；www目录忽略query，真实e域名查询被预检拒绝。因此current status保留UNRESOLVED，没有仅凭2024旧公告或不完整目录升级。",
+      "artifacts": [
+        "evidence/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018/GT-20260902-page-1.png",
+        "evidence/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018/GT-20260902-page-2.png",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-extraction.json#/guotai_later_notice_check",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-request-manifest.jsonl#GW0007,GW0011,GW0012"
+      ]
+    },
+    {
+      "number": 8,
+      "status": "PASS",
+      "title": "160213 current100元未冒认",
+      "evidence": "本轮无法复核current official page/交易时间；旧HTML确有buy.high/accumulation100及NAV日期2026-10-14T16:00:00.000Z，但current purchase_limit_amount=null、current status UNRESOLVED；100仅存last_saved字段。原要求的当前100元事实仍未证成，准确披露此缺口。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json#/results/share_code=160213",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-owner-admission.json#/additional_owner_reported_context",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-extraction.json#/guotai_retained_initialization/160213",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-request-manifest.jsonl#GW0003,GW0015"
+      ]
+    },
+    {
+      "number": 9,
+      "status": "PASS",
+      "title": "无按钮颜色推断",
+      "evidence": "未把灰色按钮当暂停，也未把balance=1000、NAV日或未经解释GT boolean当current状态/限额；WJ状态用exact页面+明文正向公告组合。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json#/evidence",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-extraction.json#/dynamic_fallback"
+      ]
+    },
+    {
+      "number": 10,
+      "status": "PASS",
+      "title": "确定性locator",
+      "evidence": "五个code各自直接生成指定官方URL；国泰route大小写等价但不同host不等价；malformed/out-of-scope输入被拒绝。独立运行5 tests OK，SEARCH_ENGINE_REQUIRED=NO。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator.py",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-registry.json",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-test.py"
+      ]
+    },
+    {
+      "number": 11,
+      "status": "PASS",
+      "title": "动态失败不等于NO_EVIDENCE",
+      "evidence": "helper区分五种规定状态；WJ实际留存rendered DOM、脚本及publicXHR，GT记录blocked并分析保留embeddedJSON，无把缺静态字段判作不存在。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator.py#page_state",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-extraction.json#/dynamic_fallback",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-test.py#test_blocked_and_dynamic_are_not_missing"
+      ]
+    },
+    {
+      "number": 12,
+      "status": "PASS",
+      "title": "fake-IP/SSRF边界",
+      "evidence": "collector源码含standard getaddrinfo global-address preflight及public-peer校验；8拒绝均无HTTP，含Owner重访GW0013-15；8实际HTTP仅官方host，0redirect/登录/transaction。审查未执行采集器、未发起网络。原6host诊断文件SHA未变。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-capture.py",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-request-manifest.jsonl",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-owner-steering.txt",
+        "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-sha256.json"
+      ]
+    },
+    {
+      "number": 13,
+      "status": "PASS",
+      "title": "79行守恒",
+      "evidence": "独立按原R3映射、JSON及94列完整CSV逐行对照，唯一code79；22+28+2+27=79，UNRESOLVED减少2。",
+      "artifacts": [
+        "FUND-CURRENT-DIRECT-SALES-PHASEB-GT-WJ-REVISION-20261018-results.csv",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json#/results"
+      ]
+    },
+    {
+      "number": 14,
+      "status": "PASS",
+      "title": "eligible/NAV重新派生",
+      "evidence": "eligible完整22行等于最终results筛选且逐字段相同；NAV22行顺序/metadata/exact contract join正确。SOURCE01六contract，覆盖016452/017641/019172三条，needNAV19；未新增adapter。",
+      "artifacts": [
+        "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-GT-WJ-REVISION.csv",
+        "FUND-NAV-SOURCE-NEXT-INPUT-20261018-GT-WJ-REVISION.csv",
+        "../../backend/pam/market/data/source01-v1.json"
+      ]
+    },
+    {
+      "number": 15,
+      "status": "PASS",
+      "title": "SOURCE02继续NOT_PASS",
+      "evidence": "JSON/MD及matrix summary均为NOT_PASS；保留国泰current缺口、24access问题及NAV/production admission边界。",
+      "artifacts": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json#/summary/SOURCE02_STATUS",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.md",
+        "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-GT-WJ-REVISION.json#/summary"
+      ]
+    }
+  ],
+  "computed": {
+    "full_rows": 79,
+    "unique_codes": 79,
+    "changed_objects": [
+      "017028",
+      "017030",
+      "019441",
+      "019442",
+      "160213"
+    ],
+    "non_target_objects_unchanged": 74,
+    "access24_unchanged_and_no_new_requests": true,
+    "counts_before": {
+      "CURRENTLY_AVAILABLE": 20,
+      "TEMPORARY_CURRENT_EXCLUSION": 28,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 29
+    },
+    "counts_after": {
+      "CURRENTLY_AVAILABLE": 22,
+      "TEMPORARY_CURRENT_EXCLUSION": 28,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 27
+    },
+    "unresolved_reduction": 2,
+    "result_csv_columns": 94,
+    "evidence_csv_rows": 14,
+    "matrix_records": 1408,
+    "matrix_changed_records": 15,
+    "matrix_changed_keys_exactly_targets_times_three_groups": true,
+    "matrix_protected_records": 1393,
+    "matrix_protected_canonical_sha256": "6ee704ca1fe4cc28c2cf0562f9bdeeebd078970572d5d0b56f95bce0a699bbf3",
+    "gap_records": 2435,
+    "gap_changed_records": 15,
+    "gap_protected_records": 2420,
+    "gap_protected_canonical_sha256": "73c1762bc87b4c7bad0937a4033560e3156e915b748101ed32de31a24c3c0f29",
+    "untouched74_canonical_sha256": "7c9322fb5a64df731b69acb02a75caddc0c351d0dfae64c45ca722c7aa03eb4a",
+    "eligible": 22,
+    "source01_contracts": 6,
+    "source01_covered_codes": [
+      "016452",
+      "017641",
+      "019172"
+    ],
+    "need_nav": 19,
+    "source01_worktree_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+    "source01_git_blob_sha256": "b16448342d2ea7aab9332298d844439a61cf26cb1bd9b0c98651dfe664458642",
+    "source01_baseline_worktree_sha_matches": true,
+    "source01_git_blob_difference_is_only_CRLF_vs_LF": true,
+    "source01_JSON_values_identical_to_R3_and_base": true,
+    "direct_collector_http_requests": 8,
+    "direct_GETs": 7,
+    "public_read_only_CMS_POSTs": 1,
+    "preflight_rejections": 8,
+    "browser_top_level_navigations": 2,
+    "browser_automatic_resource_requests": "NOT_EXPOSED; not conflated with collector count"
+  },
+  "independent_business_assessment": {
+    "wanjia_combined_chain_sufficient": true,
+    "wanjia_basis": "Each current exact product page binds its literal code to the legal A/C name and manager-owned channels; original 2026-09-28 notice positively maintains nonzero direct subscription/DCA under an explicit ongoing <100 CNY pooled cap applying to both classes. That combined chain supports LIMITED_OPEN under this research scope. Public XHR has blank fundcode and identical response bytes, so it is corroborative only and cannot prove exact-share status independently. No claim of exhaustive WJ later-notice absence is made.",
+    "guotai_direct_qualification_admissible": true,
+    "guotai_admission_basis": "User instruction §4/§8 expressly authorizes the Owner rendered exact-page admission. Missing original image bytes and observation timestamps are honest null/context; scope is own-direct qualification only.",
+    "guotai_current_unresolved_is_required_by_saved_evidence": true,
+    "guotai_current_gap": "The 2026-09-02 notice preserves other restrictions, later-notice check incomplete and exact current routes rejected even after authorized revisit. Historical caps, old 2024 notices, NAV dates and raw flags cannot substitute current transaction evidence.",
+    "all_five_available_forced": false,
+    "SOURCE02_STATUS": "NOT_PASS"
+  },
+  "verification": {
+    "locator_test": {
+      "command": "python -X utf8 -B <prefix>-locator-test.py",
+      "exit_code": 0,
+      "tests": 5,
+      "result": "OK"
+    },
+    "verify": {
+      "command": "python -X utf8 -B stdin wrapper using runpy.run_path(<prefix>-verify.py, run_name=__main__)",
+      "exit_code": 0,
+      "result": "PASS",
+      "network_audit_guard_enabled": true,
+      "ordinary_file_writes_forbidden": true,
+      "write_bytes_intercepts": [
+        {
+          "file": "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-regression.json",
+          "bytes": 629,
+          "same_as_frozen": true,
+          "sha256": "aef3a0ccb89a7e4d4d96205ef4c885489741419374cb3075dbb398ffc0f6a633"
+        },
+        {
+          "file": "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-validation.json",
+          "bytes": 1164,
+          "same_as_frozen": true,
+          "sha256": "f02227788ae373dc5735b63bcfa10e5c248c78149ae491ff146490481afbb0e2"
+        }
+      ],
+      "actual_verification_writes": 0
+    },
+    "independent_recalculation": "PASS; direct JSON/CSV/Git comparison, exact-code joins and canonical hashes independently recomputed, beyond project verify.py",
+    "PDF_original_bytes_parsed_independently": true,
+    "PDF_original_pages_visually_inspected": [
+      "WJ-20260928-page-1.png",
+      "GT-20260902-page-1.png",
+      "GT-20260902-page-2.png"
+    ],
+    "reviewer_new_network_requests": 0,
+    "collector_executed": false,
+    "reviewer_account_actions": 0
+  },
+  "findings": [
+    {
+      "id": "AR-001",
+      "priority": "P2",
+      "status": "OPEN",
+      "title": "区分组合观察、解析值和原件逐字引文",
+      "files": [
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-evidence.csv",
+        "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-build.py"
+      ],
+      "locations": [
+        {
+          "file": "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json",
+          "line": 9032,
+          "evidence_id": "WJ-019441-CURRENT-POSITIVE"
+        },
+        {
+          "file": "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json",
+          "line": 9101,
+          "evidence_id": "WJ-019442-CURRENT-POSITIVE"
+        },
+        {
+          "file": "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-build.py",
+          "line": 72
+        }
+      ],
+      "observation": "14条evidence统一使用quote字段但没有逐字/非连续节选/解码字段/分析推断的语义标记。WJ current-positive的“LIMITED_OPEN supported by …”由分析者生成，未出现在对应HTTP raw；GT SAVED-INIT由选取字段后重新JSON序列化；GT/WJ直销是多个字段/视图合成观察，公告内容也有非连续拼接。",
+      "impact": "下游读者可能把分析者的组合结论或重序列化内容当成官方原文引文，减弱本任务要求的claim-level来源准确性。该问题不推翻本轮已核的业务判定，但在声明evidence-chain closure前应修正。",
+      "required_change": "将观察内容改为observed_value（或同等准确名称），逐条增加observation_semantics，明确OWNER_REPORTED/COMPOSITE_RENDERED_OBSERVATION、DECODED_JSON_FIELDS、NONCONTIGUOUS_OFFICIAL_EXCERPTS、ANALYST_COMBINED_CHAIN_INFERENCE；保留原raw hash、supporting evidence refs及出处。同步生成器与CSV，增加有意义的语义检查，重冻后复核。不得改业务79行、protected records或原始证据。",
+      "acceptance": "每条evidence的文本性质可机器读取；WJ组合推断不再标成原件引文；JSON/CSV/生成器一致；原业务结论和保护区不变；重新核哈希及离线verify。"
+    }
+  ],
+  "finalization_gate": "Do not mark summary review PASS or RESULT COMPLETE on this round. Fix AR-001, freeze corrected claim metadata, and return for follow-up review. Reviewer wrote only accuracy-review.json and accuracy-review.md."
+}

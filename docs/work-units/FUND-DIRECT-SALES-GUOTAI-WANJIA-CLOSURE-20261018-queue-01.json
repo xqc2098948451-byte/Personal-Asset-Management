@@ -1,0 +1,53 @@
+[
+  {
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+    "share_codes": [
+      "017028"
+    ],
+    "purpose": "EXACT_DETERMINISTIC_PRODUCT_FIRST"
+  },
+  {
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/017030",
+    "share_codes": [
+      "017030"
+    ],
+    "purpose": "EXACT_DETERMINISTIC_PRODUCT_FIRST"
+  },
+  {
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+    "share_codes": [
+      "160213"
+    ],
+    "purpose": "EXACT_DETERMINISTIC_PRODUCT_FIRST"
+  },
+  {
+    "url": "https://www.wjasset.com/products/qdii/019441/index.html",
+    "share_codes": [
+      "019441"
+    ],
+    "purpose": "EXACT_DETERMINISTIC_PRODUCT_FIRST"
+  },
+  {
+    "url": "https://www.wjasset.com/products/qdii/019442/index.html",
+    "share_codes": [
+      "019442"
+    ],
+    "purpose": "EXACT_DETERMINISTIC_PRODUCT_FIRST"
+  },
+  {
+    "url": "https://st.gtfund.com//GSGG/2026/09/02/841618793296.PDF",
+    "share_codes": [
+      "017028",
+      "017030"
+    ],
+    "purpose": "OWNER_SUPPLIED_CURRENT_RESUMPTION_ORIGINAL_PDF"
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Report/fundreport/?search=%E6%A0%87%E6%99%AE500&start=2026-09-02&end=2026-10-18",
+    "share_codes": [
+      "017028",
+      "017030"
+    ],
+    "purpose": "BOUNDED_TARGET_FUND_POST_RESUMPTION_OFFICIAL_NOTICE_DIRECTORY"
+  }
+]

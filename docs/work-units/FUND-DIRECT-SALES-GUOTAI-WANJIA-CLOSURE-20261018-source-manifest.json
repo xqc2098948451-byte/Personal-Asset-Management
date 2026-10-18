@@ -1,0 +1,51 @@
+{
+  "source_r3_sha": "f9528b1909f5771b1e3a529dc217c7b5a53b1ac7",
+  "source_access_diagnostic_sha": "0392e2a6ba2e68a4528f9086a6a5a4ca56427a95",
+  "current_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "current_main_observation": "git fetch origin completed in this work unit; matches expected; no main diff",
+  "target_codes": [
+    "017028",
+    "017030",
+    "160213",
+    "019441",
+    "019442"
+  ],
+  "source_files": {
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018.json": "115d2d0c815c2f886168610b143e954fa3963c72dcaaeee6c4d84602c70becc6",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-results.csv": "374826dfc6370c4339c528ffdd9bb38982502b241912c97dd1a1f95c1da34f25",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-sha256.json": "171cab0fde02df0a0e6931c23e70b6e62d63ff233184be43ddceff0eb158f8db",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-R3.json": "1b3cea1ea1860739efa5ae7845a2de6c6e23f3b0347f1872dba760a116767668",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-R3.csv": "a79dabfd47fee70f28738ad2c4807b72bfbc52cb4e4838113ad59393910b1fc0",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-R3.csv": "5343e8c1879a1df7974f234ff6da6163e84cd1da47e63fc0da60e1dde92a7fb5",
+    "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-R3.csv": "8be31e42f6c2b8c7beefbe144e09c9d0d48885a69ccef5e0b3542109338fa530",
+    "FUND-NAV-SOURCE-NEXT-INPUT-20261018-R3.csv": "9356bab0e3878079e89f4b20902c23ec6c541eedab88056074894c01d0967adf",
+    "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.json": "30f6c6138f38b0af1428f05b29ccdc57cfb7a6f017ece0005a2fe274e9ab2623",
+    "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-sha256.json": "0203f2e790a74e75cc0c6e6ed2c3945f81a9b520b316c43021471134ba58c0f4",
+    "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a.body": "404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a",
+    "evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/0a1f05b25689e8da8da6a46c99dcf4447f993cccf9688faa5a2b3b4b52a0c1af.body": "0a1f05b25689e8da8da6a46c99dcf4447f993cccf9688faa5a2b3b4b52a0c1af",
+    "evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/d9a6f3d996b46184ea7642d15b1cf5a61d05d97969716ad6ec3496c94e6b5975.body": "d9a6f3d996b46184ea7642d15b1cf5a61d05d97969716ad6ec3496c94e6b5975",
+    "evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/dae50065b39f2dc768b25d3a8bf1d023ee75a054d6ec06f23e931a508eed876c.body": "dae50065b39f2dc768b25d3a8bf1d023ee75a054d6ec06f23e931a508eed876c"
+  },
+  "source01_path": "backend/pam/market/data/source01-v1.json",
+  "source01_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+  "original_results_canonical_sha256": "986fc0f7415286cd5b5e2636d46c22df347fbf6c0881ff58a6b80f29acf95c7b",
+  "untouched74_canonical_sha256": "7c9322fb5a64df731b69acb02a75caddc0c351d0dfae64c45ca722c7aa03eb4a",
+  "protected_matrix_records": 1393,
+  "protected_matrix_canonical_sha256": "6ee704ca1fe4cc28c2cf0562f9bdeeebd078970572d5d0b56f95bce0a699bbf3",
+  "protected_gap_records": 2420,
+  "protected_gap_canonical_sha256": "73c1762bc87b4c7bad0937a4033560e3156e915b748101ed32de31a24c3c0f29",
+  "research_cutoff": "2026-10-18T05:54:54.945Z",
+  "admission_context": "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-owner-admission.json",
+  "network_policy": {
+    "official_hosts_only": true,
+    "standard_stack_address_guard": true,
+    "no_direct_ip": true,
+    "no_hosts_override": true,
+    "no_resolver_pinning": true,
+    "no_proxy_or_vpn_configuration": true,
+    "no_waf_bypass": true,
+    "no_financial_login": true,
+    "other24_shares_not_queried": true
+  },
+  "initial_discovery_dns_note": "Four exploratory standard-stack resolutions preceded collector creation; their output is in the tool transcript. Every acquisition/admission decision is independently backed by saved per-request preflight records. No discovery timestamp fabricated."
+}

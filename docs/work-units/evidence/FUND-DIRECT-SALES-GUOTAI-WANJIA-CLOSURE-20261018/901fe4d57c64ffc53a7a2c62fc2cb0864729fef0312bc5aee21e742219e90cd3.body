@@ -1,0 +1,23 @@
+
+
+
+
+({
+"resultCode":"ETS-5BP0000",
+"resultInfo":"查询成功"
+
+    ,"fundState":{
+    "fundcode" : "",
+    "declarestate" : "1",
+    "withdrawstate" : "",
+    "valuagrstate" : "1",
+    "fundstate" : "",
+    "fundrisklevel" : "",
+    "subscribestate" : "",
+    "minshare" : "",
+    "minmoney" : "1"
+    }
+
+
+
+})

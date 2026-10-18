@@ -1,0 +1,19 @@
+{
+  "status": "CORRECTED_PENDING_FRESH_REVIEW_ROUND2",
+  "finding_id": "AR-001",
+  "changes": [
+    "Rename evidence.quote to observed_value",
+    "Add per-row observation_semantics distinguishing Owner composite/rendered composite/decoded JSON/noncontiguous official excerpts/analyst combined inference",
+    "Add failing then passing semantic checks to verifier"
+  ],
+  "all_14_original_evidence_values_and_raw_source_refs_unchanged": true,
+  "reversing_only_label_and_semantics_changes_restores_original_evidence_canonical_sha256": true,
+  "all_79_business_rows_unchanged": true,
+  "matrix_gaps_eligible_nav_unchanged": true,
+  "main_markdown_unchanged": true,
+  "no_network_repeated": true,
+  "round1_review_json_sha256": "39d31e2d6a8b8e04d940044826dcf2364ef192b18b84bdcdfb4c97362c2c367c",
+  "round1_review_md_sha256": "81675a015dc3e714f264743fd51a222903731ad0a5dda3ad612b6d3e9dd48814",
+  "round1_freeze_sha256": "9f4e458264a36351a582e309b1c4732b1d1e0c3f60d817af58f58a2962eee0a1",
+  "historical_freeze_note": "Round1 names refer to pre-correction bytes; current files must be checked with the current review-input-sha256 manifest."
+}
