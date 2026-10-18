@@ -1,5 +1,7 @@
 # 业务需求基线
 
+V5 SOURCE02 source-role candidate：[BCR-004](changes/BCR-004-source02-eid-unified-formal-source.md) 将基金正式生产来源统一优先设为 CSRC_EID；EID 中管理人依法披露且字段语义、时点、exact scope 可验证的文件/公告/状态/限制可作正式来源，MANAGER_PRODUCTION_DEPENDENCY=NO。仅前瞻覆盖旧 V4 的 SOURCE02 来源平台职责；业务/五分类/双basis、79份额及29/48/2/0不变，FrontendV3继承。新方向不证明 EID 字段能力；manager历史证据不计 EID-only 覆盖。三类 fresh 独立治理审查及 metadata-only publication 前本段 NOT PUBLISHED；旧阶段文字仅保留原时点，本轮不实施runtime。
+
 Current candidate: `PRODUCT_BASELINE_V4 / NOT PUBLISHED`；[BCR-003](changes/BCR-003-current-use-refresh-maintenance.md)。Frontend V3 继承不变。V4 的新来源 / 刷新 / 维护要求只在精确独立审查、冻结和 publication 后生效；下述初始冻结过程文字与 §16 为历史阶段记录，当前状态由 manifest 和 DEVELOPMENT_STATUS 决定，本波不实施 runtime。
 
 项目：Personal-Asset-Management
@@ -87,7 +89,7 @@ S&P 500 与 Nasdaq 100 分别覆盖：
 
 当前选定官方 scope 为中国证监会《公募基金产品索引（截至20260630）》：snapshot cutoff `2026-06-30`、官方发文字段 `2026-07-19`、网页 PubDate / generated `2026-08-22 19:47:19` 分别保留，不互相替代。完整性发现顺序为固定 CSRC 快照 → 官方 / 法律 QDII 分类集合 → 精确代码交集 → 合法目标关系 → S&P500 / Nasdaq100 → ETF / feeder 映射 → 完整所需场外份额向量。不得用简称含“QDII”作为权威分类，也不要求从全部中国公募逐只证明非目标。QDII 只是第一层；混合 / 全球基金 benchmark 引用目标指数，不自动证明其属于目标产品。
 
-CSRC EID `http://eid.csrc.gov.cn/fund/disclose/index.html` 是高优先级官方法律 / 披露数据 adapter 候选，可在当前实际支持范围内核对身份、QDII / 法律分类、合同 / 招募说明书 / 产品概要、目标指数 / ETF 联接、份额变化与官方净值。EID 及法律披露说明基金法律上是什么；管理人自身官方来源继续证明精确份额对大陆个人当前自身直销资格、申购 / 限额 / 暂停 / 恢复及渠道限制。EID 页面或 API 结构不进入业务域，候选地位不代表当前已准入或可用。
+SOURCE02 的 `PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID`，`MANAGER_PRODUCTION_DEPENDENCY=NO`。CSRC EID 电子披露系统中由基金管理人依法披露的 exact-share 法律文件、公告、状态/限制信息，在字段语义、时点及 exact scope 可以验证时，可作为正式基金数据来源。管理人是 disclosure issuer，CSRC EID 是 source platform；manager website 不再是该字段的强制生产依赖，不要求每家管理人独立 production adapter。此为来源方向，不是 EID 已覆盖字段或已获生产准入的声明；EID 页面/API 结构仍隔离在 adapter 边界内。manager 历史 artifact/hash/provenance 保留，仅作 historical/corroboration/manual reference，不填 EID-only coverage；缺字段明确 EID_FIELD_NOT_AVAILABLE，不能借 parent、旧 manager 值或猜测补齐。详见 [BCR-004](changes/BCR-004-source02-eid-unified-formal-source.md)。
 
 官方直销仅包括基金管理人自行运营并明确标识为直销的渠道；银行、券商、支付宝、天天基金及其他第三方代销不计入。当前可申购可由管理人当前官方正面确认（OFFICIAL_CURRENT_POSITIVE），或精确身份/class/currency/benchmark或联接关系与此前大陆个人管理人自身直销官方证明齐备、成功完成当前官方来源检查且无后来限制/冲突（NO_CURRENT_RESTRICTION_PUBLISHED）支持。两者 evidence_basis 必须在 UI/API/evidence 分开披露。历史证明单独不足以确认当前状态；访问失败、身份缺证或冲突保持 UNRESOLVED，跳转代销或未证实渠道不能入池。核验不要求也不授权登录金融账户。
 
@@ -435,7 +437,7 @@ CSRC EID `http://eid.csrc.gov.cn/fund/disclose/index.html` 是高优先级官方
 
 ### 15.3 正常自动刷新与可配置 cadence
 
-正常流程为 configured scheduler / job → source adapter → validation → snapshot publication。基金采用当前已接受 CSRC / EID / 管理人等官方 adapter 的低频刷新；债券采用其已准入 adapter。手工 / operator 工具可用于维护或测试，但不是正常投资操作必需步骤，客户工作流不得依赖手动刷新。
+正常流程为 configured scheduler / job → source adapter → validation → snapshot publication。基金 SOURCE02 以通过当前字段准入的 CSRC EID adapter 为正式生产路径；现有 WU013 dated NAV 合同独立保留，其他基金 source scope 仍逐项验证；债券采用其已准入 adapter。手工 / operator 工具可用于维护或测试，但不是正常投资操作必需步骤，客户工作流不得依赖手动刷新。
 
 实际 cadence 是运行配置，初始保守，独立于投资策略 / 再平衡周期与业务 freshness 阈值；无需在 V1 前预测最终最优频率。运行后依来源更新频率、成功率、latency、403 / 412 / 429 / 503、timeout、数据变化、新鲜度、再平衡价值及资源消耗实证调整。正常 cadence 在冻结安全上限内调整属于运维配置，不需 Product baseline 变更；改变冻结硬上限仍按相应治理处理。既有 ChinaBond 08:00–19:00、每小时最多 1 opportunity / 每日最多 12 的上限及更严格 backoff / host / source 限制继续有效，是 ceiling 而非 target，实际频率可更低；具体 Option A 预算合同仍由冻结 Architecture 约束。
 

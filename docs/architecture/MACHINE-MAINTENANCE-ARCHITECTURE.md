@@ -1,4 +1,6 @@
-# Machine Maintenance Architecture V2
+# Machine Maintenance Architecture V3
+
+V3 SOURCE02 superseding candidate：[ACR-015](changes/ACR-015-source02-eid-unified-formal-source.md) / ProductV5 / ArchitectureV16 / PlanV13。generated_from_main=f8755c497314995171a86ea1c009ebcef819b83c；本候选工作起点5f208c4e0b0378fa6bf72f52b783c8dab241803b。PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID，MANAGER_PRODUCTION_DEPENDENCY=NO；EID 内管理人依法披露且 exact scope/语义/时点可验证的字段可正式使用，不预断能力。未来 fund adapter inventory 为 CSRCIndexAdapter/CSRCEIDAdapter，不再强制 ManagerDirectStatusAdapter；manager 历史保留且不填 EID-only 覆盖。实际 runtime trees/code map、其他来源、现有 WU013 NAV、安全/HTTP production授权及部署前门槛不变；全部 runtime 仍待独立实施。下述 V2/V1 盘点为历史时点，本候选须 exact fresh reviews 与 manifest publication 后生效，当前 NOT PUBLISHED。本轮不实施014/016/020，不激活 scheduler/cleanup。
 
 V2 superseding contract: [ACR-014](changes/ACR-014-linux-unified-source-infrastructure.md) / ArchitectureV15 / PlanV12; ProductV4/FrontendV3 unchanged. The V1 phase inventory below is retained historical text; current machine metadata version is MACHINE_MAINTENANCE_ARCHITECTURE_V2 and generated_from_main is d6a31d4a48b361e633db50468322e0d957af1370. Backend/frontend/ops trees and actual code map are unchanged at governance authoring. V2 is candidate until exact review and manifest publication.
 

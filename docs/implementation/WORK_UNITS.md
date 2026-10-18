@@ -1,5 +1,7 @@
 # Work Units
 
+V13 SOURCE02 source-role candidate：[IPCR-012](changes/IPCR-012-source02-eid-unified-formal-source.md) / [BCR-004](../changes/BCR-004-source02-eid-unified-formal-source.md) / [ACR-015](../architecture/changes/ACR-015-source02-eid-unified-formal-source.md)：正式生产入口CSRC_EID，manager网站不再是强制生产依赖；管理人依法披露在EID的exact-share字段须语义/时点/scope可验。先三类fresh独立治理review全PASS并metadata-only publication，再EID-only 79×9=711核验及fresh source review。旧manager历史不补覆盖。Owner本轮明确STOP于来源结论：无WU014 runtime，不开始WU016/WU020，不启scheduler/cleanup，不push/merge；覆盖旧IPCR011的本轮自动继续runtime措辞。44 WU/100边/79需求primary及79行业务29/48/2/0不变；下述旧phase记录保留原时点，当前NOT PUBLISHED。
+
 V12 governing candidate: [IPCR-011](changes/IPCR-011-linux-unified-source-infrastructure.md) / [ACR-014](../architecture/changes/ACR-014-linux-unified-source-infrastructure.md) prospectively define Linux production, shared generic source transport, and one refresh-policy schema with equal initial defaults and independent fund/bond state. After exact governance review/publication/integration, the current user authorizes automatic continuation through eligible predecessors; older NO_RUNTIME_AUTHORIZATION_THIS_WAVE / return-and-STOP notes below retain their original phase only. SOURCE02 PASS ->014 integrated ->016; SOURCE05 PASS ->017; all013..019 integrated ->020. No source/WU/admission is earned by this plan. Scheduler/cleanup stay DISABLED, server/deployment/Gate8/9 not authorized. 79 requirements /44 WUs /100 edges unchanged; ProductV4/FrontendV3 unchanged. Windows-only failures cannot independently reject Linux admission; platform-neutral defects remain production relevant.
 
 V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
@@ -444,7 +446,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | WU ID | WU-014 |
 | Name | S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe |
 | Objective | 未来实现source-independent/versioned FundUniverseSnapshot，固定官方快照→official QDII exact intersection→legal SP500/Nasdaq target/ETF/feeder→complete OTC shares→current manager-direct state。 |
-| Governance alignment (IPCR-005) | 官方快照与五分类/双 evidence_basis 按 BCR-002 / ACR-008；旧七种/仅当前正面/开放世界无新增规则被覆盖。 |
+| Governance alignment (IPCR-012) | 继承 BCR-002 / ACR-008 的官方快照/五分类/双basis；BCR-004 / ACR-015 将SOURCE02正式源统一优先CSRC_EID，EID中管理人依法披露字段须exact scope/语义/时点可验证，manager网站不再是强制生产依赖，历史不补EID-only覆盖。 |
 | Frozen Requirement IDs | EQ-003、OPS-001、OPS-002、OPS-008、OPS-010、EQ-010；另受README全局约束 |
 | Architecture sections | [MD-02](../architecture/05-market-data-architecture.md#md-02)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[DB-02](../architecture/03-database-design.md#db-02)；[DB-03](../architecture/03-database-design.md#db-03)；[DM-02](../architecture/02-domain-model.md#dm-02)；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md)；[MD-06](../architecture/05-market-data-architecture.md#md-06)；[MD-07](../architecture/05-market-data-architecture.md#md-07) |
 | Dependencies / predecessor WUs | [WU-012](WORK_UNITS.md#wu-012) |
@@ -462,9 +464,11 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | Evidence to return to GPT | E0 + 两个池的source/date/member/coverage manifest、比对记录、缺口清单。 |
 | Whether user decision is required | 来源需要付费时仅提出COND-001，不默认购买。 |
 | Interfaces / consumes / produces | 消费受审Source Adapter规范化candidate/provenance/validation/date向量；产出版本化FundUniverseSnapshot/manifest/member，完整验证后原子发布；partial/失败保留last valid、原日期/pins/history，不从列表长度推complete。 |
-| Current execution status | NOT_IMPLEMENTED / BLOCKED_BY_SOURCE02_NOT_PASS / NO_RUNTIME_AUTHORIZATION_THIS_WAVE |
+| Current execution status | NOT_IMPLEMENTED / SOURCE02_EID_ONLY_REVALIDATION_REQUIRED / NO_RUNTIME_AUTHORIZATION_THIS_WAVE |
 
 V11验收增量：继承BCR002双basis/五分类，失败访问不得用absence；不硬绑EID页面/API或manager selector到业务服务。date/publication/fetch/snapshot/version分开，source/adapter可替换。新增OPS008/010及EQ010适用测试，改动runtime后targeted/security→fresh独立review0→最终tree fresh full→ordinaryintegration。
+
+V13本轮来源验收：EID fundId+exact share为稳定identity，canonical URL去rnd；9字段组711格必须由EID真实可自动取得且可核验的字段计算，NAV留WU013。711/711+79/79完整+当前用途条件+fresh独立source review才source PASS，否则列EID_FIELD_NOT_AVAILABLE/具体缺格停止，不从旧manager/parent/业务已知值补齐。已冻结79行29/48/2/0不重分类；仅政策与治理审查PASS不证明能力。本轮不实现snapshot/migration/runtime adapter、不开始016/020。
 
 <a id="wu-015"></a>
 ## WU-015 — Index / Gold Reference & Conditional FX
