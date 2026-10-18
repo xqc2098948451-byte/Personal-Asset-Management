@@ -106,8 +106,16 @@
       "sha256": "9500ebc6c3410a8bece37a47047cd05bf006ffeecd819646ca5d9992ab383ba7"
     },
     {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-independent-review.json",
+      "sha256": "d0600588dde9f212086124b82cf115ddb74d95a60d04fd7533b5863e789197a3"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-independent-review.md",
+      "sha256": "34fdede6f07d30aff4852d38d6d083856777c293922da7aecb3e2165b256cac7"
+    },
+    {
       "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-plan.md",
-      "sha256": "6fc6d4b18eb90baa03af91a31a78f2e51195f469e91a72522701e741818e8e45"
+      "sha256": "10cd1cb9132e82e62dfd32002eff8adee30e0cce4852e0a4e6ac22fe352495a5"
     },
     {
       "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-registry-delta.csv",
@@ -139,11 +147,11 @@
     },
     {
       "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018.json",
-      "sha256": "e92466580bac69b03638b183123a2a7717068b7b269116e9c64d25f670aa2091"
+      "sha256": "2f4401188b1263bba1b78efa59d8180a7dd3eedc8afe2fa5fa9e12796c2babb8"
     },
     {
       "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018.md",
-      "sha256": "90ff6354f40152b8853f6c5ce5c20d4bce32b0f7819ee37221bb00947a34e98c"
+      "sha256": "446e541ad8e7c2ed9e3de2e9ac598d26d5fffaa32bdc8ef9475fe9199369d608"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.csv",

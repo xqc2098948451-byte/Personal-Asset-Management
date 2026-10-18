@@ -26,9 +26,9 @@
 - [x] Verify Git lineage, clean linked checkout, native continuity and create requested branch. Native resume still returns LOCAL_UNSYNCED_STATE/revision0/bootstrap-only; do not change .gpt-codex or fabricate handoffs. Current Owner instruction authorizes this scope.
 - [x] Record minimal current acquisition of the supplied PDF/API/product paths and inspect only needed public dynamic recipes.
 - [x] Validate source fields and construct the 16-cell delta, results/evidence/request manifest, registry union and coverage outputs. Assert unchanged baseline artifacts and normalized values.
-- [ ] Obtain fresh independent source review; record exact remaining blockers if any. Accurate review PASS does not imply coverage PASS.
-- [ ] Conditional: after 711/711 + 79/79 + review PASS, read frozen WU014 implementation contract and implement versioned normalized snapshots, atomic publish, immutability, retention/provenance and all required tests. Otherwise record runtime/tests/code review/backend NOT_RUN.
-- [ ] Seal, locally commit and return exact result/branch/commit/artifacts; no push/merge.
+- [x] Obtain fresh independent source review; record exact remaining blockers if any. Accurate review PASS does not imply coverage PASS.
+- [x] Conditional (SKIPPED: five exact source cells remain): after 711/711 + 79/79 + review PASS, read frozen WU014 implementation contract and implement versioned normalized snapshots, atomic publish, immutability, retention/provenance and all required tests. Otherwise record runtime/tests/code review/backend NOT_RUN.
+- [x] Seal, locally commit and return exact result/branch/commit/artifacts; no push/merge.
 
 ## Execution ledger
 
@@ -37,3 +37,6 @@
 
 - Acquisition: six HTTP single attempts; five exact GF public API browser captures plus GT017030 direct table, one existing GF product page, BY/HT exact PDF browser attempts, and two standard web.open failures. No search or cadence validation. Browser captures have explicit AX artifact hashes, not fabricated HTTP wire-body hashes.
 - Delta: 11/16 formalized; 706/711 cells, 74/79 complete shares, 324 FORMAL_V1 entries. Prior 313 formal entry objects and 695 covered role cells preserved. Five actual remaining PDF-body acquisition gaps; no amount/scope re-adjudication.
+
+- Final independent review: PASS / 0 remaining material findings, bound to candidate b8fa8bf0c618283201ccd270bbdde55bea5c849a and core manifest bb373b115dd2bead7efba4179b4ba6da490458d7576238fd4bece457a31bbcaf. One nonmaterial HTTP/browser-count wording correction was fixed in the generator and report, then precisely re-reviewed. No source facts or core evidence changed.
+- Stop boundary: five exact PURCHASE_LIMIT cells remain; coverage 706/711, exact shares 74/79, SOURCE02 NOT_PASS. WU014 runtime, runtime tests, code review and backend suite are NOT_RUN. Final metadata commit preserves reviewed core bytes and adds the review/seal; no push or merge.
