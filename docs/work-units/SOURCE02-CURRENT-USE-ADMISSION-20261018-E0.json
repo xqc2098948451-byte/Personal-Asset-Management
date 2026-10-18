@@ -163,7 +163,7 @@
         "docs\\work-units\\SOURCE02-CURRENT-USE-ADMISSION-20261018-verify.py"
       ],
       "exit_code": 0,
-      "stdout": "{\"result\": \"PASS_ARTIFACT_INTEGRITY_ONLY\", \"assertions\": 1127, \"failed\": 0, \"source_gate\": \"NOT_PASS\", \"http_attempts\": 101, \"browser_top_level_navigations\": 6, \"historical30s_rate_deviations_preserved\": 2, \"runtime_tests\": \"NOT_RUN_NO_RUNTIME\", \"full_backend\": \"NOT_RUN_NO_RUNTIME\"}\n",
+      "stdout": "{\"result\": \"PASS_ARTIFACT_INTEGRITY_ONLY\", \"assertions\": 1283, \"failed\": 0, \"source_gate\": \"NOT_PASS\", \"http_attempts\": 101, \"browser_top_level_navigations\": 6, \"historical30s_rate_deviations_preserved\": 2, \"runtime_tests\": \"NOT_RUN_NO_RUNTIME\", \"full_backend\": \"NOT_RUN_NO_RUNTIME\"}\n",
       "stderr": ""
     },
     {
@@ -217,5 +217,15 @@
       "stdout": "",
       "stderr": ""
     }
-  ]
+  ],
+  "review_round_1": {
+    "reviewer": "/root/current_use_fresh_review",
+    "candidate_commit": "4081f27f4a36d52b61888409fb469e88dfb1c233",
+    "candidate_manifest_sha256": "b3f10fee015e3b23d24089335aecfde878b5385ffab80e2e994bd7d830dd88d4",
+    "artifact_correctness_review": "FAIL",
+    "material_findings": 1,
+    "original_P1": "RESOLVED",
+    "finding": "Parent-scoped GT160213 identity recipe incorrectly inherited whole-host shares017028/017030/160213.",
+    "disposition": "Role exact scope now expands parent-only rows through accepted79 vector and never falls back to host scope. Every admitted automatic recipe must cover required role parent/share scope. Pending exact candidate independent re-review."
+  }
 }

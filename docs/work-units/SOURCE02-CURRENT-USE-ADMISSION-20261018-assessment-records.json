@@ -116,6 +116,23 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125",
+              "161130"
+            ],
+            "shares": [
+              "003718",
+              "003722",
+              "012860",
+              "012861",
+              "012870",
+              "012871",
+              "161125",
+              "161130"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8B0A42EA8730/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -244,6 +261,23 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125",
+              "161130"
+            ],
+            "shares": [
+              "003718",
+              "003722",
+              "012860",
+              "012861",
+              "012870",
+              "012871",
+              "161125",
+              "161130"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8B0A42EA8730/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -372,6 +406,23 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125",
+              "161130"
+            ],
+            "shares": [
+              "003718",
+              "003722",
+              "012860",
+              "012861",
+              "012870",
+              "012871",
+              "161125",
+              "161130"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 24,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8B0A42EA8730/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -514,6 +565,23 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125",
+              "161130"
+            ],
+            "shares": [
+              "003718",
+              "003722",
+              "012860",
+              "012861",
+              "012870",
+              "012871",
+              "161125",
+              "161130"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8B0A42EA8730/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -799,6 +867,21 @@
               "022525"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "007721",
+              "018043"
+            ],
+            "shares": [
+              "007721",
+              "007722",
+              "018043",
+              "018044",
+              "022523",
+              "022525"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 9,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-EC466F79D251/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -846,6 +929,21 @@
               "022525"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "007721",
+              "018043"
+            ],
+            "shares": [
+              "007721",
+              "007722",
+              "018043",
+              "018044",
+              "022523",
+              "022525"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-EC466F79D251/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -887,6 +985,21 @@
               "022525"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "007721",
+              "018043"
+            ],
+            "shares": [
+              "007721",
+              "007722",
+              "018043",
+              "018044",
+              "022523",
+              "022525"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 18,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-EC466F79D251/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -960,6 +1073,17 @@
               "022523"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "007721"
+            ],
+            "shares": [
+              "007721",
+              "007722",
+              "022523"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 3,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-EC466F79D251/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -1091,6 +1215,18 @@
               "161125"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125"
+            ],
+            "shares": [
+              "003718",
+              "012860",
+              "012861",
+              "161125"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 1,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-331FE3A6A471/role=EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
           "automated_field_recipe_refs": [
@@ -1130,6 +1266,18 @@
               "161125"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125"
+            ],
+            "shares": [
+              "003718",
+              "012860",
+              "012861",
+              "161125"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 1,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-331FE3A6A471/role=LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
           "automated_field_recipe_refs": [
@@ -1273,6 +1421,11 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-02CDACAEA78E/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [],
@@ -1438,6 +1591,18 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017028",
+              "160213"
+            ],
+            "shares": [
+              "017028",
+              "017030",
+              "160213"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-B5EE6E92B285/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -1541,6 +1706,18 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017028",
+              "160213"
+            ],
+            "shares": [
+              "017028",
+              "017030",
+              "160213"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-B5EE6E92B285/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -1614,11 +1791,18 @@
               "160213"
             ],
             "shares": [
-              "017028",
-              "017030",
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "160213"
+            ],
+            "shares": [
+              "160213"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 1,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-B5EE6E92B285/role=EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
           "automated_field_recipe_refs": [
@@ -1658,6 +1842,18 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017028",
+              "160213"
+            ],
+            "shares": [
+              "017028",
+              "017030",
+              "160213"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 14,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-B5EE6E92B285/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -1778,6 +1974,11 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-B5EE6E92B285/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [],
@@ -1823,6 +2024,11 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-B5EE6E92B285/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [],
@@ -2035,6 +2241,16 @@
               "040048"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "040046"
+            ],
+            "shares": [
+              "040047",
+              "040048"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -2072,6 +2288,16 @@
               "040048"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "040046"
+            ],
+            "shares": [
+              "040047",
+              "040048"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -2197,6 +2423,104 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834",
+              "007721",
+              "015299",
+              "016055",
+              "016452",
+              "016532",
+              "017028",
+              "017641",
+              "018043",
+              "018064",
+              "019172",
+              "019441",
+              "019524",
+              "019547",
+              "019736",
+              "040046",
+              "050025",
+              "160213",
+              "161130",
+              "270042",
+              "539001"
+            ],
+            "shares": [
+              "000055",
+              "000834",
+              "003722",
+              "006075",
+              "006479",
+              "006480",
+              "007721",
+              "007722",
+              "008971",
+              "012751",
+              "012752",
+              "012753",
+              "012870",
+              "012871",
+              "013425",
+              "013499",
+              "014978",
+              "015299",
+              "015300",
+              "015518",
+              "016055",
+              "016056",
+              "016057",
+              "016058",
+              "016452",
+              "016453",
+              "016532",
+              "016533",
+              "016534",
+              "016535",
+              "017028",
+              "017030",
+              "017641",
+              "017642",
+              "017643",
+              "018043",
+              "018044",
+              "018064",
+              "018065",
+              "018066",
+              "018738",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305",
+              "019441",
+              "019442",
+              "019524",
+              "019525",
+              "019547",
+              "019548",
+              "019736",
+              "019737",
+              "021000",
+              "021778",
+              "021838",
+              "022523",
+              "022525",
+              "022664",
+              "023422",
+              "024237",
+              "040046",
+              "040047",
+              "040048",
+              "050025",
+              "160213",
+              "161130",
+              "270042",
+              "539001"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 31,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
           "automated_field_recipe_refs": [
@@ -2513,6 +2837,104 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834",
+              "007721",
+              "015299",
+              "016055",
+              "016452",
+              "016532",
+              "017028",
+              "017641",
+              "018043",
+              "018064",
+              "019172",
+              "019441",
+              "019524",
+              "019547",
+              "019736",
+              "040046",
+              "050025",
+              "160213",
+              "161130",
+              "270042",
+              "539001"
+            ],
+            "shares": [
+              "000055",
+              "000834",
+              "003722",
+              "006075",
+              "006479",
+              "006480",
+              "007721",
+              "007722",
+              "008971",
+              "012751",
+              "012752",
+              "012753",
+              "012870",
+              "012871",
+              "013425",
+              "013499",
+              "014978",
+              "015299",
+              "015300",
+              "015518",
+              "016055",
+              "016056",
+              "016057",
+              "016058",
+              "016452",
+              "016453",
+              "016532",
+              "016533",
+              "016534",
+              "016535",
+              "017028",
+              "017030",
+              "017641",
+              "017642",
+              "017643",
+              "018043",
+              "018044",
+              "018064",
+              "018065",
+              "018066",
+              "018738",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305",
+              "019441",
+              "019442",
+              "019524",
+              "019525",
+              "019547",
+              "019548",
+              "019736",
+              "019737",
+              "021000",
+              "021778",
+              "021838",
+              "022523",
+              "022525",
+              "022664",
+              "023422",
+              "024237",
+              "040046",
+              "040047",
+              "040048",
+              "050025",
+              "160213",
+              "161130",
+              "270042",
+              "539001"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 21,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
           "automated_field_recipe_refs": [
@@ -2653,6 +3075,38 @@
               "040048"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834",
+              "015299",
+              "016532",
+              "018064",
+              "019547",
+              "040046"
+            ],
+            "shares": [
+              "000834",
+              "008971",
+              "014978",
+              "015299",
+              "015300",
+              "015518",
+              "016532",
+              "016533",
+              "016534",
+              "016535",
+              "018064",
+              "018065",
+              "018066",
+              "019547",
+              "019548",
+              "021838",
+              "040046",
+              "040047",
+              "040048"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 108,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -2854,6 +3308,16 @@
               "040048"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "040046"
+            ],
+            "shares": [
+              "040047",
+              "040048"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -2891,6 +3355,16 @@
               "040048"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "040046"
+            ],
+            "shares": [
+              "040047",
+              "040048"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -3016,6 +3490,104 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834",
+              "007721",
+              "015299",
+              "016055",
+              "016452",
+              "016532",
+              "017028",
+              "017641",
+              "018043",
+              "018064",
+              "019172",
+              "019441",
+              "019524",
+              "019547",
+              "019736",
+              "040046",
+              "050025",
+              "160213",
+              "161130",
+              "270042",
+              "539001"
+            ],
+            "shares": [
+              "000055",
+              "000834",
+              "003722",
+              "006075",
+              "006479",
+              "006480",
+              "007721",
+              "007722",
+              "008971",
+              "012751",
+              "012752",
+              "012753",
+              "012870",
+              "012871",
+              "013425",
+              "013499",
+              "014978",
+              "015299",
+              "015300",
+              "015518",
+              "016055",
+              "016056",
+              "016057",
+              "016058",
+              "016452",
+              "016453",
+              "016532",
+              "016533",
+              "016534",
+              "016535",
+              "017028",
+              "017030",
+              "017641",
+              "017642",
+              "017643",
+              "018043",
+              "018044",
+              "018064",
+              "018065",
+              "018066",
+              "018738",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305",
+              "019441",
+              "019442",
+              "019524",
+              "019525",
+              "019547",
+              "019548",
+              "019736",
+              "019737",
+              "021000",
+              "021778",
+              "021838",
+              "022523",
+              "022525",
+              "022664",
+              "023422",
+              "024237",
+              "040046",
+              "040047",
+              "040048",
+              "050025",
+              "160213",
+              "161130",
+              "270042",
+              "539001"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 31,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
           "automated_field_recipe_refs": [
@@ -3332,6 +3904,104 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834",
+              "007721",
+              "015299",
+              "016055",
+              "016452",
+              "016532",
+              "017028",
+              "017641",
+              "018043",
+              "018064",
+              "019172",
+              "019441",
+              "019524",
+              "019547",
+              "019736",
+              "040046",
+              "050025",
+              "160213",
+              "161130",
+              "270042",
+              "539001"
+            ],
+            "shares": [
+              "000055",
+              "000834",
+              "003722",
+              "006075",
+              "006479",
+              "006480",
+              "007721",
+              "007722",
+              "008971",
+              "012751",
+              "012752",
+              "012753",
+              "012870",
+              "012871",
+              "013425",
+              "013499",
+              "014978",
+              "015299",
+              "015300",
+              "015518",
+              "016055",
+              "016056",
+              "016057",
+              "016058",
+              "016452",
+              "016453",
+              "016532",
+              "016533",
+              "016534",
+              "016535",
+              "017028",
+              "017030",
+              "017641",
+              "017642",
+              "017643",
+              "018043",
+              "018044",
+              "018064",
+              "018065",
+              "018066",
+              "018738",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305",
+              "019441",
+              "019442",
+              "019524",
+              "019525",
+              "019547",
+              "019548",
+              "019736",
+              "019737",
+              "021000",
+              "021778",
+              "021838",
+              "022523",
+              "022525",
+              "022664",
+              "023422",
+              "024237",
+              "040046",
+              "040047",
+              "040048",
+              "050025",
+              "160213",
+              "161130",
+              "270042",
+              "539001"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 21,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
           "automated_field_recipe_refs": [
@@ -3472,6 +4142,38 @@
               "040048"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834",
+              "015299",
+              "016532",
+              "018064",
+              "019547",
+              "040046"
+            ],
+            "shares": [
+              "000834",
+              "008971",
+              "014978",
+              "015299",
+              "015300",
+              "015518",
+              "016532",
+              "016533",
+              "016534",
+              "016535",
+              "018064",
+              "018065",
+              "018066",
+              "019547",
+              "019548",
+              "021838",
+              "040046",
+              "040047",
+              "040048"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 108,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-96750AD3BDAF/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -3833,6 +4535,11 @@
               "270042"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-7C7674A6FE41/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [],
@@ -3992,6 +4699,11 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-792C8A0EE9F5/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [],
@@ -4033,6 +4745,11 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-792C8A0EE9F5/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [],
@@ -4191,6 +4908,11 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-821745907DCA/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [],
@@ -4421,6 +5143,18 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017028",
+              "160213"
+            ],
+            "shares": [
+              "017028",
+              "017030",
+              "160213"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 3,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-5FA620825A00/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -4477,6 +5211,18 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017028",
+              "160213"
+            ],
+            "shares": [
+              "017028",
+              "017030",
+              "160213"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 3,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-5FA620825A00/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -4536,6 +5282,18 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017028",
+              "160213"
+            ],
+            "shares": [
+              "017028",
+              "017030",
+              "160213"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-5FA620825A00/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -4912,6 +5670,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 45,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -5015,6 +5786,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 45,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -5118,6 +5902,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 1,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
           "automated_field_recipe_refs": [
@@ -5148,6 +5945,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 1,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
           "automated_field_recipe_refs": [
@@ -5178,6 +5988,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 120,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -5292,6 +6115,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 30,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -5373,6 +6209,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 45,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -5476,6 +6325,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 45,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -5579,6 +6441,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 1,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
           "automated_field_recipe_refs": [
@@ -5609,6 +6484,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 1,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
           "automated_field_recipe_refs": [
@@ -5639,6 +6527,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 120,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -5753,6 +6654,19 @@
               "021773"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "018966"
+            ],
+            "shares": [
+              "018966",
+              "018967",
+              "018968",
+              "018969",
+              "021773"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 30,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4138427B5B06/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -6210,6 +7124,25 @@
               "050025"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016055",
+              "050025"
+            ],
+            "shares": [
+              "006075",
+              "013425",
+              "013499",
+              "016055",
+              "016056",
+              "016057",
+              "016058",
+              "018738",
+              "024237",
+              "050025"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 30,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-0B34AA7FF108/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -6404,6 +7337,25 @@
               "050025"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016055",
+              "050025"
+            ],
+            "shares": [
+              "006075",
+              "013425",
+              "013499",
+              "016055",
+              "016056",
+              "016057",
+              "016058",
+              "018738",
+              "024237",
+              "050025"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 30,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-0B34AA7FF108/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -6598,6 +7550,25 @@
               "050025"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016055",
+              "050025"
+            ],
+            "shares": [
+              "006075",
+              "013425",
+              "013499",
+              "016055",
+              "016056",
+              "016057",
+              "016058",
+              "018738",
+              "024237",
+              "050025"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 120,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-0B34AA7FF108/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -6922,6 +7893,25 @@
               "050025"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016055",
+              "050025"
+            ],
+            "shares": [
+              "006075",
+              "013425",
+              "013499",
+              "016055",
+              "016056",
+              "016057",
+              "016058",
+              "018738",
+              "024237",
+              "050025"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 60,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-0B34AA7FF108/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -7294,6 +8284,11 @@
               "019737"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C6892344173F/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [],
@@ -7322,6 +8317,16 @@
               "019737"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019736"
+            ],
+            "shares": [
+              "019736",
+              "019737"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C6892344173F/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -7363,6 +8368,16 @@
               "019737"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019736"
+            ],
+            "shares": [
+              "019736",
+              "019737"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C6892344173F/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -7421,6 +8436,16 @@
               "019737"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019736"
+            ],
+            "shares": [
+              "019736",
+              "019737"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 2,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C6892344173F/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -7466,6 +8491,11 @@
               "019737"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C6892344173F/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [],
@@ -7494,6 +8524,16 @@
               "019737"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019736"
+            ],
+            "shares": [
+              "019736",
+              "019737"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C6892344173F/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -7535,6 +8575,16 @@
               "019737"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019736"
+            ],
+            "shares": [
+              "019736",
+              "019737"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C6892344173F/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -7593,6 +8643,16 @@
               "019737"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019736"
+            ],
+            "shares": [
+              "019736",
+              "019737"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 2,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C6892344173F/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -7721,6 +8781,19 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "539001"
+            ],
+            "shares": [
+              "012751",
+              "012752",
+              "012753",
+              "023422",
+              "539001"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 34,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4021575BBEC5/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -7811,6 +8884,19 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "539001"
+            ],
+            "shares": [
+              "012751",
+              "012752",
+              "012753",
+              "023422",
+              "539001"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 24,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4021575BBEC5/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -7889,6 +8975,19 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "539001"
+            ],
+            "shares": [
+              "012751",
+              "012752",
+              "012753",
+              "023422",
+              "539001"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 88,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4021575BBEC5/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -8031,6 +9130,19 @@
               "539001"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "539001"
+            ],
+            "shares": [
+              "012751",
+              "012752",
+              "012753",
+              "023422",
+              "539001"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 30,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4021575BBEC5/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -8258,6 +9370,21 @@
               "018066"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "015299",
+              "018064"
+            ],
+            "shares": [
+              "015299",
+              "015300",
+              "015518",
+              "018064",
+              "018065",
+              "018066"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 18,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8CEBA1EC5928/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -8384,6 +9511,21 @@
               "018066"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "015299",
+              "018064"
+            ],
+            "shares": [
+              "015299",
+              "015300",
+              "015518",
+              "018064",
+              "018065",
+              "018066"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 18,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8CEBA1EC5928/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -8510,6 +9652,21 @@
               "018066"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "015299",
+              "018064"
+            ],
+            "shares": [
+              "015299",
+              "015300",
+              "015518",
+              "018064",
+              "018065",
+              "018066"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 36,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8CEBA1EC5928/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -8888,6 +10045,23 @@
               "019305"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017641",
+              "019172"
+            ],
+            "shares": [
+              "017641",
+              "017642",
+              "017643",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 32,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4F1C3A499336/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -8971,6 +10145,23 @@
               "019305"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017641",
+              "019172"
+            ],
+            "shares": [
+              "017641",
+              "017642",
+              "017643",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 32,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4F1C3A499336/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -9074,6 +10265,23 @@
               "019305"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017641",
+              "019172"
+            ],
+            "shares": [
+              "017641",
+              "017642",
+              "017643",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 144,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4F1C3A499336/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -9269,6 +10477,23 @@
               "019305"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017641",
+              "019172"
+            ],
+            "shares": [
+              "017641",
+              "017642",
+              "017643",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 80,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4F1C3A499336/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -9442,6 +10667,23 @@
               "019305"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017641",
+              "019172"
+            ],
+            "shares": [
+              "017641",
+              "017642",
+              "017643",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 32,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4F1C3A499336/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -9525,6 +10767,23 @@
               "019305"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017641",
+              "019172"
+            ],
+            "shares": [
+              "017641",
+              "017642",
+              "017643",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 32,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4F1C3A499336/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -9628,6 +10887,23 @@
               "019305"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017641",
+              "019172"
+            ],
+            "shares": [
+              "017641",
+              "017642",
+              "017643",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 144,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4F1C3A499336/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -9823,6 +11099,23 @@
               "019305"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "017641",
+              "019172"
+            ],
+            "shares": [
+              "017641",
+              "017642",
+              "017643",
+              "019172",
+              "019173",
+              "019174",
+              "019175",
+              "019305"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 80,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-4F1C3A499336/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -10107,6 +11400,16 @@
               "019548"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019547"
+            ],
+            "shares": [
+              "019547",
+              "019548"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 12,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-D282B95BD483/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -10170,6 +11473,16 @@
               "019548"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019547"
+            ],
+            "shares": [
+              "019547",
+              "019548"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 12,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-D282B95BD483/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -10233,6 +11546,16 @@
               "019548"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019547"
+            ],
+            "shares": [
+              "019547",
+              "019548"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 30,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-D282B95BD483/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -10305,6 +11628,16 @@
               "019548"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019547"
+            ],
+            "shares": [
+              "019547",
+              "019548"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-D282B95BD483/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -10562,6 +11895,11 @@
             "parents": [],
             "shares": []
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 2,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-40DD2A4D8FC6/role=FIXED_OFFICIAL_UNIVERSE_CATALOG",
           "automated_field_recipe_refs": [
@@ -10751,6 +12089,16 @@
               "008971"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834"
+            ],
+            "shares": [
+              "000834",
+              "008971"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8AE56B6FA1D4/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -10788,6 +12136,16 @@
               "008971"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834"
+            ],
+            "shares": [
+              "000834",
+              "008971"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8AE56B6FA1D4/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -10833,6 +12191,16 @@
               "008971"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834"
+            ],
+            "shares": [
+              "000834",
+              "008971"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 14,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8AE56B6FA1D4/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -10896,6 +12264,16 @@
               "008971"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834"
+            ],
+            "shares": [
+              "000834",
+              "008971"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8AE56B6FA1D4/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -10933,6 +12311,16 @@
               "008971"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834"
+            ],
+            "shares": [
+              "000834",
+              "008971"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8AE56B6FA1D4/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -10978,6 +12366,16 @@
               "008971"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "000834"
+            ],
+            "shares": [
+              "000834",
+              "008971"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 14,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-8AE56B6FA1D4/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -11276,6 +12674,23 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125",
+              "161130"
+            ],
+            "shares": [
+              "003718",
+              "003722",
+              "012860",
+              "012861",
+              "012870",
+              "012871",
+              "161125",
+              "161130"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-80C84059D4B6/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -11404,6 +12819,23 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125",
+              "161130"
+            ],
+            "shares": [
+              "003718",
+              "003722",
+              "012860",
+              "012861",
+              "012870",
+              "012871",
+              "161125",
+              "161130"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-80C84059D4B6/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -11532,6 +12964,23 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125",
+              "161130"
+            ],
+            "shares": [
+              "003718",
+              "003722",
+              "012860",
+              "012861",
+              "012870",
+              "012871",
+              "161125",
+              "161130"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 24,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-80C84059D4B6/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -11706,6 +13155,23 @@
               "161130"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "161125",
+              "161130"
+            ],
+            "shares": [
+              "003718",
+              "003722",
+              "012860",
+              "012861",
+              "012870",
+              "012871",
+              "161125",
+              "161130"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 8,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-80C84059D4B6/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -12344,6 +13810,19 @@
               "270042"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "270042"
+            ],
+            "shares": [
+              "000055",
+              "006479",
+              "006480",
+              "021778",
+              "270042"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 27,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C7E899363E83/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -12425,6 +13904,19 @@
               "270042"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "270042"
+            ],
+            "shares": [
+              "000055",
+              "006479",
+              "006480",
+              "021778",
+              "270042"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 32,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C7E899363E83/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -12593,6 +14085,19 @@
               "270042"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "270042"
+            ],
+            "shares": [
+              "000055",
+              "006479",
+              "006480",
+              "021778",
+              "270042"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 5,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C7E899363E83/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -12783,6 +14288,11 @@
               "160213"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-0387915F2F3E/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [],
@@ -13093,6 +14603,16 @@
               "040046"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "040046"
+            ],
+            "shares": [
+              "014978",
+              "040046"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-34C0BF540603/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -13160,6 +14680,16 @@
               "040046"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "040046"
+            ],
+            "shares": [
+              "014978",
+              "040046"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-34C0BF540603/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -13229,6 +14759,18 @@
               "040048"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "040046"
+            ],
+            "shares": [
+              "014978",
+              "040046",
+              "040047",
+              "040048"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 18,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-34C0BF540603/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -13336,6 +14878,16 @@
               "040048"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "040046"
+            ],
+            "shares": [
+              "040047",
+              "040048"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-34C0BF540603/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -13524,6 +15076,17 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019524"
+            ],
+            "shares": [
+              "019524",
+              "019525",
+              "022664"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 9,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-91CB486358FD/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -13568,6 +15131,17 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019524"
+            ],
+            "shares": [
+              "019524",
+              "019525",
+              "022664"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 18,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-91CB486358FD/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -13630,6 +15204,17 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019524"
+            ],
+            "shares": [
+              "019524",
+              "019525",
+              "022664"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 36,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-91CB486358FD/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -13722,6 +15307,17 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019524"
+            ],
+            "shares": [
+              "019524",
+              "019525",
+              "022664"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 9,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-91CB486358FD/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -13786,6 +15382,17 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019524"
+            ],
+            "shares": [
+              "019524",
+              "019525",
+              "022664"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 9,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-91CB486358FD/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -13830,6 +15437,17 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019524"
+            ],
+            "shares": [
+              "019524",
+              "019525",
+              "022664"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 18,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-91CB486358FD/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -13892,6 +15510,17 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019524"
+            ],
+            "shares": [
+              "019524",
+              "019525",
+              "022664"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 36,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-91CB486358FD/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -13984,6 +15613,17 @@
               "022664"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "019524"
+            ],
+            "shares": [
+              "019524",
+              "019525",
+              "022664"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 9,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-91CB486358FD/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -14288,6 +15928,19 @@
               "021838"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016532"
+            ],
+            "shares": [
+              "016532",
+              "016533",
+              "016534",
+              "016535",
+              "021838"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 30,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-9B595251E405/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -14382,6 +16035,19 @@
               "021838"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016532"
+            ],
+            "shares": [
+              "016532",
+              "016533",
+              "016534",
+              "016535",
+              "021838"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 30,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-9B595251E405/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -14987,6 +16653,17 @@
               "021000"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016452"
+            ],
+            "shares": [
+              "016452",
+              "016453",
+              "021000"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 12,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C186CEDD1B4E/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [
@@ -15053,6 +16730,17 @@
               "021000"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016452"
+            ],
+            "shares": [
+              "016452",
+              "016453",
+              "021000"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 18,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C186CEDD1B4E/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -15129,6 +16817,17 @@
               "021000"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016452"
+            ],
+            "shares": [
+              "016452",
+              "016453",
+              "021000"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 39,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C186CEDD1B4E/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -15236,6 +16935,17 @@
               "021000"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "016452"
+            ],
+            "shares": [
+              "016452",
+              "016453",
+              "021000"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 9,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-C186CEDD1B4E/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -15643,6 +17353,21 @@
               "022525"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "007721",
+              "018043"
+            ],
+            "shares": [
+              "007721",
+              "007722",
+              "018043",
+              "018044",
+              "022523",
+              "022525"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 12,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-3A75CA8A2CD1/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [
@@ -15696,6 +17421,21 @@
               "022525"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "007721",
+              "018043"
+            ],
+            "shares": [
+              "007721",
+              "007722",
+              "018043",
+              "018044",
+              "022523",
+              "022525"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 18,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-3A75CA8A2CD1/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [
@@ -15788,6 +17528,21 @@
               "022525"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [
+              "007721",
+              "018043"
+            ],
+            "shares": [
+              "007721",
+              "007722",
+              "018043",
+              "018044",
+              "022523",
+              "022525"
+            ]
+          },
+          "automated_recipe_covers_required_scope": true,
           "automated_field_recipe_count": 6,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-3A75CA8A2CD1/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [
@@ -16126,6 +17881,11 @@
               "019442"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-F8AD8ECE1BED/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [],
@@ -16152,6 +17912,11 @@
               "019442"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-F8AD8ECE1BED/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [],
@@ -16178,6 +17943,11 @@
               "019442"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-F8AD8ECE1BED/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [],
@@ -16224,6 +17994,11 @@
               "019442"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-F8AD8ECE1BED/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [],
@@ -16266,6 +18041,11 @@
               "019442"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-F8AD8ECE1BED/role=CURRENT_PURCHASE_LIMIT",
           "automated_field_recipe_refs": [],
@@ -16292,6 +18072,11 @@
               "019442"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-F8AD8ECE1BED/role=CURRENT_PURCHASE_STATUS",
           "automated_field_recipe_refs": [],
@@ -16318,6 +18103,11 @@
               "019442"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-F8AD8ECE1BED/role=MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
           "automated_field_recipe_refs": [],
@@ -16364,6 +18154,11 @@
               "019442"
             ]
           },
+          "automated_recipe_scope": {
+            "parents": [],
+            "shares": []
+          },
+          "automated_recipe_covers_required_scope": false,
           "automated_field_recipe_count": 0,
           "field_recipe_contract_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json#S02-F8AD8ECE1BED/role=MANAGER_OWN_DIRECT_ELIGIBILITY",
           "automated_field_recipe_refs": [],

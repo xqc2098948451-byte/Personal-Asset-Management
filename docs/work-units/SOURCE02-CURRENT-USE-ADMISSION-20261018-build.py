@@ -32,6 +32,21 @@ def csvbytes(rows):
     return output.getvalue().encode("utf-8")
 
 
+def binding_scope(records, accepted_members):
+    """A parent-scoped row expands only that parent's frozen exact shares."""
+    parents, shares = set(), set()
+    for row in records:
+        parent, share = row.get("parent_code"), row.get("share_code")
+        if parent:
+            parents.add(parent)
+        if share:
+            shares.add(share)
+            parents.update(m["parent_code"] for m in accepted_members if m["share_code"] == share)
+        elif parent:
+            shares.update(m["share_code"] for m in accepted_members if m["parent_code"] == parent)
+    return {"parents": sorted(parents), "shares": sorted(shares)}
+
+
 def text_for(row):
     if not row.get("raw_path") or not row["request_id"].startswith("CU"):
         return ""
@@ -58,6 +73,8 @@ def derive():
     bindings = load(P + "-url-bindings.json")
     contracts = load(P + "-adapter-contracts.json")
     reuse = load(P + "-reuse-index.json")
+    with (D / 'FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv').open(encoding='utf-8-sig', newline='') as stream:
+        accepted_members = list(csv.DictReader(stream))
     adapters = {r["source_id"]: r for r in contracts["source_adapters"]}
     requests = [json.loads(line) for line in (D / (P + "-request-manifest.jsonl")).read_text(encoding="utf-8").splitlines()]
     http = [r for r in requests if r["request_id"].startswith("CU")]
@@ -140,7 +157,11 @@ def derive():
                     if rc["source_role"] in {"CURRENT_PURCHASE_STATUS", "CURRENT_PURCHASE_LIMIT", "MANAGER_OWN_DIRECT_ELIGIBILITY"}
                     for recipe in rc["field_recipes"]]
             automated_recipes = [r for r in field_recipes if "OWNER_PROVIDED" not in r["acquisition_provenance"]]
-            capability = "YES" if path_good and automated_recipes else "PARTIAL" if access_good else "NO"
+            required_scope = binding_scope(role_bindings, accepted_members)
+            recipe_scope = binding_scope(automated_recipes, accepted_members)
+            recipe_covers_scope = (set(required_scope["parents"]) <= set(recipe_scope["parents"])
+                                   and set(required_scope["shares"]) <= set(recipe_scope["shares"]))
+            capability = "YES" if path_good and automated_recipes and recipe_covers_scope else "PARTIAL" if access_good else "NO"
             if not active:
                 result = "UNRESOLVED_OTHER"
             elif prohibition:
@@ -155,8 +176,9 @@ def derive():
                 result = "ADMITTED_FOR_V1"
             matching_receipts = [r for r in reuse if any(r["url"] == recipe["url"] and r["sha256"] == recipe["body_sha256"] for recipe in automated_recipes)]
             role_assessments.append(dict(source_role=role,
-                exact_scope={"parents": sorted({r["parent_code"] for r in role_bindings if r["parent_code"]}) or source["parent_codes"],
-                             "shares": sorted({r["share_code"] for r in role_bindings if r["share_code"]}) or source["share_codes"]},
+                exact_scope=required_scope,
+                automated_recipe_scope=recipe_scope,
+                automated_recipe_covers_required_scope=recipe_covers_scope,
                 automated_field_recipe_count=len(automated_recipes),
                 field_recipe_contract_ref=P+"-adapter-contracts.json#"+sid+"/role="+role,
                 automated_field_recipe_refs=sorted({r["evidence_ref"] for r in automated_recipes}),
@@ -169,6 +191,7 @@ def derive():
                 automatic_low_frequency_refresh_capable=capability, CURRENT_USE_ADMISSION=result,
                 dynamic_render_required="YES" if browser_good or (not automated_recipes and any("OWNER_PROVIDED" in r["acquisition_provenance"] for r in role_bindings)) else "NO",
                 capability_gap=("No unattended exact-role field recipe; Owner rendering/another role/root HTTP success cannot substitute." if not automated_recipes else
+                                "Retained automatic recipes do not cover this role's complete frozen parent/share scope." if not recipe_covers_scope else
                                 "No current tested capability path." if not path_good else None),
                 proof_semantics="Retained accepted exact-role recipe/raw plus current safe official capability path and versioned contract; original dates preserved. Same-host transport success alone proves no business field."))
         outcomes = {r["CURRENT_USE_ADMISSION"] for r in role_assessments}

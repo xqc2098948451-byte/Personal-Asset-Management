@@ -93,6 +93,7 @@ def main():
         for role in source['role_admissions']:
             if role['automatic_low_frequency_refresh_capable']=='YES':
                 check(role['automated_field_recipe_count']>0,'no other-role or Owner-only capability promotion '+source['source_id']+'/'+role['source_role'])
+                check(role['automated_recipe_covers_required_scope'],'recipe covers exact required role scope '+source['source_id']+'/'+role['source_role'])
             for receipt in role['retained_request_contracts']:
                 check(hashlib.sha256((D/receipt['raw_path']).read_bytes()).hexdigest()==receipt['sha256'],'role method/recipe receipt '+receipt['request_id'])
     gt=next(r for r in assessments if r['official_host']=='e.gtfund.com')
@@ -100,6 +101,12 @@ def main():
     check(gt_direct['automated_field_recipe_count']==0 and gt_direct['CURRENT_USE_ADMISSION']=='NOT_ADMITTED_CAPABILITY','GT Owner-only direct eligibility stays blocked')
     check(gt_direct['automatic_low_frequency_refresh_capable']=='PARTIAL' and gt_direct['dynamic_render_required']=='YES','GT dynamic direct field gap explicit')
     check(any(r['source_id']==gt['source_id'] and r['source_role']=='MANAGER_OWN_DIRECT_ELIGIBILITY' for r in summary['REQUIRED_ROLE_ADMISSION_GAPS']),'GT role present in exact blockers')
+    gt_identity=next(r for r in gt['role_admissions'] if r['source_role']=='EXACT_SHARE_IDENTITY_CLASS_CURRENCY')
+    check(gt_identity['exact_scope']=={'parents':['160213'],'shares':['160213']},'GT identity scope never expands to unrelated parent shares')
+    for source in assessments:
+        for role in source['role_admissions']:
+            check(all(any(m['share_code']==share and m['parent_code'] in role['exact_scope']['parents'] for m in members) for share in role['exact_scope']['shares']),
+                  'each role share belongs to its own accepted parent scope '+source['source_id']+'/'+role['source_role'])
     refresh=load(P+'-refresh-capability.json')
     check(len(refresh['change_detection'])==10,'ten required change cases')
     check(not refresh['SCHEDULER_ENABLED'] and not refresh['REFRESH_JOB_ENABLED'] and not refresh['CLEANUP_ENABLED'],'no job enabled')

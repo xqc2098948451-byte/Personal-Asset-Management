@@ -11,8 +11,8 @@
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-E0.json",
-      "bytes": 10616,
-      "sha256": "b1e194c243c711d693da19f305f127b3ea5fda45692db228b9fd0f02c0b5b895"
+      "bytes": 11335,
+      "sha256": "db73f2de654160cd634531c93dca03cbf05be81c4614ef7372f362e2d889157d"
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json",
@@ -21,18 +21,18 @@
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json",
-      "bytes": 1137577,
-      "sha256": "27f79790fa255ca367e50ab16fee4554915b1fb0078d7a2e552180d8cc366d08"
+      "bytes": 1183188,
+      "sha256": "d228de232bee279ea1f531714ce68c93f85ebbd4546722da1a10f4f9f5664d2a"
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-build.py",
-      "bytes": 28832,
-      "sha256": "229b06c9938fbeca5a3f53de878a45656cb9266bf6672bf44ce63843426adcde"
+      "bytes": 30080,
+      "sha256": "27e73d73a33e6972d4ca3f01b296ac5b399c721656c3dc35380f36e9bb13e209"
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-capability-matrix.csv",
-      "bytes": 761354,
-      "sha256": "bf2b54891e178ba062c52e58dc2aa488c67cdc7dfc1b1f6ac7ebc3b2756ea679"
+      "bytes": 786469,
+      "sha256": "eccda7f632090a4221c5e78ebba58bc66735965b459adbebf2486b988b3aa687"
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-capture.py",
@@ -101,8 +101,8 @@
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-source-inventory.csv",
-      "bytes": 802653,
-      "sha256": "ad7ea54f1ece385f602497a7fca7c220037dc5b9437555b245464b75a4505c43"
+      "bytes": 827768,
+      "sha256": "03ae15928726bbc8d414c9c3c7b91f461d4bf4ce1dafde098a5d6d7d298d5161"
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-source-inventory.json",
@@ -122,17 +122,17 @@
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-verification.json",
       "bytes": 304,
-      "sha256": "e46d36ea675dad5953568a7067aa4b8c5eecf138a6eeda8ae337e855e12c50d8"
+      "sha256": "8d90d9906020ca6ff23e889ce926185e3357ce0d5ed2b45b09a523e3c2f7b4ff"
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-verify.py",
-      "bytes": 8796,
-      "sha256": "6259b14be7f23df052985d9e5625b56b38f9b7f75b37854303972de3f1ace4ee"
+      "bytes": 9578,
+      "sha256": "71fe0fd1dbcadeec14e8dbad87ce552332ee7cf737706e61b5805e15149ea033"
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018.json",
-      "bytes": 402694,
-      "sha256": "459d634e73a6dfbfa339edca074c9968ccc24b0a0b7c799fa0722014f2ab6635"
+      "bytes": 429716,
+      "sha256": "1eb8df008f5180f21d77f7a336a2f23117eb2a5a131bb6eb0b8c2e13eeeb0884"
     },
     {
       "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018.md",
