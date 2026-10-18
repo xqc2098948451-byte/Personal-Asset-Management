@@ -1,0 +1,337 @@
+{
+  "review_kind": "FRESH_INDEPENDENT_SOURCE02_ADMISSION_AND_ARTIFACT_CORRECTNESS_REVIEW",
+  "reviewer_task": "/root/source02_review",
+  "reviewed_at_utc": "2026-10-18T10:57:05.806944+00:00",
+  "reviewed_base_commit": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf",
+  "direct_sales_freeze_commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "verdict": "PASS",
+  "verdict_meaning": "PASS certifies correctness of this hash-bound blocked admission record and Phase0 addendum; it does not grant SOURCE02 admission.",
+  "ARTIFACT_CORRECTNESS_REVIEW": "PASS",
+  "MATERIAL_FINDINGS": 0,
+  "findings": [],
+  "required_changes": [],
+  "INDEPENDENT_SOURCE_REVIEW": "FAIL",
+  "CURRENT_SOURCE_USE_STATUS": "NOT_ADMITTED",
+  "SOURCE02_EXACT_CURRENT_SCOPE": "NOT_PASS",
+  "SOURCE02_STATUS": "NOT_PASS",
+  "candidate_file_count": 10,
+  "reviewed_candidate_files": [
+    {
+      "path": "docs/work-units/FUND-NAV-OWNER-REQUIRED-SCOPE-POLICY-20261018.json",
+      "sha256": "b67dd5e62b32e93ec65342adc6047f6b0258abcd37251508c412d9befd2a52d7",
+      "bytes": 2727
+    },
+    {
+      "path": "docs/work-units/FUND-NAV-OWNER-REQUIRED-SCOPE-POLICY-20261018.md",
+      "sha256": "7cd42141f3ea29fff4cc224fc8990a2a0fea0931300c70b9d46da1911149d595",
+      "bytes": 2125
+    },
+    {
+      "path": "docs/work-units/FUND-NAV-REQUIRED-SCOPE-20261018.csv",
+      "sha256": "caff8e6a59fa1c03137b957b3cc15d9b5b9406fa8f90fca74ddebb64d2e854f1",
+      "bytes": 130491
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-owner-scope-reconciliation.json",
+      "sha256": "516773f35880e207b004256e984b44d3da5f985d6db85ac03ee12e50fd7536aa",
+      "bytes": 14913
+    },
+    {
+      "path": "docs/work-units/WU014-OWNER-NAV-SCOPE-20261018-audit.py",
+      "sha256": "52e5b86fc6c87ff3158d8645053aa013af5127a3e5dcc25d0e75c2f99bcf8daa",
+      "bytes": 10217
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018.json",
+      "sha256": "5b632594e8735b942656ffbaea0c0e9240cc361391ae6dab064753d690e72d49",
+      "bytes": 11173
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018.md",
+      "sha256": "05849830c65108fb25edef248e817935b799385a812112ccb25a9b578f2c2068",
+      "bytes": 6668
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-evidence.json",
+      "sha256": "6c281c092af716c7fb1150e76664b93f4f10e035c306bfeb005e5f1a659c19cb",
+      "bytes": 9626
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-audit.py",
+      "sha256": "bd8cafc5e0f980e32410ba65f9e3b4bbdb573d2c44424991116ed8763d14e791",
+      "bytes": 8704
+    },
+    {
+      "path": "docs/work-units/.gitattributes",
+      "sha256": "2347038011429a4b728e6f3bab3de68346d63b7f42565f1301302f644c3e8fa4",
+      "bytes": 2856
+    }
+  ],
+  "independence": {
+    "candidate_artifacts_authored_or_edited_by_reviewer": false,
+    "new_network_requests": 0,
+    "capture_or_collect_executed": false,
+    "runtime_implemented": false,
+    "method": "Independent CSV/JSON parsing, exact code/class/currency/manager joins, per-parent vectors, SHA256 and historical git-show checks; direct examination of current governance and retained source-use evidence. Candidate audit --check outputs were corroboration, not substituted for independent recalculation.",
+    "reviewer_output_files": [
+      "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-independent-review.json",
+      "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-independent-review.md"
+    ]
+  },
+  "scope": "Owner-accepted 79 current operational shares/23 parents and Phase0 CNY-required NAV applicability only. No new nationwide research, official legal nonexistence claim, source requests, or runtime admission.",
+  "checks_A_to_O": [
+    {
+      "id": "A",
+      "source_or_fact_status": "PASS_FOR_ACCEPTED_OPERATIONAL_SCOPE",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "固定14170唯一主码；all-channel SP50010/NASDAQ10029；OTC父基金6/17与当前23父集合一致。现行Owner仅准许有界operational完整性，不据此宣称绝对official/legal全集。"
+    },
+    {
+      "id": "B",
+      "source_or_fact_status": "PASS",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "23父基金；逐父排序share向量与R5 parents完全一致，无缺失、额外父基金。"
+    },
+    {
+      "id": "C",
+      "source_or_fact_status": "PASS",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "79行79唯一share_code；与已审R5操作输入集合完全一致，缺失/额外/重复均0。"
+    },
+    {
+      "id": "D",
+      "source_or_fact_status": "PASS",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "全部79行parent/code/name/class/currency/currency_form/index/manager与PhaseB R5输入一致；55 CNY、24 USD。29 eligible中23 CNY、6 USD。"
+    },
+    {
+      "id": "E",
+      "source_or_fact_status": "PASS_FOR_ACCEPTED_OPERATIONAL_SCOPE",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "23父current_target_index_evidence对应raw独立核hash23/23通过；161130自身法律文件和官方ETF页区分NASDAQ100、指定ETF159696与业绩benchmark。继承其他已审法律关系。"
+    },
+    {
+      "id": "F",
+      "source_or_fact_status": "PASS_FOR_FROZEN_BUSINESS_CLASSIFICATION",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "官方exact-share直销资格与Owner原件资格来源分别保留；国泰017028/017030/160213的Owner admission只表示管理人自身直销资格，不延伸为source-use或机器refresh准入。"
+    },
+    {
+      "id": "G",
+      "source_or_fact_status": "PASS_FOR_FROZEN_BUSINESS_CLASSIFICATION",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "29可购均LIMITED_OPEN、48临时排除均TEMPORARILY_SUSPENDED、2结构不合格均CLOSED；当前conflict和unresolved_reason均无。华泰3条订单最低/首次追加等PARTIAL执行scope保持，不推任意金额可执行。"
+    },
+    {
+      "id": "H",
+      "source_or_fact_status": "PASS",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "冻结分类与双basis规则保留：OFFICIAL_CURRENT_POSITIVE29、NO_CURRENT_RESTRICTION_PUBLISHED0、TEMPORARY_CURRENT_EXCLUSION48、INELIGIBLE2、UNRESOLVED0；没有新增taxonomy或删除USD。"
+    },
+    {
+      "id": "I",
+      "source_or_fact_status": "PASS",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "basis为29 OFFICIAL_CURRENT_POSITIVE、48 OFFICIAL_CURRENT_SUSPENSION、2 OFFICIAL_PERSONAL_MANAGER_DIRECT_QUALIFICATION_EXCLUSION；explicit_current_positive与前者相符，absence_rule_used全False。"
+    },
+    {
+      "id": "J",
+      "source_or_fact_status": "PASS",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "业务cutoff2026-10-18 Asia/Shanghai；每行原current_check_cutoff/checked_at及其他76条继承时点保留，不称本review重新抓取。"
+    },
+    {
+      "id": "K",
+      "source_or_fact_status": "PASS_WITH_DECLARED_UNKNOWN_DATES",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "官方固定索引cutoff/issue/web时间及交易publication/effective/fetch/capture分别解释；未发布或未供应日期保持unknown/context-only；最终snapshot未创建。"
+    },
+    {
+      "id": "L",
+      "source_or_fact_status": "PASS_WITH_OWNER_POLICY_PROVENANCE",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "业务来源沿用已审官方原件，Owner渲染原件及policy adjudication独立标明；017028法律配置USD_A/USD_C保留NOT_PROVEN，不写成OFFICIAL_NON_EXISTENCE_PROVEN。未引入第三方业务证据。"
+    },
+    {
+      "id": "M",
+      "source_or_fact_status": "NOT_ADMITTED",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "MD09要求的逐source/有界当前用途/时点/adapter-version及路径能力绑定未闭合；具体当前摩根条款适用解释未决。不是因历史NOT_ADMITTED标签或缺少explicit licence自动否定，也不要求无限未来、先实现014或启020。"
+    },
+    {
+      "id": "N",
+      "source_or_fact_status": "PASS",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "独立验证businessfreeze14项+final3原manifest57项+EID原manifest80项=151 hash assertions，0 mismatch；历史.gitattributes按原commit验证。候选10文件以本receipt SHA256绑定。"
+    },
+    {
+      "id": "O",
+      "source_or_fact_status": "FAIL_FOR_ADMISSION",
+      "artifact_representation": "CORRECT",
+      "independent_assessment": "本次fresh独立审查确认M尚未闭合，因此SOURCE02仍NOT_PASS；这与记录正确性PASS/0material、既有业务accuracy PASS及Phase0 PASS相互独立。"
+    }
+  ],
+  "independent_recalculation": {
+    "fixed_primary_code_rows": 14170,
+    "fixed_primary_code_unique": 14170,
+    "all_channel_index_identity_targets": {
+      "SP500": 10,
+      "NASDAQ100": 29
+    },
+    "TARGET_PARENT_COUNT": 23,
+    "EXACT_SHARE_ROWS": 79,
+    "UNIQUE_CODES": 79,
+    "DUPLICATES": 0,
+    "MISSING": 0,
+    "EXTRA": 0,
+    "BY_INDEX": {
+      "SP500": {
+        "parents": 6,
+        "shares": 21,
+        "CURRENTLY_AVAILABLE": 5,
+        "TEMPORARY_CURRENT_EXCLUSION": 16,
+        "INELIGIBLE": 0,
+        "UNRESOLVED": 0
+      },
+      "NASDAQ100": {
+        "parents": 17,
+        "shares": 58,
+        "CURRENTLY_AVAILABLE": 24,
+        "TEMPORARY_CURRENT_EXCLUSION": 32,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 0
+      }
+    },
+    "STATES": {
+      "CURRENTLY_AVAILABLE": 29,
+      "TEMPORARY_CURRENT_EXCLUSION": 48,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 0
+    },
+    "NO_CURRENT_RESTRICTION_PUBLISHED": 0,
+    "ALL_79_CURRENCY_COUNTS": {
+      "CNY": 55,
+      "USD": 24
+    },
+    "CURRENT_AVAILABLE_CURRENCY_COUNTS": {
+      "CNY": 23,
+      "USD": 6
+    },
+    "NAV_REQUIRED_SHARES": 23,
+    "NAV_NOT_REQUIRED_USD_SHARES": 6,
+    "NAV_REQUIRED_EID_VALIDATED": 23,
+    "NAV_REQUIRED_GAPS": 0,
+    "OTHER_CURRENCY_SHARES": 0,
+    "NAV_REQUIRED_SCOPE_STATUS": "CLOSED",
+    "ORIGINAL_EID_COVERAGE": "27/29",
+    "USD_OBSERVED_VALIDATED": 4,
+    "USD_OBSERVED_UNCLOSED": 2,
+    "USD_UNCLOSED_CODES": [
+      "017642",
+      "017643"
+    ],
+    "FALLBACK_REQUIRED_FOR_OWNER_NAV_SCOPE": 0,
+    "eligible_is_exact_full_row_filter": true,
+    "scope_original_eligible_field_differences": 0,
+    "R5_identity_field_differences": 0,
+    "original_eligible_and_EID_inputs_match_bound_git_blobs": true,
+    "target_index_evidence_raw_hashes_checked": 23,
+    "target_index_evidence_raw_hash_mismatches": 0,
+    "017028_owner_policy_and_legal_only_forms_preserved": true,
+    "current_conflict_or_unresolved_rows": 0
+  },
+  "hash_verification": {
+    "business_freeze_bound_artifacts": 14,
+    "final3_historical_manifest_entries": 57,
+    "EID_historical_manifest_entries": 80,
+    "SOURCE_HASH_ASSERTIONS": 151,
+    "source_hash_mismatches": 0,
+    "R5_review_manifest_entries": 954,
+    "R5_hash_mismatches_after_binding_historical_attributes": 0,
+    "architecture_frozen_blob_checks": 39,
+    "implementation_frozen_blob_checks": 19,
+    "governance_blob_mismatches": 0,
+    "attributes_change": "Original BASE bytes preserved as exact prefix; appended -text patterns only for this addendum/admission package. git check-attr confirms exact-byte treatment.",
+    "candidate_hash_binding_is_required": true
+  },
+  "corroborating_checks": [
+    {
+      "command": "python docs/work-units/WU014-OWNER-NAV-SCOPE-20261018-audit.py --check",
+      "exit_code": 0
+    },
+    {
+      "command": "python docs/work-units/WU014-SOURCE02-ADMISSION-20261018-audit.py --check",
+      "exit_code": 0
+    }
+  ],
+  "BLOCKERS": [
+    {
+      "id": "S02_CURRENT_SOURCE_USE_ADMISSION_NOT_CLOSED",
+      "material_artifact_defect": false,
+      "admission_effect": "SOURCE02_NOT_PASS",
+      "reason": "已有证据不足以在MD09下完成有界当前用途、已知条款限制及安全路径/可配置刷新/可替换/fail-safe兼容能力的审核绑定。当前解释未决不能被public可访问或开发授权替代。",
+      "evidence_locators": [
+        {
+          "path": "docs/architecture/05-market-data-architecture.md",
+          "locator": "#md-09; lines147-155,167",
+          "role": "当前用途与源能力准入合同",
+          "sha256": "047303346e6dce7114580ffbc58d9026758cc122b32a14c79834242ac124c439"
+        },
+        {
+          "path": "docs/work-units/SOURCE02-direct-sales-assessment-20261014-v10.json",
+          "locator": "#/source_use_assessment/exact_remaining_terms_issue/0; #/source_use_assessment/terms/2/exact_relevant_clause; #/source_use_assessment/terms/2/source02_assessment",
+          "lines": [
+            22903,
+            22976,
+            22985
+          ],
+          "role": "当前范围摩根条款及私人recurring raw/provenance留存的适用解释未决；不据此断言全面私人使用被禁",
+          "sha256": "d345af77f8d1e3aa66d514feefdfa7a4872242a2de391ea9963a37d22457423e"
+        },
+        {
+          "path": "docs/work-units/SOURCE02-linux-unified-evidence-20261015.json",
+          "locator": "#/acquisition/http_authenticity",
+          "line": 743,
+          "role": "研究HTTP原件/hash不授予生产HTTP exception；不否定已接受业务事实",
+          "sha256": "a93276bf058568ff156fda200587288e27c8e0a8334ab47efc74ffe78fa296fb"
+        },
+        {
+          "path": "docs/work-units/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-owner-admission.json",
+          "locator": "#/records/0/admission_scope; #/records/1/admission_scope; #/records/2/admission_scope",
+          "lines": [
+            21,
+            37,
+            53
+          ],
+          "role": "Owner原件只准入直销资格，不能自动外推source-use/机器刷新",
+          "sha256": "93b9710e1d6a748355da2857ae0215fef6e298942316caec2a5c7cd59e768aeb"
+        },
+        {
+          "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-CLOSED.csv",
+          "locator": "LEGAL_IDENTITY/TARGET_INDEX/TARGET_ETF_RELATION/SHARE_CLASS_CURRENCY/DIRECT_SALES_ELIGIBILITY/PURCHASE_STATUS/PURCHASE_LIMIT roles",
+          "role": "受审用途/路径能力合同及限制仍需具体裁决；历史label本身不是判定理由",
+          "sha256": "91702183e9020e0799dc93b15131a71f86c6b71d11f5c5596bfc876e54e70f0b"
+        }
+      ],
+      "not_required_for_resolution": [
+        "explicit source licence as a standalone universal requirement",
+        "infinite future availability or permanent API",
+        "prior WU014 runtime implementation",
+        "WU020 or scheduler activation",
+        "new NAV/USD fallback research",
+        "fees/index reference/FX closure",
+        "absolute legal-universe completeness beyond accepted operational scope"
+      ],
+      "resolution_boundary": "只能通过对应source/use/time/version、当前已知条件和当前路径能力的可审核证据/兼容合同或适用的明确Owner决策解决；本receipt不扩大研究、不授新I/O或改变治理。"
+    }
+  ],
+  "BLOCKER_COUNT": 1,
+  "retained_limits": [
+    "Official/raw business evidence is inherited under the accepted prior fresh reviews; this admission review does not independently recapture or exhaustively re-research those funds.",
+    "Current known source-use restriction applicability and path/capability binding remain unresolved; this is not a legal finding of a universal private-use ban.",
+    "No runtime, backend regression, scheduler, cleanup, WU016/WU020, source publication, push, merge, or remote revalidation was performed by this reviewer.",
+    "EXPECTED_REMOTE_MAIN_SHA and initial-fetch metadata are not independently re-fetched in this offline review; this receipt binds the local BASE and exact candidate bytes.",
+    "Only the two reviewer output files were written by this reviewer. Subsequent changes to any reviewed candidate require renewed hash review."
+  ],
+  "NEXT_ACTION": "RETURN_TO_OWNER_WITH_ONLY_S02_CURRENT_SOURCE_USE_ADMISSION_NOT_CLOSED"
+}
