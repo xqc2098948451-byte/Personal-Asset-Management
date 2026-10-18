@@ -6,7 +6,7 @@
 
 ## 本轮新增的实际字段
 
-广发5个exact public API在普通HTTP返回405后，通过无登录正常浏览器逐一返回JSON。data[0].FUNDCODE分别为000055、006479、006480、021778、270042，FUNDSTATUS均为“暂停申购”，BUYOPEN均N。人民币三代码优先检查已有registry产品locator，再使用同一个已接受公开queryFundByGFFundcode recipe的exact-code参数；未新增host/service/method/op或搜索其他基金。
+普通HTTP对000055、006480两个已有exact API返回405后，五个exact API均通过无登录正常浏览器取得JSON；另外三个API没有新增普通HTTP请求。data[0].FUNDCODE分别为000055、006479、006480、021778、270042，FUNDSTATUS均为“暂停申购”，BUYOPEN均N。人民币三代码优先检查已有registry产品locator，再使用同一个已接受公开queryFundByGFFundcode recipe的exact-code参数；未新增host/service/method/op或搜索其他基金。
 
 各自的状态来源只覆盖实际代码；按既有normalized合同将全面暂停对应限额登记为NOT_APPLICABLE_WHILE_FULLY_SUSPENDED，金额保持空值，没有制造0。API没有暂停生效日，business_effective_date明确unknown；冻结生效日另栏保留。NAVDATE不作状态日；memtime仅作来源缓存时间，未声明时区，不当retrieved_at或生效日。人民币F份额使用FUNDCODE/FUNDNAME exact绑定，不把INTERNALTYPE=D当新share-class裁决。
 
@@ -147,7 +147,7 @@ Native continuity仍为bootstrap revision0/LOCAL_UNSYNCED_STATE；未伪造Instr
   "PUSH": "NOT_PERFORMED",
   "MERGE": "NOT_PERFORMED",
   "NEXT_ACTION": "RETURN_TO_OWNER_WITH_ONLY_THE_REMAINING_EXACT_FIELD_CELLS",
-  "REVIEW_INPUT_MANIFEST_SHA256": "e36c2c903534ad1e9fe110fef2e5d0b38eb0d5cd01594a2640691c5dd5f37a3a",
+  "REVIEW_INPUT_MANIFEST_SHA256": "bb373b115dd2bead7efba4179b4ba6da490458d7576238fd4bece457a31bbcaf",
   "BASELINE_COMMIT": "c13ccd3089ca6f7f126cbddc62466f69c47489ed",
   "BASELINE_313_FORMAL_ENTRIES_UNCHANGED": true,
   "BASELINE_695_FIELD_CELLS_UNCHANGED": true,

@@ -47,7 +47,7 @@ def main():
         '`RESULT = '+summary['RESULT']+'`。属于原正式WU-014，不新建WU。','',
         '本轮16格中正式化11格：广发10/10，国泰1/1，华泰柏瑞0/3，宝盈0/2。程序实算324个FORMAL_V1条目、9/9字段组、706/711字段单元、74/79份额完整。其余5格仍无可用自动官方PDF正文，SOURCE02为NOT_PASS；WU014 runtime不启动。','',
         '## 本轮新增的实际字段','',
-        '广发5个exact public API在普通HTTP返回405后，通过无登录正常浏览器逐一返回JSON。data[0].FUNDCODE分别为000055、006479、006480、021778、270042，FUNDSTATUS均为“暂停申购”，BUYOPEN均N。人民币三代码优先检查已有registry产品locator，再使用同一个已接受公开queryFundByGFFundcode recipe的exact-code参数；未新增host/service/method/op或搜索其他基金。','',
+        '普通HTTP对000055、006480两个已有exact API返回405后，五个exact API均通过无登录正常浏览器取得JSON；另外三个API没有新增普通HTTP请求。data[0].FUNDCODE分别为000055、006479、006480、021778、270042，FUNDSTATUS均为“暂停申购”，BUYOPEN均N。人民币三代码优先检查已有registry产品locator，再使用同一个已接受公开queryFundByGFFundcode recipe的exact-code参数；未新增host/service/method/op或搜索其他基金。','',
         '各自的状态来源只覆盖实际代码；按既有normalized合同将全面暂停对应限额登记为NOT_APPLICABLE_WHILE_FULLY_SUSPENDED，金额保持空值，没有制造0。API没有暂停生效日，business_effective_date明确unknown；冻结生效日另栏保留。NAVDATE不作状态日；memtime仅作来源缓存时间，未声明时区，不当retrieved_at或生效日。人民币F份额使用FUNDCODE/FUNDNAME exact绑定，不把INTERNALTYPE=D当新share-class裁决。','',
         '国泰通过Owner指定大小写产品URL自动打开017030，点击销售机构后，exact017030标题下直销机构表实际显示“国泰基金管理有限公司电子交易平台”和“国泰基金管理有限公司直销柜台”。原Owner证据和decision authority原样保留，新自动字段仅追加独立来源provenance。空栏目或其他份额页面不作替代。','',
         '浏览器未暴露HTTP响应原字节、DNS/TLS或子请求数；body_sha256保持null，captured_source_sha256明确绑定实际自动AX文本，不冒充HTTP wire-body hash。该rendered DOM表示沿用Owner批准的正常公开动态recipe及body/rendered-artifact hash合同。HTTP响应有原字节时单独保留body_sha256。','',
