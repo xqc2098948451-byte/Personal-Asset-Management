@@ -1,0 +1,20 @@
+"""Emit business freeze only after independently bound PASS and zero unresolved."""
+import importlib.util,json,pathlib
+D=pathlib.Path(__file__).resolve().parent
+P='FUND-HUATAI-PB-FINAL3-CLOSURE-20261018'
+spec=importlib.util.spec_from_file_location('v',D/(P+'-verify.py'));v=importlib.util.module_from_spec(spec);spec.loader.exec_module(v)
+def freeze():
+    v.verify(require_review=True)
+    b=v.b;summary=b.read(P+'.json')['summary'];review=b.read(P+'-accuracy-review.json')
+    assert review['verdict']=='PASS' and summary['FINAL_79']['UNRESOLVED']==0
+    bound=[P+'.json',P+'-results.csv',P+'-evidence.csv',P+'-field-semantics.csv',P+'-source-timeline.csv',P+'-review-candidate.json',P+'-accuracy-review.json',b.FULL,b.ELIGIBLE,b.NAV,b.MATRIX+'.csv',b.MATRIX+'.json',b.GAPS,b.BGAPS]
+    data=dict(RESULT='FUND_DIRECT_SALES_BUSINESS_FINAL_CLOSURE_COMPLETE',SOURCE_SHA=b.SOURCE,CURRENT_MAIN_SHA=summary['CURRENT_MAIN_SHA'],CURRENT_SHARE_INPUT=sum(summary['FINAL_79'].values()),FINAL_79=summary['FINAL_79'],CURRENTLY_AVAILABLE=summary['FINAL_79']['CURRENTLY_AVAILABLE'],TEMPORARY_CURRENT_EXCLUSION=summary['FINAL_79']['TEMPORARY_CURRENT_EXCLUSION'],INELIGIBLE=summary['FINAL_79']['INELIGIBLE'],UNRESOLVED=summary['FINAL_79']['UNRESOLVED'],SP500_SCOPE='CLOSED',NASDAQ100_SCOPE='CLOSED',CURRENT_DIRECT_SALES_BUSINESS_SCOPE='CLOSED',DIRECT_SALES_BUSINESS_CLASSIFICATION='CLOSED',business_cutoff='2026-10-18',business_cutoff_timezone='Asia/Shanghai',last_target3_check_capture_saved_at=summary['CURRENT_CHECK_CUTOFF'],other76_fact_policy='EXACT_SOURCE_ORIGINAL_FIELDS_INHERITED_WITHOUT_NEW_RESEARCH',INDEPENDENT_ACCURACY_REVIEW='PASS',CANDIDATE_APPROVAL_STATUS='APPROVED_DIRECT_SALES_BUSINESS_FREEZE',DIRECT_SALES_BUSINESS_GAPS_REMAINING=0,EXECUTION_SCOPE_STATUS=summary['EXECUTION_SCOPE_STATUS'],SOURCE02_STATUS='NOT_PASS',PRODUCTION_ADMISSION='NOT_PERFORMED',classification_definitions=dict(CURRENTLY_AVAILABLE='Exact share has positive current manager-own direct qualification and OPEN/LIMITED_OPEN business evidence. Limited scope may retain unproven order-specific execution details; not an order-acceptance guarantee.',TEMPORARY_CURRENT_EXCLUSION='Share remains structurally within manager-direct scope but current effective official suspension or temporary restriction excludes current purchase.',INELIGIBLE='Existing official exact-share structural/personal-manager-direct qualification exclusion for this research scope; inherited reasons preserved, not conflated with temporary suspension.'),uncompleted_production_requirements=['exact NAV source contracts','NAV adapters and validation','refresh schedule','fail-safe','production source admission','source-use terms','fees','index reference','FX reference'],execution_scope_audit_ref=P+'-field-semantics.csv',review_ref=P+'-accuracy-review.json',review_sha256=b.sha(D/(P+'-accuracy-review.json')),candidate_manifest_sha256=b.sha(D/(P+'-review-candidate.json')),bound_artifacts=[dict(path=x,sha256=b.sha(D/x)) for x in bound],PUSH='NOT_PERFORMED',MERGE='NOT_PERFORMED',NEXT_ACTION='RETURN_TO_OWNER_FOR_EXACT_NAV_SOURCE_CLOSURE')
+    b.write(b.FREEZE+'.json',data)
+    text='# 当前基金直销业务分类冻结\n\n'
+    text+='Fresh Independent Review PASS，最终79行UNRESOLVED为0，批准APPROVED_DIRECT_SALES_BUSINESS_FREEZE。业务cutoff为2026-10-18（Asia/Shanghai）；S&P500与Nasdaq100当前业务分类均CLOSED。其余76条原字段按SOURCE继承，没有重新研究。\n\n'
+    text+='冻结的是当前正面证据支持的业务分类。华泰3条为LIMITED_OPEN、专项公告上限5CNY，首次/追加、显示最低金额实际适用及跨渠道等执行scope仍PARTIAL；不声称最低10已经豁免或任意(0,5]订单必然可执行。\n\n'
+    text+='当前可购：精确份额具备管理人自营直销资格及当前开放/限额开放正面证据。临时排除：结构上可归入直销范围，当前官方暂停等临时规则排除申购。结构不合格：本研究个人管理人直销范围的官方资格排除，继承精确原因。\n\n'
+    text+='SOURCE02保持NOT_PASS。NAV合同与adapter、refresh、fail-safe、生产准入、terms、费用、指数及FX尚未完成。没有启动NAV adapter或修改SOURCE01；无push/merge。\n\n```json\n'+json.dumps(data,ensure_ascii=False,indent=2)+'\n```\n'
+    (D/(b.FREEZE+'.md')).write_bytes(text.encode('utf-8'))
+    print(json.dumps({k:data[k] for k in ['RESULT','CURRENT_SHARE_INPUT','FINAL_79','CANDIDATE_APPROVAL_STATUS','SOURCE02_STATUS','NEXT_ACTION']},ensure_ascii=False,indent=2))
+if __name__=='__main__':freeze()

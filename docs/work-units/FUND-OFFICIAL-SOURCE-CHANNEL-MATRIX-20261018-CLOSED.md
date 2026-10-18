@@ -1,0 +1,1 @@
+当前业务分类以FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv为权威；历史矩阵保留，仅新增三条×三组的当前覆盖层。业务分类gap单独从79行UNRESOLVED筛选为0；源/生产gap保留全部原missing_requirement，保护NAV、费用、指数、FX、adapter、refresh、fail-safe及terms要求。三条执行scope精度仍PARTIAL；不保证任意金额可下单，SOURCE02保持NOT_PASS。

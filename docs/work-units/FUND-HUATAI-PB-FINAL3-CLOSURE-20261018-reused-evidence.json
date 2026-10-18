@@ -1,0 +1,82 @@
+[
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922.pdf",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922.pdf",
+    "sha256": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6",
+    "bytes": 142500,
+    "original_official_pdf_read_this_round": true
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922.txt",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922.txt",
+    "sha256": "21202a59817cdc135976a71a907afb8bf445fb4f3fbde6354980254bce9d9192",
+    "bytes": 4189,
+    "original_official_pdf_read_this_round": false
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-1.png",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-1.png",
+    "sha256": "b76d0db7cb2909d10cc020aff21460802d230c9d62d9740ef0f1d576c78654be",
+    "bytes": 75817,
+    "original_official_pdf_read_this_round": false
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-2.png",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-2.png",
+    "sha256": "517a3c555f6ddbb9a72e081e95da57ef204791bf6bca74bb22a75cec5c1887cd",
+    "bytes": 341834,
+    "original_official_pdf_read_this_round": false
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-3.png",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-3.png",
+    "sha256": "9e020f49d319228ca56e94458f60a795560336680feb0eab40bbedc1ef45b1bc",
+    "bytes": 161996,
+    "original_official_pdf_read_this_round": false
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019524-current.ax.txt",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-current.ax.txt",
+    "sha256": "947009385d48c956acac2224cc0b8a6e64464e5b4516bcd2b204ca2412ae822e",
+    "bytes": 26887,
+    "original_official_pdf_read_this_round": false
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019525-overview.ax.txt",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019525-overview.ax.txt",
+    "sha256": "ccac4ed5fa59feb544c75ba134a3ceef403d3eb7d72c963de0f0411fe48d203a",
+    "bytes": 24267,
+    "original_official_pdf_read_this_round": false
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-022664-overview.ax.txt",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-022664-overview.ax.txt",
+    "sha256": "c0743f4f368cb34d094b0003040787cd4f04ca0b1a87191684ab8cbb28d790b2",
+    "bytes": 24553,
+    "original_official_pdf_read_this_round": false
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-legal-links.json",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-legal-links.json",
+    "sha256": "af38ec0e57e4c593cc33699429b7541b2e64a91f0c6a27b2f75031bb5480375e",
+    "bytes": 2630,
+    "original_official_pdf_read_this_round": false
+  },
+  {
+    "source_commit": "093a7ddd13914f15b86154771f6e23223d139495",
+    "source_path": "docs/work-units/evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019524-legal-list.ax.txt",
+    "retained_path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-legal-list.ax.txt",
+    "sha256": "91ab48a45c2769057bf00bc060d570225c13d8a25ae817b6d81e0cb2e6840d45",
+    "bytes": 26322,
+    "original_official_pdf_read_this_round": false
+  }
+]

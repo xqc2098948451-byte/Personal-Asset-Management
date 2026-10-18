@@ -1,0 +1,20 @@
+{
+  "source_sha": "093a7ddd13914f15b86154771f6e23223d139495",
+  "current_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "main_drift": false,
+  "source_full79_sha256": "a804408edd3ac9f33aaf3c1f93a8023f573e5a2fc1badb12da7f6ff74f9fb3a2",
+  "source_counts": {
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "CURRENTLY_AVAILABLE": 26,
+    "UNRESOLVED": 3,
+    "INELIGIBLE": 2
+  },
+  "selected_codes": [
+    "019524",
+    "019525",
+    "022664"
+  ],
+  "selection": "eligibility == UNRESOLVED from SOURCE committed full79",
+  "initial_worktree_clean": true,
+  "source_pdf_reused_hash": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6"
+}

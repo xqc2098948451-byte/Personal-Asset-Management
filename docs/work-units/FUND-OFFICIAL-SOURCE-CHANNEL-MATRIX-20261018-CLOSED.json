@@ -1,0 +1,29 @@
+{
+  "source_sha": "093a7ddd13914f15b86154771f6e23223d139495",
+  "matrix_csv": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-CLOSED.csv",
+  "source_production_gaps_csv": "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-CLOSED.csv",
+  "authoritative_business_gaps_csv": "FUND-CURRENT-DIRECT-SALES-BUSINESS-GAPS-20261018-CLOSED.csv",
+  "current_business_authority": "FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv",
+  "historical_matrix_rows_preserved": 1504,
+  "new_target3_layer_rows": 9,
+  "original_source_gap_requirement_rows_preserved": 2531,
+  "only_new_field_groups": [
+    "DIRECT_SALES_ELIGIBILITY",
+    "PURCHASE_STATUS",
+    "PURCHASE_LIMIT"
+  ],
+  "DIRECT_SALES_BUSINESS_GAPS_REMAINING": 0,
+  "gap_semantics": "Business classification gaps from final79 eligibility; separate historical source/adapter/execution requirements remain. PARTIAL limit scope does not mean unresolved eligibility.",
+  "protected_fields_preserved": [
+    "UNIT_NAV",
+    "CUMULATIVE_NAV",
+    "FEES",
+    "INDEX_REFERENCE",
+    "FX_REFERENCE",
+    "adapter",
+    "refresh",
+    "fail-safe",
+    "terms"
+  ],
+  "SOURCE02_STATUS": "NOT_PASS"
+}

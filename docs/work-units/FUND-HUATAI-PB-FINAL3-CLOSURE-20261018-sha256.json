@@ -1,0 +1,295 @@
+{
+  "source_sha": "093a7ddd13914f15b86154771f6e23223d139495",
+  "candidate_manifest_sha256": "b209841654e4cb49c0cc9a0fbca43253c93273b22d6da47942b93fd9f2ef3ae6",
+  "review_sha256": "0a6e5485d52a5076ff8b37e2d2e90ef5e922eb951befc4f773ffc04133ae0891",
+  "freeze_sha256": "7fadfca2cace4ef2e4d09a8c22cede8e257e2ab4b1a7d8e9020109851699471f",
+  "self_excluded": true,
+  "file_count": 57,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "e9d3406e80b090d268216132ae38fd7b5d5d4975d763bbe07110b423a04956a5",
+      "bytes": 2371
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/.gitattributes",
+      "sha256": "4798cdafed4267a16f1ec74a31925c550dfdee6c6adf9a9b03979c0443c877ee",
+      "bytes": 22
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/browser-observations.json",
+      "sha256": "91275cad87a7b693904cedbec1d2e6824be9e1a80cbbeed938d6c41a4d6ae093",
+      "bytes": 4796
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-current-fund-notice-links.json",
+      "sha256": "5800e02ae56e332e08498b49678677b0db5e6d9b2c0ee8abdd71b7930a1b2b7e",
+      "bytes": 3215
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-current-fund-notices.ax.txt",
+      "sha256": "be98aa761430bc2acda4836c6587dd936b78b73c0302501e9daabfd304144bf9",
+      "bytes": 27039
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-current-notice-links.json",
+      "sha256": "bb19c997942080d874febcf74c77670ddc66e25e1771c7697f609c3d0627a89c",
+      "bytes": 3223
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-current-notices.ax.txt",
+      "sha256": "038a275d22028acf2c1b30acfb14739bce45a4af0d202b95d0623342ecf0025b",
+      "bytes": 26953
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-current-overview.ax.txt",
+      "sha256": "be98aa761430bc2acda4836c6587dd936b78b73c0302501e9daabfd304144bf9",
+      "bytes": 27039
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-current.ax.txt",
+      "sha256": "947009385d48c956acac2224cc0b8a6e64464e5b4516bcd2b204ca2412ae822e",
+      "bytes": 26887
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019524-legal-list.ax.txt",
+      "sha256": "91ab48a45c2769057bf00bc060d570225c13d8a25ae817b6d81e0cb2e6840d45",
+      "bytes": 26322
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019525-current-fund-notice-links.json",
+      "sha256": "5800e02ae56e332e08498b49678677b0db5e6d9b2c0ee8abdd71b7930a1b2b7e",
+      "bytes": 3215
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019525-current-fund-notices.ax.txt",
+      "sha256": "5319fd1f3bfb1b5811cd1469a1226047e972f83d995afbc98351a9375454eb00",
+      "bytes": 26546
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019525-current-notice-links.json",
+      "sha256": "bb19c997942080d874febcf74c77670ddc66e25e1771c7697f609c3d0627a89c",
+      "bytes": 3223
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019525-current-notices.ax.txt",
+      "sha256": "196e77436d2580bda15db992aa4a056c7f822c58df4657655f0f761bce3f5829",
+      "bytes": 26460
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019525-current-overview.ax.txt",
+      "sha256": "511ca3a5e3a76d0096a991b7a4a258e505d8d2dc342784eefed6b0684b2cfa2c",
+      "bytes": 17824
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-019525-overview.ax.txt",
+      "sha256": "ccac4ed5fa59feb544c75ba134a3ceef403d3eb7d72c963de0f0411fe48d203a",
+      "bytes": 24267
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-022664-current-fund-notice-links.json",
+      "sha256": "f63155da4639b83ea8829cc99fd214178055b8c48a61e7a3e4d644a536df638f",
+      "bytes": 3036
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-022664-current-fund-notices.ax.txt",
+      "sha256": "853fcddbfdb4e3521bcc2beaf57ab758dd9657e4b6e615d78c46b810c7df5d26",
+      "bytes": 26290
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-022664-current-notice-links.json",
+      "sha256": "bb19c997942080d874febcf74c77670ddc66e25e1771c7697f609c3d0627a89c",
+      "bytes": 3223
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-022664-current-notices.ax.txt",
+      "sha256": "643666710e6f1a14174f807d76feedaa7c93d824eaf88ef8d1c279e5c2fb3fcf",
+      "bytes": 26479
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-022664-current-overview.ax.txt",
+      "sha256": "f33de00af2c3190a1bdf061139ee034bf5529911cc3f46296c502435f4ad3fd3",
+      "bytes": 18381
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-022664-overview.ax.txt",
+      "sha256": "c0743f4f368cb34d094b0003040787cd4f04ca0b1a87191684ab8cbb28d790b2",
+      "bytes": 24553
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-legal-links.json",
+      "sha256": "af38ec0e57e4c593cc33699429b7541b2e64a91f0c6a27b2f75031bb5480375e",
+      "bytes": 2630
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-1.png",
+      "sha256": "b76d0db7cb2909d10cc020aff21460802d230c9d62d9740ef0f1d576c78654be",
+      "bytes": 75817
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-2.png",
+      "sha256": "517a3c555f6ddbb9a72e081e95da57ef204791bf6bca74bb22a75cec5c1887cd",
+      "bytes": 341834
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-3.png",
+      "sha256": "9e020f49d319228ca56e94458f60a795560336680feb0eab40bbedc1ef45b1bc",
+      "bytes": 161996
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922.pdf",
+      "sha256": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6",
+      "bytes": 142500
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922.txt",
+      "sha256": "21202a59817cdc135976a71a907afb8bf445fb4f3fbde6354980254bce9d9192",
+      "bytes": 4189
+    },
+    {
+      "path": "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/web-tool-access-attempt.json",
+      "sha256": "09076269ca2447bd34bbb2b1f679d9d1a326a76c31b458f957c166c926f8228b",
+      "bytes": 478
+    },
+    {
+      "path": "FUND-CURRENT-DIRECT-SALES-BUSINESS-FREEZE-20261018.json",
+      "sha256": "7fadfca2cace4ef2e4d09a8c22cede8e257e2ab4b1a7d8e9020109851699471f",
+      "bytes": 4973
+    },
+    {
+      "path": "FUND-CURRENT-DIRECT-SALES-BUSINESS-FREEZE-20261018.md",
+      "sha256": "d230fa995a7882e598cb2a490e8d0441b3aecd79b6a247a06777d25bca05f2a6",
+      "bytes": 6036
+    },
+    {
+      "path": "FUND-CURRENT-DIRECT-SALES-BUSINESS-GAPS-20261018-CLOSED.csv",
+      "sha256": "98a262eac8c52792772a139a7b677458ac1fe9f1c0856fa933d62889ae1dc4eb",
+      "bytes": 63
+    },
+    {
+      "path": "FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv",
+      "sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+      "bytes": 287263
+    },
+    {
+      "path": "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv",
+      "sha256": "fb1c175650a72ba19773ba7424d4cadc90689b8c143e446b14f4a9b334a2b5fc",
+      "bytes": 126594
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-accuracy-review.json",
+      "sha256": "0a6e5485d52a5076ff8b37e2d2e90ef5e922eb951befc4f773ffc04133ae0891",
+      "bytes": 12966
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-accuracy-review.md",
+      "sha256": "d1992a5b0ff2afe700e47d3b11b82d6c3c8219bcb9a74964a6bb50e590ef41c8",
+      "bytes": 6080
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-baseline.json",
+      "sha256": "66b0aa7cb1f1ad1c137b967af38e375f5fbfb6461a0fdada20eec36c62e53153",
+      "bytes": 674
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-build.py",
+      "sha256": "082771b3cd286ccc80d79a51fbee7ba58b9591d900d3a00c796489267bbf85a0",
+      "bytes": 28241
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-evidence.csv",
+      "sha256": "46f310959c474349c5f952ca0b052a6ae8ef21627f4cd05e10a340f0d96982b8",
+      "bytes": 12063
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-field-semantics.csv",
+      "sha256": "c82f4135d107fec372788a20736eeadc0b49a9bfbd4101405b094f9625ad3611",
+      "bytes": 4522
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-freeze.py",
+      "sha256": "2e730a0a55386965db74e9be8242f997f8253949c0333e222eab7d76a3eaad86",
+      "bytes": 4576
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-input.csv",
+      "sha256": "440d40b1e0437febbb4feab0dcd8c3660a3ec2a0749238b128550121dec3aca4",
+      "bytes": 20076
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-owner-instruction.txt",
+      "sha256": "271cc4d56ca2a125038cae780fd65e29997987523265a17ecf7aa8ae9c8d2870",
+      "bytes": 19194
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-plan.md",
+      "sha256": "7419e868815257dae43af8eafb442617a8671390930e78c28d3eade9ae9929fb",
+      "bytes": 1949
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-results.csv",
+      "sha256": "611f668b6cfed5859e8bd8b644f0bdf460daabad8dce47fee2954f7cb7d24fc4",
+      "bytes": 27924
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-reused-evidence.json",
+      "sha256": "c5d05b638dae31c50c606b84a59e44af7259379c731e17d3947c9023a53a9f47",
+      "bytes": 4673
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-review-candidate.json",
+      "sha256": "b209841654e4cb49c0cc9a0fbca43253c93273b22d6da47942b93fd9f2ef3ae6",
+      "bytes": 9410
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-source-timeline.csv",
+      "sha256": "f1cb82d3ef684991a93c2ca40a05691679c423a3658211c5eae02a0c23983752",
+      "bytes": 4456
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-verification.json",
+      "sha256": "23df9fe108aeae73bb4d4bc67af3a80861ccacc70f02aac615749541f741762c",
+      "bytes": 2729
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-verify.py",
+      "sha256": "8b68c3082d2c96e6398b6202bf4a25d462f516320165d9160a9213e39d35cb63",
+      "bytes": 13603
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018.json",
+      "sha256": "c2d5ba513f1f46987da776bf4e7f6b00b574f91a1e5951b97f7bfeae005e8ce6",
+      "bytes": 47917
+    },
+    {
+      "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018.md",
+      "sha256": "479cd9cd239daf22ebe9ac4490a0cb01eec8ef587b2c72f7023377ab09fe174c",
+      "bytes": 5004
+    },
+    {
+      "path": "FUND-NAV-SOURCE-NEXT-INPUT-20261018-CLOSED.csv",
+      "sha256": "6cd35d72dd0df343cc38ed2cb166660dbf5d077b202c31731557c019ea50cb4f",
+      "bytes": 7702
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-CLOSED.csv",
+      "sha256": "77e531d86e9ec6eeeb3f47bedbb94579d1b295987bcb1483e7f8f2a153c9dc26",
+      "bytes": 1459345
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-CLOSED.csv",
+      "sha256": "91702183e9020e0799dc93b15131a71f86c6b71d11f5c5596bfc876e54e70f0b",
+      "bytes": 2709482
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-CLOSED.json",
+      "sha256": "ce36b7f03a675fd26f9cec5b45210e53b913fe76ff876e7f28417529c2b9910f",
+      "bytes": 1128
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-CLOSED.md",
+      "sha256": "5b5f56ed8086e4897dba0454c5cb0fcd1bb3503836ab2ca0b1600a848a76f2b9",
+      "bytes": 428
+    }
+  ]
+}
