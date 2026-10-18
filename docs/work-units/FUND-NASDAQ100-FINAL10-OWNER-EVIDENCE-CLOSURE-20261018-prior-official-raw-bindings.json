@@ -1,0 +1,57 @@
+[
+  {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44.body",
+    "sha256": "60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44",
+    "url": "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261014313441350967.pdf",
+    "captured_at": "2026-10-14T05:41:46.231518+00:00",
+    "source_date": null,
+    "locator": null,
+    "raw_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44.body",
+    "provenance": "REUSED_PRIOR_OFFICIAL_RAW",
+    "source_metadata": "SOURCE02-direct-sales-assessment-20261014-v10.json#raw_provenance"
+  },
+  {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966.body",
+    "sha256": "354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966",
+    "url": "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf",
+    "captured_at": "2026-10-14T05:41:51.650746+00:00",
+    "source_date": null,
+    "locator": null,
+    "raw_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966.body",
+    "provenance": "REUSED_PRIOR_OFFICIAL_RAW",
+    "source_metadata": "SOURCE02-direct-sales-assessment-20261014-v10.json#raw_provenance"
+  },
+  {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\9becbea6a101cf6b3846d3164ffa1dfa64f28fc7995811fa041f418983d61028.body",
+    "sha256": "9becbea6a101cf6b3846d3164ffa1dfa64f28fc7995811fa041f418983d61028",
+    "url": "https://www.gffunds.com.cn/jjgg/flwj/202606/P020260605334094923477.pdf",
+    "captured_at": "2026-10-14T05:47:16.715378+00:00",
+    "source_date": null,
+    "locator": null,
+    "raw_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/9becbea6a101cf6b3846d3164ffa1dfa64f28fc7995811fa041f418983d61028.body",
+    "provenance": "REUSED_PRIOR_OFFICIAL_RAW",
+    "source_metadata": "SOURCE02-direct-sales-assessment-20261014-v10.json#raw_provenance"
+  },
+  {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a.body",
+    "sha256": "c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a",
+    "url": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
+    "captured_at": "2026-10-14T06:30:55.391798+00:00",
+    "source_date": null,
+    "locator": null,
+    "raw_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a.body",
+    "provenance": "REUSED_PRIOR_OFFICIAL_RAW",
+    "source_metadata": "SOURCE02-direct-sales-assessment-20261014-v10.json#raw_provenance"
+  },
+  {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59.body",
+    "sha256": "c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59",
+    "url": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480",
+    "captured_at": "2026-10-14T06:31:25.668756+00:00",
+    "source_date": null,
+    "locator": null,
+    "raw_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59.body",
+    "provenance": "REUSED_PRIOR_OFFICIAL_RAW",
+    "source_metadata": "SOURCE02-direct-sales-assessment-20261014-v10.json#raw_provenance"
+  }
+]

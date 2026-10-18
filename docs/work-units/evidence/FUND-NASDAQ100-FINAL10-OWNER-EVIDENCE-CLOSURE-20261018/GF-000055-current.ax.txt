@@ -1,0 +1,737 @@
+Browser tab: 7, Title: "000055 广发纳指100ETF联接（QDII）美元A-广发基金", URL: "https://www.gffunds.com.cn/funds/?fromsearch=1&fundcode=000055".
+1 AXWebArea 000055 广发纳指100ETF联接（QDII）美元A-广发基金, URL: gffunds.com.cn/funds/?fromsearch=1&fundcode=000055
+	2 container override-css
+		3 container header
+			4 link Description: 请登录, Value: trade.gffunds.com.cn/main/index?gourl=https%3A%2F%2Fwww.gffunds.com.cn%2Ffunds%2F%3Ffromsearch%3D1%26fundcode%3D000055
+			5 link Description: [免费开户], Value: trade.gffunds.com.cn/main/register/index
+			6 content list
+				7 link Description: 随身理财, Value: gffunds.com.cn/funds/cpmp/201501/t20150115_41971.shtml#
+				8 link Description: 客户服务, Value: gffunds.com.cn/funds/cpmp/201501/t20150115_41971.shtml#
+			9 text 客服热线：95105828
+			10 content list
+				11 link Description: 投教基地, Value: edu.gffunds.com.cn/
+				12 text | 
+				13 link Description: 广发国际, Value: gffunds.com.hk/en/
+				14 text | 
+				15 link Description: 瑞元资本, Value: gffunds.com.cn/ryzb/rycp/
+				16 text | 
+				17 link Description: English, Value: gffunds.com.cn/en/
+			18 heading 广发基金, Value: 1
+				19 link Description: 广发基金, Value: gffunds.com.cn/
+			20 content list
+				21 link Description: 首页, Value: gffunds.com.cn/
+				22 link Description: 个人理财, Value: gffunds.com.cn/funds/
+				23 link Description: 高端理财, Value: trade.gffunds.com.cn/html/app/pc-static/vip-introduction/index.html
+				24 link Description: 企业理财, Value: gffunds.com.cn/html/jjzt/gf-kapok-financials/
+				25 link Description: 关于广发, Value: gffunds.com.cn/gywm/
+			26 container
+				27 text 产品
+				28 text field (settable) Value: 基金/基金经理/重仓股, ID: fundPicker
+		29 container content
+			30 container
+				31 link Description: 首页, Value: gffunds.com.cn/
+				32 text  > 
+				33 link Description: 基金超市, Value: gffunds.com.cn/funds/
+			34 definition list
+				35 container 成立以来净值回报： 543.98%
+					36 text 成立以来净值回报：
+					37 container
+						38 text 543.98%
+				39 container
+					40 container 近1周-2.67%
+						41 text 近1周
+						42 text -2.67%
+					43 container 近1月3.29%
+						44 text 近1月
+						45 text 3.29%
+					46 container 近3月0.90%
+						47 text 近3月
+						48 text 0.90%
+					49 container 近6月13.03%
+						50 text 近6月
+						51 text 13.03%
+					52 container 近1年19.15%
+						53 text 近1年
+						54 text 19.15%
+					55 container 今年以来17.14%
+						56 text 今年以来
+						57 text 17.14%
+			58 heading 回报走势图, Value: 2
+				59 text 回报走势图
+			60 heading 广发纳指100ETF联接（QDII）美元A, Value: 2
+				61 text 广发纳指100ETF联接（QDII）美元A
+			62 text 基金代码 000055
+			63 container
+				64 text 基金类型：
+				65 link javascript:;
+			66 container
+				67 text 基金规模： 亿元 ( )
+			68 container
+				69 text 成立日期： 2015-01-16
+			70 text 交易限额：
+			71 text 风险等级：
+			72 container
+				73 text 基金经理：
+				74 link Description: 刘杰, Value: gffunds.com.cn/jjjl/gpl/201411/t20141125_40645.shtml
+			75 image
+			76 text 境外股
+			77 link Description: 购买, Value: javascript:;
+			78 link Description: 定投, Value: javascript:;
+			79 content list
+				80 text 基金档案
+				81 text 基金概况
+				82 text 交易费率
+				83 text 要闻公告
+				84 text 销售机构
+			85 container profile
+				86 text 数据来源：第三方数据，我司不保证该产品全部详细信息的准确性或完整性，数据内容仅供参考。
+				87 heading 业绩表现, Value: 2
+					88 text 业绩表现
+				89 table
+					90 row
+						91 cell
+							92 text 今年以来
+						93 cell
+							94 text 近1周
+						95 cell
+							96 text 近1月
+						97 cell
+							98 text 近3月
+						99 cell
+							100 text 近6月
+						101 cell
+							102 text 近1年
+						103 cell
+							104 text 近2年
+						105 cell
+							106 text 近3年
+					107 row
+						108 cell
+							109 text 净值增长
+						110 cell
+							111 text 17.14%
+						112 cell
+							113 text -2.67%
+						114 cell
+							115 text 3.29%
+						116 cell
+							117 text 0.90%
+						118 cell
+							119 text 13.03%
+						120 cell
+							121 text 19.15%
+						122 cell
+							123 text 43.16%
+						124 cell
+							125 text 89.47%
+				126 heading 历史净值 - 分红查询, Value: 2
+					127 text 历史净值
+					128 container
+						129 text field startdate
+						130 text -
+						131 text field enddate
+					132 link Description: 分红查询, Value: javascript:;
+				133 table
+					134 row
+						135 cell
+							136 text 净值日期
+						137 cell
+							138 text 单位净值
+						139 cell
+							140 text 累计净值
+						141 cell
+							142 text 净值涨跌
+						143 cell
+							144 text 净值增长率
+				145 table
+					146 row
+						147 cell
+							148 text 净值日期
+						149 cell
+							150 text 七日年化收益率
+				151 heading 投资组合 数据来源：基金季报/半年报/年报, Value: 2
+					152 container
+						153 text 投资组合 数据来源：基金季报/半年报/年报
+				154 text 暂无相关数据
+				155 heading 基金经理 刘杰, Value: 2
+					156 text 基金经理
+					157 content list
+						158 text 刘杰
+				159 definition list
+					160 link gffunds.com.cn/jjjl/gpl/201411/t20141125_40645.shtml
+					161 container
+						162 heading 基金经理主页, Value: 3
+							163 link Description: 基金经理主页, Value: gffunds.com.cn/jjjl/gpl/201411/t20141125_40645.shtml
+						164 text 工学学士，持有中国证券投资基金业从业证书。现任广发基金管理有限公司指数投资部总经理助理。曾任广发基金管理有限公司信息技术部系统开发专员、数量投资部研究员，广发沪深300指数证券投资基金基金经理(自2014年4月1日至2016年1月17日)、广发中证环保产业指数型发起式证券投资基金基金经理(自2016年1月25日至2018年4月25日)、广发量化稳健混合型证券投资基金基金经理(自2017年8月4日至2018年11月30日)、广发中小企业300交易型开放式指数证券投资基金联接基金基金经理(自2016年1月25日至2019年11月14日)、广发中小企业300交易型开放式指数证券投资基金基金经理(自2016年1月25日至2019年11月14日)、广发中证养老产业指数型发起式证券投资基金基金经理(自2016年1月25日至2019年11月14日)、广发中证军工交易型开放式指数证券投资基金基金经理(自2016年8月30日至2019年11月14日)、广发中证军工交易型开放式指数证券投资基金发起式联接基金基金经理(自2016年9月26日至2019年11月14日)、广发中证环保产业交易型开放式指数证券投资基金基金经理(自2017年1月25日至2019年11月14日)、广发中证环保产业交易型开放式指数证券投资基金发起式联接基金基金经理(自2018年4月26日至2019年11月14日)、广发标普全球农业指数证券投资基金基金经理(自2018年8月6日至2020年2月28日)、广发粤港澳大湾区创新100交易型开放式指数证券投资基金联接基金基金经理(自2020年5月21日至2021年7月2日)、广发美国房地产指数证券投资基金基金经理(自2018年8月6日至2021年9月16日)、广发全球医疗保健指数证券投资基金基金经理(自2018年8月6日至2021年9月16日)、广发纳斯达克生物科技指数型发起式证券投资基金基金经理(自2018年8月6日至2021年9月16日)、广发道琼斯美国石油开发与生产指数证券投资基金(QDII-LOF)基金经理(自2018年8月6日至2021年9月16日)、广发粤港澳大湾区创新100交易型开放式指数证券投资基金基金经理(自2019年12月16日至2021年9月16日)、广发中证央企创新驱动交易型开放式指数证券投资基金基金经理(自2019年9月20日至2021年11月17日)、广发中证央企创新驱动交易型开放式指数证券投资基金联接基金基金经理(自2019年11月6日至2021年11月17日)、广发纳斯达克100指数证券投资基金基金经理(自2018年8月6日至2022年3月31日)、广发恒生中国企业精明指数型发起式证券投资基金(QDII)基金经理(自2019年5月9日至2022年4月28日)、广发沪深300交易型开放式指数证券投资基金基金经理(自2015年8月20日至2023年2月22日)、广发沪深300交易型开放式指数证券投资基金联接基金基金经理(自2016年1月18日至2023年2月22日)、广发恒生科技指数证券投资基金（QDII）基金经理(自2021年8月11日至2023年3月7日)、广发港股通恒生综合中型股指数证券投资基金(LOF)基金经理(自2018年8月6日至2023年12月13日)、广发美国房地产指数证券投资基金基金经理(自2022年11月16日至2023年12月13日)、广发恒生科技交易型开放式指数证券投资基金联接基金(QDII)基金经理(自2023年3月8日至2024年3月30日)、广发中证红利交易型开放式指数证券投资基金基金经理(自2024年3月14日至2026年10月17日)。
+						165 button 查看更多介绍 >
+				166 heading 管理基金, Value: 2
+					167 text 管理基金
+				168 table
+					169 row
+						170 cell
+							171 text 基金代码
+						172 cell
+							173 text 基金名称
+						174 cell
+							175 text 任职天数
+						176 cell
+							177 text 管理日期
+						178 cell
+							179 text 任期内回报
+					180 row
+						181 cell
+							182 text 022965
+						183 cell
+							184 link Description: 广发中证500ETF联接Y, Value: gffunds.com.cn/funds/?fundcode=022965
+						185 cell
+							186 text 673
+						187 cell
+							188 text 2024-12-13 至今
+						189 cell
+							190 text 14.35%
+					191 row
+						192 cell
+							193 text 019817
+						194 cell
+							195 link Description: 广发创业板ETF发起式联接E, Value: gffunds.com.cn/funds/?fundcode=019817
+						196 cell
+							197 text 1089
+						198 cell
+							199 text 2023-10-24 至今
+						200 cell
+							201 text 47.24%
+					202 row
+						203 cell
+							204 text 021778
+						205 cell
+							206 link Description: 广发纳指100ETF联接（QDII）人民币F, Value: gffunds.com.cn/funds/?fundcode=021778
+						207 cell
+							208 text 793
+						209 cell
+							210 text 2024-08-14 至今
+						211 cell
+							212 text 42.23%
+					213 row
+						214 cell
+							215 text 020743
+						216 cell
+							217 link Description: 广发恒生消费ETF发起式联接（QDII）A, Value: gffunds.com.cn/funds/?fundcode=020743
+						218 cell
+							219 text 928
+						220 cell
+							221 text 2024-04-02 至今
+						222 cell
+							223 text -9.00%
+					224 row
+						225 cell
+							226 text 020744
+						227 cell
+							228 link Description: 广发恒生消费ETF发起式联接（QDII）C, Value: gffunds.com.cn/funds/?fundcode=020744
+						229 cell
+							230 text 928
+						231 cell
+							232 text 2024-04-02 至今
+						233 cell
+							234 text -9.68%
+					235 row
+						236 cell
+							237 text 001092
+						238 cell
+							239 link Description: 广发生物科技指数人民币（QDII）A, Value: gffunds.com.cn/funds/?fundcode=001092
+						240 cell
+							241 text 1430
+						242 cell
+							243 text 2022-11-16 至今
+						244 cell
+							245 text 44.22%
+					246 row
+						247 cell
+							248 text 001093
+						249 cell
+							250 link Description: 广发生物科技指数美元（QDII）A, Value: gffunds.com.cn/funds/?fundcode=001093
+						251 cell
+							252 text 1430
+						253 cell
+							254 text 2022-11-16 至今
+						255 cell
+							256 text 51.04%
+					257 row
+						258 cell
+							259 text 000055
+						260 cell
+							261 link Description: 广发纳指100ETF联接（QDII）美元A, Value: gffunds.com.cn/funds/?fundcode=000055
+						262 cell
+							263 text 2993
+						264 cell
+							265 text 2018-08-06 至今
+						266 cell
+							267 text 262.05%
+					268 row
+						269 cell
+							270 text 000369
+						271 cell
+							272 link Description: 广发全球医疗保健指数人民币（QDII）A, Value: gffunds.com.cn/funds/?fundcode=000369
+						273 cell
+							274 text 1431
+						275 cell
+							276 text 2022-11-15 至今
+						277 cell
+							278 text 24.28%
+					279 row
+						280 cell
+							281 text 000370
+						282 cell
+							283 link Description: 广发全球医疗保健指数美元（QDII）A, Value: gffunds.com.cn/funds/?fundcode=000370
+						284 cell
+							285 text 1431
+						286 cell
+							287 text 2022-11-15 至今
+						288 cell
+							289 text 31.00%
+					290 row
+						291 cell
+							292 text 017512
+						293 cell
+							294 link Description: 广发北证50成份指数A, Value: gffunds.com.cn/funds/?fundcode=017512
+						295 cell
+							296 text 1389
+						297 cell
+							298 text 2022-12-28 至今
+						299 cell
+							300 text 17.36%
+					301 row
+						302 cell
+							303 text 017513
+						304 cell
+							305 link Description: 广发北证50成份指数C, Value: gffunds.com.cn/funds/?fundcode=017513
+						306 cell
+							307 text 1389
+						308 cell
+							309 text 2022-12-28 至今
+						310 cell
+							311 text 16.05%
+					312 row
+						313 cell
+							314 text 016470
+						315 cell
+							316 link Description: 广发生物科技指数人民币（QDII）C, Value: gffunds.com.cn/funds/?fundcode=016470
+						317 cell
+							318 text 1430
+						319 cell
+							320 text 2022-11-16 至今
+						321 cell
+							322 text 41.94%
+					323 row
+						324 cell
+							325 text 016471
+						326 cell
+							327 link Description: 广发生物科技指数美元（QDII）C, Value: gffunds.com.cn/funds/?fundcode=016471
+						328 cell
+							329 text 1430
+						330 cell
+							331 text 2022-11-16 至今
+						332 cell
+							333 text 48.62%
+					334 row
+						335 cell
+							336 text 021739
+						337 cell
+							338 link Description: 广发创业板ETF发起式联接F, Value: gffunds.com.cn/funds/?fundcode=021739
+						339 cell
+							340 text 794
+						341 cell
+							342 text 2024-08-14 至今
+						343 cell
+							344 text 70.59%
+					345 row
+						346 cell
+							347 text 022896
+						348 cell
+							349 link Description: 广发创业板ETF发起式联接Y, Value: gffunds.com.cn/funds/?fundcode=022896
+						350 cell
+							351 text 673
+						352 cell
+							353 text 2024-12-13 至今
+						354 cell
+							355 text 20.43%
+					356 row
+						357 cell
+							358 text 513120
+						359 cell
+							360 link Description: 广发中证香港创新药（QDII-ETF）, Value: gffunds.com.cn/funds/?fundcode=513120
+						361 cell
+							362 text 1569
+						363 cell
+							364 text 2022-07-01 至今
+						365 cell
+							366 text 24.61%
+					367 row
+						368 cell
+							369 text 513380
+						370 cell
+							371 link Description: 广发恒生科技（QDII-ETF）, Value: gffunds.com.cn/funds/?fundcode=513380
+						372 cell
+							373 text 1634
+						374 cell
+							375 text 2022-04-27 至今
+						376 cell
+							377 text -6.40%
+					378 row
+						379 cell
+							380 text 002903
+						381 cell
+							382 link Description: 广发中证500ETF联接C, Value: gffunds.com.cn/funds/?fundcode=002903
+						383 cell
+							384 text 3776
+						385 cell
+							386 text 2016-06-15 至今
+						387 cell
+							388 text 28.79%
+					389 row
+						390 cell
+							391 text 159941
+						392 cell
+							393 link Description: 广发纳指100ETF, Value: gffunds.com.cn/funds/?fundcode=159941
+						394 cell
+							395 text 2993
+						396 cell
+							397 text 2018-08-06 至今
+						398 cell
+							399 text 259.92%
+					400 row
+						401 cell
+							402 text 159952
+						403 cell
+							404 link Description: 广发创业板ETF, Value: gffunds.com.cn/funds/?fundcode=159952
+						405 cell
+							406 text 3462
+						407 cell
+							408 text 2017-04-25 至今
+						409 cell
+							410 text 69.45%
+					411 row
+						412 cell
+							413 text 162711
+						414 cell
+							415 link Description: 广发中证500ETF联接（LOF）A, Value: gffunds.com.cn/funds/?fundcode=162711
+						416 cell
+							417 text 4582
+						418 cell
+							419 text 2014-04-01 至今
+						420 cell
+							421 text 92.42%
+					422 row
+						423 cell
+							424 text 162714
+						425 cell
+							426 link Description: 广发深证100ETF联接A, Value: gffunds.com.cn/funds/?fundcode=162714
+						427 cell
+							428 text 835
+						429 cell
+							430 text 2024-07-04 至今
+						431 cell
+							432 text 29.65%
+					433 row
+						434 cell
+							435 text 009472
+						436 cell
+							437 link Description: 广发深证100ETF联接C, Value: gffunds.com.cn/funds/?fundcode=009472
+						438 cell
+							439 text 835
+						440 cell
+							441 text 2024-07-04 至今
+						442 cell
+							443 text 29.03%
+					444 row
+						445 cell
+							446 text 003765
+						447 cell
+							448 link Description: 广发创业板ETF发起式联接A, Value: gffunds.com.cn/funds/?fundcode=003765
+						449 cell
+							450 text 3432
+						451 cell
+							452 text 2017-05-25 至今
+						453 cell
+							454 text 51.49%
+					455 row
+						456 cell
+							457 text 003766
+						458 cell
+							459 link Description: 广发创业板ETF发起式联接C, Value: gffunds.com.cn/funds/?fundcode=003766
+						460 cell
+							461 text 3432
+						462 cell
+							463 text 2017-05-25 至今
+						464 cell
+							465 text 49.53%
+					466 row
+						467 cell
+							468 text 006479
+						469 cell
+							470 link Description: 广发纳指100ETF联接（QDII）人民币C, Value: gffunds.com.cn/funds/?fundcode=006479
+						471 cell
+							472 text 2913
+						473 cell
+							474 text 2018-10-25 至今
+						475 cell
+							476 text 277.78%
+					477 row
+						478 cell
+							479 text 006480
+						480 cell
+							481 link Description: 广发纳指100ETF联接（QDII）美元C, Value: gffunds.com.cn/funds/?fundcode=006480
+						482 cell
+							483 text 2913
+						484 cell
+							485 text 2018-10-25 至今
+						486 cell
+							487 text 289.53%
+					488 row
+						489 cell
+							490 text 024832
+						491 cell
+							492 link Description: 广发北证50成份指数F, Value: gffunds.com.cn/funds/?fundcode=024832
+						493 cell
+							494 text 463
+						495 cell
+							496 text 2025-07-11 至今
+						497 cell
+							498 text -29.57%
+					499 row
+						500 cell
+							501 text 019670
+						502 cell
+							503 link Description: 广发中证香港创新药ETF发起式联接（QDII）A, Value: gffunds.com.cn/funds/?fundcode=019670
+						504 cell
+							505 text 1082
+						506 cell
+							507 text 2023-10-31 至今
+						508 cell
+							509 text 31.16%
+					510 row
+						511 cell
+							512 text 019671
+						513 cell
+							514 link Description: 广发中证香港创新药ETF发起式联接（QDII）C, Value: gffunds.com.cn/funds/?fundcode=019671
+						515 cell
+							516 text 1082
+						517 cell
+							518 text 2023-10-31 至今
+						519 cell
+							520 text 30.00%
+					521 row
+						522 cell
+							523 text 024381
+						524 cell
+							525 link Description: 广发中证港股通汽车ETF发起式联接A, Value: gffunds.com.cn/funds/?fundcode=024381
+						526 cell
+							527 text 472
+						528 cell
+							529 text 2025-07-02 至今
+						530 cell
+							531 text -25.06%
+					532 row
+						533 cell
+							534 text 024382
+						535 cell
+							536 link Description: 广发中证港股通汽车ETF发起式联接C, Value: gffunds.com.cn/funds/?fundcode=024382
+						537 cell
+							538 text 472
+						539 cell
+							540 text 2025-07-02 至今
+						541 cell
+							542 text -25.36%
+					543 row
+						544 cell
+							545 text 159699
+						546 cell
+							547 link Description: 广发恒生消费（QDII-ETF）, Value: gffunds.com.cn/funds/?fundcode=159699
+						548 cell
+							549 text 1164
+						550 cell
+							551 text 2023-08-10 至今
+						552 cell
+							553 text -15.24%
+					554 row
+						555 cell
+							556 text 159576
+						557 cell
+							558 link Description: 广发深证100ETF, Value: gffunds.com.cn/funds/?fundcode=159576
+						559 cell
+							560 text 1031
+						561 cell
+							562 text 2023-12-21 至今
+						563 cell
+							564 text 32.76%
+					565 row
+						566 cell
+							567 text 520600
+						568 cell
+							569 link Description: 广发中证港股通汽车ETF, Value: gffunds.com.cn/funds/?fundcode=520600
+						570 cell
+							571 text 667
+						572 cell
+							573 text 2024-12-19 至今
+						574 cell
+							575 text -13.47%
+					576 row
+						577 cell
+							578 text 510510
+						579 cell
+							580 link Description: 广发中证500ETF, Value: gffunds.com.cn/funds/?fundcode=510510
+						581 cell
+							582 text 4582
+						583 cell
+							584 text 2014-04-01 至今
+						585 cell
+							586 text 105.08%
+					587 row
+						588 cell
+							589 text 016280
+						590 cell
+							591 link Description: 广发全球医疗保健指数人民币（QDII）C, Value: gffunds.com.cn/funds/?fundcode=016280
+						592 cell
+							593 text 1431
+						594 cell
+							595 text 2022-11-15 至今
+						596 cell
+							597 text 22.35%
+					598 row
+						599 cell
+							600 text 016281
+						601 cell
+							602 link Description: 广发全球医疗保健指数美元（QDII）C, Value: gffunds.com.cn/funds/?fundcode=016281
+						603 cell
+							604 text 1431
+						605 cell
+							606 text 2022-11-15 至今
+						607 cell
+							608 text 29.00%
+					609 row
+						610 cell
+							611 text 270042
+						612 cell
+							613 link Description: 广发纳指100ETF联接（QDII）人民币A, Value: gffunds.com.cn/funds/?fundcode=270042
+						614 cell
+							615 text 2993
+						616 cell
+							617 text 2018-08-06 至今
+						618 cell
+							619 text 256.41%
+			620 container
+				621 text 风险提示：基金投资有风险，基金管理人和基金销售机构不保证本基金一定盈利，也不保证最低收益。投资者在投资前应当认真阅读基金合同、招募说明书和完整的 
+				622 link Description: 《风险提示函》, Value: gffunds.com.cn/jyxg/201606/t20160618_52969.shtml
+			623 heading 热销排行, Value: 3
+				624 text 热销排行
+			625 table
+				626 row
+					627 cell
+						628 text 排名
+					629 cell
+						630 text 基金名称
+					631 cell
+						632 text 今年以来收益
+				633 row
+					634 cell
+						635 text 1
+					636 cell
+						637 link Description: 广发纳指100ETF联接（QDII）人民币F, Value: gffunds.com.cn/funds/?fundcode=021778
+					638 cell
+						639 text 11.93%
+				640 row
+					641 cell
+						642 text 2
+					643 cell
+						644 link Description: 广发纳指100ETF联接（QDII）人民币A, Value: gffunds.com.cn/funds/?fundcode=270042
+					645 cell
+						646 text 12.08%
+				647 row
+					648 cell
+						649 text 3
+					650 cell
+						651 link Description: 广发纳指100ETF联接（QDII）人民币C, Value: gffunds.com.cn/funds/?fundcode=006479
+					652 cell
+						653 text 11.92%
+				654 row
+					655 cell
+						656 text 4
+					657 cell
+						658 link Description: 广发全球精选股票（QDII）人民币A, Value: gffunds.com.cn/funds/?fundcode=270023
+					659 cell
+						660 text 27.53%
+				661 row
+					662 cell
+						663 text 5
+					664 cell
+						665 link Description: 广发景秀纯债A, Value: gffunds.com.cn/funds/?fundcode=006670
+					666 cell
+						667 text 3.90%
+		668 container footer
+			669 link gffunds.com.cn/
+			670 container
+				671 definition list
+					672 container 新手指南
+						673 link Description: 新手指南, Value: gffunds.com.cn/service/faq.shtml#cate=15b7f89d8e9bed4df3a565342389ff4f
+					674 content list
+						675 link Description: 了解基金, Value: gffunds.com.cn/service/faq.shtml#cate=15ad5192b8ff82dc93f6f0c4feb94716
+						676 link Description: 新手上路, Value: gffunds.com.cn/service/faq.shtml#cate=158530a2fffddd429a04e8b4b3b8e2ac
+						677 link Description: 交易规则, Value: gffunds.com.cn/service/faq.shtml#cate=158703cf91e45a5c6f5ac75499d9dd15
+				678 definition list
+					679 container 常见问题
+						680 link Description: 常见问题, Value: gffunds.com.cn/service/faq.shtml
+					681 content list
+						682 link Description: 开户交易, Value: gffunds.com.cn/service/faq.shtml#cate=158530a2fe41851420cac8e44b896357
+						683 link Description: 支付限额、折扣, Value: gffunds.com.cn/jyxg/wsjyflxeb/201804/t20180402_242866.shtml
+						684 link Description: 变更银行卡, Value: gffunds.com.cn/service/faq.shtml#cate=158530a2fd21437d09294da468989a59
+				685 definition list
+					686 container 客户服务
+						687 link Description: 客户服务, Value: gffunds.com.cn/service/
+					688 content list
+						689 link Description: 帮助手册, Value: gffunds.com.cn/service/faq.shtml
+						690 link Description: 表格下载, Value: gffunds.com.cn/xswd/bgxz/
+						691 link Description: 电话服务流程, Value: gffunds.com.cn/service/dhfw/
+				692 definition list
+					693 container ETF申赎清单和券商
+						694 link Description: ETF申赎清单和券商, Value: gffunds.com.cn/funds/pcf_and_agency.shtml
+					695 content list
+						696 container
+							697 text 广发沪深300ETF
+							698 link Description: 券商, Value: gffunds.com.cn/funds/?fundcode=510360#tab-etf-agency
+							699 text |
+							700 link Description: 清单, Value: gffunds.com.cn/funds/?fundcode=510360#tab-pcf
+						701 container
+							702 text 广发中证500ETF
+							703 link Description: 券商, Value: gffunds.com.cn/funds/?fundcode=510510#tab-etf-agency
+							704 text |
+							705 link Description: 清单, Value: gffunds.com.cn/funds/?fundcode=510510#tab-pcf
+						706 container
+							707 text 广发创业板ETF
+							708 link Description: 券商, Value: gffunds.com.cn/funds/?fundcode=159952#tab-etf-agency
+							709 text |
+							710 link Description: 清单, Value: gffunds.com.cn/funds/?fundcode=159952#tab-pcf
+			711 container
+				712 link Description: 风险提示函, Value: gffunds.com.cn/jyxg/201606/t20160618_52969.shtml
+				713 text | 
+				714 link Description: 投资者教育, Value: edu.gffunds.com.cn/index/
+				715 text | 
+				716 link Description: 反洗钱, Value: gffunds.com.cn/jjkt/djwffz/166/
+				717 text | 
+				718 link Description: 基金业务规则, Value: gffunds.com.cn/jyxg/jbywgz/
+				719 text | 
+				720 link Description: 隐私与安全, Value: gffunds.com.cn/jyxg/aqyys/
+				721 text | 
+				722 link Description: 应急处理提示, Value: gffunds.com.cn/jyxg/wsjygz/202408/t20240808_396574.shtml
+			723 container
+				724 text 广发基金管理有限公司 版权所有 All Rights Reserved. 
+				725 link Description: [ICP 备案登记证编号:粤ICP备12020109号], Value: beian.miit.gov.cn/
+				726 image
+				727 link Description: 粤公网安备44010502002952, Value: beian.mps.gov.cn/#/query/webSearch?code=44010502002952
+				728 text  本网站支持IPv6
+			729 text 传真：020-89899158 交易传真：020-89899069 地址：广州市海珠区琶洲大道168号星河湾中心28层 邮编：510308
+			730 container
+				731 text 客服热线：95105828或020-83936999 客服邮箱：
+				732 link Description:  services@gffunds.com.cn, Value: mailto:services@gffunds.com.cn
+		733 container
+			734 link Description: 在线客服, Value: live800.gffunds.com.cn/live800/chatClient/chatbox.jsp?companyID=203&configID=78270&prplType=%E5%AE%98%E7%BD%91&platform=Ch_WEB
+
+The focused UI element is 1 AXWebArea 000055 广发纳指100ETF联接（QDII）美元A-广发基金, URL: gffunds.com.cn/funds/?fromsearch=1&fundcode=000055

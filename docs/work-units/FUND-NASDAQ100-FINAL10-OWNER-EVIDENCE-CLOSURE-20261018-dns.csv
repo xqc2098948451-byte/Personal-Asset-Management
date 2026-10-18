@@ -1,0 +1,10 @@
+﻿host,resolver,query_type,resolved_ipv4,resolved_ipv6,classification,error,checked_at
+www.huatai-pb.com,Resolve-DnsName_SYSTEM,A,"[""116.228.173.35""]",[],"[{""ip"": ""116.228.173.35"", ""classification"": ""PUBLIC_GLOBAL""}]",,2026-10-18T08:50:10.9946132+00:00
+www.huatai-pb.com,Resolve-DnsName_SYSTEM,AAAA,[],[],[],,2026-10-18T08:50:11.3654426+00:00
+www.huatai-pb.com,socket.getaddrinfo_SYSTEM,AF_UNSPEC,"[""116.228.173.35""]",[],"[{""ip"": ""116.228.173.35"", ""classification"": ""PUBLIC_GLOBAL""}]",[],2026-10-18T08:50:11.458898+00:00
+www.byfunds.com,Resolve-DnsName_SYSTEM,A,"[""218.17.165.121""]",[],"[{""ip"": ""218.17.165.121"", ""classification"": ""PUBLIC_GLOBAL""}]",,2026-10-18T08:50:11.3662699+00:00
+www.byfunds.com,Resolve-DnsName_SYSTEM,AAAA,[],[],[],,2026-10-18T08:50:11.3690721+00:00
+www.byfunds.com,socket.getaddrinfo_SYSTEM,AF_UNSPEC,"[""218.17.165.121""]",[],"[{""ip"": ""218.17.165.121"", ""classification"": ""PUBLIC_GLOBAL""}]",[],2026-10-18T08:50:11.486026+00:00
+www.gffunds.com.cn,Resolve-DnsName_SYSTEM,A,"[""120.236.140.217""]",[],"[{""ip"": ""120.236.140.217"", ""classification"": ""PUBLIC_GLOBAL""}]",,2026-10-18T08:50:11.3696386+00:00
+www.gffunds.com.cn,Resolve-DnsName_SYSTEM,AAAA,[],[],[],,2026-10-18T08:50:11.3703494+00:00
+www.gffunds.com.cn,socket.getaddrinfo_SYSTEM,AF_UNSPEC,"[""120.236.140.217""]",[],"[{""ip"": ""120.236.140.217"", ""classification"": ""PUBLIC_GLOBAL""}]",[],2026-10-18T08:50:11.487631+00:00

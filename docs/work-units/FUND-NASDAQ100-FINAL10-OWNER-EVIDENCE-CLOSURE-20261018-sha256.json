@@ -1,0 +1,575 @@
+{
+  "source_sha": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+  "candidate_manifest_sha256": "84d2c2cab18fdbfabf8c575b12dc891aca6d6b319a030ea22f691a855d6e5d69",
+  "accuracy_review_sha256": "b602b700449210c05f46794b83813f94fa9dc0b4bfb0a9c1fe1cd608ba122862",
+  "scope": "BOUNDED_RESEARCH_WITH_THREE_TRUE_RESIDUALS; NOT_ALL10_CLOSED",
+  "self_excluded": true,
+  "file_count": 113,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "7e0e79313e2785a8ab63111065b18cc0575c5d2ac0c54be94dc10610880e56d0",
+      "bytes": 1961
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/.gitattributes",
+      "sha256": "9da6d4d8189f4a2281326f10f66126d496304a7d05aa00f7e0a05e426d10d0fc",
+      "bytes": 23
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/096621d821fcfa6ca994d7fe8601151d6e38079524ff5a99a487bf5ecbfebeeb.body",
+      "sha256": "096621d821fcfa6ca994d7fe8601151d6e38079524ff5a99a487bf5ecbfebeeb",
+      "bytes": 6688
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966.body",
+      "sha256": "354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966",
+      "bytes": 136767
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44.body",
+      "sha256": "60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44",
+      "bytes": 121824
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/9becbea6a101cf6b3846d3164ffa1dfa64f28fc7995811fa041f418983d61028.body",
+      "sha256": "9becbea6a101cf6b3846d3164ffa1dfa64f28fc7995811fa041f418983d61028",
+      "bytes": 1776035
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/browser-observations.json",
+      "sha256": "0dd27a2eb387156a45016916c829ab7d96b5420632af5ae4f13693c0044bfbd0",
+      "bytes": 3628
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-019736-notice-links.json",
+      "sha256": "ab76e67d72ba22a89c0db49661890171f7f930d1328338853a7b89b01e0641fc",
+      "bytes": 5023
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-019736-notices.ax.txt",
+      "sha256": "07cb27bc0406ed03e1286878ac57eb95f68971a0b6dad5d713859b2160e3bc19",
+      "bytes": 14432
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-019736-overview.ax.txt",
+      "sha256": "a23da77696cf74ec54c6ebdf87c3fc32282cb2417dbace6b25b5b801c7b3f3f6",
+      "bytes": 15804
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-019736-sales.ax.txt",
+      "sha256": "702ad108d93e903816713a78002edb654456665176bf32e6c3d6422716446539",
+      "bytes": 10126
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-019737-notice-links.json",
+      "sha256": "8deeb89d315b92e59be1d166e7752cf2825af02c58a4cb02b7d1faf937e615af",
+      "bytes": 5063
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-019737-notices.ax.txt",
+      "sha256": "0e59f646dd37465dc377bd6ff6dafb7cacdd18586f2510db51dd73d6dee1c626",
+      "bytes": 14618
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-019737-overview.ax.txt",
+      "sha256": "6985f69abc8f87a5e2036f680b5f00327933a2cda86c595dd434402efc1f73e6",
+      "bytes": 13234
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-019737-sales.ax.txt",
+      "sha256": "3cd94c4b9cc89928fc0ad45e772594b68d4901d3f2c67c20a04ad6f50279d2d8",
+      "bytes": 10127
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-current-limit-pdf-viewer.ax.txt",
+      "sha256": "3d88b0a19166f2b59d89b7ee14a91637aba32815cedd50802292523ff4115270",
+      "bytes": 383
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-current-limit-pdf-viewer.png",
+      "sha256": "98e02f058b6419ca2d5be2753b48d4f41f21257e105c36b50cab1b188bdbc6f4",
+      "bytes": 5008
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-original-access-attempts.json",
+      "sha256": "03e66ecfd4b73eccc2063b136dae31d93f2067cae363ca48ee306b31806b3538",
+      "bytes": 3447
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-owner-019736-sales.png",
+      "sha256": "87f9abf850003ecdde98f506cc8f67634098e5d1c08f67791e8f0fd5bb708808",
+      "bytes": 471315
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-owner-notice-20260924-p1.png",
+      "sha256": "4bfd963681660c1e7b54690c3ed946fbd8a77a862d3517efa3940d8fb8425917",
+      "bytes": 484428
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-owner-notice-20260924-p1tail-p2.png",
+      "sha256": "2da5bcd5b17e4e07937c0e574e519a272194b5364512e8b0f3e6e9fb6b41dc95",
+      "bytes": 365114
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-owner-notice-20260924-visual-transcription.txt",
+      "sha256": "07ae6f3f52b0a0ff5135b7940c9b0d500cc1836cfbce34e61a4085b09d8b69e1",
+      "bytes": 1622
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-owner-rendered-evidence.json",
+      "sha256": "0789ce57f214bfcb38168719015263bd413684f9e7f80fe29672444ac4adb970",
+      "bytes": 4386
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59.body",
+      "sha256": "c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59",
+      "bytes": 1766
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a.body",
+      "sha256": "c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a",
+      "bytes": 1794
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/d2927522df9d482aa040b256fceb3b6aefc3509840f671a0158fcafae017a886.body",
+      "sha256": "d2927522df9d482aa040b256fceb3b6aefc3509840f671a0158fcafae017a886",
+      "bytes": 15781
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/d2927522df9d482aa040b256fceb3b6aefc3509840f671a0158fcafae017a886.txt",
+      "sha256": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+      "bytes": 193
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-000055-current-notice-links.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-000055-current-public-baseinfo.ax.txt",
+      "sha256": "1b65d1d22bc90451382560b8fa14436adeae4f40865e9c43444a72637d678b04",
+      "bytes": 2345
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-000055-current-public-baseinfo.json",
+      "sha256": "441c0f9dfda50c3b9fbcbb993a63cf88a6348b450774d165a7f6e51ef2ffb405",
+      "bytes": 2374
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-000055-current.ax.txt",
+      "sha256": "977b441acd7f83eb1cfedac00c26610185fb70d4fd20f901c00c25aefa8a4da9",
+      "bytes": 27352
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-006480-current-public-baseinfo.ax.txt",
+      "sha256": "f6911fb326ff918fbe2c29ba8218233725b0aa1e1a372d29c2e03eac2bbd3b39",
+      "bytes": 2334
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-006480-current-public-baseinfo.json",
+      "sha256": "f958387ab6beeaa19aabd03098116d93a59714808b4f4ef416df48c59d2abce0",
+      "bytes": 2363
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-current-announcement-index.ax.txt",
+      "sha256": "44d25efa81bdd679daf7c19524990979704452e51b1d20151d5cfdc7de38404a",
+      "bytes": 9642
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-current-announcement-links.json",
+      "sha256": "ba181a273684495f1e3d467401e10abcb20fcbceb8663b566211bcf208a447f5",
+      "bytes": 592
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-current-USD-announcement-index.ax.txt",
+      "sha256": "601026277984329e22fd134a2c8460b09bc3c3b729aaf909ef0fc78ee896df9d",
+      "bytes": 10263
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-current-USD-announcement-links.json",
+      "sha256": "676b028d62fb5e10d82284108eb0478897df0dbb5c65e5f461649ecb96739fd8",
+      "bytes": 279
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-exact-target-rows.json",
+      "sha256": "f65a3e51fcf50092347e8d037d897dae4e5cba2e298d723024f6ee0f3d95decb",
+      "bytes": 11098
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-official-announcement-index.ax.txt",
+      "sha256": "739859b7d3ef7cc8bedbaa91c4467ba5fbbc0888856ef76b635ca680bfa27ef8",
+      "bytes": 9642
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-prior-original-request-records.json",
+      "sha256": "b33f9c5b3d991057885450fec1a4899ea646e58500e27eea7ffcde04f7fc6ba5",
+      "bytes": 1555
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-prospectus-202606-p10.png",
+      "sha256": "17096bbc40b9360bfba4e673143cc8981589327c3a186c7ac113a12fe49f446c",
+      "bytes": 257260
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-prospectus-202606-p54.png",
+      "sha256": "2dfca141598c8d6f988eb7432a3a29fa9b3603f299f53f13d6b54d08e5cd3f4d",
+      "bytes": 232951
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-prospectus-202606-p58.png",
+      "sha256": "e3c02eb282b3058c3ec708465cff2bbbcbdb9984b155f49cc1694712d014d383",
+      "bytes": 340683
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-prospectus-202606-p60.png",
+      "sha256": "5c7dfbfdb086d8cefdcbb89eb2bd3c99e18380cb35bc08baeb16bf35427eef03",
+      "bytes": 385463
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-prospectus-202606-p61.png",
+      "sha256": "d8046b8b18049582f10028fbb2b77b7fbb2c1c56edbe5746d5f4f56d8302f4a0",
+      "bytes": 352319
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-prospectus-202606-selected.txt",
+      "sha256": "0b451c7805b5a95c9d54e4a423ee8e8e156f4db8eb7a9b9b755aa1901571d157",
+      "bytes": 11310
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-prospectus-202606.pdf",
+      "sha256": "9becbea6a101cf6b3846d3164ffa1dfa64f28fc7995811fa041f418983d61028",
+      "bytes": 1776035
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-resumption-20261012-p1.png",
+      "sha256": "f0def3615e6dc3af563221fc43b91679e9b4fa9c0d98a42321b03a060e848f53",
+      "bytes": 207352
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-resumption-20261012-p2.png",
+      "sha256": "f57842bd6ac8dd83e235a6a8075a673f1416c01a77622f81de9d65eb0e9b750e",
+      "bytes": 389885
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-resumption-20261012-p3.png",
+      "sha256": "a8858455970d82c1863f10cbfcc37aa9411f8a697bbb40b3609223b6c899f250",
+      "bytes": 40664
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-resumption-20261012-selected.txt",
+      "sha256": "d753cfc33d3eaa288df84791c130ea373d4e959ba7d51b0fb6dc37b8c528bc1e",
+      "bytes": 4416
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-resumption-20261012.pdf",
+      "sha256": "354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966",
+      "bytes": 136767
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-suspension-20261014-p1.png",
+      "sha256": "0b28f756d3c95dd979e3ee581eee0b31a2370bc7c552e48e65bb774abd91f945",
+      "bytes": 212753
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-suspension-20261014-p2.png",
+      "sha256": "60834c7226c7733348533976b849720547156601c6c567ba3d3f794a26d9ea7e",
+      "bytes": 232116
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-suspension-20261014-selected.txt",
+      "sha256": "5f4d377a59a37e808b8200eb7ebe6a1f5ae9533c61b476a090c585b5efed55ea",
+      "bytes": 3322
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-RMB-suspension-20261014.pdf",
+      "sha256": "60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44",
+      "bytes": 121824
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-USD-official-announcements.ax.txt",
+      "sha256": "6ac3aed8d805d87c387441ef7e55f0eca7fa763140559efcc980125bb0665e3d",
+      "bytes": 10263
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-USD-suspension-20260910.web-tool.txt",
+      "sha256": "75c85b6e1581acac498906a85b3ba28b9a922de0336e710a47e1aed6dcf45822",
+      "bytes": 241
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-USD-suspension-initial-web-observation.json",
+      "sha256": "3a7f5b8216114bc26e2cdca5be6fc87548130db9c4e51315be380e73d62a90a5",
+      "bytes": 1234
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019524-current.ax.txt",
+      "sha256": "947009385d48c956acac2224cc0b8a6e64464e5b4516bcd2b204ca2412ae822e",
+      "bytes": 26887
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019524-legal-list.ax.txt",
+      "sha256": "91ab48a45c2769057bf00bc060d570225c13d8a25ae817b6d81e0cb2e6840d45",
+      "bytes": 26322
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019524-overview.ax.txt",
+      "sha256": "9359cdf99bbcc4406cbb9c8453c1285d615d8014ca144f3f1c818003a27bf93a",
+      "bytes": 26887
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019525-overview.ax.txt",
+      "sha256": "ccac4ed5fa59feb544c75ba134a3ceef403d3eb7d72c963de0f0411fe48d203a",
+      "bytes": 24267
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-022664-overview.ax.txt",
+      "sha256": "c0743f4f368cb34d094b0003040787cd4f04ca0b1a87191684ab8cbb28d790b2",
+      "bytes": 24553
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-legal-links.json",
+      "sha256": "af38ec0e57e4c593cc33699429b7541b2e64a91f0c6a27b2f75031bb5480375e",
+      "bytes": 2630
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-1.png",
+      "sha256": "b76d0db7cb2909d10cc020aff21460802d230c9d62d9740ef0f1d576c78654be",
+      "bytes": 75817
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-2.png",
+      "sha256": "517a3c555f6ddbb9a72e081e95da57ef204791bf6bca74bb22a75cec5c1887cd",
+      "bytes": 341834
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-3.png",
+      "sha256": "9e020f49d319228ca56e94458f60a795560336680feb0eab40bbedc1ef45b1bc",
+      "bytes": 161996
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922.pdf",
+      "sha256": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6",
+      "bytes": 142500
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922.txt",
+      "sha256": "21202a59817cdc135976a71a907afb8bf445fb4f3fbde6354980254bce9d9192",
+      "bytes": 4189
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-latest-notice-links.json",
+      "sha256": "ae75de937336f635937fc2e3ed6cb850acf6a639964e8d0769e7026ed6686af3",
+      "bytes": 846
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/official-originals-connector-attempt.json",
+      "sha256": "e3e8be7af62dfb9c9b3d1f7b694a85f05a5c112d23e60e41fd961983cc35136b",
+      "bytes": 815
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/pre-owner-screenshot-accuracy-review.json",
+      "sha256": "a016302ce346f725eef8f78e5e68e47807cd67897ae4e4181354ee63c91b61aa",
+      "bytes": 21230
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/pre-owner-screenshot-accuracy-review.md",
+      "sha256": "909957f4f6a7a7d9ac5f686a19f20f3c0a540a974ea9c2526f192e8f1291e82c",
+      "bytes": 4814
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/pre-owner-screenshot-review-candidate.json",
+      "sha256": "e77a908c7bef4198647fb33899e4f7ea10734f8286e3efa2b289519e78924871",
+      "bytes": 20779
+    },
+    {
+      "path": "FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL10-CLOSURE-20261018-results.csv",
+      "sha256": "a804408edd3ac9f33aaf3c1f93a8023f573e5a2fc1badb12da7f6ff74f9fb3a2",
+      "bytes": 278123
+    },
+    {
+      "path": "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-FINAL.csv",
+      "sha256": "a94b7589f1e97744f05c395a67f2f91f4082b94dc07c018960a2f7177e2fd4e2",
+      "bytes": 101818
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-accuracy-review.json",
+      "sha256": "b602b700449210c05f46794b83813f94fa9dc0b4bfb0a9c1fe1cd608ba122862",
+      "bytes": 20930
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-accuracy-review.md",
+      "sha256": "689a8a7c8e7460b5fb5886a1f1fe0e5899a0f0021f35aded323e1031c6dc8368",
+      "bytes": 5467
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-baseline.json",
+      "sha256": "514405e20286279c1cc0403ef4409b451f9be000fced3915b62bc9ef35af120c",
+      "bytes": 2987
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-build.py",
+      "sha256": "6009a3ec78bf2af48c2072a62ed7ad71fd079a49353b83eb316d08c64a4109ae",
+      "bytes": 39716
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-cache-index.json",
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "bytes": 4
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-capture.py",
+      "sha256": "4249cb848db5ce124994ae58021354659cd37de44a69e37360270e6d1e4a5699",
+      "bytes": 1810
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-dns-capture.ps1",
+      "sha256": "be33fafa603b206b943a9c3056c1d383478736673c5457aa26d56d260b7af957",
+      "bytes": 929
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-dns.csv",
+      "sha256": "09b4fa00a2a5e81062d3208b74e5769e4a98c6f32347dd536428a5d38108c2d4",
+      "bytes": 1461
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-evidence.csv",
+      "sha256": "d25b76b6b451c4713990e57d78bdab6e39e6a23703cf4e4511a28b3836ba138b",
+      "bytes": 38181
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-hosts.csv",
+      "sha256": "fbaeee45678b855346e6408dfb8c6553a729c90f05326f88e6103e0faf7d50b6",
+      "bytes": 1133
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-http.csv",
+      "sha256": "8d09e7901c1d10757cd939d5925194305135878461416ee68956cc518de88f40",
+      "bytes": 1704
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-input.csv",
+      "sha256": "99a5dc93f3e0a3a89977b454d283bec0480817eadbf3508cf4c310b604f3141a",
+      "bytes": 40525
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-http-fetch.py",
+      "sha256": "5881f8f2a68e69362495499c558cdec175da198a735997e25a7f07a17967eed3",
+      "bytes": 3275
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-instruction.txt",
+      "sha256": "4726a743328c2fab5ac3db1d23d5802f955437f2f54da679a0afc0c6df6cf56b",
+      "bytes": 20424
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-provenance.csv",
+      "sha256": "3e8aedad19a97e147da4b997ed1cba94469a0449a069918bed75f91be19c062e",
+      "bytes": 3862
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-rendered-ingest.py",
+      "sha256": "7a4d347fc9dbb6dc3563bf96fb35ae8379f0d1691f694e299cf110f07a479fcf",
+      "bytes": 5516
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-phase-a-raw.json",
+      "sha256": "07d0e58c5bd055e3ab407339312db0a6731b82d42198f3d6f7f006ca76d1e894",
+      "bytes": 6092
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-prior-official-raw-bindings.json",
+      "sha256": "41c48cc004f4b1cae2b77cefab023ed8ef780fbc6672050ba16a81474687d478",
+      "bytes": 3792
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-queue-ht-latest-legal.json",
+      "sha256": "202e99435a34b2e2405552fef8982a57bb4f4e7cd3807b5bed906ace2955e063",
+      "bytes": 333
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-queue-owner-originals.json",
+      "sha256": "c4a7612ed852cf2e681dea676ef8cd19598c673b4e835ffa23a63467a32cd672",
+      "bytes": 612
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-remaining-gaps.csv",
+      "sha256": "f77687417c6b27f7b91850d070f6f6c4d95626dcb8886acdb2051e58d05b37f0",
+      "bytes": 2829
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-request-manifest.jsonl",
+      "sha256": "8c33ec50e9dbe5c8898887d097be881e47c0b046a92af3d6b2cd47bafaee2fee",
+      "bytes": 4909
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-resolve-dnsname-raw.json",
+      "sha256": "5c94fafbd2c41768b38cddb8c4b2509ab521a989b84541e60391f09799a5e3af",
+      "bytes": 1835
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-results.csv",
+      "sha256": "6c3be799e63b746742ac34315af3066d75661753b5e9e5500c3402255b5fa545",
+      "bytes": 66093
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-reused-evidence.json",
+      "sha256": "be55acb18d30cdf82d193f3bc005c8efcf27d23e7e653a7ed33eca56d60bac97",
+      "bytes": 5951
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-review-candidate.json",
+      "sha256": "84d2c2cab18fdbfabf8c575b12dc891aca6d6b319a030ea22f691a855d6e5d69",
+      "bytes": 22452
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-source-timeline.csv",
+      "sha256": "2d12022f2b21e2c5fe7136327440e07b83f90e88f0eda3759d98421d0419db63",
+      "bytes": 7462
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-verification.json",
+      "sha256": "a3fd62dbf02d9566f0e34c168b0836d16e89e81a7db0553f763e42e4db2200b0",
+      "bytes": 3018
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-verify.py",
+      "sha256": "80dc834eeb9e42d30b4cb07adfc5379b454a75210e1301d4d923e66393d73096",
+      "bytes": 14923
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018.json",
+      "sha256": "480ebd737b6b9b15ea963aa46a52eadacb4dc2b49f8d95eef74098403b92d286",
+      "bytes": 122075
+    },
+    {
+      "path": "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018.md",
+      "sha256": "9528057398aafbd478f0c58f324f40331891e26a1971ee9cd25c8cd4324fb73a",
+      "bytes": 6112
+    },
+    {
+      "path": "FUND-NAV-SOURCE-NEXT-INPUT-20261018-FINAL.csv",
+      "sha256": "aa892afa48455d6e2ed0cde565fa9295a5e74ade85d127c3028e3914a745fee7",
+      "bytes": 8535
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-FINAL10-OWNER-CLOSURE.csv",
+      "sha256": "b05101b87b925d170d372d1f5e1af1748ad90782b46f9681ad9595da9674f192",
+      "bytes": 1416323
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-FINAL10-OWNER-CLOSURE.csv",
+      "sha256": "9cb2c097b222f4a8eed2491d8a0e821f30b6b48d8870ddc74fb458ec728a52db",
+      "bytes": 2694194
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-FINAL10-OWNER-CLOSURE.json",
+      "sha256": "d9d175e6de8014715b2ea2655041ab545bf331efafbd527d0bdad29065b50e0a",
+      "bytes": 503
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-FINAL10-OWNER-CLOSURE.md",
+      "sha256": "0fb9332792f865b5388290e4ca3b45bfbafbb964be1e896510543020fd8bd3bc",
+      "bytes": 446
+    }
+  ]
+}

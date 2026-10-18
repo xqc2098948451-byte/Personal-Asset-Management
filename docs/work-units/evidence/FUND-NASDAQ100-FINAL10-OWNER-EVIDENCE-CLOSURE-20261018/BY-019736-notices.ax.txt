@@ -1,0 +1,162 @@
+Browser tab: 7, Title: "宝盈纳斯达克 100 指数型发起式证券投资基金（QDII）", URL: "http://www.byfunds.com/fundDetail/019736/index.html".
+0 AXWebArea 宝盈纳斯达克 100 指数型发起式证券投资基金（QDII）, URL: byfunds.com/fundDetail/019736/index.html
+	255 AXWebArea about:blank
+	1 container
+		2 container
+			3 text 欢迎您来到宝盈基金，投资有风险，入市需谨慎！
+			4 link Description: APP下载, Value: javascript:;
+			5 text /
+			6 link Description: 帮助中心, Value: byfunds.com/baoying/serviceHome/serviceHelpCenter/index.html
+			7 text /
+			8 link Description: 官方微博, Value: weibo.com/byfunds
+			9 text /
+			10 link Description: 中铁宝盈, Value: byfunds.com/baoying/home/crecgByfunds/index.html
+			11 text 400-8888-300
+			12 text 微信客服：“宝盈基金”公众号 . .
+		13 container
+			14 link byfunds.com/baoying/home/index.html
+			15 content list
+				16 link Description: 首页, Value: byfunds.com/baoying/home/index.html
+				17 link Description: 网上交易, Value: ibao.byfunds.com/
+				18 link Description: 基金产品, Value: byfunds.com/baoying/products/index.html
+				19 link Description: 专户理财, Value: byfunds.com/baoying/specialAccountFinancing/specialAccountIntroduction/index.html
+				20 link Description: 信息披露, Value: byfunds.com/baoying/InformationDisclosure/index.html
+				21 link Description: 服务中心, Value: byfunds.com/baoying/serviceHome/index.html
+				22 link Description: 关于我们, Value: byfunds.com/baoying/aboutus/aboutUsIntroduction/index.html
+				23 container
+					24 text . .
+			25 container
+				26 text 产品
+				27 text field (settable) mainSearch
+			28 text . .
+		29 container fund_detail_com
+			30 container
+				31 container fund_fund_chart_com
+					32 container
+						33 button 单位净值走势
+						34 button 累计净值走势
+					35 container
+						36 button 近1月
+						37 button 近3月
+						38 button 近6月
+						39 button 近1年
+						40 button 近3年
+						41 button 今年以来
+						42 button 成立以来
+					43 container
+						44 text . .
+				45 heading 宝盈纳斯达克100指数发起（QDII）A人民币, Value: 4
+					46 text 宝盈纳斯达克100指数发起（QDII）A人民币
+				47 text （019736） . .
+				48 text 指数型基金
+				49 text 中高风险
+				256 text 1.4996
+				50 text 单位净值
+				257 text  [2026-10-15]
+				52 text 日涨跌幅：
+				258 text -0.04%
+				54 text . . 成立日期： 2024-03-22 起购金额： 1元 基金状态： 正常交易 风险等级：
+				55 container
+					56 text R1 R2 R3 R4 R5
+				57 text . . 投资金额
+				58 container
+					59 text field (settable) fund-investment-amount
+					60 text 元
+				61 link Description: 立即购买, Value: ibao.byfunds.com/#/fund/buyfund?fundcode=019736&flag=1
+				62 link Description: 定投, Value: ibao.byfunds.com/#/gfund/generalbuy?fundcode=019736
+				63 text . .
+				64 container fund-investment-tips
+					65 text 费率  0折 起
+					66 container
+						67 text . .
+				68 text . . . .
+			69 content list
+				70 text 基金信息
+				71 text 基金费率
+				72 text 基金公告
+				73 text 投资组合
+				74 text 销售机构
+				259 container
+					260 text . .
+			386 heading 基金公告, Value: 4
+				387 text 基金公告
+			388 text 公告筛选:
+			389 container
+				390 text 全部公告
+			391 container
+				392 text 全部时间
+			393 container
+				394 text field (settable)
+			395 container
+				396 text . .
+			397 container product-detail-table
+				398 link Description: 宝盈基金管理有限公司关于增加平安银行股份有限公司销售旗下部分基金的公告 2026-10-13 ., Help: 宝盈基金管理有限公司关于增加平安银行股份有限公司销售旗下部分基金的公告, Value: byfunds.com/2026/wsnotice/20261013/d7ecc43a00e348c19bbf0fe8d85823ea.pdf
+				399 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）调整大额申购、定期定额投资业务限制金额的公告 2026-09-24 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）调整大额申购、定期定额投资业务限制金额的公告, Value: byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf
+				400 link Description: 宝盈基金管理有限公司关于新增福克斯（北京）基金销售有限公司为旗下基金代销机构及参与相关费率优惠活动的公告 2026-09-16 ., Help: 宝盈基金管理有限公司关于新增福克斯（北京）基金销售有限公司为旗下基金代销机构及参与相关费率优惠活动的公告, Value: byfunds.com/2026/wsnotice/20260915/d748aa48a4cc4d979b1821da8da592ca.pdf
+				401 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）调整大额申购、定期定额投资业务限制金额的公告 2026-09-07 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）调整大额申购、定期定额投资业务限制金额的公告, Value: byfunds.com/2026/wsnotice/20260904/046d718527b443fb965e3caea896ef36.pdf
+				402 link Description: 关于宝盈纳斯达克100指数型发起式证券投资基金（QDII）增加国信证券股份有限公司为代销机构的公告 2026-09-03 ., Help: 关于宝盈纳斯达克100指数型发起式证券投资基金（QDII）增加国信证券股份有限公司为代销机构的公告, Value: byfunds.com/2026/wsnotice/20260903/2ca020e1286f404799a1839e85d802b8.pdf
+				403 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）2026年中期报告 2026-08-28 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）2026年中期报告, Value: byfunds.com/2026/wsnotice/20260828/ae64a1ee61374188b2c58f25ae53abf0.pdf
+				404 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）2026年第2季度报告 2026-07-21 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）2026年第2季度报告, Value: byfunds.com/2026/wsnotice/20260720/d474622d650d442c937bfd0b0bedd310.pdf
+				405 link Description: 宝盈基金管理有限公司关于增加上海挖财基金销售有限公司销售旗下部分基金的公告 2026-07-02 ., Help: 宝盈基金管理有限公司关于增加上海挖财基金销售有限公司销售旗下部分基金的公告, Value: byfunds.com/2026/wsnotice/20260702/19378bf2af1e4ea181a5e5a59a029a8e.pdf
+				406 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）调整大额申购、定期定额投资业务限制金额的公告 2026-06-10 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）调整大额申购、定期定额投资业务限制金额的公告, Value: byfunds.com/2026/wsnotice/20260609/fd9a9ea8875e4dfeb685c294a7f0349c.pdf
+				407 link Description: 宝盈基金管理有限公司关于新增民生证券股份有限公司为旗下基金代销机构的公告 2026-06-05 ., Help: 宝盈基金管理有限公司关于新增民生证券股份有限公司为旗下基金代销机构的公告, Value: byfunds.com/2026/wsnotice/20260604/e73cdb05d48b4f8f82090841430732b9.pdf
+			408 container
+				409 link Description: ＜上一页 , Value: javascript:void(0);
+				410 link Description: 1, Value: javascript:void(0);
+				411 link Description: 2, Value: javascript:void(0);
+				412 link Description: 3, Value: javascript:void(0);
+				413 text ···
+				414 link Description: 6, Value: javascript:void(0);
+				415 link Description: 7, Value: javascript:void(0);
+				416 link Description: 8, Value: javascript:void(0);
+				417 link Description:  下一页＞, Value: javascript:void(0);
+			418 heading 法律文件, Value: 4
+				419 text 法律文件
+			420 container legal-file-table
+				421 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起（QDII）A人民币份额）基金产品资料概要（更新） 2026-03-21 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起（QDII）A人民币份额）基金产品资料概要（更新）, Value: byfunds.com/2026/wsnotice/20260320/3e0a9fc8f16a4aa3823dd7dac5b0f2cc.pdf
+				422 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）更新招募说明书 2026-03-21 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）更新招募说明书, Value: byfunds.com/2026/wsnotice/20260320/a59ff5af3b9548a2ab04dc048dd7a43f.pdf
+				423 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起A人民币份额）基金产品资料概要（更新） 2025-03-22 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起A人民币份额）基金产品资料概要（更新）, Value: byfunds.com/baoying/upload/pdf/%E5%AE%9D%E7%9B%88%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%EF%BC%88%E5%AE%9D%E7%9B%88%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%8F%91%E8%B5%B7A%E4%BA%BA%E6%B0%91%E5%B8%81%E4%BB%BD%E9%A2%9D%EF%BC%89%E5%9F%BA%E9%87%91%E4%BA%A7%E5%93%81%E8%B5%84%E6%96%99%E6%A6%82%E8%A6%81%EF%BC%88%E6%9B%B4%E6%96%B0%EF%BC%89.pdf
+				424 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起C人民币份额）基金产品资料概要（更新） 2025-03-22 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起C人民币份额）基金产品资料概要（更新）, Value: byfunds.com/baoying/upload/pdf/%E5%AE%9D%E7%9B%88%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%EF%BC%88%E5%AE%9D%E7%9B%88%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%8F%91%E8%B5%B7C%E4%BA%BA%E6%B0%91%E5%B8%81%E4%BB%BD%E9%A2%9D%EF%BC%89%E5%9F%BA%E9%87%91%E4%BA%A7%E5%93%81%E8%B5%84%E6%96%99%E6%A6%82%E8%A6%81%EF%BC%88%E6%9B%B4%E6%96%B0%EF%BC%89.pdf
+				425 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起C人民币份额）基金产品资料概要 2024-02-23 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起C人民币份额）基金产品资料概要, Value: byfunds.com/baoying/upload/pdf/1708651262743-bynsdk100zsxfqszqtzjj(QDII)(bynsdk100zsfqCrmbfe)jjcpzlgy.pdf
+				426 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起A人民币份额）基金产品资料概要 2024-02-23 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）（宝盈纳斯达克100指数发起A人民币份额）基金产品资料概要, Value: byfunds.com/baoying/upload/pdf/1708651230113-bynsdk100zsxfqszqtzjj(QDII)(bynsdk100zsfqArmbfe)jjcpzlgy.pdf
+				427 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）招募说明书 2024-02-23 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）招募说明书, Value: byfunds.com/baoying/upload/pdf/1708650943104-bynsdk100zsxfqszqtzjj(QDII)zmsms.pdf
+				428 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）基金份额发售公告 2024-02-23 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）基金份额发售公告, Value: byfunds.com/baoying/upload/pdf/1708650766707-bynsdk100zsxfqszqtzjj(QDII)jjfefsgg.pdf
+				429 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）托管协议 2024-02-23 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）托管协议, Value: byfunds.com/baoying/upload/pdf/1708650737004-baoyingnasidake100zhishuxingfaqishizhengquantouzijijin(QDII)tuoguanxieyi.pdf
+				430 link Description: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）基金合同 2024-02-23 ., Help: 宝盈纳斯达克100指数型发起式证券投资基金（QDII）基金合同, Value: byfunds.com/baoying/upload/pdf/1708650711863-baoyingnasidake100zhishuxingfaqishizhengquantouzijijin(QDII)jijinhetong.pdf
+			431 container
+				432 link Description: ＜上一页 , Value: javascript:void(0);
+				433 link Description: 1, Value: javascript:void(0);
+				434 link Description:  下一页＞, Value: javascript:void(0);
+			226 container fund-detail-fo
+				227 container
+					228 image
+					229 text 全部基金
+		230 container
+			231 image
+			371 link Description: 投资者教育, Value: byfunds.com/baoying/serviceHome/serviceInvestorEdu/index.html
+			372 text |
+			373 link Description: 反洗钱专栏, Value: byfunds.com/baoying/serviceHome/serviceAntiMoney/index.html
+			374 text |
+			375 link Description: 风险提示函, Value: byfunds.com/article/10087206/index.html
+			376 text |
+			377 link Description: 联系我们, Value: byfunds.com/baoying/aboutus/aboutUsContact/index.html
+			378 text |
+			379 link Description: 法律法规, Value: amac.org.cn/governmentrules/zcgz_jcxgf/jcxgf_gjfl/
+			380 text |
+			381 link Description: 应急处理提示, Value: byfunds.com/noticedetails/38107/index.html
+			382 text |
+			383 link Description: 隐私政策, Value: byfunds.com/2026/wsnotice/20260304/f58a961a1a0c4d9ca093061198adf270.docx
+			245 text 版权所有 2001-2018 宝盈基金管理有限公司 版权所有，不得转载。 投资有风险，入市须谨慎。
+			246 link Description: 粤ICP备12002645号(本网站支持IPv6), Value: beian.miit.gov.cn/
+			247 link beian.gov.cn/portal/registerSystemInfo?recordcode=44030402006342
+			248 text 粤公网安备 44030402006342号
+			249 container
+				250 image
+				251 text 宝盈基金服务号
+			252 container
+				253 image
+				254 text APP下载
+	384 AXWebArea byfunds.com/fundDetail/019736/index.html
+	385 AXWebArea 在线状态及小红点管理, URL: webpage.qidian.qq.com/qidian/chatv3/statusManager/index.html?kfuin=3009113158
+
+The focused UI element is 0 AXWebArea 宝盈纳斯达克 100 指数型发起式证券投资基金（QDII）, URL: byfunds.com/fundDetail/019736/index.html

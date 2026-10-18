@@ -1,0 +1,94 @@
+{
+  "official_url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+  "body_read": false,
+  "required_original_input_status": "BLOCKED",
+  "request_records": [
+    {
+      "manager": "宝盈基金管理有限公司",
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "url": "https://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+      "purpose": "OWNER_PROVIDED_NOTICE_HTTPS_SAME_HOST_PATH",
+      "request_id": "AR0002",
+      "transport": "LOCAL_SYSTEM_STACK",
+      "host": "www.byfunds.com",
+      "method": "GET",
+      "started_at": "2026-10-18T08:50:28.700587+00:00",
+      "retry_count": 0,
+      "http_status": null,
+      "body_sha256": null,
+      "raw_path": null,
+      "financial_login": false,
+      "cookies_reused": false,
+      "proxy_used": false,
+      "security_guard_bypass": false,
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "http_sent": "UNKNOWN_NO_RESPONSE_HEADERS",
+      "resolved_target_ips": [
+        "218.17.165.121"
+      ],
+      "target_ip_classification": [
+        {
+          "ip": "218.17.165.121",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error_type": "ConnectError",
+      "error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+      "access_result": "TLS_OR_TRANSPORT_FAILURE",
+      "finished_at": "2026-10-18T08:50:33.886760+00:00",
+      "retry_scheduled": false
+    },
+    {
+      "request_id": "AR0003",
+      "manager": "宝盈基金管理有限公司",
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+      "host": "www.byfunds.com",
+      "method": "GET",
+      "transport": "LOCAL_SYSTEM_STACK_OWNER_EXPLICIT_HTTP_URL",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "purpose": "OWNER_EXPLICIT_HTTP_NOTICE_ORIGINAL",
+      "started_at": "2026-10-18T08:52:48.954138+00:00",
+      "http_status": 403,
+      "raw_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/096621d821fcfa6ca994d7fe8601151d6e38079524ff5a99a487bf5ecbfebeeb.body",
+      "body_sha256": "096621d821fcfa6ca994d7fe8601151d6e38079524ff5a99a487bf5ecbfebeeb",
+      "financial_login": false,
+      "cookies_reused": false,
+      "proxy_used": false,
+      "security_guard_bypass": false,
+      "retry_count": 0,
+      "resolved_target_ips": [
+        "218.17.165.121"
+      ],
+      "tcp80_peer": "218.17.165.121",
+      "content_type": "text/html",
+      "location": null,
+      "remote_address": [
+        "218.17.165.121",
+        80
+      ],
+      "bytes": 6688,
+      "access_result": "HTTP_SECURITY_POLICY_BLOCK",
+      "finished_at": "2026-10-18T08:52:49.357248+00:00"
+    }
+  ],
+  "browser_attachment_operation": {
+    "result": "TIMEOUT_30000MS",
+    "verified_local_original_file": false
+  },
+  "normal_browser_pdf_viewer": {
+    "result": "BLANK_DARK_VIEWER",
+    "ax_path": "BY-current-limit-pdf-viewer.ax.txt",
+    "image_path": "BY-current-limit-pdf-viewer.png"
+  },
+  "web_tool_result": "Official HTTP URL normalized to HTTPS; not accessible",
+  "owner_original_text_requested_asynchronously": true,
+  "no_amount_or_effective_scope_inferred": true,
+  "business_negative_inference": false
+}

@@ -1,0 +1,1 @@
+当前final10研究overlay仅更新直销资格、申购状态、限额三组。历史来源行保留，不宣称旧endpoint本轮均可访问。原gap保留missing_requirement及非目标字段；当前业务证明与adapter、refresh、fail-safe、terms、production admission分别记录。宝盈9/24官方原公告完整渲染本由Owner截图准入，原件阅读缺项解除；华泰3条真实业务未决保留，SOURCE02保持NOT_PASS。
