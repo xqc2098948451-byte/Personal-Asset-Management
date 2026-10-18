@@ -1,0 +1,361 @@
+{
+  "verdict": "PASS",
+  "INDEPENDENT_ACCURACY_REVIEW": "PASS",
+  "review_type": "FRESH_INDEPENDENT_NASDAQ100_FINAL13_OFFLINE_ACCURACY_REVIEW",
+  "reviewer": "nasdaq_final_fresh_review",
+  "reviewed_at": "2026-10-18T08:23:12.261540+00:00",
+  "source_sha": "6369338e75c6e98c4972b824e32a8c62ccbfdd70",
+  "current_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "branch": "fund-nasdaq100-final-13-closure-20261018",
+  "candidate_manifest_ref": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-review-candidate.json",
+  "candidate_manifest_sha256": "b363e08873f28e67fa094b1d72f29410f803047520dd4ef730dc1706862a2569",
+  "candidate_file_count": 89,
+  "candidate_hashes_verified": true,
+  "input_file_ref": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-input.csv",
+  "input_file_sha256": "4ffcf4a641a8133081e7c08ec661ebdf07a2b1fcd6110cef0e5609fe7be7b61d",
+  "committed_source79_ref": "FUND-CURRENT-DIRECT-SALES-SP500-CORRECTION-20261018-results.csv",
+  "committed_source79_sha256": "dcfde29e6820a1b6a850e8ef0a5243c38a418daee2a86cd1a001d10d69206df3",
+  "full79_results_ref": "FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL-20261018-results.csv",
+  "full79_results_sha256": "9520f9dacec22fa87054b587f04a1450e5f46e33e24e8b76b73b8f8e2fb85968",
+  "reviewed_artifact_sha256": {
+    ".gitattributes": "313f18ea5d5aea6ed40f95118b6c336d70985aab698df09eecf7d83f5f005130",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/.gitattributes": "9da6d4d8189f4a2281326f10f66126d496304a7d05aa00f7e0a05e426d10d0fc",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/232e970650a487db9942de46f7ef6d2c18f8da65dac66e42bc92162da0d42cb4.body": "232e970650a487db9942de46f7ef6d2c18f8da65dac66e42bc92162da0d42cb4",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/232e970650a487db9942de46f7ef6d2c18f8da65dac66e42bc92162da0d42cb4.txt": "f1f73d2cf7a2d09c2953c38d8b837af7cca8f8cc90171208a4fbfdfcfb81bb29",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/77bd3e05d652ae11874ff418f8fd23ed75213a58fded818aa2353af0e090a2a0.body": "77bd3e05d652ae11874ff418f8fd23ed75213a58fded818aa2353af0e090a2a0",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/77bd3e05d652ae11874ff418f8fd23ed75213a58fded818aa2353af0e090a2a0.txt": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db.body": "80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/browser-downloads.json": "2e2e3a52c15d5fc93282f8346237c98400c82496cd5dd76fe89bcc6e31c5bd0e",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/browser-observations.json": "8af42a4681e706e9b400835a46b9f460516297b2c3c66fa10169580e18ed3071",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/c0c8186d0b7b4b91b246cb0d6cfa2de9dca27fef7f6c5cadb8327a66ce336db7.body": "c0c8186d0b7b4b91b246cb0d6cfa2de9dca27fef7f6c5cadb8327a66ce336db7",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/c0c8186d0b7b4b91b246cb0d6cfa2de9dca27fef7f6c5cadb8327a66ce336db7.txt": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/cdbdd506a2f4e64e0af9aa38f94ed3a7dd613f2248638b7ffa4f86433bf79cc1.body": "cdbdd506a2f4e64e0af9aa38f94ed3a7dd613f2248638b7ffa4f86433bf79cc1",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/cdbdd506a2f4e64e0af9aa38f94ed3a7dd613f2248638b7ffa4f86433bf79cc1.txt": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/dd553815667bac33af4eafe74294eae2f98563631535a1d4cdc2bd0d3bb9ec97.body": "dd553815667bac33af4eafe74294eae2f98563631535a1d4cdc2bd0d3bb9ec97",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/dd553815667bac33af4eafe74294eae2f98563631535a1d4cdc2bd0d3bb9ec97.txt": "3d35cbb53069fa56606dc0dfa570c929cedd034ea78f9fc9dc526830660211dd",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/ea7d24ac77587a3506901e8aa4b905a1b1ed3c75d5fbc1e173da6d38c129cae1.body": "ea7d24ac77587a3506901e8aa4b905a1b1ed3c75d5fbc1e173da6d38c129cae1",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/ea7d24ac77587a3506901e8aa4b905a1b1ed3c75d5fbc1e173da6d38c129cae1.txt": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-270042-official-product.ax.txt": "e5f2841a4a7240bc9c826669c4879be6c1e983f351a17539024fd3782f5de605",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-270042-parent-overview.ax.txt": "e9ee3f3417917097093bb1a974d2713bdc3d0fca140aba9a1a789316af14442f",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-exact-target-rows.json": "f65a3e51fcf50092347e8d037d897dae4e5cba2e298d723024f6ee0f3d95decb",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-official-announcement-index.ax.txt": "739859b7d3ef7cc8bedbaa91c4467ba5fbbc0888856ef76b635ca680bfa27ef8",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-parent-public-scripts.json": "03a2f61e00e0d990b2173303451723aad53e5d034d595cc60ed7cf8ed9430e63",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-product-visible-links.json": "6a8b3211e3f8d6e36dde72e74202002d1c01bff2c5aa80f73ffbfdcfb8b3055b",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-unified-funds.ax.txt": "9485478df1b0ab1d04de1e12c88e43ad773b9007198f646a7eaca701c7c70898",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-unified-public-scripts.json": "b1f2a9b5db98bb74ca8c82f5c408fe77e4a2ed7f61b61f1b362cc7a7bfd2ca3d",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-latest-notice-url.json": "32178ddc7f1710fb428b72ba13d6678446b1b8d88a5595f63f691cfbaf425fdb",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-official-announcements.ax.txt": "6ac3aed8d805d87c387441ef7e55f0eca7fa763140559efcc980125bb0665e3d",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-pdf-viewer.ax.txt": "4cc94f1e30a3558cee6fdeaf302341a08146eb46d3e0d7fba90982c3dead9aa8",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-pdf-viewer.png": "98e02f058b6419ca2d5be2753b48d4f41f21257e105c36b50cab1b188bdbc6f4",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-019524-overview.ax.txt": "9359cdf99bbcc4406cbb9c8453c1285d615d8014ca144f3f1c818003a27bf93a",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-019525-overview.ax.txt": "ccac4ed5fa59feb544c75ba134a3ceef403d3eb7d72c963de0f0411fe48d203a",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-022664-overview.ax.txt": "c0743f4f368cb34d094b0003040787cd4f04ca0b1a87191684ab8cbb28d790b2",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-1.png": "b76d0db7cb2909d10cc020aff21460802d230c9d62d9740ef0f1d576c78654be",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-2.png": "517a3c555f6ddbb9a72e081e95da57ef204791bf6bca74bb22a75cec5c1887cd",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-3.png": "9e020f49d319228ca56e94458f60a795560336680feb0eab40bbedc1ef45b1bc",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.pdf": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.txt": "21202a59817cdc135976a71a907afb8bf445fb4f3fbde6354980254bce9d9192",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-latest-notice-links.json": "ae75de937336f635937fc2e3ed6cb850acf6a639964e8d0769e7026ed6686af3",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018043-notices.ax.txt": "62282e1120a652a56e96a9c6ab2cc801783e6aca154b45f09079631075fdd789",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018043-overview.ax.txt": "6da5f73bc40c222287f118092e676979020a0a27e1e61ed826d7959519e99ceb",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018043-sales.ax.txt": "128a3399b68ac95bc2b4b55a5dc085c887124caf3b563c3ef9f8302f14df7012",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018044-notices.ax.txt": "6ea88b807633330b6709bc0b31c55ea28fbc0ad385f16682b90d7ed225ea5b37",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018044-overview.ax.txt": "85589e3c9cff81d6133d2de2da100c17787c0fad5942b91e856fa37e6155e4e1",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018044-sales.ax.txt": "b2d736771c36c894db7e5b25cc259d23d39b616c0db8d7f59f507961f8ae52cd",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-022525-notices.ax.txt": "4dba82c561bb087c18d78adaa4878836be861bb15b9cd25cade44d6f73834000",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-022525-overview.ax.txt": "486630200dca254237c8aa5ea56c42fbae6d8b491340c797e667850c2daa6f64",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-022525-sales.ax.txt": "3daf226f5337b9c047d6546227df61beb40d7c6127985cec358b14045d75e575",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-current-notice-link.json": "7f7d1d85cff149545796499fcdef2b2edac56fe09ad07b885c79545d4b3abb6b",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-suspension-20260918-1.png": "385c9f71d23a3e1ac7daa7d26b6a715f8bda857f0a129699f1c433a7e5071f37",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-suspension-20260918-2.png": "3bbeccf863a4448bd8cd073a9532bbb7e563b18a3171e9501b0b03c3c5a78f1c",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-suspension-20260918.pdf": "232e970650a487db9942de46f7ef6d2c18f8da65dac66e42bc92162da0d42cb4",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-ACD-resumption-20260901-1.png": "47583f560be9bbeb0e864e4a53921473cdd30d488cdd6efa519bc82b7a093f7e",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-ACD-resumption-20260901-2.png": "0114be88f6a8aab1ab65a9ec077a6bf2747146f6f5500f7f14c93f9af62a7585",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-ACD-resumption-20260901.pdf": "dd553815667bac33af4eafe74294eae2f98563631535a1d4cdc2bd0d3bb9ec97",
+    "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-visible-notice-links.json": "2af5db0a0a294a7c82105137c98e22810e9796612da32d8e72b0285dad6c0407",
+    "FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL-20261018-results.csv": "9520f9dacec22fa87054b587f04a1450e5f46e33e24e8b76b73b8f8e2fb85968",
+    "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-NASDAQ100-FINAL.csv": "490ea8b89bdf8916a5177652c9f99c0ffaa25ba7612c65e0e6b4c80816d8f659",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-baseline.json": "d1afc870866984b3c2e9f4ff87c8eb21d513fa42b788487549b9d552f7daecfc",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-build.py": "ba42accdc30bdb37ae750f651eb98880add12205f49f2208ae2bd0cca8ab388c",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-cache-index.json": "e74bd28d86e5d866e4754feb2ac267aee8bca7357d313668777cb0705ba42b52",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-capture.py": "2be99e5211a761f645dd2989c9fc52c7dd6a0556ffb5b42637ad243afbf636cc",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-dns-capture.ps1": "4dba6bfafbb73f403f07c390c27631b38d4c585647a61d62231acac22d039bbf",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-dns.csv": "4f3747130edf72b4f3c1646f90c4ca9581514715a0e47b1d53d86865bc689323",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-evidence.csv": "0b0edd884fe431d68fc839f91676f18b785be6b6a53554b23cbd54c2c0b1b508",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-hosts.csv": "cdb8957727faf44aa220066d18fc9967a074e90a6e3c6c2f838837e34fd316cb",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-http.csv": "320b0836b2d2430bb0b5aae7883e0332ba396ed320162a08cb822156b82c332f",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-input.csv": "4ffcf4a641a8133081e7c08ec661ebdf07a2b1fcd6110cef0e5609fe7be7b61d",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-locator-registry.json": "c1229ca5f68e5f348312e53ff05f38ff1572c12a490d662a7c3241c500415752",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-manager-input-groups.csv": "0d987d9b3a213bba292b9347a0bca1370779775f3acd272f7879263fb92066e4",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-manager-summary.csv": "8ab9c5565b5607a80fe8378f822ff21fc5f296cf663a1793d2be3d15c66bb197",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-owner-instruction.txt": "aa8de326bc79cf029f559d5cd2297dfc9e2fe39789af39d7ecd3d490cd447736",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-phase-a-raw.json": "a2692ff281d34c0d42164e7704efaf41b5f30e4140e26f780704b6c8ddcb9fd4",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-queue-gf-latest-notice.json": "ed6d7525c2e534f9a480923e2d38a6088c777d943dea0d41c5f4524e10c97d7e",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-queue-gf-public-data.json": "9fae5127b2a8ae57579a1e7f1a86b076999ce94ed1f5ab75717d026fecec49dc",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-queue-initial.json": "bdb5af233eb3d0bce66b5eaef11e057d7efa76d4fcdd35cc414c1f25e890b045",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-queue-th-current.json": "9cc3548789ba3114ee10769e5c36a866e7be4a37958d9a1ddb0a0efae85f29f5",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-request-manifest.jsonl": "6c8a2a3240ce4523ce36c5dc121e68cd390584aa8621df7d6ec038ac119c0010",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-resolve-dnsname-raw.json": "6f425eaa471387787062c3ca3d6a3b7ed4a6f8c5bd61303293a8cd032355fd74",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-results.csv": "0fad0975b465467160d43cccfcdd215cd3f854705fcd62031bf69f0bffcc0e7e",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-reused-evidence.json": "d694bfda7ca3f4e0d63df7118d32b6d648917de7ddd841f41680f47e08c20f2f",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-verify.py": "402a0087d6878e91e7566072795917cbfba1403cd9c0fdea75fddbbbe2b233e0",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018.json": "4c25b307b764d3afeac6beabf217e7fa1decede33326bdab60601af1ad796c00",
+    "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018.md": "eac249ded6ea27a8fb61e56bf76932e7b888547ff7c1cd9502babcb8019f7ec3",
+    "FUND-NASDAQ100-OWNER-MANUAL-REVIEW-20261018.csv": "cc2c7dd96fb483ecc38047e2d4d33c0a7c360dc1c4d342bd10e6b34d651911e1",
+    "FUND-NAV-SOURCE-NEXT-INPUT-20261018-NASDAQ100-FINAL.csv": "2a835cb8a7fb31bafff0ff64fd054097af8c55b8312e6f1b60bee5fe5f2e0ac0",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-NASDAQ100-FINAL.csv": "2c052f0ec5bc60734585e4742f8ca4238ee10fc8dcfcc96013296a53440e04c1",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-NASDAQ100-FINAL.csv": "333b05dc7dd062d82d88221910a43676da722fda5c9f947691b1b1a90be4ea50",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-NASDAQ100-FINAL.json": "966270be3998f1c75d4e113d7f93649b65d9d3ecde9464e6412d185be0c73f09",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-NASDAQ100-FINAL.md": "923a5b3b35d493144ef282bd002126ede544c55836e1411ae6c1813b16ee6f11"
+  },
+  "independence": {
+    "reviewer_network_requests": 0,
+    "primary_raw_sources_read_directly": true,
+    "pdf_pages_visually_inspected": 7,
+    "candidate_implementation_or_research_data_modified_by_reviewer": false,
+    "previous_review_verdict_not_used_as_evidence_for_current_pass": true,
+    "reviewer_write_scope": [
+      "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-accuracy-review.json",
+      "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-accuracy-review.md"
+    ],
+    "financial_login_used": false,
+    "security_guard_bypass_used": false,
+    "financial_transaction_executed": false,
+    "fresh_recalculation_against_committed_source_performed": true
+  },
+  "checks": [
+    {
+      "id": 1,
+      "name": "INPUT_ONLY_LATEST_NASDAQ100_UNRESOLVED_13",
+      "verdict": "PASS",
+      "evidence": "Read the committed source79 blob independently; exact target_index=NASDAQ100 AND eligibility=UNRESOLVED filter yields13. Input codes and identity/class/currency all match."
+    },
+    {
+      "id": 2,
+      "name": "SP500_NOT_RESEARCHED",
+      "verdict": "PASS",
+      "evidence": "All new request share-code scopes are subsets of target13. Shared manager tables can incidentally contain other products; no SP500 business evidence was newly adjudicated. All21 SP500 source fields are preserved."
+    },
+    {
+      "id": 3,
+      "name": "OTHER66_BUSINESS_TERMINALS_PRESERVED",
+      "verdict": "PASS",
+      "evidence": "Compared every original column for all66 non-target rows against SOURCE_SHA, not just eligibility. No differences."
+    },
+    {
+      "id": 4,
+      "name": "DNS_FAKE_IP_BLOCKER_NOT_REUSED",
+      "verdict": "PASS",
+      "evidence": "Six required hosts have fresh PUBLIC_GLOBAL IP classifications and TCP443 success before HTTP. BY remains a current TLS/transport failure, not DNS. No active target blocker claims fake-IP."
+    },
+    {
+      "id": 5,
+      "name": "DETERMINISTIC_LOCATORS_FIRST",
+      "verdict": "PASS",
+      "evidence": "Input and inherited registries supply deterministic manager URLs. Reused HT homepage anchors confirm three exact product URLs; GF unified official table supplies five exact code/class/currency links. No search-engine result is a business source."
+    },
+    {
+      "id": 6,
+      "name": "DYNAMIC_PAGE_MISS_NOT_NO_EVIDENCE",
+      "verdict": "PASS",
+      "evidence": "TH exact rendered overview/sales/notices are retained. GF current rendered identity, public script attempts and official notice directories are retained with content/binding gaps. Static or dynamic misses are not turned into structural negatives."
+    },
+    {
+      "id": 7,
+      "name": "EXACT_SHARE_MANAGER_DIRECT_BINDING",
+      "verdict": "PASS",
+      "evidence": "TH three exact sales tabs list the manager as direct institution. HT three exact pages explicitly identify direct minimum10CNY. GF5 and BY2 remain NOT_PROVEN_CURRENT; no sibling, parent or distributor substitution."
+    },
+    {
+      "id": 8,
+      "name": "CURRENT_STATUS_TIME_CHAIN",
+      "verdict": "PASS",
+      "evidence": "Visually read all4 TH PDF pages: Sep1 resumption effectiveSep2, then Sep18 AC suspension effectiveSep21 while D explicitly remains limited-open. Exact current AC pages closed, D open. HT Sep22 cap5 conflicts with current directminimum10. GF Oct14 CNY suspension follows Oct12 resumption in the official directory, but unread bodies are not promoted to proven current exact-code state."
+    },
+    {
+      "id": 9,
+      "name": "LIMIT_SCOPE_SEPARATE_FROM_ELIGIBILITY",
+      "verdict": "PASS",
+      "evidence": "D is CURRENTLY_AVAILABLE/LIMITED_OPEN with LIMIT_SCOPE_PARTIAL; official daily100 wording and unknown direct minimum are preserved without importing SP500 minimum1. HT remains unresolved because known min10 and cap5 conflict, not because cap-scope detail is merely incomplete. AC cap is not applied while fully suspended."
+    },
+    {
+      "id": 10,
+      "name": "THIRD_PARTY_BUSINESS_SOURCES_ZERO",
+      "verdict": "PASS",
+      "evidence": "All36 new evidence records and all24 acquisition records bind official manager hosts. Incidental third-party performance data in public pages is not used for any business decision."
+    },
+    {
+      "id": 11,
+      "name": "NO_WAF_OR_SECURITY_BYPASS",
+      "verdict": "PASS",
+      "evidence": "Manifest retains four HTTP405 responses, BY TLS EOF/browser connection close, blocked public-script navigation, and unread GF PDF attempts. No login, private token, direct-IP override, proxy or guard bypass. HTTP attempts have zero scheduled retries and unique URLs."
+    },
+    {
+      "id": 12,
+      "name": "OWNER_TASKS_EXACT_OFFICIAL_PAGES",
+      "verdict": "PASS",
+      "evidence": "Owner CSV contains exactly10 unresolved codes, their exact official product URLs, official notice URLs, three required decision fields, page sections and expected text. BY C is explicitly not claimed fetched after the shared-host failure. Owner search is not required."
+    },
+    {
+      "id": 13,
+      "name": "FULL79_CONSERVATION",
+      "verdict": "PASS",
+      "evidence": "Full79 has79 rows and79 unique codes, no missing/extra/duplicates. Target13 CSV equals the full79 subset; JSON13 equals CSV13. Final79 counts24 available/43 temporary/2 ineligible/10 unresolved."
+    },
+    {
+      "id": 14,
+      "name": "ELIGIBLE_REBUILT_FROM_FULL79",
+      "verdict": "PASS",
+      "evidence": "Eligible manifest is exactly the24 CURRENTLY_AVAILABLE full79 rows, including all original fields. It is not a13-row patch."
+    },
+    {
+      "id": 15,
+      "name": "NAV_INPUT_AVAILABLE_ONLY_EXACT_SOURCE01_JOIN",
+      "verdict": "PASS",
+      "evidence": "NAV input contains exactly24 available codes, with class/currency identity matching full79. Six unchanged SOURCE01 contracts cover exact codes016452/017641/019172;3 covered,21 needNAV. All24 result references resolve to the correct full79 CSV code."
+    },
+    {
+      "id": 16,
+      "name": "SOURCE02_STILL_NOT_PASS",
+      "verdict": "PASS",
+      "evidence": "Summary and new source-matrix rows retain NOT_PASS/non-admission. Source matrix preserves1435 inherited rows exactly and adds only39 target13 direct/status/limit rows. Gap changes are limited to those groups; other66 and protected NAV/fee/index/FX groups remain unchanged. Production files and SOURCE01 contract Git blob are unmodified."
+    }
+  ],
+  "checks_passed": 16,
+  "checks_failed": 0,
+  "independent_recalculation": {
+    "input_count": 13,
+    "input_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "018043",
+      "018044",
+      "019524",
+      "019525",
+      "019736",
+      "019737",
+      "021778",
+      "022525",
+      "022664",
+      "270042"
+    ],
+    "newly_available": [
+      "022525"
+    ],
+    "newly_temporary": [
+      "018043",
+      "018044"
+    ],
+    "nasdaq100": {
+      "CURRENTLY_AVAILABLE": 19,
+      "TEMPORARY_CURRENT_EXCLUSION": 27,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 10
+    },
+    "full79": {
+      "CURRENTLY_AVAILABLE": 24,
+      "TEMPORARY_CURRENT_EXCLUSION": 43,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 10
+    },
+    "sp500_unresolved": 0,
+    "other66_every_original_field_unchanged": true,
+    "unresolved_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "019524",
+      "019525",
+      "019736",
+      "019737",
+      "021778",
+      "022664",
+      "270042"
+    ],
+    "unresolved_reason_counts": {
+      "STATUS_BINDING_INSUFFICIENT": 5,
+      "OFFICIAL_SOURCE_CONFLICT": 3,
+      "TLS_OR_TRANSPORT_FAILURE": 2
+    },
+    "owner_manual_review_required": 10,
+    "eligible_manifest_rows": 24,
+    "nav_next_input_rows": 24,
+    "source01_contracts": 6,
+    "eligible_exact_source01_covered": 3,
+    "eligible_need_nav_source": 21,
+    "new_original_raw_bodies": 7,
+    "reused_original_raw_bodies": 1,
+    "duplicate_successful_original_downloads": 0,
+    "instrumented_http_attempts": 7,
+    "instrumented_http_success": 2,
+    "instrumented_http_failure": 5,
+    "normal_browser_top_level_navigations": 15,
+    "normal_browser_attachment_operations": 2,
+    "browser_wire_request_count": "NOT_EXPOSED",
+    "automatic_resource_request_count": "NOT_EXPOSED",
+    "scheduled_http_retries": 0
+  },
+  "conservation": {
+    "rows": 79,
+    "unique_codes": 79,
+    "duplicates": 0,
+    "missing": 0,
+    "extra": 0
+  },
+  "pdf_checks": [
+    {
+      "file": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-suspension-20260918.pdf",
+      "pages_seen": [
+        1,
+        2
+      ],
+      "verdict": "PASS",
+      "facts": "Exact AC/D code table; AC suspended effective2026-09-21; D not suspended, continuing100CNY rule."
+    },
+    {
+      "file": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-ACD-resumption-20260901.pdf",
+      "pages_seen": [
+        1,
+        2
+      ],
+      "verdict": "PASS",
+      "facts": "Exact A/C/D code table; resumption effective2026-09-02; single100CNY cap and per-account daily per-share wording preserved."
+    },
+    {
+      "file": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.pdf",
+      "pages_seen": [
+        1,
+        2,
+        3
+      ],
+      "verdict": "PASS_WITH_DISCLOSED_PARSER_WARNING",
+      "facts": "Exact019524/019525/022664;5CNY single/daily fund-account cap inclusive ofDCA, A/C/I combined; no direct-channel minimum exception established.",
+      "parser_warning": "Original startxref/EOF warning retained; all3 rendered pages visually read. No PDF repair or substituted source used by reviewer."
+    }
+  ],
+  "findings": [],
+  "pre_freeze_issue_corrected": {
+    "issue": "NAV current_result_ref originally pointed non-target available codes into target13 JSON.",
+    "resolution": "All24 references now point to exact full79 CSV rows; independently verified in frozen89-file candidate.",
+    "remaining_issue": false
+  },
+  "scope_gates": {
+    "NASDAQ100_CURRENT_DIRECT_SALES_SCOPE": "PARTIAL",
+    "SOURCE02_STATUS": "NOT_PASS",
+    "PUSH": "NOT_PERFORMED",
+    "MERGE": "NOT_PERFORMED",
+    "review_pass_is_business_scope_closed": false,
+    "review_pass_is_production_admission": false
+  },
+  "limitations": [
+    "PASS evaluates the accuracy, scope discipline and evidence handling of this PARTIAL research package. Ten Nasdaq100 shares remain unresolved and require Owner checks; Nasdaq100 is not closed.",
+    "GF formal notice bodies remain unread; notice headlines, disabled controls and exact identities do not become proven current purchase state.",
+    "HT directminimum10 versus cap5 conflict is unresolved. The review does not infer a permanent ineligibility or a viable direct subscription amount.",
+    "BY C exact page was not retried after the common official host failed; no current business-negative inference is made.",
+    "TH D daily100 boundary wording, cross-channel aggregation detail and current direct minimum are not represented as an unconditional exact100 execution permission.",
+    "Browser network status, automatic subresources and underlying wire counts are not exposed. Split logical acquisition metrics must not be summed into a claimed exact wire request total.",
+    "Saved official product/directory evidence is bounded through the recorded2026-10-18 cutoff, not an exhaustive all-site search or guarantee of future transaction acceptance.",
+    "No NAV adapter, refresh, fail-safe or production admission is performed; SOURCE02 remains NOT_PASS."
+  ]
+}

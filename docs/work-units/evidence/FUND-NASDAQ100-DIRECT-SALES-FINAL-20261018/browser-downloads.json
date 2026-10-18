@@ -1,0 +1,20 @@
+[
+  {
+    "url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf",
+    "share_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "transport": "NORMAL_BROWSER_PUBLIC_ATTACHMENT_DOWNLOAD",
+    "raw_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.pdf",
+    "body_sha256": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6",
+    "text_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.txt",
+    "financial_login": false,
+    "security_bypass": false,
+    "http_status": "NOT_EXPOSED",
+    "recorded_at": "2026-10-18T08:00:49.799964+00:00",
+    "original_download_path": "C:\\Users\\xqc\\Downloads\\1789981500303-410-1l1g2i32nj2cm.pdf",
+    "pdf_pages": 3
+  }
+]

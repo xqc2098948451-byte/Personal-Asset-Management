@@ -1,0 +1,26 @@
+[
+  {
+    "manager": "广发基金管理有限公司",
+    "share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "url": "https://www.gffunds.com.cn/funds/cpmp/allFunds.js",
+    "purpose": "PUBLIC_UNIFIED_EXACT_STATUS_DATA_REFERENCED_BY_RENDERED_TABLE"
+  },
+  {
+    "manager": "广发基金管理有限公司",
+    "share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "url": "https://www.gffunds.com.cn/images/funds/filter-v4/filter.js?v=20201016",
+    "purpose": "PUBLIC_RENDERER_EXACT_DISABLED_BUTTON_STATUS_SEMANTICS"
+  }
+]

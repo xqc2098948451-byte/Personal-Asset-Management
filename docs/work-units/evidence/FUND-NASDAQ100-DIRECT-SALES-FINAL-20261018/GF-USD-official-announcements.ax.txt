@@ -1,0 +1,61 @@
+Browser tab: 6, Title: "资讯检索", URL: "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=".
+1 AXWebArea 资讯检索, URL: gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=
+	2 container main
+		3 container 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）美元份额暂停申购（含定期定额和不定额投资）业务的公告 2026.09.10 08:33:00 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新 2026.06.05 09:16:00 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）A）基金产品资料概要更新 2026.06.05 09:16:00 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新 2026.06.05 09:16:00 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元A）基金产品资料概要更新 2026.06.05 09:16:00 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新 2025.06.24 09:17:00 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）A）基金产品资料概要更新 2025.06.24 09:17:00 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新
+			4 definition list
+				5 container 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）美元份额暂停申购（含定期定额和不定额投资）业务的公告 2026.09.10 08:33:00
+					6 heading 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）美元份额暂停申购（含定期定额和不定额投资）业务的公告, Value: 3
+						7 link Description: 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）美元份额暂停申购（含定期定额和不定额投资）业务的公告, Value: gffunds.com.cn/jjgg/zdsj/202609/P020260910307983942745.pdf
+					8 text 2026.09.10 08:33:00
+			9 definition list
+				10 container 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新 2026.06.05 09:16:00
+					11 heading 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新, Value: 3
+						12 link Description: 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202606/P020260605334096794883.pdf
+					13 text 2026.06.05 09:16:00
+			14 definition list
+				15 container 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）A）基金产品资料概要更新 2026.06.05 09:16:00
+					16 heading 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）A）基金产品资料概要更新, Value: 3
+						17 link Description: 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）A）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202606/P020260605334096069685.pdf
+					18 text 2026.06.05 09:16:00
+			19 definition list
+				20 container 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新 2026.06.05 09:16:00
+					21 heading 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新, Value: 3
+						22 link Description: 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202606/P020260605334091780360.pdf
+					23 text 2026.06.05 09:16:00
+			24 definition list
+				25 container 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元A）基金产品资料概要更新 2026.06.05 09:16:00
+					26 heading 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元A）基金产品资料概要更新, Value: 3
+						27 link Description: 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元A）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202606/P020260605334091065287.pdf
+					28 text 2026.06.05 09:16:00
+			29 definition list
+				30 container 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新 2025.06.24 09:17:00
+					31 heading 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新, Value: 3
+						32 link Description: 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202506/P020250624334647148263.pdf
+					33 text 2025.06.24 09:17:00
+			34 definition list
+				35 container 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）A）基金产品资料概要更新 2025.06.24 09:17:00
+					36 heading 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）A）基金产品资料概要更新, Value: 3
+						37 link Description: 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）A）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202506/P020250624334646403102.pdf
+					38 text 2025.06.24 09:17:00
+			39 definition list
+				40 container 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新 2025.06.24 09:17:00
+					41 heading 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新, Value: 3
+						42 link Description: 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202506/P020250624334643472374.pdf
+					43 text 2025.06.24 09:17:00
+			44 definition list
+				45 container 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元A）基金产品资料概要更新 2025.06.24 09:17:00
+					46 heading 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元A）基金产品资料概要更新, Value: 3
+						47 link Description: 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元A）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202506/P020250624334642743971.pdf
+					48 text 2025.06.24 09:17:00
+			49 definition list
+				50 container 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新 2025.03.21 10:30:00
+					51 heading 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新, Value: 3
+						52 link Description: 广发纳斯达克生物科技指数型发起式证券投资基金（广发生物科技指数美元（QDII）C）基金产品资料概要更新, Value: gffunds.com.cn/jjgg/flwj/202503/P020250321378246090327.pdf
+					53 text 2025.03.21 10:30:00
+			54 container outlinebar
+				55 text 1
+				56 text /16 
+				57 link Description: 下一页>, Value: gffunds.com.cn/was5/web/search?page=2&channelid=276901&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&orderby=-DOCRELTIME&perpage=10&outlinepage=10&templet=informationSearch.jsp&andsen=&total=&orsen=&exclude=&timescope=&timescopecolumn=&orderby=-DOCRELTIME
+				58 link Description: 尾页, Value: gffunds.com.cn/was5/web/search?page=16&channelid=276901&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&orderby=-DOCRELTIME&perpage=10&outlinepage=10&templet=informationSearch.jsp&andsen=&total=&orsen=&exclude=&timescope=&timescopecolumn=&orderby=-DOCRELTIME
+
+The focused UI element is 1 AXWebArea 资讯检索, URL: gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=
