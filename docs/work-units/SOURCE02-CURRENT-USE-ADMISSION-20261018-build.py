@@ -57,6 +57,7 @@ def derive():
     inventory = load(P + "-source-inventory.json")
     bindings = load(P + "-url-bindings.json")
     contracts = load(P + "-adapter-contracts.json")
+    reuse = load(P + "-reuse-index.json")
     adapters = {r["source_id"]: r for r in contracts["source_adapters"]}
     requests = [json.loads(line) for line in (D / (P + "-request-manifest.jsonl")).read_text(encoding="utf-8").splitlines()]
     http = [r for r in requests if r["request_id"].startswith("CU")]
@@ -80,7 +81,6 @@ def derive():
         locators = adapters[sid]["locator_evidence"]
         path_good = bool(role_paths or browser_good)
         access_good = bool(successful or browser_good)
-        auto = "YES" if path_good and locators else "PARTIAL" if access_good else "NO"
         terms = [r for r in successful if "TERMS" in r["purpose"] and r["purpose"] != "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY"]
         checked = terms or [r for r in successful if urlsplit(r["url"]).path != "/robots.txt"]
         excerpts, raw_reproduction_issue, prohibition = [], False, []
@@ -127,18 +127,53 @@ def derive():
             permission_semantics="No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
             evidence_request_ids=[r["request_id"] for r in checked + robots])
         terms_rows.append(terms_row)
-        if not active:
-            admission = "UNRESOLVED_OTHER"
-        elif prohibition:
-            admission = "NOT_ADMITTED_EXPLICIT_RESTRICTION"
-        elif not access_good:
-            admission = "NOT_ADMITTED_ACCESS"
-        elif term_status == "UNRESOLVED_CURRENT_TERMS":
-            admission = "UNRESOLVED_TERMS"
-        elif auto != "YES":
-            admission = "NOT_ADMITTED_CAPABILITY"
-        else:
-            admission = "ADMITTED_FOR_V1"
+        # Judge each business role from its own retained field recipe. Current host
+        # access is a separate transport check, never a substitute for a recipe.
+        role_assessments = []
+        for role_contract in adapters[sid]["role_contracts"]:
+            role = role_contract["source_role"]
+            role_bindings = [r for r in bindings if r["official_host"] == host and r["source_role"] == role
+                             and r["scope"] != "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"]
+            field_recipes = role_contract["field_recipes"]
+            if role == "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE":
+                field_recipes = [recipe for rc in adapters[sid]["role_contracts"]
+                    if rc["source_role"] in {"CURRENT_PURCHASE_STATUS", "CURRENT_PURCHASE_LIMIT", "MANAGER_OWN_DIRECT_ELIGIBILITY"}
+                    for recipe in rc["field_recipes"]]
+            automated_recipes = [r for r in field_recipes if "OWNER_PROVIDED" not in r["acquisition_provenance"]]
+            capability = "YES" if path_good and automated_recipes else "PARTIAL" if access_good else "NO"
+            if not active:
+                result = "UNRESOLVED_OTHER"
+            elif prohibition:
+                result = "NOT_ADMITTED_EXPLICIT_RESTRICTION"
+            elif not access_good:
+                result = "NOT_ADMITTED_ACCESS"
+            elif term_status == "UNRESOLVED_CURRENT_TERMS":
+                result = "UNRESOLVED_TERMS"
+            elif capability != "YES":
+                result = "NOT_ADMITTED_CAPABILITY"
+            else:
+                result = "ADMITTED_FOR_V1"
+            matching_receipts = [r for r in reuse if any(r["url"] == recipe["url"] and r["sha256"] == recipe["body_sha256"] for recipe in automated_recipes)]
+            role_assessments.append(dict(source_role=role,
+                exact_scope={"parents": sorted({r["parent_code"] for r in role_bindings if r["parent_code"]}) or source["parent_codes"],
+                             "shares": sorted({r["share_code"] for r in role_bindings if r["share_code"]}) or source["share_codes"]},
+                automated_field_recipe_count=len(automated_recipes),
+                field_recipe_contract_ref=P+"-adapter-contracts.json#"+sid+"/role="+role,
+                automated_field_recipe_refs=sorted({r["evidence_ref"] for r in automated_recipes}),
+                retained_request_contracts=[{"receipt_file": r["receipt_file"], "request_id": r["record"].get("request_id"),
+                    "url": r["url"], "method": r["record"].get("method"), "form_data": r["record"].get("form_data", r["record"].get("form")),
+                    "sha256": r["sha256"], "raw_path": str(Path(r["raw_path"]).relative_to(D)),
+                    "retrieved_at": r["record"].get("request_finished_at", r["record"].get("retrieved_at"))}
+                    for r in matching_receipts],
+                recipe_evidence_refs=[r["evidence_ref"] for r in role_bindings],
+                automatic_low_frequency_refresh_capable=capability, CURRENT_USE_ADMISSION=result,
+                dynamic_render_required="YES" if browser_good or (not automated_recipes and any("OWNER_PROVIDED" in r["acquisition_provenance"] for r in role_bindings)) else "NO",
+                capability_gap=("No unattended exact-role field recipe; Owner rendering/another role/root HTTP success cannot substitute." if not automated_recipes else
+                                "No current tested capability path." if not path_good else None),
+                proof_semantics="Retained accepted exact-role recipe/raw plus current safe official capability path and versioned contract; original dates preserved. Same-host transport success alone proves no business field."))
+        outcomes = {r["CURRENT_USE_ADMISSION"] for r in role_assessments}
+        admission = next((state for state in ["NOT_ADMITTED_EXPLICIT_RESTRICTION", "NOT_ADMITTED_ACCESS", "UNRESOLVED_TERMS", "NOT_ADMITTED_CAPABILITY", "UNRESOLVED_OTHER"] if state in outcomes), "ADMITTED_FOR_V1" if active else "UNRESOLVED_OTHER")
+        auto = "YES" if role_assessments and all(r["automatic_low_frequency_refresh_capable"] == "YES" for r in role_assessments) else "PARTIAL" if access_good else "NO"
         effective = [r for r in role_paths] or [r for r in successful if urlsplit(r["url"]).path != "/robots.txt"]
         paths = [r["url"] for r in effective]
         if browser_good:
@@ -152,14 +187,16 @@ def derive():
             current_access_path=paths[:1], alternate_access_path=paths[1:]+[u for u in source["current_urls"] if u not in paths][:8],
             access_checked_at=max(checked_times, default=None), anonymous_access="YES" if access_good else "NO",
             financial_login_required="NO", captcha_or_access_control_bypass_required="NO",
-            current_http_access_status=[{"request_id": r["request_id"], "url": r["url"], "status": r["status"], "result": r["access_result"], "error": r.get("error")} for r in records],
+            current_http_access_status=[{"request_id": r["request_id"], "url": r["url"], "method": r["method"], "status": r["status"], "result": r["access_result"], "error": r.get("error"),
+                "retrieved_at":r["retrieved_at"], "raw_path":r.get("raw_path"), "sha256":r.get("sha256")} for r in records],
             browser_path_observation=observed_browser,
             deterministic_locator_available="YES" if locators or browser_good else "NO",
-            dynamic_render_required="YES" if browser_good else "NO",
+            dynamic_render_required="YES" if any(r["dynamic_render_required"] == "YES" for r in role_assessments) else "NO",
             public_xhr_or_public_endpoint="YES" if any("json" in r.get("content_type", "").lower() and r in role_paths for r in records) else "NA",
             adapter_candidate_id=adapters[sid]["adapter_id"], adapter_candidate_version=adapters[sid]["adapter_version"],
             normalized_output_contract_version="1.0.0-admission", provenance_supported="YES",
             automatic_low_frequency_refresh_capable=auto if active else "NO",
+            role_admissions=role_assessments,
             replaceable_adapter_capable="YES", fail_closed_capable="YES", last_valid_snapshot_preservable="YES",
             capability_semantics="Admission-level tested path plus retained exact locator and reviewed normalized/fail-safe contract; no runtime exists. A root-only response/application error/Owner screenshot does not establish unattended field refresh.",
             acquisition_provenance=source["acquisition_provenance"], terms_status=term_status,
@@ -173,31 +210,39 @@ def derive():
     blockers = []
     required_gaps=[]
     for owner, sources in owners.items():
-        admitted=[r for r in sources if r["CURRENT_USE_ADMISSION"] == "ADMITTED_FOR_V1"]
         affected=[]
         for record in sources:
-            if record["CURRENT_USE_ADMISSION"] == "ADMITTED_FOR_V1":
-                continue
-            roles=set(record["source_role"])-{"FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"}
-            candidates=[r for r in admitted if roles <= set(r["source_role"])
-                        and set(record["exact_scope"]["parents"]) <= set(r["exact_scope"]["parents"])
-                        and set(record["exact_scope"]["shares"]) <= set(r["exact_scope"]["shares"])]
-            record["verified_alternative_role_scope_source_ids"]=[r["source_id"] for r in candidates]
-            if not candidates:
+            gaps=[]
+            for role in record["role_admissions"]:
+                if role["CURRENT_USE_ADMISSION"] == "ADMITTED_FOR_V1":
+                    continue
+                candidates=[s["source_id"] for s in sources for other in s["role_admissions"]
+                    if other["CURRENT_USE_ADMISSION"] == "ADMITTED_FOR_V1" and other["source_role"] == role["source_role"]
+                    and set(role["exact_scope"]["parents"]) <= set(other["exact_scope"]["parents"])
+                    and set(role["exact_scope"]["shares"]) <= set(other["exact_scope"]["shares"])]
+                role["verified_alternative_role_scope_source_ids"]=candidates
+                if not candidates:
+                    gaps.append(role)
+                    required_gaps.append({"source_id":record["source_id"], "host":record["official_host"], **role})
+            record["uncovered_role_gaps"]=gaps
+            if gaps:
                 affected.append(record)
-                required_gaps.append(record)
         if not affected:
             continue
         blockers.append(dict(blocking_source=[r["official_host"] for r in affected], source_ids=[r["source_id"] for r in affected], official_owner=owner,
-            blocking_role=sorted({role for r in affected for role in r["source_role"] if role != "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"}),
+            blocking_role=sorted({role["source_role"] for r in affected for role in r["uncovered_role_gaps"]}),
             affected_parent_codes=sorted({code for r in affected for code in r["exact_scope"]["parents"]}),
             affected_share_codes=sorted({code for r in affected for code in r["exact_scope"]["shares"]}),
-            blocking_reason=[{"source_id": r["source_id"], "reason": r["CURRENT_USE_ADMISSION"], "automatic_refresh": r["automatic_low_frequency_refresh_capable"], "terms_status": r["terms_status"]} for r in affected],
+            blocking_reason=[{"source_id": r["source_id"], "reason": r["CURRENT_USE_ADMISSION"], "automatic_refresh": r["automatic_low_frequency_refresh_capable"], "terms_status": r["terms_status"], "role_gaps":r["uncovered_role_gaps"]} for r in affected],
             exact_evidence={"requests": [x for r in affected for x in r["current_http_access_status"]],
                             "terms": [t for t in terms_rows if t["source_id"] in {r["source_id"] for r in affected}],
                             "browser": [r["browser_path_observation"] for r in affected if r["browser_path_observation"]]},
-            owner_action_required="NO_TO_CHANGE_ACCEPTED_BUSINESS_FACTS; REQUIRED_BEFORE_RUNTIME_IF_NO_ADMISSIBLE_OFFICIAL_PATH_OR_EXACT_TERMS_ACTION_CAN_BE_ESTABLISHED",
-            alternative_official_path_exists="CANDIDATES_RECORDED; NO_COMPLETE_ADMITTED_ROLE_ALTERNATIVE_ESTABLISHED_IN_THIS_BOUNDED_CHECK",
+            owner_action_required=any(r["CURRENT_USE_ADMISSION"] == "UNRESOLVED_TERMS" for r in affected),
+            owner_action=("Resolve applicability of the quoted copying/search-storage clause to private raw validation/provenance retention through authoritative official clarification or a separately admissible official alternative. Risk acceptance cannot override explicit prohibition."
+                if any(r["CURRENT_USE_ADMISSION"] == "UNRESOLVED_TERMS" for r in affected) else
+                "No business re-adjudication or Owner risk waiver required. Before runtime, a normal safe official route must recover or an exact-role unattended recipe/official replacement must be validated; current gate remains closed."),
+            alternative_official_path_exists=False,
+            alternative_path_assessment="Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability.",
             restriction_override="Owner risk acceptance cannot override an authoritative explicit prohibition; no bypass/HTTP downgrade proposed"))
     # This owner grouping is not sufficient for PASS: every precise role is still required.
     not_admitted = [r for r in active_matrix if r["CURRENT_USE_ADMISSION"] != "ADMITTED_FOR_V1"]
@@ -226,7 +271,7 @@ def derive():
         COUNT_SCOPE="90 includes archival-only provenance; source admission counts/status counts cover only derived current-role hosts. Per-role fallback and terms applicability require independent review, not owner-name grouping alone.",
         AUTOMATIC_REFRESH_CAPABILITY="FAIL", REPLACEABLE_ADAPTER_CAPABILITY="PASS_CONTRACT_ONLY_PENDING_REVIEW", FAILSAFE_SNAPSHOT_CAPABILITY="PASS_CONTRACT_ONLY_PENDING_REVIEW",
         SOURCE_REVIEW="PENDING_FRESH_INDEPENDENT_REVIEW", MATERIAL_FINDINGS=None,
-        BLOCKERS=blockers, REQUIRED_ROLE_ADMISSION_GAPS=[{"source_id": r["source_id"], "host": r["official_host"], "role": r["source_role"], "result": r["CURRENT_USE_ADMISSION"]} for r in required_gaps],
+        BLOCKERS=blockers, REQUIRED_ROLE_ADMISSION_GAPS=required_gaps,
         NETWORK={"explicit_http_attempts":len(http), "browser_top_level_navigations":len(browser), "browser_subrequests":"NOT_OBSERVED", "verified_reused_receipts":len(load(P+'-reuse-index.json')), "rate_deviations":past_rate_deviations,
                  "explicit_http_retry_count":0,"explicit_http_redirects_followed":0,"browser_resource_retries_redirects":"NOT_EXPOSED", "new_nav_requests":0,"new_full_business_universe_requests":0},
         WU014={"IMPLEMENTED":"NO", "TARGET_PARENT_COUNT":conservation['TARGET_PARENT_COUNT'], "EXACT_SHARE_ROWS":conservation['EXACT_SHARE_ROWS'], **conservation['STATES'],
@@ -244,9 +289,16 @@ def derive():
         "当前正常浏览器证明广发/天弘的公开产品/字段locator可以匿名渲染，HTTP客户端405/WAF不被自动当全source失败。宝盈/华泰柏瑞的正常浏览器仍失败；EID正常TLS和浏览器均失败。未改变TLS、DNS、证书信任、路由、认证或账户状态。浏览器不暴露HTTP状态/全部子请求数，记录不伪装为原HTTP raw或2xx。\n",
         "所有required role的精确source/path/terms/capability结果见CSV与assessment-records JSON。Owner名称去重仅用于展示，不能自动证明跨host许可适用或逐role覆盖；SOURCE02整体PASS仍需要每个required role的具体可用官方路径及独立review。\n",
         f"网络：{len(http)}个显式HTTP尝试、{len(browser)}次浏览器顶层导航（子请求总数未知），复用{summary['NETWORK']['verified_reused_receipts']}个hash验证receipt。robots404单独记ROBOTS_NOT_AVAILABLE。保留{len(past_rate_deviations)}条初始摩根30秒规则间隔偏差，已修正collector，后续遵更严格delay；不能宣称本轮全部历史请求限速合规。没有生产transport准入或后台job。\n",
-        "| Blocking source | Role / reason | Exact evidence / alternative |\n| --- | --- | --- |"]
+        "| Blocking source | Uncovered role / reason | Exact evidence | Owner action / official alternative |\n| --- | --- | --- | --- |"]
     for block in blockers:
-        lines.append("| "+"; ".join(block['blocking_source'])+" | "+"; ".join(x['reason'] for x in block['blocking_reason'])+" | 同名JSON BLOCKERS精确请求/URL/错误、当前条款原文/hash/时点；正常官方替代候选已列，未证明完整admitted role替代。 |")
+        clause_receipts=[q for t in block['exact_evidence']['terms'] for q in t['exact_relevant_clauses']]
+        errors=[r for r in block['exact_evidence']['requests'] if r['error'] and '/robots.txt' not in r['url']]
+        evidence=("; ".join(f"{q['request_id']}: {q['exact_clause']}" for q in clause_receipts) if clause_receipts else
+                  "; ".join(f"{r['request_id']}: {r['error']}" for r in errors) if errors else
+                  "CU0083：销售机构仍为空容器及ds/etrade模板；GT-017028/017030/160213-OWNER-DIRECT无自动locator，其他角色不能替代。")
+        action=("需要：以权威官方澄清或另行准入的官方路径解决私有raw复制/检索存储条款适用。" if block['owner_action_required'] else
+                "无需业务重裁或风险豁免；待正常官方路径恢复/逐角色自动recipe验证。")
+        lines.append("| "+"; ".join(block['blocking_source'])+" | "+"; ".join(block['blocking_role'])+" / "+"; ".join(x['reason'] for x in block['blocking_reason'])+" | "+evidence.replace('|','\\|')+" | "+action+"当前未证明完整admitted替代。 |")
     lines += ["\n本次只形成admission-level normalized adapter、10类变化检测、refresh-policy兼容与fail-safe合同。失败不替换last accepted complete、不改历史/日期、不把UNKNOWN变AVAILABLE或source failure变INELIGIBLE、不释放validation/pins，未来明示禁止停受影响用途、保留旧snapshot。未实现model/migration/import/runtime、未运行code review/full backend、未启动WU016/020/scheduler/cleanup。\n", summary['scope_statement']+"\n"]
     outputs[P+'.md']='\n'.join(lines).encode('utf-8')
     return outputs, summary

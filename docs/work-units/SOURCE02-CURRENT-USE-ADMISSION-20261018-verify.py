@@ -11,6 +11,7 @@ D=Path(__file__).resolve().parent
 ROOT=D.parents[1]
 P="SOURCE02-CURRENT-USE-ADMISSION-20261018"
 BASE="feba59c7b3eb467db8b73e1f36db9e005baff22e"
+csv.field_size_limit(8 * 1024 * 1024)
 
 
 def main():
@@ -85,6 +86,20 @@ def main():
     check({r['source_id'] for r in contract['source_adapters']}==set(ids),'every source contract record')
     required={'share_code','share_class','currency','target_index','target_relation','eligibility','evidence_basis','source_evidence_refs','decision_authority'}
     check(required<=set(contract['common_contract']['normalized_member_fields']),'normalized identity/provenance boundary')
+    assessments=load(P+'-assessment-records.json')['sources']
+    for source in assessments:
+        expected=set(source['source_role'])-{'FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE'}
+        check({r['source_role'] for r in source['role_admissions']}==expected,'each derived role explicitly assessed '+source['source_id'])
+        for role in source['role_admissions']:
+            if role['automatic_low_frequency_refresh_capable']=='YES':
+                check(role['automated_field_recipe_count']>0,'no other-role or Owner-only capability promotion '+source['source_id']+'/'+role['source_role'])
+            for receipt in role['retained_request_contracts']:
+                check(hashlib.sha256((D/receipt['raw_path']).read_bytes()).hexdigest()==receipt['sha256'],'role method/recipe receipt '+receipt['request_id'])
+    gt=next(r for r in assessments if r['official_host']=='e.gtfund.com')
+    gt_direct=next(r for r in gt['role_admissions'] if r['source_role']=='MANAGER_OWN_DIRECT_ELIGIBILITY')
+    check(gt_direct['automated_field_recipe_count']==0 and gt_direct['CURRENT_USE_ADMISSION']=='NOT_ADMITTED_CAPABILITY','GT Owner-only direct eligibility stays blocked')
+    check(gt_direct['automatic_low_frequency_refresh_capable']=='PARTIAL' and gt_direct['dynamic_render_required']=='YES','GT dynamic direct field gap explicit')
+    check(any(r['source_id']==gt['source_id'] and r['source_role']=='MANAGER_OWN_DIRECT_ELIGIBILITY' for r in summary['REQUIRED_ROLE_ADMISSION_GAPS']),'GT role present in exact blockers')
     refresh=load(P+'-refresh-capability.json')
     check(len(refresh['change_detection'])==10,'ten required change cases')
     check(not refresh['SCHEDULER_ENABLED'] and not refresh['REFRESH_JOB_ENABLED'] and not refresh['CLEANUP_ENABLED'],'no job enabled')

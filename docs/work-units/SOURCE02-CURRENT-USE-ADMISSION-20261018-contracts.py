@@ -62,13 +62,27 @@ def main():
         adapters.append({
             "source_id": source["source_id"], "official_owner": source["official_owner"], "official_host": host,
             "source_roles": source["source_roles"], "adapter_id": source["source_id"].lower() + ".official-universe",
-            "adapter_version": "1.0.0-admission", "normalized_output_contract_version": common["contract_version"],
+            "adapter_version": "1.0.1-admission", "normalized_output_contract_version": common["contract_version"],
             "mode": "CURRENT_ROLE_CANDIDATE_NOT_ADMITTED" if source["current_role_candidate"] else "IMMUTABLE_ARCHIVAL_PROVENANCE_ONLY_NO_REFRESH_ADAPTER",
             "exact_scope": {"parents": source["parent_codes"], "shares": source["share_codes"], "scope_modes": source["current_scope_modes"]},
             "literal_source_path_candidates": source["current_urls"],
             "locator_evidence": [{"url": r["url"], "role": r["source_role"], "locator": r["deterministic_locator"],
                                   "evidence_ref": r["evidence_ref"], "raw_path": r["raw_path"], "body_sha256": r["body_sha256"]}
                                  for r in records if r["deterministic_locator"]],
+            "role_contracts": [{
+                "source_role": role,
+                "input_semantic_keys": common["semantic_keys"],
+                "field_recipes": [{"url": r["url"], "locator": r["deterministic_locator"],
+                    "parent_code": r["parent_code"], "share_code": r["share_code"],
+                    "evidence_ref": r["evidence_ref"], "raw_path": r["raw_path"], "body_sha256": r["body_sha256"],
+                    "acquisition_provenance": r["acquisition_provenance"]}
+                    for r in records if r["source_role"] == role and r["deterministic_locator"]],
+                "missing_recipe_is_capability_gap": True,
+                "no_other_role_substitution": True,
+                "reference_role_semantics": ("Supporting path reference only; assess through same-source concrete purchase-status/limit/direct-eligibility recipes, not a new business field."
+                    if role == "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE" else None),
+                "output_contract_version": common["contract_version"],
+            } for role in source["source_roles"] if role != "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"],
             "source_specific_normalization": "Exact accepted field/locator recipes above. Stable semantic-key binding and source value validation are required; locator drift fails closed. Empty locator evidence is an explicit capability gap, not parser availability.",
             "dynamic_render_rule": "If static/public endpoint cannot provide the role, anonymous deterministic normal rendering may be a separate candidate. Owner screenshots alone never prove unattended refresh. No challenge solving or account login.",
             "replacement_contract": "A compatible adapter supplies the common normalized version, dates, provenance, coverage and error states; validate before replacing. Never rewrite StrategyVersion/Risk/positions/old snapshots.",

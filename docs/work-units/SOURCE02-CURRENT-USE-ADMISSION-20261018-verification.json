@@ -1,6 +1,6 @@
 {
   "result": "PASS_ARTIFACT_INTEGRITY_ONLY",
-  "assertions": 742,
+  "assertions": 1127,
   "failed": 0,
   "source_gate": "NOT_PASS",
   "http_attempts": 101,
