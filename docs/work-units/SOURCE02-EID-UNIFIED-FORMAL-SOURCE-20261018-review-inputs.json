@@ -1076,13 +1076,13 @@
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-field-coverage.csv",
-      "sha256": "ca66a431df8cc575fc0815fc0c15ffc7d44ea8d599f558d1117d8aab7f887fce",
-      "bytes": 5308933
+      "sha256": "788ed5e4c7bad95dc995637971469c4e7971077ad87cc03055ef70e41b143c10",
+      "bytes": 5288099
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-field-registry.csv",
-      "sha256": "c6a24a797b897fe47d953ee54ebaf7642dc8818f99f7bbaf13d79990268649fd",
-      "bytes": 5837026
+      "sha256": "e56b78f569cfd06e960b68204f7d882579117c3c1f7f333b3b01e8bab476a33b",
+      "bytes": 5815026
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-gaps.csv",
@@ -1091,8 +1091,8 @@
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-identity-map.csv",
-      "sha256": "4223deecaffc771ecc5781ed6442df23bb27623142cfda22c2cb198ecce969df",
-      "bytes": 359137
+      "sha256": "9df370b8ea490a8c38036a985e3afab17625edc698c7ffe3b59ef0647866c3bb",
+      "bytes": 354968
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-legal-audit.md",
@@ -1101,18 +1101,23 @@
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-legal-cells.json",
-      "sha256": "5fa7a53ac4196fe40b0844ae39c63046c4abed8948a050ee90f9558b242f16d7",
-      "bytes": 8092942
+      "sha256": "257c42a8878ec161fe18f837b174a560fafe28d0c997af15b8736caa6887207d",
+      "bytes": 8054251
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-legal-extract.py",
-      "sha256": "c7f758c52470842aaf33d4cdef419590b11c30e8d2d93dc582ab8e87a08761f8",
-      "bytes": 39126
+      "sha256": "1adf436b088f85828dcbd2038678b4bef16654a80e9630fa914dda857e41b766",
+      "bytes": 39666
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-owner-instruction.txt",
       "sha256": "4438395bccb3148061a16a346528b3fe8cf476fecbc590dcdcdc47e70dadfc8a",
       "bytes": 18765
+    },
+    {
+      "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-regression-checks.py",
+      "sha256": "106e612fcbf4e6511232761ebb8cf2ba31c31e88b696136a1610da1880a9f046",
+      "bytes": 2637
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-request-manifest.jsonl",
@@ -1121,8 +1126,8 @@
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-seal.py",
-      "sha256": "cc6a158e6cb285e8cd83ef307d87df2bb3d071ed137ea6cd9a9f5381203523c6",
-      "bytes": 3044
+      "sha256": "2833131c31523b87e15213de032f63a8eace36b4964e33059c54795715296ca8",
+      "bytes": 3233
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-transaction-audit.md",
@@ -1131,8 +1136,8 @@
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-transaction-cells.json",
-      "sha256": "f9bc709da989e5329a205054243a94cfd5408b8e6db2fa85e9dec814f7cd620d",
-      "bytes": 5280745
+      "sha256": "2e367341bf392956e6ffef8e8bf25140db9d0a60de6bd7efa97fe0c26db26d2f",
+      "bytes": 5263217
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-transaction-extract.py",
@@ -1141,8 +1146,8 @@
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-verify.py",
-      "sha256": "80f1a0871ea916185aed5482b3b17aa71657747584c69e6426036a4d7b24d3f5",
-      "bytes": 7439
+      "sha256": "2ec614a4c04059c0fa4c868a29bfb19dfde36c07f4fb0fae4f371c438e9c395e",
+      "bytes": 7605
     },
     {
       "path": "docs/work-units/SOURCE02-MANAGER-SOURCE-DOWNGRADE-20261018.csv",
@@ -1157,7 +1162,8 @@
     "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-sha256.json",
     "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-verification.json",
     "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018.json",
-    "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018.md"
+    "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018.md",
+    "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-independent-review*"
   ],
-  "note": "Fresh review binds these exact bytes and its immutable source Work commit; post-review summary may only reflect the review verdict without changing coverage inputs."
+  "note": "Fresh review binds these exact bytes and its immutable source Work commit; post-review summary may only reflect the review verdict without changing coverage inputs. All immutable review-round receipts remain in the overall SHA256 index, separately from the reviewed source inputs."
 }

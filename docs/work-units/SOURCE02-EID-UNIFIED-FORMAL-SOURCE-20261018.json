@@ -220,6 +220,7 @@
     "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-legal-cells.json",
     "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-legal-extract.py",
     "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-owner-instruction.txt",
+    "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-regression-checks.py",
     "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-request-manifest.jsonl",
     "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-review-inputs.json",
     "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-seal.py",
@@ -375,5 +376,5 @@
     "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/fb7a1f366f4155a714f384c63c747154c41e29a2de687b038c2dac80fa2cfe2d.body"
   ],
   "SHA256": "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-sha256.json",
-  "REVIEW_INPUT_MANIFEST_SHA256": "afb7093acb7739f0546737d0b58457f70f3b82b89de1ba74bae44d324c11e319"
+  "REVIEW_INPUT_MANIFEST_SHA256": "d06e7476d8d662b853c7c6c3e93f5732bd6cb27b290e260d93a6b6d2dbda9818"
 }

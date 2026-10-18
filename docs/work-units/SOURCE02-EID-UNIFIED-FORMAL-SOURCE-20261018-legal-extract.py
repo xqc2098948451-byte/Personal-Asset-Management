@@ -23,7 +23,7 @@ from pypdf import PdfReader
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 PREFIX = "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 FIELDS = ("LEGAL_IDENTITY", "TARGET_INDEX", "TARGET_ETF_RELATION", "SHARE_CLASS",
           "CURRENCY", "MANAGER_IDENTITY", "DIRECT_SALES_ELIGIBILITY")
 
@@ -197,7 +197,8 @@ def main():
             if exact in {x["share_code"] for x in scope} and parent and name and ("getPublicFundJZInfoMore.do" in raw.url):
                 # Aggregate parent rows can coexist with classified rows using
                 # the same main code. Prefer an explicitly named class/currency.
-                precise = bool(re.search(r"[ACDEFHI](?:\(|$)|人民币|美元|美钞|美汇", name))
+                combined_class = bool(re.search(r"[ACDEFHI](?:/[ACDEFHI])+", name))
+                precise = not combined_class and bool(re.search(r"[ACDEFHI](?:\(|$)|人民币|美元|美钞|美汇", name))
                 old = bindings.get(exact)
                 if old is None or (precise and len(name) > len(old["eid_share_name"])):
                     q = norm(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
@@ -270,7 +271,10 @@ def main():
                         # Prefer legal tables carrying currency over short NAV
                         # labels. Currency remains unknown when the row omits it.
                         richer = any(t in name for t in ("人民币", "美元", "美钞", "美汇"))
-                        if prior is None or (richer and not any(t in prior["eid_share_name"] for t in ("人民币", "美元", "美钞", "美汇"))):
+                        # A combined NAV label such as A/C identifies a family,
+                        # not one class. Exact legal columns resolve that label.
+                        resolves_combined = prior and re.search(r"[ACDEFHI](?:/[ACDEFHI])+", prior["eid_share_name"]) and not re.search(r"[ACDEFHI](?:/[ACDEFHI])+", name)
+                        if prior is None or resolves_combined or (richer and not any(t in prior["eid_share_name"] for t in ("人民币", "美元", "美钞", "美汇"))):
                             bindings[code] = {"share_code": code, "eid_fund_id": detail["fund_id"], "parent_code": parent,
                                               "eid_share_name": name, "binding_method": "EID_LEGAL_TABLE_EXACT_CODE_COLUMN_PAIRING",
                                               "table_name_column_1based": codes.index(code) + 1, "provenance": [ev]}
@@ -309,7 +313,7 @@ def main():
         bev = b["provenance"]
         manager = d["manager"] if d else None
         mev = d["raw"].evidence("基金管理人" + manager + "基金托管人", locator="HTML fund overview manager field") if manager else None
-        class_m = re.search(r"([ACDEFHI])(?:类)?(?:人民币|美元|美钞|美汇|\(|$)", name)
+        class_m = None if re.search(r"[ACDEFHI](?:/[ACDEFHI])+", name) else re.search(r"([ACDEFHI])(?:类)?(?:人民币|美元|美钞|美汇|\(|$)", name)
         klass = class_m.group(1) if class_m else None
         class_ev = list(bev)
         if klass is None and ("美元" in name or "美钞" in name or "美汇" in name):
@@ -486,7 +490,7 @@ def main():
                     de = candidate
                     break
         if de:
-            negative = "不开通个人投资者外币" in de["quote"]
+            negative = currency == "USD" and "不开通个人投资者外币" in de["quote"]
             out = {"direct_sales_eligibility": "INELIGIBLE" if negative else "ELIGIBLE",
                    "investor_scope": "MAINLAND_PERSONAL", "channel_scope": "MANAGER_OWN_DIRECT",
                    "currency": currency, "current_purchase_state_asserted": False,

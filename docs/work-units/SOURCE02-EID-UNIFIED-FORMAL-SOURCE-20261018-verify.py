@@ -23,6 +23,8 @@ def provs(x):
 
 def verify():
     checks={};summary=read(P+'.json');coverage=table(P+'-field-coverage.csv');regs=table(P+'-field-registry.csv');gaps=table(P+'-gaps.csv');ids=table(P+'-identity-map.csv')
+    subprocess.run([sys.executable,'-X','utf8',str(D/(P+'-regression-checks.py'))],check=True)
+    checks['exact_share_class_and_currency_semantic_regressions']=True
     frozen=table('FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv');codes={r['share_code'] for r in frozen}
     assert len(codes)==79 and len(ids)==79
     assert len(coverage)==711 and {(r['share_code'],r['field_group']) for r in coverage}=={(c,f) for c in codes for f in FIELDS}

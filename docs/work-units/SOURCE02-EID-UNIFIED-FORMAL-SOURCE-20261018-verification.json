@@ -1,13 +1,14 @@
 {
   "result": "PASS",
   "checks": {
+    "exact_share_class_and_currency_semantic_regressions": true,
     "cartesian_79_times_9_exact_partition": true,
     "fundId_plus_exact_code_mapping_no_rnd_key": true,
     "formal_cells_eid_only_raw_hashes_and_quotes": {
-      "unique_bodies": 137,
+      "unique_bodies": 136,
       "physical_pages": 178,
       "verified_pdf_quotes": 331,
-      "verified_html_quotes": 97
+      "verified_html_quotes": 98
     },
     "serial_throttle_dedup_manifest_raw_integrity": true,
     "manager_downgrade_excluded_from_coverage": 230,
