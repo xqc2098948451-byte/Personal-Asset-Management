@@ -1,0 +1,64 @@
+{
+  "source_commit": "bfb5cf3d718363e62734c07d2ef6002798642ed4",
+  "original_research_commit": "0d0f0c7a8a05c87adf388e3a8152510115df6dbf",
+  "source_results": "FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-79-row-preserved-baseline.csv",
+  "target_codes": [
+    "007721",
+    "007722",
+    "022523"
+  ],
+  "target_official_hosts": [
+    "cdn-thweb.tianhongjijin.com.cn",
+    "www.thfund.com.cn"
+  ],
+  "host_mappings": [
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "share_codes": [
+        "007721",
+        "007722",
+        "022523"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "historical_artifact": "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-hosts.csv",
+      "scope": "SP500_PHASE_A_ONLY"
+    },
+    {
+      "host": "www.thfund.com.cn",
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "share_codes": [
+        "007721",
+        "007722",
+        "022523"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "historical_artifact": "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-hosts.csv",
+      "scope": "SP500_PHASE_A_ONLY"
+    }
+  ],
+  "phase_b_authorized": false,
+  "other76_research_authorized": false
+}

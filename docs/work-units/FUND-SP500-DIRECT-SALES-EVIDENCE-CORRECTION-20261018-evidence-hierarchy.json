@@ -1,0 +1,104 @@
+{
+  "comparison": "GENERIC_CAVEAT vs EXACT_SHARE_SPECIFIC_DIRECT_SALES_POSITIVE_EVIDENCE",
+  "owner_rule_ref": "FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018-requirements.md",
+  "correction_type": "EVIDENCE_WEIGHTING_AND_SCOPE_CORRECTION_NOT_NEWLY_DISCOVERED_NOTICE",
+  "previous_evidence_ref": "FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-request-manifest.jsonl AR0007",
+  "specific_positive": {
+    "request_id": "AR0001",
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/%E8%B0%83%E6%95%B4%E5%A4%A9%E5%BC%98%E6%A0%87%E6%99%AE500%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII-FOF%EF%BC%89%E5%9C%A8%E5%9F%BA%E9%87%91%E9%94%80%E5%94%AE%E6%9C%BA%E6%9E%84%E5%8F%8A%E7%9B%B4%E9%94%80%E6%9C%BA%E6%9E%84%E7%9A%84%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%BF%BD%E5%8A%A0%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%B5%8E%E5%9B%9E%E4%BB%BD%E9%A2%9D%E5%8F%8A%E6%9C%80%E4%BD%8E%E6%8C%81%E6%9C%89%E4%BB%BD%E9%A2%9D.pdf",
+    "sha256": "b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0",
+    "announcement_date": "2025-06-03",
+    "effective_from": "2025-06-04",
+    "exact_codes": [
+      "007721",
+      "007722",
+      "022523"
+    ],
+    "locator": "PDF page1 applicable-funds table; introductory definition; section2 adjustment plan",
+    "sales_scope": "基金销售机构及直销机构",
+    "direct_definition": "直销机构（含直销中心和网上直销系统，下同）",
+    "manager_direct_first_minimum_cny": 1,
+    "manager_direct_additional_minimum_cny": 1,
+    "businesses": [
+      "ORDINARY_SUBSCRIPTION",
+      "DCA"
+    ]
+  },
+  "same_notice_exception": {
+    "locator": "PDF page2 section3(1)",
+    "original": "上述申购业务包括普通申购业务及定期定额投资申购业务，赎回业务包括转换转出业务，但尚未开通或暂停上述业务的情形除外。",
+    "preserved": true,
+    "proposed_effect": "Preserves business-level opening/suspension conditions; does not itself identify any exact class as excluded from manager direct qualification. Apply later exact suspension/limit facts separately."
+  },
+  "generic_sources": [
+    {
+      "source": "Current exact sales-institution tab",
+      "paths": [
+        "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-007721-sales.ax.txt",
+        "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-007722-sales.ax.txt",
+        "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-022523-sales.ax.txt"
+      ],
+      "scope": "Lists manager direct institution and a generic rollout-query caveat",
+      "explicit_exact_code_direct_cancellation": false
+    },
+    {
+      "source": "Previously captured latest prospectus",
+      "date": "2025-10-21",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/0ced2ed38cbcac90a83ffecc8d214e70a97360d329fdf156d8a81fe43b5d5f24.body",
+      "sha256": "0ced2ed38cbcac90a83ffecc8d214e70a97360d329fdf156d8a81fe43b5d5f24",
+      "locator": "Physical page30 related-service institutions",
+      "scope": "Generic query of actual rollout; no exact-code cancellation identified in the cited clause",
+      "later_than_minimum_notice": true,
+      "explicit_exact_code_direct_cancellation": false
+    }
+  ],
+  "proposed_adjudication": {
+    "direct_sales_eligibility": "PROVEN",
+    "basis": "EXACT_SHARE_MANAGER_OFFICIAL_DIRECT_SALES_NOTICE",
+    "reason": "Under the Owner evidence rule, the manager specifically binds the exact shares to its own direct subscription rules. A generic query statement alone does not revoke that affirmative binding; preserve actual suspension/limit as a separate current-status dimension.",
+    "unconditional_trade_execution_claim": false,
+    "any_current_app_session_or_transaction_test": false
+  },
+  "later_notice_checks": [
+    {
+      "code": "007721",
+      "url": "https://www.thfund.com.cn/fundinfo/007721",
+      "observed_at": "2026-10-18T07:37:00.345Z",
+      "subscription": "关闭",
+      "dca": "关闭",
+      "temporary_announcements_declared": "74",
+      "temporary_announcements_rendered": 74,
+      "newest": "2026-09-18",
+      "newer_than_2026_09_18": [],
+      "financial_login_used": false,
+      "security_bypass_used": false
+    },
+    {
+      "code": "007722",
+      "url": "https://www.thfund.com.cn/fundinfo/007722",
+      "observed_at": "2026-10-18T07:37:05.385Z",
+      "subscription": "关闭",
+      "dca": "关闭",
+      "temporary_announcements_declared": "73",
+      "temporary_announcements_rendered": 73,
+      "newest": "2026-09-18",
+      "newer_than_2026_09_18": [],
+      "financial_login_used": false,
+      "security_bypass_used": false
+    },
+    {
+      "code": "022523",
+      "url": "https://www.thfund.com.cn/fundinfo/022523",
+      "observed_at": "2026-10-18T07:37:08.504Z",
+      "subscription": "开放",
+      "dca": "开放",
+      "temporary_announcements_declared": "18",
+      "temporary_announcements_rendered": 18,
+      "newest": "2026-09-01",
+      "newer_than_2026_09_18": [],
+      "financial_login_used": false,
+      "security_bypass_used": false
+    }
+  ],
+  "fresh_review_ref": "FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018-accuracy-review.json"
+}
