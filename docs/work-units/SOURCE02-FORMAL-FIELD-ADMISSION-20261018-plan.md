@@ -34,9 +34,9 @@
 - [x] Write Owner policy/addendum and input hashes. Existing MD-09/BCR003/IPCR010 allow current safe acquisition plus adapter compatibility and snapshot fail-safe contracts; clarify field granularity without modifying frozen bodies.
 - [x] Programmatically extract candidate fields/URLs/codes/evidence; verify raw hashes, actual field observations, accepted semantic bindings and current automation recipes. Check only gaps that lack reusable recent automated evidence.
 - [x] Generate field registry, production role map, source/field/exact-scope/blocker assessments, request/reuse manifest and verifier. Verify 79-row conservation, no host-wide promotion and no general-terms hard block.
-- [ ] Obtain fresh independent source review, resolve material findings, seal artifacts. If coverage incomplete, return only missing automated official field sources and stop runtime.
-- [ ] Conditional only: if all source gates pass, implement source-independent versioned FundUniverseSnapshot/member/manifest/coverage/provenance per frozen WU014 with targeted meaningful tests, fresh code review and final exact-tree full backend exit0. Otherwise record these as NOT_RUN, not FAIL/PASS.
-- [ ] Commit local reviewed artifacts and return exact branch/commit/hash/result; no push/merge.
+- [x] Obtain fresh independent source review, resolve material findings, seal artifacts. If coverage incomplete, return only missing automated official field sources and stop runtime.
+- [x] Conditional only (SKIPPED: SOURCE02 NOT_PASS, 16 missing exact cells): if all source gates pass, implement source-independent versioned FundUniverseSnapshot/member/manifest/coverage/provenance per frozen WU014 with targeted meaningful tests, fresh code review and final exact-tree full backend exit0. Otherwise record these as NOT_RUN, not FAIL/PASS.
+- [x] Commit local reviewed artifacts and return exact branch/commit/hash/result; no push/merge.
 
 ## Execution Ledger
 
@@ -47,3 +47,6 @@
 - Independent review remediation: version-check directories, plain exact-identity/currency/personal-definition evidence and UI status mappings are supporting observations, not independent business-field sources. Added explicit negative mechanical assertions. Existing manager-authored EID GF prospectus provides the exact structural personal-direct grant and all five frozen class/currency forms; replacement is limited to structural eligibility, not current status or limits.
 
 - Review remediation: finite raw-validated JS personal/CNY-online/USD-counter/class clauses close structural eligibility. CIFM continuing July27 positive-cap rule uses exact direct qualifications and current directory as version corroboration; no new holiday-calendar or day-specific orderability claim. GF unified page has five exact rows but no validated status labels, so its successful browser fetch does not close status/derived-limit gaps.
+
+- Final independent review: PASS / 0 remaining material findings, all15 checks. Candidate98af5b2c9aecf1a859d798d864daa2c29ce27204; stable core manifest0d100a9faae4d57a82cec6aa58d084966afed01b6aea733bce5df19ae7555c31. Original two material findings and their remediation retained in review. Exact coverage68/79,695/711,16 missing cells; SOURCE02 remains NOT_PASS and conditional runtime work is NOT_RUN.
+- Final local seal: origin/main remainsf8755c497314995171a86ea1c009ebcef819b83c; no protected-path changes. Final metadata commit includes review and seal, preserves reviewed core bytes, with no push or merge.
