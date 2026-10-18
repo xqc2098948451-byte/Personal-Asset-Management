@@ -1,0 +1,24 @@
+{
+  "captured_at": "2026-10-18T07:19:27.444Z",
+  "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+  "acquisition": "CODEX_NORMAL_BROWSER_NO_LOGIN",
+  "pages": [
+    "https://www.thfund.com.cn/fundinfo/007721",
+    "https://www.thfund.com.cn/fundinfo/007722"
+  ],
+  "overview": [
+    "TH-007721-overview.ax.txt",
+    "TH-007722-overview.ax.txt"
+  ],
+  "sales": [
+    "TH-007721-sales.ax.txt",
+    "TH-007722-sales.ax.txt"
+  ],
+  "notices": [
+    "TH-007721-notices.ax.txt",
+    "TH-007722-notices.ax.txt"
+  ],
+  "captcha_solved": false,
+  "security_bypass": false,
+  "automatic_resource_request_count": "NOT_EXPOSED"
+}

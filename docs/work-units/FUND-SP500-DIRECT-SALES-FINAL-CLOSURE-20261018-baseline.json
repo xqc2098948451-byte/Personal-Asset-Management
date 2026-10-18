@@ -1,0 +1,87 @@
+{
+  "source_sha": "0d0f0c7a8a05c87adf388e3a8152510115df6dbf",
+  "source_results": "FUND-CURRENT-DIRECT-SALES-ACCESS-RECOVERY-20261018-results.csv",
+  "source_counts": {
+    "UNRESOLVED": 16,
+    "CURRENTLY_AVAILABLE": 22,
+    "TEMPORARY_CURRENT_EXCLUSION": 39,
+    "INELIGIBLE": 2
+  },
+  "source_sp500_counts": {
+    "TEMPORARY_CURRENT_EXCLUSION": 14,
+    "UNRESOLVED": 3,
+    "CURRENTLY_AVAILABLE": 4
+  },
+  "source_nasdaq100_counts": {
+    "UNRESOLVED": 13,
+    "CURRENTLY_AVAILABLE": 18,
+    "TEMPORARY_CURRENT_EXCLUSION": 25,
+    "INELIGIBLE": 2
+  },
+  "target_codes": [
+    "007721",
+    "007722",
+    "022523"
+  ],
+  "target_official_hosts": [
+    "cdn-thweb.tianhongjijin.com.cn",
+    "www.thfund.com.cn"
+  ],
+  "host_mappings": [
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "share_codes": [
+        "007721",
+        "007722",
+        "022523"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "historical_artifact": "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-hosts.csv",
+      "scope": "SP500_PHASE_A_ONLY"
+    },
+    {
+      "host": "www.thfund.com.cn",
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "share_codes": [
+        "007721",
+        "007722",
+        "022523"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "historical_artifact": "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-hosts.csv",
+      "scope": "SP500_PHASE_A_ONLY"
+    }
+  ],
+  "count_reconciliation": "16 is total UNRESOLVED across both indices: SP500=3 plus NASDAQ100=13. It is not 16 NASDAQ100 exact shares.",
+  "supplemental_admissions": [
+    {
+      "host": "etrade.thfund.com.cn",
+      "artifact": "FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-direct-host-admission.json",
+      "scope": "PHASE_A_PUBLIC_DIRECT_ENTRY_ONLY",
+      "supplemental": true
+    }
+  ]
+}
