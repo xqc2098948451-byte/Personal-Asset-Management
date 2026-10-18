@@ -1,0 +1,888 @@
+你现在执行：
+
+FUND OFFICIAL-SITE ACCESS PATH DIAGNOSTIC + BOUNDED REVALIDATION
+
+背景：
+
+Phase B R3 中仍有 29 条 direct-sales 状态未决。
+
+其中 24 条属于：
+
+CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE_EXHAUSTED
+
+后续离线诊断：
+
+DIAGNOSTIC_SHA =
+8de5a7f58e20e109cfad69d21d626c41c01bca3e
+
+确认：
+
+DNS_RESOLUTION_FAILURE = 0
+
+但存在：
+
+NON_PUBLIC_DNS = 9 次
+涉及 22 条份额
+
+其语义是：
+
+域名已经成功返回 IP，
+但运行环境的地址预检认为该 IP 属于非公网地址，
+因此在真正 HTTP 获取官方页面之前中止。
+
+因此当前核心问题不是基金身份，
+而是：
+
+“为什么官方基金管理人域名在当前采集环境中被解析或判断成非公网地址，
+以及能否通过正常公开网络路径取得官网资料？”
+
+==================================================
+0. 本 Work Unit 目标
+==================================================
+
+只做两件事：
+
+PHASE A
+诊断 NON_PUBLIC_DNS / address preflight rejection 的真实原因。
+
+PHASE B
+如果某 official host 在不绕过任何安全限制的情况下，
+已经能够通过正常公网 DNS + 正常 HTTP(S) 路径访问，
+则仅对相关受影响share执行一次有界重新获取。
+
+本轮不：
+
+- 修改基金share universe
+- 开发NAV adapter
+- 修改SOURCE01
+- 修改scheduler
+- 使用第三方销售数据作为业务证据
+- 绕过WAF
+- 绕过非公网地址保护
+- 登录金融账户
+
+==================================================
+1. Git / lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+EXPECTED_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+BUSINESS_R3_SHA =
+f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+ACCESS_DIAGNOSTIC_SHA =
+8de5a7f58e20e109cfad69d21d626c41c01bca3e
+
+开始：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+git cat-file -t 8de5a7f58e20e109cfad69d21d626c41c01bca3e
+
+如果origin/main发生变化：
+
+检查diff。
+
+若仅为与基金无关的docs：
+记录NON_INTERFERING_MAIN_DRIFT后继续。
+
+如果涉及：
+
+docs/work-units/FUND-*
+backend/pam/market/**
+SOURCE01
+fund business/source baseline
+
+则：
+
+RESULT = BLOCKED_BY_INTERFERING_MAIN_DRIFT
+
+建议branch：
+
+fund-official-site-access-path-diagnostic-20261018
+
+基于：
+
+8de5a7f58e20e109cfad69d21d626c41c01bca3e
+
+==================================================
+2. 首先从已有artifact提取真实host集合
+==================================================
+
+必须读取：
+
+FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018.json
+
+FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-requests.csv
+
+FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-shares.csv
+
+FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-hosts.csv
+
+FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-managers.csv
+
+以及R3：
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-unresolved.csv
+
+程序提取：
+
+NON_PUBLIC_DNS_HOSTS = [...]
+
+NON_PUBLIC_DNS_AFFECTED_SHARES = [...]
+
+预期：
+
+NON_PUBLIC_DNS events = 9
+affected shares = 22
+
+但不得手填。
+
+==================================================
+3. PHASE A：DNS / ADDRESS PATH DIAGNOSTIC
+==================================================
+
+对每个 NON_PUBLIC_DNS host：
+
+只做正常的域名解析诊断。
+
+允许：
+
+系统DNS resolver
+
+以及最多两个公开递归DNS作为对照，例如：
+
+1.1.1.1
+8.8.8.8
+
+或等价公开DNS。
+
+如果当前平台不允许显式指定递归DNS，
+则只使用系统resolver并记录限制。
+
+禁止：
+
+修改系统DNS
+修改hosts文件
+split-DNS覆盖
+VPN
+代理
+第三方HTTP转发服务
+
+==================================================
+4. 每个host必须记录解析结果
+==================================================
+
+保存：
+
+host
+
+system_resolver_ipv4
+system_resolver_ipv6
+
+public_resolver_1_ipv4
+public_resolver_1_ipv6
+
+public_resolver_2_ipv4
+public_resolver_2_ipv6
+
+resolver_errors
+
+TTL（若工具可提供）
+
+checked_at
+
+==================================================
+5. 对每个解析IP做标准地址分类
+==================================================
+
+使用标准IP库离线分类。
+
+至少区分：
+
+PUBLIC_GLOBAL
+
+PRIVATE_RFC1918
+
+LOOPBACK
+
+LINK_LOCAL
+
+CGNAT_100_64_0_0_10
+
+DOCUMENTATION_RANGE
+
+BENCHMARK_RANGE
+
+MULTICAST
+
+RESERVED
+
+UNSPECIFIED
+
+IPV6_ULA
+
+IPV6_LINK_LOCAL
+
+IPV4_MAPPED_IPV6
+
+OTHER_NON_GLOBAL
+
+不得自己用字符串前缀粗略判断。
+
+优先使用语言标准库：
+
+Python ipaddress
+
+或等价标准实现。
+
+==================================================
+6. 对照历史NON_PUBLIC_DNS记录
+==================================================
+
+将本轮解析结果与离线诊断保存的历史IP逐host比较：
+
+historical_resolved_ip
+
+current_system_resolved_ips
+
+current_public_resolver_ips
+
+输出关系：
+
+MATCHES_CURRENT_PUBLIC
+
+MATCHES_CURRENT_NONPUBLIC
+
+HISTORICAL_NONPUBLIC_NOW_PUBLIC
+
+SYSTEM_NONPUBLIC_PUBLIC_RESOLVER_PUBLIC
+
+ALL_RESOLVERS_NONPUBLIC
+
+RESOLUTION_CHANGED
+
+INSUFFICIENT_DATA
+
+==================================================
+7. 重点识别split DNS / local rewrite迹象
+==================================================
+
+如果出现：
+
+system resolver
+→ private/non-global IP
+
+但：
+
+公开递归DNS
+→ public global IP
+
+则标：
+
+SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR = TRUE
+
+但不得直接断言：
+
+“本机DNS配置错误”。
+
+只能说：
+
+current environment resolver result differs from public DNS.
+
+如果所有resolver都返回相同non-global IP：
+
+记录事实，
+不要自行绕过。
+
+==================================================
+8. 反向利用历史HTTP成功记录
+==================================================
+
+对每个host检查历史261次请求：
+
+是否曾有：
+
+HTTP 200
+3xx
+403
+405
+429
+5xx
+
+若有：
+
+HISTORICAL_HTTP_LAYER_REACHED = TRUE
+
+这证明至少过去某次：
+
+DNS + TCP + TLS/HTTP链路曾经走得更远。
+
+同时保存：
+
+last_successful_http_date
+last_successful_http_status
+
+==================================================
+9. PHASE A结论分类
+==================================================
+
+每个host只能进入：
+
+A.
+CURRENTLY_PUBLICLY_RESOLVABLE
+
+B.
+SYSTEM_RESOLVER_NONPUBLIC_BUT_PUBLIC_DNS_PUBLIC
+
+C.
+ALL_OBSERVED_RESOLVERS_NONPUBLIC
+
+D.
+RESOLUTION_INCONSISTENT
+
+E.
+RESOLUTION_FAILED_NOW
+
+F.
+INSUFFICIENT_DATA
+
+==================================================
+10. 安全边界：绝对禁止绕过地址预检
+==================================================
+
+即使发现：
+
+system resolver → 10.x.x.x
+public resolver → public IP
+
+也禁止：
+
+curl --resolve
+wget direct-IP
+https://PUBLIC_IP with Host header
+手动SNI override
+hosts文件修改
+DNS pinning
+代理/VPN
+外部抓取代理
+云函数代抓
+SSRF-style indirect fetch
+
+本Work只能通过正常URL：
+
+https://official-host/...
+
+让标准网络栈自行解析和访问。
+
+==================================================
+11. PHASE B准入条件
+==================================================
+
+只有某host满足：
+
+CURRENTLY_PUBLICLY_RESOLVABLE
+
+并且正常安全预检不再拒绝，
+
+才允许进入PHASE B。
+
+如果：
+
+SYSTEM_RESOLVER_NONPUBLIC_BUT_PUBLIC_DNS_PUBLIC
+
+但正常HTTP客户端仍被地址安全预检拦截：
+
+不得绕过。
+
+标记：
+
+ENVIRONMENT_RESOLUTION_BLOCKER_CONFIRMED
+
+并停止该host。
+
+==================================================
+12. PHASE B：有限HTTP重新验证
+==================================================
+
+只对通过Phase A准入的host执行。
+
+每个host最多：
+
+2个URL
+
+优先顺序：
+
+1. R3中已经识别出的canonical official status/product URL；
+2. 同管理人的一个已知官方公开alternate path。
+
+不要重新搜索整个网站。
+
+==================================================
+13. HTTP方法
+==================================================
+
+使用正常：
+
+GET
+
+不要默认HEAD。
+
+原因：
+
+历史405不能解释为GET一定不可用，
+且HEAD可能被站点单独拒绝。
+
+每URL：
+
+最多1次GET。
+
+对于临时5xx/timeout：
+
+最多额外1次retry。
+
+对于：
+
+403
+405
+WAF
+CAPTCHA
+
+不重复轰击。
+
+==================================================
+14. 请求必须保持普通访问
+==================================================
+
+禁止：
+
+伪造Referer链
+伪造登录cookie
+金融账户token
+CAPTCHA bypass
+自动浏览器反检测
+UA rotation
+IP rotation
+代理池
+header fuzzing
+method fuzzing
+
+只允许普通公开网页访问。
+
+==================================================
+15. PHASE B只解决24条access-exhausted
+==================================================
+
+本轮HTTP重新获取只针对：
+
+R3中24条：
+
+CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE_EXHAUSTED
+
+不处理：
+
+国泰017028/017030/160213资格缺口
+
+不处理：
+
+万家019441/019442 status-binding
+
+这些属于非技术业务证据问题，
+保持原状。
+
+==================================================
+16. 如果取得官方当前内容
+==================================================
+
+若正常官网访问成功：
+
+保存raw evidence：
+
+URL
+retrieved_at
+HTTP status
+content_type
+body_sha256
+
+并离线判断是否包含：
+
+exact share code
+direct-sales eligibility
+current purchase status
+purchase limit
+
+但本轮不要降低既有证据标准。
+
+==================================================
+17. 可以更新业务状态的条件
+==================================================
+
+仅当新取得官方材料满足现有Phase B规则，
+才允许24条中的share从UNRESOLVED更新为：
+
+CURRENTLY_AVAILABLE
+
+TEMPORARY_CURRENT_EXCLUSION
+
+INELIGIBLE
+
+否则继续：
+
+UNRESOLVED
+
+例如：
+
+页面200
+但没有当前状态字段
+
+不能算闭合。
+
+==================================================
+18. OFFICIAL_CURRENT_POSITIVE规则保持
+==================================================
+
+只有精确share当前官方页面明确：
+
+开放申购
+正常申购
+恢复申购
+正数限额申购
+
+才：
+
+CURRENTLY_AVAILABLE
++
+OFFICIAL_CURRENT_POSITIVE
+
+==================================================
+19. absence rule不放宽
+==================================================
+
+NO_CURRENT_RESTRICTION_PUBLISHED
+
+仍按BCR-002全部前置。
+
+本轮不能因为网页终于能打开就自动使用absence rule。
+
+==================================================
+20. 重新定义访问失败原因
+==================================================
+
+对仍无法闭合的24条重新分类：
+
+ENVIRONMENT_RESOLUTION_BLOCKER
+
+TLS_OR_TRANSPORT_FAILURE
+
+HTTP_SECURITY_POLICY_BLOCK
+
+WAF_OR_ANTI_BOT
+
+OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT
+
+OTHER_TECHNICAL_FAILURE
+
+不要再统一叫：
+
+ACCESS_EXHAUSTED
+
+而隐藏真实原因。
+
+==================================================
+21. 易方达8条特殊处理
+==================================================
+
+离线诊断显示易方达8条属于：
+
+OFFICIAL_PATH_RETURNED_BUT_CONTENT_UNUSABLE
+
+因此如果本轮正常官网路径仍然能访问，
+重点判断：
+
+是否存在current status字段。
+
+如果仍只有基金材料但没有：
+
+direct-sales eligibility
+purchase status
+
+则保持：
+
+UNRESOLVED
+
+reason =
+OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT
+
+不要把它错误归为网络失败。
+
+==================================================
+22. 其他管理人重点
+==================================================
+
+离线诊断涉及：
+
+华泰柏瑞
+天弘
+宝盈
+广发
+易方达
+
+必须从artifact实算host/share映射。
+
+不要依赖聊天摘要作为数据输入。
+
+==================================================
+23. 网络请求上限
+==================================================
+
+本Work应非常小。
+
+最大：
+
+每个符合PHASE B准入的host：
+2 URL × 1 initial GET
+
+仅temporary failure允许一次retry。
+
+不得超过：
+
+MAX_NEW_HTTP_REQUESTS =
+2 × admitted_hosts + temporary_retries
+
+DNS查询另计。
+
+输出：
+
+DNS_DIAGNOSTIC_QUERIES = ?
+NEW_HTTP_REQUESTS = ?
+
+==================================================
+24. 输出环境诊断artifact
+==================================================
+
+生成：
+
+docs/work-units/FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.md
+
+docs/work-units/FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.json
+
+docs/work-units/FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns.csv
+
+docs/work-units/FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-hosts.csv
+
+docs/work-units/FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-http.csv
+
+docs/work-units/FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-share-revalidation.csv
+
+docs/work-units/FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-request-manifest.jsonl
+
+以及：
+
+accuracy-review
+sha256
+
+==================================================
+25. 如果有业务状态变化
+==================================================
+
+若24条中有任何share闭合：
+
+生成：
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-R3-ACCESS-REVISION-20261018-results.csv
+
+必须以R3完整79行为基础重建。
+
+不能只输出patch。
+
+同时重建：
+
+eligible manifest
+NAV next input
+source matrix/gaps
+
+但仅在业务状态实际变化时生成。
+
+==================================================
+26. 如果没有业务状态变化
+==================================================
+
+如果只是诊断出环境问题，
+但没有取得新的有效current官方业务证据：
+
+BUSINESS_STATUS_CHANGED = NO
+
+不要重写R3业务artifact。
+
+==================================================
+27. Fresh Independent Review
+==================================================
+
+必须Fresh Reviewer。
+
+检查：
+
+1. historical 9次NON_PUBLIC_DNS映射正确；
+2. 22条affected shares集合正确；
+3. DNS resolver结果有原始记录；
+4. IP分类使用标准库；
+5. public/private判断准确；
+6. 没有把DNS差异直接写成“本机配置错误”；
+7. 没有使用direct-IP；
+8. 没有使用--resolve；
+9. 没有修改hosts；
+10. 没有代理/VPN；
+11. 没有绕过安全预检；
+12. HTTP只对正常公网可访问host执行；
+13. 每host访问有界；
+14. 第三方销售证据=0；
+15. 如有业务状态更新，仍符合原Phase B规则。
+
+==================================================
+28. Git边界
+==================================================
+
+只提交：
+
+access-path diagnostic
+必要时的R3 access revision research artifacts
+
+禁止修改：
+
+production networking security
+SSRF protection
+SOURCE01
+NAV adapters
+scheduler
+frontend
+investment framework
+
+特别禁止为了完成研究而关闭：
+
+private-IP checks
+SSRF guards
+safe URL validation
+
+==================================================
+29. 最终返回
+==================================================
+
+RESULT =
+FUND_OFFICIAL_SITE_ACCESS_PATH_DIAGNOSTIC_COMPLETE
+
+SOURCE_ACCESS_DIAGNOSTIC_SHA =
+8de5a7f58e20e109cfad69d21d626c41c01bca3e
+
+SOURCE_R3_SHA =
+f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+CURRENT_MAIN_SHA = ...
+
+NON_PUBLIC_DNS_HISTORICAL_EVENTS = ...
+NON_PUBLIC_DNS_AFFECTED_SHARES = ...
+
+HOSTS_ANALYZED = ...
+
+DNS_RESULTS:
+
+CURRENTLY_PUBLICLY_RESOLVABLE = ...
+SYSTEM_RESOLVER_NONPUBLIC_BUT_PUBLIC_DNS_PUBLIC = ...
+ALL_OBSERVED_RESOLVERS_NONPUBLIC = ...
+RESOLUTION_INCONSISTENT = ...
+RESOLUTION_FAILED_NOW = ...
+INSUFFICIENT_DATA = ...
+
+IP_CLASS_COUNTS:
+PUBLIC_GLOBAL = ...
+PRIVATE_RFC1918 = ...
+LOOPBACK = ...
+LINK_LOCAL = ...
+CGNAT = ...
+IPV6_ULA = ...
+OTHER_NON_GLOBAL = ...
+
+SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR_HOSTS = ...
+
+LOCAL_DNS_CONFIGURATION_PROBLEM =
+PROVEN / NOT_PROVEN
+
+ENVIRONMENT_RESOLUTION_BLOCKER_CONFIRMED_HOSTS = ...
+
+HTTP_REVALIDATION:
+
+HOSTS_ADMITTED = ...
+NEW_HTTP_REQUESTS = ...
+SUCCESS_HTTP = ...
+HTTP_403 = ...
+HTTP_405 = ...
+WAF = ...
+TLS_FAILURE = ...
+OTHER_FAILURE = ...
+
+SHARE_REVALIDATION:
+
+TARGETED_ACCESS_SHARES = 24
+
+NEWLY_RESOLVED_AVAILABLE = ...
+NEWLY_RESOLVED_TEMPORARY = ...
+NEWLY_RESOLVED_INELIGIBLE = ...
+STILL_UNRESOLVED = ...
+
+STILL_UNRESOLVED_REASONS:
+ENVIRONMENT_RESOLUTION_BLOCKER = ...
+TLS_OR_TRANSPORT_FAILURE = ...
+HTTP_SECURITY_POLICY_BLOCK = ...
+WAF_OR_ANTI_BOT = ...
+OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT = ...
+OTHER_TECHNICAL_FAILURE = ...
+
+BUSINESS_STATUS_CHANGED =
+YES / NO
+
+IF BUSINESS_STATUS_CHANGED == YES:
+FINAL_79_ROW_COUNTS = ...
+ELIGIBLE_ROWS = ...
+NAV_NEXT_INPUT_ROWS = ...
+
+SOURCE02_STATUS =
+NOT_PASS
+
+THIRD_PARTY_BUSINESS_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+SECURITY_GUARD_BYPASS_USED = NO
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH =
+fund-official-site-access-path-diagnostic-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+NEXT_ACTION =
+
+IF ENVIRONMENT_RESOLUTION_BLOCKER_CONFIRMED_HOSTS > 0:
+RETURN_TO_OWNER_FOR_RUNTIME_NETWORK_ENVIRONMENT_DECISION
+
+ELSE IF BUSINESS_STATUS_CHANGED == YES:
+RETURN_TO_OWNER_FOR_UPDATED_DIRECT_SALES_FREEZE
+
+ELSE:
+RETURN_TO_OWNER_FOR_RESIDUAL_OFFICIAL_SITE_ACCESS_DECISION
+
+最后明确写：
+
+“本Work Unit没有通过direct-IP、hosts覆盖、--resolve、代理、VPN或关闭SSRF/private-address安全检查来访问基金官网。所有HTTP重新验证只通过正常官方域名和标准网络解析路径执行。其目的在于区分基金官网自身不可访问、当前运行环境解析异常以及官网可访问但业务字段不足这三类问题。”

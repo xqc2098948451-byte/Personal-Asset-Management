@@ -1,0 +1,3257 @@
+{
+  "summary": {
+    "RESULT": "FUND_OFFICIAL_SITE_ACCESS_PATH_DIAGNOSTIC_COMPLETE",
+    "SOURCE_ACCESS_DIAGNOSTIC_SHA": "8de5a7f58e20e109cfad69d21d626c41c01bca3e",
+    "SOURCE_R3_SHA": "f9528b1909f5771b1e3a529dc217c7b5a53b1ac7",
+    "EXPECTED_MAIN_SHA": "f8755c497314995171a86ea1c009ebcef819b83c",
+    "CURRENT_MAIN_SHA": "f8755c497314995171a86ea1c009ebcef819b83c",
+    "MAIN_DRIFT": "NO_DRIFT_AFTER_FETCH",
+    "NON_PUBLIC_DNS_HISTORICAL_EVENTS": 9,
+    "NON_PUBLIC_DNS_AFFECTED_SHARES": 22,
+    "NON_PUBLIC_DNS_HOSTS": [
+      "api.efunds.com.cn",
+      "cdn-thweb.tianhongjijin.com.cn",
+      "e.efunds.com.cn",
+      "gfwx.gffunds.com.cn",
+      "huatai-pb.com",
+      "www.huatai-pb.com"
+    ],
+    "NON_PUBLIC_DNS_AFFECTED_SHARE_CODES": [
+      "000055",
+      "003718",
+      "003722",
+      "006479",
+      "006480",
+      "007721",
+      "007722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "018043",
+      "018044",
+      "019524",
+      "019525",
+      "021778",
+      "022523",
+      "022525",
+      "022664",
+      "161125",
+      "161130",
+      "270042"
+    ],
+    "HOSTS_ANALYZED": 6,
+    "DNS_RESULTS": {
+      "CURRENTLY_PUBLICLY_RESOLVABLE": 0,
+      "SYSTEM_RESOLVER_NONPUBLIC_BUT_PUBLIC_DNS_PUBLIC": 0,
+      "ALL_OBSERVED_RESOLVERS_NONPUBLIC": 6,
+      "RESOLUTION_INCONSISTENT": 0,
+      "RESOLUTION_FAILED_NOW": 0,
+      "INSUFFICIENT_DATA": 0
+    },
+    "DNS_DIAGNOSTIC_QUERIES": 42,
+    "DNS_QUERY_COUNT_SEMANTICS": "36 Resolve-DnsName A/AAAA calls plus 6 getaddrinfo calls; actual wire queries/cache hits not observable",
+    "DNS_TYPED_QUERY_CALLS": 36,
+    "SYSTEM_STACK_RESOLUTION_CALLS": 6,
+    "IP_CLASS_COUNTS": {
+      "PUBLIC_GLOBAL": 0,
+      "PRIVATE_RFC1918": 0,
+      "LOOPBACK": 0,
+      "LINK_LOCAL": 0,
+      "CGNAT_100_64_0_0_10": 0,
+      "DOCUMENTATION_RANGE": 0,
+      "BENCHMARK_RANGE": 18,
+      "MULTICAST": 0,
+      "RESERVED": 0,
+      "UNSPECIFIED": 0,
+      "IPV6_ULA": 0,
+      "IPV6_LINK_LOCAL": 0,
+      "IPV4_MAPPED_IPV6": 0,
+      "OTHER_NON_GLOBAL": 0
+    },
+    "IP_CLASS_COUNT_UNIT": "RETURNED_IP_RESOURCE_RECORD_OCCURRENCES_FROM_36_TYPED_QUERIES",
+    "UNIQUE_CURRENT_IP_CLASS_COUNTS": {
+      "PUBLIC_GLOBAL": 0,
+      "PRIVATE_RFC1918": 0,
+      "LOOPBACK": 0,
+      "LINK_LOCAL": 0,
+      "CGNAT_100_64_0_0_10": 0,
+      "DOCUMENTATION_RANGE": 0,
+      "BENCHMARK_RANGE": 6,
+      "MULTICAST": 0,
+      "RESERVED": 0,
+      "UNSPECIFIED": 0,
+      "IPV6_ULA": 0,
+      "IPV6_LINK_LOCAL": 0,
+      "IPV4_MAPPED_IPV6": 0,
+      "OTHER_NON_GLOBAL": 0
+    },
+    "PREFLIGHT_IP_CLASS_COUNTS": {
+      "PUBLIC_GLOBAL": 0,
+      "PRIVATE_RFC1918": 0,
+      "LOOPBACK": 0,
+      "LINK_LOCAL": 0,
+      "CGNAT_100_64_0_0_10": 0,
+      "DOCUMENTATION_RANGE": 0,
+      "BENCHMARK_RANGE": 6,
+      "MULTICAST": 0,
+      "RESERVED": 0,
+      "UNSPECIFIED": 0,
+      "IPV6_ULA": 0,
+      "IPV6_LINK_LOCAL": 0,
+      "IPV4_MAPPED_IPV6": 0,
+      "OTHER_NON_GLOBAL": 0
+    },
+    "SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR_HOSTS": 0,
+    "SYNTHETIC_OR_FAKE_IP_STYLE_ENVIRONMENT_INDICATOR": true,
+    "LOCAL_DNS_CONFIGURATION_PROBLEM": "NOT_PROVEN",
+    "ENVIRONMENT_RESOLUTION_BLOCKER_CONFIRMED_HOSTS": 6,
+    "HTTP_REVALIDATION": {
+      "HOSTS_ADMITTED": 0,
+      "NEW_HTTP_REQUESTS": 0,
+      "SUCCESS_HTTP": 0,
+      "HTTP_403": 0,
+      "HTTP_405": 0,
+      "WAF": 0,
+      "TLS_FAILURE": 0,
+      "OTHER_FAILURE": 0,
+      "TEMPORARY_RETRIES": 0,
+      "MAX_NEW_HTTP_REQUESTS": 0,
+      "REDIRECTS_FOLLOWED": 0
+    },
+    "SHARE_REVALIDATION": {
+      "TARGETED_ACCESS_SHARES": 24,
+      "NEWLY_RESOLVED_AVAILABLE": 0,
+      "NEWLY_RESOLVED_TEMPORARY": 0,
+      "NEWLY_RESOLVED_INELIGIBLE": 0,
+      "STILL_UNRESOLVED": 24
+    },
+    "STILL_UNRESOLVED_REASONS": {
+      "ENVIRONMENT_RESOLUTION_BLOCKER": 14,
+      "TLS_OR_TRANSPORT_FAILURE": 0,
+      "HTTP_SECURITY_POLICY_BLOCK": 2,
+      "WAF_OR_ANTI_BOT": 0,
+      "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT": 8,
+      "OTHER_TECHNICAL_FAILURE": 0
+    },
+    "SECONDARY_REASON_SHARE_COUNTS": {
+      "ENVIRONMENT_RESOLUTION_BLOCKER": 22,
+      "TLS_OR_TRANSPORT_FAILURE": 2,
+      "HTTP_SECURITY_POLICY_BLOCK": 7,
+      "WAF_OR_ANTI_BOT": 13,
+      "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT": 8,
+      "OTHER_TECHNICAL_FAILURE": 3
+    },
+    "BUSINESS_STATUS_CHANGED": "NO",
+    "R3_79_ROW_COUNTS_UNCHANGED": {
+      "UNRESOLVED": 29,
+      "CURRENTLY_AVAILABLE": 20,
+      "TEMPORARY_CURRENT_EXCLUSION": 28,
+      "INELIGIBLE": 2
+    },
+    "R3_NON_TARGET_UNRESOLVED_SHARE_CODES_UNCHANGED": [
+      "017028",
+      "017030",
+      "019441",
+      "019442",
+      "160213"
+    ],
+    "SOURCE02_STATUS": "NOT_PASS",
+    "THIRD_PARTY_BUSINESS_SOURCES_USED": 0,
+    "FINANCIAL_LOGIN_USED": "NO",
+    "SECURITY_GUARD_BYPASS_USED": "NO",
+    "INDEPENDENT_ACCURACY_REVIEW": "PASS",
+    "BRANCH": "fund-official-site-access-path-diagnostic-20261018",
+    "PUSH": "NOT_PERFORMED",
+    "MERGE": "NOT_PERFORMED",
+    "NEXT_ACTION": "RETURN_TO_OWNER_FOR_RUNTIME_NETWORK_ENVIRONMENT_DECISION"
+  },
+  "findings": {
+    "proximate_failure": "Current standard-stack DNS answers are non-global benchmark addresses; the unchanged address safety condition rejects before any HTTP connection. DNS resolution itself succeeds.",
+    "environment_facts": [
+      "Configured DNS server on interface Mihomo is 198.18.0.2.",
+      "Read-only route selection for 1.1.1.1, 8.8.8.8 and one observed benchmark answer uses interface Mihomo, default route next hop 198.18.0.2.",
+      "All 18 typed A response records across six hosts are benchmark addresses with TTL 1. All AAAA observations return no address and no tool error.",
+      "No active hosts-file entries match the six target hosts.",
+      "No proxy environment variable values were used or saved. The existing environment was not enabled, disabled or reconfigured."
+    ],
+    "interpretation": "The named virtual interface, benchmark answers, TTL 1 and shared routing are consistent with a synthetic/fake-IP style runtime DNS path. Explicit -Server queries traverse that same path; they do not establish independent unmodified replies from public recursive providers.",
+    "not_proven": [
+      "Exact rewrite rule or daemon configuration was not inspected.",
+      "Authoritative/public-provider DNS content outside this runtime path is not established.",
+      "A system-versus-public-DNS split with public global counteranswers was not observed.",
+      "Local DNS configuration error, publisher DNS error, and present origin-site outage are not proven."
+    ],
+    "business_reason_policy": "Primary reason preserves EF eight historical content-insufficient assessments; remaining shares prioritize current confirmed address blocker, then historical HTTP security block, WAF, transport, other. Secondary arrays preserve all historical and current observations. Thus 22 shares touch current address rejection, but only 14 use it as primary reason; EF eight retain historical content insufficiency and current blocked transaction hosts separately.",
+    "scope": "Six historical NON_PUBLIC_DNS hosts only. BaoYing two shares were not probed this round and retain labelled historical HTTP403/TLS evidence. Other historical accessible hosts were not fetched. No proof of current field absence is claimed without a current fetch.",
+    "next_action": "Owner decides whether to provide an independently normal public-DNS runtime path or adjust their own environment. This unit makes no configuration changes and does not propose disabling address guards.",
+    "final_required_statement": "本Work Unit没有通过direct-IP、hosts覆盖、--resolve、代理、VPN或关闭SSRF/private-address安全检查来访问基金官网。所有HTTP重新验证只通过正常官方域名和标准网络解析路径执行。其目的在于区分基金官网自身不可访问、当前运行环境解析异常以及官网可访问但业务字段不足这三类问题。"
+  },
+  "dns_queries": [
+    {
+      "query_id": "DNS001",
+      "host": "api.efunds.com.cn",
+      "resolver": "SYSTEM",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.42"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.42",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.1483639+00:00",
+      "finished_at": "2026-10-18T05:16:18.5021885+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/0",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS002",
+      "host": "api.efunds.com.cn",
+      "resolver": "SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5197915+00:00",
+      "finished_at": "2026-10-18T05:16:18.5207536+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/1",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS003",
+      "host": "api.efunds.com.cn",
+      "resolver": "1.1.1.1",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.42"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.42",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5210809+00:00",
+      "finished_at": "2026-10-18T05:16:18.5330308+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/2",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS004",
+      "host": "api.efunds.com.cn",
+      "resolver": "1.1.1.1",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5332900+00:00",
+      "finished_at": "2026-10-18T05:16:18.5338216+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/3",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS005",
+      "host": "api.efunds.com.cn",
+      "resolver": "8.8.8.8",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.42"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.42",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5340068+00:00",
+      "finished_at": "2026-10-18T05:16:18.5346566+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/4",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS006",
+      "host": "api.efunds.com.cn",
+      "resolver": "8.8.8.8",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5348704+00:00",
+      "finished_at": "2026-10-18T05:16:18.5352916+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/5",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS007",
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "SYSTEM",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.63"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.63",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5354681+00:00",
+      "finished_at": "2026-10-18T05:16:18.5359921+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/6",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS008",
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5361741+00:00",
+      "finished_at": "2026-10-18T05:16:18.5366384+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/7",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS009",
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "1.1.1.1",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.63"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.63",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5368060+00:00",
+      "finished_at": "2026-10-18T05:16:18.5373055+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/8",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS010",
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "1.1.1.1",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5374937+00:00",
+      "finished_at": "2026-10-18T05:16:18.5379397+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/9",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS011",
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "8.8.8.8",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.63"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.63",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5381052+00:00",
+      "finished_at": "2026-10-18T05:16:18.5385956+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/10",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS012",
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "8.8.8.8",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5388361+00:00",
+      "finished_at": "2026-10-18T05:16:18.5392720+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/11",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS013",
+      "host": "e.efunds.com.cn",
+      "resolver": "SYSTEM",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.64"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.64",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5394419+00:00",
+      "finished_at": "2026-10-18T05:16:18.5400490+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/12",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS014",
+      "host": "e.efunds.com.cn",
+      "resolver": "SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5404262+00:00",
+      "finished_at": "2026-10-18T05:16:18.5408793+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/13",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS015",
+      "host": "e.efunds.com.cn",
+      "resolver": "1.1.1.1",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.64"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.64",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5410633+00:00",
+      "finished_at": "2026-10-18T05:16:18.5416054+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/14",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS016",
+      "host": "e.efunds.com.cn",
+      "resolver": "1.1.1.1",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5417904+00:00",
+      "finished_at": "2026-10-18T05:16:18.5422305+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/15",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS017",
+      "host": "e.efunds.com.cn",
+      "resolver": "8.8.8.8",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.64"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.64",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5423925+00:00",
+      "finished_at": "2026-10-18T05:16:18.5429076+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/16",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS018",
+      "host": "e.efunds.com.cn",
+      "resolver": "8.8.8.8",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5431612+00:00",
+      "finished_at": "2026-10-18T05:16:18.5435985+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/17",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS019",
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "SYSTEM",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.45"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.45",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5437754+00:00",
+      "finished_at": "2026-10-18T05:16:18.5443333+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/18",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS020",
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5446025+00:00",
+      "finished_at": "2026-10-18T05:16:18.5450433+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/19",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS021",
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "1.1.1.1",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.45"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.45",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5452055+00:00",
+      "finished_at": "2026-10-18T05:16:18.5456757+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/20",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS022",
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "1.1.1.1",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5458654+00:00",
+      "finished_at": "2026-10-18T05:16:18.5462745+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/21",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS023",
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "8.8.8.8",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.45"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.45",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5464405+00:00",
+      "finished_at": "2026-10-18T05:16:18.5469308+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/22",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS024",
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "8.8.8.8",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5471193+00:00",
+      "finished_at": "2026-10-18T05:16:18.5476186+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/23",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS025",
+      "host": "huatai-pb.com",
+      "resolver": "SYSTEM",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.66"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.66",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5478532+00:00",
+      "finished_at": "2026-10-18T05:16:18.5483597+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/24",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS026",
+      "host": "huatai-pb.com",
+      "resolver": "SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5485551+00:00",
+      "finished_at": "2026-10-18T05:16:18.5490426+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/25",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS027",
+      "host": "huatai-pb.com",
+      "resolver": "1.1.1.1",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.66"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.66",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5492252+00:00",
+      "finished_at": "2026-10-18T05:16:18.5498001+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/26",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS028",
+      "host": "huatai-pb.com",
+      "resolver": "1.1.1.1",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5499971+00:00",
+      "finished_at": "2026-10-18T05:16:18.5504312+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/27",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS029",
+      "host": "huatai-pb.com",
+      "resolver": "8.8.8.8",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.66"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.66",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5505987+00:00",
+      "finished_at": "2026-10-18T05:16:18.5511307+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/28",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS030",
+      "host": "huatai-pb.com",
+      "resolver": "8.8.8.8",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5513918+00:00",
+      "finished_at": "2026-10-18T05:16:18.5518167+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/29",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS031",
+      "host": "www.huatai-pb.com",
+      "resolver": "SYSTEM",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.43"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.43",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5519906+00:00",
+      "finished_at": "2026-10-18T05:16:18.5525215+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/30",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS032",
+      "host": "www.huatai-pb.com",
+      "resolver": "SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5527287+00:00",
+      "finished_at": "2026-10-18T05:16:18.5532873+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/31",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS033",
+      "host": "www.huatai-pb.com",
+      "resolver": "1.1.1.1",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.43"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.43",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5535073+00:00",
+      "finished_at": "2026-10-18T05:16:18.5540870+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/32",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS034",
+      "host": "www.huatai-pb.com",
+      "resolver": "1.1.1.1",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5542901+00:00",
+      "finished_at": "2026-10-18T05:16:18.5548089+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/33",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS035",
+      "host": "www.huatai-pb.com",
+      "resolver": "8.8.8.8",
+      "query_type": "A",
+      "resolved_ips": [
+        "198.18.0.43"
+      ],
+      "ip_classifications": [
+        {
+          "ip": "198.18.0.43",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_seconds": [
+        1
+      ],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5549830+00:00",
+      "finished_at": "2026-10-18T05:16:18.5554890+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/34",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    },
+    {
+      "query_id": "DNS036",
+      "host": "www.huatai-pb.com",
+      "resolver": "8.8.8.8",
+      "query_type": "AAAA",
+      "resolved_ips": [],
+      "ip_classifications": [],
+      "ttl_seconds": [],
+      "resolver_error": null,
+      "checked_at": "2026-10-18T05:16:18.5556810+00:00",
+      "finished_at": "2026-10-18T05:16:18.5561197+00:00",
+      "raw_reference": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json#/records/35",
+      "reply_provenance": "UNAUTHENTICATED_DNS_QUERY_SERVER_REQUESTED_NOT_SERVER_ORIGIN_PROVEN"
+    }
+  ],
+  "hosts": [
+    {
+      "host": "api.efunds.com.cn",
+      "manager_names": [
+        "易方达基金管理有限公司"
+      ],
+      "share_codes": [
+        "003718",
+        "012860",
+        "012861",
+        "161125"
+      ],
+      "historical_nonpublic_event_ids": [
+        "C0005"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.42"
+      ],
+      "system_resolver_ipv4": [
+        "198.18.0.42"
+      ],
+      "system_resolver_ipv6": [],
+      "public_resolver_1_ipv4": [
+        "198.18.0.42"
+      ],
+      "public_resolver_1_ipv6": [],
+      "public_resolver_2_ipv4": [
+        "198.18.0.42"
+      ],
+      "public_resolver_2_ipv6": [],
+      "public_resolver_1": "1.1.1.1",
+      "public_resolver_2": "8.8.8.8",
+      "standard_stack_ips": [
+        "198.18.0.42"
+      ],
+      "standard_stack_ip_classes": [
+        {
+          "ip": "198.18.0.42",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_observations": [
+        {
+          "query_id": "DNS001",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS002",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS003",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS004",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS005",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS006",
+          "ttl_seconds": []
+        }
+      ],
+      "resolver_errors": [],
+      "checked_at": "2026-10-18T05:16:18.1483639+00:00",
+      "comparison_relationship": "MATCHES_CURRENT_NONPUBLIC",
+      "phase_a_conclusion": "ALL_OBSERVED_RESOLVERS_NONPUBLIC",
+      "SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR": false,
+      "HISTORICAL_HTTP_LAYER_REACHED": false,
+      "historical_http_response_count": 0,
+      "historical_status_counts": {},
+      "last_successful_http_date": null,
+      "last_successful_http_status": null,
+      "last_http_request_key": null,
+      "last_successful_http_semantics": "LAST_HTTP_LAYER_RESPONSE_ANY_STATUS_NOT_BUSINESS_SUCCESS",
+      "historical_any_2xx": false,
+      "address_preflight_pass": false,
+      "PHASE_B_ADMITTED": false,
+      "environment_resolution_blocker_confirmed": true,
+      "selected_known_urls": [
+        {
+          "url": "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161125/dates",
+          "source_request_key": "146d8b68699ed5b2236315118148558e0947e7c35007043d0fc58b27379441ae",
+          "source_request_id": "C0005",
+          "share_codes_covered": [
+            "003718",
+            "012860",
+            "012861",
+            "161125"
+          ]
+        }
+      ],
+      "new_http_requests": 0,
+      "current_http_result": "NOT_ATTEMPTED_ADDRESS_PREFLIGHT_REJECTED",
+      "public_recursors_are_independent_clean_paths": "NOT_PROVEN",
+      "local_dns_configuration_problem": "NOT_PROVEN"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "share_codes": [
+        "007721",
+        "007722",
+        "018043",
+        "018044",
+        "022523",
+        "022525"
+      ],
+      "historical_nonpublic_event_ids": [
+        "D0001",
+        "D0002"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.63"
+      ],
+      "system_resolver_ipv4": [
+        "198.18.0.63"
+      ],
+      "system_resolver_ipv6": [],
+      "public_resolver_1_ipv4": [
+        "198.18.0.63"
+      ],
+      "public_resolver_1_ipv6": [],
+      "public_resolver_2_ipv4": [
+        "198.18.0.63"
+      ],
+      "public_resolver_2_ipv6": [],
+      "public_resolver_1": "1.1.1.1",
+      "public_resolver_2": "8.8.8.8",
+      "standard_stack_ips": [
+        "198.18.0.63"
+      ],
+      "standard_stack_ip_classes": [
+        {
+          "ip": "198.18.0.63",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_observations": [
+        {
+          "query_id": "DNS007",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS008",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS009",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS010",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS011",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS012",
+          "ttl_seconds": []
+        }
+      ],
+      "resolver_errors": [],
+      "checked_at": "2026-10-18T05:16:18.5354681+00:00",
+      "comparison_relationship": "MATCHES_CURRENT_NONPUBLIC",
+      "phase_a_conclusion": "ALL_OBSERVED_RESOLVERS_NONPUBLIC",
+      "SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR": false,
+      "HISTORICAL_HTTP_LAYER_REACHED": true,
+      "historical_http_response_count": 24,
+      "historical_status_counts": {
+        "301": 12,
+        "200": 12
+      },
+      "last_successful_http_date": "2026-10-17T07:59:51.192545+00:00",
+      "last_successful_http_status": 200,
+      "last_http_request_key": "d636b95db0d38648bdb5026b61061e2494a062810fabe22ff81f2c346e891b9b",
+      "last_successful_http_semantics": "LAST_HTTP_LAYER_RESPONSE_ANY_STATUS_NOT_BUSINESS_SUCCESS",
+      "historical_any_2xx": true,
+      "address_preflight_pass": false,
+      "PHASE_B_ADMITTED": false,
+      "environment_resolution_blocker_confirmed": true,
+      "selected_known_urls": [
+        {
+          "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/adffd552093b1d388c522852b4938b51.pdf",
+          "source_request_key": "62f227bc9cd3acb90ef6449605ac506f43001861bee5d0f2585ff9c7d7f0aa7b",
+          "source_request_id": "D0001",
+          "share_codes_covered": [
+            "007721",
+            "007722",
+            "018043",
+            "018044",
+            "022523",
+            "022525"
+          ]
+        },
+        {
+          "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/e43cfbd0355ce78911df4551c2e84313.pdf",
+          "source_request_key": "0bdbf5a7a657f4e476ef7582b5f48f6d9de296fd59ba0de0f88de56d2cd7aacb",
+          "source_request_id": "D0002",
+          "share_codes_covered": [
+            "007721",
+            "007722",
+            "018043",
+            "018044",
+            "022523",
+            "022525"
+          ]
+        }
+      ],
+      "new_http_requests": 0,
+      "current_http_result": "NOT_ATTEMPTED_ADDRESS_PREFLIGHT_REJECTED",
+      "public_recursors_are_independent_clean_paths": "NOT_PROVEN",
+      "local_dns_configuration_problem": "NOT_PROVEN"
+    },
+    {
+      "host": "e.efunds.com.cn",
+      "manager_names": [
+        "易方达基金管理有限公司"
+      ],
+      "share_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "161125",
+        "161130"
+      ],
+      "historical_nonpublic_event_ids": [
+        "D0007",
+        "D0008"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.64"
+      ],
+      "system_resolver_ipv4": [
+        "198.18.0.64"
+      ],
+      "system_resolver_ipv6": [],
+      "public_resolver_1_ipv4": [
+        "198.18.0.64"
+      ],
+      "public_resolver_1_ipv6": [],
+      "public_resolver_2_ipv4": [
+        "198.18.0.64"
+      ],
+      "public_resolver_2_ipv6": [],
+      "public_resolver_1": "1.1.1.1",
+      "public_resolver_2": "8.8.8.8",
+      "standard_stack_ips": [
+        "198.18.0.64"
+      ],
+      "standard_stack_ip_classes": [
+        {
+          "ip": "198.18.0.64",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_observations": [
+        {
+          "query_id": "DNS013",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS014",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS015",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS016",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS017",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS018",
+          "ttl_seconds": []
+        }
+      ],
+      "resolver_errors": [],
+      "checked_at": "2026-10-18T05:16:18.5394419+00:00",
+      "comparison_relationship": "MATCHES_CURRENT_NONPUBLIC",
+      "phase_a_conclusion": "ALL_OBSERVED_RESOLVERS_NONPUBLIC",
+      "SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR": false,
+      "HISTORICAL_HTTP_LAYER_REACHED": false,
+      "historical_http_response_count": 0,
+      "historical_status_counts": {},
+      "last_successful_http_date": null,
+      "last_successful_http_status": null,
+      "last_http_request_key": null,
+      "last_successful_http_semantics": "LAST_HTTP_LAYER_RESPONSE_ANY_STATUS_NOT_BUSINESS_SUCCESS",
+      "historical_any_2xx": false,
+      "address_preflight_pass": false,
+      "PHASE_B_ADMITTED": false,
+      "environment_resolution_blocker_confirmed": true,
+      "selected_known_urls": [
+        {
+          "url": "https://e.efunds.com.cn/cart/subscriptions?form=&fundCode=161125",
+          "source_request_key": "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+          "source_request_id": "D0007",
+          "share_codes_covered": [
+            "003718",
+            "003722",
+            "012860",
+            "012861",
+            "012870",
+            "012871",
+            "161125",
+            "161130"
+          ]
+        },
+        {
+          "url": "https://e.efunds.com.cn/cart/subscriptions?form=&fundCode=161130",
+          "source_request_key": "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981",
+          "source_request_id": "D0008",
+          "share_codes_covered": [
+            "003718",
+            "003722",
+            "012860",
+            "012861",
+            "012870",
+            "012871",
+            "161125",
+            "161130"
+          ]
+        }
+      ],
+      "new_http_requests": 0,
+      "current_http_result": "NOT_ATTEMPTED_ADDRESS_PREFLIGHT_REJECTED",
+      "public_recursors_are_independent_clean_paths": "NOT_PROVEN",
+      "local_dns_configuration_problem": "NOT_PROVEN"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "manager_names": [
+        "广发基金管理有限公司"
+      ],
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "historical_nonpublic_event_ids": [
+        "C0017"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.45"
+      ],
+      "system_resolver_ipv4": [
+        "198.18.0.45"
+      ],
+      "system_resolver_ipv6": [],
+      "public_resolver_1_ipv4": [
+        "198.18.0.45"
+      ],
+      "public_resolver_1_ipv6": [],
+      "public_resolver_2_ipv4": [
+        "198.18.0.45"
+      ],
+      "public_resolver_2_ipv6": [],
+      "public_resolver_1": "1.1.1.1",
+      "public_resolver_2": "8.8.8.8",
+      "standard_stack_ips": [
+        "198.18.0.45"
+      ],
+      "standard_stack_ip_classes": [
+        {
+          "ip": "198.18.0.45",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_observations": [
+        {
+          "query_id": "DNS019",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS020",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS021",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS022",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS023",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS024",
+          "ttl_seconds": []
+        }
+      ],
+      "resolver_errors": [],
+      "checked_at": "2026-10-18T05:16:18.5437754+00:00",
+      "comparison_relationship": "MATCHES_CURRENT_NONPUBLIC",
+      "phase_a_conclusion": "ALL_OBSERVED_RESOLVERS_NONPUBLIC",
+      "SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR": false,
+      "HISTORICAL_HTTP_LAYER_REACHED": true,
+      "historical_http_response_count": 1,
+      "historical_status_counts": {
+        "200": 1
+      },
+      "last_successful_http_date": "2026-10-17T07:16:16.003976+00:00",
+      "last_successful_http_status": 200,
+      "last_http_request_key": "6af4d26237e3ae6e2e215f577266d470171ce09c83307d2f7368cc0b88637cdb",
+      "last_successful_http_semantics": "LAST_HTTP_LAYER_RESPONSE_ANY_STATUS_NOT_BUSINESS_SUCCESS",
+      "historical_any_2xx": true,
+      "address_preflight_pass": false,
+      "PHASE_B_ADMITTED": false,
+      "environment_resolution_blocker_confirmed": true,
+      "selected_known_urls": [
+        {
+          "url": "https://gfwx.gffunds.com.cn/funds/?fundcode=270042",
+          "source_request_key": "b84d92fd8e57ce1e96aaf80ed0b578fef194e21c8037a7534fd4c8278e131176",
+          "source_request_id": "C0017",
+          "share_codes_covered": [
+            "000055",
+            "006479",
+            "006480",
+            "021778",
+            "270042"
+          ]
+        }
+      ],
+      "new_http_requests": 0,
+      "current_http_result": "NOT_ATTEMPTED_ADDRESS_PREFLIGHT_REJECTED",
+      "public_recursors_are_independent_clean_paths": "NOT_PROVEN",
+      "local_dns_configuration_problem": "NOT_PROVEN"
+    },
+    {
+      "host": "huatai-pb.com",
+      "manager_names": [
+        "华泰柏瑞基金管理有限公司"
+      ],
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "historical_nonpublic_event_ids": [
+        "D0013"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.66"
+      ],
+      "system_resolver_ipv4": [
+        "198.18.0.66"
+      ],
+      "system_resolver_ipv6": [],
+      "public_resolver_1_ipv4": [
+        "198.18.0.66"
+      ],
+      "public_resolver_1_ipv6": [],
+      "public_resolver_2_ipv4": [
+        "198.18.0.66"
+      ],
+      "public_resolver_2_ipv6": [],
+      "public_resolver_1": "1.1.1.1",
+      "public_resolver_2": "8.8.8.8",
+      "standard_stack_ips": [
+        "198.18.0.66"
+      ],
+      "standard_stack_ip_classes": [
+        {
+          "ip": "198.18.0.66",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_observations": [
+        {
+          "query_id": "DNS025",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS026",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS027",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS028",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS029",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS030",
+          "ttl_seconds": []
+        }
+      ],
+      "resolver_errors": [],
+      "checked_at": "2026-10-18T05:16:18.5478532+00:00",
+      "comparison_relationship": "MATCHES_CURRENT_NONPUBLIC",
+      "phase_a_conclusion": "ALL_OBSERVED_RESOLVERS_NONPUBLIC",
+      "SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR": false,
+      "HISTORICAL_HTTP_LAYER_REACHED": false,
+      "historical_http_response_count": 0,
+      "historical_status_counts": {},
+      "last_successful_http_date": null,
+      "last_successful_http_status": null,
+      "last_http_request_key": null,
+      "last_successful_http_semantics": "LAST_HTTP_LAYER_RESPONSE_ANY_STATUS_NOT_BUSINESS_SUCCESS",
+      "historical_any_2xx": false,
+      "address_preflight_pass": false,
+      "PHASE_B_ADMITTED": false,
+      "environment_resolution_blocker_confirmed": true,
+      "selected_known_urls": [
+        {
+          "url": "https://huatai-pb.com/",
+          "source_request_key": "ed3e32dac089470e973de2570cb4b0666b9d3a4bcafc4318f3f8725aff5de836",
+          "source_request_id": "D0013",
+          "share_codes_covered": [
+            "019524",
+            "019525",
+            "022664"
+          ]
+        }
+      ],
+      "new_http_requests": 0,
+      "current_http_result": "NOT_ATTEMPTED_ADDRESS_PREFLIGHT_REJECTED",
+      "public_recursors_are_independent_clean_paths": "NOT_PROVEN",
+      "local_dns_configuration_problem": "NOT_PROVEN"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "manager_names": [
+        "华泰柏瑞基金管理有限公司"
+      ],
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "historical_nonpublic_event_ids": [
+        "B0004",
+        "C0014"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.43",
+        "198.18.0.98"
+      ],
+      "system_resolver_ipv4": [
+        "198.18.0.43"
+      ],
+      "system_resolver_ipv6": [],
+      "public_resolver_1_ipv4": [
+        "198.18.0.43"
+      ],
+      "public_resolver_1_ipv6": [],
+      "public_resolver_2_ipv4": [
+        "198.18.0.43"
+      ],
+      "public_resolver_2_ipv6": [],
+      "public_resolver_1": "1.1.1.1",
+      "public_resolver_2": "8.8.8.8",
+      "standard_stack_ips": [
+        "198.18.0.43"
+      ],
+      "standard_stack_ip_classes": [
+        {
+          "ip": "198.18.0.43",
+          "version": 4,
+          "ip_class": "BENCHMARK_RANGE",
+          "stdlib_is_global": false,
+          "safe_public_global": false,
+          "mapped_ipv4": null,
+          "mapped_ipv4_class": null
+        }
+      ],
+      "ttl_observations": [
+        {
+          "query_id": "DNS031",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS032",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS033",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS034",
+          "ttl_seconds": []
+        },
+        {
+          "query_id": "DNS035",
+          "ttl_seconds": [
+            1
+          ]
+        },
+        {
+          "query_id": "DNS036",
+          "ttl_seconds": []
+        }
+      ],
+      "resolver_errors": [],
+      "checked_at": "2026-10-18T05:16:18.5519906+00:00",
+      "comparison_relationship": "MATCHES_CURRENT_NONPUBLIC",
+      "phase_a_conclusion": "ALL_OBSERVED_RESOLVERS_NONPUBLIC",
+      "SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR": false,
+      "HISTORICAL_HTTP_LAYER_REACHED": true,
+      "historical_http_response_count": 16,
+      "historical_status_counts": {
+        "200": 16
+      },
+      "last_successful_http_date": "2026-10-17T07:46:36.260416+00:00",
+      "last_successful_http_status": 200,
+      "last_http_request_key": "4e344b560a620bcf1a26bc97298e48efc6971e3cc4fc09b582907e0b0e22123f",
+      "last_successful_http_semantics": "LAST_HTTP_LAYER_RESPONSE_ANY_STATUS_NOT_BUSINESS_SUCCESS",
+      "historical_any_2xx": true,
+      "address_preflight_pass": false,
+      "PHASE_B_ADMITTED": false,
+      "environment_resolution_blocker_confirmed": true,
+      "selected_known_urls": [
+        {
+          "url": "https://www.huatai-pb.com/",
+          "source_request_key": "5ce480b14ca25c158c81bc6c0474692d8fd8762b4aa149e668f5b0139c0aa06b",
+          "source_request_id": "B0004",
+          "share_codes_covered": [
+            "019524",
+            "019525",
+            "022664"
+          ]
+        }
+      ],
+      "new_http_requests": 0,
+      "current_http_result": "NOT_ATTEMPTED_ADDRESS_PREFLIGHT_REJECTED",
+      "public_recursors_are_independent_clean_paths": "NOT_PROVEN",
+      "local_dns_configuration_problem": "NOT_PROVEN"
+    }
+  ],
+  "http": [],
+  "share_revalidation": [
+    {
+      "share_code": "000055",
+      "parent_code": "270042",
+      "manager_name": "广发基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "HTTP_SECURITY_POLICY_BLOCK",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "fca18070ed6fa1861091007512c6ea80a372084e9ca3f39f9026b79ac5f4a656",
+        "b83b53d5fa4e1e195503b26c112a351c6ed9ff540f80b9b4a3076d508395b877",
+        "6af4d26237e3ae6e2e215f577266d470171ce09c83307d2f7368cc0b88637cdb",
+        "d7906d3de5ba98ac377e258c2c9f44438467a4d7e69d67502655a269763357b0",
+        "d1f6dfcccd2b65b555d9dc35714c0df0bbc028a15fe967e973e141fb9a22b231",
+        "bb5ee76c1fa6a8a5a7489278f5ccae98829fe6b616b1b65b559698964df479c8",
+        "b7e796e2df120392daa916722374739204d80d7202ee001077ed38d992e6b098",
+        "3e695d1e94da850aed4a6b6bc8d703e4670ea671c3ae0460eaa5244463efbfa3",
+        "0049be4635b718a85eab4a808a371d38cca0a82159f297b7be6ea6d566e9ff86",
+        "d14bba5e4e0bcb7304afaeb9bcb9aee67bb25ccf9f1527c15f22b424c5daa088",
+        "e9e6510dfec3f4cf47c2ba3b8dc4a9ebfa19d4f194472b92640816ab1bbc746f",
+        "9e34887876c7161ccbded7bb2c526aa1e9ec34d387ce6711593bc8d86ed71002",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "f89b58adc8b635db1cbf979f06a6b54176c7fd759b5477998fa76b82e3840f3c",
+        "713cd69d86e8ae26e38ab042e0296ca518880ea91e7ac723ee9448b1aca1a0d8",
+        "a98ec955cb059bc774ea3e866186bedb2a1578d03804b6af6a07c6832cc9a812",
+        "acb5a5bb261142297b4999090c7bd1dd2f8995c8dc47ebe3ebf99efa3830070d",
+        "22740b93c3f53d29c068d4436a5097c21fe393d2acc8690c0721bfe3f34a1734",
+        "46ec3d000fab605ad5c1371850cbf337c283ef275c91f11f951cd81724b16552",
+        "f2a9f5d1cd1fd9b010ed12c4a22e917dd0d262eee5c31ed70bd06040312fa862",
+        "634f473a3a15e6771df671984db74e659b9c3c5ca3063ef7dfc3cb83e65113ba",
+        "cbccaad3f12c96ba937b8ab321725292ddd82370a66d32c0b538f2d9c683c5d5",
+        "a22dc92937dd3bfbc0b14c2c2454cc89c70a1fad8a0ff895a06e3361083ad88f",
+        "29240b23aaee09675f9d30f766ce42e8fbc74bc90ec7c83c7093ba5b8bcbec22",
+        "49d252f666478b7f6ba2ccd58cc3c47649b3e49c78c1a00c2dc26f77c94a2058",
+        "e1c8bc1c9b13122dfe34dc7a1bfcf1ae680ccbd6d890bc95a554ffc1cfac4271",
+        "d2f56c1726e9f03aa4731e3d8c5fb1290aae1fc0f3729092cf6e0a99939bdfdb",
+        "64d45a263a7e0b36fc1812687f5ebccc2f8acb42576c7fb0894a62d0e8d8dbd7",
+        "8fab34f91d115fb37fe9588e00fdaacf3f8d59d503f10e1f364d9ed606753e0c",
+        "5245124a405ebae8cdfc254044f215f3d4316192a9dd5bf325d1242971f952ed",
+        "cc74ebe1cd3c4352b6c3f640f0abc89b7dfc36f74a99c410366197c5168975fd",
+        "909ed6067237f7d00eff7e80b46310918f9538c44436b3ee25cf2bf6b0578e14",
+        "9ce5ca4ba8a801bd618b2e7abc33779b3dac7c5b9c390a3b03ace5e18139c5fc",
+        "ca210317c5a3b358809cdcfae457c1a3f1eb543cc5ed084e568eaee4db84276f",
+        "141f4e03b83ab94fcf9228425b4bcd68a50f0d91d9913a0311df8fb7dae9c15a",
+        "b84d92fd8e57ce1e96aaf80ed0b578fef194e21c8037a7534fd4c8278e131176",
+        "cdc6231463d89105e3b3cf790a7a85a300e5266686a3bfbbb8424b08d93a28d0",
+        "0078438b4f985a0c892fc351424df337c5899f0b55dcf70abbde8c4a5f31ad91",
+        "24de0d96908fd5bb45a88e407ead27e436990fbe663ec8d32c89109f854cb949"
+      ],
+      "historical_secondary_failure_classes": [
+        "HTTP_405",
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 8,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "003718",
+      "parent_code": "161125",
+      "manager_name": "易方达基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT"
+      ],
+      "reason_basis": "HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "api.efunds.com.cn",
+        "e.efunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "api.efunds.com.cn",
+        "e.efunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": true,
+      "historical_request_keys": [
+        "7d62ea5501d12fab6ab896946a4812bb47d525b368364d8eedaaace4b49cd9bb",
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "29af0bfc709e24c852f05f19490680f83cc551763136a585bc57f951141c3d66",
+        "87216a112376fbafbb61bfefacdd3c9dbc57fa98081ddceec5964eeb6e7654ed",
+        "e0f3910139c4eddda4fdf1f3fbbbf301f609e41c43447056b39a7000ab3ff93c",
+        "fb47576afaa5a8f56e25a803e6c991c1d3cd03fe6ddc1a5a2d19811b89fefb30",
+        "7e69e92316f98d6357f27aa7cdb07c1e2d3bb42c99552154d81968aeb20a1454",
+        "2b9ccea6250f2e2124bbe1141af1f74eb272fe42d845fb82544011d4f41cadb3",
+        "916abb8b05630655894bd35555a59347e822601c648996b520e518ac0b495f89",
+        "c492e120a372a74e582c3f0b63d815b028a2fb5de380db89cb351d9ddc5ac724",
+        "c3dc6c3a8d533f561b00a434af248a09079ff87e693611ca23c5241086144b3f",
+        "26294069e70c510ed0e066345eaf5805095a46fad1e0deba238060a067aec5ca",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "019e46166eeb374ae262f99a10e3fed917aa76802f7df50569ba1444ba71f738",
+        "8dc588a08f2d37ee9d95f031526263a4d69fbf645f919e1ae4eb13005998a746",
+        "ca7664489974bcdcedc1dd5315da76b7d5a5e1e4080b03b7c1a64822663a8f53",
+        "429916f946f194a861b6db8ff69b11dd56cdf871752ed54a7b8e52bcf8796f54",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "b69c6841056560b1ba0eba80edb7e8e11b699937137cb125a81f6e668fc0c6f4",
+        "87d318adc35e0816d92cd8d1bd2f7cc1f14c991af8cffe87a55857f32da041bd",
+        "c70871e14dc1e6594e7ed56326a2bece54e28254b3b95ea779d70880b08e9d6b",
+        "d2183e728b321ecf209f7465765a7bab252d5d94bdf01cb387dbf435d0589ac5",
+        "819cd93042aeec694149fed3cf7412bf490fe655aa9a31ded45fa91186414403",
+        "9cb5cdb781d2b7d509a3ca0b698a7c5730eed6b0a9ca205b22868b5ab167a0a8",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681",
+        "146d8b68699ed5b2236315118148558e0947e7c35007043d0fc58b27379441ae",
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Historical accessible official materials lack complete exact-share current direct-sales eligibility and ordinary purchase-status fields. Current e.efunds.com.cn path also rejected by address guard; no current content fetch.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "003722",
+      "parent_code": "161130",
+      "manager_name": "易方达基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT"
+      ],
+      "reason_basis": "HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "e.efunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "e.efunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": true,
+      "historical_request_keys": [
+        "f510a8b1bec85b9436c31a05cc1b972dfbb3fc7c34e2ea2c50f066435e4e70dd",
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "7f1e9b024de85c97b50f1c42b6eafa7057ae7fed47aefa7492d37374580137b1",
+        "763a5eca0ab541303e1bc9ae4507b32c8876f1ab08a6266c68f300542b2db68f",
+        "98e539370b4375c21a2ddf1b16aeabcee06333897f04dbe27ad34cf01807e278",
+        "925ad5df93bf845e108407dfd9894b92dfd65a723ede2db8d54e0b51d76c6173",
+        "55c249c9a8587483d10f1514a9a0a14cbe438fd26a56a939a8520fa1e1794369",
+        "2f77d5a5a41b183190ec1d76a5e99b72a2fe74f5a4bf284c561ef3db9097f0e0",
+        "0fc254dd83373ff115a259783a375a49166921b4c008e51a918bc389cab48167",
+        "860e05de4f9234ed1688fd30efde68aede5202ca353258bb82054574a4aa8bb9",
+        "f6e2ab5417e64c4597bfcc2a2d949626404e6528f9d1ea0d9cde33f964a9a705",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "fe63470c30361668395f98d87239b65e88019db66994e3cf654ef826f6cb6743",
+        "3cb9e9fbba8b7562cc654c930f84ef7c9bcab3b5e55ffa2be1d3709765ed9cf4",
+        "c8b1897f6b7f6c0fc3b9928d7fd965fa52d114ad6e869cfd947837ec6c542cb9",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "736497eed528f3100ca6db8c446aa4ce678e1f4c1b279cdac4bfe0f66916b651",
+        "b99bf0cf35f4470c366ac877ca9a439f1f7902cc01e32cad72a7ee0a7a5bdc23",
+        "fa5914232b95f26b2486749e65fb2ce45ed98f87298e04ccf6bb8e8f36977164",
+        "fa0f68847e745982d8a3e60deab4bdb2ceda8a81dcf2f7907457e853834a9e36",
+        "40c296e9221e2c4bd71ccd9c3fc1c5327e3a626515b7abeb4f41060828a7f3c1",
+        "4028bdbf4aafd22c44645def714faf16259c9aa51db7be4e794d63f96728ebc6",
+        "4c85d9e24bd1cef07f7bbb2bcd8b1cb5e6673b887ab9faaf583a4fa028f6483c",
+        "8c050626502eed0632ff946fc73c74b32c06f0eeb0092e9c9b34eba1dbaef477",
+        "dea5df6e7e0b31ab7b067a9cbbf9a8304e17d10465f90c8d70188f0d676e7dc5",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "6100a0e6c9f71233856ee8979fb2f0b8989f719d14b0a7f835e0f0aea1cbb8ac",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681",
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Historical accessible official materials lack complete exact-share current direct-sales eligibility and ordinary purchase-status fields. Current e.efunds.com.cn path also rejected by address guard; no current content fetch.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "006479",
+      "parent_code": "270042",
+      "manager_name": "广发基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "HTTP_SECURITY_POLICY_BLOCK",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "fca18070ed6fa1861091007512c6ea80a372084e9ca3f39f9026b79ac5f4a656",
+        "b83b53d5fa4e1e195503b26c112a351c6ed9ff540f80b9b4a3076d508395b877",
+        "6af4d26237e3ae6e2e215f577266d470171ce09c83307d2f7368cc0b88637cdb",
+        "d7906d3de5ba98ac377e258c2c9f44438467a4d7e69d67502655a269763357b0",
+        "d1f6dfcccd2b65b555d9dc35714c0df0bbc028a15fe967e973e141fb9a22b231",
+        "bb5ee76c1fa6a8a5a7489278f5ccae98829fe6b616b1b65b559698964df479c8",
+        "b7e796e2df120392daa916722374739204d80d7202ee001077ed38d992e6b098",
+        "3e695d1e94da850aed4a6b6bc8d703e4670ea671c3ae0460eaa5244463efbfa3",
+        "0049be4635b718a85eab4a808a371d38cca0a82159f297b7be6ea6d566e9ff86",
+        "d14bba5e4e0bcb7304afaeb9bcb9aee67bb25ccf9f1527c15f22b424c5daa088",
+        "e9e6510dfec3f4cf47c2ba3b8dc4a9ebfa19d4f194472b92640816ab1bbc746f",
+        "9e34887876c7161ccbded7bb2c526aa1e9ec34d387ce6711593bc8d86ed71002",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "f89b58adc8b635db1cbf979f06a6b54176c7fd759b5477998fa76b82e3840f3c",
+        "713cd69d86e8ae26e38ab042e0296ca518880ea91e7ac723ee9448b1aca1a0d8",
+        "a98ec955cb059bc774ea3e866186bedb2a1578d03804b6af6a07c6832cc9a812",
+        "acb5a5bb261142297b4999090c7bd1dd2f8995c8dc47ebe3ebf99efa3830070d",
+        "22740b93c3f53d29c068d4436a5097c21fe393d2acc8690c0721bfe3f34a1734",
+        "46ec3d000fab605ad5c1371850cbf337c283ef275c91f11f951cd81724b16552",
+        "f2a9f5d1cd1fd9b010ed12c4a22e917dd0d262eee5c31ed70bd06040312fa862",
+        "634f473a3a15e6771df671984db74e659b9c3c5ca3063ef7dfc3cb83e65113ba",
+        "cbccaad3f12c96ba937b8ab321725292ddd82370a66d32c0b538f2d9c683c5d5",
+        "a22dc92937dd3bfbc0b14c2c2454cc89c70a1fad8a0ff895a06e3361083ad88f",
+        "29240b23aaee09675f9d30f766ce42e8fbc74bc90ec7c83c7093ba5b8bcbec22",
+        "49d252f666478b7f6ba2ccd58cc3c47649b3e49c78c1a00c2dc26f77c94a2058",
+        "e1c8bc1c9b13122dfe34dc7a1bfcf1ae680ccbd6d890bc95a554ffc1cfac4271",
+        "d2f56c1726e9f03aa4731e3d8c5fb1290aae1fc0f3729092cf6e0a99939bdfdb",
+        "64d45a263a7e0b36fc1812687f5ebccc2f8acb42576c7fb0894a62d0e8d8dbd7",
+        "8fab34f91d115fb37fe9588e00fdaacf3f8d59d503f10e1f364d9ed606753e0c",
+        "5245124a405ebae8cdfc254044f215f3d4316192a9dd5bf325d1242971f952ed",
+        "cc74ebe1cd3c4352b6c3f640f0abc89b7dfc36f74a99c410366197c5168975fd",
+        "909ed6067237f7d00eff7e80b46310918f9538c44436b3ee25cf2bf6b0578e14",
+        "9ce5ca4ba8a801bd618b2e7abc33779b3dac7c5b9c390a3b03ace5e18139c5fc",
+        "ca210317c5a3b358809cdcfae457c1a3f1eb543cc5ed084e568eaee4db84276f",
+        "141f4e03b83ab94fcf9228425b4bcd68a50f0d91d9913a0311df8fb7dae9c15a",
+        "b84d92fd8e57ce1e96aaf80ed0b578fef194e21c8037a7534fd4c8278e131176",
+        "cdc6231463d89105e3b3cf790a7a85a300e5266686a3bfbbb8424b08d93a28d0",
+        "0078438b4f985a0c892fc351424df337c5899f0b55dcf70abbde8c4a5f31ad91",
+        "24de0d96908fd5bb45a88e407ead27e436990fbe663ec8d32c89109f854cb949"
+      ],
+      "historical_secondary_failure_classes": [
+        "HTTP_405",
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 8,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "006480",
+      "parent_code": "270042",
+      "manager_name": "广发基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "HTTP_SECURITY_POLICY_BLOCK",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "fca18070ed6fa1861091007512c6ea80a372084e9ca3f39f9026b79ac5f4a656",
+        "b83b53d5fa4e1e195503b26c112a351c6ed9ff540f80b9b4a3076d508395b877",
+        "6af4d26237e3ae6e2e215f577266d470171ce09c83307d2f7368cc0b88637cdb",
+        "d7906d3de5ba98ac377e258c2c9f44438467a4d7e69d67502655a269763357b0",
+        "d1f6dfcccd2b65b555d9dc35714c0df0bbc028a15fe967e973e141fb9a22b231",
+        "bb5ee76c1fa6a8a5a7489278f5ccae98829fe6b616b1b65b559698964df479c8",
+        "b7e796e2df120392daa916722374739204d80d7202ee001077ed38d992e6b098",
+        "3e695d1e94da850aed4a6b6bc8d703e4670ea671c3ae0460eaa5244463efbfa3",
+        "0049be4635b718a85eab4a808a371d38cca0a82159f297b7be6ea6d566e9ff86",
+        "d14bba5e4e0bcb7304afaeb9bcb9aee67bb25ccf9f1527c15f22b424c5daa088",
+        "e9e6510dfec3f4cf47c2ba3b8dc4a9ebfa19d4f194472b92640816ab1bbc746f",
+        "9e34887876c7161ccbded7bb2c526aa1e9ec34d387ce6711593bc8d86ed71002",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "f89b58adc8b635db1cbf979f06a6b54176c7fd759b5477998fa76b82e3840f3c",
+        "713cd69d86e8ae26e38ab042e0296ca518880ea91e7ac723ee9448b1aca1a0d8",
+        "a98ec955cb059bc774ea3e866186bedb2a1578d03804b6af6a07c6832cc9a812",
+        "acb5a5bb261142297b4999090c7bd1dd2f8995c8dc47ebe3ebf99efa3830070d",
+        "22740b93c3f53d29c068d4436a5097c21fe393d2acc8690c0721bfe3f34a1734",
+        "46ec3d000fab605ad5c1371850cbf337c283ef275c91f11f951cd81724b16552",
+        "f2a9f5d1cd1fd9b010ed12c4a22e917dd0d262eee5c31ed70bd06040312fa862",
+        "634f473a3a15e6771df671984db74e659b9c3c5ca3063ef7dfc3cb83e65113ba",
+        "cbccaad3f12c96ba937b8ab321725292ddd82370a66d32c0b538f2d9c683c5d5",
+        "a22dc92937dd3bfbc0b14c2c2454cc89c70a1fad8a0ff895a06e3361083ad88f",
+        "29240b23aaee09675f9d30f766ce42e8fbc74bc90ec7c83c7093ba5b8bcbec22",
+        "49d252f666478b7f6ba2ccd58cc3c47649b3e49c78c1a00c2dc26f77c94a2058",
+        "e1c8bc1c9b13122dfe34dc7a1bfcf1ae680ccbd6d890bc95a554ffc1cfac4271",
+        "d2f56c1726e9f03aa4731e3d8c5fb1290aae1fc0f3729092cf6e0a99939bdfdb",
+        "64d45a263a7e0b36fc1812687f5ebccc2f8acb42576c7fb0894a62d0e8d8dbd7",
+        "8fab34f91d115fb37fe9588e00fdaacf3f8d59d503f10e1f364d9ed606753e0c",
+        "5245124a405ebae8cdfc254044f215f3d4316192a9dd5bf325d1242971f952ed",
+        "cc74ebe1cd3c4352b6c3f640f0abc89b7dfc36f74a99c410366197c5168975fd",
+        "909ed6067237f7d00eff7e80b46310918f9538c44436b3ee25cf2bf6b0578e14",
+        "9ce5ca4ba8a801bd618b2e7abc33779b3dac7c5b9c390a3b03ace5e18139c5fc",
+        "ca210317c5a3b358809cdcfae457c1a3f1eb543cc5ed084e568eaee4db84276f",
+        "141f4e03b83ab94fcf9228425b4bcd68a50f0d91d9913a0311df8fb7dae9c15a",
+        "b84d92fd8e57ce1e96aaf80ed0b578fef194e21c8037a7534fd4c8278e131176",
+        "cdc6231463d89105e3b3cf790a7a85a300e5266686a3bfbbb8424b08d93a28d0",
+        "0078438b4f985a0c892fc351424df337c5899f0b55dcf70abbde8c4a5f31ad91",
+        "24de0d96908fd5bb45a88e407ead27e436990fbe663ec8d32c89109f854cb949"
+      ],
+      "historical_secondary_failure_classes": [
+        "HTTP_405",
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 8,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "007721",
+      "parent_code": "007721",
+      "manager_name": "天弘基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "08052637b54b935e018e42986cb6e077bb866d2715e5ac359fb64d1b6770d77b",
+        "5f2d71403fe47b9dc0d42be681bc4ee1e58b814572bba52b41077e1c37f626e6",
+        "6a319001286514086046de23fe53c5c9b62137b0bd1f2aff42fca74d58fd2819",
+        "f58ef6e58c54fd4473879ce216c5c660b9b9502488954dcf1e2db8822c9b9ae1",
+        "7efeb719f6a217c98874fcebac072789acf658aaaa39b0b8beb0baa50a283a2a",
+        "1782f234e26aca6676293c0f43407ca576a38e1fef06a8e7bebb7d0c2e9528c8",
+        "63580f01a564e5874d7a9a02b2b3647907bf3a68be7e1f48d352800bde26ae06",
+        "adf04a0d3c2cf0f199075d8d556a1bd27a4f1ed0d399b2c3499d19feee0964fa",
+        "57863e2b96c17fde69dc69603b6cbd27c30ee327f30667d074ba5a2e7b997318",
+        "c2a8fadbaa358f126e7b83fcf8177da7324a1221285da175eb7c13d66a136515",
+        "d6132d60b3e3f3032aeb2a6fc153f6ea09f06ebd29b495955293e8c8658b9971",
+        "0578e123f8912e9f3341b824e31725798d3272264ce74644b7281e41b28fddef",
+        "ed9c06623254819905e0f8a81e9ad34cce2b3d6ef44c6f66a8ebb40eff85be24",
+        "79de444d1731536dc044c6064e3d62a6f561a0dfa45505764ee225b0e4f58465",
+        "4d1168a400194f5d4fb3dd4509d136d8c73a2ea0d657b1694c0f96769f9fce9e",
+        "bcb183a7863e1b302849956678c87b0c6039dd6fb069663732535225bae52796",
+        "47b8bccfe8ab256ec64782447c55af3c7aa1370e5c5daf8908ecd8eb6842ce37",
+        "2850145af75bc406a69468f0b0c423300bc5b51ebd86a941995b0d18893c92a7",
+        "0258c5cf7e3755d6d84609001cd1af3614d80afbf0f58613a1121154f5f3ce0e",
+        "62f227bc9cd3acb90ef6449605ac506f43001861bee5d0f2585ff9c7d7f0aa7b",
+        "0bdbf5a7a657f4e476ef7582b5f48f6d9de296fd59ba0de0f88de56d2cd7aacb"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE",
+        "WAF_OR_ANTI_BOT_EXPLICIT"
+      ],
+      "historical_explicit_waf_indicators": 3,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "007722",
+      "parent_code": "007721",
+      "manager_name": "天弘基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "08052637b54b935e018e42986cb6e077bb866d2715e5ac359fb64d1b6770d77b",
+        "5f2d71403fe47b9dc0d42be681bc4ee1e58b814572bba52b41077e1c37f626e6",
+        "6a319001286514086046de23fe53c5c9b62137b0bd1f2aff42fca74d58fd2819",
+        "f58ef6e58c54fd4473879ce216c5c660b9b9502488954dcf1e2db8822c9b9ae1",
+        "7efeb719f6a217c98874fcebac072789acf658aaaa39b0b8beb0baa50a283a2a",
+        "1782f234e26aca6676293c0f43407ca576a38e1fef06a8e7bebb7d0c2e9528c8",
+        "63580f01a564e5874d7a9a02b2b3647907bf3a68be7e1f48d352800bde26ae06",
+        "adf04a0d3c2cf0f199075d8d556a1bd27a4f1ed0d399b2c3499d19feee0964fa",
+        "57863e2b96c17fde69dc69603b6cbd27c30ee327f30667d074ba5a2e7b997318",
+        "c2a8fadbaa358f126e7b83fcf8177da7324a1221285da175eb7c13d66a136515",
+        "d6132d60b3e3f3032aeb2a6fc153f6ea09f06ebd29b495955293e8c8658b9971",
+        "0578e123f8912e9f3341b824e31725798d3272264ce74644b7281e41b28fddef",
+        "ed9c06623254819905e0f8a81e9ad34cce2b3d6ef44c6f66a8ebb40eff85be24",
+        "79de444d1731536dc044c6064e3d62a6f561a0dfa45505764ee225b0e4f58465",
+        "4d1168a400194f5d4fb3dd4509d136d8c73a2ea0d657b1694c0f96769f9fce9e",
+        "bcb183a7863e1b302849956678c87b0c6039dd6fb069663732535225bae52796",
+        "47b8bccfe8ab256ec64782447c55af3c7aa1370e5c5daf8908ecd8eb6842ce37",
+        "2850145af75bc406a69468f0b0c423300bc5b51ebd86a941995b0d18893c92a7",
+        "0258c5cf7e3755d6d84609001cd1af3614d80afbf0f58613a1121154f5f3ce0e",
+        "62f227bc9cd3acb90ef6449605ac506f43001861bee5d0f2585ff9c7d7f0aa7b",
+        "0bdbf5a7a657f4e476ef7582b5f48f6d9de296fd59ba0de0f88de56d2cd7aacb"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE",
+        "WAF_OR_ANTI_BOT_EXPLICIT"
+      ],
+      "historical_explicit_waf_indicators": 3,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "012860",
+      "parent_code": "161125",
+      "manager_name": "易方达基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT"
+      ],
+      "reason_basis": "HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "api.efunds.com.cn",
+        "e.efunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "api.efunds.com.cn",
+        "e.efunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": true,
+      "historical_request_keys": [
+        "7d62ea5501d12fab6ab896946a4812bb47d525b368364d8eedaaace4b49cd9bb",
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "29af0bfc709e24c852f05f19490680f83cc551763136a585bc57f951141c3d66",
+        "87216a112376fbafbb61bfefacdd3c9dbc57fa98081ddceec5964eeb6e7654ed",
+        "e0f3910139c4eddda4fdf1f3fbbbf301f609e41c43447056b39a7000ab3ff93c",
+        "fb47576afaa5a8f56e25a803e6c991c1d3cd03fe6ddc1a5a2d19811b89fefb30",
+        "7e69e92316f98d6357f27aa7cdb07c1e2d3bb42c99552154d81968aeb20a1454",
+        "2b9ccea6250f2e2124bbe1141af1f74eb272fe42d845fb82544011d4f41cadb3",
+        "916abb8b05630655894bd35555a59347e822601c648996b520e518ac0b495f89",
+        "c492e120a372a74e582c3f0b63d815b028a2fb5de380db89cb351d9ddc5ac724",
+        "c3dc6c3a8d533f561b00a434af248a09079ff87e693611ca23c5241086144b3f",
+        "26294069e70c510ed0e066345eaf5805095a46fad1e0deba238060a067aec5ca",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "019e46166eeb374ae262f99a10e3fed917aa76802f7df50569ba1444ba71f738",
+        "8dc588a08f2d37ee9d95f031526263a4d69fbf645f919e1ae4eb13005998a746",
+        "ca7664489974bcdcedc1dd5315da76b7d5a5e1e4080b03b7c1a64822663a8f53",
+        "429916f946f194a861b6db8ff69b11dd56cdf871752ed54a7b8e52bcf8796f54",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "b69c6841056560b1ba0eba80edb7e8e11b699937137cb125a81f6e668fc0c6f4",
+        "87d318adc35e0816d92cd8d1bd2f7cc1f14c991af8cffe87a55857f32da041bd",
+        "c70871e14dc1e6594e7ed56326a2bece54e28254b3b95ea779d70880b08e9d6b",
+        "d2183e728b321ecf209f7465765a7bab252d5d94bdf01cb387dbf435d0589ac5",
+        "819cd93042aeec694149fed3cf7412bf490fe655aa9a31ded45fa91186414403",
+        "9cb5cdb781d2b7d509a3ca0b698a7c5730eed6b0a9ca205b22868b5ab167a0a8",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681",
+        "146d8b68699ed5b2236315118148558e0947e7c35007043d0fc58b27379441ae",
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Historical accessible official materials lack complete exact-share current direct-sales eligibility and ordinary purchase-status fields. Current e.efunds.com.cn path also rejected by address guard; no current content fetch.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "012861",
+      "parent_code": "161125",
+      "manager_name": "易方达基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT"
+      ],
+      "reason_basis": "HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "api.efunds.com.cn",
+        "e.efunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "api.efunds.com.cn",
+        "e.efunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": true,
+      "historical_request_keys": [
+        "7d62ea5501d12fab6ab896946a4812bb47d525b368364d8eedaaace4b49cd9bb",
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "29af0bfc709e24c852f05f19490680f83cc551763136a585bc57f951141c3d66",
+        "87216a112376fbafbb61bfefacdd3c9dbc57fa98081ddceec5964eeb6e7654ed",
+        "e0f3910139c4eddda4fdf1f3fbbbf301f609e41c43447056b39a7000ab3ff93c",
+        "fb47576afaa5a8f56e25a803e6c991c1d3cd03fe6ddc1a5a2d19811b89fefb30",
+        "7e69e92316f98d6357f27aa7cdb07c1e2d3bb42c99552154d81968aeb20a1454",
+        "2b9ccea6250f2e2124bbe1141af1f74eb272fe42d845fb82544011d4f41cadb3",
+        "916abb8b05630655894bd35555a59347e822601c648996b520e518ac0b495f89",
+        "c492e120a372a74e582c3f0b63d815b028a2fb5de380db89cb351d9ddc5ac724",
+        "c3dc6c3a8d533f561b00a434af248a09079ff87e693611ca23c5241086144b3f",
+        "26294069e70c510ed0e066345eaf5805095a46fad1e0deba238060a067aec5ca",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "019e46166eeb374ae262f99a10e3fed917aa76802f7df50569ba1444ba71f738",
+        "8dc588a08f2d37ee9d95f031526263a4d69fbf645f919e1ae4eb13005998a746",
+        "ca7664489974bcdcedc1dd5315da76b7d5a5e1e4080b03b7c1a64822663a8f53",
+        "429916f946f194a861b6db8ff69b11dd56cdf871752ed54a7b8e52bcf8796f54",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "b69c6841056560b1ba0eba80edb7e8e11b699937137cb125a81f6e668fc0c6f4",
+        "87d318adc35e0816d92cd8d1bd2f7cc1f14c991af8cffe87a55857f32da041bd",
+        "c70871e14dc1e6594e7ed56326a2bece54e28254b3b95ea779d70880b08e9d6b",
+        "d2183e728b321ecf209f7465765a7bab252d5d94bdf01cb387dbf435d0589ac5",
+        "819cd93042aeec694149fed3cf7412bf490fe655aa9a31ded45fa91186414403",
+        "9cb5cdb781d2b7d509a3ca0b698a7c5730eed6b0a9ca205b22868b5ab167a0a8",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681",
+        "146d8b68699ed5b2236315118148558e0947e7c35007043d0fc58b27379441ae",
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Historical accessible official materials lack complete exact-share current direct-sales eligibility and ordinary purchase-status fields. Current e.efunds.com.cn path also rejected by address guard; no current content fetch.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "012870",
+      "parent_code": "161130",
+      "manager_name": "易方达基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT"
+      ],
+      "reason_basis": "HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "e.efunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "e.efunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": true,
+      "historical_request_keys": [
+        "f510a8b1bec85b9436c31a05cc1b972dfbb3fc7c34e2ea2c50f066435e4e70dd",
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "7f1e9b024de85c97b50f1c42b6eafa7057ae7fed47aefa7492d37374580137b1",
+        "763a5eca0ab541303e1bc9ae4507b32c8876f1ab08a6266c68f300542b2db68f",
+        "98e539370b4375c21a2ddf1b16aeabcee06333897f04dbe27ad34cf01807e278",
+        "925ad5df93bf845e108407dfd9894b92dfd65a723ede2db8d54e0b51d76c6173",
+        "55c249c9a8587483d10f1514a9a0a14cbe438fd26a56a939a8520fa1e1794369",
+        "2f77d5a5a41b183190ec1d76a5e99b72a2fe74f5a4bf284c561ef3db9097f0e0",
+        "0fc254dd83373ff115a259783a375a49166921b4c008e51a918bc389cab48167",
+        "860e05de4f9234ed1688fd30efde68aede5202ca353258bb82054574a4aa8bb9",
+        "f6e2ab5417e64c4597bfcc2a2d949626404e6528f9d1ea0d9cde33f964a9a705",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "fe63470c30361668395f98d87239b65e88019db66994e3cf654ef826f6cb6743",
+        "3cb9e9fbba8b7562cc654c930f84ef7c9bcab3b5e55ffa2be1d3709765ed9cf4",
+        "c8b1897f6b7f6c0fc3b9928d7fd965fa52d114ad6e869cfd947837ec6c542cb9",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "736497eed528f3100ca6db8c446aa4ce678e1f4c1b279cdac4bfe0f66916b651",
+        "b99bf0cf35f4470c366ac877ca9a439f1f7902cc01e32cad72a7ee0a7a5bdc23",
+        "fa5914232b95f26b2486749e65fb2ce45ed98f87298e04ccf6bb8e8f36977164",
+        "fa0f68847e745982d8a3e60deab4bdb2ceda8a81dcf2f7907457e853834a9e36",
+        "40c296e9221e2c4bd71ccd9c3fc1c5327e3a626515b7abeb4f41060828a7f3c1",
+        "4028bdbf4aafd22c44645def714faf16259c9aa51db7be4e794d63f96728ebc6",
+        "4c85d9e24bd1cef07f7bbb2bcd8b1cb5e6673b887ab9faaf583a4fa028f6483c",
+        "8c050626502eed0632ff946fc73c74b32c06f0eeb0092e9c9b34eba1dbaef477",
+        "dea5df6e7e0b31ab7b067a9cbbf9a8304e17d10465f90c8d70188f0d676e7dc5",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "6100a0e6c9f71233856ee8979fb2f0b8989f719d14b0a7f835e0f0aea1cbb8ac",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681",
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Historical accessible official materials lack complete exact-share current direct-sales eligibility and ordinary purchase-status fields. Current e.efunds.com.cn path also rejected by address guard; no current content fetch.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "012871",
+      "parent_code": "161130",
+      "manager_name": "易方达基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT"
+      ],
+      "reason_basis": "HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "e.efunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "e.efunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": true,
+      "historical_request_keys": [
+        "f510a8b1bec85b9436c31a05cc1b972dfbb3fc7c34e2ea2c50f066435e4e70dd",
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "7f1e9b024de85c97b50f1c42b6eafa7057ae7fed47aefa7492d37374580137b1",
+        "763a5eca0ab541303e1bc9ae4507b32c8876f1ab08a6266c68f300542b2db68f",
+        "98e539370b4375c21a2ddf1b16aeabcee06333897f04dbe27ad34cf01807e278",
+        "925ad5df93bf845e108407dfd9894b92dfd65a723ede2db8d54e0b51d76c6173",
+        "55c249c9a8587483d10f1514a9a0a14cbe438fd26a56a939a8520fa1e1794369",
+        "2f77d5a5a41b183190ec1d76a5e99b72a2fe74f5a4bf284c561ef3db9097f0e0",
+        "0fc254dd83373ff115a259783a375a49166921b4c008e51a918bc389cab48167",
+        "860e05de4f9234ed1688fd30efde68aede5202ca353258bb82054574a4aa8bb9",
+        "f6e2ab5417e64c4597bfcc2a2d949626404e6528f9d1ea0d9cde33f964a9a705",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "fe63470c30361668395f98d87239b65e88019db66994e3cf654ef826f6cb6743",
+        "3cb9e9fbba8b7562cc654c930f84ef7c9bcab3b5e55ffa2be1d3709765ed9cf4",
+        "c8b1897f6b7f6c0fc3b9928d7fd965fa52d114ad6e869cfd947837ec6c542cb9",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "736497eed528f3100ca6db8c446aa4ce678e1f4c1b279cdac4bfe0f66916b651",
+        "b99bf0cf35f4470c366ac877ca9a439f1f7902cc01e32cad72a7ee0a7a5bdc23",
+        "fa5914232b95f26b2486749e65fb2ce45ed98f87298e04ccf6bb8e8f36977164",
+        "fa0f68847e745982d8a3e60deab4bdb2ceda8a81dcf2f7907457e853834a9e36",
+        "40c296e9221e2c4bd71ccd9c3fc1c5327e3a626515b7abeb4f41060828a7f3c1",
+        "4028bdbf4aafd22c44645def714faf16259c9aa51db7be4e794d63f96728ebc6",
+        "4c85d9e24bd1cef07f7bbb2bcd8b1cb5e6673b887ab9faaf583a4fa028f6483c",
+        "8c050626502eed0632ff946fc73c74b32c06f0eeb0092e9c9b34eba1dbaef477",
+        "dea5df6e7e0b31ab7b067a9cbbf9a8304e17d10465f90c8d70188f0d676e7dc5",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "6100a0e6c9f71233856ee8979fb2f0b8989f719d14b0a7f835e0f0aea1cbb8ac",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681",
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Historical accessible official materials lack complete exact-share current direct-sales eligibility and ordinary purchase-status fields. Current e.efunds.com.cn path also rejected by address guard; no current content fetch.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "018043",
+      "parent_code": "018043",
+      "manager_name": "天弘基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "83a163faeaa40a3637b43955ab1a77c484466f0445ec438881b2a34e699cbe8d",
+        "5f2d71403fe47b9dc0d42be681bc4ee1e58b814572bba52b41077e1c37f626e6",
+        "6a319001286514086046de23fe53c5c9b62137b0bd1f2aff42fca74d58fd2819",
+        "f58ef6e58c54fd4473879ce216c5c660b9b9502488954dcf1e2db8822c9b9ae1",
+        "45dc5308072d641945b8219f76f0055fd8b86064784e5a278c0b616ab5e99e5a",
+        "e0aefeb1ecd82717d7e69906e26094f7e1d21b8cbe79beb6d8c2d745452a0ec5",
+        "2e2af00107b0945fa6ca76c0b9d3fc464951e6695c5baedaec0e1dd2083e22d9",
+        "fd4f4e8cb4336487c2e1e0cccd188713ea2f38ea04ec93663a9ff07bc4a08fc1",
+        "3800789eb9e862118b1d72d207311c34c6c5a61b3fe8e5dc37e9185c29f932e0",
+        "5c858e12fcb5f7e9abd6b527564ff6a9b9f3854f57fe710253e9f911f9ff32bd",
+        "576cca9565e9894de22f6948a7ec7b11bf6cc3401b5daa13fc409ab8c7d9db4f",
+        "1014052abdaac1712441970c20c25b18df60565a78a33a73b016db7b18e385f9",
+        "5bc12e75229acae2c78143fede63e726cc69d9d177c8af7135a4ac599d1316d5",
+        "0ff8df49ec1e9638f091734954a23bd24b5113fea234813436b31ac4534eea46",
+        "81826039f694c6bdefa8ce20c951627b201ab49696ac279bf90f61ae3b968dc2",
+        "bcb183a7863e1b302849956678c87b0c6039dd6fb069663732535225bae52796",
+        "47b8bccfe8ab256ec64782447c55af3c7aa1370e5c5daf8908ecd8eb6842ce37",
+        "2850145af75bc406a69468f0b0c423300bc5b51ebd86a941995b0d18893c92a7",
+        "0258c5cf7e3755d6d84609001cd1af3614d80afbf0f58613a1121154f5f3ce0e",
+        "62f227bc9cd3acb90ef6449605ac506f43001861bee5d0f2585ff9c7d7f0aa7b",
+        "0bdbf5a7a657f4e476ef7582b5f48f6d9de296fd59ba0de0f88de56d2cd7aacb"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE",
+        "WAF_OR_ANTI_BOT_EXPLICIT"
+      ],
+      "historical_explicit_waf_indicators": 3,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "018044",
+      "parent_code": "018043",
+      "manager_name": "天弘基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "83a163faeaa40a3637b43955ab1a77c484466f0445ec438881b2a34e699cbe8d",
+        "5f2d71403fe47b9dc0d42be681bc4ee1e58b814572bba52b41077e1c37f626e6",
+        "6a319001286514086046de23fe53c5c9b62137b0bd1f2aff42fca74d58fd2819",
+        "f58ef6e58c54fd4473879ce216c5c660b9b9502488954dcf1e2db8822c9b9ae1",
+        "45dc5308072d641945b8219f76f0055fd8b86064784e5a278c0b616ab5e99e5a",
+        "e0aefeb1ecd82717d7e69906e26094f7e1d21b8cbe79beb6d8c2d745452a0ec5",
+        "2e2af00107b0945fa6ca76c0b9d3fc464951e6695c5baedaec0e1dd2083e22d9",
+        "fd4f4e8cb4336487c2e1e0cccd188713ea2f38ea04ec93663a9ff07bc4a08fc1",
+        "3800789eb9e862118b1d72d207311c34c6c5a61b3fe8e5dc37e9185c29f932e0",
+        "5c858e12fcb5f7e9abd6b527564ff6a9b9f3854f57fe710253e9f911f9ff32bd",
+        "576cca9565e9894de22f6948a7ec7b11bf6cc3401b5daa13fc409ab8c7d9db4f",
+        "1014052abdaac1712441970c20c25b18df60565a78a33a73b016db7b18e385f9",
+        "5bc12e75229acae2c78143fede63e726cc69d9d177c8af7135a4ac599d1316d5",
+        "0ff8df49ec1e9638f091734954a23bd24b5113fea234813436b31ac4534eea46",
+        "81826039f694c6bdefa8ce20c951627b201ab49696ac279bf90f61ae3b968dc2",
+        "bcb183a7863e1b302849956678c87b0c6039dd6fb069663732535225bae52796",
+        "47b8bccfe8ab256ec64782447c55af3c7aa1370e5c5daf8908ecd8eb6842ce37",
+        "2850145af75bc406a69468f0b0c423300bc5b51ebd86a941995b0d18893c92a7",
+        "0258c5cf7e3755d6d84609001cd1af3614d80afbf0f58613a1121154f5f3ce0e",
+        "62f227bc9cd3acb90ef6449605ac506f43001861bee5d0f2585ff9c7d7f0aa7b",
+        "0bdbf5a7a657f4e476ef7582b5f48f6d9de296fd59ba0de0f88de56d2cd7aacb"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE",
+        "WAF_OR_ANTI_BOT_EXPLICIT"
+      ],
+      "historical_explicit_waf_indicators": 3,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "019524",
+      "parent_code": "019524",
+      "manager_name": "华泰柏瑞基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OTHER_TECHNICAL_FAILURE"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "current_environment_blocker_hosts": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "562574f13c879b83d6d1a9deca6654c0471bbf692b7750ca35ace0850a20ca22",
+        "deccc737ca54c70483e997106408ce31d2dd5869eab057517f02eb532a968e6a",
+        "a48bd7797c5ca82568b001c4185a99440056f342a3d699aa2346502c06c47930",
+        "bded994d3eb4ab1a83cebb06a902486ec018d54b6799671f09b9ef970ced678e",
+        "d0064a6d400b8d928ca5a5368fecc8161e56f316901a07ed096ea64ff9474146",
+        "c628099a301b239ac3abad228903aee8ddd39c08c6b8662e0f81bab889ff3f46",
+        "90705aae197f8e474702dd4515decd28f6eeefd1cde5de2ade5410b77d077e43",
+        "663742a40b643d8d7c7da7cd24ba207407f181943e71bdd42eb1243f6550293f",
+        "f90ce4a55d0b3c1e850aa84f8a72c29960bef2291f4e8cf727b8de5f56b4c2cc",
+        "3a3799b4b4959aff3124525a981704ee3f6a61f71dad11ebfeb024767a3beb2d",
+        "ccd6ed585fd0ea71ac3176fc25e14118de6bfc4c9a15c5cbfbe6efcf7168f2fc",
+        "504435183f271fdadee75e9714005310264d4bd49148f5c161525912e8cc463d",
+        "2f9c23a067ee507241330e5b6b384a0498f38930863b6340e38a4bdfba336c21",
+        "08c8c873e53269083fbb8dbbdf98bfc726e4e75173c1ee5a6dac7fd4326a28a4",
+        "40a1a4b36acabc315f48af4c56628848f4118eb18c5e1880b78b9f043ae75526",
+        "bd2f1737a00d5085d7276510432f7f5a2799b9552b541c951469075e40e5e62f",
+        "af4cfcdc29c21cb8876f949e785bb1f826e8218a7c6de4d60a562b14adc62a54",
+        "5ce480b14ca25c158c81bc6c0474692d8fd8762b4aa149e668f5b0139c0aa06b",
+        "e510464d9621c85f8d4d680e9a22b0cf055aa1e988b098395d774c96b0825457",
+        "ed3e32dac089470e973de2570cb4b0666b9d3a4bcafc4318f3f8725aff5de836"
+      ],
+      "historical_secondary_failure_classes": [
+        "CLIENT_METHOD_OR_PROTOCOL_ERROR",
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "019525",
+      "parent_code": "019524",
+      "manager_name": "华泰柏瑞基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OTHER_TECHNICAL_FAILURE"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "current_environment_blocker_hosts": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "562574f13c879b83d6d1a9deca6654c0471bbf692b7750ca35ace0850a20ca22",
+        "deccc737ca54c70483e997106408ce31d2dd5869eab057517f02eb532a968e6a",
+        "a48bd7797c5ca82568b001c4185a99440056f342a3d699aa2346502c06c47930",
+        "bded994d3eb4ab1a83cebb06a902486ec018d54b6799671f09b9ef970ced678e",
+        "d0064a6d400b8d928ca5a5368fecc8161e56f316901a07ed096ea64ff9474146",
+        "c628099a301b239ac3abad228903aee8ddd39c08c6b8662e0f81bab889ff3f46",
+        "90705aae197f8e474702dd4515decd28f6eeefd1cde5de2ade5410b77d077e43",
+        "663742a40b643d8d7c7da7cd24ba207407f181943e71bdd42eb1243f6550293f",
+        "f90ce4a55d0b3c1e850aa84f8a72c29960bef2291f4e8cf727b8de5f56b4c2cc",
+        "3a3799b4b4959aff3124525a981704ee3f6a61f71dad11ebfeb024767a3beb2d",
+        "ccd6ed585fd0ea71ac3176fc25e14118de6bfc4c9a15c5cbfbe6efcf7168f2fc",
+        "504435183f271fdadee75e9714005310264d4bd49148f5c161525912e8cc463d",
+        "2f9c23a067ee507241330e5b6b384a0498f38930863b6340e38a4bdfba336c21",
+        "08c8c873e53269083fbb8dbbdf98bfc726e4e75173c1ee5a6dac7fd4326a28a4",
+        "40a1a4b36acabc315f48af4c56628848f4118eb18c5e1880b78b9f043ae75526",
+        "bd2f1737a00d5085d7276510432f7f5a2799b9552b541c951469075e40e5e62f",
+        "af4cfcdc29c21cb8876f949e785bb1f826e8218a7c6de4d60a562b14adc62a54",
+        "5ce480b14ca25c158c81bc6c0474692d8fd8762b4aa149e668f5b0139c0aa06b",
+        "e510464d9621c85f8d4d680e9a22b0cf055aa1e988b098395d774c96b0825457",
+        "ed3e32dac089470e973de2570cb4b0666b9d3a4bcafc4318f3f8725aff5de836"
+      ],
+      "historical_secondary_failure_classes": [
+        "CLIENT_METHOD_OR_PROTOCOL_ERROR",
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "019736",
+      "parent_code": "019736",
+      "manager_name": "宝盈基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "HTTP_SECURITY_POLICY_BLOCK",
+      "all_observed_reasons": [
+        "TLS_OR_TRANSPORT_FAILURE",
+        "HTTP_SECURITY_POLICY_BLOCK",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "HISTORICAL_ONLY_NOT_CURRENTLY_REVALIDATED",
+      "currently_diagnosed_hosts": [],
+      "current_environment_blocker_hosts": [],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "6ebac2906fb5e1759d774be0745c99b6f1d8b8862c0272f181d05973e00ece76",
+        "028f9f54cd844acf9aed5f4f4ff8f67e1cffab2638c8d71a7c89724b00d1100e",
+        "596b300e49c2fe92424e78eb388e08018c6383be64132c0db2d7e9f14302c85f",
+        "31da35a7b180b79ef44bfd44478af6869d7d62378c4c878232d5dbc81a817a93",
+        "60ef68170b27b204a87765fb25382211960e414857a2baf225192014bd1c0b64",
+        "822e6d51eec846164b92d3900d46edae95e546907f6e3431281d0f46ef73e343",
+        "70b486c9bb6cafedf3771ebc18e1c3b8dec8ad17b9315e866a7cd0076177400a",
+        "d2bce97868a54213d06f28ae91925c0ee871cdc81fc8c4e2df2df59688b2aebe",
+        "46e00d0b2b24bd75071330278193d54ea04117c2b4685d5f1ec450de4dcc9bff",
+        "5b8ea939ebc0a40ea4705fa60825d373d235eebd0becd5410475bc8b1810ee56",
+        "73e63c4e2e4bbe91ceb0bd36c471cefec81fe4a9a2680c63a660468914eb72ea",
+        "566dbec58e158b69d74a5dc64ba15a0e4897899be56e25c4aa648f4636fd774a",
+        "c8fe96ab5e6831e706d949e70528cd24343f341e24c8ca73564fb630ef96c06f",
+        "08b707e122f80b2a55aee71bb1270b6a1e76041e5111b6a0c0977e8b713c0b3a",
+        "5e91fe78c34f41e156e64b97be02b9e102a72ffcdeebcd4c165f008d9fad0466",
+        "4fd2c03e16a722cb9d09b0fab59cbbbc1ac9129a4bc4b0ccd664fbd4f08d8407",
+        "49f439a03f16b2f6a7d03f4f87991db7664af20f3d639bffdc733c8a392d76ea",
+        "7a3bef02d2228b03450796948ec4bf32addb46684120eb2fc6a8769071a713f2",
+        "6910c492295df0b33a2d4c9b16794f2f2aebc5c521d12b68f5e35a759c5feb23",
+        "e2fe75cb8c3a9f3ec26ed3460f00cc4642e3f3dcbcf35c9205d8650114028cf2",
+        "6f8ec4829a06b58c3ae870932fc6b9e50d2bc74a9581fdc28a6ece0ea5af982b",
+        "11b31f97f21ee6b1cf976ece99fc6b637b7b95c7b04f005a0880fde3d6896de7",
+        "f477809e0c81630be2a3494511b31b6056117a336a04f49f4af7cb085c6a3f36",
+        "4eae6e0988353d50b5cf25de1d5e164fc14cb04f23755436228ea52896262127",
+        "ab60c7e4a4b901a7f64f58d450fdb7b4cdb9f0fae6cb69577f0d13cd27840ae6",
+        "e0edd0be00f191f185d6c98d5f370e7ff65d0cb1efb4dd3432a4eebee641f77b",
+        "51c60e48c8ea4c762fddeed84bd96f4890166cb5bfe70ea41f93b9ccb4d32bcb",
+        "6592dc7be7d97021cfd796b9e685343e4519de082071707bdee09691a52e478b",
+        "a17ea6b0d73ac26dbe8c733d505ab1e3858605fbca27ff332cf182ed4972290d",
+        "5d6b4a901aa95a793c0b62b709d3b434c49aaa6f30489370531b09ee23d3e28d",
+        "7408c900ddf491f68ed93b82eb14bf572cb50f43434faad88af176f93a27f734",
+        "4267cb68d31eb1cfa193991abad9a82c189c3ec4515d03bc785059ef25a2dff1",
+        "b553269375ab866b1a7b36c4d8e9518180113def9eefc514b2add2625a8b223a",
+        "7c09d70378d1cddb2bc7388699556930d0d8a0a9a89586d353643b2b51e82705",
+        "7606653e4d7cc7fd0e574ddd61fc4cdcbf7a21dfcc42c3594b2cd1ee15e2be06",
+        "a5b50e45e60af98c9c09519865f1afdc91569655d16fde474278f85190554ee0",
+        "afa3f19a67d065d982de90580ca1c6270d4c1eebda4ff354b64acdc93b381b01",
+        "001871d165ec9ba3503ad36cea33d505815c232051b89e7fbe4617892bdf0eaf",
+        "09b75ac4ab3308757447a151d805db33d1682c4fdcce275d2e0068e011db2047",
+        "6fd112a7eff84da549bb07c3e5f324ed12533daf7a8694c7c64d7aa0f428c942",
+        "eccc54234329acbb74c4f9d65b04fe25b5c3fb6333452eff9cde21639df0f684",
+        "205aae5c0d2eb4d799ca959ff676e2716bf648cb0ec79a4d65e31a9620e6c781",
+        "bdfc256a5f5b8a9d302bb606a7838a98e81e446b12561fe47d55fe03386c4a73",
+        "113cb8f3df2a398728f596bb112cc05aeff1493bd43ecd107b0258549b6da533"
+      ],
+      "historical_secondary_failure_classes": [
+        "HTTP_403",
+        "TLS_HANDSHAKE_OR_CERT_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 2,
+      "reason_note": "No historical NON_PUBLIC_DNS host for this share, so no current network probe. Historical HTTP403 explicit security block and TLS failures remain; current persistence not asserted.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "019737",
+      "parent_code": "019736",
+      "manager_name": "宝盈基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "HTTP_SECURITY_POLICY_BLOCK",
+      "all_observed_reasons": [
+        "TLS_OR_TRANSPORT_FAILURE",
+        "HTTP_SECURITY_POLICY_BLOCK",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "HISTORICAL_ONLY_NOT_CURRENTLY_REVALIDATED",
+      "currently_diagnosed_hosts": [],
+      "current_environment_blocker_hosts": [],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "6ebac2906fb5e1759d774be0745c99b6f1d8b8862c0272f181d05973e00ece76",
+        "028f9f54cd844acf9aed5f4f4ff8f67e1cffab2638c8d71a7c89724b00d1100e",
+        "596b300e49c2fe92424e78eb388e08018c6383be64132c0db2d7e9f14302c85f",
+        "31da35a7b180b79ef44bfd44478af6869d7d62378c4c878232d5dbc81a817a93",
+        "60ef68170b27b204a87765fb25382211960e414857a2baf225192014bd1c0b64",
+        "822e6d51eec846164b92d3900d46edae95e546907f6e3431281d0f46ef73e343",
+        "70b486c9bb6cafedf3771ebc18e1c3b8dec8ad17b9315e866a7cd0076177400a",
+        "d2bce97868a54213d06f28ae91925c0ee871cdc81fc8c4e2df2df59688b2aebe",
+        "46e00d0b2b24bd75071330278193d54ea04117c2b4685d5f1ec450de4dcc9bff",
+        "5b8ea939ebc0a40ea4705fa60825d373d235eebd0becd5410475bc8b1810ee56",
+        "73e63c4e2e4bbe91ceb0bd36c471cefec81fe4a9a2680c63a660468914eb72ea",
+        "566dbec58e158b69d74a5dc64ba15a0e4897899be56e25c4aa648f4636fd774a",
+        "c8fe96ab5e6831e706d949e70528cd24343f341e24c8ca73564fb630ef96c06f",
+        "08b707e122f80b2a55aee71bb1270b6a1e76041e5111b6a0c0977e8b713c0b3a",
+        "5e91fe78c34f41e156e64b97be02b9e102a72ffcdeebcd4c165f008d9fad0466",
+        "4fd2c03e16a722cb9d09b0fab59cbbbc1ac9129a4bc4b0ccd664fbd4f08d8407",
+        "49f439a03f16b2f6a7d03f4f87991db7664af20f3d639bffdc733c8a392d76ea",
+        "7a3bef02d2228b03450796948ec4bf32addb46684120eb2fc6a8769071a713f2",
+        "6910c492295df0b33a2d4c9b16794f2f2aebc5c521d12b68f5e35a759c5feb23",
+        "e2fe75cb8c3a9f3ec26ed3460f00cc4642e3f3dcbcf35c9205d8650114028cf2",
+        "6f8ec4829a06b58c3ae870932fc6b9e50d2bc74a9581fdc28a6ece0ea5af982b",
+        "11b31f97f21ee6b1cf976ece99fc6b637b7b95c7b04f005a0880fde3d6896de7",
+        "f477809e0c81630be2a3494511b31b6056117a336a04f49f4af7cb085c6a3f36",
+        "4eae6e0988353d50b5cf25de1d5e164fc14cb04f23755436228ea52896262127",
+        "ab60c7e4a4b901a7f64f58d450fdb7b4cdb9f0fae6cb69577f0d13cd27840ae6",
+        "e0edd0be00f191f185d6c98d5f370e7ff65d0cb1efb4dd3432a4eebee641f77b",
+        "51c60e48c8ea4c762fddeed84bd96f4890166cb5bfe70ea41f93b9ccb4d32bcb",
+        "6592dc7be7d97021cfd796b9e685343e4519de082071707bdee09691a52e478b",
+        "a17ea6b0d73ac26dbe8c733d505ab1e3858605fbca27ff332cf182ed4972290d",
+        "5d6b4a901aa95a793c0b62b709d3b434c49aaa6f30489370531b09ee23d3e28d",
+        "7408c900ddf491f68ed93b82eb14bf572cb50f43434faad88af176f93a27f734",
+        "4267cb68d31eb1cfa193991abad9a82c189c3ec4515d03bc785059ef25a2dff1",
+        "b553269375ab866b1a7b36c4d8e9518180113def9eefc514b2add2625a8b223a",
+        "7c09d70378d1cddb2bc7388699556930d0d8a0a9a89586d353643b2b51e82705",
+        "7606653e4d7cc7fd0e574ddd61fc4cdcbf7a21dfcc42c3594b2cd1ee15e2be06",
+        "a5b50e45e60af98c9c09519865f1afdc91569655d16fde474278f85190554ee0",
+        "afa3f19a67d065d982de90580ca1c6270d4c1eebda4ff354b64acdc93b381b01",
+        "001871d165ec9ba3503ad36cea33d505815c232051b89e7fbe4617892bdf0eaf",
+        "09b75ac4ab3308757447a151d805db33d1682c4fdcce275d2e0068e011db2047",
+        "6fd112a7eff84da549bb07c3e5f324ed12533daf7a8694c7c64d7aa0f428c942",
+        "eccc54234329acbb74c4f9d65b04fe25b5c3fb6333452eff9cde21639df0f684",
+        "205aae5c0d2eb4d799ca959ff676e2716bf648cb0ec79a4d65e31a9620e6c781",
+        "bdfc256a5f5b8a9d302bb606a7838a98e81e446b12561fe47d55fe03386c4a73",
+        "113cb8f3df2a398728f596bb112cc05aeff1493bd43ecd107b0258549b6da533"
+      ],
+      "historical_secondary_failure_classes": [
+        "HTTP_403",
+        "TLS_HANDSHAKE_OR_CERT_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 2,
+      "reason_note": "No historical NON_PUBLIC_DNS host for this share, so no current network probe. Historical HTTP403 explicit security block and TLS failures remain; current persistence not asserted.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "021778",
+      "parent_code": "270042",
+      "manager_name": "广发基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "HTTP_SECURITY_POLICY_BLOCK",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "fca18070ed6fa1861091007512c6ea80a372084e9ca3f39f9026b79ac5f4a656",
+        "b83b53d5fa4e1e195503b26c112a351c6ed9ff540f80b9b4a3076d508395b877",
+        "6af4d26237e3ae6e2e215f577266d470171ce09c83307d2f7368cc0b88637cdb",
+        "d7906d3de5ba98ac377e258c2c9f44438467a4d7e69d67502655a269763357b0",
+        "d1f6dfcccd2b65b555d9dc35714c0df0bbc028a15fe967e973e141fb9a22b231",
+        "bb5ee76c1fa6a8a5a7489278f5ccae98829fe6b616b1b65b559698964df479c8",
+        "b7e796e2df120392daa916722374739204d80d7202ee001077ed38d992e6b098",
+        "3e695d1e94da850aed4a6b6bc8d703e4670ea671c3ae0460eaa5244463efbfa3",
+        "0049be4635b718a85eab4a808a371d38cca0a82159f297b7be6ea6d566e9ff86",
+        "d14bba5e4e0bcb7304afaeb9bcb9aee67bb25ccf9f1527c15f22b424c5daa088",
+        "e9e6510dfec3f4cf47c2ba3b8dc4a9ebfa19d4f194472b92640816ab1bbc746f",
+        "9e34887876c7161ccbded7bb2c526aa1e9ec34d387ce6711593bc8d86ed71002",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "f89b58adc8b635db1cbf979f06a6b54176c7fd759b5477998fa76b82e3840f3c",
+        "713cd69d86e8ae26e38ab042e0296ca518880ea91e7ac723ee9448b1aca1a0d8",
+        "a98ec955cb059bc774ea3e866186bedb2a1578d03804b6af6a07c6832cc9a812",
+        "acb5a5bb261142297b4999090c7bd1dd2f8995c8dc47ebe3ebf99efa3830070d",
+        "22740b93c3f53d29c068d4436a5097c21fe393d2acc8690c0721bfe3f34a1734",
+        "46ec3d000fab605ad5c1371850cbf337c283ef275c91f11f951cd81724b16552",
+        "f2a9f5d1cd1fd9b010ed12c4a22e917dd0d262eee5c31ed70bd06040312fa862",
+        "634f473a3a15e6771df671984db74e659b9c3c5ca3063ef7dfc3cb83e65113ba",
+        "cbccaad3f12c96ba937b8ab321725292ddd82370a66d32c0b538f2d9c683c5d5",
+        "a22dc92937dd3bfbc0b14c2c2454cc89c70a1fad8a0ff895a06e3361083ad88f",
+        "29240b23aaee09675f9d30f766ce42e8fbc74bc90ec7c83c7093ba5b8bcbec22",
+        "49d252f666478b7f6ba2ccd58cc3c47649b3e49c78c1a00c2dc26f77c94a2058",
+        "e1c8bc1c9b13122dfe34dc7a1bfcf1ae680ccbd6d890bc95a554ffc1cfac4271",
+        "d2f56c1726e9f03aa4731e3d8c5fb1290aae1fc0f3729092cf6e0a99939bdfdb",
+        "64d45a263a7e0b36fc1812687f5ebccc2f8acb42576c7fb0894a62d0e8d8dbd7",
+        "8fab34f91d115fb37fe9588e00fdaacf3f8d59d503f10e1f364d9ed606753e0c",
+        "5245124a405ebae8cdfc254044f215f3d4316192a9dd5bf325d1242971f952ed",
+        "cc74ebe1cd3c4352b6c3f640f0abc89b7dfc36f74a99c410366197c5168975fd",
+        "909ed6067237f7d00eff7e80b46310918f9538c44436b3ee25cf2bf6b0578e14",
+        "9ce5ca4ba8a801bd618b2e7abc33779b3dac7c5b9c390a3b03ace5e18139c5fc",
+        "ca210317c5a3b358809cdcfae457c1a3f1eb543cc5ed084e568eaee4db84276f",
+        "141f4e03b83ab94fcf9228425b4bcd68a50f0d91d9913a0311df8fb7dae9c15a",
+        "b84d92fd8e57ce1e96aaf80ed0b578fef194e21c8037a7534fd4c8278e131176",
+        "cdc6231463d89105e3b3cf790a7a85a300e5266686a3bfbbb8424b08d93a28d0",
+        "0078438b4f985a0c892fc351424df337c5899f0b55dcf70abbde8c4a5f31ad91",
+        "24de0d96908fd5bb45a88e407ead27e436990fbe663ec8d32c89109f854cb949"
+      ],
+      "historical_secondary_failure_classes": [
+        "HTTP_405",
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 8,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "022523",
+      "parent_code": "007721",
+      "manager_name": "天弘基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "08052637b54b935e018e42986cb6e077bb866d2715e5ac359fb64d1b6770d77b",
+        "5f2d71403fe47b9dc0d42be681bc4ee1e58b814572bba52b41077e1c37f626e6",
+        "6a319001286514086046de23fe53c5c9b62137b0bd1f2aff42fca74d58fd2819",
+        "f58ef6e58c54fd4473879ce216c5c660b9b9502488954dcf1e2db8822c9b9ae1",
+        "7efeb719f6a217c98874fcebac072789acf658aaaa39b0b8beb0baa50a283a2a",
+        "1782f234e26aca6676293c0f43407ca576a38e1fef06a8e7bebb7d0c2e9528c8",
+        "63580f01a564e5874d7a9a02b2b3647907bf3a68be7e1f48d352800bde26ae06",
+        "adf04a0d3c2cf0f199075d8d556a1bd27a4f1ed0d399b2c3499d19feee0964fa",
+        "57863e2b96c17fde69dc69603b6cbd27c30ee327f30667d074ba5a2e7b997318",
+        "c2a8fadbaa358f126e7b83fcf8177da7324a1221285da175eb7c13d66a136515",
+        "d6132d60b3e3f3032aeb2a6fc153f6ea09f06ebd29b495955293e8c8658b9971",
+        "0578e123f8912e9f3341b824e31725798d3272264ce74644b7281e41b28fddef",
+        "ed9c06623254819905e0f8a81e9ad34cce2b3d6ef44c6f66a8ebb40eff85be24",
+        "79de444d1731536dc044c6064e3d62a6f561a0dfa45505764ee225b0e4f58465",
+        "4d1168a400194f5d4fb3dd4509d136d8c73a2ea0d657b1694c0f96769f9fce9e",
+        "bcb183a7863e1b302849956678c87b0c6039dd6fb069663732535225bae52796",
+        "47b8bccfe8ab256ec64782447c55af3c7aa1370e5c5daf8908ecd8eb6842ce37",
+        "2850145af75bc406a69468f0b0c423300bc5b51ebd86a941995b0d18893c92a7",
+        "0258c5cf7e3755d6d84609001cd1af3614d80afbf0f58613a1121154f5f3ce0e",
+        "62f227bc9cd3acb90ef6449605ac506f43001861bee5d0f2585ff9c7d7f0aa7b",
+        "0bdbf5a7a657f4e476ef7582b5f48f6d9de296fd59ba0de0f88de56d2cd7aacb"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE",
+        "WAF_OR_ANTI_BOT_EXPLICIT"
+      ],
+      "historical_explicit_waf_indicators": 3,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "022525",
+      "parent_code": "018043",
+      "manager_name": "天弘基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "83a163faeaa40a3637b43955ab1a77c484466f0445ec438881b2a34e699cbe8d",
+        "5f2d71403fe47b9dc0d42be681bc4ee1e58b814572bba52b41077e1c37f626e6",
+        "6a319001286514086046de23fe53c5c9b62137b0bd1f2aff42fca74d58fd2819",
+        "f58ef6e58c54fd4473879ce216c5c660b9b9502488954dcf1e2db8822c9b9ae1",
+        "45dc5308072d641945b8219f76f0055fd8b86064784e5a278c0b616ab5e99e5a",
+        "e0aefeb1ecd82717d7e69906e26094f7e1d21b8cbe79beb6d8c2d745452a0ec5",
+        "2e2af00107b0945fa6ca76c0b9d3fc464951e6695c5baedaec0e1dd2083e22d9",
+        "fd4f4e8cb4336487c2e1e0cccd188713ea2f38ea04ec93663a9ff07bc4a08fc1",
+        "3800789eb9e862118b1d72d207311c34c6c5a61b3fe8e5dc37e9185c29f932e0",
+        "5c858e12fcb5f7e9abd6b527564ff6a9b9f3854f57fe710253e9f911f9ff32bd",
+        "576cca9565e9894de22f6948a7ec7b11bf6cc3401b5daa13fc409ab8c7d9db4f",
+        "1014052abdaac1712441970c20c25b18df60565a78a33a73b016db7b18e385f9",
+        "5bc12e75229acae2c78143fede63e726cc69d9d177c8af7135a4ac599d1316d5",
+        "0ff8df49ec1e9638f091734954a23bd24b5113fea234813436b31ac4534eea46",
+        "81826039f694c6bdefa8ce20c951627b201ab49696ac279bf90f61ae3b968dc2",
+        "bcb183a7863e1b302849956678c87b0c6039dd6fb069663732535225bae52796",
+        "47b8bccfe8ab256ec64782447c55af3c7aa1370e5c5daf8908ecd8eb6842ce37",
+        "2850145af75bc406a69468f0b0c423300bc5b51ebd86a941995b0d18893c92a7",
+        "0258c5cf7e3755d6d84609001cd1af3614d80afbf0f58613a1121154f5f3ce0e",
+        "62f227bc9cd3acb90ef6449605ac506f43001861bee5d0f2585ff9c7d7f0aa7b",
+        "0bdbf5a7a657f4e476ef7582b5f48f6d9de296fd59ba0de0f88de56d2cd7aacb"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE",
+        "WAF_OR_ANTI_BOT_EXPLICIT"
+      ],
+      "historical_explicit_waf_indicators": 3,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "022664",
+      "parent_code": "019524",
+      "manager_name": "华泰柏瑞基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OTHER_TECHNICAL_FAILURE"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "current_environment_blocker_hosts": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "562574f13c879b83d6d1a9deca6654c0471bbf692b7750ca35ace0850a20ca22",
+        "deccc737ca54c70483e997106408ce31d2dd5869eab057517f02eb532a968e6a",
+        "a48bd7797c5ca82568b001c4185a99440056f342a3d699aa2346502c06c47930",
+        "bded994d3eb4ab1a83cebb06a902486ec018d54b6799671f09b9ef970ced678e",
+        "d0064a6d400b8d928ca5a5368fecc8161e56f316901a07ed096ea64ff9474146",
+        "c628099a301b239ac3abad228903aee8ddd39c08c6b8662e0f81bab889ff3f46",
+        "90705aae197f8e474702dd4515decd28f6eeefd1cde5de2ade5410b77d077e43",
+        "663742a40b643d8d7c7da7cd24ba207407f181943e71bdd42eb1243f6550293f",
+        "f90ce4a55d0b3c1e850aa84f8a72c29960bef2291f4e8cf727b8de5f56b4c2cc",
+        "3a3799b4b4959aff3124525a981704ee3f6a61f71dad11ebfeb024767a3beb2d",
+        "ccd6ed585fd0ea71ac3176fc25e14118de6bfc4c9a15c5cbfbe6efcf7168f2fc",
+        "504435183f271fdadee75e9714005310264d4bd49148f5c161525912e8cc463d",
+        "2f9c23a067ee507241330e5b6b384a0498f38930863b6340e38a4bdfba336c21",
+        "08c8c873e53269083fbb8dbbdf98bfc726e4e75173c1ee5a6dac7fd4326a28a4",
+        "40a1a4b36acabc315f48af4c56628848f4118eb18c5e1880b78b9f043ae75526",
+        "bd2f1737a00d5085d7276510432f7f5a2799b9552b541c951469075e40e5e62f",
+        "af4cfcdc29c21cb8876f949e785bb1f826e8218a7c6de4d60a562b14adc62a54",
+        "5ce480b14ca25c158c81bc6c0474692d8fd8762b4aa149e668f5b0139c0aa06b",
+        "e510464d9621c85f8d4d680e9a22b0cf055aa1e988b098395d774c96b0825457",
+        "ed3e32dac089470e973de2570cb4b0666b9d3a4bcafc4318f3f8725aff5de836"
+      ],
+      "historical_secondary_failure_classes": [
+        "CLIENT_METHOD_OR_PROTOCOL_ERROR",
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "161125",
+      "parent_code": "161125",
+      "manager_name": "易方达基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT"
+      ],
+      "reason_basis": "HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "api.efunds.com.cn",
+        "e.efunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "api.efunds.com.cn",
+        "e.efunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": true,
+      "historical_request_keys": [
+        "7d62ea5501d12fab6ab896946a4812bb47d525b368364d8eedaaace4b49cd9bb",
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "29af0bfc709e24c852f05f19490680f83cc551763136a585bc57f951141c3d66",
+        "87216a112376fbafbb61bfefacdd3c9dbc57fa98081ddceec5964eeb6e7654ed",
+        "e0f3910139c4eddda4fdf1f3fbbbf301f609e41c43447056b39a7000ab3ff93c",
+        "fb47576afaa5a8f56e25a803e6c991c1d3cd03fe6ddc1a5a2d19811b89fefb30",
+        "7e69e92316f98d6357f27aa7cdb07c1e2d3bb42c99552154d81968aeb20a1454",
+        "2b9ccea6250f2e2124bbe1141af1f74eb272fe42d845fb82544011d4f41cadb3",
+        "916abb8b05630655894bd35555a59347e822601c648996b520e518ac0b495f89",
+        "c492e120a372a74e582c3f0b63d815b028a2fb5de380db89cb351d9ddc5ac724",
+        "c3dc6c3a8d533f561b00a434af248a09079ff87e693611ca23c5241086144b3f",
+        "26294069e70c510ed0e066345eaf5805095a46fad1e0deba238060a067aec5ca",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "019e46166eeb374ae262f99a10e3fed917aa76802f7df50569ba1444ba71f738",
+        "8dc588a08f2d37ee9d95f031526263a4d69fbf645f919e1ae4eb13005998a746",
+        "ca7664489974bcdcedc1dd5315da76b7d5a5e1e4080b03b7c1a64822663a8f53",
+        "429916f946f194a861b6db8ff69b11dd56cdf871752ed54a7b8e52bcf8796f54",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "b69c6841056560b1ba0eba80edb7e8e11b699937137cb125a81f6e668fc0c6f4",
+        "87d318adc35e0816d92cd8d1bd2f7cc1f14c991af8cffe87a55857f32da041bd",
+        "c70871e14dc1e6594e7ed56326a2bece54e28254b3b95ea779d70880b08e9d6b",
+        "d2183e728b321ecf209f7465765a7bab252d5d94bdf01cb387dbf435d0589ac5",
+        "819cd93042aeec694149fed3cf7412bf490fe655aa9a31ded45fa91186414403",
+        "9cb5cdb781d2b7d509a3ca0b698a7c5730eed6b0a9ca205b22868b5ab167a0a8",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "bd96f1152ec85db3147793b0afb5d1ff99192ffea08f853c154fae1469ed2cb9",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681",
+        "146d8b68699ed5b2236315118148558e0947e7c35007043d0fc58b27379441ae",
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Historical accessible official materials lack complete exact-share current direct-sales eligibility and ordinary purchase-status fields. Current e.efunds.com.cn path also rejected by address guard; no current content fetch.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "161130",
+      "parent_code": "161130",
+      "manager_name": "易方达基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT"
+      ],
+      "reason_basis": "HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "e.efunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "e.efunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": true,
+      "historical_request_keys": [
+        "f510a8b1bec85b9436c31a05cc1b972dfbb3fc7c34e2ea2c50f066435e4e70dd",
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "7f1e9b024de85c97b50f1c42b6eafa7057ae7fed47aefa7492d37374580137b1",
+        "763a5eca0ab541303e1bc9ae4507b32c8876f1ab08a6266c68f300542b2db68f",
+        "98e539370b4375c21a2ddf1b16aeabcee06333897f04dbe27ad34cf01807e278",
+        "925ad5df93bf845e108407dfd9894b92dfd65a723ede2db8d54e0b51d76c6173",
+        "55c249c9a8587483d10f1514a9a0a14cbe438fd26a56a939a8520fa1e1794369",
+        "2f77d5a5a41b183190ec1d76a5e99b72a2fe74f5a4bf284c561ef3db9097f0e0",
+        "0fc254dd83373ff115a259783a375a49166921b4c008e51a918bc389cab48167",
+        "860e05de4f9234ed1688fd30efde68aede5202ca353258bb82054574a4aa8bb9",
+        "f6e2ab5417e64c4597bfcc2a2d949626404e6528f9d1ea0d9cde33f964a9a705",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "fe63470c30361668395f98d87239b65e88019db66994e3cf654ef826f6cb6743",
+        "3cb9e9fbba8b7562cc654c930f84ef7c9bcab3b5e55ffa2be1d3709765ed9cf4",
+        "c8b1897f6b7f6c0fc3b9928d7fd965fa52d114ad6e869cfd947837ec6c542cb9",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "736497eed528f3100ca6db8c446aa4ce678e1f4c1b279cdac4bfe0f66916b651",
+        "b99bf0cf35f4470c366ac877ca9a439f1f7902cc01e32cad72a7ee0a7a5bdc23",
+        "fa5914232b95f26b2486749e65fb2ce45ed98f87298e04ccf6bb8e8f36977164",
+        "fa0f68847e745982d8a3e60deab4bdb2ceda8a81dcf2f7907457e853834a9e36",
+        "40c296e9221e2c4bd71ccd9c3fc1c5327e3a626515b7abeb4f41060828a7f3c1",
+        "4028bdbf4aafd22c44645def714faf16259c9aa51db7be4e794d63f96728ebc6",
+        "4c85d9e24bd1cef07f7bbb2bcd8b1cb5e6673b887ab9faaf583a4fa028f6483c",
+        "8c050626502eed0632ff946fc73c74b32c06f0eeb0092e9c9b34eba1dbaef477",
+        "dea5df6e7e0b31ab7b067a9cbbf9a8304e17d10465f90c8d70188f0d676e7dc5",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "6100a0e6c9f71233856ee8979fb2f0b8989f719d14b0a7f835e0f0aea1cbb8ac",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681",
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "historical_secondary_failure_classes": [
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 0,
+      "reason_note": "Historical accessible official materials lack complete exact-share current direct-sales eligibility and ordinary purchase-status fields. Current e.efunds.com.cn path also rejected by address guard; no current content fetch.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    },
+    {
+      "share_code": "270042",
+      "parent_code": "270042",
+      "manager_name": "广发基金管理有限公司",
+      "prior_business_status": "UNRESOLVED",
+      "business_status": "UNRESOLVED",
+      "business_status_changed": false,
+      "reason": "ENVIRONMENT_RESOLUTION_BLOCKER",
+      "all_observed_reasons": [
+        "ENVIRONMENT_RESOLUTION_BLOCKER",
+        "HTTP_SECURITY_POLICY_BLOCK",
+        "WAF_OR_ANTI_BOT"
+      ],
+      "reason_basis": "CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT",
+      "currently_diagnosed_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_environment_blocker_hosts": [
+        "gfwx.gffunds.com.cn"
+      ],
+      "current_http_requests": 0,
+      "new_current_business_evidence": false,
+      "current_content_field_assessment": "NOT_OBTAINED_NO_HTTP_ADMISSION",
+      "historical_content_insufficient": false,
+      "historical_request_keys": [
+        "fca18070ed6fa1861091007512c6ea80a372084e9ca3f39f9026b79ac5f4a656",
+        "b83b53d5fa4e1e195503b26c112a351c6ed9ff540f80b9b4a3076d508395b877",
+        "6af4d26237e3ae6e2e215f577266d470171ce09c83307d2f7368cc0b88637cdb",
+        "d7906d3de5ba98ac377e258c2c9f44438467a4d7e69d67502655a269763357b0",
+        "d1f6dfcccd2b65b555d9dc35714c0df0bbc028a15fe967e973e141fb9a22b231",
+        "bb5ee76c1fa6a8a5a7489278f5ccae98829fe6b616b1b65b559698964df479c8",
+        "b7e796e2df120392daa916722374739204d80d7202ee001077ed38d992e6b098",
+        "3e695d1e94da850aed4a6b6bc8d703e4670ea671c3ae0460eaa5244463efbfa3",
+        "0049be4635b718a85eab4a808a371d38cca0a82159f297b7be6ea6d566e9ff86",
+        "d14bba5e4e0bcb7304afaeb9bcb9aee67bb25ccf9f1527c15f22b424c5daa088",
+        "e9e6510dfec3f4cf47c2ba3b8dc4a9ebfa19d4f194472b92640816ab1bbc746f",
+        "9e34887876c7161ccbded7bb2c526aa1e9ec34d387ce6711593bc8d86ed71002",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "f89b58adc8b635db1cbf979f06a6b54176c7fd759b5477998fa76b82e3840f3c",
+        "713cd69d86e8ae26e38ab042e0296ca518880ea91e7ac723ee9448b1aca1a0d8",
+        "a98ec955cb059bc774ea3e866186bedb2a1578d03804b6af6a07c6832cc9a812",
+        "acb5a5bb261142297b4999090c7bd1dd2f8995c8dc47ebe3ebf99efa3830070d",
+        "22740b93c3f53d29c068d4436a5097c21fe393d2acc8690c0721bfe3f34a1734",
+        "46ec3d000fab605ad5c1371850cbf337c283ef275c91f11f951cd81724b16552",
+        "f2a9f5d1cd1fd9b010ed12c4a22e917dd0d262eee5c31ed70bd06040312fa862",
+        "634f473a3a15e6771df671984db74e659b9c3c5ca3063ef7dfc3cb83e65113ba",
+        "cbccaad3f12c96ba937b8ab321725292ddd82370a66d32c0b538f2d9c683c5d5",
+        "a22dc92937dd3bfbc0b14c2c2454cc89c70a1fad8a0ff895a06e3361083ad88f",
+        "29240b23aaee09675f9d30f766ce42e8fbc74bc90ec7c83c7093ba5b8bcbec22",
+        "49d252f666478b7f6ba2ccd58cc3c47649b3e49c78c1a00c2dc26f77c94a2058",
+        "e1c8bc1c9b13122dfe34dc7a1bfcf1ae680ccbd6d890bc95a554ffc1cfac4271",
+        "d2f56c1726e9f03aa4731e3d8c5fb1290aae1fc0f3729092cf6e0a99939bdfdb",
+        "64d45a263a7e0b36fc1812687f5ebccc2f8acb42576c7fb0894a62d0e8d8dbd7",
+        "8fab34f91d115fb37fe9588e00fdaacf3f8d59d503f10e1f364d9ed606753e0c",
+        "5245124a405ebae8cdfc254044f215f3d4316192a9dd5bf325d1242971f952ed",
+        "cc74ebe1cd3c4352b6c3f640f0abc89b7dfc36f74a99c410366197c5168975fd",
+        "909ed6067237f7d00eff7e80b46310918f9538c44436b3ee25cf2bf6b0578e14",
+        "9ce5ca4ba8a801bd618b2e7abc33779b3dac7c5b9c390a3b03ace5e18139c5fc",
+        "ca210317c5a3b358809cdcfae457c1a3f1eb543cc5ed084e568eaee4db84276f",
+        "141f4e03b83ab94fcf9228425b4bcd68a50f0d91d9913a0311df8fb7dae9c15a",
+        "b84d92fd8e57ce1e96aaf80ed0b578fef194e21c8037a7534fd4c8278e131176",
+        "cdc6231463d89105e3b3cf790a7a85a300e5266686a3bfbbb8424b08d93a28d0",
+        "0078438b4f985a0c892fc351424df337c5899f0b55dcf70abbde8c4a5f31ad91",
+        "24de0d96908fd5bb45a88e407ead27e436990fbe663ec8d32c89109f854cb949"
+      ],
+      "historical_secondary_failure_classes": [
+        "HTTP_405",
+        "UNKNOWN_FAILURE"
+      ],
+      "historical_explicit_waf_indicators": 8,
+      "reason_note": "Current target host(s) returned benchmark addresses; ordinary HTTP not admitted. Historical secondary failures are retained separately.",
+      "explicit_current_positive": false,
+      "absence_rule_used": false
+    }
+  ],
+  "limits": {
+    "max_urls_per_admitted_host": 2,
+    "max_initial_gets_per_url": 1,
+    "max_extra_retry_per_temporary_failure": 1,
+    "no_security_block_retries": true,
+    "no_direct_ip": true,
+    "no_dns_override": true,
+    "no_hosts_changes": true,
+    "no_proxy_or_vpn_configuration": true,
+    "no_guard_disabled": true,
+    "normal_stack_preflight_enforced": true
+  }
+}
