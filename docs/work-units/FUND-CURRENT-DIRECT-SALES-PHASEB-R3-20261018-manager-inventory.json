@@ -1,0 +1,764 @@
+[
+  {
+    "manager": "万家基金管理有限公司",
+    "unresolved_share_count": 2,
+    "share_codes": [
+      "019441",
+      "019442"
+    ],
+    "limit_scope_share_codes": [],
+    "primary_failure_reason": [
+      "STATUS_BINDING_INSUFFICIENT"
+    ],
+    "previous_requests": [
+      {
+        "request_id": "B0001",
+        "url": "https://www.wjasset.com/common/index.html.js",
+        "HTTP_status": 200,
+        "body_sha256": "0d4479d4ac2ec61334afb9499265d92514533185d7191d218a681b4f333b3aa4",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0018",
+        "url": "https://www.wjasset.com/products/qdii/019441/index.html",
+        "HTTP_status": 200,
+        "body_sha256": "3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0019",
+        "url": "https://www.wjasset.com/products/qdii/019442/index.html",
+        "HTTP_status": 200,
+        "body_sha256": "22789ba68642ec7913daec7dea40404b040ca460d92b12112f952a52448abe5a",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0053",
+        "url": "https://www.wjasset.com/js/fund.js",
+        "HTTP_status": 200,
+        "body_sha256": "b7cbcaf4166751aa0e7459ed99e2842ee83c37a0ef17e404a0eb1c2aef4bf48b",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0065",
+        "url": "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019441",
+        "HTTP_status": 200,
+        "body_sha256": "901fe4d57c64ffc53a7a2c62fc2cb0864729fef0312bc5aee21e742219e90cd3",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0066",
+        "url": "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019442",
+        "HTTP_status": 200,
+        "body_sha256": "901fe4d57c64ffc53a7a2c62fc2cb0864729fef0312bc5aee21e742219e90cd3",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0021",
+        "url": "https://www.wjasset.com/js/cmsPage.js",
+        "HTTP_status": 200,
+        "body_sha256": "7003d3d4bcd9314b35351e74902690f9f9ac8ccae2dc1b51860d8019e91b232e",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0026",
+        "url": "https://www.wjasset.com/common-web/cms/content/getContents",
+        "HTTP_status": 302,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0027",
+        "url": "https://www.wjasset.com/common-web/cms/content/getContents",
+        "HTTP_status": 302,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "error": null,
+        "host_stop": false
+      }
+    ],
+    "previous_urls": [
+      "https://www.wjasset.com/common/index.html.js",
+      "https://www.wjasset.com/products/qdii/019441/index.html",
+      "https://www.wjasset.com/products/qdii/019442/index.html",
+      "https://www.wjasset.com/js/fund.js",
+      "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019441",
+      "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019442",
+      "https://www.wjasset.com/js/cmsPage.js",
+      "https://www.wjasset.com/common-web/cms/content/getContents",
+      "https://www.wjasset.com/common-web/cms/content/getContents"
+    ],
+    "previous_http_status": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      302,
+      302
+    ],
+    "previous_body_hashes": [
+      "0d4479d4ac2ec61334afb9499265d92514533185d7191d218a681b4f333b3aa4",
+      "3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1",
+      "22789ba68642ec7913daec7dea40404b040ca460d92b12112f952a52448abe5a",
+      "b7cbcaf4166751aa0e7459ed99e2842ee83c37a0ef17e404a0eb1c2aef4bf48b",
+      "901fe4d57c64ffc53a7a2c62fc2cb0864729fef0312bc5aee21e742219e90cd3",
+      "901fe4d57c64ffc53a7a2c62fc2cb0864729fef0312bc5aee21e742219e90cd3",
+      "7003d3d4bcd9314b35351e74902690f9f9ac8ccae2dc1b51860d8019e91b232e",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "maximum_primary_paths": 1,
+    "maximum_alternate_paths": 2
+  },
+  {
+    "manager": "华泰柏瑞基金管理有限公司",
+    "unresolved_share_count": 3,
+    "share_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "limit_scope_share_codes": [],
+    "primary_failure_reason": [
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE"
+    ],
+    "previous_requests": [
+      {
+        "request_id": "B0004",
+        "url": "https://www.huatai-pb.com/",
+        "HTTP_status": null,
+        "body_sha256": null,
+        "error": "NON_PUBLIC_DNS",
+        "host_stop": true
+      },
+      {
+        "request_id": "C0014",
+        "url": "https://www.huatai-pb.com/",
+        "HTTP_status": null,
+        "body_sha256": null,
+        "error": "NON_PUBLIC_DNS",
+        "host_stop": true
+      }
+    ],
+    "previous_urls": [
+      "https://www.huatai-pb.com/",
+      "https://www.huatai-pb.com/"
+    ],
+    "previous_http_status": [
+      null,
+      null
+    ],
+    "previous_body_hashes": [
+      null,
+      null
+    ],
+    "maximum_primary_paths": 1,
+    "maximum_alternate_paths": 2
+  },
+  {
+    "manager": "南方基金管理股份有限公司",
+    "unresolved_share_count": 0,
+    "share_codes": [],
+    "limit_scope_share_codes": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "primary_failure_reason": [],
+    "previous_requests": [
+      {
+        "request_id": "B0005",
+        "url": "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html",
+        "HTTP_status": 200,
+        "body_sha256": "e24d7d96b6eac33a050e8416e075f0b6072b6a0c75f6828107b4ab9dd6dc002c",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0028",
+        "url": "https://www.nffund.com/js/product-status-and-limits-38dd1299.js",
+        "HTTP_status": 200,
+        "body_sha256": "564b58bc8605b28198f9f9d6f1f498684e9f46b3fecd41455e01f985cfa9b76d",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0054",
+        "url": "https://www.nffund.com/js/main-8a67c615.js",
+        "HTTP_status": 200,
+        "body_sha256": "9516e1f0b8fe390d4ca44345c41540555d0464f8a716c33bd46994f1b16ddb64",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0064",
+        "url": "https://www.nffund.com/nfwebApi/customer/subscriptionAndRedemptionStatus",
+        "HTTP_status": 200,
+        "body_sha256": "01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0012",
+        "url": "https://www.nffund.com/new/personal-financing/detail.html?fundCode=016452",
+        "HTTP_status": 200,
+        "body_sha256": "cabde4cf571c51a166e60e1191f14552cafce2d17d4cdfc51069817f1178d64c",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0019",
+        "url": "https://www.nffund.com/js/detail-53c440fc.js",
+        "HTTP_status": 200,
+        "body_sha256": "15f664435f9af787a6ca841478054707904542fd7aec4baa6410e2fab3cc3549",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0024",
+        "url": "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+        "HTTP_status": 200,
+        "body_sha256": "e39ae8be8f3987ee746bbfe1dee1bd69b4eba6e141784064f0c25a9e468e429d",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0025",
+        "url": "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+        "HTTP_status": 200,
+        "body_sha256": "f42865aab141e9227d323d3599804ebd5bedbcfcc803796d3d311352b41d8ed6",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0031",
+        "url": "https://www.nffund.com/main/files/2026/07/08/015716542930.pdf",
+        "HTTP_status": 200,
+        "body_sha256": "5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0032",
+        "url": "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+        "HTTP_status": 200,
+        "body_sha256": "8d54e3bfd2a30eed702e41ac2426d9f82470077e246d041132a79dbc759642f4",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0034",
+        "url": "https://www.nffund.com/main/files/2026/07/20/267420143677.pdf",
+        "HTTP_status": 200,
+        "body_sha256": "b09f53cc2c30876abdf4fe01672a3c17248fbd867efef27d876ca930fb8fd821",
+        "error": null,
+        "host_stop": false
+      }
+    ],
+    "previous_urls": [
+      "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html",
+      "https://www.nffund.com/js/product-status-and-limits-38dd1299.js",
+      "https://www.nffund.com/js/main-8a67c615.js",
+      "https://www.nffund.com/nfwebApi/customer/subscriptionAndRedemptionStatus",
+      "https://www.nffund.com/new/personal-financing/detail.html?fundCode=016452",
+      "https://www.nffund.com/js/detail-53c440fc.js",
+      "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+      "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+      "https://www.nffund.com/main/files/2026/07/08/015716542930.pdf",
+      "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+      "https://www.nffund.com/main/files/2026/07/20/267420143677.pdf"
+    ],
+    "previous_http_status": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "previous_body_hashes": [
+      "e24d7d96b6eac33a050e8416e075f0b6072b6a0c75f6828107b4ab9dd6dc002c",
+      "564b58bc8605b28198f9f9d6f1f498684e9f46b3fecd41455e01f985cfa9b76d",
+      "9516e1f0b8fe390d4ca44345c41540555d0464f8a716c33bd46994f1b16ddb64",
+      "01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290",
+      "cabde4cf571c51a166e60e1191f14552cafce2d17d4cdfc51069817f1178d64c",
+      "15f664435f9af787a6ca841478054707904542fd7aec4baa6410e2fab3cc3549",
+      "e39ae8be8f3987ee746bbfe1dee1bd69b4eba6e141784064f0c25a9e468e429d",
+      "f42865aab141e9227d323d3599804ebd5bedbcfcc803796d3d311352b41d8ed6",
+      "5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970",
+      "8d54e3bfd2a30eed702e41ac2426d9f82470077e246d041132a79dbc759642f4",
+      "b09f53cc2c30876abdf4fe01672a3c17248fbd867efef27d876ca930fb8fd821"
+    ],
+    "maximum_primary_paths": 1,
+    "maximum_alternate_paths": 2
+  },
+  {
+    "manager": "国泰基金管理有限公司",
+    "unresolved_share_count": 3,
+    "share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "limit_scope_share_codes": [],
+    "primary_failure_reason": [
+      "DIRECT_SALES_ELIGIBILITY_NOT_PROVEN"
+    ],
+    "previous_requests": [
+      {
+        "request_id": "B0008",
+        "url": "https://e.gtfund.com/etrade/Jijin/view/id/017028",
+        "HTTP_status": null,
+        "body_sha256": null,
+        "error": "NON_PUBLIC_DNS",
+        "host_stop": true
+      },
+      {
+        "request_id": "B0039",
+        "url": "https://www.gtfund.com/",
+        "HTTP_status": 200,
+        "body_sha256": "58da937cfdcae8f98e8a911901f4ca8376484d4a5a4e610745df2da09eadb5ce",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0055",
+        "url": "https://www.gtfund.com/Etrade/Jijin/index.html",
+        "HTTP_status": 200,
+        "body_sha256": "f358a25cbbd2adc0b418d6331b110ea7e68254b23e723dcbd5ec09e587fee08b",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0067",
+        "url": "https://www.gtfund.com/Public/static/etrade/1/dist/js/jijin_index.js?v=hy187",
+        "HTTP_status": 200,
+        "body_sha256": "462448aaab948312282c750f61a15b11d28d51b8b36edc526d06706dde0f862e",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0068",
+        "url": "https://www.gtfund.com/Etrade/Jijin/view/id/017028",
+        "HTTP_status": 404,
+        "body_sha256": "2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0069",
+        "url": "https://www.gtfund.com/Etrade/Jijin/view/id/017030",
+        "HTTP_status": 404,
+        "body_sha256": "2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0070",
+        "url": "https://www.gtfund.com/Etrade/Jijin/view/id/160213",
+        "HTTP_status": 404,
+        "body_sha256": "2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0001",
+        "url": "https://www.gtfund.com/Etrade/Report/fundreport",
+        "HTTP_status": 301,
+        "body_sha256": "05cfa2532a7e1a9719d82f6e7804886eeb462e027f775876eecafef9da07e646",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0010",
+        "url": "http://www.gtfund.com:8888/Etrade/Report/fundreport/",
+        "HTTP_status": null,
+        "body_sha256": null,
+        "error": "Server disconnected without sending a response.",
+        "host_stop": true
+      },
+      {
+        "request_id": "C0022",
+        "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/267.html",
+        "HTTP_status": 200,
+        "body_sha256": "55bad17a9df1210a991a83a71c33a47b7eefa85e31e7e8298b9dd372c7050cb2",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0029",
+        "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/1.html?search=%E6%A0%87%E6%99%AE500&start=&end=",
+        "HTTP_status": 200,
+        "body_sha256": "7027ccc20f7ebe52f03e77a10bc830a59dd1080aa07367271ee9e90c0c228485",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0030",
+        "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/1.html?search=%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100&start=&end=",
+        "HTTP_status": 200,
+        "body_sha256": "7027ccc20f7ebe52f03e77a10bc830a59dd1080aa07367271ee9e90c0c228485",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0036",
+        "url": "https://www.gtfund.com/Etrade/Report/fundreport/?search=%E6%A0%87%E6%99%AE500&start=&end=",
+        "HTTP_status": 200,
+        "body_sha256": "7027ccc20f7ebe52f03e77a10bc830a59dd1080aa07367271ee9e90c0c228485",
+        "error": null,
+        "host_stop": false
+      }
+    ],
+    "previous_urls": [
+      "https://e.gtfund.com/etrade/Jijin/view/id/017028",
+      "https://www.gtfund.com/",
+      "https://www.gtfund.com/Etrade/Jijin/index.html",
+      "https://www.gtfund.com/Public/static/etrade/1/dist/js/jijin_index.js?v=hy187",
+      "https://www.gtfund.com/Etrade/Jijin/view/id/017028",
+      "https://www.gtfund.com/Etrade/Jijin/view/id/017030",
+      "https://www.gtfund.com/Etrade/Jijin/view/id/160213",
+      "https://www.gtfund.com/Etrade/Report/fundreport",
+      "http://www.gtfund.com:8888/Etrade/Report/fundreport/",
+      "https://www.gtfund.com/Etrade/Report/fundreport/page/267.html",
+      "https://www.gtfund.com/Etrade/Report/fundreport/page/1.html?search=%E6%A0%87%E6%99%AE500&start=&end=",
+      "https://www.gtfund.com/Etrade/Report/fundreport/page/1.html?search=%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100&start=&end=",
+      "https://www.gtfund.com/Etrade/Report/fundreport/?search=%E6%A0%87%E6%99%AE500&start=&end="
+    ],
+    "previous_http_status": [
+      null,
+      200,
+      200,
+      200,
+      404,
+      404,
+      404,
+      301,
+      null,
+      200,
+      200,
+      200,
+      200
+    ],
+    "previous_body_hashes": [
+      null,
+      "58da937cfdcae8f98e8a911901f4ca8376484d4a5a4e610745df2da09eadb5ce",
+      "f358a25cbbd2adc0b418d6331b110ea7e68254b23e723dcbd5ec09e587fee08b",
+      "462448aaab948312282c750f61a15b11d28d51b8b36edc526d06706dde0f862e",
+      "2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289",
+      "2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289",
+      "2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289",
+      "05cfa2532a7e1a9719d82f6e7804886eeb462e027f775876eecafef9da07e646",
+      null,
+      "55bad17a9df1210a991a83a71c33a47b7eefa85e31e7e8298b9dd372c7050cb2",
+      "7027ccc20f7ebe52f03e77a10bc830a59dd1080aa07367271ee9e90c0c228485",
+      "7027ccc20f7ebe52f03e77a10bc830a59dd1080aa07367271ee9e90c0c228485",
+      "7027ccc20f7ebe52f03e77a10bc830a59dd1080aa07367271ee9e90c0c228485"
+    ],
+    "maximum_primary_paths": 1,
+    "maximum_alternate_paths": 2
+  },
+  {
+    "manager": "天弘基金管理有限公司",
+    "unresolved_share_count": 6,
+    "share_codes": [
+      "007721",
+      "007722",
+      "018043",
+      "018044",
+      "022523",
+      "022525"
+    ],
+    "limit_scope_share_codes": [],
+    "primary_failure_reason": [
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE"
+    ],
+    "previous_requests": [
+      {
+        "request_id": "B0010",
+        "url": "https://www.thfund.com.cn/fundlist",
+        "HTTP_status": 200,
+        "body_sha256": "732ecec4b29153020afc6d01901b6dc72334aa0f0f7e57318e0480088e22f4e4",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0003",
+        "url": "https://www.thfund.com.cn/",
+        "HTTP_status": 200,
+        "body_sha256": "6d8281774e4e57bd865403c42aeb456c36386e9e5dd9a1a9694272c4123c95ea",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0007",
+        "url": "https://www.thfund.com.cn/sites/all/themes/thfund/js/thfund-front-fund-list.js?tm68bf",
+        "HTTP_status": 200,
+        "body_sha256": "65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0008",
+        "url": "https://www.thfund.com.cn/notice_list",
+        "HTTP_status": 200,
+        "body_sha256": "cebdaf368237348196e8511ab68a3d2207826ec62f6f7633a0217f0a1b3c50cf",
+        "error": null,
+        "host_stop": true
+      },
+      {
+        "request_id": "C0009",
+        "url": "https://www.thfund.com.cn/thfund/funds/api/0/0",
+        "HTTP_status": 200,
+        "body_sha256": "78a13df934ab88a4057721fb33ec4f0771f6c025c65e191cdaa46847fb7382be",
+        "error": null,
+        "host_stop": true
+      }
+    ],
+    "previous_urls": [
+      "https://www.thfund.com.cn/fundlist",
+      "https://www.thfund.com.cn/",
+      "https://www.thfund.com.cn/sites/all/themes/thfund/js/thfund-front-fund-list.js?tm68bf",
+      "https://www.thfund.com.cn/notice_list",
+      "https://www.thfund.com.cn/thfund/funds/api/0/0"
+    ],
+    "previous_http_status": [
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "previous_body_hashes": [
+      "732ecec4b29153020afc6d01901b6dc72334aa0f0f7e57318e0480088e22f4e4",
+      "6d8281774e4e57bd865403c42aeb456c36386e9e5dd9a1a9694272c4123c95ea",
+      "65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c",
+      "cebdaf368237348196e8511ab68a3d2207826ec62f6f7633a0217f0a1b3c50cf",
+      "78a13df934ab88a4057721fb33ec4f0771f6c025c65e191cdaa46847fb7382be"
+    ],
+    "maximum_primary_paths": 1,
+    "maximum_alternate_paths": 2
+  },
+  {
+    "manager": "宝盈基金管理有限公司",
+    "unresolved_share_count": 2,
+    "share_codes": [
+      "019736",
+      "019737"
+    ],
+    "limit_scope_share_codes": [],
+    "primary_failure_reason": [
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE"
+    ],
+    "previous_requests": [
+      {
+        "request_id": "B0011",
+        "url": "https://www.byfunds.com/",
+        "HTTP_status": null,
+        "body_sha256": null,
+        "error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+        "host_stop": true
+      },
+      {
+        "request_id": "C0015",
+        "url": "https://www.byfunds.com/",
+        "HTTP_status": null,
+        "body_sha256": null,
+        "error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+        "host_stop": true
+      }
+    ],
+    "previous_urls": [
+      "https://www.byfunds.com/",
+      "https://www.byfunds.com/"
+    ],
+    "previous_http_status": [
+      null,
+      null
+    ],
+    "previous_body_hashes": [
+      null,
+      null
+    ],
+    "maximum_primary_paths": 1,
+    "maximum_alternate_paths": 2
+  },
+  {
+    "manager": "广发基金管理有限公司",
+    "unresolved_share_count": 5,
+    "share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "limit_scope_share_codes": [],
+    "primary_failure_reason": [
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE"
+    ],
+    "previous_requests": [
+      {
+        "request_id": "B0012",
+        "url": "https://www.gffunds.com.cn/funds/",
+        "HTTP_status": 405,
+        "body_sha256": "8eb3732aa1a27d0dffb00bca2eb4a8b832563d5d55ae69f51adeea9ba367b1b3",
+        "error": null,
+        "host_stop": true
+      },
+      {
+        "request_id": "C0017",
+        "url": "https://gfwx.gffunds.com.cn/funds/?fundcode=270042",
+        "HTTP_status": null,
+        "body_sha256": null,
+        "error": "NON_PUBLIC_DNS",
+        "host_stop": true
+      },
+      {
+        "request_id": "C0040",
+        "url": "https://www.gffunds.com.cn/",
+        "HTTP_status": 405,
+        "body_sha256": "710cdeca1611402d6b49ccd6fcc7118acff54ae0f40366ffcdaa0b27ff9f5a7f",
+        "error": null,
+        "host_stop": true
+      }
+    ],
+    "previous_urls": [
+      "https://www.gffunds.com.cn/funds/",
+      "https://gfwx.gffunds.com.cn/funds/?fundcode=270042",
+      "https://www.gffunds.com.cn/"
+    ],
+    "previous_http_status": [
+      405,
+      null,
+      405
+    ],
+    "previous_body_hashes": [
+      "8eb3732aa1a27d0dffb00bca2eb4a8b832563d5d55ae69f51adeea9ba367b1b3",
+      null,
+      "710cdeca1611402d6b49ccd6fcc7118acff54ae0f40366ffcdaa0b27ff9f5a7f"
+    ],
+    "maximum_primary_paths": 1,
+    "maximum_alternate_paths": 2
+  },
+  {
+    "manager": "易方达基金管理有限公司",
+    "unresolved_share_count": 8,
+    "share_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "161125",
+      "161130"
+    ],
+    "limit_scope_share_codes": [],
+    "primary_failure_reason": [
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE"
+    ],
+    "previous_requests": [
+      {
+        "request_id": "B0016",
+        "url": "https://www.efunds.com.cn/fund/161125_org.shtml",
+        "HTTP_status": 200,
+        "body_sha256": "4e59d59b230f52d0036fdb7b800ca37ea2b1b537fc541e256380881292e4117d",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0045",
+        "url": "https://www.efunds.com.cn/js/fund_details/fund_details.js",
+        "HTTP_status": 200,
+        "body_sha256": "3cfc75092765e6ba50a61bf45e942cc68adee1e6ad3ca937de7e6b02c5a9f8d7",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0046",
+        "url": "https://www.efunds.com.cn/fund/161125.shtml",
+        "HTTP_status": 200,
+        "body_sha256": "7ece2a9e2d8791258545e504afb55722fcce2e6b4feb4ed385f87898808ec1cd",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0059",
+        "url": "https://www.efunds.com.cn/js/fundproduct.js",
+        "HTTP_status": 200,
+        "body_sha256": "9a8152a4acd9b42b4472544d8f9fbcf899146a6da7e0d1c34e5db897b296aac4",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0073",
+        "url": "https://www.efunds.com.cn/fund/161130.shtml",
+        "HTTP_status": 200,
+        "body_sha256": "85af6426522e8dce162d670bbde29042b90fed2fc297811e729aad80ef4cf4fe",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "B0074",
+        "url": "https://www.efunds.com.cn/js/fund_details/product-detail-overview.js?7905e4a6",
+        "HTTP_status": 200,
+        "body_sha256": "975921b1e0d0dbd5ae660dcc2fd70982aa5139af6194dcd0551a74f1b5f23c37",
+        "error": null,
+        "host_stop": false
+      },
+      {
+        "request_id": "C0005",
+        "url": "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161125/dates",
+        "HTTP_status": null,
+        "body_sha256": null,
+        "error": "NON_PUBLIC_DNS",
+        "host_stop": true
+      }
+    ],
+    "previous_urls": [
+      "https://www.efunds.com.cn/fund/161125_org.shtml",
+      "https://www.efunds.com.cn/js/fund_details/fund_details.js",
+      "https://www.efunds.com.cn/fund/161125.shtml",
+      "https://www.efunds.com.cn/js/fundproduct.js",
+      "https://www.efunds.com.cn/fund/161130.shtml",
+      "https://www.efunds.com.cn/js/fund_details/product-detail-overview.js?7905e4a6",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161125/dates"
+    ],
+    "previous_http_status": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      null
+    ],
+    "previous_body_hashes": [
+      "4e59d59b230f52d0036fdb7b800ca37ea2b1b537fc541e256380881292e4117d",
+      "3cfc75092765e6ba50a61bf45e942cc68adee1e6ad3ca937de7e6b02c5a9f8d7",
+      "7ece2a9e2d8791258545e504afb55722fcce2e6b4feb4ed385f87898808ec1cd",
+      "9a8152a4acd9b42b4472544d8f9fbcf899146a6da7e0d1c34e5db897b296aac4",
+      "85af6426522e8dce162d670bbde29042b90fed2fc297811e729aad80ef4cf4fe",
+      "975921b1e0d0dbd5ae660dcc2fd70982aa5139af6194dcd0551a74f1b5f23c37",
+      null
+    ],
+    "maximum_primary_paths": 1,
+    "maximum_alternate_paths": 2
+  }
+]
