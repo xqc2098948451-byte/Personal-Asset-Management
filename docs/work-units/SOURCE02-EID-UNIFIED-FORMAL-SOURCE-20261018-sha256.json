@@ -748,6 +748,26 @@
       "bytes": 354968
     },
     {
+      "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-independent-review-r1.json",
+      "sha256": "c7dbf5efefd5a4a2ab58608be15106b77311564b73f92dbc9255f8c84f946ae9",
+      "bytes": 15923
+    },
+    {
+      "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-independent-review-r1.md",
+      "sha256": "1c0a06e8384478a6e65ef485d5b6d831a3abec06bb44ec3afeddab510d997810",
+      "bytes": 4619
+    },
+    {
+      "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-independent-review.json",
+      "sha256": "af7443594572577c052be6acb69cd5c5175cdde7ac6f93d64cbd97124479a3d6",
+      "bytes": 19283
+    },
+    {
+      "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-independent-review.md",
+      "sha256": "82e71a241f6259ffd5a89e9dec7222bfcd5a53482aae315fe856bc6909061b71",
+      "bytes": 3950
+    },
+    {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-legal-audit.md",
       "sha256": "6a97d02955d4f22c4b24cc540a0a1e8813b6d2355d2a539560950cfd489dc7c1",
       "bytes": 3567
@@ -804,8 +824,8 @@
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-verification.json",
-      "sha256": "908aeffea0f49eacda0f82bbddc726ef832fd133612c1c993b1de642715c1d8e",
-      "bytes": 789
+      "sha256": "244b44aa0b7d7227c849b2b05c3c6fe1a6a8ee17149b761937e38cb69c67ed96",
+      "bytes": 786
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-verify.py",
@@ -814,13 +834,13 @@
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018.json",
-      "sha256": "98cdb49c77af03f17d1888e1d4af5d63d38e5106c2d4c4f527876a19c706a4eb",
-      "bytes": 30083
+      "sha256": "38020374df345826a66ae1c195d42b6729739adeb7ed53dd6c28c88df3d15d46",
+      "bytes": 30446
     },
     {
       "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018.md",
-      "sha256": "d1593f6b5430759deb732dbe0721c01efee2158840f6de0650f2e0a83e9362ed",
-      "bytes": 2706
+      "sha256": "1a103d36b31b8d14d109ee2cd92c6a31b20a61f13776e5aa66e71b84120a6eec",
+      "bytes": 2703
     },
     {
       "path": "docs/work-units/SOURCE02-MANAGER-SOURCE-DOWNGRADE-20261018.csv",

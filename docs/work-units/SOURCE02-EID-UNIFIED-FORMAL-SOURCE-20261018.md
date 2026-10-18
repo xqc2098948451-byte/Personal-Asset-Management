@@ -24,7 +24,7 @@ Exact-share mappings 79/79; 23 fundIds. EID-only FORMAL_V1 690/711; missing 21; 
 
 原始PDF按body hash去重，一份多份额公告由多个cell引用同一raw。每个FORMAL_V1保留literal quote、exact scope、文档实例、版本/日期、parser与hash；未知生效日不以发布日或抓取日替代。NAV路径仅identity导航，NAV不进入711格。
 
-CURRENT_SOURCE_USE_ADMITTED_FOR_V1=NOT_PASS; SOURCE02_STATUS=NOT_PASS. Fresh accuracy review=PENDING.
+CURRENT_SOURCE_USE_ADMITTED_FOR_V1=NOT_PASS; SOURCE02_STATUS=NOT_PASS. Fresh accuracy review=PASS.
 
 Network: 169 requests, 166 successes, 0 failures, retries=0; minimum start interval=5.150264024734497; duplicate URL raw downloads=0. No third-party source, financial login or security bypass.
 
