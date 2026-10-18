@@ -1,0 +1,20 @@
+{
+  "contract_version": "1.0.0-admission",
+  "runtime_implementation": "NOT_IMPLEMENTED_SOURCE_GATE_PENDING",
+  "last_valid_snapshot_preservable": true,
+  "history_immutable": true,
+  "rules": [
+    "Partial/failed/conflicting refresh never deletes, updates in place or replaces last accepted complete snapshot/member set/current pointer.",
+    "A 78-row subset cannot replace the accepted complete79 baseline merely by claiming complete; scope/manifest conservation must be positively validated.",
+    "Source access failure is attempt status, never proof of business INELIGIBLE or CURRENTLY_AVAILABLE. UNKNOWN cannot be coerced to zero/available.",
+    "New official facts create immutable snapshot revisions. Original publication/cutoff/fetched dates and Owner adjudication remain bound to their revision.",
+    "Current/previous/latest-fallback/history/validation/reference/backup owners retain all required source/evidence/body pins under WU012/ACR001/MD06/MD07. Failure/process exit/body TTL cannot release validation protection.",
+    "PRUNED is legal only for evidence/reference roles whose body is not required and all protection/retention checks have passed; it is not missing provenance or permission for cascade deletion.",
+    "Current authoritative prohibition disables only affected source/use and new collection, retains last-valid snapshot/real dates/provenance/pins and marks source unavailable/stale. No bypass or silent substitute.",
+    "Replacement is staged and reviewed for source identity/current-use/security/normalized contract compatibility before any current pointer change.",
+    "Temporary exclusion does not delete target identity, change StrategyVersion, select substitutes, create orders or mutate account facts."
+  ],
+  "rollback": "Disable affected adapter/publication, retain accepted data and protected evidence; ordinary forward fix or reviewed restore only. No new cascade delete or cleanup authority.",
+  "WU016_STARTED": false,
+  "WU020_STARTED": false
+}

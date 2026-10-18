@@ -1,0 +1,11 @@
+{
+  "result": "PASS_ARTIFACT_INTEGRITY_ONLY",
+  "assertions": 742,
+  "failed": 0,
+  "source_gate": "NOT_PASS",
+  "http_attempts": 101,
+  "browser_top_level_navigations": 6,
+  "historical30s_rate_deviations_preserved": 2,
+  "runtime_tests": "NOT_RUN_NO_RUNTIME",
+  "full_backend": "NOT_RUN_NO_RUNTIME"
+}

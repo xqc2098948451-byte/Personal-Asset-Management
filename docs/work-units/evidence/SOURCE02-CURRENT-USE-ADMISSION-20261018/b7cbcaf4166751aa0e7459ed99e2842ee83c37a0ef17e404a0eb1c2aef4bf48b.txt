@@ -1,0 +1,382 @@
+var url = 'https://m.wjasset.com/appServer';
+var channel = 'web';
+var fundInfo;
+var minmoney=0;//最低限额
+var subscribestate="0";//认购状态
+var declarestate="0";//申购状态
+$.extend({
+    productDetail: function (fundcode) {
+        if(fundcode == "519513" || fundcode == "519501" || fundcode == "000764" || fundcode == "510680"){
+            $('.buypoint').hide();
+            return true;
+        }else{
+            $.ajax({
+                type : "GET",
+                url : "/wanjia-web/trade/trade!fundState?fundCode=" + fundcode + "&call=?",
+                dataType : "jsonp",
+                jsonp: 'callback',
+                timeout:1000,
+                async: false,
+                success : function(data) {
+                    if(data.resultCode == "ETS-5BP0000"){
+                        subscribestate = data.fundState.subscribestate;
+                        declarestate = data.fundState.declarestate;
+                        minmoney=data.fundState.minmoney;
+                        if(minmoney == "-1"){
+                            minmoney = "";
+                            $('.buypoint').hide();
+                        }else{
+                            minmoney = minmoney + "元起购";
+                        }
+                        if(minmoney != ''){
+                            $('.buypoint').html(minmoney).show();
+                            $('.go-buy-qy input').attr('placeholder', minmoney);
+                        }else{
+                            $('.buypoint').hide();
+                        }
+                        return false;
+                    }else{
+                        $('.buypoint').hide();
+                    }
+                }
+            });
+            return true;
+        }
+    },
+
+
+    // productDetail: function (fundcode) {
+    //     var data = {
+    //         fundcode: fundcode,
+    //         querySubLastWorkDate: true,
+    //         channel: channel
+    //     }
+    //     $.queryajaxJsop(url + '/product/product/productDetail.json', data , function (res) {
+    //         if(res.successful){
+    //             var fundInfo =  res.result;
+    //             var data1 = {
+    //                 fundcode: fundcode,
+    //                 channel: channel,
+    //                 custtype: '1',
+    //                 requestnum: '99'
+    //             }
+    //
+    //             if(fundInfo.startamount != '' && fundInfo.startamount != null){
+    //                 $('.buypoint').html(fundInfo.startamount+'元起购');
+    //                 $('#buypointpla').attr('placeholder', fundInfo.startamount+'元起购');
+    //                 $('.buypoint').show();
+    //             }else {
+    //                 $('.buypoint').hide();
+    //             }
+    //
+    //             $.queryajaxJsop(url + '/common/query/rateInterval.json', data1 , function (res) {
+    //                 if(res.successful){
+    //                     var declare = [];
+    //                     var redeem = [];
+    //                     var rateList =[];
+    //                     var list = res.rateIntervalViewList;
+    //                     for(var index in list) {
+    //                         if(res.result.fundstate == "1") { //认购期
+    //                             if(list[index].saletype == "0" && list[index].tradetype == "020" && list[index].sharetype == "A") { //020-认购业务代码，0-直销
+    //                                 declare.push(list[index]);
+    //                                 continue;
+    //                             }
+    //                         } else {
+    //                             if(list[index].saletype == "0" && list[index].tradetype == '022' && list[index].sharetype == "A") { //022-申购业务代码，0-直销
+    //                                 declare.push(list[index]);
+    //                                 continue;
+    //                             }
+    //                         }
+    //                         if(list[index].saletype == "0" && list[index].tradetype == '024') { //024-赎回业务代码
+    //                             redeem.push(list[index]);
+    //                             continue;
+    //                         }
+    //                     }
+    //                     declare = declare.sort((a, b) => {
+    //                         return parseFloat(b.feeratio) - parseFloat(a.feeratio);
+    //                     })
+    //                     redeem = redeem.sort((a, b) => {
+    //                         return parseFloat(b.feeratio) - parseFloat(a.feeratio);
+    //                     })
+    //                     rateList = {
+    //                         declare,
+    //                         redeem
+    //                     }
+    //                     var rateList = rateList;
+    //                     var declareTip = '';
+    //                     if(fundInfo.buybusin == '020'){
+    //                         if(fundInfo.subscriberemaindate > 0 && fundInfo.subscribestate == '1'){
+    //                             if(rateList.declare.length == 0){
+    //                                 declareTip = "基金募集中（认购费率0.00% 超级钱包0.00%）"
+    //                             }else{
+    //                                 var feeratio = Number(rateList.declare[0].feeratio * 100) + "%";
+    //                                 declareTip = "基金募集中（认购费率"+feeratio + " 超级钱包0.00%)";
+    //                             }
+    //                         }
+    //                     }else{
+    //                         if(fundInfo.fundcode == ''){
+    //                             if(fundInfo.declarestate == '1' && fundInfo.redeemstate == '1'){
+    //                                 declareTip = "申购费率:
+0.00%
+";
+    //                             }else{
+    //                                 declareTip = "";
+    //                             }
+    //                         }else{
+    //                             if(fundInfo.declarestate == '1' && fundInfo.redeemstate == '1'){
+    //                                 if(rateList.declare.length == 0){
+    //                                     declareTip = "申购费率:
+0.00%
+超级钱包0折起";
+    //                                 }else{
+    //                                     var feeratio = Number(rateList.declare[0].feeratio * 100) + "%";
+    //                                     declareTip = "申购费率:
+"+feeratio+"
+超级钱包0折起";
+    //                                 }
+    //                             }else if(fundInfo.declarestate == '1'){
+    //                                 if(rateList.declare.length == 0){
+    //                                     declareTip = "申购费率:
+0.00%
+超级钱包0折起";
+    //                                 }else{
+    //                                     var feeratio = Number(rateList.declare[0].feeratio * 100) + "%";
+    //                                     declareTip = "申购费率:
+"+feeratio+"
+超级钱包0折起";
+    //                                 }
+    //                             }else{
+    //                                 declareTip = "";
+    //                             }
+    //                         }
+    //                     }
+    //                     $('.declareTip').html(declareTip);
+    //                 }
+    //             })
+    //         }
+    //     })
+    // },
+
+    queryRates: function(fundcode){
+        var _this = this;
+
+    },
+
+    /**资产分布**/
+    queryassetallocation: function (fundcode, container) {
+        var data = {
+            fundcode: fundcode,
+            channel: channel
+        }
+        $.queryajaxJsop(url + '/product/gildata/queryassetallocation.json', data , function (res) {
+            if(res.successful){
+                var listData = res.list;
+                var titleText = '资产分布' + listData[0].reportDate.substring(0, 10)
+                var legenddata = [];
+                var seriesddata = [];
+                listData.forEach(function (item) {
+                    var listItem1 = {
+                        value: Number(item.ratioinnv*100).toFixed(2),
+                        name: item.assetType,
+                    };
+                    legenddata.push(item.assetType);
+                    seriesddata.push(listItem1);
+                })
+                $.drawLinechartZh(legenddata, seriesddata, titleText,  container)
+            }
+        })
+    },
+
+    // queryInvestIndustry
+    queryInvestIndustry: function (fundcode, container) {
+        var data = {
+            fundcode: fundcode,
+            channel: channel
+        }
+        $.queryajaxJsop(url + '/product/gildata/queryInvestIndustry.json', data , function (res) {
+            if(res.successful){
+                var listData = res.list;
+                var titleText = '行业分布' + listData[0].reportDate.substring(0, 10)
+                var legenddata = [];
+                var seriesddata = [];
+                listData.forEach(function (item) {
+                    var listItem1 = {
+                        value: Number(item.ratioInnv).toFixed(2),
+                        name: item.industryName,
+                    };
+                    legenddata.push(item.industryName);
+                    seriesddata.push(listItem1);
+                })
+                $.drawLinechartZh(legenddata, seriesddata, titleText,  container)
+            }
+        })
+    },
+
+    queryheavyweightstocks: function (fundcode) {
+        var data = {
+            fundcode: fundcode,
+            channel: channel
+        }
+        $.queryajaxJsop(url + '/product/gildata/queryheavyweightstocks.json', data , function (res) {
+            if(res.success){
+                var getTpl = detai_sdzc.innerHTML
+                    ,view = document.getElementById('detai_sdzc_view');
+                laytpl(getTpl).render(res.results, function(html){
+                    view.innerHTML = html;
+                });
+            }
+        })
+    },
+
+    queryajaxJsop: function (url, data ,callback) {
+        $.ajax({
+            type: "get",
+            cache: false,
+            async: true,
+            url: url,
+            data: data,
+            dataType: "jsonp",
+            jsonp: "jsonpCallback",
+            timeout:60000,
+            success: function(jsonresult){
+                callback && callback.call(this, jsonresult)
+            }
+        })
+    },
+
+    drawLinechartZh: function (legenddata, seriesddata, titleText, container) {
+        var dom = null;
+        if (!container) {
+            dom = document.getElementById("m-huan");
+        } else {
+            dom = document.getElementById(container);
+        }
+        var myChart1 = echarts.init(dom)
+        var option = {
+            title: {//标题组件
+                text: titleText,
+                left:'center',//标题的位置 默认是left，其余还有center、right属性
+                textStyle: {
+                    color: "#333",
+                    fontSize: 16,
+                },
+            },
+            color:['#BD4F4B','#EA6A44','#F5A623','#E5E5CC','#968ade','#EEEE00','#ea66a6','#00E5EE','#FFDAB9','#ccff33','#DA70D6','#ff0000','#1f9baa','#A1BE95','#6621Ec','#662E1C','#4C3F54','#867666','#563E20','#755248'],  //手动设置每个图例的颜色
+            legend: {  //图例组件
+                //right:100,  //图例组件离右边的距离
+                orient : 'horizontal',  //布局  纵向布局 图例标记居文字的左边 vertical则反之
+                width:40,      //图行例组件的宽度,默认自适应
+                x : 'right',   //图例显示在右边
+                y: 'center',   //图例在垂直方向上面显示居中
+                itemWidth:10,  //图例标记的图形宽度
+                itemHeight:10, //图例标记的图形高度
+                data: legenddata,
+                textStyle:{    //图例文字的样式
+                    color:'#333',  //文字颜色
+                    fontSize:12    //文字大小
+                }
+            },
+            series : [ //系列列表
+                {
+                    type:'pie',   //类型 pie表示饼图
+                    center:['50%','50%'], //设置饼的原心坐标 不设置就会默认在中心的位置
+                    radius : ['40%', '70%'],  //饼图的半径,第一项是内半径,第二项是外半径,内半径为0就是真的饼,不是环形
+                    label: {
+                        normal: {
+                            show: false,
+                            position: 'center',
+                            formatter: '{text|{b}}\n{c}%',
+                            rich: {
+                                text: {
+                                    color: "#333333",
+                                    fontSize: 16,
+                                    align: 'center',
+                                    verticalAlign: 'middle',
+                                    padding: 9
+                                },
+                                value: {
+                                    color: "#EE5043",
+                                    fontSize: 24,
+                                    align: 'center',
+                                    verticalAlign: 'middle',
+                                },
+                            }
+                        },
+                        emphasis: {
+                            show: true,
+                            textStyle: {
+                                fontSize: 24,
+                            }
+                        }
+                    },
+
+                    labelLine: {
+                        show: false
+                    },
+                    data: seriesddata
+                }
+            ]
+        };
+        myChart1.setOption(option);
+        // setTimeout(function() {
+        //     myChart1.on('mouseover', function(params) {
+        //         if (params.name == seriesddata[0].name) {
+        //             myChart1.dispatchAction({
+        //                 type: 'highlight',
+        //                 seriesIndex: 0,
+        //                 dataIndex: 0
+        //             });
+        //         } else {
+        //             myChart1.dispatchAction({
+        //                 type: 'downplay',
+        //                 seriesIndex: 0,
+        //                 dataIndex: 0
+        //             });
+        //         }
+        //     });
+        //
+        //     myChart1.on('mouseout', function(params) {
+        //         myChart1.dispatchAction({
+        //             type: 'highlight',
+        //             seriesIndex: 0,
+        //             dataIndex: 0
+        //         });
+        //     });
+        //     myChart1.dispatchAction({
+        //         type: 'highlight',
+        //         seriesIndex: 0,
+        //         dataIndex: 0
+        //     });
+        // }, 50);
+    },
+
+    yyyy_mm_dd: function(yyyymmdd, symbo) { // 将yyyymmddd格式化为yyyy-mm-dd
+        if (!symbo && symbo != '') symbo = '-';
+        if (typeof yyyymmdd == "string") {
+            return yyyymmdd.substr(0, 4) + symbo + yyyymmdd.substr(4, 2) + symbo + yyyymmdd.substr(6, 2);
+        } else if (yyyymmdd instanceof Date) {
+            var year = yyyymmdd.getFullYear();
+            var month = yyyymmdd.getMonth() + 1;
+            var strDate = yyyymmdd.getDate();
+            if (month >= 1 && month <= 9) {
+                month = "0" + month;
+            }
+            if (strDate >= 0 && strDate <= 9) {
+                strDate = "0" + strDate;
+            }
+            return year + symbo + month + symbo + strDate;
+        } else {
+            return yyyymmdd || "--";
+        }
+    }
+})
+
+
+
+// product/gildata/queryheavyweightstocks 重大重仓
+
+// product/gildata/queryInvestIndustry 行业分布
+
+// product/gildata/queryassetallocation 资产
+
+// /product/product/productDetail 详情

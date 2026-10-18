@@ -1,0 +1,26 @@
+[
+  {
+    "source_id": "S02-40DD2A4D8FC6",
+    "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/content.shtml",
+    "method": "GET",
+    "purpose": "CURRENT_OFFICIAL_CATALOG_LANDING_CAPABILITY_NO_FULL_UNIVERSE_FETCH"
+  },
+  {
+    "source_id": "S02-40DD2A4D8FC6",
+    "url": "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+    "method": "HEAD",
+    "purpose": "CURRENT_OFFICIAL_CATALOG_RESOURCE_HEAD_NO_BODY"
+  },
+  {
+    "source_id": "S02-9B595251E405",
+    "url": "https://www.jsfund.cn/Services/cn/jsp/product/basic.jsp?SiteID=1&FundCode=016532",
+    "method": "GET",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION"
+  },
+  {
+    "source_id": "S02-9B595251E405",
+    "url": "https://www.jsfund.cn/main/fund/016532/fundAnn.shtml",
+    "method": "GET",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION"
+  }
+]

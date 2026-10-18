@@ -1,0 +1,34 @@
+[
+  {
+    "source_id": "S02-4F1C3A499336",
+    "purpose": "CURRENT_OFFICIAL_TERMS_LINK_FROM_RETAINED_PAGE",
+    "url": "https://www.cifm.com/service/ETguide/rules/201708/t20170816_116979.html",
+    "method": "GET",
+    "discovered_from_request_id": "CU0044",
+    "link_text": "摩根基金电子化服务免责声明"
+  },
+  {
+    "source_id": "S02-8AE56B6FA1D4",
+    "purpose": "CURRENT_OFFICIAL_TERMS_LINK_FROM_RETAINED_PAGE",
+    "url": "https://www.dcfund.com.cn/main/home/privacy/disclaimers/index.shtml",
+    "method": "GET",
+    "discovered_from_request_id": "CU0055",
+    "link_text": "免责声明"
+  },
+  {
+    "source_id": "S02-C186CEDD1B4E",
+    "purpose": "CURRENT_OFFICIAL_TERMS_LINK_FROM_RETAINED_PAGE",
+    "url": "https://www.nffund.com/new/cloud-academy/dynamic-details.html?id=60186",
+    "method": "GET",
+    "discovered_from_request_id": "CU0071",
+    "link_text": "免责声明"
+  },
+  {
+    "source_id": "S02-F8AD8ECE1BED",
+    "purpose": "CURRENT_OFFICIAL_TERMS_LINK_FROM_RETAINED_PAGE",
+    "url": "https://www.wjasset.com/say/index.html",
+    "method": "GET",
+    "discovered_from_request_id": "CU0076",
+    "link_text": "免责声明"
+  }
+]

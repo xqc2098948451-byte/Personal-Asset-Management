@@ -1,0 +1,660 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,height=device-height,inital-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+<meta content="yes" name="apple-mobile-web-app-capable" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/css/fonts/font.css">
+
+<script src="https://www.efunds.com.cn/js/device.js?57c00af9"></script>
+<script>
+  var frontAppContext = 'https://api.efunds.com.cn/xcowch/';
+  var siteID = "1";
+  var siteURL = "https://www.efunds.com.cn/";
+  var siteAlias= "";
+  var isPreview = false;
+  var url = window.location.href;
+  if(url.indexOf(frontAppContext) === 0){
+    var path=url.substring(frontAppContext.length);
+    if(path.indexOf('/preview/')===0||path.indexOf('preview/')===0){
+      isPreview=true;
+      siteURL = "https://api.efunds.com.cn/xcowch/preview/00_OWCH/";
+    }
+  }
+  
+    if(!isPreview) {
+      var deviceType = getDeviceType();
+      var currentLink = window.location.href;
+      if(deviceType == 'Pad') {
+        var padPrefix = 'https://www.efunds.com.cn/Html5/';
+        if(padPrefix && deviceType.toLowerCase != 'pc' && currentLink.indexOf(siteURL) >= 0) {
+          // window.location.href = currentLink.replace(siteURL, padPrefix);   // 临时注释，暂时不自动跳转
+        }
+      } else if(deviceType == 'Mobile') {
+        var mobilePrefix = 'https://www.efunds.com.cn/Mobile/';
+        if(!isMobileFilterPage() && mobilePrefix && deviceType.toLowerCase != 'pc' && currentLink.indexOf(siteURL) >= 0) {
+          window.location.href = currentLink.replace(siteURL, mobilePrefix);  // 临时注释，暂时不自动跳转
+        }
+      }
+    }
+  
+
+</script>
+
+<style media="print">
+  .noprint {
+    display: none;
+  }
+
+  .print-w {
+    width: 100%;
+  }
+
+  a:not(.print-a)::after {
+    content: '';
+  }
+</style>
+
+<!-- css -->
+<link
+  rel="shortcut icon"
+  href="https://www.efunds.com.cn/assets/images/favicon.ico"
+  type="image/x-icon"
+/>
+<link rel="icon" href="https://www.efunds.com.cn/assets/images/favicon.ico" type="image/x-icon" />
+<link rel="bookmark" href="https://www.efunds.com.cn/assets/images/favicon.ico" type="image/x-icon" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/css/bootstrap.css?8208894b" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/css/reset.css?0fb1abb7" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/css/normalize.css?112272e5" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/js/common/animate.min.css?c059415a" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/js/common/swiper/swiper.min.css?39d3f1a3" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/css/index.css?10782a1a" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/css/header.css?3129fdfb" />
+<link rel="stylesheet" href="https://www.efunds.com.cn/css/footer.css?ea9ef277" />
+
+<!--[if lte IE 8]>
+  <div class="low-version-box-selector">
+    <div class="low-version-box-header">
+      <span>温馨提示</span>
+    </div>
+    <div class="low-version-box-body">
+      <div class="low-version-box-text">
+        <p>
+          您正在使用的浏览器版本过低，为避免可能存在的安全隐患，
+        </p>
+        <p>
+          请尽快升级您的浏览器或者安装更安全的浏览器登录易方达网站。
+        </p>
+      </div>
+      <div class="low-version-boxes">
+        <ul class="low-version-box-ul row row-gutters-25">
+          <li class="col-xs-4">
+            <a
+              href="https://support.microsoft.com/zh-cn/windows/internet-explorer-%E4%B8%8B%E8%BD%BD-d49e1f0d-571c-9a7b-d97e-be248806ca70"
+              target="_blank"
+            >
+              <div class="low-version-box-li">
+                <div class="low-version-box-li-img">
+                  <img src="/assets/images/ie.png" alt="IE" />
+                </div>
+              </div>
+            </a>
+          </li>
+          <li class="col-xs-4">
+            <a
+              href="https://www.google.cn/intl/zh-CN/chrome/browser/desktop/"
+              target="_blank"
+            >
+              <div class="low-version-box-li">
+                <div class="low-version-box-li-img">
+                  <img src="/assets/images/chrome.png" alt="Chrome" />
+                </div>
+              </div>
+            </a>
+          </li>
+          <li class="col-xs-4">
+            <a href="http://www.firefox.com.cn" target="_blank">
+              <div class="low-version-box-li">
+                <div class="low-version-box-li-img">
+                  <img src="/assets/images/firfox.png" alt="Firefox" />
+                </div>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+<![endif]-->
+
+<script id="BrowserUpgradeTemplate" type="text/template">
+  <div class="low-version-box-selector">
+      <div class="low-version-box-header">
+        <span>温馨提示</span>
+        {{if showCloseBtn}}
+        <span class="low-version-close-btn"></span>
+        {{/if}}
+      </div>
+      <div class="low-version-box-body">
+        <div class="low-version-box-text">
+          <p>
+            您正在使用的浏览器版本过低，为避免可能存在的安全隐患，
+          </p>
+          <p>
+            请尽快升级您的浏览器或者安装更安全的浏览器登录易方达网站。
+          </p>
+        </div>
+        <div class="low-version-boxes">
+          <ul class="low-version-box-ul row row-gutters-25">
+            <li class="col-xs-4">
+              <a href="https://www.google.cn/intl/zh-CN/chrome/browser/desktop/" target="_blank">
+                <div class="low-version-box-li">
+                  <div class="low-version-box-li-img">
+                    <img src="https://www.efunds.com.cn/assets/images/ie.png" alt="IE" />
+                  </div>
+                </div>
+              </a>
+            </li>
+            <li class="col-xs-4">
+              <a href="https://support.microsoft.com/zh-cn/windows/internet-explorer-%E4%B8%8B%E8%BD%BD-d49e1f0d-571c-9a7b-d97e-be248806ca70" target="_blank">
+                <div class="low-version-box-li">
+                  <div class="low-version-box-li-img">
+                    <img src="https://www.efunds.com.cn/assets/images/chrome.png" alt="Chrome" />
+                  </div>
+                </div>
+              </a>
+            </li>
+            <li class="col-xs-4">
+              <a href="http://www.firefox.com.cn" target="_blank">
+                <div class="low-version-box-li">
+                  <div class="low-version-box-li-img">
+                    <img src="https://www.efunds.com.cn/assets/images/firfox.png" alt="Firefox" />
+                  </div>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+</script>
+
+<!-- js -->
+<script>
+  // 在线客服
+  var online_customer = 'https://aichat.efunds.com.cn/live800/chatClient/chatbox.jsp?companyID=8948&configID=3000025&enterurl=PC&live800_ud_mobilefrom=PC&sourceCode=1&chatfrom=PC';
+
+  function openLink(url) {
+    if (url) {
+      window.open(url);
+    }
+  }
+
+  function buyButtonClick(url, type, that) {
+    console.log('buyButtonClick', {
+      fund_short_name: $(that).attr("data-fundname"),
+      fund_code: $(that).attr("data-fundcode"),
+      fund_type: $(that).attr("data-fundtype"),
+      order_type: type
+    })
+    // 神策埋点
+    window.sensors && window.sensors.track('buyButtonClick', {
+      fund_short_name: $(that).attr("data-fundname"),
+      fund_code: $(that).attr("data-fundcode"),
+      fund_type: $(that).attr("data-fundtype"),
+      order_type: type
+    })
+    openLink(url);
+  }
+
+  // pageCount：分页数 pele： 当前页
+  function changePage(pele, pageCount, catalogID) {
+    if (pele == 0) {
+      return;
+    }
+    var re = /^[0-9]*[1-9][0-9]*$/;
+    if (re.test(pele)) {
+      pele = Number(pele);
+    } else {
+      return;
+    }
+    if (pageCount < pele) {
+      pele = pageCount;
+    } else if (pele <= 0) {
+      pele = 1;
+    }
+    var toPageUrl = '';
+    if (isPreview) {
+      toPageUrl = frontAppContext + "ui/preview/catalog/" + catalogID + "?platformID=pc&PageIndex=" + pele;
+    } else {
+      if (pele == 1) {
+        if (window.location.href.indexOf("catalog") != -1) {
+          toPageUrl = "index_1.shtml";
+        } else {
+          toPageUrl = "index.shtml";
+        }
+      } else if (pele > 1 && pele < 6) {
+        toPageUrl = "index_" + pele + ".shtml";
+      } else {
+
+        toPageUrl = frontAppContext + "catalog/" + catalogID + "/pc/index_" + pele + ".shtml";
+      }
+    }
+    window.location.href = toPageUrl;
+  }
+</script>
+<script src="https://www.efunds.com.cn/js/common/polyfill.min.js?c300565f"></script>
+<script src="https://www.efunds.com.cn/js/common/jquery/jquery-3.6.0.min.js?7c14a783"></script>
+<script src="https://www.efunds.com.cn/js/common/popper/popper.min.js?3e468512"></script>
+<script src="https://www.efunds.com.cn/js/common/art-template.min.js?13555d1a"></script>
+<script src="https://www.efunds.com.cn/js/art-template.imports.js?51218272"></script>
+<script src="https://www.efunds.com.cn/js/index.js?fff2611e"></script>
+<script src="https://www.efunds.com.cn/js/built-in-usage.js?160f303d"></script>
+<script src="https://www.efunds.com.cn/js/jquery-ajax-transport-xdomain.js?530422a8"></script>
+<script src="https://www.efunds.com.cn/js/WG1D5Km_jbs.js?bcd25ba0"></script>
+
+
+<script>
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual'
+  }
+
+  if (isIE9) {
+    var lastPageCount = useBrowserPageCount()
+      // ie9 下在当前页面只显示一次
+    if (
+      lastPageCount === 1 &&
+      Date.now() - +localStorage.getItem('__E_Page_Count_Time__') > 1000
+    ) {
+      onDOMContentLoaded(function () {
+        var BrowserUpgradeTemplate = template('BrowserUpgradeTemplate')
+        var dialog = createElementFromTemplate(
+          BrowserUpgradeTemplate({
+            showCloseBtn: true
+          }),
+          true
+        )
+        document.body.appendChild(dialog)
+
+        useEventListener(document, 'click', '.low-version-close-btn', function (
+          _,
+          target
+        ) {
+          var dialog = target.closest('.low-version-box-selector')
+          dialog && dialog.remove()
+        })
+      })
+    }
+  }
+
+  onDOMContentLoaded(function () {
+    initAttributeTooltip({
+      placement: 'bottom',
+      enterDelay: 64,
+      leaveDelay: 150,
+      transitionName: 'slide-fade',
+      triggerClassName: 'is-popover-toggle',
+      popperOptions: {
+        modifiers: {
+          offset: {
+            offset: '-5, 0'
+          },
+          gpu: {
+            enabled: false
+          },
+          preventOverflow: {
+            boundariesElement: 'viewport',
+            padding: 25,
+            priority: ['right', 'left']
+          },
+          arrow: {
+            element: '[x-arrow]'
+          }
+        }
+      }
+    })
+  })
+
+  onDOMContentLoaded(mesureToTopButton)
+  useEventListener(window, 'scroll', mesureToTopButton)
+  useEventListener(document, 'click', '#TO_TOP_BUTTON', scrollToTop)
+
+  function mesureToTopButton () {
+    var button = document.querySelector('#TO_TOP_BUTTON')
+    if (!button) return
+
+    var scrollTop = getScrollTop()
+    if (scrollTop >= 1000) {
+      addClassIfNeed(button, 'is-to-top-show')
+    } else {
+      removeClass(button, 'is-to-top-show')
+    }
+  }
+
+  function scrollToTop () {
+    frameScrollTo(0, {
+      global: true,
+      duration: 300
+    })
+  }
+
+  function recordCurrentOrganization (type) {
+    var prevType = getCacheOrganization()
+    var isOrganization = type === 1 || type === 'organization'
+    var curType = isOrganization ? 'organization' : 'personal'
+    if (prevType !== curType) {
+      localStorage.setItem('__E_CURRENT_ORGANIZATION__', curType)
+      localStorage.setItem('__E_RECORD_TIME__', Date.now())
+    }
+  }
+
+  function getCacheOrganization () {
+    return localStorage.getItem('__E_CURRENT_ORGANIZATION__')
+  }
+
+  function cleanCacheOrganization () {
+    return localStorage.removeItem('__E_CURRENT_ORGANIZATION__')
+    return localStorage.removeItem('__E_RECORD_TIME__')
+  }
+
+  function mesureCacheOrganization () {
+    var lastRecordTime = localStorage.getItem('__E_RECORD_TIME__')
+    if (!lastRecordTime) return
+
+    var lastDate = new Date(+lastRecordTime)
+    if (Date.now() - lastDate.getTime() >= 30 * 24 * 60 * 60 * 1000) {
+      cleanCacheOrganization()
+    }
+  }
+  //点击欢迎页清空缓存回到引导页
+  function rebackUrl() {
+      localStorage.removeItem('__E_CURRENT_ORGANIZATION__')
+      window.location.href = 'https://www.efunds.com.cn/'
+  }
+</script>
+
+<script>
+  onDOMContentLoaded(function () {
+    var innerCode = window.currentCatalogInnerCode
+    if (innerCode != null) {
+      var menuItems = querySelectorArray('.e-header-menu__item')
+      for (var i = 0; i < menuItems.length; i++) {
+        var id = menuItems[i].id
+        if (id && innerCode.startsWith(id)) {
+          addClassIfNeed(menuItems[i], 'is-active')
+          return
+        }
+      }
+    }
+  })
+</script>
+<!--[if lt IE 10]><script src="/js/respond.src.js"></script><![endif]-->
+
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深度研究驱动&#32;时间沉淀价值-易方达基金管理有限公司</title>
+  <meta name="keywords" content="易方达基金管理有限公司，易方达基金，易方达基金手机版，易方达基金官方网站，易方达基金公司官网，易方达，易方达基金官网，易方达基金网上交易，e钱包app下载" />
+  <meta name="description" content="易方达基金成立于2001年，通过专业化的运作，依托于资本市场，为境内外客户提供资产管理解决方案，实现长期可持续的投资回报。" />
+  <link rel="stylesheet" href="/css/GuidePage.css" />
+</head>
+
+  
+
+<style>
+  .e-footer .e-footer__link:not(:last-child) {
+    border-right: 1px solid #666 !important;
+  }
+
+  .e-footer {
+    background-image: none !important;
+    max-width: 100% !important;
+  }
+
+  .e-footer .e-footer__link {
+    line-height: 0.9 !important;
+  }
+</style>
+<script>
+  if ('mesureCacheOrganization' in window) {
+    mesureCacheOrganization()
+  }
+  if ('getCacheOrganization' in window) {
+    var cur = getCacheOrganization()
+    if (cur === 'personal') {
+      location.href = 'https://www.efunds.com.cn/index.shtml'
+    } else if (cur === 'organization') {
+      
+        location.href = '/lm/jgd-sy/'
+      
+    }
+  }
+</script>
+
+<body class="hidden-float-panel">
+  <div class="e-content">
+    <div class="header">
+      
+        <div class="header_background" style="background: url('https://cdn.efunds.com.cn/owch/upload/resources/image/2022/01/17/2476.jpg') no-repeat;background-size: 100% 100%;">
+        </div>
+      
+
+      <div class="header_box">
+        <div class="e-container">
+          <div class="logo_box">
+            <img src="/assets/images/icons/logo_en.png">
+          </div>
+          <div class="title_box">
+            
+              
+
+                <div class="tit tit1">
+                  <span>深度研究驱动&#32;时间沉淀价值</span>
+                  <span>Driven&#32;by&#32;in-depth&#32;research,&#32;time&#32;will&#32;reveal&#32;value</span>
+                </div>
+                <div class="box_content">
+                  
+                    
+                      <div class="tit tit2" title="数据截至2026年6月底。">
+                        <span>4.3万亿</span>
+                        <span>总资产管理规模</span>
+                        <span>USD&#32;585&#32;bn&#32;total&#32;AuM</span>
+                      </div>
+                    
+                    
+                  
+                    
+                    
+                      <div class="tit tit3">
+                        <span>25年</span>
+                        <span>专业坚守</span>
+                        <span>25&#32;Years&#32;of&#32;China&#32;local&#32;experience</span>
+                      </div>
+                    
+                  
+                </div>
+            
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="e-container main">
+    <div class="row row-gutters-25">
+      <div class="col-xs-4 cols cols_left">
+        <div class="con con_left ">
+          <a href="https://www.efunds.com.cn/index.shtml" class="con_table">
+            <img src="/assets/images/icons/geren.png" alt="" />
+            <div class="con_table_txt">
+              <span>个人投资者</span>
+              <span class="enFont">Individual Investors<br/>(Domestic)</span>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="col-xs-4 cols">
+        <div class="con con_center">
+          
+            
+          
+          <a href="/lm/jgd-sy/" class="con_table" >
+            <img src="/assets/images/icons/jiguo.png" alt="" />
+            <div class="con_table_txt">
+              <span>机构投资者</span>
+              <span class="enFont">Institutional Investors<br/>(Domestic)</span>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="col-xs-4 cols">
+        <div class="con con_left ">
+          <a href="https://www.efunds.com.cn/en/" class="con_table" >
+            <img src="/assets/images/en.png" alt=""/>
+            <div class="con_table_txt">
+              <span style="font-family: 'DM Sans-Regular';letter-spacing: -0.01em;">Global Investors</span>
+              <span style="font-size:18px;">境外投资者</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="footer" class="e-footer">
+    <div class="e-footer__wrapper">
+
+      <div class="e-footer__bottom">
+        <div class="e-footer__alink">
+          <ul class="e-footer__links">
+            
+              <li class="e-footer__link">
+                <a href="/c/388/388235.shtml" target="_blank"> 投资者须知 </a>
+              </li>
+            
+
+            
+              <li class="e-footer__link">
+                <a href="/lm/tzzjy/tzzsdx/"> 投资者适当性 </a>
+              </li>
+            
+            
+              <li class="e-footer__link">
+                <a href="/lm/tzzjy/khyszc/" target="_blank">
+                  客户隐私政策
+                </a>
+              </li>
+            
+            <li class="e-footer__link">
+              
+                
+                  <a href="/c/386/386595.shtml" target="_blank"> 风险揭示书 </a>
+              
+            </li>
+            
+              <li class="e-footer__link">
+                <a href="/lm/tzzjy/fxqzl/"> 反洗钱专栏 </a>
+              </li>
+            
+            
+              <li class="e-footer__link">
+                <a href="/lm/tzzjy/yjclts/" target="_blank">
+                  应急处理提示
+                </a>
+              </li>
+            
+            
+              <li class="e-footer__link">
+                <a href="/lm/grd/xsjgcx/">
+                  销售机构查询
+                </a>
+              </li>
+            
+            
+              <li class="e-footer__link">
+                <a href="/lm/grd/wzdt/"> 网站地图 </a>
+              </li>
+            
+          </ul>
+          <ul class="e-footer__links">
+            <li class="e-footer__link">
+              <a href="https://www.efundcf.com.cn" target="_blank"> 易方达财富 </a>
+            </li>
+            <li class="e-footer__link">
+              <a href="http://www.efundamc.com.cn" target="_blank"> 易方达资管 </a>
+            </li>
+            <li class="e-footer__link">
+              <a href="http://www.efunds.com.hk/index/index/lsc.html" target="_blank"> 易方达香港 </a>
+            </li>
+            
+              <li class="e-footer__link">
+                <a href="https://www.efundpe.com.cn" target="_blank"> 易方达资本 </a>
+              </li>
+            
+            <li class="e-footer__link">
+              <a href="https://edu.efunds.com.cn/" target="_blank"> 投教基地 </a>
+            </li>
+            <li class="e-footer__link">
+              <a href="https://www.etf.com.cn" target="_blank"> 指数直通车 </a>
+            </li>
+          </ul>
+          <div class="e-copyright">
+            <span>易方达基金管理有限公司 版权所有 </span>
+            <span class="e-copyright-span">本网站已支持IPv6</span>
+          </div>
+          <div class="e-copyright" style="margin-top: calc(15rem / 14);">
+            <img src="/assets/images/beian_logo.png" style="width: 16px;object-fit: contain;vertical-align: middle;" />
+            <a href="https://beian.mps.gov.cn/#/query/webSearch?code=44010602012967" rel="noreferrer" target="_blank"> 粤公网安备44010602012967 </a>
+            <a target="_blank" href="http://beian.miit.gov.cn/">粤ICP备05013165号</a>
+          </div>
+
+          <div class="e-footer__imageBox">
+            <div>
+              <img src="/assets/images/copyright_icon_1.png" title="易方达" alt="易方达" />
+            </div>
+            <div>
+              <img src="/assets/images/copyright_icon_2.png" title="易方达" alt="易方达" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+<script src="https://api.efunds.com.cn/xcowch/stat/front/stat.js" type="text/javascript"></script>
+<script>
+if(window._zcms_stat)_zcms_stat("SiteID=1&CatalogInnerCode=006139&Type=null&Dest=https://api.efunds.com.cn/xcowch/front/stat/dealer");
+</script>
+
+<!-- CostTime=83,PublishDate=2026-10-18 07:30:04 -->
+</body>
+<script>
+  initDocumentLoadingProgress({
+    minimum: 200,
+    timeout: 1000
+  })
+
+  $(".header,.main ").addClass("on")
+
+  $(document.documentElement).addClass('hidden-float-panel')
+
+  $('.con_table').click(function(){
+    console.log('guidePageIDCardClick', {
+      card_name: $(this).text().trim(),
+    })
+    // 神策埋点
+    window.sensors && window.sensors.track('guidePageIDCardClick', {
+      card_name: $(this).text().trim(),
+    })
+  })
+
+</script>
+
+  <script type="text/javascript" charset="utf-8" src="https://cdn.efunds.com.cn/eufs/common/sensorsdata.min.js"></script>
+<script charset='UTF-8' src="https://www.efunds.com.cn/js/shencestat.js"></script>
+
+</html>

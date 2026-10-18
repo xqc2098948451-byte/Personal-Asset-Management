@@ -1,0 +1,1200 @@
+{
+  "RESULT": "WU014_BLOCKED_BY_SOURCE02_CURRENT_USE_ADMISSION",
+  "WORK_UNIT": "WU-014",
+  "NEW_FORMAL_WORK_UNITS": 0,
+  "base_commit": "feba59c7b3eb467db8b73e1f36db9e005baff22e",
+  "expected_main": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "SOURCE02_EXACT_CURRENT_SCOPE": "NOT_PASS",
+  "CURRENT_SOURCE_USE_ADMITTED_FOR_V1": "NOT_PASS",
+  "SOURCE02_STATUS": "NOT_PASS",
+  "SOURCE_COUNT": 90,
+  "CURRENT_ROLE_HOSTS": 28,
+  "ARCHIVAL_ONLY_HOSTS": 62,
+  "ADMITTED_SOURCES": 16,
+  "BLOCKED_SOURCES": 12,
+  "CURRENT_ADMISSION_STATUS_COUNTS": {
+    "ADMITTED_FOR_V1": 16,
+    "NOT_ADMITTED_CAPABILITY": 3,
+    "NOT_ADMITTED_ACCESS": 5,
+    "UNRESOLVED_TERMS": 4
+  },
+  "TERMS_STATUS_COUNTS": {
+    "NO_EXPLICIT_PROHIBITION_FOUND_AFTER_BOUNDED_CHECK": 19,
+    "UNRESOLVED_CURRENT_TERMS": 9
+  },
+  "COUNT_SCOPE": "90 includes archival-only provenance; source admission counts/status counts cover only derived current-role hosts. Per-role fallback and terms applicability require independent review, not owner-name grouping alone.",
+  "AUTOMATIC_REFRESH_CAPABILITY": "FAIL",
+  "REPLACEABLE_ADAPTER_CAPABILITY": "PASS_CONTRACT_ONLY_PENDING_REVIEW",
+  "FAILSAFE_SNAPSHOT_CAPABILITY": "PASS_CONTRACT_ONLY_PENDING_REVIEW",
+  "SOURCE_REVIEW": "PENDING_FRESH_INDEPENDENT_REVIEW",
+  "MATERIAL_FINDINGS": null,
+  "BLOCKERS": [
+    {
+      "blocking_source": [
+        "eid.csrc.gov.cn"
+      ],
+      "source_ids": [
+        "S02-96750AD3BDAF"
+      ],
+      "official_owner": "中国证券监督管理委员会",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+        "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "affected_parent_codes": [
+        "000834",
+        "007721",
+        "015299",
+        "016055",
+        "016452",
+        "016532",
+        "017028",
+        "017641",
+        "018043",
+        "018064",
+        "019172",
+        "019441",
+        "019524",
+        "019547",
+        "019736",
+        "040046",
+        "050025",
+        "160213",
+        "161130",
+        "270042",
+        "539001"
+      ],
+      "affected_share_codes": [
+        "000055",
+        "000834",
+        "003722",
+        "006075",
+        "006479",
+        "006480",
+        "007721",
+        "007722",
+        "008971",
+        "012751",
+        "012752",
+        "012753",
+        "012870",
+        "012871",
+        "013425",
+        "013499",
+        "014978",
+        "015299",
+        "015300",
+        "015518",
+        "016055",
+        "016056",
+        "016057",
+        "016058",
+        "016452",
+        "016453",
+        "016532",
+        "016533",
+        "016534",
+        "016535",
+        "017028",
+        "017030",
+        "017641",
+        "017642",
+        "017643",
+        "018043",
+        "018044",
+        "018064",
+        "018065",
+        "018066",
+        "018738",
+        "019172",
+        "019173",
+        "019174",
+        "019175",
+        "019305",
+        "019441",
+        "019442",
+        "019524",
+        "019525",
+        "019547",
+        "019548",
+        "019736",
+        "019737",
+        "021000",
+        "021778",
+        "021838",
+        "022523",
+        "022525",
+        "022664",
+        "023422",
+        "024237",
+        "040046",
+        "040047",
+        "040048",
+        "050025",
+        "160213",
+        "161130",
+        "270042",
+        "539001"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-96750AD3BDAF",
+          "reason": "NOT_ADMITTED_ACCESS",
+          "automatic_refresh": "NO",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_evidence": {
+        "requests": [
+          {
+            "request_id": "CU0016",
+            "url": "https://eid.csrc.gov.cn/",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1032)"
+          },
+          {
+            "request_id": "CU0017",
+            "url": "https://eid.csrc.gov.cn/robots.txt",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1032)"
+          }
+        ],
+        "terms": [
+          {
+            "source_id": "S02-96750AD3BDAF",
+            "official_owner": "中国证券监督管理委员会",
+            "official_host": "eid.csrc.gov.cn",
+            "required_for_current_gate": true,
+            "exact_scope": {
+              "owner_private_personal_asset_management": true,
+              "noncommercial": true,
+              "resale": false,
+              "public_raw_feed_redistribution": false,
+              "public_api": false,
+              "only_current_required_target_funds_and_exact_shares": true,
+              "low_frequency_automatic_refresh": "CONFIGURABLE_CAPABILITY_ONLY; NOT_ACTIVATED",
+              "provenance": "RETAIN; SOURCE_VALIDATION_AND_HISTORY_REQUIREMENTS_APPLY",
+              "stoppable_and_replaceable": true
+            },
+            "terms_url": [],
+            "terms_checked_at": [],
+            "explicit_prohibition_found": "NO",
+            "explicit_permission_found": "NO",
+            "terms_status": "UNRESOLVED_CURRENT_TERMS",
+            "robots_status": "ROBOTS_UNRESOLVED_ACCESS_OR_FORMAT",
+            "crawl_delay_seconds": null,
+            "exact_relevant_clauses": [],
+            "explicit_automation_markers": [],
+            "browser_bounded_policy_observation": null,
+            "current_raw_provenance_action_issue": "NONE_IDENTIFIED_IN_BOUNDED_RETAINED_CHECK",
+            "check_limit": "Current homepage/robots/available official terms and preserved known-clause URLs only; no claim to exhaust all policies.",
+            "permission_semantics": "No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
+            "evidence_request_ids": [
+              "CU0017"
+            ]
+          }
+        ],
+        "browser": [
+          {
+            "url": "https://eid.csrc.gov.cn/",
+            "access_result": "BROWSER_NAVIGATION_FAILED",
+            "browser_error": "net::ERR_SSL_PROTOCOL_ERROR",
+            "checked_at": null,
+            "time_basis": "Current admission session; later11:25:37.824Z error-document inspection was blocked by browser URL policy, not a source response",
+            "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+            "financial_login": false,
+            "security_guard_bypass": false,
+            "captcha_solved": false,
+            "http_status": null,
+            "raw_http_body_saved": false
+          }
+        ]
+      },
+      "owner_action_required": "NO_TO_CHANGE_ACCEPTED_BUSINESS_FACTS; REQUIRED_BEFORE_RUNTIME_IF_NO_ADMISSIBLE_OFFICIAL_PATH_OR_EXACT_TERMS_ACTION_CAN_BE_ESTABLISHED",
+      "alternative_official_path_exists": "CANDIDATES_RECORDED; NO_COMPLETE_ADMITTED_ROLE_ALTERNATIVE_ESTABLISHED_IN_THIS_BOUNDED_CHECK",
+      "restriction_override": "Owner risk acceptance cannot override an authoritative explicit prohibition; no bypass/HTTP downgrade proposed"
+    },
+    {
+      "blocking_source": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "source_ids": [
+        "S02-792C8A0EE9F5",
+        "S02-91CB486358FD"
+      ],
+      "official_owner": "华泰柏瑞基金管理有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "affected_parent_codes": [
+        "019524"
+      ],
+      "affected_share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-792C8A0EE9F5",
+          "reason": "NOT_ADMITTED_ACCESS",
+          "automatic_refresh": "NO",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        },
+        {
+          "source_id": "S02-91CB486358FD",
+          "reason": "NOT_ADMITTED_ACCESS",
+          "automatic_refresh": "NO",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_evidence": {
+        "requests": [
+          {
+            "request_id": "CU0021",
+            "url": "https://huatai-pb.com/",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "Server disconnected without sending a response."
+          },
+          {
+            "request_id": "CU0022",
+            "url": "https://huatai-pb.com/robots.txt",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "Server disconnected without sending a response."
+          },
+          {
+            "request_id": "CU0066",
+            "url": "https://www.huatai-pb.com/",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "Server disconnected without sending a response."
+          },
+          {
+            "request_id": "CU0067",
+            "url": "https://www.huatai-pb.com/robots.txt",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "Server disconnected without sending a response."
+          },
+          {
+            "request_id": "CU0090",
+            "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "Server disconnected without sending a response."
+          },
+          {
+            "request_id": "CU0091",
+            "url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "Server disconnected without sending a response."
+          }
+        ],
+        "terms": [
+          {
+            "source_id": "S02-792C8A0EE9F5",
+            "official_owner": "华泰柏瑞基金管理有限公司",
+            "official_host": "huatai-pb.com",
+            "required_for_current_gate": true,
+            "exact_scope": {
+              "owner_private_personal_asset_management": true,
+              "noncommercial": true,
+              "resale": false,
+              "public_raw_feed_redistribution": false,
+              "public_api": false,
+              "only_current_required_target_funds_and_exact_shares": true,
+              "low_frequency_automatic_refresh": "CONFIGURABLE_CAPABILITY_ONLY; NOT_ACTIVATED",
+              "provenance": "RETAIN; SOURCE_VALIDATION_AND_HISTORY_REQUIREMENTS_APPLY",
+              "stoppable_and_replaceable": true
+            },
+            "terms_url": [],
+            "terms_checked_at": [],
+            "explicit_prohibition_found": "NO",
+            "explicit_permission_found": "NO",
+            "terms_status": "UNRESOLVED_CURRENT_TERMS",
+            "robots_status": "ROBOTS_UNRESOLVED_ACCESS_OR_FORMAT",
+            "crawl_delay_seconds": null,
+            "exact_relevant_clauses": [],
+            "explicit_automation_markers": [],
+            "browser_bounded_policy_observation": null,
+            "current_raw_provenance_action_issue": "NONE_IDENTIFIED_IN_BOUNDED_RETAINED_CHECK",
+            "check_limit": "Current homepage/robots/available official terms and preserved known-clause URLs only; no claim to exhaust all policies.",
+            "permission_semantics": "No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
+            "evidence_request_ids": [
+              "CU0022"
+            ]
+          },
+          {
+            "source_id": "S02-91CB486358FD",
+            "official_owner": "华泰柏瑞基金管理有限公司",
+            "official_host": "www.huatai-pb.com",
+            "required_for_current_gate": true,
+            "exact_scope": {
+              "owner_private_personal_asset_management": true,
+              "noncommercial": true,
+              "resale": false,
+              "public_raw_feed_redistribution": false,
+              "public_api": false,
+              "only_current_required_target_funds_and_exact_shares": true,
+              "low_frequency_automatic_refresh": "CONFIGURABLE_CAPABILITY_ONLY; NOT_ACTIVATED",
+              "provenance": "RETAIN; SOURCE_VALIDATION_AND_HISTORY_REQUIREMENTS_APPLY",
+              "stoppable_and_replaceable": true
+            },
+            "terms_url": [],
+            "terms_checked_at": [],
+            "explicit_prohibition_found": "NO",
+            "explicit_permission_found": "NO",
+            "terms_status": "UNRESOLVED_CURRENT_TERMS",
+            "robots_status": "ROBOTS_UNRESOLVED_ACCESS_OR_FORMAT",
+            "crawl_delay_seconds": null,
+            "exact_relevant_clauses": [],
+            "explicit_automation_markers": [],
+            "browser_bounded_policy_observation": null,
+            "current_raw_provenance_action_issue": "NONE_IDENTIFIED_IN_BOUNDED_RETAINED_CHECK",
+            "check_limit": "Current homepage/robots/available official terms and preserved known-clause URLs only; no claim to exhaust all policies.",
+            "permission_semantics": "No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
+            "evidence_request_ids": [
+              "CU0067"
+            ]
+          }
+        ],
+        "browser": [
+          {
+            "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+            "access_result": "BROWSER_NAVIGATION_FAILED",
+            "browser_error": "net::ERR_EMPTY_RESPONSE",
+            "checked_at": null,
+            "time_basis": "Current admission session; later11:25:37.817Z error-document inspection was blocked by browser URL policy, not a source response",
+            "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+            "financial_login": false,
+            "security_guard_bypass": false,
+            "captcha_solved": false,
+            "http_status": null,
+            "raw_http_body_saved": false
+          }
+        ]
+      },
+      "owner_action_required": "NO_TO_CHANGE_ACCEPTED_BUSINESS_FACTS; REQUIRED_BEFORE_RUNTIME_IF_NO_ADMISSIBLE_OFFICIAL_PATH_OR_EXACT_TERMS_ACTION_CAN_BE_ESTABLISHED",
+      "alternative_official_path_exists": "CANDIDATES_RECORDED; NO_COMPLETE_ADMITTED_ROLE_ALTERNATIVE_ESTABLISHED_IN_THIS_BOUNDED_CHECK",
+      "restriction_override": "Owner risk acceptance cannot override an authoritative explicit prohibition; no bypass/HTTP downgrade proposed"
+    },
+    {
+      "blocking_source": [
+        "www.99fund.com"
+      ],
+      "source_ids": [
+        "S02-4138427B5B06"
+      ],
+      "official_owner": "汇添富基金管理股份有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+        "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "affected_parent_codes": [
+        "018966"
+      ],
+      "affected_share_codes": [
+        "018966",
+        "018967",
+        "018968",
+        "018969",
+        "021773"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-4138427B5B06",
+          "reason": "UNRESOLVED_TERMS",
+          "automatic_refresh": "YES",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_evidence": {
+        "requests": [
+          {
+            "request_id": "CU0029",
+            "url": "https://www.99fund.com/",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0030",
+            "url": "https://www.99fund.com/robots.txt",
+            "status": 404,
+            "result": "ROBOTS_NOT_AVAILABLE",
+            "error": null
+          },
+          {
+            "request_id": "CU0031",
+            "url": "https://www.99fund.com/main/products/pofund/018966/fundgg.shtml",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0097",
+            "url": "https://www.99fund.com/main/service/education/fxts/index.shtml",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          }
+        ],
+        "terms": [
+          {
+            "source_id": "S02-4138427B5B06",
+            "official_owner": "汇添富基金管理股份有限公司",
+            "official_host": "www.99fund.com",
+            "required_for_current_gate": true,
+            "exact_scope": {
+              "owner_private_personal_asset_management": true,
+              "noncommercial": true,
+              "resale": false,
+              "public_raw_feed_redistribution": false,
+              "public_api": false,
+              "only_current_required_target_funds_and_exact_shares": true,
+              "low_frequency_automatic_refresh": "CONFIGURABLE_CAPABILITY_ONLY; NOT_ACTIVATED",
+              "provenance": "RETAIN; SOURCE_VALIDATION_AND_HISTORY_REQUIREMENTS_APPLY",
+              "stoppable_and_replaceable": true
+            },
+            "terms_url": [
+              "https://www.99fund.com/main/service/education/fxts/index.shtml"
+            ],
+            "terms_checked_at": [
+              "2026-10-18T11:21:28.251773+00:00"
+            ],
+            "explicit_prohibition_found": "NO",
+            "explicit_permission_found": "NO",
+            "terms_status": "UNRESOLVED_CURRENT_TERMS",
+            "robots_status": "ROBOTS_NOT_AVAILABLE",
+            "crawl_delay_seconds": null,
+            "exact_relevant_clauses": [
+              {
+                "request_id": "CU0097",
+                "exact_clause": "未经汇添富基金管理股份有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+                "url": "https://www.99fund.com/main/service/education/fxts/index.shtml",
+                "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/3c671003090d5c87a8f4ac1eb66e616d885dbc53d08e458594767c2ac1054577.body",
+                "sha256": "3c671003090d5c87a8f4ac1eb66e616d885dbc53d08e458594767c2ac1054577",
+                "checked_at": "2026-10-18T11:21:28.251773+00:00"
+              }
+            ],
+            "explicit_automation_markers": [],
+            "browser_bounded_policy_observation": null,
+            "current_raw_provenance_action_issue": "Current clause lists copying/search-system storage before commercial/public-purpose language. Assess this exact private validation/provenance retention action under BCR003; no general private-use ban or explicit-licence requirement inferred.",
+            "check_limit": "Current homepage/robots/available official terms and preserved known-clause URLs only; no claim to exhaust all policies.",
+            "permission_semantics": "No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
+            "evidence_request_ids": [
+              "CU0097",
+              "CU0030"
+            ]
+          }
+        ],
+        "browser": []
+      },
+      "owner_action_required": "NO_TO_CHANGE_ACCEPTED_BUSINESS_FACTS; REQUIRED_BEFORE_RUNTIME_IF_NO_ADMISSIBLE_OFFICIAL_PATH_OR_EXACT_TERMS_ACTION_CAN_BE_ESTABLISHED",
+      "alternative_official_path_exists": "CANDIDATES_RECORDED; NO_COMPLETE_ADMITTED_ROLE_ALTERNATIVE_ESTABLISHED_IN_THIS_BOUNDED_CHECK",
+      "restriction_override": "Owner risk acceptance cannot override an authoritative explicit prohibition; no bypass/HTTP downgrade proposed"
+    },
+    {
+      "blocking_source": [
+        "www.byfunds.com"
+      ],
+      "source_ids": [
+        "S02-C6892344173F"
+      ],
+      "official_owner": "宝盈基金管理有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "affected_parent_codes": [
+        "019736"
+      ],
+      "affected_share_codes": [
+        "019736",
+        "019737"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-C6892344173F",
+          "reason": "NOT_ADMITTED_ACCESS",
+          "automatic_refresh": "NO",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_evidence": {
+        "requests": [
+          {
+            "request_id": "CU0035",
+            "url": "https://www.byfunds.com/",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)"
+          },
+          {
+            "request_id": "CU0036",
+            "url": "https://www.byfunds.com/robots.txt",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)"
+          },
+          {
+            "request_id": "CU0084",
+            "url": "https://www.byfunds.com/fundDetail/019736/index.html",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)"
+          },
+          {
+            "request_id": "CU0085",
+            "url": "https://www.byfunds.com/2026/wsnotice/20260320/f20c91341c8a4649a9671a0b2c98ddc4.pdf",
+            "status": null,
+            "result": "DNS_TLS_TRANSPORT_OR_POLICY_FAILURE",
+            "error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)"
+          }
+        ],
+        "terms": [
+          {
+            "source_id": "S02-C6892344173F",
+            "official_owner": "宝盈基金管理有限公司",
+            "official_host": "www.byfunds.com",
+            "required_for_current_gate": true,
+            "exact_scope": {
+              "owner_private_personal_asset_management": true,
+              "noncommercial": true,
+              "resale": false,
+              "public_raw_feed_redistribution": false,
+              "public_api": false,
+              "only_current_required_target_funds_and_exact_shares": true,
+              "low_frequency_automatic_refresh": "CONFIGURABLE_CAPABILITY_ONLY; NOT_ACTIVATED",
+              "provenance": "RETAIN; SOURCE_VALIDATION_AND_HISTORY_REQUIREMENTS_APPLY",
+              "stoppable_and_replaceable": true
+            },
+            "terms_url": [],
+            "terms_checked_at": [],
+            "explicit_prohibition_found": "NO",
+            "explicit_permission_found": "NO",
+            "terms_status": "UNRESOLVED_CURRENT_TERMS",
+            "robots_status": "ROBOTS_UNRESOLVED_ACCESS_OR_FORMAT",
+            "crawl_delay_seconds": null,
+            "exact_relevant_clauses": [],
+            "explicit_automation_markers": [],
+            "browser_bounded_policy_observation": null,
+            "current_raw_provenance_action_issue": "NONE_IDENTIFIED_IN_BOUNDED_RETAINED_CHECK",
+            "check_limit": "Current homepage/robots/available official terms and preserved known-clause URLs only; no claim to exhaust all policies.",
+            "permission_semantics": "No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
+            "evidence_request_ids": [
+              "CU0036"
+            ]
+          }
+        ],
+        "browser": [
+          {
+            "url": "https://www.byfunds.com/fundDetail/019736/index.html",
+            "access_result": "BROWSER_NAVIGATION_FAILED",
+            "browser_error": "net::ERR_CONNECTION_CLOSED",
+            "checked_at": null,
+            "time_basis": "Current admission session; exact browser navigation timestamp not retained",
+            "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+            "financial_login": false,
+            "security_guard_bypass": false,
+            "captcha_solved": false,
+            "http_status": null,
+            "raw_http_body_saved": false
+          }
+        ]
+      },
+      "owner_action_required": "NO_TO_CHANGE_ACCEPTED_BUSINESS_FACTS; REQUIRED_BEFORE_RUNTIME_IF_NO_ADMISSIBLE_OFFICIAL_PATH_OR_EXACT_TERMS_ACTION_CAN_BE_ESTABLISHED",
+      "alternative_official_path_exists": "CANDIDATES_RECORDED; NO_COMPLETE_ADMITTED_ROLE_ALTERNATIVE_ESTABLISHED_IN_THIS_BOUNDED_CHECK",
+      "restriction_override": "Owner risk acceptance cannot override an authoritative explicit prohibition; no bypass/HTTP downgrade proposed"
+    },
+    {
+      "blocking_source": [
+        "www.cifm.com"
+      ],
+      "source_ids": [
+        "S02-4F1C3A499336"
+      ],
+      "official_owner": "摩根基金管理（中国）有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "affected_parent_codes": [
+        "017641",
+        "019172"
+      ],
+      "affected_share_codes": [
+        "017641",
+        "017642",
+        "017643",
+        "019172",
+        "019173",
+        "019174",
+        "019175",
+        "019305"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-4F1C3A499336",
+          "reason": "UNRESOLVED_TERMS",
+          "automatic_refresh": "YES",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_evidence": {
+        "requests": [
+          {
+            "request_id": "CU0042",
+            "url": "https://www.cifm.com/",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0043",
+            "url": "https://www.cifm.com/robots.txt",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0044",
+            "url": "https://www.cifm.com/service/ETguide/rules/201207/t20120703_27628.html",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0045",
+            "url": "https://www.cifm.com/fund/017641/",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0079",
+            "url": "https://www.cifm.com/service/ETguide/rules/201708/t20170816_116979.html",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          }
+        ],
+        "terms": [
+          {
+            "source_id": "S02-4F1C3A499336",
+            "official_owner": "摩根基金管理（中国）有限公司",
+            "official_host": "www.cifm.com",
+            "required_for_current_gate": true,
+            "exact_scope": {
+              "owner_private_personal_asset_management": true,
+              "noncommercial": true,
+              "resale": false,
+              "public_raw_feed_redistribution": false,
+              "public_api": false,
+              "only_current_required_target_funds_and_exact_shares": true,
+              "low_frequency_automatic_refresh": "CONFIGURABLE_CAPABILITY_ONLY; NOT_ACTIVATED",
+              "provenance": "RETAIN; SOURCE_VALIDATION_AND_HISTORY_REQUIREMENTS_APPLY",
+              "stoppable_and_replaceable": true
+            },
+            "terms_url": [
+              "https://www.cifm.com/service/ETguide/rules/201207/t20120703_27628.html",
+              "https://www.cifm.com/service/ETguide/rules/201708/t20170816_116979.html"
+            ],
+            "terms_checked_at": [
+              "2026-10-18T11:17:12.955075+00:00",
+              "2026-10-18T11:20:05.022579+00:00"
+            ],
+            "explicit_prohibition_found": "NO",
+            "explicit_permission_found": "NO",
+            "terms_status": "UNRESOLVED_CURRENT_TERMS",
+            "robots_status": "ROBOTS_RULES_OBSERVED",
+            "crawl_delay_seconds": 30,
+            "exact_relevant_clauses": [
+              {
+                "request_id": "CU0044",
+                "exact_clause": "未经本公司事前以书面同意，不可将此等材料的任何部分修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+                "url": "https://www.cifm.com/service/ETguide/rules/201207/t20120703_27628.html",
+                "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+                "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+                "checked_at": "2026-10-18T11:17:12.955075+00:00"
+              },
+              {
+                "request_id": "CU0079",
+                "exact_clause": "未经本公司事先书面同意，任何前述资料的任何部分均不得修改、储存于检索系统、传送、复制、分发或以任何其它方式用作商业或公开用途。",
+                "url": "https://www.cifm.com/service/ETguide/rules/201708/t20170816_116979.html",
+                "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4f0d209464a0a1080bbba81d0e8a9b4195e2e25a7cac9ba21a6223431d0d4158.body",
+                "sha256": "4f0d209464a0a1080bbba81d0e8a9b4195e2e25a7cac9ba21a6223431d0d4158",
+                "checked_at": "2026-10-18T11:20:05.022579+00:00"
+              }
+            ],
+            "explicit_automation_markers": [],
+            "browser_bounded_policy_observation": null,
+            "current_raw_provenance_action_issue": "Current clause lists copying/search-system storage before commercial/public-purpose language. Assess this exact private validation/provenance retention action under BCR003; no general private-use ban or explicit-licence requirement inferred.",
+            "check_limit": "Current homepage/robots/available official terms and preserved known-clause URLs only; no claim to exhaust all policies.",
+            "permission_semantics": "No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
+            "evidence_request_ids": [
+              "CU0044",
+              "CU0079",
+              "CU0043"
+            ]
+          }
+        ],
+        "browser": []
+      },
+      "owner_action_required": "NO_TO_CHANGE_ACCEPTED_BUSINESS_FACTS; REQUIRED_BEFORE_RUNTIME_IF_NO_ADMISSIBLE_OFFICIAL_PATH_OR_EXACT_TERMS_ACTION_CAN_BE_ESTABLISHED",
+      "alternative_official_path_exists": "CANDIDATES_RECORDED; NO_COMPLETE_ADMITTED_ROLE_ALTERNATIVE_ESTABLISHED_IN_THIS_BOUNDED_CHECK",
+      "restriction_override": "Owner risk acceptance cannot override an authoritative explicit prohibition; no bypass/HTTP downgrade proposed"
+    },
+    {
+      "blocking_source": [
+        "www.dcfund.com.cn"
+      ],
+      "source_ids": [
+        "S02-8AE56B6FA1D4"
+      ],
+      "official_owner": "大成基金管理有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+      ],
+      "affected_parent_codes": [
+        "000834"
+      ],
+      "affected_share_codes": [
+        "000834",
+        "008971"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-8AE56B6FA1D4",
+          "reason": "UNRESOLVED_TERMS",
+          "automatic_refresh": "YES",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_evidence": {
+        "requests": [
+          {
+            "request_id": "CU0053",
+            "url": "https://www.dcfund.com.cn/",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0054",
+            "url": "https://www.dcfund.com.cn/robots.txt",
+            "status": 404,
+            "result": "ROBOTS_NOT_AVAILABLE",
+            "error": null
+          },
+          {
+            "request_id": "CU0055",
+            "url": "https://www.dcfund.com.cn/main/home/index.shtml",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0080",
+            "url": "https://www.dcfund.com.cn/main/home/privacy/disclaimers/index.shtml",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          }
+        ],
+        "terms": [
+          {
+            "source_id": "S02-8AE56B6FA1D4",
+            "official_owner": "大成基金管理有限公司",
+            "official_host": "www.dcfund.com.cn",
+            "required_for_current_gate": true,
+            "exact_scope": {
+              "owner_private_personal_asset_management": true,
+              "noncommercial": true,
+              "resale": false,
+              "public_raw_feed_redistribution": false,
+              "public_api": false,
+              "only_current_required_target_funds_and_exact_shares": true,
+              "low_frequency_automatic_refresh": "CONFIGURABLE_CAPABILITY_ONLY; NOT_ACTIVATED",
+              "provenance": "RETAIN; SOURCE_VALIDATION_AND_HISTORY_REQUIREMENTS_APPLY",
+              "stoppable_and_replaceable": true
+            },
+            "terms_url": [
+              "https://www.dcfund.com.cn/main/home/privacy/disclaimers/index.shtml"
+            ],
+            "terms_checked_at": [
+              "2026-10-18T11:20:05.760724+00:00"
+            ],
+            "explicit_prohibition_found": "NO",
+            "explicit_permission_found": "NO",
+            "terms_status": "UNRESOLVED_CURRENT_TERMS",
+            "robots_status": "ROBOTS_NOT_AVAILABLE",
+            "crawl_delay_seconds": null,
+            "exact_relevant_clauses": [
+              {
+                "request_id": "CU0080",
+                "exact_clause": "未经大成基金管理有限公司事前以书面同意，不可将此等材料的任何部分修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+                "url": "https://www.dcfund.com.cn/main/home/privacy/disclaimers/index.shtml",
+                "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/8f03435df5a8dcabc6c25f3370d65ddb914ab3f81d790b48a86ed54a08ebe9ac.body",
+                "sha256": "8f03435df5a8dcabc6c25f3370d65ddb914ab3f81d790b48a86ed54a08ebe9ac",
+                "checked_at": "2026-10-18T11:20:05.760724+00:00"
+              }
+            ],
+            "explicit_automation_markers": [],
+            "browser_bounded_policy_observation": null,
+            "current_raw_provenance_action_issue": "Current clause lists copying/search-system storage before commercial/public-purpose language. Assess this exact private validation/provenance retention action under BCR003; no general private-use ban or explicit-licence requirement inferred.",
+            "check_limit": "Current homepage/robots/available official terms and preserved known-clause URLs only; no claim to exhaust all policies.",
+            "permission_semantics": "No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
+            "evidence_request_ids": [
+              "CU0080",
+              "CU0054"
+            ]
+          }
+        ],
+        "browser": []
+      },
+      "owner_action_required": "NO_TO_CHANGE_ACCEPTED_BUSINESS_FACTS; REQUIRED_BEFORE_RUNTIME_IF_NO_ADMISSIBLE_OFFICIAL_PATH_OR_EXACT_TERMS_ACTION_CAN_BE_ESTABLISHED",
+      "alternative_official_path_exists": "CANDIDATES_RECORDED; NO_COMPLETE_ADMITTED_ROLE_ALTERNATIVE_ESTABLISHED_IN_THIS_BOUNDED_CHECK",
+      "restriction_override": "Owner risk acceptance cannot override an authoritative explicit prohibition; no bypass/HTTP downgrade proposed"
+    },
+    {
+      "blocking_source": [
+        "www.wjasset.com"
+      ],
+      "source_ids": [
+        "S02-F8AD8ECE1BED"
+      ],
+      "official_owner": "万家基金管理有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "affected_parent_codes": [
+        "019441"
+      ],
+      "affected_share_codes": [
+        "019441",
+        "019442"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-F8AD8ECE1BED",
+          "reason": "UNRESOLVED_TERMS",
+          "automatic_refresh": "PARTIAL",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_evidence": {
+        "requests": [
+          {
+            "request_id": "CU0076",
+            "url": "https://www.wjasset.com/",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0077",
+            "url": "https://www.wjasset.com/robots.txt",
+            "status": 302,
+            "result": "REDIRECT_NOT_FOLLOWED",
+            "error": null
+          },
+          {
+            "request_id": "CU0078",
+            "url": "https://www.wjasset.com/js/fund.js",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0082",
+            "url": "https://www.wjasset.com/say/index.html",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0095",
+            "url": "https://www.wjasset.com/products/qdii/019441/index.html",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          },
+          {
+            "request_id": "CU0096",
+            "url": "https://www.wjasset.com/upload/pdf/1790250891945-gywjnsdk100zsxfqszqtzjj(QDII)qxzgmsxdgg.pdf",
+            "status": 200,
+            "result": "ACCESSIBLE_ANONYMOUS_TLS_VERIFIED",
+            "error": null
+          }
+        ],
+        "terms": [
+          {
+            "source_id": "S02-F8AD8ECE1BED",
+            "official_owner": "万家基金管理有限公司",
+            "official_host": "www.wjasset.com",
+            "required_for_current_gate": true,
+            "exact_scope": {
+              "owner_private_personal_asset_management": true,
+              "noncommercial": true,
+              "resale": false,
+              "public_raw_feed_redistribution": false,
+              "public_api": false,
+              "only_current_required_target_funds_and_exact_shares": true,
+              "low_frequency_automatic_refresh": "CONFIGURABLE_CAPABILITY_ONLY; NOT_ACTIVATED",
+              "provenance": "RETAIN; SOURCE_VALIDATION_AND_HISTORY_REQUIREMENTS_APPLY",
+              "stoppable_and_replaceable": true
+            },
+            "terms_url": [
+              "https://www.wjasset.com/say/index.html"
+            ],
+            "terms_checked_at": [
+              "2026-10-18T11:20:06.692815+00:00"
+            ],
+            "explicit_prohibition_found": "NO",
+            "explicit_permission_found": "NO",
+            "terms_status": "UNRESOLVED_CURRENT_TERMS",
+            "robots_status": "ROBOTS_REDIRECT_NOT_FOLLOWED",
+            "crawl_delay_seconds": null,
+            "exact_relevant_clauses": [
+              {
+                "request_id": "CU0082",
+                "exact_clause": "未经万家基金管理有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+                "url": "https://www.wjasset.com/say/index.html",
+                "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77.body",
+                "sha256": "4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77",
+                "checked_at": "2026-10-18T11:20:06.692815+00:00"
+              },
+              {
+                "request_id": "CU0082",
+                "exact_clause": "未经万家基金管理有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+                "url": "https://www.wjasset.com/say/index.html",
+                "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77.body",
+                "sha256": "4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77",
+                "checked_at": "2026-10-18T11:20:06.692815+00:00"
+              }
+            ],
+            "explicit_automation_markers": [],
+            "browser_bounded_policy_observation": null,
+            "current_raw_provenance_action_issue": "Current clause lists copying/search-system storage before commercial/public-purpose language. Assess this exact private validation/provenance retention action under BCR003; no general private-use ban or explicit-licence requirement inferred.",
+            "check_limit": "Current homepage/robots/available official terms and preserved known-clause URLs only; no claim to exhaust all policies.",
+            "permission_semantics": "No explicit prohibition finding is not EXPLICITLY_ALLOWED. Missing robots is neither permission nor a blanket ban.",
+            "evidence_request_ids": [
+              "CU0082",
+              "CU0077"
+            ]
+          }
+        ],
+        "browser": [
+          {
+            "url": "https://www.wjasset.com/products/qdii/019441/index.html",
+            "access_result": "ANONYMOUS_NORMAL_BROWSER_ROLE_LOCATOR_OBSERVED",
+            "checked_at": "2026-10-18T11:33:10.573Z",
+            "observed_fields": [
+              "Exact rendered product heading and code019441",
+              "Fund code and operating-mode table",
+              "Benchmark and legal target section"
+            ],
+            "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+            "financial_login": false,
+            "security_guard_bypass": false,
+            "captcha_solved": false,
+            "http_status": null,
+            "raw_http_body_saved": false,
+            "observation_scope": "Path/locator capability only; no frozen business classification or NAV value changed"
+          }
+        ]
+      },
+      "owner_action_required": "NO_TO_CHANGE_ACCEPTED_BUSINESS_FACTS; REQUIRED_BEFORE_RUNTIME_IF_NO_ADMISSIBLE_OFFICIAL_PATH_OR_EXACT_TERMS_ACTION_CAN_BE_ESTABLISHED",
+      "alternative_official_path_exists": "CANDIDATES_RECORDED; NO_COMPLETE_ADMITTED_ROLE_ALTERNATIVE_ESTABLISHED_IN_THIS_BOUNDED_CHECK",
+      "restriction_override": "Owner risk acceptance cannot override an authoritative explicit prohibition; no bypass/HTTP downgrade proposed"
+    }
+  ],
+  "REQUIRED_ROLE_ADMISSION_GAPS": [
+    {
+      "source_id": "S02-96750AD3BDAF",
+      "host": "eid.csrc.gov.cn",
+      "role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+        "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+        "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "result": "NOT_ADMITTED_ACCESS"
+    },
+    {
+      "source_id": "S02-792C8A0EE9F5",
+      "host": "huatai-pb.com",
+      "role": [
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+      ],
+      "result": "NOT_ADMITTED_ACCESS"
+    },
+    {
+      "source_id": "S02-91CB486358FD",
+      "host": "www.huatai-pb.com",
+      "role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "result": "NOT_ADMITTED_ACCESS"
+    },
+    {
+      "source_id": "S02-4138427B5B06",
+      "host": "www.99fund.com",
+      "role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+        "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+        "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "result": "UNRESOLVED_TERMS"
+    },
+    {
+      "source_id": "S02-C6892344173F",
+      "host": "www.byfunds.com",
+      "role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "result": "NOT_ADMITTED_ACCESS"
+    },
+    {
+      "source_id": "S02-4F1C3A499336",
+      "host": "www.cifm.com",
+      "role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "result": "UNRESOLVED_TERMS"
+    },
+    {
+      "source_id": "S02-8AE56B6FA1D4",
+      "host": "www.dcfund.com.cn",
+      "role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+      ],
+      "result": "UNRESOLVED_TERMS"
+    },
+    {
+      "source_id": "S02-F8AD8ECE1BED",
+      "host": "www.wjasset.com",
+      "role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "result": "UNRESOLVED_TERMS"
+    }
+  ],
+  "NETWORK": {
+    "explicit_http_attempts": 101,
+    "browser_top_level_navigations": 6,
+    "browser_subrequests": "NOT_OBSERVED",
+    "verified_reused_receipts": 616,
+    "rate_deviations": [
+      {
+        "request_id": "CU0044",
+        "host": "www.cifm.com",
+        "observed_interval_seconds": 5.100239,
+        "required_seconds": 30.0,
+        "disposition": "PRESERVED_RESEARCH_DEVIATION; collector corrected before followup; do not claim all historical requests compliant or use this as a production transport admission"
+      },
+      {
+        "request_id": "CU0045",
+        "host": "www.cifm.com",
+        "observed_interval_seconds": 5.100427,
+        "required_seconds": 30.0,
+        "disposition": "PRESERVED_RESEARCH_DEVIATION; collector corrected before followup; do not claim all historical requests compliant or use this as a production transport admission"
+      }
+    ],
+    "explicit_http_retry_count": 0,
+    "explicit_http_redirects_followed": 0,
+    "browser_resource_retries_redirects": "NOT_EXPOSED",
+    "new_nav_requests": 0,
+    "new_full_business_universe_requests": 0
+  },
+  "WU014": {
+    "IMPLEMENTED": "NO",
+    "TARGET_PARENT_COUNT": 23,
+    "EXACT_SHARE_ROWS": 79,
+    "CURRENTLY_AVAILABLE": 29,
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 0,
+    "SNAPSHOT_VERSION": "NOT_CREATED_GATE_BLOCKED",
+    "MANIFEST_HASH": "NOT_CREATED_GATE_BLOCKED",
+    "PARTIAL_REPLACEMENT_PROTECTION": "NOT_IMPLEMENTED_GATE_BLOCKED",
+    "HISTORY_IMMUTABILITY": "NOT_IMPLEMENTED_GATE_BLOCKED",
+    "OWNER_ADJUDICATION_PROVENANCE": "PRESERVED_IN_ACCEPTED_INPUT; RUNTIME_NOT_IMPLEMENTED",
+    "TARGETED_TESTS": "ADMISSION_ARTIFACT_VALIDATION_ONLY",
+    "FRESH_CODE_REVIEW": "NOT_RUN_NO_RUNTIME",
+    "FRESH_FULL_BACKEND": "NOT_RUN_NO_RUNTIME",
+    "FULL_BACKEND_TEST_COUNT": null
+  },
+  "OWNER_NAV_SCOPE": {
+    "TOTAL_AVAILABLE": 29,
+    "NAV_REQUIRED_CNY": 23,
+    "NAV_NOT_REQUIRED_USD": 6,
+    "NAV_REQUIRED_GAPS": 0,
+    "NAV_REQUIRED_SCOPE_STATUS": "CLOSED"
+  },
+  "WU013_REOPENED": "NO",
+  "WU016_STARTED": "NO",
+  "WU020_STARTED": "NO",
+  "SCHEDULER_ENABLED": "NO",
+  "REFRESH_JOB_ENABLED": "NO",
+  "CLEANUP_ENABLED": "NO",
+  "SOURCE01_MODIFIED": "NO",
+  "THIRD_PARTY_BUSINESS_SOURCES_USED": 0,
+  "FINANCIAL_LOGIN_USED": "NO",
+  "SECURITY_GUARD_BYPASS_USED": "NO",
+  "BRANCH": "wu014-source02-current-use-admission-20261018",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED",
+  "NEXT_ACTION": "RETURN_TO_OWNER_WITH_EXACT_SOURCE02_ADMISSION_BLOCKER",
+  "scope_statement": "本任务没有新增正式Work Unit。SOURCE02准入按照BCR-003的CURRENT_SOURCE_USE_ADMITTED_FOR_V1有界当前用途定义执行：不要求永久API或explicit licence，但要求当前安全路径、无明确禁止、可验证provenance、可替换adapter、低频自动刷新能力及fail-safe snapshot。只有该门禁经Fresh Review通过后才继续正式WU-014 runtime实现。"
+}

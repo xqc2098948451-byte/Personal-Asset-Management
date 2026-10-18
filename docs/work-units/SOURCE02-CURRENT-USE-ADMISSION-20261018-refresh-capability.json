@@ -1,0 +1,35 @@
+{
+  "contract_version": "1.0.0-admission",
+  "scope": "Current Owner-accepted WU014 operational identity/business scope only; no NAV or full-market re-research",
+  "capability_result": "PENDING_SOURCE_PATH_TERMS_AND_INDEPENDENT_REVIEW",
+  "configuration_contract": {
+    "source_id": "Versioned registry key",
+    "adapter_version": "Reviewed admitted version",
+    "cadence_policy": "Daily incremental / weekly full target-scope reconciliation and material official notice checks, configurable within existing source/host/backoff ceilings",
+    "enabled": false,
+    "time_basis": "Explicit source timezone/business/effective dates; cadence does not determine freshness",
+    "host_budget": "Use existing reviewed source transport/budget; stricter Retry-After/robots/current source rules prevail",
+    "request_input": "Fixed adapter/source plan; no arbitrary caller URL"
+  },
+  "change_detection": {
+    "new_share": "Compare a validated full current official class/code section with accepted identity manifest; stage new revision only with positive identity and current activation evidence.",
+    "removed_share": "Require explicit applicable official lifecycle/identity evidence and complete reconciliation. A missing page/code is not termination or INELIGIBLE.",
+    "share_identity_class_currency_change": "Exact semantic-key comparison, retain conflicting identities and dates; do not merge same-code different class/currency.",
+    "target_relation_change": "Read the applicable legal benchmark/target ETF/feeder relation and version; no name-only inference or automatic strategy substitution.",
+    "direct_sales_eligibility_change": "Official exact mainland-personal manager-own direct qualification; third-party/institutional evidence cannot substitute.",
+    "purchase_suspension": "Explicit applicable complete suspension yields TEMPORARY_CURRENT_EXCLUSION; keep target identity and strategy.",
+    "purchase_resumption": "Applicable official resumption/current positive evidence with current check; do not promote from network recovery alone.",
+    "limit_change": "Store amount/currency/inclusive threshold plus account/channel/period/class aggregation and source/effective dates; execution consumes in WU016, not in this work.",
+    "source_unavailable": "Record SOURCE_UNAVAILABLE/STALE/REFRESH_FAILED attempt state; keep accepted snapshot and dates, never turn absence into availability/ineligibility.",
+    "source_conflict": "Retain both exact official observations/provenance, mark conflict and block complete replacement pending resolution."
+  },
+  "initial_snapshot": {
+    "accepted_freeze": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+    "source": "FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv",
+    "business_cutoff": "2026-10-18"
+  },
+  "archival_scope": "Fixed 14170 classification provenance is immutable input, not a request to refresh all historical providers or enumerate all funds. Preserve references; future current target discovery uses admitted official catalog/legal reconciliation and new versioned evidence.",
+  "SCHEDULER_ENABLED": false,
+  "REFRESH_JOB_ENABLED": false,
+  "CLEANUP_ENABLED": false
+}

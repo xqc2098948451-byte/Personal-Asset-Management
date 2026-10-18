@@ -1,0 +1,33 @@
+{
+  "recorded_at": "2026-10-18T11:34:09.678514+00:00",
+  "producer": "Manually transcribed read-only CUA tool-observed metadata; not original HTTP receipt",
+  "previous_artifact_sha256": "d96eea6d2af4b06501e9c8a58a45e4edeb7cca07b107182d790851dd7a5a8675",
+  "records": [
+    {
+      "url": "https://www.wjasset.com/products/qdii/019441/index.html",
+      "access_result": "ANONYMOUS_NORMAL_BROWSER_ROLE_LOCATOR_OBSERVED",
+      "checked_at": "2026-10-18T11:33:10.573Z",
+      "observed_fields": [
+        "Exact rendered product heading and code019441",
+        "Fund code and operating-mode table",
+        "Benchmark and legal target section"
+      ],
+      "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+      "financial_login": false,
+      "security_guard_bypass": false,
+      "captcha_solved": false,
+      "http_status": null,
+      "raw_http_body_saved": false,
+      "observation_scope": "Path/locator capability only; no frozen business classification or NAV value changed"
+    }
+  ],
+  "policy_checks": [
+    {
+      "url": "https://www.gffunds.com.cn/funds/?fundcode=000055",
+      "checked_at": "2026-10-18T11:33:08.051Z",
+      "visible_policy_text": "广发基金管理有限公司 版权所有 All Rights Reserved.",
+      "visible_terms_links_found": false,
+      "scope": "Bounded visible-page footer/link inspection, not a claim that no additional terms exist globally; no explicit automated/private-current-use restriction observed in this inspection."
+    }
+  ]
+}
