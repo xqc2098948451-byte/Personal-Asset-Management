@@ -39,7 +39,7 @@ def main():
     prior = [json.loads(line) for line in LOG.read_text(encoding='utf-8').splitlines()] if LOG.exists() else []
     evidence = D / 'evidence' / P
     evidence.mkdir(exist_ok=True)
-    (evidence / '.gitattributes').write_text('* -text\n*.body -diff\n', encoding='ascii')
+    (evidence / '.gitattributes').write_bytes(b'* -text -whitespace\n*.body -diff\n')
     old = [json.loads(line) for line in (D / 'SOURCE02-CURRENT-USE-ADMISSION-20261018-request-manifest.jsonl').read_text(encoding='utf-8').splitlines()]
     for url in queue:
         if any(r['url'] == url for r in prior):

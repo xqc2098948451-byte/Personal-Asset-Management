@@ -3,7 +3,7 @@
   "artifacts": [
     {
       "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/.gitattributes",
-      "sha256": "9da6d4d8189f4a2281326f10f66126d496304a7d05aa00f7e0a05e426d10d0fc"
+      "sha256": "578666bfa019ace5e6f06e68f59af71578ce88e6c099bd954187b0c876b2d7fb"
     },
     {
       "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/1651d3863f63db5b9de4f344a86547729ce1c415ab63b010e37e00648529cebb.body",
@@ -71,7 +71,7 @@
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-fetch.py",
-      "sha256": "090f142766e497d9b40fe1325877a9a3fa6bc94625b7fc6ea85f59d491555682"
+      "sha256": "b525b13cae81a142505e69d9da02038a1b862eac8037dc859b52b152e692258a"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-fields.csv",
@@ -95,7 +95,7 @@
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-review-inputs.json",
-      "sha256": "460d415d888b1b50d8869dd3fbd063c10f42bceacfeefe2b22e809830551b6bd"
+      "sha256": "4863c32fbaa71fe5bb4d0a0be2e54a1d00a1626ad9fa9bda744faa83e92b9004"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-seal.py",
@@ -115,11 +115,11 @@
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018.json",
-      "sha256": "df5e5e52ef4224941666f014a9f16798b46b7c107105b122bfb844e4b7b9227e"
+      "sha256": "59b9162855a7e7af3bb97e2174d6c85a7b924ef87c5f88498e10118c32b0a3be"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018.md",
-      "sha256": "9a19f2bf9b5250029d0fa272f6712bacae3002cb95e28f9aaf0d90908a7373ac"
+      "sha256": "02095dbac1f4c0ecea9ce268abad89e32fc9b2f8cf00f21605e7918aa5fbc77f"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.csv",
