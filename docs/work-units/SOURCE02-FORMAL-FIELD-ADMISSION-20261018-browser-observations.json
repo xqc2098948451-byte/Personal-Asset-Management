@@ -165,5 +165,41 @@
     "top_level_navigation_count": 1,
     "child_network_request_count": "NOT_EXPOSED_BY_BROWSER",
     "failure": "PDF target not loaded; AX root only"
+  },
+  {
+    "request_id": "FS-BR-GF-FUNDS",
+    "url": "https://www.gffunds.com.cn/funds/",
+    "exact_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "field_group": "PURCHASE_STATUS",
+    "fetch_method": "PUBLIC_DYNAMIC_RECIPE",
+    "recipe": "Normal anonymous browser navigation; join exact five fund-code rows; require explicit status labels. Purchase/DCA links, disabled styles and NAV dates are not status.",
+    "raw_path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GF-funds-current.ax.txt",
+    "artifact_sha256": "6adce11cc7957ff6d58395931d0bc643c2fd574cb9f86e0d22925d581a587f6b",
+    "retrieved_at": "2026-10-18T12:57:43.334Z",
+    "navigation_started_at": "2026-10-18T12:57:22.576Z",
+    "target_field_present": false,
+    "extracted_fields": {
+      "exact_rows_present": 5,
+      "operation_labels": [
+        "购买",
+        "定投"
+      ],
+      "explicit_current_purchase_status": null
+    },
+    "business_date": "NOT_OBTAINED; NAV_DATE_IS_NOT_STATUS_DATE",
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "http_status": null,
+    "dns": null,
+    "tcp_tls": null,
+    "top_level_navigation_count": 1,
+    "child_network_request_count": "NOT_EXPOSED_BY_BROWSER",
+    "failure": "Rows obtained but no independently validated business status label or numeric cap"
   }
 ]

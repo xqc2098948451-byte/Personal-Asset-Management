@@ -2,7 +2,7 @@
 
 `RESULT = WU014_BLOCKED_BY_FORMAL_FIELD_SOURCE_COVERAGE`。属于现有 WU-014；本轮不新建正式 WU。
 
-9/9 必需字段组各至少有一条正式官方路径，但精确份额覆盖为 68/79，仍缺 11 个 exact-share × field 单元，因此 SOURCE02 仍为 NOT_PASS。独立审查 PASS 表示本次评估准确，不表示来源覆盖或 runtime 门禁已通过。
+9/9 必需字段组各至少有一条正式官方路径，但精确份额覆盖为 68/79，仍缺 16 个 exact-share × field 单元，因此 SOURCE02 仍为 NOT_PASS。独立审查 PASS 表示本次评估准确，不表示来源覆盖或 runtime 门禁已通过。
 
 ## Owner policy / governance alignment
 
@@ -17,19 +17,22 @@ Owner 决策见 SOURCE-FIELD-FORMAL-ADMISSION-OWNER-POLICY-20261018.md / .json�
 | 017028 | DIRECT_SALES_ELIGIBILITY | 017030 |
 | 019524 | PURCHASE_LIMIT | 019524, 019525, 022664 |
 | 019736 | PURCHASE_LIMIT | 019736, 019737 |
-| 270042 | DIRECT_SALES_ELIGIBILITY | 000055, 006479, 006480, 021778, 270042 |
+| 270042 | PURCHASE_LIMIT | 000055, 006479, 006480, 021778, 270042 |
+| 270042 | PURCHASE_STATUS | 000055, 006479, 006480, 021778, 270042 |
 
-广发缺其个人自身直销规则的可验证自动路径：原管理人招募说明书的普通 HTTP 返回405，正常浏览器 PDF 未取得正文。国泰017030正常公开产品页的销售栏目本次未取得直销机构字段；017028、160213本次已自动取得并仅按各自 exact scope 登记。华泰柏瑞、宝盈所缺为当前限额公告的自动路径：前者HTTP/正常浏览器无响应，后者HTTP403且浏览器PDF未取得正文。原业务事实和Owner材料继续保留，均未重分类。精确URL、refs和原因见 blockers.csv 与 observations.json。
+广发管理人官网原招募说明书路径HTTP405、浏览器未取得正文；已接受的manager-authored EID招募说明书提供个人网上直销明示条款及A/C人民币、A/C美元现汇、F人民币五形态规则，结合R5 exact code/class/currency join，仅用于结构资格，不证明当前状态或金额。国泰017030正常公开产品页销售栏目本次未取得直销机构字段；017028、160213已自动取得并仅按各自exact scope登记。华泰柏瑞、宝盈所缺为当前限额公告自动路径：前者HTTP/正常浏览器无响应，后者HTTP403且浏览器PDF未取得正文。目录版本检查、纯身份/币种/个人定义或公共UI映射只保留辅助角色，不独立提供当前状态、直销资格或金额。实际剩余单元以上表及blockers.csv为准；原业务事实和Owner材料均未重分类。
 
 ## 证据与请求边界
 
 从前次90个host、28个current-role候选及 accepted freeze/evidence refs 程序提取source paths。近期成功自动原始证据按URL/代码/字段/日期/hash复用；EID用于已支持的具体字段，没有因HTTPS失败否定已有HTTP披露路径，也未重请求全部79份额。
 
-本轮5次HTTP单次尝试、6次浏览器顶层导航；浏览器子请求总数未知。HTTP与浏览器是必要的正常方法验证，不含多周期或频率试验。DNS/peer/TLS/HTTP/MIME在工具可提供时记录；浏览器未暴露的网络字段保持unknown。华泰柏瑞失败导航的精确时间未独立保存，记录已知时间区间，不伪造精确retrieved_at。
+本轮5次HTTP单次尝试、7次浏览器顶层导航；浏览器子请求总数未知。HTTP与浏览器是必要的正常方法验证，不含多周期或频率试验。DNS/peer/TLS/HTTP/MIME在工具可提供时记录；浏览器未暴露的网络字段保持unknown。华泰柏瑞失败导航的精确时间未独立保存，记录已知时间区间，不伪造精确retrieved_at。
 
 少数旧AX文本因Git checkout换行由LF转CRLF，验证明确记录原始规范文本hash、本地文件hash与仅限AX文本的CRLF→LF转换；HTTP body不做该转换。文本提取输出只使用已接受且body/text双hash配对的结果，或直接解析原PDF；不读取未经验证的伴随文本。旧Word97官方文档的自动main-document提取recipe继承 FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-doc-extract.py，仅读CFB/FIB/PlcPcd、不执行宏。
 
 万家状态recipe保留精确产品页、公开fundState请求代码绑定、直接机构DOM、有效限额公告的完整组合；空响应fundcode不作为唯一身份依据，颜色/minmoney/NAV日期均不作申购限额或状态日期。
+
+嘉实以物理PDF第7/42/43/81页的独立短条款验证个人定义、CNY网上/柜台直销、USD柜台及A/C/I形态，仅提供结构资格；最低申购额不作当前限额。摩根以7月27日起10CNY/1USD持续大额限制正文、exact direct资格与当前完整目录版本检查组合提供LIMITED_OPEN规则；旧300CNY/30USD不作当前cap。冻结CURRENTLY_AVAILABLE判定原样继承。目录所述pinned年度holiday已另查没有保留底层PDF/receipt，本轮不新增holiday日期有效性或某日实际可下单断言。广发统一页新增一次正常浏览器访问取得五个code行，但只有购买/定投链接，未取得可验证状态标签，保留状态及其派生限额缺口。
 
 ## 机械验证与停止边界
 
@@ -43,21 +46,21 @@ SOURCE02未通过，因此未进入WU014 runtime：没有model/migration/service
 {
   "RESULT": "WU014_BLOCKED_BY_FORMAL_FIELD_SOURCE_COVERAGE",
   "CURRENT_ROLE_SOURCE_PATHS": 126,
-  "FORMAL_V1_SOURCE_ENTRIES": 331,
+  "FORMAL_V1_SOURCE_ENTRIES": 313,
   "FORMAL_V1_PARTIAL_ENTRIES": 0,
-  "TECHNICALLY_BLOCKED": 16,
-  "SEMANTICS_NOT_VALIDATED": 7,
+  "TECHNICALLY_BLOCKED": 14,
+  "SEMANTICS_NOT_VALIDATED": 5,
   "EXPLICIT_PROHIBITION": 0,
   "HISTORICAL_ONLY": 1,
   "REQUIRED_FIELD_GROUPS": 9,
-  "FIELD_NOT_PRESENT": 3,
+  "FIELD_NOT_PRESENT": 26,
   "FORMAL_FIELD_GROUPS_COVERED": 9,
   "FORMAL_FIELD_GROUPS_MISSING": [],
   "SOURCE02_FIELD_SOURCE_COVERAGE": "COMPLETE",
   "FORMAL_SOURCE_EXACT_SHARE_COVERAGE": "68/79",
-  "EXACT_FIELD_CELLS_COVERED": 700,
+  "EXACT_FIELD_CELLS_COVERED": 695,
   "EXACT_FIELD_CELLS_REQUIRED": 711,
-  "MISSING_EXACT_FIELD_CELLS": 11,
+  "MISSING_EXACT_FIELD_CELLS": 16,
   "CURRENT_SOURCE_USE_ADMITTED_FOR_V1": "NOT_PASS",
   "SOURCE02_STATUS": "NOT_PASS",
   "SOURCE_REVIEW": "PENDING",
@@ -109,8 +112,8 @@ SOURCE02未通过，因此未进入WU014 runtime：没有model/migration/service
     "SEMANTIC_VALIDATION_REQUIRED": "YES",
     "FIXED_FREQUENCY_PROOF_REQUIRED": "NO"
   },
-  "ASSESSMENT_REVIEW_INPUT_MANIFEST_SHA256": "d552e3ca32d3460bfdfbb85181c13d8d245498cf3b3f2ee7065a82fdfd1bff5e",
-  "FIELD_REGISTRY_SHA256": "ef218214ecb5498f8c047a769ce0e5f371f6f4e9488496cea2c27422b74701b2",
+  "ASSESSMENT_REVIEW_INPUT_MANIFEST_SHA256": "0d100a9faae4d57a82cec6aa58d084966afed01b6aea733bce5df19ae7555c31",
+  "FIELD_REGISTRY_SHA256": "840708d518687b0262637f5c4dd275b6412904529e4005a69196fb9bd2d59b5e",
   "COMMIT": "RETURNED_AS_FINAL_GIT_HEAD; NO_SELF_REFERENTIAL_COMMIT_HASH_IN_PAYLOAD",
   "SHA256": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-sha256.json",
   "ARTIFACTS": [

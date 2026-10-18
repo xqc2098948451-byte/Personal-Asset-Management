@@ -234,6 +234,92 @@ def main():
                     quote=e.get('quote', ''), observation=e,
                     retrieved_at=e.get('retrieved_at'), business_date='LEGAL_DOCUMENT_EFFECTIVE_DATE_AS_RECORDED; NOT_FETCH_DATE',
                     semantics='ACCEPTED_R5_LEGAL_VECTOR_AND_TARGET_BINDING'))
+    # The same already accepted manager-authored prospectus is a replacement
+    # path for the explicit legal personal-direct grant, not for current status.
+    gf = parents['270042']['current_target_index_evidence']
+    gf_codes = parents['270042']['current_operational_share_codes']
+    assert {(members[c]['share_class'],members[c]['currency']) for c in gf_codes} == {('A','CNY'),('C','CNY'),('F','CNY'),('A','USD'),('C','USD')}
+    grant = '本公司网上直销系统（仅限个人客户）和直销中心（仅限机构客户）销售本基金'
+    gf_clauses = [grant, '基金管理人网上交易系统', 'A类或C类基金份额的人民币份额',
+                  'A类或C类基金份额的美元现汇份额', 'F类人民币基金份额']
+    candidates.append(dict(url=gf['source_url'], field='DIRECT_SALES_ELIGIBILITY', codes=gf_codes,
+        evidence_ref='FUND-CURRENT-SHARE-VECTOR-R5-20261017.json#/parents/270042/evidence_refs + frozen exact code/class/currency join',
+        raw_path=gf['raw_path'], body_sha256=gf['body_sha256'], source_type='MANAGER_AUTHORED_OFFICIAL_FILED_PROSPECTUS',
+        document_author=members[gf_codes[0]]['manager_name'], locator='Direct institutions paragraph (PDFPAGE54); subscription class/currency rules (PDFPAGE60-61); R5 exact five-code/class/currency join',
+        quote=grant, required_literal_clauses=gf_clauses,
+        observation=dict(observed_value=dict(personal_online_direct=True,institutional_counter_is_separate=True,
+            exact_class_currency_forms={c:dict(share_class=members[c]['share_class'],currency=members[c]['currency']) for c in gf_codes},
+            scope='STRUCTURAL_PERSONAL_MANAGER_DIRECT_QUALIFICATION_ONLY; NOT_CURRENT_STATUS_OR_LIMIT'),
+            manager_authored_document=True), retrieved_at=gf['retrieved_at'],
+        business_date='LEGAL_GRANT_AS_RECORDED; NOT_TRANSACTION_STATUS_DATE', semantics='EXPLICIT_MANAGER_PERSONAL_DIRECT_AND_FIVE_CLASS_CURRENCY_RULES'))
+    # Separate, finite literal clauses avoid treating an overlong accepted quote
+    # with an extraction-boundary mismatch as either proof or a false gap.
+    ref_file = 'FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-evidence.csv'
+    js_ref = ref_file + '#evidence_id=R2E0024'
+    js = evidence[js_ref]
+    js_codes = parents['016532']['current_operational_share_codes']
+    assert {(members[c]['share_class'], members[c]['currency']) for c in js_codes} == {('A','CNY'),('C','CNY'),('I','CNY'),('A','USD'),('C','USD')}
+    js_clauses = [
+        '个人投资者：指依据有关法律法规规定可投资于证券投资基金的自然人',
+        '对于人民币份额的申购，投资者通过嘉实基金管理有限公司网上直销或非直销销售机构首次申购单笔最低限额为人民币1元',
+        '投资者通过直销中心柜台首次申购单笔最低限额为2,000美元',
+        'A类人民币份额、C类人民币份额、I类人民币份额',
+        'A类美元份额、C类美元份额',
+        '（1）嘉实基金管理有限公司直销中心',
+        '（2）嘉实基金管理有限公司网上直销']
+    candidates.append(dict(url=js['source_url'],field='DIRECT_SALES_ELIGIBILITY',codes=js_codes,
+        evidence_ref=js_ref+' + R5 exact five-code/class/currency join',raw_path=js['raw_path'],body_sha256=js['body_sha256'],
+        source_type='MANAGER_AUTHORED_OFFICIAL_FILED_PROSPECTUS',document_author=members[js_codes[0]]['manager_name'],
+        locator='PDF physical pages 7 (personal definition),42 (CNY online/counter),43 (USD counter and A/C/I forms),81 (manager direct institutions); R5 five-code join',
+        quote=js_clauses[0],required_literal_clauses=js_clauses,observation=dict(observed_value=dict(
+            personal_manager_direct_qualification=True,CNY_channels=['MANAGER_ONLINE','MANAGER_COUNTER'],USD_channels=['MANAGER_COUNTER'],
+            scope='STRUCTURAL_QUALIFICATION_ONLY; MINIMUMS_ARE_NOT_CURRENT_CAPS; FROZEN_SUSPENSION_UNCHANGED')),
+        retrieved_at=js['retrieved_at'],business_date='LEGAL_GRANT_AS_RECORDED; NOT_CURRENT_STATUS_DATE',
+        semantics='EXPLICIT_PERSONAL_MANAGER_DIRECT_CNY_USD_AND_FIVE_CLASS_CURRENCY_RULES'))
+    # One finite composite for the continuing positive cap rule. The directory
+    # is version corroboration; frozen availability is inherited, and no new
+    # holiday-calendar/day-specific tradability claim is made here.
+    for parent, cap_id, dep_ids in (
+        ('017641','R2E0013',['R2E0007','R2E0008','R2E0009','R2E0010','R2E0011','R2E0012','R2E0014']),
+        ('019172','R2E0021',['R2E0015','R2E0016','R2E0017','R2E0018','R2E0019','R2E0020','R2E0022'])):
+        cap_ref = ref_file+'#evidence_id='+cap_id
+        cap = evidence[cap_ref]
+        codes = parents[parent]['current_operational_share_codes']
+        table_codes = '017641017642019305017643' if parent=='017641' else '019172019173019174019175'
+        cap_clauses = ['下属分级基金的交易代码'+table_codes,'自2026年7月27日起',
+            '对于超过10.00元的部分','对于超过1.00美元的部分',
+            '人民币份额的限制金额单位为人民币元，美元份额的限制金额单位为美元']
+        dep_clauses = {}
+        for dep_id in dep_ids:
+            dep = evidence[ref_file+'#evidence_id='+dep_id]
+            kind = dep['evidence_kind']
+            if kind=='OFFICIAL_PERSONAL_QUALIFICATION':
+                clauses = ['个人投资者：指依据有关法律法规规定可投资于证券投资基金的自然人']
+            elif kind=='OFFICIAL_MANAGER_DIRECT_QUALIFICATION':
+                clauses = ['直销机构：摩根基金管理（中国）有限公司']
+            elif kind=='OFFICIAL_CURRENCY_SCOPE':
+                clauses = ['首次申购的单笔最低金额为1元人民币或1美元']
+            elif kind=='OFFICIAL_EXACT_DIRECT_GRANT':
+                clauses = ['下属分级基金的交易代码'+table_codes,'直销柜台','摩根资产管理APP',
+                    '本基金直销渠道投资者单个基金账户单个美元份额类别']
+            elif kind=='LIMIT_SCOPE':
+                clauses = ['单日申购、定期定额投资及转换转入金额累计限额为10.00元',
+                    '单日申购及定期定额投资金额累计限额为1.00美元']
+            else:
+                clauses = [dep['quote']]
+            dep_clauses[ref_file+'#evidence_id='+dep_id] = clauses
+        candidates.append(dict(url=cap['source_url'],field='PURCHASE_STATUS',codes=codes,
+            evidence_ref=cap_ref+' + exact direct grant + current version check',
+            raw_path=cap['raw_path'],body_sha256=cap['body_sha256'],source_type='COMPOSITE_OFFICIAL_CURRENT_POSITIVE_CAP_AND_VERSION_CHECK',
+            locator='Exact four-code table and 2026-07-27 positive 10CNY/1USD cap; later cap supersedes 300CNY/30USD; complete current directory as version corroboration; exact personal manager direct grant',
+            quote=cap_clauses[0],required_literal_clauses=cap_clauses,dependency_literal_clauses=dep_clauses,
+            required_evidence_refs=[ref_file+'#evidence_id='+x for x in dep_ids],
+            observation=dict(cap,observed_value=dict(purchase_status='LIMITED_OPEN',effective_from='2026-07-27',
+                positive_cap=dict(CNY=10,USD=1),prior_direct_cap_300CNY_30USD='SUPERSEDED_NOT_CURRENT',
+                scope='CONTINUING_LARGE_PURCHASE_RULE; FROZEN_CLASSIFICATION_INHERITED_UNCHANGED; NO_NEW_HOLIDAY_CALENDAR_VALIDITY_OR_DAY_SPECIFIC_ORDERABILITY_CLAIM',
+                accepted_holiday_check_statement='R2E0012/R2E0020 say checked separately; underlying holiday body/receipt not retained; not independently revalidated')),
+            retrieved_at=cap['retrieved_at'],business_date='2026-07-27; CURRENT_VERSION_CHECK_DATE_RETAINED_IN_DEPENDENCIES',
+            semantics='ACCEPTED_CURRENT_POSITIVE_CAP_PLUS_EXACT_DIRECT_AND_CURRENT_VERSION_CHECK'))
     for b in load(OLD + '-url-bindings.json'):
         if b['source_role'] not in ROLES or b['scope'] != 'CURRENT_TARGET_ROLE' or b['share_code'] not in members:
             continue
@@ -309,7 +395,38 @@ def main():
             if not locator and observed and obs.get('evidence_acquisition') == 'CODEX_RENDERED_DOM_CAPTURE':
                 locator = 'Verify exact code heading; select 销售机构; read 直销机构 table separately from 代销机构'
             meaningful = bool(locator and observed)
+            supporting_only = False
+            kind = str(obs.get('evidence_kind', ''))
+            supporting_kinds = {'CURRENT_NOTICE_VERSION_CHECK','CURRENT_EXACT_SCOPE_BINDING','EVIDENCE_HIERARCHY',
+                'REUSED_OFFICIAL_PERSONAL_QUALIFICATION','REUSED_OFFICIAL_CURRENCY_SCOPE',
+                'OFFICIAL_PERSONAL_QUALIFICATION','OFFICIAL_CURRENCY_SCOPE','PUBLIC_UI_STATUS_SEMANTICS'}
+            if c['field'] in ROLES.values() and (kind in supporting_kinds or
+                obs.get('field_group') == 'EVIDENCE_HIERARCHY' or
+                'DIRECTORY' in source_type or
+                re.search(r'-(?:LATEST-DIRECTORY|DIRECTORY|NOTICE-DISCOVERY|CURRENT-NOTICES|FUND-NOTICE-SCREEN)(?:$|[^A-Z])', c['evidence_ref'].upper()) or
+                (raw and any(x in raw.name for x in ('-notices.ax.txt','-current-notices.ax.txt','-fund-notices.ax.txt','-notice-links.json')))):
+                supporting_only = True
+                meaningful = False
+            if c.get('required_literal_clauses'):
+                meaningful = meaningful and all(norm(q) in norm(text) for q in c['required_literal_clauses'])
             dependencies = []
+            for dep_ref in c.get('required_evidence_refs', []):
+                dep = evidence[dep_ref]
+                dp = path_for(dep.get('raw_path', ''))
+                dh = dep.get('body_sha256') or dep.get('source_sha256')
+                du = dep.get('source_url') or dep.get('official_url')
+                dr = receipt_index.get((du, dh), [])
+                if str(dp) not in text_cache:
+                    text_cache[str(dp)] = raw_text(dp)
+                clauses = c['dependency_literal_clauses'][dep_ref]
+                matched = bool(clauses and all(norm(q) in norm(text_cache[str(dp)]) for q in clauses))
+                dependencies.append(dict(evidence_ref=dep_ref,source_url=du,raw_path=dep.get('raw_path'),body_sha256=dh,
+                    hash_verified=verified_artifact(dp,dh),automated_provenance=bool(dr),literal_quote_match=matched,
+                    retrieved_at=sorted({x['retrieved_at'] for x in dr}),accepted_version_or_qualification_semantics=dep.get('observed_status'),
+                    required_literal_clauses=clauses,
+                    evidence_role='SUPPORTING_DEPENDENCY_NOT_STANDALONE_FIELD_SOURCE'))
+            if c.get('required_evidence_refs'):
+                meaningful = meaningful and all(x['hash_verified'] and x['automated_provenance'] and x['literal_quote_match'] for x in dependencies)
             if obs.get('observation_semantics') == 'ANALYST_COMBINED_CHAIN_INFERENCE':
                 file = c['evidence_ref'].split('#')[0]
                 ids = json.loads(obs.get('supporting_evidence_ids') or '[]')
@@ -369,12 +486,16 @@ def main():
                     pass
             if not when:
                 meaningful = False
+            if supporting_only:
+                meaningful = False
             prohibition = terms.get(host, {}).get('explicit_prohibition_found') == 'YES'
             if prohibition:
                 reason = 'EXPLICIT_CURRENT_PROHIBITION'
             elif not raw_good:
                 reason = 'HISTORICAL_ONLY' if owner_only else 'TECHNICALLY_NOT_FETCHABLE'
             elif obs.get('target_field_present') is False:
+                reason = 'FIELD_NOT_PRESENT'
+            elif supporting_only:
                 reason = 'FIELD_NOT_PRESENT'
             elif not meaningful:
                 reason = 'SEMANTICS_NOT_VALIDATED'
@@ -402,6 +523,8 @@ def main():
                 parser_recipe=dict(method=method, locator=locator, dependencies=dependencies, exact_binding='URL/request/exact code table + accepted field evidence',
                     normalization='Remove upstream [PDFPAGE<n>] parser annotations; NFKC and whitespace removal for literal quotes; accepted structured observations retained verbatim'),
                 accepted_observation=obs, literal_quote_match=quote_match if quote else None,
+                required_literal_clauses=c.get('required_literal_clauses', []), supporting_only=supporting_only,
+                document_author=c.get('document_author'),
                 semantic_validation=c['semantics'], assessment=reason)
             observations.append(observation)
             if receipt:
@@ -421,6 +544,7 @@ def main():
             'SEMANTICS_NOT_VALIDATED' if 'SEMANTICS_NOT_VALIDATED' in reasons else
             'TECHNICALLY_NOT_FETCHABLE' if 'TECHNICALLY_NOT_FETCHABLE' in reasons else 'HISTORICAL_ONLY')
         registry.append(dict(source_id=sid, source_entry_id=entry_id, official_owner=hosts[host]['official_owner'], host=host,
+            document_authors=sorted({c['document_author'] for c in cs if c.get('document_author')}),
             field_group=field, exact_scope_type='EXACT_SHARE_CODES', exact_codes_or_parent_scope=scope,
             formal_exact_codes=sorted(accepted_codes), fetch_method=sorted(methods), locator_pattern=url,
             parser_recipe_id=entry_id + '-recipe', parser_version='1.0.0-field-admission',

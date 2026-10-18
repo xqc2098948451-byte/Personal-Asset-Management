@@ -4,6 +4,8 @@ import hashlib
 import importlib.util
 import json
 import subprocess
+import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -39,6 +41,7 @@ def main():
     assert len({x['source_entry_id'] for x in registry})==len(registry)
     fields=set(policy['required_field_groups']); assert len(fields)==9
     formal_cells=set()
+    literal_text_cache={}
     for e in registry:
         assert e['field_group'] in fields
         assert e['formal_status'] in {'FORMAL_V1','FORMAL_V1_PARTIAL_SCOPE','TECHNICALLY_NOT_FETCHABLE','FIELD_NOT_PRESENT','EXPLICIT_CURRENT_PROHIBITION','SEMANTICS_NOT_VALIDATED','HISTORICAL_ONLY'}
@@ -53,6 +56,9 @@ def main():
                 if o['assessment']!='FORMAL_V1':
                     continue
                 assert o['hash_verified'] and o['retrieved_at']
+                assert not o.get('supporting_only'), 'AUXILIARY_EVIDENCE_CANNOT_BE_STANDALONE_FIELD_SOURCE'
+                assert o['accepted_observation'].get('evidence_kind') not in {'CURRENT_NOTICE_VERSION_CHECK','CURRENT_EXACT_SCOPE_BINDING','PUBLIC_UI_STATUS_SEMANTICS'}
+                assert o['accepted_observation'].get('field_group') != 'EVIDENCE_HIERARCHY'
                 assert o['recent_automated_receipt'] or o['normal_browser_capture']
                 assert 'OWNER_PROVIDED' not in o['source_type'] or o['recent_automated_receipt']['receipt_file']==P+'-current-fetch.jsonl'
                 if o['literal_quote_match'] is not None:
@@ -61,8 +67,23 @@ def main():
                 if o['artifact_hash_transform']=='CRLF_TO_LF_TEXT_CAPTURE_ONLY':
                     assert raw.name.endswith('.ax.txt');data=data.replace(b'\r\n',b'\n')
                 assert hashlib.sha256(data).hexdigest()==o['body_or_rendered_artifact_sha256']
+                if o.get('required_literal_clauses'):
+                    from pypdf import PdfReader
+                    def normalized(value):
+                        return re.sub(r'\s+','',unicodedata.normalize('NFKC',re.sub(r'\[PDFPAGE\d+\]','',value)))
+                    if o['raw_path'] not in literal_text_cache:
+                        literal_text_cache[o['raw_path']]=normalized('\n'.join(p.extract_text() or '' for p in PdfReader(raw).pages))
+                    assert all(normalized(q) in literal_text_cache[o['raw_path']] for q in o['required_literal_clauses'])
                 for dep in o['parser_recipe']['dependencies']:
                     assert dep['hash_verified'] and dep['automated_provenance']
+                    if dep.get('evidence_role')=='SUPPORTING_DEPENDENCY_NOT_STANDALONE_FIELD_SOURCE':
+                        assert dep['literal_quote_match'] and dep['retrieved_at']
+                        dp=D/dep['raw_path'];db=dp.read_bytes()
+                        assert hashlib.sha256(db).hexdigest()==dep['body_sha256']
+                        if dep['raw_path'] not in literal_text_cache:
+                            dt='\n'.join(p.extract_text() or '' for p in PdfReader(dp).pages) if db.startswith(b'%PDF') else db.decode('utf-8-sig')
+                            literal_text_cache[dep['raw_path']]=normalized(dt)
+                        assert all(normalized(q) in literal_text_cache[dep['raw_path']] for q in dep['required_literal_clauses'])
                 proof.update(o['exact_codes'])
             assert proof==formal
             assert e['normalized_field_contract']['source_independent']
@@ -70,6 +91,14 @@ def main():
             formal_cells.update((code,e['field_group']) for code in formal)
     expected_cells={(r['share_code'],f) for r in final for f in fields}
     missing=expected_cells-formal_cells
+    # Regression checks for the independently reviewed field-role errors.
+    assert all((c,'DIRECT_SALES_ELIGIBILITY') in formal_cells for c in ('016532','016533','016534','016535','021838','000055','006479','006480','021778','270042'))
+    assert all((c,'PURCHASE_STATUS') in formal_cells for c in ('017641','017642','017643','019305','019172','019173','019174','019175'))
+    assert all((c,f) in missing for c in ('000055','006479','006480','021778','270042') for f in ('PURCHASE_STATUS','PURCHASE_LIMIT'))
+    for o in observations:
+        if o['semantic_validation']=='ACCEPTED_CURRENT_POSITIVE_CAP_PLUS_EXACT_DIRECT_AND_CURRENT_VERSION_CHECK':
+            assert o['assessment']=='FORMAL_V1' and len(o['parser_recipe']['dependencies'])==7
+            assert 'NO_NEW_HOLIDAY_CALENDAR_VALIDITY' in o['accepted_observation']['observed_value']['scope']
     blockers=rows(P+'-blockers.csv')
     assert {(r['share_code'],r['field_group']) for r in blockers}==missing
     assert len(blockers)==len(missing)
@@ -105,7 +134,7 @@ def main():
         registry_entries=len(registry), field_groups=9, new_http_attempts=len(requests),
         current_browser_navigations=sum(r['origin']=='CURRENT_NORMAL_BROWSER_SINGLE_NAVIGATION' for r in current),
         runtime_changed=False, nav_in_source02_gate=False, general_terms_not_hard_block=True)
-    (D/(P+'-verification.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    (D/(P+'-verification.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps(result))
 
 

@@ -79,12 +79,13 @@ def main():
         '| Parent | Field | Exact shares |','| --- | --- | --- |']
     report += ['| '+parent+' | '+field+' | '+', '.join(codes)+' |' for (parent,field),codes in sorted(groups.items())]
     report += ['',
-        '广发缺其个人自身直销规则的可验证自动路径：原管理人招募说明书的普通 HTTP 返回405，正常浏览器 PDF 未取得正文。国泰017030正常公开产品页的销售栏目本次未取得直销机构字段；017028、160213本次已自动取得并仅按各自 exact scope 登记。华泰柏瑞、宝盈所缺为当前限额公告的自动路径：前者HTTP/正常浏览器无响应，后者HTTP403且浏览器PDF未取得正文。原业务事实和Owner材料继续保留，均未重分类。精确URL、refs和原因见 blockers.csv 与 observations.json。','',
+        '广发管理人官网原招募说明书路径HTTP405、浏览器未取得正文；已接受的manager-authored EID招募说明书提供个人网上直销明示条款及A/C人民币、A/C美元现汇、F人民币五形态规则，结合R5 exact code/class/currency join，仅用于结构资格，不证明当前状态或金额。国泰017030正常公开产品页销售栏目本次未取得直销机构字段；017028、160213已自动取得并仅按各自exact scope登记。华泰柏瑞、宝盈所缺为当前限额公告自动路径：前者HTTP/正常浏览器无响应，后者HTTP403且浏览器PDF未取得正文。目录版本检查、纯身份/币种/个人定义或公共UI映射只保留辅助角色，不独立提供当前状态、直销资格或金额。实际剩余单元以上表及blockers.csv为准；原业务事实和Owner材料均未重分类。','',
         '## 证据与请求边界','',
         '从前次90个host、28个current-role候选及 accepted freeze/evidence refs 程序提取source paths。近期成功自动原始证据按URL/代码/字段/日期/hash复用；EID用于已支持的具体字段，没有因HTTPS失败否定已有HTTP披露路径，也未重请求全部79份额。','',
-        '本轮5次HTTP单次尝试、6次浏览器顶层导航；浏览器子请求总数未知。HTTP与浏览器是必要的正常方法验证，不含多周期或频率试验。DNS/peer/TLS/HTTP/MIME在工具可提供时记录；浏览器未暴露的网络字段保持unknown。华泰柏瑞失败导航的精确时间未独立保存，记录已知时间区间，不伪造精确retrieved_at。','',
+        '本轮5次HTTP单次尝试、7次浏览器顶层导航；浏览器子请求总数未知。HTTP与浏览器是必要的正常方法验证，不含多周期或频率试验。DNS/peer/TLS/HTTP/MIME在工具可提供时记录；浏览器未暴露的网络字段保持unknown。华泰柏瑞失败导航的精确时间未独立保存，记录已知时间区间，不伪造精确retrieved_at。','',
         '少数旧AX文本因Git checkout换行由LF转CRLF，验证明确记录原始规范文本hash、本地文件hash与仅限AX文本的CRLF→LF转换；HTTP body不做该转换。文本提取输出只使用已接受且body/text双hash配对的结果，或直接解析原PDF；不读取未经验证的伴随文本。旧Word97官方文档的自动main-document提取recipe继承 FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-doc-extract.py，仅读CFB/FIB/PlcPcd、不执行宏。','',
         '万家状态recipe保留精确产品页、公开fundState请求代码绑定、直接机构DOM、有效限额公告的完整组合；空响应fundcode不作为唯一身份依据，颜色/minmoney/NAV日期均不作申购限额或状态日期。','',
+        '嘉实以物理PDF第7/42/43/81页的独立短条款验证个人定义、CNY网上/柜台直销、USD柜台及A/C/I形态，仅提供结构资格；最低申购额不作当前限额。摩根以7月27日起10CNY/1USD持续大额限制正文、exact direct资格与当前完整目录版本检查组合提供LIMITED_OPEN规则；旧300CNY/30USD不作当前cap。冻结CURRENTLY_AVAILABLE判定原样继承。目录所述pinned年度holiday已另查没有保留底层PDF/receipt，本轮不新增holiday日期有效性或某日实际可下单断言。广发统一页新增一次正常浏览器访问取得五个code行，但只有购买/定投链接，未取得可验证状态标签，保留状态及其派生限额缺口。','',
         '## 机械验证与停止边界','',
         '验证命令：`python docs/work-units/'+P+'-verify.py`。完整结果见 verification.json。79×9矩阵从formal子集重建，与711行role map及blocker反集一致；冻结CSV hash和23/79/29/48/2/0守恒通过。业务日期、公开日期、抓取/本地保存时点分别保留，未知不填造。','',
         'SOURCE02未通过，因此未进入WU014 runtime：没有model/migration/service/snapshot导入实现，未运行runtime targeted/code review/full backend。PARTIAL_REPLACEMENT_PROTECTION、HISTORY_IMMUTABILITY运行时测试均NOT_RUN；这不把冻结输入不变伪称运行时测试通过。SOURCE01未修改，NAV Owner范围仍29 available / 23 CNY required / 6 USD not required / 0 gaps / CLOSED。WU016/WU020/scheduler/cleanup/push/merge均未执行。','',
