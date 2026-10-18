@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "event": "POST_REVIEW_OFFLINE_DIAGNOSTIC_FINALIZATION_BEFORE_LOCAL_COMMIT",
+  "review_input_manifest_sha256": "87397d80000e16ae60123cc95369e248b8a7a43675f69ffa07543b88dfbf2b7d",
+  "frozen_files_verified": 13,
+  "all_frozen_bytes_unchanged": true,
+  "data_canonical_sha256": {
+    "requests": "39b07d085cc68e0dba630dc466b06252ebfdcd1a6e39fe9e0c53824be444c1d6",
+    "shares": "a7dc24c47aa80b96356c55b0274fd0aed00f131297ca4ce01e1e7f1ba0f8f9c6",
+    "hosts": "382289d04f9eb5868b791e1670b78f31f7a594ea0194a297aa42ae24ef7c3d90",
+    "managers": "8d8afb17f26c1232b6dcfe5c8bb2ee433a6e24c2df9ef8d22c67b07d387ce7dc"
+  },
+  "diagnostic_data_unchanged_after_review": true,
+  "summary_changes": [
+    "RESULT -> FUND_DIRECT_SALES_ACCESS_FAILURE_OFFLINE_DIAGNOSTIC_COMPLETE",
+    "INDEPENDENT_ACCURACY_REVIEW -> PASS"
+  ],
+  "review_json_sha256": "19cd668febb07e188d6c8320dd61a8f33528b66a01255f8163941b9ecefbf0c0",
+  "review_md_sha256": "d16f3a5aaeaaf7e08cdb6d6e3ac8a4b5675e72635400795210a4f27c625b477f",
+  "round1_review_preserved": true,
+  "round1_finding_corrected": true,
+  "explicit_waf_indicator_count": 13,
+  "mutually_exclusive_waf_primary_count": 3,
+  "new_network_requests": 0,
+  "business_status_changed": "NO",
+  "SOURCE02_status_changed": "NO",
+  "git_fetch_not_performed_due_to_strict_offline_rule": true,
+  "commit_record_policy": "Actual local commit SHA reported externally; this audit precedes that commit.",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED"
+}

@@ -1,0 +1,43 @@
+{
+  "status": "CORRECTION_APPLIED_PENDING_REVIEW",
+  "initial_review_status": "CHANGES_REQUIRED",
+  "initial_review_files_sha256": {
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-accuracy-review-round1-changes-required.json": "01fa38447083007987f3efc6e59cedfe932f019077989c634f9d702282096c32",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-accuracy-review-round1-changes-required.md": "b02e117e0216d501cc952e234a4b6610d4c1baab574c6deac6b047453c4a155b"
+  },
+  "initial_review_input_manifest_sha256": "1de5fb61da02d1b22b666c3dbd18bbaf916122158ad5369237e712f6efebcaff",
+  "changed_frozen_files": [
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-classifier.py",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-hosts.csv",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-managers.csv",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-requests.csv",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-shares.csv",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-validation.json",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-verify.py"
+  ],
+  "finding": "Chinese security-policy block messages were not matched by English-only WAF indicators.",
+  "resolution": "Added two precise Chinese security-policy message patterns and Chinese403/405 semantic controls; preserved original mutually exclusive HTTP primary classes.",
+  "affected_request_ids": [
+    "A0014",
+    "A0036",
+    "A0037",
+    "R0163",
+    "T0011",
+    "V0014",
+    "B0012",
+    "C0040",
+    "D0005",
+    "D0006"
+  ],
+  "explicit_waf_indicators_before": 3,
+  "explicit_waf_indicators_after": 13,
+  "HTTP_403": 2,
+  "HTTP_405": 8,
+  "HTTP200_explicit_waf_primary": 3,
+  "dns_resolver_failure_count_unchanged": 0,
+  "address_policy_rejections_unchanged": 9,
+  "shares_touched_by_address_policy_unchanged": 22,
+  "new_network_requests": 0,
+  "upstream_business_artifacts_changed": false,
+  "historical_snapshot_note": "Archived round1 manifest describes pre-correction file bytes; its original filenames no longer denote the current bytes. Current snapshot is review-input-sha256.json."
+}
