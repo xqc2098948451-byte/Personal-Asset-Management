@@ -1,0 +1,4 @@
+Browser tab: 10, Title: "huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf", URL: "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf".
+0 AXWebArea huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf
+
+The focused UI element is 0 AXWebArea huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf

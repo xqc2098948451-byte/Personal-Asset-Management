@@ -1,0 +1,58 @@
+{
+  "base_commit": "c13ccd3089ca6f7f126cbddc62466f69c47489ed",
+  "baseline_formal_entries": 313,
+  "baseline_cells": 695,
+  "deterministic_product_locator_joins": [
+    {
+      "share_code": "006479",
+      "url": "https://www.gffunds.com.cn/funds/?fundcode=006479",
+      "source_role": "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "scope": "CURRENT_TARGET_ROLE",
+      "evidence_ref": "FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv#share_code=006479/current_source_urls"
+    },
+    {
+      "share_code": "021778",
+      "url": "https://www.gffunds.com.cn/funds/?fundcode=021778",
+      "source_role": "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "scope": "CURRENT_TARGET_ROLE",
+      "evidence_ref": "FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv#share_code=021778/current_source_urls"
+    },
+    {
+      "share_code": "270042",
+      "url": "https://www.gffunds.com.cn/funds/?fundcode=270042",
+      "source_role": "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "scope": "CURRENT_TARGET_ROLE",
+      "evidence_ref": "FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv#share_code=270042/current_source_urls"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv",
+      "sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.json",
+      "sha256": "840708d518687b0262637f5c4dd275b6412904529e4005a69196fb9bd2d59b5e"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.csv",
+      "sha256": "474d1a2c01edb3bcba1311bdc658b9a8e670e1af616729d7efb3d78e6e3f36d9"
+    },
+    {
+      "path": "SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv",
+      "sha256": "36f171a411f87d73e53aae213bc4a6bd119b50f4ee641d7c5753dfa2b465e0ef"
+    },
+    {
+      "path": "SOURCE-FIELD-FORMAL-ADMISSION-OWNER-POLICY-20261018.json",
+      "sha256": "14227f246c771a60a7ae2e4ea067850d038eb4919e6190cbe6f277577302acbb"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-accuracy-review.json",
+      "sha256": "128ea42c7fd7d2d0978651e5cc7d5d09a89c8e18d07a3a802384acfc34f61efa"
+    },
+    {
+      "path": "SOURCE02-CURRENT-USE-ADMISSION-20261018-url-bindings.json",
+      "sha256": "daca73a9658ed330d4dedf0bdd9b35e1435cd8558489e887b905670fc6f83a0c"
+    }
+  ]
+}

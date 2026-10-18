@@ -18042,160 +18042,218 @@
     "source_entry_id": "S02F-AEE07F3D43DB628A-PURCHASE_LIMIT",
     "official_owner": "广发基金管理有限公司",
     "host": "www.gffunds.com.cn",
-    "document_authors": [],
     "field_group": "PURCHASE_LIMIT",
     "exact_scope_type": "EXACT_SHARE_CODES",
     "exact_codes_or_parent_scope": [
       "000055"
     ],
-    "formal_exact_codes": [],
+    "formal_exact_codes": [
+      "000055"
+    ],
     "fetch_method": [
-      "STATIC_HTTP"
+      "PUBLIC_DYNAMIC_RECIPE"
     ],
     "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
-    "parser_recipe_id": "S02F-AEE07F3D43DB628A-PURCHASE_LIMIT-recipe",
-    "parser_version": "1.0.0-field-admission",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
     "normalized_field_contract": {
       "contract": "WU014.normalized.PURCHASE_LIMIT/1",
       "source_independent": true,
-      "values_by_exact_code": {}
+      "values_by_exact_code": {
+        "000055": {
+          "purchase_limit_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "purchase_limit_amount": "",
+          "purchase_limit_currency": "USD",
+          "purchase_limit_scope": "Full exact-currency suspension; no positive purchase cap claimed.",
+          "limit_scope_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "single_transaction_limit_rule": "",
+          "daily_cumulative_limit_rule": ""
+        }
+      }
     },
     "business_date_semantics": [
-      "NOT_PUBLISHED_OR_UNKNOWN"
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
     ],
     "retrieved_at": [
-      "2026-10-18T08:56:18.715937+00:00"
+      "2026-10-18T13:15:47.641Z"
     ],
-    "current_fetch_result": "NO_VALIDATED_TARGET_FIELD_PATH",
-    "semantic_validation": "TECHNICALLY_NOT_FETCHABLE",
-    "provenance_capability": "URL/HASH/DATE/PARSER/OBSERVATION/EXACT_SCOPE",
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "NOT_APPLICABLE_FROM_EXACT_FULL_SUSPENSION_PER_EXISTING_NORMALIZED_CONTRACT; NO_NUMERIC_ZERO",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
     "explicit_current_prohibition": "NO",
-    "terms_status": "NO_EXPLICIT_PROHIBITION_FOUND_AFTER_BOUNDED_CHECK",
-    "formal_status": "TECHNICALLY_NOT_FETCHABLE",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
     "observation_ids": [
-      "S02F-AEE07F3D43DB628A-PURCHASE_LIMIT-O1073"
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E002"
     ],
-    "receipt_refs": []
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR001"
+    ],
+    "captured_source_sha256": "6d99cadc342c099c6a0fd36a5a35313be1d2c248668e05beae4475497da7cb40",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
   },
   {
     "source_id": "S02F-AEE07F3D43DB628A",
     "source_entry_id": "S02F-AEE07F3D43DB628A-PURCHASE_STATUS",
     "official_owner": "广发基金管理有限公司",
     "host": "www.gffunds.com.cn",
-    "document_authors": [],
     "field_group": "PURCHASE_STATUS",
     "exact_scope_type": "EXACT_SHARE_CODES",
     "exact_codes_or_parent_scope": [
       "000055"
     ],
-    "formal_exact_codes": [],
+    "formal_exact_codes": [
+      "000055"
+    ],
     "fetch_method": [
-      "STATIC_HTTP"
+      "PUBLIC_DYNAMIC_RECIPE"
     ],
     "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
-    "parser_recipe_id": "S02F-AEE07F3D43DB628A-PURCHASE_STATUS-recipe",
-    "parser_version": "1.0.0-field-admission",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
     "normalized_field_contract": {
       "contract": "WU014.normalized.PURCHASE_STATUS/1",
       "source_independent": true,
-      "values_by_exact_code": {}
+      "values_by_exact_code": {
+        "000055": {
+          "purchase_status": "TEMPORARILY_SUSPENDED",
+          "purchase_status_scope": "MAINLAND_PERSONAL_MANAGER_OWN_DIRECT_ORDINARY_NEW_SUBSCRIPTION",
+          "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+          "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+        }
+      }
     },
     "business_date_semantics": [
-      "NOT_PUBLISHED_OR_UNKNOWN"
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
     ],
     "retrieved_at": [
-      "2026-10-18T08:56:18.715937+00:00"
+      "2026-10-18T13:15:47.641Z"
     ],
-    "current_fetch_result": "NO_VALIDATED_TARGET_FIELD_PATH",
-    "semantic_validation": "TECHNICALLY_NOT_FETCHABLE",
-    "provenance_capability": "URL/HASH/DATE/PARSER/OBSERVATION/EXACT_SCOPE",
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "EXPLICIT_ORDINARY_SUBSCRIPTION_SUSPENSION",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
     "explicit_current_prohibition": "NO",
-    "terms_status": "NO_EXPLICIT_PROHIBITION_FOUND_AFTER_BOUNDED_CHECK",
-    "formal_status": "TECHNICALLY_NOT_FETCHABLE",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
     "observation_ids": [
-      "S02F-AEE07F3D43DB628A-PURCHASE_STATUS-O1074"
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E001"
     ],
-    "receipt_refs": []
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR001"
+    ],
+    "captured_source_sha256": "6d99cadc342c099c6a0fd36a5a35313be1d2c248668e05beae4475497da7cb40",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
   },
   {
     "source_id": "S02F-EC77E9AAC9613144",
     "source_entry_id": "S02F-EC77E9AAC9613144-PURCHASE_LIMIT",
     "official_owner": "广发基金管理有限公司",
     "host": "www.gffunds.com.cn",
-    "document_authors": [],
     "field_group": "PURCHASE_LIMIT",
     "exact_scope_type": "EXACT_SHARE_CODES",
     "exact_codes_or_parent_scope": [
       "006480"
     ],
-    "formal_exact_codes": [],
+    "formal_exact_codes": [
+      "006480"
+    ],
     "fetch_method": [
-      "STATIC_HTTP"
+      "PUBLIC_DYNAMIC_RECIPE"
     ],
     "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480",
-    "parser_recipe_id": "S02F-EC77E9AAC9613144-PURCHASE_LIMIT-recipe",
-    "parser_version": "1.0.0-field-admission",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
     "normalized_field_contract": {
       "contract": "WU014.normalized.PURCHASE_LIMIT/1",
       "source_independent": true,
-      "values_by_exact_code": {}
+      "values_by_exact_code": {
+        "006480": {
+          "purchase_limit_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "purchase_limit_amount": "",
+          "purchase_limit_currency": "USD",
+          "purchase_limit_scope": "Full exact-currency suspension; no positive purchase cap claimed.",
+          "limit_scope_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "single_transaction_limit_rule": "",
+          "daily_cumulative_limit_rule": ""
+        }
+      }
     },
     "business_date_semantics": [
-      "NOT_PUBLISHED_OR_UNKNOWN"
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
     ],
     "retrieved_at": [
-      "2026-10-18T08:56:43.035827+00:00"
+      "2026-10-18T13:16:12.906Z"
     ],
-    "current_fetch_result": "NO_VALIDATED_TARGET_FIELD_PATH",
-    "semantic_validation": "TECHNICALLY_NOT_FETCHABLE",
-    "provenance_capability": "URL/HASH/DATE/PARSER/OBSERVATION/EXACT_SCOPE",
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "NOT_APPLICABLE_FROM_EXACT_FULL_SUSPENSION_PER_EXISTING_NORMALIZED_CONTRACT; NO_NUMERIC_ZERO",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
     "explicit_current_prohibition": "NO",
-    "terms_status": "NO_EXPLICIT_PROHIBITION_FOUND_AFTER_BOUNDED_CHECK",
-    "formal_status": "TECHNICALLY_NOT_FETCHABLE",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
     "observation_ids": [
-      "S02F-EC77E9AAC9613144-PURCHASE_LIMIT-O1075"
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E006"
     ],
-    "receipt_refs": []
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR002"
+    ],
+    "captured_source_sha256": "f4cabef3711853b3edcc29817dadc272de23d7407fa4d929dbf80e164fef4d97",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
   },
   {
     "source_id": "S02F-EC77E9AAC9613144",
     "source_entry_id": "S02F-EC77E9AAC9613144-PURCHASE_STATUS",
     "official_owner": "广发基金管理有限公司",
     "host": "www.gffunds.com.cn",
-    "document_authors": [],
     "field_group": "PURCHASE_STATUS",
     "exact_scope_type": "EXACT_SHARE_CODES",
     "exact_codes_or_parent_scope": [
       "006480"
     ],
-    "formal_exact_codes": [],
+    "formal_exact_codes": [
+      "006480"
+    ],
     "fetch_method": [
-      "STATIC_HTTP"
+      "PUBLIC_DYNAMIC_RECIPE"
     ],
     "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480",
-    "parser_recipe_id": "S02F-EC77E9AAC9613144-PURCHASE_STATUS-recipe",
-    "parser_version": "1.0.0-field-admission",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
     "normalized_field_contract": {
       "contract": "WU014.normalized.PURCHASE_STATUS/1",
       "source_independent": true,
-      "values_by_exact_code": {}
+      "values_by_exact_code": {
+        "006480": {
+          "purchase_status": "TEMPORARILY_SUSPENDED",
+          "purchase_status_scope": "MAINLAND_PERSONAL_MANAGER_OWN_DIRECT_ORDINARY_NEW_SUBSCRIPTION",
+          "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+          "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+        }
+      }
     },
     "business_date_semantics": [
-      "NOT_PUBLISHED_OR_UNKNOWN"
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
     ],
     "retrieved_at": [
-      "2026-10-18T08:56:43.035827+00:00"
+      "2026-10-18T13:16:12.906Z"
     ],
-    "current_fetch_result": "NO_VALIDATED_TARGET_FIELD_PATH",
-    "semantic_validation": "TECHNICALLY_NOT_FETCHABLE",
-    "provenance_capability": "URL/HASH/DATE/PARSER/OBSERVATION/EXACT_SCOPE",
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "EXPLICIT_ORDINARY_SUBSCRIPTION_SUSPENSION",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
     "explicit_current_prohibition": "NO",
-    "terms_status": "NO_EXPLICIT_PROHIBITION_FOUND_AFTER_BOUNDED_CHECK",
-    "formal_status": "TECHNICALLY_NOT_FETCHABLE",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
     "observation_ids": [
-      "S02F-EC77E9AAC9613144-PURCHASE_STATUS-O1076"
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E005"
     ],
-    "receipt_refs": []
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR002"
+    ],
+    "captured_source_sha256": "f4cabef3711853b3edcc29817dadc272de23d7407fa4d929dbf80e164fef4d97",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
   },
   {
     "source_id": "S02F-5B9DD1998B3A6B00",
@@ -21300,5 +21358,386 @@
     "receipt_refs": [
       "SOURCE02-CURRENT-USE-ADMISSION-20261018-request-manifest.jsonl#CU0096"
     ]
+  },
+  {
+    "source_id": "S02F-8688DAE11FEA190E",
+    "source_entry_id": "S02F-8688DAE11FEA190E-PURCHASE_STATUS",
+    "official_owner": "广发基金管理有限公司",
+    "host": "www.gffunds.com.cn",
+    "field_group": "PURCHASE_STATUS",
+    "exact_scope_type": "EXACT_SHARE_CODES",
+    "exact_codes_or_parent_scope": [
+      "006479"
+    ],
+    "formal_exact_codes": [
+      "006479"
+    ],
+    "fetch_method": [
+      "PUBLIC_DYNAMIC_RECIPE"
+    ],
+    "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006479",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
+    "normalized_field_contract": {
+      "contract": "WU014.normalized.PURCHASE_STATUS/1",
+      "source_independent": true,
+      "values_by_exact_code": {
+        "006479": {
+          "purchase_status": "TEMPORARILY_SUSPENDED",
+          "purchase_status_scope": "MAINLAND_PERSONAL_MANAGER_OWN_DIRECT_ORDINARY_NEW_SUBSCRIPTION",
+          "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+          "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+        }
+      }
+    },
+    "business_date_semantics": [
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
+    ],
+    "retrieved_at": [
+      "2026-10-18T13:17:36.010Z"
+    ],
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "EXPLICIT_ORDINARY_SUBSCRIPTION_SUSPENSION",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
+    "explicit_current_prohibition": "NO",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
+    "observation_ids": [
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E003"
+    ],
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR005"
+    ],
+    "captured_source_sha256": "8e04fa7ff0c40a34f4dfbd6d15a91c292efa73c087da0c1ccebd74a0a2d0ea29",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
+  },
+  {
+    "source_id": "S02F-8688DAE11FEA190E",
+    "source_entry_id": "S02F-8688DAE11FEA190E-PURCHASE_LIMIT",
+    "official_owner": "广发基金管理有限公司",
+    "host": "www.gffunds.com.cn",
+    "field_group": "PURCHASE_LIMIT",
+    "exact_scope_type": "EXACT_SHARE_CODES",
+    "exact_codes_or_parent_scope": [
+      "006479"
+    ],
+    "formal_exact_codes": [
+      "006479"
+    ],
+    "fetch_method": [
+      "PUBLIC_DYNAMIC_RECIPE"
+    ],
+    "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006479",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
+    "normalized_field_contract": {
+      "contract": "WU014.normalized.PURCHASE_LIMIT/1",
+      "source_independent": true,
+      "values_by_exact_code": {
+        "006479": {
+          "purchase_limit_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "purchase_limit_amount": "",
+          "purchase_limit_currency": "CNY",
+          "purchase_limit_scope": "Full exact-currency suspension; no positive purchase cap claimed.",
+          "limit_scope_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "single_transaction_limit_rule": "",
+          "daily_cumulative_limit_rule": ""
+        }
+      }
+    },
+    "business_date_semantics": [
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
+    ],
+    "retrieved_at": [
+      "2026-10-18T13:17:36.010Z"
+    ],
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "NOT_APPLICABLE_FROM_EXACT_FULL_SUSPENSION_PER_EXISTING_NORMALIZED_CONTRACT; NO_NUMERIC_ZERO",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
+    "explicit_current_prohibition": "NO",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
+    "observation_ids": [
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E004"
+    ],
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR005"
+    ],
+    "captured_source_sha256": "8e04fa7ff0c40a34f4dfbd6d15a91c292efa73c087da0c1ccebd74a0a2d0ea29",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
+  },
+  {
+    "source_id": "S02F-D3582CB57AF10223",
+    "source_entry_id": "S02F-D3582CB57AF10223-PURCHASE_STATUS",
+    "official_owner": "广发基金管理有限公司",
+    "host": "www.gffunds.com.cn",
+    "field_group": "PURCHASE_STATUS",
+    "exact_scope_type": "EXACT_SHARE_CODES",
+    "exact_codes_or_parent_scope": [
+      "021778"
+    ],
+    "formal_exact_codes": [
+      "021778"
+    ],
+    "fetch_method": [
+      "PUBLIC_DYNAMIC_RECIPE"
+    ],
+    "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=021778",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
+    "normalized_field_contract": {
+      "contract": "WU014.normalized.PURCHASE_STATUS/1",
+      "source_independent": true,
+      "values_by_exact_code": {
+        "021778": {
+          "purchase_status": "TEMPORARILY_SUSPENDED",
+          "purchase_status_scope": "MAINLAND_PERSONAL_MANAGER_OWN_DIRECT_ORDINARY_NEW_SUBSCRIPTION",
+          "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+          "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+        }
+      }
+    },
+    "business_date_semantics": [
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
+    ],
+    "retrieved_at": [
+      "2026-10-18T13:17:43.443Z"
+    ],
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "EXPLICIT_ORDINARY_SUBSCRIPTION_SUSPENSION",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
+    "explicit_current_prohibition": "NO",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
+    "observation_ids": [
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E007"
+    ],
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR006"
+    ],
+    "captured_source_sha256": "9cdfcb5dff33f7c70e412f5b33305849c8cb987a3c9ed920f7a73ddaa5672560",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
+  },
+  {
+    "source_id": "S02F-D3582CB57AF10223",
+    "source_entry_id": "S02F-D3582CB57AF10223-PURCHASE_LIMIT",
+    "official_owner": "广发基金管理有限公司",
+    "host": "www.gffunds.com.cn",
+    "field_group": "PURCHASE_LIMIT",
+    "exact_scope_type": "EXACT_SHARE_CODES",
+    "exact_codes_or_parent_scope": [
+      "021778"
+    ],
+    "formal_exact_codes": [
+      "021778"
+    ],
+    "fetch_method": [
+      "PUBLIC_DYNAMIC_RECIPE"
+    ],
+    "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=021778",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
+    "normalized_field_contract": {
+      "contract": "WU014.normalized.PURCHASE_LIMIT/1",
+      "source_independent": true,
+      "values_by_exact_code": {
+        "021778": {
+          "purchase_limit_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "purchase_limit_amount": "",
+          "purchase_limit_currency": "CNY",
+          "purchase_limit_scope": "Full exact-currency suspension; no positive purchase cap claimed.",
+          "limit_scope_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "single_transaction_limit_rule": "",
+          "daily_cumulative_limit_rule": ""
+        }
+      }
+    },
+    "business_date_semantics": [
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
+    ],
+    "retrieved_at": [
+      "2026-10-18T13:17:43.443Z"
+    ],
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "NOT_APPLICABLE_FROM_EXACT_FULL_SUSPENSION_PER_EXISTING_NORMALIZED_CONTRACT; NO_NUMERIC_ZERO",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
+    "explicit_current_prohibition": "NO",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
+    "observation_ids": [
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E008"
+    ],
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR006"
+    ],
+    "captured_source_sha256": "9cdfcb5dff33f7c70e412f5b33305849c8cb987a3c9ed920f7a73ddaa5672560",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
+  },
+  {
+    "source_id": "S02F-F3DECD62AE8C1BE6",
+    "source_entry_id": "S02F-F3DECD62AE8C1BE6-PURCHASE_STATUS",
+    "official_owner": "广发基金管理有限公司",
+    "host": "www.gffunds.com.cn",
+    "field_group": "PURCHASE_STATUS",
+    "exact_scope_type": "EXACT_SHARE_CODES",
+    "exact_codes_or_parent_scope": [
+      "270042"
+    ],
+    "formal_exact_codes": [
+      "270042"
+    ],
+    "fetch_method": [
+      "PUBLIC_DYNAMIC_RECIPE"
+    ],
+    "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=270042",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
+    "normalized_field_contract": {
+      "contract": "WU014.normalized.PURCHASE_STATUS/1",
+      "source_independent": true,
+      "values_by_exact_code": {
+        "270042": {
+          "purchase_status": "TEMPORARILY_SUSPENDED",
+          "purchase_status_scope": "MAINLAND_PERSONAL_MANAGER_OWN_DIRECT_ORDINARY_NEW_SUBSCRIPTION",
+          "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+          "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+        }
+      }
+    },
+    "business_date_semantics": [
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
+    ],
+    "retrieved_at": [
+      "2026-10-18T13:17:51.895Z"
+    ],
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "EXPLICIT_ORDINARY_SUBSCRIPTION_SUSPENSION",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
+    "explicit_current_prohibition": "NO",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
+    "observation_ids": [
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E009"
+    ],
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR007"
+    ],
+    "captured_source_sha256": "13b56ae4c9d88ee367186355d6ef8b5482c426b5a810b3e08a710cfbbb8685cc",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
+  },
+  {
+    "source_id": "S02F-F3DECD62AE8C1BE6",
+    "source_entry_id": "S02F-F3DECD62AE8C1BE6-PURCHASE_LIMIT",
+    "official_owner": "广发基金管理有限公司",
+    "host": "www.gffunds.com.cn",
+    "field_group": "PURCHASE_LIMIT",
+    "exact_scope_type": "EXACT_SHARE_CODES",
+    "exact_codes_or_parent_scope": [
+      "270042"
+    ],
+    "formal_exact_codes": [
+      "270042"
+    ],
+    "fetch_method": [
+      "PUBLIC_DYNAMIC_RECIPE"
+    ],
+    "locator_pattern": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=270042",
+    "parser_recipe_id": "F16-GF-EXACT-STATUS-AND-NA-1",
+    "parser_version": "1.0.0",
+    "normalized_field_contract": {
+      "contract": "WU014.normalized.PURCHASE_LIMIT/1",
+      "source_independent": true,
+      "values_by_exact_code": {
+        "270042": {
+          "purchase_limit_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "purchase_limit_amount": "",
+          "purchase_limit_currency": "CNY",
+          "purchase_limit_scope": "Full exact-currency suspension; no positive purchase cap claimed.",
+          "limit_scope_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+          "single_transaction_limit_rule": "",
+          "daily_cumulative_limit_rule": ""
+        }
+      }
+    },
+    "business_date_semantics": [
+      "CURRENT_STATUS_AS_OBSERVED; API_DOES_NOT_PUBLISH_SUSPENSION_EFFECTIVE_DATE"
+    ],
+    "retrieved_at": [
+      "2026-10-18T13:17:51.895Z"
+    ],
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "NOT_APPLICABLE_FROM_EXACT_FULL_SUSPENSION_PER_EXISTING_NORMALIZED_CONTRACT; NO_NUMERIC_ZERO",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
+    "explicit_current_prohibition": "NO",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
+    "observation_ids": [
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E010"
+    ],
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR007"
+    ],
+    "captured_source_sha256": "13b56ae4c9d88ee367186355d6ef8b5482c426b5a810b3e08a710cfbbb8685cc",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
+  },
+  {
+    "source_id": "S02F-C70C3F6A54C8968D",
+    "source_entry_id": "S02F-C70C3F6A54C8968D-DIRECT_SALES_ELIGIBILITY",
+    "official_owner": "国泰基金管理有限公司",
+    "host": "e.gtfund.com",
+    "field_group": "DIRECT_SALES_ELIGIBILITY",
+    "exact_scope_type": "EXACT_SHARE_CODES",
+    "exact_codes_or_parent_scope": [
+      "017030"
+    ],
+    "formal_exact_codes": [
+      "017030"
+    ],
+    "fetch_method": [
+      "PUBLIC_DYNAMIC_RECIPE"
+    ],
+    "locator_pattern": "https://e.gtfund.com/Etrade/Jijin/view/id/017030",
+    "parser_recipe_id": "F16-GT-EXACT-DIRECT-INSTITUTIONS-1",
+    "parser_version": "1.0.0",
+    "normalized_field_contract": {
+      "contract": "WU014.normalized.DIRECT_SALES_ELIGIBILITY/1",
+      "source_independent": true,
+      "values_by_exact_code": {
+        "017030": {
+          "direct_sales_qualified": "PROVEN",
+          "mainland_personal_eligible": "NOT_SEPARATELY_REVALIDATED; OWNER_DIRECT_CHANNEL_ADMISSION_ONLY",
+          "manager_own_direct_eligible": "PROVEN",
+          "direct_sales_provenance": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+          "direct_sales_decision_authority": "OWNER_EVIDENCE_ADMISSION"
+        }
+      }
+    },
+    "business_date_semantics": [
+      "CURRENT_RENDERED_INSTITUTIONS_AS_OBSERVED; EFFECTIVE_DATE_NOT_PUBLISHED"
+    ],
+    "retrieved_at": [
+      "2026-10-18T13:16:21.310Z"
+    ],
+    "business_effective_date": null,
+    "current_fetch_result": "NORMAL_BROWSER_EXACT_TARGET_FIELD_CAPTURED",
+    "semantic_validation": "ACTUAL_DIRECT_INSTITUTION_NAMES_IN_EXACT_SHARE_PAGE; NO_SIBLING_OR_OWNER_IMAGE_PROMOTION",
+    "provenance_capability": "OFFICIAL_URL/EXACT_CODE/RETRIEVED_AT/CAPTURE_HASH/PARSER/FROZEN_BUSINESS_DATE_SEPARATION",
+    "explicit_current_prohibition": "NO",
+    "terms_status": "INHERITED_POLICY_NO_GENERIC_TERMS_RE_REVIEW",
+    "formal_status": "FORMAL_V1",
+    "observation_ids": [
+      "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json#F16E011"
+    ],
+    "receipt_refs": [
+      "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json#F16BR003"
+    ],
+    "captured_source_sha256": "0e37790491471b1ba3c397c1ef75baa980276df520cacb0220066fb3ab245b39",
+    "hash_scope": "AUTOMATED_BROWSER_AX_UTF8_CAPTURE_NOT_HTTP_WIRE_BODY"
   }
 ]
