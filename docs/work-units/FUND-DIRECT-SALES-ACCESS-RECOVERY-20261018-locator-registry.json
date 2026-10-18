@@ -1,0 +1,252 @@
+{
+  "research_only": true,
+  "production_networking_modified": false,
+  "search_engine_first": false,
+  "managers": [
+    {
+      "manager": "国泰基金管理有限公司",
+      "official_host": "e.gtfund.com",
+      "official_domain": "gtfund.com",
+      "product_url_pattern": "https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}",
+      "status_url": "https://e.gtfund.com/Etrade/Public/cochinBatch",
+      "announcement_index": "https://e.gtfund.com/Etrade/Public/cochinBatch",
+      "dynamic_render_required": true,
+      "public_xhr_if_any": "info.fund.report: public JSON POST, exact codes only; challenge is a stop condition",
+      "verification_state": "CURRENT_EXACT_LOCATOR_VERIFIED",
+      "target_share_codes": [
+        "017028",
+        "017030",
+        "160213"
+      ],
+      "route_policy": "exact code -> deterministic manager locator -> official product -> status/direct/limit -> announcement supplement; search only if locator absent; search snippets never evidence"
+    },
+    {
+      "manager": "易方达基金管理有限公司",
+      "official_host": "www.efunds.com.cn",
+      "official_domain": "efunds.com.cn",
+      "product_url_pattern": "https://www.efunds.com.cn/fund/{share_code}.shtml",
+      "status_url": "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/{share_code}?date={status_date}",
+      "announcement_index": "Exact product announcement panel",
+      "dynamic_render_required": true,
+      "public_xhr_if_any": "Exact public tradestatus endpoint is literally present in each exact product page",
+      "verification_state": "CURRENT_EXACT_LOCATOR_VERIFIED",
+      "target_share_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "161125",
+        "161130"
+      ],
+      "route_policy": "exact code -> deterministic manager locator -> official product -> status/direct/limit -> announcement supplement; search only if locator absent; search snippets never evidence"
+    },
+    {
+      "manager": "宝盈基金管理有限公司",
+      "official_host": "www.byfunds.com",
+      "official_domain": "byfunds.com",
+      "product_url_pattern": "https://www.byfunds.com/fundDetail/{share_code}/index.html",
+      "status_url": null,
+      "announcement_index": null,
+      "dynamic_render_required": "UNDETERMINED_TRANSPORT_BLOCK",
+      "public_xhr_if_any": null,
+      "verification_state": "HISTORICAL_EXACT_LOCATOR_CURRENT_TLS_BLOCK",
+      "target_share_codes": [
+        "019736",
+        "019737"
+      ],
+      "route_policy": "exact code -> deterministic manager locator -> official product -> status/direct/limit -> announcement supplement; search only if locator absent; search snippets never evidence"
+    },
+    {
+      "manager": "华泰柏瑞基金管理有限公司",
+      "official_host": "www.huatai-pb.com",
+      "official_domain": "huatai-pb.com",
+      "product_url_pattern": "https://www.huatai-pb.com/products/{category}/{share_code}/index.html",
+      "status_url": "https://www.huatai-pb.com/",
+      "announcement_index": null,
+      "dynamic_render_required": "UNDETERMINED_TRANSPORT_BLOCK",
+      "public_xhr_if_any": null,
+      "verification_state": "PATTERN_FROM_HISTORICAL_OTHER_OFFICIAL_PRODUCTS_TARGET_CATEGORY_NOT_VERIFIED",
+      "target_share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "route_policy": "exact code -> deterministic manager locator -> official product -> status/direct/limit -> announcement supplement; search only if locator absent; search snippets never evidence"
+    },
+    {
+      "manager": "天弘基金管理有限公司",
+      "official_host": "www.thfund.com.cn",
+      "official_domain": "thfund.com.cn",
+      "product_url_pattern": null,
+      "status_url": "https://www.thfund.com.cn/thfund/funds/api/0/0",
+      "announcement_index": "https://www.thfund.com.cn/notice_list",
+      "dynamic_render_required": true,
+      "public_xhr_if_any": null,
+      "verification_state": "PUBLIC_UNIFIED_LOCATOR_CURRENT_WAF_BLOCK",
+      "target_share_codes": [
+        "007721",
+        "007722",
+        "018043",
+        "018044",
+        "022523",
+        "022525"
+      ],
+      "route_policy": "exact code -> deterministic manager locator -> official product -> status/direct/limit -> announcement supplement; search only if locator absent; search snippets never evidence"
+    },
+    {
+      "manager": "广发基金管理有限公司",
+      "official_host": "gfwx.gffunds.com.cn",
+      "official_domain": "gffunds.com.cn",
+      "product_url_pattern": "https://gfwx.gffunds.com.cn/funds/?fundcode={parent_code}",
+      "status_url": "https://www.gffunds.com.cn/funds/",
+      "announcement_index": "https://www.gffunds.com.cn/was5/web/search",
+      "dynamic_render_required": true,
+      "public_xhr_if_any": null,
+      "verification_state": "PARENT_LOCATOR_ONLY_EXACT_CHILD_BINDING_NOT_PROVEN_CURRENT_HTTP405",
+      "target_share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "route_policy": "exact code -> deterministic manager locator -> official product -> status/direct/limit -> announcement supplement; search only if locator absent; search snippets never evidence"
+    },
+    {
+      "manager": "万家基金管理有限公司",
+      "official_host": "www.wjasset.com",
+      "product_url_pattern": "https://www.wjasset.com/products/qdii/{share_code}/index.html",
+      "status_url": "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode={share_code}",
+      "announcement_index": "Exact product official announcement tab",
+      "dynamic_render_required": true,
+      "public_xhr_if_any": "Inherited prior public widget; response has no code echo and cannot stand alone",
+      "verification_state": "INHERITED_LOCATOR_REGRESSION_ONLY",
+      "target_share_codes": [
+        "019441",
+        "019442"
+      ]
+    }
+  ],
+  "workflow_states": [
+    "OFFICIAL_PAGE_NOT_FOUND",
+    "OFFICIAL_PAGE_ACCESS_BLOCKED",
+    "OFFICIAL_PAGE_FOUND_STATIC_CONTENT_INCOMPLETE",
+    "OFFICIAL_PAGE_FOUND_DYNAMIC_RENDER_REQUIRED",
+    "OFFICIAL_PAGE_CURRENT_EVIDENCE_FOUND"
+  ],
+  "dynamic_fallback_order": [
+    "embedded exact JSON and literal public XHR binding",
+    "rendered DOM if still necessary after normal guard",
+    "public same-official-domain no-login data endpoint",
+    "retain OFFICIAL_PAGE_FOUND_DYNAMIC_RENDER_REQUIRED if unavailable"
+  ],
+  "gt_wj_locator_regression": {
+    "017028": {
+      "manager": "GUOTAI",
+      "product_url_template": "https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}",
+      "share_code": "017028",
+      "official_url": "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    },
+    "017030": {
+      "manager": "GUOTAI",
+      "product_url_template": "https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}",
+      "share_code": "017030",
+      "official_url": "https://e.gtfund.com/Etrade/Jijin/view/id/017030",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    },
+    "160213": {
+      "manager": "GUOTAI",
+      "product_url_template": "https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}",
+      "share_code": "160213",
+      "official_url": "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    },
+    "019441": {
+      "manager": "WANJIA",
+      "product_url_template": "https://www.wjasset.com/products/qdii/{share_code}/index.html",
+      "share_code": "019441",
+      "official_url": "https://www.wjasset.com/products/qdii/019441/index.html",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    },
+    "019442": {
+      "manager": "WANJIA",
+      "product_url_template": "https://www.wjasset.com/products/qdii/{share_code}/index.html",
+      "share_code": "019442",
+      "official_url": "https://www.wjasset.com/products/qdii/019442/index.html",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    }
+  }
+}
