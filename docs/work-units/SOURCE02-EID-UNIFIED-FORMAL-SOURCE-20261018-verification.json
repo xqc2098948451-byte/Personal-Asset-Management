@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "checks": {
+    "cartesian_79_times_9_exact_partition": true,
+    "fundId_plus_exact_code_mapping_no_rnd_key": true,
+    "formal_cells_eid_only_raw_hashes_and_quotes": {
+      "unique_bodies": 137,
+      "physical_pages": 178,
+      "verified_pdf_quotes": 331,
+      "verified_html_quotes": 97
+    },
+    "serial_throttle_dedup_manifest_raw_integrity": true,
+    "manager_downgrade_excluded_from_coverage": 230,
+    "historical_artifacts_runtime_state_dag_mapping_unchanged": 2889,
+    "summary_gate_and_stop_scope": true
+  },
+  "source_sha": "5f208c4e0b0378fa6bf72f52b783c8dab241803b",
+  "total_cells": 711,
+  "formal_cells": 690,
+  "missing_cells": 21,
+  "independent_accuracy_review": "PENDING"
+}

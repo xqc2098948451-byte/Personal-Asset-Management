@@ -69,3 +69,13 @@ SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv -text
 
 # Preserve exact final16 source evidence and sealed metadata.
 SOURCE02-FINAL16-FIELD-CLOSURE-20261018* -text
+
+# Exact EID-only consolidation evidence and review metadata.
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018* -text whitespace=cr-at-eol
+SOURCE02-EID-GOVERNANCE-20261018-*-review.* -text whitespace=cr-at-eol
+SOURCE02-EID-GOVERNANCE-20261018-publication* -text whitespace=cr-at-eol
+SOURCE02-EID-GOVERNANCE-20261018-publish.py -text whitespace=cr-at-eol
+SOURCE02-MANAGER-SOURCE-DOWNGRADE-20261018.csv -text
+evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/** -text whitespace=cr-at-eol
+evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/**/*.body -diff
+SOURCE02-EID-GOVERNANCE-20261018-product-review.md -text whitespace=-blank-at-eol,cr-at-eol
