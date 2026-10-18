@@ -2,6 +2,10 @@
   "algorithm": "SHA256",
   "artifacts": [
     {
+      "path": ".gitattributes",
+      "sha256": "2f73084fb3dddb256a8fcc51a82138293676813bfd5fc4da1851701b61a34dee"
+    },
+    {
       "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/.gitattributes",
       "sha256": "578666bfa019ace5e6f06e68f59af71578ce88e6c099bd954187b0c876b2d7fb"
     },
@@ -95,11 +99,11 @@
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-review-inputs.json",
-      "sha256": "4863c32fbaa71fe5bb4d0a0be2e54a1d00a1626ad9fa9bda744faa83e92b9004"
+      "sha256": "d552e3ca32d3460bfdfbb85181c13d8d245498cf3b3f2ee7065a82fdfd1bff5e"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-seal.py",
-      "sha256": "49dbc7523e03bff3c58454ca9ce28cdc57580ac4578e735cd965f4e9036580ff"
+      "sha256": "4893aaf47303ab68f5a7d1a2221d7be499f65e9bf9bd96550dc2f70c9d6ae1b7"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-sources.csv",
@@ -115,11 +119,11 @@
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018.json",
-      "sha256": "59b9162855a7e7af3bb97e2174d6c85a7b924ef87c5f88498e10118c32b0a3be"
+      "sha256": "60fa933c00d5e4d9527377b8cd0f4396c16b71acb823aa5661a7b1c9b576104f"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018.md",
-      "sha256": "02095dbac1f4c0ecea9ce268abad89e32fc9b2f8cf00f21605e7918aa5fbc77f"
+      "sha256": "dffcdf97d665d74ea258135baec76097f8a79755fb995311f3501dd32750a373"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.csv",

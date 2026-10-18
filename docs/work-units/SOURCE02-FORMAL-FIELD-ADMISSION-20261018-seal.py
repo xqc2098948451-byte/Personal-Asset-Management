@@ -28,7 +28,7 @@ def core_files():
     excluded={P+'.md',P+'.json',P+'-sha256.json',P+'-review-inputs.json',P+'-plan.md'}
     paths=[p for p in D.glob(P+'*') if p.is_file() and p.name not in excluded and 'accuracy-review' not in p.name]
     paths += [p for p in D.glob(REG+'*') if p.is_file()]
-    paths += [D/(POL+'.md'),D/(POL+'.json'),D/'SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv']
+    paths += [D/(POL+'.md'),D/(POL+'.json'),D/'SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv',D/'.gitattributes']
     paths += [p for p in (D/'evidence'/P).rglob('*') if p.is_file()]
     return sorted(set(paths))
 
@@ -91,7 +91,7 @@ def main():
         '## 完整返回值','', '```json',json.dumps(assessment,ensure_ascii=False,indent=2),'```','',STATEMENT,'']
     (D/(P+'.md')).write_text('\n'.join(report),encoding='utf-8',newline='\n')
     seal=[p for p in D.glob(P+'*') if p.is_file() and p.name!=P+'-sha256.json']
-    seal += [p for p in D.glob(REG+'*') if p.is_file()]+[D/(POL+'.md'),D/(POL+'.json'),D/'SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv']
+    seal += [p for p in D.glob(REG+'*') if p.is_file()]+[D/(POL+'.md'),D/(POL+'.json'),D/'SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv',D/'.gitattributes']
     seal += [p for p in (D/'evidence'/P).rglob('*') if p.is_file()]
     write(P+'-sha256.json',dict(algorithm='SHA256',artifacts=[dict(path=p.relative_to(D).as_posix(),sha256=sha(p)) for p in sorted(set(seal))]))
     print(json.dumps(dict(review_input_manifest_sha256=core_hash,review=assessment['SOURCE_REVIEW'],exact_coverage=assessment['FORMAL_SOURCE_EXACT_SHARE_COVERAGE'],missing=len(blockers),sealed_artifacts=len(set(seal)))))

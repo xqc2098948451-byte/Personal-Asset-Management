@@ -4,6 +4,10 @@
   "stable_review_scope": "Owner policy, field registry, observations/raw/recipe provenance, exact coverage, current requests, offline tooling; WU014 runtime excluded by missing field coverage",
   "artifacts": [
     {
+      "path": ".gitattributes",
+      "sha256": "2f73084fb3dddb256a8fcc51a82138293676813bfd5fc4da1851701b61a34dee"
+    },
+    {
       "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/.gitattributes",
       "sha256": "578666bfa019ace5e6f06e68f59af71578ce88e6c099bd954187b0c876b2d7fb"
     },
@@ -93,7 +97,7 @@
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-seal.py",
-      "sha256": "49dbc7523e03bff3c58454ca9ce28cdc57580ac4578e735cd965f4e9036580ff"
+      "sha256": "4893aaf47303ab68f5a7d1a2221d7be499f65e9bf9bd96550dc2f70c9d6ae1b7"
     },
     {
       "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-sources.csv",
