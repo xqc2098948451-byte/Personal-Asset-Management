@@ -1,0 +1,347 @@
+{
+  "total_contracts": 6,
+  "eligible_overlap": [
+    "016452",
+    "017641",
+    "019172"
+  ],
+  "source01_local_reads": 5,
+  "source01_validation_requests": 0,
+  "manager_new_network_requests": 0,
+  "manager_new_nav_discovery_requests": 0,
+  "raw_evidence": [
+    {
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "raw_path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044.body",
+      "original_raw_path": "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044.body",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00",
+      "inherited_receipt": {
+        "role": "MORGAN_EXISTING_NAV_XML",
+        "url": "https://www.cifm.com/images/week/net_value_week.xml",
+        "method": "GET",
+        "started_at": "2026-10-17T09:14:04.807221+00:00",
+        "account_state": "NONE",
+        "redirect_policy": "DO_NOT_FOLLOW",
+        "retries": 0,
+        "status_code": 200,
+        "content_type": "text/xml",
+        "location": "",
+        "sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+        "bytes": 577534,
+        "body_path": "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044.body",
+        "outcome": "HTTP_SUCCESS_BODY_REQUIRES_SEMANTIC_CHECK",
+        "finished_at": "2026-10-17T09:14:05.911293+00:00"
+      },
+      "receipt_source": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-20261017-network.json",
+      "receipt_source_sha256": "e03206d91267c8164545cb81e194e7cb6d5c6014f5df345e97c32df04e5b988f"
+    },
+    {
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "raw_path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec.body",
+      "original_raw_path": "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec.body",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00",
+      "inherited_receipt": {
+        "role": "SOUTH_016452_EXISTING_NAV",
+        "url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+        "method": "GET",
+        "started_at": "2026-10-17T09:14:03.697076+00:00",
+        "account_state": "NONE",
+        "redirect_policy": "DO_NOT_FOLLOW",
+        "retries": 0,
+        "status_code": 200,
+        "content_type": "application/vnd.ms-excel;charset=UTF-8",
+        "location": "",
+        "sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+        "bytes": 97280,
+        "body_path": "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec.body",
+        "outcome": "HTTP_SUCCESS_BODY_REQUIRES_SEMANTIC_CHECK",
+        "finished_at": "2026-10-17T09:14:04.807189+00:00"
+      },
+      "receipt_source": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-20261017-network.json",
+      "receipt_source_sha256": "e03206d91267c8164545cb81e194e7cb6d5c6014f5df345e97c32df04e5b988f"
+    }
+  ],
+  "samples": [
+    {
+      "share_code": "017641",
+      "nav_date": "2026-10-09",
+      "unit_nav": "1.7251",
+      "cumulative_nav": "1.7251",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=51 [@FundCode=017641]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "019172",
+      "nav_date": "2026-10-09",
+      "unit_nav": "1.8179",
+      "cumulative_nav": "1.8179",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=57 [@FundCode=019172]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "017641",
+      "nav_date": "2026-10-12",
+      "unit_nav": "1.7237",
+      "cumulative_nav": "1.7237",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=333 [@FundCode=017641]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "019172",
+      "nav_date": "2026-10-12",
+      "unit_nav": "1.8053",
+      "cumulative_nav": "1.8053",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=339 [@FundCode=019172]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "017641",
+      "nav_date": "2026-10-13",
+      "unit_nav": "1.7233",
+      "cumulative_nav": "1.7233",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=623 [@FundCode=017641]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "019172",
+      "nav_date": "2026-10-13",
+      "unit_nav": "1.7996",
+      "cumulative_nav": "1.7996",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=629 [@FundCode=019172]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "017641",
+      "nav_date": "2026-10-14",
+      "unit_nav": "1.7037",
+      "cumulative_nav": "1.7037",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=913 [@FundCode=017641]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "019172",
+      "nav_date": "2026-10-14",
+      "unit_nav": "1.7641",
+      "cumulative_nav": "1.7641",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=919 [@FundCode=019172]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "017641",
+      "nav_date": "2026-10-15",
+      "unit_nav": "1.7088",
+      "cumulative_nav": "1.7088",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=1203 [@FundCode=017641]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "019172",
+      "nav_date": "2026-10-15",
+      "unit_nav": "1.7634",
+      "cumulative_nav": "1.7634",
+      "currency": "CNY",
+      "source_url": "https://www.cifm.com/images/week/net_value_week.xml",
+      "body_sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "locator": "Fund ordinal0=1209 [@FundCode=019172]/@FundDate,@NetValue,@TotalNetValue; currency from exact admitted SOURCE01 contract",
+      "retrieved_at": "2026-10-17T09:14:05.911293+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-10-15",
+      "unit_nav": "2.3039",
+      "cumulative_nav": "2.3039",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=1; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-10-14",
+      "unit_nav": "2.3049",
+      "cumulative_nav": "2.3049",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=2; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-10-13",
+      "unit_nav": "2.3522",
+      "cumulative_nav": "2.3522",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=3; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-10-12",
+      "unit_nav": "2.3598",
+      "cumulative_nav": "2.3598",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=4; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-10-09",
+      "unit_nav": "2.3765",
+      "cumulative_nav": "2.3765",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=5; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-10-08",
+      "unit_nav": "2.3664",
+      "cumulative_nav": "2.3664",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=6; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-09-30",
+      "unit_nav": "2.3425",
+      "cumulative_nav": "2.3425",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=7; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-09-29",
+      "unit_nav": "2.3393",
+      "cumulative_nav": "2.3393",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=8; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-09-28",
+      "unit_nav": "2.3344",
+      "cumulative_nav": "2.3344",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=9; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-09-24",
+      "unit_nav": "2.3525",
+      "cumulative_nav": "2.3525",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=10; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-09-23",
+      "unit_nav": "2.3512",
+      "cumulative_nav": "2.3512",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=11; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-09-22",
+      "unit_nav": "2.3703",
+      "cumulative_nav": "2.3703",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=12; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-09-21",
+      "unit_nav": "2.3528",
+      "cumulative_nav": "2.3528",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=13; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    },
+    {
+      "share_code": "016452",
+      "nav_date": "2026-09-18",
+      "unit_nav": "2.2920",
+      "cumulative_nav": "2.2920",
+      "currency": "CNY",
+      "source_url": "https://www.nffund.com/nfwebApi/fund/historyNewValue?startDate=&endDate=&fundCode=016452",
+      "body_sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "locator": "sheet0 row0=14; labelled columns 截止时间/份额净值(元)/份额累计净值(元)",
+      "retrieved_at": "2026-10-17T09:14:04.807189+00:00"
+    }
+  ],
+  "local_reads_definition": "Five logical acquisition inputs: SOURCE01 contract, network receipt, prior semantic evidence, two original raw bodies; verifier/rebuild IO excluded.",
+  "inputs": [
+    {
+      "path": "backend/pam/market/data/source01-v1.json",
+      "sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789"
+    },
+    {
+      "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-20261017-network.json",
+      "sha256": "e03206d91267c8164545cb81e194e7cb6d5c6014f5df345e97c32df04e5b988f"
+    },
+    {
+      "path": "docs/work-units/SOURCE01-pass-candidate-20261014.json",
+      "sha256": "a8e9223a1b4fd050f5f66181a4fa88ebb83723d07fe0005517d1c1e110c65e3c"
+    }
+  ]
+}
