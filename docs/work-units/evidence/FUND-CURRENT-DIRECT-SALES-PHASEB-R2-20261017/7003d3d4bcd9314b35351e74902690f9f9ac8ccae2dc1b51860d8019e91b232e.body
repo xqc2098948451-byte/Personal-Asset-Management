@@ -1,0 +1,157 @@
+/**
+ *  获取文章
+ * @param pageNumber
+ */
+function getContents(pageNumber,categoryId,totalPage,pageSize,liebiaoID,pageID,totalNum) {
+    if(totalNum==0){
+        $("#"+liebiaoID).empty();
+        $("#"+pageID).empty();
+        return;
+    }
+    if(pageNumber > totalPage) {
+        pageNumber = totalPage;
+    }
+    $.ajax({
+        type: "POST",
+        url:"/common-web/cms/content/getContents?noCache="+new Date().getTime(),
+        data:{
+            "categoryId":categoryId,
+            "pageNumber":pageNumber,
+            "pageSize":pageSize
+        },
+        dataType: "json",
+        success: function (data) {
+            if(data != null) {
+                $("#"+liebiaoID).empty();
+                if(data.contents.length > 0){
+                    totalPage = data.totalPage;
+                    for(var i=0;i<data.contents.length;i++) {
+                        var content = data.contents[i];
+                        $("#"+liebiaoID).append('<li><a href="' + content.url + '" title="' + content.title + '" target="_blank" class="clearfix notice-seq"> ' +
+                            '<div class="fn-left before-circle"></div><span class="fn-left-zx">' + content.title + '</span> <span class="fn-right fn-color-6">' + new Date(parseInt(content.activationDate)).format("yyyy-MM-dd")+ '</span> </a></li>');
+                    }
+                    if(totalPage > 1){
+                        bulidPageNavigator(pageNumber,categoryId,totalPage,pageSize,liebiaoID,pageID);
+                    }
+                }else{
+                    $("#"+liebiaoID).append('<div class="info-noData"><p>暂无内容</p></div>')
+                }
+            }
+        }
+    });
+}
+
+/**
+ * 构造分页导航栏
+ * @param pageNumber
+ */
+function bulidPageNavigator(pageNumber,categoryId,totalPage,pageSize,liebiaoID,pageID) {
+    $("#"+pageID).empty();
+    var fenyes = "";
+    if(pageNumber > 1) {
+        fenyes = fenyes + " <a class='pagintaion-item prev-pagintaion' href='javascript:void(0);' onclick='javascript:getContents(" + (pageNumber-1) +",\""+ categoryId+"\","+totalPage+","+pageSize+",\""+liebiaoID+"\",\""+pageID + "\")'><img class='pagintaion-img first-pagintaion-img' src='/images/news/start-page.png' ></a>";
+    }else{
+        fenyes = fenyes + "<a class='pagintaion-item prev-pagintaion' ><img class='pagintaion-img first-pagintaion-img' src='/images/news/start-page.png' ></a>";
+    }
+    if(pageNumber == 1) {
+        fenyes = fenyes + " <a class='pagintaion-item pagintaion-number active'>1</a>";
+    } else {
+        fenyes = fenyes + " <a class='pagintaion-item pagintaion-number' href='javascript:void(0);' onclick='javascript:getContents("+"1,\""+categoryId+"\","+totalPage+","+pageSize+",\""+liebiaoID+"\",\""+pageID+"\")'>1</a>";
+    }
+    if(pageNumber>4) {
+        fenyes = fenyes + "<a class='pagintaion-item pagintaion-number more' >...</a>";
+    }
+    if(pageNumber>3) {
+        fenyes = fenyes + " <a class='pagintaion-item pagintaion-number' href='javascript:void(0);' onclick='javascript:getContents(" + (pageNumber-2) +",\""+ categoryId +"\","+ totalPage +","+ pageSize +",\""+ liebiaoID +"\",\""+ pageID + "\")'>" + (pageNumber-2) + "</a>";
+    }
+    if(pageNumber>2) {
+        fenyes = fenyes + " <a class='pagintaion-item pagintaion-number' href='javascript:void(0);' onclick='javascript:getContents(" + (pageNumber-1) +",\""+ categoryId +"\","+ totalPage +","+ pageSize +",\""+ liebiaoID +"\",\""+ pageID + "\")'>" + (pageNumber-1) + "</a>";
+    }
+    if(pageNumber != 1 && pageNumber != totalPage) {
+        fenyes = fenyes + " <a class='pagintaion-item pagintaion-number active'>" + pageNumber + "</a>";
+    }
+
+    if(pageNumber+1 < totalPage) {
+        fenyes = fenyes + " <a class='pagintaion-item pagintaion-number' href='javascript:void(0);' onclick='javascript:getContents(" + (pageNumber+1) +",\""+ categoryId +"\","+ totalPage +","+ pageSize +",\""+ liebiaoID +"\",\""+ pageID + "\")'>" + (pageNumber+1) + "</a>";
+    }
+    if(pageNumber+2 < totalPage) {
+        fenyes = fenyes + " <a class='pagintaion-item pagintaion-number' href='javascript:void(0);' onclick='javascript:getContents(" + (pageNumber+2) +",\""+ categoryId +"\","+ totalPage +","+ pageSize +",\""+ liebiaoID +"\",\""+ pageID + "\")'>" + (pageNumber+2) + "</a>";
+    }
+    if(pageNumber+3 < totalPage) {
+        fenyes = fenyes + "<a class='pagintaion-item pagintaion-number more' >...</a>";
+    }
+
+    if(pageNumber == totalPage) {
+        fenyes = fenyes + "<a class='pagintaion-item pagintaion-number active'>" + totalPage + "</a>";
+    } else {
+        fenyes = fenyes + "<a class='pagintaion-item pagintaion-number' href='javascript:void(0);' onclick='javascript:getContents(" + totalPage +",\""+ categoryId +"\","+ totalPage +","+ pageSize +",\""+ liebiaoID +"\",\""+ pageID + "\")'>" + totalPage + "</a>";
+    }
+
+    if(pageNumber < totalPage) {
+        fenyes = fenyes + " <a  class='pagintaion-item next-pagintaion' href='javascript:void(0);' onclick='javascript:getContents(" + (pageNumber+1) +",\""+ categoryId +"\","+ totalPage +","+ pageSize +",\""+ liebiaoID +"\",\""+ pageID + "\")'><img class='pagintaion-img end-pagintaion-img' src='/images/news/end-page.png' ></a>";
+    }
+
+    fenyes = fenyes + "<span class='fn-font-15 fn-color-gray mg-l-15 page-span'>跳转到</span>"
+    fenyes = fenyes + "<input name='textfield' id='pageIdx' maxlength='4' value='" + (pageNumber+1) + "'/><span class='fn-font-15 fn-color-gray page-span'>页</span> <a class='fn-font-15 page-number mg-l-5' href='javascript:;' onclick='javascript:goqoty(\""+categoryId +"\","+ totalPage +","+ pageSize +",\""+ liebiaoID +"\",\""+ pageID + "\");'>GO</a>";
+    fenyes = fenyes + "</div>";
+    $("#"+pageID).html(fenyes);
+}
+
+/**
+ *  页面跳转
+ */
+function goqoty(categoryId,totalPage,pageSize,liebiaoID,pageID){
+    var pageIdx = parseInt(document.getElementById("pageIdx").value);
+    getContents(pageIdx,categoryId,totalPage,pageSize,liebiaoID,pageID);
+}
+
+/**
+ * 截取标题及添加new图标
+ * @param title 原标题
+ * @param maxLength 最大长度
+ * @param isnew 添加new图标：0添加、1不添加
+ */
+function getContentTitle(title,maxLength,isnew) {
+    var thisTitle = title;
+    if(thisTitle==null || thisTitle=="")
+        return "";
+    if (title.length > maxLength){
+        thisTitle = title.substr(0,maxLength)+"...";
+    }
+    return thisTitle;
+}
+
+/**
+ * 时间对象的格式化
+ */
+Date.prototype.format = function(format){
+    /*
+     * format="yyyy-MM-dd hh:mm:ss";
+     */
+    var o = {
+        "M+" : this.getMonth() + 1,
+        "d+" : this.getDate(),
+        "h+" : this.getHours(),
+        "m+" : this.getMinutes(),
+        "s+" : this.getSeconds(),
+        "q+" : Math.floor((this.getMonth() + 3) / 3),
+        "S" : this.getMilliseconds()
+    }
+
+    if (/(y+)/.test(format)){
+        format = format.replace(RegExp.$1, (this.getFullYear() + "").substr(4
+            - RegExp.$1.length));
+    }
+
+    for (var k in o){
+        if (new RegExp("(" + k + ")").test(format)){
+            format = format.replace(RegExp.$1, RegExp.$1.length == 1
+                ? o[k]
+                : ("00" + o[k]).substr(("" + o[k]).length));
+        }
+    }
+    return format;
+}
+
+
+

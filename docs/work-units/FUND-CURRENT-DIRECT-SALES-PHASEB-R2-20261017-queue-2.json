@@ -1,0 +1,27 @@
+[
+  {
+    "url": "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161125/dates",
+    "manager_name": "易方达基金管理有限公司",
+    "purpose": "Exact public transaction-status dates or manager official announcement/status directory"
+  },
+  {
+    "url": "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161130/dates",
+    "manager_name": "易方达基金管理有限公司",
+    "purpose": "Exact public transaction-status dates or manager official announcement/status directory"
+  },
+  {
+    "url": "https://www.cifm.com/fund/017641/announce/202607/P020260724555676027312.pdf",
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "purpose": "Exact public transaction-status dates or manager official announcement/status directory"
+  },
+  {
+    "url": "https://www.thfund.com.cn/sites/all/themes/thfund/js/thfund-front-fund-list.js?tm68bf",
+    "manager_name": "天弘基金管理有限公司",
+    "purpose": "Exact public transaction-status dates or manager official announcement/status directory"
+  },
+  {
+    "url": "https://www.thfund.com.cn/notice_list",
+    "manager_name": "天弘基金管理有限公司",
+    "purpose": "Exact public transaction-status dates or manager official announcement/status directory"
+  }
+]

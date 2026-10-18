@@ -1,0 +1,19 @@
+[
+  {
+    "url": "https://www.jsfund.cn/servlet/json",
+    "manager_name": "嘉实基金管理有限公司",
+    "method": "POST",
+    "form": {
+      "funcNo": "741015",
+      "product_id": "1950",
+      "curtpage": "1",
+      "numperpage": "15",
+      "keyword": "",
+      "start_date": "",
+      "end_date": "",
+      "type": "",
+      "select_time": ""
+    },
+    "purpose": "Official current fund announcement directory anonymous public page741015; exactparent product1950"
+  }
+]

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comment>
+  <pageCount>12</pageCount>
+  <recordCount>112</recordCount>
+  <items>
+    
+      <item time="2026.01.09" url="https://www.cifm.com/fund/017641/announce/202601/P020260108660207486120.pdf" title="摩根标普500指数型发起式证券投资基金(QDII)2026年境外主要市场节假日暂停申购、赎回、定期定额投资及转换转入业务的公告" sort="">
+       <![CDATA[摩根标普500指数型发起式证券投资基金(QDII)2026年...]]></item>
+    
+      <item time="2026.08.31" url="https://www.cifm.com/fund/017641/announce/202608/t20260831_191461.html" title="摩根标普500指数型发起式证券投资基金(QDII)2026年中期报告" sort="">
+       <![CDATA[摩根标普500指数型发起式证券投资基金(QDII)2026年...]]></item>
+    
+      <item time="2026.08.03" url="https://www.cifm.com/fund/017641/announce/202608/P020260803297328801619.pdf" title="关于新增上海浦东发展银行股份有限公司为摩根标普500指数型发起式证券投资基金(QDII)人民币份额代销机构的公告" sort="">
+       <![CDATA[关于新增上海浦东发展银行股份有限公司为摩根标普5...]]></item>
+    
+      <item time="2026.07.24" url="https://www.cifm.com/fund/017641/announce/202607/P020260724555676027312.pdf" title="摩根标普500指数型发起式证券投资基金(QDII)调整大额申购、定期定额投资及转换转入业务限制金额的公告" sort="">
+       <![CDATA[摩根标普500指数型发起式证券投资基金(QDII)调整大...]]></item>
+    
+      <item time="2026.07.21" url="https://www.cifm.com/fund/017641/announce/202607/t20260721_190445.html" title="摩根标普500指数型发起式证券投资基金(QDII)2026年第2季度报告" sort="">
+       <![CDATA[摩根标普500指数型发起式证券投资基金(QDII)2026年...]]></item>
+    
+      <item time="2026.07.09" url="https://www.cifm.com/fund/017641/announce/202607/P020260709541269153267.pdf" title="摩根标普500指数型发起式证券投资基金(QDII)调整直销渠道大额申购、定期定额投资及转换转入业务限制金额的公告" sort="">
+       <![CDATA[摩根标普500指数型发起式证券投资基金(QDII)调整直...]]></item>
+    
+      <item time="2026.06.04" url="https://www.cifm.com/fund/017641/announce/202606/P020260604541156906856.pdf" title="摩根标普500指数型发起式证券投资基金(QDII)调整申购、定期定额投资及转换转入业务限制金额的公告" sort="">
+       <![CDATA[摩根标普500指数型发起式证券投资基金(QDII)调整申...]]></item>
+    
+      <item time="2026.04.22" url="https://www.cifm.com/fund/017641/announce/202604/t20260422_189318.html" title="摩根标普500指数型发起式证券投资基金(QDII)2026年第1季度报告" sort="">
+       <![CDATA[摩根标普500指数型发起式证券投资基金(QDII)2026年...]]></item>
+    
+      <item time="2026.04.14" url="https://www.cifm.com/aboutus/xxpl/202604/P020260414303410790812.pdf" title="关于新增北京银行股份有限公司为摩根基金管理（中国）有限公司旗下部分基金代销机构的公告" sort="">
+       <![CDATA[关于新增北京银行股份有限公司为摩根基金管理（中...]]></item>
+    
+      <item time="2026.03.31" url="https://www.cifm.com/fund/017641/announce/202603/P020260331417729037673.pdf" title="摩根标普500指数型发起式证券投资基金(QDII)调整大额申购、定期定额投资及转换转入业务的公告" sort="">
+       <![CDATA[摩根标普500指数型发起式证券投资基金(QDII)调整大...]]></item>
+    
+  </items>
+</comment>

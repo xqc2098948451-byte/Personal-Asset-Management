@@ -1,0 +1,229 @@
+国泰基金
+搜索
+<% if(data.fund&&data.fund.length>0) { %>
+                              <div class="title">
+                                <div>产品 <sub>共<%= data.fund.length %>条</sub></div>
+                                <% if(data.fund.length>5) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=fundList">查看更多</a>
+                                <% } %>
+                              </div>
+                              <% for (let i = 0; i < Math.min(data.fund.length, 5); i++) { %>
+                                <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.fund[i][4]%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.fund[i][0]%>" data-name="<%= data.fund[i][1] %>">
+                                    <div class="fundname searchStyle"></div>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.article&&data.article.hits&&data.article.hits.length>0) { %>
+                              <div class="title">
+                                <div>泰·资讯 <sub>共<%= data.article.total %>条</sub></div>
+                                <% if(data.article.total>3) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=articleList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.article.hits.length, 3); i++) { %>
+                                  <a href="//e.gtfund.com/Etrade/NewsResearch/brahmaview/id/<%= data.article.hits[i].id%>/routie/<%= data.article.hits[i].column%>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="article">
+                                      <div class="fundname articleStyle"></div>
+                                      <span class="artTime"><%= data.article.hits[i].published_at %></span>
+                                    </div>
+                                    <div class="articleTextStyle"></div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.report&&data.report.hits&&data.report.hits.length>0) { %>
+                              <div class="title">
+                                <div>公告 <sub>共<%= data.report.total %>条</sub></div>
+                                <% if(data.report.total>3) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=reportList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.report.hits.length, 3); i++) { %>
+                                  <a href="<%= data.report.hits[i].pdf %>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="fundname reportStyle"></div>
+                                    <div class="subtext">
+                                      <span><%= data.report.hits[i].type %></span>
+                                      <span><%= data.report.hits[i].published_at %></span>
+                                    </div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.historyText&&data.historyText.length>0) { %>
+                              <div class="title">
+                                <div>搜索历史</div>
+                                <span class="del" id="historytext">清除记录</span>
+                              </div>
+                              <% if(data.historyText.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyText.length, 5); i++) { %>
+                                    <div class="list historyInput" data-history="<%= data.historyText[i]%>">
+                                      <div class="fundname"><%= data.historyText[i] %></div>
+                                    </div>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.historyFunds&&data.historyFunds.length>0) { %>
+                              <div class="title">
+                                <div>最近浏览</div>
+                                <span class="del" id="historyfund">清除记录</span>
+                              </div>
+                              <% if(data.historyFunds.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyFunds.length, 5); i++) { %>
+                                  <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.historyFunds[i].code%>">
+                                    <div class="list hot_fund_id" data-code="<%= data.historyFunds[i].code%>" data-name="<%= data.historyFunds[i].name %>">
+                                      <div class="fundname"><%= data.historyFunds[i].name %></div>
+                                      <div class="fundname" style="color: #8b8e92;"><%= data.historyFunds[i].code %></div>
+                                    </div>
+                                  </a>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.hot) { %>
+                              <div class="title">热搜基金</div>
+                              <% for (let i = 0; i < data.hot.length; i++) { %>
+                                <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.hot[i].fund%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.hot[i].fund%>" data-name="<%= data.hot[i].name %>">
+                                    <div class="name"><%= data.hot[i].name %></div>
+                                    <% if(data.hot[i].m6) { %>
+                                      <div class="shou">
+                                        <div class="time">近六月收益率</div>
+                                        <% if(data.hot[i].m6>=0) { %>
+                                          <div class="red">+<%= data.hot[i].m6 %>%</div>
+                                        <% } else { %>
+                                          <div class="red"><%= data.hot[i].m6 %>%</div>
+                                        <% } %>
+                                      </div>
+                                    <% } %>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+你好，匿名用户
+[退出]
+登录
+|
+注册
+|
+智能客服
+|
+首页
+基金超市
+高端理财
+我的账户
+资讯中心
+投基有道
+资讯信息
+公司公告
+产品公告
+企业年金公告
+公司动态
+产品公告
+标题：
+披露时间：
+至
+搜索
+标题
+发表时间
+国泰富时中国A股自由现金流聚焦交易型开放式指数证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰富时中国A股自由现金流聚焦交易型开放式指数证券投资基金发起式联接基金2025年第3季度报告
+2025-10-28 09:59
+国泰大宗商品配置证券投资基金(LOF)2025年第3季度报告
+2025-10-28 09:59
+国泰富时中国国企开放共赢交易型开放式指数证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰国证疫苗与生物科技交易型开放式指数证券投资基金发起式联接基金2025年第3季度报告
+2025-10-28 09:59
+国泰国证有色金属行业指数证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰国证新能源汽车指数证券投资基金（LOF）2025年第3季度报告
+2025-10-28 09:59
+国泰国证房地产行业指数证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰国证医药卫生行业指数证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰国证信息技术创新主题交易型开放式指数证券投资基金发起式联接基金2025年第3季度报告
+2025-10-28 09:59
+国泰国证信息技术创新主题交易型开放式指数证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰国策驱动灵活配置混合型证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰嘉睿纯债债券型证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰同益18个月持有期混合型证券投资基金2025年第3季度报告
+2025-10-28 09:59
+国泰合融纯债债券型证券投资基金2025年第3季度报告
+2025-10-28 09:59
+首页
+< ...
+263
+264
+265
+266
+267
+268
+269
+270
+271
+... >
+末页
+投资者权益保障
+隐私政策
+反洗钱专栏
+投资者权益须知
+业务规则
+基金产品风险等级划分规则说明
+投资者教育
+公司公告
+便捷服务
+客服中心
+热点问题
+ETF申赎清单
+下载中心
+投诉与建议
+应急处理提示
+公司业务
+公募基金
+社保管理
+企业年金
+专户理财
+养老专区
+ESG投资
+关于国泰
+公司介绍
+人才招聘
+联系我们
+董事、高管人员公示
+债券投资交易人员公示
+专户投资经理信息公示
+基金销售人员公示
+互联网营销信息公示
+红蜡烛公益
+下属控股企业信息查询
+{{#data}}
+            <div style="color: #494949; line-height: 26px;padding: 20px 0px 0;text-align: left; width: 1200px">
+<!--            <span style="text-align: left">{{& note}}</span>-->
+            {{& note}}
+            </div>
+          {{/data}}
+本网站所有资讯与说明文字仅供参考，不构成公司任何保证性承诺，不存在明示或者暗示保本、无风险或者保收益等情形，请投资者全面、充分、准确理解本网站所载内容，避免因个人主观理解引起误解或歧义。
+免责声明
+欢迎通过中国投资者网（www.investor.org.cn）、互联网投教基地以及市场经营主体、自律组织等官方网站获取相关知识和服务。
+© 2010-2026 版权所有 国泰基金管理有限公司
+|
+沪ICP备15002268号-1
+|
+沪公网安备 31010902002717号
+|
+本站已支持IPv6
+400-888-8688
+返回顶部

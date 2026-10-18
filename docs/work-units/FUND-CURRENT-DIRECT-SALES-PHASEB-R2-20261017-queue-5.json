@@ -1,0 +1,26 @@
+[
+  {
+    "url": "https://www.jsfund.cn/ws/scripts/main/fund/funddetail.js",
+    "manager_name": "嘉实基金管理有限公司",
+    "purpose": "Public script path derived from startup defaultPage, official directory or exact direct limit notice",
+    "alternate_official_path": false
+  },
+  {
+    "url": "https://www.wjasset.com/js/cmsPage.js",
+    "manager_name": "万家基金管理有限公司",
+    "purpose": "Public script path derived from startup defaultPage, official directory or exact direct limit notice",
+    "alternate_official_path": false
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/267.html",
+    "manager_name": "国泰基金管理有限公司",
+    "purpose": "Public script path derived from startup defaultPage, official directory or exact direct limit notice",
+    "alternate_official_path": true
+  },
+  {
+    "url": "https://www.cifm.com/fund/019172/announce/202607/P020260709541510891782.pdf",
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "purpose": "Public script path derived from startup defaultPage, official directory or exact direct limit notice",
+    "alternate_official_path": false
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "url": "https://www.nffund.com/main/files/2026/07/08/015716542930.pdf",
+    "manager_name": "南方基金管理股份有限公司",
+    "purpose": "A/C10CNY limit scope notice discovered in parent current official directory"
+  },
+  {
+    "url": "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+    "manager_name": "南方基金管理股份有限公司",
+    "method": "POST",
+    "form": {
+      "fundCode": "021000",
+      "title": "申购",
+      "infoType": "",
+      "tabsid": "newgg",
+      "type": "0",
+      "curPage": "1",
+      "pageSize": "15"
+    },
+    "purpose": "I share200CNY exact limit scope fallback after parent directory does not list July21 notice"
+  },
+  {
+    "url": "https://www.jsfund.cn/ws/scripts/version.js",
+    "manager_name": "嘉实基金管理有限公司",
+    "purpose": "Published official loader configuration for public product service"
+  }
+]
