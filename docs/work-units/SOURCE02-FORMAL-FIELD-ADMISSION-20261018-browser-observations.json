@@ -1,0 +1,169 @@
+[
+  {
+    "request_id": "FS-BR-GT-017028",
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+    "source_owner": "国泰基金管理有限公司",
+    "exact_codes": [
+      "017028"
+    ],
+    "field_group": "DIRECT_SALES_ELIGIBILITY",
+    "fetch_method": "PUBLIC_DYNAMIC_RECIPE",
+    "recipe": "Navigate exact public fund URL, verify exact share heading; click 销售机构; extract 直销机构 table; distinguish 代销机构. No 申购/login click.",
+    "raw_path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GT-017028-sales.ax.txt",
+    "artifact_sha256": "6562b6db8a2f42d1f8cff9b08a6c6aed8458cc7949490f22b631c477cbb8dde1",
+    "retrieved_at": "2026-10-18T12:23:20.148Z",
+    "target_field_present": true,
+    "extracted_fields": [
+      "国泰基金管理有限公司电子交易平台",
+      "国泰基金管理有限公司直销柜台"
+    ],
+    "business_date": "NOT_PUBLISHED",
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "http_status": null,
+    "dns": null,
+    "tcp_tls": null,
+    "top_level_navigation_count": 1,
+    "child_network_request_count": "NOT_EXPOSED_BY_BROWSER",
+    "metadata_limit": "Normal IAB rendered DOM capture; no HTTP body/network metadata invented."
+  },
+  {
+    "request_id": "FS-BR-GT-017030",
+    "url": "https://e.gtfund.com/etrade/jijin/view/id/017030",
+    "source_owner": "国泰基金管理有限公司",
+    "exact_codes": [
+      "017030"
+    ],
+    "field_group": "DIRECT_SALES_ELIGIBILITY",
+    "fetch_method": "PUBLIC_DYNAMIC_RECIPE",
+    "recipe": "Navigate exact public fund URL, verify exact share heading; click 销售机构; extract 直销机构 table; distinguish 代销机构. No 申购/login click.",
+    "raw_path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GT-017030-sales.ax.txt",
+    "artifact_sha256": "947bc5d72b38932418924c5c6573deca71582ef51c71276621cfbedf6477f4f1",
+    "retrieved_at": "2026-10-18T12:23:34.100Z",
+    "target_field_present": false,
+    "extracted_fields": [],
+    "business_date": "NOT_PUBLISHED",
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "http_status": null,
+    "dns": null,
+    "tcp_tls": null,
+    "top_level_navigation_count": 1,
+    "child_network_request_count": "NOT_EXPOSED_BY_BROWSER",
+    "metadata_limit": "Normal IAB rendered DOM capture; no HTTP body/network metadata invented."
+  },
+  {
+    "request_id": "FS-BR-GT-160213",
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+    "source_owner": "国泰基金管理有限公司",
+    "exact_codes": [
+      "160213"
+    ],
+    "field_group": "DIRECT_SALES_ELIGIBILITY",
+    "fetch_method": "PUBLIC_DYNAMIC_RECIPE",
+    "recipe": "Navigate exact public fund URL, verify exact share heading; click 销售机构; extract 直销机构 table; distinguish 代销机构. No 申购/login click.",
+    "raw_path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GT-160213-sales.ax.txt",
+    "artifact_sha256": "b7844465a933c2d6a989cc3d0954c6e106e1e23d4366893de62037f5eb42763c",
+    "retrieved_at": "2026-10-18T12:24:01.591Z",
+    "target_field_present": true,
+    "extracted_fields": [
+      "国泰基金管理有限公司电子交易平台",
+      "国泰基金管理有限公司直销柜台"
+    ],
+    "business_date": "NOT_PUBLISHED",
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "http_status": null,
+    "dns": null,
+    "tcp_tls": null,
+    "top_level_navigation_count": 1,
+    "child_network_request_count": "NOT_EXPOSED_BY_BROWSER",
+    "metadata_limit": "Normal IAB rendered DOM capture; no HTTP body/network metadata invented."
+  },
+  {
+    "request_id": "FS-BR-BY-LIMIT",
+    "url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+    "exact_codes": [
+      "019736",
+      "019737"
+    ],
+    "field_group": "PURCHASE_LIMIT",
+    "fetch_method": "PUBLIC_DYNAMIC_RECIPE",
+    "recipe": "Normal anonymous browser navigation to the accepted official PDF URL; no login or security bypass.",
+    "raw_path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/BY-limit-pdf-browser.ax.txt",
+    "artifact_sha256": "b167e0a8d3f00f474381d08a51b99b3d3977285244953b9d54295da95b5d78b2",
+    "retrieved_at": "2026-10-18T12:33:49.632Z",
+    "target_field_present": false,
+    "pdf_target_obtained": false,
+    "extracted_fields": [],
+    "business_date": "NOT_OBTAINED",
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "http_status": null,
+    "dns": null,
+    "tcp_tls": null,
+    "top_level_navigation_count": 1,
+    "child_network_request_count": "NOT_EXPOSED_BY_BROWSER",
+    "failure": "PDF target never loaded; AX root only; screenshot blank"
+  },
+  {
+    "request_id": "FS-BR-HT-LIMIT",
+    "url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf",
+    "exact_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "field_group": "PURCHASE_LIMIT",
+    "fetch_method": "PUBLIC_DYNAMIC_RECIPE",
+    "recipe": "Normal anonymous browser navigation to the accepted official PDF URL; no login or security bypass.",
+    "raw_path": "",
+    "artifact_sha256": "",
+    "retrieved_at": null,
+    "target_field_present": false,
+    "pdf_target_obtained": false,
+    "extracted_fields": [],
+    "business_date": "NOT_OBTAINED",
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "http_status": null,
+    "dns": null,
+    "tcp_tls": null,
+    "top_level_navigation_count": 1,
+    "child_network_request_count": "NOT_EXPOSED_BY_BROWSER",
+    "failure": "net::ERR_EMPTY_RESPONSE; exact navigation timestamp not retained; only the bounded interval between two retained tool captures is known.",
+    "observation_window_utc": [
+      "2026-10-18T12:24:01.591Z",
+      "2026-10-18T12:33:49.632Z"
+    ]
+  },
+  {
+    "request_id": "FS-BR-GF-DIRECT",
+    "url": "https://www.gffunds.com.cn/jjgg/flwj/202606/P020260605334094923477.pdf",
+    "exact_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "field_group": "DIRECT_SALES_ELIGIBILITY",
+    "fetch_method": "PUBLIC_DYNAMIC_RECIPE",
+    "recipe": "Normal anonymous browser navigation to the accepted official PDF URL; no login or security bypass.",
+    "raw_path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GF-direct-pdf-browser.ax.txt",
+    "artifact_sha256": "187612c88745d3252caaca914d7cec432a320bbe7442222ec9f1b97caab5a2ed",
+    "retrieved_at": "2026-10-18T12:35:09.276Z",
+    "target_field_present": false,
+    "pdf_target_obtained": false,
+    "extracted_fields": [],
+    "business_date": "NOT_OBTAINED",
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "http_status": null,
+    "dns": null,
+    "tcp_tls": null,
+    "top_level_navigation_count": 1,
+    "child_network_request_count": "NOT_EXPOSED_BY_BROWSER",
+    "failure": "PDF target not loaded; AX root only"
+  }
+]

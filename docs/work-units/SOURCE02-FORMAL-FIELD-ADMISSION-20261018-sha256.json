@@ -1,0 +1,137 @@
+{
+  "algorithm": "SHA256",
+  "artifacts": [
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/.gitattributes",
+      "sha256": "9da6d4d8189f4a2281326f10f66126d496304a7d05aa00f7e0a05e426d10d0fc"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/1651d3863f63db5b9de4f344a86547729ce1c415ab63b010e37e00648529cebb.body",
+      "sha256": "1651d3863f63db5b9de4f344a86547729ce1c415ab63b010e37e00648529cebb"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/6a06b99510fdc37580a795470c5aad5360bf05609131ad13f056c45d2f7ddb97.body",
+      "sha256": "6a06b99510fdc37580a795470c5aad5360bf05609131ad13f056c45d2f7ddb97"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/7b7e3456e045cd52c7aebe43274b7a3354f2827b66550a3c6f1cc7ce7c0a64c6.body",
+      "sha256": "7b7e3456e045cd52c7aebe43274b7a3354f2827b66550a3c6f1cc7ce7c0a64c6"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/b6cae7573dcc1baaf067ed336ac9fbdd18f8e90b5398bcb1d8dc51e15cc27290.body",
+      "sha256": "b6cae7573dcc1baaf067ed336ac9fbdd18f8e90b5398bcb1d8dc51e15cc27290"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/BY-limit-pdf-browser.ax.txt",
+      "sha256": "b167e0a8d3f00f474381d08a51b99b3d3977285244953b9d54295da95b5d78b2"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GF-direct-pdf-browser.ax.txt",
+      "sha256": "187612c88745d3252caaca914d7cec432a320bbe7442222ec9f1b97caab5a2ed"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GT-017028-sales.ax.txt",
+      "sha256": "6562b6db8a2f42d1f8cff9b08a6c6aed8458cc7949490f22b631c477cbb8dde1"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GT-017030-sales.ax.txt",
+      "sha256": "947bc5d72b38932418924c5c6573deca71582ef51c71276621cfbedf6477f4f1"
+    },
+    {
+      "path": "evidence/SOURCE02-FORMAL-FIELD-ADMISSION-20261018/GT-160213-sales.ax.txt",
+      "sha256": "b7844465a933c2d6a989cc3d0954c6e106e1e23d4366893de62037f5eb42763c"
+    },
+    {
+      "path": "SOURCE-FIELD-FORMAL-ADMISSION-OWNER-POLICY-20261018.json",
+      "sha256": "6ea2611cb9fb6e9432d53838c281ffb15eba7790efdd0e0d3ae5b952ad14a258"
+    },
+    {
+      "path": "SOURCE-FIELD-FORMAL-ADMISSION-OWNER-POLICY-20261018.md",
+      "sha256": "3feda6ea0d51036fba178e9c4600aac366b192aefb6df9a3b8cb198e7fb21027"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-blockers.csv",
+      "sha256": "a7583b29e47e31e49e33efd15b7fd7517f94b8bd69497a69ad49ede46969acd6"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-browser-observations.json",
+      "sha256": "67d552c7dca15f7be3d1a01ee2965898192ca59405f80fbb7cec38ee20d1a7b5"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-build.py",
+      "sha256": "12398d04ec2001af426877aa3e16c4f7b1c33feefba45c16be7874dbbe61d83a"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-current-fetch.jsonl",
+      "sha256": "d27ac4176737a9113cbc07e82aea5b2e55ab8f2e90c6aef9d94f78e2d71ce1e9"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-exact-scope.csv",
+      "sha256": "ede4b01fa8f45f9b76b1acace987c695d4338bc4ffad99e51a2ff6b68aeeb60d"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-fetch.py",
+      "sha256": "090f142766e497d9b40fe1325877a9a3fa6bc94625b7fc6ea85f59d491555682"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-fields.csv",
+      "sha256": "7979ae4317f8fded8c1415eca375327dbb3169a2b46fde9f5295eef0e051dcc3"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-host-role-disposition.csv",
+      "sha256": "9f9a6c98f3af41ee244a16bcc9a3d1b0e438e42559530d3c7bd6ac575cc36b9b"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-observations.json",
+      "sha256": "11bf24323360169dbd5690238857d17fef17620fc1082f3633a30598c847cce8"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-plan.md",
+      "sha256": "98a1302798ea88991c6e6e76b4c6a4437e1aff3c49ecc77845ff0b435fc63c26"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-request-manifest.jsonl",
+      "sha256": "ea4e60db2a4289c297d7ede19a905c7c492639da3e6263c5e41ce318db7c609e"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-review-inputs.json",
+      "sha256": "460d415d888b1b50d8869dd3fbd063c10f42bceacfeefe2b22e809830551b6bd"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-seal.py",
+      "sha256": "49dbc7523e03bff3c58454ca9ce28cdc57580ac4578e735cd965f4e9036580ff"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-sources.csv",
+      "sha256": "0a566cbe1ddcfcf7b55478106d229592242c74e688dcadf2f2455df98fa75c40"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-verification.json",
+      "sha256": "8b5d5ae68a269d017149d93bf1959b81b098d87ebb6701e5373e1a5b679487b9"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018-verify.py",
+      "sha256": "e96c9d946223ac1aff9935cb3d5b08fd9e999619026c3e7a4ee60d4091cf8eb5"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018.json",
+      "sha256": "df5e5e52ef4224941666f014a9f16798b46b7c107105b122bfb844e4b7b9227e"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-ADMISSION-20261018.md",
+      "sha256": "9a19f2bf9b5250029d0fa272f6712bacae3002cb95e28f9aaf0d90908a7373ac"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.csv",
+      "sha256": "0a566cbe1ddcfcf7b55478106d229592242c74e688dcadf2f2455df98fa75c40"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.json",
+      "sha256": "ef218214ecb5498f8c047a769ce0e5f371f6f4e9488496cea2c27422b74701b2"
+    },
+    {
+      "path": "SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv",
+      "sha256": "9a453f873b2639e2b293c69c5445a81d46b0c025a5bf72687befae28a2394411"
+    }
+  ]
+}
