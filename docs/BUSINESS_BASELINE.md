@@ -1,5 +1,7 @@
 # 业务需求基线
 
+V7 SOURCE-05 semantics candidate：`PRODUCT_BASELINE_V7 / CANDIDATE / NOT PUBLISHED`，[BCR-007](changes/BCR-007-source05-derived-ytm-and-quote-semantics.md)。仅精确覆盖 §4.2/BOND-005 及旧 §16 的相关来源字段、日期/时区、bounded calendar、单侧/无报价解释；不覆盖安全/terms/工程准入。当前已发布 Product V6、Architecture V17、Plan V14、Frontend V4 及状态以 manifests/DEVELOPMENT_STATUS 为准；其下旧 candidate / 版本 / WU状态文字为历史阶段，不是当前进度。Frontend V4 视觉原文不变。当前21/44，WU-016已集成；WU-017未实施，WU-020不具资格。新语义仅在后续独立正式发布后生效，本轮止于三类fresh review的治理候选。
+
 V6 direct-sales evidence candidate：[BCR-005](changes/BCR-005-source02-owner-default-direct-sales.md) 仅对当前明确21个exact code的DIRECT_SALES_ELIGIBILITY允许OWNER_POLICY_DEFAULT（OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1 / V1 / effective2026-10-19），不冒充official；明确当前official negative > official positive > Owner default。其他八组632格仍official required，九业务组711=690EID+21Owner，58个EID直销证据保留。旧availability双basis/业务29/48/2/0不改。SOURCE02 closure fresh review PASS后本轮直接继续WU014候选，完成后STOP，不016/020、不scheduler/cleanup、不push/merge。新候选须三类fresh独立治理review及metadata publication，当前NOT PUBLISHED；下述旧phase的全EID/STOP文字保留原时点，仅本记录精确覆盖。
 
 V5 SOURCE02 source-role candidate：[BCR-004](changes/BCR-004-source02-eid-unified-formal-source.md) 将基金正式生产来源统一优先设为 CSRC_EID；EID 中管理人依法披露且字段语义、时点、exact scope 可验证的文件/公告/状态/限制可作正式来源，MANAGER_PRODUCTION_DEPENDENCY=NO。仅前瞻覆盖旧 V4 的 SOURCE02 来源平台职责；业务/五分类/双basis、79份额及29/48/2/0不变，FrontendV3继承。新方向不证明 EID 字段能力；manager历史证据不计 EID-only 覆盖。三类 fresh 独立治理审查及 metadata-only publication 前本段 NOT PUBLISHED；旧阶段文字仅保留原时点，本轮不实施runtime。
@@ -158,6 +160,29 @@ SOURCE02 的 `PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID`，`MANAGER_PRODUCTION_DEPENDE
 - 客户卖出价格。
 - 客户卖出 YTM。
 - 报价日期。
+
+<a id="bond005-v7"></a>
+#### BOND-005 / V7 候选来源合同
+
+| BOND-005 字段 | V7 provenance |
+| --- | --- |
+| code | SOURCE_OBSERVED |
+| name | SOURCE_OBSERVED |
+| type | SOURCE_OBSERVED |
+| coupon | SOURCE_OBSERVED |
+| maturity date | WU018_SOURCE06_ENRICHED |
+| remaining maturity | SOURCE_OBSERVED |
+| client buy price | SOURCE_OBSERVED |
+| client buy YTM | SYSTEM_CALCULATED |
+| client sell price | SOURCE_OBSERVED |
+| client sell YTM | SYSTEM_CALCULATED |
+| quote date | NORMALIZED_VALIDATED_RESULT_SET_CONTEXT |
+
+11项保留，7 observed+1 enriched+2 calculated+1 context。[BCR-007 §3–5](changes/BCR-007-source05-derived-ytm-and-quote-semantics.md) 为本节精确合同：sellDirtyPrice=客户从农行买入全价，buyDirtyPrice=客户卖给农行全价；YTM逐侧使用该全价与同券accepted WU-018完整合同由系统计算，缺mandatory inputs为NOT_EVALUATED，绝非官方YTM。bondMaturityStr仅ORIGINAL_TENOR；maturity由WU-018/SOURCE-06富集，缺合同不删除官方quote。
+
+quote_date仅在同次单日request/UI标题/XHR/strict validation/无日期冲突五条件全满足后正规化为VALIDATED_RESULT_SET_CONTEXT，raw行日期仍NULL。严格time+validated date+有效Owner policy才构造Asia/Shanghai/+08 timestamp，basis=OWNER_CONFIRMED_BEIJING_TIME_V1，OFFICIAL_SOURCE_TIMEZONE_CLAIM=NO，保留raw time/date/basis。
+
+ChinaBond首页业务日历只限V1 business/rest、freshness、预期新报价。Owner接受正常日16日223行、19日233行共2次，以及18日休/空结果；三项bounded PASS见BCR-007，不再是发布后的V1 business blocker，不是未来永久保证或suspension证据。单侧独立不补齐；无新quote或抓取失败保留每侧原accepted price/date/source，freshness按原规则，原本从无数据为MISSING；不造零价/行/日期，不由缺行推断停牌。
 
 其他字段只有能够稳定可靠获取才展示。
 

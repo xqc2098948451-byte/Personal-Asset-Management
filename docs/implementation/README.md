@@ -1,4 +1,8 @@
-# IMPLEMENTATION_PLAN_V7 — Implementation Plan
+# IMPLEMENTATION_PLAN_V15 — Implementation Plan (candidate)
+
+## IMPLEMENTATION_PLAN_V15 SOURCE-05 semantics candidate
+
+[IPCR-014](changes/IPCR-014-source05-normalized-quote-semantics.md) / ProductV7/BCR007 / ArchitectureV18/ACR017，CANDIDATE / NOT PUBLISHED；FrontendV4继承不改。仅WU017合同及未来测试按新provenance/date/timezone/calendar/availability规则修订，直接predecessor仍仅WU012，不新增WU018边。44WU/100edges/79需求primary不变。下方旧版本/phase/WU016未实施等文字保留历史；当前21/44、WU014/WU016已集成、SOURCE02/04当前状态不变。SOURCE05不是PASS，transport/BodyStore NOT_ADMITTED；本轮三类fresh review后返回Owner，不publication、不runtime、不改manifests/status、不main merge/push；WU017 NOT_IMPLEMENTED、WU020 NOT_ELIGIBLE、scheduler/cleanup DISABLED。
 
 V14 evidence-policy candidate：[IPCR-013](changes/IPCR-013-source02-owner-default-direct-sales.md) / [BCR-005](../changes/BCR-005-source02-owner-default-direct-sales.md) / [ACR-016](../architecture/changes/ACR-016-source02-owner-default-direct-sales.md)，仅精确21code的DIRECT_SALES_ELIGIBILITY允许Owner default（OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1 / V1 / effective2026-10-19），negative>positive>default，Owner不冒充official。其他八组632/632 official，58direct EID+21Owner，690EID+21Owner=711业务格，29/48/2/0不变。三类fresh治理review/metadata publication→fresh SOURCE02 closure review PASS→本轮直接WU014候选→targeted/fresh code review/最终fresh full→STOP，不016/020/下一WU、不activation/push/merge。旧source后STOP/711全EID及自动前进016仅保留原phase，当前本记录精确覆盖。44WU/100边/79需求primary保持；候选NOT PUBLISHED。
 
@@ -14,7 +18,7 @@ V9 candidate：[IPCR-008](changes/IPCR-008-source05-layered-transport-source-bud
 
 V8 candidate：[IPCR-007](changes/IPCR-007-source05-exact-issueracct-role-risk.md)按已发布Architecture V11 / ACR-010 / UDR-009对齐issuerAcct单字段残余角色风险接受；只授权治理发布后实施纯schema/security validator与合成fixtures，不开始WU-017。正式角色UNKNOWN，global K02不改，schema接受、BodyStore、生产transport、SOURCE05分别审查。当前Authority为Product/Frontend V3、Architecture V11；SOURCE02规则继承不变，下文旧版本记录保留。
 
-Plan: `IMPLEMENTATION_PLAN_V7`
+Plan: `IMPLEMENTATION_PLAN_V15` (candidate; published predecessor V14)
 
 Status: 以 [IMPLEMENTATION_MANIFEST](IMPLEMENTATION_MANIFEST.md) 为准。
 

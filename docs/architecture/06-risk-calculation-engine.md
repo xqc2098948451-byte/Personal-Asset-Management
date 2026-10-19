@@ -60,7 +60,9 @@ Requirement IDs: BOND-002、BOND-004、BOND-005、BOND-006、BOND-007、BOND-008
 
 需要 instrument face value/unit、币种、发行/起息日、票面利率及类型、完整付息 schedule、到期日/本金兑付、day-count、frequency/compounding、payment calendar/business-day convention、settlement/evaluation date、是否含结算日现金流、ex-coupon/不规则期/条款变化（如适用）。必须来自对应公开合同/公告证据，不对所有五类债猜同一惯例。第一版以可支持的固定利率/已知本金 schedule 建模，其他票息形式只在合同输入充分且适配验证后评价；范围仍保留五类债，不因不可计算删掉持仓。
 
-行情保留 bank client buy/sell 两侧官方 YTM（来源事实）与 calculated YTM（计算事实）分开。估值架构使用 client sell 侧（用户卖回农行的可变现参考），保留 side/basis/as_of；若单侧缺失不偷偷用 client buy 填补。若未来需其他估值口径属于明确架构修订；不以双边均值掩盖缺失或流动性。
+V18 / [ACR-017 §4](changes/ACR-017-source05-normalized-quote-semantics.md)候选：SOURCE-05两侧YTM均SYSTEM_CALCULATED，不要求官方scalar；sellDirtyPrice为client buy full price，buyDirtyPrice为client sell full price，各配同券精确accepted WU-018完整BondConventionsRevision，消费既有经验证solver。mandatory包括上段完整输入，尤其maturity/coupon schedule/principal schedule/face amount/currency/day-count/compounding/settlement convention/calendar/ex-coupon/contract revision。settlement与accrued/单位转换不得猜；缺项/不可靠/求解失败返回null+NOT_EVALUATED/reason但保留合格quote，禁止current-yield简化冒充。保存ytm_value、ytm_origin、quote_source_id、quote_date、quote_side、price_basis、price_value、bond_contract_revision_id、calculation_convention_version、calculated_at。WU-018 dated facts不自动等于完整conventions；maturity由精确accepted合同富集，bondMaturityStr只original tenor。
+
+其它来源如真实提供官方YTM，仍与calculated分开；SOURCE-05不制造官方YTM对照或official标签。估值架构仍用client sell侧（客户卖回农行），保留side/basis/as_of；若缺该侧不以client buy/均价补齐。此次不改变估值口径或计算算法，不新增WU dependency。
 
 必须先确定 quote 是 clean 还是 dirty 及每100面额单位。dirty_per_100=clean_per_100+accrued_per_100；已是全价不得再次加息。market value=face_amount/100×dirty_per_100。若官方全价单位已确认，则可估值，即使久期现金流暂不足；若只有净价且 accrued 无法确认，净价参考可以单列，但组合可信全价/风险为 NOT_EVALUATED，不能伪装完整市值。
 
@@ -80,7 +82,7 @@ duration contribution_i=w_i×Dmod_i，贡献百分比仅在组合久期非零时
 portfolio_DV01=sum(DV01_i)，DV01 contribution=individual absolute DV01 / total（分母有效时）。
 maturity structure 按真实 maturity date/本金分档，展示分档边界来源；coupon/principal cashflow 按合同日期聚合，保留各券来源，不等同已收到现金。
 
-流动性状态依据已验证的公开报价可用性、双边价差和用户配置的流动性阈值/账户覆盖条件，保存依据和日期；参考报价不能证明一定可成交，缺少必要条件则该项NOT_EVALUATED，不能以无quote自动判RED。官方YTM与按相同已知惯例计算的YTM需核对；不能解释的差异标CONFLICT，保留官方原值，不擅自改报价。
+流动性状态依据已验证的公开报价可用性、双边价差和用户配置的流动性阈值/账户覆盖条件，保存依据和日期；参考报价不能证明一定可成交，缺少必要条件则该项NOT_EVALUATED，不能以无quote自动判RED。仅当来源确有官方YTM时，才与相同已知惯例calculated YTM核对；不能解释的差异标CONFLICT，保留官方原值。SOURCE-05的V18候选YTM均为系统计算，不制造官方值或将不存在的官方对照作为阻断；不擅自改报价。
 
 所有收益率/久期必须是相同 valuation basis，不同日 observation 显式日期与状态，不假装同步。MARKET_MEDIAN 采用事先定义的同币种、同类/期限可比有效样本及最小可比数量（策略配置）；无可靠样本则该控制 NOT_EVALUATED，不自动换模式。FIXED_RANGE 使用用户版本中的区间，DISABLED 不判YTM控制。Duration target/tolerance、YTM reference/tolerance 可配置，风险约束优先于收益目标，无税务展示。
 
