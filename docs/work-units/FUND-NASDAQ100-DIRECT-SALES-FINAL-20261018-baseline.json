@@ -1,0 +1,274 @@
+{
+  "source_sha": "6369338e75c6e98c4972b824e32a8c62ccbfdd70",
+  "current_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "main_drift_classification": "NONE",
+  "source_results": "FUND-CURRENT-DIRECT-SALES-SP500-CORRECTION-20261018-results.csv",
+  "target_codes": [
+    "000055",
+    "006479",
+    "006480",
+    "018043",
+    "018044",
+    "019524",
+    "019525",
+    "019736",
+    "019737",
+    "021778",
+    "022525",
+    "022664",
+    "270042"
+  ],
+  "input_count": 13,
+  "expected_input_count": 13,
+  "untouched_codes": [
+    "000834",
+    "003718",
+    "003722",
+    "006075",
+    "007721",
+    "007722",
+    "008971",
+    "012751",
+    "012752",
+    "012753",
+    "012860",
+    "012861",
+    "012870",
+    "012871",
+    "013425",
+    "013499",
+    "014978",
+    "015299",
+    "015300",
+    "016055",
+    "016056",
+    "016057",
+    "016058",
+    "016452",
+    "016453",
+    "016532",
+    "016533",
+    "016534",
+    "016535",
+    "017028",
+    "017030",
+    "017641",
+    "017642",
+    "017643",
+    "018064",
+    "018065",
+    "018066",
+    "018738",
+    "018966",
+    "018967",
+    "018968",
+    "018969",
+    "019172",
+    "019173",
+    "019174",
+    "019175",
+    "019305",
+    "019441",
+    "019442",
+    "019547",
+    "019548",
+    "021000",
+    "021773",
+    "021838",
+    "022523",
+    "023422",
+    "024237",
+    "040046",
+    "040047",
+    "040048",
+    "050025",
+    "160213",
+    "161125",
+    "161130",
+    "539001",
+    "015518"
+  ],
+  "manager_groups": [
+    {
+      "manager": "华泰柏瑞基金管理有限公司",
+      "share_count": 3,
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "primary_blocker": "TLS_OR_TRANSPORT_FAILURE",
+      "official_hosts": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "known_deterministic_locator": "https://www.huatai-pb.com/products/{category}/{share_code}/index.html",
+      "dynamic_render_required": "UNDETERMINED_TRANSPORT_BLOCK"
+    },
+    {
+      "manager": "天弘基金管理有限公司",
+      "share_count": 3,
+      "share_codes": [
+        "018043",
+        "018044",
+        "022525"
+      ],
+      "primary_blocker": "WAF_OR_ANTI_BOT",
+      "official_hosts": [
+        "cdn-thweb.tianhongjijin.com.cn",
+        "www.thfund.com.cn"
+      ],
+      "known_deterministic_locator": "https://www.thfund.com.cn/fundinfo/018043",
+      "dynamic_render_required": true
+    },
+    {
+      "manager": "宝盈基金管理有限公司",
+      "share_count": 2,
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "primary_blocker": "TLS_OR_TRANSPORT_FAILURE",
+      "official_hosts": [
+        "www.byfunds.com"
+      ],
+      "known_deterministic_locator": "https://www.byfunds.com/fundDetail/019736/index.html",
+      "dynamic_render_required": "UNDETERMINED_TRANSPORT_BLOCK"
+    },
+    {
+      "manager": "广发基金管理有限公司",
+      "share_count": 5,
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "primary_blocker": "HTTP_SECURITY_POLICY_BLOCK",
+      "official_hosts": [
+        "gfwx.gffunds.com.cn",
+        "www.gffunds.com.cn"
+      ],
+      "known_deterministic_locator": "https://gfwx.gffunds.com.cn/funds/?fundcode=270042",
+      "dynamic_render_required": true
+    }
+  ],
+  "target_official_hosts": [
+    "cdn-thweb.tianhongjijin.com.cn",
+    "gfwx.gffunds.com.cn",
+    "www.byfunds.com",
+    "www.gffunds.com.cn",
+    "www.huatai-pb.com",
+    "www.thfund.com.cn"
+  ],
+  "host_mappings": [
+    {
+      "host": "www.thfund.com.cn",
+      "share_codes": [
+        "018043",
+        "018044",
+        "022525"
+      ],
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "share_codes": [
+        "018043",
+        "018044",
+        "022525"
+      ],
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY"
+    },
+    {
+      "host": "www.byfunds.com",
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "manager_names": [
+        "宝盈基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "218.17.165.121"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "manager_names": [
+        "华泰柏瑞基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "58.246.247.235"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "manager_names": [
+        "广发基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "120.236.140.214"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY"
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "manager_names": [
+        "广发基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "120.236.140.217"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "field_cells": 706,
+  "required_cells": 711,
+  "complete_exact_shares": 74,
+  "required_exact_shares": 79,
+  "target_formalized": 11,
+  "target_remaining": 5,
+  "baseline_formal_entries_preserved": 313,
+  "baseline_cells_preserved": 695,
+  "new_normal_browser_evidence_not_owner_images": true,
+  "hash_scope_not_fabricated_http_body": true,
+  "frozen_business_hash": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+  "runtime_not_run": true,
+  "http_attempts": 6,
+  "browser_navigations": 9,
+  "web_open_attempts": 2
+}

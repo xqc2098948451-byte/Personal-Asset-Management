@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html >
+<head >
+	    <meta charset="utf-8"/>
+	   	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+	    <meta name="renderer" content="webkit" />
+	    <meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=10,user-scalable=yes" />
+		<meta name="description" content="易方达基金成立于2001年，是一家领先的综合型资产管理公司，通过市场化、专业化的运作，为境内外投资者提供专业的资产管理解决方案，努力实现投资者资产持续稳定的保值增值。截至2019年9月30日，总资产管理规模超过1.3万亿元，其中非货币非短期理财公募基金规模排名行业第一。" />
+		<script type="text/javascript">window.marketFileSwitch = '0';</script>
+    	<title>购买基金 - 易方达基金网上交易</title>
+		<link rel="shortcut icon" href="//static.efunds.com.cn/e/common/static/lib/img/favicon.ico" type="image/x-icon" />
+		<script src="//static.efunds.com.cn/e/common/static/lib/js/tingyun.js"></script>
+		<script src="//static.efunds.com.cn/e/common/static/lib/js/tingyunConfig.js"></script>
+<script type="text/javascript">
+    !function(){
+        var traceSetting = {
+            startOption:{
+                site: 'EET',
+                etsServiceUrl: 'https://m.efunds.com.cn'
+            },
+            traceData:[]
+        };
+        traceSetting.startOption.cate = '购买';
+        traceSetting.startOption.title = '购买基金';
+
+        window.traceSetting = traceSetting;
+
+        if(top != self){
+            window.addEventListener("message", function(event) {
+            // 检查消息的源，确保它来自预期的父窗口
+            if (event.origin !== "https://m.efunds.com.cn") return;
+            var parentTraceSetting = event.data.traceSetting;
+            if(wparentTraceSetting.traceSetting && parentTraceSetting.startOption &&
+                parentTraceSetting.startOption.cate) {
+                  window.traceSetting.startOption.cate = parentTraceSetting.startOption.cate;  
+                }
+            }, false);
+        }
+    }();
+</script>
+
+    <script src="//static.efunds.com.cn/eufs/common/sensorsdata.min.js"></script>
+<link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/static/pkg/common_69de045.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/static/global/daterangepicker.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/cart/static/pkg/cart-aio_382cc5b.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/cart/static/lib/css/subscriptions_4742706.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/static/lib/css/headNav_30c18a3.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/static/global/loginEvent_e5f4de8.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/account/widget/riskassess/result/result_140fe9b.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/static/global/iframeEvent_f21aaed.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/widget/cityPicker/cityPicker_e34c5ce.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/account/widget/identityPhoto/update_21a9b2d.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/widget/profile/profession/profession_c9d07e8.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/widget/dropMenu/dropMenu_d134b62.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/widget/profile/profile_69e8b61.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/widget/agreements/fundTips_c6e45e6.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/cart/widget/ui/dialog/productTypeSelect/popup_95a473f.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/payment/widget/refundway/refundway_961bd51.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/cart/widget/subscriptions/create_7a061ad.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/static/ui/validform/vaildform_a09d1b7.css"/><link rel="stylesheet" type="text/css" href="//static.efunds.com.cn/e/common/static/ui/webuploader/webuploader_703102e.css"/>
+</head>
+<body  class="CART" >
+	    <input type="hidden" id="taxDeferUrl" value="https://m.efunds.com.cn/eufs/eet-syyl/syyl">
+	    <noscript><p class="fc-red">对不起，您的浏览器不支持Javascript脚本，不能正常使用本系统！</p></noscript>
+		<input id="captcha-appid" type="hidden" value="2058727723">
+			<input id="publicKey" type="hidden" value="04d33bbc5541c205bfdd11c030e2d95d6685ad937729df49d1240212576e1406e3b506f9fca3a54465c9992db04c501432d215bc7164f6407ef2ceb869e9047072">
+			<input id="encryptParamEnable" type="hidden" value="1">
+<div class="m-top-nav" id="m-top-nav">
+    <div class="m-nav-sm f-cb1">
+        <div class="m-snav f-fl">
+            <div class="m-snav-login" style="display:none;" id="loginin">
+                <div class="m-snav-name f-fl">
+                    <i class="e-user"></i>
+                                            <a href="/account" class="usernames">--</a>
+                    <a href="/logout" id="logout" class="g-text-btn-blue">[安全退出]</a>
+                </div>
+                <span class="f-fl"></span>
+                <div class="m-snav-sel f-fl">
+                    <b>我的账户</b>
+                    <span class="cred"></span>
+                    <ul class="m-snav-list">
+                            <li><a href="/assets">我的资产</a></li>
+                            <li><a href="/account/bankcards">我的银行卡</a></li>
+                            <li><a href="/account">账户管理</a></li>
+                        <li><a href="/transaction/records" class="f-fl">交易记录</a></li>
+                    </ul>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+            <div style="display:none;" id="loginout">
+                <a href="/">您好，请登录</a>
+                <span></span>
+                <a href="/registration/mobileauths?form">注册</a>
+            </div>
+        </div>
+        <div class="m-snav f-fr m-snav2">
+            <a class="g-text-btn-grey text-btn-grey-333" target="_blank" href="https://www.efunds.com.cn/index.shtml?from=groupmessage&isappinstalled=0">易方达基金</a>
+            <span></span>
+            <a class="g-text-btn-grey text-btn-grey-333" target="_blank" href="https://www.efundcf.com.cn/index.shtml">易方达财富</a>
+            <span></span>
+            <a class="g-text-btn-grey text-btn-grey-333" target="_blank" href="https://www.efunds.com.cn/lm/kfzx/">帮助中心</a>
+            <span></span>
+            <a class="m-snav-service chatClient" target="_blank" href="/services/onlinecs"><i class="e-service"></i>联系客服</a>
+            <span></span>
+            <b>客服热线：400-160-8888</b>
+            <span></span>
+        </div>
+    </div>
+</div>
+<div id="m-header-nav" class="m-header-nav ">
+	<div class="m-nav">
+		<div class="m-nav-logo f-fl">
+			<a href="/assets" target="_blank"><img src="//static.efunds.com.cn/e/common/static/img/efunds_logo.png" alt="logo"  class="e-logo" /></a>
+		</div>
+						<span class="m-nav-line"></span>
+            <p class="m-nav-text">基金购买</p>
+		<div class="u-sche f-fr u-sche-step1">
+        	<div class="u-sche-txt f-cb1">
+            	<div class="u-sche-txt-1">输入金额</div>
+                <div class="u-sche-txt-2">提交并付款</div>
+                <div class="u-sche-txt-3">完成</div>
+            </div>
+            <div class="u-sche-line">
+            	<div class="u-sche-line1"><span class="point"></span></div>
+                <div class="u-sche-line2"><span class="point"></span></div>
+                <div class="u-sche-line3"><span class="point"></span></div>
+            </div>
+        </div>
+
+		<div class="clearfix"></div>
+	</div>
+</div>
+    <div id="main" class="f-cb1">
+<form class="m-panel cart_content f-bc-12" id="isubscriptions"
+      data-fundname="易方达标普500指数（QDII-LOF）A(人民币份额)" data-lowerBound="1" data-secondBound="1"
+      data-upperBound="10" data-isPurchasable="true"
+      data-isStrategySupported=""
+      data-taxdeferLimit="">
+
+    <input type="hidden" id="csrf" value="32e2fd93-26a2-4e09-932b-3b4a85ee1996" name="_csrf" autocomplete="off"/>
+    <input type="hidden" id="fundCode" name="fundCode" value="161125" />
+    <input type="hidden" id="endDate"/>
+    <input type="hidden" id="nextDate" value="2026-10-20"/>
+    <input type="hidden" id="currency" name="currency" value="156"/>
+    <input type="hidden" id="fundState" value="5"/>
+
+    <div class="m-panel-head">
+        <ul class="cart_head f-cb1">
+            <li class="cart_box cart_box1">基金名称</li>
+            <li class="cart_box cart_box2">基金代码</li>
+            <li class="cart_box cart_box3">
+                        最新净值
+            </li>
+            <li class="cart_box cart_box4">风险等级</li>
+            <li class="cart_box cart_box5">购买金额</li>
+        </ul>
+
+        <ul class="cart_body f-cb1">
+            <li class="cart_box cart_box1 f-cb1 fundNameBox">
+                <div class="text-box">
+<a  class="g-official-website" target="_blank"href="https://www.efunds.com.cn/fund/161125.shtml#baseInfo">易方达标普500指数（QDII-LOF）A(人民币份额)</a>                        <b class="tips-label">停止申购</b>
+                </div>
+            </li>
+            <li class="cart_box cart_box2">
+                161125
+            </li>
+            <li class="cart_box cart_box3">
+                    3.1548
+                            </li>
+            <li class="cart_box cart_box4 f-cb1">
+            中风险(R3)<span class="svg-icon-msg levelRiskTips">
+                <div class="hover-box">
+                      <div class="m-hoverTips">基金产品的风险等级可能因市场及运作情况发生变化，请投资者关注产品风险等级调整的通知，谨慎决策。相关规则详见《网上交易服务平台投资者适当性规则》以及晨星基金产品风险评价方法，<a target="_blank" id="riskInfoUrl" href="//www.efunds.com.cn/html/upd/efiles/protocols/fxcp.html">点击查看详情>></a></div>
+                </div>
+            </span>
+            </li>
+            <li class="cart_box cart_box5 amountBox f-cb1">
+                <input id="amount" name="amount" datatype="amount" errormsg="请填写正确的金额！" nullmsg="请输入金额！"
+                       tip="≥1"
+                       value=""  class="u-form-inpt gray formatAmountOrShare cart_inpt" type="text" altercss="gray"  autocomplete="off"  maxlength="20"/>
+                <b class="cart_inpt_txt">元</b>
+                <span id="err"></span>
+            </li>
+            <li class="cart_box cart_box6">
+                <label class="cart_strategy_sel">
+                    <input class="u-checkbox" type="checkbox" />设置交易策略
+                </label>
+            </li>
+        </ul>
+
+        <div class="cart_footer">
+            <h3>
+                按条件单笔买入（<a target="_blank" href="https://www.efunds.com.cn/html/upd/201110/zhinengjiaoyi/index.html">查看详细介绍</a>）
+            </h3>
+            <div class="isubscriptionsBox">
+                <ul class="m-tab-menu f-cb1">
+                        <li>
+                            <label class="f_radio">
+                                <input class="u-radio" type="radio" checked="checked" data-title="NAV"/>基金单位净值
+                            </label>
+                        </li>
+                        <li>
+                            <label class="f_radio">
+                                <input class="u-radio" type="radio"  data-title="YIELD_DECREASE"/>基金区间收益率
+                            </label>
+                        </li>
+                        <li>
+                            <label class="f_radio">
+                                <input class="u-radio" type="radio"  data-title="SPECIFIED_DATE"/>指定日期
+                            </label>
+                        </li>
+                </ul>
+                <div class="m-tab-body">
+                    <div class="YIELD_DECREASE f-cb1">
+                        <div class="m-list-item f-cb1 trigger">
+                            <span>1、基金区间收益率跌幅大于等于</span>
+                            <input class="u-form-inpt" type="text" data-keys="triggerPoint" datatype="dayInc" nullmsg="请填写跌幅！"/>%
+                            <span>购买将在下一工作日发起，QDII基金为下两个工作日发起。交易将以发起日的实际基金净值成交。</span>
+                        </div>
+                        <div class="m-list-item f-cb1 mt-16">
+                            <b>基金区间收益率为该基金在此期间的基金净值(包含分红与拆分金额)涨跌幅。</b>
+                        </div>
+                        <div class="m-list-item f-cb1 mt-18">
+                            <span>2、有效期</span>
+                            <input id="firstDate" class="startDay g-singledatepicker-input" type="text" data-keys="expireDate" datatype="*" nullmsg="请选择有效期！"/>
+                            <span>(不可超过一年)</span>
+                        </div>
+                    </div>
+                    <div class="NAV f-cb1">
+                        <div class="m-list-item f-cb1 trigger">
+                            <span>1、基金单位净值小于等于</span>
+                            <input class="u-form-inpt" type="text" data-keys="triggerPoint" nullmsg="请填写单位净值！" datatype="navps" id="navps"/>
+                            <span>购买将在下一工作日发起，QDII基金为下两个工作日发起。交易将以发起日的实际基金净值成交。</span>
+                        </div>
+                        <div class="m-list-item f-cb1 mt-16">
+                            <b>当出现基金分红或者拆分的情况时，系统将按照基金分红除权或拆分后的基金单位净值进行判断，不累加分红或拆分金额。</b>
+                        </div>
+                        <div class="m-list-item f-cb1 mt-18">
+                            <span>2、有效期</span>
+                            <input id="secondDate" class="startDay g-singledatepicker-input" type="text" data-keys="expireDate" datatype="*"  nullmsg="请选择有效期！"/>
+                            <span>(不可超过一年)</span>
+                        </div>
+                    </div>
+                    <div class="SPECIFIED_DATE f-cb1">
+                        <div class="m-list-item f-cb1">
+                            <span>指定日期</span>
+                            <input id="thirdDate" class="startDay g-singledatepicker-input" type="text" data-keys="triggerDate" datatype="*"  nullmsg="请选择有效期！"/>
+                            <span>(不可超过一年)</span>
+                        </div>
+                        <div class="m-list-item f-cb1 mt-16">
+                            <b>如指定日期为休息日，则顺延至下一工作日</b>
+                        </div>
+                    </div>
+                    <div class="INDEX_DECREASE f-cb1">
+                        <div class="m-list-item f-cb1">
+                            <span>1、参考指数:</span>
+                            <select class="index" data-keys="index">
+                                        <option value="000001">上证指数</option>
+                                        <option value="000016">上证50指数</option>
+                                        <option value="000044">上证中盘指数</option>
+                                        <option value="000905">中证500指数</option>
+                                        <option value="399001">深证成指</option>
+                                        <option value="399006">创业板指数</option>
+                                        <option value="399300">沪深300指数</option>
+                                        <option value="399330">深证100价格指数</option>
+                            </select>
+                        </div>
+                        <div class="m-list-item f-cb1 trigger">
+                            <span>2、当日14:15小于等于:</span>
+                            <input class="u-form-inpt" type="text" data-keys="triggerPoint" nullmsg="请填写指数点位！" datatype="indexvalue" id="indexvalue"/>点
+                            <span>时发起购买</span>
+                        </div>
+                        <div class="m-list-item f-cb1">
+                            <b>系统随机选取当天14:15:00至14:16:00之间的一个时点作为14:15分的指数行情，可能与您掌握的14:15分的指数行情有细微差异，敬请您设置时留意。</b>
+                        </div>
+                        <div class="m-list-item f-cb1 ">
+                            <span>3、有效期:</span>
+                            <input class="u-form-inpt Wdate startDay" type="text" data-keys="expireDate" datatype="*"  nullmsg="请选择有效期！"/>
+                            <span>(不可超过一年)</span>
+                        </div>
+                    </div>
+                    <div class="INDEX_DRAWDOWN f-cb1">
+                        <div class="m-list-item f-cb1">
+                            <span>1、参考指数:</span>
+                            <select class="index" data-keys="index">
+                                        <option value="000001">上证指数</option>
+                                        <option value="000016">上证50指数</option>
+                                        <option value="000044">上证中盘指数</option>
+                                        <option value="000905">中证500指数</option>
+                                        <option value="399001">深证成指</option>
+                                        <option value="399006">创业板指数</option>
+                                        <option value="399300">沪深300指数</option>
+                                        <option value="399330">深证100价格指数</option>
+                            </select>
+                        </div>
+                        <div class="m-list-item f-cb1 trigger">
+                            <span>2、当日14:15指数点位较上一日收盘跌幅大于等于:</span>
+                            <input class="u-form-inpt" type="text" data-keys="triggerPoint" nullmsg="请填写指数跌幅！" datatype="indexDayInc" id="indexDayInc"/>%
+                            <span>时发起购买</span>
+                        </div>
+                        <div class="m-list-item f-cb1">
+                            <b>系统随机选取当天14:15:00至14:16:00之间的一个时点作为14:15分的指数行情，可能与您掌握的14:15分的指数行情有细微差异，敬请您设置时留意。</b>
+                        </div>
+                        <div class="m-list-item f-cb1 ">
+                            <span>3、有效期:</span>
+                            <input class="u-form-inpt Wdate startDay" type="text" data-keys="expireDate" datatype="*"  nullmsg="请选择有效期！"/>
+                            <span>(不可超过一年)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="profitMsg">
+            <p>在实际的运作当中，开放式基金申购费的收取方式有两种，一种称为前端收费，另一种称为后端收费。前端收费指的是你在购买开放式基金时就支付申购费的付费方式。后端收费指的则是你在购买开放式基金时并不支付申购费，等到卖出时才支付的付费方式</p>
+            <s class="ie6Png"></s>
+        </div>
+    </div>
+
+<div class="refund-box fc-whiteBox f-dn">
+	<h2 class="refund-title">若发生基金比例配售或确认失败，请选退款资金处理方式：
+		<span class="g-msg-icon j-hoverTips-icon">
+            <div class="m-hoverTips j-hoverTips-panel f-dn">
+                <p>配售的比例 ＝ 限定发售的规模/募集期内有效认购申请总金额×100%；</p>
+                <p>投资者认购申请确认金额 = 募集期内提交的有效认购申请金额×配售的比例；</p>
+                <p>退款资金 = 募集期内提交的有效认购申请金额-投资者认购申请确认金额；</p>
+                <p>退款资金的金额小于易方达现金增利货币B基金的最低申购金额<span class="lowerBound">--</span>元，</p>
+                <p>将不会发起货币基金的申购，并会退回到您的银行卡里。</p>
+            </div>
+        </span>
+	</h2>
+	<div class="refund-body">
+		<div class="refund-item  f-cb1">
+			<label>
+				<input type="radio" name="refundWayFlag" value="BANKCARD" class="refund-radio u-radio bank-radio"/>
+				<div class="f-fl">
+					<div class="refund-item-title">急用，退款资金回银行卡</div>
+				</div>
+			</label>
+		</div>
+		<div class="refund-item  f-cb1">
+			<label>
+				<input type="radio" name="refundWayFlag" value="CURRENCYFUND" class="refund-radio u-radio"/>
+				<input type="hidden" name="refundFundCode" value="">
+				<div class="f-fl">
+					<div class="refund-item-title">增值，退款资金回货币基金<span class="fc-gray">(易方达现金增利货币B，最新七日年化收益率：<span class="sevenDayYield">--</span>)</span></div>
+				</div>
+			</label>
+		</div>
+	</div>
+</div>
+	<div class="m-panel-body f-cb1">
+        <div class="cart_notice f-dn">
+            <div class="subscriptions-tip"></div>
+        </div>
+        <div class="cart_btn_box f-cb1">
+            <div id="fundRiskTips" class="fundRiskTips">
+            </div>
+            <div class="cart_protocal">
+                <p class="strategyAgreement">点击“提交并付款”同意<a target="_blank" href="//www.efunds.com.cn/html/upd/efiles/protocols/eFundsOnlineIntelligentTradeBusinessRules.html">《易方达网上交易智能交易业务规则》</a></p>
+            </div>
+            <input type="submit" id="submitBtn" class="u-btn g-btn-blue-default g-btn-width f-fr submitBtn" value="提交并付款" />
+        </div>
+    </div>
+
+</form>
+<div id="investmentTpl">
+    <ul class="investment-list">
+            <li class="investment_option">
+                <label class="pointer">
+                    <input type="radio" name="investment" value="1年以下" class="f-hidden">
+                    <i class="icon-radio f-vam"></i><span class="f-vam">1年以下</span>
+                </label>
+            </li>
+            <li class="investment_option">
+                <label class="pointer">
+                    <input type="radio" name="investment" value="1年以上~2年以下" class="f-hidden">
+                    <i class="icon-radio f-vam"></i><span class="f-vam">1年以上~2年以下</span>
+                </label>
+            </li>
+            <li class="investment_option">
+                <label class="pointer">
+                    <input type="radio" name="investment" value="2年以上~5年以下" class="f-hidden">
+                    <i class="icon-radio f-vam"></i><span class="f-vam">2年以上~5年以下</span>
+                </label>
+            </li>
+            <li class="investment_option">
+                <label class="pointer">
+                    <input type="radio" name="investment" value="5年以上" class="f-hidden">
+                    <i class="icon-radio f-vam"></i><span class="f-vam">5年以上</span>
+                </label>
+            </li>
+    </ul>
+</div>
+<div id="Template" class="hide"></div>
+<script type="text/template" id="productTypeSelectTpl">
+    <div id="linkToTaxDefer" class="pointer">
+        <div class="item-title">享受个税递延</div>
+        <div class="item-text item-skip">
+            <span>本基金已支持个税递延养老业务，即购买基金的资金支出，允许在一定标准内税前扣除，待赎回时再征收个人所得税，</span>
+            <a id="introductionTips" class="fc-blue">查看详情介绍>></a>
+        </div>
+    </div>
+    <div id="item-stay" class="m-dialog-close pointer" data-close="true">
+        <div class="item-giveup">暂不考虑，继续购买</div>
+    </div>
+</script>
+<script type="text/template" id="profileTpl">
+    <form id="profile" class="m-panel f-cbrd">
+        <div class="m-panel-body m-list">
+            {%if(obj.mobile.isRequired){%}
+            <div class="mobile">
+                <div class="m-list-item u-inpt-group f-cb1 mobileRow">
+                    <span class="u-inpt-addon1">手机号码</span>
+                    <div class="mobile_box f-cb1">
+                        <input id="mobilePhone" class="u-form-inpt" type="text" name="mobile" datatype="m" nullmsg="请输入手机号码！" errormsg="请输入正确的手机号码"/>
+                    </div>
+                </div>
+                <div class="m-list-item u-inpt-group f-cb1 checkCodes">
+                    <span class="u-inpt-addon1">验证码</span>
+                    <div class="mobile_box f-cb1">
+                        <input class="u-form-inpt" type="text"  id="checkCode" name="checkCode" datatype="n6" nullmsg="请输入验证码！" errormsg="请输入正确的验证码！"  autocomplete="off"/>
+                        <button id="tokenBtn" type="button" class="u-btn u-btn-default1">免费获取</button>
+                    </div>
+                </div>
+                <div class="card-msg">
+                    为了确认您的手机可用，验证码已发送到您的手机。30分钟内输入有效，<br>1分钟后未收到验证短信，请点击<span>"重新发送短信"</span>，一直没收到？<a href="javascript:void(0);" id="voiceMobileCode">点击获取语音验证码</a>。
+                </div>
+                </div>
+            </div>
+            {%}%}
+            {%if(obj.address.isRequired){%}
+            <div class="m-list-item u-inpt-group f-cb1 address">
+                <span class="u-inpt-addon1">联系地址（常住地）
+                       <i id="addressIcon" class="g-msg-icon icon">
+                            <div class="m-hoverTips address-tips">
+                                   <p>
+                                       1、详细住址需填写常驻地的街道门牌信息，如：***路***号***室</br>
+                                       2、内容不能包含表情符号或不合理的词语、不文明词语</br>
+                                       3、地址不能是纯数字或纯字母</br>
+                                       4、具体地址是中文地址的情况下，具体地址不能少于6个汉字或多于30个汉字
+                                   </p>
+                            </div>
+                        </i>
+                </span>
+                <div class="address_box f-cb1">
+                    <div class="ad_opts f-cb1">
+                        <div class="city-picker">
+    <div class="city-picker-block">
+        <span class="placeholder">请选择省/市/区</span>
+        <span class="title"></span>
+    </div>
+    <div class="city-picker-dropdown">
+        <ul class="city-picker-tab f-cb1 relative">
+            <li class="tab-item" data-type="province">省份</li>
+            <li class="tab-item" data-type="city">城市</li>
+            <li class="tab-item" data-type="district">区县</li>
+        </ul>
+        <div class="city-picker-pane">
+            <div class="pane-item province">
+                <dl class="f-cb1"><dt data-maxcode="71">A-G</dt><dd></dd></dl>
+                <dl class="f-cb1"><dt data-maxcode="75">H-K</dt><dd></dd></dl>
+                <dl class="f-cb1"><dt data-maxcode="83">L-S</dt><dd></dd></dl>
+                <dl class="f-cb1"><dt data-maxcode="90">T-Z</dt><dd></dd></dl>
+            </div>
+            <div class="pane-item city"></div>
+            <div class="pane-item district"></div>
+        </div>
+    </div>
+    </div>
+
+                        <input type="hidden" id="zipCode" class="zip"/>
+                    </div>
+                    <input id="address" class="u-form-inpt gray" altercss="gray" name="address" maxlength="60" datatype="address"
+                           type="text" nullmsg="请填写详细的常住地址！" tip="请填写常住地的街道门牌信息（最长30个汉字），如：***路***号***室" />
+                </div>
+            </div>
+            {%}%}
+            {%if(obj.birthday.isRequired){%}
+            <div class="m-list-item u-inpt-group f-cb1 birthday">
+                <span class="u-inpt-addon1">出生日期</span>
+                <div class="mobile_box f-cb1">
+                    <input type="text" class="u-form-inpt" datatype="birthday" name="birthday" id="birthday" nullmsg="请选择出生日期！">
+                </div>
+            </div>
+            {%}%}
+            <div class="m-list-item u-inpt-group f-cb1 identityPhoto">
+                <span class="u-inpt-addon1">上传证件照</span>
+                <a class="u-modify red"></a>
+                <a class="u-sec f-dn red"></a>
+            </div>
+
+            {%if(obj.gender.isRequired){%}
+            <div class="m-list-item u-inpt-group f-cb1 gender">
+                <span class="u-inpt-addon1">性别</span>
+                <select class="u-select" name="gender" id="gender" sKey=""></select>
+            </div>
+            {%}%}
+            {%if(obj.profession.isRequired){%}
+            <div class="m-list-item u-inpt-group f-cb1 job">
+                <span class="u-inpt-addon1">职业</span>
+                <a class="u-modify-profession">请选择</a>
+                <input type="hidden" id="profession" name="profession" value="" />
+            </div>
+            {%}%}
+            {%if(obj.country.isRequired){%}
+            <div class="m-list-item u-inpt-group f-cb1 country">
+                <span class="u-inpt-addon1">国籍</span>
+                <div id="countryCode" class="m-dropmenu" label="" value="">
+                    <input id="countryInput" value="中国" datatype="countryInput" autocomplete="off" type="text" class="u-dropmenu-input country-select u-form-inpt" nullmsg="请选择国籍">
+                    <i class="u-arrow ie6Png inline"></i>
+                    <ul id="countryDropDown" class="m-dropdown">
+                    </ul>
+                </div>
+            </div>
+            {%}%}
+        </div>
+    </form>
+</script>
+<script type="text/template" id="identityPhotoDialogTpl">
+    <p class="f-ti2">根据《金融机构客户身份识别和客户身份资料及交易记录保存管理办法》相关规定，
+        为了您的账户安全，请上传开户证件照。本次操作预计可在15秒内完成。易方达保证您的隐私安全，证件照信息仅用于账户身份验证。</p>
+    <p class="tip">仅用于账户身份验证，请放心上传</p>
+    <div class="photosWrap">
+        <div id="photoPicker-front" class="photoBox {-obj == '0' ? 'front' : 'other-front'}">
+            <div class="imgWrap placeholder"></div>
+            <div class="btn-reupload">重新上传</div>
+            <div class="photoPicker-tip">
+                {%if(obj == '0'){%}
+                请点击上传身份证人像面
+                {%}else{%}
+                点击上传证件照
+                {%}%}
+            </div>
+        </div>
+        {%if(obj == '0'){%}
+        <div id="photoPicker-back" class="photoBox reverse">
+            <div class="imgWrap placeholder"></div>
+            <div class="btn-reupload">重新上传</div> 
+            <div class="photoPicker-tip">请点击上传身份证国徽面</div>
+        </div>
+        {%}%}
+    </div>
+    {%if(obj == '0'){%}
+    <div class="example-box">
+        <p class="title">拍照示例</p>
+        <div class="example">
+            <div class="example-item">
+                <img class="example-img" src="//static.efunds.com.cn/e/common/static/img/certificate-tip-standard.png"/>
+                <p>标准</p>
+            </div>
+            <div class="example-item">
+                <img class="example-img" src="//static.efunds.com.cn/e/common/static/img/certificate-tip-missing.png"/>
+                <p>边框缺失</p>
+            </div>
+            <div class="example-item">
+                <img class="example-img" src="//static.efunds.com.cn/e/common/static/img/certificate-tip-blurry.png"/>
+                <p>照片模糊</p>
+            </div>
+            <div class="example-item">
+                <img src="//static.efunds.com.cn/e/common/static/img/certificate-tip-flash.png"/>
+                <p>闪光强烈</p>
+            </div>
+        </div>
+    </div> 
+    {%}%}
+</script>
+<script type="text/template" id="professionTpl">
+    <div class="profession-block f-cb1">
+        <div class="profession-box profession-left">
+        {%  _.each(obj.vocationInfos, function(professionLeve1){ %}
+            <div class="level1 {{level1Code == professionLeve1.profession.code?'selected':''}}" data-code="{{professionLeve1.profession.code}}"><span></span><div>{{professionLeve1.profession.desc}}</div></div>
+        {%  }) %}
+        </div>
+        <div class="profession-box profession-right">
+        {%  _.each(obj.vocationInfos, function(professionLeve1){
+                if(professionLeve1.secondProfessionList && professionLeve1.secondProfessionList.length > 0){
+                    _.each(professionLeve1.secondProfessionList, function(profession){
+        %}
+            <div class="level2 {{level1Code == professionLeve1.profession.code?'':'f-dn'}} {{level2Code == profession.code?'selected':''}}"
+                 data-level1="{{professionLeve1.profession.code}}" data-code="{{profession.code}}">{{profession.desc}}</div>
+        {%
+                    })
+                }
+            })
+        %}
+        </div>
+    </div>
+</script>
+    </div>
+<div id="m-footer" class="m-footer">
+    <div class="m-footer-content">
+        <p class="footer-p footer-p1">
+            <span>客服热线：400-160-8888</span>
+            <span class="line"></span>
+            <span>服务时间  8:30-22:00（周末、节假日除外）</span>
+            <span class="line"></span>
+            <span>客服邮箱： wealth@efundcf.com.cn</span>
+            <span class="line"></span>
+            <a class="g-text-btn-blue chatClient" target="_blank" href="/services/onlinecs"> 联系客服 </a>
+        </p>
+        <p class="footer-p footer-p2">
+            <a class="g-text-btn-grey" target="_blank" href="https://www.efunds.com.cn/lm/kfzx/rdwd/">交易规则</a>
+            <span class="line"></span>
+            <a class="g-text-btn-grey" id="zfxe" target="_blank" href="https://www.efunds.com.cn/html/upd/efiles/protocols/zfxe.html">银行卡支付限额</a>
+            <span class="line"></span>
+            <a class="g-text-btn-grey" target="_blank" href="https://www.efunds.com.cn/c/659/659629.shtml">交易费率</a>
+            <span class="line"></span>
+            <a class="g-text-btn-grey" target="_blank" href="https://www.efunds.com.cn/c/401/401942.shtml">风险提示</a>
+            <span class="line"></span>
+            <a class="g-text-btn-grey" target="_blank" href="https://www.efundcf.com.cn/lm/gywm/lxwm/">联系我们</a>
+            <span class="line"></span>
+            <a class="g-text-btn-grey" id="privacyPolicy1" target="_blank" href="https://www.efunds.com.cn/html/upd/efiles/privacyPolicy/index.html">客户隐私政策</a>
+            <span class="line"></span>
+            <a class="g-text-btn-grey" id="emergencyTips" target="_blank" href="https://www.efunds.com.cn/html/upd/efiles/protocols/emergency-tips.html">应急处理提示</a>
+        </p>
+        <p class="footer-p footer-p3">易方达基金管理有限公司&nbsp;版权所有&nbsp;&nbsp;&nbsp;&nbsp;粤ICP备05013165号-1&nbsp;&nbsp;&nbsp;&nbsp;本网站已支持IPv6</p>
+        <img src="//static.efunds.com.cn/e/common/widget/footer/foot1.png" class="img1"/>
+        <img src="//static.efunds.com.cn/e/common/widget/footer/foot2.png" class="img2"/>
+    </div>
+</div>
+
+</body>
+<script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/mod_b818356.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/jquery-3.6.0.min.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/global/daterangepicker.min.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/encryptUtil_dfc4f95.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/pkg/common_a141c2e.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/jquery.pagination_2a058c8.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/crypto-js.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/base64_0f388d6.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/fingerPrint_7efd893.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/deviceId_ea43b02.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/cart/static/lib/js/cartBasic_01f2ccc.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/widget/trace/trace_5e0b796.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/sensors_bf0b176.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/widget/head-nav/notice_5d8c5a3.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/cart/widget/head-nav/headNav_083f41e.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/global/loginEvent_96ddde3.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/account/widget/riskassess/result/result_04e8e13.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/account/widget/util/util_992a094.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/global/iframeEvent_e85ea83.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/widget/cityPicker/cityPicker_4c354fe.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/account/widget/identityPhoto/update_b91c10b.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/widget/profile/profession/profession_80815ed.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/widget/dropMenu/dropMenu_c563fc1.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/widget/profile/profile_f8952ca.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/widget/agreements/fundTips_76f595a.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/cart/widget/ui/dialog/productTypeSelect/popup_3b5ccdb.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/payment/widget/refundway/refundway_a4f6d3d.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/cart/widget/subscriptions/create_297be47.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/ui/validform/Validform_v5.3.2_0f2a807.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/lib/js/My97DatePicker/WdatePicker.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/ui/cookie/jquery.cookie_01f8bbb.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/static/ui/webuploader/webuploader_c7920eb.js"></script><script type="text/javascript" src="//static.efunds.com.cn/e/common/widget/footer/footer_651f27d.js"></script><script type="text/javascript">
+!function(){    var trace = require('common:widget/trace/trace.js');
+    window.globalTrace = trace;
+    trace.importJs();
+    if(top != self){
+        window.addEventListener("message", function(event) {
+        // 检查消息的源，确保它来自预期的父窗口
+        if (event.origin !== "https://m.efunds.com.cn") return;
+        var parentTraceSetting = event.data.traceSetting;
+        if(wparentTraceSetting.traceSetting && parentTraceSetting.startOption &&
+            parentTraceSetting.startOption.cate) {
+                trace.setCate(parentTraceSetting.startOption.cate);
+            }
+        }, false);
+    } else {
+        trace.setCate('购买');
+    }
+ }();</script><script type="text/javascript">
+!function(){    var headTop = require('common:widget/head-top/headTop.js');
+    headTop.init();
+ }();</script><script type="text/javascript">
+!function(){    var headNav = require("cart:widget/head-nav/headNav.js");
+	headNav.init();
+ }();</script><script type="text/javascript">
+!function(){    var subscriptions = require( 'cart:widget/subscriptions/create.js');
+    subscriptions.init({
+        fund: {"fundCode":"161125","shareType":"A","fundName":"易方达标普500指数（QDII-LOF）A(人民币份额)","fundType":"7","fundTypeDesc":"QDII","fundWebType":"7","fundWebTypeDesc":"QDII","navps":"3.1548","navDate":"2026-10-15","dayInc":"0.32","isDailyYield":false,"dailyYieldBp":"0.0000","pastMonthYield":"1.39","pastQuarterYield":"1.21","pastSixMonthsYield":"7.70","pastThreeYearYield":"62.43","pastFiveYearYield":"76.42","sinceInceptionYield":"215.48","currentYearYield":"8.11","pastOneYearYield":"9.75","accNetValue":"3.1548","isShowDividendHistory":true,"state":"5","stateDesc":"停止申购","currency":"156","currencyDesc":"元","riskLevelDesc":"中风险(R3)","cycleType":"","cycleStep":"0","isFloatFinancial":false,"productType":"NORMAL","feeGradeShareType":"A","sellFlag":"1","isEtradeFund":true,"wealthFundType":"1110","sellParValue":"1.0000","isREITS":false,"petNetValue":"3.1548"},
+        agreements: [{"tipType":"PROTOCOL","title":"非货币产品资料概要","content":"<p>已阅读<span style=\"color: rgb(0, 80, 150);\">基金投资告知函</span><span style=\"color: rgb(0, 80, 150);\"><em>、</em></span><span style=\"color: rgb(0, 80, 150);\">基金产品资料概要</span><span style=\"color: rgb(0, 80, 150);\"><em>、</em></span><span style=\"color: rgb(0, 80, 150);\">基金合同</span><span style=\"color: rgb(0, 80, 150);\"><em>、</em></span><span style=\"color: rgb(0, 80, 150);\">招募说明书</span>等法律文件，确认是本人自主决定购买，符合本人投资目标</p>","protocolInfoList":[{"title":"基金投资告知函","url":"https://www.efunds.com.cn/html/upd/efiles/protocols/letterOfFundInvestmentForOrdinaryInvestor.html","forceAlert":"0","productProfileUrl":"https://www.efunds.com.cn/html/upd/efiles/protocols/letterOfFundInvestmentForOrdinaryInvestor.html"},{"title":"基金产品资料概要","url":"https://e.efunds.com.cn/productprofile/161125?typeId=725&annType=100&annSubType=1001&showtitle=0","forceAlert":"1","forceShowTime":0,"productProfileUrl":"https://cdn.efunds.com.cn/owch/images/pdfjs/web/viewer.html?file=https%3A%2F%2Fcdn.efunds.com.cn%2Fowch%2Fdata%2Fbulletin%2F20260811%2F%25E6%2598%2593%25E6%2596%25B9%25E8%25BE%25BE%25E6%25A0%2587%25E6%2599%25AE500%25E6%258C%2587%25E6%2595%25B0%25E8%25AF%2581%25E5%2588%25B8%25E6%258A%2595%25E8%25B5%2584%25E5%259F%25BA%25E9%2587%2591%25EF%25BC%2588LOF%25EF%25BC%2589%25EF%25BC%2588%25E6%2598%2593%25E6%2596%25B9%25E8%25BE%25BE%25E6%25A0%2587%25E6%2599%25AE500%25E6%258C%2587%25E6%2595%25B0%25EF%25BC%2588QDII-LOF%25EF%25BC%2589A%2528%25E4%25BA%25BA%25E6%25B0%2591%25E5%25B8%2581%25E4%25BB%25BD%25E9%25A2%259D%2529%25EF%25BC%2589%25E5%259F%25BA%25E9%2587%2591%25E4%25BA%25A7%25E5%2593%2581%25E8%25B5%2584%25E6%2596%2599%25E6%25A6%2582%25E8%25A6%2581%25E6%259B%25B4%25E6%2596%25B0.pdf&showtitle=0"},{"title":"基金合同","url":"https://e.efunds.com.cn/productprofile/161125?typeId=616&annType=100&annSubType=1002&showtitle=0","forceAlert":"0","productProfileUrl":"https://cdn.efunds.com.cn/owch/images/pdfjs/web/viewer.html?file=https%3A%2F%2Fcdn.efunds.com.cn%2Fowch%2Fdata%2Fbulletin%2F20250319%2F%25E6%2598%2593%25E6%2596%25B9%25E8%25BE%25BE%25E6%25A0%2587%25E6%2599%25AE500%25E6%258C%2587%25E6%2595%25B0%25E8%25AF%2581%25E5%2588%25B8%25E6%258A%2595%25E8%25B5%2584%25E5%259F%25BA%25E9%2587%2591%25EF%25BC%2588LOF%25EF%25BC%2589%25E5%259F%25BA%25E9%2587%2591%25E5%2590%2588%25E5%2590%258C.pdf&showtitle=0"},{"title":"招募说明书","url":"https://e.efunds.com.cn/productprofile/161125?typeId=615&annType=100&annSubType=1005&showtitle=0","forceAlert":"0","productProfileUrl":"https://cdn.efunds.com.cn/owch/images/pdfjs/web/viewer.html?file=https%3A%2F%2Fcdn.efunds.com.cn%2Fowch%2Fdata%2Fbulletin%2F20260601%2F%25E6%2598%2593%25E6%2596%25B9%25E8%25BE%25BE%25E6%25A0%2587%25E6%2599%25AE500%25E6%258C%2587%25E6%2595%25B0%25E8%25AF%2581%25E5%2588%25B8%25E6%258A%2595%25E8%25B5%2584%25E5%259F%25BA%25E9%2587%2591%25EF%25BC%2588LOF%25EF%25BC%2589%25E6%259B%25B4%25E6%2596%25B0%25E7%259A%2584%25E6%258B%259B%25E5%258B%259F%25E8%25AF%25B4%25E6%2598%258E%25E4%25B9%25A6.pdf&showtitle=0"}],"defaultCheckFlag":"0"}],
+        notices: [],
+    });
+ }();</script><script type="text/javascript">
+!function(){    var footer = require('common:widget/footer/footer.js');
+    footer.init();
+ }();</script>
+</html>

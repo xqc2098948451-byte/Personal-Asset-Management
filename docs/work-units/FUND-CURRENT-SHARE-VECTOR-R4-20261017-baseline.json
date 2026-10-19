@@ -1,0 +1,31 @@
+{
+  "work_unit": "FUND-CURRENT-SHARE-VECTOR-R4-20261017",
+  "repository": "xqc2098948451-byte/Personal-Asset-Management",
+  "expected_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "source_freeze_sha": "569150f908a87ea5266ef6c55e5691ea762ee65c",
+  "r3_sha": "c171561163fab77083d715a14fce78825473d3cb",
+  "r3_status": "REJECTED",
+  "r3_final_manifest_sha256": "d2da10dc26aefdf48f33b6effc5b3b1f0530c9a889dae55bce2ebd12c0151673",
+  "r3_review_sha256": "93e4dbdec166e085ecdfb7f6b911a903928cb168ca62986f7c661fa549c50331",
+  "inherited_frozen_files": 873,
+  "r4_branch": "fund-current-share-vector-r4-final-two-20261017",
+  "scope": "Only added R4 research artifacts. New external business research only019736/017028; other21 inherited without research.",
+  "deterministic_rebuild_pass": true,
+  "generated_output_hashes": {
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.json": "8830f1690db42087191e77cb2a8999ec0cec810918651e85b14486416204c139",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.csv": "1f2b5e0ddd3dedf767ad4a43e4ddb3b5438253f5fba5e0c36f3afb786594acce",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.md": "25f4c513c8d8360a574ddfc6cca75fae9ba0118298ac7b581ee2a760e12af49f",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-parent-closure.csv": "a5b6c99eb167f8440aabf32aa41e5b4493248285e8ffc4c24d97130b76ec5e28",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-final-two.csv": "a68290d9b55fdd657751852f5596e90e861f78bb82614a83313bd831b110d62e",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-legal-settings.csv": "d2de690d0eab0a66ab0b524b8c6e4dd3a1be9836d1f41449ecd519af0f80576f",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-change-chain.csv": "3fb2717fb1e927062bbd240ac6b979116cb426fe7f5e8c6a878f0e200fb29c28",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-inheritance.json": "851ec384406092e0a74635ead122bd2b5ba3fd155188be1739a499271ab9e170",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-decisions.json": "777b0de83a82370928e981356d3ef4aa77fa8b1b7a1500f962219106eddff1a4",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-evidence.csv": "145d63a6c143f31f0edea7564f2a61b59efdf9a3e7103ebb233ed264257b132f",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-document-metadata.csv": "e75924c2a0159161c1f1b06fa1960c731f63b5a1efa23f9f5b7555dad20d602d"
+  },
+  "phase_b": "NOT_PERFORMED",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED",
+  "line_endings": "New root metadata UTF8/CRLF; new evidence subtree -text; core.autocrlf=false staging; original instruction bytes preserved."
+}

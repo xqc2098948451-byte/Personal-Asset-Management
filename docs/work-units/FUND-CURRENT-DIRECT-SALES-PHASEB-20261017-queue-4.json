@@ -1,0 +1,149 @@
+[
+  {
+    "url": "https://www.nffund.com/nfwebApi/customer/subscriptionAndRedemptionStatus",
+    "target_share_codes": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "manager_name": "南方基金管理股份有限公司",
+    "role": "CURRENT_PUBLIC_UNIFIED_TRANSACTION_STATUS",
+    "discovery_basis": "B0005 public UI; B0028 explicitly POSTs p.subscriptionAndRedemptionStatus; B0054 defines exact route. Empty public read form, no account state.",
+    "method": "POST",
+    "form": {}
+  },
+  {
+    "url": "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019441",
+    "target_share_codes": [
+      "019441"
+    ],
+    "manager_name": "万家基金管理有限公司",
+    "role": "CURRENT_PUBLIC_EXACT_SUBSCRIPTION_STATE",
+    "discovery_basis": "B0018/B0053 literal public anonymous GET fundState route; no account data or trading action",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019442",
+    "target_share_codes": [
+      "019442"
+    ],
+    "manager_name": "万家基金管理有限公司",
+    "role": "CURRENT_PUBLIC_EXACT_SUBSCRIPTION_STATE",
+    "discovery_basis": "B0018/B0053 literal public anonymous GET fundState route; no account data or trading action",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.gtfund.com/Public/static/etrade/1/dist/js/jijin_index.js?v=hy187",
+    "target_share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "manager_name": "国泰基金管理有限公司",
+    "role": "PUBLIC_BUY_DISABLED_FIELD_MAPPING",
+    "discovery_basis": "B0055 script src; exact current index has buyDisabled=true, decode scope without guessing flags",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Jijin/view/id/017028",
+    "target_share_codes": [
+      "017028"
+    ],
+    "manager_name": "国泰基金管理有限公司",
+    "role": "CURRENT_EXACT_OFFICIAL_PRODUCT_STATUS",
+    "discovery_basis": "Existing exact official public path plus B0039 www official fund supermarket; no retry of stopped e host",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Jijin/view/id/017030",
+    "target_share_codes": [
+      "017030"
+    ],
+    "manager_name": "国泰基金管理有限公司",
+    "role": "CURRENT_EXACT_OFFICIAL_PRODUCT_STATUS",
+    "discovery_basis": "Existing exact official public path plus B0039 www official fund supermarket; no retry of stopped e host",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Jijin/view/id/160213",
+    "target_share_codes": [
+      "160213"
+    ],
+    "manager_name": "国泰基金管理有限公司",
+    "role": "CURRENT_EXACT_OFFICIAL_PRODUCT_STATUS",
+    "discovery_basis": "Existing exact official public path plus B0039 www official fund supermarket; no retry of stopped e host",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.ccbfund.cn/website/v1/api/fundList",
+    "target_share_codes": [
+      "539001",
+      "012751",
+      "012752",
+      "012753",
+      "023422"
+    ],
+    "manager_name": "建信基金管理有限责任公司",
+    "role": "CURRENT_PUBLIC_UNIFIED_FUND_LIST",
+    "discovery_basis": "B0056 official website app literal GET fundList endpoint",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.99fund.com/main/a/20260924/12867748.shtml?v=1790179221893",
+    "target_share_codes": [
+      "018966",
+      "018967",
+      "018968",
+      "018969",
+      "021773"
+    ],
+    "manager_name": "汇添富基金管理股份有限公司",
+    "role": "CURRENT_PARENT_SUSPENSION_NOTICE",
+    "discovery_basis": "B0060 current parent announcement list precise source URL",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.efunds.com.cn/fund/161130.shtml",
+    "target_share_codes": [
+      "161130",
+      "003722",
+      "012870",
+      "012871"
+    ],
+    "manager_name": "易方达基金管理有限公司",
+    "role": "CURRENT_EXACT_PARENT_AND_LISTED_SHARE_UI",
+    "discovery_basis": "R5 retained current official parent routes; current personal template scope, not org-only sibling borrowing",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.efunds.com.cn/js/fund_details/product-detail-overview.js?7905e4a6",
+    "target_share_codes": [
+      "161125",
+      "161130",
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871"
+    ],
+    "manager_name": "易方达基金管理有限公司",
+    "role": "PUBLIC_PERSONAL_TRANSACTION_STATUS_UI_MAPPING",
+    "discovery_basis": "B0016/B0046 exact script src; inspect public status mapping only, no NAV fetch",
+    "method": "GET"
+  },
+  {
+    "url": "https://www.cifm.com/fund/019172/",
+    "target_share_codes": [
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "role": "CURRENT_EXACT_PARENT_AND_LISTED_SHARE_UI",
+    "discovery_basis": "Retained official own parent path; B0015 same current public manager routes, shared30.1s end-to-start",
+    "method": "GET"
+  }
+]

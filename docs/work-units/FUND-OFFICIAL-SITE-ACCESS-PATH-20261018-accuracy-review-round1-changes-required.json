@@ -1,0 +1,484 @@
+{
+  "status": "CHANGES_REQUIRED",
+  "fresh_independent": true,
+  "reviewer": {
+    "role": "Fresh Independent Accuracy Reviewer",
+    "identity": "/root/access_path_fresh_review",
+    "independent_of_implementation": true,
+    "review_basis": "Only repository artifacts and fresh offline recomputation; conversation summaries were not used as input data."
+  },
+  "reviewed_at": "2026-10-18T05:27:56.744693+00:00",
+  "work_unit": "FUND OFFICIAL-SITE ACCESS PATH DIAGNOSTIC + BOUNDED REVALIDATION",
+  "source_access_diagnostic_sha": "8de5a7f58e20e109cfad69d21d626c41c01bca3e",
+  "source_r3_sha": "f9528b1909f5771b1e3a529dc217c7b5a53b1ac7",
+  "review_scope": {
+    "network_requests_performed_by_reviewer": 0,
+    "live_collectors_executed": [],
+    "only_review_outputs_written": true,
+    "git_operations": "read-only local queries; no fetch/push/merge/commit",
+    "reviewed_inputs": [
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-instruction.txt",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-plan.md",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.json",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.md",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-source-manifest.json",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-preflight-raw.json",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-route-context.json",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-git-audit.json",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns.csv",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-hosts.csv",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-http.csv",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-share-revalidation.csv",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-request-manifest.jsonl",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-prepare.py",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-capture.ps1",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-route-capture.ps1",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-preflight.py",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-classify.py",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-build.py",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-verify.py",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-validation.json",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-review-input-sha256.json",
+      "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018.json",
+      "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-{requests,shares,hosts,managers}.csv",
+      "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-{unresolved,results,baseline,sha256}.json/csv"
+    ]
+  },
+  "instruction_27_checks": [
+    {
+      "instruction_section_27_item": 1,
+      "check": "历史9次NON_PUBLIC_DNS映射正确",
+      "status": "PASS",
+      "evidence": "独立筛选历史JSON dns_address_preflight_rejected；9条均有NON_PUBLIC_DNS错误及logged IP；与历史requests.csv、source-manifest和host事件ID一致。"
+    },
+    {
+      "instruction_section_27_item": 2,
+      "check": "22条affected shares集合正确",
+      "status": "PASS",
+      "evidence": "从9事件share_codes_covered取并集得22条；6host映射逐条核对。24目标仅额外含宝盈019736/019737。"
+    },
+    {
+      "instruction_section_27_item": 3,
+      "check": "DNS resolver结果保留原始记录",
+      "status": "PASS",
+      "evidence": "dns-raw含6host×3resolver×A/AAAA=36条，preflight-raw含6标准栈调用；DNS CSV/JSON地址、TTL、error、checked_at、finished_at与raw一致。"
+    },
+    {
+      "instruction_section_27_item": 4,
+      "check": "IP分类使用标准库",
+      "status": "PASS",
+      "evidence": "classify.py使用Python ipaddress及ip_network成员测试；verify完整运行35项语义控制；独立ipaddress确认18地址记录及6标准栈地址都在198.18.0.0/15且is_global=False。"
+    },
+    {
+      "instruction_section_27_item": 5,
+      "check": "public/private判断准确",
+      "status": "PASS",
+      "evidence": "本轮全部地址为BENCHMARK_RANGE，PUBLIC_GLOBAL=0、PRIVATE_RFC1918=0；6host均ALL_OBSERVED_RESOLVERS_NONPUBLIC，0准入。除ACC-001的一处文字计数外，各数值表正确。"
+    },
+    {
+      "instruction_section_27_item": 6,
+      "check": "未把DNS差异断言为本机配置错误",
+      "status": "PASS",
+      "evidence": "LOCAL_DNS_CONFIGURATION_PROBLEM=NOT_PROVEN；系统与显式公共查询均为非公网，split指标=0。Mihomo/198.18.0.2和TTL1为事实；fake-IP仅consistent-with解释，公共Server查询独立干净路径未证明。"
+    },
+    {
+      "instruction_section_27_item": 7,
+      "check": "未使用direct-IP",
+      "status": "PASS",
+      "evidence": "本轮preflight脚本只有getaddrinfo，没有HTTP transport；HTTP表和request manifest均空。route采集的IP仅用于只读Find-NetRoute。"
+    },
+    {
+      "instruction_section_27_item": 8,
+      "check": "未使用--resolve",
+      "status": "PASS",
+      "evidence": "采集代码无curl/wget或固定目标IP的HTTP传输；limits明确禁止，0 HTTP。"
+    },
+    {
+      "instruction_section_27_item": 9,
+      "check": "未修改hosts",
+      "status": "PASS",
+      "evidence": "dns-capture仅Get-Content/Get-FileHash读取hosts，NoHostsFile只作用于诊断调用；保存matching_hosts_entries=[]和原始SHA；无hosts写入代码。"
+    },
+    {
+      "instruction_section_27_item": 10,
+      "check": "未配置/启用代理或VPN",
+      "status": "PASS",
+      "evidence": "仅观察既有Mihomo接口；代码没有网络配置命令；proxy环境变量仅记录存在性且本轮为空。既有虚拟接口不能被夸大为本轮创建/改配；0官网HTTP。"
+    },
+    {
+      "instruction_section_27_item": 11,
+      "check": "未绕过安全预检",
+      "status": "PASS",
+      "evidence": "preflight以标准getaddrinfo解析并对任何非global地址fail closed；6/6拒绝；git diff显示runtime/security无变更。"
+    },
+    {
+      "instruction_section_27_item": 12,
+      "check": "HTTP仅可对准入正常公网host执行",
+      "status": "PASS",
+      "evidence": "本轮准入0、HTTP0，全部host停止在地址预检；不存在仅凭公共Server结果执行HTTP的路径。"
+    },
+    {
+      "instruction_section_27_item": 13,
+      "check": "每host访问有界",
+      "status": "PASS",
+      "evidence": "6host每个3resolver×A/AAAA共36逻辑typed调用，标准栈6调用；0 GET/HEAD/redirect/retry；2×0+0=0 HTTP上限满足。不将API次数当网络报文数。"
+    },
+    {
+      "instruction_section_27_item": 14,
+      "check": "第三方销售业务证据为0",
+      "status": "PASS",
+      "evidence": "本轮唯一新观测为DNS/preflight/route；没有新网页body、没有业务证据或状态更新。公共DNS对照是网络诊断，不是销售业务来源。"
+    },
+    {
+      "instruction_section_27_item": 15,
+      "check": "业务状态更新遵守原Phase B规则",
+      "status": "PASS",
+      "evidence": "无业务更新，24条仍UNRESOLVED；explicit_current_positive和absence_rule均false。R3完整79行及34个R3前缀文件与R3 commit字节相同，SOURCE01 baseline SHA相同，backend相对R3无diff。"
+    }
+  ],
+  "recomputed_counts": {
+    "historical_requests": 261,
+    "historical_nonpublic_events": 9,
+    "affected_share_count": 22,
+    "affected_share_codes": [
+      "000055",
+      "003718",
+      "003722",
+      "006479",
+      "006480",
+      "007721",
+      "007722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "018043",
+      "018044",
+      "019524",
+      "019525",
+      "021778",
+      "022523",
+      "022525",
+      "022664",
+      "161125",
+      "161130",
+      "270042"
+    ],
+    "hosts": 6,
+    "typed_dns_calls": 36,
+    "A_calls": 18,
+    "AAAA_calls": 18,
+    "standard_stack_calls": 6,
+    "total_logical_dns_calls": 42,
+    "wire_packets": "NOT_OBSERVABLE",
+    "typed_A_address_RR_occurrences": 18,
+    "current_unique_benchmark_ips": 6,
+    "standard_stack_benchmark_addresses": 6,
+    "dns_errors": 0,
+    "AAAA_empty_no_error_observations": 18,
+    "all_observed_resolvers_nonpublic_hosts": 6,
+    "environment_resolution_blocker_confirmed_hosts": 6,
+    "hosts_admitted": 0,
+    "new_http_requests": 0,
+    "maximum_new_http_requests": 0,
+    "targeted_access_shares": 24,
+    "still_unresolved": 24,
+    "primary_reason_counts": {
+      "ENVIRONMENT_RESOLUTION_BLOCKER": 14,
+      "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT": 8,
+      "HTTP_SECURITY_POLICY_BLOCK": 2
+    },
+    "secondary_reason_share_counts": {
+      "ENVIRONMENT_RESOLUTION_BLOCKER": 22,
+      "HTTP_SECURITY_POLICY_BLOCK": 7,
+      "WAF_OR_ANTI_BOT": 13,
+      "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT": 8,
+      "OTHER_TECHNICAL_FAILURE": 3,
+      "TLS_OR_TRANSPORT_FAILURE": 2
+    },
+    "R3_79_row_counts": {
+      "UNRESOLVED": 29,
+      "CURRENTLY_AVAILABLE": 20,
+      "TEMPORARY_CURRENT_EXCLUSION": 28,
+      "INELIGIBLE": 2
+    },
+    "business_status_changed": "NO"
+  },
+  "host_recomputation": [
+    {
+      "host": "api.efunds.com.cn",
+      "historical_event_count": 1,
+      "historical_event_ids": [
+        "C0005"
+      ],
+      "share_codes": [
+        "003718",
+        "012860",
+        "012861",
+        "161125"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.42"
+      ],
+      "current_standard_stack_ips": [
+        "198.18.0.42"
+      ],
+      "historical_http_response_count": 0,
+      "historical_status_counts": {},
+      "last_http_date": null,
+      "last_http_status": null
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "historical_event_count": 2,
+      "historical_event_ids": [
+        "D0001",
+        "D0002"
+      ],
+      "share_codes": [
+        "007721",
+        "007722",
+        "018043",
+        "018044",
+        "022523",
+        "022525"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.63"
+      ],
+      "current_standard_stack_ips": [
+        "198.18.0.63"
+      ],
+      "historical_http_response_count": 24,
+      "historical_status_counts": {
+        "301": 12,
+        "200": 12
+      },
+      "last_http_date": "2026-10-17T07:59:51.192545+00:00",
+      "last_http_status": 200
+    },
+    {
+      "host": "e.efunds.com.cn",
+      "historical_event_count": 2,
+      "historical_event_ids": [
+        "D0007",
+        "D0008"
+      ],
+      "share_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "161125",
+        "161130"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.64"
+      ],
+      "current_standard_stack_ips": [
+        "198.18.0.64"
+      ],
+      "historical_http_response_count": 0,
+      "historical_status_counts": {},
+      "last_http_date": null,
+      "last_http_status": null
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "historical_event_count": 1,
+      "historical_event_ids": [
+        "C0017"
+      ],
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.45"
+      ],
+      "current_standard_stack_ips": [
+        "198.18.0.45"
+      ],
+      "historical_http_response_count": 1,
+      "historical_status_counts": {
+        "200": 1
+      },
+      "last_http_date": "2026-10-17T07:16:16.003976+00:00",
+      "last_http_status": 200
+    },
+    {
+      "host": "huatai-pb.com",
+      "historical_event_count": 1,
+      "historical_event_ids": [
+        "D0013"
+      ],
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.66"
+      ],
+      "current_standard_stack_ips": [
+        "198.18.0.66"
+      ],
+      "historical_http_response_count": 0,
+      "historical_status_counts": {},
+      "last_http_date": null,
+      "last_http_status": null
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "historical_event_count": 2,
+      "historical_event_ids": [
+        "B0004",
+        "C0014"
+      ],
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "historical_resolved_ips": [
+        "198.18.0.43",
+        "198.18.0.98"
+      ],
+      "current_standard_stack_ips": [
+        "198.18.0.43"
+      ],
+      "historical_http_response_count": 16,
+      "historical_status_counts": {
+        "200": 16
+      },
+      "last_http_date": "2026-10-17T07:46:36.260416+00:00",
+      "last_http_status": 200
+    }
+  ],
+  "raw_observation_checks": {
+    "typed_dns_started_at": "2026-10-18T05:16:18.1483639+00:00",
+    "typed_dns_finished_at": "2026-10-18T05:16:18.5561197+00:00",
+    "all_returned_TTL_seconds": [
+      1
+    ],
+    "standard_stack_errors": 0,
+    "raw_dns_csv_json_fields_equal": true,
+    "hosts_csv_json_fields_equal": true,
+    "http_csv_json_fields_equal": true,
+    "share_csv_json_fields_equal": true,
+    "all_historical_secondary_observations_preserved": true
+  },
+  "interpretation_checks": {
+    "proximate_cause": "标准栈成功返回非公网benchmark地址，安全预检拒绝；不是DNS_RESOLUTION_FAILURE。",
+    "historical_http": "3个host有历史HTTP响应（cdn24、gfwx1、www.huatai16）；仅证明历史HTTP层曾到达。本轮无HTTP，不证明当前官网业务页面可达。last_successful_http字段的ANY_STATUS语义已明确。",
+    "environment": "raw显示Mihomo DNS 198.18.0.2；到1.1.1.1、8.8.8.8和198.18.0.42的只读选路均为Mihomo/next hop198.18.0.2。合成/fake-IP是有边界的解释，未证明具体改写配置或本机错误。",
+    "public_dns": "显式-Server请求使用同一观察到的运行路径，未证明返回内容来自未改写的独立公共递归服务。",
+    "EF": "8份额保留历史内容不足主原因，同时保留全部8份额当前交易host阻断；current_content_field_assessment=NOT_OBTAINED_NO_HTTP_ADMISSION。没有把历史字段不足声称为本轮取得页面。",
+    "BaoYing": "2份额本轮无NON_PUBLIC_DNS host探测，HTTP403/TLS/WAF只作为历史，未声称现故障持续。"
+  },
+  "source_and_git_checks": {
+    "current_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+    "HEAD_equals_access_diagnostic_base": true,
+    "branch": "fund-official-site-access-path-diagnostic-20261018",
+    "review_source_input_pins_verified": 12,
+    "upstream_manifest_files_unchanged": {
+      "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018": 21,
+      "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018": 55
+    },
+    "old_source_files_unchanged": 29,
+    "old_raw_files_unchanged": 145,
+    "R3_prefixed_files_byte_equal_to_R3_commit": 34,
+    "SOURCE01_baseline_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+    "SOURCE01_equal_to_R3_git_content_after_Git_EOL_normalization": true,
+    "production_backend_diff_vs_R3_empty": true,
+    "all_diff_paths_vs_base_new_current_work_unit": true,
+    "no_R3_access_revision_generated": true
+  },
+  "review_freeze": {
+    "manifest": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-review-input-sha256.json",
+    "manifest_sha256": "a8f65d36f9295ce8093e560299feb6a3f60e143ce09f93ed55eda0d6592e7b07",
+    "frozen_files_verified": 20,
+    "file_hashes": {
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-build.py": "cc30217b796cf6db23a5e241761a4ed31de53846ae4813e621e73772e597c50a",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-classify.py": "4f55d420eb8273301c0c1534c495bdd673c1f1ff7b82b126d58e7385357de47f",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-capture.ps1": "c38250c603cd7feef49f2168aa4c66573038883f1446df0798573111d056bd7f",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json": "b28a49370d9060934332f2f5598583668f3db8666e3cdcb3bbf6d4abe91c7e45",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns.csv": "da4e57dc000b90f01a730c1d012d4a189a51eb1b3fd3be06368e2d96b7ff7e09",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-git-audit.json": "c2f3674eba06a58752ae3a3c9395cca9fb4a17ea8b05fdc7e4692dfc0dfc924b",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-hosts.csv": "c01480720ad0494d93e7bf7ddbe999fffc3905d11400cb490d8ca404c87552dc",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-http.csv": "1148a15f8866d456b9490d904fc0f1c106010e2bc9b1b62557179158f4f95266",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-instruction.txt": "3236d364f767eb554c82bce7b5684adb432c7742ca99a596c3ba62e1b08b9f1e",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-plan.md": "90f44345e81493dadfd91cb6333c4f3a6afe59d8af56868e97536183ab95bff4",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-preflight-raw.json": "d1ae84016e4037ad6d8b11638dfb4cb5824f9809333bae1e871ed0bff6dadc9d",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-preflight.py": "71a64ce30688bb18735f6c649be8a4a9309ab5e01809b344b7916d6b3ea7812e",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-prepare.py": "e9dd9a4829c395b96a7e83242bbff9a99bbdf6d02a95f0d16f01eab6eb7cf8e8",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-request-manifest.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-route-capture.ps1": "708c15c12a38c0226a634f0a94fba1f41a9681e0f3505a3bf0b8567a48222ff5",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-route-context.json": "c1ebc65f0e429f929ce6ce395dadd01fb2ffa891cb165d1ca5b6f790008c9d19",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-share-revalidation.csv": "565d7812e5bb0d13c5f743ff7f1feefe88148b92a1cb00d4e854b8da7cc0da5d",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-source-manifest.json": "385cbc16ffd262ed891b9b8ab8db83cfa5f1eac04f63afad8f446cfb41050c0b",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-validation.json": "d4fd115310edc1aafbe10d9d12fa789838f6b0574679c02f791db60811729cc5",
+      "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-verify.py": "c765a7143660754c0fc7700a0c09b04559bf36e8af7bcdedaf7bca9ab7ae3cb4"
+    },
+    "canonical_sections_verified": {
+      "dns_queries": "6fbab2e1e5c5028a328faa78cf0c794d300674f18c83e2110a39948a2a8d4cbc",
+      "hosts": "f1875d3f7038c478f2dbc9bcd871705f24b528945ac0dd2ac44cadac96ebee89",
+      "http": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "share_revalidation": "91674781be4d13a889b12491f25722983a2361ee284c1a4e4267f2ab8c9b00bd",
+      "findings": "2dc829743c6bfa54d3738bfb134aa1d28862f6ef38c97e178df4b0565267ec1b",
+      "limits": "eae0cf09d992f4c7254f5906cd01b8b38a4363e58a0ee39dd91174252a7ec258"
+    },
+    "canonical_stable_summary_verified": "c7dea0050bfc6db7b7a2bf2a6f38f3fbe3cf0cd354843d824816487bdb3d348a",
+    "normalized_markdown_verified": "fc62c098e2f73389d7b78bf27818607265bd35b40d50f9092341ff8a0d28e4a4",
+    "main_json_sha256_before_review": "4dad5893ff485571fe9449e1cec4f08913c52257c35d069c09b6cae9f7c80d03",
+    "main_markdown_sha256_before_review": "3ffc4a932e40dadb11a301b61c7c0c720686ee16ddd360157378843416616308",
+    "frozen_bytes_unchanged": true
+  },
+  "offline_verifier": {
+    "entrypoint": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-verify.py",
+    "execution": "python -B; runpy.run_path(..., run_name=\"__main__\"); Path.write_bytes intercept allows only byte-identical validation.json output and skips physical write; all other writes fail",
+    "exit_code": 0,
+    "status": "PASS",
+    "semantic_control_count": 35,
+    "validation_bytes_equal_to_existing": true,
+    "live_resolution_or_HTTP_not_executed": true
+  },
+  "findings": [
+    {
+      "id": "ACC-001",
+      "priority": "P3",
+      "severity": "LOW",
+      "status": "OPEN",
+      "title": "事实说明把6个host写成6条typed A回答",
+      "artifact": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.json",
+      "line": 174,
+      "json_pointer": "/findings/environment_facts/2",
+      "generator": "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-build.py",
+      "generator_line": 74,
+      "observed": "All six typed A answers are benchmark addresses with TTL 1.",
+      "expected": "All 18 typed A response records across six hosts are benchmark addresses with TTL 1. (six unique IPs)",
+      "evidence": {
+        "raw_A_calls": 18,
+        "raw_A_address_resource_records": 18,
+        "raw_AAAA_calls": 18,
+        "unique_addresses": 6,
+        "summary_BENCHMARK_RANGE": 18
+      },
+      "impact": "不改变0准入/0HTTP或任何业务结论；但已冻结事实文字存在明确计数错误，需要修正文案与生成器后重新冻结并复核。",
+      "required_change": "只修正生成器及主JSON中此句，保留18 RR/6 unique的现有数值；重冻受影响哈希。不要重跑网络采集，不要改业务artifact。"
+    }
+  ],
+  "blocking_findings": 1,
+  "required_next_step": "修复ACC-001后重新冻结并由本独立reviewer核验修正；在此之前不要将summary标记为完成/PASS。",
+  "limits": [
+    "本审查未重新采集网络或查询当前公共DNS；诊断仅适用于保存的2026-10-18运行路径。",
+    "没有对运行环境之外的权威DNS、公共递归提供商原始内容或官网当前状态作证明。",
+    "本轮review不覆盖后续finalization audit、final SHA manifest或尚未产生的提交；后续须维持冻结约束。"
+  ]
+}

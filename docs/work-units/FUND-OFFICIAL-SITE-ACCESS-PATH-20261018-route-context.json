@@ -1,0 +1,72 @@
+{
+  "checked_at": "2026-10-18T05:17:26.6428723+00:00",
+  "read_only": true,
+  "route_observations": [
+    {
+      "remote_address": "1.1.1.1",
+      "records": [
+        {
+          "IPAddress": "198.18.0.1",
+          "InterfaceAlias": "Mihomo",
+          "InterfaceIndex": 14,
+          "DestinationPrefix": null,
+          "NextHop": null,
+          "RouteMetric": null
+        },
+        {
+          "IPAddress": null,
+          "InterfaceAlias": "Mihomo",
+          "InterfaceIndex": 14,
+          "DestinationPrefix": "0.0.0.0/0",
+          "NextHop": "198.18.0.2",
+          "RouteMetric": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "remote_address": "8.8.8.8",
+      "records": [
+        {
+          "IPAddress": "198.18.0.1",
+          "InterfaceAlias": "Mihomo",
+          "InterfaceIndex": 14,
+          "DestinationPrefix": null,
+          "NextHop": null,
+          "RouteMetric": null
+        },
+        {
+          "IPAddress": null,
+          "InterfaceAlias": "Mihomo",
+          "InterfaceIndex": 14,
+          "DestinationPrefix": "0.0.0.0/0",
+          "NextHop": "198.18.0.2",
+          "RouteMetric": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "remote_address": "198.18.0.42",
+      "records": [
+        {
+          "IPAddress": "198.18.0.1",
+          "InterfaceAlias": "Mihomo",
+          "InterfaceIndex": 14,
+          "DestinationPrefix": null,
+          "NextHop": null,
+          "RouteMetric": null
+        },
+        {
+          "IPAddress": null,
+          "InterfaceAlias": "Mihomo",
+          "InterfaceIndex": 14,
+          "DestinationPrefix": "0.0.0.0/0",
+          "NextHop": "198.18.0.2",
+          "RouteMetric": 0
+        }
+      ],
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "work_unit": "FUND-CURRENT-SHARE-VECTOR-R5-20261017",
+  "RESULT": "FUND_CURRENT_SHARE_VECTOR_R5_COMPLETE",
+  "SOURCE_MAIN_SHA": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "SOURCE_FREEZE_SHA": "569150f908a87ea5266ef6c55e5691ea762ee65c",
+  "R4_SHA": "22b05e223fa395e9cd45fad004c828881494f9d2",
+  "R4_STATUS": "REJECTED / CHANGES_REQUIRED",
+  "OWNER_ACTIVATION_POLICY_APPLIED": "YES",
+  "TARGET_PARENT_FUNDS": 23,
+  "CURRENT_ACTIVE_EXACT_SHARES": 79,
+  "CHANGE_VS_R4_79": 0,
+  "NEW_VS_R4_79": 0,
+  "REMOVED_VS_R4_79": 0,
+  "PARENTS_OFFICIAL_CLOSED_EXACT": 17,
+  "PARENTS_CURRENT_CLOSED_HISTORY_PARTIAL": 5,
+  "PARENTS_CLOSED_BY_OWNER_OPERATIONAL_POLICY": 1,
+  "PARENTS_UNRESOLVED": 0,
+  "CURRENT_SHARE_IDENTITY_COMPLETENESS": "COMPLETE_FOR_OPERATIONAL_SCOPE",
+  "HISTORICAL_EFFECTIVE_DATE_COMPLETENESS": "PARTIAL",
+  "SHARES_WITH_EXACT_EFFECTIVE_FROM": 71,
+  "SHARES_WITH_EFFECTIVE_DATE_UPPER_BOUND_ONLY": 8,
+  "HISTORICAL_DATE_GAPS_BLOCK_PHASE_B": "NO",
+  "CURRENT_TARGET_IDENTITY_DRIFT": 0,
+  "EXTRA_CURRENT_SHARE_SIGNALS_UNRESOLVED": 0,
+  "LEGAL_CONFIGURED_ACTIVATION_NOT_PROVEN": 2,
+  "COMPLETE_CURRENT_SHARE_VECTOR": "CLOSED_FOR_CURRENT_OPERATIONAL_SCOPE",
+  "PHASE_B_INPUT_IDENTITY_SUFFICIENT": "YES",
+  "PHASE_B_INPUT_ROWS": 79,
+  "PHASE_B_INPUT_RELEASE_STATUS": "APPROVED_FROZEN_CSV_BY_THIS_REVIEW",
+  "PHASE_B_STATUS": "NOT_PERFORMED",
+  "DIRECT_SALES": "NOT_PERFORMED",
+  "PURCHASE_STATUS": "NOT_PERFORMED",
+  "PURCHASE_LIMIT": "NOT_PERFORMED",
+  "NAV": "NOT_PERFORMED",
+  "FEES": "NOT_PERFORMED",
+  "NEW_EXTERNAL_REQUESTS": 0,
+  "INDEPENDENT_ACCURACY_REVIEW": "PASS",
+  "CANDIDATE_APPROVAL_STATUS": "APPROVED_FOR_PHASE_B_INPUT",
+  "019736_REGRESSION": "PASS",
+  "015518_REGRESSION": "PASS",
+  "040046_REGRESSION": "PASS",
+  "160213_REGRESSION": "PASS",
+  "161130_TARGET_ETF_REGRESSION": "PASS",
+  "017028": {
+    "CURRENT_OPERATIONAL_SHARES": [
+      "017028",
+      "017030"
+    ],
+    "LEGAL_CONFIGURED_NOT_ACTIVATED": [
+      "USD_A",
+      "USD_C"
+    ],
+    "USD_A_EXACT_CODE": "NOT_PROVEN",
+    "USD_C_EXACT_CODE": "NOT_PROVEN",
+    "USD_A_TERMINATION": "NOT_PROVEN",
+    "USD_C_TERMINATION": "NOT_PROVEN",
+    "PARENT_STATUS": "CLOSED_BY_OWNER_OPERATIONAL_POLICY",
+    "DECISION_AUTHORITY": "OWNER_ADJUDICATION"
+  },
+  "OWNER_POLICY_AUTHORITY": {
+    "policy_file": "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.json",
+    "policy_sha256": "bbf5500801626b70254a4f138e93a5b3ab564183bf423274a9f24f4af3c95b21",
+    "instruction_sha256": "623edbb3b36d21636bbeb44123d37a17c215e8cbe6f0505a5d81e0f6bcd59bf3"
+  },
+  "PHASE_B_INPUT_ADMISSION": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input-admission.json",
+  "ARTIFACT_PATH_BASE": "D:\\Asset Manage\\PAM-fund-current-share-vector-r5-owner-adjudication-20261017\\docs\\work-units",
+  "ARTIFACTS": [
+    "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.json",
+    "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.md",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.md",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-parent-closure.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-legal-configured-forms.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input-admission.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-reconciliation.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-network-audit.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-request-manifest.jsonl",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-baseline.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-validation.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-accuracy-review.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-accuracy-review.md",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-sha256.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-owner-return.json",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-owner-return.md",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-final-sha256.json"
+  ],
+  "SHA256": {
+    "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.json": "bbf5500801626b70254a4f138e93a5b3ab564183bf423274a9f24f4af3c95b21",
+    "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.md": "945aef606640a714aff24efbab53ce7f4078562df3c5bd94dc825835b070489b",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.csv": "8b5cbaecd53a9090a14f91efc13ae993db303f6b428f26c0d0d1aa3325261950",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.json": "e61edf11ac646d9faba784f27402703ddc63d708829d55e4e860d7d305c09c88",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.md": "1224a94beec7734d4925559527730f994d936b9ffb35fc41a02344436487db87",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-parent-closure.csv": "0eff244af2e9462a952c4bb9c018f443a392b016afcf0c2f149f09694a8c0c70",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-legal-configured-forms.csv": "b9618e62d07b3513af7985e3373877dc28241040a2871bc04dda2e3f7e9df6ed",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv": "59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input-admission.json": "847ba72b8f6c6dec5f551d078340963059dec9de37b3b8d90b0fa74468e4b068",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-reconciliation.json": "36bc8a957ab1eb90d9ce02bfbdc04c7c22e907e89f7d9559fe681ea3094536ce",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-network-audit.json": "9451877262faff017c46ed553e33adda1f891a4b122e9ca890eb44cb9cd175c6",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-request-manifest.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-baseline.json": "250ba91395a9781deed2b20a1c6d7fbdcd350d14e1cc1180672e34e07c4205e5",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-validation.json": "9757e5bdf66c27ada514e1701f6c8da5cb74f681c9d5db04bdff57c128f400b8",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-accuracy-review.json": "c01c308cc67cb34cd042713062e37e69828bc89f9a94b5edecdba67ede37d43f",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-accuracy-review.md": "fc9ec13ec57cf3a48304204c69c9ef5b9dbbd04b50582a9142993e954272df30",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-sha256.json": "71e48ec7fd62a946b49e5e5d9e9c1d1a5bc913419a3bd1f9aa87b5c070dc6906"
+  },
+  "COMMIT": "LOCAL_RESEARCH_COMMIT_CONTAINING_THIS_FILE",
+  "COMMIT_RESOLUTION": "git log -1 --format=%H -- docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017-owner-return.json",
+  "BRANCH": "fund-current-share-vector-r5-owner-adjudication-20261017",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED",
+  "BLOCKERS": [],
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_CURRENT_DIRECT_SALES_PHASE_B",
+  "HISTORICAL_DATE_REVIEW": {
+    "exact_count": 71,
+    "upper_bound_only_count": 8,
+    "completeness": "PARTIAL",
+    "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+    "method": "Compare all date fields to immutable R4; re-read retained exact identity and dated-bound texts for every row. Identity/code/class/currency/current activation remain independently supported. No bound becomes an exact creation date.",
+    "rows": [
+      {
+        "parent_code": "000834",
+        "share_code": "008971",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2026-06-03",
+        "effective_date_status": "UPPER_BOUND_ONLY",
+        "current_share_identity_blocking": "NO",
+        "exact_code_class_currency_blocking": "NO",
+        "current_active_status_blocking": "NO",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "R5_INDEPENDENTLY_REAFFIRMED_NONBLOCKING",
+        "reason": "A0035 supplies the conservative 2026-06-03 existence bound. A0103 exact C/CNY identity and A0159 category evidence remain intact; no current conflict follows from the unknown earlier inception.",
+        "evidence_refs": [
+          "A0103",
+          "A0159",
+          "A0035"
+        ]
+      },
+      {
+        "parent_code": "539001",
+        "share_code": "012751",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2021-10-14",
+        "effective_date_status": "UPPER_BOUND_ONLY",
+        "current_share_identity_blocking": "NO",
+        "exact_code_class_currency_blocking": "NO",
+        "current_active_status_blocking": "NO",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "R5_INDEPENDENTLY_REAFFIRMED_NONBLOCKING",
+        "reason": "R0156 supplies an existence/operation bound only. A0157 and R0036 independently retain exact A/USD/SPOT current identity; legal creation precision is irrelevant to current direct-sales identity input.",
+        "evidence_refs": [
+          "A0157",
+          "R0036",
+          "R0156"
+        ]
+      },
+      {
+        "parent_code": "539001",
+        "share_code": "012752",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2021-10-14",
+        "effective_date_status": "UPPER_BOUND_ONLY",
+        "current_share_identity_blocking": "NO",
+        "exact_code_class_currency_blocking": "NO",
+        "current_active_status_blocking": "NO",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "R5_INDEPENDENTLY_REAFFIRMED_NONBLOCKING",
+        "reason": "R0156 supplies an existence/operation bound only. A0157 and R0036 independently retain exact C/CNY/RMB current identity; the unknown legal creation date does not change current inclusion.",
+        "evidence_refs": [
+          "A0157",
+          "R0036",
+          "R0156"
+        ]
+      },
+      {
+        "parent_code": "539001",
+        "share_code": "012753",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2021-10-14",
+        "effective_date_status": "UPPER_BOUND_ONLY",
+        "current_share_identity_blocking": "NO",
+        "exact_code_class_currency_blocking": "NO",
+        "current_active_status_blocking": "NO",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "R5_INDEPENDENTLY_REAFFIRMED_NONBLOCKING",
+        "reason": "R0156 supplies an existence/operation bound only. A0157 and R0036 independently retain exact C/USD/SPOT current identity; the unknown legal creation date does not change current inclusion.",
+        "evidence_refs": [
+          "A0157",
+          "R0036",
+          "R0156"
+        ]
+      },
+      {
+        "parent_code": "040046",
+        "share_code": "014978",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2026-09-18",
+        "effective_date_status": "UPPER_BOUND_ONLY",
+        "current_share_identity_blocking": "NO",
+        "exact_code_class_currency_blocking": "NO",
+        "current_active_status_blocking": "NO",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "R5_INDEPENDENTLY_REAFFIRMED_NONBLOCKING",
+        "reason": "A0087 dated classification remains an upper bound. R0011 independently identifies exact C/CNY 014978; the four-share parent enumeration is unchanged and no creation date is inferred from the later transformation.",
+        "evidence_refs": [
+          "R0011",
+          "A0174",
+          "A0087"
+        ]
+      },
+      {
+        "parent_code": "018064",
+        "share_code": "018066",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2023-05-20",
+        "effective_date_status": "UPPER_BOUND_ONLY",
+        "current_share_identity_blocking": "NO",
+        "exact_code_class_currency_blocking": "NO",
+        "current_active_status_blocking": "NO",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "R5_INDEPENDENTLY_REAFFIRMED_NONBLOCKING",
+        "reason": "A0023 dated 2023-05-20 remains the bound; neither parent inception 2023-05-10 nor business opening 2023-05-22 is substituted. A0189/A0168 and the exact-code table retain A/USD/SPOT identity.",
+        "evidence_refs": [
+          "A0189",
+          "A0168",
+          "A0023"
+        ]
+      },
+      {
+        "parent_code": "539001",
+        "share_code": "539001",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2021-09-22",
+        "effective_date_status": "UPPER_BOUND_ONLY",
+        "current_share_identity_blocking": "NO",
+        "exact_code_class_currency_blocking": "NO",
+        "current_active_status_blocking": "NO",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "R5_INDEPENDENTLY_REAFFIRMED_NONBLOCKING",
+        "reason": "R0157 documents transformation into the current Nasdaq identity by 2021-09-22, not original code inception. A0157/R0036 retain exact current A/CNY identity and accepted enumeration.",
+        "evidence_refs": [
+          "A0157",
+          "R0036",
+          "R0157"
+        ]
+      },
+      {
+        "parent_code": "015299",
+        "share_code": "015518",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2022-04-20",
+        "effective_date_status": "UPPER_BOUND_ONLY",
+        "current_share_identity_blocking": "NO",
+        "exact_code_class_currency_blocking": "NO",
+        "current_active_status_blocking": "NO",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "R5_INDEPENDENTLY_REAFFIRMED_NONBLOCKING",
+        "reason": "R0087 own USD-spot summary proves existence by 2022-04-20. R0086 business opening on April 21 is not substituted for legal creation. A0182/A0161 retain exact A/USD/SPOT identity.",
+        "evidence_refs": [
+          "A0182",
+          "A0161",
+          "R0087",
+          "R0086"
+        ]
+      }
+    ]
+  },
+  "REGRESSIONS": {
+    "019736_REGRESSION": {
+      "status": "PASS",
+      "current": [
+        "019736",
+        "019737"
+      ],
+      "excluded": [
+        "019738",
+        "019739"
+      ],
+      "parent_status": "CLOSED_EXACT",
+      "new_termination": false
+    },
+    "015518_REGRESSION": {
+      "status": "PASS",
+      "share_class": "A",
+      "currency": "USD",
+      "currency_form": "SPOT"
+    },
+    "040046_REGRESSION": {
+      "status": "PASS",
+      "codes": [
+        "014978",
+        "040046",
+        "040047",
+        "040048"
+      ],
+      "detail": "RMB A/C, USD spot and USD cash identities inherited unchanged."
+    },
+    "160213_REGRESSION": {
+      "status": "PASS",
+      "parent_status": "CLOSED_EXACT",
+      "codes": [
+        "160213"
+      ]
+    },
+    "161130_TARGET_ETF_REGRESSION": {
+      "status": "PASS",
+      "target_etf_code": "159696",
+      "target_relation_status": "RESOLVED",
+      "target_index": "NASDAQ100"
+    }
+  },
+  "RETAINED_LIMITATIONS": [
+    "017028 USD A/C exact code, activation and termination remain NOT_PROVEN; operational policy closure is not official absolute legal-universe proof.",
+    "Eight exact historical creation dates remain unknown and nonblocking for current identity.",
+    "Phase B and its business facts remain NOT_PERFORMED; return to Owner is required."
+  ],
+  "CHECKS": {
+    "offline_policy_provenance_scope_reconciliation": "PASS",
+    "deterministic_rebuild": "PASS",
+    "frozen_file_hashes": "954/954_MATCH",
+    "all79_original_identity_and_date_fields_unchanged": true,
+    "other22_parent_closure_facts_inherited": true,
+    "review_pass": true,
+    "staged_frozen_input_blob_and_default_checkout_bytes": "PASS",
+    "runtime_unchanged": true,
+    "phase_b": "NOT_PERFORMED"
+  },
+  "FINALIZATION_POLICY": "Frozen candidate retains pre-review pending fields. Formal PASS and approved exact CSV are defined by accuracy-review and phase-b-input-admission, not by rewriting input. Local commit/postcommit byte/hash/clean checks are required before final response. Resolve exact SHA from this file commit; no self-referential commit hash.",
+  "SHA256_POLICY": "Final package manifest binds frozen inputs, input manifest, review, admission and this return; excludes only itself.",
+  "OWNER_RETURN_STATEMENT": "本R5没有新增外部事实，而是按Owner批准的current-share activation policy，将仅存在于法律配置、但缺少current activation证据的份额类别与当前运营份额分层。017028当前运营份额仅采用已证实的017028/017030；美元A/C法律配置继续保留，但不进入当前Phase B输入，也不宣称已终止。历史生效日期精度缺口继续保留，但不阻塞当前直销状态核验。"
+}

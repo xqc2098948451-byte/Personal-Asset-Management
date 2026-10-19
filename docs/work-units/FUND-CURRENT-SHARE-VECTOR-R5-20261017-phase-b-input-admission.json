@@ -1,0 +1,101 @@
+{
+  "work_unit": "FUND-CURRENT-SHARE-VECTOR-R5-20261017",
+  "artifact_type": "PHASE_B_CURRENT_OPERATIONAL_IDENTITY_INPUT_ADMISSION",
+  "status": "APPROVED_FOR_PHASE_B_INPUT",
+  "decision_basis": "Owner activation policy plus Fresh Independent Review PASS",
+  "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "source_freeze_sha": "569150f908a87ea5266ef6c55e5691ea762ee65c",
+  "r4_sha": "22b05e223fa395e9cd45fad004c828881494f9d2",
+  "input_csv": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv",
+  "input_csv_sha256": "59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+  "input_rows": 79,
+  "target_parent_count": 23,
+  "required_identity_fields": [
+    "parent_code",
+    "share_code",
+    "official_share_name",
+    "share_class",
+    "currency",
+    "target_index",
+    "manager",
+    "current_share_identity_status"
+  ],
+  "owner_activation_policy": {
+    "path": "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.json",
+    "sha256": "bbf5500801626b70254a4f138e93a5b3ab564183bf423274a9f24f4af3c95b21",
+    "decision_authority": "OWNER_ADJUDICATION",
+    "owner_instruction_sha256": "623edbb3b36d21636bbeb44123d37a17c215e8cbe6f0505a5d81e0f6bcd59bf3"
+  },
+  "fresh_review": {
+    "verdict": "PASS",
+    "json_path": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-accuracy-review.json",
+    "json_sha256": "c01c308cc67cb34cd042713062e37e69828bc89f9a94b5edecdba67ede37d43f",
+    "md_path": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-accuracy-review.md",
+    "md_sha256": "fc9ec13ec57cf3a48304204c69c9ef5b9dbbd04b50582a9142993e954272df30"
+  },
+  "CURRENT_SHARE_IDENTITY_COMPLETENESS": "COMPLETE_FOR_OPERATIONAL_SCOPE",
+  "COMPLETE_CURRENT_SHARE_VECTOR": "CLOSED_FOR_CURRENT_OPERATIONAL_SCOPE",
+  "PHASE_B_INPUT_IDENTITY_SUFFICIENT": "YES",
+  "CANDIDATE_APPROVAL_STATUS": "APPROVED_FOR_PHASE_B_INPUT",
+  "PHASE_B_STATUS": "NOT_PERFORMED",
+  "NEW_EXTERNAL_REQUESTS": 0,
+  "excluded_legal_forms": [
+    {
+      "parent_code": "019736",
+      "form_id": "USD_A",
+      "share_code": "019738",
+      "exact_share_code_status": "PROVEN",
+      "current_activation_status": "NOT_CURRENTLY_ENABLED_BY_ACCEPTED_OFFICIAL_EVIDENCE",
+      "current_active": false,
+      "current_operational_vector_inclusion": "FALSE_BY_ACCEPTED_OFFICIAL_CURRENT_EVIDENCE",
+      "termination_event": "NOT_PROVEN",
+      "decision_authority": "OFFICIAL_EVIDENCE_INHERITED_R4"
+    },
+    {
+      "parent_code": "019736",
+      "form_id": "USD_C",
+      "share_code": "019739",
+      "exact_share_code_status": "PROVEN",
+      "current_activation_status": "NOT_CURRENTLY_ENABLED_BY_ACCEPTED_OFFICIAL_EVIDENCE",
+      "current_active": false,
+      "current_operational_vector_inclusion": "FALSE_BY_ACCEPTED_OFFICIAL_CURRENT_EVIDENCE",
+      "termination_event": "NOT_PROVEN",
+      "decision_authority": "OFFICIAL_EVIDENCE_INHERITED_R4"
+    },
+    {
+      "parent_code": "017028",
+      "form_id": "USD_A",
+      "share_code": "",
+      "exact_share_code_status": "NOT_PROVEN",
+      "current_activation_status": "NOT_PROVEN",
+      "current_active": "NOT_PROVEN",
+      "current_operational_vector_inclusion": "FALSE_BY_OWNER_ACTIVATION_POLICY",
+      "termination_event": "NOT_PROVEN",
+      "decision_authority": "OWNER_ADJUDICATION"
+    },
+    {
+      "parent_code": "017028",
+      "form_id": "USD_C",
+      "share_code": "",
+      "exact_share_code_status": "NOT_PROVEN",
+      "current_activation_status": "NOT_PROVEN",
+      "current_active": "NOT_PROVEN",
+      "current_operational_vector_inclusion": "FALSE_BY_OWNER_ACTIVATION_POLICY",
+      "termination_event": "NOT_PROVEN",
+      "decision_authority": "OWNER_ADJUDICATION"
+    }
+  ],
+  "admission_scope": "This exact frozen CSV is sufficient for Phase B current direct-sales identity input. All four legal-only forms are excluded. Approval does not execute Phase B or approve direct-sales availability, purchase status, purchase limits, NAV or fees.",
+  "not_approved_by_this_receipt": [
+    "Phase B execution",
+    "current direct-sales availability",
+    "purchase status",
+    "purchase limits",
+    "NAV",
+    "fees",
+    "runtime or product publication"
+  ],
+  "observation_semantics": "All official observations are inherited from R4 or earlier with original retrieval provenance. Owner adjudication does not refresh them.",
+  "candidate_pending_fields_preserved": true,
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_CURRENT_DIRECT_SALES_PHASE_B"
+}

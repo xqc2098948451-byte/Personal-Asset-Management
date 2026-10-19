@@ -1,0 +1,490 @@
+{
+  "initial_direct_substring_misses": 96,
+  "resolved_count": 96,
+  "resolved": [
+    {
+      "id": "001073:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "001074:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "001193:2",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "001212:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "001734:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "002802:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "003680:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "004093:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "006266:1",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "008224:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "008618:1",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "008919:1",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "008964:1",
+      "method": "INDEPENDENT_EXPLICIT_DOM_IDS_AND_LABELLED_TABLE_ROWS_NOT_CONTINUOUS_PROSE",
+      "lines": 10,
+      "verified_dom_ids": [
+        "sp_fundName",
+        "sp_fundCode"
+      ]
+    },
+    {
+      "id": "012371:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "013245:1",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "013421:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "013471:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "013471:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "013527:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "013527:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "014543:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "014604:1",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 7
+    },
+    {
+      "id": "017610:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "017701:1",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "018734:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "018926:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "019260:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "020110:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "020628:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "020837:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "020981:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "021092:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "021142:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "021224:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "021245:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "021245:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "021329:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "021484:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "022083:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "022430:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "022442:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "022465:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "022465:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "023001:1",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "023001:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "023055:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "023108:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "023108:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "023146:1",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "023146:2",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "023414:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 6
+    },
+    {
+      "id": "023466:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "023466:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "023534:1",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "023555:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "023741:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 7
+    },
+    {
+      "id": "023741:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "023748:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "024002:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "024063:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "024192:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "024662:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "024700:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "024752:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "024763:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "024814:2",
+      "method": "INDEPENDENT_EXPLICIT_DOM_IDS_AND_LABELLED_TABLE_ROWS_NOT_CONTINUOUS_PROSE",
+      "lines": 9,
+      "verified_dom_ids": [
+        "sp_fundName",
+        "sp_fundCode"
+      ]
+    },
+    {
+      "id": "024920:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "025734:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "025734:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "025765:1",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "025937:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 7
+    },
+    {
+      "id": "025937:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "026117:3",
+      "method": "INDEPENDENT_EXPLICIT_DOM_IDS_AND_LABELLED_TABLE_ROWS_NOT_CONTINUOUS_PROSE",
+      "lines": 9,
+      "verified_dom_ids": [
+        "sp_fundName",
+        "sp_fundCode"
+      ]
+    },
+    {
+      "id": "026265:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "159506:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "159506:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "159573:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "159721:1",
+      "method": "DIRECT_ORIGINAL_SERIALIZATION_OR_CONCATENATED_HTML_SEGMENT"
+    },
+    {
+      "id": "159905:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 6
+    },
+    {
+      "id": "159923:1",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "410008:1",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 7
+    },
+    {
+      "id": "501036:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 5
+    },
+    {
+      "id": "501186:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "501216:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 2
+    },
+    {
+      "id": "501300:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 8
+    },
+    {
+      "id": "501301:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "511060:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 8
+    },
+    {
+      "id": "511270:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 8
+    },
+    {
+      "id": "511670:1",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "511770:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "512760:3",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 3
+    },
+    {
+      "id": "516060:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 6
+    },
+    {
+      "id": "516980:1",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "519601:2",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 6
+    },
+    {
+      "id": "690008:1",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 4
+    },
+    {
+      "id": "690008:4",
+      "method": "INDEPENDENT_LOGICAL_TABLE_ROWS_IN_RECORDED_ORDER",
+      "lines": 6
+    }
+  ],
+  "remaining_count": 0,
+  "remaining": []
+}

@@ -1,0 +1,43 @@
+{
+  "policy_id": "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017",
+  "policy_name": "CURRENT_OPERATIONAL_SHARE_VECTOR_POLICY",
+  "version": "R5_OWNER_ADJUDICATION_20261017",
+  "decision_authority": "OWNER_ADJUDICATION",
+  "owner_instruction_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-instruction.txt",
+  "owner_instruction_sha256": "623edbb3b36d21636bbeb44123d37a17c215e8cbe6f0505a5d81e0f6bcd59bf3",
+  "authority_scope": "This bounded research/modeling revision and Phase B identity input only; no product publication or runtime change.",
+  "rule": "Legal permission/configuration/definition alone does not establish current operational activation. A legal-only form without proven exact code or positive current activation in the frozen materials is excluded from the operational input by Owner policy.",
+  "classification": "LEGAL_CONFIGURED_NOT_ACTIVATED",
+  "inclusion": "FALSE_BY_OWNER_ACTIVATION_POLICY",
+  "required_preserved_fields": {
+    "legal_share_form_defined": true,
+    "exact_share_code_status": "NOT_PROVEN",
+    "current_activation_status": "NOT_PROVEN",
+    "current_operational_vector_inclusion": "FALSE_BY_OWNER_ACTIVATION_POLICY",
+    "termination_event": "NOT_PROVEN",
+    "decision_authority": "OWNER_ADJUDICATION"
+  },
+  "not_an_official_fact_assertion": [
+    "termination",
+    "official inactivity",
+    "legal nonexistence",
+    "absolute completeness of the official legal universe"
+  ],
+  "evidence_scope": "R4 and earlier saved official evidence only. NOT_PROVEN means not established in the retained evidence, not a global claim that records do not exist. No new product/NAV/business-availability query.",
+  "application": {
+    "parent_code": "017028",
+    "legal_forms": [
+      "USD_A",
+      "USD_C"
+    ],
+    "confirmed_current_codes": [
+      "017028",
+      "017030"
+    ]
+  },
+  "accepted_baoying_distinction": "019738/019739 retain exact legal codes and accepted R4 positive current nonenablement evidence. Their false current_active is evidence-based, unlike017028 policy exclusion; neither is termination.",
+  "historical_date_policy": "Keep all exact dates and eight upper bounds unchanged; gaps do not block current identity absent a direct conflict and subject to Fresh Review.",
+  "phase_b_consumes": "CURRENT_OPERATIONAL_SHARE_VECTOR_ONLY",
+  "phase_b_execution": "NOT_PERFORMED",
+  "new_external_requests": 0
+}

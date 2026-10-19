@@ -1,0 +1,40 @@
+[
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "007721"
+    ],
+    "url": "https://www.thfund.com.cn/fundinfo/007721",
+    "purpose": "DETERMINISTIC_EXACT_PRODUCT_FROM_HISTORICAL_SUCCESSFUL_FUNDINFO_ROUTE",
+    "slot": "EXACT_PRODUCT"
+  },
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "007722"
+    ],
+    "url": "https://www.thfund.com.cn/fundinfo/007722",
+    "purpose": "DETERMINISTIC_EXACT_PRODUCT_FROM_HISTORICAL_SUCCESSFUL_FUNDINFO_ROUTE",
+    "slot": "EXACT_PRODUCT"
+  },
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "022523"
+    ],
+    "url": "https://www.thfund.com.cn/fundinfo/022523",
+    "purpose": "DETERMINISTIC_EXACT_PRODUCT_FROM_HISTORICAL_SUCCESSFUL_FUNDINFO_ROUTE",
+    "slot": "EXACT_PRODUCT"
+  },
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "007721",
+      "007722",
+      "022523"
+    ],
+    "url": "https://www.thfund.com.cn/notice_list",
+    "purpose": "CURRENT_OFFICIAL_ANNOUNCEMENT_DIRECTORY_POST_2026_09_18_CHECK",
+    "slot": "UNIFIED_ANNOUNCEMENT_INDEX"
+  }
+]

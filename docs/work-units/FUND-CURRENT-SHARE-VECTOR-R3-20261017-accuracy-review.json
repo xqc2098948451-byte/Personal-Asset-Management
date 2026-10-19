@@ -1,0 +1,1793 @@
+{
+  "work_unit": "FUND-CURRENT-SHARE-VECTOR-R3-20261017",
+  "reviewer_role": "FRESH_INDEPENDENT_REVIEWER",
+  "phase": "A_R3",
+  "reviewed_at_utc": "2026-10-17T12:15:17.575337+00:00",
+  "verdict": "CHANGES_REQUIRED",
+  "INDEPENDENT_ACCURACY_REVIEW": "CHANGES_REQUIRED",
+  "PHASE_B_INPUT_IDENTITY_SUFFICIENT": "NO",
+  "COMPLETE_CURRENT_SHARE_VECTOR": "UNRESOLVED",
+  "CANDIDATE_APPROVAL_STATUS": "REJECTED",
+  "PHASE_B_STATUS": "NOT_PERFORMED",
+  "RESULT": "STOPPED_BY_PHASE_A_R3_REVIEW_FAIL",
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_REMAINING_SHARE_VECTOR_GAP",
+  "reviewed_input_manifest": "docs/work-units/FUND-CURRENT-SHARE-VECTOR-R3-20261017-sha256.json",
+  "reviewed_input_manifest_sha256": "5f215ca1d12e1b3fef4a2a3ed5dbc6e3d7a5e09313b9e77e0ead7ef52ed6cd74",
+  "candidate_sha256": "770da68d54a0e225e5a7557162fa86d8a82475ac1e1001239725403b1ee0a60c",
+  "authority": [
+    "完整用户instruction第6/7/15/17/18/20/21节",
+    "docs/PROJECT_GOVERNANCE.md GOV-01/02/06/07"
+  ],
+  "scope": "冻结raw离线独立复核；其他20父基金仅必要回归，未重新无边界研究。作者结论和结构PASS不作为业务权威。所有当前判断绑定各source原retrieved_at，不将复用证据伪装成本轮新抓取。",
+  "git_bindings": {
+    "HEAD": "5a1aac2167c604b973434fd2b098d8712ffbdcef",
+    "R2_SHA": "5a1aac2167c604b973434fd2b098d8712ffbdcef",
+    "SOURCE_FREEZE_SHA": "569150f908a87ea5266ef6c55e5691ea762ee65c",
+    "locally_observed_origin_main": "a949d88ca81d8994a033aa795a80c85876ac7181",
+    "network_fetch_by_reviewer": "NOT_PERFORMED",
+    "R2_STATUS_PRESERVED": "REJECTED"
+  },
+  "integrity": {
+    "manifest_file_count": 867,
+    "recomputed_matching_files": 867,
+    "mismatches": [],
+    "rejected_R2_named_files_compared_to_git_blobs": 761,
+    "r2_package_total_files_verified_by_readonly_verifier": 762,
+    "readonly_verifier": "C:/Python313/python.exe -B docs/work-units/FUND-CURRENT-SHARE-VECTOR-R3-20261017-verify.py --no-write",
+    "verifier_result": "STRUCTURAL_PROVENANCE_AND_SCOPE_CHECKS_PASS",
+    "raw_contract_independent_pdf_reextraction_count": 5,
+    "pdf_visual_review": "T0015第1页、A0023第1页、R0084第1/6页、A0035第2页在内存render并人工核对；无图像落盘。",
+    "manifest_reverified_before_receipt_write": true,
+    "frozen_input_mutation": "NONE",
+    "reviewer_created_files_only": [
+      "FUND-CURRENT-SHARE-VECTOR-R3-20261017-accuracy-review.json",
+      "FUND-CURRENT-SHARE-VECTOR-R3-20261017-accuracy-review.md"
+    ],
+    "stage_commit_push_merge_by_reviewer": "NOT_PERFORMED"
+  },
+  "checked_facts": {
+    "TARGET_PARENT_FUNDS": 23,
+    "CURRENT_ACTIVE_EXACT_SHARES_CONFIRMED_SUBSET": 79,
+    "FINAL_CURRENT_UNIVERSE_TOTAL": "UNRESOLVED",
+    "NEW_VS_ORIGINAL_78": 1,
+    "new_share_code": "015518",
+    "NEW_VS_R2_79": 0,
+    "TERMINATED_PRIOR_SHARES_OBSERVED": 0,
+    "original78_missing_codes": [],
+    "parent_status_counts": {
+      "CLOSED_CURRENT_BUT_HISTORY_PARTIAL": 5,
+      "CLOSED_EXACT": 16,
+      "UNRESOLVED": 2
+    },
+    "current_complete_enumerations_accepted": 21,
+    "current_complete_enumerations_unresolved": 2,
+    "SHARES_WITH_EXACT_EFFECTIVE_FROM": 71,
+    "SHARES_WITH_EFFECTIVE_DATE_UPPER_BOUND_ONLY": 8,
+    "HISTORICAL_EFFECTIVE_DATE_COMPLETENESS": "PARTIAL",
+    "EXTRA_CURRENT_SHARE_SIGNALS_UNRESOLVED": 4,
+    "four_extra_legal_records_excluded_from_confirmed_count_but_retained": true,
+    "EFFECTIVE_DATE_PRECISION_FIXES": {
+      "EXACT_RESOLVED": 1,
+      "UPPER_BOUND_RETAINED": 2,
+      "UNRESOLVED": 0
+    }
+  },
+  "business_gate_reason": "21/23当前枚举获接受；A/B两个parent及四条美元信号仍未决。用户18节要求23/23及A/B/C解决、额外current信号为0；局部C/D/E成功和非阻断历史partial不能放宽。",
+  "findings": [
+    {
+      "id": "R3-F01",
+      "severity": "HIGH",
+      "blocking": true,
+      "parent_code": "019736",
+      "title": "019738/019739当前启用状态仍未闭合",
+      "finding": "R0084物理第1页四代码表确证A/C美元现汇法律身份，但紧接原始发售限定仅人民币。A0173当前招募说明书及T0016合同保留四槽位，不证明美元已经实际启用或仍未启用。当前人民币资料、空美元FA目录和TLS失败不能填补该缺口。",
+      "affected_candidate_paths": [
+        "FUND-CURRENT-SHARE-VECTOR-R3-20261017.json#/parents/019736",
+        "FUND-CURRENT-SHARE-VECTOR-R3-20261017-extra-legal-records.csv"
+      ],
+      "evidence_refs": [
+        "R0084",
+        "A0173",
+        "T0016",
+        "T0012",
+        "T0005",
+        "T0006"
+      ],
+      "required_resolution": "取得管理人或EID当前官方正面状态证据，分别裁决019738/019739启用/未启用/终止并写明身份及有效时间。若当前有效则加入候选并重算；否则需支持排除的正面证据。重新冻结并Fresh Review。"
+    },
+    {
+      "id": "R3-F02",
+      "severity": "HIGH",
+      "blocking": true,
+      "parent_code": "017028",
+      "title": "美元A/C exact code与当前状态均未解决",
+      "finding": "A0165及T0017现行法律四槽位与仅确认017028/017030的current子集不等价。T0001当前人民币产品信息、T0018原始招募文件及T0013原始目录均不能把原始未募集推成当前未启用；美元代码不可猜测。",
+      "affected_candidate_paths": [
+        "FUND-CURRENT-SHARE-VECTOR-R3-20261017.json#/parents/017028",
+        "FUND-CURRENT-SHARE-VECTOR-R3-20261017-extra-legal-records.csv"
+      ],
+      "evidence_refs": [
+        "A0165",
+        "T0017",
+        "T0018",
+        "R0131",
+        "T0001",
+        "T0013"
+      ],
+      "required_resolution": "取得A/C美元现汇当前状态正面官方证据；如当前有效，必须同时有exact share code、官方名称、class/currency/form并纳入全量向量；如未启用或终止，必须有当前适用的排除证据。重新冻结并Fresh Review。"
+    }
+  ],
+  "parents": [
+    {
+      "parent_code": "000834",
+      "parent_name": "大成纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 2,
+      "confirmed_current_share_codes": [
+        "000834",
+        "008971"
+      ],
+      "historical_effective_date_completeness": "PARTIAL",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0159"
+      ],
+      "reason": "A0159类别定义明确A/C，并明示人民币募集计价；逐码当前官方身份000834/008971对应，C历史独立创设日未证。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "007721",
+      "parent_name": "天弘标普500发起式证券投资基金（QDII-FOF）",
+      "target_index": "SP500",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 3,
+      "confirmed_current_share_codes": [
+        "007721",
+        "007722",
+        "022523"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0160"
+      ],
+      "reason": "A0160当前份额明确A/C/D，人民币募集计价；三个当前代码逐一对应。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB",
+        "D:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "015299",
+      "parent_name": "华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 3,
+      "confirmed_current_share_codes": [
+        "015299",
+        "015300",
+        "015518"
+      ],
+      "historical_effective_date_completeness": "PARTIAL",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0161"
+      ],
+      "reason": "A0161当前A/C及人民币/美元安排，明确C目前暂不开通美元；015518自身资料概要绑定A美元现汇，形成三条。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "016055",
+      "parent_name": "博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 5,
+      "confirmed_current_share_codes": [
+        "016055",
+        "016056",
+        "016057",
+        "016058",
+        "024237"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0162"
+      ],
+      "reason": "A0162定义58明确A/C各人民币及美元、I仅人民币；自身概要名称又限定美元现汇，五条映射完整。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB",
+        "C:USD:SPOT",
+        "I:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "016452",
+      "parent_name": "南方纳斯达克100指数发起式证券投资基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 3,
+      "confirmed_current_share_codes": [
+        "016452",
+        "016453",
+        "021000"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0163"
+      ],
+      "reason": "A0163 A/C/I定义与人民币募集计价安排、当前官方三个代码相符。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB",
+        "I:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "016532",
+      "parent_name": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 5,
+      "confirmed_current_share_codes": [
+        "016532",
+        "016533",
+        "016534",
+        "016535",
+        "021838"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0164"
+      ],
+      "reason": "A0164明确列举A人民币/A美元现汇/C人民币/C美元现汇/I人民币五槽位。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB",
+        "C:USD:SPOT",
+        "I:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "017028",
+      "parent_name": "国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "target_index": "SP500",
+      "reviewer_parent_status": "UNRESOLVED",
+      "CURRENT_ENUMERATION_ACCEPTED": "NO",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "NO",
+      "confirmed_current_share_count": 2,
+      "confirmed_current_share_codes": [
+        "017028",
+        "017030"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 2,
+      "evidence_refs": [
+        "A0165",
+        "T0017"
+      ],
+      "reason": "现行A0165与T0017明确四槽位；当前人民币017028/017030已证，A/C美元现汇exact code与当前启用仍未证。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "017641",
+      "parent_name": "摩根标普500指数型发起式证券投资基金(QDII)",
+      "target_index": "SP500",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 4,
+      "confirmed_current_share_codes": [
+        "017641",
+        "017642",
+        "017643",
+        "019305"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0166"
+      ],
+      "reason": "A0166将人民币分A/C，美元无字母类别并区分现钞/现汇；当前官网XML绑定四代码，不虚构美元A/C。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB",
+        "UNLETTERED_USD_CASH:USD:CASH",
+        "UNLETTERED_USD_SPOT:USD:SPOT"
+      ]
+    },
+    {
+      "parent_code": "018043",
+      "parent_name": "天弘纳斯达克100指数型发起式证券投资基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 3,
+      "confirmed_current_share_codes": [
+        "018043",
+        "018044",
+        "022525"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0167"
+      ],
+      "reason": "A0167当前A/C/D及人民币募集计价安排对应三个当前代码。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB",
+        "D:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "018064",
+      "parent_name": "华夏标普500交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "target_index": "SP500",
+      "reviewer_parent_status": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 3,
+      "confirmed_current_share_codes": [
+        "018064",
+        "018065",
+        "018066"
+      ],
+      "historical_effective_date_completeness": "PARTIAL",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0168"
+      ],
+      "reason": "A0168当前A/C及币种安排明确C目前不开放美元；三条当前身份完整，018066只缺独立历史精确起始日。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "018966",
+      "parent_name": "汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 5,
+      "confirmed_current_share_codes": [
+        "018966",
+        "018967",
+        "018968",
+        "018969",
+        "021773"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0046"
+      ],
+      "reason": "A0046人民币A/C/E与美元现汇/现钞设置；A0021原始HTML anchor逐码名称支持五条，不能只看丢失anchor的抽取文本。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB",
+        "E:CNY:RMB",
+        "美元现汇:USD:SPOT",
+        "美元现钞:USD:CASH"
+      ]
+    },
+    {
+      "parent_code": "019172",
+      "parent_name": "摩根纳斯达克100指数型发起式证券投资基金(QDII)",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 4,
+      "confirmed_current_share_codes": [
+        "019172",
+        "019173",
+        "019174",
+        "019175"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0169"
+      ],
+      "reason": "A0169人民币及美元现汇各A/C，官网XML exact code/name映射四条。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB",
+        "C:USD:SPOT"
+      ]
+    },
+    {
+      "parent_code": "019441",
+      "parent_name": "万家纳斯达克100指数型发起式证券投资基金(QDII)",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 2,
+      "confirmed_current_share_codes": [
+        "019441",
+        "019442"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0170"
+      ],
+      "reason": "A0170明示A/C，人民币单位的现行安排及当前官方代码对应二条。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "019524",
+      "parent_name": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 3,
+      "confirmed_current_share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0171"
+      ],
+      "reason": "A0171现行A/C/I分别设码；人民币募集面值、当前三个逐码身份相符。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB",
+        "I:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "019547",
+      "parent_name": "招商纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 2,
+      "confirmed_current_share_codes": [
+        "019547",
+        "019548"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0172"
+      ],
+      "reason": "A0172两类A/C当前法律定义、原币种身份及当前两个代码相符。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "019736",
+      "parent_name": "宝盈纳斯达克100指数型发起式证券投资基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "UNRESOLVED",
+      "CURRENT_ENUMERATION_ACCEPTED": "NO",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "NO",
+      "confirmed_current_share_count": 2,
+      "confirmed_current_share_codes": [
+        "019736",
+        "019737"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 2,
+      "evidence_refs": [
+        "A0173",
+        "T0016"
+      ],
+      "reason": "A0173与T0016仍设A/C人民币和A/C美元现汇；R0084证明019738/019739但原发售排除美元，当前启用未证。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "C:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "040046",
+      "parent_name": "华安纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 4,
+      "confirmed_current_share_codes": [
+        "014978",
+        "040046",
+        "040047",
+        "040048"
+      ],
+      "historical_effective_date_completeness": "PARTIAL",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0174"
+      ],
+      "reason": "A0174特定现行条款C目前仅人民币；A有人民币、美元现钞、美元现汇；四代码保留，未把宽泛定义扩成C美元。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:CASH",
+        "A:USD:SPOT",
+        "C:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "050025",
+      "parent_name": "博时标普500交易型开放式指数证券投资基金联接基金",
+      "target_index": "SP500",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 5,
+      "confirmed_current_share_codes": [
+        "006075",
+        "013425",
+        "013499",
+        "018738",
+        "050025"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "A0175"
+      ],
+      "reason": "A0175明确A/C各人民币和美元现汇，E仅人民币，五类完整。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB",
+        "C:USD:SPOT",
+        "E:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "160213",
+      "parent_name": "国泰纳斯达克100指数证券投资基金",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 1,
+      "confirmed_current_share_codes": [
+        "160213"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "T0040",
+        "T0036",
+        "T0037",
+        "T0038",
+        "T0010",
+        "A0176",
+        "T0039",
+        "T0002"
+      ],
+      "reason": "接受初始单代码发售、五版完整合同统一份额制度、完整保存的官方合同变更目录与现行人民币招募说明书的组合肯定证明；非单一未搜到论证。",
+      "class_currency_forms": [
+        "UNLETTERED_SINGLE_CLASS:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "161125",
+      "parent_name": "易方达标普500指数证券投资基金（LOF）",
+      "target_index": "SP500",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 4,
+      "confirmed_current_share_codes": [
+        "003718",
+        "012860",
+        "012861",
+        "161125"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "R0020"
+      ],
+      "reason": "R0020现行类别表列A/C各人民币和美元现汇，四代码与自身当前身份对应。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB",
+        "C:USD:SPOT"
+      ]
+    },
+    {
+      "parent_code": "161130",
+      "parent_name": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 4,
+      "confirmed_current_share_codes": [
+        "003722",
+        "012870",
+        "012871",
+        "161130"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "R0037"
+      ],
+      "reason": "R0037定义51明确A/C各人民币和美元现汇；目标ETF relation另由定义9与目标自身官网绑定。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB",
+        "C:USD:SPOT"
+      ]
+    },
+    {
+      "parent_code": "270042",
+      "parent_name": "广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 5,
+      "confirmed_current_share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "historical_effective_date_completeness": "COMPLETE_FOR_CONFIRMED_SUBSET",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "R0035"
+      ],
+      "reason": "R0035现行A/C各人民币和美元现汇，F人民币；A0223表格五代码对应；000055创设日已由自身概要精确修正。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB",
+        "C:USD:SPOT",
+        "F:CNY:RMB"
+      ]
+    },
+    {
+      "parent_code": "539001",
+      "parent_name": "建信纳斯达克100指数型证券投资基金（QDII）",
+      "target_index": "NASDAQ100",
+      "reviewer_parent_status": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL",
+      "CURRENT_ENUMERATION_ACCEPTED": "YES",
+      "CURRENT_PHASE_B_IDENTITY_SUFFICIENT": "YES",
+      "confirmed_current_share_count": 5,
+      "confirmed_current_share_codes": [
+        "012751",
+        "012752",
+        "012753",
+        "023422",
+        "539001"
+      ],
+      "historical_effective_date_completeness": "PARTIAL",
+      "extra_legal_records_unresolved": 0,
+      "evidence_refs": [
+        "R0036",
+        "R0127"
+      ],
+      "reason": "R0036宽泛D币种定义须合读R0127增设D公告：本次仅设置人民币；故A/C各人民币及美元现汇加D人民币五条，历史日期partial不否定当前身份。",
+      "class_currency_forms": [
+        "A:CNY:RMB",
+        "A:USD:SPOT",
+        "C:CNY:RMB",
+        "C:USD:SPOT",
+        "D:CNY:RMB"
+      ]
+    }
+  ],
+  "sentinels": {
+    "019736": {
+      "status": "UNRESOLVED",
+      "current_confirmed_codes": [
+        "019736",
+        "019737"
+      ],
+      "legal_USD_codes": [
+        "019738",
+        "019739"
+      ],
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "YES"
+    },
+    "017028": {
+      "status": "UNRESOLVED",
+      "current_confirmed_codes": [
+        "017028",
+        "017030"
+      ],
+      "USD_A_code": "UNKNOWN",
+      "USD_C_code": "UNKNOWN",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "YES"
+    },
+    "160213": {
+      "parent_code": "160213",
+      "review": "ACCEPTED",
+      "reviewer_parent_status": "CLOSED_EXACT",
+      "current_share_codes": [
+        "160213"
+      ],
+      "share_class": "UNLETTERED_SINGLE_CLASS",
+      "completeness_basis": "MULTI_DOCUMENT_COMPLETE_ENUMERATION",
+      "rule_applied": "用户第6节C/D允许初始单类、完整变更链和当前法律组合的等价肯定证明。",
+      "challenge_and_resolution": [
+        "单代码当前产品页只证明该代码身份，不能单独证明排他；T0002及A0185仅作当前身份旁证。",
+        "每份同等投票权单独不足以证明只有一类，不能据此闭合；本次同时核验所有份额统一面值、全基金资产净值除以总份额的单一计算制度、每份同等分配权以及当前人民币募集计价。",
+        "T0039发售公告物理第5页完整发售基本情况仅列160213，且人民币募集；不是按代码排列猜测。",
+        "独立重算FC四页67唯一记录、成立后FA四页68唯一记录、原始FA一页5唯一记录，fundCode均160213，offset和total一致；目录用于界定合同版本链，未把目录缺席单独作否定证据。",
+        "五版完整合同保留同一统一份额制度，最新T0010与当前A0176一致；T0029修订正文及附件不涉及份额类别。就冻结资料组合强度，接受目前一类人民币的肯定完整性证明；不宣称单靠空relatives或无搜索命中得出此结论。"
+      ],
+      "raw_pdf_reextraction": {
+        "T0040": {
+          "physical_pages": 60,
+          "unit_nav_definition_page": 7,
+          "initial_face_value_page": 8,
+          "equal_legal_rights_page": 24,
+          "equal_distribution_page": 49
+        },
+        "T0036": {
+          "physical_pages": 63,
+          "unit_nav_definition_page": 7,
+          "initial_face_value_page": 8,
+          "equal_legal_rights_page": 26,
+          "equal_distribution_page": 51
+        },
+        "T0037": {
+          "physical_pages": 63,
+          "unit_nav_definition_page": 7,
+          "initial_face_value_page": 8,
+          "equal_legal_rights_page": 26,
+          "equal_distribution_page": 51
+        },
+        "T0038": {
+          "physical_pages": 63,
+          "unit_nav_definition_page": 7,
+          "initial_face_value_page": 8,
+          "equal_legal_rights_page": 26,
+          "equal_distribution_page": 51
+        },
+        "T0010": {
+          "physical_pages": 62,
+          "unit_nav_definition_page": 7,
+          "initial_face_value_page": 8,
+          "equal_legal_rights_page": 26,
+          "equal_distribution_page": 50
+        }
+      },
+      "independent_directory_counts": {
+        "FC": 67,
+        "FA": 68,
+        "ORIGINAL_FA": 5
+      },
+      "evidence_refs": [
+        "T0039",
+        "T0040",
+        "T0036",
+        "T0037",
+        "T0038",
+        "T0010",
+        "A0176",
+        "T0029",
+        "T0022",
+        "T0023",
+        "T0024",
+        "T0025",
+        "T0028",
+        "T0031",
+        "T0032",
+        "T0033",
+        "T0034",
+        "T0002"
+      ]
+    },
+    "015518": {
+      "regression": "PASS",
+      "parent_code": "015299",
+      "identity": "A USD SPOT",
+      "parent_confirmed_codes": [
+        "015299",
+        "015300",
+        "015518"
+      ],
+      "evidence_refs": [
+        "A0182",
+        "A0161"
+      ],
+      "historical_exact_creation": "UNKNOWN",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    },
+    "040046": {
+      "regression": "PASS",
+      "confirmed_identities": [
+        "040046:A:CNY:RMB",
+        "014978:C:CNY:RMB",
+        "040047:A:USD:CASH",
+        "040048:A:USD:SPOT"
+      ],
+      "evidence_refs": [
+        "A0174",
+        "R0011",
+        "A0145",
+        "A0236",
+        "A0237"
+      ],
+      "specific_current_qualification": "C当前仅人民币",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    }
+  },
+  "effective_date_precision": [
+    {
+      "share_code": "018066",
+      "parent_code": "018064",
+      "review": "ACCEPTED",
+      "effective_date_status": "UPPER_BOUND_ONLY",
+      "effective_from_exact": "UNKNOWN",
+      "effective_from_upper_bound": "2023-05-20",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+      "evidence_refs": [
+        "A0023"
+      ],
+      "reason": "A0023第1页公告送出日2023-05-20及A列018066美元现汇，支持not later than上界；同页母基金成立2023-05-10和业务开放2023-05-22均非独立份额创设日。T0014早期自身概要仍只列母基金合同日，不能伪造exact。当前自身代码/class/currency已独立确认，因此历史日期缺口不阻断当前身份。"
+    },
+    {
+      "share_code": "000055",
+      "parent_code": "270042",
+      "review": "ACCEPTED",
+      "effective_date_status": "EXACT",
+      "effective_from_exact": "2015-01-16",
+      "effective_from_upper_bound": "2015-01-16",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+      "evidence_refs": [
+        "T0015"
+      ],
+      "reason": "T0015第1页自身下属代码000055、美元A，页脚明确2015-01-16增设A美元现汇；R0138历史同码延续支持转型前后身份。接受EXACT，不借2012母基金成立日。"
+    },
+    {
+      "share_code": "008971",
+      "parent_code": "000834",
+      "review": "ACCEPTED",
+      "effective_date_status": "UPPER_BOUND_ONLY",
+      "effective_from_exact": "UNKNOWN",
+      "effective_from_upper_bound": "2026-06-03",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+      "evidence_refs": [
+        "A0035"
+      ],
+      "reason": "A0035第1页公告送出日2026-06-03、第2页C列008971，接受该日为保守上界。未从2019/2020/2021目录无命中得出此前不存在；独立创设日仍UNKNOWN，当前C人民币身份已确认。"
+    }
+  ],
+  "all_remaining_historical_upper_bounds": [
+    {
+      "share_code": "008971",
+      "effective_from_upper_bound": "2026-06-03",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    },
+    {
+      "share_code": "012751",
+      "effective_from_upper_bound": "2021-10-14",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    },
+    {
+      "share_code": "012752",
+      "effective_from_upper_bound": "2021-10-14",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    },
+    {
+      "share_code": "012753",
+      "effective_from_upper_bound": "2021-10-14",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    },
+    {
+      "share_code": "014978",
+      "effective_from_upper_bound": "2026-09-18",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    },
+    {
+      "share_code": "018066",
+      "effective_from_upper_bound": "2023-05-20",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    },
+    {
+      "share_code": "539001",
+      "effective_from_upper_bound": "2021-09-22",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    },
+    {
+      "share_code": "015518",
+      "effective_from_upper_bound": "2022-04-20",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO"
+    }
+  ],
+  "target_etf_precision": {
+    "parent_code": "161130",
+    "review": "ACCEPTED",
+    "status": "RESOLVED",
+    "target_index": "NASDAQ100",
+    "target_etf_code": "159696",
+    "target_etf_name": "易方达纳斯达克100交易型开放式指数证券投资基金（QDII）",
+    "relation_type": "DESIGNATED_TARGET_ETF_OF_ETF_FEEDER_LOF",
+    "benchmark_is_target_etf": false,
+    "evidence_refs": [
+      "R0037",
+      "T0004"
+    ],
+    "reason": "R0037物理第8页定义9指定目标ETF完整法定名称；T0004目标自身官网基本信息同时给该名称和159696。LOF与ETF联接不互斥；指数、目标基金、业绩比较基准分别处理。"
+  },
+  "extra_legal_records": [
+    {
+      "record_identity": "019738",
+      "related_parent": "019736",
+      "official_share_name_or_legal_label": "宝盈纳斯达克100指数发起（QDII）A美元现汇",
+      "share_code": "019738",
+      "share_code_proven": true,
+      "share_class": "A",
+      "currency": "USD",
+      "currency_form": "SPOT",
+      "classification": "UNRESOLVED",
+      "current_active": "UNRESOLVED",
+      "effective_from": "UNKNOWN",
+      "effective_to": "UNKNOWN",
+      "scope_related": true,
+      "scope": "BLOCKER_A",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "YES",
+      "not_classified_as_historical_or_duplicate_or_nonshare": true,
+      "evidence_refs": [
+        "R0084",
+        "A0173"
+      ],
+      "required_resolution": "取得当前启用、未启用或终止的正面官方说明；启用则纳入逐码集并重算，终止须独立终止日期和证据。国泰A/C美元若已启用，仍须官方exact code，禁止按相邻号推断。"
+    },
+    {
+      "record_identity": "019739",
+      "related_parent": "019736",
+      "official_share_name_or_legal_label": "宝盈纳斯达克100指数发起（QDII）C美元现汇",
+      "share_code": "019739",
+      "share_code_proven": true,
+      "share_class": "C",
+      "currency": "USD",
+      "currency_form": "SPOT",
+      "classification": "UNRESOLVED",
+      "current_active": "UNRESOLVED",
+      "effective_from": "UNKNOWN",
+      "effective_to": "UNKNOWN",
+      "scope_related": true,
+      "scope": "BLOCKER_A",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "YES",
+      "not_classified_as_historical_or_duplicate_or_nonshare": true,
+      "evidence_refs": [
+        "R0084",
+        "A0173"
+      ],
+      "required_resolution": "取得当前启用、未启用或终止的正面官方说明；启用则纳入逐码集并重算，终止须独立终止日期和证据。国泰A/C美元若已启用，仍须官方exact code，禁止按相邻号推断。"
+    },
+    {
+      "record_identity": "017028:A:USD:SPOT",
+      "related_parent": "017028",
+      "official_share_name_or_legal_label": "A类美元现汇份额",
+      "share_code": "UNKNOWN",
+      "share_code_proven": false,
+      "share_class": "A",
+      "currency": "USD",
+      "currency_form": "SPOT",
+      "classification": "UNRESOLVED",
+      "current_active": "UNRESOLVED",
+      "effective_from": "UNKNOWN",
+      "effective_to": "UNKNOWN",
+      "scope_related": true,
+      "scope": "BLOCKER_B",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "YES",
+      "not_classified_as_historical_or_duplicate_or_nonshare": true,
+      "evidence_refs": [
+        "A0165",
+        "R0131"
+      ],
+      "required_resolution": "取得当前启用、未启用或终止的正面官方说明；启用则纳入逐码集并重算，终止须独立终止日期和证据。国泰A/C美元若已启用，仍须官方exact code，禁止按相邻号推断。"
+    },
+    {
+      "record_identity": "017028:C:USD:SPOT",
+      "related_parent": "017028",
+      "official_share_name_or_legal_label": "C类美元现汇份额",
+      "share_code": "UNKNOWN",
+      "share_code_proven": false,
+      "share_class": "C",
+      "currency": "USD",
+      "currency_form": "SPOT",
+      "classification": "UNRESOLVED",
+      "current_active": "UNRESOLVED",
+      "effective_from": "UNKNOWN",
+      "effective_to": "UNKNOWN",
+      "scope_related": true,
+      "scope": "BLOCKER_B",
+      "CURRENT_PHASE_B_IDENTITY_BLOCKING": "YES",
+      "not_classified_as_historical_or_duplicate_or_nonshare": true,
+      "evidence_refs": [
+        "A0165",
+        "R0131"
+      ],
+      "required_resolution": "取得当前启用、未启用或终止的正面官方说明；启用则纳入逐码集并重算，终止须独立终止日期和证据。国泰A/C美元若已启用，仍须官方exact code，禁止按相邻号推断。"
+    }
+  ],
+  "scope_and_network_audit": {
+    "reviewer_network_requests": 0,
+    "new_official_HTTP_requests": 40,
+    "failures": 2,
+    "failure_details": [
+      "T0003:宝盈HTTPS TLS EOF",
+      "T0011:广发官方PDF HTTP405"
+    ],
+    "retries": 0,
+    "minimum_start_to_start_seconds": 5.200466,
+    "search_locator_queries": 10,
+    "search_results_as_decision_evidence": 0,
+    "third_party_decision_sources": 0,
+    "financial_login_used": "NO",
+    "scope_parent_codes": [
+      "019736",
+      "017028",
+      "160213",
+      "161130",
+      "000834",
+      "018064",
+      "270042"
+    ],
+    "technical_failures_or_empty_directories_used_as_absence_proof": false,
+    "DIRECT_SALES": "NOT_PERFORMED",
+    "PURCHASE_STATUS": "NOT_PERFORMED",
+    "PURCHASE_LIMIT": "NOT_PERFORMED",
+    "NAV": "NOT_PERFORMED",
+    "FEES": "NOT_PERFORMED",
+    "incidental_source_content": "原始法定文件/产品页中的NAV、费用、申购内容只是留存原文；本审查仅读取其身份、日期、类别相关证据，不产生Phase B业务判断。"
+  },
+  "evidence_registry": {
+    "A0159": {
+      "request_id": "A0159",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1364173",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb.body",
+      "body_sha256": "6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb.txt",
+      "text_sha256": "8b8ea3def9fd012cd1204e5412d2df164d430ebfd88ec08b588e73bc6e9672cc"
+    },
+    "A0160": {
+      "request_id": "A0160",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1367337",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e213a48eb433840cf655a753b5a67c23a83347fd004be3b9602d9e868efefa18.body",
+      "body_sha256": "e213a48eb433840cf655a753b5a67c23a83347fd004be3b9602d9e868efefa18",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e213a48eb433840cf655a753b5a67c23a83347fd004be3b9602d9e868efefa18.txt",
+      "text_sha256": "d869efc65eb20e0e05607945a2330f3823dc39b58687d06c9028e0813a0076a4"
+    },
+    "A0161": {
+      "request_id": "A0161",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1498774",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde.body",
+      "body_sha256": "ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde.txt",
+      "text_sha256": "0a1f511c2f301d12471d7ebf60daf4022cd6bb31485a6fd232539ba4fba05806"
+    },
+    "A0162": {
+      "request_id": "A0162",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1590166",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ec4a257e78967616ab29e80ccb6173e092c5b057f5922ddec384cd0bfbd62444.body",
+      "body_sha256": "ec4a257e78967616ab29e80ccb6173e092c5b057f5922ddec384cd0bfbd62444",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own prospectus / updated-document list / exact official product-summary title",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ec4a257e78967616ab29e80ccb6173e092c5b057f5922ddec384cd0bfbd62444.txt",
+      "text_sha256": "3498e0dd3472f10602312d66e6b5207f07ddc2b5660e98f0d614866eac3e99de"
+    },
+    "A0163": {
+      "request_id": "A0163",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1367895",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/2f95fd6d4d498a6d7e03f721a6692b8aaca9b49111d5edbf9e10a5ca80f4701e.body",
+      "body_sha256": "2f95fd6d4d498a6d7e03f721a6692b8aaca9b49111d5edbf9e10a5ca80f4701e",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/2f95fd6d4d498a6d7e03f721a6692b8aaca9b49111d5edbf9e10a5ca80f4701e.txt",
+      "text_sha256": "b6ac3993f894e7331e973be0ccf482b23b878b7d59c810d0d554cb9b35f73596"
+    },
+    "A0164": {
+      "request_id": "A0164",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1549143",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690.body",
+      "body_sha256": "433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690.txt",
+      "text_sha256": "771f7b33ebf1bd1e44bb8cf4a30f6dc495a7e7ffd65265037d5eff301ba1fc2c"
+    },
+    "A0165": {
+      "request_id": "A0165",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1581724",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33.body",
+      "body_sha256": "d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote",
+        "Fund raising share currencies; original no-USD offering clause"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33.txt",
+      "text_sha256": "ed986559a4023f0c8b3ef8408f91b94a629327355147694123be6b95d85ba5db"
+    },
+    "T0017": {
+      "request_id": "T0017",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=812232",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/3a26788435b3d37d81eec1ce65a53772bb62c9abe503c4a9d4bd53dc8e957433.body",
+      "body_sha256": "3a26788435b3d37d81eec1ce65a53772bb62c9abe503c4a9d4bd53dc8e957433",
+      "locators": [
+        "Fund share categories / denomination grid"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/3a26788435b3d37d81eec1ce65a53772bb62c9abe503c4a9d4bd53dc8e957433.txt",
+      "text_sha256": "5f365e00b33e66b44a409fd95b9a39b4274e53f25fe52cfa37e40e818ca27dfd"
+    },
+    "A0166": {
+      "request_id": "A0166",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1502159",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a245dd2df765b9096cdc015ccb47d0de7f6a2a5ad418ef1edaeb3dc2b6a0868c.body",
+      "body_sha256": "a245dd2df765b9096cdc015ccb47d0de7f6a2a5ad418ef1edaeb3dc2b6a0868c",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a245dd2df765b9096cdc015ccb47d0de7f6a2a5ad418ef1edaeb3dc2b6a0868c.txt",
+      "text_sha256": "1cf368f771453f019cf3f39fea60531d06e0f7422adc3c2b244a14629408c2b7"
+    },
+    "A0167": {
+      "request_id": "A0167",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1441165",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/81f3fdaee5e9301d3a2e52c8ebce66c02ac431666af97ee7aa91d1d118b0909d.body",
+      "body_sha256": "81f3fdaee5e9301d3a2e52c8ebce66c02ac431666af97ee7aa91d1d118b0909d",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/81f3fdaee5e9301d3a2e52c8ebce66c02ac431666af97ee7aa91d1d118b0909d.txt",
+      "text_sha256": "f3af42a64326acd0d27ec04b01b2de1fbadc316636d831404a5cd650e23f5e9b"
+    },
+    "A0168": {
+      "request_id": "A0168",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1498822",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/b22101917fc0d8383f2403184dc712e1200237684174d2cf8332635efa7f68f7.body",
+      "body_sha256": "b22101917fc0d8383f2403184dc712e1200237684174d2cf8332635efa7f68f7",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/b22101917fc0d8383f2403184dc712e1200237684174d2cf8332635efa7f68f7.txt",
+      "text_sha256": "d5c990e11191f5ce7c66deb698232dd459e9a107be41534c838bd663701c80f0"
+    },
+    "A0046": {
+      "request_id": "A0046",
+      "source_url": "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.body",
+      "body_sha256": "3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote",
+        "Important notice: 自2024年7月3日起本基金增设人民币E类基金份额"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.txt",
+      "text_sha256": "10dfce80dfb734fcd110a057081d43577e003ad363aa783b9023bf826de6dff0"
+    },
+    "A0169": {
+      "request_id": "A0169",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1557701",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/7791c8dee909476b62b2a0c9f6038854db9d518e04529b04f1b495bfd762c815.body",
+      "body_sha256": "7791c8dee909476b62b2a0c9f6038854db9d518e04529b04f1b495bfd762c815",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/7791c8dee909476b62b2a0c9f6038854db9d518e04529b04f1b495bfd762c815.txt",
+      "text_sha256": "dff45983a73d91b9c081726b8856fe343eab368d8b5be7938a40922eeaba1fc8"
+    },
+    "A0170": {
+      "request_id": "A0170",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1521479",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/5dc3aae068141cc1b52cd1a181c2261e3cb93a5ee4972193f228a2880f5a0d33.body",
+      "body_sha256": "5dc3aae068141cc1b52cd1a181c2261e3cb93a5ee4972193f228a2880f5a0d33",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/5dc3aae068141cc1b52cd1a181c2261e3cb93a5ee4972193f228a2880f5a0d33.txt",
+      "text_sha256": "d5d734d5168a6c3a3cf7ebfb07307364f77a79aa4d03f693a9dbdaea55c6a8f7"
+    },
+    "A0171": {
+      "request_id": "A0171",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1592243",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/4158b564db7aeda3e0273fcb4391b60efb9003695cf0ec158d118d2be6fda307.body",
+      "body_sha256": "4158b564db7aeda3e0273fcb4391b60efb9003695cf0ec158d118d2be6fda307",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/4158b564db7aeda3e0273fcb4391b60efb9003695cf0ec158d118d2be6fda307.txt",
+      "text_sha256": "1fa311356c5bf9006874879ec1e93c032745d7559596c0d8b3bde12d8b4f39d4"
+    },
+    "A0172": {
+      "request_id": "A0172",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1396254",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ee128b0f5e4a42cc0f6cc65ac47df0fa6b95f9f4b73cb83e33b657432ec19f3a.body",
+      "body_sha256": "ee128b0f5e4a42cc0f6cc65ac47df0fa6b95f9f4b73cb83e33b657432ec19f3a",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ee128b0f5e4a42cc0f6cc65ac47df0fa6b95f9f4b73cb83e33b657432ec19f3a.txt",
+      "text_sha256": "7e4782b7ea7362464679ad6489bdc98ce8e6f277d3d58f43ed7cbf43fa1cbd11"
+    },
+    "A0173": {
+      "request_id": "A0173",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445514",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.body",
+      "body_sha256": "e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote",
+        "Fund raising / nine, category settings"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.txt",
+      "text_sha256": "7bca35bcc4cd6416e5b020eecd7a6a20280d340c25fe643bc24b20b7d289db12"
+    },
+    "T0016": {
+      "request_id": "T0016",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1039344",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/b8a573eed6c1ac2cffe352eb968971e4fd22e0d6e5886e66c5d562b7e350363b.body",
+      "body_sha256": "b8a573eed6c1ac2cffe352eb968971e4fd22e0d6e5886e66c5d562b7e350363b",
+      "locators": [
+        "Fund share categories / denomination grid"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/b8a573eed6c1ac2cffe352eb968971e4fd22e0d6e5886e66c5d562b7e350363b.txt",
+      "text_sha256": "34429678be006ee4aa7c9f210097a728dc365dc40ff66461f87fe799aff0e79d"
+    },
+    "A0174": {
+      "request_id": "A0174",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1580202",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063.body",
+      "body_sha256": "d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote",
+        "Original contract effectiveness and original currency-specific offering/code evidence; preserve continuous code lineage across later A-designation or ETF transformation"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063.txt",
+      "text_sha256": "349c4dcd2cd76ffeb4afd05f1842e9c041bd3afba579d381fdd1797caf6c17ff"
+    },
+    "A0175": {
+      "request_id": "A0175",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1589951",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a4c3480621c49aca6379abb794976bd48051793271f02aba7f1688d79b095622.body",
+      "body_sha256": "a4c3480621c49aca6379abb794976bd48051793271f02aba7f1688d79b095622",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a4c3480621c49aca6379abb794976bd48051793271f02aba7f1688d79b095622.txt",
+      "text_sha256": "dc998605257240dee557df1d168aac9a47e0d057f840f0f3a12ba7bbc8c65924"
+    },
+    "T0040": {
+      "request_id": "T0040",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=339105",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/bdc4734c26d63beaf0e460cae4d0b78f7295761529c89976862a441909cc8fb0.body",
+      "body_sha256": "bdc4734c26d63beaf0e460cae4d0b78f7295761529c89976862a441909cc8fb0",
+      "locators": [
+        "physical PDF page 7",
+        "physical PDF page 24"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/bdc4734c26d63beaf0e460cae4d0b78f7295761529c89976862a441909cc8fb0.txt",
+      "text_sha256": "38add51c50ce6d85a24132018572d35a435adccebd7cc3febdf078fdfc0fc729"
+    },
+    "T0036": {
+      "request_id": "T0036",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=39373",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/c93f83c124a6549f9c566bf691dadd0ecd90819ef756ff9b0f5ddf01dbdbcad5.body",
+      "body_sha256": "c93f83c124a6549f9c566bf691dadd0ecd90819ef756ff9b0f5ddf01dbdbcad5",
+      "locators": [
+        "physical PDF page 7",
+        "physical PDF page 26"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/c93f83c124a6549f9c566bf691dadd0ecd90819ef756ff9b0f5ddf01dbdbcad5.txt",
+      "text_sha256": "16898eba4b925d61b6ee828e56518fe94fe49c5d4ad05d13227b1c2828176eaf"
+    },
+    "T0037": {
+      "request_id": "T0037",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=559589",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/62e7ca25ee5250c189aa6b183dca5b3efcfa207c51bf1503afa2cdfefb052e08.body",
+      "body_sha256": "62e7ca25ee5250c189aa6b183dca5b3efcfa207c51bf1503afa2cdfefb052e08",
+      "locators": [
+        "physical PDF page 7",
+        "physical PDF page 26"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/62e7ca25ee5250c189aa6b183dca5b3efcfa207c51bf1503afa2cdfefb052e08.txt",
+      "text_sha256": "c4d2bd4dc8e24d6b7798b619637b42ca87440eccca95807a38c8e5db5020943e"
+    },
+    "T0038": {
+      "request_id": "T0038",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1226199",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/453db5c78817c8d6f2a77914c4cdb6673448c0b362da3e9ad8ea744e1ba2ca36.body",
+      "body_sha256": "453db5c78817c8d6f2a77914c4cdb6673448c0b362da3e9ad8ea744e1ba2ca36",
+      "locators": [
+        "physical PDF page 7",
+        "physical PDF page 26"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/453db5c78817c8d6f2a77914c4cdb6673448c0b362da3e9ad8ea744e1ba2ca36.txt",
+      "text_sha256": "5a3aa0f34190d34e45420b3144e54f3fa830f7e8ccd2bf54cb1b105824008192"
+    },
+    "T0010": {
+      "request_id": "T0010",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1240234",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/11c74d788d6a22b955ad66b054624e4dd961f5370d91574549b3b9a3dac93b26.body",
+      "body_sha256": "11c74d788d6a22b955ad66b054624e4dd961f5370d91574549b3b9a3dac93b26",
+      "locators": [
+        "physical PDF page 7",
+        "physical PDF page 26",
+        "physical PDF page 50"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/11c74d788d6a22b955ad66b054624e4dd961f5370d91574549b3b9a3dac93b26.txt",
+      "text_sha256": "ccdb5a1b653c56d108ece0de0891637a0012559d6129e3fd2db7e5735bf18279"
+    },
+    "A0176": {
+      "request_id": "A0176",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1581733",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e07097780c26e302776b5b40c98022c9ff11a407a04ce79f32620737702488c8.body",
+      "body_sha256": "e07097780c26e302776b5b40c98022c9ff11a407a04ce79f32620737702488c8",
+      "locators": [
+        "physical PDF page 11",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote",
+        "Section 8 / original sole share contract effective date; complete current enumeration is separately UNRESOLVED"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e07097780c26e302776b5b40c98022c9ff11a407a04ce79f32620737702488c8.txt",
+      "text_sha256": "5bc05e1d3b6cbe9160f3872f87aafbc88e24c333258d11cb1eaaee376ba5d9ad"
+    },
+    "T0039": {
+      "request_id": "T0039",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=339104",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/48a5f55fdf1fa6b5aa01e2eebaf5ca410b1b6fe7ece57ce90c81255541fb29b0.body",
+      "body_sha256": "48a5f55fdf1fa6b5aa01e2eebaf5ca410b1b6fe7ece57ce90c81255541fb29b0",
+      "locators": [
+        "physical PDF page 5"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/48a5f55fdf1fa6b5aa01e2eebaf5ca410b1b6fe7ece57ce90c81255541fb29b0.txt",
+      "text_sha256": "aeeee569318ac77312805da99599e573ea83a60ba177627c2823b3bdf55f1ce2"
+    },
+    "T0002": {
+      "request_id": "T0002",
+      "source_url": "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/0a1f05b25689e8da8da6a46c99dcf4447f993cccf9688faa5a2b3b4b52a0c1af.body",
+      "body_sha256": "0a1f05b25689e8da8da6a46c99dcf4447f993cccf9688faa5a2b3b4b52a0c1af",
+      "locators": [
+        "Current public product embedded gtOptions.detail.code/name/fullName"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/0a1f05b25689e8da8da6a46c99dcf4447f993cccf9688faa5a2b3b4b52a0c1af.txt",
+      "text_sha256": "75968d00bda5a0c7274b9d55d2bf20871ab5a524fc7035e51be3a0891cf1b97e"
+    },
+    "R0020": {
+      "request_id": "R0020",
+      "source_url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260601/%E6%98%93%E6%96%B9%E8%BE%BE%E6%A0%87%E6%99%AE500%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88LOF%EF%BC%89%E6%9B%B4%E6%96%B0%E7%9A%84%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/7a7007545d399ef8fee3e18301a83257e4321f3e1ff03ce4810ff3e552fc7300.body",
+      "body_sha256": "7a7007545d399ef8fee3e18301a83257e4321f3e1ff03ce4810ff3e552fc7300",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote",
+        "Original contract effectiveness and original currency-specific offering/code evidence; preserve continuous code lineage across later A-designation or ETF transformation"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/7a7007545d399ef8fee3e18301a83257e4321f3e1ff03ce4810ff3e552fc7300.txt",
+      "text_sha256": "ecf66b5f2008665017590a40c0af4ffd08fff6a1f8fd8ef7d2983e6eab933308"
+    },
+    "R0037": {
+      "request_id": "R0037",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1396328",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/d6bf0774e3bee4d15ab5f41f1542c22831293ea373ecbc5f0456cbca56abe86f.body",
+      "body_sha256": "d6bf0774e3bee4d15ab5f41f1542c22831293ea373ecbc5f0456cbca56abe86f",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote",
+        "Original contract effectiveness and original currency-specific offering/code evidence; preserve continuous code lineage across later A-designation or ETF transformation",
+        "physical PDF page 8"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/d6bf0774e3bee4d15ab5f41f1542c22831293ea373ecbc5f0456cbca56abe86f.txt",
+      "text_sha256": "da13d02240fe45b9005bca344e5cef3827bc7c101e4da2265bc26de569a87280"
+    },
+    "R0035": {
+      "request_id": "R0035",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1501752",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/8219656ce49bba839b1bae1dda8b165d74689a66c19f901ba176b734925f2096.body",
+      "body_sha256": "8219656ce49bba839b1bae1dda8b165d74689a66c19f901ba176b734925f2096",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/8219656ce49bba839b1bae1dda8b165d74689a66c19f901ba176b734925f2096.txt",
+      "text_sha256": "c61ff2516cf52183aefd732680b8efb286cbdeec4f3fcf18272d220040e80ccc"
+    },
+    "R0036": {
+      "request_id": "R0036",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1547100",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/214df15ce20cf5256b401575e2e2fda4ed5542b07c2650586f22858cdfcc6ad5.body",
+      "body_sha256": "214df15ce20cf5256b401575e2e2fda4ed5542b07c2650586f22858cdfcc6ad5",
+      "locators": [
+        "Own prospectus category/settings section (whitespace-normalized exact excerpt below)",
+        "Own index definition / investment objective / benchmark",
+        "Own current share-category section; see parent proof for exact quote"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/214df15ce20cf5256b401575e2e2fda4ed5542b07c2650586f22858cdfcc6ad5.txt",
+      "text_sha256": "10d47c7818f99f5cf90fc59ed4bc5ae3f230f3452f6d47085df430204dc87476"
+    },
+    "R0127": {
+      "request_id": "R0127",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1228823",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/10dcc9f032f56915fc873ff93c057c922d9ea8f91fbcc2a9a1f71b9e7fe59f97.body",
+      "body_sha256": "10dcc9f032f56915fc873ff93c057c922d9ea8f91fbcc2a9a1f71b9e7fe59f97",
+      "locators": [
+        "PDF page 1",
+        "PDF page 1: 自2025年2月12日起增加D类人民币基金份额（基金代码：023422）"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/10dcc9f032f56915fc873ff93c057c922d9ea8f91fbcc2a9a1f71b9e7fe59f97.txt",
+      "text_sha256": "b247303d8a8e104c5e5160b7f972ba45460a285880b6ec34927e0a6ec80ca39f"
+    },
+    "T0015": {
+      "request_id": "T0015",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1501879",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/cd834a88fe70ed17c07169a1cccb03d289c6691a41f6cce5862c776ea69bf261.body",
+      "body_sha256": "cd834a88fe70ed17c07169a1cccb03d289c6691a41f6cce5862c776ea69bf261",
+      "locators": [
+        "physical PDF page 1"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/cd834a88fe70ed17c07169a1cccb03d289c6691a41f6cce5862c776ea69bf261.txt",
+      "text_sha256": "11a1207a847c2cff3a03511109faa315c3ca57409081e408edf4cf355e39a7aa"
+    },
+    "A0035": {
+      "request_id": "A0035",
+      "source_url": "https://www.dcfund.com.cn/plat_files/upload/ann_upload/20260602/202606021780401593666.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.body",
+      "body_sha256": "1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb",
+      "locators": [
+        "physical PDF page 2"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.txt",
+      "text_sha256": "5c746425c10bed47fa1a86f3931e2a1aed7b1b005929b3438e71586652cfe534"
+    },
+    "R0011": {
+      "request_id": "R0011",
+      "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FA010080/CN_50040000_040046_FA010080_20260002/CN_50040000_040046_FA010080_20260002.html",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/574ee21650b4c474652f5a08fb858d937f08d3f5d2b272a9bfa68433732cf7a7.body",
+      "body_sha256": "574ee21650b4c474652f5a08fb858d937f08d3f5d2b272a9bfa68433732cf7a7",
+      "locators": [
+        "Own subordinate share name / exact transaction code / 交易币种"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/574ee21650b4c474652f5a08fb858d937f08d3f5d2b272a9bfa68433732cf7a7.txt",
+      "text_sha256": "e5727f61fe07a23f1c48a54dae54aa044c86885266a1e5e4ef1ef4b4111f5c74"
+    },
+    "A0182": {
+      "request_id": "A0182",
+      "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FA010080/CN_50030000_015299_FA010080_20260002/CN_50030000_015299_FA010080_20260002.html",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/38e7c3abe9ace0719ec686d054c5583b8f9adde818333cdf64f708cb9e84a126.body",
+      "body_sha256": "38e7c3abe9ace0719ec686d054c5583b8f9adde818333cdf64f708cb9e84a126",
+      "locators": [
+        "Own subordinate share name / exact transaction code / 交易币种"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/38e7c3abe9ace0719ec686d054c5583b8f9adde818333cdf64f708cb9e84a126.txt",
+      "text_sha256": "9caf463ef6909afb9804aa2ac0b258e2da393f229a4e22b6d9db75e7711ca37b"
+    },
+    "A0023": {
+      "request_id": "A0023",
+      "source_url": "https://www.chinaamc.com/front/ui/contentcore/resource/download?ID=393107",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33.body",
+      "body_sha256": "a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33",
+      "locators": [
+        "physical PDF page 1"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33.txt",
+      "text_sha256": "8bf516cee5bbc68584bdd1df9cb4a40fa1ef85b4cf22cf9522c6013285b011b6"
+    },
+    "A0145": {
+      "request_id": "A0145",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=3456",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec.body",
+      "body_sha256": "a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec",
+      "locators": [
+        "净值日报华安纳斯达克100ETF联接（QDII）A(040046); publication dates October 2026 (no NAV values consumed)"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec.txt",
+      "text_sha256": "c6eb7c50a4437ea1b95891e31dafbc639e0814442a15d9955c26f8a9aae7b2c1"
+    },
+    "A0236": {
+      "request_id": "A0236",
+      "source_url": "https://www.huaan.com.cn/funds/040047/index.shtml",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/da525c91c97c4a7dae8983d118fbce60772c210ee7e44164010e616d7181b849.body",
+      "body_sha256": "da525c91c97c4a7dae8983d118fbce60772c210ee7e44164010e616d7181b849",
+      "locators": [
+        "Exact product URL/code and official title / 基金简称"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/da525c91c97c4a7dae8983d118fbce60772c210ee7e44164010e616d7181b849.txt",
+      "text_sha256": "11e9438574417cfe6aa4ed922e882cb08eefdeb60de2fd391a2eb922a5aea283"
+    },
+    "A0237": {
+      "request_id": "A0237",
+      "source_url": "https://www.huaan.com.cn/funds/040048/index.shtml",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d1f3e83e81868e1701d710cd62a90fc42846d31f1e4b41fa1c9bec1a207cd6fa.body",
+      "body_sha256": "d1f3e83e81868e1701d710cd62a90fc42846d31f1e4b41fa1c9bec1a207cd6fa",
+      "locators": [
+        "Exact product URL/code and official title / 基金简称"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d1f3e83e81868e1701d710cd62a90fc42846d31f1e4b41fa1c9bec1a207cd6fa.txt",
+      "text_sha256": "260dfce6b958057add353262df668e9112c0b89a439f8dc186022878a4c140a3"
+    },
+    "R0084": {
+      "request_id": "R0084",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1039346",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.body",
+      "body_sha256": "2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068",
+      "locators": [
+        "PDF pages 1/6 exact code/name table; initial RMB-only offering qualification"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.txt",
+      "text_sha256": "d2aed6b6b5f32936b44e0108fa2e6b53bf7ef185666c827016c28689878a9b42"
+    },
+    "R0131": {
+      "request_id": "R0131",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=812234",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/8cbd5117be86e846a5c65c8fc0a5c6212476639a2cc5953b5499a2f2435c638d.body",
+      "body_sha256": "8cbd5117be86e846a5c65c8fc0a5c6212476639a2cc5953b5499a2f2435c638d",
+      "locators": [
+        "Original offering currency/class settings"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/8cbd5117be86e846a5c65c8fc0a5c6212476639a2cc5953b5499a2f2435c638d.txt",
+      "text_sha256": "4bb62f949a959dceb2fb0ba91e29e0e9132465a3fcc743a59a8fdc37ad1fa577"
+    },
+    "T0004": {
+      "request_id": "T0004",
+      "source_url": "https://www.efunds.com.cn/fund/159696.shtml",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/7a7648f1a43b1929ecd2f3338713faae39c5b90ce3febd7b3ec3b9414119b5eb.body",
+      "body_sha256": "7a7648f1a43b1929ecd2f3338713faae39c5b90ce3febd7b3ec3b9414119b5eb",
+      "locators": [
+        "Official basic information: full legal fund name and fund code159696"
+      ],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/7a7648f1a43b1929ecd2f3338713faae39c5b90ce3febd7b3ec3b9414119b5eb.txt",
+      "text_sha256": "31c40b915b482de62427095ce66a2d2a01dceb53465d9cc8d4b356ec852b40e6"
+    },
+    "T0001": {
+      "request_id": "T0001",
+      "source_url": "https://e.gtfund.com/etrade/Jijin/view/id/017028",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/dae50065b39f2dc768b25d3a8bf1d023ee75a054d6ec06f23e931a508eed876c.body",
+      "body_sha256": "dae50065b39f2dc768b25d3a8bf1d023ee75a054d6ec06f23e931a508eed876c",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/dae50065b39f2dc768b25d3a8bf1d023ee75a054d6ec06f23e931a508eed876c.txt",
+      "text_sha256": "24b97fdd2a7ace46f92ed83d4253a5c1e704fc252b2df2724697711a0f01031f"
+    },
+    "T0005": {
+      "request_id": "T0005",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22019738%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222023-01-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.body",
+      "body_sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.txt",
+      "text_sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a"
+    },
+    "T0006": {
+      "request_id": "T0006",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22019739%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222023-01-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.body",
+      "body_sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.txt",
+      "text_sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a"
+    },
+    "T0012": {
+      "request_id": "T0012",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22019736%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222023-01-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/d24c6a77b11e6fa23dc22688734ed0c0c090d83a9c9f9294b29d35de8b546625.body",
+      "body_sha256": "d24c6a77b11e6fa23dc22688734ed0c0c090d83a9c9f9294b29d35de8b546625",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/d24c6a77b11e6fa23dc22688734ed0c0c090d83a9c9f9294b29d35de8b546625.txt",
+      "text_sha256": "d24c6a77b11e6fa23dc22688734ed0c0c090d83a9c9f9294b29d35de8b546625"
+    },
+    "T0013": {
+      "request_id": "T0013",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22017028%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222022-01-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222022-12-31%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/c0566e326a1c55cfb27eefc118882fcd984b29c0b756ed2f7ce6bff2bc4214a6.body",
+      "body_sha256": "c0566e326a1c55cfb27eefc118882fcd984b29c0b756ed2f7ce6bff2bc4214a6",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/c0566e326a1c55cfb27eefc118882fcd984b29c0b756ed2f7ce6bff2bc4214a6.txt",
+      "text_sha256": "c0566e326a1c55cfb27eefc118882fcd984b29c0b756ed2f7ce6bff2bc4214a6"
+    },
+    "T0018": {
+      "request_id": "T0018",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=812231",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/5ecc617e408fdbb8cc19f3cd6d37fe6db9efd72aed297cae33fe1def16352a3c.body",
+      "body_sha256": "5ecc617e408fdbb8cc19f3cd6d37fe6db9efd72aed297cae33fe1def16352a3c",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/5ecc617e408fdbb8cc19f3cd6d37fe6db9efd72aed297cae33fe1def16352a3c.txt",
+      "text_sha256": "acb850c041a01e163f921aa48b76341ab7676817e4a748100fd8b2cd580dd9b8"
+    },
+    "T0022": {
+      "request_id": "T0022",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/20563b5588d383e031663d88c27c4df3997af036b5a6d739b20f23bad22824bd.body",
+      "body_sha256": "20563b5588d383e031663d88c27c4df3997af036b5a6d739b20f23bad22824bd",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/20563b5588d383e031663d88c27c4df3997af036b5a6d739b20f23bad22824bd.txt",
+      "text_sha256": "20563b5588d383e031663d88c27c4df3997af036b5a6d739b20f23bad22824bd"
+    },
+    "T0023": {
+      "request_id": "T0023",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/6c07cc0384357b6bde4ee93733b229c46be9742693c306b5aa1ce8e676f83d41.body",
+      "body_sha256": "6c07cc0384357b6bde4ee93733b229c46be9742693c306b5aa1ce8e676f83d41",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/6c07cc0384357b6bde4ee93733b229c46be9742693c306b5aa1ce8e676f83d41.txt",
+      "text_sha256": "6c07cc0384357b6bde4ee93733b229c46be9742693c306b5aa1ce8e676f83d41"
+    },
+    "T0024": {
+      "request_id": "T0024",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A40%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/9ec224838e594f2e5bc1dfb2a7fa81f51a929a096c25d42773e5b8dff5c7786f.body",
+      "body_sha256": "9ec224838e594f2e5bc1dfb2a7fa81f51a929a096c25d42773e5b8dff5c7786f",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/9ec224838e594f2e5bc1dfb2a7fa81f51a929a096c25d42773e5b8dff5c7786f.txt",
+      "text_sha256": "9ec224838e594f2e5bc1dfb2a7fa81f51a929a096c25d42773e5b8dff5c7786f"
+    },
+    "T0025": {
+      "request_id": "T0025",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A60%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/21fd454923a92574a1574f93800ab8b3d2a70c54177b4ad00735aa41fe51a646.body",
+      "body_sha256": "21fd454923a92574a1574f93800ab8b3d2a70c54177b4ad00735aa41fe51a646",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/21fd454923a92574a1574f93800ab8b3d2a70c54177b4ad00735aa41fe51a646.txt",
+      "text_sha256": "21fd454923a92574a1574f93800ab8b3d2a70c54177b4ad00735aa41fe51a646"
+    },
+    "T0028": {
+      "request_id": "T0028",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/bcc5ee3767a6c53b3cc0ee66a0a34988221f83b026c5837950c548da306ffec2.body",
+      "body_sha256": "bcc5ee3767a6c53b3cc0ee66a0a34988221f83b026c5837950c548da306ffec2",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/bcc5ee3767a6c53b3cc0ee66a0a34988221f83b026c5837950c548da306ffec2.txt",
+      "text_sha256": "bcc5ee3767a6c53b3cc0ee66a0a34988221f83b026c5837950c548da306ffec2"
+    },
+    "T0029": {
+      "request_id": "T0029",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1226198",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/ec25d794a7b3fdc39796260f16d26444398d4a60096eb53c33f46151cf59cba9.body",
+      "body_sha256": "ec25d794a7b3fdc39796260f16d26444398d4a60096eb53c33f46151cf59cba9",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/ec25d794a7b3fdc39796260f16d26444398d4a60096eb53c33f46151cf59cba9.txt",
+      "text_sha256": "852288dfd6e442d6edd83ad38282ed567eed8e42a2cdb51bceb7e69cb64d201d"
+    },
+    "T0031": {
+      "request_id": "T0031",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/cd4c7d9605decd7c6838d99ab1853e8907c850d081a499ad30af424068ad0712.body",
+      "body_sha256": "cd4c7d9605decd7c6838d99ab1853e8907c850d081a499ad30af424068ad0712",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/cd4c7d9605decd7c6838d99ab1853e8907c850d081a499ad30af424068ad0712.txt",
+      "text_sha256": "cd4c7d9605decd7c6838d99ab1853e8907c850d081a499ad30af424068ad0712"
+    },
+    "T0032": {
+      "request_id": "T0032",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A40%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/3b4d08d56f70a381bd48a8ab00634ebe3498591b849a78e8073879da640a8b01.body",
+      "body_sha256": "3b4d08d56f70a381bd48a8ab00634ebe3498591b849a78e8073879da640a8b01",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/3b4d08d56f70a381bd48a8ab00634ebe3498591b849a78e8073879da640a8b01.txt",
+      "text_sha256": "3b4d08d56f70a381bd48a8ab00634ebe3498591b849a78e8073879da640a8b01"
+    },
+    "T0033": {
+      "request_id": "T0033",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A60%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-04-29%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/7fa8db3cfef8c54d9db03fd75df37b41dd1497a6fa45660b67abb714e7665756.body",
+      "body_sha256": "7fa8db3cfef8c54d9db03fd75df37b41dd1497a6fa45660b67abb714e7665756",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/7fa8db3cfef8c54d9db03fd75df37b41dd1497a6fa45660b67abb714e7665756.txt",
+      "text_sha256": "7fa8db3cfef8c54d9db03fd75df37b41dd1497a6fa45660b67abb714e7665756"
+    },
+    "T0034": {
+      "request_id": "T0034",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-01-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222010-04-28%22%7D%5D",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/4b2c1ae256e007e5528bc8ca51cf7148c60c641028a1d62194616707cb52b9c9.body",
+      "body_sha256": "4b2c1ae256e007e5528bc8ca51cf7148c60c641028a1d62194616707cb52b9c9",
+      "locators": [],
+      "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/4b2c1ae256e007e5528bc8ca51cf7148c60c641028a1d62194616707cb52b9c9.txt",
+      "text_sha256": "4b2c1ae256e007e5528bc8ca51cf7148c60c641028a1d62194616707cb52b9c9"
+    }
+  },
+  "limitations": [
+    "未联网更新任何事实；对当前的判断限于冻结官方资料观察时点。",
+    "R2已有历史日期除D三条外沿用不可变原始证据并校验字段守恒，本轮未扩大到23父基金的全量历史重研究。",
+    "本回执拒绝整个候选进入Phase B；不修改冻结candidate中的UNREVIEWED_CANDIDATE或旧R2回执，最终准入以本回执为准。"
+  ],
+  "current_share_identity_review": {
+    "rows_reviewed": 79,
+    "unique_codes": 79,
+    "confirmed_exact_identities_accepted": 79,
+    "candidate_vector_ref": "FUND-CURRENT-SHARE-VECTOR-R3-20261017.json#/shares",
+    "candidate_sha256": "770da68d54a0e225e5a7557162fa86d8a82475ac1e1001239725403b1ee0a60c",
+    "note": "79条逐码code/class/currency/form/current身份回归接受；详细值在冻结候选，不重复复制。最终universe因A/B未决仍未封闭。"
+  }
+}

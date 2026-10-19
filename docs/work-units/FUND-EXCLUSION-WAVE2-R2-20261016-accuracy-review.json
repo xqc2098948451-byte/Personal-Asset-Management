@@ -1,0 +1,202 @@
+{
+  "status": "PASS",
+  "reviewed_author_candidate_commit": "2740b8bbc307ae0d42c075409d43b8aac61df936",
+  "reviewed_stable_artifact_bindings": [
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-classifier.py",
+      "sha256": "50a7e1d95ec9a7bf6c24ededb6b411fc0964d3d0f2fdff4d882606e051d3f3b5",
+      "bytes": 44755
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-diagnostic.json",
+      "sha256": "47fe3a3d5549c1ec4e71b28241f1d45e5461cd1716265aee191e99c4ae61f2a4",
+      "bytes": 1359343
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-excluded.csv",
+      "sha256": "b1bfbf22d4c5e218af5eb1ba1da4bfed969537c118c96f923ecd875bfcc5f041",
+      "bytes": 2274151
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-remaining.csv",
+      "sha256": "efe89b5841d9c40cddcdefccb27a50d06736d93c7a61233d6783e60a12aeb751",
+      "bytes": 4906255
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-ambiguous.csv",
+      "sha256": "110d793968cc795289ac559c92b5203413efc4863a4c6bb1589d6a07ae7c0a95",
+      "bytes": 3513306
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-evidence.csv",
+      "sha256": "7ca35086ce21bd6153cc2248451bc899721826564133080da1772435a229502c",
+      "bytes": 6400586
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-sentinels.csv",
+      "sha256": "f0bd1a2ce58ec58b2b0461617b8911ed79059e5bf9263ce366cd1f76dac7f324",
+      "bytes": 7970
+    }
+  ],
+  "reviewer": {
+    "id": "independent-agent:/root/wave2_r2_accuracy_review",
+    "role": "Independent accuracy reviewer after completed worker candidate and corrective revision",
+    "independence": "Reviewer did not author repository changes. Repository/index/branches were read only. Only this external receipt was written. No network, subagents, default classifier run, diagnostics or save calls."
+  },
+  "review_completed_at_utc": "2026-10-16T10:49:00.930686+00:00",
+  "reviewed_artifact_count": 10,
+  "prior_reviewed_candidate_commit": "fb45cd4f95596a081999eda3a3bc2895550c1555",
+  "prior_candidate_status": "FAIL",
+  "audit_method": [
+    "Read complete original user requirements and all ten candidate R2 artifacts; inspected corrective classifier and data changes relative to prior reviewed candidate.",
+    "Personally verified all seven stable artifact hashes and byte lengths against candidate Git blobs and clean working files. Verified all nine manifest entries. Relative to Wave1, only the ten R2-prefix research artifacts changed.",
+    "Independently implemented reference traversal and verified all 90843 official-name references against immutable own-code source rows/JSON pointers. Verified 21 Git input bindings and 80 retained local official evidence bindings; all are unchanged in corrective revision.",
+    "Independently parsed retained official CSRC cutoff XLSX: 14170 exact six-digit code/name pairs matched fixed coverage. Own-identity text-page references were checked against bound local page content and fund primary code.",
+    "Loaded latest classifier with runpy.run_path and called only gather/classify/safeguards. Recomputed every source/control decision and compared all saved evidence decisions, classes, reasons, official names, selected name source/field, conflict flags and protection flags.",
+    "Recomputed raw official-name diagnostic sets without calling the writing diagnostics function; verified mainland 2454 and commodity 5 raw hits.",
+    "Independently checked five saved CSV code sets, duplicate counts, exclusive ambiguity reason counts, 9829+198 evidence roles, ordered subtraction and all 27 inherited remaining fields.",
+    "Ran additional isolated A/B/C target protection, domestic structured conflict, explicit-name sufficiency, index-enhanced, feeder, generic provider, thematic equity, foreign index, AH variants, active stock-selection and concrete cutoff-name disagreement controls.",
+    "Confirmed old-to-new excluded difference is exactly eight reviewed codes moved to KEEP, with no newly hard-excluded code. Confirmed origin/main and Wave1 lineage and clean worktree after read-only review."
+  ],
+  "checks": [
+    {
+      "item": 1,
+      "name": "exact_code_join",
+      "status": "PASS",
+      "conclusion": "All 90843 official-name references match their own primary_code and exact original source value. No fuzzy name, fundId substitution or adjacent-share inference. Research input is precisely Wave1 remaining at c3e6e75887e987e9228bcc4b27f16d12bb84bebf: 9829 unique codes; rejected R1 is not consumed."
+    },
+    {
+      "item": 2,
+      "name": "official_name_authority",
+      "status": "PASS",
+      "conclusion": "Retained official cutoff snapshot/EID catalog/own legal-name sources are bound to immutable Git fields and local evidence. Independently parsed CSRC XLSX gives 14170 matching cutoff code/name pairs. All 2377 hard exclusions use allowed exact-code official product names (Level A); no third-party name is used."
+    },
+    {
+      "item": 3,
+      "name": "cutoff_rename_product_conflicts",
+      "status": "PASS",
+      "conclusion": "103 actual name/product conflicts are retained (81 CUTOFF_CONFLICT, 22 OFFICIAL_NAME_CONFLICT), with CUTOFF_NAME_OR_PRODUCT_CONFLICT explicitly recorded. 159716 深创100/深证100 and 159721 深创龙头/深证100 now KEEP; no unsupported alias equivalence is assumed. Existing feeder/direct, active/index and concrete index identity conflicts remain conservative. Domestic own structured index disagreement also vetoes hard exclusion."
+    },
+    {
+      "item": 4,
+      "name": "official_name_hard_evidence_policy",
+      "status": "PASS",
+      "conclusion": "Concrete exact-code mainland index names, ETF feeders and explicit index-enhanced products hard-exclude without requiring complete underlying ETF legal recursion. All actual hard evidence is Level A. All seven in-input sentinels satisfy the revised name rule. B/C positive scope and target veto behavior was additionally exercised with isolated inputs."
+    },
+    {
+      "item": 5,
+      "name": "theme_and_foreign_scope_boundaries",
+      "status": "PASS",
+      "conclusion": "The five commodity exclusions are explicit bean-meal, silver or nonferrous-metal futures products. Ordinary equity themes and 国证石油天然气 do not become commodity proof. AH/A-H/A/H/A+H and other foreign/mixed indices remain outside mainland scope. 007505/016572/501050/517900 now defer to Wave3; 017038/019505 优选股票 names without index-product semantics now defer as active. Concrete issuer/provider brands do not create false geographic conflicts."
+    },
+    {
+      "item": 6,
+      "name": "known39_and_target_protection",
+      "status": "PASS",
+      "conclusion": "Authoritative immutable legal controls rebuild TARGET_S&P500=10 and TARGET_NASDAQ100=29. Same classifier on all 39 gives false positives=0, including 159/513 cross-border targets. Official-name and own B/C field target protection overrides otherwise mainland evidence. Known159 positive controls remain 5 (008163/159188/501029/515450/562060); no legal classification history or production data changed."
+    },
+    {
+      "item": 7,
+      "name": "sentinel_presence_and_decisions",
+      "status": "PASS",
+      "conclusion": "000008/000051/000656/001051/001592/007937/161226 are in the fixed input, have official names, have no conflicting cutoff/product evidence, and hard-exclude. 160216 and 160723 are truly outside Wave1 remaining and correctly recorded NOT_IN_WAVE1_REMAINING without insertion. All nine saved records match source observations and decisions."
+    },
+    {
+      "item": 8,
+      "name": "code_set_conservation_and_field_preservation",
+      "status": "PASS",
+      "conclusion": "2377 excluded +7452 remaining=9829, exact disjoint union, with zero duplicate/missing/extra code. Ambiguous code set equals remaining and has one exclusive primary reason per code. All 27 inherited remaining fields preserve original strings and source-minus-excluded order. Evidence contains 9829 WAVE1_INPUT rows and 198 separated controls (39 target +159 non-target), with no control inserted into input outputs."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-AR-001",
+      "status": "RESOLVED",
+      "severity_at_initial_review": "blocking",
+      "category": "mixed_market_scope",
+      "affected_primary_codes": [
+        "007505",
+        "016572",
+        "501050",
+        "517900"
+      ],
+      "resolution": "AH spelling variants are vetoed before mainland matching; four actual codes retained as OTHER_INDEX_DEFERRED_TO_WAVE3. Independently verified saved rows and synthetic spelling variants."
+    },
+    {
+      "id": "R2-AR-002",
+      "status": "RESOLVED",
+      "severity_at_initial_review": "blocking",
+      "category": "cutoff_name_identity",
+      "affected_primary_codes": [
+        "159716",
+        "159721"
+      ],
+      "resolution": "Concrete 深创 cutoff identities now serve only as conservative conflict evidence, not hard evidence; both actual codes retained as CUTOFF_CONFLICT with CUTOFF_NAME_OR_PRODUCT_CONFLICT."
+    },
+    {
+      "id": "R2-AR-003",
+      "status": "RESOLVED",
+      "severity_at_initial_review": "blocking",
+      "category": "active_fund_scope",
+      "affected_primary_codes": [
+        "017038",
+        "019505"
+      ],
+      "resolution": "优选股票 without explicit index/ETF/enhancement product semantics is treated as active; both actual codes retained as ACTIVE_FUND_DEFERRED."
+    },
+    {
+      "id": "R2-AR-004",
+      "status": "RESOLVED",
+      "severity_at_initial_review": "nonblocking",
+      "category": "structured_identity_guard",
+      "affected_primary_codes": [],
+      "resolution": "Name-versus-own domestic structured index disagreement now yields STRUCTURED_FIELD_CONFLICT. Independently tested 中证500 name against 沪深300 structured field for both current and non-current flags. No actual exclusion-count impact."
+    }
+  ],
+  "open_findings": [],
+  "verified_counts": {
+    "input_rows": 9829,
+    "input_unique_codes": 9829,
+    "official_name_mainland_strong_hits": 2454,
+    "official_name_commodity_strong_hits": 5,
+    "proven_mainland_china_underlying": 2372,
+    "proven_other_commodity": 5,
+    "raw_category_sum": 2377,
+    "overlap_code_count": 0,
+    "unique_r2_exclusion": 2377,
+    "r2_remaining": 7452,
+    "ambiguous_r2": 7452,
+    "known39_false_positives": 0,
+    "known159_positive_control_matches": 5,
+    "ambiguity_reason_counts": {
+      "NAME_THEME_ONLY": 157,
+      "INDEX_NAME_NOT_SPECIFIC_ENOUGH": 177,
+      "TARGET_ETF_UNRESOLVED": 231,
+      "CUTOFF_CONFLICT": 81,
+      "OFFICIAL_NAME_CONFLICT": 22,
+      "BENCHMARK_ONLY": 0,
+      "STRUCTURED_FIELD_CONFLICT": 0,
+      "OTHER_INDEX_DEFERRED_TO_WAVE3": 395,
+      "ACTIVE_FUND_DEFERRED": 5821,
+      "NO_RELEVANT_EVIDENCE": 568
+    },
+    "source_name_reference_count": 90843,
+    "git_source_bindings": 21,
+    "retained_local_evidence_bindings": 80,
+    "inherited_remaining_fields_preserved": 27,
+    "missing_input_codes": 0,
+    "extra_codes": 0,
+    "duplicates": 0,
+    "excluded_remaining_intersection": 0
+  },
+  "boundary_notes": [
+    "161715 招商中证商品指数（LOF） remains a concrete CSI index product under the expressly authorized specific-index name rule; it is not classified as commodity from a thematic word alone.",
+    "Issuer brand 兴证全球 and index-provider brand 标普 are not geographic contradictions by themselves; explicit China A-share index products can qualify while target SP500/Nasdaq100 names remain protected."
+  ],
+  "limitations": [
+    "This receipt binds only the named candidate commit and exact seven stable artifacts. Changed stable content requires fresh independent review; later review-status/report/manifest sealing must preserve these stable bindings.",
+    "No new network request or official-site query was made. Historical certainty is limited to the retained cutoff snapshot, existing exact-code catalog names and captured own-fund evidence. Unresolved material identity differences are retained.",
+    "All actual hard exclusions in this dataset use Level A. B/C scope/target behavior was checked against available controls and isolated synthetic inputs, without acquiring new legal documents.",
+    "PASS verifies this bounded research exclusion wave against its saved evidence and user policy. It does not complete final S&P500/Nasdaq100 identification or authorize automatic Wave3 processing."
+  ]
+}

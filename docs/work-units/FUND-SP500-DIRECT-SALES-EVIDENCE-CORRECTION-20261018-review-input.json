@@ -1,0 +1,461 @@
+{
+  "source_commit": "bfb5cf3d718363e62734c07d2ef6002798642ed4",
+  "full79_results_ref": "FUND-CURRENT-DIRECT-SALES-SP500-CORRECTION-20261018-results.csv",
+  "SP500": {
+    "CURRENTLY_AVAILABLE": 5,
+    "TEMPORARY_CURRENT_EXCLUSION": 16,
+    "INELIGIBLE": 0,
+    "UNRESOLVED": 0
+  },
+  "NASDAQ100": {
+    "CURRENTLY_AVAILABLE": 18,
+    "TEMPORARY_CURRENT_EXCLUSION": 25,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 13
+  },
+  "FULL79": {
+    "CURRENTLY_AVAILABLE": 23,
+    "TEMPORARY_CURRENT_EXCLUSION": 41,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 13
+  },
+  "target_bindings": [
+    {
+      "share_code": "007721",
+      "parent_code": "007721",
+      "official_share_name": "天弘标普500发起（QDII-FOF）A",
+      "manager_name": "天弘基金管理有限公司",
+      "share_class": "A",
+      "currency": "CNY",
+      "direct_sales_eligibility": "PROVEN",
+      "purchase_status": "TEMPORARILY_SUSPENDED",
+      "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+      "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION",
+      "effective_from": "2026-09-21",
+      "limit_effective_from": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+      "limit_scope_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+      "direct_qualification_announcement_date": "2025-06-03",
+      "direct_qualification_effective_from": "2025-06-04",
+      "direct_sales_decision_authority": "EXACT_SHARE_MANAGER_OFFICIAL_DIRECT_SALES_NOTICE",
+      "correction_latest_official_announcement_date": "2026-09-18",
+      "current_official_product_url": "https://www.thfund.com.cn/fundinfo/007721"
+    },
+    {
+      "share_code": "007722",
+      "parent_code": "007721",
+      "official_share_name": "天弘标普500发起（QDII-FOF）C",
+      "manager_name": "天弘基金管理有限公司",
+      "share_class": "C",
+      "currency": "CNY",
+      "direct_sales_eligibility": "PROVEN",
+      "purchase_status": "TEMPORARILY_SUSPENDED",
+      "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+      "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION",
+      "effective_from": "2026-09-21",
+      "limit_effective_from": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+      "limit_scope_status": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+      "direct_qualification_announcement_date": "2025-06-03",
+      "direct_qualification_effective_from": "2025-06-04",
+      "direct_sales_decision_authority": "EXACT_SHARE_MANAGER_OFFICIAL_DIRECT_SALES_NOTICE",
+      "correction_latest_official_announcement_date": "2026-09-18",
+      "current_official_product_url": "https://www.thfund.com.cn/fundinfo/007722"
+    },
+    {
+      "share_code": "022523",
+      "parent_code": "007721",
+      "official_share_name": "天弘标普500发起（QDII-FOF）D",
+      "manager_name": "天弘基金管理有限公司",
+      "share_class": "D",
+      "currency": "CNY",
+      "direct_sales_eligibility": "PROVEN",
+      "purchase_status": "LIMITED_OPEN",
+      "eligibility": "CURRENTLY_AVAILABLE",
+      "evidence_basis": "OFFICIAL_CURRENT_POSITIVE",
+      "effective_from": "2026-09-02",
+      "limit_effective_from": "2026-09-02",
+      "limit_scope_status": "PARTIAL",
+      "direct_qualification_announcement_date": "2025-06-03",
+      "direct_qualification_effective_from": "2025-06-04",
+      "direct_sales_decision_authority": "EXACT_SHARE_MANAGER_OFFICIAL_DIRECT_SALES_NOTICE",
+      "correction_latest_official_announcement_date": "2026-09-01",
+      "current_official_product_url": "https://www.thfund.com.cn/fundinfo/022523"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "SPC-007721-DIRECT-NOTICE",
+      "share_code": "007721",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "claim": "Manager-specific direct first/additional subscription rules expressly apply to this exact share; qualification established under the Owner evidence hierarchy. Business exceptions are preserved separately.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/%E8%B0%83%E6%95%B4%E5%A4%A9%E5%BC%98%E6%A0%87%E6%99%AE500%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII-FOF%EF%BC%89%E5%9C%A8%E5%9F%BA%E9%87%91%E9%94%80%E5%94%AE%E6%9C%BA%E6%9E%84%E5%8F%8A%E7%9B%B4%E9%94%80%E6%9C%BA%E6%9E%84%E7%9A%84%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%BF%BD%E5%8A%A0%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%B5%8E%E5%9B%9E%E4%BB%BD%E9%A2%9D%E5%8F%8A%E6%9C%80%E4%BD%8E%E6%8C%81%E6%9C%89%E4%BB%BD%E9%A2%9D.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0001",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0.body",
+      "source_sha256": "b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0",
+      "retrieved_at": "2026-10-18T07:36:26.381922+00:00",
+      "exact_locator": "PDF page1 exact-code table, introductory direct definition and section2; page2 section3(1)-(2)",
+      "observed_value": {
+        "exact_code": "007721",
+        "direct_center": true,
+        "online_direct_system": true,
+        "first_minimum_cny": 1,
+        "additional_minimum_cny": 1,
+        "announcement_date": "2025-06-03",
+        "effective_from": "2025-06-04",
+        "qualification_basis": "EXACT_SHARE_MANAGER_OFFICIAL_DIRECT_SALES_NOTICE",
+        "unopened_suspended_exception_preserved": true
+      }
+    },
+    {
+      "evidence_id": "SPC-007721-CURRENT",
+      "share_code": "007721",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "Current exact official product page separately establishes the displayed subscription/DCA state.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/007721",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-007721-overview.ax.txt",
+      "source_sha256": "d98576a80478ff9cf20a675704c65a84b15e98ae57872918acfd920d86ee9ee4",
+      "retrieved_at": "2026-10-18T07:37:00.345Z",
+      "exact_locator": "Exact code/title header; subscription and DCA status",
+      "observed_value": {
+        "subscription": "关闭",
+        "dca": "关闭",
+        "status_date": "NOT_PUBLISHED",
+        "nav_date_used_as_status_date": false
+      }
+    },
+    {
+      "evidence_id": "SPC-007721-GENERIC-CAVEAT",
+      "share_code": "007721",
+      "field_group": "EVIDENCE_HIERARCHY",
+      "claim": "The exact sales tab lists manager direct institution and preserves rollout-query text; this is not an exact-code cancellation of the specific direct-sales rules.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/007721",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-007721-sales.ax.txt",
+      "source_sha256": "a758ac55cc1eee798bfe716cbc5852f84b03b6c0ebce7a8af5019baaf0db8671",
+      "retrieved_at": "2026-10-18T07:37:00.345Z",
+      "exact_locator": "Sales institutions: manager direct institution and rollout-query paragraph",
+      "observed_value": {
+        "caveat_preserved": true,
+        "standalone_cancellation": false
+      }
+    },
+    {
+      "evidence_id": "SPC-007721-LATER-CHECK",
+      "share_code": "007721",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "Bounded current exact-product temporary directory contains no entry after Sep18 through this capture; current positive/suspended state, not search absence, controls the decision.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/007721",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-007721-notices.ax.txt",
+      "source_sha256": "1635925b2139c9fd6ab5897f43adbe867bb207fdacae5a0ad0a59be90038e784",
+      "retrieved_at": "2026-10-18T07:37:00.345Z",
+      "exact_locator": "Complete rendered temporary directory; no later entries",
+      "observed_value": {
+        "entry_count": 74,
+        "newest": "2026-09-18",
+        "oldest": "2019-09-27",
+        "checked_after": "2026-09-18",
+        "cutoff": "2026-10-18T07:37:00.345Z",
+        "newer_entries": [],
+        "scope": "ONLY_THIS_EXACT_PRODUCT_DIRECTORY",
+        "direct_cancellation_identified": false
+      }
+    },
+    {
+      "evidence_id": "SPC-007721-SEPT18",
+      "share_code": "007721",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "A/C suspension effective Sep21, yes/yes/no table and D-specific preservation of Sep01 limits.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/03dce16e9e068e8edd1a5aa6a127b3de.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0003",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac.body",
+      "source_sha256": "7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac",
+      "retrieved_at": "2026-10-18T07:36:28.532527+00:00",
+      "exact_locator": "PDF page1 code/class table; page2 yes/yes/no and section2(1),(3)",
+      "observed_value": {
+        "announcement_date": "2026-09-18",
+        "ac_effective_from": "2026-09-21",
+        "d_full_suspension": false,
+        "d_limit_continues": true
+      }
+    },
+    {
+      "evidence_id": "SPC-007721-SEPT01",
+      "share_code": "007721",
+      "field_group": "PURCHASE_LIMIT",
+      "claim": "Exact A/C/D classes resume Sep02 with positive 100CNY subscription/DCA restriction and per-account/day/class scope.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/dfca051dd3c690d265ddd3380bc5be5b.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0002",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d.body",
+      "source_sha256": "23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d",
+      "retrieved_at": "2026-10-18T07:36:27.455952+00:00",
+      "exact_locator": "PDF page1 code/class table and Sep02 date; page2 section2(1)",
+      "observed_value": {
+        "announcement_date": "2026-09-01",
+        "effective_from": "2026-09-02",
+        "single_limit_cny": 100,
+        "daily_threshold_cny": 100,
+        "dca_included": true,
+        "per_fund_account": true,
+        "per_exact_class": true
+      }
+    },
+    {
+      "evidence_id": "SPC-007722-DIRECT-NOTICE",
+      "share_code": "007722",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "claim": "Manager-specific direct first/additional subscription rules expressly apply to this exact share; qualification established under the Owner evidence hierarchy. Business exceptions are preserved separately.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/%E8%B0%83%E6%95%B4%E5%A4%A9%E5%BC%98%E6%A0%87%E6%99%AE500%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII-FOF%EF%BC%89%E5%9C%A8%E5%9F%BA%E9%87%91%E9%94%80%E5%94%AE%E6%9C%BA%E6%9E%84%E5%8F%8A%E7%9B%B4%E9%94%80%E6%9C%BA%E6%9E%84%E7%9A%84%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%BF%BD%E5%8A%A0%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%B5%8E%E5%9B%9E%E4%BB%BD%E9%A2%9D%E5%8F%8A%E6%9C%80%E4%BD%8E%E6%8C%81%E6%9C%89%E4%BB%BD%E9%A2%9D.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0001",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0.body",
+      "source_sha256": "b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0",
+      "retrieved_at": "2026-10-18T07:36:26.381922+00:00",
+      "exact_locator": "PDF page1 exact-code table, introductory direct definition and section2; page2 section3(1)-(2)",
+      "observed_value": {
+        "exact_code": "007722",
+        "direct_center": true,
+        "online_direct_system": true,
+        "first_minimum_cny": 1,
+        "additional_minimum_cny": 1,
+        "announcement_date": "2025-06-03",
+        "effective_from": "2025-06-04",
+        "qualification_basis": "EXACT_SHARE_MANAGER_OFFICIAL_DIRECT_SALES_NOTICE",
+        "unopened_suspended_exception_preserved": true
+      }
+    },
+    {
+      "evidence_id": "SPC-007722-CURRENT",
+      "share_code": "007722",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "Current exact official product page separately establishes the displayed subscription/DCA state.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/007722",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-007722-overview.ax.txt",
+      "source_sha256": "278d3ccaac9ba55a7c113f454ced50d7091a9b93b372296764cb4097d64a4ab0",
+      "retrieved_at": "2026-10-18T07:37:05.385Z",
+      "exact_locator": "Exact code/title header; subscription and DCA status",
+      "observed_value": {
+        "subscription": "关闭",
+        "dca": "关闭",
+        "status_date": "NOT_PUBLISHED",
+        "nav_date_used_as_status_date": false
+      }
+    },
+    {
+      "evidence_id": "SPC-007722-GENERIC-CAVEAT",
+      "share_code": "007722",
+      "field_group": "EVIDENCE_HIERARCHY",
+      "claim": "The exact sales tab lists manager direct institution and preserves rollout-query text; this is not an exact-code cancellation of the specific direct-sales rules.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/007722",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-007722-sales.ax.txt",
+      "source_sha256": "011b14d4715ab0ccc7bcbff6055270b648801485507643f864a3ab98b10edf4b",
+      "retrieved_at": "2026-10-18T07:37:05.385Z",
+      "exact_locator": "Sales institutions: manager direct institution and rollout-query paragraph",
+      "observed_value": {
+        "caveat_preserved": true,
+        "standalone_cancellation": false
+      }
+    },
+    {
+      "evidence_id": "SPC-007722-LATER-CHECK",
+      "share_code": "007722",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "Bounded current exact-product temporary directory contains no entry after Sep18 through this capture; current positive/suspended state, not search absence, controls the decision.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/007722",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-007722-notices.ax.txt",
+      "source_sha256": "6b9277c6422b1151b52c67d891f23daff4c80a36b2abc64189edc4513d1c49a3",
+      "retrieved_at": "2026-10-18T07:37:05.385Z",
+      "exact_locator": "Complete rendered temporary directory; no later entries",
+      "observed_value": {
+        "entry_count": 73,
+        "newest": "2026-09-18",
+        "oldest": "2019-09-27",
+        "checked_after": "2026-09-18",
+        "cutoff": "2026-10-18T07:37:05.385Z",
+        "newer_entries": [],
+        "scope": "ONLY_THIS_EXACT_PRODUCT_DIRECTORY",
+        "direct_cancellation_identified": false
+      }
+    },
+    {
+      "evidence_id": "SPC-007722-SEPT18",
+      "share_code": "007722",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "A/C suspension effective Sep21, yes/yes/no table and D-specific preservation of Sep01 limits.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/03dce16e9e068e8edd1a5aa6a127b3de.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0003",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac.body",
+      "source_sha256": "7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac",
+      "retrieved_at": "2026-10-18T07:36:28.532527+00:00",
+      "exact_locator": "PDF page1 code/class table; page2 yes/yes/no and section2(1),(3)",
+      "observed_value": {
+        "announcement_date": "2026-09-18",
+        "ac_effective_from": "2026-09-21",
+        "d_full_suspension": false,
+        "d_limit_continues": true
+      }
+    },
+    {
+      "evidence_id": "SPC-007722-SEPT01",
+      "share_code": "007722",
+      "field_group": "PURCHASE_LIMIT",
+      "claim": "Exact A/C/D classes resume Sep02 with positive 100CNY subscription/DCA restriction and per-account/day/class scope.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/dfca051dd3c690d265ddd3380bc5be5b.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0002",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d.body",
+      "source_sha256": "23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d",
+      "retrieved_at": "2026-10-18T07:36:27.455952+00:00",
+      "exact_locator": "PDF page1 code/class table and Sep02 date; page2 section2(1)",
+      "observed_value": {
+        "announcement_date": "2026-09-01",
+        "effective_from": "2026-09-02",
+        "single_limit_cny": 100,
+        "daily_threshold_cny": 100,
+        "dca_included": true,
+        "per_fund_account": true,
+        "per_exact_class": true
+      }
+    },
+    {
+      "evidence_id": "SPC-022523-DIRECT-NOTICE",
+      "share_code": "022523",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "claim": "Manager-specific direct first/additional subscription rules expressly apply to this exact share; qualification established under the Owner evidence hierarchy. Business exceptions are preserved separately.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/%E8%B0%83%E6%95%B4%E5%A4%A9%E5%BC%98%E6%A0%87%E6%99%AE500%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII-FOF%EF%BC%89%E5%9C%A8%E5%9F%BA%E9%87%91%E9%94%80%E5%94%AE%E6%9C%BA%E6%9E%84%E5%8F%8A%E7%9B%B4%E9%94%80%E6%9C%BA%E6%9E%84%E7%9A%84%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%BF%BD%E5%8A%A0%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%B5%8E%E5%9B%9E%E4%BB%BD%E9%A2%9D%E5%8F%8A%E6%9C%80%E4%BD%8E%E6%8C%81%E6%9C%89%E4%BB%BD%E9%A2%9D.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0001",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0.body",
+      "source_sha256": "b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0",
+      "retrieved_at": "2026-10-18T07:36:26.381922+00:00",
+      "exact_locator": "PDF page1 exact-code table, introductory direct definition and section2; page2 section3(1)-(2)",
+      "observed_value": {
+        "exact_code": "022523",
+        "direct_center": true,
+        "online_direct_system": true,
+        "first_minimum_cny": 1,
+        "additional_minimum_cny": 1,
+        "announcement_date": "2025-06-03",
+        "effective_from": "2025-06-04",
+        "qualification_basis": "EXACT_SHARE_MANAGER_OFFICIAL_DIRECT_SALES_NOTICE",
+        "unopened_suspended_exception_preserved": true
+      }
+    },
+    {
+      "evidence_id": "SPC-022523-CURRENT",
+      "share_code": "022523",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "Current exact official product page separately establishes the displayed subscription/DCA state.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/022523",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-022523-overview.ax.txt",
+      "source_sha256": "aa87f7c39d5ea935da1448d992ce02c52414b14194062118eed941e5b9866c3d",
+      "retrieved_at": "2026-10-18T07:37:08.504Z",
+      "exact_locator": "Exact code/title header; subscription and DCA status",
+      "observed_value": {
+        "subscription": "开放",
+        "dca": "开放",
+        "status_date": "NOT_PUBLISHED",
+        "nav_date_used_as_status_date": false
+      }
+    },
+    {
+      "evidence_id": "SPC-022523-GENERIC-CAVEAT",
+      "share_code": "022523",
+      "field_group": "EVIDENCE_HIERARCHY",
+      "claim": "The exact sales tab lists manager direct institution and preserves rollout-query text; this is not an exact-code cancellation of the specific direct-sales rules.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/022523",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-022523-sales.ax.txt",
+      "source_sha256": "72ba2d3687186004205566b44a3b26711b12028aa25c742d329cc3b30403b9dc",
+      "retrieved_at": "2026-10-18T07:37:08.504Z",
+      "exact_locator": "Sales institutions: manager direct institution and rollout-query paragraph",
+      "observed_value": {
+        "caveat_preserved": true,
+        "standalone_cancellation": false
+      }
+    },
+    {
+      "evidence_id": "SPC-022523-LATER-CHECK",
+      "share_code": "022523",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "Bounded current exact-product temporary directory contains no entry after Sep18 through this capture; current positive/suspended state, not search absence, controls the decision.",
+      "official_url": "https://www.thfund.com.cn/fundinfo/022523",
+      "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+      "request_id": "",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/TH-022523-notices.ax.txt",
+      "source_sha256": "34aca1d2cfa4bbe44fea436d71979c18af0e502ba969423f49dfe4348419cc24",
+      "retrieved_at": "2026-10-18T07:37:08.504Z",
+      "exact_locator": "Complete rendered temporary directory; no later entries",
+      "observed_value": {
+        "entry_count": 18,
+        "newest": "2026-09-01",
+        "oldest": "2024-11-01",
+        "checked_after": "2026-09-18",
+        "cutoff": "2026-10-18T07:37:08.504Z",
+        "newer_entries": [],
+        "scope": "ONLY_THIS_EXACT_PRODUCT_DIRECTORY",
+        "direct_cancellation_identified": false
+      }
+    },
+    {
+      "evidence_id": "SPC-022523-SEPT18",
+      "share_code": "022523",
+      "field_group": "PURCHASE_STATUS",
+      "claim": "A/C suspension effective Sep21, yes/yes/no table and D-specific preservation of Sep01 limits.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/03dce16e9e068e8edd1a5aa6a127b3de.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0003",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac.body",
+      "source_sha256": "7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac",
+      "retrieved_at": "2026-10-18T07:36:28.532527+00:00",
+      "exact_locator": "PDF page1 code/class table; page2 yes/yes/no and section2(1),(3)",
+      "observed_value": {
+        "announcement_date": "2026-09-18",
+        "ac_effective_from": "2026-09-21",
+        "d_full_suspension": false,
+        "d_limit_continues": true
+      }
+    },
+    {
+      "evidence_id": "SPC-022523-SEPT01",
+      "share_code": "022523",
+      "field_group": "PURCHASE_LIMIT",
+      "claim": "Exact A/C/D classes resume Sep02 with positive 100CNY subscription/DCA restriction and per-account/day/class scope.",
+      "official_url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/dfca051dd3c690d265ddd3380bc5be5b.pdf",
+      "source_type": "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "request_id": "AR0002",
+      "raw_path": "evidence/FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018/23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d.body",
+      "source_sha256": "23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d",
+      "retrieved_at": "2026-10-18T07:36:27.455952+00:00",
+      "exact_locator": "PDF page1 code/class table and Sep02 date; page2 section2(1)",
+      "observed_value": {
+        "announcement_date": "2026-09-01",
+        "effective_from": "2026-09-02",
+        "single_limit_cny": 100,
+        "daily_threshold_cny": 100,
+        "dca_included": true,
+        "per_fund_account": true,
+        "per_exact_class": true
+      }
+    }
+  ],
+  "current_cutoff": "2026-10-18T07:37:08.504Z",
+  "evidence_hierarchy_ref": "FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018-evidence-hierarchy.json",
+  "phase_b_authorized": false
+}

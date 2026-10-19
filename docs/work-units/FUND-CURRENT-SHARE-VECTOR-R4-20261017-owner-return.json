@@ -1,0 +1,572 @@
+{
+  "work_unit": "FUND-CURRENT-SHARE-VECTOR-R4-20261017",
+  "RESULT": "STOPPED_BY_PHASE_A_R4_REVIEW_FAIL",
+  "SOURCE_MAIN_SHA": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "SOURCE_FREEZE_SHA": "569150f908a87ea5266ef6c55e5691ea762ee65c",
+  "R3_SHA": "c171561163fab77083d715a14fce78825473d3cb",
+  "R3_STATUS": "REJECTED",
+  "TARGET_PARENT_FUNDS": 23,
+  "CURRENT_ACTIVE_EXACT_SHARES": 79,
+  "NEW_VS_R3_79": 0,
+  "REMOVED_VS_R3_79": 0,
+  "PARENTS_CLOSED_EXACT": 17,
+  "PARENTS_CLOSED_CURRENT_HISTORY_PARTIAL": 5,
+  "PARENTS_UNRESOLVED": 1,
+  "CURRENT_SHARE_IDENTITY_COMPLETENESS": "PARTIAL",
+  "HISTORICAL_EFFECTIVE_DATE_COMPLETENESS": "PARTIAL",
+  "HISTORICAL_DATE_GAPS_BLOCK_PHASE_B": "NO",
+  "SHARES_WITH_EXACT_EFFECTIVE_FROM": 71,
+  "SHARES_WITH_EFFECTIVE_DATE_UPPER_BOUND_ONLY": 8,
+  "CURRENT_TARGET_IDENTITY_DRIFT": 0,
+  "EXTRA_CURRENT_SHARE_SIGNALS_UNRESOLVED": 2,
+  "COMPLETE_CURRENT_SHARE_VECTOR": "UNRESOLVED",
+  "PHASE_B_INPUT_IDENTITY_SUFFICIENT": "NO",
+  "PHASE_B_READINESS": "NOT_READY",
+  "PHASE_B_STATUS": "NOT_PERFORMED",
+  "DIRECT_SALES": "NOT_PERFORMED",
+  "PURCHASE_STATUS": "NOT_PERFORMED",
+  "PURCHASE_LIMIT": "NOT_PERFORMED",
+  "NAV": "NOT_PERFORMED",
+  "FEES": "NOT_PERFORMED",
+  "DIRECT_OFFICIAL_HTTP_REQUESTS": 16,
+  "WEB_OPEN_SOURCE_ATTEMPTS": 2,
+  "NETWORK_REQUESTS": 18,
+  "FAILURES": 3,
+  "APPLICATION_QUERY_REJECTIONS": 1,
+  "RETRIES": 0,
+  "SEARCH_LOCATOR_QUERIES": 7,
+  "THIRD_PARTY_SOURCES_USED": 0,
+  "FINANCIAL_LOGIN_USED": "NO",
+  "INDEPENDENT_ACCURACY_REVIEW": "CHANGES_REQUIRED",
+  "CANDIDATE_APPROVAL_STATUS": "REJECTED",
+  "019736": {
+    "STATUS": "CLOSED_EXACT",
+    "CURRENT_SHARE_CODES": [
+      "019736",
+      "019737"
+    ],
+    "019738_CURRENT_ACTIVE": false,
+    "019739_CURRENT_ACTIVE": false,
+    "COMPLETENESS_BASIS": "CURRENT_PROSPECTUS_EXPLICIT_COMPLETE_SHARE_SECTION",
+    "EVIDENCE": [
+      {
+        "request_id": "V0001",
+        "body_sha256": "e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445514",
+        "locator": "physical PDF page 59 / printed 54 legal A/C x CNY/USD setting; page 67 / printed 62 section 9 operative currency restriction; page 68 / printed 63 generic multicurrency principle; page 57 / printed 52 historical offering distinguished",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "R0084",
+        "body_sha256": "2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1039346",
+        "locator": "PDF pages 1/6 exact code/name table; initial RMB-only offering qualification",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "R0010",
+        "body_sha256": "e39734d68587d426bf3ce677ad63e56375fc913737f46d4c4a8720c2fc9c825f",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/e39734d68587d426bf3ce677ad63e56375fc913737f46d4c4a8720c2fc9c825f.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/e39734d68587d426bf3ce677ad63e56375fc913737f46d4c4a8720c2fc9c825f.txt",
+        "url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FA010080/CN_50120000_019736_FA010080_20260002/CN_50120000_019736_FA010080_20260002.html",
+        "locator": "Own subordinate share name / exact transaction code / 交易币种",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "R0009",
+        "body_sha256": "79919e3e4651784fc168e922a460e05c2b01a0a5e8ce80ed8f56f3f7fc7d95c9",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/79919e3e4651784fc168e922a460e05c2b01a0a5e8ce80ed8f56f3f7fc7d95c9.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/79919e3e4651784fc168e922a460e05c2b01a0a5e8ce80ed8f56f3f7fc7d95c9.txt",
+        "url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FA010080/CN_50120000_019736_FA010080_20260001/CN_50120000_019736_FA010080_20260001.html",
+        "locator": "Own subordinate share name / exact transaction code / 交易币种",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "V0003",
+        "body_sha256": "652f1a607dc3025ba7a1f9c7e9b0d37d86168d78aab6feb1bfa300a12fd12539",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/652f1a607dc3025ba7a1f9c7e9b0d37d86168d78aab6feb1bfa300a12fd12539.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/652f1a607dc3025ba7a1f9c7e9b0d37d86168d78aab6feb1bfa300a12fd12539.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22019736%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222026-01-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+        "locator": "aaData all 3 rows; FA 2026-01-01..2026-10-17; uploadInfoId 1445514/1445527/1445531",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "V0007",
+        "body_sha256": "8c506d5ff77feab9360d989d0300e0ef1763346808e9b411bc0d6dda1512e990",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/8c506d5ff77feab9360d989d0300e0ef1763346808e9b411bc0d6dda1512e990.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/8c506d5ff77feab9360d989d0300e0ef1763346808e9b411bc0d6dda1512e990.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22019736%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222026-03-21%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+        "locator": "aaData all 9 rows; FC 2026-03-21..2026-10-17; continuity only",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      }
+    ],
+    "USD_RECORDS": [
+      {
+        "share_code": "019738",
+        "official_share_name": "宝盈纳斯达克100指数发起（QDII）A美元现汇",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": false,
+        "classification": "LEGAL_SETTING_NOT_CURRENTLY_ENABLED",
+        "termination_status": "NOT_A_TERMINATION_FINDING",
+        "effective_to": "UNKNOWN_NO_TERMINATION_EVENT_PROVEN",
+        "effective_from_exact": "UNKNOWN",
+        "evidence_refs": [
+          "R0084",
+          "V0001",
+          "V0003",
+          "V0007"
+        ]
+      },
+      {
+        "share_code": "019739",
+        "official_share_name": "宝盈纳斯达克100指数发起（QDII）C美元现汇",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": false,
+        "classification": "LEGAL_SETTING_NOT_CURRENTLY_ENABLED",
+        "termination_status": "NOT_A_TERMINATION_FINDING",
+        "effective_to": "UNKNOWN_NO_TERMINATION_EVENT_PROVEN",
+        "effective_from_exact": "UNKNOWN",
+        "evidence_refs": [
+          "R0084",
+          "V0001",
+          "V0003",
+          "V0007"
+        ]
+      }
+    ],
+    "CURRENT_SHARE_RECORDS": [
+      {
+        "share_code": "019736",
+        "official_share_name": "宝盈纳斯达克100指数发起（QDII）A人民币",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "2024-03-22",
+        "effective_to": "UNKNOWN_NO_TERMINATION_OBSERVED"
+      },
+      {
+        "share_code": "019737",
+        "official_share_name": "宝盈纳斯达克100指数发起（QDII）C人民币",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "2024-03-22",
+        "effective_to": "UNKNOWN_NO_TERMINATION_OBSERVED"
+      }
+    ],
+    "REVIEW_COMPLETENESS_RATIONALE": "接受 CLOSED_EXACT。V0001 第九部分开头直接限定目前仅开通人民币份额销售，并将美元或其他币种申赎的开通列为未来需公告事项；该限定覆盖币种启用而非某交易日/渠道/金额的暂停。第59页四格法律设置及R0084精确代码仍保留法律身份，第68页通用多币种规则应受第67页当前限定约束。结论为当前启用人民币019736/019737、法律USD019738/019739尚未启用，不是法律份额不存在或终止。"
+  },
+  "017028": {
+    "STATUS": "UNRESOLVED",
+    "CURRENT_SHARE_CODES": [
+      "017028",
+      "017030"
+    ],
+    "USD_A_CODE": "UNKNOWN",
+    "USD_C_CODE": "UNKNOWN",
+    "USD_A_CURRENT_ACTIVE": "UNRESOLVED",
+    "USD_C_CURRENT_ACTIVE": "UNRESOLVED",
+    "COMPLETENESS_BASIS": "UNRESOLVED",
+    "EVIDENCE": [
+      {
+        "request_id": "V0002",
+        "body_sha256": "d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1581724",
+        "locator": "physical PDF page 12 / printed 10 definitions 67-69; page 51 / printed 49 historical offering; page 54 / printed 52 section 9",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "V0012",
+        "body_sha256": "3dacdd3a6a5c5106e50bb09619968a149d2ab27f002d05a15ae81ab854fc96f9",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/3dacdd3a6a5c5106e50bb09619968a149d2ab27f002d05a15ae81ab854fc96f9.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/3dacdd3a6a5c5106e50bb09619968a149d2ab27f002d05a15ae81ab854fc96f9.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562640",
+        "locator": "physical PDF page 5 section 2.1 RMB code table; page 19 section 6.4.1 legal currency settings",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "V0013",
+        "body_sha256": "65732ba5fd192583d0ad7c56989b7c312add97a64eed2dbadcef16ea7f9c6172",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/65732ba5fd192583d0ad7c56989b7c312add97a64eed2dbadcef16ea7f9c6172.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/65732ba5fd192583d0ad7c56989b7c312add97a64eed2dbadcef16ea7f9c6172.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1450359",
+        "locator": "physical PDF page 5 section 2.1 RMB code table; pages 26-27 section 7.4.1 legal currency settings",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "V0016",
+        "body_sha256": "ba1a75af454f0f7148a784179b4dfb773d12430e1f8713e983bf9e606f7d70bd",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/ba1a75af454f0f7148a784179b4dfb773d12430e1f8713e983bf9e606f7d70bd.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/ba1a75af454f0f7148a784179b4dfb773d12430e1f8713e983bf9e606f7d70bd.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=814627",
+        "locator": "physical PDF page 1 dated 2022-11-08, RMB 017028/017030 opening from 2022-11-09",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "V0008",
+        "body_sha256": "229a1ffc51a92bce60ee562cf3a477b07a5c81bd55426c0858037bd03145aefd",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/229a1ffc51a92bce60ee562cf3a477b07a5c81bd55426c0858037bd03145aefd.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/229a1ffc51a92bce60ee562cf3a477b07a5c81bd55426c0858037bd03145aefd.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22017028%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222022-11-02%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+        "locator": "aaData offset 0 length 20, total 49; FC 2022-11-02..2026-10-17",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "V0010",
+        "body_sha256": "5492083fd13a49474e3a3917796ddda4f9d21860737d7a4083a054743cfda6ac",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/5492083fd13a49474e3a3917796ddda4f9d21860737d7a4083a054743cfda6ac.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/5492083fd13a49474e3a3917796ddda4f9d21860737d7a4083a054743cfda6ac.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22017028%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222022-11-02%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+        "locator": "aaData offset 20 length 20, total 49",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      },
+      {
+        "request_id": "V0011",
+        "body_sha256": "549ab3acda69beec6fd2f7ba6c7ada68e8a76788aca5fd962ebb1584b5bfabd5",
+        "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/549ab3acda69beec6fd2f7ba6c7ada68e8a76788aca5fd962ebb1584b5bfabd5.body",
+        "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/549ab3acda69beec6fd2f7ba6c7ada68e8a76788aca5fd962ebb1584b5bfabd5.txt",
+        "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A40%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22017028%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222022-11-02%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+        "locator": "aaData offset 40 length 9, total 49",
+        "HTTP_status": 200,
+        "scope": "FROZEN_EVIDENCE_ONLY"
+      }
+    ],
+    "USD_RECORDS": [
+      {
+        "share_code": "",
+        "share_code_status": "UNKNOWN",
+        "official_share_name": "A类美元现汇份额",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": "UNRESOLVED",
+        "classification": "UNRESOLVED",
+        "termination_status": "UNRESOLVED_NO_TERMINATION_PROOF",
+        "effective_to": "UNKNOWN",
+        "effective_from_exact": "UNKNOWN",
+        "evidence_refs": [
+          "V0002",
+          "V0012",
+          "V0013",
+          "V0016",
+          "V0008",
+          "V0010",
+          "V0011"
+        ]
+      },
+      {
+        "share_code": "",
+        "share_code_status": "UNKNOWN",
+        "official_share_name": "C类美元现汇份额",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": "UNRESOLVED",
+        "classification": "UNRESOLVED",
+        "termination_status": "UNRESOLVED_NO_TERMINATION_PROOF",
+        "effective_to": "UNKNOWN",
+        "effective_from_exact": "UNKNOWN",
+        "evidence_refs": [
+          "V0002",
+          "V0012",
+          "V0013",
+          "V0016",
+          "V0008",
+          "V0010",
+          "V0011"
+        ]
+      }
+    ],
+    "CURRENT_SHARE_RECORDS": [
+      {
+        "share_code": "017028",
+        "official_share_name": "国泰标普500ETF发起联接（QDII）A人民币",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "2022-11-02",
+        "effective_to": "UNKNOWN_NO_TERMINATION_OBSERVED"
+      },
+      {
+        "share_code": "017030",
+        "official_share_name": "国泰标普500ETF发起联接（QDII）C人民币",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "2022-11-02",
+        "effective_to": "UNKNOWN_NO_TERMINATION_OBSERVED"
+      }
+    ],
+    "REVIEW_COMPLETENESS_RATIONALE": "维持 UNRESOLVED。V0002当前招募第12页定义A/C x 人民币/美元现汇四格；V0012第19页及V0013第26-27页继续保留法律配置。报告第5页仅列人民币017028/017030，不能证明USD不存在；V0016第1页是2022年首次开放人民币的历史公告，不是2026年当前排除条款。FC49条分页完整只证明返回集合完整，不能由未检出美元启用公告构造absence。USD A/C exact code均UNKNOWN/空，当前启用与终止均未决。"
+  },
+  "ARTIFACT_PATH_BASE": "D:\\Asset Manage\\PAM-fund-current-share-vector-r4-final-two-20261017\\docs\\work-units",
+  "ARTIFACTS": [
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-owner-return.json",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-owner-return.md",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.json",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.md",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-final-two.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-parent-closure.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-legal-settings.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-evidence.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-request-manifest.jsonl",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-locator-log.json",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-change-chain.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-document-metadata.csv",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-inheritance.json",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-baseline.json",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-validation.json",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-accuracy-review.json",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-accuracy-review.md",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-sha256.json",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-final-sha256.json"
+  ],
+  "SHA256": {
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.csv": "1f2b5e0ddd3dedf767ad4a43e4ddb3b5438253f5fba5e0c36f3afb786594acce",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.json": "8830f1690db42087191e77cb2a8999ec0cec810918651e85b14486416204c139",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017.md": "25f4c513c8d8360a574ddfc6cca75fae9ba0118298ac7b581ee2a760e12af49f",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-final-two.csv": "a68290d9b55fdd657751852f5596e90e861f78bb82614a83313bd831b110d62e",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-parent-closure.csv": "a5b6c99eb167f8440aabf32aa41e5b4493248285e8ffc4c24d97130b76ec5e28",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-legal-settings.csv": "d2de690d0eab0a66ab0b524b8c6e4dd3a1be9836d1f41449ecd519af0f80576f",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-evidence.csv": "145d63a6c143f31f0edea7564f2a61b59efdf9a3e7103ebb233ed264257b132f",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-request-manifest.jsonl": "acf6d46f09a10ccfe7cf38ce673762890ff4354257d75399f70c527c7f076203",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-locator-log.json": "0edc55a2885456a454f1e7afbb6e5f07c9bb91ea6ed97193bb623c28bb9aeb58",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-change-chain.csv": "3fb2717fb1e927062bbd240ac6b979116cb426fe7f5e8c6a878f0e200fb29c28",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-document-metadata.csv": "e75924c2a0159161c1f1b06fa1960c731f63b5a1efa23f9f5b7555dad20d602d",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-inheritance.json": "851ec384406092e0a74635ead122bd2b5ba3fd155188be1739a499271ab9e170",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-baseline.json": "844904463c120edc5f1d377824eec0c2f34a1ef4b9fded8f8387ecac21df13e3",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-validation.json": "8ee01a4109a9f6173ff0943901743ecb08a522ac9bb157d800f61eae36ba05b3",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-accuracy-review.json": "532b4247d804806a63513809a0bc82b5138168fc0400aa4f68cb7a46a37610fa",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-accuracy-review.md": "a7f96d26a01c777edba9acebf5dc3bb2f5b3b3077024cf4d1839cc5ac250ba4d",
+    "FUND-CURRENT-SHARE-VECTOR-R4-20261017-sha256.json": "404768019e40c382d83a1ca56714bd01076c78aa08e21e1ed2e5f10ff72bb76a"
+  },
+  "FINAL_PACKAGE_HASH_MANIFEST": "FUND-CURRENT-SHARE-VECTOR-R4-20261017-final-sha256.json",
+  "COMMIT": "LOCAL_RESEARCH_COMMIT_CONTAINING_THIS_FILE",
+  "COMMIT_RESOLUTION": "git log -1 --format=%H -- docs/work-units/FUND-CURRENT-SHARE-VECTOR-R4-20261017-owner-return.json",
+  "BRANCH": "fund-current-share-vector-r4-final-two-20261017",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED",
+  "BLOCKERS": [
+    {
+      "id": "R4-ACCURACY-001",
+      "severity": "BLOCKER",
+      "parent_code": "017028",
+      "finding": "USD A/C exact codes and current operative activation remain unproved; legal signals cannot be omitted.",
+      "required_resolution": "Owner decision or authorized further official evidence resolving both exact USD codes/current activation or explicit current nonactivation, followed by fresh review. No Phase B execution."
+    }
+  ],
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_FINAL_TWO_BLOCKER_DECISION",
+  "OWNER_ACTION": "Decide whether to authorize further official-source resolution for017028 USD A/C codes and current activation, or obtain an explicit current nonactivation statement. Keep Phase B closed. No user action was needed to finish this bounded R4.",
+  "HISTORICAL_DATE_REVIEW": {
+    "exact_count": 71,
+    "upper_bound_only_count": 8,
+    "completeness": "PARTIAL",
+    "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+    "rule": "Current code/class/currency/form/active status and enumeration are independently evidenced; a historical exact date gap blocks only on a direct current identity conflict.",
+    "rows": [
+      {
+        "share_code": "008971",
+        "parent_code": "000834",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2026-06-03",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "ACCEPTED_NONBLOCKING_REAFFIRMED",
+        "reason": "A0035 dated announcement supports only a conservative 2026-06-03 existence bound. Frozen current exact C/CNY identity A0103 and accepted parent category evidence remain unchanged; no identity conflict. Earlier no-hit results do not prove nonexistence.",
+        "evidence_refs": [
+          "A0103",
+          "A0159",
+          "A0035"
+        ]
+      },
+      {
+        "share_code": "012751",
+        "parent_code": "539001",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2021-10-14",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "ACCEPTED_NONBLOCKING_REAFFIRMED",
+        "reason": "R0156 supports historical existence/operation by 2021-10-14, not exact legal creation. Current A/USD/SPOT identity and parent enumeration are independently retained in A0157/R0036; no identity conflict.",
+        "evidence_refs": [
+          "A0157",
+          "R0036",
+          "R0156"
+        ]
+      },
+      {
+        "share_code": "012752",
+        "parent_code": "539001",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2021-10-14",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "ACCEPTED_NONBLOCKING_REAFFIRMED",
+        "reason": "R0156 supports historical existence/operation by 2021-10-14, not exact legal creation. Current C/CNY/RMB identity and parent enumeration are independently retained in A0157/R0036; no identity conflict.",
+        "evidence_refs": [
+          "A0157",
+          "R0036",
+          "R0156"
+        ]
+      },
+      {
+        "share_code": "012753",
+        "parent_code": "539001",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2021-10-14",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "ACCEPTED_NONBLOCKING_REAFFIRMED",
+        "reason": "R0156 supports historical existence/operation by 2021-10-14, not exact legal creation. Current C/USD/SPOT identity and parent enumeration are independently retained in A0157/R0036; no identity conflict.",
+        "evidence_refs": [
+          "A0157",
+          "R0036",
+          "R0156"
+        ]
+      },
+      {
+        "share_code": "014978",
+        "parent_code": "040046",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2026-09-18",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "ACCEPTED_NONBLOCKING_REAFFIRMED",
+        "reason": "A0087 dated official classification record is a 2026-09-18 existence bound. Own current summary R0011 identifies exact C/CNY 014978; the unknown earlier creation date does not alter accepted four-share Huian enumeration.",
+        "evidence_refs": [
+          "R0011",
+          "A0174",
+          "A0087"
+        ]
+      },
+      {
+        "share_code": "018066",
+        "parent_code": "018064",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2023-05-20",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "ACCEPTED_NONBLOCKING_REAFFIRMED",
+        "reason": "A0023 announcement date 2023-05-20 is the bound; parent inception 2023-05-10 and business opening 2023-05-22 are not substituted for share creation. Frozen own product identity A0189 and legal class evidence A0168 preserve A/USD/SPOT; no identity conflict.",
+        "evidence_refs": [
+          "A0189",
+          "A0168",
+          "A0023"
+        ]
+      },
+      {
+        "share_code": "539001",
+        "parent_code": "539001",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2021-09-22",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "ACCEPTED_NONBLOCKING_REAFFIRMED",
+        "reason": "R0157 records same-code predecessor transformation into current Nasdaq identity by 2021-09-22; original code inception remains unknown. Frozen current exact A/CNY identity and accepted parent enumeration are unchanged; no identity conflict.",
+        "evidence_refs": [
+          "A0157",
+          "R0036",
+          "R0157"
+        ]
+      },
+      {
+        "share_code": "015518",
+        "parent_code": "015299",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2022-04-20",
+        "CURRENT_PHASE_B_IDENTITY_BLOCKING": "NO",
+        "review": "ACCEPTED_NONBLOCKING_REAFFIRMED",
+        "reason": "R0087 own USD-spot summary dated 2022-04-20 proves existence by that date; R0086 business opening on April 21 is not legal inception. A0182/A0161 preserve exact A/USD/SPOT current identity; no identity conflict.",
+        "evidence_refs": [
+          "A0182",
+          "A0161",
+          "R0087",
+          "R0086"
+        ]
+      }
+    ]
+  },
+  "REGRESSIONS": {
+    "parent_160213": "CLOSED_EXACT",
+    "share_015518": "PASS; USD SPOT",
+    "parent_040046": {
+      "status": "PASS",
+      "share_codes": [
+        "014978",
+        "040046",
+        "040047",
+        "040048"
+      ]
+    },
+    "parent_161130_target_etf": {
+      "code": "159696",
+      "relation": "RESOLVED"
+    },
+    "current_target_identity_drift": 0
+  },
+  "REVIEW_INPUT_POLICY": "Frozen candidate retains UNREVIEWED/PENDING markers as reviewed input. Final adjudicated state is in accuracy-review and this owner-return. Neither input nor R3 rejection was rewritten.",
+  "CHECKS": {
+    "offline_structural_scope_provenance": "PASS",
+    "deterministic_rebuild": "PASS",
+    "frozen_file_hashes": "930/930_MATCH",
+    "other21_parents_unchanged": true,
+    "all79_confirmed_share_rows_unchanged": true,
+    "staged_input_bytes_and_default_checkout_filters": "PASS",
+    "origin_main_fresh_fetch": "EXPECTED_MAIN_MATCH",
+    "phase_b": "NOT_PERFORMED"
+  },
+  "EXECUTION_CHECKLIST_COMPLETE": true,
+  "SHA256_POLICY": "Owner return hashes prior artifacts; final package manifest additionally binds this return and both review receipts and excludes only itself. Resolve actual commit after commit creation; exact SHA is provided in the final response."
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "url": "https://www.nffund.com/main/files/2026/07/20/267420143677.pdf",
+    "manager_name": "南方基金管理股份有限公司",
+    "purpose": "Exact I021000200CNY limit scope notice from current official I announcement directory"
+  },
+  {
+    "url": "https://www.jsfund.cn/ws/scripts/configuration.js",
+    "manager_name": "嘉实基金管理有限公司",
+    "purpose": "Exact configuration path bound by official version.js"
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Report/fundreport/?search=%E6%A0%87%E6%99%AE500&start=&end=",
+    "manager_name": "国泰基金管理有限公司",
+    "purpose": "Official form action with canonical directory slash; prior static-page GET search ignored",
+    "alternate_official_path": true
+  }
+]

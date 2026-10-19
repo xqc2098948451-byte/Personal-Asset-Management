@@ -1,0 +1,127 @@
+{
+  "schema_version": "EID_FINAL_PASS_SOURCE_BINDINGS_V1",
+  "git_inputs": [
+    {
+      "source_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+      "path": "docs/work-units/FUND-FINAL-IDENTIFICATION-INPUT-20261016.csv",
+      "sha256": "eeaff04aecc955cd2e255246c6e9cbe079df4635679937cfdc05c9b48b33e8e1",
+      "bytes": 3169552
+    },
+    {
+      "source_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+      "path": "docs/work-units/FUND-EID-METADATA-20261016-normalized-metadata.csv",
+      "sha256": "82b1505f4f0acfa5e436096bb4df7d8cadcc0bc7f6b67941bc74b5b9305c6bd8",
+      "bytes": 6809221
+    },
+    {
+      "source_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+      "path": "docs/work-units/FUND-EID-METADATA-20261016-raw-manifest.jsonl",
+      "sha256": "e468d34ebd854f4c43c60ec2398544b1e7b3b54c49f64fa0a941838eeba5a274",
+      "bytes": 3848813
+    },
+    {
+      "source_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-cases.json",
+      "sha256": "e13c0963a15e4ae330860a60de77468ab1238aeca5b7b289731489bad19b7a7a",
+      "bytes": 2932721
+    },
+    {
+      "source_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-relation-graph.json",
+      "sha256": "04dbdd121bb3b11d3c398a1cde7761035be99d02dace2c80ec25ad46076b18d3",
+      "bytes": 1196533
+    },
+    {
+      "source_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-legal-classifications.json",
+      "sha256": "5a2cd37dff975805ac380a6f73557a82128f8714be98c74c864d1eb3d41ac703",
+      "bytes": 471898
+    },
+    {
+      "source_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-classifier.py",
+      "sha256": "6242939473f0079883b21ba897954b21d9ce2a28b7c115eb6447d44db403d4a5",
+      "bytes": 38476
+    }
+  ],
+  "external_research_bindings": [
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\network-authorization.json",
+      "sha256": "5bcc3717eba284be5d3bd9ebb31a4ac1337930f973794ccfdc8a4114652128db",
+      "bytes": 791
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\collect.py",
+      "sha256": "0173adbeca03c8d293ca5f2f17654a5874523504b9ea15f6a5934e8098a0eb60",
+      "bytes": 10468
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\followup.py",
+      "sha256": "8031ae8c2a09a56830204b2f8a9df99511a4b3bc33800447470710cc6fa25871",
+      "bytes": 7160
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\seal.py",
+      "sha256": "34b0528a176a4b5aad4396234c250c43b68f269302b3bc735f01d16420c72b72",
+      "bytes": 3935
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\verify.py",
+      "sha256": "ef09c4c2a65fb7fb55d202ee47cb839552e9cdfa1909a2436279511ef0639ca6",
+      "bytes": 4708
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\collector-versions\\v1_registry-a86eba42783058709f3aed326bffc3dc46470cc547c8ced081b95a9a510c87ce.py",
+      "sha256": "a86eba42783058709f3aed326bffc3dc46470cc547c8ced081b95a9a510c87ce",
+      "bytes": 8702
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\collector-versions\\v2_detail_pause-4d8e2904b388a9934fce5e934ee07ad0a3f8f690120e7c62840656f3b241834e.py",
+      "sha256": "4d8e2904b388a9934fce5e934ee07ad0a3f8f690120e7c62840656f3b241834e",
+      "bytes": 9339
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\collector-versions\\v3_resource_outcome-b4864227c11ed888541fabf72a215a584ef35023c875e8eb3798436187c1a8ca.py",
+      "sha256": "b4864227c11ed888541fabf72a215a584ef35023c875e8eb3798436187c1a8ca",
+      "bytes": 9384
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\collector-versions\\v4_loaded_image-1623ded01d6334da1c774f442c0e780f7d53e8cacddc9180a332d151f6197763.py",
+      "sha256": "1623ded01d6334da1c774f442c0e780f7d53e8cacddc9180a332d151f6197763",
+      "bytes": 9451
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\collector-versions\\v5_application_failure-50fd8dcdaaf485ba1e99c2b349d4d37da4400d1f00df79ef89dc4cdfafffbd76.py",
+      "sha256": "50fd8dcdaaf485ba1e99c2b349d4d37da4400d1f00df79ef89dc4cdfafffbd76",
+      "bytes": 10423
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\collector-versions\\v6_observed_busy_message-0173adbeca03c8d293ca5f2f17654a5874523504b9ea15f6a5934e8098a0eb60.py",
+      "sha256": "0173adbeca03c8d293ca5f2f17654a5874523504b9ea15f6a5934e8098a0eb60",
+      "bytes": 10468
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\worker-versions\\adjudicator-73a653095a54402e4069a15abd80a0e9120d3d732c0b75ed7515313a4bc366b8.py",
+      "sha256": "73a653095a54402e4069a15abd80a0e9120d3d732c0b75ed7515313a4bc366b8",
+      "bytes": 54803
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\worker-versions\\adjudicator-77f55911ab895f45c89fe70eb9ecc61b18f01a39ff0556501758fb19fc2e2afb.py",
+      "sha256": "77f55911ab895f45c89fe70eb9ecc61b18f01a39ff0556501758fb19fc2e2afb",
+      "bytes": 53984
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\worker-versions\\adjudicator-d1195099b4393360ec123c76fe38f6daf5c203b77688b3423b757164af340dff.py",
+      "sha256": "d1195099b4393360ec123c76fe38f6daf5c203b77688b3423b757164af340dff",
+      "bytes": 54531
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\recursive-results.jsonl",
+      "sha256": "b70974e572151278b6803ff70cdefc61eb1ad06ef3db9e516d17694b84ec06ab",
+      "bytes": 203009
+    }
+  ],
+  "raw_body_bindings": "Per exact-code response in evidence.csv and request-manifest.jsonl; original absolute raw paths retained locally",
+  "source_only_domain": "eid.csrc.gov.cn",
+  "historical_evidence_rewritten": false
+}

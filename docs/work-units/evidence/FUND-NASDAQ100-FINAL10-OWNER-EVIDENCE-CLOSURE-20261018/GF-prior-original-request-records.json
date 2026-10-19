@@ -1,0 +1,36 @@
+[
+  {
+    "target": "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261014313441350967.pdf",
+    "started_at": "2026-10-14T05:41:45.902057+00:00",
+    "scope": "MANUAL_ASSESSMENT_ONLY",
+    "result": "RETAINED_RESPONSE",
+    "body_sha256": "60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44",
+    "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44.body",
+    "fetched_at": "2026-10-14T05:41:46.231518+00:00",
+    "mime_type": "application/pdf",
+    "size": 121824,
+    "observed_transport": [
+      {
+        "target": "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261014313441350967.pdf",
+        "status_code": 200
+      }
+    ]
+  },
+  {
+    "target": "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf",
+    "started_at": "2026-10-14T05:41:51.332671+00:00",
+    "scope": "MANUAL_ASSESSMENT_ONLY",
+    "result": "RETAINED_RESPONSE",
+    "body_sha256": "354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966",
+    "body_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966.body",
+    "fetched_at": "2026-10-14T05:41:51.650746+00:00",
+    "mime_type": "application/pdf",
+    "size": 136767,
+    "observed_transport": [
+      {
+        "target": "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf",
+        "status_code": 200
+      }
+    ]
+  }
+]

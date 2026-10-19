@@ -1,0 +1,16 @@
+[
+  {
+    "url": "https://www.wjasset.com/common-web/cms/content/getContents",
+    "method": "POST",
+    "form": {
+      "categoryId": "028ba7cde31941d8b08f378afe50556d",
+      "pageNumber": 1,
+      "pageSize": 10
+    },
+    "share_codes": [
+      "019441",
+      "019442"
+    ],
+    "purpose": "PUBLIC_READ_ONLY_CMS_POST_EXACTLY_AS_PAGE_SCRIPT_NO_LOGIN"
+  }
+]

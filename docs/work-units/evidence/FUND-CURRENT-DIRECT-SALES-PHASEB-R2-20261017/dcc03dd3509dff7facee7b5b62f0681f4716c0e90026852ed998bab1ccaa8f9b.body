@@ -1,0 +1,167 @@
+/**
+ *
+ * 商城业务常量配置
+ */
+define(function (require, exports, module) {
+
+    var serviceConstant = {
+        register: {
+            "account_name": "1"
+        },
+        ttl: {
+            "CHECK_IN": "1",
+            "MODIFY": "2",
+            "CANCEL": "3"
+
+        },
+        BusConstants: {
+            "SUCCESS": "0"
+        },
+        query_all: {
+            "YES": "0",
+            "NO": "1"
+        },
+        product_shelf: {
+            "SHELF_ON": "1",
+            "SHELF_OFF": "0"
+        },
+
+        /**
+         * 用户持久化常量 保存.
+         */
+        session: {
+            "USER": "user",
+            "USER1": "user1",
+            "ORDER": "order",
+            "ORDER_PAY": "order_pay",
+            "URL_PARAM": "url_param"
+        },
+        /**
+         * 是否绑定资金账号
+         */
+        is_fundaccount: {
+            "YES": "1",
+            "NO": "0"
+        },
+        /**
+         * 是否已做风险测评
+         */
+        is_risk: {
+            "YES": "1",
+            "NO": "0",
+            "LOW": "2",
+            "OUT": "3"
+        },
+        /**
+         * 是否已签署协议
+         */
+        is_sign: {
+            "YES": "1",
+            "NO": "0"
+        },
+        /**
+         * 是否开过银行理财户
+         */
+        is_bank_account: {
+            "YES": "1",
+            "NO": "0"
+        },
+        /**
+         *
+         */
+        entrust_state: {
+            "NO": "0",//未委托
+            "SUCCESS": "1", //委托成功
+            "FAIL": "2"//委托失败
+        },
+        /**
+         * 订单状态
+         */
+        order_state: {
+            "NEW": "0", //新建
+            "SUBMIT": "1", //待提交
+            "SUBMIT_SUCCESS": "2", //提交成功
+            "FAIL": "3", //失败
+            "SUCCESS": "4", //成交
+            "CANCEL": "5",//取消
+            "REVOKE": "6",//撤单
+            "REFUND": "7" //已退款
+        },
+        /**
+         * 业务类别
+         */
+        business_type: {
+            "SUBSCRIBE": "0", //认购
+            "PURCHASE": "1", //申购
+            "REDEMPTION": "2", //赎回
+            "BUY": "3", //买入
+            "SELL": "4" //卖出
+        },
+
+        /**
+         *  需要加密的参数名
+         */
+        rsaParam: {
+            TRADE_PWD: "trade_pwd",
+            FUND_PWD: "fund_pwd",
+            BANK_PWD: "bank_pwd"
+        },
+        gender: {
+            "UNKNOWN": "2", //未知
+            "MAN": "0", //男
+            "WOMAN": "1" //女
+        },
+        thr_pay: {
+            "UPOP_PAY_URL": "/servlet/upop/IndexAction?function=ajaxUpop"  //银联支付
+        },
+        encrypt_key: {
+            "DES": "thinkive_mall",
+            "AES": "thinkive_mall"
+        },
+        first_buy: {
+            "YES": "0",
+            "NO": "1"
+        },
+        serivce_type: {
+            "EMAIL": "1"
+        },
+        fund_type: {
+            "MONETARY": "2" //货币基金
+        },
+        rule_type: {
+            "BROKERAGE": "1", //提佣方式
+            "CASH": "0" //现金支付，保证金或者银联支付
+        },
+        mobile_code_type: {
+            "RESET_MOBILE_TYPE": "0", //更换手机发送短信验证码
+            "BUYORREDEEM_SUCCESS_TYPE": "1", //委托成功 发送短信
+            "REGISTER_MOBILE_TYPE": "2",//注册手机 发送短信验证码
+            "FORGET_MOBILE_TYPE": "3" //忘记密码 发送短信验证码
+        },
+        invokeParam: {
+            "channel_source": "", //公共入参渠道
+            "ichannel_source": "0", //服务入参渠道
+            "sessionId": "2"
+        },
+        // 基金类型   主动股票类 股票指数类 债券类 货币类 其他类
+        fundType: {},
+        // 产品风险等级
+        fundRisk: {
+            "low": "2", // 低风险及以下
+            "medium": "3", // 中风险
+            "high": "4", // 高风险
+            "mediumlow": "5", // 中低风险
+            "mediumhigh": "6", // 中高风险
+        },
+        // 基金产品特殊配置
+        specialCode: {},
+        // 基金费率收费模式
+        feerate_mode: {
+            "101":"前端收费",
+            "201":"后端收费",
+        }
+    };
+
+    //暴露对外的接口
+    module.exports = serviceConstant;
+});

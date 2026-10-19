@@ -1,0 +1,40 @@
+{
+  "result": "PASS",
+  "reviewed_core_artifacts": 9,
+  "manager_rows": 283,
+  "manager_unique": 283,
+  "full_rows": 14170,
+  "full_unique": 14170,
+  "duplicates": 0,
+  "missing": 0,
+  "extra": 0,
+  "new_non_target": 278,
+  "bounded_unresolved_codes": [
+    "000824",
+    "023234",
+    "027125",
+    "027506",
+    "159193"
+  ],
+  "all_channel_index_targets": {
+    "SP500": 10,
+    "NASDAQ100": 29
+  },
+  "otc_targets": {
+    "SP500": 6,
+    "NASDAQ100": 17
+  },
+  "raw_files_rehashed": 813,
+  "evidence_references": 1953,
+  "manifest_events": 570,
+  "historical_and_production_changes": 0,
+  "core_git_blob_bytes_match_review": true,
+  "input_reason_counts": {
+    "BENCHMARK_ONLY": 55,
+    "CUTOFF_CONFLICT": 199,
+    "REPORT_BODY_NOT_AVAILABLE": 28,
+    "FOF_RELATION_NOT_RESOLVED": 1
+  },
+  "known39_false_non_target": 0,
+  "known159_false_target": 0
+}

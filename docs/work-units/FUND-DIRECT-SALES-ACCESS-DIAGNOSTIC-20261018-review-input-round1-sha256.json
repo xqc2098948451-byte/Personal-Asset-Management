@@ -1,0 +1,27 @@
+{
+  "files": {
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-build.py": "b27f09d3e7d73f4e4799e6ecef7c7bc8722115ea93b001c16f7c80a353df45d6",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-classifier.py": "8a1303bb49559cf6a4479e058342f3c7534a94cafc05a5ce524208c2ece83c37",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-hosts.csv": "650c543b3f7338efb5eafc0a4be6fa99d20005b0c8f593db76c5b4a8391315d3",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-instruction.txt": "ca2bbb0e92a05aa1e2d13dba7efe5be9f4f725c268884f1fc40f253787210fe9",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-managers.csv": "6598ee6c92f4ff5638c80508b91e56846ccbd82822aa72716225eecf6ae5b74e",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-plan.md": "98a34cccba2faa20ca89ecddd71e75531fe158a7f46241dfc19252c3d4a40575",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-requests.csv": "bbbc767ac6913275a56ae99b0bc1fdc2087afd9b255d3f202ec42ad68b6bd1ca",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-shares.csv": "80712c0cbdb9ff5cd3310fadaea0e1b242637a653c12aa2384bd63bf16b61842",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-source-manifest.json": "3b37b22d07975edc6c4a4dbf23ce3ae54a43a2e652576fe9f2b5d7166145e88d",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-validation.json": "1da266712dd201ddb8c6f1ae03250ed325a252a440356d8618fe07506b883414",
+    "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-verify.py": "c4bcc420d09221e926c4a9d8a3618d2ef7116fb1f6835d7a45c9d5f0d97c6221"
+  },
+  "data_canonical_sha256": {
+    "requests": "8ec8bba9c3bd8624ae4a6eba993384aac3e15ebd0dae43b1f34ab36cdf53c35d",
+    "shares": "4542181f9877ca1dcea631b5c02d68e1ab7f916cd681b9397279e4205954d303",
+    "hosts": "87a8d239e3a160e0a46b8433836dc0f201fed65d8d4e10ff855fd0d7d2f36c8a",
+    "managers": "898a5bf809b00af43a6ec804fa2ed1706e0c702ed4d34ded7524eec24c003001"
+  },
+  "summary_exclusions": [
+    "RESULT",
+    "INDEPENDENT_ACCURACY_REVIEW"
+  ],
+  "review_policy": "Only final review/result summary status may change after review. All frozen files and diagnostic data canonical hashes must remain unchanged.",
+  "status": "FROZEN_FOR_FRESH_OFFLINE_REVIEW"
+}

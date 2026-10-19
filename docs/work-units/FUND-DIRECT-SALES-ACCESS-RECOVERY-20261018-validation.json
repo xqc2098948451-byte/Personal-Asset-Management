@@ -1,0 +1,30 @@
+{
+  "verdict": "PASS",
+  "checks": {
+    "rows": 79,
+    "unique_codes": 79,
+    "target_set": 27,
+    "terminal_original_columns_inherited": 52,
+    "changed_eligibility_rows": 11,
+    "public_hosts": 16,
+    "dns_observation_rows": 48,
+    "guarded_local_requests": 38,
+    "external_diagnostic_only_requests": 1,
+    "exact_ef_transaction_bindings": 8,
+    "gt_owner_provenance_preserved": 3,
+    "protected_matrix_and_gap_records_identical": true,
+    "eligible_exact_rows": 22,
+    "source01_exact_covered": 3,
+    "needs_nav_source": 19,
+    "source02_status": "NOT_PASS",
+    "production_files_changed": 0
+  },
+  "counts": {
+    "CURRENTLY_AVAILABLE": 22,
+    "TEMPORARY_CURRENT_EXCLUSION": 39,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 16
+  },
+  "source01_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+  "independent_review": "PASS"
+}

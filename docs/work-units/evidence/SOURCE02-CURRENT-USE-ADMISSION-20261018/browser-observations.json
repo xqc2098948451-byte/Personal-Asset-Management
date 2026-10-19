@@ -1,0 +1,83 @@
+{
+  "recorded_at": "2026-10-18T11:26:12.798509+00:00",
+  "producer": "Codex read-only CUA observations; manually transcribed tool-observed result metadata, not original HTTP receipts",
+  "raw_http_status_or_fetch_time": "NOT_EXPOSED_BY_BROWSER_API; not inferred",
+  "browser_resource_subrequest_count": "NOT_OBSERVED; five is top-level navigation count only",
+  "records": [
+    {
+      "url": "https://www.byfunds.com/fundDetail/019736/index.html",
+      "access_result": "BROWSER_NAVIGATION_FAILED",
+      "browser_error": "net::ERR_CONNECTION_CLOSED",
+      "checked_at": null,
+      "time_basis": "Current admission session; exact browser navigation timestamp not retained",
+      "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+      "financial_login": false,
+      "security_guard_bypass": false,
+      "captcha_solved": false,
+      "http_status": null,
+      "raw_http_body_saved": false
+    },
+    {
+      "url": "https://www.gffunds.com.cn/funds/?fundcode=000055",
+      "access_result": "ANONYMOUS_NORMAL_BROWSER_ROLE_LOCATOR_OBSERVED",
+      "checked_at": "2026-10-18T11:25:37.642Z",
+      "tab_id": "2",
+      "observed_fields": [
+        "Unauthenticated login link",
+        "Exact product heading and code000055",
+        "Public product / status sections in rendered DOM"
+      ],
+      "observation_scope": "Path and deterministic field-locator capability only; no business or NAV reclassification",
+      "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+      "financial_login": false,
+      "security_guard_bypass": false,
+      "captcha_solved": false,
+      "http_status": null,
+      "raw_http_body_saved": false
+    },
+    {
+      "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+      "access_result": "BROWSER_NAVIGATION_FAILED",
+      "browser_error": "net::ERR_EMPTY_RESPONSE",
+      "checked_at": null,
+      "time_basis": "Current admission session; later11:25:37.817Z error-document inspection was blocked by browser URL policy, not a source response",
+      "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+      "financial_login": false,
+      "security_guard_bypass": false,
+      "captcha_solved": false,
+      "http_status": null,
+      "raw_http_body_saved": false
+    },
+    {
+      "url": "https://eid.csrc.gov.cn/",
+      "access_result": "BROWSER_NAVIGATION_FAILED",
+      "browser_error": "net::ERR_SSL_PROTOCOL_ERROR",
+      "checked_at": null,
+      "time_basis": "Current admission session; later11:25:37.824Z error-document inspection was blocked by browser URL policy, not a source response",
+      "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+      "financial_login": false,
+      "security_guard_bypass": false,
+      "captcha_solved": false,
+      "http_status": null,
+      "raw_http_body_saved": false
+    },
+    {
+      "url": "https://www.thfund.com.cn/fundinfo/007721",
+      "access_result": "ANONYMOUS_NORMAL_BROWSER_ROLE_LOCATOR_OBSERVED",
+      "checked_at": "2026-10-18T11:25:37.737Z",
+      "tab_id": "5",
+      "observed_fields": [
+        "Exact product heading and code007721",
+        "Subscription/redemption status labels",
+        "Legal target/benchmark section"
+      ],
+      "observation_scope": "Path and deterministic field-locator capability only; no business or NAV reclassification",
+      "source_type": "NORMAL_ANONYMOUS_BROWSER_OBSERVATION",
+      "financial_login": false,
+      "security_guard_bypass": false,
+      "captcha_solved": false,
+      "http_status": null,
+      "raw_http_body_saved": false
+    }
+  ]
+}

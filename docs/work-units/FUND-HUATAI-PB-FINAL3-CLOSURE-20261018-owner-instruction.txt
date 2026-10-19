@@ -1,0 +1,1014 @@
+你现在执行：
+
+FUND DIRECT-SALES — FINAL 3 HUATAI-PB CLOSURE
++ COMPLETE BUSINESS FREEZE
+
+目标：
+
+只处理当前最后3条 UNRESOLVED：
+
+019524
+019525
+022664
+
+管理人：
+
+华泰柏瑞基金管理有限公司
+
+核心任务：
+
+1. 重新解释“产品页10元”与“最新官方5元限额公告”的字段语义；
+2. 不再把不同业务字段机械认定为 OFFICIAL_SOURCE_CONFLICT；
+3. 依据 Owner 提供的华泰柏瑞官方公告原件，对三条精确份额做最终裁决；
+4. Fresh Independent Review；
+5. 如果三条全部闭合，则正式冻结79条当前直销业务分类；
+6. 重新生成最终 Eligible manifest 和 NAV next-input。
+
+不得重新研究其他76条。
+不得开始 NAV adapter。
+不得修改 SOURCE01。
+不得降低官方证据标准。
+
+==================================================
+0. 权威 lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+CURRENT_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+最新业务上游：
+
+SOURCE_SHA =
+093a7ddd13914f15b86154771f6e23223d139495
+
+当前业务结果：
+
+TOTAL_ROWS = 79
+
+CURRENTLY_AVAILABLE = 26
+TEMPORARY_CURRENT_EXCLUSION = 48
+INELIGIBLE = 2
+UNRESOLVED = 3
+
+SP500_UNRESOLVED = 0
+
+NASDAQ100_UNRESOLVED_CODES =
+[019524,019525,022664]
+
+NASDAQ100_CURRENT_DIRECT_SALES_SCOPE =
+PARTIAL
+
+三条：
+
+DIRECT_SALES_ELIGIBILITY = PROVEN
+
+唯一剩余问题：
+
+PURCHASE_STATUS / LIMIT 语义解释。
+
+所有数字必须从 artifact 实算，
+不得直接按本指令手填。
+
+==================================================
+1. Git / branch
+==================================================
+
+开始：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 093a7ddd13914f15b86154771f6e23223d139495
+git show --no-patch --format=fuller 093a7ddd13914f15b86154771f6e23223d139495
+
+若 source commit 不可访问：
+
+RESULT =
+BLOCKED_BY_SOURCE_COMMIT_NOT_ACCESSIBLE
+
+若 origin/main 变化：
+
+检查：
+
+git diff --name-status \
+f8755c497314995171a86ea1c009ebcef819b83c \
+origin/main
+
+仅当涉及：
+
+docs/work-units/FUND-*
+backend/pam/market/**
+SOURCE01
+fund business/source baseline
+
+才阻断。
+
+建议 branch：
+
+fund-direct-sales-final3-huatai-pb-closure-20261018
+
+基于：
+
+093a7ddd13914f15b86154771f6e23223d139495
+
+==================================================
+2. 本轮严格 scope
+==================================================
+
+只允许业务状态发生变化：
+
+019524
+019525
+022664
+
+其他76条：
+
+必须逐字段继承最新上游结果。
+
+禁止：
+
+重新搜索其他基金
+重做S&P500
+重做广发
+重做宝盈
+重做天弘
+重做国泰
+重做万家
+
+==================================================
+3. Owner提供的核心官方原件
+==================================================
+
+必须读取华泰柏瑞官方PDF原件：
+
+https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf
+
+source authority：
+
+HUATAI_PB_MANAGER_OFFICIAL_NOTICE
+
+不得仅依赖聊天摘要。
+
+保存：
+
+source_url
+document_title
+announcement_date
+effective_date
+body_sha256
+exact locator
+
+==================================================
+4. 必须重新读取上游所谓“10元”证据
+==================================================
+
+从上游 evidence artifact 中精确找出：
+
+“产品页10元”
+
+对应的：
+
+URL
+页面字段名称
+抓取时间
+share binding
+channel binding
+field semantics
+
+禁止把“10元”只按数值继续传播。
+
+必须回答：
+
+这个10元到底是什么字段？
+
+可选语义包括但不限于：
+
+MINIMUM_INITIAL_SUBSCRIPTION
+
+MINIMUM_ADDITIONAL_SUBSCRIPTION
+
+DEFAULT_PRODUCT_PAGE_AMOUNT
+
+DIRECT_SALES_MINIMUM
+
+DCA_MINIMUM
+
+CHANNEL_SPECIFIC_MINIMUM
+
+STALE_OR_GENERIC_DISPLAY_FIELD
+
+UNKNOWN_SEMANTICS
+
+==================================================
+5. 5元公告也必须按原文字段语义解析
+==================================================
+
+对官方PDF中的5元，必须明确：
+
+它是：
+
+MAXIMUM_SINGLE_SUBSCRIPTION
+
+MAXIMUM_DAILY_CUMULATIVE_SUBSCRIPTION
+
+LARGE_SUBSCRIPTION_LIMIT
+
+ACCOUNT_LEVEL_DAILY_LIMIT
+
+CHANNEL_SPECIFIC_LIMIT
+
+还是其他。
+
+保存：
+
+limit_amount
+currency
+limit_scope
+account_scope
+period_scope
+transaction_scope
+channel_scope
+effective_from
+
+禁止只保存：
+
+limit = 5
+
+==================================================
+6. 核心证据原则：字段不同 != 官方冲突
+==================================================
+
+Fresh Review必须明确执行：
+
+如果：
+
+产品页10元
+
+和
+
+最新专项公告5元
+
+描述的是不同业务字段，
+则：
+
+OFFICIAL_SOURCE_CONFLICT = FALSE
+
+例如：
+
+10元是旧/默认起购参数
+
+而：
+
+5元是当前临时大额申购限制
+
+不能仅因为：
+
+10 > 5
+
+就继续标：
+
+UNRESOLVED。
+
+==================================================
+7. 核心证据原则：later + specific 优先
+==================================================
+
+如果：
+
+A.
+产品页是通用、默认或较旧展示；
+
+B.
+后续专项官方公告明确针对：
+019524
+019525
+022664
+
+调整当前申购限制；
+
+则：
+
+当前交易状态应优先采用：
+
+LATEST_SPECIFIC_OFFICIAL_PURCHASE_LIMIT_NOTICE
+
+但必须保留原产品页字段作为审计信息，
+不得删除。
+
+==================================================
+8. Owner明确指出的纠正点
+==================================================
+
+Owner已指出：
+
+官方5元公告本身不存在“10元限制”。
+
+因此本轮禁止把：
+
+“官方公告规定10元最低申购”
+
+作为事实，
+
+除非能够从另一个华泰柏瑞官方来源中准确证明：
+
+- 当前仍有效；
+- 同一份额；
+- 同一渠道；
+- 同一种申购行为；
+- 同一时点；
+- 明确是实际最低可执行金额。
+
+==================================================
+9. 判断是否存在真正不可执行区间
+==================================================
+
+只有同时证明：
+
+CURRENT_DIRECT_MINIMUM_SUBSCRIPTION = 10 CNY
+
+且：
+
+CURRENT_DIRECT_MAXIMUM_SUBSCRIPTION = 5 CNY
+
+并且：
+
+- 同一share
+- 同一直销渠道
+- 同一申购类型
+- 同一时点
+- 无例外
+- 无公告覆盖/临时调整逻辑
+
+才允许认为：
+
+NO_EXECUTABLE_POSITIVE_PURCHASE_RANGE
+
+否则不得继续基于 10 > 5
+制造业务冲突。
+
+==================================================
+10. 最新5元公告如果明确正数限额申购
+==================================================
+
+若华泰柏瑞官方公告明确：
+
+三条share当前申购限制为5元，
+且不是全面暂停，
+也没有零额度状态，
+
+并且直销资格已经PROVEN，
+
+则应优先考虑：
+
+purchase_status =
+LIMITED_OPEN
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+evidence_basis =
+OFFICIAL_CURRENT_POSITIVE
+
+current_limit =
+5 CNY
+
+具体scope按官方原文保存。
+
+==================================================
+11. exact-share binding
+==================================================
+
+必须确认官方PDF是否精确覆盖：
+
+019524
+019525
+022664
+
+可以是：
+
+逐码列出
+
+或：
+
+明确列出对应A/C/其他份额并能无歧义映射exact codes。
+
+如果某一条没有exact binding：
+
+只保留该条UNRESOLVED。
+
+不得因为其他两条成立自动继承。
+
+==================================================
+12. DIRECT_SALES_ELIGIBILITY不得回退
+==================================================
+
+上游已经 Fresh Review 接受：
+
+019524
+019525
+022664
+
+DIRECT_SALES_ELIGIBILITY = PROVEN
+
+本轮只解决 purchase status / limit。
+
+除非发现新的明确官方反证，
+不得回退：
+
+NOT_PROVEN_CURRENT
+
+==================================================
+13. limit scope 与 eligibility 分开
+==================================================
+
+如果已经证明：
+
+当前允许正数申购
+
+但以下字段仍不完全：
+
+- 单笔/单日
+- 单账户
+- 跨渠道累计
+- 首次/追加
+- 定投
+- A/C合并
+
+允许：
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+purchase_status =
+LIMITED_OPEN
+
+limit_scope_status =
+PARTIAL
+
+不得因为scope精度不足继续：
+
+UNRESOLVED eligibility。
+
+==================================================
+14. 时间链
+==================================================
+
+对三条建立完整当前时间链：
+
+product page observed date
+
+latest purchase-limit notice date
+
+effective date
+
+later suspension/resumption/limit notices
+
+最终状态：
+
+截至 2026-10-18
+
+必须使用最新仍有效官方事实。
+
+禁止：
+
+旧产品页字段覆盖更新专项公告。
+
+==================================================
+15. 后续公告检查必须有界
+==================================================
+
+仅检查：
+
+019524
+019525
+022664
+
+在该5元公告之后是否存在：
+
+暂停申购
+恢复申购
+调整限额
+终止份额
+直销下线
+
+等华泰柏瑞官方公告。
+
+不得无界扫描其他基金。
+
+==================================================
+16. 本轮预期裁决方向不是强制答案
+==================================================
+
+Owner当前提供的官方证据指向：
+
+019524:
+LIMITED_OPEN /
+CURRENTLY_AVAILABLE
+
+019525:
+LIMITED_OPEN /
+CURRENTLY_AVAILABLE
+
+022664:
+LIMITED_OPEN /
+CURRENTLY_AVAILABLE
+
+current limit candidate =
+5 CNY
+
+但：
+
+必须由原件 + 时间链 + Fresh Review支持。
+
+禁止直接按预期值落表。
+
+==================================================
+17. 重新定义原未决原因
+==================================================
+
+若经核验：
+
+10元与5元不是同一业务字段，
+或者10元已被更新专项规则覆盖，
+
+则：
+
+原：
+
+OFFICIAL_SOURCE_CONFLICT
+
+应改为：
+
+RESOLVED_SEMANTIC_FIELD_MISMATCH
+
+或等价明确枚举。
+
+必须保留：
+
+previous_unresolved_reason =
+OFFICIAL_SOURCE_CONFLICT
+
+以及：
+
+resolution_basis
+
+==================================================
+18. 三条结果文件
+==================================================
+
+生成：
+
+docs/work-units/
+FUND-HUATAI-PB-FINAL3-CLOSURE-20261018.md
+
+docs/work-units/
+FUND-HUATAI-PB-FINAL3-CLOSURE-20261018.json
+
+docs/work-units/
+FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-results.csv
+
+docs/work-units/
+FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-evidence.csv
+
+docs/work-units/
+FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-field-semantics.csv
+
+docs/work-units/
+FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-source-timeline.csv
+
+==================================================
+19. 完整79行最终重建
+==================================================
+
+必须从：
+
+FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL10-CLOSURE-20261018-results.csv
+
+重建：
+
+docs/work-units/
+FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv
+
+其余76条所有业务字段保持。
+
+不能只输出3条patch。
+
+==================================================
+20. 守恒
+==================================================
+
+重新实算：
+
+CURRENTLY_AVAILABLE
+TEMPORARY_CURRENT_EXCLUSION
+INELIGIBLE
+UNRESOLVED
+
+要求：
+
+sum = 79
+
+UNIQUE_CODES = 79
+DUPLICATES = 0
+MISSING = 0
+EXTRA = 0
+
+==================================================
+21. 若三条全部闭合
+==================================================
+
+如果：
+
+019524
+019525
+022664
+
+均不再UNRESOLVED，
+
+则：
+
+SP500_UNRESOLVED = 0
+
+NASDAQ100_UNRESOLVED = 0
+
+FINAL_79_UNRESOLVED = 0
+
+CURRENT_DIRECT_SALES_BUSINESS_SCOPE =
+CLOSED
+
+注意：
+
+这里只代表：
+
+当前业务直销分类闭合。
+
+不代表：
+
+SOURCE02 PASS。
+
+==================================================
+22. 最终业务状态统计
+==================================================
+
+从79行程序重新计算：
+
+SP500:
+
+AVAILABLE = ?
+TEMPORARY = ?
+INELIGIBLE = ?
+UNRESOLVED = ?
+
+NASDAQ100:
+
+AVAILABLE = ?
+TEMPORARY = ?
+INELIGIBLE = ?
+UNRESOLVED = ?
+
+FINAL79:
+
+AVAILABLE = ?
+TEMPORARY = ?
+INELIGIBLE = ?
+UNRESOLVED = ?
+
+如果三条都AVAILABLE，
+预期总数可能变为：
+
+AVAILABLE = 29
+TEMPORARY = 48
+INELIGIBLE = 2
+UNRESOLVED = 0
+
+但这是control expectation，
+不得手填。
+
+==================================================
+23. 最终 Eligible manifest
+==================================================
+
+重新生成：
+
+docs/work-units/
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv
+
+只能从最终79行筛：
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+==================================================
+24. 最终 NAV next-input
+==================================================
+
+重新生成：
+
+docs/work-units/
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-CLOSED.csv
+
+然后 exact-code join：
+
+backend/pam/market/data/source01-v1.json
+
+重新计算：
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ?
+
+TOTAL_SOURCE01_CONTRACTS = 6
+
+ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01 = ?
+
+ELIGIBLE_SHARES_NEED_NAV_SOURCE = ?
+
+不能沿用之前：
+
+26 / 3 / 23
+
+==================================================
+25. Source matrix最终业务revision
+==================================================
+
+更新：
+
+DIRECT_SALES_ELIGIBILITY
+PURCHASE_STATUS
+PURCHASE_LIMIT
+
+如果：
+
+FINAL_79_UNRESOLVED = 0
+
+则直销业务gap应正式清零。
+
+保留尚未闭合的：
+
+UNIT_NAV
+CUMULATIVE_NAV
+FEES
+INDEX_REFERENCE
+FX_REFERENCE
+adapter validation
+refresh
+fail-safe
+terms/source-use validation
+
+==================================================
+26. 业务冻结artifact
+==================================================
+
+如果Fresh Review PASS且：
+
+FINAL_79_UNRESOLVED = 0
+
+生成：
+
+docs/work-units/
+FUND-CURRENT-DIRECT-SALES-BUSINESS-FREEZE-20261018.md
+
+以及JSON。
+
+明确冻结：
+
+CURRENT_SHARE_INPUT = 79
+
+CURRENTLY_AVAILABLE = ?
+TEMPORARY_CURRENT_EXCLUSION = ?
+INELIGIBLE = ?
+UNRESOLVED = 0
+
+SP500 scope = CLOSED
+NASDAQ100 scope = CLOSED
+
+business cutoff =
+2026-10-18
+
+以及：
+
+positive evidence / temporary exclusion / structural ineligible
+的定义。
+
+==================================================
+27. Freeze不等于生产PASS
+==================================================
+
+必须明确：
+
+DIRECT_SALES_BUSINESS_CLASSIFICATION =
+CLOSED
+
+但：
+
+SOURCE02_STATUS =
+NOT_PASS
+
+因为还没有完成：
+
+NAV source contracts
+NAV adapters
+refresh schedule
+fail-safe
+production source admission
+source terms
+fees
+index/FX等。
+
+==================================================
+28. Fresh Independent Review
+==================================================
+
+必须Fresh Reviewer。
+
+Reviewer重点：
+
+1. 官方PDF原文是否真的规定5元；
+2. exact-share binding是否覆盖3条；
+3. 10元来源到底是什么字段；
+4. 10元没有被错误写成5元公告内容；
+5. 10/5是否真的属于同一字段；
+6. later-specific rule是否合理优先；
+7. direct-sales资格未无故回退；
+8. limit scope缺口和eligibility分离；
+9. 时间链截至2026-10-18；
+10. 只有3条业务字段变化；
+11. 其他76条保持；
+12. 79行守恒；
+13. eligible manifest重新生成；
+14. NAV input重新join SOURCE01；
+15. direct-sales business gaps是否真正清零；
+16. SOURCE02仍NOT_PASS。
+
+==================================================
+29. Review verdict
+==================================================
+
+只能：
+
+PASS
+CHANGES_REQUIRED
+BLOCKED
+
+若：
+
+PASS
+且
+FINAL_79_UNRESOLVED = 0
+
+则：
+
+CANDIDATE_APPROVAL_STATUS =
+APPROVED_DIRECT_SALES_BUSINESS_FREEZE
+
+==================================================
+30. Git边界
+==================================================
+
+只提交：
+
+华泰柏瑞3条closure artifacts
+最终79行业务revision
+eligible manifest
+NAV next input
+source matrix/gap revision
+business freeze artifact
+review/hash
+
+禁止修改：
+
+production adapters
+SOURCE01 contracts
+scheduler
+frontend
+network security
+investment framework
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+==================================================
+31. 最终返回
+==================================================
+
+RESULT =
+FUND_DIRECT_SALES_BUSINESS_FINAL_CLOSURE_COMPLETE
+或
+FUND_HUATAI_PB_FINAL3_REVIEW_CHANGES_REQUIRED
+
+SOURCE_SHA =
+093a7ddd13914f15b86154771f6e23223d139495
+
+CURRENT_MAIN_SHA = ...
+
+HUATAI_PB:
+
+019524:
+DIRECT_SALES_ELIGIBILITY = PROVEN
+PURCHASE_STATUS = ...
+CURRENT_LIMIT = ...
+LIMIT_SCOPE_STATUS = ...
+ELIGIBILITY = ...
+PREVIOUS_CONFLICT_RESOLUTION = ...
+
+019525:
+DIRECT_SALES_ELIGIBILITY = PROVEN
+PURCHASE_STATUS = ...
+CURRENT_LIMIT = ...
+LIMIT_SCOPE_STATUS = ...
+ELIGIBILITY = ...
+PREVIOUS_CONFLICT_RESOLUTION = ...
+
+022664:
+DIRECT_SALES_ELIGIBILITY = PROVEN
+PURCHASE_STATUS = ...
+CURRENT_LIMIT = ...
+LIMIT_SCOPE_STATUS = ...
+ELIGIBILITY = ...
+PREVIOUS_CONFLICT_RESOLUTION = ...
+
+PRODUCT_PAGE_10_CNY_FIELD_SEMANTICS =
+...
+
+OFFICIAL_5_CNY_NOTICE_FIELD_SEMANTICS =
+...
+
+TRUE_SAME_FIELD_CONFLICT =
+YES / NO
+
+FINAL_SP500:
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+FINAL_NASDAQ100:
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+FINAL_79:
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+CURRENT_DIRECT_SALES_BUSINESS_SCOPE =
+CLOSED / PARTIAL
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ...
+
+TOTAL_SOURCE01_CONTRACTS = 6
+SOURCE01_COVERED = ...
+NEED_NAV_SOURCE = ...
+NAV_NEXT_INPUT_ROWS = ...
+
+DIRECT_SALES_BUSINESS_GAPS_REMAINING = ...
+
+SOURCE02_STATUS = NOT_PASS
+
+THIRD_PARTY_BUSINESS_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+SECURITY_GUARD_BYPASS_USED = NO
+
+CONSERVATION:
+ROWS = 79
+UNIQUE_CODES = 79
+DUPLICATES = 0
+MISSING = 0
+EXTRA = 0
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+CANDIDATE_APPROVAL_STATUS =
+APPROVED_DIRECT_SALES_BUSINESS_FREEZE / REJECTED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH =
+fund-direct-sales-final3-huatai-pb-closure-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+NEXT_ACTION =
+
+IF FINAL_79.UNRESOLVED == 0
+AND INDEPENDENT_ACCURACY_REVIEW == PASS:
+
+RETURN_TO_OWNER_FOR_EXACT_NAV_SOURCE_CLOSURE
+
+ELSE:
+
+RETURN_TO_OWNER_WITH_ONLY_TRUE_HUATAI_PB_RESIDUAL_GAPS
+
+最后明确写：
+
+“本轮没有把产品页10元与最新官方公告5元仅凭数值大小机械认定为冲突，而是分别确认其字段语义、渠道、时间和适用范围。只有在官方证据证明两者确实同时作用于同一份额、同一直销渠道、同一申购类型和同一时点时，才认定不存在可执行申购区间。若最新专项公告能够证明当前存在5元正数申购范围，则按LIMITED_OPEN处理，并将未完整的执行scope单独保留，不再阻塞eligibility。”

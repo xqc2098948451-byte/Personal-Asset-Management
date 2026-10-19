@@ -1,0 +1,57 @@
+{
+  "C0055": {
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d.body",
+    "body_sha256": "079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d.word-main.txt",
+    "text_sha256": "a722c980013fbb8faf0bbaefb8e0a0d11e51b78e94a9c61cbcf003cba3db35ed",
+    "ccp_text": 1526,
+    "pieces": 2,
+    "streams": {
+      "Data": 4096,
+      "1Table": 16683,
+      "WordDocument": 17990,
+      "\u0005SummaryInformation": 4096,
+      "\u0005DocumentSummaryInformation": 4096,
+      "Item": 274,
+      "Properties": 341,
+      "\u0001CompObj": 110
+    },
+    "method": "CFB FAT + Word97 FIB fcClx main-document PlcPcd; no execution"
+  },
+  "C0056": {
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/c3b4541125822ad79c55ff0e3a9d4dbd3a073d3fe6dc353f63488a205358a186.body",
+    "body_sha256": "c3b4541125822ad79c55ff0e3a9d4dbd3a073d3fe6dc353f63488a205358a186",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/c3b4541125822ad79c55ff0e3a9d4dbd3a073d3fe6dc353f63488a205358a186.word-main.txt",
+    "text_sha256": "fb02a353d6e5eb034c91bac61df17c2e94d71fb66aef492d57d7158a0717a605",
+    "ccp_text": 1397,
+    "pieces": 2,
+    "streams": {
+      "Data": 4096,
+      "1Table": 15281,
+      "WordDocument": 16966,
+      "\u0005SummaryInformation": 4096,
+      "\u0005DocumentSummaryInformation": 4096,
+      "Item": 274,
+      "Properties": 341,
+      "\u0001CompObj": 110
+    },
+    "method": "CFB FAT + Word97 FIB fcClx main-document PlcPcd; no execution"
+  },
+  "A0038": {
+    "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/cad913e92966f01d5c3684db04a5700207251a4836f454f0265a3007c8fcef81.body",
+    "body_sha256": "cad913e92966f01d5c3684db04a5700207251a4836f454f0265a3007c8fcef81",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/cad913e92966f01d5c3684db04a5700207251a4836f454f0265a3007c8fcef81.word-main.txt",
+    "text_sha256": "a0763b1d07e29453c5e13db3c8f1c6a1e866bb8a6597551aeb7c406f546bb567",
+    "ccp_text": 115744,
+    "pieces": 20,
+    "streams": {
+      "Data": 222364,
+      "1Table": 34359,
+      "WordDocument": 498619,
+      "\u0005SummaryInformation": 4096,
+      "\u0005DocumentSummaryInformation": 4096,
+      "\u0001CompObj": 110
+    },
+    "method": "CFB FAT + Word97 FIB fcClx main-document PlcPcd; no execution"
+  }
+}

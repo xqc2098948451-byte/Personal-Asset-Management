@@ -1,0 +1,26 @@
+[
+  {
+    "url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FA010080/CN_50120000_019736_FA010080_20260001/CN_50120000_019736_FA010080_20260001.html",
+    "parents": [
+      "019736"
+    ],
+    "role": "CURRENT_CODE_SUMMARY_HTML",
+    "discovery": "R0006 observed public HTTP302 Location, manual follow"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FA010080/CN_50120000_019736_FA010080_20260002/CN_50120000_019736_FA010080_20260002.html",
+    "parents": [
+      "019736"
+    ],
+    "role": "CURRENT_CODE_SUMMARY_HTML",
+    "discovery": "R0007 observed public HTTP302 Location, manual follow"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FA010080/CN_50040000_040046_FA010080_20260002/CN_50040000_040046_FA010080_20260002.html",
+    "parents": [
+      "040046"
+    ],
+    "role": "CURRENT_CODE_SUMMARY_HTML",
+    "discovery": "R0008 observed public HTTP302 Location, manual follow"
+  }
+]

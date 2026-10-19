@@ -1,0 +1,70 @@
+[
+  {
+    "src": "https://cdngfwx.gffunds.com.cn/html5app/vendor/sensorsdata/sdk/1.10.9/sensorsdata.min.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/resource/js/analytics.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/common.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/js/bootstrap.min.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/jquery.ui.min.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/js/echarts.min.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/funds/cpmp/allFunds.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/page_fundselector.js?v=20201014",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/page_common.js",
+    "text": ""
+  },
+  {
+    "src": "",
+    "text": "\n        var fundCode = '006479',\n            fundName = '广发纳指100ETF联接（QDII）人民币C',\n            fundType = '海外型基金',\n            fundChnl = \"../../\",\n            fCrateDate = \"2018-10-25\",\n            showPCF = '',\n            gftag = '',//'',\n            fAbroad = '1',\n            fAbroadName = '海外股票型基金',\n            hidePreBuyDate = '' === '是',\n            isDollar = !!fundName.match(/美元/),\n            isETF = fundCode === '515603' //广发央企创新是ETF\n                || (!!fundName.match(/ETF/) && !fundName.match(/联接/)),\n            isABLevelFund = [\"150083\", \"502058\", \"502057\", \"150084\"].indexOf(fundCode) >= 0,\n            isCTypeRate = '是' === '是',\n            isHideQDZDiscount = '' === '是';\n        window.showQDZDiscount = !isHideQDZDiscount && !isCTypeRate && !fundType.match(/^(理财|货币)/) && !isETF && !isDollar && !isABLevelFund;\n        window.preBuyQDZDiscountRate = parseFloat(_.trim('0.01'));\n        if(_.isNaN(window.preBuyQDZDiscountRate)){\n            window.preBuyQDZDiscountRate = fundCode === '008482' ? 0 : fundCode === '008903' ? 0.1 : 0.01;\n        }\n        window.buyQDZDiscountRate = 0;\n\n        // fCrateDate = \"2004-07-26\" 或者 fCrateDate = \"\"\n        // 判断2026销售新规所指的基金\n        window.isNewFund2026 = fundCode !== '026378' && fundCode !== '026379' && (!fCrateDate || fCrateDate === \"\" || fCrateDate >= \"2026-01-28\");\n        if(window.isNewFund2026){ //新规直销免认申购费\n            window.preBuyQDZDiscountRate = 0;\n            window.buyQDZDiscountRate = 0;\n        }\n\n        window.isNewFeeComment2026 = true;\n    "
+  },
+  {
+    "src": "",
+    "text": "\n        // 货币基金标志\n        window.isHBFund = false;\n        // 是否显示养老基金费率提示语\n        window.isPensionRate = false;\n        // 是否场外费率\n        window.isCourtRate = false;\n    "
+  },
+  {
+    "src": "https://www.gffunds.com.cn/funds/rxpx/selling.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/create-modal.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/polyfill-line-clamp.js",
+    "text": ""
+  },
+  {
+    "src": "https://www.gffunds.com.cn/images/page_cppd.js?v=20260123-1",
+    "text": ""
+  },
+  {
+    "src": "",
+    "text": "\n                (function($){\n                    if(!$('#product-feature img').length && $('#product-feature').text().match(/^\\s*$/)){\n                        $('[data-tab=feature]').remove();\n                        $('#product-feature').remove();\n                    }\n                })(jQuery)\n            "
+  },
+  {
+    "src": "",
+    "text": "\n        function goAgencyType(type){\n            $('.js-agency-type-link').removeClass('agency-type-active');\n            $('.js-agency-content').hide();\n            $('#agency-' + type).show()\n        }\n    "
+  }
+]

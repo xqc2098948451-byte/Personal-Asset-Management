@@ -1,0 +1,18 @@
+{
+  "status": "CORRECTED_PENDING_FRESH_REVIEW_ROUND2",
+  "finding_id": "ACC-001",
+  "issue": "Narrative confused six hosts with 18 typed A response records. Raw records, all numeric tables and conclusions were already correct.",
+  "old_sentence": "All six typed A answers are benchmark addresses with TTL 1.",
+  "new_sentence": "All 18 typed A response records across six hosts are benchmark addresses with TTL 1.",
+  "affected_artifacts": [
+    "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-build.py",
+    "FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.json"
+  ],
+  "no_new_dns_queries": true,
+  "no_new_http_requests": true,
+  "business_status_changed": false,
+  "round1_review_json_sha256": "499a6f62a52e79b268d60ec531c1391fd070987bbda3d77de6ec299134ae856b",
+  "round1_review_md_sha256": "def57e5c5e189c3af7afcc7021aca2f7401a29c4b31e53ef4af300a4c68f36c0",
+  "round1_freeze_sha256": "a8f65d36f9295ce8093e560299feb6a3f60e143ce09f93ed55eda0d6592e7b07",
+  "historical_freeze_note": "Round1 manifest describes original pre-correction bytes at generic names, retained as historical evidence; use the current review-input-sha256 manifest for current files."
+}

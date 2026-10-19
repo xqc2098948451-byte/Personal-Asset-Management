@@ -1,0 +1,61 @@
+Browser tab: 6, Title: "资讯检索", URL: "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=".
+1 AXWebArea 资讯检索, URL: gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=
+	2 container main
+		3 container 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.16 08:39:00 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.15 08:46:00 关于广发纳斯达克100交易型开放式指数证券投资基金流动性服务商终止的公告 2026.10.15 08:46:00 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.14 08:42:00 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）人民币份额暂停申购（含转换转入、定期定额和不定额投资）业务的公告 2026.10.14 08:42:00 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.13 08:38:00 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）人民币份额恢复申购（含转换转入、定期定额和不定额投资）业务的公告 2026.10.12 15:52:00 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.12 08:47:00 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.09 08:43:00 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告
+			4 definition list
+				5 container 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.16 08:39:00
+					6 heading 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: 3
+						7 link Description: 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261016311960449345.pdf
+					8 text 2026.10.16 08:39:00
+			9 definition list
+				10 container 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.15 08:46:00
+					11 heading 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: 3
+						12 link Description: 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261015316145891746.pdf
+					13 text 2026.10.15 08:46:00
+			14 definition list
+				15 container 关于广发纳斯达克100交易型开放式指数证券投资基金流动性服务商终止的公告 2026.10.15 08:46:00
+					16 heading 关于广发纳斯达克100交易型开放式指数证券投资基金流动性服务商终止的公告, Value: 3
+						17 link Description: 关于广发纳斯达克100交易型开放式指数证券投资基金流动性服务商终止的公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261015316138669586.pdf
+					18 text 2026.10.15 08:46:00
+			19 definition list
+				20 container 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.14 08:42:00
+					21 heading 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: 3
+						22 link Description: 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261014313448614522.pdf
+					23 text 2026.10.14 08:42:00
+			24 definition list
+				25 container 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）人民币份额暂停申购（含转换转入、定期定额和不定额投资）业务的公告 2026.10.14 08:42:00
+					26 heading 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）人民币份额暂停申购（含转换转入、定期定额和不定额投资）业务的公告, Value: 3
+						27 link Description: 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）人民币份额暂停申购（含转换转入、定期定额和不定额投资）业务的公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261014313441350967.pdf
+					28 text 2026.10.14 08:42:00
+			29 definition list
+				30 container 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.13 08:38:00
+					31 heading 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: 3
+						32 link Description: 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261013310958532407.pdf
+					33 text 2026.10.13 08:38:00
+			34 definition list
+				35 container 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）人民币份额恢复申购（含转换转入、定期定额和不定额投资）业务的公告 2026.10.12 15:52:00
+					36 heading 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）人民币份额恢复申购（含转换转入、定期定额和不定额投资）业务的公告, Value: 3
+						37 link Description: 关于广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）人民币份额恢复申购（含转换转入、定期定额和不定额投资）业务的公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf
+					38 text 2026.10.12 15:52:00
+			39 definition list
+				40 container 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.12 08:47:00
+					41 heading 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: 3
+						42 link Description: 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261012316278269742.pdf
+					43 text 2026.10.12 08:47:00
+			44 definition list
+				45 container 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.09 08:43:00
+					46 heading 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: 3
+						47 link Description: 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261009314086589038.pdf
+					48 text 2026.10.09 08:43:00
+			49 definition list
+				50 container 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告 2026.10.08 08:39:00
+					51 heading 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: 3
+						52 link Description: 广发纳斯达克100交易型开放式指数证券投资基金二级市场交易价格溢价风险提示及停复牌公告, Value: gffunds.com.cn/jjgg/zdsj/202610/P020261008311786197528.pdf
+					53 text 2026.10.08 08:39:00
+			54 container outlinebar
+				55 text 1
+				56 text /132 
+				57 link Description: 下一页>, Value: gffunds.com.cn/was5/web/search?page=2&channelid=276901&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&perpage=10&outlinepage=10&templet=informationSearch.jsp&andsen=&total=&orsen=&exclude=&timescope=&timescopecolumn=&orderby=-DOCRELTIME
+				58 link Description: 尾页, Value: gffunds.com.cn/was5/web/search?page=132&channelid=276901&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&perpage=10&outlinepage=10&templet=informationSearch.jsp&andsen=&total=&orsen=&exclude=&timescope=&timescopecolumn=&orderby=-DOCRELTIME
+
+The focused UI element is 1 AXWebArea 资讯检索, URL: gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=

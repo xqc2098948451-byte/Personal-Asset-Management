@@ -1,0 +1,15 @@
+{
+  "finding": "Second complete valid retained official page C0003/A0012 omitted from deviation disclosure",
+  "red_observed": "AssertionError:(1,2,reported repetition count incomplete)",
+  "green": "R2 verify PASS and reports both C0003/A0012 and C0006/A0040",
+  "changed_reviewed_files": [
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-build.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-validation.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-verify.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017.md"
+  ],
+  "business_csv_bytes_unchanged": true,
+  "network_attempts_unchanged": 56,
+  "business_classification_changes": 0
+}

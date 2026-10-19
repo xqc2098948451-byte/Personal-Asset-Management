@@ -1,0 +1,230 @@
+# FUND OFFICIAL-SITE ACCESS PATH DIAGNOSTIC + BOUNDED REVALIDATION
+
+## 结论
+
+6 个历史 NON_PUBLIC_DNS host 在本轮系统解析、两个显式公共 DNS 查询及标准网络栈中均返回非公网的 198.18.0.0/15 基准测试地址。安全预检拒绝，0 host 准入，0 HTTP 请求，24 条业务状态保持 UNRESOLVED。
+
+DNS 服务器与选路的只读记录显示 Mihomo 接口和 198.18.0.2 位于当前路径。TTL 均为 1 秒，表现符合合成地址 / fake-IP 式环境路径。没有读取具体改写规则，不能断言本机配置错误；显式公共 DNS 查询也经过该接口，不能作为独立干净公网对照。
+
+## Host 结果
+
+| Host | 当前系统 / 两公共查询 / 标准栈 IPv4 | Phase A | 历史最后 HTTP |
+|---|---|---|---|
+| api.efunds.com.cn | 198.18.0.42 | ALL_OBSERVED_RESOLVERS_NONPUBLIC | 未记录 / 无 |
+| cdn-thweb.tianhongjijin.com.cn | 198.18.0.63 | ALL_OBSERVED_RESOLVERS_NONPUBLIC | 200 / 2026-10-17T07:59:51.192545+00:00 |
+| e.efunds.com.cn | 198.18.0.64 | ALL_OBSERVED_RESOLVERS_NONPUBLIC | 未记录 / 无 |
+| gfwx.gffunds.com.cn | 198.18.0.45 | ALL_OBSERVED_RESOLVERS_NONPUBLIC | 200 / 2026-10-17T07:16:16.003976+00:00 |
+| huatai-pb.com | 198.18.0.66 | ALL_OBSERVED_RESOLVERS_NONPUBLIC | 未记录 / 无 |
+| www.huatai-pb.com | 198.18.0.43 | ALL_OBSERVED_RESOLVERS_NONPUBLIC | 200 / 2026-10-17T07:46:36.260416+00:00 |
+
+历史 HTTP 日期是最后一次取得 HTTP 响应的时间（可含 3xx/4xx），不表示业务状态成功，也不表示本轮官网可达。AAAA 均无地址记录、无工具错误；原始查询与 TTL 保存在 dns-raw.json。
+
+## 24 条份额
+
+| 管理人 | 数量 | 主原因 | 本轮与历史证据边界 |
+|---|---:|---|---|
+| 华泰柏瑞基金管理有限公司 | 3 | ENVIRONMENT_RESOLUTION_BLOCKER | CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT |
+| 天弘基金管理有限公司 | 6 | ENVIRONMENT_RESOLUTION_BLOCKER | CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT |
+| 宝盈基金管理有限公司 | 2 | HTTP_SECURITY_POLICY_BLOCK | HISTORICAL_ONLY_NOT_CURRENTLY_REVALIDATED |
+| 广发基金管理有限公司 | 5 | ENVIRONMENT_RESOLUTION_BLOCKER | CURRENT_DNS_AND_STANDARD_STACK_PREFLIGHT |
+| 易方达基金管理有限公司 | 8 | OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT | HISTORICAL_CONTENT_REVIEW_WITH_CURRENT_ALTERNATE_HOST_PREFLIGHT |
+
+22 条份额涉及本轮环境地址预检拒绝。易方达 8 条保留历史“官方材料可访问但缺少当前直销资格/申购状态”的主原因，同时明确记录本轮 e.efunds.com.cn 交易路径被拒绝；未重新获取内容，不能声称已复核本轮页面字段。其余 14 条以环境阻断为主原因。宝盈 2 条未进行本轮网络探测，保留历史 HTTP403 安全阻断及 TLS 失败，不能断言该故障目前仍持续。所有次级原因均保留在 share 表。
+
+R3 全部 79 行及所有原业务产物未重写；国泰 3 条、万家 2 条继续按原业务证据缺口处理。SOURCE02 = NOT_PASS。
+
+## 计数与安全边界
+
+DNS_DIAGNOSTIC_QUERIES = 42：36 次 Resolve-DnsName（6 host × 3 resolver × A/AAAA）与 6 次 getaddrinfo 调用。此数是 API 调用数，底层 DNS 报文数及缓存命中不可观察。18 个返回 IP 资源记录全部属于 BENCHMARK_RANGE，去重为 6 个地址；标准栈另有 6 条同类地址。未向官网发出 GET、HEAD、redirect 或 retry。
+
+本轮仅观察既有 Mihomo 环境路径，没有启用、停止或更改任何代理、VPN、DNS、hosts 或网络安全配置。根因已确认到“标准栈返回非公网地址导致预检终止”这一阶段，具体合成地址策略和运行环境之外的真实 DNS 回答仍未证明。
+
+## 结果字段
+
+```json
+{
+  "RESULT": "FUND_OFFICIAL_SITE_ACCESS_PATH_DIAGNOSTIC_COMPLETE",
+  "SOURCE_ACCESS_DIAGNOSTIC_SHA": "8de5a7f58e20e109cfad69d21d626c41c01bca3e",
+  "SOURCE_R3_SHA": "f9528b1909f5771b1e3a529dc217c7b5a53b1ac7",
+  "EXPECTED_MAIN_SHA": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "CURRENT_MAIN_SHA": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "MAIN_DRIFT": "NO_DRIFT_AFTER_FETCH",
+  "NON_PUBLIC_DNS_HISTORICAL_EVENTS": 9,
+  "NON_PUBLIC_DNS_AFFECTED_SHARES": 22,
+  "NON_PUBLIC_DNS_HOSTS": [
+    "api.efunds.com.cn",
+    "cdn-thweb.tianhongjijin.com.cn",
+    "e.efunds.com.cn",
+    "gfwx.gffunds.com.cn",
+    "huatai-pb.com",
+    "www.huatai-pb.com"
+  ],
+  "NON_PUBLIC_DNS_AFFECTED_SHARE_CODES": [
+    "000055",
+    "003718",
+    "003722",
+    "006479",
+    "006480",
+    "007721",
+    "007722",
+    "012860",
+    "012861",
+    "012870",
+    "012871",
+    "018043",
+    "018044",
+    "019524",
+    "019525",
+    "021778",
+    "022523",
+    "022525",
+    "022664",
+    "161125",
+    "161130",
+    "270042"
+  ],
+  "HOSTS_ANALYZED": 6,
+  "DNS_RESULTS": {
+    "CURRENTLY_PUBLICLY_RESOLVABLE": 0,
+    "SYSTEM_RESOLVER_NONPUBLIC_BUT_PUBLIC_DNS_PUBLIC": 0,
+    "ALL_OBSERVED_RESOLVERS_NONPUBLIC": 6,
+    "RESOLUTION_INCONSISTENT": 0,
+    "RESOLUTION_FAILED_NOW": 0,
+    "INSUFFICIENT_DATA": 0
+  },
+  "DNS_DIAGNOSTIC_QUERIES": 42,
+  "DNS_QUERY_COUNT_SEMANTICS": "36 Resolve-DnsName A/AAAA calls plus 6 getaddrinfo calls; actual wire queries/cache hits not observable",
+  "DNS_TYPED_QUERY_CALLS": 36,
+  "SYSTEM_STACK_RESOLUTION_CALLS": 6,
+  "IP_CLASS_COUNTS": {
+    "PUBLIC_GLOBAL": 0,
+    "PRIVATE_RFC1918": 0,
+    "LOOPBACK": 0,
+    "LINK_LOCAL": 0,
+    "CGNAT_100_64_0_0_10": 0,
+    "DOCUMENTATION_RANGE": 0,
+    "BENCHMARK_RANGE": 18,
+    "MULTICAST": 0,
+    "RESERVED": 0,
+    "UNSPECIFIED": 0,
+    "IPV6_ULA": 0,
+    "IPV6_LINK_LOCAL": 0,
+    "IPV4_MAPPED_IPV6": 0,
+    "OTHER_NON_GLOBAL": 0
+  },
+  "IP_CLASS_COUNT_UNIT": "RETURNED_IP_RESOURCE_RECORD_OCCURRENCES_FROM_36_TYPED_QUERIES",
+  "UNIQUE_CURRENT_IP_CLASS_COUNTS": {
+    "PUBLIC_GLOBAL": 0,
+    "PRIVATE_RFC1918": 0,
+    "LOOPBACK": 0,
+    "LINK_LOCAL": 0,
+    "CGNAT_100_64_0_0_10": 0,
+    "DOCUMENTATION_RANGE": 0,
+    "BENCHMARK_RANGE": 6,
+    "MULTICAST": 0,
+    "RESERVED": 0,
+    "UNSPECIFIED": 0,
+    "IPV6_ULA": 0,
+    "IPV6_LINK_LOCAL": 0,
+    "IPV4_MAPPED_IPV6": 0,
+    "OTHER_NON_GLOBAL": 0
+  },
+  "PREFLIGHT_IP_CLASS_COUNTS": {
+    "PUBLIC_GLOBAL": 0,
+    "PRIVATE_RFC1918": 0,
+    "LOOPBACK": 0,
+    "LINK_LOCAL": 0,
+    "CGNAT_100_64_0_0_10": 0,
+    "DOCUMENTATION_RANGE": 0,
+    "BENCHMARK_RANGE": 6,
+    "MULTICAST": 0,
+    "RESERVED": 0,
+    "UNSPECIFIED": 0,
+    "IPV6_ULA": 0,
+    "IPV6_LINK_LOCAL": 0,
+    "IPV4_MAPPED_IPV6": 0,
+    "OTHER_NON_GLOBAL": 0
+  },
+  "SPLIT_DNS_OR_LOCAL_REWRITE_INDICATOR_HOSTS": 0,
+  "SYNTHETIC_OR_FAKE_IP_STYLE_ENVIRONMENT_INDICATOR": true,
+  "LOCAL_DNS_CONFIGURATION_PROBLEM": "NOT_PROVEN",
+  "ENVIRONMENT_RESOLUTION_BLOCKER_CONFIRMED_HOSTS": 6,
+  "HTTP_REVALIDATION": {
+    "HOSTS_ADMITTED": 0,
+    "NEW_HTTP_REQUESTS": 0,
+    "SUCCESS_HTTP": 0,
+    "HTTP_403": 0,
+    "HTTP_405": 0,
+    "WAF": 0,
+    "TLS_FAILURE": 0,
+    "OTHER_FAILURE": 0,
+    "TEMPORARY_RETRIES": 0,
+    "MAX_NEW_HTTP_REQUESTS": 0,
+    "REDIRECTS_FOLLOWED": 0
+  },
+  "SHARE_REVALIDATION": {
+    "TARGETED_ACCESS_SHARES": 24,
+    "NEWLY_RESOLVED_AVAILABLE": 0,
+    "NEWLY_RESOLVED_TEMPORARY": 0,
+    "NEWLY_RESOLVED_INELIGIBLE": 0,
+    "STILL_UNRESOLVED": 24
+  },
+  "STILL_UNRESOLVED_REASONS": {
+    "ENVIRONMENT_RESOLUTION_BLOCKER": 14,
+    "TLS_OR_TRANSPORT_FAILURE": 0,
+    "HTTP_SECURITY_POLICY_BLOCK": 2,
+    "WAF_OR_ANTI_BOT": 0,
+    "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT": 8,
+    "OTHER_TECHNICAL_FAILURE": 0
+  },
+  "SECONDARY_REASON_SHARE_COUNTS": {
+    "ENVIRONMENT_RESOLUTION_BLOCKER": 22,
+    "TLS_OR_TRANSPORT_FAILURE": 2,
+    "HTTP_SECURITY_POLICY_BLOCK": 7,
+    "WAF_OR_ANTI_BOT": 13,
+    "OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT": 8,
+    "OTHER_TECHNICAL_FAILURE": 3
+  },
+  "BUSINESS_STATUS_CHANGED": "NO",
+  "R3_79_ROW_COUNTS_UNCHANGED": {
+    "UNRESOLVED": 29,
+    "CURRENTLY_AVAILABLE": 20,
+    "TEMPORARY_CURRENT_EXCLUSION": 28,
+    "INELIGIBLE": 2
+  },
+  "R3_NON_TARGET_UNRESOLVED_SHARE_CODES_UNCHANGED": [
+    "017028",
+    "017030",
+    "019441",
+    "019442",
+    "160213"
+  ],
+  "SOURCE02_STATUS": "NOT_PASS",
+  "THIRD_PARTY_BUSINESS_SOURCES_USED": 0,
+  "FINANCIAL_LOGIN_USED": "NO",
+  "SECURITY_GUARD_BYPASS_USED": "NO",
+  "INDEPENDENT_ACCURACY_REVIEW": "PASS",
+  "BRANCH": "fund-official-site-access-path-diagnostic-20261018",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED",
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_RUNTIME_NETWORK_ENVIRONMENT_DECISION"
+}
+```
+
+## 产物
+
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018.json
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns.csv
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-hosts.csv
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-http.csv
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-share-revalidation.csv
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-request-manifest.jsonl
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-dns-raw.json
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-preflight-raw.json
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-route-context.json
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-source-manifest.json
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-accuracy-review.json
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-accuracy-review.md
+- FUND-OFFICIAL-SITE-ACCESS-PATH-20261018-sha256.json
+
+本Work Unit没有通过direct-IP、hosts覆盖、--resolve、代理、VPN或关闭SSRF/private-address安全检查来访问基金官网。所有HTTP重新验证只通过正常官方域名和标准网络解析路径执行。其目的在于区分基金官网自身不可访问、当前运行环境解析异常以及官网可访问但业务字段不足这三类问题。

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang=zh>
+  <head>
+    <meta charset=UTF-8>
+<meta name=viewport content="width=device-width">
+<meta http-equiv=X-UA-Compatible content="IE=edge,Chrome=1">
+<meta name=renderer content=webkit|ie-comp|ie-stand>
+<meta name=Keywords content=南方基金管理股份有限公司,南方基金,南方基金官网,南方基金APP下载,南方基金网上交易,基金购买,智能取现,在线购基,现金宝+,司南投顾,实时赎回,快速赎回,亲情宝>
+<meta name=Description content=南方基金管理股份有限公司是国内首批规范的基金管理公司，现已发展成为产品种类丰富、业务领域全面、经营业绩优秀、资产管理规模位居前列的基金管理公司之一。>
+<meta property=og:image content=/images/logo.png>
+    <title>南方基金管理股份有限公司_业务规则</title>
+  <link rel=icon href=/favicon.ico><link href=/css/4315-f31a0c60.css rel=stylesheet><link href=/css/main-c2fbc72f.css rel=stylesheet><link href=/css/5669-4893ae28.css rel=stylesheet><link href=/css/transaction-guide-f9094ebf.css rel=stylesheet></head>
+	<body>
+    <header>
+  <h1 class=hide><img alt="南方基金 logo" src=/images/logo.png></h1>
+  <div class=header-box>
+    <div class=header-box-bg></div>
+    <div class=header-box-outside>
+      <div class=header-box-inner>
+        <div class=header-menu-box>
+          <div class=header-bar-box>
+            <div class=header-bar>
+              <div class=header-bar-left>
+                <a href=https://www.southernfund.com/en/ target=_blank>English</a>
+                <a href=javascript:; class=apps>
+                  官方微信
+                  <div class="app-type hide">
+                    <div class=triangle-white-icon></div>
+                    <div class=app-type-box>
+                      <img loading=lazy id=nf-qrcode src=/images/rcode1-2682e24c.png alt=官方微信>
+                      <div id=nf-qrcode-text class=app-type-text>扫一扫加关注</div>
+                    </div>
+                  </div>
+                </a>
+                <a href=javascript:; class=apps>
+                  App下载
+                  <div class="app-type hide">
+                    <div class=triangle-white-icon></div>
+                    <div class=app-type-box>
+                      <img src=/images/nf-app-4054f71a.png alt=南方基金App>
+                      <div class=app-type-text>扫一扫下载App</div>
+                    </div>
+                  </div>
+                </a>
+                <a href=javascript:;>客服电话: <span class=telephone>400-889-8899</span></a>
+              </div>
+              <div class=header-bar-right>
+                
+                <a href=https://edu.nffund.com target=_blank>投教基地</a>
+              </div>
+            </div>
+          </div>
+      
+          <div class=header-menu-bar>
+            <a href=/ >
+              <div class=header-logo>
+                <div class=header-logo-real></div>
+              </div>
+            </a>
+            
+            <div class=header-menu>
+              
+              <div class="header-menu-item header-menu-item-active" current=true>
+                <a href=/ >首页<div class=underline></div></a>
+                <div class=header-menu-item-current></div>
+              </div>
+              
+              <div class=header-menu-item>
+                <a href=/new/investment-research/index.html>投研实力<div class=underline></div></a>
+                <div class=header-menu-item-current></div>
+                <div class=header-menu-sub-item style="display: none;">
+                  <div class="header-menu-sub-box header-menu-sub-box1">
+                    <div class=header-menu-sub-left>
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/investment-research/index.html>主动权益投资</a>
+                        <a href=/new/investment-research/passive-equity.html>被动权益投资</a>
+                        <a href=/new/investment-research/quantitative-investment.html>量化投资</a>
+                        <a href=/new/investment-research/mixed-assets.html>混合资产投资</a>
+                      </div>
+
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/investment-research/fof.html>FOF投资</a>
+                        <a href=/new/investment-research/fixed-income.html>固定收益投资</a>
+                        <a href=/new/investment-research/cash-category.html>现金类投资</a>
+                        <a href=/new/investment-research/international-investment.html>国际投资</a>
+                      </div>
+                    </div>
+                    <div class="header-menu-sub-right animated">
+                      <img loading=lazy src=/images/hover-1-c3778558.png>
+                      <div class=header-menu-right-title>投研实力</div>
+                      <div class=header-menu-right-text>为客户持续创造价值</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class=header-menu-item>
+                <a href=/new/personal-financing/index.html>个人理财<div class=underline></div></a>
+                <div class=header-menu-item-current></div>
+                
+                <div class=header-menu-sub-item style="display: none;">
+                  <div class="header-menu-sub-box header-menu-sub-box2">
+                    <div class=header-menu-sub-left>
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/personal-financing/index.html>业务介绍</a>
+                        <a href=/new/personal-financing/sinan.html>司南投顾</a>
+                        <a href=/new/personal-financing/xian-jin-bao.html>现金宝+</a>
+                        <a href=/new/personal-financing/fund-products.html>基金筛选</a>
+                      </div>
+                    </div>
+
+                    <div class="header-menu-sub-right animated">
+                      <img loading=lazy src=/images/hover-2-24cedbbe.png>
+                      <div class=header-menu-right-title>个人理财</div>
+                      <div class=header-menu-right-text>买基金享费率优惠</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class=header-menu-item>
+                <a href=/new/fundorg/index.html>机构理财<div class=underline></div></a>
+                <div class=header-menu-item-current></div>
+                <div class=header-menu-sub-item style="display: none;">
+                  <div class="header-menu-sub-box header-menu-sub-box3">
+                    <div class=header-menu-sub-left>
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/fundorg/index.html>业务概况</a>
+                        <a href=/new/fundorg/main-business.html>公募业务</a>
+                        <a href=/new/fundorg/special-bank-account.html>专户理财</a>
+                        <a href=/new/fundorg/counter-fax-transaction.html>柜台传真交易</a>
+                        <a href=/new/fundorg/online-trading.html>网上交易指引</a>
+                      </div>
+                    </div>
+                    <div class="header-menu-sub-right animated">
+                      <img loading=lazy src=/images/hover-3-f87649b4.png>
+                      <div class=header-menu-right-title>机构理财</div>
+                      <div class=header-menu-right-text>专为机构及企业客户打造</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class=header-menu-item>
+                <a href=/new/pension-investment/index.html>养老投资<div class=underline></div></a>
+                <div class=header-menu-item-current></div>
+                <div class=header-menu-sub-item style="display: none;">
+                  <div class="header-menu-sub-box header-menu-sub-box4">
+                    <div class=header-menu-sub-left>
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/pension-investment/index.html>业务介绍</a>
+                        <a href=/new/pension-investment/retirement.html>社保及基本养老</a>
+                        <a href=/new/pension-investment/annuity-business.html>年金业务</a>
+                        <a href=/new/pension-investment/personal-pension.html>个人养老金</a>
+                        <a href=/new/pension-investment/products.html>养老金产品</a>
+                      </div>
+                    </div>
+                    <div class="header-menu-sub-right animated">
+                      <img loading=lazy src=/images/hover-4-cb007940.png>
+                      <div class=header-menu-right-title>养老投资</div>
+                      <div class=header-menu-right-text>优质养老 优选南方</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class=header-menu-item>
+                <a href=/new/ESG/index.html>ESG<div class=underline></div></a>
+                <div class=header-menu-item-current></div>
+                <div class=header-menu-sub-item style="display: none;">
+                  <div class="header-menu-sub-box header-menu-sub-box5">
+                    <div class=header-menu-sub-left>
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/ESG/index.html#introduce>ESG介绍</a>
+                        <a href=/new/ESG/index.html#rating-system>ESG评级体系</a>
+                        <a href=/new/ESG/index.html#comprehensive-information-platform>ESG综合信息平台</a>
+                        <a href=/new/ESG/index.html#honorary-awards>荣誉奖项</a>
+                      </div>
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/ESG/index.html#information-disclosure>ESG信息披露</a>
+                        <a href=/new/ESG/index.html#deep-research>深度研究</a>
+                      </div>
+                    </div>
+                    <div class="header-menu-sub-right animated">
+                      <img loading=lazy src=/images/hover-5-3d357c12.png>
+                      <div class=header-menu-right-title>ESG</div>
+                      <div class=header-menu-right-text>长期投资、价值投资、责任投资</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class=header-menu-item>
+                <a href=/new/about/index.html>关于南方<div class=underline></div></a>
+                <div class=header-menu-item-current></div>
+                <div class=header-menu-sub-item style="display: none;">
+                  <div class="header-menu-sub-box header-menu-sub-box6">
+                    <div class=header-menu-sub-left>
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/about/index.html>公司介绍</a>
+                        <a href=/new/about/nf-honor.html>南方荣誉</a>
+                        <a href=/new/about/corporate-culture.html>企业文化</a>
+                        <a href=/new/about/public-welfare-charity.html>公益慈善</a>
+                      </div>
+                      <div class="menu-sub-left-box animated">
+                        <a href=/new/about/financial-technology.html>数字金融</a>
+                        <a href=/new/about/CSOP.html>南方东英</a>
+                        <a href=https://wecruit.hotjob.cn/SU6138665dbef57c3b63841399/pb/index.html target=_blank>人才招聘</a>
+                        <a href=/new/about/contact-us.html>联系我们</a>
+                      </div>
+                    </div>
+                    <div class="header-menu-sub-right animated">
+                      <img loading=lazy src=/images/hover-6-18ee96f2.png>
+                      <div class=header-menu-right-title>关于南方</div>
+                      <div class=header-menu-right-text>托付南方 成就梦想</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class=header-search id=header-search>
+                <div class="icon header-search-icon"></div>
+                <div id=header-search-group class=input-group>
+                  <input class=form-control id=search-keywords placeholder=基金名称/代码/基金经理>
+                  <span class=input-group-btn>
+                    <object><a href=javascript:; class="btn btn-blue" id=search-btn>搜索</a></object>
+                  </span>
+                  <div id=search-list class=hide></div>
+                </div>
+              </span>
+              
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class=login-bar>
+      <div class=login-box>
+        
+        
+      </div>
+    </div>
+
+    <div class=header-pagination>
+      
+    </div>
+
+  </div>
+</header>
+    <div id=bread-crumb-box></div>
+    <div class=sub-menu></div>
+
+    <div class=content>
+      <div class=information-box>
+        <div class=information-list>
+
+        </div>
+
+        
+        <div class=pagination-bar>
+          <div class=total-pages-box>第<span class=current-page>1</span>页/共<span class=total-pages>1</span>页</div>
+
+          <ul id=pagination-bar></ul>
+
+          <div class=pagination-search-box>
+            <div class=input-box>第<input class="form-control go-page">页</div>
+            <a href=javascript:; class="btn go-page-btn">确定</a>
+          </div>
+        </div>
+        
+
+        <div class="empty-box hide">
+          <img src=/images/empty-ba943f28.png>
+          <div class=tips>未查询到相关内容</div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div id=fixbar>
+  <div id=fixbar-app>
+    <span>APP下载</span>
+    <img class=fixbar-app src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAXhJREFUSEvtVrtKA0EUvXeCaf2H2Uk6QQjIBv0BFRvBX7D1QUqJaCso6cTCwtZOUH9ASVJY2QQyM/gH+YHsHhnJQLJudt1AJEW2nL1nz32ce3aY5vyw+34QBM8AdjK4YiK6sNZeuhgpZZOIzolITMMw84sxZveHQEqJvEKYuWOMqY8SagMI8zDWWp4gcAdJkFIqjOO4nUYghKhrrTtJjE94SRAuXotcRsmBAVgDcJc2ZGY+ZObPJMaJwp2NDznK0rQLZuZ3Y8zWSKZvADZzZBpba0tepk1m3s4ARMzc0lo/uhil1AGAIyIqTcMAeHWL+Uv3ectT9P3/EDhvKdKiWq22MhgM7oUQT75tvrJKpbIeRdFZuVxu9Hq9Lz+DQkOuVqsbw+GwOz54TxAEwRWABhEdW2tbE170V5mm+ZMnkFJeE9GJEOJUa30zk9ktCSakntaOxW1R1paOm13hCmb46a8y8weAB38R8MkppfYA3Aoh9vv9fnfuVvENTPK0KFCpEPQAAAAASUVORK5CYII=" alt=APP下载>
+    <i>
+      <div class=right-app-download>
+        <img class=nf-app src=/images/nf-app-4054f71a.png alt=南方基金APP下载二维码>
+        <div class=triangle-white-icon></div>
+      </div>
+    </i>
+  </div>
+
+  <div id=fixbar-server>
+    <span>
+      <a href="https://cconline.southernfund.com/live800/chatClient/chatbox.jsp?companyID=8956&configID=13&policyId=6&live_ud_plant=ezt" target=_blank>在线客服</a>
+    </span>
+    <img class=fixbar-server src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAz9JREFUSEullU+IE3cUx79vdjPJTlahYkul7OU3v2yW6AZ1tRZaZFsREYTSwraHKoKnRVS8iCc96KmnIlbx4knrwUqpUGip2C6KpdqmxWwMm828uSxKi1BBTUgmu/PkFzJLsNlkdecwh/m99/2893t/hrCMJ5PJDAZBsENENBEJALZt+2axWHzey526GYgIpVKpg2EYfgkg+ZJtxbKs4+Vy+XwL2lFqSUA2m01WKpXrIrLDeBLR3wD+bKlsEZFNre83k8nkx/l8vtKJsCTAdd2zInKIiB4S0QHP835uF9Ba7xKRiyLyDhF9zcyHlw1IpVLbFxYWpgDUbNveODMzM9vJeWRkZDgIgvsA4n19fePlcvnWy3YdM1BKXQUwQUQnmfl0tzq5rntCRE4R0VVm/rwnwHVdLSJ3Aazp7+9/d3Z29o9ugOHh4a3z8/P3APxHRNuY2Wu3X8xAa/2miFwQkU8jA8uyEp7n1bsBtNbxMAxrkQ0RfUdEk57nPW42gXllMhm7Xq/nRGSDicREb777vt+1jSNRpZSZDfM0fYmoEI/Hx4rFYtAUiO4RwLTjODur1eo/rwNwHOftarV6A8BoVL8mQCn1O4BtRPQRM/8aRfSqGRh713U/FJFfANz1ff+9KIOnIrIqFoutLpVKz1YCSKfTqxqNxlMiesbMq6MMTC9nLcsa8zzvr5UAtNabwzDMAbjv+/7GKIMzInIEwI1EIrGnVqs1O+dVryiRSMRrtdoPAHYS0RlmPtoEjI6OvlGpVB4AWEdED0Rk/esAIl8ieuQ4zobp6ekni22YTqezjUbjsuG1llidmRPdZsCcTUxM9OVyufk2u3wsFttXKpXyi3MQHZp5CIJgdxiG+wFc833/Si+AUsoEZMTM+v7Ctu0fTf8vDl4vgV7nWmvzvzhHRD8x8+6eu6iXYPu567pvATA1W2tZ1mee5327IoBpBiNgiqeUSgH4BsBWIvqemT/pFNyydk1rnZhVfElELAC/ARgD4BARDwwMvF8oFP5dEUApdRvAB20iZsFdGBwcPLbU7/J/XdTt/rXWX4VheLTVwncATDJzoVfNln1F4+Pj/XNzc3uN4NDQ0OWpqan23l+S8wLJvnMoUgg3QAAAAABJRU5ErkJggg==" alt=在线客服>
+  </div>
+  
+  <div id=fixbar-top><span>返回顶部</span><img loading=lazy class=fixbar-top src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAZhJREFUSEvtlD9LA0EQxd8kG0IaDYLELpJcE4gYLIQgShr/fAFLG1vFIoV1elstLGwM2AgWfgEtBAsJpDFwMa5ylaWnoEmzIwc5OS6X7Eawy5W7897vze7NEv75o7C/ZVlVpdTmH7iPUspqWDcAyOVyrwCy4wKIqCeEmLVt+zOoHQAUi8VMt9tdHBcQj8efbNt+0XYwrrGufqCDYYJarRar1+s76XT6stFofOmM/X0jQKVSEY7j3AJYAeDEYrGFTqfzYQLRAvrmFwC2f1MR3RPRlglkJCBozszfRJQC4CWfIkPIUEAouUtEp8x8SETnzLwGYN4EEgkImwsh1pVSy0qpYwAnyWTyqNfreXeihQwAoszb7faDZVl7PkBKuV8oFLImkKhJPgOwC8D1knvm3uWGAd5aEALgTkq5qh20fD7/zMwzQogN33wYIAC5ATCXSCQy2qeiVCqlPWGz2XwPponqwN8vl8sp13WnW63Wm7aDYcMzCjBq4LSD5osnAO27NTkikyNaYuZrZj6QUl5pBf0C49/U1DBc9wN1GwQo+oiAngAAAABJRU5ErkJggg==" alt=返回顶部></div>
+</div>
+
+<footer>
+  <div class=footer>
+    <div class=footer-top-list>
+      <div class=footer-top-item>
+        <a href=/ ><img loading=lazy src=/images/footer-logo-085df6a2.png class=footer-logo alt=footer-logo></a>
+        <div class=telephone-icon><img loading=lazy class=telephone src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAVCAYAAABG1c6oAAAAAXNSR0IArs4c6QAAAkpJREFUOE+tlEuITmEYx3//xagpKUa5JEoi11zGqFlQWGgiK0IsLJiGWChZSLORybhkodSUmRJTLqUoorBQcik1RElSCjW+lJQ7fz1f79HxOfPNN+XdnNP7vud/nud/ecR/XhoKnu0mYC/wAXgInJP0Jo9RBrQ9HFgGjAaGAfOBHZK+5C/bngjMSfcWA6uBDkmHs3uyXQc8BV4Ar9PBGuATMEtSaaAubDcAt4FHktbFvQA8BkyRtLKimvPRlqSOarTYrk8/b5XUFYC7gcmS2graux8tSurPzmzvAhYAByQ9SZTNAK4DkwJwPBAH4wo4C8Cdku7mABcB84ATQIukqwn0JnAkE+Ua0C3pbO7DEOZyqv5rZdtJ8XtAfRRiO4R5mwGuAtolNeYAL0Ubko5XESWoCOH6bXcCpQwwnqH0Nkm3bI9IXmuQ9L4K4NgyiPTD9kjg2x9j294EtElqTpycBF5K2j8U8+cB4/0O0CWpx/ZU4BkwU1JUX9P6K3q2o7oLySol20uBG0CTpAc5fmN/NnBF0vN/olfhv/BZtN8s6bPtFqAHuAiE2duBUUDYZAPQC+yTFPmmcDjYPhXqAUskfbQ9BtgCbAciCL2SfqXoHQI2A3UhzkCAsd8NrAAaJZUzbluSXODJ2Jsrqa/q+LLdCoTKR4FOST+LlLEdSVsbURx0HtqeBhwEpseoAs5I+l7Bex+wUdLjQQFzyi5P/IW6kZ7Tkl4lHmPETQhqagbMAceA3QqsTzN0IbBHUkSvWOVaHGw7Jntk/13ei78BMRcEWFKweE0AAAAASUVORK5CYII=" alt=客服电话>客服电话</div>
+        <div class=telephone>400-889-8899</div>
+      </div>
+      <div class=footer-top-item>
+        <div class=title><a href=/new/about/index.html>关于南方</a></div>
+        <div class=text><a href=/new/about/index.html>公司介绍</a></div>
+        <div class=text><a href=/new/about/contact-us.html>联系我们</a></div>
+        <div class=text><a href="/new/about/information-announcement.html?tab=bread-crumb-box">信息公示</a></div>
+  
+      </div>
+      <div class=footer-top-item>
+        <div class=title><a href=/new/customer-service/index.html>客户服务</a></div>
+        <div class=text><a href=/new/customer-service/index.html>服务介绍</a></div>
+        <div class=text><a href=/new/customer-service/exclusive-service.html>尊享服务</a></div>
+        <div class=text><a href=/new/customer-service/customer-rating-service.html>客户服务分级标准</a></div>
+        <div class=text><a href=/new/customer-service/complaints-and-suggestions.html>投诉与建议</a></div>
+        <div class=text><a href=/new/customer-service/vote.html>持有人大会投票</a></div>
+      </div>
+      <div class=footer-top-item>
+        <div class=title><a href=/new/transaction-guide/index.html>交易指南</a></div>
+        <div class=text><a href=/new/transaction-guide/index.html>业务规则</a></div>
+        <div class=text><a href=/new/transaction-guide/business-forms.html>业务表格</a></div>
+        <div class=text><a href=/new/transaction-guide/product-status-and-limits.html>产品状态及限额</a></div>
+        <div class=text><a href=/new/transaction-guide/coupon-login.html>补券信息查询</a></div>
+        <div class=text><a href=/new/transaction-guide/detailed-list.html>申购赎回清单查询</a></div>
+      </div>
+      <div class=footer-top-item>
+        <div class=qrcode>
+          <img loading=lazy class=app src=/images/app-f3132def.png alt=南方基金App>
+          南方基金App
+        </div>
+        <div class=qrcode>
+          <img loading=lazy class=official-account src=/images/official-account-360826d9.png alt=官方微信>
+          官方微信
+        </div>
+      </div>
+    </div>
+    <div class=footer-line></div>
+    <div class=footer-bottom-list>
+      <div class=footer-bottom-item>
+        <span class=friendly-links>友情链接：</span>
+        <a href=http://www.csrc.gov.cn/ target=_blank class=img-box>
+          <img class=CSRC src=/images/CSRC-1bb14edf.png alt=CSRC>
+          中国证监会
+        </a>
+        <a href=http://www.csrc.gov.cn/shenzhen/ target=_blank class=img-box>
+          <img class=CSRC src=/images/CSRC-1bb14edf.png alt=CSRC>
+          深圳证监局
+        </a>
+        <a href=http://www.amac.org.cn/ target=_blank class=img-box>
+          <img class=FIA src=/images/FIA-2d39b877.png alt=FIA>
+          基金业协会
+        </a>
+        <a href=http://www.sac.net.cn/ target=_blank class=img-box>
+          <img class=SAC src=/images/SAC-faaf75db.png class=sac alt=SAC>
+          证券业协会
+        </a>
+        <a href=https://www.investor.org.cn/ target=_blank class=img-box>
+          <img class=CIN src=/images/CIN-9c3203b9.png alt=CIN>
+          中国投资者网
+        </a>
+        <a href=http://www.htsc.com.cn/ target=_blank class=img-box>
+          <img class=HTSC src=/images/HTSC-b04bbebd.png alt=HTSC>
+          华泰证券
+        </a>
+        <a href=http://www.sihc.com.cn/ target=_blank class=img-box>
+          <img class=SZ-investment src=/images/SZ-investment-84398e7e.png alt=SZ-investment>
+          深圳投控
+        </a>
+        <a href=http://www.xmitic.com/ target=_blank class=img-box>
+          <img class=XMITIC src=/images/XMITIC-450bc0ff.png alt=XMITIC>
+          厦门国际信托
+        </a>
+        <a href=https://www.xyzq.com.cn/ target=_blank class=img-box>
+          <img class=XYZQ src=/images/XYZQ-11172f0c.png alt=XYZQ>
+          兴业证券
+        </a>
+        <div>
+          <div class=more-links-box>
+            <a href=javascript:; class=more-links>更多链接</a>
+            <div class="more-links-popup hide">
+              <div class=more-link-list>
+                <a href=http://www.icbc.com.cn/ target=_blank>工商银行</a>
+                <a href=http://www.ccb.com/ target=_blank>建设银行</a>
+                <a href=http://www.boc.cn/ target=_blank>中国银行</a>
+                <a href=http://www.95599.cn/ target=_blank>农业银行</a>
+                <a href=http://www.cmbchina.com/ target=_blank>招商银行</a>
+                <a href=http://www.gdb.com.cn/ target=_blank>广发银行</a>
+                <a href=http://www.spdb.com.cn/ target=_blank>浦发银行</a>
+                <a href=http://www.bankcomm.com target=_blank>交通银行</a>
+                <a href=http://www.cib.com.cn target=_blank>兴业银行</a> 
+                <a href=http://www.psbc.com/ target=_blank>中国邮储银行</a>
+                <a href=http://www.cmbc.com.cn/ target=_blank>民生银行</a>
+                <a href=http://www.hxb.com.cn target=_blank>华夏银行</a>
+                <a href=http://www.cebbank.com target=_blank>光大银行</a>
+                <a href=http://bank.ecitic.com/ target=_blank>中信银行</a>
+                <a href=http://bank.pingan.com/ target=_blank>平安银行</a>
+                <a href=http://www.cs.com.cn/ target=_blank>中国证券报</a>
+                <a href=http://paper.cnstock.com target=_blank>上海证券报</a>
+                <a href=http://www.stcn.com/ target=_blank>证券时报</a>
+                <a href=http://www.sina.com.cn/ target=_blank>新浪网</a>
+                <a href=http://www.hexun.com/ target=_blank>和讯网</a>
+                <a href=http://finance.ifeng.com/fund/ target=_blank>凤凰网基金</a>
+                <a href=http://fund.eastmoney.com/ target=_blank>天天基金网</a>
+                <a href=https://www.zlfund.cn/ target=_blank>众禄基金</a>
+                <a href=http://www.howbuy.com target=_blank>好买基金网</a>
+              </div>
+              <img class=triangle src=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+XAAAAAXNSR0IArs4c6QAAAF9JREFUKFOd0UEKwCAMRNGZM/SyLgpV6MLL9gxTDCJYtbRx7X+BhJIigAO+l1g6J5JIRgMciMWla8APpMUD8AHp4inwggzxEqhIAHDWFe0k8+xQ3Q6eHyRtNoW8Vle+AfUyJoYNZvJbAAAAAElFTkSuQmCC alt=triangle-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class=footer-bottom-item>
+        <div class=links>
+          <a href=/new/cloud-academy/law.html>基金法律法规</a>
+          <a href="/new/cloud-academy/law.html?active=2">适当性专栏</a>
+          <a href="/new/cloud-academy/law.html?active=1">反洗钱专栏</a>
+          <a href="/new/cloud-academy/dynamic-details.html?id=59935" target=_blank>投资者权益须知</a>
+          <a href=https://wap.southernfund.com/mweb/agreement/privacy_policy.html target=_blank>隐私政策</a>
+          <a href="/new/cloud-academy/dynamic-details.html?id=90417" target=_blank>应急处理提示</a>
+          <a href="/new/cloud-academy/dynamic-details.html?id=60185" target=_blank>风险提示</a>
+          <a href="/new/cloud-academy/dynamic-details.html?id=60186" target=_blank>免责声明</a>
+        </div>
+        <div class=police-div>
+          <img class=police src=/images/police-0c577066.png alt=police><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030402004119" target=_blank>粤公网安备 44030402004119号 </a> 南方基金管理股份有限公司 版权所有 <a href=http://beian.miit.gov.cn/ target=_blank>粤ICP备19162572号</a> 本网站支持IPv6
+        </div>
+        <div class=address>
+          地址:广东省深圳市福田区莲花街道益田路 5999 号基金大厦 32-42 楼   邮编 518017   邮箱 service@nffund.com   传真 0755-82763889 
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="go-2-mobile-tabs hide">
+  <div class=mobile>移动版</div>
+  <div class="web active">电脑版</div>
+</div>
+	<script defer=defer src=/js/8614-5dabc23b.js></script><script defer=defer src=/js/4315-ab732714.js></script><script defer=defer src=/js/main-8a67c615.js></script><script defer=defer src=/js/1147-78d0e8a4.js></script><script defer=defer src=/js/1524-90d1e794.js></script><script defer=defer src=/js/4308-715cfafa.js></script><script defer=defer src=/js/5579-8c8e829a.js></script><script defer=defer src=/js/transaction-guide-b6631e70.js></script></body>
+</html>

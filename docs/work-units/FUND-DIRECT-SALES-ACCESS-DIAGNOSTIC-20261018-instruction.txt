@@ -1,0 +1,885 @@
+你现在执行：
+
+FUND DIRECT-SALES ACCESS FAILURE — OFFLINE ROOT-CAUSE DIAGNOSTIC
+
+目的：
+
+只对 Phase B R3 中最终标记为：
+
+CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE_EXHAUSTED
+
+的 24 条精确份额进行离线诊断。
+
+核心问题：
+
+这24条到底主要因为：
+
+- DNS解析失败；
+- TCP连接失败；
+- TLS/证书失败；
+- HTTP 403；
+- HTTP 405；
+- HTTP 429；
+- HTTP 5xx；
+- timeout；
+- WAF / anti-bot；
+- redirect问题；
+- 方法/接口不接受；
+- 还是日志不足无法判断？
+
+本轮禁止任何新增网络访问。
+
+==================================================
+0. 权威输入
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+当前远端main：
+
+EXPECTED_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+业务研究上游：
+
+R3_SHA =
+f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+R3最终状态：
+
+TOTAL_ROWS = 79
+
+CURRENTLY_AVAILABLE = 20
+TEMPORARY_CURRENT_EXCLUSION = 28
+INELIGIBLE = 2
+UNRESOLVED = 29
+
+其中：
+
+CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE_EXHAUSTED = 24
+
+这24条是本Work Unit唯一分析对象。
+
+==================================================
+1. Git / branch
+==================================================
+
+开始：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+如果origin/main发生变化：
+
+只记录，不阻断本离线诊断，
+除非R3 artifact本身被修改/替换。
+
+建议branch：
+
+fund-direct-sales-access-failure-offline-diagnostic-20261018
+
+基于：
+
+f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+==================================================
+2. 严格禁止网络
+==================================================
+
+本轮：
+
+NEW_NETWORK_REQUESTS = 0
+
+禁止：
+
+curl
+wget
+Invoke-WebRequest
+requests.get/post
+httpx
+urllib网络请求
+nslookup
+dig
+ping
+traceroute
+Test-NetConnection
+openssl s_client
+浏览器访问
+搜索引擎
+GitHub外部查询
+EID访问
+基金公司官网访问
+
+只允许读取已经保存在仓库/worktree中的：
+
+request manifests
+raw response metadata
+raw response bodies
+error logs
+evidence tables
+manager summaries
+previous phase artifacts
+
+==================================================
+3. 必须读取的artifact
+==================================================
+
+至少读取R3：
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-results.csv
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-unresolved.csv
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-evidence.csv
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-manager-gap-closure.csv
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-request-manifest.jsonl
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018.json
+
+并向前读取Phase B初始、R2中的：
+
+request-manifest
+evidence
+manager-summary
+unresolved
+
+以还原这24条在历次有界尝试中的完整失败轨迹。
+
+不要只分析R3新增15次请求。
+
+==================================================
+4. 首先锁定24条exact shares
+==================================================
+
+必须从R3最终CSV程序筛选：
+
+eligibility = UNRESOLVED
+
+AND
+
+unresolved_reason =
+CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE_EXHAUSTED
+
+得到：
+
+ACCESS_EXHAUSTED_SHARE_COUNT = 24
+
+输出全部：
+
+share_code
+parent_code
+manager_name
+
+如果不是24：
+
+停止并报告：
+
+RESULT =
+BLOCKED_BY_ACCESS_EXHAUSTED_SET_MISMATCH
+
+==================================================
+5. 两层诊断
+==================================================
+
+必须分别做：
+
+A. REQUEST-LEVEL DIAGNOSTIC
+
+每一次已有请求到底发生了什么。
+
+B. SHARE/MANAGER-LEVEL DIAGNOSTIC
+
+为什么最终该share仍然因为访问问题无法闭合。
+
+不要把“某一次请求失败”直接等同于最终root cause。
+
+==================================================
+6. Request-level分类枚举
+==================================================
+
+每个已保存请求必须进入以下之一：
+
+SUCCESS_HTTP
+
+DNS_RESOLUTION_FAILURE
+
+TCP_CONNECT_FAILURE
+
+TLS_HANDSHAKE_OR_CERT_FAILURE
+
+HTTP_401
+
+HTTP_403
+
+HTTP_405
+
+HTTP_429
+
+HTTP_4XX_OTHER
+
+HTTP_5XX
+
+CONNECT_TIMEOUT
+
+READ_TIMEOUT
+
+TOTAL_TIMEOUT
+
+REDIRECT_LOOP_OR_INVALID_REDIRECT
+
+AUTH_OR_LOGIN_REQUIRED
+
+WAF_OR_ANTI_BOT_EXPLICIT
+
+EMPTY_OR_INVALID_RESPONSE
+
+CLIENT_METHOD_OR_PROTOCOL_ERROR
+
+UNKNOWN_FAILURE
+
+==================================================
+7. DNS分类必须非常严格
+==================================================
+
+只有日志/error string明确出现类似：
+
+DNS
+resolver
+getaddrinfo
+NameResolution
+name or service not known
+host not found
+NXDOMAIN
+temporary failure in name resolution
+
+等明确解析层错误，
+
+才允许：
+
+DNS_RESOLUTION_FAILURE
+
+禁止：
+
+timeout
+403
+405
+TLS error
+connection refused
+
+统称为DNS。
+
+==================================================
+8. DNS还要区分persistent与intermittent
+==================================================
+
+对每个host统计：
+
+dns_failure_requests
+successful_http_requests
+other_http_response_requests
+tls_or_connect_requests
+
+如果同一个host在相邻研究轮次中曾经成功返回：
+
+HTTP status
+或
+有效body
+
+则不能说：
+
+PERSISTENT_DNS_FAILURE
+
+最多写：
+
+INTERMITTENT_DNS_FAILURE_OBSERVED
+
+如果一个host所有已有尝试全部明确DNS失败，
+且没有任何成功解析后的连接证据：
+
+可写：
+
+DNS_FAILURE_CONSISTENT_IN_OBSERVED_LOGS
+
+但仍不得进一步断言：
+
+LOCAL_DNS_CONFIGURATION_PROBLEM
+
+除非现有日志本身能够证明。
+
+==================================================
+9. 不得把403自动叫WAF
+==================================================
+
+HTTP 403：
+
+先分类：
+
+HTTP_403
+
+只有response body/header/error metadata明确出现例如：
+
+WAF
+Web Application Firewall
+Cloudflare challenge
+Akamai deny/challenge
+bot protection
+captcha/challenge
+access denied by security policy
+
+才可另外标：
+
+WAF_INDICATOR = EXPLICIT
+
+若只是403：
+
+WAF_INDICATOR = NOT_PROVEN
+
+不能写：
+
+403 = WAF
+
+==================================================
+10. 405必须独立
+==================================================
+
+HTTP 405说明：
+
+服务端已经被成功解析、连接并返回HTTP响应。
+
+因此对同一请求：
+
+DNS_FAILURE = FALSE
+
+保存：
+
+HTTP_405
+method_used
+Allow header（如已有保存）
+endpoint
+
+并判断是否属于：
+
+METHOD_NOT_ALLOWED
+
+但本轮不得联网测试其他method。
+
+==================================================
+11. TLS错误独立
+==================================================
+
+只有明确：
+
+certificate verify failed
+SSL handshake
+TLS alert
+certificate expired
+hostname mismatch
+protocol/cipher negotiation
+
+等错误，
+
+才标：
+
+TLS_HANDSHAKE_OR_CERT_FAILURE
+
+不能把普通connect timeout写成TLS。
+
+==================================================
+12. Timeout细分
+==================================================
+
+如果日志能区分：
+
+connect timeout
+read timeout
+total timeout
+
+必须分开。
+
+如果日志只写：
+
+timeout
+
+则：
+
+TIMEOUT_UNSPECIFIED
+
+不得自行猜阶段。
+
+==================================================
+13. Request-level输出字段
+==================================================
+
+至少：
+
+phase
+request_id
+manager_name
+share_codes_covered
+
+host
+url
+method
+
+started_at
+finished_at
+
+http_status
+
+raw_error_text
+normalized_failure_class
+
+dns_failure
+tcp_connect_failure
+tls_failure
+timeout_type
+
+waf_indicator
+
+response_body_present
+response_body_sha256
+
+redirect_count
+retry_count
+
+source_artifact
+
+==================================================
+14. Host-level分析
+==================================================
+
+每个host输出：
+
+manager_name
+host
+
+total_requests
+success_requests
+failed_requests
+
+dns_failures
+tcp_failures
+tls_failures
+
+http_403
+http_405
+http_429
+http_5xx
+
+timeouts
+
+explicit_waf_indicators
+
+first_observed_at
+last_observed_at
+
+has_any_successful_http_response
+
+==================================================
+15. 判断“是不是DNS问题”
+==================================================
+
+最终必须明确计算：
+
+REQUESTS_WITH_DNS_FAILURE = ?
+
+UNIQUE_HOSTS_WITH_DNS_FAILURE = ?
+
+ACCESS_EXHAUSTED_SHARES_TOUCHED_BY_DNS_FAILURE = ?
+
+ACCESS_EXHAUSTED_SHARES_WITH_DNS_AS_ONLY_OBSERVED_FAILURE = ?
+
+ACCESS_EXHAUSTED_SHARES_WITH_MIXED_FAILURES_INCLUDING_DNS = ?
+
+ACCESS_EXHAUSTED_SHARES_WITH_NO_DNS_FAILURE_OBSERVED = ?
+
+这组数字是本轮最重要的回答。
+
+==================================================
+16. Share-level blocker分类
+==================================================
+
+对24条share逐条形成：
+
+PRIMARY_ACCESS_BLOCKER
+
+枚举只允许：
+
+DNS_ONLY_OBSERVED
+
+DNS_PLUS_OTHER_FAILURES
+
+HTTP_403_DOMINANT
+
+HTTP_405_DOMINANT
+
+WAF_EXPLICIT
+
+TLS_FAILURE
+
+TIMEOUT_DOMINANT
+
+MIXED_TECHNICAL_FAILURES
+
+OFFICIAL_PATH_RETURNED_BUT_CONTENT_UNUSABLE
+
+INSUFFICIENT_LOGGING_TO_DETERMINE
+
+==================================================
+17. Primary blocker不要强行单一化
+==================================================
+
+如果一个share历次路径中存在：
+
+DNS
++
+403
++
+405
+
+应写：
+
+MIXED_TECHNICAL_FAILURES
+
+不要为了做漂亮统计强制选DNS。
+
+同时保存：
+
+all_observed_failure_classes
+
+==================================================
+18. Manager-level诊断
+==================================================
+
+R3显示24条涉及5家manager。
+
+必须从artifact实算。
+
+每家输出：
+
+manager_name
+affected_share_count
+share_codes
+
+hosts_attempted
+official_paths_attempted
+
+successful_paths
+failed_paths
+
+failure_class_counts
+
+dominant_pattern
+
+dns_involved = YES/NO
+
+persistent_dns_supported = YES/NO
+
+explicit_waf_supported = YES/NO
+
+diagnostic_confidence =
+HIGH / MEDIUM / LOW
+
+==================================================
+19. 诊断置信度
+==================================================
+
+HIGH：
+
+有明确错误文本/HTTP状态/raw metadata。
+
+MEDIUM：
+
+有status和请求轨迹，
+但缺少完整raw error。
+
+LOW：
+
+manifest只记FAIL，
+无法判断底层原因。
+
+不得在LOW情况下猜DNS。
+
+==================================================
+20. 判断本机DNS问题的边界
+==================================================
+
+本轮可以回答：
+
+“现有日志是否观察到DNS解析失败。”
+
+但不能仅凭这些日志断言：
+
+“用户电脑DNS配置错误”
+“运营商DNS错误”
+“基金公司DNS错误”
+
+除非现有artifact明确提供足够证据。
+
+因此输出：
+
+LOCAL_DNS_CONFIGURATION_PROBLEM =
+PROVEN / NOT_PROVEN
+
+默认不能因为DNS failure就标PROVEN。
+
+==================================================
+21. 对已有成功HTTP响应做反证
+==================================================
+
+非常重要：
+
+如果同一host在研究期间曾返回：
+
+200
+3xx
+403
+405
+429
+5xx
+
+则至少该次请求已经越过DNS解析阶段。
+
+因此不能把该host整个研究期描述成：
+
+“DNS无法解析”。
+
+这种情况应记录：
+
+HOST_RESOLUTION_WAS_SUCCESSFUL_AT_LEAST_ONCE = TRUE
+
+==================================================
+22. 不改变任何业务状态
+==================================================
+
+本Work Unit严禁改变：
+
+CURRENTLY_AVAILABLE
+TEMPORARY_CURRENT_EXCLUSION
+INELIGIBLE
+UNRESOLVED
+
+24条继续：
+
+UNRESOLVED
+
+不得因为离线诊断发现403/WAF/DNS而修改业务eligibility。
+
+SOURCE02状态也不得改变。
+
+==================================================
+23. 不改变生产准入策略
+==================================================
+
+本轮只是diagnostic。
+
+不得修改：
+
+production pool
+eligible manifest
+NAV next input
+SOURCE01
+adapter
+scheduler
+
+==================================================
+24. 输出artifact
+==================================================
+
+生成：
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018.md
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018.json
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-requests.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-shares.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-hosts.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-managers.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-source-manifest.json
+
+以及：
+
+accuracy-review
+sha256
+
+==================================================
+25. Markdown报告开头必须直接回答
+==================================================
+
+报告最前面必须写：
+
+“24条访问耗尽share中，DNS失败涉及 X 条；
+其中仅观察到DNS失败的有 Y 条；
+DNS与其他错误混合的有 Z 条；
+没有观察到DNS失败的有 N 条。
+
+因此现有证据：
+支持 / 不支持
+‘24条主要是DNS问题’这一判断。”
+
+然后说明：
+
+403多少
+405多少
+TLS多少
+timeout多少
+WAF explicit多少
+其他多少。
+
+==================================================
+26. Fresh Independent Review
+==================================================
+
+必须Fresh Reviewer。
+
+Reviewer重点核：
+
+1. 完全离线；
+2. NEW_NETWORK_REQUESTS = 0；
+3. 24条集合正确；
+4. R1/R2/R3历史请求都纳入；
+5. DNS只在明确解析错误时分类；
+6. 403没有自动写WAF；
+7. 405被识别为DNS已成功；
+8. TLS与timeout未混淆；
+9. mixed failures没有强行归DNS；
+10. 没有修改任何业务eligibility；
+11. 没有修改SOURCE02；
+12. 结论能从原始manifest/error logs复算。
+
+==================================================
+27. Git边界
+==================================================
+
+只新增diagnostic artifacts。
+
+禁止修改：
+
+R3 business artifacts
+eligible manifest
+NAV input
+SOURCE01
+backend production code
+scheduler
+frontend
+investment framework
+
+不得merge main。
+
+PUSH = NOT_PERFORMED
+
+==================================================
+28. 最终返回
+==================================================
+
+RESULT =
+FUND_DIRECT_SALES_ACCESS_FAILURE_OFFLINE_DIAGNOSTIC_COMPLETE
+
+SOURCE_R3_SHA =
+f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+CURRENT_MAIN_SHA = ...
+
+NEW_NETWORK_REQUESTS = 0
+
+ACCESS_EXHAUSTED_SHARES = 24
+ACCESS_EXHAUSTED_MANAGERS = ...
+
+REQUEST_DIAGNOSTICS:
+
+TOTAL_HISTORICAL_REQUESTS_ANALYZED = ...
+
+SUCCESS_HTTP = ...
+
+DNS_RESOLUTION_FAILURE = ...
+TCP_CONNECT_FAILURE = ...
+TLS_HANDSHAKE_OR_CERT_FAILURE = ...
+
+HTTP_401 = ...
+HTTP_403 = ...
+HTTP_405 = ...
+HTTP_429 = ...
+HTTP_4XX_OTHER = ...
+HTTP_5XX = ...
+
+CONNECT_TIMEOUT = ...
+READ_TIMEOUT = ...
+TOTAL_TIMEOUT = ...
+TIMEOUT_UNSPECIFIED = ...
+
+REDIRECT_FAILURE = ...
+AUTH_OR_LOGIN_REQUIRED = ...
+
+WAF_OR_ANTI_BOT_EXPLICIT = ...
+UNKNOWN_FAILURE = ...
+
+DNS_SUMMARY:
+
+UNIQUE_HOSTS_WITH_DNS_FAILURE = ...
+
+ACCESS_EXHAUSTED_SHARES_TOUCHED_BY_DNS_FAILURE = ...
+
+ACCESS_EXHAUSTED_SHARES_WITH_DNS_AS_ONLY_OBSERVED_FAILURE = ...
+
+ACCESS_EXHAUSTED_SHARES_WITH_MIXED_FAILURES_INCLUDING_DNS = ...
+
+ACCESS_EXHAUSTED_SHARES_WITH_NO_DNS_FAILURE_OBSERVED = ...
+
+LOCAL_DNS_CONFIGURATION_PROBLEM =
+PROVEN / NOT_PROVEN
+
+PRIMARY_SHARE_BLOCKERS:
+
+DNS_ONLY_OBSERVED = ...
+DNS_PLUS_OTHER_FAILURES = ...
+HTTP_403_DOMINANT = ...
+HTTP_405_DOMINANT = ...
+WAF_EXPLICIT = ...
+TLS_FAILURE = ...
+TIMEOUT_DOMINANT = ...
+MIXED_TECHNICAL_FAILURES = ...
+OFFICIAL_PATH_RETURNED_BUT_CONTENT_UNUSABLE = ...
+INSUFFICIENT_LOGGING_TO_DETERMINE = ...
+
+MANAGER_SUMMARY = [...]
+
+BOTTOM_LINE =
+SUPPORTS_DNS_AS_PRIMARY_CAUSE
+/
+DNS_IS_ONE_OF_MULTIPLE_CAUSES
+/
+DOES_NOT_SUPPORT_DNS_AS_PRIMARY_CAUSE
+/
+INSUFFICIENT_EVIDENCE
+
+BUSINESS_STATUS_CHANGED = NO
+SOURCE02_STATUS_CHANGED = NO
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH =
+fund-direct-sales-access-failure-offline-diagnostic-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+最后明确写：
+
+“本Work Unit仅对已保存的历史请求、错误日志及raw evidence进行离线诊断，没有新增任何网络请求，也没有改变24条份额的业务状态。DNS只有在底层错误明确显示解析失败时才被计为DNS问题；403、405、TLS、timeout和WAF均独立分类。”

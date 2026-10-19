@@ -1,0 +1,637 @@
+你现在执行：
+
+FUND DIRECT-SALES — SP500 FINAL CLOSURE
++ NASDAQ100 RESIDUAL 16 TARGETED REVIEW
+
+目标：
+
+PHASE A
+使用 Owner 新提供的天弘官方公告，
+正式闭合 S&P500 最后3条：
+
+007721
+007722
+022523
+
+PHASE B
+在 PHASE A 通过独立复核后，
+仅提取并定向补证当前仍 UNRESOLVED 的
+Nasdaq100 精确份额。
+
+不得重新研究已经终态的其他份额。
+
+==================================================
+0. 权威上游
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+最新 access recovery：
+
+COMMIT =
+0d0f0c7a8a05c87adf388e3a8152510115df6dbf
+
+最新79行结果：
+
+docs/work-units/
+FUND-CURRENT-DIRECT-SALES-ACCESS-RECOVERY-20261018-results.csv
+
+当前统计：
+
+TOTAL = 79
+
+AVAILABLE = 22
+TEMPORARY = 39
+INELIGIBLE = 2
+UNRESOLVED = 16
+
+其中：
+
+SP500:
+AVAILABLE = 4
+TEMPORARY = 14
+INELIGIBLE = 0
+UNRESOLVED = 3
+
+NASDAQ100:
+AVAILABLE = 18
+TEMPORARY = 25
+INELIGIBLE = 2
+UNRESOLVED = 13
+
+注意：
+
+以上统计必须从artifact重新计算。
+若最新实际数据与此不同，
+以artifact为准并报告差异。
+
+Owner认为后续纳指剩余集合为16条时，
+必须先解释“16”的口径：
+
+- 是否指16个exact shares；
+- 是否包含此前尚未重新核验的记录；
+- 是否与最新79行中的13条NASDAQ100 UNRESOLVED不同。
+
+禁止为了符合Owner表述强行凑16条。
+
+==================================================
+1. PHASE A — 天弘SP500三条闭合
+==================================================
+
+目标代码：
+
+007721
+007722
+022523
+
+基金：
+
+天弘标普500发起（QDII-FOF）
+
+Owner提供官方公告1：
+
+https://cdn-thweb.tianhongjijin.com.cn/fundnotice/03dce16e9e068e8edd1a5aa6a127b3de.pdf
+
+Owner提供官方公告2：
+
+https://cdn-thweb.tianhongjijin.com.cn/fundnotice/dfca051dd3c690d265ddd3380bc5be5b.pdf
+
+必须直接读取两个官方PDF原件。
+
+不得仅依赖聊天摘要。
+
+==================================================
+2. 007721 / 007722
+==================================================
+
+从官方公告原件核验：
+
+007721 A
+007722 C
+
+当前是否明确：
+
+暂停申购
+暂停定投
+
+以及：
+
+effective_from
+
+如果原件确认：
+
+purchase_status =
+TEMPORARILY_SUSPENDED
+
+eligibility =
+TEMPORARY_CURRENT_EXCLUSION
+
+保存：
+
+share_code
+share_class
+official_name
+announcement_date
+effective_from
+source_url
+source_sha256
+exact locator
+
+==================================================
+3. 022523
+==================================================
+
+从两份天弘官方公告组合核验：
+
+022523 D
+
+重点确认：
+
+1. D类是否未进入A/C的全面暂停范围；
+2. 当前是否仍允许新增申购；
+3. 当前大额申购限制；
+4. 具体金额；
+5. 单笔/单日累计；
+6. 单基金账户；
+7. 是否包含定投；
+8. 是否管理人直销和销售机构均适用；
+9. 是否存在之后的新公告改变该状态。
+
+若官方当前证据证明：
+
+仍可正数限额申购
+
+则：
+
+purchase_status =
+LIMITED_OPEN
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+evidence_basis =
+OFFICIAL_CURRENT_POSITIVE
+
+==================================================
+4. 天弘直销资格
+==================================================
+
+同时从已有天弘官方证据确认：
+
+007721
+007722
+022523
+
+均在：
+
+基金销售机构及直销机构
+（含直销中心、网上直销系统）
+
+相关规则范围中。
+
+如果exact-share binding成立：
+
+DIRECT_SALES_ELIGIBILITY =
+PROVEN
+
+不要继续保留：
+
+NOT_PROVEN_CURRENT
+
+==================================================
+5. S&P500 closure gate
+==================================================
+
+PHASE A最终重新计算所有SP500 exact shares。
+
+目标：
+
+SP500_UNRESOLVED = 0
+
+只有Fresh Reviewer PASS后才可：
+
+SP500_CURRENT_DIRECT_SALES_SCOPE =
+CLOSED
+
+如果任意一条仍缺当前官方证据：
+
+不得强行闭合。
+
+==================================================
+6. PHASE A输出
+==================================================
+
+生成：
+
+FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018.csv
+FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018.json
+FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018.md
+FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-evidence.csv
+
+以及：
+
+accuracy-review
+sha256
+
+==================================================
+7. PHASE A Fresh Review
+==================================================
+
+Reviewer必须检查：
+
+- 007721 exact binding；
+- 007722 exact binding；
+- 022523 exact binding；
+- A/C暂停与D类限额没有混淆；
+- D类没有错误继承A/C暂停；
+- direct-sales evidence；
+- 公告日期/effective date；
+- 是否存在后续公告改变状态；
+- SP500最终守恒。
+
+若FAIL：
+
+停止。
+
+==================================================
+8. PHASE B — 只处理NASDAQ100剩余未决
+==================================================
+
+从最新79行结果重新筛：
+
+target_index = NASDAQ100
+AND
+eligibility = UNRESOLVED
+
+先输出：
+
+NASDAQ100_UNRESOLVED_COUNT = ?
+
+NASDAQ100_UNRESOLVED_CODES = [...]
+
+不得预设13或16。
+
+必须解释和Owner所说“剩余16”的口径差异。
+
+==================================================
+9. 先列清单再研究
+==================================================
+
+为每条NASDAQ100未决输出：
+
+share_code
+official_share_name
+parent_code
+manager
+share_class
+currency
+
+direct_sales_eligibility
+
+purchase_status
+
+unresolved_reason
+
+current_blocker
+
+official_host
+
+known_exact_product_url
+
+known_status_url
+
+known_announcement_url
+
+latest_access_result
+
+==================================================
+10. 按manager聚合
+==================================================
+
+将NASDAQ未决按管理人分组。
+
+输出：
+
+manager
+share_count
+share_codes
+primary_blocker
+official_hosts
+deterministic_locator_available
+dynamic_render_required
+
+不要逐码随机搜索。
+
+==================================================
+11. 使用修复后的访问链
+==================================================
+
+当前DNS/fake-IP已经修复。
+
+开始前必须在Codex环境重新验证目标host：
+
+DNS → PUBLIC_GLOBAL
+TCP/443 → success
+
+如果已经正常：
+
+不得继续沿用旧的
+ENVIRONMENT_RESOLUTION_BLOCKER
+
+必须重新访问官方来源。
+
+==================================================
+12. Research方式
+==================================================
+
+优先顺序：
+
+exact share code
+
+→ manager deterministic official product page
+
+→ manager own direct-sales / sales institution page
+
+→ current transaction status
+
+→ suspension/resumption/limit announcement
+
+→ manager unified status table
+
+搜索引擎仅用于发现官方URL。
+
+不能成为业务证据。
+
+==================================================
+13. 动态网页
+==================================================
+
+若静态HTML没有字段：
+
+检查：
+
+rendered DOM
+公开内嵌JSON
+公开XHR
+官方公开接口
+
+禁止：
+
+登录
+金融cookie/token
+私有App API
+WAF绕过
+CAPTCHA绕过
+direct-IP
+--resolve
+hosts覆盖
+
+==================================================
+14. 当前业务终态
+==================================================
+
+每条只能进入：
+
+CURRENTLY_AVAILABLE
+TEMPORARY_CURRENT_EXCLUSION
+INELIGIBLE
+UNRESOLVED
+
+CURRENTLY_AVAILABLE必须：
+
+OFFICIAL_CURRENT_POSITIVE
+
+或严格符合BCR-002的：
+
+NO_CURRENT_RESTRICTION_PUBLISHED
+
+不得降低规则。
+
+==================================================
+15. WAF / 403 / 405
+==================================================
+
+如果DNS已经正常但仍出现：
+
+WAF
+403
+405
+TLS
+
+必须重新分类真实原因。
+
+不得再归：
+
+fake-IP / DNS blocker。
+
+如果官方公开页面浏览器可见，
+但自动工具被WAF阻断：
+
+允许生成：
+
+OWNER_MANUAL_OFFICIAL_EVIDENCE_REQUIRED
+
+清单，
+供Owner手工打开核验。
+
+==================================================
+16. 如果需要Owner手工核验
+==================================================
+
+必须输出一个非常实用的文件：
+
+FUND-NASDAQ100-OWNER-MANUAL-REVIEW-20261018.csv
+
+每条包括：
+
+share_code
+fund_name
+manager
+
+exact official URL
+
+需要Owner确认的字段：
+
+DIRECT_SALES
+PURCHASE_STATUS
+PURCHASE_LIMIT
+
+以及：
+
+“在页面什么位置看”
+
+例如：
+
+销售机构
+交易规则
+申购状态
+大额申购公告
+
+这样Owner不需要自己重新搜索。
+
+==================================================
+17. 本轮范围限制
+==================================================
+
+禁止重新研究：
+
+已经AVAILABLE
+已经TEMPORARY
+已经INELIGIBLE
+
+的NASDAQ份额。
+
+除非作为回归控制。
+
+==================================================
+18. 完整79行Revision
+==================================================
+
+如果PHASE A/B有业务状态变化：
+
+必须从最新79行完整重建：
+
+FUND-CURRENT-DIRECT-SALES-NDX-REVISION-20261018-results.csv
+
+不能只输出patch。
+
+==================================================
+19. Eligible manifest
+==================================================
+
+重新生成：
+
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-NDX-REVISION.csv
+
+仅包含最终：
+
+CURRENTLY_AVAILABLE
+
+==================================================
+20. NAV input
+==================================================
+
+重新生成：
+
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-NDX-REVISION.csv
+
+并重新join：
+
+backend/pam/market/data/source01-v1.json
+
+输出：
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ?
+
+SOURCE01_COVERED = ?
+
+NEED_NAV_SOURCE = ?
+
+==================================================
+21. SOURCE02
+==================================================
+
+即使SP500和NASDAQ全部业务闭合：
+
+SOURCE02_STATUS =
+NOT_PASS
+
+因为NAV/adapters/refresh/fail-safe等仍未完成。
+
+==================================================
+22. 最终返回
+==================================================
+
+RESULT =
+FUND_SP500_CLOSED_AND_NASDAQ_RESIDUAL_REVIEW_COMPLETE
+
+SOURCE_SHA =
+0d0f0c7a8a05c87adf388e3a8152510115df6dbf
+
+PHASE_A:
+
+007721 =
+DIRECT_SALES = ...
+PURCHASE_STATUS = ...
+ELIGIBILITY = ...
+
+007722 =
+DIRECT_SALES = ...
+PURCHASE_STATUS = ...
+ELIGIBILITY = ...
+
+022523 =
+DIRECT_SALES = ...
+PURCHASE_STATUS = ...
+LIMIT = ...
+ELIGIBILITY = ...
+
+SP500:
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+SP500_CURRENT_DIRECT_SALES_SCOPE =
+CLOSED / PARTIAL
+
+PHASE_A_REVIEW =
+PASS / FAIL
+
+PHASE_B:
+
+NASDAQ100_UNRESOLVED_COUNT_BEFORE = ...
+NASDAQ100_UNRESOLVED_CODES_BEFORE = [...]
+
+OWNER_STATED_REMAINING_COUNT = 16
+COUNT_RECONCILIATION = ...
+
+FINAL_NASDAQ100:
+
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+UNRESOLVED_CODES = [...]
+
+MANUAL_OWNER_REVIEW_REQUIRED = ...
+MANUAL_OWNER_REVIEW_CODES = [...]
+
+FINAL_79:
+
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ...
+
+TOTAL_SOURCE01_CONTRACTS = 6
+SOURCE01_COVERED = ...
+NEED_NAV_SOURCE = ...
+
+SOURCE02_STATUS = NOT_PASS
+
+THIRD_PARTY_BUSINESS_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+SECURITY_GUARD_BYPASS_USED = NO
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+COMMIT = ...
+BRANCH =
+fund-sp500-close-nasdaq-residual-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+NEXT_ACTION =
+IF NASDAQ100.UNRESOLVED == 0:
+RETURN_TO_OWNER_FOR_EXACT_NAV_SOURCE_CLOSURE
+
+ELSE:
+RETURN_TO_OWNER_WITH_NASDAQ100_MANUAL_OFFICIAL_REVIEW_LIST

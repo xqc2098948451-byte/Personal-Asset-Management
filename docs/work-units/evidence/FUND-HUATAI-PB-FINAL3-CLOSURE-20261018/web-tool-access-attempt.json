@@ -1,0 +1,12 @@
+{
+  "tool": "web.run",
+  "result": "TOOL_INACCESSIBLE",
+  "official_urls": [
+    "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf",
+    "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+    "https://www.huatai-pb.com/products/zhishu/019525/index.html",
+    "https://www.huatai-pb.com/products/zhishu/022664/index.html"
+  ],
+  "business_negative_inferred": false,
+  "official_pdf_original_reused_from_committed_artifact": true
+}

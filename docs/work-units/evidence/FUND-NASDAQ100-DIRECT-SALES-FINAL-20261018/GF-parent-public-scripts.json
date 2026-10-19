@@ -1,0 +1,50 @@
+[
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/common.js",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/js/bootstrap.min.js",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/jquery.ui.min.js",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/js/echarts.min.js",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/funds/cpmp/allFunds.js",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/page_fundselector.js?v=20201014",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/page_common.js",
+    "text": ""
+  },
+  {
+    "src": "",
+    "text": "\n        var fundCode = '270042',\n            fundName = '广发纳指100ETF联接（QDII）人民币A',\n            fundType = '海外型基金',\n            fundChnl = \"../../\",\n            fCrateDate = \"2012-08-15\",\n            showPCF = '',\n            gftag = '',//'广发纳斯达克',\n            fAbroad = '1',\n            fAbroadName = '海外股票型基金',\n            hidePreBuyDate = '' === '是',\n            isDollar = !!fundName.match(/美元/),\n            isETF = fundCode === '515603' //广发央企创新是ETF\n                || (!!fundName.match(/ETF/) && !fundName.match(/联接/)),\n            isABLevelFund = [\"150083\", \"502058\", \"502057\", \"150084\"].indexOf(fundCode) >= 0,\n            isCTypeRate = '' === '是',\n            isHideQDZDiscount = '' === '是';\n        window.showQDZDiscount = !isHideQDZDiscount && !isCTypeRate && !fundType.match(/^(理财|货币)/) && !isETF && !isDollar && !isABLevelFund;\n        window.preBuyQDZDiscountRate = parseFloat(_.trim('0.01'));\n        if(_.isNaN(window.preBuyQDZDiscountRate)){\n            window.preBuyQDZDiscountRate = fundCode === '008482' ? 0 : fundCode === '008903' ? 0.1 : 0.01;\n        }\n        window.buyQDZDiscountRate = 0;\n\n        // fCrateDate = \"2004-07-26\" 或者 fCrateDate = \"\"\n        // 判断2026销售新规所指的基金\n        window.isNewFund2026 = fundCode !== '026378' && fundCode !== '026379' && (!fCrateDate || fCrateDate === \"\" || fCrateDate >= \"2026-01-28\");\n        if(window.isNewFund2026){ //新规直销免认申购费\n            window.preBuyQDZDiscountRate = 0;\n            window.buyQDZDiscountRate = 0;\n        }\n\n        window.isNewFeeComment2026 = true;\n    "
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/funds/rxpx/selling.js",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/create-modal.js",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/polyfill-line-clamp.js",
+    "text": ""
+  },
+  {
+    "src": "https://gfwx.gffunds.com.cn/images/page_cppd.js?v=20260123-1",
+    "text": ""
+  }
+]

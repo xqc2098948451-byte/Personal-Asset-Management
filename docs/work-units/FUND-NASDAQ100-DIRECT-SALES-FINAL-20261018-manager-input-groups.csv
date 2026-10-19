@@ -1,0 +1,5 @@
+﻿manager,share_count,share_codes,primary_blocker,official_hosts,known_deterministic_locator,dynamic_render_required
+华泰柏瑞基金管理有限公司,3,"[""019524"", ""019525"", ""022664""]",TLS_OR_TRANSPORT_FAILURE,"[""huatai-pb.com"", ""www.huatai-pb.com""]",https://www.huatai-pb.com/products/{category}/{share_code}/index.html,UNDETERMINED_TRANSPORT_BLOCK
+天弘基金管理有限公司,3,"[""018043"", ""018044"", ""022525""]",WAF_OR_ANTI_BOT,"[""cdn-thweb.tianhongjijin.com.cn"", ""www.thfund.com.cn""]",https://www.thfund.com.cn/fundinfo/018043,True
+宝盈基金管理有限公司,2,"[""019736"", ""019737""]",TLS_OR_TRANSPORT_FAILURE,"[""www.byfunds.com""]",https://www.byfunds.com/fundDetail/019736/index.html,UNDETERMINED_TRANSPORT_BLOCK
+广发基金管理有限公司,5,"[""000055"", ""006479"", ""006480"", ""021778"", ""270042""]",HTTP_SECURITY_POLICY_BLOCK,"[""gfwx.gffunds.com.cn"", ""www.gffunds.com.cn""]",https://gfwx.gffunds.com.cn/funds/?fundcode=270042,True

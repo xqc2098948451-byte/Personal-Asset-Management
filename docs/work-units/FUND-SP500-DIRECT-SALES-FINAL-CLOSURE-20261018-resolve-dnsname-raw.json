@@ -1,0 +1,186 @@
+[
+  {
+    "host": "cdn-thweb.tianhongjijin.com.cn",
+    "query_type": "A",
+    "checked_at": "2026-10-18T07:13:06.9094392+00:00",
+    "records": [
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn",
+        "Type": 5,
+        "IPAddress": null,
+        "NameHost": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com",
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com",
+        "Type": 5,
+        "IPAddress": null,
+        "NameHost": "cdn-thweb.tianhongjijin.com.cn.queniusa.com",
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.queniusa.com",
+        "Type": 5,
+        "IPAddress": null,
+        "NameHost": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.15",
+        "NameHost": null,
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.18",
+        "NameHost": null,
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.17",
+        "NameHost": null,
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.7",
+        "NameHost": null,
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.9",
+        "NameHost": null,
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.10",
+        "NameHost": null,
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.8",
+        "NameHost": null,
+        "TTL": 1
+      },
+      {
+        "Name": "cdn-thweb.tianhongjijin.com.cn.w.alikunlun.com.v3.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.16",
+        "NameHost": null,
+        "TTL": 1
+      }
+    ],
+    "error": null
+  },
+  {
+    "host": "cdn-thweb.tianhongjijin.com.cn",
+    "query_type": "AAAA",
+    "checked_at": "2026-10-18T07:13:07.2892847+00:00",
+    "records": [],
+    "error": null
+  },
+  {
+    "host": "www.thfund.com.cn",
+    "query_type": "A",
+    "checked_at": "2026-10-18T07:13:07.2900285+00:00",
+    "records": [
+      {
+        "Name": "www.thfund.com.cn",
+        "Type": 5,
+        "IPAddress": null,
+        "NameHost": "www.thfund.com.cn.m.alikunlun.com",
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com",
+        "Type": 5,
+        "IPAddress": null,
+        "NameHost": "www.thfund.com.cn.queniuqy.com",
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.queniuqy.com",
+        "Type": 5,
+        "IPAddress": null,
+        "NameHost": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.9",
+        "NameHost": null,
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.17",
+        "NameHost": null,
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.15",
+        "NameHost": null,
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.18",
+        "NameHost": null,
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.8",
+        "NameHost": null,
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.10",
+        "NameHost": null,
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.16",
+        "NameHost": null,
+        "TTL": 11
+      },
+      {
+        "Name": "www.thfund.com.cn.m.alikunlun.com.v1.ygcworki.cn",
+        "Type": 1,
+        "IPAddress": "120.222.230.7",
+        "NameHost": null,
+        "TTL": 11
+      }
+    ],
+    "error": null
+  },
+  {
+    "host": "www.thfund.com.cn",
+    "query_type": "AAAA",
+    "checked_at": "2026-10-18T07:13:07.2908137+00:00",
+    "records": [],
+    "error": null
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=339104",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_ORIGINAL_SINGLE_UNIT_REGIME",
+    "document_title": "国泰160213原始基金份额发售公告",
+    "document_date": "2010-03-17"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=339105",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_ORIGINAL_SINGLE_UNIT_REGIME",
+    "document_title": "国泰160213原始基金合同",
+    "document_date": "2010-03-17"
+  }
+]

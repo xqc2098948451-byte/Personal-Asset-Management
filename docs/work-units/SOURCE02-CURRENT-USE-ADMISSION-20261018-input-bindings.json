@@ -1,0 +1,26 @@
+[
+  {
+    "path": "FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv",
+    "sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6"
+  },
+  {
+    "path": "FUND-CURRENT-SHARE-VECTOR-R5-20261017.json",
+    "sha256": "e61edf11ac646d9faba784f27402703ddc63d708829d55e4e860d7d305c09c88"
+  },
+  {
+    "path": "FUND-FINAL-UNIVERSE-20260630-R2.json",
+    "sha256": "4f5495208ac435353c3d10752b0ba5e2bda7cfda5b7897455a6b8c029963893e"
+  },
+  {
+    "path": "SOURCE02-direct-sales-assessment-20261014-v10.json",
+    "sha256": "d345af77f8d1e3aa66d514feefdfa7a4872242a2de391ea9963a37d22457423e"
+  },
+  {
+    "path": "FUND-CURRENT-DIRECT-SALES-BUSINESS-FREEZE-20261018.json",
+    "sha256": "7fadfca2cace4ef2e4d09a8c22cede8e257e2ab4b1a7d8e9020109851699471f"
+  },
+  {
+    "path": "FUND-NAV-OWNER-REQUIRED-SCOPE-POLICY-20261018.json",
+    "sha256": "b67dd5e62b32e93ec65342adc6047f6b0258abcd37251508c412d9befd2a52d7"
+  }
+]

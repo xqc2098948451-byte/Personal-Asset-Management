@@ -1,0 +1,56 @@
+Browser tab: 2, Title: "etrade.thfund.com.cn/webtrade/page/sso/login.html?sourceSystem=ZX000000001&returnUrl=https://etrade.thfund.com.cn/webtrade/page/fund/fundList.html&timeStamp=649fef05-67c8-42dd-b8e1-16f2d97ac72d", URL: "https://etrade.thfund.com.cn/webtrade/page/sso/login.html?sourceSystem=ZX000000001&returnUrl=https://etrade.thfund.com.cn/webtrade/page/fund/fundList.html&timeStamp=649fef05-67c8-42dd-b8e1-16f2d97ac72d".
+1 AXWebArea etrade.thfund.com.cn/webtrade/page/sso/login.html?sourceSystem=ZX000000001&returnUrl=https://etrade.thfund.com.cn/webtrade/page/fund/fundList.html&timeStamp=649fef05-67c8-42dd-b8e1-16f2d97ac72d
+	2 link Description: 天弘基金, Value: javascript:top.location.href='http://www.thfund.com.cn'
+	3 text 稳健理财 值得信赖
+	4 link Description: 官网首页, Value: javascript:top.location.href='http://www.thfund.com.cn'
+	5 text |
+	6 text 客服电话：400-986-8888
+	7 container
+		8 text 自2020年12月25日起，我司将本网站的交易开户、基金认/申购、定投、赎回和转换业务迁移至天弘基金APP，资产收益和交易记录查询业务仍可正常办理。如需办理开户或基金交易，请前往天弘基金APP或天弘基金微信服务号。如需帮助，请拨打客服热线400-986-8888。
+		9 container loginForm
+			10 heading 个人客户, Value: 4
+				11 text 个人客户
+			12 container
+				13 text 身份证
+				14 text a
+				15 pop up button (collapsed, settable) Value: 身份证, ID: personalDrop, Secondary Actions: Expand
+					16 menu
+						17 (selected) 身份证
+						18 中国护照
+						19 基金账号
+						20 军官证
+						21 士兵证
+						22 港澳居民来往内地通行证
+						23 户口本
+						24 外国护照
+						25 其它
+						26 文职证
+						27 警官证
+						28 台胞证
+						29 外国人永久居留身份证
+						30 港澳台居民居住证
+			31 text field (settable) input_1
+			32 container
+				33 text field (settable)
+			34 container
+				35 text field (settable) input_3
+				36 image kaptchaImage
+			37 checkbox (settable, integer) Description: 已阅读, Value: 0, ID: privacyCheckbox
+			38 link Description: 《隐私保护协议》, Value: etrade.thfund.com.cn/webtrade/page/agreement/upa.htm
+			39 link Description: 忘记登录密码？, Value: etrade.thfund.com.cn/webtrade/page/forgetLpass/certificate.html
+			40 button 登录查询, ID: landBtn
+			41 link 支付宝快捷登录
+				42 text 支付宝快捷登录
+			43 container
+				44 link 机构查询 
+					45 text 机构查询 
+				46 link 登录说明 
+					47 text 登录说明 
+		48 text 本网站支持 IPv6 访问
+	49 container
+		50 link x
+			51 text x
+	52 link javascript:void(0);
+	53 link javascript:void(0);
+
+The focused UI element is 1 AXWebArea etrade.thfund.com.cn/webtrade/page/sso/login.html?sourceSystem=ZX000000001&returnUrl=https://etrade.thfund.com.cn/webtrade/page/fund/fundList.html&timeStamp=649fef05-67c8-42dd-b8e1-16f2d97ac72d

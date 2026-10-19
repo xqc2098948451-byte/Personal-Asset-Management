@@ -1,0 +1,184 @@
+{
+  "initial_channel_counts_from_csv": {
+    "CHANNEL_UNKNOWN": 13822,
+    "OTC_ONLY": 123,
+    "DUAL_CHANNEL": 18,
+    "EXCHANGE_ONLY": 9
+  },
+  "early_otc_or_dual_index_counts_from_csv": {
+    "NON_INDEX_ACTIVE": 87,
+    "INDEX_STATUS_UNKNOWN": 50,
+    "ETF_FEEDER": 3,
+    "STRICT_PASSIVE_INDEX": 1
+  },
+  "early_branch_status_counts": {
+    "EARLY_BRANCH_TERMINAL_EXCLUDE": 100,
+    "EARLY_BRANCH_CONFLICT": 46,
+    "EARLY_BRANCH_FINAL_IDENTIFICATION_REQUIRED": 4
+  },
+  "early_current_channel_counts": {
+    "PROVEN_OTC_ACCESSIBLE": 123,
+    "PROVEN_DUAL_CHANNEL": 16,
+    "CHANNEL_STILL_UNKNOWN": 2,
+    "PROVEN_EXCHANGE_ONLY": 9
+  },
+  "early_terminal_by_revalidated_stage": {
+    "WAVE4": 77,
+    "WAVE1": 20,
+    "WAVE2_R2": 3
+  },
+  "early_old_index_by_terminal_status": {
+    "ETF_FEEDER": {
+      "EARLY_BRANCH_CONFLICT": 3
+    },
+    "INDEX_STATUS_UNKNOWN": {
+      "EARLY_BRANCH_TERMINAL_EXCLUDE": 36,
+      "EARLY_BRANCH_CONFLICT": 10,
+      "EARLY_BRANCH_FINAL_IDENTIFICATION_REQUIRED": 4
+    },
+    "NON_INDEX_ACTIVE": {
+      "EARLY_BRANCH_TERMINAL_EXCLUDE": 64,
+      "EARLY_BRANCH_CONFLICT": 23
+    },
+    "PASSIVE_FOF_OR_TARGET_ETF_WRAPPER": {
+      "EARLY_BRANCH_CONFLICT": 8
+    },
+    "STRICT_PASSIVE_INDEX": {
+      "EARLY_BRANCH_CONFLICT": 2
+    }
+  },
+  "early_positive_proofs_withheld_due_conflict": [
+    "002877",
+    "003972",
+    "004419",
+    "006555",
+    "015310",
+    "020515",
+    "020712",
+    "160140",
+    "160216",
+    "164212",
+    "501300",
+    "513000",
+    "513130",
+    "513520",
+    "513730",
+    "513800",
+    "513880",
+    "520580",
+    "520830",
+    "520870"
+  ],
+  "legacy_early_terminal_claim_count": 96,
+  "legacy_terminal_claims_now_retained": [
+    "000934",
+    "004419",
+    "004877",
+    "006308",
+    "006445",
+    "007455",
+    "007729",
+    "026246",
+    "050015",
+    "050020",
+    "080006",
+    "160125",
+    "160644",
+    "161229",
+    "161815",
+    "163208",
+    "163813",
+    "164701",
+    "206011",
+    "457001",
+    "501226",
+    "501312",
+    "513000",
+    "513130",
+    "513520",
+    "513730",
+    "513800",
+    "513880",
+    "519601",
+    "520580",
+    "520830",
+    "520870"
+  ],
+  "legacy_unknown_rows_now_supported_terminal": [
+    "000290",
+    "000342",
+    "001061",
+    "002286",
+    "002379",
+    "002391",
+    "002426",
+    "003385",
+    "006105",
+    "007204",
+    "007360",
+    "008284",
+    "008763",
+    "011583",
+    "012208",
+    "012584",
+    "012920",
+    "013328",
+    "013363",
+    "015204",
+    "016664",
+    "016701",
+    "017429",
+    "018229",
+    "019155",
+    "019230",
+    "026357",
+    "040018",
+    "040021",
+    "050030",
+    "110011",
+    "160723",
+    "161129",
+    "161620",
+    "460010",
+    "501018"
+  ],
+  "final_route_counts": {
+    "A_EXPLICIT_SP500_OR_NDX100_SIGNAL": 0,
+    "B_ETF_FEEDER_OR_INDEX_FUND": 42,
+    "C_FOF_OR_TARGET_ETF_WRAPPER": 353,
+    "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED": 157,
+    "E_CHANNEL_UNRESOLVED": 916,
+    "F_NAME_OR_CUTOFF_CONFLICT": 246,
+    "G_NO_SUFFICIENT_CLASSIFICATION": 1
+  },
+  "structure_flag_counts": {
+    "ETF_FEEDER": 133,
+    "PLAIN_INDEX": 14,
+    "INDEX_ENHANCED": 17,
+    "LOF": 59,
+    "FOF": 364,
+    "QDII": 48,
+    "TARGET_ETF_RELATION_PRESENT": 142,
+    "CHANNEL_UNKNOWN": 1667,
+    "CUTOFF_CONFLICT": 246
+  },
+  "sp500_strong_name_codes": [],
+  "nasdaq100_strong_name_codes": [],
+  "strong_name_match_details": [],
+  "final_name_reference_count": 15679,
+  "routing_priority": [
+    "A_EXPLICIT_SP500_OR_NDX100_SIGNAL",
+    "F_NAME_OR_CUTOFF_CONFLICT",
+    "B_ETF_FEEDER_OR_INDEX_FUND",
+    "C_FOF_OR_TARGET_ETF_WRAPPER",
+    "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED",
+    "E_CHANNEL_UNRESOLVED",
+    "G_NO_SUFFICIENT_CLASSIFICATION"
+  ],
+  "routing_affects_exclusion": false,
+  "structure_definitions": {
+    "PLAIN_INDEX": "Own official name has 指数/INDEX, excluding feeder/directETF/FOF/enhanced; LOF may overlap",
+    "TARGET_ETF_RELATION_PRESENT": "Own feeder name, explicit target relation, or own objective/strategy targetETF field; signal does not assert closure",
+    "CUTOFF_CONFLICT": "Inherited accepted policy material/name conflicts or early revalidation conflicts; conservative name equivalence gaps included"
+  }
+}

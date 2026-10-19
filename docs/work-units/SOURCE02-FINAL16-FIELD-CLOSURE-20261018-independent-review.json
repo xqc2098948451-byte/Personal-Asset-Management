@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "review_type": "FRESH_INDEPENDENT_FINAL16_SOURCE_DELTA_AND_ASSESSMENT_ACCURACY_REVIEW",
+  "result": "PASS",
+  "material_findings": 0,
+  "remaining_material_findings": 0,
+  "independent_reviewer": true,
+  "reviewed_candidate_commit": "b8fa8bf0c618283201ccd270bbdde55bea5c849a",
+  "reviewed_manifest_sha256": "bb373b115dd2bead7efba4179b4ba6da490458d7576238fd4bece457a31bbcaf",
+  "reviewed_at_utc": "2026-10-18T13:30:39Z",
+  "reviewed_branch": "wu014-final16-field-source-closure-20261018",
+  "base_commit": "c13ccd3089ca6f7f126cbddc62466f69c47489ed",
+  "expected_origin_main": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "owner_spec_path": "C:/Users/xqc/.codex/attachments/a5d8101f-dfbb-4f60-94c3-a7ca955e08a3/已粘贴的文本.txt",
+  "owner_spec_sha256": "259d5b1608bf880bafa4933bbea401da449926717a33456750664f6d94cad276",
+  "scope": "Offline review of the final16 delta, exact target source evidence, computed coverage, baseline313 formal-entry and baseline695 role-cell preservation. Assessment/source-delta accuracy PASS is not coverage PASS, SOURCE02 admission PASS, or WU014 runtime acceptance.",
+  "reviewer_network_access": false,
+  "reviewer_core_mutations": false,
+  "reviewer_commit_push_merge": false,
+  "core_artifacts_verified_against_working_bytes_and_candidate_blobs": 35,
+  "seal_artifacts_verified_against_working_bytes_and_candidate_blobs": 39,
+  "source_gate": {
+    "SOURCE02_STATUS": "NOT_PASS",
+    "CURRENT_SOURCE_USE_ADMITTED_FOR_V1": "NOT_PASS",
+    "assessment_and_source_delta_accuracy": "PASS",
+    "complete_coverage": false,
+    "required_field_groups": 9,
+    "formal_field_groups_covered": 9,
+    "formal_cells": 706,
+    "required_cells": 711,
+    "complete_exact_shares": 74,
+    "required_exact_shares": 79,
+    "formal_v1_entries": 324,
+    "registry_entries": 366,
+    "target_cells": 16,
+    "target_cells_formalized": 11,
+    "target_cells_remaining": 5
+  },
+  "verification": {
+    "offline_verifier": "PASS",
+    "exit_code": 0,
+    "verification_report_write_intercepted_without_mutation": true,
+    "verification_report_sha256": "d2ba743f3b060b731019717f39b15aeff22ad87db5eaa46d1b4acdb924db546d",
+    "independent_registry_csv_and_matrix_recomputation": "PASS",
+    "baseline_formal_entry_objects_preserved": 313,
+    "baseline_formal_csv_records_preserved": 313,
+    "baseline_covered_role_cells_preserved": 695,
+    "delta_registry_records": 11,
+    "delta_role_cells": 11,
+    "frozen_business_csv_byte_identical": true,
+    "frozen_business_csv_sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+    "git_diff_check": "PASS",
+    "runtime_tests": "NOT_RUN",
+    "fresh_code_review": "NOT_RUN",
+    "fresh_full_backend": "NOT_RUN"
+  },
+  "checks": [
+    {
+      "id": "F16R01",
+      "check": "Owner contract and lineage",
+      "result": "PASS",
+      "evidence": "Read the full supplied Owner spec. Branch, candidate HEAD, expected origin/main and immutable base match. The requested work remains the original WU014 final16 source-field closure; no new Work Unit is claimed."
+    },
+    {
+      "id": "F16R02",
+      "check": "Manifest, seal and candidate binding",
+      "result": "PASS",
+      "evidence": "Independently hashed all 35 core and 39 sealed artifacts against both working files and candidate Git blobs; paths are unique and remain within docs/work-units. Every declared hash matches."
+    },
+    {
+      "id": "F16R03",
+      "check": "Baseline preservation and canonical projections",
+      "result": "PASS",
+      "evidence": "Compared original313 FORMAL_V1 JSON entry objects and313 CSV records field by field with base. All695 previously covered role rows are unchanged. Registry IDs are unique; no baseline ID is lost. Exactly11 registry records and11 role cells change, all within final16; CSV values match the JSON fields exposed by its unchanged schema."
+    },
+    {
+      "id": "F16R04",
+      "check": "Full matrix, exact shares and missing-cell complement",
+      "result": "PASS",
+      "evidence": "Built the unique79x9=711 matrix from frozen members and nine fields; validated every primary FORMAL source against exact code and field. FORMAL union is706, complete shares74, formal entries324. Base missing set is exactly16; delta11 and remaining5 are disjoint and exhaustive. No sibling, parent or host-wide coverage promotion occurs."
+    },
+    {
+      "id": "F16R05",
+      "check": "Guangfa exact status fields",
+      "result": "PASS",
+      "evidence": "Read and parsed all five automatic browser JSON-text captures. Each payload contains one successful data row with FUNDCODE matching URL and target000055/006479/006480/021778/270042, correct USD or RMB, FUNDSTATUS=暂停申购, BUYOPEN=N and FIXOPEN=N. FUNDCODE/FUNDNAME bind021778人民币F without treating INTERNALTYPE=D as a new business classification. Product-page buttons and unproven status text are not used as substitutes."
+    },
+    {
+      "id": "F16R06",
+      "check": "Guangfa limit applicability",
+      "result": "PASS",
+      "evidence": "The frozen normalized schema already permits NOT_APPLICABLE_WHILE_FULLY_SUSPENDED. Five exact suspension observations derive that enum with empty purchase_limit_amount and preserved CNY/USD. No numeric zero or positive cap is invented."
+    },
+    {
+      "id": "F16R07",
+      "check": "Existing deterministic Guangfa locators",
+      "result": "PASS",
+      "evidence": "Recomputed all baseline-binding artifact hashes from Git base and matched the three product-locator joins006479/021778/270042 to the base URL-binding registry. The acquisition uses the existing official queryFundByGFFundcode recipe with exact-code parameters; host, service, method and operation are unchanged. The006479 product capture is retained as a locator check and is not admitted as status proof."
+    },
+    {
+      "id": "F16R08",
+      "check": "Guotai017030 actual direct-sales table",
+      "result": "PASS",
+      "evidence": "The normal-browser capture has the supplied exact017030 product heading and an actual直销机构 table before代销机构, containing国泰基金管理有限公司电子交易平台 and直销柜台. This proves the requested direct-sales source field; an empty section, another share, login action or Owner image is not used to establish automatic fetch success."
+    },
+    {
+      "id": "F16R09",
+      "check": "Owner provenance and business immutability",
+      "result": "PASS",
+      "evidence": "Frozen79-member CSV is byte-identical to base and preserves23 parents,29 AVAILABLE,48 TEMPORARY,2 INELIGIBLE,0 UNRESOLVED. New evidence is additional source provenance. Guotai retains OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE and OWNER_EVIDENCE_ADMISSION in normalized values; Owner decisions are not relabeled official facts."
+    },
+    {
+      "id": "F16R10",
+      "check": "Capture hashes and date separation",
+      "result": "PASS",
+      "evidence": "All11 evidence rows reference real retained AX UTF-8 bytes; captured_source_sha256 equals artifact and registry hashes. The base Owner policy explicitly accepts body/rendered-artifact hash. Browser body_sha256 remains null and hash_scope says NOT_HTTP_WIRE_BODY. business_effective_date is explicit unknown; frozen effective dates, retrieved_at, NAVDATE and timezone-undeclared memtime remain distinct."
+    },
+    {
+      "id": "F16R11",
+      "check": "Huatai-PB and Baoying technical gaps",
+      "result": "PASS",
+      "evidence": "Huatai-PB supplied PDF ordinary HTTP has RemoteProtocolError without response; Baoying supplied PDF HTTP has403 HTML. Retained browser captures contain only PDF AX roots, and standard web.open records report URL inaccessible. These attempts do not provide automatic PDF bytes or target-code/amount/scope text. All five PURCHASE_LIMIT cells remain nonformal. Accepted Owner PDF business values5CNY/10CNY inclusive and their frozen scope/date fields are preserved, not promoted to automatic-source proof. PARTIAL scope is explicitly not the blocker."
+    },
+    {
+      "id": "F16R12",
+      "check": "Minimal requests and security boundary",
+      "result": "PASS",
+      "evidence": "Manifest contains six ordinary HTTP attempts, nine normal-browser top-level navigations and two standard web.open attempts at supplied or baseline deterministic exact URLs only. HTTP script uses TLS verification, public DNS/peer checks, no environment proxy, redirects or retries, and bounded bodies. Recorded browser recipes require no financial login, account cookie/token, CAPTCHA/WAF bypass or TLS weakening. Browser child request counts and transport details are unknown, not fabricated. No source discovery,90-host scan, frequency cycle or generic terms re-review appears in the delta."
+    },
+    {
+      "id": "F16R13",
+      "check": "Runtime and out-of-scope boundary",
+      "result": "PASS",
+      "evidence": "Git diff from base is confined to final16 artifacts, their byte-preservation attributes, and the canonical registry/role map. No backend, .gpt-codex, architecture, implementation, SOURCE01/SOURCE03/NAV or later-WU source changes occur. SOURCE02 stays NOT_PASS; runtime, code review and full backend are correctly NOT_RUN. No scheduler, cleanup, WU016 or WU020 is started."
+    },
+    {
+      "id": "F16R14",
+      "check": "Historical evaluation packages",
+      "result": "PASS",
+      "evidence": "Old assessment artifacts remain unchanged historical base evidence. Their baseline canonical hashes resolve correctly through c13ccd3; the new manifest binds the updated canonical registry. Old verifier assertions about old canonical hashes were not applied to the new working canonical files."
+    },
+    {
+      "id": "F16R15",
+      "check": "Fresh offline verification and corrected wording",
+      "result": "PASS",
+      "evidence": "Ran the supplied offline verifier with its deterministic verification.json write intercepted; generated bytes exactly equal the sealed report. An initial nonmaterial report wording issue overstated the number of GF HTTP405 API observations. Candidate32149d7 to b8fa8bf changes only seal.py wording and derived report/manifest/hash metadata; the correction now says only000055/006480 had ordinary HTTP405 and the other three APIs added no HTTP attempt.34 of35 core artifacts are unchanged; all new hashes were reverified. No unresolved material finding remains."
+    }
+  ],
+  "remaining_cells": [
+    {"share_code": "019524", "field_group": "PURCHASE_LIMIT", "official_url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf", "technical_result": "HTTP_NO_RESPONSE_RemoteProtocolError; NORMAL_BROWSER_PDF_AX_ROOT_ONLY; WEB_TOOL_URL_NOT_ACCESSIBLE", "exact_missing_reason": "No automatic official PDF body or target-code/amount/scope text; PARTIAL scope is not the blocker."},
+    {"share_code": "019525", "field_group": "PURCHASE_LIMIT", "official_url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf", "technical_result": "HTTP_NO_RESPONSE_RemoteProtocolError; NORMAL_BROWSER_PDF_AX_ROOT_ONLY; WEB_TOOL_URL_NOT_ACCESSIBLE", "exact_missing_reason": "No automatic official PDF body or target-code/amount/scope text; PARTIAL scope is not the blocker."},
+    {"share_code": "022664", "field_group": "PURCHASE_LIMIT", "official_url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf", "technical_result": "HTTP_NO_RESPONSE_RemoteProtocolError; NORMAL_BROWSER_PDF_AX_ROOT_ONLY; WEB_TOOL_URL_NOT_ACCESSIBLE", "exact_missing_reason": "No automatic official PDF body or target-code/amount/scope text; PARTIAL scope is not the blocker."},
+    {"share_code": "019736", "field_group": "PURCHASE_LIMIT", "official_url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf", "technical_result": "HTTP_403; NORMAL_BROWSER_PDF_AX_ROOT_ONLY; WEB_TOOL_URL_NOT_ACCESSIBLE", "exact_missing_reason": "No automatic official PDF body or target-code/amount/scope text; PARTIAL scope is not the blocker."},
+    {"share_code": "019737", "field_group": "PURCHASE_LIMIT", "official_url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf", "technical_result": "HTTP_403; NORMAL_BROWSER_PDF_AX_ROOT_ONLY; WEB_TOOL_URL_NOT_ACCESSIBLE", "exact_missing_reason": "No automatic official PDF body or target-code/amount/scope text; PARTIAL scope is not the blocker."}
+  ],
+  "resolved_nonmaterial_observations": [
+    {"id": "N01", "status": "FIXED_AND_REVERIFIED", "description": "Report now distinguishes two GF ordinary HTTP405 API observations from five successful normal-browser API captures. Correction is included in the reviewed candidate and manifest."}
+  ],
+  "limitations": [
+    "Offline review only; reviewer did not revisit official URLs, repeat acquisition, or independently re-research the other695 cells or90 hosts.",
+    "Browser capture provenance is retained URL/recipe/time/AX artifact evidence. HTTP wire bytes, status, DNS/TLS and child network request details were not exposed and remain unknown; no HTTP body hash is asserted for browser AX captures.",
+    "The two web.open failure records retain local date only; exact tool-call time and network request counts are unavailable and no successful retrieval is claimed.",
+    "Five automatic PDF field-source gaps remain. This PASS covers accuracy of the failure assessment and admission of the11 supported cells; it does not authorize runtime under the incomplete SOURCE02 gate.",
+    "No runtime, targeted runtime tests, fresh code review or full backend suite was run because coverage admission remains NOT_PASS."
+  ]
+}

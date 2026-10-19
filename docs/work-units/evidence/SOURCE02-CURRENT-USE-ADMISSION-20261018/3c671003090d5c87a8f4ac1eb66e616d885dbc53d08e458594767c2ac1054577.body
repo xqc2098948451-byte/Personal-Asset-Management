@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+            <html lang="en"  xmlns="https://www.w3.org/1999/xhtml">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <style type="text/css">
+        /* 浏览器 */
+
+        .brdv {
+            width: 560px;
+            height: 120px;
+            padding-top: 105px;
+            background: url(/web/images/ie/img_browser.jpg) no-repeat -0px 0px;
+            margin-top: 40px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .browser_mask_backgroud {
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            left: 0;
+            top: 0;
+            filter: alpha(opacity=50);
+            background-color: #000;
+            opacity: 0.5;
+            z-index: 10000;
+            -moz-opacity: 0.5;
+            -khtml-opacity: 0.5;
+            overflow: auto;
+            display: none;
+        }
+
+        .browser_mask {
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000000;
+            overflow: auto;
+            display: none;
+        }
+
+        .browser_mask .mask_body {
+            z-index: 100000;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: 660px;
+            height: 445px;
+            background: #fff;
+            margin-left: -328px;
+            margin-top: -223px;
+            border-radius: 3px;
+        }
+
+        .browser_mask .mask_body ul li {
+            list-style-type: none;
+            float: left;
+            text-align: center;
+        }
+
+        .browser_mask .mask_body .mt50 {
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .browser_mask .mask_body .bxtt {
+            display: inline-block;
+            height: 24px;
+            line-height: 24px;
+            padding-left: 35px;
+            background: url(/web/images/ie/icon24.png) no-repeat 5px -503px;
+        }
+
+        .browser_mask .mask_body .fl {
+            width: 96px;
+            text-align: center;
+        }
+
+        .browser_mask .mask_body .chrome {
+            margin-left: -5px;
+        }
+
+        .browser_mask .mask_body .fireBrowser {
+            margin-left: 64px;
+        }
+
+        .browser_mask .mask_body .SafariBrowser {
+            margin-left: 52px;
+        }
+
+        .browser_mask .mask_body .IEBrowser {
+            margin-left: 49px;
+        }
+
+        .browser_mask .mask_body .close_btn {
+            text-align: center;
+        }
+
+        .browser_mask .mask_body .close_btn .btn {
+            display: inline-block;
+            text-decoration: none;
+            background-color: #e16c04;
+            color: #fff;
+            width: 140px;
+            line-height: 40px;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .browser_mask .mask_body .close_btn .close_window {
+            transition-duration: 0.5s;
+            -moz-transition-duration: 0.5s;
+            -webkit-transition-duration: 0.5s;
+            -ms-transition-duration: 0.5s;
+            -o-transition-duration: 0.5s;
+        }
+
+        .browser_mask .mask_body .close_btn .btn:hover {
+            background-color: #ef9902;
+        }
+
+        .browser_mask .mask_body .dwbt {
+            display: inline-block;
+            text-decoration: none;
+            width: 70px;
+            height: 18px;
+            line-height: 18px;
+            padding: 7px 0px 7px 30px;
+            background: #a09f9d url(/web/images/ie/icon24.png) no-repeat 5px -740px;
+            color: #fff;
+        }
+
+        .browser_mask .mask_body .mt15 {
+            margin-top: 15px;
+        }
+
+        .browser_mask .mask_body .act {
+            background-color: #1fa9df;
+        }
+
+        .browser_mask .mask_body .dwbt:hover {
+            background-color: #1fa9df;
+            text-decoration: none;
+            transition-duration: 0.5s;
+            -moz-transition-duration: 0.5s;
+            -webkit-transition-duration: 0.5s;
+            -ms-transition-duration: 0.5s;
+            -o-transition-duration: 0.5s;
+        }
+
+        .browser_mask .mask_body .f14 {
+            font-size: 14px;
+        }
+
+        .browser_mask .mask_body .pr12 {
+            padding-right: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="browser_mask" id="browser_mask">
+        <div class="mask_body">
+            <p class="mt50"><strong class="bxtt">您当前浏览器版本较低，推荐下载以下浏览器以正常使用本网站服务。</strong></p>
+            <ul class="brdv">
+                <li class="chrome">
+                    <p class="f14">谷歌浏览器</p>
+                    <p class="mt15"><a class="dwbt inl tsc wc tl act" target="_blank" href="https://www.google.cn/intl/zh-CN/chrome/browser/desktop/index.html"><em
+                              class="pr12 f14">官网下载</em></a></p>
+                </li>
+                <li class="fireBrowser">
+                    <p class="f14">火狐浏览器</p>
+                    <p class="mt15"><a class="dwbt inl tsc wc tl" target="_blank" href="https://www.firefox.com.cn/download/"><em class="pr12 f14">官网下载</em></a></p>
+                </li>
+                <li class="SafariBrowser">
+                    <p class="f14">Safari浏览器</p>
+                    <p class="mt15"><a class="dwbt inl tsc wc tl" target="_blank" href="https://www.apple.com/cn/safari/"><em class="pr12 f14">官网下载</em></a></p>
+                </li>
+                <li class="IEBrowser">
+                    <p class="f14">IE11浏览器</p>
+                    <p class="mt15"><a class="dwbt inl tsc wc tl" target="_blank" href="https://windows.microsoft.com/zh-cn/internet-explorer/ie-11-worldwide-languages/"><em
+                              class="pr12 f14">官网下载</em></a></p>
+                </li>
+            </ul>
+            <p class="close_btn">
+                <a class="btn close_window" onclick="closeClick()">关闭窗口 </a>
+            </p>
+        </div>
+    </div>
+    <div class="browser_mask_backgroud" id="browser_mask_backgroud"></div>
+</body>
+<script type="text/javascript">
+    //  判断IE9及以下浏览器
+    ;(function() {
+        if (navigator.appName == "Microsoft Internet Explorer" && parseInt(navigator.appVersion.split(";")[1].replace(/[ ]/g, "").replace("MSIE", "")) < 9) {
+            document.getElementById("browser_mask").style.display = "block";
+            document.getElementById("browser_mask_backgroud").style.display = "block";
+        }
+}());
+
+
+    function closeClick() {
+        document.getElementById("browser_mask").style.display = "none";
+        document.getElementById("browser_mask_backgroud").style.display = "none";
+    };
+</script>
+</html>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=gb2312" />
+<meta name="Keywords" content="基金投资人权益须知,基金投资者教育手册,相关政策法规,风险提示" />
+<meta name="Description" content="基金投资人权益须知,基金投资者教育手册,相关政策法规,风险提示" />
+<title>风险提示-客服中心-汇添富基金管理股份有限公司
+</title>
+<script type="text/javascript" src="/web/script/jquery-3.6.0.min.js"></script>
+<!--[if IE 8]>
+<script type="text/javascript" src="/web/script/jquery-compat-3.0.0-alpha1.js"></script>
+<![endif]-->
+<script type="text/javascript" src="/web/script/jquery.idTabs.min.js"></script>
+<script type="text/javascript" src="/web/script/newsindex.js"></script>
+<script type="text/javascript" src="/web/script/util/articleUtil.js"></script>
+<script type="text/javascript" src="/web/script/util/syncReqJs.js"></script>
+</head>
+
+<body>
+
+
+<link rel="stylesheet" type="text/css" href="/web/css/custservice.css" catalogId="3171"/>
+<script type="text/javascript" src="/web/script/ready.js"></script>
+<script type="text/javascript" src="/web/script/stat_new.js?v1.0.1"></script>
+<link rel="stylesheet" type="text/css" href="/web/css/header_omp.css" />
+<!-- ---------------------------头部header----------------------------- -->
+<div class="top">
+    <div class="h-link">
+    </div>
+</div>
+<!-- h-link end -->
+<div id="headerW" class="omp">
+    <div class="clear"></div>
+            <div class="logoS">
+
+            <img src="/upload/20160104/201601041451875032384.jpg"  width="300" alt="" usemap="#logoimgmap" />
+            <map name="logoimgmap"  id="logoimgmap" >
+                <area href="/" shape="rect" coords="0,0,150,60" />
+                <area  target="_blank"  href="http://www.99fund.com/" shape="rect" coords="151,0,300,60" />
+            </map>
+        </div>
+
+    <script type="text/javascript">
+        function gotoURL(l) {
+            window.location = l;
+        }
+        jQuery.ajax({
+            type: "POST",
+            url: "/cgi-bin/sso/User?function=AjaxLoginDiv",
+            data: "",
+            cache: false,
+            success: function(msg){
+                if(msg!=''){
+                    jQuery(".h-link").append(msg);
+                    $(".managePrBox").hover(function(){
+                            $(".managePrBox ul").css("display","block")}
+                        ,function(){
+                            $(".managePrBox ul").css("display","none");}
+                    );
+                }
+            }
+        });
+       function clickEvents (k) {}
+    </script>
+<!--nav-->
+<div class="navS">
+<ul>
+      <li>
+  	  <a href="/main/index.shtml" class="cur"><span>首页</span></a>
+      </li>
+      <li>
+	<div id="Layer1" style="background-color: rgb(255, 255, 255); position: absolute; visibility: hidden; left: 176px; top: 37px; font-size: 12px; color: rgb(119, 119, 119);"></div>
+      		<a id="navSa" href="/main/xcash/index.shtml"  style="text-decoration:none;"><span>现金宝
+			<em onmouseover="document.all.Layer1.style.visibility='visible'" onmouseout="document.all.Layer1.style.visibility='hidden'"><!--
+[+0.823%] 
+--></em></span></a>
+      </li>
+      <li>
+      		<a href="/main/products/jijinhb/index.shtml" ><span>基金产品</span></a>
+      </li>
+      <li>
+      		<a href="/main/xfinainvts/index.shtml" ><span>资管产品</span></a>
+      </li>
+       <li>
+            <a href="https://trade.99fund.com/fts/investmentAdviser/iasFundService.htm" ><span>投顾服务</span></a>
+       </li>
+      <li>
+      		<a href="/main/xinvest/index.shtml" ><span>养老基金</span></a>
+      </li>
+      <li>
+      		<a href="https://qy.99fund.com/index.htm" ><span>企业理财</span></a>
+      </li>
+</ul>
+<!--nav end-->
+</div>
+<div class="clear"></div>
+<div class="nav-bg-color"></div>
+</div>
+<!--END header-->
+
+	<div class="subnav">
+		<ul>
+				<li ><a href="/service/help/index.html">帮助中心</a></li>
+				<li ><a href="/main/service/xssl/index.shtml">新手上路</a></li>
+				<li ><a href="/main/service/selfService/index.shtml">自助大厅</a></li>
+				<li class="on"><a href="/main/service/education/jjtzrqyxz/index.shtml">投资者教育</a></li>
+				<li ><a href="/main/service/serviceIntroduce/index.shtml">服务介绍</a></li>
+     		</ul>
+	</div>
+
+<!-------content---------->
+<div id="wrapperCont">
+  <!--左侧导航-->
+  <div class="left leftNav">
+  <div id="leftTop">
+    <h2>投资者教育</h2>
+  </div>
+  <div id="leftBg">
+    <dl>
+              <dd name="jjtzrqyxz"><a href="/main/service/education/jjtzrqyxz/index.shtml">基金投资人权益须知</a></dd>
+        <dd name="jjtzzjysc"><a href="/main/service/education/jjtzzjysc/index.shtml">基金投资者教育手册</a></dd>
+        <dd name="rule"><a href="/main/service/education/rule/zcfg/index.shtml">相关政策法规</a></dd>
+        <dd name="fxq"><a href="/main/service/education/fxq/fxqzcfg/index.shtml">反洗钱</a></dd>
+        <dd name="fxts"><a href="/main/service/education/fxts/index.shtml">风险提示</a></dd>
+        <dd name="privacy"><a href="/main/service/education/privacy/index.shtml">个人信息保护</a></dd>
+        <dd name="xxtzcqtz"><a href="/main/service/education/xxtzcqtz/index.shtml">理性投资，长期投资</a></dd>
+        <dd name="nmjy"><a href="/main/service/education/nmjy/index.shtml">内幕交易警示教育展</a></dd>
+
+    </dl>
+  </div>
+  <div id="leftBottom"></div>
+</div>
+<script type="text/javascript">
+	var curUrl = location.href;
+	$("#leftBg dl dd").each(function(){
+		var catalogNo = $(this).attr("name");
+		if(curUrl.indexOf(catalogNo) != -1)
+		{
+			$(this).attr("id","on");
+		}
+	});
+</script>
+  <!--右侧区域-->
+  <div class="right w782">
+    <p class="pos" style=""><img src="/web/images/common/pos.png" width="11" height="11" align="texttop" /><a href="/index.shtml" title="首页">首页</a>&gt;<a href="/main/service/index.shtml" title="客服中心">客服中心</a>&gt;<a href="/main/service/education/jjtzrqyxz/index.shtml" title="投资者教育">投资者教育</a>&gt;<a href="/main/service/education/fxts/index.shtml" title="风险提示">风险提示</a></p>
+    <!--基金投资人权益须知-->
+    <div class="section">
+      <div class="h2Tit">
+        <h2>风险提示</h2>
+      </div>
+	        <div id="cStudy">
+	  	<br>
+		<P style="TEXT-ALIGN: left; TEXT-INDENT: 0px" align=left>请先阅读以下声明：</P>
+<P style="TEXT-ALIGN: left; TEXT-INDENT: 0px" align=left>&nbsp;</P>
+<P style="TEXT-INDENT: 2em">本部分列明本网站的风险提示。您进入本网站及其任何网页，即已充分阅读、理解及同意下列条款：</P>
+<P style="TEXT-INDENT: 2em">本网站所提及各基金概未获得中华人民共和国以外地区任何有关有权机构批准发售或购买。任何查阅本网站所载资料的人士，均有责任自行遵守其有关司法管辖区的所有适用法律法规及各相关条例。本网站各网页所载的资料，在某些国家／地区可能限制发布，因而此等资料并非供身处或居于该等国家／地区的人士使用。本网站所载资料乃由汇添富基金管理股份有限公司刊发。若在任何司法管辖区向任何人士派发该等资料、发售任何证券未获准许，则本网站概不构成对该司法管辖区派发资料、发售或邀请认购任何证券之行为。</P>
+<P style="TEXT-INDENT: 2em">汇添富基金管理股份有限公司尽力严谨处理本网站所载资料，但并不就其准确性作出保证，汇添富基金管理股份有限公司或其关联公司、或汇添富基金管理股份有限公司或其关联公司的任何董事或雇员并不就该等数据之任何错误或遗漏承担责任（包括任何第三者责任）。汇添富基金管理股份有限公司就本网站各项服务的安全、无误及不中断不承担任何明示或默示的保证责任。您同意自行承担使用本网站服务的所有风险及因该等风险可能造成的任何损害。</P>
+<P style="TEXT-INDENT: 2em">基金净值及其收益可涨可跌，基金过往的业绩并不代表将来表现。汇添富基金管理股份有限公司郑重提醒您注意投资风险，在进行投资前应以中国证监会指定的信息披露媒体机构上做出的正式公告和有关信息以及该种基金的基金管理人公开发布的信息为准。</P>
+<P style="TEXT-INDENT: 2em">本网站所载资料受版权保护，未经汇添富基金管理股份有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。对于侵犯汇添富基金管理股份有限公司合法利益之行为，汇添富基金管理股份有限公司保留追究相关方责任的权利。</P>
+<P style="TEXT-INDENT: 2em">您于此确认，您自己有完全的责任对您自己的计算机系统的硬件、软件、数据和各种操作、运用进行适当的防护、备份，对计算机病毒和/或任何对于计算机系统及其相关操作可能造成的侵袭、破坏、损害进行扫描、免疫、避免和防护。您于此确认，汇添富基金管理股份有限公司对于您所使用本网站的各项服务、或无法使用各项服务所导致的任何直接、间接、衍生或特别损害，不应当承担任何法律责任。</P>
+<P style="TEXT-INDENT: 2em">您已经充分了解并同意，本网站可能因公司、其他合作方或相关电信部门的互联网软硬件设备故障或失灵、或人为操作失误、疏忽而全部或部分中断、延迟、遗漏、产生误导或造成资料传输或储存上的错误、或遭第三人侵入系统篡改或伪造变造资料等 ，汇添富基金管理股份有限公司对此不承担任何责任。</P>
+<P style="TEXT-INDENT: 2em">凡通过本网站与其他网站的链接，而获得其他网站所提供的网上资料、内容及服务，您应该自己进行辨别及判断，并应当由该等网站对其提供内容承担相应责任，汇添富基金管理股份有限公司对此不承担任何责任。本网站提供超级链接至其它网站，并不视为同意、推荐、认可、保证或推介任何第三方或在其网站所提供的服务／产品，亦不可视为与该等第三方及网站有任何形式的合作。</P>
+<P style="TEXT-INDENT: 2em">经互联网向汇添富基金管理股份有限公司传送电子邮件信息，不保证完全安全。您经互联网传送信息时招致任何损失、或汇添富基金管理股份有限公司按您的要求经互联网发出信息时导致的任何损失，汇添富基金管理股份有限公司概不负责。</P>
+<P style="TEXT-INDENT: 2em">汇添富基金管理股份有限公司应当具有法律法规规定的其它相关免责规定项下的一切权利， 汇添富基金管理股份有限公司没有主张或迟延主张该等权利并不应当被视为汇添富基金管理股份有限公司对于该等权利的弃权。</P>
+<P style="TEXT-INDENT: 2em">&nbsp;</P>
+<P style="TEXT-ALIGN: right; TEXT-INDENT: 2em" align=right>汇添富基金管理股份有限公司</P>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="clear"></div>
+</div>
+<!-----foot---->
+<div class="site_map">
+	<div class="wrap clearfix">
+		<p>希望以下内容能够帮到您：</p>
+		<dl> 
+			<dt>账户管理</dt>
+			<dd><a href="https://www.99fund.com/service/help_detail/10628794.html" target="_blank">开户</a><a href="https://www.99fund.com/service/help_detail/10628804.html" target="_blank">登录</a><a href="https://www.99fund.com/service/help_detail/10628808.html" target="_blank">手机</a><a href="https://www.99fund.com/service/help_detail/10628809.html" target="_blank">邮箱</a></dd>
+			<dd><a href="https://www.99fund.com/service/help_detail/10177322.html" target="_blank">账户查询</a><a href="https://www.99fund.com/service/help_detail/10628816.html" target="_blank">对账单</a></dd>
+			<dd><a href="https://www.99fund.com/service/help_detail/10628818.html" target="_blank">登录密码</a><a href="https://www.99fund.com/service/help_detail/10628819.html" target="_blank">交易密码</a></dd>
+			<dd><a href="https://www.99fund.com/service/help_detail/10628828.html" target="_blank">基金客户</a><a href="https://www.99fund.com/service/help_detail/10628839.html" target="_blank">信用卡客户</a></dd>
+			<dd><a href="https://trade.99fund.com/vip/account" target="_blank">资管产品</a></dd>
+		</dl>
+		<dl> 
+			<dt>支付方式</dt>
+			<dd><a href="https://www.99fund.com/service/help_detail/10534749.html " target="_blank">银行卡支付</a></dd>
+			<dd><a href="https://www.99fund.com/main/cash/account/szmjj/index.shtml" target="_blank">现金宝支付</a></dd>
+			<dd><a href="https://trade.99fund.com/third-party-register" target="_blank">第三方支付</a></dd>
+			<dd><a href="https://www.99fund.com/service/help_detail/11374039.html" target="_blank">支付限额</a></dd>
+			<dd><a href="https://www.99fund.com/service/help_detail/10534749.html" target="_blank">支付费率</a></dd>
+			<dd><a href="https://www.99fund.com/main/service/xssl/flow/bdyhk/index.shtml" target="_blank">关联流程</a></dd>
+		</dl>
+		<dl>
+			<dt>网上交易</dt>
+			<dd><a href="https://trade.99fund.com/trade/purchase" target="_blank">认购 /申购</a><a href="https://trade.99fund.com/trade/redeem" target="_blank">赎回</a></dd>
+			<dd><a href="https://trade.99fund.com/trade/aip" target="_blank">定投</a><a href="https://trade.99fund.com/trade/convert" target="_blank">转换</a></dd>
+			<dd><a href="https://trade.99fund.com/trade/share-bouns" target="_blank">分红</a><a href="https://trade.99fund.com/trade/cancel" target="_blank">撤单</a></dd>
+			<dd><a href="https://trade.99fund.com/transaction/fund" target="_blank">交易申请查询</a></dd>
+			<dd><a href="https://trade.99fund.com/transaction/smac" target="_blank">现金宝交易</a></dd>
+	        </dl>
+		<dl>
+			<dt>基金产品/理财产品</dt>
+		        <dd><a href="/main/products/pofund/519518/fundgk.shtml" target="_blank">货币基金</a><a href="/main/products/pofund/470030/fundgk.shtml" target="_blank">理财产品</a></dd>
+		        <dd><a href="/main/products/pofund/001685/fundgk.shtml" target="_blank">股票型</a><a href="/main/products/pofund/519008/fundgk.shtml" target="_blank">混合型</a></dd>
+		        <dd><a href="/main/products/pofund/470007/fundgk.shtml" target="_blank">指数型</a><a href="/main/products/pofund/519078/fundgk.shtml" target="_blank">债券型</a></dd>
+		        <dd><a href="/main/products/pofund/470888/fundgk.shtml" target="_blank">QDII基金</a><a href="/main/products/pofund/164701/fundgk.shtml" target="_blank">LOF基金</a></dd>
+		        <dd><a href="/main/products/pofund/159912/fundgk.shtml" target="_blank">ETF基金</a></dd>
+		</dl>
+		<dl>
+			<dt>客服中心</dt>
+			<dd><a href="/main/service/index.shtml" target="_blank">客服中心</a><a href="/cgi-bin/service/help?utm_source=n100821016" target="_blank">帮助中心</a></dd>
+			<dd><a href="/main/service/xssl/index.shtml" target="_blank">新手上路</a><a href="/main/service/selfService/index.shtml" target="_blank">自助大厅</a></dd>
+			 <dd><a href="/main/service/serviceIntroduce/index.shtml" target="_blank">服务介绍</a></dd>
+			<dd><a href="/service/help_list/3395.html" target="_blank">业务表格下载</a>&nbsp;</dd>
+			<dd><a href="/main/service/education/jjtzrqyxz/index.shtml" target="_blank">投资者教育</a>
+</dd>
+<dd><a href="/cgi-bin/etfproduct/EtfInfoAction?function=etfLogin" target="_blank">ETF补券查询</a>&nbsp</dd>
+		</dl>
+		<dl class="last"> 
+			<dt>汇添富公司</dt>
+			<dd><a href="/main/gywm/gsjs/index.shtml" target="_blank">关于我们</a><a href="/main/gywm/qywh/index.shtml" target="_blank">企业文化</a></dd>
+			<dd><a href="/main/gywm/jzys/index.shtml" target="_blank">竞争优势</a><a href="/main/gywm/gsxw/index.shtml" target="_blank">公司新闻</a></dd>
+			<dd><a href="/main/gywm/xxpl/index.shtml" target="_blank">信息披露</a><a href="/main/gywm/gsdsj/index.shtml" target="_blank">公司大事记</a></dd>
+			<dd><a href="/main/gywm/cyjm/shzp/index.shtml" target="_blank">诚邀加盟</a><a href="/main/gywm/shzr/index.shtml" target="_blank">社会责任</a></dd>
+			<dd><a href="/main/gywm/lxwm/index.shtml" target="_blank">联系我们</a><a href="http://www.chinauniversalasset.com" target="_blank">English版</a></dd>
+			<dd><a href="https://www.99fund.com/xjb/phone.html?utm_source=n111201003" target="_blank">手机版</a></dd>
+		</dl>
+	</div>
+</div>
+<div class="wrap new_footer" style="width:999px " >
+	<p class="p_a">
+		<a href="https://edu.99fund.com/" target="_blank">投资者教育基地</a>|
+		<a href="/main/service/education/jjtzrqyxz/index.shtml" target="_blank">投资人权益须知</a>|<a href="/main/service/education/fxq/fxqzcfg/index.shtml" target="_blank">反洗钱</a>|
+		<a href="/main/service/education/rule/zlsyhl/index.shtml" target="_blank">治理商业贿赂</a>|<a href="https://cloud.99fund.com/ncms/content/upload/file/20260930103241483.pdf" target="_blank">信息公示</a>|<a href="/main/service/education/fxts/index.shtml" target="_blank">风险提示</a>|
+		<a href="/main/service/education/privacy/index.shtml" target="_blank">个人信息保护</a>|
+		<a href="/main/gywm/lxwm/index.shtml" target="_blank">联系我们</a>|<a href="https://www.chinauniversalasset.com" target="_blank">ABOUT CUAM</a>
+	</p>
+	<p><span>客服电话：400-888-9918(免长途话费)</span><span>客服邮箱：<a href="">service@99fund.com</a></span><span>客服热线人工服务时间：交易日8:30-17:30 、在线客服人工服务时间：交易日8:30-21:00（节假日除外）</span></p>
+	<p><span>公司地址：上海市黄浦区外马路728号</span><span>邮编：200010</span><span>联系电话：(86)021-28932888</span><span>传真：(86) 021-28932998</span></p>
+	<p>
+		<span>汇添富旗下网站：<a href="https://www.chinauniversalasset.com/" target="_blank">China Universal Asset Management</a></span><span><a href="https://cuamfoundation.99fund.com/" target="_blank">上海汇添富公益基金会</a></span>
+	</p>
+	<p class="pimg">
+	Copyright 2005-<script>document.write(new Date().getFullYear())</script> 汇添富基金管理股份有限公司
+
+        <img src="/web/images/hga.png"/ style="width:16px;vertical-align: baseline;">
+	<a href="https://beian.mps.gov.cn/#/query/webSearch?code=31010102008204" rel="noreferrer" target="_blank">沪公网安备31010102008204号</a>
+	<a href="https://beian.miit.gov.cn" target="_blank">沪ICP备05008079号-2</a>
+	本网站已支持IPv6
+</p>
+	<p>
+		本网站所有资讯与说明文字仅供参考，如有与本公司相关公告及基金法律文件不符，以相关公告及基金法律文件为准。
+	</p>
+	<p>
+		<!-- 上海网警 -->
+		<img src="/web/images/police.png"/>&emsp;&emsp;
+		<!-- 网络社会征信 -->
+		<a href="https://www.zx110.org" target="_blank"><img src="/web/images/zx110.png"/></a>&emsp;&emsp;
+		<!-- 企业亮照 -->
+		<a href="https://www.sgs.gov.cn/lz/licenseLink.do?method=licenceView&entyId=20130116140046615" target="_blank"><img src="/web/images/qylzicon.gif" border=0/></a>&emsp;&emsp;
+
+
+		<!-- 可信网站 -->
+		<img src="/web/images/trust.png"/>
+		<script id="kXScript" type="text/javascript" src="https://kxlogo.knet.cn/seallogo.dll?sn=e20120231010782725vsat000000&h=45"></script>
+	</p>
+</div>
+<script>
+	//pad 下载 神策
+	$(function () {
+		 let $downpdf = $("#downpdf a");
+		let url = $downpdf.attr("href");
+		 //alert(url);
+		$downpdf.click(function () {
+			sensors.track('NoticePdfOpen', {
+				'$url': url,
+				'$url_path': url,
+				'$noticePdfUrl': url,
+			});
+		});
+	})
+
+</script>
+</body></html>

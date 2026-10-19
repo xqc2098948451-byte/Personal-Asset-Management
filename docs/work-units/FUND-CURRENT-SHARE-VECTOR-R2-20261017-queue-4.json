@@ -1,0 +1,76 @@
+[
+  {
+    "url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260601/%E6%98%93%E6%96%B9%E8%BE%BE%E6%A0%87%E6%99%AE500%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88LOF%EF%BC%89%E6%9B%B4%E6%96%B0%E7%9A%84%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf",
+    "parents": [
+      "161125"
+    ],
+    "role": "CURRENT_FULL_PROSPECTUS",
+    "discovery": "A0019 explicit prospectus link"
+  },
+  {
+    "url": "https://www.efunds.com.cn/js/fund_details/product-detail-overview.js?7905e4a6",
+    "parents": [
+      "161125",
+      "161130"
+    ],
+    "role": "PUBLIC_LEGAL_DIRECTORY_SCRIPT",
+    "discovery": "A0019/A0020 script reference; public product directory only"
+  },
+  {
+    "url": "https://www.efunds.com.cn/js/fund_details/fund_details.js",
+    "parents": [
+      "161125",
+      "161130"
+    ],
+    "role": "PUBLIC_LEGAL_DIRECTORY_SCRIPT",
+    "discovery": "A0019/A0020 script reference"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445531",
+    "parents": [
+      "019736"
+    ],
+    "role": "OFFICIAL_CURRENT_LEGAL_OR_SUMMARY",
+    "discovery": "A0143 current legal disclosure link; inspect content before use"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445527",
+    "parents": [
+      "019736"
+    ],
+    "role": "OFFICIAL_CURRENT_LEGAL_OR_SUMMARY",
+    "discovery": "A0143 current legal disclosure link; inspect content before use"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1243736",
+    "parents": [
+      "019736"
+    ],
+    "role": "OFFICIAL_CURRENT_LEGAL_OR_SUMMARY",
+    "discovery": "A0143 current legal disclosure link; inspect content before use"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1580031",
+    "parents": [
+      "040046"
+    ],
+    "role": "OFFICIAL_CURRENT_LEGAL_OR_SUMMARY",
+    "discovery": "A0145 current legal disclosure link; inspect content before use"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1580015",
+    "parents": [
+      "040046"
+    ],
+    "role": "OFFICIAL_CURRENT_LEGAL_OR_SUMMARY",
+    "discovery": "A0145 current legal disclosure link; inspect content before use"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1579978",
+    "parents": [
+      "040046"
+    ],
+    "role": "OFFICIAL_CURRENT_LEGAL_OR_SUMMARY",
+    "discovery": "A0145 current legal disclosure link; inspect content before use"
+  }
+]

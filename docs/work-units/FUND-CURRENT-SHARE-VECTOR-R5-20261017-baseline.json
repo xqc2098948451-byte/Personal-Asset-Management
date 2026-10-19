@@ -1,0 +1,31 @@
+{
+  "work_unit": "FUND-CURRENT-SHARE-VECTOR-R5-20261017",
+  "expected_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "source_freeze_sha": "569150f908a87ea5266ef6c55e5691ea762ee65c",
+  "r4_sha": "22b05e223fa395e9cd45fad004c828881494f9d2",
+  "r4_status": "REJECTED",
+  "r4_final_manifest_sha256": "72b42c8044c8fc1a56123719dc56c1cdd810481bd31db65242c6395b32626f7b",
+  "r4_review_sha256": "532b4247d804806a63513809a0bc82b5138168fc0400aa4f68cb7a46a37610fa",
+  "upstream_bound_files": 936,
+  "branch": "fund-current-share-vector-r5-owner-adjudication-20261017",
+  "deterministic_rebuild_pass": true,
+  "generated_output_hashes": {
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.json": "e61edf11ac646d9faba784f27402703ddc63d708829d55e4e860d7d305c09c88",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.csv": "8b5cbaecd53a9090a14f91efc13ae993db303f6b428f26c0d0d1aa3325261950",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017.md": "1224a94beec7734d4925559527730f994d936b9ffb35fc41a02344436487db87",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-parent-closure.csv": "0eff244af2e9462a952c4bb9c018f443a392b016afcf0c2f149f09694a8c0c70",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-legal-configured-forms.csv": "b9618e62d07b3513af7985e3373877dc28241040a2871bc04dda2e3f7e9df6ed",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv": "59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-reconciliation.json": "36bc8a957ab1eb90d9ce02bfbdc04c7c22e907e89f7d9559fe681ea3094536ce",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-network-audit.json": "9451877262faff017c46ed553e33adda1f891a4b122e9ca890eb44cb9cd175c6",
+    "FUND-CURRENT-SHARE-VECTOR-R5-20261017-request-manifest.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.json": "bbf5500801626b70254a4f138e93a5b3ab564183bf423274a9f24f4af3c95b21",
+    "FUND-CURRENT-SHARE-ACTIVATION-POLICY-20261017.md": "945aef606640a714aff24efbab53ce7f4078562df3c5bd94dc825835b070489b"
+  },
+  "NEW_EXTERNAL_REQUESTS": 0,
+  "phase_b": "NOT_PERFORMED",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED",
+  "scope": "Only added R5 artifacts and the two requested activation policy files; no new official facts.",
+  "phase_b_input_admission": "To append only after fresh review; binds exact CSV, policy and review hashes, never executes Phase B."
+}

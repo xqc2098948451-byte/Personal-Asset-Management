@@ -1,0 +1,733 @@
+{
+  "status": "PASS",
+  "reviewer_identity": "independent_fresh_subagent",
+  "reviewed_at": "2026-10-18T03:53:31.206553+00:00",
+  "verdict_scope": "本地R2候选业务准确性与披露复核通过；不表示请求复用纪律完全符合，也不表示29条业务缺口闭合或SOURCE02获准入。",
+  "source_phaseb_sha": "f292a79adb8495abbe9357c5fa7ef52535eec149",
+  "branch": "fund-current-direct-sales-phase-b-r2-20261017",
+  "reviewed_input_manifest_sha256": "fa0a673e0bf96de9807dbde0e3cae718a867561d6bdfb3e1520b9b286db7082b",
+  "reviewed_input_sha256": {
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-available.csv": "11641b860844288287e92b5b43647341d62762fc0b4a3e2a3120cd04e09d139b",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-baseline.json": "787effbb8ac07d1b50ef2a0f16872c11347d5cc6c7fe94b79b68aa193c6eaddb",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-build.py": "771392c9834280117f98aee71d3ec8560266ac29751f873c2b636d079cd09dc2",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-capture.py": "a61e5707cf3958d41cf71ef59f3c2a9ba1fc297184ee436aaeacbcbb4bd07847",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-doc-extract.py": "7f3f76de1036327214fa33a2f08a0d0fbd090ff3d180e683001f65f170d7b16a",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-doc-extraction.json": "3315c204561f9342c6692720fe80d80f5b356cee4ac5e577c0fb20a2baae8007",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-evidence.csv": "94146f85daf30b2e3a952b856ce67d80c59d3179c349fea15bfdd3aef9f25e27",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-finalize.py": "fb272fcdb52641764f4deeb714ed1b329f48709d9aa6c22ccf9ffd80ecbf3b29",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-ineligible.csv": "e1d69fb260323e3c7465d9b9447c10b97346bcfe08bef88b48f8c6c55bd4b084",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-instruction.txt": "20102728636813815556dae2e6b7a186a9dde300cef3889985a622fefee5df4c",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-legacy-regression.json": "29969b3b21db608c73a478650049c3d6f7f1dc9e2c60a1959199efd47505329b",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-legacy-regression.py": "c8d2a73ff09fb7d177f1d6a896fdced450983626933002cfa2990d26dc92595b",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-limit-scope.csv": "544258dac99866dafe1fd97c11a7750e1084295c441e10b8a1be880ad87255bf",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-manager-inventory.json": "d3acdc7ca2f7842f3200a621978748cbde1356dd1769419b04fc0b84917f1a44",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-manager-summary.csv": "1d9bec8748f97e78a989b1768204e2275617d0f0b8a03d95abd19437c02f260e",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-plan.md": "de8853e1d28f54886a87dc009b076ce9d8f94a85c4e211c37d835a439a3ff179",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-prepare.py": "2e8bb8edcabe83b3d3f281ed56e0e9b5ff321ea96f90d684bc15cee84ba29d88",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-1.json": "f85dea22bc6dbbd5908172811b15ba600fe89a69a17a5314dd90c754eaa3d358",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-10.json": "a0fa55ea57460fe7f14cca9ec43574e15e329ab04726bf1b739a4f4024543e81",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-11.json": "52352b13e15b929b04f001b95afead28eb0ed40e8bf4e059758369ce6e7543f3",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-12.json": "becb91c9abc6ba51ccfe575faa3bc6a72835a48281c991e1861bf53cdf2f59e2",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-13.json": "4920e8ee103897766ba9abc7fcfb21c1692efb7068a02e36b109240e29b45ae2",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-14.json": "1eb0deb30786e930cace6b16e4674b2a8781443710f0ea378799a7ce4e6b62da",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-15.json": "4fac503e5feb6cb314995e80a6c7ed3ee77e15af8ea8cdc451ba38d8e7c0d22d",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-16.json": "130298757ccdacfb43a49aca70e55a892d0791435162705710505df6ca6d5cbe",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-17.json": "6bec35212907ee7075705c04a519b2fdaca63fbb76496c98dbbfed9a3c8edfd8",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-18.json": "9d224f8943fa80f0369fafcddc1eda6226b2a552f4d8efea91f6266f1ebb7750",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-19.json": "5754f31a04165cfabf808143ac22a6b9d6c3898140d83b470774c46dc32a9e84",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-2.json": "6098df035fd51724c856d50ceb1223abff507d2f2d055371076e7de7011d9781",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-3.json": "be1037adda1431b1605fc807da4acf5c28940dea8f2292eec7a5a391583ce168",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-4.json": "528ab3e31428413035e78e23859b0eeb185405e9ed2a4446a439808e93b107b5",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-5.json": "4192bc71b1f8491d4d19b8dd1c16c77244c6642ae7332f79a5a6cb4f3479016d",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-6.json": "15b99231640e7cf538093d18e7b92d263f1697c8e631d620b75e784b0ddcaebe",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-7.json": "0ebd3fe1fd81d2e468dad7f2ee5fa8aabee7971af82338fa8fcd44d77b57b1b0",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-8.json": "5d8170248df547b6db357cb92f943d1a494bdd4e7bce7cefe9d4e9a0f3732787",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-queue-9.json": "b3b4e42245bba34b4a9f66564ab4076b3ce336432525c8a7b5ab186089ea0cda",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl": "e3128c85722d4cfce4f250bdb7a72fd533ea05af27cb5b04cb7db2f687a880f5",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-results.csv": "f0a0efbfa98461aaf5244e966f3cace642d7bbddef0e2fe9cc52f3fec89099cb",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-reused-evidence.json": "6e17a88d5af7f1fb4079b7da39268859690fec27f418cb437dd70f141b0249d5",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-review-completion-delta.json": "5cae9e4d16ff43571404a0f7b5b702b2c7132b27804c443f4dec16042bbd923e",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-review-fix-validation.json": "d6ea1d4790332f8133fa3eed7bd4e9ca7d5af0848a52192c6be5cecbfef80051",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-review-input-sha256-r1.json": "0b296ad0ef9ac95a9705f0535cbea2956fd368845c5142b91cbe36bfbb6d1135",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-search-locator-log.json": "274c23e5ffa98c6441e7b0f5b3d0b9ccc4719383d42f180bc807ce617cb4f149",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-targeted-audit.csv": "17c69aac1f34d6bc4a2ee3a1e77fff24c9693ebf54efd632670a1e18282b379a",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-temporary-exclusion.csv": "4571f4e5d9866bc5f54db80f5de78f15deee1a26b79c0e4da2296e48dc32f2f2",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-unresolved-reasons-before.csv": "41607005b71c2f4e61461b44cebdc751f0377e561a3ec4e63aa19e5b05720ab9",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-unresolved.csv": "b3d625bb16850c4b2a9733521487a32cde94d6def64cb08713f9a9d907bcf857",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-validation.json": "0fb7e17df3ba1afd2e4e59f8ba016ac3a51d56c7059343e0ecf6a91f980a28a3",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-verify.py": "ed5cdb9dbfdf553a24d50679d007c4bbdcd1587c1127d2ee351da1ea959c07c1",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017.json": "e1f653f3f03ee7393b24133b55b40d5aba5d916ba5ded756cd099034e2b4e0a9",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017.md": "d2b1f8ae6a804ea7bea5a40485885ff81b48f102c123d8e0788e870ffd5d7b95",
+    "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261017-R2.csv": "941f16c8729f7c2ef395352eb204d31335521130a4dd040c81619f5cfe3bd946",
+    "FUND-NAV-SOURCE-NEXT-INPUT-20261017-R2.csv": "ec8ba2c02653c955a505b4ef881c6e36767ce4c078139677e86f75eb94ddd11b"
+  },
+  "checks": [
+    {
+      "id": "AR-C01",
+      "status": "PASS",
+      "name": "固定输入与起点",
+      "evidence": "独立git show基线JSON并比对本地CSV、baseline及input_hashes；原79码集合、R5身份不变。",
+      "input_rows": 79,
+      "starting_counts": {
+        "CURRENTLY_AVAILABLE": 7,
+        "TEMPORARY_CURRENT_EXCLUSION": 23,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 47
+      }
+    },
+    {
+      "id": "AR-C02",
+      "status": "PASS",
+      "name": "完整回归与冻结哈希",
+      "evidence": "R2验证器在内存将c.write替换为空函数后独立重跑PASS；原PhaseB验证器仅在内存扩充R2产物路径allowlist并传--no-write，全部原业务断言PASS；无修改原验证器。",
+      "r5_bound_files_unchanged": 961,
+      "protected_matrix_records_unchanged": 1092,
+      "frozen_files_checked": 53,
+      "frozen_hash_mismatches": 0
+    },
+    {
+      "id": "AR-C03",
+      "status": "PASS",
+      "name": "47目标逐码覆盖及原因互斥",
+      "targeted_unresolved": 47,
+      "sp500_targeted": 13,
+      "nasdaq_targeted": 34,
+      "new_available": 13,
+      "new_temporary_exclusions": 5,
+      "remaining_unresolved": 29,
+      "reason_counts_before": {
+        "NO_CURRENT_MANAGER_STATUS_SOURCE": 10,
+        "DIRECT_SALES_ELIGIBILITY_NOT_PROVEN": 3,
+        "SHARE_NOT_FOUND_ON_CURRENT_STATUS_PAGE": 2,
+        "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE": 16,
+        "PURCHASE_STATUS_AMBIGUOUS": 12,
+        "PERSONAL_VS_INSTITUTIONAL_SCOPE_AMBIGUOUS": 0,
+        "DIRECT_VS_DISTRIBUTION_CHANNEL_AMBIGUOUS": 0,
+        "USD_OR_SPECIAL_SHARE_SCOPE_AMBIGUOUS": 4,
+        "OFFICIAL_SOURCE_CONFLICT": 0,
+        "OTHER": 0
+      },
+      "per_code": [
+        {
+          "share_code": "000055",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "003718",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "003722",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "006479",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "006480",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "007721",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "007722",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "012751",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "012752",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "012753",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "012860",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "012861",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "012870",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "012871",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "016532",
+          "target_index": "NASDAQ100",
+          "final": "TEMPORARY_CURRENT_EXCLUSION",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "016533",
+          "target_index": "NASDAQ100",
+          "final": "TEMPORARY_CURRENT_EXCLUSION",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "016534",
+          "target_index": "NASDAQ100",
+          "final": "TEMPORARY_CURRENT_EXCLUSION",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "016535",
+          "target_index": "NASDAQ100",
+          "final": "TEMPORARY_CURRENT_EXCLUSION",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "017028",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "DIRECT_SALES_ELIGIBILITY_NOT_PROVEN",
+          "reviewed": true
+        },
+        {
+          "share_code": "017030",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "DIRECT_SALES_ELIGIBILITY_NOT_PROVEN",
+          "reviewed": true
+        },
+        {
+          "share_code": "017641",
+          "target_index": "SP500",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "017642",
+          "target_index": "SP500",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "017643",
+          "target_index": "SP500",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "018043",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "018044",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "019172",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "019173",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "019174",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "019175",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "019305",
+          "target_index": "SP500",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "019441",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "SHARE_NOT_FOUND_ON_CURRENT_STATUS_PAGE",
+          "reviewed": true
+        },
+        {
+          "share_code": "019442",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "SHARE_NOT_FOUND_ON_CURRENT_STATUS_PAGE",
+          "reviewed": true
+        },
+        {
+          "share_code": "019524",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "019525",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "019736",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "019737",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "021778",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "021838",
+          "target_index": "NASDAQ100",
+          "final": "TEMPORARY_CURRENT_EXCLUSION",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "022523",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "022525",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "022664",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "023422",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        },
+        {
+          "share_code": "160213",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "DIRECT_SALES_ELIGIBILITY_NOT_PROVEN",
+          "reviewed": true
+        },
+        {
+          "share_code": "161125",
+          "target_index": "SP500",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "161130",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "270042",
+          "target_index": "NASDAQ100",
+          "final": "UNRESOLVED",
+          "primary_reason_final": "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE",
+          "reviewed": true
+        },
+        {
+          "share_code": "539001",
+          "target_index": "NASDAQ100",
+          "final": "CURRENTLY_AVAILABLE",
+          "primary_reason_final": "",
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "id": "AR-C04",
+      "status": "PASS",
+      "name": "摩根两基金精确代码、个人、直销及后续限额",
+      "codes": [
+        "017641",
+        "017642",
+        "017643",
+        "019305",
+        "019172",
+        "019173",
+        "019174",
+        "019175"
+      ],
+      "conclusion": "7月10日直销300元/30美元公告是明确own-direct历史正面授权；7月27日正文对本基金投资者及各币种份额普遍限制为10元/1美元，没有直销例外，因此适用于直销投资者。不能沿用较早300/30。当前基金专属目录C0002/C0004成功，未列后来业务覆盖公告。招募说明书A0041/A0044的个人定义、销售机构、最低申购及币种类别同基金一致。",
+      "sources": [
+        {
+          "evidence_id": "R2E0010",
+          "request_id": "C0011",
+          "source_url": "https://www.cifm.com/fund/017641/announce/202607/P020260709541269153267.pdf",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/71d74b713328e809670a64122991cecde88d90787a009b6944c3a8fd9b2ef50f.body",
+          "body_sha256": "71d74b713328e809670a64122991cecde88d90787a009b6944c3a8fd9b2ef50f",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/71d74b713328e809670a64122991cecde88d90787a009b6944c3a8fd9b2ef50f.txt",
+          "locator": "physical PDF pages1-2, July10 direct scope"
+        },
+        {
+          "evidence_id": "R2E0013",
+          "request_id": "A0040",
+          "source_url": "https://www.cifm.com/fund/017641/announce/202607/P020260724555676027312.pdf",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/23ecd466cccc2e0b65e255f686f7f65912a222e35ea226cb859c0c7115d20089.body",
+          "body_sha256": "23ecd466cccc2e0b65e255f686f7f65912a222e35ea226cb859c0c7115d20089",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/23ecd466cccc2e0b65e255f686f7f65912a222e35ea226cb859c0c7115d20089.txt",
+          "locator": "physical PDF pages1-2; saved text lines57-67"
+        },
+        {
+          "evidence_id": "R2E0018",
+          "request_id": "C0023",
+          "source_url": "https://www.cifm.com/fund/019172/announce/202607/P020260709541510891782.pdf",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/57dc332c3d9227cf3b1922f68c29c717013b1f7831e129be4ede360c5c98782e.body",
+          "body_sha256": "57dc332c3d9227cf3b1922f68c29c717013b1f7831e129be4ede360c5c98782e",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/57dc332c3d9227cf3b1922f68c29c717013b1f7831e129be4ede360c5c98782e.txt",
+          "locator": "physical PDF pages1-2, July10 direct scope"
+        },
+        {
+          "evidence_id": "R2E0021",
+          "request_id": "A0043",
+          "source_url": "https://www.cifm.com/fund/019172/announce/202607/P020260724555732437745.pdf",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/9c695f8cb787e810d4f7ff055bf099917847dd9bb8fff89bd6667dd4775d738c.body",
+          "body_sha256": "9c695f8cb787e810d4f7ff055bf099917847dd9bb8fff89bd6667dd4775d738c",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/9c695f8cb787e810d4f7ff055bf099917847dd9bb8fff89bd6667dd4775d738c.txt",
+          "locator": "physical PDF pages1-2; saved text lines62-70"
+        }
+      ],
+      "visual_check": "July27两份原始PDF的第1页表格逐列核对；两份完整正文页已读。"
+    },
+    {
+      "id": "AR-C05",
+      "status": "PASS",
+      "name": "建信正文直销例外及USD/D隔离",
+      "codes": [
+        "012751",
+        "012752",
+        "012753",
+        "023422",
+        "539001"
+      ],
+      "conclusion": "8月19日公告8月20日生效。表格10元不覆盖正文第(2)项的直销人民币A539001/C012752各50元例外；USD A012751/C012753各1美元；人民币D023422仍10元。没有把8月12日表格中USD/D的横线解释为0或结构不适格。A0038明确人民币A/C/D与USD A/C的管理人柜台及网上最低申购，个人定义及管理人直销机构相符。",
+      "sources": [
+        {
+          "evidence_id": "R2E0032",
+          "request_id": "C0055",
+          "source_url": "https://www.ccbfund.cn/resource/upload/notice/539001/202608191043/%E5%BB%BA%E4%BF%A1%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E5%A4%A7%E9%A2%9D%E7%94%B3%E8%B4%AD%E3%80%81%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E5%85%AC%E5%91%8A.doc",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d.body",
+          "body_sha256": "079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d.word-main.txt",
+          "locator": "Word main text line23 table, line24 paragraph(1)"
+        },
+        {
+          "evidence_id": "R2E0033",
+          "request_id": "C0055",
+          "source_url": "https://www.ccbfund.cn/resource/upload/notice/539001/202608191043/%E5%BB%BA%E4%BF%A1%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E5%A4%A7%E9%A2%9D%E7%94%B3%E8%B4%AD%E3%80%81%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E5%85%AC%E5%91%8A.doc",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d.body",
+          "body_sha256": "079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d.word-main.txt",
+          "locator": "Word main text line25 paragraph(2)"
+        },
+        {
+          "evidence_id": "R2E0031",
+          "request_id": "A0038",
+          "source_url": "https://www.ccbfund.cn/resource/upload/notice/539001/202608040837/建信纳斯达克100指数型证券投资基金（QDII）招募说明书（更新）.doc",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/cad913e92966f01d5c3684db04a5700207251a4836f454f0265a3007c8fcef81.body",
+          "body_sha256": "cad913e92966f01d5c3684db04a5700207251a4836f454f0265a3007c8fcef81",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/cad913e92966f01d5c3684db04a5700207251a4836f454f0265a3007c8fcef81.word-main.txt",
+          "locator": "Word main text lines575-576; A0038 USD direct minimum 1USD"
+        }
+      ],
+      "doc_raw_reproduction": "重新调用只读extract函数，C0055/C0056/A0038 raw与派生text哈希均匹配；另独立重建CFB FAT/WordDocument流，直接在Unicode原字节核对当前50元直销例外和USD直销1美元最低申购。未执行Word、宏、域或链接。"
+    },
+    {
+      "id": "AR-C06",
+      "status": "PASS",
+      "name": "嘉实五份额暂停及资格继承",
+      "codes": [
+        "016532",
+        "016533",
+        "021838",
+        "016534",
+        "016535"
+      ],
+      "conclusion": "C0048原始PDF第1页五列与精确代码一一对应，全部暂停申购(含定投)，2026-02-03生效，恢复另行公告；当前目录C0046以product_id1950、业务公告ad_type157列为最新适用公告。A0164为管理人编制招募说明书的CSRC官方留存，不是第三方销售资格替代，个人与直销资格同一基金，包含I人民币及USD A/C。维持TEMPORARY_CURRENT_EXCLUSION，无结构性失效推断。",
+      "sources": [
+        {
+          "evidence_id": "R2E0026",
+          "request_id": "C0048",
+          "source_url": "https://www.jsfund.cn/plat_files/upload/product_ann/20260202/202602021770022933100/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E7%94%B3%E8%B4%AD%EF%BC%88%E5%90%AB%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%EF%BC%89%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/d5097805f1f6ec2a7221ccc7317e306de394019c32c82801a6a4c66271943fe2.body",
+          "body_sha256": "d5097805f1f6ec2a7221ccc7317e306de394019c32c82801a6a4c66271943fe2",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/d5097805f1f6ec2a7221ccc7317e306de394019c32c82801a6a4c66271943fe2.txt",
+          "locator": "physical PDF page1 table and section2(1)-(2); saved text line60"
+        },
+        {
+          "evidence_id": "R2E0023",
+          "request_id": "A0164",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1549143",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690.body",
+          "body_sha256": "433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690.txt",
+          "locator": "physical PDF page7 personal definition, page81 manager direct center/website, pages42-44 class/currency subscription terms"
+        }
+      ],
+      "visual_check": "C0048原始PDF第1页五列表格已在内存渲染逐列检查。"
+    },
+    {
+      "id": "AR-C07",
+      "status": "PASS",
+      "name": "5条限额与eligibility分离",
+      "codes": [
+        "000834",
+        "008971",
+        "016452",
+        "016453",
+        "021000"
+      ],
+      "fully_resolved": [
+        "000834",
+        "008971"
+      ],
+      "partial": [
+        "016452",
+        "016453",
+        "021000"
+      ],
+      "conclusion": "大成A/C直销单日单基金账户申购及定投合计100元，各直销渠道明确；代销10元未借作直销限额。南方A/C10元及I200元、各类分算、个人超额部分确认规则明确，但跨销售渠道账户合并未明示，3条保留LIMIT_SCOPE_PARTIAL；5条全部继承可购资格，不因执行约束部分未知而撤销。大成及南方三份PDF第2页已视觉逐列检查。",
+      "sources": [
+        {
+          "evidence_id": "R2E0001",
+          "request_id": "A0035",
+          "source_url": "https://www.dcfund.com.cn/plat_files/upload/ann_upload/20260602/202606021780401593666.pdf",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.body",
+          "body_sha256": "1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.txt",
+          "locator": "physical PDF pages2-3"
+        },
+        {
+          "evidence_id": "R2E0003",
+          "request_id": "C0031",
+          "source_url": "https://www.nffund.com/main/files/2026/07/08/015716542930.pdf",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970.body",
+          "body_sha256": "5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970.txt",
+          "locator": "physical PDF page2 table, paragraph(1)-(2)"
+        },
+        {
+          "evidence_id": "R2E0005",
+          "request_id": "C0034",
+          "source_url": "https://www.nffund.com/main/files/2026/07/20/267420143677.pdf",
+          "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/b09f53cc2c30876abdf4fe01672a3c17248fbd867efef27d876ca930fb8fd821.body",
+          "body_sha256": "b09f53cc2c30876abdf4fe01672a3c17248fbd867efef27d876ca930fb8fd821",
+          "text_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/b09f53cc2c30876abdf4fe01672a3c17248fbd867efef27d876ca930fb8fd821.txt",
+          "locator": "physical PDF page2 I-code table and paragraph(1)-(2)"
+        }
+      ]
+    },
+    {
+      "id": "AR-C08",
+      "status": "PASS",
+      "name": "BCR-002与访问失败处理",
+      "absence_rule_promotions": 0,
+      "conclusion": "79行absence_rule_used均为False；新增可购依据为有效正限额公告经本轮成功官方目录复核，不是仅以无公告推断开放。24条技术失败、3条直销资格未闭合、2条exact status绑定失败均保留UNRESOLVED。未见403/405/WAF/DNS/错误重定向直接变为INELIGIBLE或暂停；没有A/C/I/USD兄弟借证。"
+    },
+    {
+      "id": "AR-C09",
+      "status": "PASS",
+      "name": "79守恒与eligible/NAV重建",
+      "final_counts": {
+        "CURRENTLY_AVAILABLE": 20,
+        "TEMPORARY_CURRENT_EXCLUSION": 28,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 29
+      },
+      "eligible_rows": 20,
+      "nav_input_rows": 20,
+      "source01_covered_codes": [
+        "016452",
+        "017641",
+        "019172"
+      ],
+      "source01_need_nav": 17,
+      "conclusion": "独立按79行最终eligibility构造20码集合，与两个新版manifest的行数、唯一性及exact-code集合一致；身份字段逐项匹配。source01-v1.json6份合约重新exact-code交集为3，缺17；NAV输入均为available。"
+    },
+    {
+      "id": "AR-C10",
+      "status": "PASS_WITH_DISCLOSED_PROCESS_DEVIATIONS",
+      "name": "官方来源与请求纪律",
+      "network_source_attempts": 56,
+      "failures": 10,
+      "redirects": 3,
+      "retries": 0,
+      "new_third_party_sources": 0,
+      "financial_login_used": false,
+      "complete_retained_pages_redownloaded": 2,
+      "conclusion": "官方域名/raw与quote/hash均匹配，搜索只用于定位。请求逐host串行低频(一般至少5.2秒、cifm约30.1秒)。独立跨轮URL扫描发现C0003/A0012及C0006/A0040两次有效raw重复获取；披露现已完整，执行偏差仍保留。"
+    },
+    {
+      "id": "AR-C11",
+      "status": "PASS",
+      "name": "最终复核metadata集成",
+      "prior_input_manifest_sha256": "0680a04029a669ebd056ca35ff4c6ec5246a0adf175852c195960e8b004245eb",
+      "final_input_manifest_sha256": "fa0a673e0bf96de9807dbde0e3cae718a867561d6bdfb3e1520b9b286db7082b",
+      "final_frozen_files_checked": 53,
+      "business_csv_files_unchanged": 11,
+      "evidence": "对最终53项全量重算哈希；与先前52项对比，变化仅plan/validation/verify/主JSON/主MD及新增review-completion-delta。11份业务CSV全部字节不变，最终JSON与CSV结果逐字段一致，独立禁写重跑最终R2验证器PASS。verify当前源码只将host集合迭代改为sorted；逆向替换该一行后的整个原文字节SHA256恰等于上次已审verify指纹，证明无业务断言改变。主JSON PASS与artifact指针、plan完成记录属于metadata集成。",
+      "prior_verify_sha256": "11e39b2e60387bba702bb04b517d11e6c129f65d4cb0a9e598f343da653334d1",
+      "final_verify_sha256": "ed5cdb9dbfdf553a24d50679d007c4bbdcd1587c1127d2ee351da1ea959c07c1",
+      "business_results_canonical_sha256": "0adfce9eadb3e3b619afea9d385156f294dc867c8ab6004e4cbf571e6e36dd60"
+    }
+  ],
+  "findings": [
+    {
+      "id": "AR-F01",
+      "severity": "P2",
+      "category": "REQUEST_DISCIPLINE_AND_DISCLOSURE",
+      "status": "DISCLOSURE_CORRECTED_HISTORICAL_DEVIATION_REMAINS",
+      "blocking_business_accuracy": false,
+      "title": "两次完整有效旧raw被重新下载；初稿漏报其中一次，已补正",
+      "details": "初稿仅承认C0006/A0040。独立扫描发现C0003重复天弘首页A0012；两份112313字节官方HTML无挑战标记、脚本相同，哈希差异来自Drupal动态theme_token/view-dom-id。当前复用guard也会将A0012纳入可复用集合。C0006与A0040的URL及body哈希完全一致。两项均违反不要重复下载有效raw的请求纪律，不能称执行完全符合该约束。主JSON/MD及NETWORK计数现均如实披露2次，验证器增加跨轮扫描并独立重跑PASS。",
+      "evidence": [
+        {
+          "request_manifest": "docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+          "line": 3,
+          "request_id": "C0003",
+          "prior_request_id": "A0012",
+          "prior_body_sha256": "aa0ea704b91abc60e6dbb51ebd8cecd052ca4cdc2c491e014d45f0e9c3c1c1ad",
+          "body_sha256": "6d8281774e4e57bd865403c42aeb456c36386e9e5dd9a1a9694272c4123c95ea"
+        },
+        {
+          "request_manifest": "docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+          "line": 6,
+          "request_id": "C0006",
+          "prior_request_id": "A0040",
+          "body_sha256": "23ecd466cccc2e0b65e255f686f7f65912a222e35ea226cb859c0c7115d20089"
+        },
+        {
+          "file": "docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017.md",
+          "line": 91,
+          "json_pointer": "known_process_deviations; summary/NETWORK/COMPLETE_VALID_RETAINED_PAGES_REDOWNLOADED"
+        }
+      ],
+      "business_impact": "无分类或限额影响。C0003首页不是decision evidence；C0006未作为第二份独立佐证。56实际请求数不变，修正前后所有业务CSV字节未变。",
+      "required_remaining_business_change": null
+    }
+  ],
+  "substantive_business_findings": [],
+  "limitations": [
+    "仍有29条UNRESOLVED：24访问失败、3直销资格未证、2当前状态无法精确绑定；不能将这些行解释为不可购。",
+    "5条限额专项中南方3条仍LIMIT_SCOPE_PARTIAL；执行前需闭合明确跨渠道合并规则。",
+    "本复核读取已冻结官方raw及原始PDF/Word流，没有新网络抓取；当前状态结论受候选补证截止2026-10-18T03:36:06.212366+00:00及其官方公告目录覆盖范围限制。",
+    "两次有效旧raw重下载已发生且不可撤销；补正披露与后加guard不消除历史请求纪律偏差。",
+    "本轮未执行NAV adapter/refresh/fail-safe/source admission；SOURCE02_BUSINESS_UNIVERSE_STATUS=PARTIAL，SOURCE02_STATUS=NOT_PASS。"
+  ],
+  "verification_execution": {
+    "r2": "系统C:\\Python313\\python.exe；加载冻结verify.py，禁用c.write后main()独立PASS；业务断言未改。",
+    "legacy": "原PhaseB verify.py只在内存扩充R2产物路径allowlist并传--no-write，961文件/1092记录/79份额及原quote/hash断言独立PASS。",
+    "pdf_visual": "bundled Python+pypdfium2/PIL，原始PDF在内存渲染，无证据文件写入。"
+  },
+  "reviewer_writes": [
+    "docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-accuracy-review.json",
+    "docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-accuracy-review.md"
+  ],
+  "commit_push_merge_performed": false,
+  "post_review_metadata_only_delta_verified": true
+}

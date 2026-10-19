@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "result": "VERIFIED",
+  "verification_type": "AUTHOR_DATA_CONSERVATION_NOT_INDEPENDENT_REVIEW",
+  "coverage": {
+    "total_business_field_cells": 711,
+    "business_field_coverage": 711,
+    "official_eid_field_cells": 690,
+    "owner_policy_default_cells": 21,
+    "source_required_field_groups": 8,
+    "source_required_field_cells": 632,
+    "source_required_covered_cells": 632,
+    "direct_sales_eid_explicit": 58,
+    "direct_sales_owner_default": 21,
+    "exact_share_mappings": 79,
+    "eid_fund_ids": 23
+  },
+  "immutable_old_source_inputs": 230,
+  "source_input_records": 236,
+  "official_rows_compared_losslessly": 690,
+  "official_direct_rows_preserved": 58,
+  "owner_default_rows_checked": 21,
+  "frozen_business_counts": {
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "CURRENTLY_AVAILABLE": 29,
+    "INELIGIBLE": 2
+  },
+  "negative_controls": [
+    {
+      "case": "DEFAULT_FALSE_OFFICIAL_CLAIM",
+      "result": "REJECTED",
+      "reason": "DEFAULT_NOT_OFFICIAL"
+    },
+    {
+      "case": "DEFAULT_FAKE_EID_URL",
+      "result": "REJECTED",
+      "reason": "DEFAULT_HAS_NO_OFFICIAL_LOCATOR:canonical_url"
+    },
+    {
+      "case": "DEFAULT_BUSINESS_RECLASSIFICATION",
+      "result": "REJECTED",
+      "reason": "FROZEN_BUSINESS_STATE:040047"
+    },
+    {
+      "case": "OFFICIAL_NORMALIZED_CHANGE",
+      "result": "REJECTED",
+      "reason": "OFFICIAL_COVERAGE_CHANGED:019524:SHARE_CLASS:normalized_output"
+    },
+    {
+      "case": "OFFICIAL_PROVENANCE_LOSS",
+      "result": "REJECTED",
+      "reason": "OFFICIAL_COVERAGE_CHANGED:014978:DIRECT_SALES_ELIGIBILITY:provenance"
+    }
+  ],
+  "data_artifacts": [
+    {
+      "path": "docs/work-units/SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv",
+      "sha256": "057f5f206dcfdeec9759c0329043771a0c926474d8024e3a2ed04cdaa3391a3c",
+      "bytes": 6018141
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CELLS-20261019.csv",
+      "sha256": "5b3cb9fd398456d6c850c32117f5720d70763b71c95fd81f975a0fb09ce8aae9",
+      "bytes": 23596
+    },
+    {
+      "path": "docs/work-units/SOURCE02-FINAL-SOURCE-POLICY-COVERAGE-20261019.json",
+      "sha256": "1c14fc9fe2da8903f3b48c15e6a0fffdda0aa4a9ed74359b7a589c4f4c26ab71",
+      "bytes": 33383
+    }
+  ],
+  "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+  "source_input_manifest_sha256": "8c7ec37d2fa7c8aa7380ca02362ca6f266db6d0436f31fe2df78832660180172",
+  "independent_closure_review_status": "PASS",
+  "network_requests": 0,
+  "runtime_tests_performed": false,
+  "gate_admitted_by_this_verifier": false
+}

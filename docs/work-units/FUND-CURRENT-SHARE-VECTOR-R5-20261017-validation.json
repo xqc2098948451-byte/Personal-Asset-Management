@@ -1,0 +1,33 @@
+{
+  "status": "OFFLINE_POLICY_PROVENANCE_AND_RECONCILIATION_PASS",
+  "r4_bound_files_unchanged": 936,
+  "parents": 23,
+  "current_exact_operational_rows": 79,
+  "parent_counts": {
+    "CLOSED_CURRENT_BUT_HISTORY_PARTIAL": 5,
+    "CLOSED_EXACT": 17,
+    "CLOSED_BY_OWNER_OPERATIONAL_POLICY": 1
+  },
+  "other22_closure_facts_inherited": true,
+  "all79_original_identity_date_fields_unchanged": true,
+  "uniform_legal_form_schema": true,
+  "owner_policy_not_official_fact": true,
+  "legal_extra_forms": 4,
+  "unproved_activation_forms_kept": 2,
+  "current_operational_unresolved": 0,
+  "historical_exact": 71,
+  "historical_upper_bounds": 8,
+  "historical_date_gaps_nonblocking_subject_to_review": true,
+  "phase_b_candidate_input_exact_only": true,
+  "regressions": {
+    "019736_REGRESSION": "PASS",
+    "015518_REGRESSION": "PASS",
+    "040046_REGRESSION": "PASS",
+    "160213_REGRESSION": "PASS",
+    "161130_TARGET_ETF_REGRESSION": "PASS"
+  },
+  "new_external_requests": 0,
+  "runtime_unchanged": true,
+  "phase_b": "NOT_PERFORMED",
+  "fresh_review_required": true
+}

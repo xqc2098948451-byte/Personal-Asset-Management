@@ -1,0 +1,25 @@
+[
+  {
+    "manager_name": "南方基金管理股份有限公司",
+    "share_codes_covered": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "url": "https://www.nffund.com/main/newservicecenter/ywgz/index.shtml",
+    "path_slot": 3,
+    "purpose": "Alternate C: legacy official static business-rule directory; assess explicit channel-pooling rule availability without additional navigation",
+    "official_chain": "Exact public manager URL discovered in official-domain search; full capture required; snippets excluded"
+  },
+  {
+    "manager_name": "万家基金管理有限公司",
+    "share_codes_covered": [
+      "019441",
+      "019442"
+    ],
+    "url": "https://www.wjasset.com/news/info/index2.html",
+    "path_slot": 3,
+    "purpose": "Alternate C: official static current announcement directory; bind exact two codes if notice text itself supplies the rule",
+    "official_chain": "Exact public manager URL discovered in official-domain search; full capture required; snippets excluded"
+  }
+]

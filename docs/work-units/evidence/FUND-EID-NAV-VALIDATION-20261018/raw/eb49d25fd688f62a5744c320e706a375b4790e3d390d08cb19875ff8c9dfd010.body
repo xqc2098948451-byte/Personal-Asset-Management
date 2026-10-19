@@ -1,0 +1,358 @@
+var maxValuationDate;
+var oTable; // DataTables对象
+var defaultHeader = "<th width='8%'>代码</th><th width='20%'>简称</th><th width='13%'>当日净值</th><th width='13%'>累计净值</th><th width='14%'>估值日期</th>";
+var defaultHeaderNote = "<th width='8%'>代码</th><th width='20%'>简称</th><th width='13%'>当日净值 [1]</th><th width='13%'>累计净值 [2]</th><th width='14%'>估值日期</th>";
+//var theadTwo = "<th width='10%'>代码</th><th width='20%'>简称</th><th width='15%'>基金资产净值</th><th width='15%'>当日净值<font style='font-weight:normal;font-size:7pt'>[1]</font></th><th width='15%'>累计净值<font style='font-weight:normal;font-size:7pt'>[2]</font></th><th width='15%'>估值日期</th>";
+var otherHeader = "<th width='8%'>代码</th><th width='20%'>简称</th><th width='14%'>每万份基金</br>已实现收益</th><th width='15%'>7日年化收益率</th><th width='14%'>基金份额净值</th><th width='14%'>基金份额</br>累计净值</th><th width='14%'>估值日期</th>";
+var defaultColumns = [
+    {
+        "mData": "fund", "sClass": "text-c", "defaultContent": "",
+        render: function (data, type, row, meta) {
+            return "<a href='/fund/disclose/fund_detail.do?fundId=" + data.idStr + "&rnd=" + Math.random() + "' target='_blank' class='a_has_underline'>" + row.code + "</a>";
+        }
+    },
+    {
+        "mData": "fund", "sClass": "text-c left", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+            return row.shortName;
+        }
+    },
+    {
+        "mData": "fund", "sClass": "text-c", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+            if (isNotNull(row.shareNetValue)) {
+                return row.shareNetValue;
+            } else {
+            	if (isNotNull(row.gainPer)) {
+                    return row.gainPer;
+                } else {
+                    return "";
+                }
+            }
+        }
+    },
+    {
+        "mData": "fund", "sClass": "text-c", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+        	return typeof(row.totalNetValue) != "undefined" && row.totalNetValue != "" ? row.totalNetValue : row.yearSevenDayYieldRatePercent;
+        }
+    },
+    {
+        "mData": "valuationDate", "sClass": "text-c", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+            return data;
+        }
+    }];
+var otherColumns = [
+    {
+        "mData": "fund", "sClass": "text-c", "defaultContent": "",
+        render: function (data, type, row, meta) {
+            return "<a href='/fund/disclose/fund_detail.do?fundId=" + data.idStr + "&rnd=" + Math.random() + "' target='_blank' class='a_has_underline'>" + row.code + "</a>";
+        }
+    },
+    {
+        "mData": "fund", "sClass": "text-c left", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+            return row.shortName;
+        }
+    },
+    {
+        "mData": "fund", "sClass": "text-c", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+            return row.gainPer;
+        }
+    },
+    {
+        "mData": "fund", "sClass": "text-c", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+            return row.yearSevenDayYieldRatePercent;
+        }
+    },
+    {
+        "mData": "fund", "sClass": "text-c", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+        	return row.shareNetValue;
+        }
+    },
+    {
+        "mData": "fund", "sClass": "text-c", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+            return row.totalNetValue;
+        }
+    },
+    {
+        "mData": "valuationDate", "sClass": "text-c", "defaultContent": "",
+        "render": function (data, type, row, meta) {
+            return data;
+        }
+    }];
+$(function () {
+	/*if(oTable != null) {
+		oTable.clear();
+        oTable.destroy();
+	}*/
+	$.ajax({
+		// url: "/fund/download/report_query.upload_info_console",
+		url: "/fund/disclose/publicDailyReportSearchData.json",
+		type: "post",
+		dataType: "json",
+		async: false,
+		data: { reportTypeStatus: "01"},
+		success: function(data) {
+			var fundTypeList = data.fundTypeList;
+			var fundTypeListStr = "<option value='all'>请选择基金类型</option>"
+			for(var i = 0; i <fundTypeList.length; i++){
+				$.each(fundTypeList[i], function(key, value) {
+					fundTypeListStr += "<option value='" + key + "'>" + value + "</option>"
+				});
+				$("#fund_type").children().remove();
+				$("#fund_type").append(fundTypeListStr)
+			}
+			// 最新估值日期
+            maxValuationDate = data.maxValuationDate;
+			// console.log(maxValuationDate);
+		},
+		error: function(data) {
+			//console.info("SOMEERROR");
+		}
+	})
+	
+	// $.ajaxSettings.async = false;
+	// $.getJSON("/fund/disclose/getNetValuationDate.do", function(data) {
+	// 	maxValuationDate = data['maxValuationDate'];
+	// });
+	$.ajaxSettings.async = true;
+	// 默认为最新估值日期
+	var date = new Date(maxValuationDate.replace(/-/g, "/"));
+    var year = date.getFullYear();
+    var month = date.getMonth() + 1;
+    var day = date.getDate();
+    month = month > 0 && month < 10 ? '0' + month : month;
+    day = day > 0 && day < 10 ? '0' + day : day;
+    var startDate = year + "-" + month + "-" + day;
+
+    $('#startDate').val(startDate);
+    $('#endDate').val(startDate);
+    // console.log(data);
+
+    // 下拉框初始化页面时选中
+    $('#fund_type').find("option[value='" + publicNetValueFundType + "']").attr('selected', true);
+    var fundType = $('#fund_type option:selected').val();
+	var template = getNetModel(fundType);
+	if ("all" == fundType) {
+    	$("#isHiddenExegesis").css('display', 'block');
+    	initDataTable(defaultColumns, defaultHeaderNote);
+	} else if (true == template) {
+		$("#isHiddenExegesis").css('display', 'none');
+		initDataTable(otherColumns, otherHeader);
+	} else {
+		$("#isHiddenExegesis").css('display', 'none');
+		initDataTable(defaultColumns, defaultHeader);
+	}
+});
+
+// 搜索事件
+function search() {
+	var date1 = Date.parse($("#startDate").val().replace(/-/g,"/")); 
+	var date2 = Date.parse($("#endDate").val().replace(/-/g,"/")); 
+	if(date1==''||isNaN(date1)){
+		alert("请输入开始时间！")
+		return;
+	}
+	if(date2==''||isNaN(date2)){
+		alert("请输入结束时间！")
+		return;
+	}
+	var dateN = Math.ceil((date2 - date1));
+
+    //如果查询日期的间隔超过了1天，则需要指定基金代码
+    if (!($('#fundCode').hasClass("placeholder"))) {
+        fundCode = $('#fund_code').val();
+    }
+    // console.log(fundCode);
+    if ((isNaN(dateN) || dateN != 0) && (fundCode == ''||fundCode == null || fundCode.length != 6)) {
+		alert("请输入 6 位基金代码！");
+		//fundCodeField.focus();
+		return;
+	}
+    if (oTable != null) {
+		oTable.clear();
+        oTable.destroy();
+    }
+    var fundType = $('#fund_type option:selected').val();
+	var template = getNetModel(fundType);
+	if ("all" == fundType) {
+    	$("#isHiddenExegesis").css('display', 'block');
+    	initDataTable(defaultColumns, defaultHeaderNote);
+	} else if (true == template) {
+		$("#isHiddenExegesis").css('display', 'none');
+		initDataTable(otherColumns, otherHeader);
+	} else {
+		$("#isHiddenExegesis").css('display', 'none');
+		initDataTable(defaultColumns, defaultHeader);
+	}
+}
+
+var fundType = "";
+var fundCode = "";
+var fundCompanyShortName = "";
+var fundName = "";
+var startDate = "";
+var endDate = "";
+// 初始化 table 数据
+function initDataTable(columns, header) {
+	$("#netInfoLink").removeAttr("onclick");
+    $('#query').css("background-color", "#dfdfdf");
+    $('#query').attr("disabled", true);
+    $("#headRow th").remove();
+    $("#headRow").append(header);
+    oTable = $('.table-list').DataTable({
+        "bSort":false,
+        "ordering": false, // 后台分页，禁止排序
+        "searching": false,
+        "bProcessing": true,
+		"bServerSide": true, // 指定从服务器端获取数据
+		"bFilter": false, // 不使用过滤功能
+		"bLengthChange": false, // 用户不可改变每页显示数量
+		"iDisplayLength": 20, // 每页显示10条数据
+		"sAjaxSource": "/fund/disclose/getPublicFundJZInfoMore.do", // 获取数据的url
+		"fnServerData": retrieveData, // 获取数据的处理函数
+		"columns": columns,
+        "destroy": true,
+        "fnDrawCallback": function (table) {
+            $("#show_table_content_paginate").append("到第 <input type='text' id='changePageReport' class='input-text' style='text-align: center;'> 页 <a class='paginate_button' style='margin-bottom:5px' href='javascript:void(0);' id='dataTable-report'>确认</a>");
+            var oTable = $("#show_table_content").dataTable();
+            $('#dataTable-report').click(function (e) {
+                if ($("#changePageReport").val() && $("#changePageReport").val() > 0) {
+                    var redirectpage = $("#changePageReport").val() - 1;
+                } else {
+                    var redirectpage = 0;
+                }
+                oTable.fnPageChange(redirectpage);
+            });
+        },
+        "footerCallback": function (tfoot, data, start, end, display) {
+            // $('#show_table_content thead th:eq(0)').css('width', '30px');
+			$("#netInfoLink").attr("onclick","jzxx_more('all')");
+            if (data.length == 0) {
+                $(".dataTables_info").css("display", "none");
+                $(".dataTables_paginate").css("display", "none");
+            } else {
+                $(".dataTables_info").css("display", "block");
+                $(".dataTables_paginate").css("display", "block");
+            }
+        }
+    });
+}
+function retrieveData(sSource, aoData, fnCallback) {
+    fundCompanyShortName = '';
+    if (!($('#fundCompanyShortName').hasClass("placeholder"))) {
+        fundCompanyShortName = $("#fundCompanyShortName").val();
+    }
+    fundCode = '';
+    if (!($('#fundCode').hasClass("placeholder"))) {
+        fundCode = $('#fund_code').val();
+    }
+    fundName = '';
+    if (!($('#fund_name').hasClass("placeholder"))) {
+    	fundName = $('#fund_name').val();
+    }
+    fundType = $('#fund_type option:selected').val();
+    startDate = $('#startDate').val();
+    endDate = $('#endDate').val();
+
+    var sEcho = aoData[0].value;
+    if (fundType === 'all' && !fundCode && !fundName && !fundCompanyShortName && startDate === maxValuationDate && endDate === maxValuationDate && sEcho === 1) {
+        sSource = "/fund/disclose/publicDailyReportData.json";
+    }
+    aoData.push({
+        "name": "fundType",
+        "value": fundType
+    }, {
+        "name": "fundCompanyShortName",
+        "value": encodeURIComponent(fundCompanyShortName)
+    }, {
+        "name": "fundCode",
+        "value": fundCode
+    }, {
+        "name": "fundName",
+        "value": encodeURIComponent(fundName)
+    }, {
+        "name": "startDate",
+        "value": startDate
+    }, {
+        "name": "endDate",
+        "value": endDate
+    });
+    $.ajax({
+        "type": "get",
+        "contentType": "application/json",
+        "url": sSource,
+        "dataType": "json",
+        "cache": false,
+        "data": {
+            aoData: JSON.stringify(aoData)
+        },
+		"success": function(resp) {
+			if(resp.success == false) {
+				if(oldResp != undefined) {
+					fnCallback(oldResp);
+					if(getPageStart() != oldpageStart) {
+						var oTable = $(".table-list").dataTable(); //table1为表格的id
+						var tableSetings = oTable.fnSettings();
+						tableSetings._iDisplayStart = oldpageStart;
+					}
+				}
+				$("#show_table_content_processing").hide();
+				alert(resp.message);
+			} else {
+                //        		oldResp=$.extend(true,{},resp);
+				oldResp = resp;
+				fnCallback(resp);
+				oldpageStart = getPageStart();
+			}
+            $('#query').attr("disabled", false);
+            $('#query').css("background-color", "rgb(51, 101, 170)");
+        }
+    });
+}
+
+function getPageStart() {
+	var oTable = $(".table-list").dataTable(); //table1为表格的id
+	var tableSetings = oTable.fnSettings();
+	var pageStart = tableSetings._iDisplayStart; //当前页开始  
+	return pageStart;
+}
+
+//判断非空
+function isNotNull(str) {
+  return str !== null && str !== undefined && str !== "";
+}
+ 
+// 数字显示
+function showNum(str) {
+    return isNotNull(str) ? str : '';
+}
+
+function getNetModel(fundType) {
+	// 默认是非货币模板
+	var template = false;
+	var url = fundType === 'all' ? '/fund/disclose/publicDailyReportTemplateData.json' : '/fund/disclose/get_net_model.do?fund_type=' + fundType;
+	$.ajax({
+		type : "POST",
+		dataType : 'json',
+		// url : '/fund/disclose/get_net_model.do?fund_type=' + fundType,
+		url : url,
+		async : false,
+		success : function(result) {
+			var obj = result.data;
+			if (obj.template) {
+				template = true;
+			}
+		},
+		failure : function(result) {
+			alert('获取净值展示模板错误！');
+		}
+	});
+	return template;
+}

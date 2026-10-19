@@ -1,0 +1,1120 @@
+function queryFund(aObj, elementId,elementId2){
+	var value = '';
+	   var documentId =	document.getElementById(elementId);
+		if(!($(documentId).hasClass("placeholder"))){
+		 value = document.getElementById(elementId).value;
+		}
+		var documentId2 = document.getElementById(elementId2);
+		if(value==null || value==''){
+			value = document.getElementById(elementId2).value;
+		   }
+   if(value==null || value==''){
+ 	alert("请输入基金代码或名称!");
+ 	return;
+   }
+    $('#query').css("background-color","#dfdfdf");
+    $('#query').attr("disabled", true);
+   	$.post("/fund/disclose/validate_fund.do?t="+Math.random(),{"cFundCode":value},function(data){
+   		if(data.isSuccess){
+   			location.href = "/fund/disclose/fund_detail_search.do?cFundCode=" + data.fundId + "&rnd="+ Math.random();
+   		}else{
+   			alert("基金代码或名称不存在");
+   			$('#query').attr("disabled",false);
+   			$('#query').css("background-color","rgb(100, 149, 237)");
+   		}
+   		
+   	},'json');
+}
+
+$(document).ready(function() {
+	djdc();
+	var num = 1; // 指定先显示哪一个主菜单（H3 class="g-tit2-1"）
+	$(".g-tit2-1").each(function(index) {
+	    if((index + 1) != num) {
+	      $(this).toggleClass('on').siblings('.g-tit2-1');
+	      if($(this).next('ul').length) {
+	        if($(this).hasClass('on')) {
+	          $(this).next('ul').stop().slideDown();
+	        } else {
+	          $(this).next('ul').stop().slideUp();
+	        }
+	      }
+	    }
+	});
+	$('.g-tit2-1').click(function() {
+	    $(this).toggleClass('on').siblings('.g-tit2-1');
+	    if($(this).next('ul').length) {
+	      if($(this).hasClass('on')) {
+	        $(this).next('ul').slideDown();
+	      } else {
+	        $(this).next('ul').slideUp();
+	      }
+	    }
+	});
+	// 指定 #bd 最小高度
+	var height = document.body.clientHeight;
+    height = height - $('.header').height() - $('.topmenu').height() - $('#footer').height() - 220;
+    height = height > 500 ? height : 500;
+	// console.log(height);
+	$('#bd').css('min-height', height + 'px');
+});
+
+function btnToggle(){
+    $('.m-query').toggle();
+    var display =$('.m-query').css('display');
+    if(display == 'none'){
+       $(".btn-pack").css("background","#e8f1fc url(/fund/images/ico-20.png) no-repeat right 10px center");
+      document.getElementById("a").innerHTML="展开筛选";
+    }else{
+    $(".btn-pack").css("background","#e8f1fc url(/fund/images/ico-11.png) no-repeat right 10px center");
+    document.getElementById("a").innerHTML="收起筛选";
+    }
+}
+
+var mainDiv = "#main";
+var isShowPdfYear;
+var isShowPdfSeason;
+
+function initPage (setectType){
+	if(typeof(setectType)=="undefined"){
+		setectType = "index";
+	}
+
+	// 隐藏下级导航栏
+    $('.fourth_label').css('display', 'none');
+
+	if ("index" == setectType) {
+        $('#second_arrow').hide();
+        $('#third_label').html('');
+        $('#second_label').html('公募基金');
+    } /*else if("show_contact_info" == setectType){
+        $('#second_arrow').show();
+        $('#third_label').html('');
+	}*/ else {
+        $('#second_arrow').show();
+	}
+
+	$('.menu li a').removeClass('current_font');
+
+	if("index"==setectType){
+		index();
+	}else if("public_net_value"==setectType){
+        $('#second_label').html('公募基金');
+        $('#third_label').html('净值信息');
+        $('.menu a.v1:eq(0)').addClass('current_font');
+		public_net_value();
+	}else if("public_affiche"==setectType){
+        $('#second_label').html('公募基金');
+        $('#third_label').html('公告信息');
+        $('.menu a.v1:eq(1)').addClass('current_font');
+		public_affiche();
+	}else if("public_content"==setectType){
+        $('#second_label').html('公募基金');
+        $('#third_label').html('主体信息');
+        $('.menu a.v1:eq(2)').addClass('current_font');
+		public_content();
+	}else if("mutual_affiche"==setectType){
+        $('#second_label').html('互认基金');
+        $('#third_label').html('公告信息');
+        $('.menu a.v1:eq(3)').addClass('current_font');
+		mutual_affiche();
+	}else if("mutual_content"==setectType){
+        $('#second_label').html('互认基金');
+        $('#third_label').html('主体信息');
+        $('.menu a.v1:eq(4)').addClass('current_font');
+		mutual_content();
+	}else if("xbrl_affiche"==setectType){
+        $('#second_label').html('基金XBRL专区');
+        $('#third_label').html('XBRL公告');
+        $('.menu a.v1:eq(5)').addClass('current_font');
+		xbrl_affiche();
+	}else if("xbrl_standard"==setectType){
+        $('#second_label').html('基金XBRL专区');
+        $('#third_label').html('XBRL分类标准框架');
+        $('.menu a.v1:eq(6)').addClass('current_font');
+		xbrl_standard();
+	}
+	/*else if("xbrl_disclosure_rules"==setectType){
+        $('#second_label').html('基金XBRL专区');
+        $('#third_label').html('XBRL披露规则');
+        $('.menu a.v1:eq(7)').addClass('current_font');
+		xbrl_disclosure_rules();
+	}*/
+	/*else if("show_contact_info"==setectType){
+        $('#second_label').html('公募基金');
+        $('#third_label').html('联系我们');
+        $('.menu a.v1:eq(8)').addClass('current_font');
+		show_contact_info();
+	}*/
+}
+//首页主菜单构建函数
+function index(){
+/*	$.get("/fund/subpage/index_subpage.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});*/
+	$("#mainPageLink").removeAttr("onclick");
+    (function () {
+        showData(function () {
+        	var length = 4;
+        	// 净值信息
+        	$.getJSON("/fund/disclose/indexDailyReportData.json", function(data) {
+        		// console.log(data);
+        		 var tabnum = data['tabnum'];
+        		 var appendStr1 = "";
+        		 for(k = 0; k < tabnum; k++){
+        			 var fundvaluek = "fundvalue"+k;//记录具体基金类型中文
+        			 if(k == 0){
+        				 appendStr1 += "<li class='active active_tab' name='tab"+k+"'>"+data[fundvaluek]+"</li>";
+        			 }else{
+        				 appendStr1 += "<li class='' name='tab"+k+"'>"+data[fundvaluek]+"</li>";
+        			 }
+        		 }
+        		 $("#tabs1").append(appendStr1);
+        		 var appendStrData = "";
+        		 for(j = 0; j < tabnum; j++){
+        			 var appendDivId = "tab"+j;
+        			 var dataj = "data"+j;
+        			 var fundtypej = "fundtype"+j;//记录货币模板或者非货币模板
+        			 var fundcodej = "fundcode"+j;//记录基金类型值
+        			 var appendStr0 = "";
+        			 var classs = "item";
+        			 if(j == 0 ){
+        				 classs = "item show";
+        			 }
+        			 if(data[dataj]){
+//        				 console.log(data[fundtypej]);
+        				 if(data[fundtypej] == "非货币型模板"){
+        					 appendStr0 += "<div id='"+appendDivId+"' class='"+classs+"'><div class='more fix'><a onclick=\"jzxx_more('"+data[fundcodej]+"')\">更多</a></div>"+
+                			 "<div id='txt' name='txt'><table class='m-table2 m-table2-2'><tr style=''><th style='width: 10%;'>代码</th><th style='width: 30%;'>简称</th><th style='width: 15%;'>当日净值</th><th style='width: 15%;'>累计净值</th><th style='width: 20%;'>估值日期</th></tr>";
+        					 appendStrData += appendStr0;
+	        				 $.each(data[dataj], function(i, n) {
+	                             if (i > length) return;
+	                             var appendStr = 
+	                            	 "<tr><td><a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.idStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.code + "</a></td>" +
+	                                 "<td class='td_left'>" + n.shortName + "</td>" +
+	                                 "<td>" + n.shareNetValue + "</td>" +
+	                                 "<td>" + n.totalNetValue + "</td>" +
+	                                 "<td>" + n.valuationDate + "</td></tr>";
+	                             if ($("#"+appendDivId).length <= 0) {
+	                             	console.log("object is null");
+	                             }
+	                             appendStrData += appendStr;
+	                         });
+        				 }else{
+        					 appendStr0 += "<div id='"+appendDivId+"' class='"+classs+"'><div class='more fix'><a onclick=\"jzxx_more('"+data[fundcodej]+"')\">更多</a></div>"+
+ 	                        "<div id='txt' name='txt'><table class='m-table2 m-table2-2'><tr style=''><th style='width: 10%;'>代码</th><th style='width: 30%;'>简称</th><th style='width: 15%'>每万份基金已实现收益</th><th style='width: 10%'>7日年化收益率</th><th style='width: 10%'>基金份额净值</th><th style='width: 10%'>基金份额累计净值</th><th style='width: 20%;'>估值日期</th></tr>";
+        					 appendStrData += appendStr0;
+        					 $.each(data[dataj], function(i, n) {
+        	                        if (i > length) return;
+        	                        var appendStr =     	
+        	                        	"<tr><td><a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.idStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.code + "</a></td>" +
+        	                            "<td class='td_left'>" + n.shortName + "</td>" +
+        	                            "<td>" + n.gainPer + "</td>" +
+        	                            "<td>" + n.yearSevenDayYieldRate + "</td>" +
+        	                            "<td>" + n.shareNetValue + "</td>" +
+        	                            "<td>" + n.totalNetValue + "</td>" +
+        	                            "<td>" + n.valuationDate + "</td></tr>";
+        	                        if ($("#"+appendDivId).length <= 0) {
+    	                             	console.log("object is null");
+    	                             }
+        	                        appendStrData += appendStr;
+        	                    });
+        				 }
+        				 var appendStr2 = "</table></div></div>";
+        				 appendStrData += appendStr2;
+        			 }
+        		 }
+        		$("#content1").append(appendStrData);
+        		myfunction($("#tabs1 li"), $("#content1 div"));
+//                var appendDivId = "#tab1 tbody";
+//        		if (data['dataGP']) {
+//                    $.each(data['dataGP'], function(i, n) {
+//                        if (i > length) return;
+//                        var appendStr = "<tr><td><a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.idStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.code + "</a></td>" +
+//                            "<td class='td_left'>" + n.shortName + "</td>" +
+//                            "<td>" + n.shareNetValue + "</td>" +
+//                            "<td>" + n.totalNetValue + "</td>" +
+//                            "<td>" + n.valuationDate + "</td></tr>";
+//                        if ($(appendDivId).length <= 0) {
+//                        	console.log("object is null");
+//                        }
+//                        $(appendDivId).append(appendStr);
+//                    });
+//        		}
+//                //混合
+//                appendDivId = "#tab2 tbody";
+//        		if (data['dataHH']) {
+//                    $.each(data['dataHH'], function(i, n) {
+//                        if (i > length) return;
+//                        var appendStr = "<tr><td><a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.idStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.code + "</a></td>" +
+//                            "<td class='td_left'>" + n.shortName + "</td>" +
+//                            "<td>" + n.shareNetValue + "</td>" +
+//                            "<td>" + n.totalNetValue + "</td>" +
+//                            "<td>" + n.valuationDate + "</td></tr>";
+//                        $(appendDivId).append(appendStr);
+//                    });
+//        		}
+//                //货币
+//                appendDivId = "#tab3 tbody";
+//                if (data['dataHB']) {
+//                    $.each(data['dataHB'], function(i, n) {
+//                        if (i > length) return;
+//                        var appendStr = "<tr><td><a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.idStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.code + "</a></td>" +
+//                            "<td class='td_left'>" + n.shortName + "</td>" +
+//                            "<td>" + n.gainPer + "</td>" +
+//                            "<td>" + n.yearSevenDayYieldRate + "</td>" +
+//                            "<td>" + n.shareNetValue + "</td>" +
+//                            "<td>" + n.totalNetValue + "</td>" +
+//                            "<td>" + n.valuationDate + "</td></tr>";
+//                        $(appendDivId).append(appendStr);
+//                    });
+//        		}
+//                //债券
+//                appendDivId = "#tab4 tbody";
+//                if (data['dataZQ']) {
+//                    $.each(data['dataZQ'], function(i, n) {
+//                        if (i > length) return;
+//                        var appendStr = "<tr><td><a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.idStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.code + "</a></td>" +
+//                            "<td class='td_left'>" + n.shortName + "</td>" +
+//                            "<td>" + n.shareNetValue + "</td>" +
+//                            "<td>" + n.totalNetValue + "</td>" +
+//                            "<td>" + n.valuationDate + "</td></tr>";
+//                        $(appendDivId).append(appendStr);
+//                    });
+//        		}
+//                //QDII
+//                appendDivId = "#tab5 tbody";
+//                if (data['dataQDII']) {
+//                    $.each(data['dataQDII'], function(i, n) {
+//                        if (i > length) return;
+//                        var appendStr = "<tr><td><a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.idStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.code + "</a></td>" +
+//                            "<td class='td_left'>" + n.shortName + "</td>" +
+//                            "<td>" + n.shareNetValue + "</td>" +
+//                            "<td>" + n.totalNetValue + "</td>" +
+//                            "<td>" + n.valuationDate + "</td></tr>";
+//                        $(appendDivId).append(appendStr);
+//                    });
+//                }
+//                //短期理财
+//                appendDivId = "#tab6 tbody";
+//        		if (data['dataDQLC']) {
+//                    $.each(data['dataDQLC'], function(i, n) {
+//                        if (i > length) return;
+//                        var appendStr = "<tr><td><a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.idStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.code + "</a></td>" +
+//                            "<td class='td_left'>" + n.shortName + "</td>" +
+//                            "<td>" + n.gainPer + "</td>" +
+//                            "<td>" + n.yearSevenDayYieldRate + "</td>" +
+//                            "<td>" + n.shareNetValue + "</td>" +
+//                            "<td>" + n.totalNetValue + "</td>" +
+//                            "<td>" + n.valuationDate + "</td></tr>";
+//                        $(appendDivId).append(appendStr);
+//                    });
+//        		}	
+        	});
+        	
+        	// 公募基金
+        	$.getJSON("/fund/disclose/indexPublicData.json", function(data) {
+        		isShowPdfYear = data['isShowPdfYear'];
+        		isShowPdfSeason = data['isShowPdfSeason'];		
+        		var appendDivId = "#tab111 tbody";
+        		// 公募清算报告 getNewQSReport
+        		$.each(data['qSReportList'], function(i, n) {
+                    if (i > length) return;
+        			var javamethod = "/fund/disclose/instance_html_view.do";
+        			if(n.tableName == "PDF") {
+        				javamethod = "/fund/disclose/instance_show_pdf_id.do";
+        				if((n.attachFileName !== null && n.attachFileName !== undefined && n.attachFileName !== "") &&
+        						(n.attachFilePath !== null && n.attachFilePath !== undefined && n.attachFilePath !== "")){
+        					javamethod = "/fund/disclose/fund_attach_detail.html";
+        				}
+        			}
+        			var showName = "";
+        			var uploadInfoDetailId = "";
+        			if(n.reportCode != null && n.reportCode.indexOf('FC000')!=-1){
+        				javamethod = "/fund/disclose/fund_alter_detail.html";
+        			}else{
+        				if(n.correctionsNum != null && n.correctionsNum >= 1 && n.operationUploadType != '9090-1010'){
+        					uploadInfoDetailId= n.uploadInfoDetailId;
+        					showName = "&nbsp&nbsp<span style='float:none;color:white;background-color:#4476b5'>更正稿</span>";
+        				}
+        			}
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" +
+        								n.fundcode + "</a></td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a href='" + javamethod + "?instanceid=" + n.idStr +"&uploadInfoDetailId="+ uploadInfoDetailId +"' target='_blank'>" +
+        								n.newString + "</a></td>" +
+        								"<td><img src='/fund/images_new/icon-pdf-16.png' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportSendDate + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab110 tbody";
+        		// 年度展示 getNianDuNew
+        		$.each(data['yearReportList'], function(i, n) {
+                    if (i > length) return;
+        			var javamethod = "/fund/disclose/instance_html_view.do", fileType = 1;
+        			if(n.tableName == "PDF") {
+        				fileType = 2;
+        				javamethod = isNotNull(n.attachFileName) && isNotNull(n.attachFilePath) ? "/fund/disclose/fund_attach_detail.html" : "/fund/disclose/instance_show_pdf_id.do";
+        			}
+        			// var showName = "";
+        			var uploadInfoDetailId = "";
+        			if(n.reportCode != null && n.reportCode.indexOf('FC000')!=-1){
+        				javamethod = "/fund/disclose/fund_alter_detail.html";
+        			}else{
+        				if(n.correctionsNum != null && n.correctionsNum >= 1 && n.operationUploadType != '9090-1010'){
+        					uploadInfoDetailId = n.uploadInfoDetailId;
+        					// showName = "<span style='float:none;color:white;background-color:#4476b5'>更正稿</span>&nbsp&nbsp";
+        				}
+        			}
+                    var appendStr = '';
+        			appendStr += "<tr><td>" + "<a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.fundcode + "</a></td>";
+                    appendStr += "<td class='td_left'>" + n.fundshortName + "</td>";
+                    appendStr += "<td class='td_left'><a href='" + javamethod + "?instanceid=" + n.idStr +"&uploadInfoDetailId="+ uploadInfoDetailId +"' target='_blank'>" + n.newString + "</a></td>";
+                    appendStr += fileType == 1 ? "<td><img src='/fund/images/disclose/XBRL.gif' /></td>" : "<td><img src='/fund/images_new/icon-pdf-16.png' /></td>";
+                    appendStr += "<td>" + n.reportTypereportDesp + "</td>";
+                    appendStr += "<td>" + n.reportYear + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab109 tbody";
+        		// 季度报告展示 getJiDuNew
+        		$.each(data['seasonReportList'], function(i, n) {
+                    if (i > length) return;
+        			var javamethod = "/fund/disclose/instance_html_view.do", fileType = 1;
+        			if(n.tableName == "PDF") {
+                        fileType = 2;
+        				javamethod = isNotNull(n.attachFileName) && isNotNull(n.attachFilePath) ? "/fund/disclose/fund_attach_detail.html" : "/fund/disclose/instance_show_pdf_id.do";
+        			}
+        			// var showName = "";
+        			var uploadInfoDetailId = "";
+        			if(n.reportCode != null && n.reportCode.indexOf('FC000')!=-1){
+        				javamethod = "/fund/disclose/fund_alter_detail.html";
+        			}else{
+        				if(n.correctionsNum != null && n.correctionsNum >= 1 && n.operationUploadType != '9090-1010'){
+        					uploadInfoDetailId = n.uploadInfoDetailId;
+        					// showName = "<span style='float:none;color:white;background-color:#4476b5'>更正稿</span>&nbsp&nbsp";
+        				}
+        			}
+                    var appendStr = '';
+        			appendStr += "<tr><td>" + "<a class='a_has_underline' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.fundcode + "</a></td>";
+                    appendStr += "<td class='td_left'>" + n.fundshortName + "</td>";
+                    appendStr += "<td class='td_left'><a href='" + javamethod + "?instanceid=" + n.idStr +"&uploadInfoDetailId="+ uploadInfoDetailId +"' target='_blank'>" + n.newString + "</a></td>";
+                    appendStr += fileType == 1 ? "<td><img src='/fund/images/disclose/XBRL.gif' /></td>" : "<td><img src='/fund/images_new/icon-pdf-16.png' /></td>";
+                    appendStr += "<td>" + n.reportTypereportDesp + "</td>";
+                    appendStr += "<td>" + n.reportYear + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab108 tbody";
+        		// 临时公告展示 getGongGaoNew
+        		$.each(data['noticeReportList'], function(i, n) {
+                    if (i > length) return;
+        			var javamethod = "/fund/disclose/instance_html_view.do";
+        			if(n.tableName == "PDF"||n.newString.indexOf("净值日报") != -1) {
+        				javamethod = "/fund/disclose/instance_show_pdf_id.do";
+        				if((n.attachFileName !== null && n.attachFileName !== undefined && n.attachFileName !== "") &&
+        						(n.attachFilePath !== null && n.attachFilePath !== undefined && n.attachFilePath !== "")){
+        					javamethod = "/fund/disclose/fund_attach_detail.html";
+        				}
+        			}
+        			var showName = "";
+        			var uploadInfoDetailId = "";
+        			if(n.reportCode != null && n.reportCode.indexOf('FC000')!=-1&&n.newString.indexOf("净值日报") == -1){
+        				javamethod = "/fund/disclose/fund_alter_detail.html";
+        			}else{
+        				if(n.correctionsNum != null && n.correctionsNum >= 1 && n.operationUploadType != '9090-1010'){
+        					uploadInfoDetailId = n.uploadInfoDetailId;
+        					showName = "<span style='float:none;color:white;background-color:#4476b5'>更正稿</span>&nbsp&nbsp";
+        				}
+        			}
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" +
+        								n.fundcode + "</a></td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a href='" + javamethod + "?instanceid=" + n.idStr +"&uploadInfoDetailId="+ uploadInfoDetailId +"' target='_blank'>" +
+        								n.newString + "</a></td>" +
+        								"<td><img src='/fund/images_new/icon-pdf-16.png' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportSendDate + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab107 tbody";
+        		// FA募集信息 getNewFAReport
+        		$.each(data['fAReportList'], function(i, n) {
+                    if (i > length) return;
+        			var javamethod = "/fund/disclose/instance_html_view.do";
+        			if(n.tableName == "PDF") {
+        				javamethod = "/fund/disclose/instance_show_pdf_id.do";
+        				if((n.attachFileName !== null && n.attachFileName !== undefined && n.attachFileName !== "") &&
+        						(n.attachFilePath !== null && n.attachFilePath !== undefined && n.attachFilePath !== "")){
+        					javamethod = "/fund/disclose/fund_attach_detail.html";
+        				}
+        			}
+        			var showName = "";
+        			var uploadInfoDetailId = "";
+        			if(n.reportCode != null && n.reportCode.indexOf('FC000')!=-1){
+        				javamethod = "/fund/disclose/fund_alter_detail.html";
+        			}else{
+        				if(n.correctionsNum != null && n.correctionsNum >= 1 && n.operationUploadType != '9090-1010'){
+        					uploadInfoDetailId = n.uploadInfoDetailId;
+        					showName = "<span style='float:none;color:white;background-color:#4476b5'>更正稿</span>&nbsp&nbsp";
+        				}
+        			}
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" +
+        								n.fundcode + "</a></td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a href='" + javamethod + "?instanceid=" + n.idStr +"&uploadInfoDetailId="+ uploadInfoDetailId +"' target='_blank'>" +
+        								n.newString + "</a></td>" +
+        								"<td><img src='/fund/images_new/icon-pdf-16.png' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportSendDate + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        	});
+        	// 互认基金
+        	$.getJSON("/fund/disclose/indexMutualData.json", function(data) {
+        		var appendDivId = "#tab112 tbody";
+        		// 互认基金发行 getFAHRReport
+        		$.each(data['fAHRReportList'], function(i, n) {
+                    if (i > length) return;
+                    var showName = "";
+                    if("true" == n.iscorrect){
+                    	showName = "<span style='color:0000FF;display:inline-block;'>&nbsp;&nbsp;&nbsp;&nbsp;(更正稿)</span>&nbsp&nbsp";
+                    }
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/mutual_fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" +
+        								n.fundcode + "</a></td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a href='/fund/disclose/mutual_show_pdf_id.do?reportPdfId=" + n.idStr + "&uploadinfodetailid="+n.uploadInfoDetailId+"' target='_blank'>" +
+        								n.newString + showName + "</a></td>" +
+        								"<td><img src='/fund/images_new/icon-pdf-16.png' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportSendDate + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab113 tbody";
+        		// 互认基金净值日报展示 getJingZhiMutualNew
+        		$.each(data['dailyReportMutualList'], function(i, n) {
+                    if (i > length) return;
+                    var showName = "";
+                    if("true" == n.iscorrect){
+                    	showName = "<span style='color:0000FF;display:inline-block;'>&nbsp;&nbsp;&nbsp;&nbsp;(更正稿)</span>&nbsp&nbsp";
+                    }
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/mutual_fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" +
+        								n.fundcode + "</a></td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a href='/fund/disclose/mutual_show_pdf_id.do?reportPdfId=" + n.idStr + "&uploadinfodetailid="+n.uploadInfoDetailId+"' target='_blank'>" +
+        								n.newString + showName + "</a></td>" +
+        								"<td><img src='/fund/images_new/icon-pdf-16.png' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.valuationDate + "</td>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab114 tbody";
+        		// 互认基金临时公告展示 getGongGaoMutualNew
+        		$.each(data['noticeReportMutualList'], function(i, n) {
+                    if (i > length) return;
+                    var showName = "";
+    	            if("true" == n.iscorrect){
+    	            	showName = "<span style='color:0000FF;display:inline-block;'>&nbsp;&nbsp;&nbsp;&nbsp;(更正稿)</span>&nbsp&nbsp";
+    	            }
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/mutual_fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" +
+        								n.fundcode + "</a></td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a href='/fund/disclose/mutual_show_pdf_id.do?reportPdfId=" + n.idStr + "&uploadinfodetailid="+n.uploadInfoDetailId+"' target='_blank'>" +
+        								n.newString + showName + "</a></td>" +
+        								"<td><img src='/fund/images_new/icon-pdf-16.png' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportSendDate + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab115 tbody";
+        		// 互认基金定期报告展示 getDingQiMutualNew
+        		$.each(data['dingQiReportMutualList'], function(i, n) {
+                    if (i > length) return;
+                    var showName = "";
+                    if("true" == n.iscorrect){
+                    	showName = "<span style='color:0000FF;display:inline-block;'>&nbsp;&nbsp;&nbsp;&nbsp;(更正稿)</span>&nbsp&nbsp";
+                    }
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/mutual_fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" +
+        								n.fundcode + "</a></td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a href='/fund/disclose/mutual_show_pdf_id.do?reportPdfId=" + n.idStr + "&uploadinfodetailid="+n.uploadInfoDetailId+"' target='_blank'>" +
+        								n.newString + showName +"</a></td>" +
+        								"<td><img src='/fund/images_new/icon-pdf-16.png' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportYear + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        	});
+        	// XBRL专区
+        	$.getJSON("/fund/disclose/indexXbrlData.json", function(data) {
+        		var appendDivId = "#tab116 tbody";
+        		// 募集信息
+        		$.each(data['fAXBRLReportList'], function(i, n) {
+                    if (i > length) return;
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.fundcode + "</td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a style='cursor:pointer;' onclick=showXbrlInfo('/fund/disclose/instance_html_view.do?instanceid=" + n.idStr + "') target='_blank'>"  + n.newString + "</a></td>" +
+        								"<td><img src='/fund/images/disclose/XBRL.gif' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportSendDate + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab117 tbody";
+        		// 临时公告
+        		$.each(data['noticeXBRLReportList'], function(i, n) {
+                    if (i > length) return;
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.fundcode + "</td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a style='cursor:pointer;' onclick=showXbrlInfo('/fund/disclose/instance_html_view.do?instanceid=" + n.idStr + "') target='_blank'>"  + n.newString + "</a></td>" +
+        								"<td><img src='/fund/images/disclose/XBRL.gif' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportSendDate + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab118 tbody";
+        		// 季度报告
+        		$.each(data['seasonXBRLReportList'], function(i, n) {
+                    if (i > length) return;
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.fundcode + "</td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a style='cursor:pointer;' onclick=showXbrlInfo('/fund/disclose/instance_html_view.do?instanceid=" + n.idStr + "') target='_blank'>"  + n.newString + "</a></td>" +
+        								"<td><img src='/fund/images/disclose/XBRL.gif' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportYear + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        	
+        		});
+        		appendDivId = "#tab119 tbody";
+        		// 中期/年度报告
+        		$.each(data['halfyearXBRLReportList'], function(i, n) {
+                    if (i > length) return;
+        			var appendStr = "<tr><td>" + "<a style='color:#337ab7;text-decoration:underline;cursor:pointer;' href='/fund/disclose/fund_detail.do?fundId=" + n.fundidStr + "&rnd=" + Math.random() + "' target='_blank'>" + n.fundcode + "</td>" +
+        								"<td class='td_left'>" + n.fundshortName + "</td>" +
+        								"<td class='td_left'>" + "<a style='cursor:pointer;' onclick=showXbrlInfo('/fund/disclose/instance_html_view.do?instanceid=" + n.idStr + "') target='_blank'>" + n.newString + "<a></td>" +
+        								"<td><img src='/fund/images/disclose/XBRL.gif' /></td>" +
+        								"<td>" + n.reportTypereportDesp + "</td>" +
+        								"<td>" + n.reportYear + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        	});
+        })
+    })()
+    
+    function showData(callback) {
+    	$.ajax({
+    		type:"get",
+    		url:"/fund/subpage/index_subpage.html",
+    		async:true,
+    		success: function(htmlstr){
+    			$(mainDiv).children().remove();
+    			$(mainDiv).append(htmlstr);
+    			callback();
+    			setTimeout(function() {
+    				$("#mainPageLink").attr("onclick","initPage()");
+    			},1300);
+    		}
+    	});
+    }
+}
+
+//公募基金-净值信息
+function public_net_value(){
+	// $.get("/fund/subpage/public_net_value_subpage.html", function(htmlstr) {
+	$(mainDiv).children().remove();
+	// $(mainDiv).append(htmlstr);
+	$(mainDiv).load("/fund/subpage/public_net_value_subpage.html");
+	// });
+}
+
+//公募基金-公告信息
+function public_affiche(){
+	$.get("/fund/subpage/public_affiche_subpage.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});
+}
+
+//公募基金-主体信息
+function public_content(){
+	$("#publicContentLink").removeAttr("onclick");
+    (function () {
+    	showData(function () {
+        	$.getJSON("/fund/disclose/publicContent.json", function(data) {
+        		var appendDivId = "#tab1 tbody";
+        		//基金公司	4040-1010
+        		$.each(data['datafundCo'], function(i, n) {
+        			
+        			var appendStr = "<tr><td><a target='_blank' href='/fund/disclose/fund_compay_detail.html?code=" + n.code + "&type=4040-1010'>" + n.fullName + "</td></a>" +
+        								"<td>" + n.code + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab2 tbody";
+        		//证券公司 	4040-1030
+        		$.each(data['dataStockCo'], function(i, n) {
+        			var appendStr = "<tr><td><a target='_blank' href='/fund/disclose/fund_compay_detail.html?code=" + n.code + "&type=4040-1030'>" + n.fullName + "</td></a>" +
+        								"<td>" + n.code + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab3 tbody";
+        		//证券公司资产管理子公司	4040-1070
+        		$.each(data['dataStockAsset'], function(i, n) {
+        			var appendStr = "<tr><td><a target='_blank' href='/fund/disclose/fund_compay_detail.html?code=" + n.code + "&type=4040-1070'>" + n.fullName + "</td></a>" +
+        								"<td>" + n.code + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab4 tbody";
+        		//保险资产管理公司	4040-1050
+        		$.each(data['dataInsuranceAsset'], function(i, n) {
+        			var appendStr = "<tr><td><a target='_blank' href='/fund/disclose/fund_compay_detail.html?code=" + n.code + "&type=4040-1050'>" + n.fullName + "</td></a>" +
+        								"<td>" + n.code + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        		appendDivId = "#tab5 tbody";
+        		//基金托管人
+        		$.each(data['dataBank'], function(i, n) {
+					var appendStr = "<tr><td><a target='_blank' href='/fund/disclose/fund_trustee_detail.html?idStr=" + n.idStr + "&code=" + n.bankCode + "'>" + n.fullName + "</td></a>" +
+        								"<td>" + n.bankCode + "</td></tr>";
+        			$(appendDivId).append(appendStr);
+        		});
+        	});
+        })
+    })()
+    
+	function showData(callback) {
+		$.ajax({
+			type:"get",
+			url:"/fund/subpage/public_content_subpage.html",
+			async:true,
+			success: function(htmlstr){
+				$(mainDiv).children().remove();
+				$(mainDiv).append(htmlstr);
+				callback();
+    			setTimeout(function() {
+    				$("#publicContentLink").attr("onclick","initPage('public_content')");			
+    			},1300);
+			}
+		});
+	}
+/*	$.get("/fund/subpage/public_content_subpage.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});*/
+}
+
+//互认基金-公告信息
+function mutual_affiche(){
+	$.get("/fund/subpage/mutual_affiche_subpage.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});
+}
+
+//互认基金-主体信息
+function mutual_content(){
+	$.get("/fund/subpage/mutual_content_subpage.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});
+}
+
+//XBRL专区-XBRL公告
+function xbrl_affiche(){
+	$.get("/fund/subpage/xbrl_affiche_subpage.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});
+}
+//XBRL专区-XBRL分类标准框架
+function xbrl_standard(){
+	$.get("/fund/subpage/xbrl_standard_subpage.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});
+}
+//XBRL专区-XBRL披露规则
+function xbrl_disclosure_rules(){
+	$.get("/fund/subpage/xbrl_disclosure_rules_subpage.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});
+}
+
+//联系我们
+/*function show_contact_info(){
+	$.get("/fund/subpage/contact_us.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+	});
+}*/
+
+// 公墓基金净值信息点击更多
+var publicNetValueFundType = "all";
+function jzxx_more(mthis) {
+    publicNetValueFundType = mthis;
+    // console.log(publicNetValueFundType);
+    initPage('public_net_value');
+}
+
+// 公募基金公告信息点击更多
+var publicFundAfficheReportType = 'FC';
+function gmjj_ggxx_more(mthis) {
+    publicFundAfficheReportType = mthis;
+    // console.log(publicFundAfficheReportType);
+    initPage('public_affiche');
+}
+
+//互认基金信息点击更多
+var mutualFundAfficheReportType = 'JG0401';
+function hrjj_ggxx_more(mthis) {
+    mutualFundAfficheReportType = mthis;
+    // console.log(publicFundAfficheReportType);
+    initPage('mutual_affiche');
+}
+
+//XBRL专区点击更多
+var xbrlFundAfficheReportType = 'FC';
+function xbrl_ggxx_more(mthis) {
+    xbrlFundAfficheReportType = mthis;
+    // console.log(publicFundAfficheReportType);
+    initPage('xbrl_affiche');
+}
+
+function showXbrlInfo(xbrlHref) {
+	$.ajax({
+		url : xbrlHref,
+		timeout : 5000,
+		method : "get",
+		async : false,
+		success : function(resp) {
+			window.open(xbrlHref);
+		},
+		error : function(result, request) {
+			alert('XBRL报告暂未生成，请稍后再试！');
+		}
+	});
+}
+
+function download_guide() {
+	$.ajax({
+		url : "/fund/disclose/download_guide_file.do",
+		timeout : 5000,
+		method : "get",
+		async : false,
+		success : function(resp) {
+			window.open("/fund/disclose/download_guide_file.do");
+		},
+		error : function(result, request) {
+			alert('业务办理指引未发布，请稍后再试！');
+		}
+	});
+}
+
+function show_fund_custodian() {
+	$.get("/fund/disclose/show_fund_custodian.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+		fundCustoDianDataTable();
+	});
+}
+function show_fund_custodian_select(){
+	$('#query').addClass("g-btn01");
+	$('#query').attr("disabled", true);
+	$("#MyDataTable").DataTable().ajax.reload();
+}
+function fundCustoDianDataTable() {
+	//var num = 0;
+	$('#MyDataTable').show();
+	$('#MyDataTable').DataTable({
+		"bSort": false,
+		"searching": false, // 去掉搜索框
+		"bLengthChange": false, // 去掉每页多少条框体
+		"bAutoWidth": false, // table宽 自动适应
+		"bProcessing": true, // 加载数据时显示正在加载信息
+		"iDisplayLength": 20, // 每页显示20条数据
+		"bServerSide": false, // 指定从服务器端获取数据 分页处理方式
+		"fnServerData": custodianretrieveData, // 获取数据的处理函数
+		"sAjaxSource": "/fund/disclose/org_show.do", // 获取数据的url
+		"fnDrawCallback": function(table) {    
+			$("#MyDataTable_paginate").append("到第 <input type='text' id='changePageAffichOrg' class='input-text' style='text-align: center;width: 30px;height:27px;border:1px solid #9F9F9F;'> 页 <a class='paginate_button' style='margin-bottom:5px' href='javascript:void(0);' id='dataTable-affich-org'>确认</a>");
+			var oTable = $("#MyDataTable").dataTable(); 
+			$('#dataTable-affich-org').click(function(e) {
+				if($("#changePageAffichOrg").val() && $("#changePageAffichOrg").val() > 0) {
+					var redirectpage = $("#changePageAffichOrg").val() - 1;
+				} else {
+					var redirectpage = 0;
+				}
+				oTable.fnPageChange(redirectpage);
+			});
+		},
+		"footerCallback": function(tfoot, data, start, end, display) {
+			if(data.length == 0) {
+				$(".dataTables_info").css("display", "none");
+				$(".dataTables_paginate").css("display", "none");
+			} else {
+				$(".dataTables_info").css("display", "block");
+				$(".dataTables_paginate").css("display", "block");
+			}
+		},
+		"columns": [
+		{
+			"mData": "fullName",
+			"sClass": "text-c",
+			"defaultContent": "",
+			"render": function(data, type, row, meta) {
+				return "<a target='_blank' href='/fund/disclose/fund_trustee_detail.html?idStr=" + row.idStr + "&code=" + row.bankCode + "'>" + data;
+			}
+		}, {
+			"mData": "bankCode",
+			"sClass": "text-c",
+			"defaultContent": ""
+		}]
+	});
+}
+
+function custodianretrieveData(sSource, aoData, fnCallback) {
+	var trustee_select = '';
+	if(!($('#trustee_select').hasClass("placeholder"))){
+		trustee_select=$('#trustee_select').val();
+	}
+	aoData.push({"name":"trustee_select","value":trustee_select});
+	$.ajax({
+		"type": "post",
+		"url": sSource,
+		"dataType": "json",
+		"cache": false,
+		"data": {
+			"aoData": JSON.stringify(aoData),
+			"type": 2,
+			"key": 2,
+			"toOrder": 1
+		}, // 以json格式传递
+		"success": function(resp) {
+			if(resp.success == false){
+        		if(oldResp != undefined ){
+        			fnCallback(oldResp);
+        			if(getPageStart('MyDataTable') != oldpageStart){
+        				var oTable = $("#MyDataTable").dataTable(); //table1为表格的id
+        				var tableSetings=oTable.fnSettings();  
+        				tableSetings._iDisplayStart=oldpageStart;
+        			}
+        		}
+        		$("#MyDataTable_processing").hide();
+        		alert(resp.message);
+        	} else {
+        		oldResp=resp;
+        		fnCallback(resp);
+        		oldpageStart = getPageStart('MyDataTable');
+        	}
+			$('#query').attr("disabled", false);
+			$('#query').removeClass("g-btn01");
+		}
+	});
+}
+function getPageStart(tableid){
+	var oTable = $("#"+ tableid).dataTable(); //table1为表格的id
+	var tableSetings=oTable.fnSettings();  
+	var pageStart=tableSetings._iDisplayStart;//当前页开始  
+	return pageStart ;
+}
+
+var theType;
+var theThArrary;
+function getSubHtmlPage(type, arrary) {
+	theType = type;
+//	theThArrary = ["序号"];
+	theThArrary = [];
+	for(var i in arrary) {
+		theThArrary.push(arrary[i]);
+	}
+	$.get("/fund/disclose/announce_main_body.html", function(htmlstr) {
+		$(mainDiv).children().remove();
+		$(mainDiv).append(htmlstr);
+		announceLoadData();
+	});
+}
+
+function announceLoadData() {
+	// 获取父页面的参数(这些参数必须要是全局变量)
+	var thead = $("#MyThead");
+	thead.children().remove();
+	var theadStr = "<tr>";
+	for(var i = 0; i < theThArrary.length; i++) {
+		theadStr += "<th>" + theThArrary[i] + "</th>";
+	}
+	theadStr += "</tr>";
+	thead.append(theadStr);
+	$('#MyDataTable').show();
+	$('#MyDataTable').DataTable({
+		"bSort": false,
+		"searching": false, // 去掉搜索框
+		"bLengthChange": false, // 去掉每页多少条框体
+		// "pagingType": "full_numbers", //分页样式
+		"bAutoWidth": false, // table宽 自动适应
+		// "sLoadingRecords": "载入中...",
+		"bProcessing": true, // 加载数据时显示正在加载信息
+		"iDisplayLength": 20, // 每页显示20条数据
+		"bServerSide": false, // 指定从服务器端获取数据 分页处理方式
+		"fnServerData": announceRetrieveData, // 获取数据的处理函数
+		"sAjaxSource": "/fund/disclose/fund_compay_affiche.do", // 获取数据的url
+		"fnDrawCallback": function(table) {    
+			$("#MyDataTable_paginate").append("到第 <input type='text' id='changePageAffichCompay' class='input-text' style='text-align: center;width: 30px;height:27px;border:1px solid #9F9F9F;'> 页 <a class='paginate_button' style='margin-bottom:5px' href='javascript:void(0);' id='dataTable-affich-compay'>确认</a>");
+			var oTable = $("#MyDataTable").dataTable(); 
+			$('#dataTable-affich-compay').click(function(e) {
+				if($("#changePageAffichCompay").val() && $("#changePageAffichCompay").val() > 0) {
+					var redirectpage = $("#changePageAffichCompay").val() - 1;
+				} else {
+					var redirectpage = 0;
+				}
+				oTable.fnPageChange(redirectpage);
+			});
+		},
+		"footerCallback": function(tfoot, data, start, end, display) {
+			if(data.length == 0) {
+				$(".dataTables_info").css("display", "none");
+				$(".dataTables_paginate").css("display", "none");
+			} else {
+				$(".dataTables_info").css("display", "block");
+				$(".dataTables_paginate").css("display", "block");
+			}
+		},
+		"columns": [
+			{
+				"mData": "name",
+				"sClass": "text-c",
+				"defaultContent": "",
+				"render": function(data, type, row, meta) {
+					return "<a target='_blank' href='/fund/disclose/fund_compay_detail.html?code=" + row.code + "&type=" + theType + "'>" + data;
+				}
+			}, {
+				"mData": "code",
+				"sClass": "text-c",
+				"defaultContent": ""
+			}
+		]
+	});
+}
+
+function announceRetrieveData(sSource, aoData, fnCallback) {
+	var fund_manager_select = '' ;
+	if(!($('#fund_manager_select').hasClass("placeholder"))){
+		fund_manager_select = $('#fund_manager_select').val();
+	}
+	// 添加自己的额外参数
+	$.ajax({
+		"type": "get",
+		"contentType": "application/json",
+		"url": sSource,
+		"dataType": "json",
+		"cache": false,
+		"data": {
+			type: theType,
+			fund_manager_select: encodeURIComponent(fund_manager_select)
+		}, // 以json格式传递
+		"success": function(resp) {
+			if(resp.success == false){
+        		if(oldResp != undefined ){
+        			fnCallback(oldResp);
+        			if(getPageStart('MyDataTable') != oldpageStart){
+        				var oTable = $("#MyDataTable").dataTable(); //table1为表格的id
+        				var tableSetings=oTable.fnSettings();  
+        				tableSetings._iDisplayStart=oldpageStart;
+        			}
+        		}
+        		$("#MyDataTable_processing").hide();
+        		alert(resp.message);
+        	} else {
+        		oldResp=resp;
+        		fnCallback(resp);
+        		oldpageStart = getPageStart('MyDataTable');
+        	}
+			$('#query').attr("disabled", false);
+			$('#query').removeClass("g-btn01");
+		}
+	});
+}
+
+// 防止 sql 注入
+function AntiSqlValid(oField ){
+    re= /select|update|delete|exec|count|’|"|=|;|>|<|%/i;
+    if(re.test(oField.value)){
+        /*请不要在参数中输入特殊字符和SQL关键字！*/
+        alert("您输入的内容中包含特殊字符，请重新输入!");
+        oField.value = "";
+        oField.focus();
+        return;
+    }
+}
+
+// 判断非空
+function isNotNull(str) {
+    return str !== null && str !== undefined && str !== "";
+}
+
+function isXBRLYear() {
+	var date = new Date()
+	var isXBRL = compareDate(date, "2019-08-31 00:00:00");
+	if (isShowPdfYear) {
+		gmjj_ggxx_more('FB020');
+	} else {
+		xbrl_ggxx_more('FB020');
+	}
+}
+function isXBRLSeason() {
+	var date = new Date()
+	var isXBRL = compareDate(date, "2019-08-31 00:00:00");
+	if (isShowPdfSeason) {
+		gmjj_ggxx_more('FB030');
+	} else {
+		xbrl_ggxx_more('FB030');
+	}
+}
+// 比较日期大小
+function compareDate(date1, date2) {
+	var date1 = new Date(date1);
+	var date2 = new Date(date2);
+	if (date1.getTime() > date2.getTime()) {
+		return true;
+	} else {
+		return false;
+	}
+}
+function myfunction(li, content_tab) {
+	li.click(function(e) {
+		e.preventDefault()
+		li.removeClass("active_tab").removeClass("active")
+		$(this).addClass("active_tab").addClass("active");
+		content_tab.removeClass("show");
+		/*console.log( content_tab)*/
+		$('#' + $(this).attr('name')).addClass('item show');
+		/*console.log($('#' + $(this).attr('name')))*/
+	});
+}
+
+/* 淡进淡出 */
+function djdc() {
+    $box1 = $('#sc');
+    $box2 = $('#zy');
+    $box3 = $('#hl');
+    function fo1() {
+        $box1.fadeOut(2000, function(){
+            $box1.hide();
+            $box2.fadeIn(2000, fo2);
+        });
+    }
+    function fo2() {
+        $box2.fadeOut(2000, function(){
+            $box2.hide();
+            $box3.fadeIn(2000, fo3);
+        });
+    }
+    function fo3() {
+        $box3.fadeOut(2000, function(){
+            $box3.hide();
+            $box1.fadeIn(2000, fo1);
+        });
+    }
+    $box2.hide();
+    $box3.hide();
+    fo1();
+	/*jQuery(".slideBox").slide({mainCell:".bd ul",autoPlay:true,effect:"topMarquee",vis:1,interTime:50,trigger:"click"});*/
+}

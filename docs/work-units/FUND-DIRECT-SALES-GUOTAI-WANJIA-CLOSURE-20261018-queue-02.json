@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019441",
+    "share_codes": [
+      "019441"
+    ],
+    "purpose": "EXACT_PUBLIC_NO_LOGIN_XHR_DISCOVERED_IN_PRODUCT_HTML"
+  },
+  {
+    "url": "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019442",
+    "share_codes": [
+      "019442"
+    ],
+    "purpose": "EXACT_PUBLIC_NO_LOGIN_XHR_DISCOVERED_IN_PRODUCT_HTML"
+  },
+  {
+    "url": "https://www.wjasset.com/js/cmsPage.js",
+    "share_codes": [
+      "019441",
+      "019442"
+    ],
+    "purpose": "PUBLIC_PRODUCT_NOTICE_DIRECTORY_PARSER_DISCOVERED_IN_HTML"
+  },
+  {
+    "url": "https://e.gtfund.com/Etrade/Report/fundreport?search=017028&start=2026-09-08&end=2026-10-18",
+    "share_codes": [
+      "017028"
+    ],
+    "purpose": "EXACT_CODE_LATER_RESTRICTION_SEARCH_ON_ACTUAL_OFFICIAL_FORM_ACTION"
+  },
+  {
+    "url": "https://e.gtfund.com/Etrade/Report/fundreport?search=017030&start=2026-09-08&end=2026-10-18",
+    "share_codes": [
+      "017030"
+    ],
+    "purpose": "EXACT_CODE_LATER_RESTRICTION_SEARCH_ON_ACTUAL_OFFICIAL_FORM_ACTION"
+  }
+]

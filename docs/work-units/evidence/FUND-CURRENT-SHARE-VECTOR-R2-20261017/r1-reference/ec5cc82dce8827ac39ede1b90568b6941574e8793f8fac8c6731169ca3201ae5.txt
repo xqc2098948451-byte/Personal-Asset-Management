@@ -1,0 +1,419 @@
+国泰基金
+搜索
+<% if(data.fund&&data.fund.length>0) { %>
+                              <div class="title">
+                                <div>产品 <sub>共<%= data.fund.length %>条</sub></div>
+                                <% if(data.fund.length>5) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=fundList">查看更多</a>
+                                <% } %>
+                              </div>
+                              <% for (let i = 0; i < Math.min(data.fund.length, 5); i++) { %>
+                                <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.fund[i][4]%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.fund[i][0]%>" data-name="<%= data.fund[i][1] %>">
+                                    <div class="fundname searchStyle"></div>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.article&&data.article.hits&&data.article.hits.length>0) { %>
+                              <div class="title">
+                                <div>泰·资讯 <sub>共<%= data.article.total %>条</sub></div>
+                                <% if(data.article.total>3) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=articleList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.article.hits.length, 3); i++) { %>
+                                  <a href="//e.gtfund.com/Etrade/NewsResearch/brahmaview/id/<%= data.article.hits[i].id%>/routie/<%= data.article.hits[i].column%>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="article">
+                                      <div class="fundname articleStyle"></div>
+                                      <span class="artTime"><%= data.article.hits[i].published_at %></span>
+                                    </div>
+                                    <div class="articleTextStyle"></div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.report&&data.report.hits&&data.report.hits.length>0) { %>
+                              <div class="title">
+                                <div>公告 <sub>共<%= data.report.total %>条</sub></div>
+                                <% if(data.report.total>3) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=reportList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.report.hits.length, 3); i++) { %>
+                                  <a href="<%= data.report.hits[i].pdf %>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="fundname reportStyle"></div>
+                                    <div class="subtext">
+                                      <span><%= data.report.hits[i].type %></span>
+                                      <span><%= data.report.hits[i].published_at %></span>
+                                    </div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.historyText&&data.historyText.length>0) { %>
+                              <div class="title">
+                                <div>搜索历史</div>
+                                <span class="del" id="historytext">清除记录</span>
+                              </div>
+                              <% if(data.historyText.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyText.length, 5); i++) { %>
+                                    <div class="list historyInput" data-history="<%= data.historyText[i]%>">
+                                      <div class="fundname"><%= data.historyText[i] %></div>
+                                    </div>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.historyFunds&&data.historyFunds.length>0) { %>
+                              <div class="title">
+                                <div>最近浏览</div>
+                                <span class="del" id="historyfund">清除记录</span>
+                              </div>
+                              <% if(data.historyFunds.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyFunds.length, 5); i++) { %>
+                                  <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.historyFunds[i].code%>">
+                                    <div class="list hot_fund_id" data-code="<%= data.historyFunds[i].code%>" data-name="<%= data.historyFunds[i].name %>">
+                                      <div class="fundname"><%= data.historyFunds[i].name %></div>
+                                      <div class="fundname" style="color: #8b8e92;"><%= data.historyFunds[i].code %></div>
+                                    </div>
+                                  </a>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.hot) { %>
+                              <div class="title">热搜基金</div>
+                              <% for (let i = 0; i < data.hot.length; i++) { %>
+                                <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.hot[i].fund%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.hot[i].fund%>" data-name="<%= data.hot[i].name %>">
+                                    <div class="name"><%= data.hot[i].name %></div>
+                                    <% if(data.hot[i].m6) { %>
+                                      <div class="shou">
+                                        <div class="time">近六月收益率</div>
+                                        <% if(data.hot[i].m6>=0) { %>
+                                          <div class="red">+<%= data.hot[i].m6 %>%</div>
+                                        <% } else { %>
+                                          <div class="red"><%= data.hot[i].m6 %>%</div>
+                                        <% } %>
+                                      </div>
+                                    <% } %>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+你好，匿名用户
+[退出]
+登录
+|
+注册
+|
+智能客服
+|
+首页
+基金超市
+高端理财
+我的账户
+登录
+注册
+常见问题
+·
+开户演示
+国泰利是宝 | 新手必购
+0.904%
+七日年化（10-17）
+灵活存取   优惠购基   专业保障
+国泰 · 利是宝
+万份收益：
+元
+七日年化收益率
+0.904
+%
+充值
+买基金
+国泰民安投顾
+一站式暖心服务 贴心守护您的每一笔财富
+高端理财
+尊享专属服务  您的财富管理专家
+智慧定投
+定投现在 投资未来 和追涨杀跌说再见
+{{#data}}
+      <a href="{{link}}">
+      <div class="block kjgn" data="{{tittle}}">
+        <img src="{{img}}" data-value="{{img}}">
+        <div class="block-info info-1">
+          <p>{{tittle}}</p>
+          <p>{{tips}}</p>
+        </div>
+      </div>
+      </a>
+
+      {{/data}}
+{{#data}}
+      <div class="block cptj-block-{{i}}" style="background-image: url('{{bg}}')">
+      <span class="cptj-title">{{title}}</span>
+      {{#shortname}}
+      <span class="cptj-fundname">{{shortname}}</span>
+      {{/shortname}}
+      {{^shortname}}
+      <span class="cptj-fundname">{{fund.name}}</span>
+      {{/shortname}}
+      <span class="cptj-line"></span>
+<!--      <span class="cptj-zhang">+{{growth.value}}%</span>-->
+{{#description}}
+
+      <span class="cptj-desc">{{description}}</span>
+{{/description}}
+{{^description}}
+      <span class="cptj-zhang">{{#growth.value}}{{.}}%{{/growth.value}}</span>
+      <span class="cptj-time">{{growth.name}}</span>
+      {{/description}}
+
+      <a class="cptj-buy gt-btn-primary" href="//e.gtfund.com/Etrade/Jijin/view/id/{{fund.code}}">购买</a>
+      <img src="{{photo}}" class="side-img img-{{i}}"/>
+      </div>
+      {{/data}}
+{{#data}}
+      <div class="title">{{header}}</div>
+      <div class="mxjj-back" style="background-image: url('{{photo}}')">
+      <div class="mxjj-video">
+        <div class="main-video-mini" id="videoPlayerBox-mini">
+          <video src="" controls preload></video>
+        </div>
+        {{#slt}}
+        <img class="mxjl-slt" style="width: 380px" src={{slt}} />
+        <img class="mxjl-slt-play" src="/Public/static/etrade/1/dist/i/index/new2022/play.png">
+        {{/slt}}
+      </div>
+      <div class="mxjj-shouyi">
+        <span class="mxjj-zhang">{{profit.value}}{{profit.unit}}</span>
+        <span class="mxjj-tag">{{profit.name}}</span>
+        {{#slogan}}
+        <span class="mxjj-slogan">{{slogan}}</span>
+        {{/slogan}}
+        <a class="mxjj-buy gt-btn-primary mxjj-buy-{{noTag}}" href="//e.gtfund.com/Etrade/Jijin/view/id/{{fund.code}}">购买</a>
+      </div>
+      <a href="//e.gtfund.com/Etrade/Search/index?word={{&managerName}}" class="mxjj-more gt-more">更多 ></a>
+      </div>
+      {{/data}}
+基金超市
+全部基金
+精选基金
+股票基金
+指数基金
+混合基金
+海外基金
+FOF基金
+债券基金
+货币基金
+首发基金
+<table>
+    <thead>
+        <tr class="active J_fund_tab fund_tab">
+<!--            <th width="80" class="J_order" data-order="fundcode">基金代码</th>-->
+            <th width="320" data-order="pinyin"></th>
+<!--    <th width="105" data-order="fundcode">基金代码</th>-->
+<!--            <th width="70">类型</th>-->
+            <th width="136">单位净值/日期</th>
+<!--            <th width="110" class="J_order" data-order="dayinc">日增长率</th>-->
+            <th width="110" class="J_order" data-order="m1">近1月</th>
+            <th width="110" class="J_order" data-order="m3">近1季</th>
+            <th width="110" class="J_order" data-order="y1">近1年</th>
+            <th width="110" class="J_order" data-order="ytd">今年以来</th>
+            <th width="118" class="J_order" data-order="total">成立以来</th>
+            <!-- <th width="90">最低申购费</th> -->
+            <th width="120"></th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#data}}
+        <tr class="zero_{{zero}} {{active}}" data-search="{{fundcode}}{{fundname}}" data-featured="{{featured}}" data-zero="{{zero}}" data-fundcode="{{fundcode}}" data-fundname="{{fundname}}" data-fundtype="{{fundtype}}" style="background-color: #fff !important;">
+
+            <td class="featured gt-text-left">
+
+                <img src="/Public/static/etrade/1/dist/i/index/new2022/type-{{fundtype}}.png" style=""/>
+                <div style="display: inline-block">
+                <a href="//e.gtfund.com/Etrade/Jijin/view/id/{{fundcode}}"style="display: block;">
+                {{fundname}}</a>
+                <span>{{fundcode}}</span>
+                </div>
+                <!--<span>{{recommend_desc}}</span>-->
+
+            </td>
+<!--                <td class=""><a class="a-fondcode" href="//e.gtfund.com/Etrade/Jijin/view/id/{{fundcode}}">{{fundcode}}</a></td>-->
+<!--            <td class=" ">{{fundtypeData.shortname}}</td>-->
+            <td class=" ">{{^nav}}- -{{/nav}}{{#nav}}{{.}}{{/nav}}<div style="font-size:12px;color:#949494;padding-top: 5px;">{{navmd}}</div></td>
+<!--            <td class=" "><span class="J_price">{{^growth.d1}}- -{{/growth.d1}}{{#growth.d1}}{{.}}%{{/growth.d1}}</span></td>-->
+            <td class="align"><span class="J_price">{{^growth.m1}}- -{{/growth.m1}}{{#growth.m1}}{{.}}%{{/growth.m1}}</span></td>
+            <td class="align "><span class="J_price">{{^growth.m3}}- -{{/growth.m3}}{{#growth.m3}}{{.}}%{{/growth.m3}}</span></td>
+            <td class=" align"><span class="J_price">{{^growth.y1}}- -{{/growth.y1}}{{#growth.y1}}{{.}}%{{/growth.y1}}</span></td>
+            <td class=" align"><span class="J_price">{{^growth.ytd}}- -{{/growth.ytd}}{{#growth.ytd}}{{.}}%{{/growth.ytd}}</span></td>
+            <!-- 成立以来   -->
+            <td class=" "><span class="J_price">{{^growth.total}}- -{{/growth.total}}{{#growth.total}}{{.}}%{{/growth.total}}</span></td>
+            <!-- <td class="  felv"><span>{{^rate.base}}--{{/rate.base}}{{#rate.base}}{{rate.base}}{{/rate.base}}</span><i>{{^rate.pc}}--{{/rate.pc}}{{#rate.pc}}{{rate.pc}}{{/rate.pc}}</i></td> -->
+            <td class="opt-btn">
+<!--                <a href="{{^disable_declarestate}}//e.gtfund.com/Etrade/TradeJijin/chongzhi/id/{{fundcode}}{{/disable_declarestate}}" class="btn-chongzhi {{disable_declarestate}} ">{{buyname}}</a>-->
+                <a href="{{^disable_declarestate}}//e.gtfund.com/Etrade/Jijin/view/id/{{fundcode}}{{/disable_declarestate}}" class="gt-btn gt-btn-primary gt-radius btn-chongzhi {{disable_declarestate}}">购买</a>
+<!--                <a href="{{^disable_valuagrstate}}//e.gtfund.com/Etrade/Dingtou/dingtou/id/{{fundcode}}{{/disable_valuagrstate}}" class="btn-dingtou {{disable_valuagrstate}}">定投</a></td>-->
+        </tr>
+        {{/data}}
+    </tbody>
+</table>
+<table>
+    <thead>
+        <tr class="active J_fund_tab_qgj fund_tab_qgj">
+<!--            <th rowspan="2" width="80">基金代码</th>-->
+            <th rowspan="2" width="300"></th>
+<!--            <th rowspan="2" width="70">类型</th>-->
+            <th colspan="3" class="font-small top">每{{r10k_unit}}份净收益</th>
+            <th colspan="3" class="font-small top">七日年化收益率</th>
+            <!-- <th rowspan="2"  width="90">最低申购费</th> -->
+            <th rowspan="2" width="150"></th>
+        </tr>
+        <tr class="active J_fund_tab_qgj fund_tab_qgj">
+            {{#navdate}}
+            <th class="font-small bottom" width="95">{{.}}</th>
+            {{/navdate}} {{#navdate}}
+            <th class="font-small bottom" width="95">{{.}}</th>
+            {{/navdate}}
+        </tr>
+    </thead>
+    <tbody>
+        {{#data}}
+        <tr class="zero_{{zero}} {{active}}" data-search="{{fundcode}}{{fundname}}" data-featured="{{featured}}" data-zero="{{zero}}" data-fundcode="{{fundcode}}" data-fundname="{{fundname}}" data-fundtype="{{fundtype}}" style="background: #fff">
+<!--            <td class=""><a href="//e.gtfund.com/Etrade/Jijin/view/id/{{fundcode}}">{{fundcode}}</a></td>-->
+            <td class=" featured gt-text-left" style="line-height: 150%;padding-left:20px;">
+                <img src="/Public/static/etrade/1/dist/i/index/new2022/type-{{fundtype}}.png" style=""/>
+                <div style="display: inline-block;margin-left: 30px">
+                <a href="//e.gtfund.com/Etrade/Jijin/view/id/{{fundcode}}"style="display: block;">
+                {{fundname}}</a>
+                <span>{{fundcode}}</span>
+                </div>
+            </td>
+<!--            <td class=" ">{{shortname}}</td>-->
+            {{#market}} {{#hf_incomeratio}}
+            {{#value}}<td>{{.}}</td>{{/value}}
+            {{^value}}<td>- -</td>{{/value}}
+            {{/hf_incomeratio}} {{#incomeratio}}
+            {{#value}}<td>{{.}}%</td>{{/value}}
+            {{^value}}<td>- -</td>{{/value}}
+            {{/incomeratio}} {{/market}}
+            {{^market}}
+            <td>- -</td><td>- -</td><td>- -</td><td>- -</td><td>- -</td><td>- -</td>
+            {{/market}}
+            <!-- <td class="  felv"><span>{{^rate.base}}--{{/rate.base}}{{#rate.base}}{{rate.base}}{{/rate.base}}</span><i>{{^rate.pc}}--{{/rate.pc}}{{#rate.pc}}{{rate.pc}}{{/rate.pc}}</i></td> -->
+            <td class="opt-btn">
+                {{#isLSB}}
+                    <a href="{{^disable_declarestate}}//e.gtfund.com/Etrade/Trade/chongzhi{{/disable_declarestate}}" class="btn-chongzhi {{disable_declarestate}}">充值</a>
+                {{/isLSB}}
+                {{^isLSB}}
+                    <a href="{{^disable_declarestate}}//e.gtfund.com/Etrade/Jijin/view/id/{{fundcode}}{{/disable_declarestate}}" class="gt-btn gt-btn-primary gt-radius btn-chongzhi {{disable_declarestate}}">购买</a>
+                {{/isLSB}}
+<!--                <a href="{{^disable_valuagrstate}}//e.gtfund.com/Etrade/Dingtou/dingtou/id/{{fundcode}}{{/disable_valuagrstate}}" class="btn-dingtou {{disable_valuagrstate}}">定投</a>-->
+            </td>
+        </tr>
+        {{/data}}
+    </tbody>
+</table>
+投基有道
+查看更多
+{{#data}}
+        <div class="list">
+        <a href="//e.gtfund.com/Etrade/NewsResearch/brahmaview/id/{{id}}/routie/look" class="lisa-a">
+        <span class="title {{titleS}}" data-value="{{id}}">{{title1}}</span>
+        </a>
+
+        <span class="title-wrap">{{abstract}}</span>
+        <span class="time">{{publishedAt}}</span>
+        <a href="//e.gtfund.com/Etrade/NewsResearch/brahmaview/id/{{id}}/routie/look">详情 ></a>
+        </div>
+      {{/data}}
+{{#data}}
+      <div class="block">
+      <div class="title-head">
+      {{tittle}}
+      </div>
+      <img src="{{img}}" alt="">
+      <span class="title">{{title1}} <a href="//e.gtfund.com/Etrade/NewsResearch/brahmaview/id/{{id}}/routie/news" class="gt-more" style="font-weight: normal;">详情 ></a></span>
+      <span class="title-wrap">{{&title2}}</span>
+      </div>
+      {{/data}}
+{{#data}}
+      <div class="block">
+      <div class="title-head">
+      {{tittle}}
+      </div>
+      <img src="{{img}}" alt="">
+      <span class="title">{{head}} <a href="{{id}}" class="gt-more" target="_blank" style="font-weight: normal;">详情 ></a></span>
+      <div class="title-wrap" >{{&brief}}</div>
+      </div>
+      {{/data}}
+投资者教育
+{{#data}}
+        {{#showMainBolean}}
+        <div class="tzzjy-item">
+          <img class="tzzjyImg" src="{{thumb}}?x-oss-process=image/resize,w_290,quality,Q_90" alt="">
+          <div class="tzzjy-go">
+            <span class="tzzjy_tit">{{title}}</span>
+            <a href="//e.gtfund.com/Etrade/Edu/index/routie/{{token}}" >详情 ></a>
+          </div>
+        </div>
+        {{/showMainBolean}}
+      {{/data}}
+关闭
+投资者权益保障
+隐私政策
+反洗钱专栏
+投资者权益须知
+业务规则
+基金产品风险等级划分规则说明
+投资者教育
+公司公告
+便捷服务
+客服中心
+热点问题
+ETF申赎清单
+下载中心
+投诉与建议
+应急处理提示
+公司业务
+公募基金
+社保管理
+企业年金
+专户理财
+养老专区
+ESG投资
+关于国泰
+公司介绍
+人才招聘
+联系我们
+董事、高管人员公示
+债券投资交易人员公示
+专户投资经理信息公示
+基金销售人员公示
+互联网营销信息公示
+红蜡烛公益
+下属控股企业信息查询
+{{#data}}
+            <div style="color: #494949; line-height: 26px;padding: 20px 0px 0;text-align: left; width: 1200px">
+<!--            <span style="text-align: left">{{& note}}</span>-->
+            {{& note}}
+            </div>
+          {{/data}}
+本网站所有资讯与说明文字仅供参考，不构成公司任何保证性承诺，不存在明示或者暗示保本、无风险或者保收益等情形，请投资者全面、充分、准确理解本网站所载内容，避免因个人主观理解引起误解或歧义。
+免责声明
+欢迎通过中国投资者网（www.investor.org.cn）、互联网投教基地以及市场经营主体、自律组织等官方网站获取相关知识和服务。
+© 2010-2026 版权所有 国泰基金管理有限公司
+|
+沪ICP备15002268号-1
+|
+沪公网安备 31010902002717号
+|
+本站已支持IPv6
+400-888-8688
+返回顶部

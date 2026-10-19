@@ -1,0 +1,50 @@
+[
+  {
+    "url": "https://www.thfund.com.cn/thfund/funds/api/0/0",
+    "manager_name": "天弘基金管理有限公司",
+    "purpose": "Unified public status or own-direct specific notice; independently documented official path",
+    "alternate_official_path": true
+  },
+  {
+    "url": "http://www.gtfund.com:8888/Etrade/Report/fundreport/",
+    "manager_name": "国泰基金管理有限公司",
+    "purpose": "Unified public status or own-direct specific notice; independently documented official path",
+    "alternate_official_path": false
+  },
+  {
+    "url": "https://www.cifm.com/fund/017641/announce/202607/P020260709541269153267.pdf",
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "purpose": "Unified public status or own-direct specific notice; independently documented official path",
+    "alternate_official_path": false
+  },
+  {
+    "url": "https://www.nffund.com/new/personal-financing/detail.html?fundCode=016452",
+    "manager_name": "南方基金管理股份有限公司",
+    "purpose": "Unified public status or own-direct specific notice; independently documented official path",
+    "alternate_official_path": false
+  },
+  {
+    "url": "https://www.jsfund.cn/ws/scripts/startup.js",
+    "manager_name": "嘉实基金管理有限公司",
+    "purpose": "Unified public status or own-direct specific notice; independently documented official path",
+    "alternate_official_path": false
+  },
+  {
+    "url": "https://www.huatai-pb.com/",
+    "manager_name": "华泰柏瑞基金管理有限公司",
+    "purpose": "Unified public status or own-direct specific notice; independently documented official path",
+    "alternate_official_path": false
+  },
+  {
+    "url": "https://www.byfunds.com/",
+    "manager_name": "宝盈基金管理有限公司",
+    "purpose": "Unified public status or own-direct specific notice; independently documented official path",
+    "alternate_official_path": false
+  },
+  {
+    "url": "https://www.cifm.com/fund/019172/announce/202607/P020260724555732437745.pdf",
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "purpose": "Unified public status or own-direct specific notice; independently documented official path",
+    "alternate_official_path": false
+  }
+]

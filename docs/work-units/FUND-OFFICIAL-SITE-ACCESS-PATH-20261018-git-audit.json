@@ -1,0 +1,19 @@
+{
+  "recorded_at": "2026-10-18T05:22:04.252252+00:00",
+  "repository": "xqc2098948451-byte/Personal-Asset-Management",
+  "startup_git_fetch_origin_performed": true,
+  "startup_fetch_exit_code": 0,
+  "startup_working_tree_clean": true,
+  "startup_head": "8de5a7f58e20e109cfad69d21d626c41c01bca3e",
+  "source_business_commit_type": "commit",
+  "source_diagnostic_commit_type": "commit",
+  "origin_main_after_fetch": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "expected_main": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "main_diff_paths": [],
+  "branch": "fund-official-site-access-path-diagnostic-20261018",
+  "branch_base": "8de5a7f58e20e109cfad69d21d626c41c01bca3e",
+  "linked_worktree": true,
+  "push_performed": false,
+  "merge_performed": false,
+  "route_context_capture_note": "Executed inline Find-NetRoute read-only command; route-capture.ps1 preserves the equivalent operation for review and refuses overwriting original observation."
+}

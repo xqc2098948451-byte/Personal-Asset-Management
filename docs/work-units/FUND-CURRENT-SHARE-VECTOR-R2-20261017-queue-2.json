@@ -1,0 +1,90 @@
+[
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_html_view.do?instanceid=21996894",
+    "parents": [
+      "019736"
+    ],
+    "role": "CURRENT_CODE_SUMMARY",
+    "discovery": "Correct lowercase instanceid observed in A0106; prior uppercase key gave empty body"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_html_view.do?instanceid=21996895",
+    "parents": [
+      "019736"
+    ],
+    "role": "CURRENT_CODE_SUMMARY",
+    "discovery": "Correct lowercase instanceid observed in A0106; prior uppercase key gave empty body"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_html_view.do?instanceid=23808892",
+    "parents": [
+      "040046"
+    ],
+    "role": "CURRENT_CODE_SUMMARY",
+    "discovery": "Correct lowercase instanceid observed in A0106; prior uppercase key gave empty body"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A100%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%222024%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22019736%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "019736"
+    ],
+    "role": "HISTORICAL_SHARE_CHAIN_DIRECTORY",
+    "discovery": "A0144 observed public query with explicit year and legal report type; no absence inference"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A100%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%222024%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22019736%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "019736"
+    ],
+    "role": "HISTORICAL_SHARE_CHAIN_DIRECTORY",
+    "discovery": "A0085 observed public query with explicit year and legal report type; no absence inference"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A100%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%222022%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22040046%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "040046"
+    ],
+    "role": "HISTORICAL_SHARE_CHAIN_DIRECTORY",
+    "discovery": "A0087 observed public query with explicit year and legal report type; no absence inference"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A100%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%222022%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22015299%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "015299"
+    ],
+    "role": "HISTORICAL_SHARE_CHAIN_DIRECTORY",
+    "discovery": "A0059 observed public query with explicit year and legal report type; no absence inference"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A100%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FA020%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%222026%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22018966%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "018966"
+    ],
+    "role": "CURRENT_PROSPECTUS_DIRECTORY",
+    "discovery": "A0177 observed public query with explicit year and legal report type; no absence inference"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A100%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FA020%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%222026%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22161125%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "161125"
+    ],
+    "role": "CURRENT_PROSPECTUS_DIRECTORY",
+    "discovery": "A0178 observed public query with explicit year and legal report type; no absence inference"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A100%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FA020%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%222026%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22161130%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "161130"
+    ],
+    "role": "CURRENT_PROSPECTUS_DIRECTORY",
+    "discovery": "A0179 observed public query with explicit year and legal report type; no absence inference"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A100%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FA020%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%222026%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22270042%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "270042"
+    ],
+    "role": "CURRENT_PROSPECTUS_DIRECTORY",
+    "discovery": "A0180 observed public query with explicit year and legal report type; no absence inference"
+  }
+]

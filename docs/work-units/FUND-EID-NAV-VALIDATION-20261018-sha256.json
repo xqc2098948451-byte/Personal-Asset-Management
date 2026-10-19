@@ -1,0 +1,409 @@
+{
+  "algorithm": "SHA256",
+  "hash_scope": "Actual complete file bytes, preserved by scoped Git -text attributes",
+  "self_reference": "This manifest intentionally excludes itself; its SHA256 is returned in the final owner handoff.",
+  "source_business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "file_count": 80,
+  "files": [
+    {
+      "path": "docs/work-units/.gitattributes",
+      "bytes": 2599,
+      "sha256": "a5a980b3c3ceb19d1f31f82d7891eba88afec4c6b9a1dbcc5b091024dbac92a3"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-FALLBACK-NEXT-INPUT-20261018.csv",
+      "bytes": 936,
+      "sha256": "2fea8e226e27a12b823c47df8906ed1d65252c6ca1a51eace25706df8312ef03"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-SOURCE-CONTRACT-CANDIDATE-20261018.json",
+      "bytes": 4561,
+      "sha256": "79ffa282985cd7c587ab657b343cc22875b71201474f28ba05731d752581313c"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-accuracy-review.json",
+      "bytes": 17563,
+      "sha256": "b15ef17e85ce4a8c77aa20c46764d90a988595eb98fc6f150c42743c5bf7104c"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-accuracy-review.md",
+      "bytes": 3926,
+      "sha256": "4bfab31f7fcec1c44339c4e764abd0b7639d2b695a81696a334716e6788e662d"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-build.py",
+      "bytes": 39004,
+      "sha256": "d62a0d774c3c04baac8755b0ba1bc3b8aeb6f6facb06b8cdeaf11f0cb8619720"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-capture.py",
+      "bytes": 8526,
+      "sha256": "bb076cc2cf68fc83462a197ce38dc58c3b85c899ee46ff30600e3245eeca0e3a"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-collect.py",
+      "bytes": 2915,
+      "sha256": "31dd04e6581cd1eb03f2ec71e5fa5a2ecd18bcfd23f50f98632a5fe38cc456c0"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-coverage.csv",
+      "bytes": 16259,
+      "sha256": "c458b4b60fff98dd17429ac3a3f0cf7d45329b26f713f6e14d98f6ddefcd6793"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-identity-map.csv",
+      "bytes": 47200,
+      "sha256": "e7f9ae9fc6a0680a4d36a5e571f78c1fb6514d4b12ed98a77170682b7de94f20"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-nav-samples.csv",
+      "bytes": 381755,
+      "sha256": "197cb3a3ef5a8986fa8aa3ba3fcc44ba1cbd995fe99045d2efb9018a769494bb"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-plan.md",
+      "bytes": 3623,
+      "sha256": "6eb4e5aa3d013ca56b5a8cb71afcedfe6a9a1d3953250df98d189469da9a593a"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-request-manifest.jsonl",
+      "bytes": 149340,
+      "sha256": "d15feef59199ecf425f5c3862e2d769cfe605eb1c5db064394c8c47106f1dd11"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-seal.py",
+      "bytes": 2095,
+      "sha256": "f935cd76a2579ffd494917dfcbd2b2fcf9cbae5885fc4acff55a955626e79234"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-source-semantics.json",
+      "bytes": 88425,
+      "sha256": "6dd9c019a9dc42039b4d7d8c4a846a241e97cabaa701eb4c4e201369f80d4791"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-source01-crosscheck.csv",
+      "bytes": 5389,
+      "sha256": "ee717229b4895d9970b665d8f9f9dec30d95c70dd00d878a9ae42ed6bb5b05ff"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-source01.py",
+      "bytes": 5297,
+      "sha256": "e3ddfbb1b85b20626737d7f5115441f8cb682037238983004cfde852e6a42db3"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-verify.py",
+      "bytes": 9907,
+      "sha256": "be10758bba2787b4622e5baf8c2ca8b777bebeeb1b46e6b416d899cfc6a7f1f6"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018.json",
+      "bytes": 5703,
+      "sha256": "5a40e97e397b2404fbb2d1e3f1cfd4ade1bf3037bba9e902b441d1ab9e79020a"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018.md",
+      "bytes": 7816,
+      "sha256": "4dcc977c39ea53ed52a8ce72157bd98647998a7cf9aa3b04ca144db42d8361e6"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/.gitattributes",
+      "bytes": 100,
+      "sha256": "66dd12545fd8c82d888b850a6c5854d60f805debc19a4180123974fc2077ac5d"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/author-verification.json",
+      "bytes": 17018,
+      "sha256": "9deddd17fd7624d2d798375afa81cd01a06494cd68faa45d7f66255a497a5970"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/cache-inventory-summary.json",
+      "bytes": 506,
+      "sha256": "03102857328cc283ae348b07e0951b8d9a3975f21c79c1d7fa5ff9744b770ef2"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/detail-bindings.json",
+      "bytes": 37946,
+      "sha256": "e85ab679aa8b818f7a14a5aacb51489b466ae69075aaf62a1df367d622720497"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/excluded-rows.json",
+      "bytes": 15525,
+      "sha256": "cc1ca00baaa1bedf9227aa9c7bbdd84c428441e47db187c98b6e77f1ba60165c"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/lineage.json",
+      "bytes": 1499,
+      "sha256": "a71b3adc745308510cb2793a7f2f4441f8cb7a5cb10c1601b3780de4d6996cac"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/query-summary.json",
+      "bytes": 18272,
+      "sha256": "386a1edcce26df089e903e42a1dc27fbdc713652a8ca3196bf90d66a32707710"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/05d626ff9d3b1546e653fc946da6fb0cd97831cffee8df0f92990f66f9d9325d.body",
+      "bytes": 22999,
+      "sha256": "05d626ff9d3b1546e653fc946da6fb0cd97831cffee8df0f92990f66f9d9325d"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/12c1dbe9bffa4ab1cc863942b3688484090082146d757cd3026a498fad08954e.body",
+      "bytes": 2361,
+      "sha256": "12c1dbe9bffa4ab1cc863942b3688484090082146d757cd3026a498fad08954e"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/13418cd186ee4a711c53a28e33c964a7cccdae2b854a40955079062211cbf6d4.body",
+      "bytes": 22831,
+      "sha256": "13418cd186ee4a711c53a28e33c964a7cccdae2b854a40955079062211cbf6d4"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/262972ae0428edbbed91c2a4d31655335c49d5d0268d1c96e9d2663627d31f12.body",
+      "bytes": 10179,
+      "sha256": "262972ae0428edbbed91c2a4d31655335c49d5d0268d1c96e9d2663627d31f12"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/2a1dbffd867a360935773699982fe2ffca47c15dd2eef571d9e34df7d6b3abbd.body",
+      "bytes": 22775,
+      "sha256": "2a1dbffd867a360935773699982fe2ffca47c15dd2eef571d9e34df7d6b3abbd"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/2acc8c45f1cbe27fd100c1230ebc014950d8f220e90868173b5f5955a12d3abe.body",
+      "bytes": 97849,
+      "sha256": "2acc8c45f1cbe27fd100c1230ebc014950d8f220e90868173b5f5955a12d3abe"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/30b1053f7d77553d0fb39833d7d1b1488142cfcd26680b32aa6a40484506ac77.body",
+      "bytes": 32727,
+      "sha256": "30b1053f7d77553d0fb39833d7d1b1488142cfcd26680b32aa6a40484506ac77"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/4e8542b892d4dbdde74c41ae77d1c8a633ddf0149f070f2c686c9b0cf4f42cd2.body",
+      "bytes": 32347,
+      "sha256": "4e8542b892d4dbdde74c41ae77d1c8a633ddf0149f070f2c686c9b0cf4f42cd2"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/4eadb91071b881c2bcb0c2f2c7f5126ae654e44b529b072be73ed16bc79c6226.body",
+      "bytes": 32517,
+      "sha256": "4eadb91071b881c2bcb0c2f2c7f5126ae654e44b529b072be73ed16bc79c6226"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/4ecf455b280e25852f779d42be16bb1a0c42980b2ffe5329ce4fa5229ff8167a.body",
+      "bytes": 22859,
+      "sha256": "4ecf455b280e25852f779d42be16bb1a0c42980b2ffe5329ce4fa5229ff8167a"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/4f14d65f59bb8dbe0f715e27499e643026763ecacbfc0fb9973cfc641fa84231.body",
+      "bytes": 32407,
+      "sha256": "4f14d65f59bb8dbe0f715e27499e643026763ecacbfc0fb9973cfc641fa84231"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/54eda7edcaf2f91c0899b44f7056e4ef1baf8c31250c6e3dbb8e44d20b0fc6a2.body",
+      "bytes": 98250,
+      "sha256": "54eda7edcaf2f91c0899b44f7056e4ef1baf8c31250c6e3dbb8e44d20b0fc6a2"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/588e0c228dfc88ae02fa15a8d9b7de271d955ebe75fa2a0e256220e88685171d.body",
+      "bytes": 97974,
+      "sha256": "588e0c228dfc88ae02fa15a8d9b7de271d955ebe75fa2a0e256220e88685171d"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/61d53baa4ad85ed65d6c82afdf25137f04fa017886ca28fef9252ede65d8afa1.body",
+      "bytes": 23027,
+      "sha256": "61d53baa4ad85ed65d6c82afdf25137f04fa017886ca28fef9252ede65d8afa1"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/61d98aa6414ff9230e54e7e7f8d2670a571bef422ede5ae82c81cc8c5725c0fb.body",
+      "bytes": 100571,
+      "sha256": "61d98aa6414ff9230e54e7e7f8d2670a571bef422ede5ae82c81cc8c5725c0fb"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/709638e907520216bb00e6babdf9327d400931ef689cbc50603e32d7819beb37.body",
+      "bytes": 22733,
+      "sha256": "709638e907520216bb00e6babdf9327d400931ef689cbc50603e32d7819beb37"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/70d4199c9a067fdeb6c226c476c674d8eaa99a560c3ca095d9f183a958071a13.body",
+      "bytes": 95250,
+      "sha256": "70d4199c9a067fdeb6c226c476c674d8eaa99a560c3ca095d9f183a958071a13"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/7325684f8cd063bc48402295838761c42a566b44be43038d69fd6684b58f4910.body",
+      "bytes": 50905,
+      "sha256": "7325684f8cd063bc48402295838761c42a566b44be43038d69fd6684b58f4910"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/77b23ed30e37f3d0245627bbd90e8124e06ea3be922632fc95410527d409c92e.body",
+      "bytes": 22775,
+      "sha256": "77b23ed30e37f3d0245627bbd90e8124e06ea3be922632fc95410527d409c92e"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/7d721edbc71c95ff432aabd9e5e510b4bb70853c1abc737ae7c5229002491d84.body",
+      "bytes": 22705,
+      "sha256": "7d721edbc71c95ff432aabd9e5e510b4bb70853c1abc737ae7c5229002491d84"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/87d23da3321d76f784bd8778517adecb9b4a406b46fcfbaf02bd96c70cd911ac.body",
+      "bytes": 98508,
+      "sha256": "87d23da3321d76f784bd8778517adecb9b4a406b46fcfbaf02bd96c70cd911ac"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db.body",
+      "bytes": 102906,
+      "sha256": "898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/8d963e78283d8df1aa2da77abcc48d839f7c4f28223df9a2ffabd593cf3fdee6.body",
+      "bytes": 95150,
+      "sha256": "8d963e78283d8df1aa2da77abcc48d839f7c4f28223df9a2ffabd593cf3fdee6"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/8fdcfdcd69bc16bab0a65769bae58ccc29c3ac3fd435c9503049e309ed4373f6.body",
+      "bytes": 22873,
+      "sha256": "8fdcfdcd69bc16bab0a65769bae58ccc29c3ac3fd435c9503049e309ed4373f6"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/90aea0d3401bb667910406f5abf08a4396c2773293e7561395fb7ff458fb4359.body",
+      "bytes": 19,
+      "sha256": "90aea0d3401bb667910406f5abf08a4396c2773293e7561395fb7ff458fb4359"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.body",
+      "bytes": 66,
+      "sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044.body",
+      "bytes": 577534,
+      "sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/9b6f3b3686fff9d03b4a6e1ad14e969cb82ade68ce364c0fec6a7f3e91d8aff3.body",
+      "bytes": 22831,
+      "sha256": "9b6f3b3686fff9d03b4a6e1ad14e969cb82ade68ce364c0fec6a7f3e91d8aff3"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/9b8bc7289ba43574df831b886d0421bc27b7536588325c9ef01a9145793c8f6f.body",
+      "bytes": 95309,
+      "sha256": "9b8bc7289ba43574df831b886d0421bc27b7536588325c9ef01a9145793c8f6f"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/9d83c643db9b1a1099a5f644442ee2d22bdea86534827f72230775eda072f48f.body",
+      "bytes": 22859,
+      "sha256": "9d83c643db9b1a1099a5f644442ee2d22bdea86534827f72230775eda072f48f"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/a29ed86a69b5145f8ac17dbf30cf30119c274cfad89dee041e48da01e7812215.body",
+      "bytes": 16202,
+      "sha256": "a29ed86a69b5145f8ac17dbf30cf30119c274cfad89dee041e48da01e7812215"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec.body",
+      "bytes": 95245,
+      "sha256": "a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/ab9f6a3ef381ad2faad2a13954a9f4b858b08f27093965b8237d5cec3d73f5eb.body",
+      "bytes": 16202,
+      "sha256": "ab9f6a3ef381ad2faad2a13954a9f4b858b08f27093965b8237d5cec3d73f5eb"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/aedd2bb4a9094bf5d64bd83897ca4b3aa209ef31f0faaa927ed801a1530e7b14.body",
+      "bytes": 22957,
+      "sha256": "aedd2bb4a9094bf5d64bd83897ca4b3aa209ef31f0faaa927ed801a1530e7b14"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/b65d7b5e8a286403854566a21e80972d9a32a267035b66fa441c1a53912a09bd.body",
+      "bytes": 22901,
+      "sha256": "b65d7b5e8a286403854566a21e80972d9a32a267035b66fa441c1a53912a09bd"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/b806c1aadbc4eb9099b922aae1e226c5cac9a10a7cc4f1befc41884d30b14440.body",
+      "bytes": 22901,
+      "sha256": "b806c1aadbc4eb9099b922aae1e226c5cac9a10a7cc4f1befc41884d30b14440"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/b8d5fd9719819e40099981f5f0ac21fb877bb97b12573fc397d3b79f2514e5e9.body",
+      "bytes": 32457,
+      "sha256": "b8d5fd9719819e40099981f5f0ac21fb877bb97b12573fc397d3b79f2514e5e9"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec.body",
+      "bytes": 97280,
+      "sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/cfc511638ddb03356932d1fe09b386bd60a6fd87a19612ea54767f634225538c.body",
+      "bytes": 32377,
+      "sha256": "cfc511638ddb03356932d1fe09b386bd60a6fd87a19612ea54767f634225538c"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/d13c0a0001de71d5fbd947e6514b517a7bb02cbc0658ec530cce3977cf5dc969.body",
+      "bytes": 22775,
+      "sha256": "d13c0a0001de71d5fbd947e6514b517a7bb02cbc0658ec530cce3977cf5dc969"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/d9b1c09ba8f5cd5a505221a84a66d887f4a7d41909b4aa3489561c1f55f5065c.body",
+      "bytes": 32547,
+      "sha256": "d9b1c09ba8f5cd5a505221a84a66d887f4a7d41909b4aa3489561c1f55f5065c"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/dce4a0d8abdc3c666e0abc02a270041ca01704f15b908dea15e3b0f720dc065b.body",
+      "bytes": 22817,
+      "sha256": "dce4a0d8abdc3c666e0abc02a270041ca01704f15b908dea15e3b0f720dc065b"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/ddc981f12c259a12f473214a44e05b534f4fd7b647b2fd2f1179450bccc260ac.body",
+      "bytes": 22719,
+      "sha256": "ddc981f12c259a12f473214a44e05b534f4fd7b647b2fd2f1179450bccc260ac"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/eb49d25fd688f62a5744c320e706a375b4790e3d390d08cb19875ff8c9dfd010.body",
+      "bytes": 12894,
+      "sha256": "eb49d25fd688f62a5744c320e706a375b4790e3d390d08cb19875ff8c9dfd010"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/ebd7c234c331c12052ff79762c129af6afb90498a451127585ad4b8b6b331464.body",
+      "bytes": 22831,
+      "sha256": "ebd7c234c331c12052ff79762c129af6afb90498a451127585ad4b8b6b331464"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/f3ee6d9d5c825467b88e50a7677024b1b2776c55ba81d9e62c2ead5d359a9254.body",
+      "bytes": 32317,
+      "sha256": "f3ee6d9d5c825467b88e50a7677024b1b2776c55ba81d9e62c2ead5d359a9254"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/f5eb4235e868711e9dcbc71d8c691851fbe04e4354caa82aef73eb7a0dbbc862.body",
+      "bytes": 95248,
+      "sha256": "f5eb4235e868711e9dcbc71d8c691851fbe04e4354caa82aef73eb7a0dbbc862"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/fbd16cbdc977416b775b1d287a467b80901c241c123a5d893ea4f4208e557e56.body",
+      "bytes": 3160,
+      "sha256": "fbd16cbdc977416b775b1d287a467b80901c241c123a5d893ea4f4208e557e56"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/reviewer-independent-check-results.json",
+      "bytes": 390536,
+      "sha256": "76c167066296a058b8dde31d2c0034ce2fbe7139a9d9248b975f1e1635c6dec2"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/reviewer-independent-check.py",
+      "bytes": 20221,
+      "sha256": "fffef045ede30fb3d1b864a4918d35112f9238631699fc94aafc69c0a944cda9"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/source01-local-evidence.json",
+      "bytes": 17158,
+      "sha256": "17808e6a1705c7c504af4d5dbc7a97d98458116346eb9a8f8bda773834348326"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/structural-validation.json",
+      "bytes": 7062,
+      "sha256": "ef529fa26f12946442eb45367f268bceb4b7bedf1c64df26b33833bd737cc920"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/user-request.txt",
+      "bytes": 22873,
+      "sha256": "5ec0649930da1b2cd76b49f5a3e3f6a4076ba95295418fff259954e435a8bd7a"
+    }
+  ]
+}

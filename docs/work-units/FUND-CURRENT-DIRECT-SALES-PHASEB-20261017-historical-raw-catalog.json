@@ -1,0 +1,33 @@
+{
+  "south_personal_direct_20250113": {
+    "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave5-other-rows-20261014\\4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1.pdf",
+    "sha256": "4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1",
+    "size": 52108,
+    "url": "https://www.nffund.com/main/files/2025/01/10/033626380323.pdf",
+    "source_date": "2025-01-13",
+    "captured_at_utc": "2026-10-14T07:49:39.272821+00:00",
+    "observation_kind": "REUSED_RETAINED_ORIGINAL_OFFLINE_NOT_NEW_NETWORK",
+    "reused_raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1.body",
+    "role": "HISTORICAL_EXACT_MAINLAND_PERSONAL_MANAGER_DIRECT_ONLY_NOT_CURRENT_STATUS",
+    "origin_metadata_ref": "SOURCE02-user-alignment-unresolved-evidence-20261014.json#/source_catalog/south_personal_direct_20250113",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1-p2-visual-transcription.txt",
+    "text_sha256": "4a82afa9153719427f6fd95031da0a0670ab30d69db554e7acdcada4e46fed9a",
+    "page2_image": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1-p2.png",
+    "page2_image_sha256": "f3ce2288fb57a3150cc94e60dbf40435380e251cf3c69a5ae602a9dd80cb6e77",
+    "transcription_semantics": "VISUALLY_VERIFIED_DERIVATIVE_NOT_PDF_TEXT_EXTRACTION"
+  },
+  "htf_personal_direct_20260814": {
+    "url": "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf",
+    "status": 200,
+    "sha256": "3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722",
+    "raw_file": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.pdf",
+    "fetched_at_utc": "2026-10-14T05:36:48.683614+00:00",
+    "locator": "physical p10(printed4) personal+sales definitions; p11(5) target ETF; p42(36) benchmark; p69(63) eligible personal; p83(77) share/currency-specific direct minima; p136(130) direct institutions",
+    "reused_raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.txt",
+    "text_sha256": "946aed2673dd5af2f54ad0ecf3bdd68f696cd240bcdf0efc765f80a8c29097d1",
+    "source_date": "2026-08-14",
+    "role": "REUSED_OFFICIAL_PERSONAL_DIRECT_QUALIFICATION_ONLY_NO_REFRESH",
+    "origin_metadata_ref": "SOURCE02-wave2-evidence-20261014.json#/old_updates/018966/qualifying_evidence"
+  }
+}

@@ -1,0 +1,574 @@
+{
+  "verdict": "FAIL",
+  "reviewed_at": "2026-10-18T07:28:18.097445+00:00",
+  "review_type": "INDEPENDENT_PHASE_A_ACCURACY_REVIEW",
+  "source_sha": "0d0f0c7a8a05c87adf388e3a8152510115df6dbf",
+  "scope": "PHASE_A_ONLY; no network requests by reviewer; only this review JSON and Markdown written",
+  "reviewer_task": "/root/sp500_phase_a_review",
+  "phase_b_authorized": false,
+  "decision": "拒绝候选 current-direct PROVEN 与 022523 CURRENTLY_AVAILABLE；SP500 scope 不得标 CLOSED；PHASE B 停止。",
+  "candidate_snapshot": {
+    "status": "REJECTED_FOR_CANONICAL_PROMOTION",
+    "SP500": {
+      "CURRENTLY_AVAILABLE": 5,
+      "TEMPORARY_CURRENT_EXCLUSION": 16,
+      "INELIGIBLE": 0,
+      "UNRESOLVED": 0
+    },
+    "FULL79": {
+      "CURRENTLY_AVAILABLE": 23,
+      "TEMPORARY_CURRENT_EXCLUSION": 41,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 13
+    },
+    "target_values": {
+      "007721": {
+        "share_class": "A",
+        "official_share_name": "天弘标普500发起（QDII-FOF）A",
+        "direct_sales_eligibility": "PROVEN",
+        "manager_own_direct_eligible": "PROVEN",
+        "mainland_personal_eligible": "PROVEN",
+        "purchase_status": "TEMPORARILY_SUSPENDED",
+        "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+        "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION",
+        "purchase_limit_resolution": "RESOLVED",
+        "effective_from": "2026-09-21",
+        "limit_effective_from": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED"
+      },
+      "007722": {
+        "share_class": "C",
+        "official_share_name": "天弘标普500发起（QDII-FOF）C",
+        "direct_sales_eligibility": "PROVEN",
+        "manager_own_direct_eligible": "PROVEN",
+        "mainland_personal_eligible": "PROVEN",
+        "purchase_status": "TEMPORARILY_SUSPENDED",
+        "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+        "evidence_basis": "OFFICIAL_CURRENT_SUSPENSION",
+        "purchase_limit_resolution": "RESOLVED",
+        "effective_from": "2026-09-21",
+        "limit_effective_from": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED"
+      },
+      "022523": {
+        "share_class": "D",
+        "official_share_name": "天弘标普500发起（QDII-FOF）D",
+        "direct_sales_eligibility": "PROVEN",
+        "manager_own_direct_eligible": "PROVEN",
+        "mainland_personal_eligible": "PROVEN",
+        "purchase_status": "LIMITED_OPEN",
+        "eligibility": "CURRENTLY_AVAILABLE",
+        "evidence_basis": "OFFICIAL_CURRENT_POSITIVE",
+        "purchase_limit_resolution": "LIMIT_SCOPE_PARTIAL",
+        "effective_from": "2026-09-02",
+        "limit_effective_from": "2026-09-02"
+      }
+    },
+    "source_baseline_sha256": "e5a78f8af6c39b239de21c4f2c87678efaf781f96ac24ab0dfc5e77ad8cda474",
+    "candidate_hashes": [
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018.csv",
+        "sha256": "650a5b0dd1de1525000e080236f6698555cc6d76bcd2f53c143b0170dd824062",
+        "bytes": 72027
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018.json",
+        "sha256": "30fb88257bff36bd20401c5c73a9ed486902082c3a95ff54c88a0a889e929cf5",
+        "bytes": 178456
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018.md",
+        "sha256": "0c8bb9f7e416c2f015ce67c889925650730220ed31cfb40dc67188afbb4567ff",
+        "bytes": 2957
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-79-row-review-input.csv",
+        "sha256": "c7ef3d4e96718340d4ad133be730b7b15e01faa53090941ad775211e5a083fce",
+        "bytes": 228202
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-evidence.csv",
+        "sha256": "2c24ec480575586fb8e405735276382da441f73283f502d9be7d4acdec4f4cdc",
+        "bytes": 19377
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-target-binding.csv",
+        "sha256": "efb23ff3b480d7ef1cd8306697a70cd443fb12e6a692127f49eb278eb28c83ea",
+        "bytes": 1934
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-capture.py",
+        "sha256": "a8742952ef69fd7438eda3dcef590df90a2e6d93982f7d5480352fada4471fb0",
+        "bytes": 3330
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-build.py",
+        "sha256": "ac6501602feae444ee44978897ad21479af0ab234dbc15c62b1d0667ec48c0f6",
+        "bytes": 16139
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-baseline.json",
+        "sha256": "64cd639634f546d68056f92c01e33a08e92700bf8d264a615c44488fc97b0fd6",
+        "bytes": 2302
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-dns.csv",
+        "sha256": "b0888deb022ddcc32bfdd3d751b3d5bd1463e905a3896200db84ce0ae5a2f931",
+        "bytes": 3868
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-hosts.csv",
+        "sha256": "30b0aed80ea2fe54047256380872ef3d9be9b73f169ca10719e042c0fd1792b4",
+        "bytes": 2797
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-phase-a-raw.json",
+        "sha256": "f0154cec4ac05060ca3abbbb33071b9485ecfaaa1686d8a1bbe3b5e9b871727e",
+        "bytes": 10969
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-resolve-dnsname-raw.json",
+        "sha256": "55c23e214859dee2cfeba627c95d59321bd0d5fd69a95f5d2f91f1a8262fd0c9",
+        "bytes": 5146
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-request-manifest.jsonl",
+        "sha256": "a7047f39812c57e2f8dbfca7a0bdaea4a0f2d0dc7bca0ff067feff2111d73b6d",
+        "bytes": 24087
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-http.csv",
+        "sha256": "9d65bd809c2dc46bc8c13bff53e54aaa4121f4e7889fdc6943822b1423f0ec75",
+        "bytes": 7347
+      },
+      {
+        "path": "docs/work-units/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-direct-host-admission.json",
+        "sha256": "f16332316ffac03f3d46664d122429ba7d325eee11b25f3013c5de5d407bb70b",
+        "bytes": 1367
+      },
+      {
+        "path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-ACCESS-RECOVERY-20261018-results.csv",
+        "sha256": "e5a78f8af6c39b239de21c4f2c87678efaf781f96ac24ab0dfc5e77ad8cda474",
+        "bytes": 217454
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/.gitattributes",
+        "sha256": "9da6d4d8189f4a2281326f10f66126d496304a7d05aa00f7e0a05e426d10d0fc",
+        "bytes": 23
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/0ced2ed38cbcac90a83ffecc8d214e70a97360d329fdf156d8a81fe43b5d5f24.body",
+        "sha256": "0ced2ed38cbcac90a83ffecc8d214e70a97360d329fdf156d8a81fe43b5d5f24",
+        "bytes": 1811734
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/0ced2ed38cbcac90a83ffecc8d214e70a97360d329fdf156d8a81fe43b5d5f24.txt",
+        "sha256": "01d0eb0e695bac62cb1dde85a9e0b9c6f99edd85dccb7111f527d4f28dcdd1ef",
+        "bytes": 328630
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d.body",
+        "sha256": "23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d",
+        "bytes": 215778
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d.txt",
+        "sha256": "f72f2cf042304313fc5587bb8e3325be16ea97e774afa810e4e5422f5a2e7b5a",
+        "bytes": 2648
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/2644d34214b923b99604e097b5da4b4a320ce9fc41ded96319bb117a5039e13f.body",
+        "sha256": "2644d34214b923b99604e097b5da4b4a320ce9fc41ded96319bb117a5039e13f",
+        "bytes": 16124
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/2644d34214b923b99604e097b5da4b4a320ce9fc41ded96319bb117a5039e13f.txt",
+        "sha256": "4b78caaed40a3c61c4dbbff758a717f15e147391d76172bef901b3f03ade33f4",
+        "bytes": 367
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/4ad3af329823dd9d58dc65eb9795960f686fbfc4cdf35fc3602baad978bd537b.body",
+        "sha256": "4ad3af329823dd9d58dc65eb9795960f686fbfc4cdf35fc3602baad978bd537b",
+        "bytes": 16124
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/4ad3af329823dd9d58dc65eb9795960f686fbfc4cdf35fc3602baad978bd537b.txt",
+        "sha256": "fd1afee5c1564fbbe4ec5fbc7cc6dbd5d50694d0668aa5fd344341d51dfb5178",
+        "bytes": 367
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac.body",
+        "sha256": "7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac",
+        "bytes": 365185
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac.txt",
+        "sha256": "468481b728105e88e297b4840d15615d6564e2d54c40e3ef455c0e813e6b58b4",
+        "bytes": 2796
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/8d751588d4cbf1c65a840b54ba83b9304b3c873dc2ff1788c1203a1a15f65949.body",
+        "sha256": "8d751588d4cbf1c65a840b54ba83b9304b3c873dc2ff1788c1203a1a15f65949",
+        "bytes": 16124
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/8d751588d4cbf1c65a840b54ba83b9304b3c873dc2ff1788c1203a1a15f65949.txt",
+        "sha256": "ee62f937b43eaf96e968a8d651b549fe69eba3f1219cd891e4408cb5b5909986",
+        "bytes": 367
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/AR0001-page1.png",
+        "sha256": "2b1110fa4aa478911c12813f099cab8067470df681ef4a686b70fa30de22d1d4",
+        "bytes": 241796
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/AR0001-page2.png",
+        "sha256": "e391b5bf777e13f371eeee34478e097e4700f3b7e54a0cd92ebc18d7572e75e2",
+        "bytes": 249460
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/AR0002-page1.png",
+        "sha256": "489579f6f837b1dfbb60bb83f2d657a34d358f4a960b540bfd0bc2de928b2d5c",
+        "bytes": 280281
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/AR0002-page2.png",
+        "sha256": "3045321f20f96b7457c3eb486ea3a4507df80e22188054aa5b420b16aac01ba6",
+        "bytes": 181917
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/AR0007-page1.png",
+        "sha256": "cd03f3cf5f82189cea12a6a2338c8fed9028859bb28121cf304b53c68d5527c3",
+        "bytes": 383710
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/AR0007-page2.png",
+        "sha256": "1b1db98891739a732d203c429e5baa113bbcc50e49a2dd2f2c487de40959eb0c",
+        "bytes": 210955
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/AR0008-page30.png",
+        "sha256": "f016f8fb8782d44a83750d38ee471b258de88a046b89c72caceba5667b25b71a",
+        "bytes": 263344
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/AR0008-page8.png",
+        "sha256": "1f92407168799f5ccc21dff483e1448ce1e5798f554374f904d707e4ab8a8836",
+        "bytes": 404847
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0.body",
+        "sha256": "b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0",
+        "bytes": 345818
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0.txt",
+        "sha256": "035733ea8e5963871276063ac8e84d8759901d7ad71326e283be685753bcdbd1",
+        "bytes": 3397
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/f9fdc42030babc72bb63e60850d22de016bd4ba1cc5418f863b8ddce1bb23459.body",
+        "sha256": "f9fdc42030babc72bb63e60850d22de016bd4ba1cc5418f863b8ddce1bb23459",
+        "bytes": 16124
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/f9fdc42030babc72bb63e60850d22de016bd4ba1cc5418f863b8ddce1bb23459.txt",
+        "sha256": "bd94a0d6f126074294f3c64d517b2766286c27c1a0229b9400096bdd05275b6f",
+        "bytes": 367
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-007721-notices.ax.txt",
+        "sha256": "f185f5020cc1273299e0b69d641fc9642a8b9de9a1ab9b06548628256ae54b5e",
+        "bytes": 41863
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-007721-overview.ax.txt",
+        "sha256": "a64fc190170557cde1adea261b01ac3cba52a227ec73156b39de44530eb4fcfe",
+        "bytes": 16972
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-007721-sales.ax.txt",
+        "sha256": "47af8b1bca42a5b68e2e0347732d80badf7550e1e1b0855968c79018314bc5a5",
+        "bytes": 57413
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-007722-notices.ax.txt",
+        "sha256": "fe41c960683c816622b3e0357ba7094b166ed2b4d449369dc7ece767137332a7",
+        "bytes": 41629
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-007722-overview.ax.txt",
+        "sha256": "6de33303fcb38f78644d89e087824a4976a49fafa59e08a4b4fa96954832736e",
+        "bytes": 16373
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-007722-sales.ax.txt",
+        "sha256": "62222a84ff13404653a38725ea1207de2b328c619ceab48a23a64da6d1b5c511",
+        "bytes": 56111
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-022523-browser-observations.json",
+        "sha256": "882f785515d23f61dade81b2a0b92e0a57f386319baac4e4d7625898ac56a032",
+        "bytes": 545
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-022523-notices.ax.txt",
+        "sha256": "2f98e92442e500f3257ef104de0efe5d2a77333e5aec41ed74f0482843e575c6",
+        "bytes": 19869
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-022523-overview.ax.txt",
+        "sha256": "fbd7712ca55430514d70ad17a96d2c5d43fa921d67639276a9fe5ca432659d72",
+        "bytes": 17047
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-022523-public-direct-entry-observation.json",
+        "sha256": "07410382366bc32a4be3bd96d0e960b77539e0f2396165a6179567b4e9c6477f",
+        "bytes": 805
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-022523-public-direct-entry.ax.txt",
+        "sha256": "53ec4613866717d3e28207d981eb52b6def61fe2a37003a368fc0e8f2b9e9d28",
+        "bytes": 2952
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-022523-sales.ax.txt",
+        "sha256": "20cb05880986bcdbc6fe2a5565ab7887d7e345acbfcc48543245cc2581e8033e",
+        "bytes": 11538
+      },
+      {
+        "path": "docs/work-units/evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/TH-AC-browser-observations.json",
+        "sha256": "3fdb2c11df4b251b931ca786ec15e8455e4a19745c8cd48b2dbfcfac850c4d81",
+        "bytes": 617
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "A1",
+      "requirement": "007721 exact binding",
+      "result": "PASS",
+      "detail": "AR0001 p1 maps 007721 to A, AR0002 p1 and AR0007 p1 repeat it; current exact overview header agrees."
+    },
+    {
+      "id": "A2",
+      "requirement": "007722 exact binding",
+      "result": "PASS",
+      "detail": "AR0001 p1 maps 007722 to C, AR0002 p1 and AR0007 p1 repeat it; current exact overview header agrees."
+    },
+    {
+      "id": "A3",
+      "requirement": "022523 exact binding",
+      "result": "PASS",
+      "detail": "AR0001 p1 maps 022523 to D, AR0002 p1 and AR0007 p1 repeat it; current exact overview header agrees."
+    },
+    {
+      "id": "A4",
+      "requirement": "A/C full suspension versus D positive limit",
+      "result": "PASS",
+      "detail": "AR0001 p2 yes/yes/no row and sections 2(1),2(3) separate A/C suspension from D limits. Current A/C overview shows subscription and DCA closed; D shows open."
+    },
+    {
+      "id": "A5",
+      "requirement": "D does not inherit A/C suspension; cap scope retained",
+      "result": "PASS",
+      "detail": "AR0002 restores all three on 2026-09-02; AR0001 reconfirms D retains the earlier restriction. Single >100 excluded; single fund account/day; subscription including DCA; per share class. Daily exactly100 has inconsistent official qualifier, correctly retained as LIMIT_SCOPE_PARTIAL. Product-level positive sub100 business is proven; current direct-channel executability is not."
+    },
+    {
+      "id": "A6",
+      "requirement": "Current mainland personal manager-owned direct-sales eligibility",
+      "result": "FAIL",
+      "detail": "AR0007 exact-code direct-rule coverage is proven, but p2 expressly excludes unopened/suspended business. Current exact sales tab and AR0008 physical p30 list the direct institution while referring actual rollout to direct-center inquiry or online system. Generic product open state does not identify the direct channel. The supplemental public direct entry redirects to login/query and gives no 022523 availability; web trading migrated to APP/WeChat. Therefore the combination does not close the rollout exception. Candidate current PROVEN assertions and 022523 CURRENTLY_AVAILABLE under the stated direct scope are rejected."
+    },
+    {
+      "id": "A7",
+      "requirement": "Announcement and effective dates",
+      "result": "PASS",
+      "detail": "AR0001 announced 2026-09-18, A/C subscription and DCA suspension effective 2026-09-21. AR0002 announced 2026-09-01, restoration/cap effective 2026-09-02. AR0007 announced 2025-06-03/effective 2025-06-04. AR0008 dated 2025-10-21. Current state is observed at retrieval; NAV10/15 is not used as status date."
+    },
+    {
+      "id": "A8",
+      "requirement": "Later official announcement check",
+      "result": "PASS",
+      "detail": "Saved current exact announcement directories contain A74/C73/D18 temporary entries, all displayed dates counted and descending; newest A/C 2026-09-18, D 2026-09-01. This corroborates explicit current page state and is not used as an absence-only proof. It does not resolve direct rollout."
+    },
+    {
+      "id": "A9",
+      "requirement": "SP500 conservation and unchanged76 original columns",
+      "result": "PASS",
+      "detail": "Source baseline byte-for-byte matches source commit blob. Candidate has79 unique exact shares and21 SP500 unique exact shares; order and membership unchanged;76 non-target rows retain every original column value. Candidate CSV and JSON common fields agree. Candidate counts are arithmetically correct but not approved as final business results."
+    }
+  ],
+  "blocking_findings": [
+    {
+      "id": "F1",
+      "severity": "BLOCKING",
+      "affected_codes": [
+        "007721",
+        "007722",
+        "022523"
+      ],
+      "critical_available_code": "022523",
+      "issue": "Rule-scope binding does not establish actual current mainland-personal manager-owned direct rollout.",
+      "evidence_locators": [
+        "AR0007 physical p1 applicable-fund table and direct minimum paragraph; p2 important note1 unopened/suspended exception",
+        "TH-022523-sales.ax.txt lines111-164 (exact header at38-40); equivalent A/C sales tabs",
+        "AR0008 physical p30 related service institutions; p8 personal investor definition is legal scope only",
+        "TH-022523-overview.ax.txt lines75-85 generic product subscription/DCA open",
+        "TH-022523-public-direct-entry.ax.txt lines1-11 and40 login/query; no exact D quote"
+      ],
+      "why_combination_insufficient": "The observed current exact listing confirms the named institution, while both the current sales page and legal document reserve concrete rollout to a separate inquiry. The historical exact-code minimum notice also reserves unopened business. None supplies positive current direct-channel launch/status for 022523. No rule-scope or generic investor definition is promoted alone to executable permission.",
+      "required_disposition": "Do not publish candidate PROVEN in current-direct eligibility fields or 022523 CURRENTLY_AVAILABLE. Preserve the product-level suspension/limited-open facts as observations. Restore canonical Phase-A/79-row outputs to the source baseline unless and until an independently reviewed current exact direct-channel positive is supplied. Do not classify the lack of proof as INELIGIBLE."
+    }
+  ],
+  "verified_business_observations": {
+    "007721": {
+      "share_class": "A",
+      "product_subscription": "TEMPORARILY_SUSPENDED",
+      "product_dca": "TEMPORARILY_SUSPENDED",
+      "announcement_date": "2026-09-18",
+      "effective_from": "2026-09-21"
+    },
+    "007722": {
+      "share_class": "C",
+      "product_subscription": "TEMPORARILY_SUSPENDED",
+      "product_dca": "TEMPORARILY_SUSPENDED",
+      "announcement_date": "2026-09-18",
+      "effective_from": "2026-09-21"
+    },
+    "022523": {
+      "share_class": "D",
+      "product_subscription": "LIMITED_OPEN",
+      "product_dca": "LIMITED_OPEN",
+      "limit_announcement_date": "2026-09-01",
+      "limit_effective_from": "2026-09-02",
+      "reconfirmed_on": "2026-09-18",
+      "single_transaction_above100_excluded": true,
+      "daily_threshold_cny": 100,
+      "daily_exact100_inclusivity": "NOT_UNAMBIGUOUSLY_RESOLVED",
+      "per_fund_account": true,
+      "includes_dca": true,
+      "per_share_class": true,
+      "current_direct_channel_available": "NOT_PROVEN_CURRENT",
+      "positive_product_range": "1 CNY <= amount <100 CNY only conditional on channel launch and channel rules; not approved as executable current direct permission"
+    }
+  },
+  "final_disposition_after_fail": {
+    "PHASE_A_REVIEW": "FAIL",
+    "SP500_CURRENT_DIRECT_SALES_SCOPE": "PARTIAL",
+    "PHASE_B": "STOP_NOT_STARTED",
+    "candidate_counts_are_final": false,
+    "canonical_source_baseline_if_no_more_evidence": {
+      "SP500": {
+        "CURRENTLY_AVAILABLE": 4,
+        "TEMPORARY_CURRENT_EXCLUSION": 14,
+        "INELIGIBLE": 0,
+        "UNRESOLVED": 3
+      },
+      "FULL79": {
+        "CURRENTLY_AVAILABLE": 22,
+        "TEMPORARY_CURRENT_EXCLUSION": 39,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 16
+      },
+      "target_eligibility": {
+        "007721": "UNRESOLVED",
+        "007722": "UNRESOLVED",
+        "022523": "UNRESOLVED"
+      }
+    },
+    "must_preserve": "Source79 baseline and all already terminal NASDAQ records; new exact purchase facts and direct qualification gap remain separately traceable observations. No new approved business result is created by this review."
+  },
+  "verification": {
+    "source_blob_exact": true,
+    "unique_full79": 79,
+    "unique_sp500": 21,
+    "non_target_original_columns_preserved": 76,
+    "json_csv_common_fields_match": true,
+    "request_body_and_text_hashes_verified": 8,
+    "evidence_source_hashes_verified": 21,
+    "fresh_pdf_extraction": [
+      {
+        "request_id": "AR0001",
+        "physical_pages": 2,
+        "fresh_text_matches_saved": true,
+        "body_sha256": "7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac"
+      },
+      {
+        "request_id": "AR0002",
+        "physical_pages": 2,
+        "fresh_text_matches_saved": true,
+        "body_sha256": "23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d"
+      },
+      {
+        "request_id": "AR0007",
+        "physical_pages": 2,
+        "fresh_text_matches_saved": true,
+        "body_sha256": "b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0"
+      },
+      {
+        "request_id": "AR0008",
+        "physical_pages": 161,
+        "fresh_text_matches_saved": true,
+        "body_sha256": "0ced2ed38cbcac90a83ffecc8d214e70a97360d329fdf156d8a81fe43b5d5f24"
+      }
+    ],
+    "visually_inspected_pngs": [
+      "AR0001-page1.png",
+      "AR0001-page2.png",
+      "AR0002-page1.png",
+      "AR0002-page2.png",
+      "AR0007-page1.png",
+      "AR0007-page2.png",
+      "AR0008-page8.png",
+      "AR0008-page30.png"
+    ],
+    "later_notice_checks": [
+      {
+        "share_code": "007721",
+        "displayed_temporary_entries": 74,
+        "newest": "2026-09-18",
+        "oldest": "2019-09-27",
+        "descending": true,
+        "all_displayed_entries_accounted_for": true
+      },
+      {
+        "share_code": "007722",
+        "displayed_temporary_entries": 73,
+        "newest": "2026-09-18",
+        "oldest": "2019-09-27",
+        "descending": true,
+        "all_displayed_entries_accounted_for": true
+      },
+      {
+        "share_code": "022523",
+        "displayed_temporary_entries": 18,
+        "newest": "2026-09-01",
+        "oldest": "2024-11-01",
+        "descending": true,
+        "all_displayed_entries_accounted_for": true
+      }
+    ]
+  },
+  "safety_and_provenance": {
+    "reviewer_network_requests": 0,
+    "official_direct_HTTP_attempts": 8,
+    "HTTP200": 8,
+    "resolved_business_PDFs": 4,
+    "WAF_page_responses": 4,
+    "normal_system_DNS_TCP_preflight_recorded": true,
+    "direct_host_supplement": "etrade.thfund.com.cn PUBLIC_GLOBAL8.139.72.144 TCP443 success; public navigation ends on login/query; no login performed",
+    "financial_login_evidence": "No login, credential submission, reused financial cookies, CAPTCHA solving or guard bypass shown in submitted collector/browser evidence. Reviewer did not execute network or interact with financial UI.",
+    "automatic_browser_resource_requests": "NOT_EXPOSED",
+    "third_party_business_sources_used": 0,
+    "SOURCE02_STATUS": "NOT_PASS"
+  },
+  "nonblocking_notes": [
+    {
+      "id": "N1",
+      "detail": "Candidate summary BROWSER_TOP_LEVEL_NAVIGATIONS=3 predates the supplemental direct-entry navigation. Final report should count the additional explicit public entry attempt or separately disclose it; automatic/redirect requests remain NOT_EXPOSED."
+    },
+    {
+      "id": "N2",
+      "detail": "Rejected candidate hash snapshot is immutable in this review. After owner rolls final outputs back, compare against these hashes only as the reviewed candidate, not as a review of revised final output."
+    }
+  ]
+}

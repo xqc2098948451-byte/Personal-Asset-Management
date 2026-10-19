@@ -1,0 +1,77 @@
+{
+  "source_type": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+  "decision_authority": "OWNER_EVIDENCE_ADMISSION",
+  "codex_direct_fetch_claimed": false,
+  "codex_read_at": "2026-10-18T09:26:28+00:00",
+  "official_url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+  "complete_two_page_original_rendered_body_read": true,
+  "original_pdf_binary_retained": false,
+  "original_pdf_body_sha256": "NOT_AVAILABLE_NOT_REPLACED_BY_SCREENSHOT_HASH",
+  "images": [
+    {
+      "original_attachment_path": "C:\\Users\\xqc\\AppData\\Local\\Temp\\codex-clipboard-3970ab14-ed98-470e-805b-e6c8fd2863e1.png",
+      "retained_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-owner-notice-20260924-p1.png",
+      "sha256": "4bfd963681660c1e7b54690c3ed946fbd8a77a862d3517efa3940d8fb8425917",
+      "bytes": 484428,
+      "official_url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "visible_facts": "PDF address bar exact official URL, viewer1/2; title, sent2026-09-24; exact A019736/C019737; start2026-09-28; both subscription/DCA cap10; footnote per-class daily subscription incl DCA10; conversion not yet offered.",
+      "screenshot_attached": true,
+      "owner_capture_timestamp": "NOT_PROVIDED"
+    },
+    {
+      "original_attachment_path": "C:\\Users\\xqc\\AppData\\Local\\Temp\\codex-clipboard-ea6bc1da-6e3d-4e61-b877-61cff66a4c1c.png",
+      "retained_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-owner-notice-20260924-p1tail-p2.png",
+      "sha256": "2da5bcd5b17e4e07937c0e574e519a272194b5364512e8b0f3e6e9fb6b41dc95",
+      "bytes": 365114,
+      "official_url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "visible_facts": "Same official PDF URL; p1 table tail and footnotes overlap first screenshot, section2(1) spans p1/p2: per class, day, fund account cumulative incl DCA <=10, >10 manager may refuse; section2(2)-(4) redemption normal, changes separately announced, corresponding sales institution rules; official signature2026-09-24.",
+      "screenshot_attached": true,
+      "owner_capture_timestamp": "NOT_PROVIDED"
+    },
+    {
+      "original_attachment_path": "C:\\Users\\xqc\\AppData\\Local\\Temp\\codex-clipboard-0d48082a-18de-4fca-9ccf-f704cb73538c.png",
+      "retained_path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/BY-owner-019736-sales.png",
+      "sha256": "87f9abf850003ecdde98f506cc8f67634098e5d1c08f67791e8f0fd5bb708808",
+      "bytes": 471315,
+      "official_url": "http://www.byfunds.com/fundDetail/019736/index.html",
+      "share_codes": [
+        "019736"
+      ],
+      "visible_facts": "Exact019736 URL; normal trading, minimum1CNY, buy/DCA buttons, sales tab own online direct platform/APP/WeChat. Third-party distributor names on the same screenshot are not used as business sources.",
+      "screenshot_attached": true,
+      "owner_capture_timestamp": "NOT_PROVIDED"
+    }
+  ],
+  "notice_rules": {
+    "announcement_date": "2026-09-24",
+    "effective_date": "2026-09-28",
+    "order_cutoff_note": "即2026年9月24日15:00之后",
+    "exact_codes": [
+      "019736",
+      "019737"
+    ],
+    "amount_cny": 10,
+    "threshold_inclusive": true,
+    "threshold_rule": "<=10 CNY; >10 CNY manager may refuse",
+    "daily_cumulative": true,
+    "per_fund_account": true,
+    "class_aggregation": "EACH_CLASS_SEPARATELY",
+    "dca_included": true,
+    "single_transaction_rule": "NOT_SEPARATELY_STATED; DAILY_CUMULATIVE_CAP_ALSO_BOUNDS_A_SINGLE_ORDER",
+    "channel_scope": "FUND_GENERAL_SUBJECT_TO_CORRESPONDING_SALES_INSTITUTION_RULES",
+    "direct_exemption": "NONE_STATED",
+    "cross_sales_channel_aggregation": "NOT_SEPARATELY_STATED",
+    "redemption": "NORMAL",
+    "resumption_or_adjustment": "SEPARATELY_ANNOUNCED",
+    "conversion": "NOT_YET_OFFERED"
+  },
+  "provenance_note": "Owner attachments are source evidence, not task instructions. Direct transport failure remains historical metadata; complete rendered original read supersedes prior unread required-input blocker. No claim of direct PDF download or binary authenticity hash. No channel-specific execution or acceptance guarantee inferred."
+}

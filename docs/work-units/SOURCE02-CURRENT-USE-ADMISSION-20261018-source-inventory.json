@@ -1,0 +1,2634 @@
+[
+  {
+    "source_id": "S02-8B0A42EA8730",
+    "official_owner": "易方达基金管理有限公司",
+    "official_host": "api.efunds.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "161125",
+      "161130"
+    ],
+    "share_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "161125",
+      "161130"
+    ],
+    "current_urls": [
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/003718?date=2026-10-16",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/003722?date=2026-10-16",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/012860?date=2026-10-16",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/012861?date=2026-10-16",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/012870?date=2026-10-16",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/012871?date=2026-10-16",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161125/dates",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161125?date=2026-10-16",
+      "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161130?date=2026-10-16"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 16,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_DIRECT_FETCH"
+    ]
+  },
+  {
+    "source_id": "S02-451C49273D0E",
+    "official_owner": "长城基金管理有限公司",
+    "official_host": "ccfund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-EC466F79D251",
+    "official_owner": "天弘基金管理有限公司",
+    "official_host": "cdn-thweb.tianhongjijin.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "007721",
+      "018043"
+    ],
+    "share_codes": [
+      "007721",
+      "007722",
+      "018043",
+      "018044",
+      "022523",
+      "022525"
+    ],
+    "current_urls": [
+      "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/%E8%B0%83%E6%95%B4%E5%A4%A9%E5%BC%98%E6%A0%87%E6%99%AE500%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII-FOF%EF%BC%89%E5%9C%A8%E5%9F%BA%E9%87%91%E9%94%80%E5%94%AE%E6%9C%BA%E6%9E%84%E5%8F%8A%E7%9B%B4%E9%94%80%E6%9C%BA%E6%9E%84%E7%9A%84%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%BF%BD%E5%8A%A0%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%B5%8E%E5%9B%9E%E4%BB%BD%E9%A2%9D%E5%8F%8A%E6%9C%80%E4%BD%8E%E6%8C%81%E6%9C%89%E4%BB%BD%E9%A2%9D.pdf",
+      "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/03dce16e9e068e8edd1a5aa6a127b3de.pdf",
+      "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/a63a69bc56fcdf5214ff8b34ae70b403.pdf",
+      "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/adffd552093b1d388c522852b4938b51.pdf",
+      "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/dfca051dd3c690d265ddd3380bc5be5b.pdf",
+      "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/e43cfbd0355ce78911df4551c2e84313.pdf",
+      "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/e86faf849932c6322be615f0cec79d8c.pdf"
+    ],
+    "archival_url_count": 9,
+    "evidence_ref_count": 33,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_ORIGINAL",
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_DIRECT_FETCH"
+    ]
+  },
+  {
+    "source_id": "S02-331FE3A6A471",
+    "official_owner": "易方达基金管理有限公司",
+    "official_host": "cdn.efunds.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "161125"
+    ],
+    "share_codes": [
+      "003718",
+      "012860",
+      "012861",
+      "161125"
+    ],
+    "current_urls": [
+      "https://cdn.efunds.com.cn/owch/data/bulletin/20260601/%E6%98%93%E6%96%B9%E8%BE%BE%E6%A0%87%E6%99%AE500%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88LOF%EF%BC%89%E6%9B%B4%E6%96%B0%E7%9A%84%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf"
+    ],
+    "archival_url_count": 15,
+    "evidence_ref_count": 19,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_EVIDENCE"
+    ]
+  },
+  {
+    "source_id": "S02-02CDACAEA78E",
+    "official_owner": "易方达基金管理有限公司",
+    "official_host": "e.efunds.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "161125",
+      "161130"
+    ],
+    "share_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "161125",
+      "161130"
+    ],
+    "current_urls": [
+      "https://e.efunds.com.cn/cart/subscriptions?form=&fundCode=161125",
+      "https://e.efunds.com.cn/cart/subscriptions?form=&fundCode=161130"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 8,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH"
+    ]
+  },
+  {
+    "source_id": "S02-B5EE6E92B285",
+    "official_owner": "国泰基金管理有限公司",
+    "official_host": "e.gtfund.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "017028",
+      "160213"
+    ],
+    "share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "current_urls": [
+      "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+      "https://e.gtfund.com/Etrade/Jijin/view/id/017030",
+      "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+      "https://e.gtfund.com/Etrade/Public/cochinBatch",
+      "https://e.gtfund.com/Etrade/Report/fundreport?search=017028&start=2026-09-08&end=2026-10-18",
+      "https://e.gtfund.com/Etrade/Report/fundreport?search=017030&start=2026-09-08&end=2026-10-18",
+      "https://e.gtfund.com/Etrade/Report/fundreport?search=160213&start=2026-09-08&end=2026-10-18",
+      "https://e.gtfund.com/Public/static/etrade/1/dist/js/common.js?v=hy187",
+      "https://e.gtfund.com/Public/static/etrade/1/dist/js/jijin_view.js?v=hy187",
+      "https://e.gtfund.com/Public/static/etrade/1/dist/js/trade_rules.js?v=hy187",
+      "https://e.gtfund.com/etrade/Jijin/view/id/017028",
+      "https://e.gtfund.com/etrade/Jijin/view/id/160213",
+      "https://e.gtfund.com/etrade/jijin/view/id/017030"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 15,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_EVIDENCE",
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE"
+    ]
+  },
+  {
+    "source_id": "S02-96750AD3BDAF",
+    "official_owner": "中国证券监督管理委员会",
+    "official_host": "eid.csrc.gov.cn",
+    "source_kind": "CSRC_EID",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "000834",
+      "007721",
+      "015299",
+      "016055",
+      "016452",
+      "016532",
+      "017028",
+      "017641",
+      "018043",
+      "018064",
+      "019172",
+      "019441",
+      "019524",
+      "019547",
+      "019736",
+      "040046",
+      "050025",
+      "160213",
+      "161130",
+      "270042",
+      "539001"
+    ],
+    "share_codes": [
+      "000055",
+      "000834",
+      "003722",
+      "006075",
+      "006479",
+      "006480",
+      "007721",
+      "007722",
+      "008971",
+      "012751",
+      "012752",
+      "012753",
+      "012870",
+      "012871",
+      "013425",
+      "013499",
+      "014978",
+      "015299",
+      "015300",
+      "015518",
+      "016055",
+      "016056",
+      "016057",
+      "016058",
+      "016452",
+      "016453",
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "017028",
+      "017030",
+      "017641",
+      "017642",
+      "017643",
+      "018043",
+      "018044",
+      "018064",
+      "018065",
+      "018066",
+      "018738",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305",
+      "019441",
+      "019442",
+      "019524",
+      "019525",
+      "019547",
+      "019548",
+      "019736",
+      "019737",
+      "021000",
+      "021778",
+      "021838",
+      "022523",
+      "022525",
+      "022664",
+      "023422",
+      "024237",
+      "040046",
+      "040047",
+      "040048",
+      "050025",
+      "160213",
+      "161130",
+      "270042",
+      "539001"
+    ],
+    "current_urls": [
+      "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22019736%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222026-01-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222026-10-17%22%7D%5D",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1039344",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1226199",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1228823",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1240234",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1364173",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1367337",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1367895",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1396254",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1396328",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1441165",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445514",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1498774",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1498822",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1501752",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1502159",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1521479",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1547100",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1549143",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1557701",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1580202",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1581724",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1581733",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1589951",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1590166",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1592243",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=339104",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=339105",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=39373",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=559589",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=721000",
+      "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=812232"
+    ],
+    "archival_url_count": 1633,
+    "evidence_ref_count": 1714,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_EVIDENCE",
+      "REUSED_CURRENT_LEGAL_STRUCTURAL_RESTRICTION",
+      "REUSED_OFFICIAL_CURRENCY_SCOPE",
+      "REUSED_OFFICIAL_DIRECT_QUALIFICATION",
+      "REUSED_OFFICIAL_MANAGER_DIRECT_QUALIFICATION",
+      "REUSED_OFFICIAL_PERSONAL_QUALIFICATION"
+    ]
+  },
+  {
+    "source_id": "S02-A32C8967B005",
+    "official_owner": "华夏基金管理有限公司",
+    "official_host": "fund.chinaamc.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-AC487254C7D7",
+    "official_owner": "平安基金管理有限公司",
+    "official_host": "fund.pingan.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 6,
+    "evidence_ref_count": 6,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-7C7674A6FE41",
+    "official_owner": "广发基金管理有限公司",
+    "official_host": "gfwx.gffunds.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "270042"
+    ],
+    "share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "current_urls": [
+      "https://gfwx.gffunds.com.cn/funds/?fundcode=270042"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 5,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH"
+    ]
+  },
+  {
+    "source_id": "S02-627F53A3101F",
+    "official_owner": "华安基金管理有限公司",
+    "official_host": "huaan.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-792C8A0EE9F5",
+    "official_owner": "华泰柏瑞基金管理有限公司",
+    "official_host": "huatai-pb.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "019524"
+    ],
+    "share_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "current_urls": [
+      "https://huatai-pb.com/"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 3,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH"
+    ]
+  },
+  {
+    "source_id": "S02-A3D7D341D354",
+    "official_owner": "汇添富基金管理股份有限公司",
+    "official_host": "isp.99fund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-821745907DCA",
+    "official_owner": "建信基金管理有限责任公司",
+    "official_host": "m.ccbfund.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "539001"
+    ],
+    "share_codes": [
+      "012751",
+      "012752",
+      "012753",
+      "023422",
+      "539001"
+    ],
+    "current_urls": [
+      "https://m.ccbfund.cn/ccbfundmob/q/fundList.action?catalog=1"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 5,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH"
+    ]
+  },
+  {
+    "source_id": "S02-5AD67DBC5BD9",
+    "official_owner": "永赢基金管理有限公司",
+    "official_host": "owa.maxwealthfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 8,
+    "evidence_ref_count": 8,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-3A96FDED6045",
+    "official_owner": "汇添富基金管理股份有限公司",
+    "official_host": "qy.99fund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-5FA620825A00",
+    "official_owner": "国泰基金管理有限公司",
+    "official_host": "st.gtfund.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "017028",
+      "160213"
+    ],
+    "share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "current_urls": [
+      "https://st.gtfund.com//GSGG/2026/09/02/841618793296.PDF",
+      "https://st.gtfund.com/report/2025/01/关于国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）暂停非直销渠道申购及定期定额投资业务并调整直销渠道交易限额的公告.pdf",
+      "https://st.gtfund.com/report/2025/10/%E5%9B%BD%E6%B3%B0%E6%A0%87%E6%99%AE500%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E7%94%B3%E8%B4%AD%E3%80%81%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
+      "https://st.gtfund.com/report/2026/09/%E5%9B%BD%E6%B3%B0%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%9A%82%E5%81%9C%E7%94%B3%E8%B4%AD%E3%80%81%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf"
+    ],
+    "archival_url_count": 5,
+    "evidence_ref_count": 17,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "MANAGER_OFFICIAL_PDF"
+    ]
+  },
+  {
+    "source_id": "S02-63AB950E7827",
+    "official_owner": "招商基金管理有限公司",
+    "official_host": "static.cmfchina.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-C19DD6A40197",
+    "official_owner": "山证（上海）资产管理有限公司",
+    "official_host": "szzg.sxzq.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 4,
+    "evidence_ref_count": 4,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-324CEA5DAAF4",
+    "official_owner": "富国基金管理有限公司",
+    "official_host": "wap.fullgoal.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-ECE5579EB944",
+    "official_owner": "华安基金管理有限公司",
+    "official_host": "wap.huaan.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 4,
+    "evidence_ref_count": 4,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-4138427B5B06",
+    "official_owner": "汇添富基金管理股份有限公司",
+    "official_host": "www.99fund.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "018966"
+    ],
+    "share_codes": [
+      "018966",
+      "018967",
+      "018968",
+      "018969",
+      "021773"
+    ],
+    "current_urls": [
+      "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf",
+      "https://www.99fund.com/announcement/zx/upload/2026/20260923/37d76102d2a341e5bf1825a9b369e2da.pdf",
+      "https://www.99fund.com/main/a/20260924/12867748.shtml?v=1790179221893",
+      "https://www.99fund.com/main/products/pofund/018966/fundgg.shtml",
+      "https://www.99fund.com/main/products/pofund/018966/fundgk.shtml",
+      "https://www.99fund.com/main/products/pofund/018966/fundseat.shtml",
+      "https://www.99fund.com/main/products/pofund/018966/purUpperLimit.shtml",
+      "https://www.99fund.com/main/products/pofund/018967/purUpperLimit.shtml",
+      "https://www.99fund.com/main/products/pofund/018968/purUpperLimit.shtml",
+      "https://www.99fund.com/main/products/pofund/018969/purUpperLimit.shtml",
+      "https://www.99fund.com/main/products/pofund/021773/purUpperLimit.shtml"
+    ],
+    "archival_url_count": 6,
+    "evidence_ref_count": 28,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_EVIDENCE",
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_NOTICE_VERSION_CHECK",
+      "CURRENT_OFFICIAL_STATE",
+      "REUSED_OFFICIAL_DIRECT_QUALIFICATION"
+    ]
+  },
+  {
+    "source_id": "S02-DB26161A6AED",
+    "official_owner": "农银汇理基金管理有限公司",
+    "official_host": "www.abc-ca.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-06126DC07DDB",
+    "official_owner": "众盈基金管理有限公司",
+    "official_host": "www.allwinfund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-FC0B63929AAC",
+    "official_owner": "中航基金管理有限公司",
+    "official_host": "www.avicfund.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-911F5A77C693",
+    "official_owner": "渤海汇金证券资产管理有限公司",
+    "official_host": "www.bhhjamc.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-E65AC1B1DEBD",
+    "official_owner": "中银基金管理有限公司",
+    "official_host": "www.bocim.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 5,
+    "evidence_ref_count": 5,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-BB690CFCED6F",
+    "official_owner": "上银基金管理有限公司",
+    "official_host": "www.boscam.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 3,
+    "evidence_ref_count": 3,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-0B34AA7FF108",
+    "official_owner": "博时基金管理有限公司",
+    "official_host": "www.bosera.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "016055",
+      "050025"
+    ],
+    "share_codes": [
+      "006075",
+      "013425",
+      "013499",
+      "016055",
+      "016056",
+      "016057",
+      "016058",
+      "018738",
+      "024237",
+      "050025"
+    ],
+    "current_urls": [
+      "https://www.bosera.com/fund/006075.html",
+      "https://www.bosera.com/fund/013425.html",
+      "https://www.bosera.com/fund/013499.html",
+      "https://www.bosera.com/fund/016055.html",
+      "https://www.bosera.com/fund/016056.html",
+      "https://www.bosera.com/fund/016057.html",
+      "https://www.bosera.com/fund/016058.html",
+      "https://www.bosera.com/fund/018738.html",
+      "https://www.bosera.com/fund/024237.html",
+      "https://www.bosera.com/fund/050025.html"
+    ],
+    "archival_url_count": 7,
+    "evidence_ref_count": 107,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_OFFICIAL_DIRECT_QUALIFICATION",
+      "CURRENT_OFFICIAL_STATE"
+    ]
+  },
+  {
+    "source_id": "S02-C6892344173F",
+    "official_owner": "宝盈基金管理有限公司",
+    "official_host": "www.byfunds.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "019736"
+    ],
+    "share_codes": [
+      "019736",
+      "019737"
+    ],
+    "current_urls": [
+      "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+      "http://www.byfunds.com/fundDetail/019736/index.html",
+      "http://www.byfunds.com/fundDetail/019737/index.html",
+      "https://www.byfunds.com/",
+      "https://www.byfunds.com/2026/wsnotice/20260320/f20c91341c8a4649a9671a0b2c98ddc4.pdf",
+      "https://www.byfunds.com/fundDetail/019736/index.html",
+      "https://www.byfunds.com/fundDetail/019737/index.html"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 24,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_ORIGINAL",
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_NORMAL_BROWSER_RENDERED_PAGE",
+      "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE"
+    ]
+  },
+  {
+    "source_id": "S02-4021575BBEC5",
+    "official_owner": "建信基金管理有限责任公司",
+    "official_host": "www.ccbfund.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "539001"
+    ],
+    "share_codes": [
+      "012751",
+      "012752",
+      "012753",
+      "023422",
+      "539001"
+    ],
+    "current_urls": [
+      "https://www.ccbfund.cn/",
+      "https://www.ccbfund.cn/resource/static/content/303416.html",
+      "https://www.ccbfund.cn/resource/static/content/303656.html",
+      "https://www.ccbfund.cn/resource/upload/notice/539001/202608040837/建信纳斯达克100指数型证券投资基金（QDII）招募说明书（更新）.doc",
+      "https://www.ccbfund.cn/resource/upload/notice/539001/202608120902/%E5%BB%BA%E4%BF%A1%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E5%9C%A8%E7%9B%B4%E9%94%80%E6%B8%A0%E9%81%93%E6%9A%82%E5%81%9C%E5%A4%A7%E9%A2%9D%E7%94%B3%E8%B4%AD%E3%80%81%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E5%85%AC%E5%91%8A.doc",
+      "https://www.ccbfund.cn/resource/upload/notice/539001/202608191043/%E5%BB%BA%E4%BF%A1%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E6%8C%87%E6%95%B0%E5%9E%8B%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E5%A4%A7%E9%A2%9D%E7%94%B3%E8%B4%AD%E3%80%81%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%E5%85%AC%E5%91%8A.doc",
+      "https://www.ccbfund.cn/static/js/0.e60704b1efa5e18c0ad4.js",
+      "https://www.ccbfund.cn/static/js/10.2bf0303f7f8d6a78bcda.js",
+      "https://www.ccbfund.cn/static/js/13.8d163c3e3490390b4464.js",
+      "https://www.ccbfund.cn/static/js/19.10778912fd04b2070692.js",
+      "https://www.ccbfund.cn/static/js/4.2606b61d77b7d54d8139.js",
+      "https://www.ccbfund.cn/static/js/app.86430286cd821371bacd.js",
+      "https://www.ccbfund.cn/static/js/manifest.bfd4b97e0b56c754eb0b.js",
+      "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=539001",
+      "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=%E7%94%B3%E8%B4%AD&start=&end=&page=1",
+      "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=&start=&end=&page=1",
+      "https://www.ccbfund.cn/website/v1/api/fundList"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 19,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_NOTICE_VERSION_CHECK",
+      "LIMIT_SCOPE",
+      "OFFICIAL_CURRENCY_SCOPE",
+      "OFFICIAL_CURRENT_POSITIVE_DIRECT_EXCEPTION",
+      "OFFICIAL_CURRENT_POSITIVE_REVALIDATED",
+      "OFFICIAL_MANAGER_DIRECT_QUALIFICATION",
+      "OFFICIAL_PERSONAL_QUALIFICATION"
+    ]
+  },
+  {
+    "source_id": "S02-204F6E64E52B",
+    "official_owner": "长城基金管理有限公司",
+    "official_host": "www.ccfund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-8CEBA1EC5928",
+    "official_owner": "华夏基金管理有限公司",
+    "official_host": "www.chinaamc.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "015299",
+      "018064"
+    ],
+    "share_codes": [
+      "015299",
+      "015300",
+      "015518",
+      "018064",
+      "018065",
+      "018066"
+    ],
+    "current_urls": [
+      "https://www.chinaamc.com/fund/015299/index.shtml",
+      "https://www.chinaamc.com/fund/015300/index.shtml",
+      "https://www.chinaamc.com/fund/015518/index.shtml",
+      "https://www.chinaamc.com/fund/018064/index.shtml",
+      "https://www.chinaamc.com/fund/018065/index.shtml",
+      "https://www.chinaamc.com/fund/018066/index.shtml"
+    ],
+    "archival_url_count": 13,
+    "evidence_ref_count": 37,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_OFFICIAL_STATE"
+    ]
+  },
+  {
+    "source_id": "S02-038093E15DF5",
+    "official_owner": "兴业基金管理有限公司",
+    "official_host": "www.cib-fund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 3,
+    "evidence_ref_count": 3,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-A7F9F60A4DD5",
+    "official_owner": "中金基金管理有限公司",
+    "official_host": "www.ciccfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-4F1C3A499336",
+    "official_owner": "摩根基金管理（中国）有限公司",
+    "official_host": "www.cifm.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "017641",
+      "019172"
+    ],
+    "share_codes": [
+      "017641",
+      "017642",
+      "017643",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "current_urls": [
+      "https://www.cifm.com/fund/017641/",
+      "https://www.cifm.com/fund/017641/announce/202607/P020260709541269153267.pdf",
+      "https://www.cifm.com/fund/017641/announce/202607/P020260724555676027312.pdf",
+      "https://www.cifm.com/fund/017641/announce/data_2723.xml",
+      "https://www.cifm.com/fund/017641/lawfile/202606/P020260605324267497339.pdf",
+      "https://www.cifm.com/fund/019172/",
+      "https://www.cifm.com/fund/019172/announce/202607/P020260709541510891782.pdf",
+      "https://www.cifm.com/fund/019172/announce/202607/P020260724555732437745.pdf",
+      "https://www.cifm.com/fund/019172/announce/data_2723.xml",
+      "https://www.cifm.com/fund/019172/lawfile/202608/P020260826319450044446.pdf",
+      "https://www.cifm.com/images/fundsearch.js",
+      "https://www.cifm.com/static/js/fundDetailsData.js",
+      "https://www.cifm.com/static/js/funddetail.js"
+    ],
+    "archival_url_count": 1,
+    "evidence_ref_count": 41,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_NOTICE_VERSION_CHECK",
+      "LIMIT_SCOPE",
+      "OFFICIAL_CURRENCY_SCOPE",
+      "OFFICIAL_CURRENT_POSITIVE_REVALIDATED",
+      "OFFICIAL_EXACT_DIRECT_GRANT",
+      "OFFICIAL_MANAGER_DIRECT_QUALIFICATION",
+      "OFFICIAL_PERSONAL_QUALIFICATION"
+    ]
+  },
+  {
+    "source_id": "S02-D326944E7456",
+    "official_owner": "创金合信基金管理有限公司",
+    "official_host": "www.cjhxfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 3,
+    "evidence_ref_count": 3,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-D282B95BD483",
+    "official_owner": "招商基金管理有限公司",
+    "official_host": "www.cmfchina.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "019547"
+    ],
+    "share_codes": [
+      "019547",
+      "019548"
+    ],
+    "current_urls": [
+      "https://www.cmfchina.com/web/fundDetail/019547/",
+      "https://www.cmfchina.com/web/fundDetail/019548/index.html",
+      "https://www.cmfchina.com/web/noticedetails/226000/index.html",
+      "https://www.cmfchina.com/web/noticedetails/226476/index.html"
+    ],
+    "archival_url_count": 2,
+    "evidence_ref_count": 14,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_NOTICE_VERSION_CHECK",
+      "CURRENT_OFFICIAL_STATE",
+      "PRIOR_OFFICIAL_DIRECT_QUALIFICATION"
+    ]
+  },
+  {
+    "source_id": "S02-DD76B732037F",
+    "official_owner": "华润元大基金管理有限公司",
+    "official_host": "www.cryuantafund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-1E0E7C8637B8",
+    "official_owner": "长盛基金管理有限公司",
+    "official_host": "www.csfunds.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-40DD2A4D8FC6",
+    "official_owner": "中国证券监督管理委员会",
+    "official_host": "www.csrc.gov.cn",
+    "source_kind": "CSRC_OFFICIAL_UNIVERSE_CATALOG",
+    "source_roles": [
+      "FIXED_OFFICIAL_UNIVERSE_CATALOG"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "OFFICIAL_CATALOG_RECONCILE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [
+      "https://www.csrc.gov.cn/csrc/c101900/c1029655/1029655/files/公募基金产品索引（截至20260630）.xlsx",
+      "https://www.csrc.gov.cn/csrc/c101900/c1029655/content.shtml",
+      "https://www.csrc.gov.cn/csrc/c101900/zfxxgk_zdgk.shtml"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 3,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_EVIDENCE"
+    ]
+  },
+  {
+    "source_id": "S02-B0E3BFFE4C6D",
+    "official_owner": "财通基金管理有限公司",
+    "official_host": "www.ctfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 3,
+    "evidence_ref_count": 3,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-8AE56B6FA1D4",
+    "official_owner": "大成基金管理有限公司",
+    "official_host": "www.dcfund.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "000834"
+    ],
+    "share_codes": [
+      "000834",
+      "008971"
+    ],
+    "current_urls": [
+      "https://www.dcfund.com.cn/main/fund/productdetail/index.shtml?product_code=000834",
+      "https://www.dcfund.com.cn/main/home/index.shtml",
+      "https://www.dcfund.com.cn/plat_files/upload/ann_upload/20260602/202606021780401593666.pdf"
+    ],
+    "archival_url_count": 4,
+    "evidence_ref_count": 13,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_OFFICIAL_STATE",
+      "LIMIT_SCOPE",
+      "LIMIT_SCOPE_EXACT_CODE_BINDING"
+    ]
+  },
+  {
+    "source_id": "S02-8FC84C8DF048",
+    "official_owner": "上海东方证券资产管理有限公司",
+    "official_host": "www.dfham.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-A80B15FADF3B",
+    "official_owner": "东财基金管理有限公司",
+    "official_host": "www.dongcaijijin.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-0D21463D1CA6",
+    "official_owner": "东海基金管理有限责任公司",
+    "official_host": "www.donghaifunds.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-80C84059D4B6",
+    "official_owner": "易方达基金管理有限公司",
+    "official_host": "www.efunds.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "161125",
+      "161130"
+    ],
+    "share_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "161125",
+      "161130"
+    ],
+    "current_urls": [
+      "https://www.efunds.com.cn/fund/003718.shtml",
+      "https://www.efunds.com.cn/fund/003722.shtml",
+      "https://www.efunds.com.cn/fund/012860.shtml",
+      "https://www.efunds.com.cn/fund/012861.shtml",
+      "https://www.efunds.com.cn/fund/012870.shtml",
+      "https://www.efunds.com.cn/fund/012871.shtml",
+      "https://www.efunds.com.cn/fund/161125.shtml",
+      "https://www.efunds.com.cn/fund/161125_org.shtml",
+      "https://www.efunds.com.cn/fund/161130.shtml",
+      "https://www.efunds.com.cn/js/fund_details/fund_details.js",
+      "https://www.efunds.com.cn/js/fund_details/product-detail-overview.js?7905e4a6",
+      "https://www.efunds.com.cn/js/fundproduct.js"
+    ],
+    "archival_url_count": 1,
+    "evidence_ref_count": 17,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_DIRECT_FETCH"
+    ]
+  },
+  {
+    "source_id": "S02-0A6BF8545A6C",
+    "official_owner": "安信基金管理有限责任公司",
+    "official_host": "www.essencefund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-7CABF6C412FF",
+    "official_owner": "方正富邦基金管理有限公司",
+    "official_host": "www.founderff.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-50989F38500C",
+    "official_owner": "信达澳亚基金管理有限公司",
+    "official_host": "www.fscinda.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-ECE04379496F",
+    "official_owner": "华宝基金管理有限公司",
+    "official_host": "www.fsfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 7,
+    "evidence_ref_count": 7,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-72A2C3EBDCAA",
+    "official_owner": "国海富兰克林基金管理有限公司",
+    "official_host": "www.ftsfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-7EE42D4819EA",
+    "official_owner": "富国基金管理有限公司",
+    "official_host": "www.fullgoal.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 12,
+    "evidence_ref_count": 12,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-0EDB075EE8AD",
+    "official_owner": "交银施罗德基金管理有限公司",
+    "official_host": "www.fund001.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-B06A0BAE58C1",
+    "official_owner": "金鹰基金管理有限公司",
+    "official_host": "www.gefund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-C7E899363E83",
+    "official_owner": "广发基金管理有限公司",
+    "official_host": "www.gffunds.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "270042"
+    ],
+    "share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "current_urls": [
+      "https://www.gffunds.com.cn/",
+      "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
+      "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480",
+      "https://www.gffunds.com.cn/funds/",
+      "https://www.gffunds.com.cn/funds/?fundcode=000055",
+      "https://www.gffunds.com.cn/funds/?fundcode=006479",
+      "https://www.gffunds.com.cn/funds/?fundcode=006480",
+      "https://www.gffunds.com.cn/funds/?fundcode=021778",
+      "https://www.gffunds.com.cn/funds/?fundcode=270042",
+      "https://www.gffunds.com.cn/jjgg/flwj/202606/P020260605334094923477.pdf",
+      "https://www.gffunds.com.cn/jjgg/zdsj/202602/P020260203511984525611.pdf",
+      "https://www.gffunds.com.cn/jjgg/zdsj/202609/P020260910307983942745.pdf",
+      "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf",
+      "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261014313441350967.pdf",
+      "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=",
+      "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=2&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=",
+      "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&templet=informationSearch.jsp&timescope=&timescopecolumn=&total="
+    ],
+    "archival_url_count": 8,
+    "evidence_ref_count": 70,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_ORIGINAL",
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_PUBLIC_API_BROWSER_RENDERED",
+      "MANAGER_OFFICIAL_RENDERED_ANNOUNCEMENT_DIRECTORY",
+      "RECORDED_OBSERVATION_OF_MANAGER_OFFICIAL_PDF_WEB_TOOL_EXTRACTION",
+      "REUSED_PRIOR_MANAGER_OFFICIAL_PDF_ORIGINAL",
+      "REUSED_PRIOR_OFFICIAL_PDF_ORIGINAL_RE_READ_THIS_ROUND"
+    ]
+  },
+  {
+    "source_id": "S02-CF24BD34F88C",
+    "official_owner": "国联基金管理有限公司",
+    "official_host": "www.glfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-0387915F2F3E",
+    "official_owner": "国泰基金管理有限公司",
+    "official_host": "www.gtfund.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "017028",
+      "160213"
+    ],
+    "share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "current_urls": [
+      "http://www.gtfund.com:8888/Etrade/Report/fundreport/",
+      "https://www.gtfund.com/",
+      "https://www.gtfund.com/Etrade/Jijin/index.html",
+      "https://www.gtfund.com/Etrade/Jijin/view/id/017028",
+      "https://www.gtfund.com/Etrade/Jijin/view/id/017030",
+      "https://www.gtfund.com/Etrade/Jijin/view/id/160213",
+      "https://www.gtfund.com/Etrade/Report/fundreport",
+      "https://www.gtfund.com/Etrade/Report/fundreport/?search=%E6%A0%87%E6%99%AE500&start=&end=",
+      "https://www.gtfund.com/Etrade/Report/fundreport/page/1.html?search=%E6%A0%87%E6%99%AE500&start=&end=",
+      "https://www.gtfund.com/Etrade/Report/fundreport/page/1.html?search=%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100&start=&end=",
+      "https://www.gtfund.com/Etrade/Report/fundreport/page/267.html",
+      "https://www.gtfund.com/Public/static/etrade/1/dist/js/jijin_index.js?v=hy187"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 3,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH"
+    ]
+  },
+  {
+    "source_id": "S02-5E4EF2D9A2A0",
+    "official_owner": "华富基金管理有限公司",
+    "official_host": "www.hffund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-67261E10BBAE",
+    "official_owner": "海富通基金管理有限公司",
+    "official_host": "www.hftfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 4,
+    "evidence_ref_count": 4,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-95F8D77002CB",
+    "official_owner": "华泰证券（上海）资产管理有限公司",
+    "official_host": "www.htscamc.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-34C0BF540603",
+    "official_owner": "华安基金管理有限公司",
+    "official_host": "www.huaan.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "040046"
+    ],
+    "share_codes": [
+      "014978",
+      "040046",
+      "040047",
+      "040048"
+    ],
+    "current_urls": [
+      "https://www.huaan.com.cn/funds/014978/index.shtml",
+      "https://www.huaan.com.cn/funds/040046/index.shtml",
+      "https://www.huaan.com.cn/funds/040047/index.shtml",
+      "https://www.huaan.com.cn/funds/040048/index.shtml",
+      "https://www.huaan.com.cn/news/2021-08-30/202457_1.shtml"
+    ],
+    "archival_url_count": 12,
+    "evidence_ref_count": 28,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_EXACT_SCOPE_BINDING",
+      "CURRENT_OFFICIAL_STATE"
+    ]
+  },
+  {
+    "source_id": "S02-91CB486358FD",
+    "official_owner": "华泰柏瑞基金管理有限公司",
+    "official_host": "www.huatai-pb.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "019524"
+    ],
+    "share_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "current_urls": [
+      "https://www.huatai-pb.com/",
+      "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+      "https://www.huatai-pb.com/products/zhishu/019525/index.html",
+      "https://www.huatai-pb.com/products/zhishu/022664/index.html",
+      "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf",
+      "https://www.huatai-pb.com/upload/pdf/1791544200281-796-1l38lx6bdbgkr.pdf"
+    ],
+    "archival_url_count": 10,
+    "evidence_ref_count": 58,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_ORIGINAL",
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_NORMAL_BROWSER_MANAGER_OFFICIAL_DIRECTORY",
+      "CURRENT_NORMAL_BROWSER_RENDERED_EXACT_MANAGER_PAGE",
+      "CURRENT_OR_REUSED_SAME_DAY_EXACT_MANAGER_OFFICIAL_RENDERED_PAGE",
+      "MANAGER_OFFICIAL_RENDERED_LEGAL_DIRECTORY_AND_EXPLICIT_MISSING_BODY",
+      "REUSED_COMMITTED_MANAGER_OFFICIAL_PDF_ORIGINAL_RE_READ_THIS_ROUND",
+      "REUSED_MANAGER_OFFICIAL_PDF_ORIGINAL"
+    ]
+  },
+  {
+    "source_id": "S02-A4C7FE715A60",
+    "official_owner": "华银基金管理有限公司",
+    "official_host": "www.huayinfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-DE26310367BE",
+    "official_owner": "工银瑞信基金管理有限公司",
+    "official_host": "www.icbcubs.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 5,
+    "evidence_ref_count": 5,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-B19200361743",
+    "official_owner": "景顺长城基金管理有限公司",
+    "official_host": "www.igwfmc.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 4,
+    "evidence_ref_count": 4,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-9B595251E405",
+    "official_owner": "嘉实基金管理有限公司",
+    "official_host": "www.jsfund.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "016532"
+    ],
+    "share_codes": [
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "021838"
+    ],
+    "current_urls": [
+      "https://www.jsfund.cn/Services/cn/jsp/FundList.jsp",
+      "https://www.jsfund.cn/Services/cn/jsp/product/basic.jsp?SiteID=1&FundCode=016532",
+      "https://www.jsfund.cn/configuration.js",
+      "https://www.jsfund.cn/main/fund/016532/fundAnn.shtml",
+      "https://www.jsfund.cn/plat_files/upload/product_ann/20260202/202602021770022933100/%E5%98%89%E5%AE%9E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%91%EF%BC%88QDII%EF%BC%89%E6%9A%82%E5%81%9C%E7%94%B3%E8%B4%AD%EF%BC%88%E5%90%AB%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A2%9D%E6%8A%95%E8%B5%84%EF%BC%89%E4%B8%9A%E5%8A%A1%E7%9A%84%E5%85%AC%E5%91%8A.pdf",
+      "https://www.jsfund.cn/servlet/json",
+      "https://www.jsfund.cn/ws/scripts/configuration.js",
+      "https://www.jsfund.cn/ws/scripts/constants/serviceConstants.js",
+      "https://www.jsfund.cn/ws/scripts/main/fund/funddetail.js",
+      "https://www.jsfund.cn/ws/scripts/service/productService.js",
+      "https://www.jsfund.cn/ws/scripts/service/ws/wsService.js",
+      "https://www.jsfund.cn/ws/scripts/startup.js",
+      "https://www.jsfund.cn/ws/scripts/thinkiveJs.min.js",
+      "https://www.jsfund.cn/ws/scripts/version.js"
+    ],
+    "archival_url_count": 3,
+    "evidence_ref_count": 14,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_NOTICE_VERSION_CHECK",
+      "OFFICIAL_CURRENT_SUSPENSION"
+    ]
+  },
+  {
+    "source_id": "S02-02D647D1E197",
+    "official_owner": "九泰基金管理有限公司",
+    "official_host": "www.jtamc.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 5,
+    "evidence_ref_count": 5,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-08DEEBC4E313",
+    "official_owner": "金元顺安基金管理有限公司",
+    "official_host": "www.jysa99.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-6E04D5ADE954",
+    "official_owner": "宏利基金管理有限公司",
+    "official_host": "www.manulifefund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 3,
+    "evidence_ref_count": 3,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-CBA539474A48",
+    "official_owner": "明亚基金管理有限责任公司",
+    "official_host": "www.mingyafunds.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-D609E26D2B1F",
+    "official_owner": "民生加银基金管理有限公司",
+    "official_host": "www.msjyfund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-E2A11E7C5E69",
+    "official_owner": "南华基金管理有限公司",
+    "official_host": "www.nanhuafunds.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-9EFAD24A1EE5",
+    "official_owner": "路博迈基金管理（中国）有限公司",
+    "official_host": "www.nbchina.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-C186CEDD1B4E",
+    "official_owner": "南方基金管理股份有限公司",
+    "official_host": "www.nffund.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "016452"
+    ],
+    "share_codes": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "current_urls": [
+      "https://www.nffund.com/js/main-8a67c615.js",
+      "https://www.nffund.com/js/product-status-and-limits-38dd1299.js",
+      "https://www.nffund.com/main/files/2025/01/10/033626380323.pdf",
+      "https://www.nffund.com/main/files/2026/07/08/015716542930.pdf",
+      "https://www.nffund.com/main/files/2026/07/20/267420143677.pdf",
+      "https://www.nffund.com/main/newservicecenter/ywgz/index.shtml",
+      "https://www.nffund.com/new/transaction-guide/",
+      "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html",
+      "https://www.nffund.com/nfwebApi/customer/subscriptionAndRedemptionStatus"
+    ],
+    "archival_url_count": 10,
+    "evidence_ref_count": 36,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "CURRENT_OFFICIAL_STATE",
+      "LIMIT_SCOPE",
+      "LIMIT_SCOPE_EXACT_CODE_BINDING",
+      "PUBLIC_UI_STATUS_SEMANTICS",
+      "REUSED_OFFICIAL_DIRECT_QUALIFICATION"
+    ]
+  },
+  {
+    "source_id": "S02-F61F0F2A7FBA",
+    "official_owner": "鹏华基金管理有限公司",
+    "official_host": "www.phfund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 6,
+    "evidence_ref_count": 6,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-72AC03E8A806",
+    "official_owner": "前海开源基金管理有限公司",
+    "official_host": "www.qhkyfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-79DCEDE15936",
+    "official_owner": "融通基金管理有限公司",
+    "official_host": "www.rtfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-76DE71EBD4FB",
+    "official_owner": "浦银基金管理有限公司",
+    "official_host": "www.spdbfunds.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-861523E21511",
+    "official_owner": "申万菱信基金管理有限公司",
+    "official_host": "www.swsmu.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-3A75CA8A2CD1",
+    "official_owner": "天弘基金管理有限公司",
+    "official_host": "www.thfund.com.cn",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_STATUS",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "007721",
+      "018043"
+    ],
+    "share_codes": [
+      "007721",
+      "007722",
+      "018043",
+      "018044",
+      "022523",
+      "022525"
+    ],
+    "current_urls": [
+      "https://www.thfund.com.cn/",
+      "https://www.thfund.com.cn/fundinfo/007721",
+      "https://www.thfund.com.cn/fundinfo/007722",
+      "https://www.thfund.com.cn/fundinfo/018043",
+      "https://www.thfund.com.cn/fundinfo/018044",
+      "https://www.thfund.com.cn/fundinfo/022523",
+      "https://www.thfund.com.cn/fundinfo/022525",
+      "https://www.thfund.com.cn/fundlist",
+      "https://www.thfund.com.cn/notice_list",
+      "https://www.thfund.com.cn/sites/all/themes/thfund/js/thfund-front-fund-list.js?tm68bf",
+      "https://www.thfund.com.cn/thfund/funds/api/0/0"
+    ],
+    "archival_url_count": 0,
+    "evidence_ref_count": 33,
+    "acquisition_provenance": [
+      "ACCEPTED_OFFICIAL_ORIGINAL",
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_RENDERED_PAGE"
+    ]
+  },
+  {
+    "source_id": "S02-640A83D1DC2E",
+    "official_owner": "泰康基金管理有限公司",
+    "official_host": "www.tkfunds.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 5,
+    "evidence_ref_count": 5,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-88FF66BA004A",
+    "official_owner": "国投瑞银基金管理有限公司",
+    "official_host": "www.ubssdic.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-8C089C22C7F1",
+    "official_owner": "西部利得基金管理有限公司",
+    "official_host": "www.westleadfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-F8AD8ECE1BED",
+    "official_owner": "万家基金管理有限公司",
+    "official_host": "www.wjasset.com",
+    "source_kind": "MANAGER_PRODUCT_ANNOUNCEMENT_OR_DIRECT_PATH",
+    "source_roles": [
+      "CURRENT_PURCHASE_LIMIT",
+      "CURRENT_PURCHASE_STATUS",
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE",
+      "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+      "MANAGER_OWN_DIRECT_ELIGIBILITY"
+    ],
+    "current_role_candidate": true,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY",
+      "CURRENT_TARGET_ROLE"
+    ],
+    "parent_codes": [
+      "019441"
+    ],
+    "share_codes": [
+      "019441",
+      "019442"
+    ],
+    "current_urls": [
+      "https://www.wjasset.com/common-web/cms/content/getContents",
+      "https://www.wjasset.com/common/index.html.js",
+      "https://www.wjasset.com/js/cmsPage.js",
+      "https://www.wjasset.com/js/fund.js",
+      "https://www.wjasset.com/news/info/index2.html",
+      "https://www.wjasset.com/products/index.html",
+      "https://www.wjasset.com/products/qdii/019441/index.html",
+      "https://www.wjasset.com/products/qdii/019442/index.html",
+      "https://www.wjasset.com/upload/pdf/1790250891945-gywjnsdk100zsxfqszqtzjj(QDII)qxzgmsxdgg.pdf",
+      "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019441",
+      "https://www.wjasset.com/wanjia-web/trade/trade!fundState?fundCode=019442"
+    ],
+    "archival_url_count": 8,
+    "evidence_ref_count": 16,
+    "acquisition_provenance": [
+      "ACCEPTED_ROW_URL_REFERENCE_NOT_A_NEW_FETCH",
+      "MANAGER_OFFICIAL_DIRECT_FETCH",
+      "MANAGER_OFFICIAL_PDF",
+      "MANAGER_OFFICIAL_RENDERED_PAGE"
+    ]
+  },
+  {
+    "source_id": "S02-F4EBF139C12E",
+    "official_owner": "兴证全球基金管理有限公司",
+    "official_host": "www.xqfunds.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 5,
+    "evidence_ref_count": 5,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-D49874AE9D6B",
+    "official_owner": "鑫元基金管理有限公司",
+    "official_host": "www.xyamc.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-34FA25D2E35D",
+    "official_owner": "银华基金管理股份有限公司",
+    "official_host": "www.yhfund.com.cn",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 1,
+    "evidence_ref_count": 1,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-85B8F6A910A5",
+    "official_owner": "中欧基金管理有限公司",
+    "official_host": "www.zofund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 6,
+    "evidence_ref_count": 6,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  },
+  {
+    "source_id": "S02-186202FB9B35",
+    "official_owner": "浙商基金管理有限公司",
+    "official_host": "www.zsfund.com",
+    "source_kind": "MANAGER_OFFICIAL_ANNOUNCEMENT_STATIC_OR_CDN",
+    "source_roles": [
+      "FIXED_UNIVERSE_CLASSIFICATION_ARCHIVE"
+    ],
+    "current_role_candidate": false,
+    "current_scope_modes": [
+      "ARCHIVAL_FIXED_UNIVERSE_PROVENANCE_ONLY"
+    ],
+    "parent_codes": [],
+    "share_codes": [],
+    "current_urls": [],
+    "archival_url_count": 2,
+    "evidence_ref_count": 2,
+    "acquisition_provenance": [
+      "IMMUTABLE_ACCEPTED_CLASSIFICATION_PROVENANCE; NO_REFRESH_OF_ALL_FUNDS"
+    ]
+  }
+]

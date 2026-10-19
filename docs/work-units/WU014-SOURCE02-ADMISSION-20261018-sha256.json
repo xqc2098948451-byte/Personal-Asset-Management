@@ -1,0 +1,74 @@
+{
+  "algorithm": "SHA256",
+  "scope": "Reviewed Phase0 and blocked admission package plus independent receipts and E0; self excluded to avoid circular hash",
+  "base_commit": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf",
+  "review_ref": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-independent-review.json",
+  "file_count": 13,
+  "files": [
+    {
+      "path": "docs/work-units/.gitattributes",
+      "bytes": 2856,
+      "sha256": "2347038011429a4b728e6f3bab3de68346d63b7f42565f1301302f644c3e8fa4"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-owner-scope-reconciliation.json",
+      "bytes": 14913,
+      "sha256": "516773f35880e207b004256e984b44d3da5f985d6db85ac03ee12e50fd7536aa"
+    },
+    {
+      "path": "docs/work-units/FUND-NAV-OWNER-REQUIRED-SCOPE-POLICY-20261018.json",
+      "bytes": 2727,
+      "sha256": "b67dd5e62b32e93ec65342adc6047f6b0258abcd37251508c412d9befd2a52d7"
+    },
+    {
+      "path": "docs/work-units/FUND-NAV-OWNER-REQUIRED-SCOPE-POLICY-20261018.md",
+      "bytes": 2125,
+      "sha256": "7cd42141f3ea29fff4cc224fc8990a2a0fea0931300c70b9d46da1911149d595"
+    },
+    {
+      "path": "docs/work-units/FUND-NAV-REQUIRED-SCOPE-20261018.csv",
+      "bytes": 130491,
+      "sha256": "caff8e6a59fa1c03137b957b3cc15d9b5b9406fa8f90fca74ddebb64d2e854f1"
+    },
+    {
+      "path": "docs/work-units/WU014-OWNER-NAV-SCOPE-20261018-audit.py",
+      "bytes": 10217,
+      "sha256": "52e5b86fc6c87ff3158d8645053aa013af5127a3e5dcc25d0e75c2f99bcf8daa"
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-audit.py",
+      "bytes": 8704,
+      "sha256": "bd8cafc5e0f980e32410ba65f9e3b4bbdb573d2c44424991116ed8763d14e791"
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-E0.json",
+      "bytes": 5206,
+      "sha256": "81f3313742700a8e14477cb2feda15ec0e819f6c5454b2eccdd101a54f7ae24f"
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-evidence.json",
+      "bytes": 9626,
+      "sha256": "6c281c092af716c7fb1150e76664b93f4f10e035c306bfeb005e5f1a659c19cb"
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-independent-review.json",
+      "bytes": 16209,
+      "sha256": "cd4713290e2172ac2ce55da7495f2460096c310e51be76246c91a001814223fc"
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-independent-review.md",
+      "bytes": 7689,
+      "sha256": "a7745f14f244392055abc9ca593493c194aa150667de05e21e91cd187afb582b"
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018.json",
+      "bytes": 11173,
+      "sha256": "5b632594e8735b942656ffbaea0c0e9240cc361391ae6dab064753d690e72d49"
+    },
+    {
+      "path": "docs/work-units/WU014-SOURCE02-ADMISSION-20261018.md",
+      "bytes": 6668,
+      "sha256": "05849830c65108fb25edef248e817935b799385a812112ccb25a9b578f2c2068"
+    }
+  ]
+}

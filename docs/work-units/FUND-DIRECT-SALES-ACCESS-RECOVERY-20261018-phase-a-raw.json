@@ -1,0 +1,2192 @@
+{
+  "hosts": [
+    {
+      "host": "api.efunds.com.cn",
+      "manager_names": [
+        "易方达基金管理有限公司"
+      ],
+      "share_codes": [
+        "003718",
+        "012860",
+        "012861",
+        "161125"
+      ],
+      "historical_resolution": [
+        "198.18.0.42"
+      ],
+      "historical_nonpublic_request_ids": [
+        "C0005"
+      ],
+      "historical_request_keys": [
+        "146d8b68699ed5b2236315118148558e0947e7c35007043d0fc58b27379441ae"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.432831+00:00",
+      "resolved_ipv4": [
+        "58.248.20.251"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "58.248.20.251",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "58.248.20.251",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "ENVIRONMENT_BLOCKER_RESOLVED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "share_codes": [
+        "007721",
+        "007722",
+        "018043",
+        "018044",
+        "022523",
+        "022525"
+      ],
+      "historical_resolution": [
+        "198.18.0.63"
+      ],
+      "historical_nonpublic_request_ids": [
+        "D0001",
+        "D0002"
+      ],
+      "historical_request_keys": [
+        "ac407d6fb7ce6755d931a294dc49d2a7dff0f9a6e898241c0c4b9255b533995f",
+        "3fac3228ab145e130030a08f828cacb5e0fb020a5e06fb9499afb52d13bbee8b",
+        "dcc03612c6925559b54ecad88e5d8851f186532566c4454eb2a589ddaea06072",
+        "910c06652546541b4df66ac2dc6cdffd12191b6fbf3698eec741c38f29584bda",
+        "2bc7e915d661e009408c7a8ef80b6e96bb69f633e8cd20ebb281b879d3882dcb",
+        "ea3083a50514213f452363741552ccf5390ffe792bf884b91864263d03e0f33e",
+        "e3f80843fdd1c9ad64e0916df6be303fe798dc30631e31cb9bb93ccac12a63ec",
+        "e61f3f31d1d31ec8663a34ed9e1b0e84b1c0536b74bb8ca222ef5c0dfb1da169",
+        "24375f587ebe10fc6ee605dd347ef2b62fed37aa99ba16af7ab7b5f8b8e67da7",
+        "4a02b70fc4b23ae1887f5844e9abd69a23331d78c0d6cecc03b21036d6caf370",
+        "e58ddd3308ddf99afc7e4060a1d7b8f86446c0a2b4bfe43a135aced13d77e0a0",
+        "55d0a1b64df48a662d52c07ee256f2c0214e594dc37f5df7e0b5729a32908212",
+        "3c636e845fb91e8e863cf71c7f42331532ed76ad025f7df859ee81b263468aec",
+        "5e3282e5c267ca66c0061380dc239f5ca44620ef40a467c5d892bea768d00b8b",
+        "0ff2f5fd67418b3ac6a2d27821ee8e2d4f6a862c7825477e2fbaebf182ea1465",
+        "9bbc9df5244223480cf067eea0c8b9a3d65600b780fedc4957a39c0a5fd0ed8f",
+        "c4d62b40a86d280059b3f3fe481f94e5e19927c9933edc3ff497fd676feca515",
+        "45061e63899851de75f86027d819aa15d3101f9c404ac3f47cae7498b7772d09",
+        "c8721a8a263c2b17fa656ff1334cda1fa8d63aa4c7bc1e5ccba70737811b4d82",
+        "a3ad2eba307d2e95e1c1de6337ac4f730bb963d634ca74e3388b7a70f7b9a913",
+        "c1467f3feafc2cd04be877c40c98f0aa72c838393ea611caf47ca4fbb5364100",
+        "6c2890db56882f7bac4ea1fd88ac596dace1dfbdbfc9354e4ef98748171b8a5c",
+        "9de2e28c5edf9a6c340719d1fcec66115c87efb7485f587d3379e8113fd96107",
+        "d636b95db0d38648bdb5026b61061e2494a062810fabe22ff81f2c346e891b9b",
+        "62f227bc9cd3acb90ef6449605ac506f43001861bee5d0f2585ff9c7d7f0aa7b",
+        "0bdbf5a7a657f4e476ef7582b5f48f6d9de296fd59ba0de0f88de56d2cd7aacb"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.454985+00:00",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.222.230.16",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "ENVIRONMENT_BLOCKER_RESOLVED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "cdn.efunds.com.cn",
+      "manager_names": [
+        "易方达基金管理有限公司"
+      ],
+      "share_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "161125",
+        "161130"
+      ],
+      "historical_resolution": [],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [
+        "875bfb829b220a9cc82c49af083c44d82423eab3e46cab9ecec1fca14ae1b8dc",
+        "9dd887c7d2c456ed47a07c7368c2454a7335cdedd44641be514c1261f0d3273d",
+        "3f1f89663c5cd02e01197fa65230827d42d54eaa14e9fc2b2a22f63d671d3f29",
+        "f0a10f7b72746df0e2dae29a6ab8653c8a713cf886e619351d2d906ac01b7d57",
+        "8db82c4c71e01526e56f1377134c41aef6c21ab792e7f476cb72cfae7bd9fc3b",
+        "f5bd3741cb4fe7be26d8e6bb00e3adbf8cf061b046df979be3418e81ec1f8af0",
+        "44a03ace43d7cdde8355e3d0528c4f99b758c91916f45a0c7f58100d595aed20",
+        "931f9a49d273850997dfec287fa128aca6e0237575a359a0f749fae57f08f13b",
+        "b789be53a69ba3baaa0a53d181f65b0db4eb619909ae4bbda5f243498f4e962d",
+        "89ba9a15965ae0588e9b02caed7dc9df7457c1cc17f9424a0c5ab8f3e0c2820a",
+        "a87b267c5ea33230d0ed6d1d9e07279cfb958129639147b5400998a46929df63",
+        "115f153e4e947bddc2f242e2b7f072ae26d1cdf25bcb3673bcd4c11bc221e78f",
+        "5fe256ea8940adc8d7e547bfb03ef4cf53e200e1413aef515b05ece5c8e6ffc2",
+        "f96097c0ce0c8126088b367fa4eeaf2dd58352b9f63ae557937d29126315b2bd",
+        "d87de9375323e597dc81eaf876169b71ece74d2a10d49bf7ec70d4347298c73e",
+        "87216a112376fbafbb61bfefacdd3c9dbc57fa98081ddceec5964eeb6e7654ed",
+        "763a5eca0ab541303e1bc9ae4507b32c8876f1ab08a6266c68f300542b2db68f",
+        "429916f946f194a861b6db8ff69b11dd56cdf871752ed54a7b8e52bcf8796f54"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.457439+00:00",
+      "resolved_ipv4": [
+        "120.222.220.61",
+        "120.222.220.62",
+        "120.222.220.63",
+        "120.222.220.64",
+        "120.222.220.65",
+        "120.222.220.66",
+        "120.222.220.67",
+        "120.222.220.68"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.222.220.63",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.222.220.61",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.62",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.63",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.64",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.65",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.66",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.67",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.68",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "e.efunds.com.cn",
+      "manager_names": [
+        "易方达基金管理有限公司"
+      ],
+      "share_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "161125",
+        "161130"
+      ],
+      "historical_resolution": [
+        "198.18.0.64"
+      ],
+      "historical_nonpublic_request_ids": [
+        "D0007",
+        "D0008"
+      ],
+      "historical_request_keys": [
+        "3e952137340a111dcc62b08102db081d583eba84bbbbcf70a4d43e3dff4386bb",
+        "abe6465266c17ce5eed856ffe032e0dcf3fd11977119a24b9da8624cf2763981"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.470413+00:00",
+      "resolved_ipv4": [
+        "58.248.23.119"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "58.248.23.119",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "58.248.23.119",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "ENVIRONMENT_BLOCKER_RESOLVED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "e.gtfund.com",
+      "manager_names": [
+        "国泰基金管理有限公司"
+      ],
+      "share_codes": [
+        "017028",
+        "017030",
+        "160213"
+      ],
+      "historical_resolution": [
+        "198.18.0.65"
+      ],
+      "historical_nonpublic_request_ids": [
+        "GW0001",
+        "GW0002",
+        "GW0003",
+        "GW0011",
+        "GW0012",
+        "GW0013",
+        "GW0014",
+        "GW0015"
+      ],
+      "historical_request_keys": [],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.485793+00:00",
+      "resolved_ipv4": [
+        "36.150.28.207",
+        "36.156.179.50"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "36.156.179.50",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "36.150.28.207",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "36.156.179.50",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "ENVIRONMENT_BLOCKER_RESOLVED",
+      "historical_gt_wj_request_ids": [
+        "GW0001",
+        "GW0002",
+        "GW0003",
+        "GW0011",
+        "GW0012",
+        "GW0013",
+        "GW0014",
+        "GW0015"
+      ]
+    },
+    {
+      "host": "eid.csrc.gov.cn",
+      "manager_names": [
+        "华泰柏瑞基金管理有限公司",
+        "天弘基金管理有限公司",
+        "宝盈基金管理有限公司",
+        "广发基金管理有限公司",
+        "广发基金管理有限公司 | 易方达基金管理有限公司",
+        "易方达基金管理有限公司"
+      ],
+      "share_codes": [
+        "000055",
+        "003718",
+        "003722",
+        "006479",
+        "006480",
+        "007721",
+        "007722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "018043",
+        "018044",
+        "019524",
+        "019525",
+        "019736",
+        "019737",
+        "021778",
+        "022523",
+        "022525",
+        "022664",
+        "161125",
+        "161130",
+        "270042"
+      ],
+      "historical_resolution": [
+        "111.62.97.146",
+        "111.62.97.147",
+        "111.62.97.148",
+        "111.62.97.150",
+        "111.62.97.151",
+        "111.62.97.152",
+        "111.62.97.153",
+        "111.62.97.154",
+        "111.62.97.155",
+        "111.62.97.156",
+        "111.62.97.157",
+        "111.62.97.158",
+        "120.220.81.172",
+        "120.220.81.173",
+        "120.220.81.174",
+        "120.220.81.175",
+        "120.220.81.176",
+        "120.220.81.177",
+        "120.220.81.178",
+        "120.220.81.179",
+        "120.220.81.180",
+        "120.220.81.181",
+        "120.220.81.182",
+        "120.220.81.183",
+        "183.201.233.170",
+        "183.201.233.171",
+        "183.201.233.172",
+        "183.201.233.173",
+        "183.201.233.176",
+        "183.201.233.177",
+        "183.201.233.178",
+        "183.201.233.179",
+        "183.201.233.180",
+        "183.201.233.181"
+      ],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [
+        "08052637b54b935e018e42986cb6e077bb866d2715e5ac359fb64d1b6770d77b",
+        "83a163faeaa40a3637b43955ab1a77c484466f0445ec438881b2a34e699cbe8d",
+        "562574f13c879b83d6d1a9deca6654c0471bbf692b7750ca35ace0850a20ca22",
+        "7d62ea5501d12fab6ab896946a4812bb47d525b368364d8eedaaace4b49cd9bb",
+        "f510a8b1bec85b9436c31a05cc1b972dfbb3fc7c34e2ea2c50f066435e4e70dd",
+        "fca18070ed6fa1861091007512c6ea80a372084e9ca3f39f9026b79ac5f4a656",
+        "6ebac2906fb5e1759d774be0745c99b6f1d8b8862c0272f181d05973e00ece76",
+        "7efeb719f6a217c98874fcebac072789acf658aaaa39b0b8beb0baa50a283a2a",
+        "1782f234e26aca6676293c0f43407ca576a38e1fef06a8e7bebb7d0c2e9528c8",
+        "45dc5308072d641945b8219f76f0055fd8b86064784e5a278c0b616ab5e99e5a",
+        "e0aefeb1ecd82717d7e69906e26094f7e1d21b8cbe79beb6d8c2d745452a0ec5",
+        "bded994d3eb4ab1a83cebb06a902486ec018d54b6799671f09b9ef970ced678e",
+        "d0064a6d400b8d928ca5a5368fecc8161e56f316901a07ed096ea64ff9474146",
+        "596b300e49c2fe92424e78eb388e08018c6383be64132c0db2d7e9f14302c85f",
+        "31da35a7b180b79ef44bfd44478af6869d7d62378c4c878232d5dbc81a817a93",
+        "e0f3910139c4eddda4fdf1f3fbbbf301f609e41c43447056b39a7000ab3ff93c",
+        "fb47576afaa5a8f56e25a803e6c991c1d3cd03fe6ddc1a5a2d19811b89fefb30",
+        "98e539370b4375c21a2ddf1b16aeabcee06333897f04dbe27ad34cf01807e278",
+        "925ad5df93bf845e108407dfd9894b92dfd65a723ede2db8d54e0b51d76c6173",
+        "b7e796e2df120392daa916722374739204d80d7202ee001077ed38d992e6b098",
+        "3e695d1e94da850aed4a6b6bc8d703e4670ea671c3ae0460eaa5244463efbfa3",
+        "63580f01a564e5874d7a9a02b2b3647907bf3a68be7e1f48d352800bde26ae06",
+        "adf04a0d3c2cf0f199075d8d556a1bd27a4f1ed0d399b2c3499d19feee0964fa",
+        "2e2af00107b0945fa6ca76c0b9d3fc464951e6695c5baedaec0e1dd2083e22d9",
+        "fd4f4e8cb4336487c2e1e0cccd188713ea2f38ea04ec93663a9ff07bc4a08fc1",
+        "c628099a301b239ac3abad228903aee8ddd39c08c6b8662e0f81bab889ff3f46",
+        "90705aae197f8e474702dd4515decd28f6eeefd1cde5de2ade5410b77d077e43",
+        "60ef68170b27b204a87765fb25382211960e414857a2baf225192014bd1c0b64",
+        "822e6d51eec846164b92d3900d46edae95e546907f6e3431281d0f46ef73e343",
+        "916abb8b05630655894bd35555a59347e822601c648996b520e518ac0b495f89",
+        "c492e120a372a74e582c3f0b63d815b028a2fb5de380db89cb351d9ddc5ac724",
+        "0fc254dd83373ff115a259783a375a49166921b4c008e51a918bc389cab48167",
+        "860e05de4f9234ed1688fd30efde68aede5202ca353258bb82054574a4aa8bb9",
+        "0049be4635b718a85eab4a808a371d38cca0a82159f297b7be6ea6d566e9ff86",
+        "d14bba5e4e0bcb7304afaeb9bcb9aee67bb25ccf9f1527c15f22b424c5daa088",
+        "57863e2b96c17fde69dc69603b6cbd27c30ee327f30667d074ba5a2e7b997318",
+        "3800789eb9e862118b1d72d207311c34c6c5a61b3fe8e5dc37e9185c29f932e0",
+        "663742a40b643d8d7c7da7cd24ba207407f181943e71bdd42eb1243f6550293f",
+        "70b486c9bb6cafedf3771ebc18e1c3b8dec8ad17b9315e866a7cd0076177400a",
+        "c3dc6c3a8d533f561b00a434af248a09079ff87e693611ca23c5241086144b3f",
+        "f6e2ab5417e64c4597bfcc2a2d949626404e6528f9d1ea0d9cde33f964a9a705",
+        "e9e6510dfec3f4cf47c2ba3b8dc4a9ebfa19d4f194472b92640816ab1bbc746f",
+        "26294069e70c510ed0e066345eaf5805095a46fad1e0deba238060a067aec5ca",
+        "9e34887876c7161ccbded7bb2c526aa1e9ec34d387ce6711593bc8d86ed71002",
+        "4aa7133353e8c7259fbda7917e89021a56b529a11bfd2112de3803cf29b58a2c",
+        "222bfd5e42a61bac29946b5cb0015e63172c43366609c9f215ba1257ddd5b659",
+        "55277369c6b65c5aa4e18f4f298bc10e54bdcdb9ae00af4118232f3e0fe5dbdf",
+        "c2a8fadbaa358f126e7b83fcf8177da7324a1221285da175eb7c13d66a136515",
+        "5c858e12fcb5f7e9abd6b527564ff6a9b9f3854f57fe710253e9f911f9ff32bd",
+        "f90ce4a55d0b3c1e850aa84f8a72c29960bef2291f4e8cf727b8de5f56b4c2cc",
+        "d2bce97868a54213d06f28ae91925c0ee871cdc81fc8c4e2df2df59688b2aebe",
+        "019e46166eeb374ae262f99a10e3fed917aa76802f7df50569ba1444ba71f738",
+        "8dc588a08f2d37ee9d95f031526263a4d69fbf645f919e1ae4eb13005998a746",
+        "fe63470c30361668395f98d87239b65e88019db66994e3cf654ef826f6cb6743",
+        "3cb9e9fbba8b7562cc654c930f84ef7c9bcab3b5e55ffa2be1d3709765ed9cf4",
+        "f89b58adc8b635db1cbf979f06a6b54176c7fd759b5477998fa76b82e3840f3c",
+        "713cd69d86e8ae26e38ab042e0296ca518880ea91e7ac723ee9448b1aca1a0d8",
+        "a98ec955cb059bc774ea3e866186bedb2a1578d03804b6af6a07c6832cc9a812",
+        "acb5a5bb261142297b4999090c7bd1dd2f8995c8dc47ebe3ebf99efa3830070d",
+        "5b8ea939ebc0a40ea4705fa60825d373d235eebd0becd5410475bc8b1810ee56",
+        "73e63c4e2e4bbe91ceb0bd36c471cefec81fe4a9a2680c63a660468914eb72ea",
+        "566dbec58e158b69d74a5dc64ba15a0e4897899be56e25c4aa648f4636fd774a",
+        "c8fe96ab5e6831e706d949e70528cd24343f341e24c8ca73564fb630ef96c06f",
+        "08b707e122f80b2a55aee71bb1270b6a1e76041e5111b6a0c0977e8b713c0b3a",
+        "5e91fe78c34f41e156e64b97be02b9e102a72ffcdeebcd4c165f008d9fad0466",
+        "4fd2c03e16a722cb9d09b0fab59cbbbc1ac9129a4bc4b0ccd664fbd4f08d8407",
+        "49f439a03f16b2f6a7d03f4f87991db7664af20f3d639bffdc733c8a392d76ea",
+        "ca7664489974bcdcedc1dd5315da76b7d5a5e1e4080b03b7c1a64822663a8f53",
+        "c8b1897f6b7f6c0fc3b9928d7fd965fa52d114ad6e869cfd947837ec6c542cb9",
+        "22740b93c3f53d29c068d4436a5097c21fe393d2acc8690c0721bfe3f34a1734",
+        "7a3bef02d2228b03450796948ec4bf32addb46684120eb2fc6a8769071a713f2",
+        "6910c492295df0b33a2d4c9b16794f2f2aebc5c521d12b68f5e35a759c5feb23",
+        "e2fe75cb8c3a9f3ec26ed3460f00cc4642e3f3dcbcf35c9205d8650114028cf2",
+        "6f8ec4829a06b58c3ae870932fc6b9e50d2bc74a9581fdc28a6ece0ea5af982b",
+        "46ec3d000fab605ad5c1371850cbf337c283ef275c91f11f951cd81724b16552",
+        "736497eed528f3100ca6db8c446aa4ce678e1f4c1b279cdac4bfe0f66916b651",
+        "f2a9f5d1cd1fd9b010ed12c4a22e917dd0d262eee5c31ed70bd06040312fa862",
+        "b99bf0cf35f4470c366ac877ca9a439f1f7902cc01e32cad72a7ee0a7a5bdc23",
+        "11b31f97f21ee6b1cf976ece99fc6b637b7b95c7b04f005a0880fde3d6896de7",
+        "f477809e0c81630be2a3494511b31b6056117a336a04f49f4af7cb085c6a3f36",
+        "d6132d60b3e3f3032aeb2a6fc153f6ea09f06ebd29b495955293e8c8658b9971",
+        "576cca9565e9894de22f6948a7ec7b11bf6cc3401b5daa13fc409ab8c7d9db4f",
+        "3a3799b4b4959aff3124525a981704ee3f6a61f71dad11ebfeb024767a3beb2d",
+        "4eae6e0988353d50b5cf25de1d5e164fc14cb04f23755436228ea52896262127",
+        "b69c6841056560b1ba0eba80edb7e8e11b699937137cb125a81f6e668fc0c6f4",
+        "fa5914232b95f26b2486749e65fb2ce45ed98f87298e04ccf6bb8e8f36977164",
+        "634f473a3a15e6771df671984db74e659b9c3c5ca3063ef7dfc3cb83e65113ba",
+        "0578e123f8912e9f3341b824e31725798d3272264ce74644b7281e41b28fddef",
+        "1014052abdaac1712441970c20c25b18df60565a78a33a73b016db7b18e385f9",
+        "ccd6ed585fd0ea71ac3176fc25e14118de6bfc4c9a15c5cbfbe6efcf7168f2fc",
+        "87d318adc35e0816d92cd8d1bd2f7cc1f14c991af8cffe87a55857f32da041bd",
+        "fa0f68847e745982d8a3e60deab4bdb2ceda8a81dcf2f7907457e853834a9e36",
+        "cbccaad3f12c96ba937b8ab321725292ddd82370a66d32c0b538f2d9c683c5d5",
+        "ab60c7e4a4b901a7f64f58d450fdb7b4cdb9f0fae6cb69577f0d13cd27840ae6",
+        "e0edd0be00f191f185d6c98d5f370e7ff65d0cb1efb4dd3432a4eebee641f77b",
+        "51c60e48c8ea4c762fddeed84bd96f4890166cb5bfe70ea41f93b9ccb4d32bcb",
+        "a22dc92937dd3bfbc0b14c2c2454cc89c70a1fad8a0ff895a06e3361083ad88f",
+        "ed9c06623254819905e0f8a81e9ad34cce2b3d6ef44c6f66a8ebb40eff85be24",
+        "5bc12e75229acae2c78143fede63e726cc69d9d177c8af7135a4ac599d1316d5",
+        "504435183f271fdadee75e9714005310264d4bd49148f5c161525912e8cc463d",
+        "c70871e14dc1e6594e7ed56326a2bece54e28254b3b95ea779d70880b08e9d6b",
+        "40c296e9221e2c4bd71ccd9c3fc1c5327e3a626515b7abeb4f41060828a7f3c1",
+        "29240b23aaee09675f9d30f766ce42e8fbc74bc90ec7c83c7093ba5b8bcbec22",
+        "79de444d1731536dc044c6064e3d62a6f561a0dfa45505764ee225b0e4f58465",
+        "0ff8df49ec1e9638f091734954a23bd24b5113fea234813436b31ac4534eea46",
+        "2f9c23a067ee507241330e5b6b384a0498f38930863b6340e38a4bdfba336c21",
+        "d2183e728b321ecf209f7465765a7bab252d5d94bdf01cb387dbf435d0589ac5",
+        "4028bdbf4aafd22c44645def714faf16259c9aa51db7be4e794d63f96728ebc6",
+        "49d252f666478b7f6ba2ccd58cc3c47649b3e49c78c1a00c2dc26f77c94a2058",
+        "e1c8bc1c9b13122dfe34dc7a1bfcf1ae680ccbd6d890bc95a554ffc1cfac4271",
+        "6592dc7be7d97021cfd796b9e685343e4519de082071707bdee09691a52e478b",
+        "4d1168a400194f5d4fb3dd4509d136d8c73a2ea0d657b1694c0f96769f9fce9e",
+        "81826039f694c6bdefa8ce20c951627b201ab49696ac279bf90f61ae3b968dc2",
+        "819cd93042aeec694149fed3cf7412bf490fe655aa9a31ded45fa91186414403",
+        "4c85d9e24bd1cef07f7bbb2bcd8b1cb5e6673b887ab9faaf583a4fa028f6483c",
+        "d2f56c1726e9f03aa4731e3d8c5fb1290aae1fc0f3729092cf6e0a99939bdfdb",
+        "08c8c873e53269083fbb8dbbdf98bfc726e4e75173c1ee5a6dac7fd4326a28a4",
+        "64d45a263a7e0b36fc1812687f5ebccc2f8acb42576c7fb0894a62d0e8d8dbd7",
+        "8fab34f91d115fb37fe9588e00fdaacf3f8d59d503f10e1f364d9ed606753e0c",
+        "40a1a4b36acabc315f48af4c56628848f4118eb18c5e1880b78b9f043ae75526",
+        "bd2f1737a00d5085d7276510432f7f5a2799b9552b541c951469075e40e5e62f",
+        "5245124a405ebae8cdfc254044f215f3d4316192a9dd5bf325d1242971f952ed",
+        "cc74ebe1cd3c4352b6c3f640f0abc89b7dfc36f74a99c410366197c5168975fd",
+        "9cb5cdb781d2b7d509a3ca0b698a7c5730eed6b0a9ca205b22868b5ab167a0a8",
+        "8c050626502eed0632ff946fc73c74b32c06f0eeb0092e9c9b34eba1dbaef477",
+        "af4cfcdc29c21cb8876f949e785bb1f826e8218a7c6de4d60a562b14adc62a54",
+        "4267cb68d31eb1cfa193991abad9a82c189c3ec4515d03bc785059ef25a2dff1",
+        "b553269375ab866b1a7b36c4d8e9518180113def9eefc514b2add2625a8b223a",
+        "7c09d70378d1cddb2bc7388699556930d0d8a0a9a89586d353643b2b51e82705",
+        "9ce5ca4ba8a801bd618b2e7abc33779b3dac7c5b9c390a3b03ace5e18139c5fc",
+        "7606653e4d7cc7fd0e574ddd61fc4cdcbf7a21dfcc42c3594b2cd1ee15e2be06",
+        "ca210317c5a3b358809cdcfae457c1a3f1eb543cc5ed084e568eaee4db84276f",
+        "a5b50e45e60af98c9c09519865f1afdc91569655d16fde474278f85190554ee0",
+        "afa3f19a67d065d982de90580ca1c6270d4c1eebda4ff354b64acdc93b381b01",
+        "001871d165ec9ba3503ad36cea33d505815c232051b89e7fbe4617892bdf0eaf",
+        "09b75ac4ab3308757447a151d805db33d1682c4fdcce275d2e0068e011db2047"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.487523+00:00",
+      "resolved_ipv4": [
+        "120.220.81.172",
+        "120.220.81.173",
+        "120.220.81.174",
+        "120.220.81.175",
+        "120.220.81.176",
+        "120.220.81.177",
+        "120.220.81.178",
+        "120.220.81.179",
+        "120.220.81.180",
+        "120.220.81.181",
+        "120.220.81.182",
+        "120.220.81.183"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.220.81.183",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.220.81.172",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.173",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.174",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.175",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.176",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.177",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.178",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.179",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.180",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.181",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.182",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.183",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "manager_names": [
+        "广发基金管理有限公司"
+      ],
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "historical_resolution": [
+        "198.18.0.45"
+      ],
+      "historical_nonpublic_request_ids": [
+        "C0017"
+      ],
+      "historical_request_keys": [
+        "6af4d26237e3ae6e2e215f577266d470171ce09c83307d2f7368cc0b88637cdb",
+        "b84d92fd8e57ce1e96aaf80ed0b578fef194e21c8037a7534fd4c8278e131176"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.490111+00:00",
+      "resolved_ipv4": [
+        "120.236.140.214"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.236.140.214",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.236.140.214",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "ENVIRONMENT_BLOCKER_RESOLVED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "huatai-pb.com",
+      "manager_names": [
+        "华泰柏瑞基金管理有限公司"
+      ],
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "historical_resolution": [
+        "198.18.0.66"
+      ],
+      "historical_nonpublic_request_ids": [
+        "D0013"
+      ],
+      "historical_request_keys": [
+        "ed3e32dac089470e973de2570cb4b0666b9d3a4bcafc4318f3f8725aff5de836"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.491905+00:00",
+      "resolved_ipv4": [
+        "116.228.173.35"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "116.228.173.35",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "116.228.173.35",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "ENVIRONMENT_BLOCKER_RESOLVED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "st.gtfund.com",
+      "manager_names": [
+        "国泰基金管理有限公司"
+      ],
+      "share_codes": [
+        "017028",
+        "017030",
+        "160213"
+      ],
+      "historical_resolution": [
+        "36.150.28.207",
+        "36.156.179.50"
+      ],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.516403+00:00",
+      "resolved_ipv4": [
+        "36.150.28.207",
+        "36.156.179.50"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "36.156.179.50",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "36.150.28.207",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "36.156.179.50",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": [
+        "GW0006"
+      ]
+    },
+    {
+      "host": "www.byfunds.com",
+      "manager_names": [
+        "宝盈基金管理有限公司"
+      ],
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "historical_resolution": [
+        "218.17.165.121"
+      ],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [
+        "028f9f54cd844acf9aed5f4f4ff8f67e1cffab2638c8d71a7c89724b00d1100e",
+        "46e00d0b2b24bd75071330278193d54ea04117c2b4685d5f1ec450de4dcc9bff",
+        "a17ea6b0d73ac26dbe8c733d505ab1e3858605fbca27ff332cf182ed4972290d",
+        "5d6b4a901aa95a793c0b62b709d3b434c49aaa6f30489370531b09ee23d3e28d",
+        "7408c900ddf491f68ed93b82eb14bf572cb50f43434faad88af176f93a27f734",
+        "6fd112a7eff84da549bb07c3e5f324ed12533daf7a8694c7c64d7aa0f428c942",
+        "eccc54234329acbb74c4f9d65b04fe25b5c3fb6333452eff9cde21639df0f684",
+        "205aae5c0d2eb4d799ca959ff676e2716bf648cb0ec79a4d65e31a9620e6c781",
+        "bdfc256a5f5b8a9d302bb606a7838a98e81e446b12561fe47d55fe03386c4a73",
+        "113cb8f3df2a398728f596bb112cc05aeff1493bd43ecd107b0258549b6da533"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.532087+00:00",
+      "resolved_ipv4": [
+        "218.17.165.121"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "218.17.165.121",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "218.17.165.121",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "www.efunds.com.cn",
+      "manager_names": [
+        "易方达基金管理有限公司"
+      ],
+      "share_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "161125",
+        "161130"
+      ],
+      "historical_resolution": [
+        "58.248.20.201",
+        "58.248.23.77"
+      ],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [
+        "a6fbf4d424327f659a55ad1fce8d0de7c00afeda08947c3753112f8f92529eee",
+        "f1c3c4808180910431560a25cd5695244a39dbd1a84ca9c99c3f183f3d5aa40e",
+        "29af0bfc709e24c852f05f19490680f83cc551763136a585bc57f951141c3d66",
+        "7f1e9b024de85c97b50f1c42b6eafa7057ae7fed47aefa7492d37374580137b1",
+        "7e69e92316f98d6357f27aa7cdb07c1e2d3bb42c99552154d81968aeb20a1454",
+        "2b9ccea6250f2e2124bbe1141af1f74eb272fe42d845fb82544011d4f41cadb3",
+        "55c249c9a8587483d10f1514a9a0a14cbe438fd26a56a939a8520fa1e1794369",
+        "2f77d5a5a41b183190ec1d76a5e99b72a2fe74f5a4bf284c561ef3db9097f0e0",
+        "3d38580cfbaca4360aff0f109cc962d9d7c2efc3ec132dc6b8021ba94efe34d8",
+        "7399d529bfb95436d89d57f0ad6de760c9ea0df793dd29332c8a049fcfee97e5",
+        "dea5df6e7e0b31ab7b067a9cbbf9a8304e17d10465f90c8d70188f0d676e7dc5",
+        "a838111531c6a2abcde66a7973a1eb6279acc2c1299d46b82d98586a405921be",
+        "eb47d107cdfd3986292291b78acae0d2fd45bfdd48b30ce0cde3a1aecf853e90",
+        "bd96f1152ec85db3147793b0afb5d1ff99192ffea08f853c154fae1469ed2cb9",
+        "cd01af4f195682fef341a51ca5ee81750b4576baaebe03d203a35c63ad431712",
+        "6100a0e6c9f71233856ee8979fb2f0b8989f719d14b0a7f835e0f0aea1cbb8ac",
+        "628fb7d09abc480dc11a123ef7c32c958610e0c99b83330edd0a71a5c68f2681"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.533925+00:00",
+      "resolved_ipv4": [
+        "58.248.23.77"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "58.248.23.77",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "58.248.23.77",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "manager_names": [
+        "广发基金管理有限公司"
+      ],
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "historical_resolution": [
+        "120.236.140.217"
+      ],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [
+        "b83b53d5fa4e1e195503b26c112a351c6ed9ff540f80b9b4a3076d508395b877",
+        "31cf1c7774daec8fcad53ced9627885e95d45059f41ebb8146dfa5c2815c1de3",
+        "835b0cb12f55a402e8e870fd7eea9655cb1acf178f13d670229432359366fbe5",
+        "1e328bdd96daacaf4ce9d78c0b781bd7a0ac8511a34eac49d7ba8dff93152ff8",
+        "861ef6ac50ddd0910aa151aa0345fa5723f9fe94ac547e2d9df7e1797e05c766",
+        "eb8c7395d850bc11903b9965a526b5aaecc173e27e37d5adc1904757d11ddac3",
+        "8dd5729b2efedc1d292b65364b2ee74784fba8d6ab32b8341c07f68ecdd583c9",
+        "1022b1f3438c7b00a8cabe0bee7e09672cfffbc758cdabb4acfa15c37f7be927",
+        "f74354f20474b0f6934d449ee01962dc72a18583b880bf1ee2cfb0610d8549c6",
+        "cf6da44d141694ee1909d293d5da5b94bc90d75f53941ea603867c71b11b0e6b",
+        "d7906d3de5ba98ac377e258c2c9f44438467a4d7e69d67502655a269763357b0",
+        "d1f6dfcccd2b65b555d9dc35714c0df0bbc028a15fe967e973e141fb9a22b231",
+        "bb5ee76c1fa6a8a5a7489278f5ccae98829fe6b616b1b65b559698964df479c8",
+        "909ed6067237f7d00eff7e80b46310918f9538c44436b3ee25cf2bf6b0578e14",
+        "141f4e03b83ab94fcf9228425b4bcd68a50f0d91d9913a0311df8fb7dae9c15a",
+        "cdc6231463d89105e3b3cf790a7a85a300e5266686a3bfbbb8424b08d93a28d0",
+        "0078438b4f985a0c892fc351424df337c5899f0b55dcf70abbde8c4a5f31ad91",
+        "24de0d96908fd5bb45a88e407ead27e436990fbe663ec8d32c89109f854cb949"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.535585+00:00",
+      "resolved_ipv4": [
+        "120.236.140.217"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.236.140.217",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.236.140.217",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "www.gtfund.com",
+      "manager_names": [
+        "国泰基金管理有限公司"
+      ],
+      "share_codes": [
+        "017028",
+        "017030",
+        "160213"
+      ],
+      "historical_resolution": [
+        "101.230.116.107"
+      ],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.562591+00:00",
+      "resolved_ipv4": [
+        "101.230.116.107"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "101.230.116.107",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "101.230.116.107",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": [
+        "GW0007"
+      ]
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "manager_names": [
+        "华泰柏瑞基金管理有限公司"
+      ],
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "historical_resolution": [
+        "198.18.0.43",
+        "198.18.0.98"
+      ],
+      "historical_nonpublic_request_ids": [
+        "B0004",
+        "C0014"
+      ],
+      "historical_request_keys": [
+        "deccc737ca54c70483e997106408ce31d2dd5869eab057517f02eb532a968e6a",
+        "7a1de6bae6527fd615cff28a69a5f1e970143d4f82385f95892a2c0a4731af61",
+        "d8b746d8be0dee538c9057539d8f7c497bccf8a804bbe14ff69f884c8d9f4c46",
+        "d6c4b6365550b9f6c3f3eb0f88eae7ef511604f4997d93a6e88b95e4e6925e99",
+        "2eb2ba283074b29aa7b1a86f4171ed622c6d4316f94c18cffb1d860ccbde9a47",
+        "46fc39c24763e865238b595e68056c069c798ccdacc4c8e74f4b37cf8e4a45fc",
+        "daeb19d55c9779b4e27ba43b822aad1c63b2fefeaa40f845b3fdd8f28f92fa60",
+        "7f861ef705907f9f242e459de45d86b104c1dcb846a8293fdd55d36874991c1a",
+        "eda662076acd13aa2b3a17c195e502d0a5cba701bc24e7f6d415c219a5740bc5",
+        "c72acc71916815f474a7c864b4c172e7f6ddb14fedd902731291a7ec65000b78",
+        "8e89bdbf4aa62180fd00fa4107c7d8181b60e23a22ef27135e6243278d5791d8",
+        "60ddc2d997d77fefd790be68a9c534c3532c1786bf012811d4fc7faa60b167f0",
+        "2dc79577ad48af3c49740798ddfac1fa4ad7a3f318ef9d29695da9c66360dd87",
+        "1ef4958cc7474220e1e97bd4c11f24979a0895e6fbac1d297fcee2070c48c354",
+        "8b57ae991b9fca440a443fa71f6241507258431dfa4521b576ec3ac40eeb5e5c",
+        "4e344b560a620bcf1a26bc97298e48efc6971e3cc4fc09b582907e0b0e22123f",
+        "a48bd7797c5ca82568b001c4185a99440056f342a3d699aa2346502c06c47930",
+        "5ce480b14ca25c158c81bc6c0474692d8fd8762b4aa149e668f5b0139c0aa06b",
+        "e510464d9621c85f8d4d680e9a22b0cf055aa1e988b098395d774c96b0825457"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.564481+00:00",
+      "resolved_ipv4": [
+        "58.246.247.235"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "58.246.247.235",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "58.246.247.235",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "ENVIRONMENT_BLOCKER_RESOLVED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "www.thfund.com.cn",
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "share_codes": [
+        "007721",
+        "007722",
+        "018043",
+        "018044",
+        "022523",
+        "022525"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [
+        "5f2d71403fe47b9dc0d42be681bc4ee1e58b814572bba52b41077e1c37f626e6",
+        "6a319001286514086046de23fe53c5c9b62137b0bd1f2aff42fca74d58fd2819",
+        "54af7c652c7a2c1eec7f0df745828f5f75c3e09c87bb03931725f80fbceb1040",
+        "9159ae6d9e2779a5467b109a3271712a87a95b0f67fcaa00255e16aed120833a",
+        "e045a89824ac082764268071c3ffb6e222b6461a1a1b07e2e0ba0fd3b0e59a5a",
+        "f58ef6e58c54fd4473879ce216c5c660b9b9502488954dcf1e2db8822c9b9ae1",
+        "bcb183a7863e1b302849956678c87b0c6039dd6fb069663732535225bae52796",
+        "47b8bccfe8ab256ec64782447c55af3c7aa1370e5c5daf8908ecd8eb6842ce37",
+        "287f2d94b48e41035098e75c01f17e6021f822a1813698424003e3e33f1e31f0",
+        "2850145af75bc406a69468f0b0c423300bc5b51ebd86a941995b0d18893c92a7",
+        "0258c5cf7e3755d6d84609001cd1af3614d80afbf0f58613a1121154f5f3ce0e"
+      ],
+      "scope": "HISTORICAL_OFFICIAL_HOST",
+      "checked_at": "2026-10-18T06:28:20.566304+00:00",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.222.230.9",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": []
+    },
+    {
+      "host": "www.wjasset.com",
+      "manager_names": [
+        "万家基金管理有限公司"
+      ],
+      "share_codes": [
+        "019441",
+        "019442"
+      ],
+      "historical_resolution": [
+        "120.222.223.177",
+        "120.222.223.179"
+      ],
+      "historical_nonpublic_request_ids": [],
+      "historical_request_keys": [],
+      "scope": "REGRESSION_CONTROL",
+      "checked_at": "2026-10-18T06:28:20.572389+00:00",
+      "resolved_ipv4": [
+        "120.222.223.177"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.222.223.177",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.222.223.177",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED",
+      "historical_gt_wj_request_ids": [
+        "GW0004",
+        "GW0005",
+        "GW0008",
+        "GW0009",
+        "GW0010",
+        "GW0016"
+      ]
+    }
+  ],
+  "dns": [
+    {
+      "host": "api.efunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "58.248.20.251"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.248.20.251",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.0079330+00:00"
+    },
+    {
+      "host": "api.efunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.4241643+00:00"
+    },
+    {
+      "host": "api.efunds.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "58.248.20.251"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.248.20.251",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.432831+00:00"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.4249977+00:00"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.5984426+00:00"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.454985+00:00"
+    },
+    {
+      "host": "cdn.efunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.222.220.61",
+        "120.222.220.62",
+        "120.222.220.63",
+        "120.222.220.64",
+        "120.222.220.65",
+        "120.222.220.66",
+        "120.222.220.67",
+        "120.222.220.68"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.220.61",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.62",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.63",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.64",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.65",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.66",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.67",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.68",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.5993681+00:00"
+    },
+    {
+      "host": "cdn.efunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.7257524+00:00"
+    },
+    {
+      "host": "cdn.efunds.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.222.220.61",
+        "120.222.220.62",
+        "120.222.220.63",
+        "120.222.220.64",
+        "120.222.220.65",
+        "120.222.220.66",
+        "120.222.220.67",
+        "120.222.220.68"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.220.61",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.62",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.63",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.64",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.65",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.66",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.67",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.220.68",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.457439+00:00"
+    },
+    {
+      "host": "e.efunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "58.248.23.119"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.248.23.119",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.7266649+00:00"
+    },
+    {
+      "host": "e.efunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.7761112+00:00"
+    },
+    {
+      "host": "e.efunds.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "58.248.23.119"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.248.23.119",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.470413+00:00"
+    },
+    {
+      "host": "e.gtfund.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "36.150.28.207",
+        "36.156.179.50"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "36.150.28.207",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "36.156.179.50",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.7770317+00:00"
+    },
+    {
+      "host": "e.gtfund.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.7778014+00:00"
+    },
+    {
+      "host": "e.gtfund.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "36.150.28.207",
+        "36.156.179.50"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "36.150.28.207",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "36.156.179.50",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.485793+00:00"
+    },
+    {
+      "host": "eid.csrc.gov.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.220.81.172",
+        "120.220.81.173",
+        "120.220.81.174",
+        "120.220.81.175",
+        "120.220.81.176",
+        "120.220.81.177",
+        "120.220.81.178",
+        "120.220.81.179",
+        "120.220.81.180",
+        "120.220.81.181",
+        "120.220.81.182",
+        "120.220.81.183"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.220.81.172",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.173",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.174",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.175",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.176",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.177",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.178",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.179",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.180",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.181",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.182",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.183",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.7783203+00:00"
+    },
+    {
+      "host": "eid.csrc.gov.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.8004270+00:00"
+    },
+    {
+      "host": "eid.csrc.gov.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.220.81.172",
+        "120.220.81.173",
+        "120.220.81.174",
+        "120.220.81.175",
+        "120.220.81.176",
+        "120.220.81.177",
+        "120.220.81.178",
+        "120.220.81.179",
+        "120.220.81.180",
+        "120.220.81.181",
+        "120.220.81.182",
+        "120.220.81.183"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.220.81.172",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.173",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.174",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.175",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.176",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.177",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.178",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.179",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.180",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.181",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.182",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.220.81.183",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.487523+00:00"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.236.140.214"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.236.140.214",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.8010103+00:00"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.8587794+00:00"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.236.140.214"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.236.140.214",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.490111+00:00"
+    },
+    {
+      "host": "huatai-pb.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "116.228.173.35"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "116.228.173.35",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.8594934+00:00"
+    },
+    {
+      "host": "huatai-pb.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.8977552+00:00"
+    },
+    {
+      "host": "huatai-pb.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "116.228.173.35"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "116.228.173.35",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.491905+00:00"
+    },
+    {
+      "host": "st.gtfund.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "36.150.28.207",
+        "36.156.179.50"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "36.150.28.207",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "36.156.179.50",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.8984309+00:00"
+    },
+    {
+      "host": "st.gtfund.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.9840321+00:00"
+    },
+    {
+      "host": "st.gtfund.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "36.150.28.207",
+        "36.156.179.50"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "36.150.28.207",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "36.156.179.50",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.516403+00:00"
+    },
+    {
+      "host": "www.byfunds.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "218.17.165.121"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "218.17.165.121",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:19.9847229+00:00"
+    },
+    {
+      "host": "www.byfunds.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.0522940+00:00"
+    },
+    {
+      "host": "www.byfunds.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "218.17.165.121"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "218.17.165.121",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.532087+00:00"
+    },
+    {
+      "host": "www.efunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "58.248.23.77"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.248.23.77",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.0529857+00:00"
+    },
+    {
+      "host": "www.efunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.0535691+00:00"
+    },
+    {
+      "host": "www.efunds.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "58.248.23.77"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.248.23.77",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.533925+00:00"
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.236.140.217"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.236.140.217",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.0543370+00:00"
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.0770615+00:00"
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.236.140.217"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.236.140.217",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.535585+00:00"
+    },
+    {
+      "host": "www.gtfund.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "101.230.116.107"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "101.230.116.107",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.0776930+00:00"
+    },
+    {
+      "host": "www.gtfund.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.1064440+00:00"
+    },
+    {
+      "host": "www.gtfund.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "101.230.116.107"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "101.230.116.107",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.562591+00:00"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "58.246.247.235"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.246.247.235",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.1069983+00:00"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.1522786+00:00"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "58.246.247.235"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.246.247.235",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.564481+00:00"
+    },
+    {
+      "host": "www.thfund.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.1528665+00:00"
+    },
+    {
+      "host": "www.thfund.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.2576255+00:00"
+    },
+    {
+      "host": "www.thfund.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.566304+00:00"
+    },
+    {
+      "host": "www.wjasset.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.222.223.177"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.223.177",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.2583963+00:00"
+    },
+    {
+      "host": "www.wjasset.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T06:28:20.3458850+00:00"
+    },
+    {
+      "host": "www.wjasset.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.222.223.177"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.223.177",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T06:28:20.572389+00:00"
+    }
+  ],
+  "complete": true,
+  "python_version": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+  "normal_system_stack": true
+}

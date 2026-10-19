@@ -1,0 +1,1824 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+<meta charset="UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="keywords" content="" />
+<meta name="description" content="" />
+<meta name="author" content="www.fractal-technology.com" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+<meta name="renderer" content="webkit">
+<meta name="viewport" content="width=1200,initial-scale=0,maximum-scale=2"/>
+<!-- css -->
+<!-- <link rel="shortcut icon" type="image/ico" href="${prefix('imagess/favicon.ico')}" /> -->
+<!-- <link rel="stylesheet" href="${prefix('v3/css/v3-framework.css')}"> -->
+<link rel="stylesheet" href="/v3/css/responsiveslides.css" />
+<link rel="stylesheet" href="/v3/css/font-awesome.min.css" type="text/css" />
+<link rel="stylesheet" href="/v3/css/bootstrap.min.css">
+<link href="/css/animate.css" rel="stylesheet" type="text/css" />
+<link href="/css/global.css?v=1.5" rel="stylesheet" type="text/css" />
+<link href="/css/page.css?v=1.6" rel="stylesheet" type="text/css" />
+<link href="/v3/css/v3-site.css?v=1.7" rel="stylesheet" type="text/css" />
+<!-- js -->
+<script>
+	var frontAppContext = '/front/';
+	var siteID = "128";
+	var siteURL = "https://www.chinaamc.com/";
+ 	var siteAlias= "";
+	var isPreview = false;
+  	var url = window.location.href;
+  	if(url.indexOf(frontAppContext) === 0){
+	    var path=url.substring(frontAppContext.length);
+	    if(path.indexOf('/preview/')===0||path.indexOf('preview/')===0){
+	      isPreview=true;
+	      siteURL = "/front/preview/hxjj/";
+		}
+	}
+</script>
+
+<script src="/js/jquery.min.js"></script>
+<script src="/js/jquery.pseudo.js"></script>
+<script src="/js/zcms_common.min.js" contextpath="/front/"></script>
+<script src="/js/zcms_frontend.js" contextpath="/front/"></script>
+<script src="/v3/js/responsiveslides.js"></script>
+<script src="/v3/js/hammer.min.js"></script>
+<script src="/v3/js/bootstrap.min.js"></script>
+<script src="/js/vendor.js"></script>
+<script src="/js/jquery.mCustomScrollbar.min.js"></script>
+<script src="/js/iscroll-probe.js"></script>
+<script src="/js/global.js"></script>
+<script src="/js/slick.js"></script>
+<script src="/js/public.js"></script>
+<script src="/v3/js/v3_site.js?v=1.8"></script>
+<!--[if lt IE 10]><script src="${prefix('js/respond.src.js')}"></script><![endif]-->
+
+  <title>华夏基金 - https://www.chinaamc.com/</title>
+  <meta name="keywords" content=""/>
+  <meta name="description" content=""/>
+  <!-- <script type="text/javascript" src="${prefix('v3/js/indexfundvalue.js')}"></script> -->
+  <script type="text/javascript" src="/v3/js/createFund.js"></script>
+  <script type="text/javascript" src="/v3/js/data.js"></script>
+  <script type="text/javascript" src="/v3/js/sortList.js"></script>
+  <script>
+	  if('N' == 'Y'){
+	    $("html").addClass("grayhtml")
+	  }
+    // 默认第一次跳转欢迎页
+	  function getCacheOrganization () {
+	  	return localStorage.getItem('__E_CURRENT_ORGANIZATION__');
+	  }
+	  var curUrl = window.location.href;
+	  if(curUrl == 'https://www.chinaamc.com' || curUrl == 'https://www.chinaamc.com/'){
+		  if ('getCacheOrganization' in window) {
+	          var cur = getCacheOrganization();
+	          if(!cur){
+	        	  location.href = 'https://www.chinaamc.com/hyy/index.shtml';
+	          } else if (cur === 'institution') {
+	              location.href = 'https://www.chinaamc.com/jgb/index.shtml'
+	          }
+	      }
+	  }
+  </script>
+   <script type="text/javascript">
+    var geturl = document.URL;
+    //平台、设备和操作系统
+    var system = {
+        win: false,
+        mac: false,
+        xll: false,
+        ipad:false
+    };
+    //检测平台
+    var p = navigator.platform;
+    system.win = p.indexOf("Win") == 0;
+    system.mac = p.indexOf("Mac") == 0;
+    system.x11 = (p == "X11") || (p.indexOf("Linux") == 0);
+    system.ipad = (navigator.userAgent.match(/iPad/i) != null)?true:false;
+    //跳转语句，如果是手机访问就自动跳转到wap.baidu.com页面
+    if (system.win || system.mac || system.xll||system.ipad || geturl.indexOf("_f=1")>0) {
+
+    } else{
+         window.location.href = "https://m.chinaamc.com";
+     }
+</script>
+  <style>
+    .comparison-ul{
+    	padding:0;
+    }
+    .comparison-ul a{
+    	display:block;
+    	padding: 0 15px;
+    }
+    .comparison-ul a:hover{
+    	background:#ededec;
+    }
+  </style>
+</head>
+<body>
+      <!-- 头部 -->
+      
+<!-- 测导航 -->
+<div class="nav_float">
+  <ul>
+   <li class="l7 first" style="padding-top: 0;">
+      
+        <a href="/bangzhu/fuwujieshao/tousujianyi/" target="_blank" style="display: flex;align-items: center;justify-content: center;flex-direction: column;line-height: 22px;">服务与投诉<br/><span style="font-size: 10px;">4008186666</span></a>
+      
+    </li>
+    <li class="l1">
+      <a href="https://iservice.chinaamc.com/live800/chatClient/chatbox.jsp?companyID=9015&prplType=Web&enterurl=%E5%8D%8E%E5%A4%8F%E5%9F%BA%E9%87%91"
+        target="_blank"><i class="icon"></i>在线客服</a>
+    </li>
+    <li class="l2">
+      <a><i class="icon"></i>微信公众号</a>
+      <div class="DownApp">
+        <span class="textDown">扫一扫下载<br>微信公众号</span>
+        <img src="/images/wx_code.jpg">
+      </div>
+    </li>
+    <li class="l3">
+      <a><i class="icon"></i>华夏<br>基金管家</a>
+      <div class="DownApp">
+        <span class="textDown">扫一扫下载<br>华夏基金管家</span>
+        <img src="/images/jin_code.jpg?v=1">
+      </div>
+    </li>
+    <li class="l4 hide">
+      <a class="ico4"><i class='icon'></i>微信<br>客户交流群</a>
+      <div class="DownApp">
+        <span class="textDown">扫一扫<br>加入客户交流群</span>
+        <img src="/images/100x100.png">
+      </div>
+    </li>
+    <li class="l5">
+      
+        <a href="/bangzhu/kaihu/gonghang/" target="_blank"><i class="icon"></i>帮助中心</a>
+      
+    </li>
+    <li class="gotop l6"><a><i class="icon"></i>回到顶部</a></li>
+  </ul>
+</div>
+<script>
+  $(window).scroll(function () {
+    myScorllAnimate("", function () {
+      $('.nav_float').addClass('xs-position')
+      $('.nav_float .gotop').css({ 'opacity': '1', "visibility": "visible" })
+
+    }, function () {
+      $('.nav_float').removeClass('xs-position')
+      $('.nav_float .gotop').css({ 'opacity': '0', "visibility": "hidden" })
+    }, 200)
+  })
+</script>
+<link rel="stylesheet" href="/v3/css/v3-grheader.css">
+<div class="jg-header">
+  <div class="top">
+    <div class="jcontainer">
+      <div class="d-flex-center">
+        <div class="d-grow leftlink">
+          <a href="https://www.chinaamc.com/capital/index.shtml" target="_blank" rel="noopenner noreferrer">华夏资本</a>
+          <a href="https://www.amcfortune.com/" target="_blank" rel="noopenner noreferrer">华夏财富</a>
+          <a href="https://www.chinaamc.com.hk/" target="_blank" rel="noopenner noreferrer">华夏香港</a>
+          <a href="https://en.chinaamc.com/" target="_blank" rel="noopenner noreferrer">ChinaAMC</a>
+        </div>
+        <div class="d-shrink rightlink">
+          <a href="https://edu.chinaamc.com/" target="_blank" rel="noopenner noreferrer" class="tj"><span>投教基地</span></a>
+          <a href="https://fund.chinaamc.com/fundservices/" target="_blank" rel="noopenner noreferrer" class="xz"><span>华夏基金行政管理服务</span></a>
+          
+            <a href="/wodejijin/" target="_blank" rel="noopenner noreferrer" class="wd"><span>我的账户</span></a>
+          
+          <a href="https://my.amcfortune.com/wetrading/login" target="_blank" rel="noopenner noreferrer" class="cf"><span>财富账户</span></a>
+          
+            <a href="/hyy/" class="hy"><span>欢迎页</span></a>
+          
+        </div>
+        <div class="red d-shrink"></div>
+      </div>
+    </div>
+  </div>
+  <div class="menulist">
+    <div class="jcontainer">
+      <div class="d-flex-center">
+        <div class="d-shrink"><a href="https://www.chinaamc.com/" class="logo"><img src="/images/jgindex/logo.png" alt=""></a></div>
+        <div class="d-grow">
+          <div class="menu-bar font16">
+            <div class="navdiv active" id="home"><a href="https://www.chinaamc.com/" class="wt500 menulink">首页</a></div>
+            
+              
+                <div class="navdiv" id="001367"><a href="/guanyu/gailan/" class="wt500 menulink">关于华夏</a></div>
+                <div class="navdiv" id="001368"><a href="/guanyu/gonggao/" class="wt500 menulink">信息披露</a></div>
+                <div class="navdiv" id="001369"><a href="/guanyu/licaifuwu/" class="wt500 menulink">理财服务</a></div>
+                <div class="navdiv" id="001370"><a href="/jjcp/" class="wt500 menulink">基金产品</a></div>
+                <div class="navdiv" id="001371"><a href="/jgb/jgyw/hxzh/zhlc/" class="wt500 menulink">专户理财</a></div>
+                <div class="navdiv" id="001372"><a href="/yanglaojijin/" class="wt500 menulink">华夏养老</a></div>
+            
+          </div>
+        </div>
+        <div class="d-shrink">
+          <div class="d-flex-center icons">
+            <a href="https://fundtrade.chinaamc.com/etrading/etrading.jsp" class="gm text-center" target="_blank" rel="noopenner noreferrer">
+              <div class="icon"></div>
+              <div class="text">购买</div>
+            </a>
+            
+              <a href="/wodejijin/zhcx/" class="cx text-center" target="_blank" rel="noopenner noreferrer">
+                <div class="icon"></div>
+                <div class="text">查询</div>
+              </a>
+            
+            <a href="https://fundtrade.chinaamc.com/etrading/account/register/withoutCard" class="kh text-center" target="_blank" rel="noopenner noreferrer">
+              <div class="icon"></div>
+              <div class="text">开户</div>
+            </a>
+            <a href="https://www.chinaamc.com/bangzhu/wendang/xiazai/?type=new" class="xz text-center" target="_blank" rel="noopenner noreferrer">
+              <div class="icon"></div>
+              <div class="text">下载专区</div>
+            </a>
+          </div>
+        </div>
+        <div class="d-shrink typebox">
+          <div class="type">
+            <a class="text bold">个人<img src="/images/jgindex/icon04.png" alt=""></a>
+          </div>
+          <div class="coverbox">
+            <div class="typelist">
+              <div class="jcontainer">
+                <div class="row">
+                  <div class="item active col-sm-4">
+                    <a href="https://www.chinaamc.com/index.shtml" class="d-flex">
+                      <div class="d-shrink icon">
+                        <img class="highlight" src="/images/grheader/icon10.png" alt="">
+                      </div>
+                      <div class="d-grow">
+                        <div class="cn font30">个人投资者</div>
+                        <div class="en font26 wt300">Individual investors</div>
+                      </div>
+                      <div class="d-shrink on">
+                        <img src="/images/jgindex/icon11.svg" alt="">
+                      </div>
+                    </a>
+                  </div>
+                  <div class="item col-sm-4">
+                    <a href="https://www.chinaamc.com/jgb/index.shtml" class="d-flex">
+                      <div class="d-shrink icon">
+                        <img class="normal" src="/images/grheader/icon11.png" alt="">
+                      </div>
+                      <div class="d-grow">
+                        <div class="cn font30">机构投资者</div>
+                        <div class="en font26 wt300">Institutional investors</div>
+                      </div>
+                      <div class="d-shrink on">
+                        <img src="/images/jgindex/icon11.svg" alt="">
+                      </div>
+                    </a>
+                  </div>
+                  <div class="item col-sm-4">
+                    <a href="https://en.chinaamc.com/" class="d-flex">
+                      <div class="d-shrink icon">
+                        <img class="normal" src="/images/jgindex/icon09.svg" alt="">
+                      </div>
+                      <div class="d-grow">
+                        <div class="cn font30">境外投资者</div>
+                        <div class="en font26 wt300">Global investors</div>
+                      </div>
+                      <div class="d-shrink on">
+                        <img src="/images/jgindex/icon11.svg" alt="">
+                      </div>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- <div class="posdiv"></div> -->
+<script>
+  $('.hy').click(function () {
+      localStorage.removeItem('__E_CURRENT_ORGANIZATION__')
+    })
+  $('.hasSubmenu, .typebox').mouseover(function(e){
+    if (e.target.classList.value != 'coverbox') {
+      $(this).find('.coverbox').show()
+    } else {
+      $(this).find('.coverbox').hide()
+    }
+  }).mouseleave(function(){
+    $(this).find('.coverbox').hide()
+  })
+  
+  $(function(){
+      const pathname = window.location.pathname
+      const chatClient = document.querySelector('.l1 a')
+      if(chatClient){
+          chatClient.addEventListener('click',function(e){
+              e.preventDefault()
+              let target
+              if(pathname.startsWith('/wodejijin/zhcx/')){
+                  target = 'https://iservice.chinaamc.com/live800/chatClient/chatbox.jsp?companyID=9015&configID=18&pagereferrer=Query&prplType=Query'
+              }else{
+                  target = 'https://iservice.chinaamc.com/live800/chatClient/chatbox.jsp?companyID=9015&configID=19&enterurl=Web&prplType=Web'
+              }
+              const newWin = window.open(target,'_blank')
+              if(newWin){
+                  try{newWin.opener = null}catch(err){}
+              }
+          })
+      }
+    })
+</script>
+      <!-- /头部 -->
+      <div class="body">
+
+        <div class="home1 ban-h">
+            <div class="slick-mod">
+                
+                    
+                        <div class="slick-item"><a href="https://www.chinaamc.com/jjcp/" target="_blank"><img src="/upload/resources/image/2026/02/28/445566.png" alt=""></a></div>
+                        <div class="slick-item"><a href="https://edu.chinaamc.com/" target="_blank"><img src="/upload/resources/image/2024/09/14/402083.jpg" alt=""></a></div>
+                        <div class="slick-item"><a href="https://fund.chinaamc.com/portal/cn/hxxc/2026/0907jinrongjiaoyuxuanchuanzhou/index.html" target="_blank"><img src="/upload/resources/image/2026/09/11/63a9e51c757802101f1377c38bac6ef7.jpg" alt=""></a></div>
+                        <div class="slick-item"><a href="https://fund.chinaamc.com/portal/cn/hxxc/2026/0909gongpingzhengce/index.html" target="_blank"><img src="/upload/resources/image/2026/09/11/b75417282017666e9de5498eea154397.jpg" alt=""></a></div>
+                        <div class="slick-item"><a href="https://fund.chinaamc.com/portal/cn/hxxc/2026/0515fangfeixuanchuanyue/index.html" target="_blank"><img src="/upload/resources/image/2026/05/15/450431.jpg" alt=""></a></div>
+                
+            </div>
+            <div class="slick-nav"></div>
+        </div>
+
+        <div class="home2">
+            <div class="block">
+                <div class="con clearfix">
+                  <div class="left">
+                        <div class="box1">
+                            <div class="h clearfix">
+                                <div class="j-tit j-l">精选好基</div>
+                                <div class="j-c tabmod">
+                                    <div class="tabbar J-jxtabbar clearfix">
+                                    </div>
+                                </div>
+                                <!-- <cms:catalog alias="jxhj"><div class="j-more j-r"><a target="_blank" href="${catalog.link}">了解更多基金</a></div></cms:catalog> -->
+                            </div>
+                            <div class="tabcont J-jxtabcont">
+                                <div class="term scrd clearfix act">
+                                </div>
+                                <div class="term cqjy clearfix">
+                                </div>
+                                <div class="term tszs clearfix">
+                                </div>
+                                <div class="term gs clearfix">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="box1 tqwjbox1">
+                            <div class="h clearfix">
+                                <div class="j-tit j-l">追求稳健</div>
+                                <!-- <cms:catalog alias="jxhj"><div class="j-more j-r"><a target="_blank" href="${catalog.link}">了解更多基金</a></div></cms:catalog> -->
+                            </div>
+                            <div class="tabcont">
+                                <div class="term scrd J-tqwjContent clearfix act">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="right">
+                        <div class="box1">
+                            <!-- 信息披露 -->
+                            
+                            <div class="h clearfix">
+                                <div class="j-tit j-l">信息披露</div>
+                                <div class="j-r j-more">
+                                    <a target="_blank" href="/guanyu/gonggao/">了解更多</a>
+                                </div>
+                            </div>
+                            <div class="list">
+                                
+                                    
+                                <div class="item">
+                                    <a target="_blank" href="/c/2026-10-17/1012192.shtml">
+                                        <div class="t line2" title="华夏标普500交易型开放式指数证券投资基金（QDII）二级市场交易价格溢价风险提示公告">华夏标普500交易型开放式指数证券投资基金（QDII）二级市场交易价格溢价风险提示公告</div>
+                                        <div class="d">2026.10.17</div>
+                                    </a>
+                                </div>
+                                <div class="item">
+                                    <a target="_blank" href="/c/2026-10-17/1012187.shtml">
+                                        <div class="t line2" title="华夏基金管理有限公司关于以通讯方式召开华夏融盛可持续一年持有期混合型证券投资基金基金份额持有人大会的第一次提示性公告">华夏基金管理有限公司关于以通讯方式召开华夏融盛可持续一年持有期混合型证券投资基金基金份额持有人大会的第一次提示性公告</div>
+                                        <div class="d">2026.10.17</div>
+                                    </a>
+                                </div>
+                                <div class="item">
+                                    <a target="_blank" href="/c/2026-10-17/1012194.shtml">
+                                        <div class="t line2" title="华夏纳斯达克100交易型开放式指数证券投资基金（QDII）二级市场交易价格溢价风险提示及临时停牌公告">华夏纳斯达克100交易型开放式指数证券投资基金（QDII）二级市场交易价格溢价风险提示及临时停牌公告</div>
+                                        <div class="d">2026.10.17</div>
+                                    </a>
+                                </div>
+                                <div class="item">
+                                    <a target="_blank" href="/c/2026-10-17/1012190.shtml">
+                                        <div class="t line2" title="华夏基金管理有限公司关于华夏大悦城购物中心封闭式基础设施证券投资基金更换评估机构公告">华夏基金管理有限公司关于华夏大悦城购物中心封闭式基础设施证券投资基金更换评估机构公告</div>
+                                        <div class="d">2026.10.17</div>
+                                    </a>
+                                </div>
+                                
+                            </div>
+                        
+                        </div>
+                        <div class="box2">
+                            <!-- 理财服务 -->
+                            
+                            <div class="h clearfix">
+                                <div class="j-tit j-l">理财服务</div>
+                                <div class="j-r j-more">
+                                    <a target="_blank" href="/guanyu/licaifuwu/">了解更多</a>
+                                </div>
+                            </div>
+                            <div class="list">
+                                
+                                
+                                    
+                                    
+                                    
+                                    
+                                <div class="item">
+                                	
+                                    
+                                    <a target="_blank" href="/c/2026-10-12/1007644.shtml">
+                                        <div class="t line2" title="关于华夏基金电子平台维护的服务提示">关于华夏基金电子平台维护的服务提示</div>
+                                        <div class="d">2026.10.12</div>
+                                    </a>
+                                    
+                                </div>
+                                
+                                    
+                                    
+                                    
+                                <div class="item">
+                                	
+                                    
+                                    <a target="_blank" href="/c/2026-09-29/1007296.shtml">
+                                        <div class="t line2" title="2026年国庆节服务提示">2026年国庆节服务提示</div>
+                                        <div class="d">2026.09.29</div>
+                                    </a>
+                                    
+                                </div>
+                                
+                                    
+                                    
+                                    
+                                <div class="item">
+                                	
+                                    
+                                    <a target="_blank" href="/c/2026-09-23/1006759.shtml">
+                                        <div class="t line2" title="2026年中秋节服务提示">2026年中秋节服务提示</div>
+                                        <div class="d">2026.09.23</div>
+                                    </a>
+                                    
+                                </div>
+                                
+                                    
+                                    
+                                    
+                                <div class="item">
+                                	
+                                    
+                                    <a target="_blank" href="/c/2026-09-18/1006223.shtml">
+                                        <div class="t line2" title="关于暂停部分电子交易的服务提示">关于暂停部分电子交易的服务提示</div>
+                                        <div class="d">2026.09.18</div>
+                                    </a>
+                                    
+                                </div>
+                                
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                        
+                            </div>
+                        
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="home3">
+            <div class="block">
+                <div class="con">
+                    <div class="box1">
+                        <div class="mask"></div>
+                        <div class="cont">
+                            <div class="j-tit">产品列表</div>
+                            <div class="search-cont clearfix">
+                                <div class="l j-l  comparison-input">
+                                    <input type="text"  id="searchName" class="search-input" autocomplete="off" placeholder="请输入基金简称/基金代码等关键词进行搜索">
+                                    <ul class="comparison-ul bindscrolly" data-scrollfn="fundReachBottomFn">
+                                    </ul>
+                                </div>
+                                <div class="r j-r">
+                                    <div class="btn submit">搜索</div>
+                                </div>
+                            </div>
+                            
+                            <div class="j-more white"><a target="_blank" href="/jjcp/">了解更多基金</a></div>
+                        
+                        </div>
+                    </div>
+                    <div class="typebtnsboxs">
+                        <div class="btnitem active" data-calssname="table1show">个人账户</div><div class="line"></div><div class="btnitem" data-calssname="table2show">机构账户</div>
+                    </div>
+                    <div class="box2">
+                        <!-- 个人账户基金列表 -->
+                        <div class="tab-mod J-tableHide table1show">
+                            <div class="tab-bar clearfix">
+                                <div class="item cur" attr="1">
+                                    <div class="icon"><img src="/images/jhy/icon6.png"></div>
+                                    <div class="txt">股票型</div>
+                                </div>
+                                <div class="item" attr="3">
+                                    <div class="icon"><img src="/images/jhy/icon7.png"></div>
+                                    <div class="txt">债券型</div>
+                                </div>
+                                <div class="item" attr="2">
+                                    <div class="icon"><img src="/images/jhy/icon8.png"></div>
+                                    <div class="txt">混合型</div>
+                                </div>
+                                <div class="item" attr="8">
+                                    <div class="icon"><img src="/images/jhy/icon9.png"></div>
+                                    <div class="txt">指数型</div>
+                                </div>
+                                <div class="item" attr="4">
+                                    <div class="icon"><img src="/images/jhy/icon10.png"></div>
+                                    <div class="txt">货币型</div>
+                                </div>
+                                <div class="item" attr="128">
+                                    <div class="icon"><img src="/images/jhy/icon13.png"></div>
+                                    <div class="txt">内地香港互认基金</div>
+                                </div>
+                                <div class="item" attr="168">
+                                    <div class="icon"><img src="/images/jhy/icon14.png"></div>
+                                    <div class="txt">FOF基金</div>
+                                </div>
+                                <div class="item" attr="188">
+                                    <div class="icon"><img src="/images/jhy/icon15.png"></div>
+                                    <div class="txt">养老目标基金</div>
+                                </div>
+                                <div class="item" attr="210">
+                                    <div class="icon"><img src="/images/jhy/jcss.png"></div>
+                                    <div class="txt">不动产基金</div>
+                                </div>
+                            </div>
+                            <div class="tab-cont">
+                                <div class="term act gpterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="gpterm" info="info_1" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="gpterm" info="info_1" sortNum="3" class=""><span class="s2">净值</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="gpterm" info="info_1" sortNum="5" class=""><span class="s2">日涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="gpterm" info="info_1" sortNum="26" class=""><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="gpterm" info="info_1" sortNum="31" class=""><span class="s2">成立以来</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="gpterm" info="info_1" sortNum="37" class=""><span class="s2">基金合同生效日</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="gpterm" info="info_1" sortNum="34" class=""><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="term zjterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="zjterm" info="info_3" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zjterm" info="info_3" sortNum="3" class=""><span class="s2">净值</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zjterm" info="info_3" sortNum="5" class=""><span class="s2">日涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zjterm" info="info_3" sortNum="26" class=""><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zjterm" info="info_3" sortNum="31" class=""><span class="s2">成立以来</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zjterm" info="info_3" sortNum="37" class=""><span class="s2">基金合同生效日</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="zjterm" info="info_3" sortNum="34" class=""><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="term hhterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="hhterm" info="info_2" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hhterm" info="info_2" sortNum="3" class=""><span class="s2">净值</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hhterm" info="info_2" sortNum="5" class=""><span class="s2">日涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hhterm" info="info_2" sortNum="26" class=""><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hhterm" info="info_2" sortNum="31" class=""><span class="s2">成立以来</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hhterm" info="info_2" sortNum="37" class=""><span class="s2">基金合同生效日</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="hhterm" info="info_2" sortNum="34" class=""><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="term zsterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="zsterm" info="info_8" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zsterm" info="info_8" sortNum="3" class=""><span class="s2">净值</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zsterm" info="info_8" sortNum="5" class=""><span class="s2">日涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zsterm" info="info_8" sortNum="26" class=""><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zsterm" info="info_8" sortNum="31" class=""><span class="s2">成立以来</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="zsterm" info="info_8" sortNum="37" class=""><span class="s2">基金合同生效日</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="zsterm" info="info_8" sortNum="34" class=""><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="term hbterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="hbterm" info="info_4" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td>净值日期</td>
+                                                    <td><a href="javascript:void(0);" parentClass="hbterm" info="info_4" sortNum="6" class="hb"><span class="s2">(百)万份收益</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hbterm" info="info_4" sortNum="7" class="hb"><span class="s2">七日年化收益率</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hbterm" info="info_4" sortNum="28" class="hb"><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hbterm" info="info_4" sortNum="29" class="hb"><span class="s2">成立以来</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="hbterm" info="info_4" sortNum="32" class="hb"><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="term hrterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="hrterm" info="info_128" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hrterm" info="info_128" sortNum="3" class=""><span class="s2">净值</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hrterm" info="info_128" sortNum="5" class=""><span class="s2">日涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hrterm" info="info_128" sortNum="26" class=""><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hrterm" info="info_128" sortNum="31" class=""><span class="s2">成立以来</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="hrterm" info="info_128" sortNum="37" class=""><span class="s2">基金合同生效日</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="hrterm" info="info_128" sortNum="34" class=""><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="term fofterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="fofterm" info="info_168" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="fofterm" info="info_168" sortNum="3" class=""><span class="s2">净值</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="fofterm" info="info_168" sortNum="5" class=""><span class="s2">日涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="fofterm" info="info_168" sortNum="26" class=""><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="fofterm" info="info_168" sortNum="31" class=""><span class="s2">成立以来</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="fofterm" info="info_168" sortNum="37" class=""><span class="s2">基金合同生效日</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="fofterm" info="info_168" sortNum="34" class=""><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="term ylterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="ylterm" info="info_188" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="ylterm" info="info_188" sortNum="3" class=""><span class="s2">净值</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="ylterm" info="info_188" sortNum="5" class=""><span class="s2">日涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="ylterm" info="info_188" sortNum="26" class=""><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="ylterm" info="info_188" sortNum="31" class=""><span class="s2">成立以来</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="ylterm" info="info_188" sortNum="37" class=""><span class="s2">基金合同生效日</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="ylterm" info="info_188" sortNum="34" class=""><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="term jcssterm">
+                                    <div class="table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <td style="width:260px;"><a href="javascript:void(0);" parentClass="jcssterm" info="info_210" sortNum="1" class=""><span class="s2">基金名称</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="jcssterm" info="info_210" sortNum="3" class=""><span class="s2">净值</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="jcssterm" info="info_210" sortNum="5" class=""><span class="s2">日涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="jcssterm" info="info_210" sortNum="26" class=""><span class="s2">近1年涨跌</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="jcssterm" info="info_210" sortNum="31" class=""><span class="s2">成立以来</span></a></td>
+                                                    <td><a href="javascript:void(0);" parentClass="jcssterm" info="info_210" sortNum="37" class=""><span class="s2">基金合同生效日</span></a></td>
+                                                    <!-- <td>最低申购费率</td> -->
+                                                    <td><a href="javascript:void(0);" parentClass="jcssterm" info="info_210" sortNum="34" class=""><span class="s2">风险等级</span></a></td>
+                                                    <td>网上交易</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 个人账户基金列表-end -->
+                        <div class="J-tableHide tab-cont table2show hide">
+                            <div class="term act pension">
+                                <div class="table">
+                                    <table class="pensiontable1">
+                                        <thead>
+                                            <tr>
+                                                <td style="width:260px;"><a href="javascript:void(0);" parentClass="pensiontable1" info="info_130" sortNum="1" class=""><span class="s2">产品名称</span></a></td>
+                                                <td>截至日期</td>
+                                                <td><a href="javascript:void(0);" parentClass="pensiontable1" info="info_130" sortNum="3" class=""><span class="s2">份额净值</span></a></td>
+                                                <td><a href="javascript:void(0);" parentClass="pensiontable1" info="info_130" sortNum="4" class=""><span class="s2">份额累计净值</span></a></td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                    <table class="pensiontable2 hide">
+                                        <thead>
+                                            <tr>
+                                                <td style="width:260px;">产品名称</td>
+                                                <td>截至日期</td>
+                                                <td>（日）万分收益</td>
+                                                <td>七日年化收益率</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="more">
+                            
+                                <div class="j-more2"><a class="j-morea" data-url="/jjcp/" href="javascript:void(0);">查看更多基金产品</a></div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="home4">
+            <div class="block">
+                <div class="con clearfix">
+                    
+                    <div class="l">
+                        <div class="bg"></div>
+                        <div class="txt">
+                            <div class="j-tit white">华夏动态</div>
+                            <!-- <div class="j-more white"><a target="_blank" href="${catalog.link}">查看更多</a></div> -->
+                        </div>
+                    </div>
+                    <div class="r j-r">
+                        <div class="list">
+                            
+                                
+                            <div class="item">
+                                <div class="t1"><a target="_blank" href="https://mp.weixin.qq.com/s/WCMfYEVNNB7YBzGx995VXw" class="ellipsis"  title="ETF进入"投资者驱动时代"！《2026 ETF市场发展与投资者趋势白皮书 》发布">ETF进入"投资者驱动时代"！《2026 ETF市场发展与投资者趋势白皮书 》发布</a></div>
+                                <div class="t2 line2">2004年底，境内首只ETF——华夏上证50ETF正式诞生。过去20余年，ETF从无到有，推动被动投资、指数化投资走向主流。
+而今天，投资者正在重新定义ETF的价值。
+ETF不再只是获取市场收益的指数化工具，而成为连接财富管理与生活目标的重要载体，ETF的发展也从"产品驱动"迈向"投资者驱动"。</div>
+                                <div class="t3">2026.07.06</div>
+                            </div>
+                            <div class="item">
+                                <div class="t1"><a target="_blank" href="https://mp.weixin.qq.com/s/5XmlOMk6gpDQGCOgi1tmqA" class="ellipsis"  title="超100万人同行！4周年长情陪伴，与华夏定投团一起画出微笑曲线">超100万人同行！4周年长情陪伴，与华夏定投团一起画出微笑曲线</a></div>
+                                <div class="t2 line2">华夏定投团成团满4周年啦！
+2022年5月25日，华夏定投团正式发车，首创“组团定投”长期陪伴计划，由基金经理作为团长以自有资金开启实盘周定投，与投资者收益共担，团员自主跟随，高峰低谷一路相伴。迄今为止累计参与人数已超百万。</div>
+                                <div class="t3">2026.05.25</div>
+                            </div>
+                            <div class="item">
+                                <div class="t1"><a target="_blank" href="https://mp.weixin.qq.com/s/DunHBAULT49hkSYwVDNoeg" class="ellipsis"  title="2026，一起做追光的人">2026，一起做追光的人</a></div>
+                                <div class="t2 line2">从2021年元旦开始
+连续第6年
+华夏基金与“追光人”共同守候
+新年的第一抹日照金山
+虔诚地许下对未来的祈愿
+我们的“追光团队”徒步数小时
+前往5处高海拔山脉
+为大家带来绝佳的观赏视角
+每一次日出都寓意崭新的开始
+每一次守望都是温暖的共鸣
+新的一年，一起追光
+期盼在未来顶峰相见</div>
+                                <div class="t3">2026.01.01</div>
+                            </div>
+                    
+                        </div>
+                    </div>
+                
+                </div>
+            </div>
+        </div>
+
+        <div class="home5">
+            <div class="block">
+                <div class="con clearfix">
+                    <!-- 基金洞察 -->
+                    
+                    <div class="l j-l">
+                        <div class="list clearfix">
+                            
+                                
+                            <div class="item">
+                                <div class="t1 line3"><a target="_blank" href="https://mp.weixin.qq.com/s/tRos89HNHv05CtElnPhe3g" title="沪深300贵不贵？值得买吗？四组数据重新审视TA">沪深300贵不贵？值得买吗？四组数据重新审视TA</a></div>
+                                <div class="t2 justify-txt line6">为什么在市场调整时，资金反而选择买入沪深300？
+回顾过去十年来，市场偏好的资产不断变化，沪深300也通过定期调整样本“吐故纳新”，从而保证跟上时代节奏，维持对市场整体的“代表性”，穿越周期</div>
+                                <div class="t3">2026.08.20</div>
+                            </div>
+                            <div class="item">
+                                <div class="t1 line3"><a target="_blank" href="https://mp.weixin.qq.com/s/EVpKAn-hsve9JnoJupH2-g" title="现货黄金突破4400美元，反攻开始了吗？">现货黄金突破4400美元，反攻开始了吗？</a></div>
+                                <div class="t2 justify-txt line6">最近黄金又重新回到市场视线里。随着金价连续反弹，现货期货金价双双站上4400美元整数关口，沉寂已久的黄金市场再度回归投资者视野。</div>
+                                <div class="t3">2026.08.17</div>
+                            </div>
+                            <div class="item">
+                                <div class="t1 line3"><a target="_blank" href="https://mp.weixin.qq.com/s/Vabdsgn7RBhjX-ShqqWV1A" title="“光”又回来了！通信，这轮调整到位了吗？">“光”又回来了！通信，这轮调整到位了吗？</a></div>
+                                <div class="t2 justify-txt line6">6月底以来，全球算力硬件巨震调整，半导体、通信无一幸免，短短一个多月，通信板块也从高位回调超30%，回吐年内大部分涨幅。这轮调整到位了吗？通信板块是否已经企稳？后市怎么看？</div>
+                                <div class="t3">2026.08.04</div>
+                            </div>
+                    
+                        </div>
+                    </div>
+                    <div class="r j-r">
+                        <div class="j-tit">基金洞察</div>
+                        <!-- <div class="j-more"><a target="_blank" href="${catalog.link}">查看更多</a></div> -->
+                    </div>
+                
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- /内容 -->
+    <div class="fixed1" style="display: none;">
+        <div class="block">
+            <div class="close"></div>
+            <div class="item i1"> <img src="/2017file/images/fixed-icon1x.png"> </div>
+            <div class="item i2">
+                
+                <!--<p class="p1">个人登录</p> <a href="${catalog.link}" class="button">个人登录</a>-->
+                  <p class="p1">个人登录</p> <a href="https://fundtrade.chinaamc.com/etrading/login" class="button">个人登录</a>
+            
+                <p class="p2">
+                    
+                        <a href="/wodejijin/zhcx/">查询</a>&nbsp;&nbsp; | &nbsp;&nbsp; 
+                    
+                <a href="https://fundtrade.chinaamc.com/etrading/account/register/withoutCard" target="_blank">开户</a>&nbsp;&nbsp; | &nbsp;&nbsp; 
+                <a href="https://www.chinaamc.com/portal/cn/hxxc/wsjy/help/kaihu/bz_ys.html" target="_blank">操作演示</a> </p>
+            </div>
+            <div class="item i3">
+                
+                <p class="p1">机构登录</p> <a href="/jgb/fwzx/khfw/qylc/" class="button">机构登录</a>
+            
+                <p class="p2"> 
+                <a href="/c/2015-10-26/602053.shtml" target="_blank">操作指南</a> </p>
+            </div>
+            <div class="item i4">
+                <p class="p1">华夏财富登录</p> <a href="https://my.amcfortune.com/wetrading/login" class="button" target="_blank">华夏财富登录</a>
+                <p class="p2"> <a href="https://www.amcfortune.com/superfund/index.shtml" target="_blank">体验超级基金</a> </p>
+            </div>
+            <div class="box1">
+                <div class="tit">合作伙伴登录</div>
+                <div class="list"> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/thirdparty/input" class="a1" target="_blank">百度</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/ap/input" class="a2" target="_blank">淘宝</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input" class="a3" target="_blank">易钱袋</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/thirdparty/input?patform=haihang" class="a4" target="_blank">聚宝匯</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=KFT" class="a9" target="_blank">宜人财富</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=yeepay" class="a5" target="_blank">懒猫金服</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=suningcyt" class="a6" target="_blank">苏宁金融</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/thirdparty/input?patform=didi" class="a7" target="_blank">滴滴出行</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/thirdparty/input?patform=meidi" class="a8" target="_blank">美的钱包</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=JF" class="a10" target="_blank">玖富</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=hrbcb" class="a11" target="_blank">哈尔滨银行</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=cmbcryb" class="a12" target="_blank">民生银行</a> 
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=jdjrb" class="a13" target="_blank">京东</a>
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=CITIC-CC" class="a14" target="_blank"><span style="transform:scale(0.8);display:inline-block;margin-left:-16px"><nobr>中信银行信用卡</nobr></span></a>
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=TCLC" class="a16" target="_blank">甜橙</a>
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/yeb/input?saleSystem=cibyypt" class="a17" target="_blank">钱大掌柜</a>
+                    <a href="https://fundtrade.chinaamc.com/etrading/account/password/reset/thirdparty/input?patform=ync365" class="a15" target="_blank">其他</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="fixed2" style="display: block;">
+        <div class="block">
+            <div class="close"></div>
+            <div class="img"> <img src="/2017file/images/fixed-icon3x.png"> </div>
+            
+            <div class="item i1"> 
+              <!--<a href="${catalog.link}">个人登录</a>-->
+              <a href="https://fundtrade.chinaamc.com/etrading/login">个人登录</a> 
+              </div>
+            
+            
+            <div class="item i2"> <a href="/jgb/fwzx/khfw/qylc/">机构登录</a> </div>
+        
+            <div class="item i3"> <a href="https://my.amcfortune.com/wetrading/login" target="_blank">华夏财富登录</a> </div>
+        </div>
+    </div>
+    <!-- 底部 -->
+    
+<!-- footer -->
+<div class="footer  border">
+	<div class="box1">
+		<div class="block clearfix">
+			<div class="l clearfix">
+				
+					
+						<div class="item">
+							<div class="icon"><img src="/images/icon10.png"></div>
+							<div class="tit">我要买基金</div>
+							
+								
+							<a href="/jjcp/?type=hb" target="_block" class="txt">货币型</a>
+							<a href="/jjcp/?type=zq" target="_block" class="txt">债券型</a>
+							<a href="/jjcp/?type=hh" target="_block" class="txt">混合型</a>
+							<a href="/jjcp/?type=gp" target="_block" class="txt">股票型</a>
+						
+						</div>
+						<div class="item">
+							<div class="icon"><img src="/images/icon11.png"></div>
+							<div class="tit">我需要帮助</div>
+							
+								
+							<a href="/bangzhu/kaihu/gonghang/" target="_block" class="txt">开户指南</a>
+							<a href="/bangzhu/jiaoyi/renshengou/" target="_block" class="txt">交易指南</a>
+							<a href="/bangzhu/caozuo/kaihu/" target="_block" class="txt">操作指南</a>
+							<a href="/bangzhu/redianwenti/chanpin/" target="_block" class="txt">热点问题</a>
+						
+						</div>
+						<div class="item">
+							<div class="icon"><img src="/images/icon12.png"></div>
+							<div class="tit">我要了解华夏</div>
+							
+								
+							<a href="/guanyu/gailan/" target="_block" class="txt">公司概览</a>
+							<a href="/guanyu/wenhua/" target="_block" class="txt">企业文化</a>
+							<a href="/guanyu/gxfw/" target="_block" class="txt">高效服务</a>
+							<a href="/guanyu/xswd/" target="_block" class="txt">销售网点</a>
+						
+						</div>
+						<div class="item">
+							<div class="icon"><img src="/images/icon13.png"></div>
+							<div class="tit">了解最新资讯</div>
+							
+								
+							<a href="/guanyu/licaifuwu/" target="_block" class="txt">理财服务</a>
+							<a href="/guanyu/gonggao/" target="_block" class="txt">信息披露</a>
+							<a href="/hxdt/jjdc/" target="_block" class="txt">基金洞察</a>
+							<a href="/hxdt/hxxw/" target="_block" class="txt">华夏新闻</a>
+						
+						</div>
+				
+			</div>
+			<div class="r">
+				<div class="text">
+					<div class="t1">400-818-6666</div>
+					<div class="t2">周一至周五 ：08:30－21:00 </div>
+					<div class="t3">周六至周日 ：08:30－17:00（法定节假日除外）</div>
+					<div class="t4"><img src="/images/icon14.png?v=1.1" class="icon" alt="">010-63136700</div>
+					<div class="t5"><img src="/images/icon15.png" class="icon" alt="">service@chinaamc.com</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="box2">
+		<div class="block">
+			<div class="top clearfix">
+				<div class="tit">友情链接：</div>
+				<div class="tab-mod">
+					<div class="scroll-tab tab-bar">
+						<div class="scroll-prev2 disabled xfont-icon"></div>
+						<div class="scroll-next2 xfont-icon"></div>
+						<div class="scroll-box">
+							<div class="scroll-track">
+								
+									
+										<div class="scroll-item tab-term"><a href="https://www.huaxiaren.org.cn/" target="_blank">华夏人慈善基金会</a></div>
+										<div class="scroll-item tab-term"><a href="http://www.stats.gov.cn/" target="_blank">中国国家统计局</a></div>
+										<div class="scroll-item tab-term"><a href="https://www.chinabond.com.cn/" target="_blank">中国债券信息网</a></div>
+										<div class="scroll-item tab-term"><a href="http://www.sse.com.cn/" target="_blank">上海证券交易所</a></div>
+										<div class="scroll-item tab-term"><a href="https://www.investor.org.cn/" target="_blank">中国投资者网</a></div>
+										<div class="scroll-item tab-term"><a href="http://www.drcnet.com.cn/www/int/" target="_blank">国研网</a></div>
+										<div class="scroll-item tab-term"><a href="http://www.chinaclear.cn/" target="_blank">证券登记结算公司</a></div>
+										<div class="scroll-item tab-term"><a href="http://www.szse.cn/" target="_blank">深圳证券交易所</a></div>
+										<div class="scroll-item tab-term"><a href="https://www.sac.net.cn/" target="_blank">中国证券业协会</a></div>
+								
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="bottom">
+				<p class="p1">
+					
+					<a target="_blank" href="/guanyu/lxwm/">联系我们</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+				
+				
+					<a target="_blank" href="http://chinaamc.zhiye.com/">加入我们</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+				
+					<a style="cursor: pointer;" rel="sidebar" onclick="addFavorite('https://www.chinaamc.com/','华夏基金')">收藏网站</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+					
+					<a target="_blank" href="/guanyu/xswd/">销售机构</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+				
+				
+					<a target="_blank" href="/bangzhu/wendang/fengxiantishi/">风险提示函</a>&nbsp;&nbsp;|&nbsp;&nbsp; 
+				
+				
+					<a href="javascript:download(612210);">投资人权益须知</a>&nbsp;&nbsp;|&nbsp;&nbsp; 
+                					
+				
+					<a target="_blank" href="/jjflfg/">基金法律法规</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+				
+					<a target="_blank" href="https://www.chinaamc.com/portal/cn/hxxc/fxq/index.html">反洗钱专栏</a>&nbsp;&nbsp;|&nbsp;&nbsp; 
+                  <a target="_blank" href="https://m.chinaamc.com/protocol/privacy.html">隐私权政策</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+				<!--<cms:catalog alias="xgj_fxcslpg">
+					<a target="_blank" href="${catalog.link}">风险自测</a>&nbsp;&nbsp;|&nbsp;&nbsp; 
+				</cms:catalog>-->
+				
+					<a target="_blank" href="/wzdt/">网站地图</a>&nbsp;&nbsp;|&nbsp;&nbsp; 
+				
+				
+					<a target="_blank" href="/yjclts/">应急处理提示</a>
+				
+			</p>
+				<p class="p2">版权所有：华夏基金管理有限公司&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a target="_blank" href="https://beian.miit.gov.cn/">网站备案：京ICP备05004296号-1</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a target="_blank" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11011302003919"><img src="/images/batb.png" style="width: 18px;height: 18px;margin-right: 5px;margin-top: -3px;" alt="">京公网安备 11011302003919号</a><img class="img" src="/images/footer-icon2.png"></p>
+				<p class="p3">本网站所有资讯与说明文字仅供参考，如有与本公司相关公告及基金法律文件不符，以相关公告及基金法律文件为准</p>
+				<p class="p4">市场有风险，投资需谨慎</p>
+				<p class="p5"><img src="/images/footer-icon1.png" /></p>
+			</div>
+		</div>
+	</div>
+</div>
+
+    <!-- /底部 -->
+    <script>
+      var FUNDTYPE = '1'
+        $(function() {
+            $('.fixed1 .close').bind('click', function () {
+            $(".fixed1").fadeOut();
+            $(".fixed2").fadeIn();
+        });
+        $('.fixed2 .close').bind('click', function () {
+            $(".fixed2").fadeOut();
+            $(".fixed1").fadeIn();
+        });
+            $('.home1 .slick-mod').slick({
+                autoplay: true,
+                appendArrows: '.home1 .slick-nav',
+                arrows: true,
+                dots: true
+            });
+            $('.home1').removeClass('ban-h')
+
+            $('.home2 .left .box1 .item').on('click', function() {
+                var index = $(this).index();
+                $(this).siblings().removeClass('cur');
+                $(this).addClass('cur');
+                $('.home2 .box1 .term').siblings().removeClass('act');
+                $('.home2 .box1 .term').eq(index).addClass('act');
+            })
+
+            $('.home2 .left .box2 .item').on('click', function() {
+                var index = $(this).index();
+                $(this).siblings().removeClass('cur');
+                $(this).addClass('cur');
+                $('.home2 .box2 .term').siblings().removeClass('act');
+                $('.home2 .box2 .term').eq(index).addClass('act');
+            })
+
+            $('.home3 .box2 .item').on('click', function() {
+                var index = $(this).index();
+                $(this).siblings().removeClass('cur');
+                $(this).addClass('cur');
+                $('.home3 .box2 .term').siblings().removeClass('act');
+                $('.home3 .box2 .term').eq(index).addClass('act');
+      FUNDTYPE = $(this).attr('attr')
+            })
+
+        });
+    </script>
+    <script src="/js/jquery.placeholder.js"></script>
+    <script src="/jsondata/rgfund.js"></script>
+        <script src="/js/delayedInput.js"></script>
+    <script>
+        $(function() {
+            $('input').placeholder({
+                customClass: 'my-placeholder'
+            })
+
+        });
+        // 基金搜索
+        var hasMore = true
+    var pageIndex = 0
+    var pageSize = 500
+    var searchName = ''
+    var fundType = ''
+    var fundManager = ''
+    var tradeStatus = ''
+    var riskLevel = ''
+    var miniYear = ''
+    var maxYear = ''
+    $('.submit').click(function(e){
+        e.stopPropagation();
+      e.preventDefault()
+        hasMore = true
+        pageIndex = 0
+        searchName = $('#searchName').val()
+        getFund()
+    })
+    DelayedInput.init('#searchName', function(value) {
+        hasMore = true
+        pageIndex = 0
+        searchName = value
+        if (value) {
+            getFund()
+        } else{
+            $(".comparison-ul").slideUp()
+        }
+    }, 1000);
+     $('.j-morea').click(function(){
+        if ($('.btnitem.active').attr('data-calssname') == 'table1show') {
+            window.open($(this).attr('data-url') + '?fundtype=' + FUNDTYPE, '_blank')
+        } else {
+            window.open($(this).attr('data-url') + '?type=pension', '_blank')
+        }
+    })
+    $("#searchName").click(function(e){
+        e.stopPropagation();
+      e.preventDefault()
+    })
+    $("#searchName").keydown(function (event) {
+        if (event.keyCode == 13) {
+            hasMore = true
+            pageIndex = 0
+            searchName = $('#searchName').val()
+            getFund()
+        }
+    });
+
+    // 获取基金列表
+function getFund () {
+   	var accountType = 'gr'
+	if ($('.btnitem.active').attr('data-calssname') == 'table2show') {
+		accountType = 'jg';
+	}
+	crosGet(frontAppContext + 'front/es/fundInfo/fundList', {
+    	pageIndex: pageIndex,
+        pageSize: pageSize,
+        searchName: searchName,
+        fundType: fundType,
+        fundManager: fundManager,
+        tradeStatus: tradeStatus,
+        riskLevel: riskLevel,
+        miniYear: miniYear,
+        maxYear: maxYear,
+        accountType: accountType
+	},function (res) {
+    	if (res.status === 1) {
+	        $(".comparison-ul").slideDown()
+	        if (res.data.total === 0 && pageIndex === 0) {
+	            $(".comparison-ul").html('<li style="text-align:center;margin-top:100px;">暂无数据，请换个搜索词搜索</li>')
+	            hasMore = false
+	            return
+	        }else{
+	            var html = ""
+	            $.each(res.data.data, function (i, data) {
+	                html +='<li data-code="'+ data.fundCode +'"><a target="_blank" href="/fund/'+ data.fundCode +'/index.shtml"><span style="margin-right: 5px;">('+ data.fundCode +')</span>'+ data.fundAliasName +'</a></li>'
+	            })
+	            if (pageIndex === 0){
+	                $(".comparison-ul").html(html)
+	            }else{
+	                $(".comparison-ul").append(html)
+	            }
+	            
+	            if (res.data.data.length < pageSize) {
+	                hasMore = false
+	            }
+	        }
+           
+        } else {
+        }
+	})
+}
+bindScrool()
+function fundReachBottomFn () {
+    if (!hasMore) return
+    pageIndex++
+    getFund()
+    console.log('触底')
+}
+$('body').click(function(){
+    $(".comparison-ul").slideUp()
+    })
+        // 精选好基
+        let jxtabbarHtml = ''
+        let jxtabconHtml = ''
+        choiceFund.forEach(function(val, index){
+            if(val.desc == '投资海外') {
+                return
+            }
+           if (index == 0) {
+            jxtabbarHtml += '<div class="item cur">'+ val.desc +'</div>'
+            jxtabconHtml += '<div class="term clearfix act">'
+           } else {
+            jxtabbarHtml += '<div class="item">'+ val.desc +'</div>'
+            jxtabconHtml += '<div class="term clearfix">'
+           }
+           val['info'].forEach(function(val, index){
+                if (index <2) {
+                    jxtabconHtml += '<a class="liner j-l clearfix" href="https://fundtrade.chinaamc.com/etrading/fund/buy/buyInput?jysrc=jjtj&fundCode='+ val.code +'&WT.ti='+val.fundName+'&WT.hp_fundcode='+ val.code +'" target="_blank">'
+                        jxtabconHtml +='<div class="img j-l"><img src="/images/jhy/img1.png"></div>'
+                        jxtabconHtml +='<div class="text j-r index-jr">'
+                            jxtabconHtml +='<div class="t1">'+val.date_content+'</div>'
+                            jxtabconHtml +='<div class="t2">'+val.date+'</div>'
+                            jxtabconHtml +='<div class="t3" title="'+val.fundName+'">'+val.fundName+'</div>'
+                            jxtabconHtml +='<div class="t4">'+val.info+'</div>'
+                            jxtabconHtml +='</div>'
+                            jxtabconHtml +='<div class="btn" style="font-size: 18px;">点击购买</div>'
+                            jxtabconHtml +='</a>'
+                }
+            })
+            jxtabconHtml += '</div>'
+        })
+        $('.J-jxtabbar').html(jxtabbarHtml)
+        $('.J-jxtabcont').html(jxtabconHtml)
+        // 稳健理财列表
+        var fundListTemp1 = ''
+        steadyFundList.forEach(function(val, index){
+            if (index <3) {
+                    fundListTemp1 += '<a class="liner j-l clearfix" href="https://fundtrade.chinaamc.com/etrading/fund/buy/buyInput?jysrc=jjtj&fundCode='+ val.code +'&WT.ti='+val.fundName+'&WT.hp_fundcode='+ val.code +'" target="_blank">'
+                        fundListTemp1 +='<div class="text j-r index-jr">'
+                            fundListTemp1 +='<div class="t1">'+val.date_content+'</div>'
+                            fundListTemp1 +='<div class="t2">'+val.date+'</div>'
+                            fundListTemp1 +='<div class="t3" title="'+val.fundName+'">'+val.fundName+'</div>'
+                            fundListTemp1 +='<div class="t4">'+val.zxjz+'</div>'
+                            fundListTemp1 +='</div>'
+                            fundListTemp1 +='<div class="btn" style="font-size: 18px;">点击购买</div>'
+                            fundListTemp1 +='</a>'
+                }
+        })
+        $('.J-tqwjContent').html(fundListTemp1)
+       // 个人机构切换
+        $('.typebtnsboxs .btnitem').click(function(){
+            $(this).addClass('active').siblings('.btnitem').removeClass('active')
+            $('.J-tableHide').addClass('hide')
+            let classname = $(this).attr('data-calssname')
+            $('.'+classname).removeClass('hide')
+        })
+
+        // 热销排行榜
+        getRankList()
+        function getRankList() {
+            crosGet(frontAppContext + "front/out/hot/rank", {
+            	deviceId: "chinaamcWZ",
+                rankingType: "1"
+            }, function (response) {
+                   if (response.status == '1') {
+                    var rankTemp = ''
+                    response.data.fundRankingList.forEach(function(val, index){
+                        if (index <7) {
+                            var fundcode = '';
+                            if(val.scheme){
+                            	var tmpArr = val.scheme.match(/fundCode=(\S*)&fundType=/);
+                            	if(tmpArr){
+                            		fundcode = tmpArr[1];
+                            	}
+                            }
+                            if('近一年收益率'==val.rateDescription || '近三年收益率'==val.rateDescription || '近五年收益率'==val.rateDescription || '成立以来收益率'==val.rateDescription){
+                                if('货币型'==val.leftLabel.labelName){
+                                    val.rateDescription = val.rateDescription.replace('收益率','净值收益率')
+                                } else {
+                                    val.rateDescription = val.rateDescription.replace('收益率','净值增长率')
+                                }
+                            }
+                        	rankTemp +='<div class="li clearfix">'
+                                rankTemp += '<div class="txt">'
+                                    rankTemp +='<a target="_blank"  href="/fund/'+ fundcode +'/index.shtml">'
+                                    rankTemp +=  '<div class="p ellipsis">'+val.fundName+'</div>'
+                                    rankTemp +=     '<div class="p">'+fundcode+'</div>'
+                                    rankTemp += '</a>'
+                                rankTemp +='</div>'
+                                // rankTemp += '<div class="txt">'
+                                //     rankTemp +='<div class="p">'+val.zxjz+'</div>'
+                                //     rankTemp += '<div class="p">最新净值</div>'
+                                // rankTemp +='</div>'
+                                // rankTemp +='<div class="txt">'
+                                //     rankTemp += '<div class="p">'+val.rzd+'</div>'
+                                //     rankTemp +=  '<div class="p">日涨跌</div>'
+                                // rankTemp +='</div>'
+                                rankTemp +='<div class="txt">'
+                                    rankTemp +=  '<div class="p">'+val.rate+'</div>'
+                                    rankTemp +=   '<div class="p">'+val.rateDescription+'</div>'
+                                rankTemp += '</div>'
+                                rankTemp += '<div class="txt">'
+                                    rankTemp +=   ' <a target="_blank" href="https://fundtrade.chinaamc.com/etrading/fund/buy/buyInput?jysrc=syztc_cngz&amp;transtype=1&amp;fundCode='+fundcode+'&amp;tjly=cngz_rx"  class="btn">购买</a>'
+                                rankTemp += '</div>'
+                            rankTemp += '</div>'
+                        }
+                    })
+                    $('.halfYear').html(rankTemp)
+                   }else{
+                    //Dialog.alert(response.message)
+                   }
+                   
+            })
+	    }
+        var fundListData = {}
+        var personalFundTables = {
+            '1': '.gpterm',
+            '3': '.zjterm',
+            '2': '.hhterm',
+            '8': '.zsterm',
+            '4': '.hbterm',
+            '128': '.hrterm',
+            '168': '.fofterm',
+            '188': '.ylterm',
+            '210': '.jcssterm'
+        }
+        $.getJSON('/v3/js/product_list.json', function(data) {
+            $.each(data, function(index, group) {
+                $.each(group.product_list || [], function(fundIndex, fund) {
+                    if (fund.fund_code === '025159' || fund.fund_code === '025158') {
+                        fund.fund_comment = '本基金展示的是每万份基金暂估净收益、7日年化暂估收益率'
+                    }
+                })
+                if (personalFundTables[group.type_id] || group.type_id === '130') {
+                    fundListData[group.type_id] = group.product_list || []
+                }
+            })
+            $.each(personalFundTables, function(typeId, tableClass) {
+                if (typeId === '4') {
+                    createHbHeadTr(fundListData[typeId] || [], tableClass)
+                } else {
+                    createheadTr(fundListData[typeId] || [], tableClass)
+                }
+            })
+            createheadJg(fundListData['130'] || [])
+        })
+        // 机构账户列表
+        function createheadJg(funds){
+            if (!funds) return
+            var regularFunds = []
+            var moneyFunds = []
+            for(var fundIndex=0;fundIndex<8 && funds[fundIndex];fundIndex++){
+                var fund = funds[fundIndex]
+                var fundName = getFundName(fund)
+                if (isFundNumber(fund.wanfenshouyi) || isFundNumber(fund.qirinianhua)) {
+                    moneyFunds.push(fund)
+                } else if (fundName !== '华夏延年益寿2号' && fundName !== '华夏华益5号') {
+                    regularFunds.push(fund)
+                }
+            }
+            var fundTemp = ''
+            var hbTemp = ''
+            for(var i=0;regularFunds[i];i++){
+                var fund = regularFunds[i]
+                fundTemp += '<tr>'
+                    fundTemp +='<td>'
+                        fundTemp +='<a target="_blank" href="/yanglaojijin/yanglao/zhuanqu/">'
+                        fundTemp +='<div class="txt">'+getFundNameHtml(fund)+'</div>'
+                        fundTemp +='<div class="txt1">'+escapeFundHtml(fund.fund_code)+'</div>'
+                        fundTemp +='</a>'
+                    fundTemp +='</td>'
+                    fundTemp +='<td>'
+                        fundTemp +='<div class="txt1">'+formatFundDate(fund.publish_date)+'</div>'
+                    fundTemp +='</td>'
+                    fundTemp +='<td>'
+                        fundTemp +='<div class="txt">'+formatFundValue(fund.fundvalue)+'</div>'
+                    fundTemp +='</td>'
+                    fundTemp +='<td>'
+                        fundTemp +='<div class="txt">'+formatFundValue(fund.leijijingzhi)+'</div>'
+                    fundTemp +='</td>'
+                fundTemp +='</tr>'
+            }
+            for(var j=0;moneyFunds[j];j++){
+                var moneyFund = moneyFunds[j]
+                hbTemp += '<tr>'
+                    hbTemp +='<td>'
+                        hbTemp +='<a target="_blank" href="/yanglaojijin/yanglao/zhuanqu/">'
+                        hbTemp +='<div class="txt">'+getFundNameHtml(moneyFund)+'</div>'
+                        hbTemp +='<div class="txt1">'+escapeFundHtml(moneyFund.fund_code)+'</div>'
+                        hbTemp +='</a>'
+                    hbTemp +='</td>'
+                    hbTemp +='<td>'
+                        hbTemp +='<div class="txt1">'+formatFundDate(moneyFund.publish_date)+'</div>'
+                    hbTemp +='</td>'
+                    hbTemp +='<td>'
+                        hbTemp +='<div class="txt">'+formatFundValue(moneyFund.wanfenshouyi)+'</div>'
+                    hbTemp +='</td>'
+                    hbTemp +='<td>'
+                        hbTemp +='<div class="txt">'+formatFundRawPercent(moneyFund.qirinianhua)+'</div>'
+                    hbTemp +='</td>'
+                hbTemp +='</tr>'
+            }
+            $('.pensiontable1').find('tbody').html(fundTemp)
+            if (hbTemp) {
+                $('.pensiontable2').removeClass('hide')
+                $('.pensiontable2').find('tbody').html(hbTemp)
+            } else {
+                $('.pensiontable2').addClass('hide')
+            }
+        }
+        function escapeFundHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+        }
+        function getFundName(fund) {
+            return fund.fund_alias_name || fund.fund_name || '-'
+        }
+        function isFundNumber(value) {
+            return value !== '' && value != null && value !== '--' && isFinite(Number(value))
+        }
+        function formatFundDecimal(value) {
+            var number = Number(value)
+            return (Math.abs(number) < 0.005 ? 0 : number).toFixed(2)
+        }
+        function formatFundValue(value) {
+            return isFundNumber(value) ? String(value) : '-'
+        }
+        function formatFundDate(value) {
+            if (!value || value === '--') return '-'
+            return escapeFundHtml(String(value).replace(/-/g, '.'))
+        }
+        function formatFundPercent(value, multiplier) {
+            if (!isFundNumber(value)) return '-'
+            return formatFundDecimal(Number(value) * (multiplier || 1)) + '%'
+        }
+        function formatFundRawPercent(value) {
+            return isFundNumber(value) ? String(value) + '%' : '-'
+        }
+        function getFundNumberClass(value, plainColor) {
+            if (!isFundNumber(value)) return ''
+            if (plainColor) {
+                return Number(value) >= 0 ? 'numredcolor' : 'numgreencolor'
+            }
+            return Number(value) >= 0 ? 'numred' : 'numgreen'
+        }
+        function getFundNameHtml(fund) {
+            var html = escapeFundHtml(getFundName(fund))
+            if (fund.fund_comment) {
+                html += '<span class="fundtips">注<div>' + escapeFundHtml(fund.fund_comment) + '</div></span>'
+            }
+            return html
+        }
+        function getFundDateTimestamp(value, endOfDay) {
+            var dateParts = String(value || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)
+            if (!dateParts) return null
+            return new Date(
+                Number(dateParts[1]),
+                Number(dateParts[2]) - 1,
+                Number(dateParts[3]),
+                endOfDay ? 23 : 0,
+                endOfDay ? 59 : 0,
+                endOfDay ? 59 : 0,
+                endOfDay ? 999 : 0
+            ).getTime()
+        }
+        function createPersonalTradeButtons(fund) {
+            var startDate = fund.raise_start_date || ''
+            var endDate = fund.raise_end_date || ''
+            var buildDate = fund.builddate || ''
+            var currentTime = Date.now()
+            var raiseStartTime = getFundDateTimestamp(startDate, false)
+            var raiseEndTime = getFundDateTimestamp(endDate, true)
+            var buildTime = getFundDateTimestamp(buildDate, false)
+            var fundCode = escapeFundHtml(fund.fund_code)
+            var fundName = getFundName(fund)
+            var html = ''
+            if (raiseStartTime !== null && currentTime < raiseStartTime) {
+                return '<a class="btn btn1" href="javascript:void(0);" data-value="' + escapeFundHtml(startDate) + '" onclick="jjfs(this)">即将发售</a>'
+            }
+            if (raiseStartTime !== null && raiseEndTime !== null && raiseStartTime <= currentTime && currentTime <= raiseEndTime) {
+                return '<a class="btn btn1" href="javascript:void(0);" data-state="' + escapeFundHtml(fund.subscribestate || '') + '" data-fundcode="' + fundCode + '" onclick="rgz(this)">认购中</a>'
+            }
+            if (raiseEndTime !== null && currentTime > raiseEndTime && (buildTime === null || currentTime < buildTime)) {
+                return '<a class="btn btn1 noclick-btn" href="javascript:void(0);">募集结束</a>'
+            }
+            if (buildTime === null || currentTime < buildTime) return html
+            if (String(fund.tradesg) === '1') {
+                html += '<a class="btn btn1" href="https://fundtrade.chinaamc.com/etrading/fund/buy/buyInput?jysrc=syNav&transtype=1&fundCode=' + fundCode + '&WT.ti=' + encodeURIComponent(fundName) + '&WT.hp_fundcode=' + fundCode + '&WT.shengou=1" target="_blank">申购</a>'
+            } else {
+                html += '<a class="btn btn1 noclick-btn" href="javascript:void(0);">申购</a>'
+            }
+            if (String(fund.tradedt) === '1') {
+                html += '<a class="btn btn2" href="https://fundtrade.chinaamc.com/etrading/fund/dtt/buyPlanInputByFundCode?jysrc=syNav&transtype=3&fundCode=' + fundCode + '&WT.ti=' + encodeURIComponent(fundName) + '&WT.hp_fundcode=' + fundCode + '&WT.dingtou=1" target="_blank">定投</a>'
+            } else {
+                html += '<a class="btn btn2 noclick-btn" href="javascript:void(0);">定投</a>'
+            }
+            return html
+        }
+        // 获取个人列表
+        function createheadTr(funds, ele){
+            if (!funds) return
+            var fundTemp = ''
+            for(var i=0;i<8;i++){
+                if (funds[i]) {
+                    var fund = funds[i]
+                    var fundCode = escapeFundHtml(fund.fund_code)
+                    fundTemp += '<tr>'
+                        fundTemp +='<td>'
+                            fundTemp +='<a target="_blank" href="/fund/'+ fundCode +'/index.shtml">'
+                            fundTemp +='<div class="txt">'+getFundNameHtml(fund)+'</div>'
+                            fundTemp +='<div class="txt1">'+fundCode+'</div>'
+                            fundTemp +='</a>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt">'+formatFundValue(fund.fundvalue)+'</div>'
+                            fundTemp +='<div class="txt1">'+(isFundNumber(fund.fundvalue) ? formatFundDate(fund.publish_date) : '')+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt ' + getFundNumberClass(fund.zhangdiefu) +'">'+formatFundPercent(fund.zhangdiefu, 100)+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt ' + getFundNumberClass(fund.y1) +'">'+formatFundPercent(fund.y1)+'</div>'
+                            fundTemp += '</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt ' + getFundNumberClass(fund.totalnavchgrate) +'">'+formatFundPercent(fund.totalnavchgrate)+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt">'+formatFundDate(fund.builddate)+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt">'+escapeFundHtml(fund.risklevel || '-')+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td><div style="text-align:right;padding-right:30px;">'
+                            fundTemp += createPersonalTradeButtons(fund)
+                        fundTemp +=' </div></td>'
+                    fundTemp +='</tr>'
+                }
+            }
+            $(ele).find('tbody').html(fundTemp)
+        }
+        // 货币型
+        function createHbHeadTr(funds,ele){
+            if (!funds) return
+            var fundTemp = ''
+            for(var i=0;i<8;i++){
+                if (funds[i]) {
+                    var fund = funds[i]
+                    var fundCode = escapeFundHtml(fund.fund_code)
+                    fundTemp += '<tr>'
+                        fundTemp +='<td>'
+                            fundTemp +='<a target="_blank" href="/fund/'+ fundCode +'/index.shtml">'
+                            fundTemp +='<div class="txt">'+getFundNameHtml(fund)+'</div>'
+                            fundTemp +='<div class="txt1">'+fundCode+'</div>'
+                            fundTemp +='</a>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt">'+formatFundDate(fund.publish_date)+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt ' + getFundNumberClass(fund.wanfenshouyi, true) +'">'+formatFundValue(fund.wanfenshouyi)+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt ' + getFundNumberClass(fund.qirinianhua) +'">'+formatFundRawPercent(fund.qirinianhua)+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt ' + getFundNumberClass(fund.y1) +'">'+formatFundPercent(fund.y1)+'</div>'
+                            fundTemp += '</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt ' + getFundNumberClass(fund.totalnavchgrate) +'">'+formatFundPercent(fund.totalnavchgrate)+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td>'
+                            fundTemp +='<div class="txt">'+escapeFundHtml(fund.risklevel || '-')+'</div>'
+                        fundTemp +='</td>'
+                        fundTemp +='<td><div style="text-align:right;padding-right:30px;">'
+                            fundTemp += createPersonalTradeButtons(fund)
+                        fundTemp +=' </div></td>'
+                    fundTemp +='</tr>'
+                }
+            }
+            $(ele).find('tbody').html(fundTemp)
+        }
+        function jjfs(e){
+            var dates=$(e).attr('data-value').split("-");
+            // 设置文本内容
+            var content="本基金"+dates[0]+"年"+dates[1]+"月"+dates[2]+"日起重磅发售，敬请期待";
+            Dialog.alert(content); 
+        }
+          
+          function rgz(e){
+            var state=$(e).attr('data-state');
+            var fundcode=$(e).attr('data-fundcode');
+        	  if(state=='1'){
+        		  //认购地址
+        		   var url="https://fundtrade.chinaamc.com/etrading/fund/buy/buyInput?transtype=1&fundCode="+fundcode;
+        		  window.open(url,'_blank');
+        		 // window.location.href="https://fundtrade.chinaamc.com/etrading/fund/buy/buyInput?transtype=1&fundCode="+fundcode;
+        	  }else{
+        		  //公告地址
+        		  var url="https://www.chinaamc.com/fund/"+fundcode+"/jijingonggao.shtml";
+        		  window.open(url,'_blank');
+        		  //window.location.href="https://www.chinaamc.com/fund/"+fundcode+"/jijingonggao.shtml";
+        	  }
+        	 
+          }
+        function getFundSortField(sortNum) {
+            var fields = {
+                '1': 'fund_name',
+                '3': 'fundvalue',
+                '4': 'leijijingzhi',
+                '5': 'zhangdiefu',
+                '6': 'wanfenshouyi',
+                '7': 'qirinianhua',
+                '26': 'y1',
+                '28': 'y1',
+                '29': 'totalnavchgrate',
+                '31': 'totalnavchgrate',
+                '32': 'risklevel',
+                '34': 'risklevel',
+                '37': 'builddate'
+            }
+            return fields[String(sortNum)]
+        }
+        function sortFundList(funds, sortNum, descending) {
+            var field = getFundSortField(sortNum)
+            if (!field) return funds
+            return funds.slice().sort(function(a, b) {
+                var aValue = field === 'fund_name' ? getFundName(a) : a[field]
+                var bValue = field === 'fund_name' ? getFundName(b) : b[field]
+                if (field === 'risklevel') {
+                    aValue = aValue && String(aValue).match(/R(\d+)/i)
+                    bValue = bValue && String(bValue).match(/R(\d+)/i)
+                    aValue = aValue ? Number(aValue[1]) : null
+                    bValue = bValue ? Number(bValue[1]) : null
+                }
+                var aMissing = aValue === '' || aValue == null || aValue === '--' || (field !== 'fund_name' && field !== 'builddate' && !isFinite(Number(aValue)))
+                var bMissing = bValue === '' || bValue == null || bValue === '--' || (field !== 'fund_name' && field !== 'builddate' && !isFinite(Number(bValue)))
+                if (aMissing && bMissing) return 0
+                if (aMissing) return descending ? 1 : -1
+                if (bMissing) return descending ? -1 : 1
+                var result
+                if (field === 'fund_name' || field === 'builddate') {
+                    result = String(aValue).localeCompare(String(bValue))
+                } else {
+                    result = Number(aValue) - Number(bValue)
+                }
+                return descending ? -result : result
+            })
+        }
+        // 排序
+        $('.home3 .tab-cont table thead a[parentClass][info][sortNum]').click(function(){
+            var link = $(this)
+            var descending = !link.hasClass('sort_field_desc')
+            link.parent().siblings().find('a').removeClass('sort_field_asc').removeClass('sort_field_desc')
+            link.toggleClass('sort_field_desc', descending)
+            link.toggleClass('sort_field_asc', !descending)
+            var typeId = link.attr('info').replace('info_', '')
+            var sortedFunds = sortFundList(fundListData[typeId] || [], link.attr('sortNum'), descending)
+            if (typeId === '130') {
+                createheadJg(sortedFunds)
+            } else if (typeId === '4') {
+                createHbHeadTr(sortedFunds, '.' + link.attr('parentClass'))
+            } else {
+                createheadTr(sortedFunds, '.' + link.attr('parentClass'))
+            }
+            return false
+        })
+    </script>
+
+<script src="/front/stat/front/stat.js" type="text/javascript"></script>
+<script>
+if(window._zcms_stat)_zcms_stat("SiteID=128&Dest=/front/front/stat/dealer");
+</script>
+
+<!-- CostTime=352,PublishDate=2026-10-17 09:00:07 -->
+</body>
+</html>

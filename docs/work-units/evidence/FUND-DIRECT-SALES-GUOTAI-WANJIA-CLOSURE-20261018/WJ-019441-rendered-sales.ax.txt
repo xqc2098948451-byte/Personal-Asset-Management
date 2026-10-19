@@ -1,0 +1,237 @@
+Browser tab: 1, Title: "万家纳斯达克100指数发起式（QDII）A - 万家基金管理有限公司-现金宝|基金|理财|定投|专户|资产配置", URL: "https://www.wjasset.com/products/qdii/019441/index.html".
+0 AXWebArea 万家纳斯达克100指数发起式（QDII）A - 万家基金管理有限公司-现金宝|基金|理财|定投|专户|资产配置, URL: wjasset.com/products/qdii/019441/index.html
+	1 container
+		2 container scroll
+			3 container
+				4 text 400-888-0800
+				5 link Description: 跨市场ETF补券信息查询, Value: wjasset.com/etf-wanjia
+				6 link Description: 风险等级, Value: wjasset.com/appropriateness/index.html
+				7 link Description: 万家养老, Value: wjasset.com/WJYL/index.html
+				8 container
+					9 link Description: 客户服务, Value: wjasset.com/help/index.html
+					10 text . .
+				11 container
+					12 text 随身理财 . .
+				13 container customer
+					14 text 你好，
+					15 link Description: 请登录, Value: trade.wjasset.com/etrading/account/login/init, ID: login-btn
+				16 link Description: 免费开户, Value: trade.wjasset.com/etrading/account/register/frame, ID: sing-up-btn
+				17 text 本网站支持IPv6
+			18 container
+				19 link Description: 万家基金管理有限公司-现金宝|基金|理财|定投|专户|资产配置, Value: wjasset.com/index.html
+				20 content list
+					21 link Description: 首页, Value: wjasset.com/index.html
+					22 link Description: 基金, Value: wjasset.com/products/index.html
+					23 link Description: 超级钱包0.968%, Value: wjasset.com/cash/index.html
+					24 link Description: 关于万家, Value: wjasset.com/company/aboutus/index.html
+					25 link Description: 万家共赢, Value: win.wjasset.com/
+					26 link Description: 万家财富, Value: wanjiawealth.com/
+					27 container
+						28 text . .
+				29 container
+					30 text field (settable) queryString1
+				31 text . .
+		32 container
+			33 text 收藏
+			34 content list
+				35 text 收益率走势
+				36 text 净值走势
+				37 text 重仓持股
+			38 content list
+				39 text 近一月
+				40 text 近三月
+				41 text 近六月
+				42 text 近一年
+				43 text 今年以来
+				44 text 成立以来
+			45 container
+				46 heading 万家纳斯达克100指数发起式（QDII）A, Value: 1
+					47 text 万家纳斯达克100指数发起式（QDII）A
+				48 heading (019441), Value: 2
+					49 text (019441)
+				277 text . . 1元起购 QDII . .
+				51 content list
+					52 container
+						53 text 最新净值(
+						54 text 10-15
+						55 text )
+						56 text 1.6994
+						57 text -0.04%
+						58 text 1.6994
+						59 text . .
+					60 container
+						61 text 投资风险： 中高 基金经理：
+						62 link Description: 贺方舟, Value: wjasset.com/manger.html?name=%E8%B4%BA%E6%96%B9%E8%88%9F
+						63 text ,
+						64 link Description: 杨坤, Value: wjasset.com/manger.html?name=%E6%9D%A8%E5%9D%A4
+						65 text > 成立日期： 2023-09-27
+					66 container
+						67 text . .
+					68 container
+						69 text . .
+				70 content list
+					71 container
+						72 text 近一月：
+						73 text 2.50%
+						74 text 近三月：
+						75 text 0.84%
+						76 text 近六月：
+						77 text 12.06%
+						78 text . .
+					79 container
+						80 text 近一年：
+						81 text 14.18%
+						82 text 今年以来：
+						83 text 13.18%
+						84 text 成立以来：
+						85 text 69.94%
+						86 text . .
+				87 text 投资金额
+				88 text field (settable) buypointpla
+				89 link Description: 立即申购, ID: aflag, Value: trade.wjasset.com/etrading/trade/thirdparttrade/buy?method=doDeclare&fundcode=019441&balance=1000&token=
+				90 link Description:  定投, Value: trade.wjasset.com/etrading/trade/thirdparttrade/buy?method=doValuavgr&fundcode=019441&balance=1000&token=
+				91 text . .
+			92 container
+				93 text . .
+		94 container
+			95 container slideBox
+				96 content list
+					278 container
+						279 link wjasset.com/manger.html?name=%E8%B4%BA%E6%96%B9%E8%88%9F
+						280 text 贺方舟
+						281 text 1113
+						282 link Description: 查看管理全部基金 >, Value: wjasset.com/manger.html?name=%E8%B4%BA%E6%96%B9%E8%88%9F
+						309 container
+							310 text . .
+						285 text 复旦大学工商管理硕士，2022年6月入职万家基金管理有限公司，现任量化投资部基金经理，历任量化投资部基金经理助理。曾任汇添富基金管理股份有限公司基金营运部营运经理，大成基金管理有限公司指数与期货投资部研究员等职。 . .
+			113 text 历任基金经理
+			114 container
+				115 content list
+					116 text 至今
+					117 text 2026-07-06
+					118 text 2023-09-27
+					119 container
+						120 text . .
+				121 text . .
+				122 content list
+					123 container
+						124 text 杨坤 贺方舟
+					125 text 杨坤
+					126 container
+						127 text . .
+		128 content list
+			129 text 基金概况
+			130 text 费率结构
+			131 text 净值分红
+			132 text 投资组合
+			133 text 公告资讯
+			134 text 销售机构
+			135 text 历史比例配售
+			136 container
+				137 text . .
+		138 container
+			286 content list
+				287 text 直销机构
+				288 text 代销机构
+				289 container
+					290 text . .
+			291 container
+				292 text 网上直销平台 申购费率0折起
+			293 text 您可以通过网上交易、万家基金APP、微信服务号办理基金开户与交易，通过超级钱包转购可享受最低申购0折优惠（具体以公告与基金合同为准），网上直销平台目前支持工、农、建、交、招等多家 银行卡，最高额度可达每日300万元。
+			294 text 网上交易平台
+			295 link Description: 立即登录/开户, Value: trade.wjasset.com/etrading/
+			296 container
+				297 text APP 扫码下载
+				298 image
+			299 container
+				300 text 微信服务号 扫码关注
+				301 image
+			302 text 柜台直销
+			303 image
+			304 text 万家基金直销中心
+			305 text . . 地址：上海市浦东新区浦电路360号陆家嘴投资大厦15楼 电话：(86) 021-38909777 传真：(86) 021-38909798 邮箱：wjzx@wjasset.com 表单下载：
+			306 link Description: https://www.wjasset.com/help/service/download/index.html, Value: wjasset.com/help/service/download/index.html
+		197 container
+			198 image
+			199 text 账户管理
+			200 text . .
+			201 link Description: 开户, Value: trade.wjasset.com/etrading/account/register/frame#/etrading/account/register/init
+			202 link Description: 登录, Value: trade.wjasset.com/etrading
+			203 link Description: 忘记密码, Value: trade.wjasset.com/etrading/account/resetpwd/init
+			204 link Description: 跨市场ETF补券信息查询, Value: wjasset.com/etf-wanjia
+			205 image
+			206 text 网上交易
+			207 text . .
+			208 link Description: 业务规则, Value: wjasset.com/help/faq/ywgz/index.html
+			209 image
+			210 text 万家资讯
+			211 text . .
+			212 link Description: 聚焦万家, Value: wjasset.com/news/focus/index.html
+			213 link Description: 投研观点, Value: wjasset.com/news/view/index.html
+			214 link Description: 信息披露, Value: wjasset.com/news/info/index.html
+			215 image
+			216 text 推荐产品
+			217 text . .
+			218 link Description: 万家行业优选, Value: wjasset.com/products/stock/161903/index.html
+			219 link Description: 万家品质A, Value: wjasset.com/products/stock/519195/index.html
+			220 link Description: 万家趋势领先混合A, Value: wjasset.com/products/stock/018999/index.html
+			221 link Description: 万家鑫璟A, Value: wjasset.com/products/bond/003327/index.html
+			222 link Description: 万家天添宝A, Value: wjasset.com/products/coin/004717/index.html
+			223 image
+			224 text 客服帮助
+			225 text . .
+			226 link Description: 常见问题, Value: wjasset.com/help/faq/index.html
+			227 link Description: 服务中心, Value: wjasset.com/help/service/index.html
+			228 link Description: 安全保障, Value: wjasset.com/help/safe/tips/index.html
+			229 link Description: 语音流程, Value: wjasset.com/help/service/yuyin/index.html
+			230 link Description: 投诉流程, Value: wjasset.com/help/service/complaint/index.html
+			231 image
+			232 text 公司介绍
+			233 text . .
+			234 link Description: 股东结构, Value: wjasset.com/company/gudong/index.html
+			235 link Description: 公司团队, Value: wjasset.com/company/research/index.html
+			236 link Description: 企业文化, Value: wjasset.com/company/culture/index.html
+			237 link Description: 招贤纳士, Value: wjasset.zhiye.com/
+			238 link Description: 联系我们, Value: wjasset.com/company/contactus/index.html
+			239 link Description: 投研团队, Value: wjasset.com/company/research/index.html
+			240 link Description: 信息公示, Value: wjasset.com/company/zizhi/index.html
+			241 link Description: 互联网平台信息公示, Value: wjasset.com/upload/pdf/1791533356052-wanjiajijindisanfanghulianwangpingtaixinxigongshi20261009.pdf
+			242 container
+				243 text 地址：上海市浦东新区浦电路360号陆家嘴投资大厦9楼、15楼、16楼
+				244 text 邮编：200122
+				245 text 电话：（86）021-38909600
+				246 text 传真：（86）021-38909608
+			247 container
+				248 text 客服电话：400-888-0800（免长途话费）
+				249 text 服务时间：周一至周五8：40-17：00（节假日除外）
+				250 text 客服邮箱：Callcenter@wjasset.com
+			251 container m_link_to_chosen
+				252 container
+					253 text 中泰证券股份有限公司
+			254 text . .
+			255 link Description: 反商业贿赂, Value: wjasset.com/fanhl/index.html
+			256 text |
+			257 link Description: 权益须知, Value: wjasset.com/upload/pdf/1747904066225-zhengquantouzijijintouzirenquanyixuzhi.pdf
+			258 text |
+			259 link Description: 免责声明, Value: wjasset.com/say/index.html
+			260 text |
+			261 link Description: 个人信息保护政策, Value: m.wjasset.com/upload/attachment/1ced8069296b4fc895a36c9fc415f0a8.pdf
+			262 text |
+			263 link Description: 反洗钱, Value: wjasset.com/fxq/index.html
+			264 text |
+			265 link Description: 应急处理提示, Value: javascript:void(0);
+			266 text 提示：网站所有内容仅供参考，具体以相关公告及基金法律文件为准。 . .
+			267 text 万家基金管理有限公司 版权所有
+			268 link Description: 沪ICP备19024811号-1, Value: beian.miit.gov.cn/
+			269 link Description: 沪公网安备 31011502014230号, Value: beian.gov.cn/portal/registerSystemInfo?recordcode=31011502014230
+			270 text . .
+		271 container
+			272 text 扫一扫
+			273 link Description: 搜索, Value: wjasset.com/search.html
+			274 link Description: 公告, Value: wjasset.com/news/info/index.html
+			275 link Description: 在线客服, Value: zxkf.wjasset.com/im-client/
+			276 link Description: 反诈骗, Value: wjasset.com/upload/pdf/1743126310467-wjjjglyxgsgytxtzzjtbffzmybgsmyjxzphddtbtsgg.pdf
+			307 link TOP
+				308 text TOP
+
+The focused UI element is 0 AXWebArea 万家纳斯达克100指数发起式（QDII）A - 万家基金管理有限公司-现金宝|基金|理财|定投|专户|资产配置, URL: wjasset.com/products/qdii/019441/index.html

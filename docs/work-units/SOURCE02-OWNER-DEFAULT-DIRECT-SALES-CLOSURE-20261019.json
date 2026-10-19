@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "RESULT": "SOURCE02_OWNER_DEFAULT_DIRECT_SALES_CLOSURE_COMPLETE",
+  "EID_SOURCE_SHA": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "BUSINESS_FREEZE_SHA": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "PRIMARY_FORMAL_FUND_SOURCE": "CSRC_EID",
+  "MANAGER_PRODUCTION_DEPENDENCY": "NO",
+  "MANAGER_HISTORICAL_EVIDENCE_RETAINED": "YES",
+  "OWNER_POLICY_ID": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+  "POLICY_EFFECTIVE_DATE": "2026-10-19",
+  "COVERAGE": {
+    "total_business_field_cells": 711,
+    "business_field_coverage": 711,
+    "official_eid_field_cells": 690,
+    "owner_policy_default_cells": 21,
+    "source_required_field_groups": 8,
+    "source_required_field_cells": 632,
+    "source_required_covered_cells": 632,
+    "direct_sales_eid_explicit": 58,
+    "direct_sales_owner_default": 21,
+    "exact_share_mappings": 79,
+    "eid_fund_ids": 23
+  },
+  "FIELD_GROUP_COVERAGE": {
+    "LEGAL_IDENTITY": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "TARGET_INDEX": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "TARGET_ETF_RELATION": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "SHARE_CLASS": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "CURRENCY": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "MANAGER_IDENTITY": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "DIRECT_SALES_ELIGIBILITY": {
+      "business": 79,
+      "official_eid": 58,
+      "owner_default": 21,
+      "official_source_required": false
+    },
+    "PURCHASE_STATUS": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "PURCHASE_LIMIT": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    }
+  },
+  "BUSINESS_FREEZE": {
+    "TARGET_PARENTS": 23,
+    "EXACT_SHARES": 79,
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "CURRENTLY_AVAILABLE": 29,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 0
+  },
+  "BUSINESS_FACTS_CHANGED": "NO",
+  "EID_SOURCE_OUTPUTS_CHANGED": "NO",
+  "DEFAULT_SOURCE_CLAIM_IS_OFFICIAL": false,
+  "SOURCE_CLOSURE_REVIEW": "PASS",
+  "SOURCE_CLOSURE_MATERIAL_FINDINGS": 0,
+  "CURRENT_SOURCE_USE_ADMITTED_FOR_V1": "PASS",
+  "SOURCE02_STATUS": "PASS_FOR_WU014_V1_SCOPE",
+  "SOURCE_CLOSURE_REVIEW_RECEIPT": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-independent-review.json",
+  "SOURCE_CLOSURE_REVIEW_SHA256": "1cfae663956b206d8df405f206c29b7b6beda8f9e00e85c804de15a6a7182c76",
+  "REVIEW_INPUT_MANIFEST": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-review-inputs.json",
+  "PRECEDENCE": [
+    "EXPLICIT_CURRENT_OFFICIAL_NEGATIVE",
+    "EXPLICIT_CURRENT_OFFICIAL_POSITIVE",
+    "OWNER_POLICY_DEFAULT_POSITIVE"
+  ],
+  "OWNER_DEFAULT_EXACT_CODES": [
+    "003718",
+    "003722",
+    "012860",
+    "012861",
+    "012871",
+    "016452",
+    "016453",
+    "017028",
+    "017030",
+    "018966",
+    "018967",
+    "018968",
+    "018969",
+    "019736",
+    "019737",
+    "021000",
+    "021773",
+    "040047",
+    "040048",
+    "160213",
+    "161125"
+  ],
+  "AVAILABILITY_BASIS_SEPARATION": "DIRECT cell policy never replaces frozen business_state or availability_evidence_basis",
+  "OWNER_INSTRUCTION_SHA256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+  "SOURCE_INPUT_MANIFEST_SHA256": "8c7ec37d2fa7c8aa7380ca02362ca6f266db6d0436f31fe2df78832660180172",
+  "ARTIFACTS": [
+    "docs/work-units/SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv",
+    "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CELLS-20261019.csv",
+    "docs/work-units/SOURCE02-FINAL-SOURCE-POLICY-COVERAGE-20261019.json",
+    "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+    "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-source-inputs.json",
+    "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-build.py",
+    "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-verify.py",
+    "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-seal.py"
+  ],
+  "WORK_BOUNDARY": {
+    "runtime_implemented_by_this_author": false,
+    "backend_changed_by_this_author": false,
+    "governance_text_changed_by_this_author": false,
+    "network_requests": 0,
+    "WU016_STARTED": "NO",
+    "WU020_STARTED": "NO",
+    "SCHEDULER_ENABLED": "NO",
+    "CLEANUP_ENABLED": "NO"
+  },
+  "NEXT_ACTION": "CONTINUE_FORMAL_WU014_RUNTIME_CANDIDATE_WITHOUT_FURTHER_OWNER_CONFIRMATION",
+  "REVIEWED_SOURCE_WORK_SHA": "a6e51183d1357eca73daae793da50b0df4c89b46",
+  "SEALED_INPUT_MANIFEST_SHA256": "0925091c97021b3b0e759e5850856c6915cce7314a294090957e72e70c10b685",
+  "GOVERNANCE_REVIEWED_WORK_SHA": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "GOVERNANCE_LOCAL_PUBLICATION_COMMIT": "a6e51183d1357eca73daae793da50b0df4c89b46"
+}

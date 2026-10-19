@@ -1,0 +1,1329 @@
+{
+  "schema_version": "FUND_EID_FINAL_PASS_FRESH_ACCURACY_REVIEW_V1",
+  "status": "FAIL",
+  "reviewed_candidate_commit": "ebfc6ca84bab2c72f044481cd084ce020291b4ec",
+  "base_sha": "d03bedef805655e271788a38545c2941b22cac3f",
+  "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "fixed_cutoff": "2026-06-30",
+  "reviewed_at_utc": "2026-10-17T05:57:01.603899+00:00",
+  "reviewer": {
+    "identity": "fresh independent reviewer /root/eid_fresh_accuracy_review",
+    "independence": "Newly dispatched; no previous review conclusions inherited. Full attached original user requirements and fixed input blob read. No child agents, network requests, candidate classifier imports or collection entry points. Independent raw field/lineage/mandate checks.",
+    "permissions": "All candidate/Git/index/HEAD/branch read only; sole write this external JSON. No commit/push/merge."
+  },
+  "checks": [
+    {
+      "id": "01_INPUT_EXACT_1715",
+      "result": "PASS",
+      "evidence": {
+        "git_blob": "d03bedef805655e271788a38545c2941b22cac3f:docs/work-units/FUND-FINAL-IDENTIFICATION-INPUT-20261016.csv",
+        "sha256": "eeaff04aecc955cd2e255246c6e9cbe079df4635679937cfdc05c9b48b33e8e1",
+        "bytes": 3169552,
+        "rows": 1715,
+        "unique": 1715
+      },
+      "notes": "Fixed Git blob, not CRLF working-tree input. Six ASCII digits, exact result order/set; all route values agree."
+    },
+    {
+      "id": "02_FRESH_EXACT_CODE_REQUEST_IDENTITY",
+      "result": "PASS",
+      "evidence": {
+        "exact_business_registry_successes": 1715,
+        "rows_per_registry": 1,
+        "fresh_fund_query_codes": 1814,
+        "detail_own_field_checks": 588,
+        "body_own_field_checks": 826
+      },
+      "notes": "Decoded actual raw code and fundId, body first own code/name; no fuzzy-name join."
+    },
+    {
+      "id": "03_NO_INFORMATION_VS_TECHNICAL_FAILURE",
+      "result": "PASS",
+      "evidence": {
+        "no_information": 0,
+        "technical_failure": 0,
+        "application_invalid_attempts": 4,
+        "invalid_raw_hash": "24becab4b5fef68f632a2de650465e7ab8112f4ff3dbe5e01ac3b32e1bc04623"
+      },
+      "notes": "Four HTTP200 success=false busy attempts, 025538 x3 and 027125 x1, were retried successfully. No-info branch requires successful empty exact registry and empty all-year report catalogue; errors are not absence. No actual no-info rows in candidate."
+    },
+    {
+      "id": "04_OFFICIAL_NAME_EID_SOURCE",
+      "result": "PASS",
+      "evidence": {
+        "formal_detail": 588,
+        "own_report_body": 826,
+        "positive_proof_raw_substrings_checked": 1259
+      },
+      "notes": "All positive non-target proof occurs in bound raw; body values belong to own section. 63 registry asset categories additionally bind exact interim aliases."
+    },
+    {
+      "id": "05_FIXED_CUTOFF",
+      "result": "PASS",
+      "evidence": {
+        "cutoff": "2026-06-30",
+        "own_report_period_checks": 826,
+        "inherited_conflicts": 246,
+        "inherited_resolved": 47,
+        "new_visible_conflicts": 8,
+        "retained_conflicts": 199
+      },
+      "notes": "42 of 47 resolved conflicts match own labelled aliases. 000628/022665/023199/159716/501079 have explicit pre-cutoff own rename/transformation clauses. Existing conflicts were not overwritten by current names. No lifetime-history gate added."
+    },
+    {
+      "id": "06_SP500_BOUNDARY",
+      "result": "PASS",
+      "evidence": {
+        "full_sp500_known_controls": 10,
+        "non_target_examples": [
+          "096001",
+          "005051",
+          "161126",
+          "159529"
+        ],
+        "pdf_text_derivative_hashes_checked": 45
+      },
+      "notes": "Saved cover/own-name evidence distinguishes full SP500 from equal-weight, sector and China variants. 096001 is explicitly S&P500 Equal Weight."
+    },
+    {
+      "id": "07_NASDAQ100_BOUNDARY",
+      "result": "PASS",
+      "evidence": {
+        "full_nasdaq100_known_controls": 29,
+        "variant_examples": [
+          "001092",
+          "017091",
+          "017894",
+          "513290"
+        ]
+      },
+      "notes": "Own official names distinguish full Nasdaq100 from biotechnology/technology-cap-weighted variants; no generic Nasdaq false target."
+    },
+    {
+      "id": "08_ETF_FEEDER_RECURSION",
+      "result": "PASS",
+      "evidence": {
+        "exact_raw_own_target_edges": 86,
+        "unique_edges": 86,
+        "exact_child_queries": 86,
+        "examples": [
+          "000834 -> 159513",
+          "050025 -> 513500",
+          "270042 -> 159941"
+        ]
+      },
+      "notes": "Own first intro code and subsequent labelled target code/hash checked against each edge and child exact query. Feeder token is not an exclusion; direct mutual-exclusive own name can close without duplicate recursion."
+    },
+    {
+      "id": "09_FOF_WRAPPER_RELATION_SCOPE",
+      "result": "PASS",
+      "evidence": {
+        "route_C_inputs": 353,
+        "target_fof_control": "007721",
+        "own_target_edges_checked": 86
+      },
+      "notes": "Own labels remain separate from target-ETF blocks, benchmarks and holdings. FOF basket holdings do not fabricate own tracking. F01/F02 concern under-closure of actual active mandates."
+    },
+    {
+      "id": "10_BENCHMARK_ONLY_NO_FALSE_TARGET",
+      "result": "PASS",
+      "evidence": {
+        "business_targets": 0,
+        "benchmark_only": 192
+      },
+      "notes": "No benchmark produces a target. Some funds separately have positive active evidence, making their BENCHMARK_ONLY reason inaccurate; F02."
+    },
+    {
+      "id": "11_ALL_NON_TARGET_POSITIVE",
+      "result": "PASS",
+      "evidence": {
+        "non_target": 1259,
+        "proof_not_in_raw": 0,
+        "reason_counts": {
+          "POSITIVE_EID_ASSET_TYPE_CORROBORATED_BY_INTERIM_NAME": 63,
+          "ACTIVE_MIXED_LEGAL_NAME": 121,
+          "POSITIVE_OWN_ACTIVE_STRATEGY": 570,
+          "POSITIVE_EID_ASSET_IDENTITY": 263,
+          "POSITIVE_EID_OTHER_INDEX_IDENTITY": 212,
+          "ACTIVE_STOCK_LEGAL_NAME": 30
+        }
+      },
+      "notes": "Independently reread source raw proof text for all non-target rows; actual own field scope checked for every body-derived row. Stratified mandate reading covered each reason/route."
+    },
+    {
+      "id": "12_ABSENCE_NOT_EXCLUDED",
+      "result": "PASS",
+      "evidence": {
+        "business_identities_found": 1715,
+        "missing_registry_identity": 0,
+        "absence_to_non_target": 0
+      },
+      "notes": "Every input has successful own exact registry record. No absent/failed query is a non-target reason."
+    },
+    {
+      "id": "13_THROTTLE_SERIALITY",
+      "result": "PASS",
+      "evidence": {
+        "starts": 5505,
+        "completions": 5505,
+        "unique_attempts": 5505,
+        "unpaired": 0,
+        "concurrency": 0,
+        "min_start_to_start_seconds": 5.403496,
+        "min_end_to_start_seconds": 5.100071
+      },
+      "notes": "Recomputed UTC timestamp intervals for all adjacent requests, including retries; all >=5.1 seconds."
+    },
+    {
+      "id": "14_ALL_RAW_HASHES",
+      "result": "PASS",
+      "evidence": {
+        "evidence_rows": 7526,
+        "raw_files": 6374,
+        "raw_bytes": 1072595388,
+        "hash_or_size_errors": 0
+      },
+      "notes": "Independently read/hash/size checked every referenced raw including inherited; all source URL hosts EID. Reviewer did not alter original responses."
+    },
+    {
+      "id": "15_SEVEN_STATE_CONSERVATION",
+      "result": "PASS",
+      "evidence": {
+        "rows": 1715,
+        "unique": 1715,
+        "counts": {
+          "EID_NON_TARGET_PROVEN": 1259,
+          "EID_INFORMATION_INSUFFICIENT": 456
+        },
+        "duplicates": 0,
+        "missing": 0,
+        "extra": 0
+      },
+      "notes": "Only non-target and insufficient occupied in this candidate; seven allowed statuses accounted."
+    },
+    {
+      "id": "16_SUBSETS_MANAGER_UNION",
+      "result": "PASS",
+      "evidence": {
+        "targets": 0,
+        "non_targets": 1259,
+        "insufficient": 456,
+        "no_information": 0,
+        "channel_unresolved": 0,
+        "technical_failure": 0,
+        "manager_required": 456
+      },
+      "notes": "Every subset independently equals exact ordered results filter; manager set is unique union of four unresolved states."
+    },
+    {
+      "id": "17_KNOWN39",
+      "result": "PASS",
+      "evidence": {
+        "total": 39,
+        "index_recall": 39,
+        "sp500": 10,
+        "nasdaq100": 29,
+        "target_status": 23,
+        "index_channel_unresolved": 16,
+        "false_non_target": 0
+      },
+      "notes": "All 39 bound own raw intro codes/full target-index names independently verified; all have fresh registry queries. Index recall distinct from proven OTC channel."
+    },
+    {
+      "id": "18_KNOWN159",
+      "result": "PASS",
+      "evidence": {
+        "total": 159,
+        "non_target": 146,
+        "insufficient": 13,
+        "false_target": 0,
+        "pdf_derivative_hashes": 45
+      },
+      "notes": "Control codes distinct from input and Known39. Saved original HTML/PDF cover bindings sampled for boundary cases. Does not imply all159 newly closed."
+    },
+    {
+      "id": "19_REPORT_ID_CHAIN",
+      "result": "PASS",
+      "evidence": {
+        "raw_catalogue_row_locators": 1773,
+        "fresh_body_redirect_report_chains": 967,
+        "errors": 0
+      },
+      "notes": "Each /aaData/n row decoded for exact fundCode/fundId/uploadInfoId/year/desp. Each body binds observed same-domain view redirect and report metadata."
+    },
+    {
+      "id": "20_DOMAIN_REQUEST_DISCIPLINE",
+      "result": "PASS",
+      "evidence": {
+        "requests": 5505,
+        "non_eid_hosts": 0,
+        "authentication": "NONE",
+        "cookies_sent": "NONE",
+        "environment_proxy": false,
+        "automatic_redirects": false
+      },
+      "notes": "All recorded request URLs/params checked; inherited broad catalogue only corroborates direct own exact lookups. No reviewer network access."
+    },
+    {
+      "id": "21_RUNTIME_HASH_RECOVERY",
+      "result": "PASS",
+      "evidence": {
+        "early_execution": "ordinals1..53 v1;54..224 v2",
+        "v2_v3_diff": "only unexecuted 4xx RESOURCE_NOT_AVAILABLE assignment",
+        "pre_recovery_pairs": 3394,
+        "stale_pid": 17476,
+        "current_lock_present": false
+      },
+      "notes": "Preserved version SHA snapshots and appended clarification checked. Stale lock retained;3394 starts/completions balanced at recovery, no in-flight request. Old termination cause not inferred."
+    },
+    {
+      "id": "22_GIT_SCOPE_LINEAGE",
+      "result": "PASS",
+      "evidence": {
+        "commit": "ebfc6ca84bab2c72f044481cd084ce020291b4ec",
+        "parent": "d03bedef805655e271788a38545c2941b22cac3f",
+        "branch": "fund-eid-final-pass-20261016",
+        "main": "a949d88ca81d8994a033aa795a80c85876ac7181",
+        "cached_origin_main": "a949d88ca81d8994a033aa795a80c85876ac7181",
+        "research_additions": 23,
+        "clean_candidate": true,
+        "upstream_configured": false
+      },
+      "notes": "One non-merge candidate commit directly on reconciliation; only this round research artifacts added. Local refs main unchanged. Reviewer did no checkout/index/ref mutation or push/merge."
+    },
+    {
+      "id": "23_INDEPENDENT_STRATIFIED_RAW_REVIEW",
+      "result": "PASS",
+      "evidence": {
+        "body_own_scope_checks": 826,
+        "detail_own_identity_checks": 588,
+        "sampling_dimensions": [
+          "decision_reason",
+          "source_route",
+          "evidence_type"
+        ]
+      },
+      "notes": "Independent raw text and section checks, not reusing worker classifier. Every reason/route stratum represented below; high-risk explicit own mandates examined separately."
+    },
+    {
+      "id": "24_EXISTING_SUFFICIENT_EVIDENCE_CLOSED",
+      "result": "FAIL",
+      "evidence": [
+        "F01",
+        "F02",
+        "F03",
+        "F04"
+      ],
+      "notes": "Explicit positive own mandates/other-index/formal-name evidence incorrectly retained as insufficient. Repair and re-review new exact candidate."
+    },
+    {
+      "id": "25_ARTIFACT_AND_SOURCE_BINDINGS",
+      "result": "PASS",
+      "evidence": {
+        "stable_candidate_files": 20,
+        "fixed_git_sources": 7,
+        "external_research_sources": 15
+      },
+      "notes": "Candidate checksums and source/external bindings verified. Stable hashes are exact Git blobs, verified identical to current candidate bytes."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "Important",
+      "file": "docs/work-units/FUND-EID-FINAL-PASS-20261016-eid-final-pass.py",
+      "lines": [
+        131,
+        138,
+        228,
+        240
+      ],
+      "title": "Incidental tracking language blocks proven own active mandates",
+      "problem": "Bare 跟踪误差 in bond/financing risk-control passages is treated as an own passive index mandate. FOF 本基金将紧密跟踪市场环境 is also treated as passive tracking without checking its object. Explicit stock selection or fund selection/allocation is suppressed.",
+      "affected_actual_codes": [
+        "001915",
+        "001974",
+        "004716",
+        "005457",
+        "006106",
+        "018674",
+        "019843"
+      ],
+      "evidence": [
+        {
+          "primary_code": "001974",
+          "results_csv_line": 188,
+          "official_name": "景顺长城量化新动力股票型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\800b7fac670a41d68c36dc4bf57eaa14.body",
+          "sha256": "ee571f5064036779ec09666dc797a30de99f622fd902b11e02434b2450fe326e",
+          "bytes": 1171978,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50290000_001974_FB020010_20260005/CN_50290000_001974_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "量化模型精选股票",
+              "own_field_context": "基金产品说明投资目标本基金通过量化模型精选股票，在有效控制风险的前提下，力争获取超越业绩比较基准的投资回报，谋求基金资产的长期增值。投资策略1、资产配置策略：本基金股票资产占基金资产的比例范围为80%-95%，大类资产配置不作为本基金的核心策略。一般情况下将保持各类资产配置的基本稳定。"
+            },
+            {
+              "term": "精选个股产出投资组合",
+              "own_field_context": "。基于模型结果，基金管理人结合市场环境和股票特性，精选个股产出投资组合，以追求超越业绩比较基准表现的业绩水平。3、债券投资策略：出于对流动性、跟踪误差、有效利用基金资产的考量，本基金适时对债券进行投资。通过研究国内外宏观经济、货币和财政政策、市场结构变化、资金流动情况，采取自上而下的策略判断未来利率变化和收益"
+            },
+            {
+              "term": "出于对流动性、跟踪误差",
+              "own_field_context": "超越业绩比较基准表现的业绩水平。3、债券投资策略：出于对流动性、跟踪误差、有效利用基金资产的考量，本基金适时对债券进行投资。通过研究国内外宏观经济、货币和财政政策、市场结构变化、资金流动情况，采取自上而下的策略判断未来利率变化和收益率曲线变动的趋势及幅度，确定组合久期。进而根据各类资产的预期收益率，确定债券资产"
+            }
+          ]
+        },
+        {
+          "primary_code": "001915",
+          "results_csv_line": 179,
+          "official_name": "宝盈医疗健康沪港深股票型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\0136ada3318e4090862d7e4c860b689e.body",
+          "sha256": "fc869c2186cea0d8fd8277426c0b129dc9634a23d52326ee498514f4b86c0678",
+          "bytes": 737273,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50120000_001915_FB020010_20260005/CN_50120000_001915_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "个股精选策略",
+              "own_field_context": "对港股通标的进行系统性分析，在采用子行业配置策略和个股精选策略的基础上，结合香港股票市场情况，重点投资于港股通标的范围内受惠于我国宏观经济环境改善或医疗健康产业快速发展，且处于合理价位的具备核心竞争力的股票。本基金将结合宏观经济状况和发行人所处行业的景气度，关注发行人基本面情况、公司竞争优势、公司治理"
+            },
+            {
+              "term": "降低股票仓位频繁调整的交易成本和跟踪误差",
+              "own_field_context": "交易活跃的个股。本基金力争利用融资业务的杠杆作用，降低股票仓位频繁调整的交易成本和跟踪误差，从而更好的实现本基金的投资目标。业绩比较基准申银万国医药生物行业指数收益率×70%+恒生综合指数收益率×20%+中证综合债券指数收益率×10%风险收益特征本基金为股票型基金，其预期收益及预期风险水平高于混合型基金、债券型基金及货币市场基金"
+            }
+          ]
+        },
+        {
+          "primary_code": "018674",
+          "results_csv_line": 1026,
+          "official_name": "渤海汇金优选进取6个月持有期混合型发起式基金中基金(FOF)",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "FOF_RELATION_NOT_RESOLVED",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\5da64dcf4a3b485eb03bea563dc2029a.body",
+          "sha256": "c6164160c459e2cfd3d7c6279edd94fa65ac581b56a1eec17b99cec15056ea05",
+          "bytes": 653764,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_51050000_018674_FB020010_20260005/CN_51050000_018674_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "本基金将紧密跟踪市场环境的变化",
+              "own_field_context": "控制要求，确定大类资产的中长期配置权重及调整区间。本基金将紧密跟踪市场环境的变化，结合组合绩效归因分析，对资产配置进行适时调整和优化。(二)基金投资策略基金投资策略分为权益类基金投资策略和固定收益类基金投资策略。1、权益类基金投资策略权益类基金包含主动型基金和指数型基金，前者包括股票型基金和混合型基金；后者包含普通指数"
+            },
+            {
+              "term": "精选中长期业绩优秀且具有持续性、投资风格稳定的基金",
+              "own_field_context": "益类基金的投资，主要运用多维度的基金评价分析方法，精选中长期业绩优秀且具有持续性、投资风格稳定的基金进行投资。定性分析方面通过对基金经理访谈或调研的方式进行，主要从基金产品、投资流程、基金管理团队、风险控制等维度进行评价。定量分析方面包括：(1)业绩分析：主要包括收益、风险、收益风险比等。(2)归因分析：主要包括择时能力、行业配置能力、选"
+            }
+          ]
+        },
+        {
+          "primary_code": "019843",
+          "results_csv_line": 1050,
+          "official_name": "渤海汇金优选稳健6个月持有期混合型发起式基金中基金(FOF)",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "FOF_RELATION_NOT_RESOLVED",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\5f8c98306fef42a386fff1e949406c9b.body",
+          "sha256": "a024bab9edbc4a4c95505d4c88378ac2af796e4bb28ed708f86e0ad1d34adf8e",
+          "bytes": 661662,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_51050000_019843_FB020010_20260005/CN_51050000_019843_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "本基金将紧密跟踪市场环境的变化",
+              "own_field_context": "控制要求，确定大类资产的中长期配置权重及调整区间。本基金将紧密跟踪市场环境的变化，结合组合绩效归因分析，对资产配置进行适时调整和优化。(二)基金投资策略基金投资策略分为权益类基金投资策略和固定收益类基金投资策略。1、权益类基金投资策略权益类基金包含主动型基金和指数型基金，前者包括股票型基金和混合型基金；后者包含普通指数"
+            }
+          ]
+        }
+      ],
+      "recommendation": "Require an own tracking mandate with an index/ETF object; incidental tracking-error and market-condition language must not defeat positive active evidence. Keep actual own passive/target ETF, negation and benchmark safeguards; recompute all decisions."
+    },
+    {
+      "id": "F02",
+      "severity": "Important",
+      "file": "docs/work-units/FUND-EID-FINAL-PASS-20261016-eid-final-pass.py",
+      "lines": [
+        230,
+        244
+      ],
+      "title": "Explicit own allocation and selection expressions are missed",
+      "problem": "Own 积极主动的资产配置, 股票筛选/精选…公司股票, market-neutral multi-factor selection and a cycle-based dynamic allocation clause are omitted. Their presence is positive active evidence; a benchmark does not erase it. These funds are wrongly left BENCHMARK_ONLY or ambiguous.",
+      "affected_actual_code_groups": {
+        "active_allocation_literal_13": [
+          "001938",
+          "002621",
+          "003190",
+          "003853",
+          "004189",
+          "004616",
+          "004812",
+          "005620",
+          "005628",
+          "006228",
+          "007965",
+          "010615",
+          "015131"
+        ],
+        "cycle_dynamic_clause_17": [
+          "000991",
+          "001008",
+          "001043",
+          "001054",
+          "001171",
+          "001195",
+          "001245",
+          "001409",
+          "001714",
+          "001717",
+          "001718",
+          "001719",
+          "002861",
+          "005106",
+          "006002",
+          "007674",
+          "008166"
+        ],
+        "additional_positive_examples": [
+          "000893",
+          "000992",
+          "001764",
+          "001956",
+          "002121",
+          "006671",
+          "006981",
+          "011384",
+          "011457",
+          "016847",
+          "020835",
+          "023220",
+          "025036",
+          "025131",
+          "025835",
+          "026390",
+          "026584",
+          "026799",
+          "161229"
+        ]
+      },
+      "evidence": [
+        {
+          "primary_code": "001938",
+          "results_csv_line": 183,
+          "official_name": "中欧时代先锋股票型发起式证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "BENCHMARK_ONLY",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\50c0e756f65a40b88b1572d39a83b4f6.body",
+          "sha256": "853fac1320334c04d1761cd7d1446cd33974d3eed0d1258e5e01991fbd978cef",
+          "bytes": 799455,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50570000_001938_FB020010_20260005/CN_50570000_001938_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "积极主动的资产配置",
+              "own_field_context": "锋相关股票\"，在有效控制投资组合风险的前提下，通过积极主动的资产配置，力争获得超越业绩比较基准的收益。投资策略本基金主要采用自上而下分析的方法进行大类资产配置，确定股票、债券、现金的投资比例，重点通过跟踪宏观经济数据、政策环境的变化趋势，来做前瞻性的战略判断。本基金为股票型基金，长期来看将以权益性资产为主要"
+            }
+          ]
+        },
+        {
+          "primary_code": "003190",
+          "results_csv_line": 237,
+          "official_name": "创金合信消费主题股票型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "BENCHMARK_ONLY",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\d854b7db281a46ea885fef424039313d.body",
+          "sha256": "645d8b1a6a1bbf17f3579ba01394e37e38fd36057149856887adb8cb163fe6d7",
+          "bytes": 680870,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50990000_003190_FB020010_20260005/CN_50990000_003190_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "积极主动的资产配置",
+              "own_field_context": "优质上市公司，在严格控制投资组合风险的前提下，通过积极主动的资产配置，力争取得超越业绩比较基准的收益。投资策略本基金采取自上而下的资产配置思路，根据宏观经济发展趋势、政策面因素、金融市场的利率变动和市场情绪，综合运用定性和定量的方法，对股票、债券和现金类资产的预期收益、风险水平及相对投资价值进行评估，确定基"
+            }
+          ]
+        },
+        {
+          "primary_code": "015131",
+          "results_csv_line": 900,
+          "official_name": "鹏扬稳健优选一年持有期混合型基金中基金（FOF）",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "BENCHMARK_ONLY",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\04afb17937bb4ff6abfa5a833c753217.body",
+          "sha256": "ff57b0db121e9b15de0a6e8b190ef64aaccfe602e41a1553497bf43eba5f0695",
+          "bytes": 695058,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_51190000_015131_FB020010_20260137/CN_51190000_015131_FB020010_20260137.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "积极主动的资产配置",
+              "own_field_context": "基金产品说明投资目标本基金在控制风险的前提下，通过积极主动的资产配置，力争实现基金资产的长期稳健增值投资策略本基金的投资策略包括：类属资产配置策略、基金投资策略、股票投资策略、债券投资策略、资产支持证券投资策略。业绩比较基准中债综合财富(总值)指数收益率×85%+中证800指数收益率×10%+恒生指数收益率"
+            }
+          ]
+        },
+        {
+          "primary_code": "000991",
+          "results_csv_line": 69,
+          "official_name": "工银瑞信战略转型主题股票型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "BENCHMARK_ONLY",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\86f458144c754d898fa81a780735b13a.body",
+          "sha256": "36ffaee5b671fab6f8c6d837decc34d28fef6c560c60f182047031bd9001a7b3",
+          "bytes": 764943,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50470000_000991_FB020010_20260005/CN_50470000_000991_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "精选具有估值优势的公司股票进行投资",
+              "own_field_context": "并充分理解国内经济增长和战略转型所带来的投资机会，精选具有估值优势的公司股票进行投资，力争实现基金资产的长期稳定增值。投资策略本基金将由投资研究团队及时跟踪市场环境变化，根据宏观经济运行态势、宏观经济政策变化、证券市场运行状况、国际市场变化情况等因素的深入研究，判断证券市场的发展趋势，结合行业状况、公司价值性和成长性分析，"
+            },
+            {
+              "term": "采用动态调整策略，在市场上涨阶段中",
+              "own_field_context": "收益水平。在充足的宏观形势判断和策略分析的基础上，采用动态调整策略，在市场上涨阶段中，适当增加权益类资产配置比例，在市场下行周期中，适当降低权益类资产配置比例，力求实现基金财产的长期稳定增值，从而有效提高不同市场状况下基金资产的整体收益水平。业绩比较基准80%×中证800指数收益率＋20%×中债综合财富(总值)指数收益率。"
+            }
+          ]
+        },
+        {
+          "primary_code": "001008",
+          "results_csv_line": 72,
+          "official_name": "工银瑞信国企改革主题股票型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "BENCHMARK_ONLY",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\a03a7a75a6db4e3b94f6dd06303c8185.body",
+          "sha256": "2dd3756cdab7b22847e6def92ad11af47a963a977dbff5c5c9348d34163b33c4",
+          "bytes": 762296,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50470000_001008_FB020010_20260005/CN_50470000_001008_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "采用动态调整策略，在市场上涨阶段中",
+              "own_field_context": "收益水平。在充足的宏观形势判断和策略分析的基础上，采用动态调整策略，在市场上涨阶段中，适当增加权益类资产配置比例，在市场下行周期中，适当降低权益类资产配置比例，力求实现基金财产的长期稳定增值，从而有效提高不同市场状况下基金资产的整体收益水平。业绩比较基准80%×中证国有企业综合指数收益率＋20%×中债综合财富(总值)指数收"
+            }
+          ]
+        },
+        {
+          "primary_code": "001714",
+          "results_csv_line": 160,
+          "official_name": "工银瑞信文体产业股票型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "BENCHMARK_ONLY",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\5a01599b267a45648942f91636ff52be.body",
+          "sha256": "3680927842118fc496856f90a9646015879888267b7f30b3e8d79df109a3a3e0",
+          "bytes": 744421,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50470000_001714_FB020010_20260005/CN_50470000_001714_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "采用动态调整策略，在市场上涨阶段中",
+              "own_field_context": "收益水平。在充足的宏观形势判断和策略分析的基础上，采用动态调整策略，在市场上涨阶段中，适当增加权益类资产配置比例，在市场下行周期中，适当降低权益类资产配置比例，力求实现基金财产的长期稳定增值，从而有效提高不同市场状况下基金资产的整体收益水平。在文体产业主题界定的基础上，本基金通过定性分析和定量分析相结合的办法，选择具有长期"
+            }
+          ]
+        },
+        {
+          "primary_code": "000893",
+          "results_csv_line": 52,
+          "official_name": "工银瑞信创新动力股票型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "BENCHMARK_ONLY",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\0dc8e953013940758d771a95e2ade5a2.body",
+          "sha256": "a456d4200faffc0bffec52e7cada24586448f53529c48572337c3b3c7fc5567f",
+          "bytes": 724644,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50470000_000893_FB020010_20260005/CN_50470000_000893_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "股票筛选和投资",
+              "own_field_context": "益。投资策略本基金将采用“自上而下”的分析方法进行股票筛选和投资。首先，通过对中国宏观经济“新常态”下的运行特征进行全面深入地跟踪、分析以及判断，寻找能够推动经济持续稳定健康发展的创新动力。其次，对创新动力的作用程度以及生命周期进行科学预判和动态把握，积极关注受益于创新动力带动下的行业以及主题投资机会。"
+            },
+            {
+              "term": "积极主动的配置",
+              "own_field_context": "治理结构完善并且竞争优势突出的优质上市公司股票进行积极主动的配置。业绩比较基准80%×中证800指数收益率＋20%×中债综合财富(总值)指数收益率。风险收益特征本基金为股票型基金，预期收益和风险水平高于混合型基金、债券型基金与货币市场基金。"
+            }
+          ]
+        },
+        {
+          "primary_code": "000992",
+          "results_csv_line": 70,
+          "official_name": "广发对冲套利定期开放混合型发起式证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\80878499805d45b7956e733099eed2d5.body",
+          "sha256": "876ad884b4615d49f70ebb7ae0dcaa594b73046f592c8ad199f50db1989deaf1",
+          "bytes": 840844,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50300000_000992_FB020010_20260005/CN_50300000_000992_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "多因素选股模型",
+              "own_field_context": "坚持模型驱动的纪律性，运用基金管理人自主研发的量化多因素选股模型，选取具备投资价值的股票构建投资组合，并做空股指期货进行对冲操作，有效的规避市场涨跌的系统性风险，获取选股的超额收益，力争实现基金资产长期稳健的增值。业绩比较基准1年期银行定期存款税后收益率风险收益特征本基金为特殊类型的混合型基金，主要采用"
+            },
+            {
+              "term": "选取具备投资价值的股票构建投资组合",
+              "own_field_context": "律性，运用基金管理人自主研发的量化多因素选股模型，选取具备投资价值的股票构建投资组合，并做空股指期货进行对冲操作，有效的规避市场涨跌的系统性风险，获取选股的超额收益，力争实现基金资产长期稳健的增值。业绩比较基准1年期银行定期存款税后收益率风险收益特征本基金为特殊类型的混合型基金，主要采用追求绝对收益的市场中性策略，与股票市"
+            }
+          ]
+        },
+        {
+          "primary_code": "025131",
+          "results_csv_line": 1221,
+          "official_name": "银华聚享多元配置三个月持有期混合型基金中基金（FOF）",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "FOF_RELATION_NOT_RESOLVED",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\133ef603a8114b7da488761ecb174155.body",
+          "sha256": "3a30d0eaac59e0e609e9a7c0b06a741e13c6d4d91c1df21763fba45cb9c3909b",
+          "bytes": 720432,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50140000_025131_FB020010_20260003/CN_50140000_025131_FB020010_20260003.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "选择具有代表性的基金构建阶段性风险合适的组合",
+              "own_field_context": "情况、风险预算等进行合理的资产配置。在各资产类别中选择具有代表性的基金构建阶段性风险合适的组合。选择基金时一方面分析基金经理的历史业绩等中长期指标，另一方面结合标的基金的短期表现，长短结合来确定最终标的。本基金投资组合比例为：80%以上的基金资产投资于经中国证监会依法核准或注册的公开募集证券投资基金(包括封闭式基金、开放式基金、上市"
+            }
+          ]
+        }
+      ],
+      "recommendation": "Recognize bounded own goal/strategy language for discretionary asset allocation and security/fund selection. Preserve negation, optional-holding, own passive and designated target-ETF protections. Repair mechanisms, not code-specific overrides; inspect all insufficient own-body records."
+    },
+    {
+      "id": "F03",
+      "severity": "Important",
+      "file": "docs/work-units/FUND-EID-FINAL-PASS-20261016-eid-final-pass.py",
+      "lines": [
+        83,
+        102,
+        203,
+        222
+      ],
+      "title": "Explicit mutually exclusive other-index identities remain unresolved",
+      "problem": "Six own-code cutoff-valid reports state an explicit other index or own tracking relation. Provider gating, suffix stripping and forward-only phrase matching leave them ambiguous despite Shanghai Clearing short-term financing bills, China Exchanges expected high-dividend, ChiNext, Xinhua consumption, CSI aviation/military, or SSE180 identities.",
+      "affected_actual_codes": [
+        "007064",
+        "007178",
+        "007664",
+        "013888",
+        "164402",
+        "519180"
+      ],
+      "evidence": [
+        {
+          "primary_code": "007064",
+          "results_csv_line": 482,
+          "official_name": "浦银上海清算所高等级优选短期融资券指数证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\e4de643fa0644514b3d7848a64ff9945.body",
+          "sha256": "e6c261dffd4d10c2abbf2378bfe64db7edcae90f37010f85edefeb674cb454c2",
+          "bytes": 681631,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50590000_007064_FB020010_20260005/CN_50590000_007064_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "本基金为被动式指数基金，采用抽样复制法",
+              "own_field_context": "总回报，追求跟踪偏离度及跟踪误差的最小化。投资策略本基金为被动式指数基金，采用抽样复制法，主要以标的指数的成份券构成为基础，综合考虑跟踪效果、操作风险等因素构建投资组合，并根据本基金资产规模、日常申赎情况、市场流动性以及债券特性、交易惯例等情况，进行优化，选择合适的债券进行投资，以实现对标的指数的有效跟踪。业绩比较基准上海清算"
+            }
+          ]
+        },
+        {
+          "primary_code": "007178",
+          "results_csv_line": 492,
+          "official_name": "浙商港股通中华交易服务预期高股息指数增强型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\bbf655050e59499dac1b7b02452a9b9c.body",
+          "sha256": "6e417809fd50efa19041dcdc461352f59aa54602e33b42b9805fba6d0e45c61f",
+          "bytes": 723366,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50630000_007178_FB020010_20260005/CN_50630000_007178_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "本基金通过严格的投资程序约束和量化风险管理手段",
+              "own_field_context": "基金产品说明投资目标本基金通过严格的投资程序约束和量化风险管理手段，在对标的指数有效跟踪的基础上，力争实现超越目标指数的投资收益，谋求基金资产的长期增值。力争控制本基金的净值增长率与业绩比较基准之间的日均跟踪偏离度小于0.50%，年跟踪误差不超过8%。投资策略本基金在指数化投资的基础上通过量化模型进行投资"
+            }
+          ]
+        },
+        {
+          "primary_code": "007664",
+          "results_csv_line": 530,
+          "official_name": "永赢创业板指数型发起式证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\ddba0c7ff89b4b4ea7258bad8cc480a2.body",
+          "sha256": "f34bf098e81f622ab5342d7c2792a2afb1ec1415c7da1424458d5876d5c4afd9",
+          "bytes": 733488,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50880000_007664_FB020010_20260005/CN_50880000_007664_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "紧密跟踪标的指数",
+              "own_field_context": "基金产品说明投资目标紧密跟踪标的指数，追求跟踪偏离度和跟踪误差的最小化，实现与标的指数表现相一致的长期投资收益。投资策略正常情况下，本基金主要采用完全复制法进行投资，力争将年化跟踪误差控制在4%以内，日跟踪偏离度绝对值的平均值控制在0.35%以内。主要投资策略有股票投资策略、"
+            }
+          ]
+        },
+        {
+          "primary_code": "013888",
+          "results_csv_line": 864,
+          "official_name": "天弘新华沪港深新兴消费品牌指数证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\6b739f433fb346e9a2d8f8f48a4519ef.body",
+          "sha256": "df8e03e8a670c7dde098a04e14bca42cde46da391d8eecde162ef16295600b7c",
+          "bytes": 685152,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50430000_013888_FB020010_20260008/CN_50430000_013888_FB020010_20260008.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "本基金采用完全复制标的指数的方法",
+              "own_field_context": "，实现与标的指数表现相一致的长期投资收益。投资策略本基金采用完全复制标的指数的方法，进行被动指数化投资。股票投资组合的构建主要按照标的指数的成份股组成及其权重来拟合复制标的指数，并根据标的指数成份股及其权重的变动而进行相应调整，以复制和跟踪标的指数。本基金在严格控制基金的日均跟踪偏离度和年跟踪误差的前提下，力争获取与标的"
+            }
+          ]
+        },
+        {
+          "primary_code": "164402",
+          "results_csv_line": 1525,
+          "official_name": "前海开源中航军工指数型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\b41fcb9368fb491b9c15d1e130f74d49.body",
+          "sha256": "1296347d615769aac118e435a26ba51f6df1a90d3f6a2a4e4c731e657bdaf891",
+          "bytes": 709742,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50780000_164402_FB020010_20260005/CN_50780000_164402_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "本基金紧密跟踪标的指数---中证中航军工主题指数",
+              "own_field_context": "基金产品说明投资目标本基金紧密跟踪标的指数---中证中航军工主题指数，通过严谨数量化管理和投资纪律约束，力争保持基金净值增长率与业绩比较基准之间的日均跟踪偏离度的绝对值不超过【0.35％】，年跟踪误差不超过【4％】。投资策略本基金采用动态复制标的指数的投资方法，参照成份股在标的指数中的基准权重构建指数化投资"
+            }
+          ]
+        },
+        {
+          "primary_code": "519180",
+          "results_csv_line": 1652,
+          "official_name": "万家180指数证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\ccb352ba073847c3824f3da049fcb029.body",
+          "sha256": "2faab390fd7a12324a790cc2508aaf6acd13c137ed33323fa76ef4907c9ffd5b",
+          "bytes": 746558,
+          "source_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50190000_519180_FB020010_20260005/CN_50190000_519180_FB020010_20260005.html",
+          "scope": "own first fundIntro/explain sections; separate from target ETF block",
+          "snippets": [
+            {
+              "term": "本基金指数化投资部分选择上证180指数作为跟踪目标指数",
+              "own_field_context": "实现利用指数化投资方法谋求基金资产长期增值的目标。本基金指数化投资部分选择上证180指数作为跟踪目标指数，并作为业绩衡量基准；债券投资部分业绩衡量基准采用银行同业存款利率。如果上证180指数被上海证券交易所停止发布、或由其他指数替代、或由于指数编制方法等重大变更导致该指数不宜继续作为目标指数的情形下，或者证券市场有其他代表性更强、更适合投资的"
+            }
+          ]
+        }
+      ],
+      "recommendation": "Apply user sections 11/14 to explicit own formal other-index names. Recognize named objects after generic 标的指数 and inverse index-before-tracking phrases. Do not classify from generic index placeholders, benchmarks or optional investment baskets."
+    },
+    {
+      "id": "F04",
+      "severity": "Important",
+      "file": "docs/work-units/FUND-EID-FINAL-PASS-20261016-eid-final-pass.py",
+      "lines": [
+        381,
+        398
+      ],
+      "title": "A missing interim catalogue is added as a direct-name exclusion prerequisite",
+      "problem": "Line 390 exits when interim metadata is absent even though exact-code EID detail provides an own mutually exclusive formal name, own code, contract date by cutoff and no inherited/visible cutoff conflict. Eleven bonds/explicit other indexes remain REPORT_BODY_NOT_AVAILABLE solely because interim catalogue is empty. This adds a condition not required by user section 11.",
+      "affected_actual_codes": [
+        "003424",
+        "006498",
+        "159049",
+        "159061",
+        "159062",
+        "159063",
+        "159066",
+        "159078",
+        "159161",
+        "560650",
+        "589280"
+      ],
+      "evidence": [
+        {
+          "primary_code": "003424",
+          "results_csv_line": 248,
+          "official_name": "江信洪福纯债债券型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "REPORT_BODY_NOT_AVAILABLE",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\1cb587d6565d44b0a70f6481d047df43.body",
+          "sha256": "bb1c2069856941c18dc961368dbef30d5ac376ab935d2c1629510e46f4ad853c",
+          "bytes": 88842,
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=1114",
+          "scope": "own exact-code detail span and labelled contract date",
+          "snippets": [
+            {
+              "term": "基金合同生效日期2016-12-07",
+              "own_field_context": "基金管理有限公司基金托管人中国光大银行股份有限公司基金合同生效日期2016-12-07基金合同存续期截止日9999-12-31募集信息更多江信洪福：2026基金产品资料概要更新2026-05-09江信洪福：2026招募说明书更新2026-05-09江信洪福：2025招募说明书更新2025-05-19江信洪福：2025基金产品"
+            }
+          ]
+        },
+        {
+          "primary_code": "006498",
+          "results_csv_line": 447,
+          "official_name": "中科沃土沃盛纯债债券型证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "REPORT_BODY_NOT_AVAILABLE",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\633b0c8d8586494fa688d7aa6b3bdf29.body",
+          "sha256": "3ddb4fee957c43538e043621e7edbcc00940e7fb6c10fa56764c29b01771cff6",
+          "bytes": 96332,
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=6745",
+          "scope": "own exact-code detail span and labelled contract date",
+          "snippets": [
+            {
+              "term": "基金合同生效日期2019-12-12",
+              "own_field_context": "基金管理有限公司基金托管人中国工商银行股份有限公司基金合同生效日期2019-12-12基金合同存续期截止日募集信息更多中科沃土沃盛纯债债券：2022基金产品资料概要更新2022-05-10中科沃土沃盛纯债债券：2022基金产品资料概要更新2022-05-10中科沃土沃盛纯债债券：2021基金产品资料概要更新2021-07-3"
+            }
+          ]
+        },
+        {
+          "primary_code": "159049",
+          "results_csv_line": 1367,
+          "official_name": "工银瑞信中证有色金属矿业主题交易型开放式指数证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "REPORT_BODY_NOT_AVAILABLE",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\f517e59031694f1d85ac9b87d1c9635d.body",
+          "sha256": "0b12bb821df7704bdb8ee75c8bfbd9e99392f0aeb9eabaa4577f8b546c5064b6",
+          "bytes": 76334,
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17098",
+          "scope": "own exact-code detail span and labelled contract date",
+          "snippets": [
+            {
+              "term": "基金合同生效日期2026-06-23",
+              "own_field_context": "基金管理有限公司基金托管人中信建投证券股份有限公司基金合同生效日期2026-06-23基金合同存续期截止日募集信息更多有色ETF工银：2026基金合同生效公告2026-06-24有色ETF工银：2026基金份额发售公告2026-05-27有色ETF工银：2026托管协议2026-05-27有色ETF工银：2026基金合同20"
+            }
+          ]
+        },
+        {
+          "primary_code": "159078",
+          "results_csv_line": 1372,
+          "official_name": "富国中证A股交易型开放式指数证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "REPORT_BODY_NOT_AVAILABLE",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\99412eb0db1f4d67b5ecc77a6be2ca98.body",
+          "sha256": "f0aa6c8f0082eb4758978395e39780de140a1ac9d05b025e5bd1cbc4f3b733ed",
+          "bytes": 75180,
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17158",
+          "scope": "own exact-code detail span and labelled contract date",
+          "snippets": [
+            {
+              "term": "基金合同生效日期2026-06-30",
+              "own_field_context": "富国基金管理有限公司基金托管人兴业银行股份有限公司基金合同生效日期2026-06-30基金合同存续期截止日募集信息更多富国中证A股ETF：2026基金产品资料概要更新2026-07-03富国中证A股ETF：2026基金合同生效公告2026-07-01富国中证A股ETF：2026基金份额发售公告2026-06-05富国中证A股"
+            }
+          ]
+        },
+        {
+          "primary_code": "560650",
+          "results_csv_line": 1686,
+          "official_name": "民生加银中证企业核心竞争力50交易型开放式指数证券投资基金",
+          "status": "EID_INFORMATION_INSUFFICIENT",
+          "reason": "REPORT_BODY_NOT_AVAILABLE",
+          "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\8a83019611e74c6a979487643883a905.body",
+          "sha256": "1c0f4d002a29cf327b6fa8b37f23d757d6585e5dad6ad3c70f987e1c9c926478",
+          "bytes": 92499,
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=11043",
+          "scope": "own exact-code detail span and labelled contract date",
+          "snippets": [
+            {
+              "term": "基金合同生效日期2022-06-13",
+              "own_field_context": "加银基金管理有限公司基金托管人交通银行股份有限公司基金合同生效日期2022-06-13基金合同存续期截止日募集信息更多核心50ETF：2026基金产品资料概要更新2026-06-12核心50ETF：2026招募说明书更新2026-06-12核心50ETF：2026基金产品资料概要更新2026-01-26核心50ETF：202"
+            }
+          ]
+        }
+      ],
+      "recommendation": "Permit direct exact-code own formal mutually exclusive identity when effective by cutoff and no known identity/cutoff conflict, without a mandatory interim catalogue. Keep ordinary themes, ambiguous FOFs, absent identity and actual conflicts unresolved."
+    }
+  ],
+  "declined_to_judge": [
+    {
+      "subject": "Historical remote push audit",
+      "reason": "External requests forbidden. Local main/cached origin-main remain fixed and candidate has no upstream or merge; reviewer did not push. Local facts cannot establish all historical server-side push events. This is not an added research accuracy gate."
+    }
+  ],
+  "stable_artifact_binding_scope": {
+    "source": "exact reviewed Git blobs; identical working-tree bytes verified",
+    "excluded_wrappers": [
+      "FUND-EID-FINAL-PASS-20261016-accuracy-review.json",
+      "FUND-EID-FINAL-PASS-20261016.json",
+      "FUND-EID-FINAL-PASS-20261016.md",
+      "FUND-EID-FINAL-PASS-20261016.sha256"
+    ]
+  },
+  "stable_artifact_bindings": [
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-collector.py",
+      "sha256": "0173adbeca03c8d293ca5f2f17654a5874523504b9ea15f6a5934e8098a0eb60",
+      "bytes": 10468
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-control-events.jsonl",
+      "sha256": "018b6cd1fa2e45defcec95ca677b97d7346a29411fe0903cc3efdcf3250fa6a5",
+      "bytes": 33374
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-controls.csv",
+      "sha256": "7fa7c09869e027ca2e032ca73b974df9459c3bfebadc34622348bb6f4a3fbbbf",
+      "bytes": 54932
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-eid-final-pass.py",
+      "sha256": "f3bf68b3d5e145aff718f49a91e8f49d789fecf485c699f1ee67af2ff0ac4c4e",
+      "bytes": 55634
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-evidence.csv",
+      "sha256": "edacc7b961801e568b20da2547b1570bd0d3f8d1397558f4e321ef8cb65502ee",
+      "bytes": 10615922
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-followup.py",
+      "sha256": "8031ae8c2a09a56830204b2f8a9df99511a4b3bc33800447470710cc6fa25871",
+      "bytes": 7160
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-insufficient.csv",
+      "sha256": "0f36b412dcfbb3c6e8dd64a9fb4799348f963d251cba5a2256ea7bd1a5db6d35",
+      "bytes": 1776417
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-manager-site-required.csv",
+      "sha256": "0f36b412dcfbb3c6e8dd64a9fb4799348f963d251cba5a2256ea7bd1a5db6d35",
+      "bytes": 1776417
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-no-information.csv",
+      "sha256": "d48628c9e6c2aa5252a66ea87a4c7eb66e5d3b18414b715fce01a4f806c9a1a8",
+      "bytes": 475
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-non-targets.csv",
+      "sha256": "c44c147ee9d166b86a3210849417426b19e179c9355dcdc4f70e21414ceb3d11",
+      "bytes": 3692876
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-plan.md",
+      "sha256": "12d22bba364af24eb9ce9b98fdc4f195724c63c83b96a6fc9192747c1a610406",
+      "bytes": 3902
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-request-manifest.jsonl",
+      "sha256": "36e3daf06f81c9e840d1e0054a020fa9d120f175e0defa1d167430f9ba7dc24d",
+      "bytes": 20627941
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-results.csv",
+      "sha256": "22786503477cd6e85f17dd5cd1e49b8ce0beba727ec49cb9ed478f6fb2790ab0",
+      "bytes": 5468818
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-seal.py",
+      "sha256": "34b0528a176a4b5aad4396234c250c43b68f269302b3bc735f01d16420c72b72",
+      "bytes": 3935
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-source-bindings.json",
+      "sha256": "649b4fee28eea024823ca37ef3019e5b559ac470a0c1895b63ba3ff7e35418a8",
+      "bytes": 6223
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-target-index-channel-unresolved.csv",
+      "sha256": "d48628c9e6c2aa5252a66ea87a4c7eb66e5d3b18414b715fce01a4f806c9a1a8",
+      "bytes": 475
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-targets.csv",
+      "sha256": "d48628c9e6c2aa5252a66ea87a4c7eb66e5d3b18414b715fce01a4f806c9a1a8",
+      "bytes": 475
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-technical-failures.csv",
+      "sha256": "d48628c9e6c2aa5252a66ea87a4c7eb66e5d3b18414b715fce01a4f806c9a1a8",
+      "bytes": 475
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-tests.py",
+      "sha256": "7ac13af7ad650c7b029253db33450f7516175c4521892f09874c57650c7d1d2b",
+      "bytes": 18271
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-verify.py",
+      "sha256": "ef09c4c2a65fb7fb55d202ee47cb839552e9cdfa1909a2436279511ef0639ca6",
+      "bytes": 4708
+    }
+  ],
+  "stratified_raw_samples": [
+    {
+      "reason": "ACTIVE_MIXED_LEGAL_NAME",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 121,
+      "sample_code": "005055",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\0c46c63a883f4347997f3fb3c5e4f145.body",
+      "sha256": "3b68985c9c417d475dd6392e7f4900f23d2cf6134d613cd00128e9ae14f9f589"
+    },
+    {
+      "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+      "route": "B_ETF_FEEDER_OR_INDEX_FUND",
+      "population": 1,
+      "sample_code": "519180",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\ccb352ba073847c3824f3da049fcb029.body",
+      "sha256": "2faab390fd7a12324a790cc2508aaf6acd13c137ed33323fa76ef4907c9ffd5b"
+    },
+    {
+      "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 13,
+      "sample_code": "000992",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\80878499805d45b7956e733099eed2d5.body",
+      "sha256": "876ad884b4615d49f70ebb7ae0dcaa594b73046f592c8ad199f50db1989deaf1"
+    },
+    {
+      "reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+      "route": "F_NAME_OR_CUTOFF_CONFLICT",
+      "population": 6,
+      "sample_code": "050020",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\12816ddcd4484a30a690dad851256886.body",
+      "sha256": "d118457317589524620801f013c4de6b026ad833beae7080c0b3aace3fc14dd7"
+    },
+    {
+      "reason": "ACTIVE_STOCK_LEGAL_NAME",
+      "route": "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED",
+      "population": 4,
+      "sample_code": "011498",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\42d18d21196a4ebb8f663bfc680ce41c.body",
+      "sha256": "b1590f50aaf6375e43a1a2241e62a1ec99e51fcc28b397c4b63632d884a8b32f"
+    },
+    {
+      "reason": "ACTIVE_STOCK_LEGAL_NAME",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 26,
+      "sample_code": "020768",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\638dbddee45c4668b90ed15b4d6a53ad.body",
+      "sha256": "bc378c9bd7c053e482972635b555560732dfd1c9758737fb70c86577d512d811"
+    },
+    {
+      "reason": "BENCHMARK_ONLY",
+      "route": "C_FOF_OR_TARGET_ETF_WRAPPER",
+      "population": 20,
+      "sample_code": "015131",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\04afb17937bb4ff6abfa5a833c753217.body",
+      "sha256": "ff57b0db121e9b15de0a6e8b190ef64aaccfe602e41a1553497bf43eba5f0695"
+    },
+    {
+      "reason": "BENCHMARK_ONLY",
+      "route": "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED",
+      "population": 1,
+      "sample_code": "015884",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\359b709e21e446c09cf2958dd7c3dac5.body",
+      "sha256": "2dcf63d4114f17cca1a86e772ad4103fd707457033164f009903bb33ac88f962"
+    },
+    {
+      "reason": "BENCHMARK_ONLY",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 167,
+      "sample_code": "006502",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\3301cf0d91734641bae81f9fd5075eb8.body",
+      "sha256": "8577de65832fac0a9deecc8f98c782aaf6eafa624a805c405f17f516f7fde1b0"
+    },
+    {
+      "reason": "BENCHMARK_ONLY",
+      "route": "F_NAME_OR_CUTOFF_CONFLICT",
+      "population": 3,
+      "sample_code": "011420",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\86d062d3d0344a9fadb5579d3e4cecff.body",
+      "sha256": "fd00d433dfea3fcbd47e71f3e1149c4fb168c963e749f21c62cd72123d075618"
+    },
+    {
+      "reason": "BENCHMARK_ONLY",
+      "route": "G_NO_SUFFICIENT_CLASSIFICATION",
+      "population": 1,
+      "sample_code": "486001",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\f308e12a0ac54781bf9b9075521ccdc8.body",
+      "sha256": "165df29ee470d2f8cf7c7ef53f13c80593d596b6c2fb22c713b92e073e9d6fbd"
+    },
+    {
+      "reason": "CUTOFF_CONFLICT",
+      "route": "F_NAME_OR_CUTOFF_CONFLICT",
+      "population": 199,
+      "sample_code": "012371",
+      "evidence_type": "OWN_INTERIM_LEGAL_BODY_WITH_UNRESOLVED_INHERITED_CUTOFF_CONFLICT",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\504c071cbf0a4cd482b440119f6a6fda.body",
+      "sha256": "d5aed753b9918d12d579c90f4abd3bfda0e162726498f5c65c00343d8a3ec20c"
+    },
+    {
+      "reason": "FOF_RELATION_NOT_RESOLVED",
+      "route": "C_FOF_OR_TARGET_ETF_WRAPPER",
+      "population": 6,
+      "sample_code": "025036",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\c430981bcb6e4a53856aa3dca60fcc85.body",
+      "sha256": "4b176fd292778e44fe56ba923d3b162e037933867fd177e4e9a0839a0a2edbdb"
+    },
+    {
+      "reason": "POSITIVE_EID_ASSET_IDENTITY",
+      "route": "B_ETF_FEEDER_OR_INDEX_FUND",
+      "population": 10,
+      "sample_code": "009504",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\531e25ce411c459a9f841ac5af25d68b.body",
+      "sha256": "eb5212ed95590d2d2177a7b518757c86d121c0e02cc7415cade9bc09998cb590"
+    },
+    {
+      "reason": "POSITIVE_EID_ASSET_IDENTITY",
+      "route": "C_FOF_OR_TARGET_ETF_WRAPPER",
+      "population": 29,
+      "sample_code": "019419",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\12923ae189494e42a4840634935fe575.body",
+      "sha256": "9b779b8c68a775f74e7fe0357ed744d7cbc933fdf2d0bb43a40b5bc717913489"
+    },
+    {
+      "reason": "POSITIVE_EID_ASSET_IDENTITY",
+      "route": "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED",
+      "population": 7,
+      "sample_code": "017924",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\0bc06825b4b442be973f4064d7d57a41.body",
+      "sha256": "78b696d5ba251f8f0ca653a6b230de398262c3e93be9ce5276d00683452bb44d"
+    },
+    {
+      "reason": "POSITIVE_EID_ASSET_IDENTITY",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 211,
+      "sample_code": "518890",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\64f1767fbd054052b4d1197a9d5b6a7e.body",
+      "sha256": "6c7acb3b9ef518cd3d305f2deb382b8cf044aaad98fff3fcab03a45b4b6d77b4"
+    },
+    {
+      "reason": "POSITIVE_EID_ASSET_IDENTITY",
+      "route": "F_NAME_OR_CUTOFF_CONFLICT",
+      "population": 6,
+      "sample_code": "002877",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\84015e57be5146e3ab04aa730692cce8.body",
+      "sha256": "05cd5c449d272c9bb49554876066675950d3f8d22df102cc39249f903e79f834"
+    },
+    {
+      "reason": "POSITIVE_EID_ASSET_TYPE_CORROBORATED_BY_INTERIM_NAME",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 63,
+      "sample_code": "006459",
+      "evidence_type": "FRESH_EXACT_EID_ASSET_TYPE_AND_2026_INTERIM_EXPLICIT_ASSET_NAME",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\dc05733d137842b2b3395a76103b1943.body",
+      "sha256": "f854cf76d6d918e2402974b2ac595993fa11c2651b3157fb5d2f77a661e3d9c3"
+    },
+    {
+      "reason": "POSITIVE_EID_OTHER_INDEX_IDENTITY",
+      "route": "B_ETF_FEEDER_OR_INDEX_FUND",
+      "population": 31,
+      "sample_code": "167601",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\1fa35b8a896d468ba320c9908db9df65.body",
+      "sha256": "f777a7214ad6ae86fd51d840024d5b946eb96bbad90431e75d94d93f066de883"
+    },
+    {
+      "reason": "POSITIVE_EID_OTHER_INDEX_IDENTITY",
+      "route": "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED",
+      "population": 136,
+      "sample_code": "510650",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\66d72db7bda543e78f18658f69b17202.body",
+      "sha256": "6ca89a66bd58be0d8a9b337d0eaa332969fce574307e7425d8eb17b5b8375df8"
+    },
+    {
+      "reason": "POSITIVE_EID_OTHER_INDEX_IDENTITY",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 35,
+      "sample_code": "168204",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FORMAL_NAME_WITH_INTERIM_IDENTITY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\80a1c8aefc7347bb9e53aba756647c05.body",
+      "sha256": "ee726328911f32a419447803caf56a1d000111da6c64474ae96a5f808dfac946"
+    },
+    {
+      "reason": "POSITIVE_EID_OTHER_INDEX_IDENTITY",
+      "route": "F_NAME_OR_CUTOFF_CONFLICT",
+      "population": 10,
+      "sample_code": "159716",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\2e1e947aee6a46f4b8b1b1f01ff7ee6f.body",
+      "sha256": "45200993cda4f7a52a5fdd3e453688145a65ff918534427bf5b8ec5a8cc93b45"
+    },
+    {
+      "reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "route": "C_FOF_OR_TARGET_ETF_WRAPPER",
+      "population": 273,
+      "sample_code": "016991",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\18d86232e7ba48418468caefec55f978.body",
+      "sha256": "a729fa7b46498df43340ac42054674887fa2f41b46be961e536f3027f0983b12"
+    },
+    {
+      "reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "route": "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED",
+      "population": 1,
+      "sample_code": "021864",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\acee1bf0d8944865a61ca6b950e1fca1.body",
+      "sha256": "e51e87556597e3b5d35f475c0d6c97f92ded93035009c03bb339fe3bff19918b"
+    },
+    {
+      "reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 274,
+      "sample_code": "008245",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\213a911775094cd09774dbdbeaa01bbe.body",
+      "sha256": "150a549f8e553a445fb1b5e4d53bf7bd659c691b0904e979a3e4ff17db4b13ce"
+    },
+    {
+      "reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "route": "F_NAME_OR_CUTOFF_CONFLICT",
+      "population": 22,
+      "sample_code": "007729",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "raw_path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\7eff5adf35a147a79fe1a83b0e72a8ac.body",
+      "sha256": "6be27742981e77b00bf1f72a6c0b290976921b235c89431ecbac494a8007ca33"
+    },
+    {
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "route": "C_FOF_OR_TARGET_ETF_WRAPPER",
+      "population": 25,
+      "sample_code": "027538",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FUND_REGISTRY_QUERY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\8191aa116c1443caad0fb94f4ba5398a.body",
+      "sha256": "baf9fd87079697aed89c8e6a1dbb5e93e774a3d6eda0b17fdc65509ea23e46c7"
+    },
+    {
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "route": "D_INDEX_OR_PASSIVE_RELATION_UNRESOLVED",
+      "population": 8,
+      "sample_code": "159049",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FUND_REGISTRY_QUERY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\738bec26308b4f66a7bef468ffb6b351.body",
+      "sha256": "d297a60e45ccfc7009e9b6fb418f4062cb1b88b3ce74b39c4b3f94c93c676839"
+    },
+    {
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "route": "E_CHANNEL_UNRESOLVED",
+      "population": 6,
+      "sample_code": "020236",
+      "evidence_type": "FRESH_EXACT_CODE_EID_FUND_REGISTRY_QUERY",
+      "raw_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\raw\\01ddf198e2f8466197b0002733df49f0.body",
+      "sha256": "2622cab4c70f3063331bb2317de1363828f740a92f539ccc0cc8cbe735ad1cde"
+    }
+  ],
+  "decision": "Do not mark this exact candidate accuracy PASS. Repair mechanisms and recompute from unmodified local raw; review the new exact candidate."
+}

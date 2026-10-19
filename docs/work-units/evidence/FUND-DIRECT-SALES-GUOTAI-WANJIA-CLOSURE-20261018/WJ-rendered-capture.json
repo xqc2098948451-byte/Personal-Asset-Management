@@ -1,0 +1,26 @@
+{
+  "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+  "browser": "Codex in-app browser",
+  "captures": [
+    {
+      "share_code": "019441",
+      "url": "https://www.wjasset.com/products/qdii/019441/index.html",
+      "captured_at": "2026-10-18T05:47:36.019Z",
+      "ax_file": "WJ-019441-rendered-sales.ax.txt",
+      "overview_file": "WJ-019441-rendered-overview.ax.txt",
+      "overview_captured_at": null,
+      "overview_capture_time_context": "Original A overview AX snapshot was retained before 2026-10-18T05:47:36.019Z sales capture; exact overview capture timestamp was not separately recorded."
+    },
+    {
+      "share_code": "019442",
+      "url": "https://www.wjasset.com/products/qdii/019442/index.html",
+      "captured_at": "2026-10-18T05:47:54.343Z",
+      "ax_file": "WJ-019442-rendered-sales.ax.txt",
+      "overview_file": "WJ-019442-rendered-overview.ax.txt",
+      "overview_captured_at": "2026-10-18T05:54:54.945Z",
+      "overview_capture_time_context": "Current C overview capture in the same browser tab, read-only tab selection."
+    }
+  ],
+  "actions": "navigate exact public product page, select sales institutions tab only; no purchase/login action",
+  "browser_resource_request_count": "NOT_EXPOSED_BY_THIS_TOOL; browser subresources are not included in direct collector HTTP counts"
+}

@@ -1,0 +1,1008 @@
+你现在执行：
+
+SOURCE02 CSRC EID UNIFIED FORMAL SOURCE CONSOLIDATION
+
+这不是新的正式 Work Unit。
+
+所属正式节点：
+
+WU-014 —
+S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe
+
+Owner 已明确作出新的来源决策：
+
+基金相关正式生产数据源统一优先使用：
+
+CSRC EID
+http://eid.csrc.gov.cn/fund/disclose/index.html
+
+目标：
+
+1. 将基金正式数据来源尽可能统一为 CSRC EID；
+2. 以 EID fundId + exact share code 建立稳定的 source identity；
+3. 重新验证 WU-014 所需全部字段是否可从 EID 自动取得；
+4. 管理人官网不再作为未来 production runtime 的必需主路径；
+5. 管理人官网历史证据继续保留，但降为 historical/corroboration；
+6. 如果 EID 能覆盖 WU-014 所需 711/711 字段单元，则重新关闭 SOURCE02 gate；
+7. 如果 EID 不能覆盖，必须精确列出缺失字段，不得猜测或从旧 manager 数据静默补齐。
+
+本轮不实现 WU-014 runtime。
+本轮不开始 WU-016。
+本轮不开始 WU-020。
+不启 scheduler / cleanup。
+
+==================================================
+0. 权威 lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+EXPECTED_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+最新 field-scoped SOURCE02 candidate：
+
+SOURCE_FIELD_SHA =
+5f208c4e0b0378fa6bf72f52b783c8dab241803b
+
+最终 direct-sales business freeze：
+
+BUSINESS_FREEZE_SHA =
+50a77fb7d42ba7a32cf25a04785de28b6cdc26d8
+
+EID NAV validation：
+
+EID_NAV_SHA =
+6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf
+
+当前业务事实：
+
+TARGET_PARENTS = 23
+CURRENT_EXACT_SHARES = 79
+
+CURRENTLY_AVAILABLE = 29
+TEMPORARY_CURRENT_EXCLUSION = 48
+INELIGIBLE = 2
+UNRESOLVED = 0
+
+NAV Owner scope：
+
+NAV_REQUIRED_CNY = 23
+NAV_NOT_REQUIRED_USD = 6
+NAV_REQUIRED_GAPS = 0
+
+不得重新研究基金业务分类。
+
+==================================================
+1. Git
+==================================================
+
+执行：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 5f208c4e0b0378fa6bf72f52b783c8dab241803b
+
+如果 main 发生干扰性变化：
+
+RESULT =
+BLOCKED_BY_INTERFERING_MAIN_DRIFT
+
+建议 branch：
+
+source02-eid-unified-source-20261018
+
+基于：
+
+5f208c4e0b0378fa6bf72f52b783c8dab241803b
+
+==================================================
+PHASE A
+OWNER SOURCE-ROLE GOVERNANCE ALIGNMENT
+==================================================
+
+2. Owner新的source-role决定
+==================================================
+
+Owner明确决定：
+
+基金正式生产数据优先统一到：
+
+CSRC EID
+
+目标 production source model：
+
+PRIMARY_FORMAL_FUND_SOURCE =
+CSRC_EID
+
+Manager websites：
+
+不再作为未来runtime的必需主source。
+
+允许保留为：
+
+HISTORICAL_EVIDENCE_ONLY
+
+CORROBORATION_ONLY
+
+MANUAL_REVIEW_REFERENCE
+
+但不应继续要求：
+
+每家基金管理人都有独立生产adapter。
+
+==================================================
+3. 不得伪造EID能力
+==================================================
+
+“统一EID”是Owner架构方向，
+
+不是对EID字段能力的事实声明。
+
+因此：
+
+EID里真实存在什么字段，
+就使用什么字段。
+
+EID没有的字段：
+
+必须明确：
+
+EID_FIELD_NOT_AVAILABLE
+
+不得：
+
+拿旧manager值冒充EID值
+拿parent值冒充share值
+猜字段
+静默继承
+
+==================================================
+4. 检查当前冻结治理是否冲突
+==================================================
+
+必须读取：
+
+docs/changes/BCR-001-direct-sales-fund-universe.md
+docs/changes/BCR-002-official-snapshot-availability-evidence.md
+docs/changes/BCR-003-current-use-refresh-maintenance.md
+
+docs/architecture/05-market-data-architecture.md
+
+docs/implementation/WORK_UNITS.md#wu-014
+
+如果当前冻结正文明确规定：
+
+“CURRENT direct-sales eligibility/status 必须来自 manager website，
+EID不能作为等价正式披露入口”
+
+则Owner的新决定属于治理变更。
+
+不得静默违反。
+
+==================================================
+5. 如需治理修改
+==================================================
+
+如果存在实质冲突：
+
+建立最小change records：
+
+BCR / ACR / IPCR
+
+只修改：
+
+基金SOURCE02 source-role contract。
+
+不改变：
+
+基金业务分类
+79行
+29/48/2/0
+策略
+风险
+UI
+其他WU
+
+新规则应表达：
+
+“CSRC EID电子披露系统中由基金管理人依法披露的
+exact-share法律文件、公告、状态/限制信息，
+在字段语义、时点及exact scope可以验证时，
+可作为正式基金数据来源。
+
+Manager website不再是该字段的强制生产依赖。”
+
+==================================================
+6. Fresh governance review
+==================================================
+
+如创建治理修改：
+
+必须Fresh：
+
+Product review
+Architecture/security/maintainability review
+Implementation/DAG review
+
+全部：
+
+PASS
+0 material findings
+
+然后只发布该最小治理变更。
+
+44 WU / DAG节点和边数量不得变化。
+
+==================================================
+PHASE B
+EID CANONICAL IDENTITY MAP
+==================================================
+
+7. EID canonical mapping
+==================================================
+
+对最终79个exact shares建立：
+
+share_code
+→ eid fundId
+→ EID fund detail
+→ EID disclosures
+→ EID NAV path
+
+稳定source identity必须是：
+
+fundId
+
+不要使用：
+
+rnd
+
+作为source key。
+
+例如：
+
+fund_detail.do?fundId=13177
+
+中的：
+
+fundId=13177
+
+才是稳定locator组成。
+
+`rnd=...`
+
+必须从canonical source URL中删除。
+
+==================================================
+8. canonical URL normalization
+==================================================
+
+建立：
+
+canonical_eid_detail_url
+
+例如：
+
+http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13177
+
+不得保存随机：
+
+&rnd=0.xxxxx
+
+作为正式source contract。
+
+==================================================
+9. 79条必须exact map
+==================================================
+
+每条：
+
+share_code
+official_share_name
+parent_code
+share_class
+currency
+eid_fund_id
+
+mapping status：
+
+EXACT
+AMBIGUOUS
+PARENT_ONLY
+NOT_FOUND
+
+只有：
+
+EXACT
+
+才能用来证明exact-share字段。
+
+==================================================
+PHASE C
+EID-ONLY WU014 FIELD COVERAGE
+==================================================
+
+10. WU-014 required fields
+==================================================
+
+只验证以下9组：
+
+LEGAL_IDENTITY
+
+TARGET_INDEX
+
+TARGET_ETF_RELATION
+
+SHARE_CLASS
+
+CURRENCY
+
+MANAGER_IDENTITY
+
+DIRECT_SALES_ELIGIBILITY
+
+PURCHASE_STATUS
+
+PURCHASE_LIMIT
+
+不把NAV算进WU-014 SOURCE02 gate。
+
+NAV继续属于WU-013/source scope。
+
+==================================================
+11. EID field discovery
+==================================================
+
+针对每个fundId寻找EID内部公开路径：
+
+fund detail
+
+legal documents
+
+prospectus
+
+fund contract
+
+product summary
+
+share-class change notice
+
+subscription suspension notice
+
+subscription resumption notice
+
+large-subscription limit notice
+
+other manager-filed official notices
+
+不得假设所有字段都在fund_detail HTML本身。
+
+==================================================
+12. EID announcement mirror允许使用
+==================================================
+
+如果：
+
+基金管理人原始公告
+
+同时在：
+
+CSRC EID电子披露系统
+
+存在官方披露副本/入口，
+
+则正式source可以定义为：
+
+CSRC_EID_DISCLOSURE
+
+而不是manager host。
+
+保存原始披露主体：
+
+disclosure_issuer = fund manager
+
+source platform：
+
+CSRC EID
+
+两者不得混淆。
+
+==================================================
+13. LEGAL_IDENTITY
+==================================================
+
+验证：
+
+79/79
+
+exact share身份能否由EID确定：
+
+share code
+official name
+manager
+class
+currency
+
+输出覆盖率。
+
+==================================================
+14. TARGET_INDEX
+==================================================
+
+验证每个parent/份额的：
+
+SP500
+NASDAQ100
+
+target relationship。
+
+允许从：
+
+招募说明书
+基金合同
+产品概要
+
+解析。
+
+必须保存：
+
+document date
+effective version
+locator
+
+==================================================
+15. TARGET_ETF_RELATION
+==================================================
+
+对于ETF feeder：
+
+必须从EID法律文件自动取得：
+
+target ETF code/name
+relation type
+
+非feeder：
+
+正式标：
+
+NOT_APPLICABLE
+
+不能为了711格强造ETF关系。
+
+==================================================
+16. DIRECT_SALES_ELIGIBILITY
+==================================================
+
+这是关键字段。
+
+必须检查：
+
+EID是否存在能够自动取得的官方披露，
+明确该exact share适用于：
+
+管理人直销
+电子直销
+直销柜台
+网上直销
+
+或等价官方语言。
+
+如果EID法律/公告仅说明：
+
+销售机构可办理
+
+但没有 manager-own direct-sales binding：
+
+该cell不能算EID覆盖。
+
+必须：
+
+EID_FIELD_NOT_AVAILABLE
+
+==================================================
+17. PURCHASE_STATUS
+==================================================
+
+通过EID官方公告时间链自动取得：
+
+开放
+暂停
+恢复
+限额开放
+关闭
+
+必须：
+
+exact share绑定
++
+effective date
++
+最新状态时间顺序
+
+不能只看旧公告。
+
+==================================================
+18. PURCHASE_LIMIT
+==================================================
+
+通过EID公告取得：
+
+limit amount
+currency
+scope
+effective date
+
+例如现有华泰柏瑞/宝盈manager PDF若在EID有对应披露：
+
+优先使用EID副本。
+
+==================================================
+19. 旧manager source不得补EID coverage
+==================================================
+
+本轮计算：
+
+EID_ONLY_FIELD_COVERAGE
+
+时：
+
+manager官网旧证据不能填缺口。
+
+它们只用于：
+
+cross-check
+
+如果：
+
+EID没有PURCHASE_LIMIT
+
+即使manager PDF已有，
+
+该cell仍：
+
+EID_ONLY_MISSING
+
+==================================================
+20. 711格重新计算
+==================================================
+
+程序计算：
+
+TOTAL_FIELD_CELLS = 711
+
+EID_FORMAL_FIELD_CELLS = ?
+
+EID_MISSING_FIELD_CELLS = ?
+
+EID_EXACT_SHARE_COMPLETE = ? / 79
+
+==================================================
+21. 每个缺口必须具体
+==================================================
+
+若不足711：
+
+输出：
+
+share_code
+field_group
+eid_fund_id
+
+searched_eid_paths
+latest_result
+
+missing_reason
+
+例如：
+
+NO_DIRECT_SALES_FIELD_IN_EID
+
+NO_CURRENT_LIMIT_DISCLOSURE_FOUND
+
+EXACT_SHARE_MAPPING_NOT_FOUND
+
+SEMANTICS_AMBIGUOUS
+
+TECHNICAL_ACCESS_FAILURE
+
+==================================================
+22. 不要求manager fallback
+==================================================
+
+Owner当前决定：
+
+基金生产source统一EID。
+
+因此本轮不要：
+
+重新寻找manager fallback
+
+不要：
+
+创建华泰柏瑞adapter
+宝盈adapter
+国泰adapter
+万家adapter
+广发adapter
+
+如果EID没有字段：
+
+直接报告缺口。
+
+==================================================
+PHASE D
+EID FORMAL SOURCE REGISTRY
+==================================================
+
+23. 如果EID字段存在
+==================================================
+
+为每个source+field建立：
+
+FORMAL_V1
+
+source_id =
+CSRC_EID
+
+eid_fund_id
+
+share_code
+
+field_group
+
+eid_path_type
+
+canonical_url
+
+document_instance_id（如有）
+
+document_date
+
+effective_date
+
+parser_recipe_id
+
+parser_version
+
+normalized output
+
+provenance
+
+body hash
+
+retrieved_at
+
+==================================================
+24. 一个EID文档可覆盖多个share
+==================================================
+
+不要重复下载。
+
+同一公告覆盖：
+
+A/C/D等多个exact codes
+
+一次抓取，
+多个normalized field cells引用同一raw evidence。
+
+==================================================
+25. EID request纪律
+==================================================
+
+继续沿用已经证明安全的EID请求纪律：
+
+start-to-start >= 5.1 seconds
+
+串行。
+
+不并发。
+
+已有raw可复用则不重复抓。
+
+==================================================
+26. 不做刷新频率验证
+==================================================
+
+本轮不证明：
+
+hourly
+daily
+长期稳定性
+
+只证明：
+
+当前EID能自动取得字段。
+
+==================================================
+27. EID source registry输出
+==================================================
+
+生成：
+
+docs/work-units/
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018.md
+
+.json
+
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-identity-map.csv
+
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-field-registry.csv
+
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-field-coverage.csv
+
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-disclosures.csv
+
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-gaps.csv
+
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-request-manifest.jsonl
+
+以及：
+
+independent-review
+sha256
+
+==================================================
+28. Manager source降级表
+==================================================
+
+生成：
+
+SOURCE02-MANAGER-SOURCE-DOWNGRADE-20261018.csv
+
+已有manager evidence分类：
+
+HISTORICAL_EVIDENCE_ONLY
+
+CORROBORATION_ONLY
+
+MANUAL_REFERENCE
+
+不要删除历史artifact。
+
+不要修改其hash/provenance。
+
+==================================================
+29. EID-only gate
+==================================================
+
+如果：
+
+EID_FIELD_COVERAGE = 711/711
+
+EID_EXACT_SHARE_COMPLETE = 79/79
+
+Fresh Review = PASS
+
+则：
+
+CURRENT_SOURCE_USE_ADMITTED_FOR_V1 =
+PASS
+
+SOURCE02_STATUS =
+PASS_FOR_WU014_V1_SCOPE
+
+PRIMARY_FORMAL_SOURCE =
+CSRC_EID
+
+MANAGER_PRODUCTION_DEPENDENCY =
+NO
+
+==================================================
+30. EID-only不完整时
+==================================================
+
+如果：
+
+EID_FIELD_COVERAGE < 711/711
+
+则：
+
+SOURCE02_STATUS =
+NOT_PASS
+
+RESULT =
+SOURCE02_EID_UNIFIED_SOURCE_INCOMPLETE
+
+必须停止。
+
+不要自动重新启用manager生产source。
+
+返回Owner：
+
+哪些字段EID真实没有。
+
+==================================================
+31. 不允许通过旧业务freeze掩盖缺口
+==================================================
+
+即使业务事实已经：
+
+29/48/2/0
+
+如果EID未来生产路径不能自动获得某字段，
+
+也不能因为历史已知值
+就宣称EID source完整。
+
+必须区分：
+
+BUSINESS_FACT_KNOWN = YES
+
+PRODUCTION_EID_SOURCE_AVAILABLE = NO
+
+==================================================
+32. Fresh Independent Review
+==================================================
+
+Reviewer至少检查：
+
+1. EID fundId mapping准确；
+2. rnd没有进入canonical key；
+3. exact share不借parent；
+4. 711格完全从EID计算；
+5. manager旧source未偷偷补格；
+6. legal docs版本/日期正确；
+7. direct-sales字段真实存在；
+8. purchase status时间链正确；
+9. purchase limit真实来自EID；
+10. N/A没有被误算缺失；
+11. raw evidence去重；
+12. 没有第三方source；
+13. 无金融登录；
+14. 无安全绕过；
+15. manager历史证据完整保留；
+16. 79行业务事实未改变。
+
+要求：
+
+PASS
+0 material findings
+
+==================================================
+33. 不实现WU014 runtime
+==================================================
+
+即使EID达到711/711：
+
+本轮仍STOP。
+
+不在这一任务里实现：
+
+FundUniverseSnapshot
+migrations
+runtime adapter
+
+原因：
+
+Owner source-role变化需要先得到
+EID-only source coverage + Fresh Review的稳定结论。
+
+下一轮再执行正式WU-014 runtime。
+
+==================================================
+34. 最终返回
+==================================================
+
+RESULT =
+
+SOURCE02_EID_UNIFIED_SOURCE_COMPLETE
+
+或
+
+SOURCE02_EID_UNIFIED_SOURCE_INCOMPLETE
+
+SOURCE_SHA =
+5f208c4e0b0378fa6bf72f52b783c8dab241803b
+
+CURRENT_MAIN_SHA = ...
+
+OWNER_SOURCE_POLICY:
+
+PRIMARY_FORMAL_FUND_SOURCE =
+CSRC_EID
+
+MANAGER_PRODUCTION_DEPENDENCY =
+NO
+
+MANAGER_HISTORICAL_EVIDENCE_RETAINED =
+YES
+
+EID:
+
+EXACT_SHARE_MAPPINGS =
+.../79
+
+EID_FUND_IDS = ...
+
+REQUIRED_FIELD_GROUPS =
+9/9
+
+TOTAL_FIELD_CELLS =
+711
+
+EID_FORMAL_FIELD_CELLS =
+...
+
+EID_MISSING_FIELD_CELLS =
+...
+
+EID_EXACT_SHARE_COMPLETE =
+.../79
+
+FIELD_GROUP_COVERAGE:
+
+LEGAL_IDENTITY = ...
+TARGET_INDEX = ...
+TARGET_ETF_RELATION = ...
+SHARE_CLASS = ...
+CURRENCY = ...
+MANAGER_IDENTITY = ...
+DIRECT_SALES_ELIGIBILITY = ...
+PURCHASE_STATUS = ...
+PURCHASE_LIMIT = ...
+
+EID_MISSING_CODES_AND_FIELDS =
+[...]
+
+MANAGER_SOURCES_DOWNGRADED =
+...
+
+CURRENT_SOURCE_USE_ADMITTED_FOR_V1 =
+PASS / NOT_PASS
+
+SOURCE02_STATUS =
+PASS_FOR_WU014_V1_SCOPE / NOT_PASS
+
+NETWORK:
+
+EID_REQUESTS = ...
+SUCCESS = ...
+FAILURES = ...
+RETRIES = ...
+
+MIN_REQUEST_START_INTERVAL_SECONDS = ...
+
+DUPLICATE_RAW_DOWNLOADS = 0
+
+THIRD_PARTY_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+SECURITY_BYPASS_USED = NO
+
+BUSINESS_FACTS_CHANGED = NO
+
+WU014_RUNTIME_IMPLEMENTED = NO
+WU016_STARTED = NO
+WU020_STARTED = NO
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+
+BRANCH =
+source02-eid-unified-source-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+NEXT_ACTION =
+
+IF RESULT == SOURCE02_EID_UNIFIED_SOURCE_COMPLETE:
+
+RETURN_TO_OWNER_FOR_FORMAL_WU014_RUNTIME_IMPLEMENTATION
+
+ELSE:
+
+RETURN_TO_OWNER_WITH_ONLY_EID_MISSING_FIELD_CELLS
+
+最后明确写：
+
+“本轮按Owner决定将CSRC EID作为基金生产正式数据统一入口。EID页面中的rnd参数不作为稳定source identity，使用fundId及官方document/instance identity。所有manager官网历史证据继续保留，但不参与EID-only正式字段覆盖计算。只有EID真实能够自动取得、exact scope与字段语义可验证的字段才计入FORMAL_V1。”

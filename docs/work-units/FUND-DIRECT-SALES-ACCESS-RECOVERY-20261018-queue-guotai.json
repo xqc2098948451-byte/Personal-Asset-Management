@@ -1,0 +1,29 @@
+[
+  {
+    "manager": "国泰基金管理有限公司",
+    "share_codes": [
+      "017028"
+    ],
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+    "purpose": "EXACT_CURRENT_PRODUCT_AND_TRADING_RULES",
+    "slot": "EXACT_PAGE"
+  },
+  {
+    "manager": "国泰基金管理有限公司",
+    "share_codes": [
+      "017030"
+    ],
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/017030",
+    "purpose": "EXACT_CURRENT_PRODUCT_AND_TRADING_RULES",
+    "slot": "EXACT_PAGE"
+  },
+  {
+    "manager": "国泰基金管理有限公司",
+    "share_codes": [
+      "160213"
+    ],
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+    "purpose": "EXACT_CURRENT_PRODUCT_AND_TRADING_RULES",
+    "slot": "EXACT_PAGE"
+  }
+]

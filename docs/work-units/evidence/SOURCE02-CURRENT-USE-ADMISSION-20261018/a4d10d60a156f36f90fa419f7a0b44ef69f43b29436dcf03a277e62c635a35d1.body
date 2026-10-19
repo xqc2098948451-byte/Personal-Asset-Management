@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="zh_CN">
+<head>
+  	<meta charset="utf-8" />
+	<title>建信基金</title>
+	<meta name="keywords" content="建信基金" />
+	<meta name="description" content="建信基金" />
+	<meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+	<!--不可动样式-->
+	<link rel="stylesheet" href="/ccbfundmob/js/mui/mui.min.css" class="muicss">
+	<link rel="stylesheet" href="/ccbfundmob/js/mui/icons-extra.css">
+	<link rel="stylesheet" href="/ccbfundmob/js/swiper/swiper-3.4.2.min.css">
+	<link rel="stylesheet" href="/ccbfundmob/skin/phone/style/layout.css?v=2026-09-22">
+	<link rel="stylesheet" href="/ccbfundmob/js/mui/mui.picker.css?v=2026-09-22" class="muicss">
+	<link rel="stylesheet" href="/ccbfundmob/js/mui/mui.poppicker.css?v=2026-09-22" class="muicss">
+	<link rel="stylesheet" href="/ccbfundmob/skin/phone/style/smsalert.css?v=2026-09-22">
+	<!--/不可动样式-->
+	<style type="text/css">
+		.step{
+			display:none;
+		}
+		.hidden{
+			display:none;
+		}
+		body{
+			-webkit-text-size-adjust: 100%!important;
+			-ms-text-size-adjust: 100%!important; 
+			text-size-adjust: 100%!important;
+		}
+		.mui-checkbox input[type=checkbox]:before{
+			font-size: 20px;
+		}
+		.mui-input-group:before{
+			background-color: unset;
+		}
+
+	</style>
+	<script type="text/javascript">
+		var contextPath = "/ccbfundmob";
+		var siteType = "";
+		var UserInfo = {};
+		UserInfo.custRiskLevel = "";
+		UserInfo.custRiskLevelName = "";
+		UserInfo.tradeUserType = "";
+		UserInfo.custRiskState = "2";
+		UserInfo.isCustInfoComplete = "1";
+		UserInfo.invalidateState = "3";
+		UserInfo.hasTodoList = "0";
+		UserInfo.loginFlag =  false;
+		UserInfo.readSecretProtocol =  false;
+		UserInfo.issale = "";
+		UserInfo.needShowToDoAlert = "0";
+		UserInfo.needUploadIdNoFile = false;
+		var externalAppId = "";
+		let currTime = "1792322142998";
+	</script>
+	
+	<link rel="stylesheet" href="/ccbfundmob/skin/phone/style/bottom.css?v=2026-09-22">
+	<link rel="stylesheet" href="/ccbfundmob/skin/phone/style/index.css?v=2026-09-22">
+	<link rel="stylesheet" href="/ccbfundmob/skin/phone/style/news.css?v=2026-09-22">
+	<link rel="stylesheet" href="/ccbfundmob/skin/phone/style/search.css?v=2026-09-22">
+	<style>
+		body{
+			background-color: #efeff4!important;
+		}
+		.pocon{
+			top: -5000px;
+		}
+		.marquee {
+		    font-size: 14px;
+		    color: #8f8f94;
+		    animation: unset!important;
+		}
+		.select_icon{
+			height: 10px;
+		    width: 10px;
+		    position: absolute;
+		    margin-top: 30px;
+		    margin-left: -5px;
+		    display:none;
+		}
+		.listico .show{
+			 display:initial;
+		}
+		.nav .swiper-slide{
+			height:68px!important;
+		}
+		.swiper-slide .alick dt{
+			margin-top:0px;
+		}
+	</style>
+</head>
+
+<body style="background-color: #fff;">
+<div class="custom-index">
+	<div class="soso">
+		<div class="search-box small">
+			<img class="search-icon" src="/ccbfundmob/skin/phone/images/search.png">
+			<input class="search-input has-border" type="text" placeholder="搜索" id="searchContent">
+		</div>
+		<div class="spinner" style="display: none">
+			<img class="btn" src="/ccbfundmob/skin/phone/images/add_3.png" id="changeOver">
+			<div class="spinner-content" style="display: none">
+				<div class="spinner-option" id="changeMode"><img class="icon1" src="/ccbfundmob/skin/phone/images/jdms.png"></div>
+				<div class="spinner-option" id="onlineServer"><img class="icon1" src="/ccbfundmob/skin/phone/images/tzkf.png">跳转客服</div>
+			</div>
+		</div>
+	</div>
+	<div class="swiper-container swipsliBan">
+		<div class="swiper-wrapper bimgw100">
+			<div class="swiper-slide">
+					<img src="/ccbfundmob/skin/phone/images/ad.jpg" style="cursor:pointer" onclick="javascript:void(0)"/>
+			</div>
+		<!-- -->
+		</div>
+		<div class="swiper-pagination"></div>
+	</div>
+
+	<div class="time-lanm" style="padding-left:40px!important;">
+		<span class="title">
+			<i class="icon jinri"></i>
+		</span>
+		<marquee class="microsoft marquee" >
+			暂无消息...
+				<!--  -->
+		</marquee>
+	</div>
+	<!--栏目-->
+	<div class="nav" style="background:white;">
+		<!-- Swiper -->
+		<div class="conet" style="margin:5px 2%;">
+			<div class="swiper-container swipsli" id="menus">
+				<div class="swiper-wrapper " >
+					<div class="swiper-slide">
+							<a href="javascript:void(0)">
+								<dl class="alick addNav">
+									<dd>
+										<img src="/ccbfundmob/skin/phone/images/self.png" height="40" width="40" />
+									</dd>
+									<dt>自定义添加</dt>
+								</dl>
+							</a>
+						</div>
+					<!-- 
+						 -->
+				</div>
+				<!-- <div class="swiper-button-next">
+					<i class="mui-icon mui-icon-arrowright"></i>
+				</div>
+				<div class="swiper-button-prev">
+					<i class="mui-icon mui-icon-arrowleft"></i>
+				</div> -->
+			</div>
+		</div>
+	</div>
+	<!--／栏目-->
+<!--产品介绍-->
+	<div id="currencyFund" class="swiper-container">
+		<div class="swiper-wrapper currencyFundList">
+		</div>
+		<div class="swiper-button-next swiper-button-disabled" style="background-image:unset!important;">
+			<i class="mui-icon mui-icon-arrowright"></i>
+		</div>
+		<div class="swiper-button-prev swiper-button-disabled"  style="background-image:unset!important;">
+			<i class="mui-icon mui-icon-arrowleft"></i>
+		</div>
+	</div>
+	<!--/产品介绍-->
+	<!--产品列表-->
+	<div id="homeFunds">  
+	<!-- 	 -->
+	</div>
+	<div id="homeNews">  
+	</div>
+	<div style="
+		    text-align: center;
+		    padding: 20px 0px;
+		    width: 100%;
+		    color: grey;
+		    font-size: 14px;
+		">支持IPv6网络</div>
+<!--底部-->
+<footer class="foot" id="pagefoot">
+	<ul>
+		<li class="active" url="/ccbfundmob/h/index.action" no="0">
+			<a href="javascript:void(0)"  class="botnav1">
+				首页
+			</a>
+		</li>
+		<li url="/ccbfundmob/q/fundList.action?catalog=1" no="1">
+			<a href="javascript:void(0)"  class="botnav2">
+				基金超市
+			</a>
+		</li>
+		<li url="/ccbfundmob/t/fixedInvestment.action" no="2">
+			<a href="javascript:void(0)"   class="botnav3">
+				定投
+			</a>
+		</li>
+		<li  url="/ccbfundmob/m/myAccountInfo.action" no="3">
+			<a href="javascript:void(0)"  class="botnav4">
+				我的
+			</a>
+		</li>
+	</ul>
+</footer>
+
+</div>
+<div class="pocon">
+	<div class="popbg"></div>
+	<div class="pop">
+		<h2>选择首页个性菜单</h2>
+		<div>
+			<h3>
+				选择首页展示菜单，点亮图标即为选中，点击<em>"完成"</em>即将设置成功
+			</h3>
+			<ul class="listico">
+				<!-- active 选中 -->
+				<!--  -->
+			</ul>
+		</div>
+		<div class="buton">
+			<button class="butcss" id="addMenuBtn">完成</button>
+		</div>
+
+	</div>
+</div>
+    <!-- jQuery -->
+   	<script type="text/javascript" src="/ccbfundmob/js/jquery/jquery.min.js?v=2026-09-22"></script>
+   	<script type="text/javascript" src="/ccbfundmob/js/mui/mui.min.js"></script>
+	<script type="text/javascript" src="/ccbfundmob/js/swiper/swiper-3.4.2.jquery.min.js"></script>
+	<script type="text/javascript" src="/ccbfundmob/js/jquery/jquery.md5.js?v=2026-09-22"></script>
+	<script type="text/javascript" src="/ccbfundmob/js/mui/mui.picker.js"></script>
+	<script type="text/javascript" src="/ccbfundmob/js/mui/mui.poppicker.js"></script>
+	<script type="text/javascript" src="/ccbfundmob/skin/phone/js/common/topdeepCommon.js?v=2026-09-22"></script>
+	<script type="text/javascript" src="/ccbfundmob/skin/phone/js/common/encrypt.js?v=2026-09-22"></script>
+	<script type="text/javascript" src="/ccbfundmob/skin/phone/js/common/readSecretProtocol.js?v=2026-09-22"></script>
+	<script type="text/javascript" src="/ccbfundmob/static/common/js/vendors/crypto-js/crypto-js.js"></script>
+	<script type="text/javascript" src="/ccbfundmob/js/ccbclient/client.min.js"></script>
+	<script type="text/javascript" src="/ccbfundmob/js/jquery-ui/jquery-ui.min.js?v=2026-09-22"></script>
+    <script type="text/javascript" src="/ccbfundmob/js/jquery-ui/jquery.ui.touch-punch.min.js?v=2026-09-22"></script>
+    <script type="text/javascript" src="/ccbfundmob/skin/phone/js/common/floatDraggableComponent.js?v=2026-09-22"></script>
+	<script type="text/javascript">
+		if(UserInfo.loginFlag){
+			TopdeepCommon.pageMode = "0";
+		}else{
+			TopdeepCommon.pageMode = TopdeepCommon.getLocalData("pageModeSet");
+		}
+		TopdeepCommon.needTipSwitchAgeMode = false;
+		TopdeepCommon.needShowFloatCustServer = "0";
+		//获取微信弹屏参数配置
+		TopdeepCommon.alertScreenShow = false;//是否弹框
+		TopdeepCommon.alertScreenImgUrl = "";//弹屏图片
+		TopdeepCommon.alertScreenUrl = "";//跳转链接
+		TopdeepCommon.alertscreenMd5Str = "";//md5
+		//初始化
+		TopdeepCommon.version = "2026-09-22";
+		TopdeepCommon.twoCheckImgCodeNeed = "0";
+		TopdeepCommon.initPage();
+		TopdeepCommon.initAJAX();
+		TopdeepCommon.backExternalSystem();
+		//解决android手机微信字体大小的问题
+		(function() {
+			ReadSecretProtocol.ajaxInit();
+           if (typeof WeixinJSBridge == "object" && typeof WeixinJSBridge.invoke == "function") {
+               handleFontSize();
+           } else {
+               if (document.addEventListener) {
+                   document.addEventListener("WeixinJSBridgeReady", handleFontSize, false);
+               } else if (document.attachEvent) {
+                   document.attachEvent("WeixinJSBridgeReady", handleFontSize);
+                   document.attachEvent("onWeixinJSBridgeReady", handleFontSize);  
+               }
+           }
+           function handleFontSize() {
+               // 设置网页字体为默认大小
+               WeixinJSBridge.invoke('setFontSizeCallback', { 'fontSize' : 0 });
+               // 重写设置网页字体大小的事件
+               WeixinJSBridge.on('menu:setfont', function() {
+                   WeixinJSBridge.invoke('setFontSizeCallback', { 'fontSize' : 0 });
+               });
+           }
+		})();
+	</script>
+	
+   	<script type="text/javascript" src="/ccbfundmob/skin/phone/js/home/index.js?v=2026-09-22"></script>
+   	<script type="text/javascript">
+   		let pageModeSet = TopdeepCommon.getLocalData("pageModeSet");
+	  	if("1"==pageModeSet&&!($("#agecss").length>0)){
+			window.location.href = TopdeepCommon.contextPath+"/h/index.action?pageMode=1";
+		}
+		$(function(){
+			$("#pagefoot li").each(function(){
+				$(this).removeClass("active");
+			});
+			$("#pagefoot li:eq(0)").attr("class","active");
+			$("#pagefoot li").click(function(){
+				if($(this).hasClass("active")){
+					return ;
+				}else{
+					window.location.href = $(this).attr("url");
+				}	
+			})
+			Index.superCurrencyFund = "003391";
+			//弹屏的菜单
+			TopdeepCommon.alertScreenMenu = true;
+			Index.binded = false;
+			Index.initPage();
+		})
+	</script>
+</body>
+
+</html>

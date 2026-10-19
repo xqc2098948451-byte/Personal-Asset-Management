@@ -1,0 +1,623 @@
+Browser tab: 1, Title: "基金详情", URL: "https://e.gtfund.com/Etrade/Jijin/view/id/160213".
+1 AXWebArea 基金详情, URL: e.gtfund.com/Etrade/Jijin/view/id/160213
+	2 container
+		3 container
+			4 container topFrm
+				5 search text field (settable) search
+				6 text 搜索
+			7 container 登录 | 注册 | 智能客服 |
+				8 link Description: 登录, Value: e.gtfund.com/Etrade/User/login
+				9 text |
+				10 link Description: 注册, Value: e.gtfund.com/Etrade/User/mobileReg
+				11 text |
+				12 link Description: 智能客服, Value: e.gtfund.com/Etrade/Public/goService
+				13 text |
+		14 container
+			15 link e.gtfund.com/Etrade/Index/mainpage.html
+			16 container 首页 基金超市 高端理财 我的账户
+				17 content list
+					18 link Description: 首页, Value: e.gtfund.com/Etrade/Index/mainpage.html
+					19 link Description: 基金超市, Value: e.gtfund.com/Etrade/Jijin/index.html
+					20 link Description: 高端理财, Value: e.gtfund.com/Etrade/sma/welcome
+					21 link Description: 我的账户, Value: e.gtfund.com/Etrade/User/index
+		22 heading 全部基金, Value: 2
+			23 text 全部基金
+		24 content list
+			25 link Description: 股票基金, Value: javascript:;
+			26 link Description: 指数基金, Value: javascript:;
+			27 link Description: 混合基金, Value: javascript:;
+			28 container
+				29 link Description: 海外基金, Value: javascript:;
+				30 link Description: 标普500ETF国泰, Value: e.gtfund.com/etrade/Jijin/view/id/159612
+				31 link Description: 国泰大宗商品(QDII-LOF)A, Value: e.gtfund.com/etrade/Jijin/view/id/160216
+				32 link Description: 国泰大宗商品(QDII-LOF)D, Value: e.gtfund.com/etrade/Jijin/view/id/025162
+				33 link Description: 纳指ETF国泰, Value: e.gtfund.com/etrade/Jijin/view/id/513100
+				34 link Description: 国泰纳斯达克100指数(QDII), Value: e.gtfund.com/etrade/Jijin/view/id/160213
+				35 link Description: 国泰中国企业境外高收益债券(QDII), Value: e.gtfund.com/etrade/Jijin/view/id/000103
+			36 link Description: FOF基金, Value: javascript:;
+			37 link Description: 债券基金, Value: javascript:;
+			38 link Description: 货币基金, Value: javascript:;
+		39 heading 国泰纳斯达克100指数(QDII)(160213), Value: 3
+			40 text 国泰纳斯达克100指数(QDII) (160213)
+		41 text 业绩比较基准收益率 ： -- 沪深300 ： -9.56% 国泰纳斯达克100指数(QDII) ： 14.63% 2026/10/15
+		490 image Created with Highcharts 4.0.4
+			491 text 2025-10-15
+			492 text 2025-12-22
+			493 text 2026-03-10
+			494 text 2026-05-21
+			495 text 2026-07-29
+			496 text 2026-10-13
+			497 text -5%
+			498 text 0%
+			499 text 5%
+			500 text 10%
+			501 text 15%
+			502 text 20%
+			503 text 0
+		42 container
+			43 text 最近一月 最近一季度 最近半年 最近一年
+		44 container
+			45 container 海外型 中高风险 1元起购
+				46 text 海外型
+				47 text 中高风险
+				48 text 1元起购
+			49 container 4.501 单位净值 10-15
+				50 text 4.501 单位净值 10-15
+			51 container -0.09% 日增长率
+				52 text -0.09% 日增长率
+		53 container 业绩比较基准: 纳斯达克100指数（Nasdaq-100 Index）收益率（总收益指数收益率）
+			54 text 业绩比较基准:
+			55 text 纳斯达克100指数（Nasdaq-100 Index）收益率（总收益指数收益率）
+		56 container
+			57 container 申购
+				58 link Description: 申购, Value: e.gtfund.com/Etrade/TradeJijin/chongzhi/id/160213
+			59 container 定投
+				60 link Description: 定投, Value: e.gtfund.com/Etrade/Dingtou/dingtou/id/160213
+			504 container 加自选
+				505 link Description: 加自选, Value: javascript:;
+		62 heading 历史业绩, Value: 3
+			63 text 历史业绩
+		64 table
+			65 row
+				66 cell
+					67 text 一周
+				68 cell
+					69 text 一月
+				70 cell
+					71 text 三月
+				72 cell
+					73 text 最近一年
+				74 cell
+					75 text 今年以来
+				76 cell
+					77 text 成立以来
+			78 row
+				79 cell
+					80 text 国泰纳斯达克100指数(QDII)
+				81 cell
+					82 text -2.85%
+				83 cell
+					84 text 2.53%
+				85 cell
+					86 text 0.31%
+				87 cell
+					88 text 14.63%
+				89 cell
+					90 text 13.32%
+				91 cell
+					92 text 1303.30%
+			93 row
+				94 cell
+					95 text 业绩比较基准
+				96 cell
+					97 text - -
+				98 cell
+					99 text - -
+				100 cell
+					101 text - -
+				102 cell
+					103 text - -
+				104 cell
+					105 text - -
+				106 cell
+					107 text - -
+		108 text 数据截止至：2026/10/15，数据仅供参考，请以账户确认数据为准。
+		109 content list
+			110 text 基金概况
+			111 text 基金信息
+			112 text 投资分布
+			113 text 信息披露
+			114 text 销售机构
+			115 text 交易规则
+		506 container angecy-table-wrap
+			507 heading 直销机构, Value: 3
+				508 text 直销机构
+			509 table
+				510 row
+					511 cell
+						512 text 名称
+					513 cell
+						514 text 详细内容
+				515 row
+					516 cell
+						517 text 国泰基金管理有限公司
+						518 text 电子交易平台
+					519 cell
+						520 text 国泰基金官网
+						521 link Description: www.gtfund.com, Value: gtfund.com/
+						522 text 及国泰基金APP、微信公众号“国泰基金”
+						523 text 支持工商银行、农业银行、建设银行、中国银行、交通银行、招商银行、光大银行、浦发银行、华夏银行、民生银行、中信银行、广发银行、上海银行、兴业银行、邮储银行、平安银行借记卡进行网上支付和手机支付
+				524 row
+					525 cell
+						526 text 国泰基金管理有限公司
+						527 text 直销柜台
+					528 cell
+						529 text 地址：上海市虹口区公平路18号8号楼嘉昱大厦16层
+						530 text 电话：400-888-8688转2，021-31089000转2
+						531 text 传真：021-31081861
+						532 text 邮箱：zxgt@gtfund.com
+			533 heading 代销机构, Value: 3
+				534 text 代销机构
+			535 table
+				536 row
+					537 cell
+						538 text 银行
+				539 row
+					540 cell
+						541 text 中国工商银行股份有限公司
+					542 cell
+						543 text 中国农业银行股份有限公司
+					544 cell
+						545 text 中国银行股份有限公司
+				546 row
+					547 cell
+						548 text 中国建设银行股份有限公司
+					549 cell
+						550 text 交通银行股份有限公司
+					551 cell
+						552 text 招商银行股份有限公司
+				553 row
+					554 cell
+						555 text 上海浦东发展银行股份有限公司
+					556 cell
+						557 text 中国民生银行股份有限公司
+					558 cell
+						559 text 中国邮政储蓄银行股份有限公司
+				560 row
+					561 cell
+						562 text 华夏银行股份有限公司
+					563 cell
+						564 text 广发银行股份有限公司
+					565 cell
+						566 text 平安银行股份有限公司
+				567 row
+					568 cell
+						569 text 宁波银行股份有限公司
+					570 cell
+						571 text 上海农村商业银行股份有限公司
+					572 cell
+						573 text 青岛银行股份有限公司
+				574 row
+					575 cell
+						576 text 浙商银行股份有限公司
+					577 cell
+						578 text 杭州银行股份有限公司
+					579 cell
+						580 text 重庆银行股份有限公司
+				581 row
+					582 cell
+						583 text 东莞农村商业银行股份有限公司
+					584 cell
+						585 text 江苏江南农村商业银行股份有限公司
+				586 row
+					587 cell
+						588 text 证券公司
+				589 row
+					590 cell
+						591 text 国泰海通证券股份有限公司
+					592 cell
+						593 text 中信建投证券股份有限公司
+					594 cell
+						595 text 国信证券股份有限公司
+				596 row
+					597 cell
+						598 text 招商证券股份有限公司
+					599 cell
+						600 text 广发证券股份有限公司
+					601 cell
+						602 text 中信证券股份有限公司
+				603 row
+					604 cell
+						605 text 中国银河证券股份有限公司
+					606 cell
+						607 text 海通证券股份有限公司
+					608 cell
+						609 text 申万宏源证券有限公司
+				610 row
+					611 cell
+						612 text 兴业证券股份有限公司
+					613 cell
+						614 text 长江证券股份有限公司
+					615 cell
+						616 text 国投证券股份有限公司
+				617 row
+					618 cell
+						619 text 西南证券股份有限公司
+					620 cell
+						621 text 湘财证券股份有限公司
+					622 cell
+						623 text 万联证券股份有限公司
+				624 row
+					625 cell
+						626 text 民生证券股份有限公司
+					627 cell
+						628 text 国元证券股份有限公司
+					629 cell
+						630 text 渤海证券股份有限公司
+				631 row
+					632 cell
+						633 text 华泰证券股份有限公司
+					634 cell
+						635 text 山西证券股份有限公司
+					636 cell
+						637 text 中信证券（山东）有限责任公司
+				638 row
+					639 cell
+						640 text 东兴证券股份有限公司
+					641 cell
+						642 text 东吴证券股份有限公司
+					643 cell
+						644 text 信达证券股份有限公司
+				645 row
+					646 cell
+						647 text 东方证券股份有限公司
+					648 cell
+						649 text 方正证券股份有限公司
+					650 cell
+						651 text 长城证券股份有限公司
+				652 row
+					653 cell
+						654 text 光大证券股份有限公司
+					655 cell
+						656 text 中信证券华南股份有限公司
+					657 cell
+						658 text 东北证券股份有限公司
+				659 row
+					660 cell
+						661 text 上海证券有限责任公司
+					662 cell
+						663 text 新时代证券股份有限公司
+					664 cell
+						665 text 大同证券股份有限公司
+				666 row
+					667 cell
+						668 text 国联民生证券股份有限公司
+					669 cell
+						670 text 浙商证券股份有限公司
+					671 cell
+						672 text 平安证券股份有限公司
+				673 row
+					674 cell
+						675 text 华安证券股份有限公司
+					676 cell
+						677 text 国海证券股份有限公司
+					678 cell
+						679 text 东莞证券股份有限公司
+				680 row
+					681 cell
+						682 text 中原证券股份有限公司
+					683 cell
+						684 text 国都证券股份有限公司
+					685 cell
+						686 text 东海证券股份有限公司
+				687 row
+					688 cell
+						689 text 中银国际证券股份有限公司
+					690 cell
+						691 text 金融街证券股份有限公司
+					692 cell
+						693 text 国盛证券股份有限责任公司
+				694 row
+					695 cell
+						696 text 华西证券股份有限公司
+					697 cell
+						698 text 申万宏源西部证券有限公司
+					699 cell
+						700 text 中泰证券股份有限公司
+				701 row
+					702 cell
+						703 text 第一创业证券股份有限公司
+					704 cell
+						705 text 中航证券有限公司
+					706 cell
+						707 text 德邦证券股份有限公司
+				708 row
+					709 cell
+						710 text 西部证券股份有限公司
+					711 cell
+						712 text 华福证券股份有限公司
+					713 cell
+						714 text 华龙证券股份有限公司
+				715 row
+					716 cell
+						717 text 中国国际金融股份有限公司
+					718 cell
+						719 text 华鑫证券有限责任公司
+					720 cell
+						721 text 中国中金财富证券有限公司
+				722 row
+					723 cell
+						724 text 东方财富证券股份有限公司
+					725 cell
+						726 text 国融证券股份有限公司
+					727 cell
+						728 text 粤开证券股份有限公司
+				729 row
+					730 cell
+						731 text 江海证券有限公司
+					732 cell
+						733 text 华源证券股份有限公司
+					734 cell
+						735 text 国金证券股份有限公司
+				736 row
+					737 cell
+						738 text 华宝证券股份有限公司
+					739 cell
+						740 text 长城国瑞证券有限公司
+					741 cell
+						742 text 英大证券有限责任公司
+				743 row
+					744 cell
+						745 text 国新证券股份有限公司
+					746 cell
+						747 text 财达证券股份有限公司
+					748 cell
+						749 text 华创证券有限责任公司
+				750 row
+					751 cell
+						752 text 万和证券股份有限公司
+					753 cell
+						754 text 开源证券股份有限公司
+				755 row
+					756 cell
+						757 text 基金销售公司
+				758 row
+					759 cell
+						760 text 鼎信汇金（北京）投资管理有限公司
+					761 cell
+						762 text 深圳市新兰德证券投资咨询有限公司
+					763 cell
+						764 text 上海陆享基金销售有限公司
+				765 row
+					766 cell
+						767 text 贵州省贵文文化基金销售有限公司
+					768 cell
+						769 text 腾安基金销售（深圳）有限公司
+					770 cell
+						771 text 北京度小满基金销售有限公司
+				772 row
+					773 cell
+						774 text 博时财富基金销售有限公司
+					775 cell
+						776 text 诺亚正行基金销售有限公司
+					777 cell
+						778 text 深圳众禄基金销售股份有限公司
+				779 row
+					780 cell
+						781 text 上海天天基金销售有限公司
+					782 cell
+						783 text 上海好买基金销售有限公司
+					784 cell
+						785 text 蚂蚁（杭州）基金销售有限公司
+				786 row
+					787 cell
+						788 text 上海长量基金销售有限公司
+					789 cell
+						790 text 浙江同花顺基金销售有限公司
+					791 cell
+						792 text 北京展恒基金销售股份有限公司
+				793 row
+					794 cell
+						795 text 上海利得基金销售有限公司
+					796 cell
+						797 text 嘉实财富管理有限公司
+					798 cell
+						799 text 北京创金启富基金销售有限公司
+				800 row
+					801 cell
+						802 text 泛华普益基金销售有限公司
+					803 cell
+						804 text 宜信普泽（北京）基金销售有限公司
+					805 cell
+						806 text 南京苏宁基金销售有限公司
+				807 row
+					808 cell
+						809 text 北京增财基金销售有限公司
+					810 cell
+						811 text 通华财富（上海）基金销售有限公司
+					812 cell
+						813 text 华源证券股份有限公司
+				814 row
+					815 cell
+						816 text 北京汇成基金销售有限公司
+					817 cell
+						818 text 深圳市米粒基金销售有限公司
+					819 cell
+						820 text 上海大智慧基金销售有限公司
+				821 row
+					822 cell
+						823 text 北京新浪仓石基金销售有限公司
+					824 cell
+						825 text 上海万得基金销售有限公司
+					826 cell
+						827 text 上海联泰基金销售有限公司
+				828 row
+					829 cell
+						830 text 汇付基金销售有限公司
+					831 cell
+						832 text 上海基煜基金销售有限公司
+					833 cell
+						834 text 上海凯石财富基金销售有限公司
+				835 row
+					836 cell
+						837 text 上海中正达广基金销售有限公司
+					838 cell
+						839 text 北京虹点基金销售有限公司
+					840 cell
+						841 text 深圳富济基金销售有限公司
+				842 row
+					843 cell
+						844 text 上海攀赢基金销售有限公司
+					845 cell
+						846 text 上海陆金所基金销售有限公司
+					847 cell
+						848 text 珠海盈米基金销售有限公司
+				849 row
+					850 cell
+						851 text 和耕传承基金销售有限公司
+					852 cell
+						853 text 京东肯特瑞基金销售有限公司
+					854 cell
+						855 text 北京雪球基金销售有限公司
+				856 row
+					857 cell
+						858 text 上海中欧财富基金销售有限公司
+					859 cell
+						860 text 万家财富基金销售（天津）有限公司
+					861 cell
+						862 text 上海华夏财富投资管理有限公司
+				863 row
+					864 cell
+						865 text 深圳前海微众银行股份有限公司
+				866 row
+					867 cell
+						868 text 期货公司
+				869 row
+					870 cell
+						871 text 中信期货有限公司
+				872 row
+					873 cell
+						874 text 保险公司
+				875 row
+					876 cell
+						877 text 玄元保险代理有限公司
+			878 text * 具体业务开展情况以各销售机构为准。
+		373 container
+			374 heading  投资者权益保障, Value: 2
+				375 text  投资者权益保障
+			376 content list
+				377 container
+					378 AXListMarker • 
+					379 link Description:   隐私政策, Value: e.gtfund.com/Etrade/Agreement/view/id/PRIVACY_TERMS
+				380 container
+					381 AXListMarker • 
+					382 link Description:   反洗钱专栏, Value: e.gtfund.com/Etrade/Article/index/routie/fxq
+				383 container
+					384 AXListMarker • 
+					385 link Description:   投资者权益须知, Value: e.gtfund.com/Etrade/Article/view/id/68c915d4bdd1d22bfbac666c
+				386 container
+					387 AXListMarker • 
+					388 link Description:   业务规则, Value: e.gtfund.com/Etrade/Article/view/id/68c915d4bdd1d22bfbac6677
+				389 container
+					390 AXListMarker • 
+					391 link Description:   基金产品风险等级划分规则说明, Value: e.gtfund.com/Etrade/NewsResearch/brahmaview/id/68c919a0bdd1d22bfbad3f4e
+				392 container
+					393 AXListMarker • 
+					394 link Description:   投资者教育, Value: e.gtfund.com/Etrade/Edu/index/routie/edu_tai_finance
+				395 container
+					396 AXListMarker • 
+					397 link Description:   公司公告, Value: e.gtfund.com/Etrade/Report/companyreport
+		398 container
+			399 heading  便捷服务, Value: 2
+				400 text  便捷服务
+			401 content list
+				402 container
+					403 AXListMarker • 
+					404 link Description:   客服中心, Value: e.gtfund.com/Etrade/help/fuwujieshao
+				405 container
+					406 AXListMarker • 
+					407 link Description:   热点问题, Value: e.gtfund.com/Etrade/help/redianwenti
+				408 container
+					409 AXListMarker • 
+					410 link Description:   ETF申赎清单, Value: e.gtfund.com/Etrade/Jijin/etflist
+				411 container
+					412 AXListMarker • 
+					413 link Description:   下载中心, Value: e.gtfund.com/Etrade/help/xiazaizhongxin
+				414 container
+					415 AXListMarker • 
+					416 link Description:   投诉与建议, Value: e.gtfund.com/Etrade/help/fuwujieshao#tousu
+				417 container
+					418 AXListMarker • 
+					419 link Description:   应急处理提示, Value: e.gtfund.com/Public/static/etrade/upload/yingji.pdf
+		420 container
+			421 heading  公司业务, Value: 2
+				422 text  公司业务
+			423 content list
+				424 container
+					425 AXListMarker • 
+					426 link Description:   公募基金, Value: e.gtfund.com/Etrade/Jijin/index.html
+				427 container
+					428 AXListMarker • 
+					429 link Description:   社保管理, Value: e.gtfund.com/Etrade/about/management
+				430 container
+					431 AXListMarker • 
+					432 link Description:   企业年金, Value: e.gtfund.com/Etrade/about/pension
+				433 container
+					434 AXListMarker • 
+					435 link Description:   专户理财, Value: e.gtfund.com/Etrade/about/special
+				436 container
+					437 AXListMarker • 
+					438 link Description:   养老专区, Value: e.gtfund.com/Etrade/geyang/welcome
+				439 container
+					440 AXListMarker • 
+					441 link Description:   ESG投资, Value: e.gtfund.com/Etrade/Esg/index
+		442 container
+			443 heading  关于国泰, Value: 2
+				444 text  关于国泰
+			445 content list
+				446 container
+					447 AXListMarker • 
+					448 link Description:   公司介绍, Value: e.gtfund.com/Etrade/about/intro
+				449 container
+					450 AXListMarker • 
+					451 link Description:   人才招聘 , Value: gtfund.zhiye.com/
+				452 container
+					453 AXListMarker • 
+					454 link Description:   联系我们, Value: e.gtfund.com/Etrade/help/lianxiwomen
+				455 container
+					456 AXListMarker • 
+					457 link Description:   董事、高管人员公示, Value: e.gtfund.com/Etrade/help/m
+				458 container
+					459 AXListMarker • 
+					460 link Description:   债券投资交易人员公示, Value: e.gtfund.com/Etrade/help/gongshi
+				461 container
+					462 AXListMarker • 
+					463 link Description:   专户投资经理信息公示, Value: e.gtfund.com/Etrade/help/gongshi_private
+				464 container
+					465 AXListMarker • 
+					466 link Description:   基金销售人员公示, Value: e.gtfund.com/Etrade/help/gongshi_sales
+				467 container
+					468 AXListMarker • 
+					469 link Description:   互联网营销信息公示, Value: e.gtfund.com/Etrade/Edu/view/id/6ac8c4c0fd9e8458e8d7466e/routie/look
+				470 container
+					471 AXListMarker • 
+					472 link Description:   红蜡烛公益, Value: e.gtfund.com/Etrade/About/idea
+				473 container
+					474 AXListMarker • 
+					475 link Description:   下属控股企业信息查询, Value: e.gtfund.com/Etrade/about/quanqiu
+		476 container
+			477 link m.gtfund.com/Go/Download/index
+			478 image
+		479 text 本网站所有资讯与说明文字仅供参考，不构成公司任何保证性承诺，不存在明示或者暗示保本、无风险或者保收益等情形，请投资者全面、充分、准确理解本网站所载内容，避免因个人主观理解引起误解或歧义。
+		480 link Description: 免责声明, Value: e.gtfund.com/etrade/Article/index/routie/free
+		481 text 欢迎通过中国投资者网（www.investor.org.cn）、互联网投教基地以及市场经营主体、自律组织等官方网站获取相关知识和服务。 © 2010-2026 版权所有 国泰基金管理有限公司 |
+		482 link Description: 沪ICP备15002268号-1, Value: beian.miit.gov.cn/
+		483 text |
+		484 link Description: 沪公网安备 31010902002717号, Value: beian.gov.cn/portal/registerSystemInfo?recordcode=31010902002717
+		485 text  |  本站已支持IPv6
+		486 container
+			487 link e.gtfund.com/Etrade/Public/goService
+			488 text 400-888-8688
+			489 link Description: 返回顶部, Value: e.gtfund.com/Etrade/Jijin/view/id/160213#
+
+The focused UI element is 1 AXWebArea 基金详情, URL: e.gtfund.com/Etrade/Jijin/view/id/160213

@@ -1,0 +1,17 @@
+{
+  "PACKAGING_CHECKS": "PASS",
+  "PHASE_A_REVIEW": "FAIL",
+  "PHASE_B": "NOT_STARTED",
+  "checked_at": "2026-10-18T07:29:55.900358+00:00",
+  "source_blob_exact": true,
+  "canonical79_all_original_fields_unchanged": true,
+  "sp50021_all_original_fields_unchanged": true,
+  "review_snapshot_hashes_verified": 55,
+  "source_evidence_hashes_verified": 22,
+  "http_raw_and_text_hashes_verified": 8,
+  "normal_host_admissions": 3,
+  "rejected_business_promotions": 3,
+  "phase_b_guard_test": "BLOCKED_BEFORE_NETWORK",
+  "candidate_rebuild_guard_test": "BLOCKED_BEFORE_OUTPUT",
+  "source02": "NOT_PASS"
+}

@@ -1,0 +1,16 @@
+{
+  "revision": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018",
+  "baseline": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-ACCESS-RECOVERY.csv",
+  "historical_rows_preserved": 1435,
+  "research_overlay_rows": 39,
+  "matrix_csv": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-NASDAQ100-FINAL.csv",
+  "gaps_csv": "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-NASDAQ100-FINAL.csv",
+  "updated_field_groups": [
+    "DIRECT_SALES_ELIGIBILITY",
+    "PURCHASE_STATUS",
+    "PURCHASE_LIMIT"
+  ],
+  "other_field_groups_inherited": true,
+  "non_target66_inherited": true,
+  "SOURCE02_STATUS": "NOT_PASS"
+}

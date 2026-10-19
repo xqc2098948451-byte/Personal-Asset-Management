@@ -1,0 +1,20 @@
+{
+  "https://www.cifm.com/fund/019172/announce/202607/P020260724555732437745.pdf": {
+    "request_id": "A0043",
+    "source_url": "https://www.cifm.com/fund/019172/announce/202607/P020260724555732437745.pdf",
+    "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/9c695f8cb787e810d4f7ff055bf099917847dd9bb8fff89bd6667dd4775d738c.body",
+    "body_sha256": "9c695f8cb787e810d4f7ff055bf099917847dd9bb8fff89bd6667dd4775d738c",
+    "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/9c695f8cb787e810d4f7ff055bf099917847dd9bb8fff89bd6667dd4775d738c.txt",
+    "source_retrieved_at": "2026-10-17T09:59:45.939153+00:00",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "https://www.wjasset.com/common/index.html.js": {
+    "request_id": "B0001",
+    "source_url": "https://www.wjasset.com/common/index.html.js",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/0d4479d4ac2ec61334afb9499265d92514533185d7191d218a681b4f333b3aa4.body",
+    "body_sha256": "0d4479d4ac2ec61334afb9499265d92514533185d7191d218a681b4f333b3aa4",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/0d4479d4ac2ec61334afb9499265d92514533185d7191d218a681b4f333b3aa4.txt",
+    "source_retrieved_at": "2026-10-17T13:15:20.726972+00:00",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "kind": "E0_DOCS_ONLY_GATE_ASSESSMENT",
+  "base_commit": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf",
+  "initial_git_checks": [
+    {
+      "command": "git fetch origin",
+      "exit_code": 0
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "stdout": ""
+    },
+    {
+      "command": "git rev-parse origin/main",
+      "exit_code": 0,
+      "stdout": "f8755c497314995171a86ea1c009ebcef819b83c"
+    },
+    {
+      "command": "git cat-file -t 50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+      "exit_code": 0,
+      "stdout": "commit"
+    },
+    {
+      "command": "git cat-file -t 6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf",
+      "exit_code": 0,
+      "stdout": "commit"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "docs/work-units/WU014-OWNER-NAV-SCOPE-20261018-audit.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"mode\": \"CHECK\", \"artifacts\": 4, \"TOTAL_CURRENTLY_AVAILABLE_SHARES\": 29, \"CURRENCY_COUNTS\": {\"CNY\": 23, \"USD\": 6}, \"NAV_REQUIRED_SHARES\": 23, \"NAV_NOT_REQUIRED_USD_SHARES\": 6, \"NAV_REQUIRED_EID_VALIDATED\": 23, \"NAV_REQUIRED_GAPS\": 0, \"OTHER_CURRENCY_SHARES\": 0, \"NAV_REQUIRED_SCOPE_STATUS\": \"CLOSED\", \"EID_NAV_REQUIRED_SCOPE_COVERAGE\": \"100_PERCENT\", \"EID_OBSERVED_VALIDATED_SHARES\": 27, \"EID_OBSERVED_ELIGIBLE_SHARES\": 29, \"EID_ALL_ELIGIBLE_SHARE_OBSERVED_COVERAGE\": \"27/29\", \"USD_OBSERVED_VALIDATED\": 4, \"USD_OBSERVED_UNCLOSED\": 2, \"FALLBACK_REQUIRED_FOR_OWNER_NAV_SCOPE\": 0, \"USD_NAV_MANAGER_FALLBACK_REQUIRED\": \"NO\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "docs/work-units/WU014-SOURCE02-ADMISSION-20261018-audit.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"mode\": \"CHECK\", \"TARGET_PARENT_COUNT\": 23, \"EXACT_SHARE_ROWS\": 79, \"UNIQUE_CODES\": 79, \"DUPLICATES\": 0, \"STATES\": {\"CURRENTLY_AVAILABLE\": 29, \"TEMPORARY_CURRENT_EXCLUSION\": 48, \"INELIGIBLE\": 2, \"UNRESOLVED\": 0}, \"BY_INDEX\": {\"NASDAQ100\": {\"parent_count\": 17, \"share_count\": 58, \"states\": {\"CURRENTLY_AVAILABLE\": 24, \"TEMPORARY_CURRENT_EXCLUSION\": 32, \"INELIGIBLE\": 2, \"UNRESOLVED\": 0}}, \"SP500\": {\"parent_count\": 6, \"share_count\": 21, \"states\": {\"CURRENTLY_AVAILABLE\": 5, \"TEMPORARY_CURRENT_EXCLUSION\": 16, \"INELIGIBLE\": 0, \"UNRESOLVED\": 0}}}, \"SOURCE_HASH_ASSERTIONS\": 151}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf",
+        "--",
+        "backend",
+        "frontend",
+        "ops",
+        ".gpt-codex",
+        "docs/architecture",
+        "docs/implementation",
+        "docs/changes",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+        "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "origin/main"
+      ],
+      "exit_code": 0,
+      "stdout": "f8755c497314995171a86ea1c009ebcef819b83c\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD:backend"
+      ],
+      "exit_code": 0,
+      "stdout": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "targeted_runtime_tests": "NOT_RUN_SOURCE02_GATE_BLOCKED",
+  "fresh_full_backend": "NOT_RUN_NO_RUNTIME_CHANGE_SOURCE02_GATE_BLOCKED",
+  "historical_full_suite_results_reused": false,
+  "database_migrations": "NOT_CREATED",
+  "rollback": "New ordinary documentation revert commit only; no database/source pins/current pointer changed",
+  "network_business_requests": 0,
+  "git_activity": "fetch only; no push or merge",
+  "review_receipt": "WU014-SOURCE02-ADMISSION-20261018-independent-review.json",
+  "hash_manifest": "WU014-SOURCE02-ADMISSION-20261018-sha256.json",
+  "commit_binding": "Final ordinary local commit SHA returned to Owner; not embedded as self-reference",
+  "fresh_independent_review": {
+    "artifact_correctness": "PASS",
+    "material_findings": 0,
+    "source_admission": "FAIL",
+    "source_use_status": "NOT_ADMITTED",
+    "reviewed_candidate_files": 10,
+    "candidate_hash_verification": "PASS",
+    "receipt_sha256": "cd4713290e2172ac2ce55da7495f2460096c310e51be76246c91a001814223fc"
+  },
+  "results": {
+    "owner_scope_required": 23,
+    "owner_scope_not_required_usd": 6,
+    "owner_scope_gaps": 0,
+    "source_hash_assertions": 151,
+    "runtime_implementation": "NOT_STARTED_SOURCE_GATE_BLOCKED"
+  },
+  "packaging_checks": {
+    "reviewed_candidate_files": 10,
+    "staged_paths": 14,
+    "index_hash_verification": "PASS"
+  }
+}

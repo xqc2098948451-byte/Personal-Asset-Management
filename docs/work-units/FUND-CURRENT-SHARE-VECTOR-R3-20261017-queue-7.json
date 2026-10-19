@@ -1,0 +1,46 @@
+[
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FA%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22160213%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222010-01-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222010-04-28%22%7D%5D",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_ORIGINAL_LEGAL_DIRECTORY",
+    "document_title": "国泰160213成立前原始法律目录"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=339300",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_CONTRACT_CONTINUITY_DOCUMENT",
+    "document_title": "国泰160213原始基金合同生效公告",
+    "document_date": "2010-04-30"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=39373",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_CONTRACT_CONTINUITY_DOCUMENT",
+    "document_title": "国泰160213基金合同更新2019",
+    "document_date": "2019-12-31"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=559589",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_CONTRACT_CONTINUITY_DOCUMENT",
+    "document_title": "国泰160213基金合同2021",
+    "document_date": "2021-03-31"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1226199",
+    "parents": [
+      "160213"
+    ],
+    "role": "BLOCKER_C_CONTRACT_CONTINUITY_DOCUMENT",
+    "document_title": "国泰160213基金合同2025年1月",
+    "document_date": "2025-01-27"
+  }
+]

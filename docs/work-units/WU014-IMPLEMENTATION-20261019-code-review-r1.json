@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "review_type": "FRESH_INDEPENDENT_WU014_CODE_SECURITY_MAINTAINABILITY_REVIEW",
+  "review_round": 1,
+  "reviewer": {
+    "identity": "/root/wu014_code_review",
+    "independent_from_implementation_author": true,
+    "authored_or_repaired_reviewed_runtime_or_overlay": false,
+    "author_test_receipts_adopted_as_verdict": false,
+    "method": "独立静态代码/合同/迁移/实际overlay审查，加独立数据和Git/AST核验及fresh定向测试；未参与实现。"
+  },
+  "reviewed_at_utc": "2026-10-19T01:52:40.248940+00:00",
+  "result": "PASS",
+  "material_finding_count": 0,
+  "material_findings": [],
+  "nonmaterial_findings": [],
+  "reviewed_source_work_sha": "3420287932c8c1df758c67823e6b5e3d576ca7c3",
+  "reviewed_backend_tree": "b73cd7b05cc2f7976da8f5c1389064df4efe10aa",
+  "code_work_sha": "152c84c77ae02aad8b7816d4d288da864537f02f",
+  "base_runtime_work_sha": "bcdc7f2f3aa7fd5cbc8082387ef65274f65fba92",
+  "machine_overlay_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.json",
+  "machine_overlay_sha256": "772ed984c9a5bd098e214d79bd1fa763d018ce3eca7c9df8cbd6241888cf98c2",
+  "checks": [
+    {
+      "requirement": "EXACT_REVIEW_CODE_AND_ACTUAL_MACHINE_OVERLAY",
+      "result": "PASS",
+      "evidence": "HEAD 342028…与code Work 152c84…的backend tree均为b73cd7…。独立核对overlay原字节SHA256、9个backend变更的Git blob/内容SHA256/字节数/工作区过滤后blob、138个AST符号及行号、7个模型的字段/表名/FK目标与PROTECT；基图与Architecture manifest的blob/hash匹配。overlay admission仍以本review及同tree后续full PASS共同满足，未提前授予。"
+    },
+    {
+      "requirement": "OWNER_AUTHORITY_AND_SOURCE02_PREREQUISITE",
+      "result": "PASS",
+      "evidence": "完整阅读Owner指令、WU014 plan/WORK_UNITS及BCR005/ACR016/IPCR013，审读真实SOURCE02独立review与closure PASS；source receipt固定SHA256 1cfae663956b206d8df405f206c29b7b6beda8f9e00e85c804de15a6a7182c76，属于accepted adapter输入144件hash核验的一部分。独立逐件比较72冻结治理正文candidate blob，零差异。未重开来源研究。"
+    },
+    {
+      "requirement": "EXACT_SCOPE_AND_LOSSLESS_NINE_FIELD_BINDING",
+      "result": "PASS",
+      "evidence": "独立解析packaged resource/accepted CSV/原Owner exact清单并复算：23parents/79shares/711唯一字段格，全部711格将source_metadata、normalized_output与provenance重组后逐格等于accepted matrix，availability_json逐份等于business freeze。domain以受审resource canonical SHA256 2373af…锚定每member payload hash与artifact集合；不接受caller自填79或自行重算manifest作为完整证明。"
+    },
+    {
+      "requirement": "OFFICIAL_OWNER_PROVENANCE_AND_BUSINESS_CONSERVATION",
+      "result": "PASS",
+      "evidence": "独立复算690 CSRC_EID_FORMAL + 21 OWNER_POLICY_DEFAULT；八组official-required632/632，direct-sales58official+21Owner。21集合与Owner原文精确一致，V1/id/effective2026-10-19保留、official_source_claim=false、source_id=NOT_APPLICABLE且source=NOT_APPLICABLE_OWNER_POLICY_DEFAULT；canonical URL/document instance/official dates/body hash均空、proofs/body_hashes为空。29available/48temporary/2ineligible/0unresolved保持，040047/040048仍INELIGIBLE，availability basis未被direct-sales政策覆盖。"
+    },
+    {
+      "requirement": "OFFICIAL_NEGATIVE_PRECEDENCE_AND_SOURCE_INDEPENDENCE",
+      "result": "PASS",
+      "evidence": "universe.py:227-250按exact/current/ALL_MANAGER_OWN_DIRECT语义先negative再positive后有界Owner default；source失败不产生default。A/B/C/D及错share/非current/局部渠道negative均有实际通过断言。未来decision词汇可表达official negative与official proof；本V1发布仍绑定accepted事实，不伪称出现新negative。EID URL/fundId解析仅位于adapter，domain消费normalized contracts，canonical identity是fundId+share并排除rnd。"
+    },
+    {
+      "requirement": "ATOMIC_PUBLICATION_PARTIAL_REJECTION_LAST_VALID",
+      "result": "PASS",
+      "evidence": "UniverseStore.publish先validate/stage，再在run_short_write根BEGIN IMMEDIATE事务中创建owner/body注册、snapshot、79members、145artifact refs、durable pins及publication/current；发布前重验实际持久payload。78/错parent/字段或来源篡改拒绝，member与pin注入失败完整回滚，source异常保持last-valid或初始None。publication/current触发器拒绝未完成staging及缺成员/保护的发布。以上定向测试均在scratch disk SQLite实际通过。"
+    },
+    {
+      "requirement": "IMMUTABLE_LOGICAL_HISTORY_AND_SQL_GUARDS",
+      "result": "PASS",
+      "evidence": "7个新模型与0011 schema一致，6个不可变历史/validation模型继承ImmutableModel并安装SQLite immutable_sql；current有单行/受控publication更新/no-delete/no-replace。ORM更新、直接SQL UPDATE/DELETE/INSERT OR REPLACE对已发布snapshot/member/artifact/publication及current均实际拒绝；未来修订新版本保留旧79member及旧manifest。"
+    },
+    {
+      "requirement": "TRUTHFUL_ARTIFACTS_PROTECTION_AND_RETENTION",
+      "result": "PASS",
+      "evidence": "独立读取144件accepted artifact原字节并核SHA256/size：136 OFFICIAL_ARCHIVED_RESPONSE、7 ACCEPTED_LOCAL_ARTIFACT、1 OWNER_POLICY_AUTHORITY；另每snapshot真实产生NORMALIZED_LOCAL_MANIFEST，合计145引用。无伪MarketSource/HTTP证据插入。current/previous durable body pins、持久SOURCE_VALIDATION窗口与显式Owner closure；无TTL/exit自动结束、无global protection_complete自宣。第三版本释放失去current/previous角色的保护时保留validation/other owners；合法旧ordinary history可PRUNED且逻辑记录不变、shared body其他owner仍阻止裁剪。missing PRESENT body不会由新publication静默修复。"
+    },
+    {
+      "requirement": "DATE_VECTOR_AND_MIGRATION_CONSISTENCY",
+      "result": "PASS",
+      "evidence": "assessment2026-10-18、accepted source artifact version date2026-10-18及其显式semantics、原official document/effective/version/retrieved字段、Owner effective2026-10-19、真实UTC created_at分别保存。Shanghai业务日边界测试通过；独立计算全部136official artifact retention_date与其retrieved_at转Asia/Shanghai后的最大业务日一致。临时scratch磁盘库设置下makemigrations --check --dry-run得到No changes detected；定向fixture实际执行0011/0012迁移。"
+    },
+    {
+      "requirement": "SCOPE_SECURITY_AND_MAINTAINABILITY",
+      "result": "PASS",
+      "evidence": "base runtime predecessor到review Work仅9件backend变更，frontend/ops/.gpt-codex树完全相同；SOURCE01/NAV既有实现未改。无network adapter激活/refresh job/scheduler/cleanup/WU016/WU020/frontend/ops实现。BodyStore继续使用受控content-addressed路径和hash验证，SQL中动态table/category均是固定内部列表。变更集中在accepted adapter、normalized contracts、持久发布与既有retention provenance扩展，未扩业务范围。"
+    }
+  ],
+  "independently_executed_tests": [
+    {
+      "command": ".venv-current/Scripts/python.exe -B -X utf8 -m pytest tests/collector/test_fund_universe.py -q -p no:cacheprovider --tb=short",
+      "working_directory": "backend",
+      "exit_code": 0,
+      "passed": 29,
+      "failed": 0,
+      "summary": "29 passed in 92.30s (0:01:32)"
+    },
+    {
+      "command": ".venv-current/Scripts/python.exe -B -X utf8 -m pytest tests/collector/test_retention_foundation.py -q -p no:cacheprovider --tb=short",
+      "working_directory": "backend",
+      "exit_code": 0,
+      "passed": 53,
+      "failed": 0,
+      "summary": "53 passed in 16.18s"
+    }
+  ],
+  "independently_executed_targeted_count": 82,
+  "additional_verification": {
+    "independent_data_audit": "PASS: 711 exact cells, 79 frozen members, 144 input artifact hashes/sizes",
+    "machine_overlay_audit": "PASS: 9 changed files, 138 AST symbols, 7 models and base bindings",
+    "frozen_governance_bodies": 72,
+    "frozen_governance_blob_mismatches": 0,
+    "migration_consistency": "No changes detected; temporary scratch disk SQLite only",
+    "backend_whitespace_check": "git diff --check bcdc7f2f3aa7fd5cbc8082387ef65274f65fba92 3420287932c8c1df758c67823e6b5e3d576ca7c3 -- backend; exit 0"
+  },
+  "full_backend": {
+    "status": "PENDING_AFTER_THIS_REVIEW_PASS",
+    "run_by_this_reviewer": false,
+    "test_count": null,
+    "required_backend_tree": "b73cd7b05cc2f7976da8f5c1389064df4efe10aa",
+    "note": "Owner要求本fresh独立review PASS/0 material后，由父任务在最终同backend tree运行fresh完整backend；本82定向通过不替代该门槛。"
+  },
+  "limits": [
+    "本PASS只审受指定Work固定的WU014代码与exact machine overlay，不等于WU014最终完成、full backend PASS、main集成或部署验收。",
+    "未联网重开来源研究；所有official事实与旧source日期继承hash绑定accepted原件。本V1不可由调用者改数据；将来的新来源事实需新的受审artifact/contract和snapshot revision。",
+    "SOURCE_VALIDATION显式closure与GC只在synthetic scratch测试中演练；未关闭真实Owner验证窗口或启动任何服务/作业。"
+  ],
+  "reviewer_operations": {
+    "network_requests": 0,
+    "production_database_written": false,
+    "runtime_or_overlay_modified": false,
+    "commits_created": 0,
+    "push": false,
+    "merge": false,
+    "only_repository_outputs": [
+      "docs/work-units/WU014-IMPLEMENTATION-20261019-code-review.json",
+      "docs/work-units/WU014-IMPLEMENTATION-20261019-code-review.md"
+    ],
+    "test_storage": "Isolated temporary disk SQLite and private test BodyStore; temporary migration-check DB; no production DB operation."
+  }
+}

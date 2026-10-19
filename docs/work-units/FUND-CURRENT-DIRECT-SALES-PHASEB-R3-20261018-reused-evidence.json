@@ -1,0 +1,112 @@
+{
+  "B0018": {
+    "request_id": "B0018",
+    "normalized_url": "https://www.wjasset.com/products/qdii/019441/index.html",
+    "body_sha256": "3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1.txt",
+    "manager": "万家基金管理有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "B0019": {
+    "request_id": "B0019",
+    "normalized_url": "https://www.wjasset.com/products/qdii/019442/index.html",
+    "body_sha256": "22789ba68642ec7913daec7dea40404b040ca460d92b12112f952a52448abe5a",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/22789ba68642ec7913daec7dea40404b040ca460d92b12112f952a52448abe5a.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/22789ba68642ec7913daec7dea40404b040ca460d92b12112f952a52448abe5a.txt",
+    "manager": "万家基金管理有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "A0171": {
+    "request_id": "A0171",
+    "normalized_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1592243",
+    "body_sha256": "4158b564db7aeda3e0273fcb4391b60efb9003695cf0ec158d118d2be6fda307",
+    "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/4158b564db7aeda3e0273fcb4391b60efb9003695cf0ec158d118d2be6fda307.body",
+    "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/4158b564db7aeda3e0273fcb4391b60efb9003695cf0ec158d118d2be6fda307.txt",
+    "manager": "华泰柏瑞基金管理有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "C0031": {
+    "request_id": "C0031",
+    "normalized_url": "https://www.nffund.com/main/files/2026/07/08/015716542930.pdf",
+    "body_sha256": "5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970.txt",
+    "manager": "南方基金管理股份有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "C0034": {
+    "request_id": "C0034",
+    "normalized_url": "https://www.nffund.com/main/files/2026/07/20/267420143677.pdf",
+    "body_sha256": "b09f53cc2c30876abdf4fe01672a3c17248fbd867efef27d876ca930fb8fd821",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/b09f53cc2c30876abdf4fe01672a3c17248fbd867efef27d876ca930fb8fd821.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/b09f53cc2c30876abdf4fe01672a3c17248fbd867efef27d876ca930fb8fd821.txt",
+    "manager": "南方基金管理股份有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "B0064": {
+    "request_id": "B0064",
+    "normalized_url": "https://www.nffund.com/nfwebApi/customer/subscriptionAndRedemptionStatus",
+    "body_sha256": "01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290.txt",
+    "manager": "南方基金管理股份有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "B0055": {
+    "request_id": "B0055",
+    "normalized_url": "https://www.gtfund.com/Etrade/Jijin/index.html",
+    "body_sha256": "f358a25cbbd2adc0b418d6331b110ea7e68254b23e723dcbd5ec09e587fee08b",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/f358a25cbbd2adc0b418d6331b110ea7e68254b23e723dcbd5ec09e587fee08b.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/f358a25cbbd2adc0b418d6331b110ea7e68254b23e723dcbd5ec09e587fee08b.txt",
+    "manager": "国泰基金管理有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "A0165": {
+    "request_id": "A0165",
+    "normalized_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1581724",
+    "body_sha256": "d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33",
+    "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33.body",
+    "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33.txt",
+    "manager": "国泰基金管理有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "T0001": {
+    "request_id": "T0001",
+    "normalized_url": "https://e.gtfund.com/etrade/Jijin/view/id/017028",
+    "body_sha256": "dae50065b39f2dc768b25d3a8bf1d023ee75a054d6ec06f23e931a508eed876c",
+    "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/dae50065b39f2dc768b25d3a8bf1d023ee75a054d6ec06f23e931a508eed876c.body",
+    "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/dae50065b39f2dc768b25d3a8bf1d023ee75a054d6ec06f23e931a508eed876c.txt",
+    "manager": "国泰基金管理有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "A0012": {
+    "request_id": "A0012",
+    "normalized_url": "https://www.thfund.com.cn/",
+    "body_sha256": "aa0ea704b91abc60e6dbb51ebd8cecd052ca4cdc2c491e014d45f0e9c3c1c1ad",
+    "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/aa0ea704b91abc60e6dbb51ebd8cecd052ca4cdc2c491e014d45f0e9c3c1c1ad.body",
+    "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/aa0ea704b91abc60e6dbb51ebd8cecd052ca4cdc2c491e014d45f0e9c3c1c1ad.txt",
+    "manager": "天弘基金管理有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  },
+  "R0162": {
+    "request_id": "R0162",
+    "normalized_url": "http://www.byfunds.com/",
+    "body_sha256": "856de1c7a9dd95bbf214f48c57c4e12523eb33a5ebf6c1ef0e8323e36bf9cd52",
+    "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/856de1c7a9dd95bbf214f48c57c4e12523eb33a5ebf6c1ef0e8323e36bf9cd52.body",
+    "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/856de1c7a9dd95bbf214f48c57c4e12523eb33a5ebf6c1ef0e8323e36bf9cd52.txt",
+    "manager": "宝盈基金管理有限公司",
+    "purpose": "REUSED_FOR_TARGETED_R3_PATH_EVALUATION_OR_AUTHENTICITY_CHAIN",
+    "reuse_reason": "COMPLETE_VALID_RETAINED_OFFICIAL_RAW_NO_DOWNLOAD"
+  }
+}

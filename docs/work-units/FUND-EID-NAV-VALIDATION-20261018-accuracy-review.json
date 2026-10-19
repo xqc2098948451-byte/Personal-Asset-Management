@@ -1,0 +1,410 @@
+{
+  "status": "PASS",
+  "reviewer": {
+    "identity": "/root/fresh_eid_accuracy_review",
+    "role": "Fresh Independent Reviewer subagent",
+    "independent_from_author": true,
+    "review_network_requests": 0,
+    "author_scripts_executed_or_imported": false
+  },
+  "reviewed_at": "2026-10-18T10:23:50.238908+00:00",
+  "work_unit": "FUND-EID-NAV-VALIDATION-20261018",
+  "business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "observed_origin_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "scope": "本地原始证据、冻结输入、研究输出及Git边界独立复核；仅写审查文件和独立检查脚本/结果；未联网、未改作者或生产代码。",
+  "method": {
+    "independent_assertions": 3186,
+    "failed_assertions": 0,
+    "detail_labelled_comparisons": 135,
+    "raw_nav_records_structurally_checked": 342,
+    "nav_samples_checked": 270,
+    "source01_share_date_decimal_comparisons": 15,
+    "source01_unique_calendar_dates": 5,
+    "instructions_read": "C:/Users/xqc/.codex/attachments/112d08ce-feb9-4443-800e-dfae597c19a2/已粘贴的文本.txt",
+    "independent_result_path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/reviewer-independent-check-results.json"
+  },
+  "checks": [
+    {
+      "number": 1,
+      "name": "输入exactly29条",
+      "status": "PASS",
+      "conclusion": "独立读取冻结eligible CSV：29行、29个唯一share_code；NAV next input、coverage与identity-map集合完全一致。",
+      "evidence": [
+        "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv",
+        "FUND-NAV-SOURCE-NEXT-INPUT-20261018-CLOSED.csv",
+        "reviewer-independent-check-results.json: eligible_exact29/code_conservation"
+      ]
+    },
+    {
+      "number": 2,
+      "name": "全部来自最终CURRENTLY_AVAILABLE manifest",
+      "status": "PASS",
+      "conclusion": "29条eligibility全部CURRENTLY_AVAILABLE。两个冻结CSV经git hash-object --path与business-freeze blob核对相同；按列核对parent/name/class/currency/index/manager_name/eligibility/purchase_status。",
+      "evidence": [
+        "frozen_input_blob checks",
+        "frozen_attributes checks",
+        "business freeze 50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+      ]
+    },
+    {
+      "number": 3,
+      "name": "exact-share binding",
+      "status": "PASS",
+      "conclusion": "27份额逐一由NAV查询精确代码→raw row.code→fund.idStr与scoped classification→同fundId详情的精确代码标题及history classification链接闭合；两gap不计exact identity。",
+      "evidence": [
+        "request-manifest.jsonl N0001..N0041",
+        "identity-map.csv",
+        "raw fund_detail bodies",
+        "one_scoped_identity/exact_labelled_detail/scoped_history_link checks"
+      ]
+    },
+    {
+      "number": 4,
+      "name": "A/C/D/I/USD不得借证",
+      "status": "PASS",
+      "conclusion": "每个份额保留独立代码/样本/分类；建信A美元与A人民币的classification不同且按parent+code解释。017642/017643未借用017641/019305人民币NAV。",
+      "evidence": [
+        "no_gap_substitution",
+        "per_share recomputation",
+        "N0032 detail exact sections",
+        "N0036 parent detail CNY-only"
+      ]
+    },
+    {
+      "number": 5,
+      "name": "UNIT_NAV字段语义",
+      "status": "PASS",
+      "conclusion": "独立检查R0004官方JS：当日净值renderer使用shareNetValue；27精确份额详情表的单位净值列与raw JSON逐值一致，共135次日期/UNIT_NAV/CUMULATIVE_NAV匹配。",
+      "evidence": [
+        "R0004 raw official public_net_value_subpage.js",
+        "27 labelled detail sections",
+        "detail_vs_raw_values checks: 135"
+      ]
+    },
+    {
+      "number": 6,
+      "name": "CUMULATIVE_NAV独立",
+      "status": "PASS",
+      "conclusion": "totalNetValue分别映射累计净值，270样本保留独立cumulative_nav列；详情表单独标签证明语义。观测值相同不等于字段合并。",
+      "evidence": [
+        "source-semantics.json",
+        "nav-samples.csv unit_nav and cumulative_nav",
+        "separate_semantics checks"
+      ]
+    },
+    {
+      "number": 7,
+      "name": "NAV_DATE不是retrieved_at",
+      "status": "PASS",
+      "conclusion": "270样本逐行从raw valuationDate读取；raw reportSendDate为空，披露日期保留空且NOT_PUBLISHED_IN_QUERY。所有最新NAV_DATE为2026-10-15，抓取为2026-10-18；时区日历日差独立复算为3。",
+      "evidence": [
+        "raw valuationDate/reportSendDate",
+        "sample_exact_raw checks",
+        "coverage_recomputed checks"
+      ]
+    },
+    {
+      "number": 8,
+      "name": "QDII未套统一T+n",
+      "status": "PASS",
+      "conclusion": "仅保存实际日期序列和observed lag；freshness_status未评定，admitted_nav_calendars为空，candidate freshness_sla为null。未用观测3天建立生产SLA。",
+      "evidence": [
+        "coverage.csv observed_disclosure_pattern/freshness_status",
+        "source-semantics observed_disclosure_pattern",
+        "contract candidate admitted_nav_calendars/freshness_sla"
+      ]
+    },
+    {
+      "number": 9,
+      "name": "currency正确",
+      "status": "PASS",
+      "conclusion": "27份额中13个EID shortName显式人民币/美元，14个按冻结官方exact-code身份继承，并核对冻结币种与证据引用；23 CNY、4 USD。另2 USD gap无NAV。未读取空raiseCurrency作证、未默认CNY、未FX转换。",
+      "evidence": [
+        "explicit_currency and frozen_exact_currency_inheritance checks",
+        "share_semantics frozen_currency_evidence_refs",
+        "frozen eligible currency",
+        "nav-samples.csv"
+      ]
+    },
+    {
+      "number": 10,
+      "name": "SOURCE01 overlap程序实算",
+      "status": "PASS",
+      "conclusion": "独立读取source01-v1.json的6条funds，与29个eligible exact code集合求交，得016452/017641/019172共3条。",
+      "evidence": [
+        "source01_count_and_join",
+        "backend/pam/market/data/source01-v1.json",
+        "SOURCE01 overlap recomputed array"
+      ]
+    },
+    {
+      "number": 11,
+      "name": "Decimal比较",
+      "status": "PASS",
+      "conclusion": "直接从现有官方XLS字符串与XML属性重新解析SOURCE01，与原始EID日期交集取每份额最新5日；独立Decimal计算absolute/relative difference，15个share-date配对全部0且EXACT_MATCH，5个唯一日历日期。",
+      "evidence": [
+        "reviewer-independent-check.py source01 extraction and Decimal comparison",
+        "independent_source01_pair checks",
+        "source01_pairs recomputation",
+        "source01-crosscheck.csv"
+      ]
+    },
+    {
+      "number": 12,
+      "name": "rounding规则未放宽",
+      "status": "PASS",
+      "conclusion": "本轮全部15行Decimal精确相等，无rounding/tolerance应用，rounding_precision_proof均NOT_USED；作者compare调用未开启display_precision_proven。",
+      "evidence": [
+        "source01.py compare display_precision_proven=False",
+        "build.py compare call",
+        "ROUNDING_COMPATIBLE_ROWS=0",
+        "independent_source01_pair checks"
+      ]
+    },
+    {
+      "number": 13,
+      "name": "mismatch未隐藏",
+      "status": "PASS",
+      "conclusion": "独立15配对与输出CSV一对一相符；无日期/币种/数值mismatch；summary的各mismatch计数为0且details=[]。没有只检最新一天。",
+      "evidence": [
+        "crosscheck_complete_no_hidden_mismatch",
+        "source01_pairs:15",
+        "latest5_common_dates checks"
+      ]
+    },
+    {
+      "number": 14,
+      "name": "EID coverage可复算",
+      "status": "PASS",
+      "conclusion": "raw重新构建27有效exact codes及2gap，270样本；342条有效raw记录均做日期/正数/可解析/同日冲突检查。NASDAQ100 24/24、SP500 3/5；两gap的GET空数组+POST false+parent仅CNY分栏支持有限查询范围缺口。",
+      "evidence": [
+        "validated27_gaps2",
+        "index_totals",
+        "bounded_gap_query_empty",
+        "gap_parent_has_cny_only",
+        "coverage_recomputed checks"
+      ]
+    },
+    {
+      "number": 15,
+      "name": "request间隔符合EID纪律",
+      "status": "PASS",
+      "conclusion": "新EID请求44，host串行；43个相邻start间隔最小5.150669秒，全部>=5.1且前一请求finished不晚于后一started。0重试、0redirect。robots HTTP200 WAF计语义失败1，最后请求后无后续记录/外部资源请求。",
+      "evidence": [
+        "request-manifest.jsonl all48 receipts",
+        "request_start_interval/serial_requests",
+        "waf_last_no_followup",
+        "http200_vs_semantic_success"
+      ]
+    },
+    {
+      "number": 16,
+      "name": "duplicate raw download=0",
+      "status": "PASS",
+      "conclusion": "以method+normalized_url+form+body_sha256独立去重，44个新请求无重复逻辑查询下载。N0012/N0013不同GET fundCode均空body；N0042/N0043不同POST cFundCode均false body；相同字节不代表同一逻辑请求。两组各按SHA只存一份raw，未遗漏请求计数。",
+      "evidence": [
+        "duplicate_logical_request_body_zero",
+        "distinct_negative_post_forms",
+        "identical_body_distinct_query_groups recomputation",
+        "raw_storage_has_no_unmanifested_bodies"
+      ]
+    },
+    {
+      "number": 17,
+      "name": "没有第三方业务数据",
+      "status": "PASS",
+      "conclusion": "EID manifest全部url的host为eid.csrc.gov.cn。SOURCE01比较只用冻结合同literal nffund/cifm官方URL的已有本地raw；无manager新网络。WAF HTML外链未抓取、未作业务证据。",
+      "evidence": [
+        "same_host checks all48",
+        "manager_literal_approved_url checks",
+        "source01-local-evidence.json original receipts",
+        "capture.py raw HTTP no browser asset execution"
+      ]
+    },
+    {
+      "number": 18,
+      "name": "SOURCE01未修改",
+      "status": "PASS",
+      "conclusion": "source01-v1.json以git clean-filter后blob hash c32e1c2f8ff5f17504e2d60b29fcb6741f28ef43与冻结blob相等。Windows工作区CRLF和Git LF不当作内容改动；6合同保留。",
+      "evidence": [
+        "source01_unchanged",
+        "git hash-object --path vs git rev-parse base:path",
+        "git diff scope"
+      ]
+    },
+    {
+      "number": 19,
+      "name": "production code未修改",
+      "status": "PASS",
+      "conclusion": "git diff相对freeze仅研究封装attributes；所有新增文件均本Work Unit研究前缀或evidence目录。父attributes完整保留原内容，仅追加本包规则，raw关闭文本转换；无adapter/SOURCE01/scheduler/frontend/业务冻结修改。",
+      "evidence": [
+        "tracked_production_unchanged",
+        "only_research_paths",
+        "attributes_preserve_freeze",
+        "git diff docs/work-units/.gitattributes"
+      ]
+    },
+    {
+      "number": 20,
+      "name": "candidate没有production admitted",
+      "status": "PASS",
+      "conclusion": "candidate research_only=true、production_admitted=false；summary PRODUCTION_ADMITTED=NO；terms UNRESOLVED，推荐C。审查时主源候选NO及provisional YES_WITH_GAPS明示pending，PASS后仅允许机械更新审查/gate及对应叙述/hash，不构成生产准入。",
+      "evidence": [
+        "contract candidate research_only/production_admitted",
+        "summary PRODUCTION_ADMITTED",
+        "research_only_contract/terms_remain_unresolved/recommended_crosscheck_role checks"
+      ]
+    },
+    {
+      "number": 21,
+      "name": "SOURCE02仍NOT_PASS",
+      "status": "PASS",
+      "conclusion": "研究summary和candidate均NOT_PASS，生产未改；后续adapter/parser测试、contract admission、freshness/fail-safe/scheduler/source-use仍未实施。",
+      "evidence": [
+        "summary SOURCE02_STATUS",
+        "contract candidate source02_status",
+        "research_only_contract",
+        "production_followups"
+      ]
+    }
+  ],
+  "findings": [],
+  "recomputed": {
+    "eligible_rows": 29,
+    "validated_codes": [
+      "000834",
+      "008971",
+      "012751",
+      "012752",
+      "012753",
+      "014978",
+      "016452",
+      "016453",
+      "017641",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305",
+      "019441",
+      "019442",
+      "019524",
+      "019525",
+      "019736",
+      "019737",
+      "021000",
+      "022523",
+      "022525",
+      "022664",
+      "023422",
+      "040046",
+      "539001"
+    ],
+    "gap_codes": [
+      "017642",
+      "017643"
+    ],
+    "sample_rows": 270,
+    "detail_labelled_comparisons": 135,
+    "structural_raw_rows": 342,
+    "by_index": {
+      "SP500": {
+        "ELIGIBLE": 5,
+        "EID_VALIDATED": 3,
+        "EID_GAPS": 2
+      },
+      "NASDAQ100": {
+        "ELIGIBLE": 24,
+        "EID_VALIDATED": 24,
+        "EID_GAPS": 0
+      }
+    },
+    "source01_overlap": [
+      "016452",
+      "017641",
+      "019172"
+    ],
+    "new_eid_requests": 44,
+    "reused_eid_responses": 4,
+    "minimum_request_interval_seconds": 5.150669,
+    "logical_duplicate_raw_downloads": 0,
+    "identical_body_distinct_query_groups": [
+      {
+        "body_sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+        "request_ids": [
+          "N0012",
+          "N0013"
+        ]
+      },
+      {
+        "body_sha256": "90aea0d3401bb667910406f5abf08a4396c2773293e7561395fb7ff458fb4359",
+        "request_ids": [
+          "N0042",
+          "N0043"
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "PASS评定研究结论及证据一致性，不表示EID已作为统一29份额主源，也不表示生产准入。",
+    "017642/017643缺口仅在本轮2026-09-18..2026-10-18公开NAV查询、匿名exact-code lookup和parent NAV分栏中成立，不声称全EID法律文件中不存在该份额。",
+    "当前27/29验证是单次有界观察；24个已验证份额尚无本轮manager交叉比较；3个SOURCE01 overlap的15配对不能证明所有份额的长期一致性。",
+    "14个验证份额的currency依赖冻结exact-code官方身份继承，而非EID独立显式currency字段；生产合同须保留该版本化依赖。",
+    "source-use/terms仍UNRESOLVED；robots.txt被WAF阻断，不表示自动化授权；外部网站声明因eid-only边界未访问。",
+    "网络纪律结论基于所保存manifest、raw与collector源代码，未进行独立网络抓包；审查本身0网络请求。",
+    "未运行应用全量测试；本Work Unit仅研究产物，未修改应用生产代码。"
+  ],
+  "finalization_protocol": {
+    "review_snapshot": "PRE_FINAL_REVIEW_FIELD_UPDATE",
+    "reviewed_pending_state": {
+      "INDEPENDENT_ACCURACY_REVIEW": "PENDING",
+      "EID_NAV_PRIMARY_SOURCE_CANDIDATE": "NO",
+      "PROVISIONAL_EID_NAV_PRIMARY_SOURCE_CANDIDATE": "YES_WITH_GAPS"
+    },
+    "permitted_mechanical_update": "作者可据本PASS将审查状态设PASS、候选gate设YES_WITH_GAPS、NEXT_ACTION设RETURN_TO_OWNER_FOR_EID_PLUS_MANAGER_FALLBACK_PLAN，并同步相应叙述/plan完成标记/hash。原始证据、样本、coverage、语义和任何生产边界变化须重新复核。",
+    "production_admitted": "NO",
+    "source02_status": "NOT_PASS"
+  },
+  "reviewed_stable_artifact_hashes": [
+    {
+      "path": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv",
+      "sha256": "fb1c175650a72ba19773ba7424d4cadc90689b8c143e446b14f4a9b334a2b5fc"
+    },
+    {
+      "path": "docs/work-units/FUND-NAV-SOURCE-NEXT-INPUT-20261018-CLOSED.csv",
+      "sha256": "6cd35d72dd0df343cc38ed2cb166660dbf5d077b202c31731557c019ea50cb4f"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-coverage.csv",
+      "sha256": "c458b4b60fff98dd17429ac3a3f0cf7d45329b26f713f6e14d98f6ddefcd6793"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-identity-map.csv",
+      "sha256": "e7f9ae9fc6a0680a4d36a5e571f78c1fb6514d4b12ed98a77170682b7de94f20"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-nav-samples.csv",
+      "sha256": "197cb3a3ef5a8986fa8aa3ba3fcc44ba1cbd995fe99045d2efb9018a769494bb"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-source01-crosscheck.csv",
+      "sha256": "ee717229b4895d9970b665d8f9f9dec30d95c70dd00d878a9ae42ed6bb5b05ff"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-request-manifest.jsonl",
+      "sha256": "d15feef59199ecf425f5c3862e2d769cfe605eb1c5db064394c8c47106f1dd11"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-source-semantics.json",
+      "sha256": "6dd9c019a9dc42039b4d7d8c4a846a241e97cabaa701eb4c4e201369f80d4791"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/reviewer-independent-check.py",
+      "sha256": "fffef045ede30fb3d1b864a4918d35112f9238631699fc94aafc69c0a944cda9"
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/reviewer-independent-check-results.json",
+      "sha256": "76c167066296a058b8dde31d2c0034ce2fbe7139a9d9248b975f1e1635c6dec2"
+    }
+  ]
+}

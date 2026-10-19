@@ -1,0 +1,232 @@
+{
+  "RESULT": "WU014_BLOCKED_BY_SOURCE02_ADMISSION",
+  "WORK_UNIT": "WU-014",
+  "NEW_FORMAL_WORK_UNITS": 0,
+  "BASE_COMMIT": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf",
+  "DIRECT_SALES_FREEZE_SHA": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "EXPECTED_REMOTE_MAIN_SHA": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "MAIN_DRIFT_CLASSIFICATION": "NO_DRIFT_AT_INITIAL_FETCH",
+  "OWNER_NAV_POLICY": {
+    "TOTAL_CURRENTLY_AVAILABLE_SHARES": 29,
+    "NAV_REQUIRED_SHARES": 23,
+    "NAV_NOT_REQUIRED_USD_SHARES": 6,
+    "NAV_REQUIRED_EID_VALIDATED": 23,
+    "NAV_REQUIRED_GAPS": 0,
+    "NAV_REQUIRED_SCOPE_STATUS": "CLOSED",
+    "USD_NAV_MANAGER_FALLBACK_REQUIRED": "NO"
+  },
+  "EID_ORIGINAL_OBSERVED_COVERAGE": "27/29",
+  "WU013_REOPENED": "NO",
+  "SOURCE02_EXACT_CURRENT_SCOPE": "NOT_PASS",
+  "CURRENT_SOURCE_USE_STATUS": "NOT_ADMITTED",
+  "INDEPENDENT_SOURCE_REVIEW": "FAIL",
+  "INDEPENDENT_SOURCE_REVIEW_MEANING": "Admission not satisfied; not a failure of the accepted 79-row business classification or of Phase0 correctness.",
+  "independent_review_ref": "WU014-SOURCE02-ADMISSION-20261018-independent-review.json",
+  "TARGET_PARENT_COUNT": 23,
+  "EXACT_SHARE_COUNT": 79,
+  "UNRESOLVED": 0,
+  "STATES": {
+    "CURRENTLY_AVAILABLE": 29,
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 0
+  },
+  "BY_INDEX": {
+    "NASDAQ100": {
+      "parent_count": 17,
+      "share_count": 58,
+      "states": {
+        "CURRENTLY_AVAILABLE": 24,
+        "TEMPORARY_CURRENT_EXCLUSION": 32,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 0
+      }
+    },
+    "SP500": {
+      "parent_count": 6,
+      "share_count": 21,
+      "states": {
+        "CURRENTLY_AVAILABLE": 5,
+        "TEMPORARY_CURRENT_EXCLUSION": 16,
+        "INELIGIBLE": 0,
+        "UNRESOLVED": 0
+      }
+    }
+  },
+  "CHECKS_A_TO_O": [
+    {
+      "id": "A",
+      "check": "Fixed universe / target completeness",
+      "status": "PASS_FOR_ACCEPTED_OPERATIONAL_SCOPE",
+      "assessment": "Existing accepted frozen universe/target evidence inherited; no new nationwide research or assertion of absolute legal nonexistence."
+    },
+    {
+      "id": "B",
+      "check": "23-parent completeness",
+      "status": "PASS",
+      "assessment": "23 parents independently reproducible; R5 set conserved."
+    },
+    {
+      "id": "C",
+      "check": "79 exact current shares",
+      "status": "PASS",
+      "assessment": "79 rows; 79 unique codes; no missing/extra/duplicate relative to accepted R5 input."
+    },
+    {
+      "id": "D",
+      "check": "Class / currency identity",
+      "status": "PASS",
+      "assessment": "Exact join against accepted R5 vector; all eligible original fields conserved."
+    },
+    {
+      "id": "E",
+      "check": "Target index / ETF / feeder relation",
+      "status": "PASS_FOR_ACCEPTED_OPERATIONAL_SCOPE",
+      "assessment": "Inherited accepted legal target relations and reviewed identity vector; no name-based substitution."
+    },
+    {
+      "id": "F",
+      "check": "Manager-own direct-sales eligibility",
+      "status": "PASS_FOR_FROZEN_BUSINESS_CLASSIFICATION",
+      "assessment": "Accepted official evidence and explicit Owner qualification provenance retained."
+    },
+    {
+      "id": "G",
+      "check": "Current purchase status",
+      "status": "PASS_FOR_FROZEN_BUSINESS_CLASSIFICATION",
+      "assessment": "29 available / 48 temporary / 2 ineligible; execution detail gaps remain separate."
+    },
+    {
+      "id": "H",
+      "check": "Frozen state classification",
+      "status": "PASS",
+      "assessment": "Original classifications retained, zero unresolved; no new taxonomy."
+    },
+    {
+      "id": "I",
+      "check": "evidence_basis",
+      "status": "PASS",
+      "assessment": "29 OFFICIAL_CURRENT_POSITIVE; 48 OFFICIAL_CURRENT_SUSPENSION; 2 qualification exclusion. Absence basis remains distinct in frozen contract; no fabricated rows."
+    },
+    {
+      "id": "J",
+      "check": "Assessment cutoff",
+      "status": "PASS",
+      "assessment": "Business cutoff2026-10-18 Asia/Shanghai; per-row original cutoff/check timestamps retained."
+    },
+    {
+      "id": "K",
+      "check": "Source / publication / fetch dates",
+      "status": "PASS_WITH_DECLARED_UNKNOWN_DATES",
+      "assessment": "Separate original date fields and evidence locators; unpublished or context-only fetch dates remain unknown. No runtime snapshot creation date is invented."
+    },
+    {
+      "id": "L",
+      "check": "Official-only business evidence",
+      "status": "PASS_WITH_OWNER_POLICY_PROVENANCE",
+      "assessment": "No third-party business sources; Owner-provided rendered official originals and policy adjudication remain separately attributed, not official nonexistence findings."
+    },
+    {
+      "id": "M",
+      "check": "Current v1 source-use admission",
+      "status": "NOT_ADMITTED",
+      "assessment": "Current bounded-use restrictions and reviewed path/capability compatibility are not closed by the accepted evidence. No permanent future-availability proof or prior WU014 implementation is demanded."
+    },
+    {
+      "id": "N",
+      "check": "Reproducible hashes / manifests",
+      "status": "PASS",
+      "assessment": "151 original-source hash checks passed, including historical manifests at their exact commits."
+    },
+    {
+      "id": "O",
+      "check": "Fresh independent source admission review",
+      "status": "FAIL_FOR_ADMISSION",
+      "assessment": "Fresh independent assessment finds M unclosed; historical accuracy PASS is preserved and does not substitute for source-use admission."
+    }
+  ],
+  "BLOCKERS": [
+    {
+      "id": "S02_CURRENT_SOURCE_USE_ADMISSION_NOT_CLOSED",
+      "summary": "现有 accepted evidence 尚不能完成 MD09 要求的逐 source、有界当前 v1 用途、时点与路径/能力准入裁决。",
+      "facts": [
+        "当前范围中的摩根 www.cifm.com 保存条款涉及事前书面同意及复制/检索储存等动作，既有记录明确保留其对私人 recurring raw/provenance 留存的当前适用解释未决；SOURCE01/UDR005 不转移。不是以未取得 explicit licence 为单独门槛，也不认定全面私人事实使用被禁。",
+        "研究 capture、官方身份/当前状态事实及 Owner 资格原件，没有形成按 source/use/check-time/adapter-version 绑定的当前安全路径、已知条件、可配置刷新能力、可替换/fail-safe 兼容合同。可用受审证据/合同闭合；不要求先实现 WU014、先启 WU020 或保证无限未来可用。"
+      ],
+      "evidence": [
+        {
+          "path": "docs/architecture/05-market-data-architecture.md",
+          "locator": "md-09 / lines 147-155",
+          "role": "Current bounded-use admission contract",
+          "sha256": "047303346e6dce7114580ffbc58d9026758cc122b32a14c79834242ac124c439"
+        },
+        {
+          "path": "docs/work-units/SOURCE02-direct-sales-assessment-20261014-v10.json",
+          "locator": "$.source_use_assessment.exact_remaining_terms_issue; $.source_use_assessment.terms[2] (www.cifm.com), lines 22963-22985",
+          "role": "Retained current-use interpretation gap; raw original and URL bound in the record",
+          "sha256": "d345af77f8d1e3aa66d514feefdfa7a4872242a2de391ea9963a37d22457423e"
+        },
+        {
+          "path": "docs/work-units/SOURCE02-linux-unified-evidence-20261015.json",
+          "locator": "#/acquisition/http_authenticity, line 743",
+          "role": "Research-only HTTP provenance does not grant production transport exception",
+          "sha256": "a93276bf058568ff156fda200587288e27c8e0a8334ab47efc74ffe78fa296fb"
+        },
+        {
+          "path": "docs/work-units/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-owner-admission.json",
+          "locator": "$.records[0..2].admission_scope, lines 21/37/53",
+          "role": "Owner admission is direct-sales qualification only; not refresh/source-use admission",
+          "sha256": "93b9710e1d6a748355da2857ae0215fef6e298942316caec2a5c7cd59e768aeb"
+        },
+        {
+          "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-CLOSED.csv",
+          "locator": "Relevant universe field groups; terms_review_status / adapter_contract_status",
+          "role": "Retained role/path/capability assessments, reassessed under MD09 rather than treated as automatic denial",
+          "sha256": "91702183e9020e0799dc93b15131a71f86c6b71d11f5c5596bfc876e54e70f0b"
+        }
+      ],
+      "excluded_as_blockers": [
+        "NAV",
+        "fees",
+        "index reference",
+        "FX",
+        "order-specific minimum applicability / WU016 execution details",
+        "unknown future availability",
+        "absolute legal-universe completeness beyond the Owner accepted operational scope"
+      ],
+      "required_resolution": "返回 Owner，仅处理该有界 SOURCE02 当前用途/路径/能力准入缺口。若需额外来源动作或治理改变，另由 Owner 决定；本任务不扩张研究或跳过 gate。"
+    }
+  ],
+  "evidence_audit_ref": "WU014-SOURCE02-ADMISSION-20261018-evidence.json",
+  "BUSINESS_FREEZE_MANIFEST_SHA256": "7fadfca2cace4ef2e4d09a8c22cede8e257e2ab4b1a7d8e9020109851699471f",
+  "MANIFEST_HASH": "NOT_CREATED_GATE_BLOCKED",
+  "SNAPSHOT_VERSION": "NOT_CREATED_GATE_BLOCKED",
+  "COVERAGE_STATE": "NO_RUNTIME_SNAPSHOT_PUBLISHED; ACCEPTED_FROZEN_OPERATIONAL_BUSINESS_SCOPE_CLOSED",
+  "PARTIAL_REPLACEMENT_PROTECTION": "NOT_IMPLEMENTED_GATE_BLOCKED",
+  "HISTORY_IMMUTABILITY": "NOT_IMPLEMENTED_GATE_BLOCKED; ORIGINAL_FROZEN_ARTIFACTS_UNCHANGED",
+  "OWNER_ADJUDICATION_PROVENANCE": "PRESERVED_IN_INPUT_AND_ADDENDUM; RUNTIME_NOT_IMPLEMENTED",
+  "TARGETED_TESTS": "OFFLINE_ADDENDUM_AND_SOURCE_EVIDENCE_AUDITS_ONLY; RUNTIME_TESTS_NOT_RUN_GATE_BLOCKED",
+  "FRESH_INDEPENDENT_REVIEW": "SOURCE_ADMISSION_FAIL; ARTIFACT_CORRECTNESS_SEPARATELY_REVIEWED",
+  "MATERIAL_FINDINGS": "SEE_INDEPENDENT_REVIEW_RECEIPT; NOT_A_RUNTIME_CODE_REVIEW",
+  "FRESH_FULL_BACKEND": "NOT_RUN_GATE_BLOCKED_NO_RUNTIME_CHANGE",
+  "FULL_BACKEND_TEST_COUNT": null,
+  "PRODUCTION_REFRESH_ENABLED": "NO",
+  "SCHEDULER_ENABLED": "NO",
+  "CLEANUP_ENABLED": "NO",
+  "WU016_STARTED": "NO",
+  "WU020_STARTED": "NO",
+  "SOURCE01_MODIFIED": "NO",
+  "SOURCE02_RUNTIME_PROMOTED_ONLY_IF_GATE_PASS": "YES; NO_PROMOTION_PERFORMED",
+  "NEW_EID_NAV_REQUESTS": 0,
+  "NEW_MANAGER_NAV_REQUESTS": 0,
+  "NEW_BUSINESS_SOURCE_REQUESTS": 0,
+  "THIRD_PARTY_BUSINESS_SOURCES_USED": 0,
+  "FINANCIAL_LOGIN_USED": "NO",
+  "SECURITY_GUARD_BYPASS_USED": "NO",
+  "BRANCH": "wu014-fund-universe-implementation-20261018",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED",
+  "ROLLBACK": "Revert only this ordinary docs/addendum commit through a new commit; preserve original evidence and historical commits. No DB migration, publication pointer or retention pin changed.",
+  "NEXT_ACTION": "RETURN_TO_OWNER_WITH_ONLY_EXACT_WU014_BLOCKERS",
+  "FINAL_SCOPE_STATEMENT": "本任务没有新增正式Work Unit。Owner对USD NAV不要求确认的决定只改变NAV适用范围，不删除USD基金份额或改写其业务状态。WU-014严格按照冻结44-WU DAG执行，未跨界启动WU-016/WU-020，也未启用scheduler或cleanup。"
+}

@@ -1,0 +1,63 @@
+{
+  "FORMAL_SOURCE_IS_FIELD_SCOPED": "YES",
+  "CURRENT_AUTOMATED_FETCH_SUCCESS_REQUIRED": "YES",
+  "FIELD_SEMANTICS_VALIDATION_REQUIRED": "YES",
+  "EXPLICIT_PERMISSION_REQUIRED": "NO",
+  "FIXED_REFRESH_FREQUENCY_PROOF_REQUIRED": "NO",
+  "LONG_TERM_STABILITY_PROOF_REQUIRED": "NO",
+  "SCHEDULER_REQUIRED": "NO",
+  "EXPLICIT_CURRENT_PROHIBITION_FAILS_CLOSED": "YES",
+  "work_unit": "WU-014",
+  "owner_instruction_sha256": "95d79dc5a8acc0135e131196d6d2d312ca59fa81ff1d2387619d58ebf8e7aeab",
+  "scope": "source_id + field_group + exact scope + adapter recipe",
+  "required_field_groups": [
+    "LEGAL_IDENTITY",
+    "TARGET_INDEX",
+    "TARGET_ETF_RELATION",
+    "SHARE_CLASS",
+    "CURRENCY",
+    "MANAGER_IDENTITY",
+    "DIRECT_SALES_ELIGIBILITY",
+    "PURCHASE_STATUS",
+    "PURCHASE_LIMIT"
+  ],
+  "metadata_contract": [
+    "source_id",
+    "URL",
+    "exact scope",
+    "business/effective date or explicit unknown",
+    "retrieved_at",
+    "body/rendered-artifact hash",
+    "parser/version",
+    "provenance",
+    "coverage"
+  ],
+  "nav_in_source02_gate": false,
+  "governance_alignment": "INTERPRETIVE_OWNER_ADDENDUM; FROZEN_BODIES_UNCHANGED",
+  "governance_reason": "BCR003/MD09/IPCR010 already distinguish current bounded use from permanent automation and production scheduler activation. Per-field normal fetch recipes plus inherited adapter/replacement/failsafe contracts satisfy current capability, not frequency/stability proof.",
+  "inherited_contracts": [
+    "SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json",
+    "SOURCE02-CURRENT-USE-ADMISSION-20261018-refresh-capability.json",
+    "SOURCE02-CURRENT-USE-ADMISSION-20261018-failsafe-contract.json"
+  ],
+  "terms_rule": "UNRESOLVED_GENERAL_TERMS informational; only an explicit current prohibition applicable to this private purpose fails closed.",
+  "frozen_business": {
+    "parents": 23,
+    "shares": 79,
+    "available": 29,
+    "temporary": 48,
+    "ineligible": 2,
+    "unresolved": 0
+  },
+  "lineage": {
+    "expected_main": "f8755c497314995171a86ea1c009ebcef819b83c",
+    "source_admission": "fa92fb86ef4f20972637ca8159ab108776232fb0",
+    "business_freeze": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+    "eid_nav": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf"
+  },
+  "native_resume": {
+    "status": "LOCAL_UNSYNCED_STATE",
+    "revision": 0,
+    "native_instruction_or_result_claimed": false
+  }
+}

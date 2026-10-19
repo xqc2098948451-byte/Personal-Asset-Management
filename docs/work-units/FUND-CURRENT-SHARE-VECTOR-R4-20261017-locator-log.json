@@ -1,0 +1,38 @@
+{
+  "purpose": "Official URL discovery; never decision evidence",
+  "search_query_count": 7,
+  "web_open_source_attempt_count": 2,
+  "web_open_failures": [
+    {
+      "url": "https://www.byfunds.com/",
+      "method": "WEB_OPEN",
+      "request_start": "NOT_EXPOSED_BY_TOOL",
+      "request_end": "NOT_EXPOSED_BY_TOOL",
+      "origin_HTTP_status": "UNKNOWN",
+      "tool_report": "Timeout fetching (tool400)",
+      "source_bytes_obtained": false
+    },
+    {
+      "url": "https://www.byfunds.com/baoying/products/index.html",
+      "method": "WEB_OPEN",
+      "request_start": "NOT_EXPOSED_BY_TOOL",
+      "request_end": "NOT_EXPOSED_BY_TOOL",
+      "origin_HTTP_status": "UNKNOWN",
+      "tool_report": "Bad Gateway (tool502)",
+      "source_bytes_obtained": false
+    }
+  ],
+  "network_accounting": "NETWORK_REQUESTS = directly captured official HTTP + web.open official source attempts; search locator queries separate. No underlying search backend fanout is observable.",
+  "search_queries": [
+    "site:byfunds.com \"纳斯达克100\" \"美元\" \"开通\"",
+    "site:byfunds.com \"019739\"",
+    "site:gtfund.com \"标普500\" \"美元\" \"开通\"",
+    "site:gtfund.com \"标普500\" \"美元\" \"基金代码\"",
+    "site:gtfund.com \"国泰标普500ETF发起联接\" \"A美元\"",
+    "site:gtfund.com \"国泰标普500ETF发起联接\" \"C美元\"",
+    "site:gtfund.com \"国泰标普500\" \"仅\" \"人民币\""
+  ],
+  "located_official_urls": [
+    "https://www.byfunds.com/2026/wsnotice/20260320/a59ff5af3b9548a2ab04dc048dd7a43f.pdf"
+  ]
+}

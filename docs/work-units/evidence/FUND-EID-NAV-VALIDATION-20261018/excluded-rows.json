@@ -1,0 +1,632 @@
+[
+  {
+    "share_code": "000834",
+    "request_id": "N0001",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0001",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0001",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0001",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0001",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0005",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0005",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0005",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0005",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "000834",
+    "request_id": "N0005",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "000834"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 10,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 12,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 14,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 16,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "016452",
+    "request_id": "N0009",
+    "row_ordinal_0": 18,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "016452"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 10,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 12,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 14,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 16,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "017641",
+    "request_id": "N0011",
+    "row_ordinal_0": 18,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "017641"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 10,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 12,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 14,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 16,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019172",
+    "request_id": "N0004",
+    "row_ordinal_0": 18,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019172"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 10,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 12,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 14,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 16,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019441",
+    "request_id": "N0018",
+    "row_ordinal_0": 18,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019441"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 10,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 12,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 14,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 16,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019524",
+    "request_id": "N0020",
+    "row_ordinal_0": 18,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019524"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 10,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 12,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 14,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 16,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "019736",
+    "request_id": "N0022",
+    "row_ordinal_0": 18,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "019736"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 10,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 12,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 14,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 16,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "040046",
+    "request_id": "N0029",
+    "row_ordinal_0": 18,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "040046"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 0,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 2,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 4,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 6,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 8,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 10,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 12,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 14,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 16,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  },
+  {
+    "share_code": "539001",
+    "request_id": "N0030",
+    "row_ordinal_0": 18,
+    "reason": "EMPTY_UNIT_NAV_PARENT_OR_OTHER_ROW",
+    "row_code": "539001"
+  }
+]

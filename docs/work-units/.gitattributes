@@ -1,0 +1,88 @@
+.gitattributes -text
+FUND-OWNER-ADJUDICATION-20261017* -text
+FUND-FINAL-UNIVERSE-20260630-R2.* -text
+FUND-FINAL-OTC-TARGET-SHARES-20261017.* -text
+FUND-OFFICIAL-SOURCE-CHANNEL-*20261017* -text
+FUND-OWNER-SOURCE-FREEZE-20261017* -text
+evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/*.body -text -diff
+
+# Exact bytes for this R2 research package and its copied raw references.
+FUND-CURRENT-SHARE-VECTOR-R2-20261017* -text
+evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/** -text
+evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/**/*.body -diff
+
+# Exact research-package bytes, including hash manifests, on CRLF workstations.
+FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018* -text
+FUND-CURRENT-DIRECT-SALES-ACCESS-RECOVERY-20261018-results.csv -text
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-ACCESS-RECOVERY.csv -text
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-ACCESS-RECOVERY.csv -text
+FUND-OFFICIAL-SOURCE-CHANNEL-*-20261018-ACCESS-RECOVERY.* -text
+
+FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018* -text
+
+FUND-SP500-DIRECT-SALES-EVIDENCE-CORRECTION-20261018* -text
+FUND-CURRENT-DIRECT-SALES-SP500-CORRECTION-20261018-results.csv -text
+
+# Exact bytes for the bounded Nasdaq100 final residual research package.
+FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018* -text
+FUND-NASDAQ100-OWNER-MANUAL-REVIEW-20261018.csv -text
+FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL-20261018-results.csv -text
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-NASDAQ100-FINAL.csv -text
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-NASDAQ100-FINAL.csv -text
+FUND-OFFICIAL-SOURCE-CHANNEL-*-20261018-NASDAQ100-FINAL.* -text
+
+# Exact bytes for bounded final10 Owner official evidence and residual review.
+FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018* -text
+FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL10-CLOSURE-20261018-results.csv -text
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-FINAL.csv -text
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-FINAL.csv -text
+FUND-OFFICIAL-SOURCE-CHANNEL-*-20261018-FINAL10-OWNER-CLOSURE.* -text
+
+# Exact bytes for Huatai-PB final3 and review-gated business classification freeze.
+FUND-HUATAI-PB-FINAL3-CLOSURE-20261018* -text
+FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv -text
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv -text
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-CLOSED.csv -text
+FUND-OFFICIAL-SOURCE-CHANNEL-*-20261018-CLOSED.* -text
+FUND-CURRENT-DIRECT-SALES-BUSINESS-*-20261018* -text
+
+# Preserve byte-level SHA256 of this research package across Git checkouts.
+FUND-EID-NAV-VALIDATION-20261018* -text
+FUND-EID-NAV-SOURCE-CONTRACT-CANDIDATE-20261018.json -text
+FUND-EID-NAV-FALLBACK-NEXT-INPUT-20261018.csv -text
+
+# Preserve exact bytes for the WU-014 Owner-scope addendum and admission audit.
+WU014-OWNER-NAV-SCOPE-20261018* -text
+WU014-SOURCE02-ADMISSION-20261018* -text
+FUND-NAV-OWNER-REQUIRED-SCOPE-POLICY-20261018.* -text
+FUND-NAV-REQUIRED-SCOPE-20261018.csv -text
+
+# Preserve source admission evidence bytes; no production source registration.
+SOURCE02-CURRENT-USE-ADMISSION-20261018* -text
+evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/** -text
+evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/*.body -diff
+
+# Preserve exact field-admission package hashes across CRLF workstations.
+SOURCE-FIELD-FORMAL-ADMISSION-OWNER-POLICY-20261018* -text
+SOURCE02-FORMAL-*20261018* -text
+SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv -text
+
+# Preserve exact final16 source evidence and sealed metadata.
+SOURCE02-FINAL16-FIELD-CLOSURE-20261018* -text
+
+# Exact EID-only consolidation evidence and review metadata.
+SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018* -text whitespace=cr-at-eol
+SOURCE02-EID-GOVERNANCE-20261018-*-review.* -text whitespace=cr-at-eol
+SOURCE02-EID-GOVERNANCE-20261018-publication* -text whitespace=cr-at-eol
+SOURCE02-EID-GOVERNANCE-20261018-publish.py -text whitespace=cr-at-eol
+SOURCE02-MANAGER-SOURCE-DOWNGRADE-20261018.csv -text
+evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/** -text whitespace=cr-at-eol
+evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/**/*.body -diff
+SOURCE02-EID-GOVERNANCE-20261018-product-review.md -text whitespace=-blank-at-eol,cr-at-eol
+
+# Preserve Owner-policy closure, exact review receipts and WU-014 test evidence.
+SOURCE02-OWNER-DEFAULT-* -text whitespace=cr-at-eol
+SOURCE02-FINAL-* -text whitespace=cr-at-eol
+WU014-IMPLEMENTATION-20261019* -text whitespace=cr-at-eol
+SOURCE02-OWNER-DEFAULT-*.md -text whitespace=-blank-at-eol,cr-at-eol
+WU014-IMPLEMENTATION-20261019*.md -text whitespace=-blank-at-eol,cr-at-eol

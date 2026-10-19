@@ -1,0 +1,187 @@
+[
+  {
+    "normalized_url": "https://www.thfund.com.cn/fundlist",
+    "body_sha256": "732ecec4b29153020afc6d01901b6dc72334aa0f0f7e57318e0480088e22f4e4",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/732ecec4b29153020afc6d01901b6dc72334aa0f0f7e57318e0480088e22f4e4.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/732ecec4b29153020afc6d01901b6dc72334aa0f0f7e57318e0480088e22f4e4.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-request-manifest.jsonl",
+    "source_request": "B0010",
+    "access_result": "HTTP_OK_REQUIRES_SEMANTIC_REVIEW",
+    "http_status": 200
+  },
+  {
+    "normalized_url": "https://www.gffunds.com.cn/funds/",
+    "body_sha256": "8eb3732aa1a27d0dffb00bca2eb4a8b832563d5d55ae69f51adeea9ba367b1b3",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/8eb3732aa1a27d0dffb00bca2eb4a8b832563d5d55ae69f51adeea9ba367b1b3.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/8eb3732aa1a27d0dffb00bca2eb4a8b832563d5d55ae69f51adeea9ba367b1b3.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-request-manifest.jsonl",
+    "source_request": "B0012",
+    "access_result": "TECHNICAL_OR_REDIRECT_NOT_BUSINESS_NEGATIVE",
+    "http_status": 405
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/",
+    "body_sha256": "6d8281774e4e57bd865403c42aeb456c36386e9e5dd9a1a9694272c4123c95ea",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/6d8281774e4e57bd865403c42aeb456c36386e9e5dd9a1a9694272c4123c95ea.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/6d8281774e4e57bd865403c42aeb456c36386e9e5dd9a1a9694272c4123c95ea.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+    "source_request": "C0003",
+    "access_result": "HTTP_OK_REQUIRES_SEMANTIC_REVIEW",
+    "http_status": 200
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/sites/all/themes/thfund/js/thfund-front-fund-list.js?tm68bf",
+    "body_sha256": "65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+    "source_request": "C0007",
+    "access_result": "HTTP_OK_REQUIRES_SEMANTIC_REVIEW",
+    "http_status": 200
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/notice_list",
+    "body_sha256": "cebdaf368237348196e8511ab68a3d2207826ec62f6f7633a0217f0a1b3c50cf",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/cebdaf368237348196e8511ab68a3d2207826ec62f6f7633a0217f0a1b3c50cf.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/cebdaf368237348196e8511ab68a3d2207826ec62f6f7633a0217f0a1b3c50cf.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+    "source_request": "C0008",
+    "access_result": "TECHNICAL_OR_REDIRECT_NOT_BUSINESS_NEGATIVE",
+    "http_status": 200
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/thfund/funds/api/0/0",
+    "body_sha256": "78a13df934ab88a4057721fb33ec4f0771f6c025c65e191cdaa46847fb7382be",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/78a13df934ab88a4057721fb33ec4f0771f6c025c65e191cdaa46847fb7382be.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/78a13df934ab88a4057721fb33ec4f0771f6c025c65e191cdaa46847fb7382be.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+    "source_request": "C0009",
+    "access_result": "TECHNICAL_OR_REDIRECT_NOT_BUSINESS_NEGATIVE",
+    "http_status": 200
+  },
+  {
+    "normalized_url": "https://www.gffunds.com.cn/",
+    "body_sha256": "710cdeca1611402d6b49ccd6fcc7118acff54ae0f40366ffcdaa0b27ff9f5a7f",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/710cdeca1611402d6b49ccd6fcc7118acff54ae0f40366ffcdaa0b27ff9f5a7f.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/710cdeca1611402d6b49ccd6fcc7118acff54ae0f40366ffcdaa0b27ff9f5a7f.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+    "source_request": "C0040",
+    "access_result": "TECHNICAL_OR_REDIRECT_NOT_BUSINESS_NEGATIVE",
+    "http_status": 405
+  },
+  {
+    "normalized_url": "https://www.gffunds.com.cn/jjgg/zdsj/202602/P020260203511984525611.pdf",
+    "body_sha256": "a00573ecd38c8f5e5f646e184178360ae82a70ac7f2e94b6fe1d6554cd02c2e4",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018/a00573ecd38c8f5e5f646e184178360ae82a70ac7f2e94b6fe1d6554cd02c2e4.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018/a00573ecd38c8f5e5f646e184178360ae82a70ac7f2e94b6fe1d6554cd02c2e4.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-request-manifest.jsonl",
+    "source_request": "D0005",
+    "access_result": "TECHNICAL_OR_REDIRECT_NOT_BUSINESS_NEGATIVE",
+    "http_status": 405
+  },
+  {
+    "normalized_url": "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=2&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=",
+    "body_sha256": "a17bdc8407f7ff02083eec4f6c6490a74cc9a22ca90577b8b1c628dae654316c",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018/a17bdc8407f7ff02083eec4f6c6490a74cc9a22ca90577b8b1c628dae654316c.body",
+    "text_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018/a17bdc8407f7ff02083eec4f6c6490a74cc9a22ca90577b8b1c628dae654316c.txt",
+    "source_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-request-manifest.jsonl",
+    "source_request": "D0006",
+    "access_result": "TECHNICAL_OR_REDIRECT_NOT_BUSINESS_NEGATIVE",
+    "http_status": 405
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/thfund/funds/api/0/0",
+    "body_sha256": "176c9c3934a39bb31ccf35444c98111b2c1fb6b7b6eb155a05168a272de7d3de",
+    "raw_path": "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/176c9c3934a39bb31ccf35444c98111b2c1fb6b7b6eb155a05168a272de7d3de.body",
+    "text_path": "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/176c9c3934a39bb31ccf35444c98111b2c1fb6b7b6eb155a05168a272de7d3de.txt",
+    "source_manifest": "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl",
+    "source_request": "AR0016",
+    "access_result": "WAF_OR_ANTI_BOT",
+    "http_status": 200
+  },
+  {
+    "normalized_url": "https://gfwx.gffunds.com.cn/funds/?fundcode=270042",
+    "body_sha256": "ae6583c65ed9fa67062e3973aa2bf7e7a680566828ea03b4ad23ba084c192463",
+    "raw_path": "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/ae6583c65ed9fa67062e3973aa2bf7e7a680566828ea03b4ad23ba084c192463.body",
+    "text_path": "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/ae6583c65ed9fa67062e3973aa2bf7e7a680566828ea03b4ad23ba084c192463.txt",
+    "source_manifest": "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl",
+    "source_request": "AR0019",
+    "access_result": "HTTP_SECURITY_POLICY_BLOCK",
+    "http_status": 405
+  },
+  {
+    "normalized_url": "https://www.gffunds.com.cn/funds/",
+    "body_sha256": "2d9e810bec463ab39fcfa95b20e4c5cdab08682f33e1c1091d2ecb64d3812a48",
+    "raw_path": "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/2d9e810bec463ab39fcfa95b20e4c5cdab08682f33e1c1091d2ecb64d3812a48.body",
+    "text_path": "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/2d9e810bec463ab39fcfa95b20e4c5cdab08682f33e1c1091d2ecb64d3812a48.txt",
+    "source_manifest": "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl",
+    "source_request": "AR0023",
+    "access_result": "HTTP_SECURITY_POLICY_BLOCK",
+    "http_status": 405
+  },
+  {
+    "normalized_url": "https://www.huatai-pb.com/",
+    "body_sha256": "80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db",
+    "raw_path": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\raw\\80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db.body",
+    "text_path": null,
+    "source_manifest": "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl",
+    "source_request": null,
+    "access_result": "SUCCESS",
+    "http_status": 200,
+    "actual_semantics": "UNREVIEWED_HTML"
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/",
+    "body_sha256": "6e940279d06bb0d841f4a7c17f83856df99309afe8db5b0a5a15ca8eff7ff97f",
+    "raw_path": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\raw\\6e940279d06bb0d841f4a7c17f83856df99309afe8db5b0a5a15ca8eff7ff97f.body",
+    "text_path": null,
+    "source_manifest": "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl",
+    "source_request": null,
+    "access_result": "SUCCESS",
+    "http_status": 200,
+    "actual_semantics": "UNREVIEWED_HTML"
+  },
+  {
+    "normalized_url": "https://www.gffunds.com.cn/",
+    "body_sha256": "497c1c273862e4ea0ed58440c4cf80c21befa5a0a000c99d340283bdd3301e35",
+    "raw_path": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\raw\\497c1c273862e4ea0ed58440c4cf80c21befa5a0a000c99d340283bdd3301e35.body",
+    "text_path": null,
+    "source_manifest": "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl",
+    "source_request": null,
+    "access_result": "SUCCESS",
+    "http_status": 200,
+    "actual_semantics": "UNREVIEWED_HTML"
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/notice_list",
+    "body_sha256": "35262ad791a203c0a9f08e19f663bc9cce74a0ed416c256a53be92f19ed02172",
+    "raw_path": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\raw\\35262ad791a203c0a9f08e19f663bc9cce74a0ed416c256a53be92f19ed02172.body",
+    "text_path": null,
+    "source_manifest": "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl",
+    "source_request": null,
+    "access_result": "SOFT_BLOCK",
+    "http_status": 200,
+    "actual_semantics": "WAF_OR_ANTI_BOT"
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/sites/all/themes/thfund/js/thfund-front-fund-list.js?tm68bf",
+    "body_sha256": "65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c",
+    "raw_path": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\raw\\65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c.body",
+    "text_path": null,
+    "source_manifest": "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl",
+    "source_request": null,
+    "access_result": "SUCCESS",
+    "http_status": 200,
+    "actual_semantics": "UNREVIEWED_HTML"
+  },
+  {
+    "normalized_url": "https://www.thfund.com.cn/notice_list",
+    "body_sha256": "f9fdc42030babc72bb63e60850d22de016bd4ba1cc5418f863b8ddce1bb23459",
+    "raw_path": "evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/f9fdc42030babc72bb63e60850d22de016bd4ba1cc5418f863b8ddce1bb23459.body",
+    "text_path": "evidence/FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018/f9fdc42030babc72bb63e60850d22de016bd4ba1cc5418f863b8ddce1bb23459.txt",
+    "source_manifest": "FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-request-manifest.jsonl",
+    "source_request": "AR0006",
+    "access_result": "WAF_OR_ANTI_BOT",
+    "http_status": 200
+  }
+]

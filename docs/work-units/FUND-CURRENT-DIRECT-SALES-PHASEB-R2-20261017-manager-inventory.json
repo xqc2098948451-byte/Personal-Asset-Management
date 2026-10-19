@@ -1,0 +1,207 @@
+[
+  {
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "official_domain": "www.cifm.com",
+    "unresolved_share_codes": [
+      "017641",
+      "017642",
+      "017643",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": true,
+    "primary_reasons": {
+      "PURCHASE_STATUS_AMBIGUOUS": 8
+    },
+    "method": "reuse full raw; unified status/announcement directory before exact product/legal fallback",
+    "host_end_to_start_seconds": 30.1
+  },
+  {
+    "manager_name": "易方达基金管理有限公司",
+    "official_domain": "www.efunds.com.cn",
+    "unresolved_share_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "161125",
+      "161130"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": true,
+    "primary_reasons": {
+      "USD_OR_SPECIAL_SHARE_SCOPE_AMBIGUOUS": 4,
+      "PURCHASE_STATUS_AMBIGUOUS": 4
+    },
+    "method": "reuse full raw; unified status/announcement directory before exact product/legal fallback",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "国泰基金管理有限公司",
+    "official_domain": "www.gtfund.com",
+    "unresolved_share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": true,
+    "primary_reasons": {
+      "DIRECT_SALES_ELIGIBILITY_NOT_PROVEN": 3
+    },
+    "method": "reuse full raw; unified status/announcement directory before exact product/legal fallback",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "天弘基金管理有限公司",
+    "official_domain": "www.thfund.com.cn",
+    "unresolved_share_codes": [
+      "007721",
+      "007722",
+      "018043",
+      "018044",
+      "022523",
+      "022525"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": true,
+    "primary_reasons": {
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE": 6
+    },
+    "method": "alternative official host/path discovery; stop failed host",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "宝盈基金管理有限公司",
+    "official_domain": "www.byfunds.com",
+    "unresolved_share_codes": [
+      "019736",
+      "019737"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": false,
+    "primary_reasons": {
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE": 2
+    },
+    "method": "alternative official host/path discovery; stop failed host",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "建信基金管理有限责任公司",
+    "official_domain": "www.ccbfund.cn",
+    "unresolved_share_codes": [
+      "012751",
+      "012752",
+      "012753",
+      "023422",
+      "539001"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": false,
+    "primary_reasons": {
+      "NO_CURRENT_MANAGER_STATUS_SOURCE": 5
+    },
+    "method": "reuse full raw; unified status/announcement directory before exact product/legal fallback",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "大成基金管理有限公司",
+    "official_domain": "www.dcfund.com.cn",
+    "unresolved_share_codes": [],
+    "limit_scope_share_codes": [
+      "000834",
+      "008971"
+    ],
+    "sp500_priority": false,
+    "primary_reasons": {},
+    "method": "reuse full raw; unified status/announcement directory before exact product/legal fallback",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "广发基金管理有限公司",
+    "official_domain": "www.gffunds.com.cn",
+    "unresolved_share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": false,
+    "primary_reasons": {
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE": 5
+    },
+    "method": "alternative official host/path discovery; stop failed host",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "华泰柏瑞基金管理有限公司",
+    "official_domain": "www.huatai-pb.com",
+    "unresolved_share_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": false,
+    "primary_reasons": {
+      "CURRENT_OFFICIAL_SOURCE_ACCESS_FAILURE": 3
+    },
+    "method": "alternative official host/path discovery; stop failed host",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "嘉实基金管理有限公司",
+    "official_domain": "www.jsfund.cn",
+    "unresolved_share_codes": [
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "021838"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": false,
+    "primary_reasons": {
+      "NO_CURRENT_MANAGER_STATUS_SOURCE": 5
+    },
+    "method": "reuse full raw; unified status/announcement directory before exact product/legal fallback",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "南方基金管理股份有限公司",
+    "official_domain": "www.nffund.com",
+    "unresolved_share_codes": [],
+    "limit_scope_share_codes": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "sp500_priority": false,
+    "primary_reasons": {},
+    "method": "reuse full raw; unified status/announcement directory before exact product/legal fallback",
+    "host_end_to_start_seconds": 5.2
+  },
+  {
+    "manager_name": "万家基金管理有限公司",
+    "official_domain": "www.wjasset.com",
+    "unresolved_share_codes": [
+      "019441",
+      "019442"
+    ],
+    "limit_scope_share_codes": [],
+    "sp500_priority": false,
+    "primary_reasons": {
+      "SHARE_NOT_FOUND_ON_CURRENT_STATUS_PAGE": 2
+    },
+    "method": "reuse full raw; unified status/announcement directory before exact product/legal fallback",
+    "host_end_to_start_seconds": 5.2
+  }
+]

@@ -1,0 +1,146 @@
+{
+  "base_commit": "c13ccd3089ca6f7f126cbddc62466f69c47489ed",
+  "review_scope": "Only final16 delta, actual automated source fields, baseline313 entries/695 cells preservation; no whole SOURCE02 re-review",
+  "artifacts": [
+    {
+      "path": ".gitattributes",
+      "sha256": "c7857e38ce216e675055395bdee2969d670453df80feff8825139eb954ecf36c"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/.gitattributes",
+      "sha256": "578666bfa019ace5e6f06e68f59af71578ce88e6c099bd954187b0c876b2d7fb"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/27ca2977eebf088d98a6646dcb6ba858b08084f8f39028def486ddd8a7495927.body",
+      "sha256": "27ca2977eebf088d98a6646dcb6ba858b08084f8f39028def486ddd8a7495927"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/88c4aaac54b99155f53c40ecf0736712e99d64961d373cc6e6b342062ee9a710.body",
+      "sha256": "88c4aaac54b99155f53c40ecf0736712e99d64961d373cc6e6b342062ee9a710"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/93a5e4d6d0471a254986b48d1200080b4640bf387e4d2ada875cb8f78ac312a9.body",
+      "sha256": "93a5e4d6d0471a254986b48d1200080b4640bf387e4d2ada875cb8f78ac312a9"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/browser-observations.json",
+      "sha256": "cb399a27f0c39e70122f8aaaaabff244f6cb78a92933ec4a0509e6ccce9e4cdf"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/BY-limit-pdf-browser.ax.txt",
+      "sha256": "aa7a804abe1efe9b8d48243b91ff4c2cb013b106c364986c0e492690230a0949"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/dedd6b8d559da0cb45685122bb1c5ca9bbb5be0ed1e4c494a279b34b38ad2086.body",
+      "sha256": "dedd6b8d559da0cb45685122bb1c5ca9bbb5be0ed1e4c494a279b34b38ad2086"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/fb03fc3fa09c53b4216237132215e175b6af668c0d1a264888e7cdcab3a4693e.body",
+      "sha256": "fb03fc3fa09c53b4216237132215e175b6af668c0d1a264888e7cdcab3a4693e"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/GF-000055-api.ax.txt",
+      "sha256": "6d99cadc342c099c6a0fd36a5a35313be1d2c248668e05beae4475497da7cb40"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/GF-006479-api.ax.txt",
+      "sha256": "8e04fa7ff0c40a34f4dfbd6d15a91c292efa73c087da0c1ccebd74a0a2d0ea29"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/GF-006479-product-dom-scripts.json",
+      "sha256": "c5f3c20611f55333e5548a90bccc8ff22fb39ebce754eb839fafb024ee209c4e"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/GF-006479-product.ax.txt",
+      "sha256": "36fa6edc3937d146431652ec9ad7525ce9333282106e337b53a63029dc3b167e"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/GF-006480-api.ax.txt",
+      "sha256": "f4cabef3711853b3edcc29817dadc272de23d7407fa4d929dbf80e164fef4d97"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/GF-021778-api.ax.txt",
+      "sha256": "9cdfcb5dff33f7c70e412f5b33305849c8cb987a3c9ed920f7a73ddaa5672560"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/GF-270042-api.ax.txt",
+      "sha256": "13b56ae4c9d88ee367186355d6ef8b5482c426b5a810b3e08a710cfbbb8685cc"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/GT-017030-sales.ax.txt",
+      "sha256": "0e37790491471b1ba3c397c1ef75baa980276df520cacb0220066fb3ab245b39"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/HT-limit-pdf-browser.ax.txt",
+      "sha256": "e1a9c8f8c331a32c3d9567fccfd9f531be05d09c42c157b1852d97b9c29f6f7f"
+    },
+    {
+      "path": "evidence/SOURCE02-FINAL16-FIELD-CLOSURE-20261018/web-access-observations.json",
+      "sha256": "0200b893f03f92b7efa2c1adc5cfee51978795a02de3ff6fdd43911890398d1e"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-baseline-bindings.json",
+      "sha256": "858e2572ae1a4a7fb6bfb185f50ae382f08d04b89de5f74e5b1869f63d98f587"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-blockers.csv",
+      "sha256": "2988978fff743b27ada6a8bb59e9f5e5fb6cc7c20bfa78cb6359908fc50fdd43"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-build.py",
+      "sha256": "95587961610b613fc0d1ecc040ce50c2b69d4cc9a659534f25ae59ef40492bd4"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-coverage.json",
+      "sha256": "6597361c9dfcfdfdb771d1a2286b0a19cf95f28a5cbd45b9b62f3af6b18fc16c"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.csv",
+      "sha256": "091947c7ed97538b3da7e0b3a8b1216769be04ee2e4aa1c9c3e29f7acc58ced0"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-evidence.json",
+      "sha256": "9c44cbc88e453b31e0ac7224215dcf513fcc9fb06a1064d6f913a00140415ada"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-fetch.py",
+      "sha256": "9500ebc6c3410a8bece37a47047cd05bf006ffeecd819646ca5d9992ab383ba7"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-registry-delta.csv",
+      "sha256": "ba6227fc7f56f4ba4ddce335778cdaa68ff0d75c27a5825d0b3a5e833e53e144"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-request-manifest.jsonl",
+      "sha256": "a64cfcfa41ce5ce1b235e7fbc135a2c92cbca178e66b50c3dc265e5f665a3040"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-results.csv",
+      "sha256": "6ebfca00e742ed5f62203b3f54c5bc2e8656d7c7ebc60837595a6ba964f487f7"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-seal.py",
+      "sha256": "3eaf4877360621e0e3362a9b9851dfcac612ae990b070fee67d2fff1cc02206b"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-verification.json",
+      "sha256": "d2ba743f3b060b731019717f39b15aeff22ad87db5eaa46d1b4acdb924db546d"
+    },
+    {
+      "path": "SOURCE02-FINAL16-FIELD-CLOSURE-20261018-verify.py",
+      "sha256": "98c46c199a2d5d3613252081d544e2bbc5d381e34b23b125d633435e79555552"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.csv",
+      "sha256": "d8306f7dc796744b85c2183d7743be196f23d3d70ab194f92e326f968bf727ba"
+    },
+    {
+      "path": "SOURCE02-FORMAL-FIELD-SOURCE-REGISTRY-20261018.json",
+      "sha256": "6ba2e22c11d8a195306011a5d9bf622246af18c2780309eae66b510bdb5912a3"
+    },
+    {
+      "path": "SOURCE02-FORMAL-PRODUCTION-ROLE-MAP-20261018.csv",
+      "sha256": "667e8a2143d1b747127ac611392f13508fa22c9429bb7d4dbb6f87c38b60cd4c"
+    }
+  ]
+}

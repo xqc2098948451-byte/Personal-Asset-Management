@@ -1,0 +1,23 @@
+[
+  {
+    "manager": "广发基金管理有限公司",
+    "share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "url": "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261014313441350967.pdf",
+    "purpose": "OWNER_PROVIDED_EXACT_OFFICIAL_PDF_RETRIEVAL"
+  },
+  {
+    "manager": "宝盈基金管理有限公司",
+    "share_codes": [
+      "019736",
+      "019737"
+    ],
+    "url": "https://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+    "purpose": "OWNER_PROVIDED_NOTICE_HTTPS_SAME_HOST_PATH"
+  }
+]

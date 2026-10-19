@@ -1,0 +1,346 @@
+[
+  {
+    "url": "https://www.wjasset.com/products/qdii/019441/index.html",
+    "manager_name": "万家基金管理有限公司",
+    "target_share_codes": [
+      "019441"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained R1 A0047 and B0001 exact fund.url product path"
+  },
+  {
+    "url": "https://www.wjasset.com/products/qdii/019442/index.html",
+    "manager_name": "万家基金管理有限公司",
+    "target_share_codes": [
+      "019442"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained R1 A0047 and B0001 exact fund.url product path"
+  },
+  {
+    "url": "https://www.chinaamc.com/fund/015300/index.shtml",
+    "manager_name": "华夏基金管理有限公司",
+    "target_share_codes": [
+      "015300"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "R5 earlier retained exact official product URLs"
+  },
+  {
+    "url": "https://www.chinaamc.com/fund/015518/index.shtml",
+    "manager_name": "华夏基金管理有限公司",
+    "target_share_codes": [
+      "015518"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "R5 earlier retained exact official product URLs"
+  },
+  {
+    "url": "https://www.chinaamc.com/fund/018064/index.shtml",
+    "manager_name": "华夏基金管理有限公司",
+    "target_share_codes": [
+      "018064"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "R5 earlier retained exact official product URLs"
+  },
+  {
+    "url": "https://www.chinaamc.com/fund/018065/index.shtml",
+    "manager_name": "华夏基金管理有限公司",
+    "target_share_codes": [
+      "018065"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "R5 earlier retained exact official product URLs"
+  },
+  {
+    "url": "https://www.chinaamc.com/fund/018066/index.shtml",
+    "manager_name": "华夏基金管理有限公司",
+    "target_share_codes": [
+      "018066"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "R5 earlier retained exact official product URLs"
+  },
+  {
+    "url": "https://www.huaan.com.cn/funds/014978/index.shtml",
+    "manager_name": "华安基金管理有限公司",
+    "target_share_codes": [
+      "014978"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Current B0003 share navigation and R5 exact legal codes, literal official public product routes"
+  },
+  {
+    "url": "https://www.huaan.com.cn/funds/040047/index.shtml",
+    "manager_name": "华安基金管理有限公司",
+    "target_share_codes": [
+      "040047"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Current B0003 share navigation and R5 exact legal codes, literal official public product routes"
+  },
+  {
+    "url": "https://www.huaan.com.cn/funds/040048/index.shtml",
+    "manager_name": "华安基金管理有限公司",
+    "target_share_codes": [
+      "040048"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Current B0003 share navigation and R5 exact legal codes, literal official public product routes"
+  },
+  {
+    "url": "https://www.nffund.com/js/product-status-and-limits-38dd1299.js",
+    "manager_name": "南方基金管理股份有限公司",
+    "target_share_codes": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "role": "PUBLIC_STATUS_UI_SCRIPT",
+    "discovery_basis": "B0005 script src"
+  },
+  {
+    "url": "https://www.bosera.com/fund/016056.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "016056"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.bosera.com/fund/016057.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "016057"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.bosera.com/fund/016058.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "016058"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.bosera.com/fund/024237.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "024237"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.bosera.com/fund/050025.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "050025"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.bosera.com/fund/006075.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "006075"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.bosera.com/fund/013425.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "013425"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.bosera.com/fund/013499.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "013499"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.bosera.com/fund/018738.html",
+    "manager_name": "博时基金管理有限公司",
+    "target_share_codes": [
+      "018738"
+    ],
+    "role": "CURRENT_EXACT_PRODUCT_STATUS",
+    "discovery_basis": "Retained official product URLs, current B0006 category grid exact identities"
+  },
+  {
+    "url": "https://www.jsfund.cn/Services/cn/jsp/product/basic.jsp?SiteID=1&FundCode=016532",
+    "manager_name": "嘉实基金管理有限公司",
+    "target_share_codes": [
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "021838"
+    ],
+    "role": "CURRENT_PUBLIC_PRODUCT_STATUS",
+    "discovery_basis": "B0007 exact product/basic link"
+  },
+  {
+    "url": "https://www.gtfund.com/",
+    "manager_name": "国泰基金管理有限公司",
+    "target_share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "role": "CURRENT_MANAGER_OFFICIAL_DISCOVERY",
+    "discovery_basis": "Retained manager official root; e.gtfund.com DNS preflight failed, no retry of that host"
+  },
+  {
+    "url": "https://www.dcfund.com.cn/main/fund/productdetail/index.shtml?product_code=000834",
+    "manager_name": "大成基金管理有限公司",
+    "target_share_codes": [
+      "000834",
+      "008971"
+    ],
+    "role": "CURRENT_PUBLIC_PRODUCT_STATUS",
+    "discovery_basis": "B0009 current banner link"
+  },
+  {
+    "url": "https://www.ccbfund.cn/",
+    "manager_name": "建信基金管理有限责任公司",
+    "target_share_codes": [
+      "539001",
+      "012751",
+      "012752",
+      "012753",
+      "023422"
+    ],
+    "role": "CURRENT_UNIFIED_STATUS_DISCOVERY",
+    "discovery_basis": "Current B0013 only identity lacks purchase fields; official root navigation"
+  },
+  {
+    "url": "https://www.cmfchina.com/web/noticedetails/226476/index.html",
+    "manager_name": "招商基金管理有限公司",
+    "target_share_codes": [
+      "019547",
+      "019548"
+    ],
+    "role": "CURRENT_SUSPENSION_NOTICE",
+    "discovery_basis": "B0014 current exact-parent announcement link 2026-10-14"
+  },
+  {
+    "url": "https://www.cmfchina.com/web/noticedetails/226000/index.html",
+    "manager_name": "招商基金管理有限公司",
+    "target_share_codes": [
+      "019547",
+      "019548"
+    ],
+    "role": "LATEST_PRIOR_DIRECT_LIMIT_NOTICE",
+    "discovery_basis": "B0014 current exact-parent announcement link 2026-09-01"
+  },
+  {
+    "url": "https://www.cifm.com/static/js/fundDetailsData.js",
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "target_share_codes": [
+      "017641",
+      "017642",
+      "017643",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "role": "PUBLIC_PRODUCT_STATUS_UI_SCRIPT",
+    "discovery_basis": "B0015 script src; shared cifm root30.1second end-to-start"
+  },
+  {
+    "url": "https://www.efunds.com.cn/js/fund_details/fund_details.js",
+    "manager_name": "易方达基金管理有限公司",
+    "target_share_codes": [
+      "161125",
+      "161130",
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871"
+    ],
+    "role": "PUBLIC_TRANSACTION_UI_SCRIPT",
+    "discovery_basis": "B0016 script src; no NAV data requested"
+  },
+  {
+    "url": "https://www.efunds.com.cn/fund/161125.shtml",
+    "manager_name": "易方达基金管理有限公司",
+    "target_share_codes": [
+      "161125"
+    ],
+    "role": "CURRENT_PERSONAL_PRODUCT_STATUS",
+    "discovery_basis": "Known official personal product route corresponding to current org route; check rendered/template binding"
+  },
+  {
+    "url": "https://www.99fund.com/main/products/pofund/018966/purUpperLimit.shtml",
+    "manager_name": "汇添富基金管理股份有限公司",
+    "target_share_codes": [
+      "018966"
+    ],
+    "role": "CURRENT_EXACT_NET_SUBSCRIPTION_LIMIT",
+    "discovery_basis": "B0017 current 单账号净申购上限 relative path, exact R5 product code"
+  },
+  {
+    "url": "https://www.99fund.com/main/products/pofund/018967/purUpperLimit.shtml",
+    "manager_name": "汇添富基金管理股份有限公司",
+    "target_share_codes": [
+      "018967"
+    ],
+    "role": "CURRENT_EXACT_NET_SUBSCRIPTION_LIMIT",
+    "discovery_basis": "B0017 current 单账号净申购上限 relative path, exact R5 product code"
+  },
+  {
+    "url": "https://www.99fund.com/main/products/pofund/018968/purUpperLimit.shtml",
+    "manager_name": "汇添富基金管理股份有限公司",
+    "target_share_codes": [
+      "018968"
+    ],
+    "role": "CURRENT_EXACT_NET_SUBSCRIPTION_LIMIT",
+    "discovery_basis": "B0017 current 单账号净申购上限 relative path, exact R5 product code"
+  },
+  {
+    "url": "https://www.99fund.com/main/products/pofund/018969/purUpperLimit.shtml",
+    "manager_name": "汇添富基金管理股份有限公司",
+    "target_share_codes": [
+      "018969"
+    ],
+    "role": "CURRENT_EXACT_NET_SUBSCRIPTION_LIMIT",
+    "discovery_basis": "B0017 current 单账号净申购上限 relative path, exact R5 product code"
+  },
+  {
+    "url": "https://www.99fund.com/main/products/pofund/021773/purUpperLimit.shtml",
+    "manager_name": "汇添富基金管理股份有限公司",
+    "target_share_codes": [
+      "021773"
+    ],
+    "role": "CURRENT_EXACT_NET_SUBSCRIPTION_LIMIT",
+    "discovery_basis": "B0017 current 单账号净申购上限 relative path, exact R5 product code"
+  },
+  {
+    "url": "https://www.99fund.com/main/products/pofund/018966/fundseat.shtml",
+    "manager_name": "汇添富基金管理股份有限公司",
+    "target_share_codes": [
+      "018966"
+    ],
+    "role": "CURRENT_EXACT_DIRECT_DISTRIBUTION_SCOPE",
+    "discovery_basis": "B0017 current sales institutions navigation"
+  }
+]

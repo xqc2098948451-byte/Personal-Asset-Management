@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "review_type": "Fresh independent Product governance review",
+  "reviewer": {
+    "identity": "/root/product_review",
+    "role": "independent Product reviewer",
+    "independent": true,
+    "independence_statement": "Reviewer separately inspected immutable committed diff and independently recomputed checks; did not author or edit reviewed Product/governance bodies and did not rely on implementer PASS as verdict."
+  },
+  "reviewed_at": "2026-10-18T22:04:20.838015+08:00",
+  "repository": "xqc2098948451-byte/Personal-Asset-Management",
+  "repository_id": "1403500640",
+  "work_sha": "5496857183af852718b53a43e79e2adb8be2d918",
+  "exact_reviewed_work_sha": "5496857183af852718b53a43e79e2adb8be2d918",
+  "base_sha": "5f208c4e0b0378fa6bf72f52b783c8dab241803b",
+  "owner_instruction_sha256": "4438395bccb3148061a16a346528b3fe8cf476fecbc590dcdcdc47e70dadfc8a",
+  "candidate_inventory_sha256": "3c8164d3933afe1fe6f0f453a3b057f14a8dd59b6d90a7d796d51945a85339e4",
+  "scope": {
+    "baseline": "PRODUCT_BASELINE_V5",
+    "change_record": "BCR-004",
+    "primary_subjects": [
+      "docs/PROJECT_GOVERNANCE.md",
+      "docs/BUSINESS_BASELINE.md",
+      "docs/PRODUCT_BOUNDARIES.md",
+      "docs/FRONTEND_BASELINE.md",
+      "docs/REQUIREMENTS_TRACEABILITY.md",
+      "docs/changes/BCR-001-direct-sales-fund-universe.md",
+      "docs/changes/BCR-002-official-snapshot-availability-evidence.md",
+      "docs/changes/BCR-003-current-use-refresh-maintenance.md",
+      "docs/changes/BCR-004-source02-eid-unified-formal-source.md"
+    ],
+    "supporting_subjects": [
+      "docs/work-units/SOURCE02-EID-GOVERNANCE-20261018-candidate-manifest.json",
+      "docs/work-units/SOURCE02-EID-GOVERNANCE-20261018-product-candidate.md",
+      "docs/architecture/05-market-data-architecture.md",
+      "docs/architecture/changes/ACR-015-source02-eid-unified-formal-source.md",
+      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+      "docs/implementation/WORK_UNITS.md",
+      "docs/implementation/LOCAL_ACCEPTANCE_PLAN.md",
+      "docs/implementation/changes/IPCR-012-source02-eid-unified-formal-source.md",
+      "docs/implementation/DEPENDENCY_GRAPH.md",
+      "docs/implementation/REQUIREMENT_MAPPING.md",
+      "docs/work-units/FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv"
+    ],
+    "exclusions": [
+      "All uncommitted EID research files and raw evidence",
+      "Actual EID mapping or 711-cell source availability/accuracy",
+      "Runtime implementation, network probing, source admission or future production operation",
+      "Architecture/security/maintainability and Implementation/DAG final verdicts, which require their own independent reviewers"
+    ]
+  },
+  "verdict": "PASS",
+  "result": "PASS",
+  "material_findings": [],
+  "material_findings_count": 0,
+  "checks": {
+    "exact_work_binding": {
+      "result": "PASS",
+      "method": "git rev-parse WORK and WORK^; git show WORK:path; git diff BASE WORK",
+      "work_sha": "5496857183af852718b53a43e79e2adb8be2d918",
+      "parent_sha": "5f208c4e0b0378fa6bf72f52b783c8dab241803b",
+      "uncommitted_research_excluded": true
+    },
+    "candidate_inventory": {
+      "result": "PASS",
+      "method": "Recomputed canonical JSON SHA256 with ensure_ascii=False, sort_keys=True, separators=(comma,colon); independently compared candidate/prior Git blobs for every inventory entry",
+      "all_scope_entries_checked": 69,
+      "git_blob_mismatches": 0,
+      "candidate_inventory_sha256": "3c8164d3933afe1fe6f0f453a3b057f14a8dd59b6d90a7d796d51945a85339e4",
+      "product_entries": 9,
+      "classification": {
+        "INHERITED": 6,
+        "CHANGED": 2,
+        "NEW": 1
+      }
+    },
+    "requirements_and_frontend": {
+      "result": "PASS",
+      "method": "Regex ordered requirement IDs and row-by-row BASE/WORK comparison; exact Git blob comparison of inherited contracts",
+      "requirements": 79,
+      "unique_requirements": 79,
+      "ordered_ids_unchanged": true,
+      "only_changed_requirement_row": "EQ-003",
+      "requirement_mapping_blob_unchanged": true,
+      "frontend_v3_blob_unchanged": true,
+      "product_boundaries_and_project_governance_blobs_unchanged": true
+    },
+    "business_freeze": {
+      "result": "PASS",
+      "method": "csv.DictReader on committed WORK; compare full committed bytes to BASE and BUSINESS_FREEZE_SHA",
+      "business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+      "parents": 23,
+      "exact_share_rows": 79,
+      "unique_exact_shares": 79,
+      "CURRENTLY_AVAILABLE": 29,
+      "TEMPORARY_CURRENT_EXCLUSION": 48,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 0,
+      "csv_git_blob_sha": "3fb2e5a1b8a3c37f81d475b037b02770902be3ae",
+      "csv_sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+      "freeze_bytes_unchanged": true
+    },
+    "five_classifications_and_dual_basis": {
+      "result": "PASS",
+      "method": "BCR-002 inherited blob unchanged; Business paragraph containing both basis codes byte-identical as decoded Git lines; manual semantic review of BCR-004 superseding scope",
+      "preserved_classifications": [
+        "CURRENTLY_AVAILABLE / OFFICIAL_CURRENT_POSITIVE",
+        "CURRENTLY_AVAILABLE / NO_CURRENT_RESTRICTION_PUBLISHED",
+        "TEMPORARY_CURRENT_EXCLUSION",
+        "INELIGIBLE",
+        "UNRESOLVED"
+      ],
+      "successful_current_check_required": true,
+      "access_failure_not_absence": true,
+      "third_party_sales_excluded": true,
+      "positive_purchase_limit_does_not_exclude": true,
+      "full_suspension_temporarily_excludes": true
+    },
+    "source_role_and_capability_claims": {
+      "result": "PASS",
+      "method": "Manual review against exact Owner attachment; BCR-004 lines 9-25; Business lines 3,92,94,440; EQ-003 row; cross-scope changed source-role paragraphs",
+      "primary_formal_fund_source": "CSRC_EID",
+      "manager_production_dependency": "NO",
+      "issuer_platform_distinct": true,
+      "exact_share_semantics_time_scope_required": true,
+      "generic_sales_agency_statement_insufficient_for_manager_direct_sales": true,
+      "current_effective_status_chain_required": true,
+      "purchase_limit_amount_currency_scope_effective_date_required": true,
+      "historical_manager_artifact_hash_provenance_retained": true,
+      "manager_parent_known_value_gap_fill_forbidden": true,
+      "missing_eid_fields_explicit_and_not_pass": true,
+      "manager_fallback_not_required": true,
+      "no_eid_full_coverage_or_source_admission_claim": true
+    },
+    "wu014_field_gate": {
+      "result": "PASS",
+      "method": "Parse BCR-004 nine enumerated field groups; independently compute 79*9; manual check admission predicate and N/A handling",
+      "field_groups": [
+        "LEGAL_IDENTITY",
+        "TARGET_INDEX",
+        "TARGET_ETF_RELATION",
+        "SHARE_CLASS",
+        "CURRENCY",
+        "MANAGER_IDENTITY",
+        "DIRECT_SALES_ELIGIBILITY",
+        "PURCHASE_STATUS",
+        "PURCHASE_LIMIT"
+      ],
+      "group_count": 9,
+      "total_cells": 711,
+      "NAV_in_gate": false,
+      "NAV_scope": "WU-013/source scope; existing dated NAV contract retained",
+      "proven_not_applicable_allowed": true,
+      "missing_not_coerced_to_not_applicable": true,
+      "admission_requires_711_of_711_79_of_79_current_use_and_fresh_source_review": true
+    },
+    "scope_and_historical_preservation": {
+      "result": "PASS",
+      "method": "BASE/WORK git diff name list and exact trees/blobs; compare all pre-existing work-unit and change-record paths with changed set; split Work Unit bodies at stable wu anchors",
+      "changed_files": 18,
+      "docs_only": true,
+      "runtime_trees_unchanged": [
+        "backend",
+        "frontend",
+        "ops",
+        ".gpt-codex"
+      ],
+      "WU_count": 44,
+      "only_changed_WU_body": "014",
+      "other_unchanged_WU_bodies": 43,
+      "DAG_git_blob_unchanged": true,
+      "DAG_nodes": 44,
+      "DAG_direct_edges": 100,
+      "historical_workunit_paths_checked": 2889,
+      "historical_workunit_changes": 0,
+      "old_change_record_paths_checked": 28,
+      "old_change_record_changes": 0,
+      "three_published_manifests_unchanged": true,
+      "strategy_risk_UI_and_other_WU_business_behavior_unchanged": true,
+      "WU014_runtime_WU016_WU020_not_authorized_by_this_change": true,
+      "scheduler_cleanup_and_gates_not_activated": true
+    },
+    "links_and_diff": {
+      "result": "PASS",
+      "method": "Resolve Markdown links of changed/new Product bodies against committed WORK tree and committed anchors; git diff --check BASE WORK",
+      "product_internal_links_checked": 160,
+      "broken_links_or_anchors": [],
+      "git_diff_check_exit_code": 0
+    },
+    "review_execution_boundary": {
+      "result": "PASS",
+      "network_requests": 0,
+      "EID_or_manager_requests": 0,
+      "received_implementation_claims_accepted_without_independent_check": false,
+      "review_subjects_edited": false,
+      "only_review_receipts_written": true,
+      "commit_push_merge_performed": false
+    }
+  },
+  "conclusion": "BCR-004/Product V5 is a minimal prospective SOURCE02 platform-role change matching the Owner decision. Existing business scope and evidence-basis semantics remain; EID capability and source admission remain separately unproven. This PASS is governance Product review only; it does not grant SOURCE02 PASS, publication, runtime, scheduler, deployment or other gates.",
+  "candidate_product_blobs": [
+    {
+      "path": "docs/PROJECT_GOVERNANCE.md",
+      "prior_blob_sha": "272f4c2e7b8580e0ccf86be2ac4468a174a3cb77",
+      "candidate_blob_sha": "272f4c2e7b8580e0ccf86be2ac4468a174a3cb77",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/BUSINESS_BASELINE.md",
+      "prior_blob_sha": "00ceb3cf43703c578ecf9f0fd76ef08f174b22ce",
+      "candidate_blob_sha": "392a6e50f51811c13a73599d4ae595cf21ac4649",
+      "classification": "CHANGED"
+    },
+    {
+      "path": "docs/PRODUCT_BOUNDARIES.md",
+      "prior_blob_sha": "c65f86852351d52d8499aa7293891709e53aa47c",
+      "candidate_blob_sha": "c65f86852351d52d8499aa7293891709e53aa47c",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/FRONTEND_BASELINE.md",
+      "prior_blob_sha": "e6b4ea661c6f45e20ad2402f18c773d8cd1fc67d",
+      "candidate_blob_sha": "e6b4ea661c6f45e20ad2402f18c773d8cd1fc67d",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/REQUIREMENTS_TRACEABILITY.md",
+      "prior_blob_sha": "34f445b8541e6c59d3436d390ce99bee2c4c923c",
+      "candidate_blob_sha": "af373e4b7778a07d43baa7c615184c4ba387d52d",
+      "classification": "CHANGED"
+    },
+    {
+      "path": "docs/changes/BCR-001-direct-sales-fund-universe.md",
+      "prior_blob_sha": "0cc36d89467821bee24487f62f678600c1ff0864",
+      "candidate_blob_sha": "0cc36d89467821bee24487f62f678600c1ff0864",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/changes/BCR-002-official-snapshot-availability-evidence.md",
+      "prior_blob_sha": "5c623f9ca6d3431469a824647618af1e70edf93e",
+      "candidate_blob_sha": "5c623f9ca6d3431469a824647618af1e70edf93e",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/changes/BCR-003-current-use-refresh-maintenance.md",
+      "prior_blob_sha": "d2be87ee05a008b29a9de023a02bcc533fd4adf6",
+      "candidate_blob_sha": "d2be87ee05a008b29a9de023a02bcc533fd4adf6",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/changes/BCR-004-source02-eid-unified-formal-source.md",
+      "prior_blob_sha": null,
+      "candidate_blob_sha": "a2d346a1408549728d6638a5393832a2cc7541f1",
+      "classification": "NEW"
+    }
+  ],
+  "verification_note": "Fresh offline checks were executed in this reviewer turn using Python standard library and exact Git objects. Existing candidate verification script was read but not executed because it writes non-review artifacts. No backend tests were needed for unchanged runtime trees.",
+  "actions": {
+    "review_bodies_edited": false,
+    "network_requests": 0,
+    "commit": "NOT_PERFORMED",
+    "push": "NOT_PERFORMED",
+    "merge": "NOT_PERFORMED"
+  }
+}

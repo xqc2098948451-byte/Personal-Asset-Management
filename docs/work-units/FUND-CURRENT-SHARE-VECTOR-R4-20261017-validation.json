@@ -1,0 +1,27 @@
+{
+  "status": "STRUCTURAL_PROVENANCE_AND_SCOPE_CHECKS_PASS",
+  "business_completeness": "UNRESOLVED_NOT_APPROVED",
+  "frozen_r3_files_unchanged": 873,
+  "parent_count": 23,
+  "current_confirmed_identities": 79,
+  "other21_parents_unchanged": true,
+  "all79_confirmed_rows_unchanged": true,
+  "historical8_bounds_unchanged_nonblocking": true,
+  "extra_legal_records": 4,
+  "new_official_http_requests": 16,
+  "web_open_source_attempts": 2,
+  "total_source_requests": 18,
+  "failures": 3,
+  "application_query_rejections": 1,
+  "minimum_direct_request_interval_seconds": 5.2004,
+  "all_claim_quotes_match_saved_official_text": true,
+  "runtime_unchanged": true,
+  "r3_unchanged": true,
+  "phase_b": "NOT_PERFORMED",
+  "worker_parent_counts": {
+    "CLOSED_CURRENT_BUT_HISTORY_PARTIAL": 5,
+    "CLOSED_EXACT": 17,
+    "UNRESOLVED": 1
+  },
+  "review_still_required": true
+}

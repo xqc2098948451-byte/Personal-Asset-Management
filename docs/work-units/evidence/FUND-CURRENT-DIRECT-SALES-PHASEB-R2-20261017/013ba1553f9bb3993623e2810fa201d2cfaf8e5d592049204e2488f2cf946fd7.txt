@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comment>
+  <pageCount>12</pageCount>
+  <recordCount>111</recordCount>
+  <items>
+    
+      <item time="2026.01.09" url="https://www.cifm.com/fund/019172/announce/202601/P020260108659599256222.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)2026年境外主要市场节假日暂停申购、赎回、定期定额投资及转换转入业务的公告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)20...]]></item>
+    
+      <item time="2026.08.31" url="https://www.cifm.com/fund/019172/announce/202608/t20260831_191467.html" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)2026年中期报告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)20...]]></item>
+    
+      <item time="2026.08.22" url="https://www.cifm.com/fund/019172/announce/202608/P020260821629564416115.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)基金经理变更公告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)基...]]></item>
+    
+      <item time="2026.07.24" url="https://www.cifm.com/fund/019172/announce/202607/P020260724555732437745.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)调整大额申购、定期定额投资及转换转入业务限制金额的公告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)调...]]></item>
+    
+      <item time="2026.07.21" url="https://www.cifm.com/fund/019172/announce/202607/t20260721_190524.html" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)2026年第2季度报告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)20...]]></item>
+    
+      <item time="2026.07.09" url="https://www.cifm.com/fund/019172/announce/202607/P020260709541510891782.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)调整直销渠道大额申购、定期定额投资及转换转入业务限制金额的公告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)调...]]></item>
+    
+      <item time="2026.06.10" url="https://www.cifm.com/fund/019172/announce/202606/P020260610523097659386.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)调整申购、定期定额投资及转换转入业务限制金额的公告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)调...]]></item>
+    
+      <item time="2026.05.22" url="https://www.cifm.com/aboutus/xxpl/202605/P020260521649191091940.pdf" title="关于新增北京济安基金销售有限公司为摩根基金管理（中国）有限公司旗下部分基金代销机构的公告" sort="">
+       <![CDATA[关于新增北京济安基金销售有限公司为摩根基金管理...]]></item>
+    
+      <item time="2026.04.24" url="https://www.cifm.com/fund/019172/announce/202604/P020260424584478201394.pdf" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)调整大额申购、定期定额投资及转换转入业务的公告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)调...]]></item>
+    
+      <item time="2026.04.22" url="https://www.cifm.com/fund/019172/announce/202604/t20260422_189325.html" title="摩根纳斯达克100指数型发起式证券投资基金(QDII)2026年第1季度报告" sort="">
+       <![CDATA[摩根纳斯达克100指数型发起式证券投资基金(QDII)20...]]></item>
+    
+  </items>
+</comment>

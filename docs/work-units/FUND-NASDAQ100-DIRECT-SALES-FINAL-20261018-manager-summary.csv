@@ -1,0 +1,5 @@
+﻿manager,input_count,share_codes,CURRENTLY_AVAILABLE,TEMPORARY_CURRENT_EXCLUSION,INELIGIBLE,UNRESOLVED,remaining_reasons,official_hosts,research_only,SOURCE02_STATUS
+华泰柏瑞基金管理有限公司,3,"[""019524"",""019525"",""022664""]",0,0,0,3,"{""OFFICIAL_SOURCE_CONFLICT"":3}","[""www.huatai-pb.com""]",True,NOT_PASS
+天弘基金管理有限公司,3,"[""018043"",""018044"",""022525""]",1,2,0,0,{},"[""www.thfund.com.cn""]",True,NOT_PASS
+宝盈基金管理有限公司,2,"[""019736"",""019737""]",0,0,0,2,"{""TLS_OR_TRANSPORT_FAILURE"":2}","[""www.byfunds.com""]",True,NOT_PASS
+广发基金管理有限公司,5,"[""000055"",""006479"",""006480"",""021778"",""270042""]",0,0,0,5,"{""STATUS_BINDING_INSUFFICIENT"":5}","[""www.gffunds.com.cn""]",True,NOT_PASS

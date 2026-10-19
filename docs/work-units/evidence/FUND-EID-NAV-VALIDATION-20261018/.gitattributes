@@ -1,0 +1,3 @@
+# Raw responses and their receipt hashes must retain exact original bytes.
+* -text
+raw/*.body -diff

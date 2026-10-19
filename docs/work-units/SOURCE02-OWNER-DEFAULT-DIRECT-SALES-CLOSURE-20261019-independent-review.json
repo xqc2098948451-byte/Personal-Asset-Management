@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "review_type": "FRESH_SOURCE02_OWNER_DEFAULT_CLOSURE_REVIEW",
+  "review_round": 1,
+  "result": "PASS",
+  "material_findings": [],
+  "material_finding_count": 0,
+  "reviewed_source_work_sha": "a6e51183d1357eca73daae793da50b0df4c89b46",
+  "source_base_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "sealed_input_manifest_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-review-inputs.json",
+  "sealed_input_manifest_sha256": "0925091c97021b3b0e759e5850856c6915cce7314a294090957e72e70c10b685",
+  "sealed_input_count": 243,
+  "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+  "source_input_manifest_sha256": "8c7ec37d2fa7c8aa7380ca02362ca6f266db6d0436f31fe2df78832660180172",
+  "reviewed_at_utc": "2026-10-19T01:24:03.730000+00:00",
+  "reviewer": {
+    "identity": "/root/eid_accuracy_review",
+    "independent_from_closure_author": true,
+    "authored_or_repaired_reviewed_inputs": false,
+    "prior_related_work_disclosure": "本reviewer完成2026-10-18 EID源准确性独立R1/R2审查，曾发现并复核修正两项material；未创作本轮Owner-policy closure matrix/build/governance，亦未实现runtime。此次独立核验新Owner授权、243输入、数据转换与新门槛，不继承旧EID-only gate的711要求。",
+    "author_verifier_adopted_as_verdict": false
+  },
+  "checks": [
+    {
+      "number": 1,
+      "requirement": "690_AND_21_STRICT_SEPARATION",
+      "result": "PASS",
+      "evidence": "独立遍历711行：evidence_basis=CSRC_EID_FORMAL恰690、OWNER_POLICY_DEFAULT恰21，二者不交叉；40列schema保留cell basis/direct basis/availability basis三个不同命名空间。690旧coverage全部10列及registry全部20列逐格字符串相同，包括normalized_output和provenance。"
+    },
+    {
+      "number": 2,
+      "requirement": "NO_711_EID_COVERAGE_CLAIM",
+      "result": "PASS",
+      "evidence": "closure JSON、MD、policy JSON与BCR005/ACR016/IPCR013均明确official_eid_field_cells=690、owner_policy_default_cells=21，711/711只作为business coverage；新合同其他八组632格仍强制official，NAV不进入711。旧EID690/711事实与旧review未改写。"
+    },
+    {
+      "number": 3,
+      "requirement": "DEFAULT_NOT_DISGUISED_AS_OFFICIAL",
+      "result": "PASS",
+      "evidence": "21行值YES、OWNER_POLICY_DEFAULT、policy_id=OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1、effective2026-10-19、official_source_claim=false、owner_policy_provenance=true。CSV source_id=NOT_APPLICABLE、JSON source_id=null；官方URL/document实例/日期/版本/issuer/body hash/retrieved_at均无值，proof/body_hashes=[]。authority仅引用真实Owner原文路径和SHA。eid_fund_id仅identity join，旧missing行指纹仅审计引用。5条旧availability正面basis是独立业务证据，未冒充DIRECT字段的官方依据。"
+    },
+    {
+      "number": 4,
+      "requirement": "PRESERVE_58_EID_DIRECT_CELLS",
+      "result": "PASS",
+      "evidence": "原690正式格中DIRECT恰58：原normalized值、source metadata及EID provenance全部lossless保留，policy_id/date为空、owner_policy_authority=null、official_source_claim=true、owner_policy_provenance=false；未把58格降级为Owner默认。"
+    },
+    {
+      "number": 5,
+      "requirement": "EXACT_21_OWNER_CELLS",
+      "result": "PASS",
+      "evidence": "从Owner原文第3节独立提取21个六位代码，与21CSV、711矩阵中的policy行、policy_scope及旧21 missing cells完全一致；无重复，无其他字段或新份额自动获默认。21CSV为711CSV的精确同schema子集。"
+    },
+    {
+      "number": 6,
+      "requirement": "CURRENT_OFFICIAL_NEGATIVE_PRECEDENCE",
+      "result": "PASS",
+      "evidence": "Owner/BCR005/ACR016/IPCR013/closure/policy共同规定explicit current official negative > explicit current official positive > OWNER_POLICY_DEFAULT_POSITIVE；适用exact share/current整体manager-own direct scope。003722/012871/040047/040048原子渠道或语义含混负观察未伪造为全渠道negative。该合同不使default覆盖明确当前官方反证；未来变化须new revision，runtime执行和测试另审。"
+    },
+    {
+      "number": 7,
+      "requirement": "BUSINESS_FREEZE_29_48_2_0",
+      "result": "PASS",
+      "evidence": "冻结79行原CSV在businessfreeze50a77…、base2604…及受审Work保持同字节。711格逐行business_state和availability_evidence_basis均与冻结对应行一致；23parents/79shares/29available/48temporary/2ineligible/0unresolved。21policy份额分布5available/14temporary/2ineligible；040047/040048仍INELIGIBLE。"
+    },
+    {
+      "number": 8,
+      "requirement": "NO_MANAGER_PRODUCTION_DEPENDENCY",
+      "result": "PASS",
+      "evidence": "所有新source-role合同及closure/policy字段保持PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID、MANAGER_PRODUCTION_DEPENDENCY=NO，manager历史保留，不恢复必需adapter/fallback；已有source inputs除获准attributes append外不改。"
+    },
+    {
+      "number": 9,
+      "requirement": "SOURCE_REQUIRED_632_OF_632",
+      "result": "PASS",
+      "evidence": "独立从矩阵计算source_required=true恰八组×79=632且全部official_source_claim=true，无policy默认格被算入official-required。policy及closure统计与独立计算完全一致，79映射EXACT/23 fundIds保留。"
+    },
+    {
+      "number": 10,
+      "requirement": "BUSINESS_COVERAGE_711_OF_711",
+      "result": "PASS",
+      "evidence": "独立构造79exact share×9field的711唯一key笛卡尔积；无缺行/重复，business_field_covered全true。690 EID +21 Owner=711业务格，DIRECT=58 EID+21 Owner=79业务值，其余八组各79。"
+    },
+    {
+      "number": 11,
+      "requirement": "NO_NEW_MANAGER_OR_THIRD_PARTY_SEARCH",
+      "result": "PASS",
+      "evidence": "审读closure build/verify/seal为离线文件/JSON/CSV/git处理；base→Work diff无新evidence或request-manifest，旧229个非attributes source inputs原字节保留；未启动manager/PDF/API/第三方搜索。审查自身0网络请求。"
+    },
+    {
+      "number": 12,
+      "requirement": "GATE_MATCHES_NEW_OWNER_POLICY",
+      "result": "PASS",
+      "evidence": "治理三独立PASS/0材料与exact2b22eec…/inventory61f98b1b…均经hash核对；72正文blob与审查Work一致并LOCAL_BRANCH_ONLY发布，DAG/requirement mapping未改。受审closure作者PENDING/NOT_PASS状态保留为正确的审查前状态。本独立PASS/0完成新Owner政策的最后closure条件，后续仅可按本receipt更新gate展示，不能把它变为711官方或runtime完成声明。"
+    }
+  ],
+  "coverage": {
+    "total_business_field_cells": 711,
+    "business_field_coverage": 711,
+    "official_eid_field_cells": 690,
+    "owner_policy_default_cells": 21,
+    "source_required_field_groups": 8,
+    "source_required_field_cells": 632,
+    "source_required_covered_cells": 632,
+    "direct_sales_eid_explicit": 58,
+    "direct_sales_owner_default": 21,
+    "exact_share_mappings": 79,
+    "eid_fund_ids": 23
+  },
+  "field_group_results": {
+    "LEGAL_IDENTITY": {
+      "official_eid": 79,
+      "owner_default": 0,
+      "business": 79
+    },
+    "TARGET_INDEX": {
+      "official_eid": 79,
+      "owner_default": 0,
+      "business": 79
+    },
+    "TARGET_ETF_RELATION": {
+      "official_eid": 79,
+      "owner_default": 0,
+      "business": 79
+    },
+    "SHARE_CLASS": {
+      "official_eid": 79,
+      "owner_default": 0,
+      "business": 79
+    },
+    "CURRENCY": {
+      "official_eid": 79,
+      "owner_default": 0,
+      "business": 79
+    },
+    "MANAGER_IDENTITY": {
+      "official_eid": 79,
+      "owner_default": 0,
+      "business": 79
+    },
+    "DIRECT_SALES_ELIGIBILITY": {
+      "official_eid": 58,
+      "owner_default": 21,
+      "business": 79
+    },
+    "PURCHASE_STATUS": {
+      "official_eid": 79,
+      "owner_default": 0,
+      "business": 79
+    },
+    "PURCHASE_LIMIT": {
+      "official_eid": 79,
+      "owner_default": 0,
+      "business": 79
+    }
+  },
+  "default_exact_codes": [
+    "003718",
+    "003722",
+    "012860",
+    "012861",
+    "012871",
+    "016452",
+    "016453",
+    "017028",
+    "017030",
+    "018966",
+    "018967",
+    "018968",
+    "018969",
+    "019736",
+    "019737",
+    "021000",
+    "021773",
+    "040047",
+    "040048",
+    "160213",
+    "161125"
+  ],
+  "business_freeze_counts": {
+    "parents": 23,
+    "exact_shares": 79,
+    "currently_available": 29,
+    "temporary_exclusion": 48,
+    "ineligible": 2,
+    "unresolved": 0
+  },
+  "default_business_state_counts": {
+    "TEMPORARY_CURRENT_EXCLUSION": 14,
+    "CURRENTLY_AVAILABLE": 5,
+    "INELIGIBLE": 2
+  },
+  "data_artifact_hashes": [
+    {
+      "path": "docs/work-units/SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv",
+      "sha256": "057f5f206dcfdeec9759c0329043771a0c926474d8024e3a2ed04cdaa3391a3c",
+      "bytes": 6018141
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CELLS-20261019.csv",
+      "sha256": "5b3cb9fd398456d6c850c32117f5720d70763b71c95fd81f975a0fb09ce8aae9",
+      "bytes": 23596
+    },
+    {
+      "path": "docs/work-units/SOURCE02-FINAL-SOURCE-POLICY-COVERAGE-20261019.json",
+      "sha256": "1c14fc9fe2da8903f3b48c15e6a0fffdda0aa4a9ed74359b7a589c4f4c26ab71",
+      "bytes": 33383
+    }
+  ],
+  "governance_binding": {
+    "result": "PASS",
+    "governance_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+    "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007",
+    "frozen_body_count": 72,
+    "frozen_blob_mismatches": 0,
+    "review_receipts_verified": [
+      {
+        "scope": "Product",
+        "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-product-review.json",
+        "sha256": "eb43e1ab72e1b50ff2350b486ea1194ddc1748fba8e1a952001af19664d0cd9b",
+        "result": "PASS",
+        "material_finding_count": 0
+      },
+      {
+        "scope": "Architecture/security/maintainability",
+        "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-architecture-review.json",
+        "sha256": "50e7c64ad2392bb2ad9d6ff658ab8164f4b57add7530ddabc353ed1edc37c02e",
+        "result": "PASS",
+        "material_finding_count": 0
+      },
+      {
+        "scope": "Implementation/DAG",
+        "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-implementation-review.json",
+        "sha256": "a93347e6686ef254addbcacd676369ac450db0dba78fadf0f368ea432c8d6822",
+        "result": "PASS",
+        "material_finding_count": 0
+      }
+    ],
+    "scope_counts": {
+      "Product": 10,
+      "Architecture": 41,
+      "Implementation": 21
+    },
+    "classifications": {
+      "INHERITED": 60,
+      "CHANGED": 9,
+      "NEW": 3
+    },
+    "publication_scope": "LOCAL_BRANCH_ONLY",
+    "main_integration": "NOT_PERFORMED",
+    "dag_requirement_mapping_unchanged": true
+  },
+  "upstream_conservation": {
+    "accepted_old_source_inputs": 230,
+    "byte_identical_inputs_excluding_attributes": 229,
+    "only_metadata_exception": [
+      {
+        "path": "docs/work-units/.gitattributes",
+        "accepted_sha256": "a89eff0da4a040a8ebdedee56a874eb982cdb162a26a52134740990a51e1aabe",
+        "current_sha256": "ba35fd0df55aeef8dd0867a265e5a671cd24f8bf14dcd7ffbef8eb9543399d40",
+        "old_bytes": 4081,
+        "new_bytes": 4461,
+        "appended_text": "\n# Preserve Owner-policy closure, exact review receipts and WU-014 test evidence.\nSOURCE02-OWNER-DEFAULT-* -text whitespace=cr-at-eol\nSOURCE02-FINAL-* -text whitespace=cr-at-eol\nWU014-IMPLEMENTATION-20261019* -text whitespace=cr-at-eol\nSOURCE02-OWNER-DEFAULT-*.md -text whitespace=-blank-at-eol,cr-at-eol\nWU014-IMPLEMENTATION-20261019*.md -text whitespace=-blank-at-eol,cr-at-eol\n"
+      }
+    ],
+    "official_rows_preserved": 690,
+    "official_direct_rows_preserved": 58,
+    "coverage_columns_compared_per_official_row": 10,
+    "registry_columns_compared_per_official_row": 20,
+    "business_freeze_csv_unchanged": true,
+    "new_network_evidence": false,
+    "old_eid_raw_or_provenance_modified": false
+  },
+  "methods": [
+    "完整读取Owner原字节指令及BCR005/ACR016/IPCR013、closure JSON/MD、policy contract与构建/封存/验证代码。",
+    "未导入或运行作者build/verify；独立Python从封存CSV/JSON复算79×9、690/21、58/21、632、business classifications及精确Owner清单。",
+    "对243项current文件SHA256/bytes逐件与seal及不可变Git Work字节三方核对；另验证Owner原文字节和三核心data artifact hashes。",
+    "对690官方格的旧coverage全部列及旧registry全部列直接字符串逐格比较，避免JSON重序列化掩盖差异；对21policy行逐列检查无官方URL/locator/raw-body声明及真实Owner authority。",
+    "独立核验三治理receipt hash、exact Work、inventory SHA及72正文Git blob/内容hash、LOCAL_BRANCH_ONLY manifest发布与DAG继承。",
+    "独立Git比较已接受EID230输入，仅attributes前缀不变的append-only授权例外；确认backend/frontend/ops/.gpt-codex tree未变，no新network evidence。",
+    "只运行作者seal --verify-inputs作为辅助，IMMUTABLE_INPUTS_VERIFIED/243；结论依据独立数据/授权/原件保留和gate条件核验。"
+  ],
+  "gate_decision": {
+    "source02_owner_policy_closure_review": "PASS",
+    "admission_conditions_satisfied": true,
+    "expected_post_review_current_source_use_admitted_for_v1": "PASS",
+    "expected_post_review_source02_status": "PASS_FOR_WU014_V1_SCOPE",
+    "official_eid_coverage_remains": "690/711",
+    "business_coverage": "711/711",
+    "source_required_coverage": "632/632",
+    "author_candidate_state_at_review": "PENDING / CURRENT_SOURCE_USE_ADMITTED_FOR_V1=NOT_PASS / SOURCE02_STATUS=NOT_PASS",
+    "author_pending_state_is_not_a_finding": true,
+    "reviewer_updated_gate_metadata": false,
+    "not_a_runtime_completion_claim": true
+  },
+  "limits": [
+    "本PASS限定本Owner政策、当前精确79份额和21default清单；默认YES是政策值，不是官方直销事实，不扩展至其他份额/字段。",
+    "本轮停止搜索官方DIRECT来源。未重新联网证明当前全EID无negative；继承已接受且原字节保留的690 EID源/21有界missing结论，旧时点/发布日期/抓取日期未改写为2026-10-19。",
+    "明确当前官方negative优先合同已存在；未来snapshot revision如何执行该优先级、partial保护、provenance持久化等由正式WU014 runtime及其targeted/code/full审查验证，本报告不替代它们。",
+    "治理仅LOCAL_BRANCH_ONLY生效，未声称main已集成；本次未fetch/联网，不作远端当前状态新声明。",
+    "未修改受审输入、源/业务freeze或gate展示；只写独立review JSON/MD。未commit/push/merge，不开始WU016/WU020/scheduler/cleanup。"
+  ],
+  "reviewer_operations": {
+    "network_requests": 0,
+    "financial_login_used": false,
+    "security_bypass_used": false,
+    "source_inputs_modified": false,
+    "runtime_modified": false,
+    "commits_created": 0,
+    "only_repository_outputs": [
+      "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-independent-review.json",
+      "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-independent-review.md"
+    ]
+  },
+  "independent_helper_scripts": [
+    {
+      "temporary_path": "D:\\Asset Manage\\source02-owner-default-audit-20261019\\independent-audit.py",
+      "sha256": "225a537404c2d770431fdd791e1a8789ff07c160a7c83dfdf98ee9b99a9079ab"
+    },
+    {
+      "temporary_path": "D:\\Asset Manage\\source02-owner-default-audit-20261019\\governance-binding.py",
+      "sha256": "49e4c24645d834f0582774c7e6cb995594174d97a9bae9f6a22b36638762065d"
+    }
+  ]
+}

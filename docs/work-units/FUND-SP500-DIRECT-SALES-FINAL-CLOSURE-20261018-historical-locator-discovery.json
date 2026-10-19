@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://www.thfund.com.cn/notice_list",
+    "source_artifact": "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-requests.csv",
+    "historical_raw_path": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\raw\\35262ad791a203c0a9f08e19f663bc9cce74a0ed416c256a53be92f19ed02172.body",
+    "sha256": "35262ad791a203c0a9f08e19f663bc9cce74a0ed416c256a53be92f19ed02172",
+    "reused_for": "OFFICIAL_LOCATOR_DISCOVERY_ONLY_NOT_CURRENT_BUSINESS_EVIDENCE",
+    "body_semantics": "WAF_NOT_SUCCESSFUL_PRODUCT_CONTENT",
+    "evidence_limitation": "Locator reference only; historical HTTP200 does not prove rendered content or business status."
+  },
+  {
+    "url": "https://www.thfund.com.cn/fundinfo/021963",
+    "source_artifact": "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-requests.csv",
+    "historical_raw_path": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\raw\\493df8f9eaaa84fa6d796104807b5bfc9f62dfd0d0ad5d723306062f55ce117f.body",
+    "sha256": "493df8f9eaaa84fa6d796104807b5bfc9f62dfd0d0ad5d723306062f55ce117f",
+    "reused_for": "OFFICIAL_LOCATOR_DISCOVERY_ONLY_NOT_CURRENT_BUSINESS_EVIDENCE",
+    "body_semantics": "WAF_NOT_SUCCESSFUL_PRODUCT_CONTENT",
+    "evidence_limitation": "Locator reference only; historical HTTP200 does not prove rendered content or business status."
+  },
+  {
+    "url": "https://www.thfund.com.cn/sites/all/themes/thfund/js/thfund-front-fund-list.js?tm68bf",
+    "source_artifact": "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+    "source_request": "C0007",
+    "raw_path": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c.body",
+    "sha256": "65c46a6b6b2231eb24891871ad09b3a0a7e7662841f67e715e8f066a17acee8c",
+    "reused_for": "DETERMINISTIC_OFFICIAL_LOCATOR_ONLY",
+    "exact_locator": "JS lines15,136-137,172,243-246",
+    "product_pattern": "https://www.thfund.com.cn/fundinfo/{fundCode}",
+    "direct_pattern": "https://etrade.thfund.com.cn/webtrade/page/fund/fundList.html?fundcode={fundCode}",
+    "correction": "Original current-pages queue purpose HISTORICAL_SUCCESSFUL_FUNDINFO_ROUTE is imprecise. Actual deterministic route supported by this saved official JS, then current exact browser pages. Request log retained as originally recorded."
+  }
+]

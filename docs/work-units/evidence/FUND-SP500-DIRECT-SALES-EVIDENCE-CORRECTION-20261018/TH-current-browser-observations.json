@@ -1,0 +1,46 @@
+{
+  "observations": [
+    {
+      "code": "007721",
+      "url": "https://www.thfund.com.cn/fundinfo/007721",
+      "observed_at": "2026-10-18T07:37:00.345Z",
+      "subscription": "关闭",
+      "dca": "关闭",
+      "temporary_announcements_declared": "74",
+      "temporary_announcements_rendered": 74,
+      "newest": "2026-09-18",
+      "newer_than_2026_09_18": [],
+      "financial_login_used": false,
+      "security_bypass_used": false
+    },
+    {
+      "code": "007722",
+      "url": "https://www.thfund.com.cn/fundinfo/007722",
+      "observed_at": "2026-10-18T07:37:05.385Z",
+      "subscription": "关闭",
+      "dca": "关闭",
+      "temporary_announcements_declared": "73",
+      "temporary_announcements_rendered": 73,
+      "newest": "2026-09-18",
+      "newer_than_2026_09_18": [],
+      "financial_login_used": false,
+      "security_bypass_used": false
+    },
+    {
+      "code": "022523",
+      "url": "https://www.thfund.com.cn/fundinfo/022523",
+      "observed_at": "2026-10-18T07:37:08.504Z",
+      "subscription": "开放",
+      "dca": "开放",
+      "temporary_announcements_declared": "18",
+      "temporary_announcements_rendered": 18,
+      "newest": "2026-09-01",
+      "newer_than_2026_09_18": [],
+      "financial_login_used": false,
+      "security_bypass_used": false
+    }
+  ],
+  "browser_top_level_navigations": 3,
+  "automatic_resource_request_count": "NOT_EXPOSED",
+  "scope": "ONLY_THREE_AUTHORIZED_EXACT_PRODUCT_PAGES"
+}

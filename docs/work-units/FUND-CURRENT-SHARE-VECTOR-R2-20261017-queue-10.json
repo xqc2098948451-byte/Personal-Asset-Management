@@ -1,0 +1,26 @@
+[
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1562640",
+    "parents": [
+      "017028"
+    ],
+    "role": "CURRENT_INTERIM_LEGAL_CLASS_STATUS",
+    "discovery": "A0125 own 2026 interim report; currency-class existence/launch note only"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1559940",
+    "parents": [
+      "019736"
+    ],
+    "role": "CURRENT_INTERIM_LEGAL_CLASS_STATUS",
+    "discovery": "A0143 own 2026 interim report; currency-class existence/launch note only"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=812234",
+    "parents": [
+      "017028"
+    ],
+    "role": "INITIAL_SHARE_CLASS_DOCUMENT",
+    "discovery": "R0069 original offering announcement; exact USD codes must come from legal table"
+  }
+]

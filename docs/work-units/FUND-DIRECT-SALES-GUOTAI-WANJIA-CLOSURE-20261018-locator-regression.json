@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "unit_test_methods": 5,
+  "exact_share_cases": 5,
+  "search_engine_required": false,
+  "states_distinguished": 5,
+  "route_case_equivalence": true,
+  "wrong_host_not_equivalent": true,
+  "unknown_or_malformed_share_rejected": true,
+  "nav_timestamp_never_substituted_for_transaction_time": true,
+  "red_green_evidence": "Observed four expected missing-helper failures before implementation, then PASS; later missing-initialization-extractor failure before implementation, then five-method PASS.",
+  "command": "python -B docs/work-units/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-test.py"
+}

@@ -1,0 +1,352 @@
+Browser tab: 7, Title: "宝盈纳斯达克 100 指数型发起式证券投资基金（QDII）", URL: "http://www.byfunds.com/fundDetail/019737/index.html".
+1 AXWebArea 宝盈纳斯达克 100 指数型发起式证券投资基金（QDII）, URL: byfunds.com/fundDetail/019737/index.html
+	256 AXWebArea about:blank
+	2 container
+		3 container
+			4 text 欢迎您来到宝盈基金，投资有风险，入市需谨慎！
+			5 link Description: APP下载, Value: javascript:;
+			6 text /
+			7 link Description: 帮助中心, Value: byfunds.com/baoying/serviceHome/serviceHelpCenter/index.html
+			8 text /
+			9 link Description: 官方微博, Value: weibo.com/byfunds
+			10 text /
+			11 link Description: 中铁宝盈, Value: byfunds.com/baoying/home/crecgByfunds/index.html
+			12 text 400-8888-300
+			13 text 微信客服：“宝盈基金”公众号 . .
+		14 container
+			15 link byfunds.com/baoying/home/index.html
+			16 content list
+				17 link Description: 首页, Value: byfunds.com/baoying/home/index.html
+				18 link Description: 网上交易, Value: ibao.byfunds.com/
+				19 link Description: 基金产品, Value: byfunds.com/baoying/products/index.html
+				20 link Description: 专户理财, Value: byfunds.com/baoying/specialAccountFinancing/specialAccountIntroduction/index.html
+				21 link Description: 信息披露, Value: byfunds.com/baoying/InformationDisclosure/index.html
+				22 link Description: 服务中心, Value: byfunds.com/baoying/serviceHome/index.html
+				23 link Description: 关于我们, Value: byfunds.com/baoying/aboutus/aboutUsIntroduction/index.html
+				24 container
+					25 text . .
+			26 container
+				27 text 产品
+				28 text field (settable) mainSearch
+			29 text . .
+		30 container fund_detail_com
+			31 container
+				32 container fund_fund_chart_com
+					33 container
+						34 button 单位净值走势
+						35 button 累计净值走势
+					36 container
+						37 button 近1月
+						38 button 近3月
+						39 button 近6月
+						40 button 近1年
+						41 button 近3年
+						42 button 今年以来
+						43 button 成立以来
+					44 container
+						45 text . .
+				46 heading 宝盈纳斯达克100指数发起（QDII）C人民币, Value: 4
+					47 text 宝盈纳斯达克100指数发起（QDII）C人民币
+				48 text （019737） . .
+				49 text 指数型基金
+				50 text 中高风险
+				257 text 1.4887
+				51 text 单位净值
+				258 text  [2026-10-15]
+				53 text 日涨跌幅：
+				259 text -0.05%
+				55 text . . 成立日期： 2024-03-22 起购金额： 1元 基金状态： 正常交易 风险等级：
+				56 container
+					57 text R1 R2 R3 R4 R5
+				58 text . . 投资金额
+				59 container
+					60 text field (settable) fund-investment-amount
+					61 text 元
+				62 link Description: 立即购买, Value: ibao.byfunds.com/#/fund/buyfund?fundcode=019737&flag=1
+				63 link Description: 定投, Value: ibao.byfunds.com/#/gfund/generalbuy?fundcode=019737
+				64 text . .
+				65 container fund-investment-tips
+					66 text 费率  0折 起
+					67 container
+						68 text . .
+				69 text . . . .
+			70 content list
+				71 text 基金信息
+				72 text 基金费率
+				73 text 基金公告
+				74 text 投资组合
+				75 text 销售机构
+				260 container
+					261 text . .
+			262 heading 网上直销, Value: 4
+				263 text 网上直销
+			264 container
+				265 text 宝盈基金网上交易平台
+				266 link Description: 登录/开户, Value: ibao.byfunds.com/
+				267 text 掌上宝盈APP
+				268 text 体验更流畅 功能更全面T+0取现 实时到账
+				269 text 宝盈基金微信公众号
+				270 container
+					271 text 关注官方公众号
+					272 text 理财商城小程序 免安装
+			273 heading 代销机构, Value: 4
+				274 text 代销机构
+			275 table agencysTb
+				276 row
+					277 cell
+						278 text 福克斯基金
+					279 cell
+						280 text 民生证券
+					281 cell
+						282 text 易方达财富
+					283 cell
+						284 text 麦高证券
+					285 cell
+						286 text 国信嘉利
+				287 row
+					288 cell
+						289 text 财信证券
+					290 cell
+						291 text 大智慧基金
+					292 cell
+						293 text 证达通基金
+					294 cell
+						295 text 微众银行
+					296 cell
+						297 text 江海证券
+				298 row
+					299 cell
+						300 text 中欧财富
+					301 cell
+						302 text 华夏财富
+					303 cell
+						304 text 攀赢基金
+					305 cell
+						306 text 博时财富
+					307 cell
+						308 text 华创证券
+				309 row
+					310 cell
+						311 text 粤开证券
+					312 cell
+						313 text 阳光人寿
+					314 cell
+						315 text 鼎信汇金
+					316 cell
+						317 text 华瑞保险销售
+					318 cell
+						319 text 排排网基金
+				320 row
+					321 cell
+						322 text 华源证券（鑫理财）
+					323 cell
+						324 text 泰信财富
+					325 cell
+						326 text 创金启富
+					327 cell
+						328 text 西部证券
+					329 cell
+						330 text 宁波银行
+				331 row
+					332 cell
+						333 text 宜信普泽
+					334 cell
+						335 text 众惠基金
+					336 cell
+						337 text 爱建基金
+					338 cell
+						339 text 财咨道
+					340 cell
+						341 text 华安证券
+				342 row
+					343 cell
+						344 text 度小满基金
+					345 cell
+						346 text 玄元保险
+					347 cell
+						348 text 中信期货
+					349 cell
+						350 text 普益基金
+					351 cell
+						352 text 嘉实财富
+				353 row
+					354 cell
+						355 text 大连网金
+					356 cell
+						357 text 东方财富证券
+					358 cell
+						359 text 国金证券
+					360 cell
+						361 text 济安财富
+					362 cell
+						363 text 万家财富
+				364 row
+					365 cell
+						366 text 腾安基金
+					367 cell
+						368 text 联储证券
+					369 cell
+						370 text 京东肯特瑞
+					371 cell
+						372 text 东兴证券
+					373 cell
+						374 text 中信证券
+				375 row
+					376 cell
+						377 text 第一创业证券
+					378 cell
+						379 text 东莞农商行
+					380 cell
+						381 text 国联民生证券
+					382 cell
+						383 text 好买基金
+					384 cell
+						385 text 华泰证券
+				386 row
+					387 cell
+						388 text 中信建投证券
+					389 cell
+						390 text 银河证券
+					391 cell
+						392 text 直销中心
+					393 cell
+						394 text 国信证券
+					395 cell
+						396 text 众禄基金
+				397 row
+					398 cell
+						399 text 中信华南证券
+					400 cell
+						401 text 中银国际证券
+					402 cell
+						403 text 虹点基金
+					404 cell
+						405 text 利得基金
+					406 cell
+						407 text 汇林保大
+				408 row
+					409 cell
+						410 text 中正达广
+					411 cell
+						412 text 联泰基金
+					413 cell
+						414 text 诺亚正行
+					415 cell
+						416 text 新兰德
+					417 cell
+						418 text 盈米基金
+				419 row
+					420 cell
+						421 text 苏宁基金
+					422 cell
+						423 text 挖财基金
+					424 cell
+						425 text 雪球基金
+					426 cell
+						427 text 金斧子
+					428 cell
+						429 text 奕丰基金
+				430 row
+					431 cell
+						432 text 万得基金
+					433 cell
+						434 text 和耕传承
+					435 cell
+						436 text 新浪基金
+					437 cell
+						438 text 汇成基金
+					439 cell
+						440 text 同花顺
+				441 row
+					442 cell
+						443 text 陆基金
+					444 cell
+						445 text 蚂蚁基金
+					446 cell
+						447 text 天天基金
+					448 cell
+						449 text 和讯科技
+					450 cell
+						451 text 招商证券
+				452 row
+					453 cell
+						454 text 国泰海通证券
+					455 cell
+						456 text 长量基金
+					457 cell
+						458 text 光大证券
+					459 cell
+						460 text 新华信通
+					461 cell
+						462 text 申万宏源西部证券
+				463 row
+					464 cell
+						465 text 交通银行
+					466 cell
+						467 text 申万宏源证券
+					468 cell
+						469 text 万联证券
+					470 cell
+						471 text 平安银行
+					472 cell
+						473 text 邮政储蓄银行
+				474 row
+					475 cell
+						476 text 国投证券
+					477 cell
+						478 text 中泰证券
+					479 cell
+						480 text 招商银行
+					481 cell
+						482 text 华福证券
+					483 cell
+						484 text 中信山东证券
+				485 row
+					486 cell
+						487 text 建设银行
+					488 cell
+						489 text 华西证券
+					490 cell
+						491 text 基煜基金
+					492 cell
+						493 text 渤海证券
+					494 cell
+						495 text 长江证券
+				496 row
+					497 cell
+						498 text 国盛证券
+					499 cell
+						500 text 华宝证券
+			227 container fund-detail-fo
+				228 container
+					229 image
+					230 text 全部基金
+		231 container
+			232 image
+			233 link Description: 投资者教育, Value: byfunds.com/baoying/serviceHome/serviceInvestorEdu/index.html
+			234 text |
+			235 link Description: 反洗钱专栏, Value: byfunds.com/baoying/serviceHome/serviceAntiMoney/index.html
+			236 text |
+			237 link Description: 风险提示函, Value: byfunds.com/article/10087206/index.html
+			238 text |
+			239 link Description: 联系我们, Value: byfunds.com/baoying/aboutus/aboutUsContact/index.html
+			240 text |
+			241 link Description: 法律法规, Value: amac.org.cn/governmentrules/zcgz_jcxgf/jcxgf_gjfl/
+			242 text |
+			243 link Description: 应急处理提示, Value: byfunds.com/noticedetails/38107/index.html
+			244 text |
+			245 link Description: 隐私政策, Value: byfunds.com/2026/wsnotice/20260304/f58a961a1a0c4d9ca093061198adf270.docx
+			246 text 版权所有 2001-2018 宝盈基金管理有限公司 版权所有，不得转载。 投资有风险，入市须谨慎。
+			247 link Description: 粤ICP备12002645号(本网站支持IPv6), Value: beian.miit.gov.cn/
+			248 link beian.gov.cn/portal/registerSystemInfo?recordcode=44030402006342
+			249 text 粤公网安备 44030402006342号
+			250 container
+				251 image
+				252 text 宝盈基金服务号
+			253 container
+				254 image
+				255 text APP下载
+	501 AXWebArea byfunds.com/fundDetail/019737/index.html
+	502 AXWebArea 在线状态及小红点管理, URL: webpage.qidian.qq.com/qidian/chatv3/statusManager/index.html?kfuin=3009113158
+
+The focused UI element is 1 AXWebArea 宝盈纳斯达克 100 指数型发起式证券投资基金（QDII）, URL: byfunds.com/fundDetail/019737/index.html

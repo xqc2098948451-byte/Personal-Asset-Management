@@ -1,0 +1,136 @@
+{
+  "query_count": 26,
+  "queries": [
+    {
+      "query": "site.huatai-pb.com 纳斯达克100 019524 申购 2026",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "site.byfunds.com 019736 2026 申购 暂停",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "site.gffunds.com.cn 纳斯达克100 申购 2026 270042",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "纳斯达克 继续暂停 2026 10 [gffunds.com.cn]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "019524 申购 2026 9 [huatai-pb.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "纳斯达克 019736 申购 2026 [byfunds.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "纳斯达克 标普 申购 2026 [thfund.com.cn]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "华泰柏瑞 纳斯达克100 公告 019524 [huatai-pb.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "天弘 标普500 申购 纳斯达克100 公告 [thfund.com.cn]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "南方 纳斯达克100 单日 单账户 不同 销售机构 限额 [nffund.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "万家 纳斯达克100 019441 019442 2026 申购 [wjasset.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "华泰柏瑞 纳斯达克 site:huatai-pb.com",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "天弘 纳斯达克 site:thfund.com.cn",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "国泰 017028 直销 site:gtfund.com",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "广发 2026年9月18日 纳斯达克 site:gffunds.com.cn",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "天弘 标普500 申购 [tianhongjijin.com.cn]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "天弘 纳斯达克100 申购 [tianhongjijin.com.cn]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "华泰柏瑞 官方 电子直销 网站 地址",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "南方基金 限购 多个 渠道 合并 计算 [nffund.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "site:huatai-pb.com",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "site:huatai-pb.com 纳斯达克100 pdf",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "site:cdn-thweb.tianhongjijin.com.cn 2026 暂停 纳斯达克100",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "site:cdn-thweb.tianhongjijin.com.cn 2026 标普500 申购",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "南方基金开放式基金业务规则 2025 [nffund.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "南方基金开放式基金电子直销交易业务规则 2026 [nffund.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    },
+    {
+      "query": "万家纳斯达克100 2026 9月23日 [wjasset.com]",
+      "purpose": "OFFICIAL_URL_DISCOVERY_ONLY",
+      "used_as_business_evidence": false
+    }
+  ],
+  "sources_policy": "Search excerpts, cached search renderings, third-party results and unrelated returned funds are not admitted as evidence. Only complete captured/reused official raw may support claims."
+}

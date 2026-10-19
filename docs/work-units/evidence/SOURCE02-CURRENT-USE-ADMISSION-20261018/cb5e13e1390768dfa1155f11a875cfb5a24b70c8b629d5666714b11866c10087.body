@@ -1,0 +1,4 @@
+User-agent:*
+Allow: /
+Sitemap: http://www.jsfund.cn/urls.txt
+Disallow: http://www.jsfund.cn/Services/
