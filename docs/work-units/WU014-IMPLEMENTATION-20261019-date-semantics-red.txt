@@ -1,0 +1,14 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_source_version_date_has_explicit_semantics_separate_from_policy_and_creation _
+
+    def test_source_version_date_has_explicit_semantics_separate_from_policy_and_creation():
+        c = candidate()
+>       assert getattr(c, 'publication_version_date_semantics', None) == 'ACCEPTED_SOURCE_ARTIFACT_VERSION_DATE'
+E       assert None == 'ACCEPTED_SOURCE_ARTIFACT_VERSION_DATE'
+E        +  where None = getattr(UniverseCandidate(snapshot_version='WU014-SOURCE02-20261018-OWNER-POLICY-20261019-V1', assessment_cutoff=datetime.date...8,"total_business_field_cells":711}', manifest_hash='0b86e11b7ddac777699724ffd6ff035980c46deeb93ccb5a74f32a9011ababd3'), 'publication_version_date_semantics', None)
+
+tests\collector\test_fund_universe.py:124: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/collector/test_fund_universe.py::test_source_version_date_has_explicit_semantics_separate_from_policy_and_creation
+1 failed, 24 deselected in 0.56s

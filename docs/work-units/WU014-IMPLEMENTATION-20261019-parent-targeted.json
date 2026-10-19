@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "executor": "/root independent rerun",
+  "exit_code": 0,
+  "counts": {
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "WU014 core targeted; not full backend",
+  "command": "backend/.venv-current/Scripts/python.exe -X utf8 -m pytest -q tests/collector/test_fund_universe.py --tb=short --junitxml=../docs/work-units/WU014-IMPLEMENTATION-20261019-parent-targeted.xml",
+  "stdout_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-parent-targeted.txt",
+  "stdout_sha256": "4fa823bb20705dbc8aa8c274c9388c7bcfe8ba2c84f922d8d79896ec56389ddc",
+  "junit_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-parent-targeted.xml",
+  "junit_sha256": "07787080d2628ca72c5a890f655e433717e716b454c301c93a578d51a4bd3604",
+  "recipe_check": "PASS",
+  "resource_canonical_sha256": "2373af2918ef0c9dd2c28eba5bb3cf8350974727bd5fdfa5e949db39525b7b8f"
+}
