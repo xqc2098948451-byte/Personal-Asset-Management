@@ -1,0 +1,32 @@
+[
+  {
+    "request_id": "AR0004",
+    "reason": "JS core-js comment: fallback for IE11 Script Access Denied error; no challenge response."
+  },
+  {
+    "request_id": "AR0005",
+    "reason": "JS core-js comment: fallback for IE11 Script Access Denied error; no challenge response."
+  },
+  {
+    "request_id": "AR0011",
+    "original_access_result": "ACCESS_RESOLVED",
+    "access_result": "APPLICATION_PARAMETER_VALIDATION_FAILURE",
+    "reason": "HTTP200 body carries ARG_ERR perPage upper bound50. Corrected public query AR0012 uses50. Collector now classifies this response natively."
+  },
+  {
+    "request_ids": [
+      "AR0015",
+      "AR0017",
+      "AR0018"
+    ],
+    "field": "http_sent",
+    "value": "UNKNOWN_NO_RESPONSE_HEADERS",
+    "reason": "Transport failed without response headers; HTTP transmission cannot be inferred from lack of response."
+  },
+  {
+    "request_ids": "AR0001-AR0038",
+    "field": "transport",
+    "value": "LOCAL_SYSTEM_STACK",
+    "reason": "Explicit collector provenance label; collector now writes it natively. WEB0001 remains EXTERNAL_WEB_TOOL."
+  }
+]

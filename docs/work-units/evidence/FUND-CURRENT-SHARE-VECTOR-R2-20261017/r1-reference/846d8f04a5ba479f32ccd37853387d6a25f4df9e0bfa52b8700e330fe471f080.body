@@ -1,0 +1,94 @@
+<script type="text/javascript" src="../js/report_query.js?ver=1.1"></script>
+<style>
+.text-c{
+    text-align: center;
+}
+.m-query{
+	line-height:normal!important;
+}
+</style>
+<div class="g-box2 m-query">
+    <div class="row">
+        <div class="col-md-2 p1">
+            <input type="text" class="inp1" id="fundCompanyShortName" name="fundCompanyShortName" value="" placeholder="基金管理人简称" onblur="AntiSqlValid(this)">
+        </div>
+        <div class="col-md-2 p1">
+            <input type="text" class="inp1" id="fundCode" name="fundCode" value="" placeholder="基金代码" onblur="AntiSqlValid(this)">
+        </div>
+        <div class="col-md-2 p1">
+            <input type="text" class="inp1" id="fundShortName" name="fundShortName" value="" placeholder="基金简称" onblur="AntiSqlValid(this)">
+        </div>
+     <!--    <div class="col-md-2 p1">
+            <select id="fundType" name="fundType" >
+                <option value="">请选择基金类型</option>
+                <option value="6020-6010">股票型</option>
+                <option value="6020-6040">混合型</option>
+                <option value="6020-6030">债券型</option>
+                <option value="6020-6020">货币型</option>
+                <option value="6020-6050">QDII</option>
+                <option value="6020-6060">短期理财债券型</option>
+            </select> -->
+             <div class="col-md-2 p1">
+			<select name="fundType" id="fundType">
+			<option value="" >请选择基金类型</option>
+			</select>
+        </div>
+        <div class="col-md-1 p1"><input type="button" class="g-btn1" id="query" value="查询" onclick="reportQuery('click');"></div>
+    </div>
+    <div class="row" style="padding-top:30px">
+        <div class="col-md-2 p1">
+            <select id="reportType" name="reportType"  onchange="isQueryDaily(this.value);">
+                <option value="">请选择报告类型</option>
+            </select>
+        </div>
+        <div class="col-md-2 p1"  id="isShowReprotYear">
+            <select id="reportYear" name="reportYear" >
+                <option value="">请选择报告年度</option>
+            </select>
+        </div>
+        <div id="dailyQuery" style="display:none;">
+            <div class="col-md-2 p1">
+                <input type="text" class="data-pick" id="startUploadDate"  name="startUploadDate" value="" placeholder="请输入开始时间" onfocus="WdatePicker({maxDate:'#F{$dp.$D(\'endUploadDate\')}',dateFmt:'yyyy-MM-dd'})">
+            </div>
+            <div class="col-md-2 p1">
+                <input type="text" class="data-pick" id="endUploadDate"  name="endUploadDate" value="" placeholder="请输入结束时间" onfocus="WdatePicker({minDate:'#F{$dp.$D(\'startUploadDate\')}',dateFmt:'yyyy-MM-dd'})">
+            </div>
+        </div>
+    </div>
+</div>
+<table cellpadding="0" cellspacing="0" class="m-table2 m-table2-2 hover stripe table-list" id="table-list-report" style="width:100%">
+    <thead>
+        <tr class="text-c" id="headRow"></tr>
+    </thead>
+</table>
+<div id="note" style="text-align: left; font-size: 9pt; display:none;">
+    <br>注[1]： 如果是货币型基金，此列代表“每（百/万/百万）份基金已实现收益”；如果是创新型封闭式的分级子基金，此列代表“基金份额参考净值”
+    <br>注[2]： 如果是货币型基金，此列代表“7日年化收益率”；如果是创新型封闭式的分级子基金，此列代表“基金份额累计参考净值”
+</div>
+<script type="text/javascript">
+	$(function(){
+	 if( !('placeholder' in document.createElement('input')) ){   
+		    $('input[placeholder],textarea[placeholder]').each(function(){    
+		      var that = $(this),    
+		      text= that.attr('placeholder');    
+		      if(that.val()===""){    
+		        that.val(text).addClass('placeholder'); 
+		        that.attr("style","color:#999999");
+		      }    
+		      that.focus(function(){    
+		        if(that.val()===text){    
+		          that.val("").removeClass('placeholder'); 
+		          that.removeAttr("style");
+		        }    
+		      })    
+		      .blur(function(){    
+		        if(that.val()===""){    
+		          that.val(text).addClass('placeholder');    
+		          that.attr("style","color:#999999");
+		        }    
+		      });    
+		    });    
+		  }   
+ });
+</script>
+

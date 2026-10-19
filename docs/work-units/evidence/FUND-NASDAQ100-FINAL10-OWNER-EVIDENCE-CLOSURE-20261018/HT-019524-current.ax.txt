@@ -1,0 +1,599 @@
+Browser tab: 7, Title: "华泰柏瑞基金", URL: "https://www.huatai-pb.com/products/zhishu/019524/index.html".
+1 AXWebArea 华泰柏瑞基金, URL: huatai-pb.com/products/zhishu/019524/index.html
+	2 container
+		3 link Description: ETF补券信息查询, Value: huatai-pb.com/equerying/equerying/ETFQuery/zhcx_login.jsp
+		4 link Description: ETF申购赎回清单查询, Value: huatai-pb.com/etf-list-search
+		5 container
+			6 link Description: 华泰盈科资产, Value: huatai-pb.com.hk/
+			7 link Description: 在线客服, Value: service.huatai-pb.com/im-client/
+		8 content list
+			9 link Description: 首页, Value: huatai-pb.com/index.html
+			10 link Description: 基金超市, Value: huatai-pb.com/products/index.html
+			11 link Description: 我的账户, Value: etrade.huatai-pb.com/etrading/
+			12 link Description: 专户理财, Value: huatai-pb.com/special/index.html
+			13 link Description: 资讯中心, Value: huatai-pb.com/news/index.html
+			14 link Description: 客服中心, Value: huatai-pb.com/service/index.html
+			15 link Description: 关于我们, Value: huatai-pb.com/aboutUs/index.html
+		16 container
+			17 text 开户
+		18 container
+			19 text 登录
+		20 container
+			21 text 您的位置： 
+			22 link Description: 首页, Value: huatai-pb.com/index.html
+			23 text   > 
+			24 link Description: 基金超市, Value: huatai-pb.com/products/index.html
+			25 text   >  华泰柏瑞纳斯达克100ETF发起式联接(QDII)A
+	26 container
+		27 container
+			28 image
+			29 text field (settable) searchinp
+			30 button 搜索
+		31 container
+			32 text 华泰柏瑞纳斯达克100ETF发起式联接(QDII)A 019524 指数型
+			33 text R3中风险
+		34 container
+			35 button 定投, ID: dt-btn
+			36 button 立即购买, ID: buy-btn
+		37 container oldFund
+			38 container
+				39 text -0.05%
+				40 text 日涨跌幅
+				41 text 1.6587
+				42 text 单位净值(2026-10-15)
+				43 text 正常开放
+				44 text 产品状态
+				45 container buypoint
+					46 text 10 元
+				47 text 直销起购金额
+			48 container
+				49 text 单位净值 累计净值
+			50 container product-income-dwjz
+				51 text 近一月
+				52 text 近三月
+				53 text 近半年
+				54 text 近一年
+				55 text 今年以来
+				56 text 成立以来
+		57 container
+			58 text 基金概况 基金经理 基金净值 费率结构 投资组合
+			59 text 分红信息
+			60 text 新闻公告 销售机构
+		61 container jjgk
+			62 text 基金概况
+			63 table
+				64 row
+					65 cell
+						66 text 基金名称
+					67 cell
+						68 text 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）A类
+				69 row
+					70 cell
+						71 text 基金代码
+					72 cell
+						73 text 019524
+					74 cell
+						75 text 基金类型
+					76 cell
+						77 text 指数型
+				78 row
+					79 cell
+						80 text 基金经理
+					81 cell
+						82 text 李沐阳
+					83 cell
+						84 text 基金管理人
+					85 cell
+						86 text 华泰柏瑞基金管理有限公司
+				87 row
+					88 cell
+						89 text 风险等级
+					90 cell
+						91 text R3中风险
+					92 cell
+						93 text 基金托管人
+					94 cell
+						95 text 交通银行股份有限公司
+				96 row
+					97 cell
+						98 text 成立日期
+					99 cell
+						100 text 2023-10-19
+					101 cell
+						102 text 客户适合类型
+					103 cell
+						104 text C3、C4、C5
+			105 content list
+				106 container
+					107 text 投资目标 紧密跟踪业绩比较基准，追求跟踪偏离度及跟踪误差的最小化。
+				108 container
+					109 text 投资范围 本基金主要投资于目标ETF、标的指数成份股和备选成份股(均含存托凭证).为更好地实现投资目标，本基金还可投资于境外市场和境内市场依法发行的金融工具，其中境外市场投资工具包括在已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券监管机构登记注册的跟踪同一标的指数的公募基金（包括开放式基金和交易型开放式指数基金（ETF））；已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券市场挂牌交易的普通股、优先股、存托凭证（包括全球存托凭证、美国存托凭证等）、房地产信托凭证；政府债券、公司债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的国际金融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银行票据、商业票据、回购协议、短期政府债券等货币市场工具；与固定收益、股权、信用、商品指数、基金等标的物挂钩的结构性投资产品；远期合约、互换及经中国证监会认可的境外交易所上市交易的期权、期货等金融衍生产品以及法律法规或中国证监会允许基金投资的其他金融工具。本基金可以进行境外证券借贷交易及境外正回购交易、逆回购交易。
+					110 text 境内市场投资工具包括国内依法发行或上市的股票（包括主板、创业板及其他经中国证监会核准或注册上市的股票、存托凭证）、债券（包括国债、金融债、地方政府债、政府支持机构债券、企业债、公司债、可转换债券（含分离交易可转债的纯债部分）、可交换债券、央行票据、短期融资券、超短期融资券、中期票据等）、国债期货、股指期货、股票期权、货币市场工具（包括银行存款、同业存单等）、债券回购、资产支持证券以及法律法规或中国证监会允许基金投资的其他金融工具（但须符合中国证监会的相关规定）。本基金将根据法律法规的规定参与融资及转融通证券出借业务。
+					111 text 如法律法规或监管机构以后允许基金投资其他品种，基金管理人在履行适当程序后，可以将其纳入投资范围。
+				112 container
+					113 text 投资比例 本基金资产中投资于目标ETF的比例不低于基金资产净值的90%；每个交易日日终在扣除股指期货、国债期货、股票期权合约需缴纳的交易保证金后，现金或到期日在一年以内的政府债券投资比例不低于基金资产净值的5%，其中，现金不包括结算备付金、存出保证金、应收申购款等。
+				114 container
+					115 text 投资策略 1、资产配置策略；2、目标ETF投资策略；3、成份股、备选成份股投资策略；4、托凭证投资策略；5、衍生品投资策略；6、债券投资策略；7、资产支持证券投资策略；8、融资及转融通证券出借业务投资策略。
+				116 container
+					117 text 业绩比较基准 纳斯达克100指数收益率(使用估值汇率折算)×95%＋银行活期存款利率(税后)×5%
+				118 container
+					119 text 风险收益特征 本基金为华泰柏瑞纳斯达克100ETF的联接基金，主要投资于目标ETF实现对业绩比较基准的紧密跟踪。因此，本基金的业绩表现与纳斯达克100指数的表现密切相关。本基金的风险与收益水平高于混合型基金、债券型基金与货币市场基金。 本基金主要通过投资于目标ETF投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇率风险等境外证券市场投资所面临的特别投资风险。本基金法律文件中涉及的有关风险收益特征的表述是基于投资范围、投资比例、证券市场普遍规律等做出的概述性描述，代表了一般市场情况下本基金的长期风险收益特征。销售机构(包括基金管理人直销机构和其他销售机构)根据相关法律法规对本基金进行风险评价，不同的销售机构采用的评价方法也不同，因此销售机构的风险等级评价与基金法律文件中风险收益特征的表述可能存在不同。敬请投资者知悉，产品风险等级评估的结果仅供投资者参考，不表明对产品风险收益做出实质性判断或保证，不能取代您自身的投资判断。投资者在购买本基金时需按照销售机构的要求完成风险承受能力与产品风险之间的适当性匹配检验并及时关注销售机构对于本基金风险评级的调整情况，谨慎作出投资决策。
+		120 container jjjl
+			121 text 基金经理
+			122 content list
+				123 container
+					124 image
+					125 container
+						126 text 李沐阳 任职时间：2023-10-19 至今
+					127 container
+						128 text 美国哥伦比亚大学应用统计学硕士。2017年8月加入华泰柏瑞基金，历任指数投资部助理研究员、研究员、基金经理助理。现任指数投资部总监助理、基金经理。
+						129 text 2021年1月6日起任华泰柏瑞中证光伏产业交易型开放式指数证券投资基金基金经理。2021年3月10日起至2025年4月1日任华泰柏瑞中证动漫游戏交易型开放式指数证券投资基金基金经理。2021年3月10日起至2025年2月19日任华泰柏瑞中证沪港深互联网交易型开放式指数证券投资基金基金经理。2021年8月17日起任华泰柏瑞中证光伏产业交易型开放式指数证券投资基金联接基金基金经理。2022年04月26日起至2025年6月26日任华泰柏瑞中证全指电力公用事业交易型开放式指数证券投资基金基金经理。2022年11月02日起任华泰柏瑞中证韩交所中韩半导体交易型开放式指数证券投资基金(QDII)基金经理。2023年03月01日起任华泰柏瑞纳斯达克100交易型开放式指数证券投资基金(QDII)基金经理。2023年04月14日至2025年10月14日任华泰柏瑞中证全指电力公用事业交易型开放式指数证券投资基金发起式联接基金基金经理。2023年09月06日起任华泰柏瑞中证2000交易型开放式指数证券投资基金基金经理。2023年09月22日起任华泰柏瑞中证韩交所中韩半导体交易型开放式指数证券投资基金发起式联接基金(QDII)基金经理。2023年10月19日起任华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金(QDII)基金经理。2023年11月15日起任华泰柏瑞中证2000交易型开放式指数证券投资基金发起式联接基金基金经理。2023年11月15日起任华泰柏瑞南方东英新交所泛东南亚科技交易型开放式指数证券投资基金(QDII)基金经理。2024年01月23日起任华泰柏瑞南方东英新交所泛东南亚科技交易型开放式指数证券投资基金发起式联接基金(QDII)基金经理。2024年07月05日起任华泰柏瑞南方东英沙特阿拉伯交易型开放式指数证券投资基金(QDII)基金经理。2024年10月09日起任华泰柏瑞中证油气产业交易型开放式指数证券投资基金基金经理。2024年10月23日起至2025年11月14日任华泰柏瑞恒生消费交易型开放式指数证券投资基金(QDII)基金经理。2024年12月16日起任华泰柏瑞上证科创板200交易型开放式指数证券投资基金基金经理。2025年2月14日起任华泰柏瑞上证科创板200交易型开放式指数证券投资基金发起式联接基金基金经理。2025年4月8日起任华泰柏瑞中证油气产业交易型开放式指数证券投资基金发起式联接基金基金经理。2025年5月6日至2026年5月29日任华泰柏瑞恒生消费交易型开放式指数证券投资基金发起式联接基金基金经理。2025年5月26日起任华泰柏瑞上证科创板半导体材料设备主题交易型开放式指数证券投资基金基金经理。2025年8月1日起任华泰柏瑞上证科创板半导体材料设备主题交易型开放式指数证券投资基金发起式联接基金基金经理。
+		130 container jjjz
+			131 text 基金净值
+			132 table
+				133 row
+					134 cell
+						135 text 日期
+					136 cell
+						137 text 单位净值
+					138 cell
+						139 text 累计净值
+					140 cell
+						141 text 日涨跌
+				142 row
+					143 cell
+						144 text 2026-10-15
+					145 cell
+						146 text 1.6587
+					147 cell
+						148 text 1.6587
+					149 cell
+						150 text -0.05%
+				151 row
+					152 cell
+						153 text 2026-10-14
+					154 cell
+						155 text 1.6596
+					156 cell
+						157 text 1.6596
+					158 cell
+						159 text -1.98%
+				160 row
+					161 cell
+						162 text 2026-10-13
+					163 cell
+						164 text 1.6932
+					165 cell
+						166 text 1.6932
+					167 cell
+						168 text -0.32%
+				169 row
+					170 cell
+						171 text 2026-10-12
+					172 cell
+						173 text 1.6986
+					174 cell
+						175 text 1.6986
+					176 cell
+						177 text -0.68%
+				178 row
+					179 cell
+						180 text 2026-10-09
+					181 cell
+						182 text 1.7103
+					183 cell
+						184 text 1.7103
+					185 cell
+						186 text 0.40%
+				187 row
+					188 cell
+						189 text 2026-10-08
+					190 cell
+						191 text 1.7035
+					192 cell
+						193 text 1.7035
+					194 cell
+						195 text 0.99%
+				196 row
+					197 cell
+						198 text 2026-09-30
+					199 cell
+						200 text 1.6868
+					201 cell
+						202 text 1.6868
+					203 cell
+						204 text 0.14%
+				205 row
+					206 cell
+						207 text 2026-09-29
+					208 cell
+						209 text 1.6844
+					210 cell
+						211 text 1.6844
+					212 cell
+						213 text 0.20%
+				214 row
+					215 cell
+						216 text 2026-09-28
+					217 cell
+						218 text 1.6810
+					219 cell
+						220 text 1.6810
+					221 cell
+						222 text -0.76%
+				223 row
+					224 cell
+						225 text 2026-09-24
+					226 cell
+						227 text 1.6938
+					228 cell
+						229 text 1.6938
+					230 cell
+						231 text 0.05%
+			232 container page-box
+				233 container
+					234 text 第 1 页
+				235 text 共73页
+				236 text <
+				237 text 1
+				238 text 2
+				239 text 3
+				240 text ...
+				241 text 73
+				242 text >
+				243 container
+					244 text 前往
+					245 text field (settable) valuePage
+					246 text 页
+		247 container jqsy
+			248 text 近期收益
+			249 table
+				250 row
+					251 cell
+						252 text 今年以来
+					253 cell
+						254 text 近半年
+					255 cell
+						256 text 近一年
+					257 cell
+						258 text 近三年
+					259 cell
+						260 text 近五年
+					261 cell
+						262 text 成立以来
+				263 row
+					264 cell
+						265 text 12.45%
+					266 cell
+						267 text 11.50%
+					268 cell
+						269 text 12.81%
+					270 cell
+						271 text --
+					272 cell
+						273 text --
+					274 cell
+						275 text 65.87%
+		276 container fljg
+			277 text 费率结构
+			278 text 认购费率
+			279 table
+				280 row
+					281 cell
+						282 text 认购金额（M）
+					283 cell
+						284 text 认购费率
+				285 row
+					286 cell
+						287 text M<100万
+					288 cell
+						289 text 1.00%
+				290 row
+					291 cell
+						292 text 100万≤M<500万
+					293 cell
+						294 text 0.80%
+				295 row
+					296 cell
+						297 text M≥500万
+					298 cell
+						299 text 1000元/笔
+			300 text 申购费率
+			301 table
+				302 row
+					303 cell
+						304 text 申购金额（M）
+					305 cell
+						306 text 申购费率
+				307 row
+					308 cell
+						309 text M<100万
+					310 cell
+						311 text 1.20%
+				312 row
+					313 cell
+						314 text 100万≤M<500万
+					315 cell
+						316 text 0.90%
+				317 row
+					318 cell
+						319 text M≥500万
+					320 cell
+						321 text 1000元/笔
+			322 text 赎回费率
+			323 table
+				324 row
+					325 cell
+						326 text 持有期限（N）
+					327 cell
+						328 text 赎回费率
+				329 row
+					330 cell
+						331 text N<7日
+					332 cell
+						333 text 1.50%
+				334 row
+					335 cell
+						336 text 7日≤N<30日
+					337 cell
+						338 text 0.10%
+				339 row
+					340 cell
+						341 text N≥30日
+					342 cell
+						343 text 0
+			344 text 运作费率
+			345 table
+				346 row
+					347 cell
+						348 text 管理费率
+					349 cell
+						350 text 托管费率
+					351 cell
+						352 text 销售服务费率
+				353 row
+					354 cell yffl-gl
+						355 text 0.50%
+					356 cell yffl-tg
+						357 text 0.15%
+					358 cell yffl-xs
+						359 text 0
+			360 text 转换费用
+			361 container 该基金不支持转换业务
+				362 text 该基金不支持转换业务
+		363 container tzzh
+			364 text 投资组合
+			365 container
+				366 text 资产净值 数据来源：
+				367 container
+					368 text 2026年
+				369 container
+					370 text 第二季度
+			371 table tzzh_2026_2
+				372 row
+					373 cell
+						374 text 资产净值（元）
+					375 cell
+						376 text 816,089,711.13
+				377 row
+					378 cell
+						379 text 份额净值（元）
+					380 cell
+						381 text 1.6981
+				382 row
+					383 cell
+						384 text 累计净值（元）
+					385 cell
+						386 text 1.6981
+				387 row
+					388 cell
+						389 text 截止时间
+					390 cell
+						391 text 2026-06-30
+			392 container
+				393 text 持仓占比 2026-06-30
+			394 container tzzhBox
+				395 text 资产分布
+				396 text 行业分布（A股）
+			397 container zcfbs-2026_2
+				398 table zcfb-2026_2
+					399 row
+						400 cell
+							401 text 资产类型
+						402 cell
+							403 text 金额（万元）
+						404 cell
+							405 text 占基金总资产的比例
+					406 row
+						407 cell
+							408 text 基金投资
+						409 cell
+							410 text 137,911.72
+						411 cell
+							412 text 90.37%
+					413 row
+						414 cell
+							415 text 银行存款
+						416 cell
+							417 text 13,795.99
+						418 cell
+							419 text 9.04%
+					420 row
+						421 cell
+							422 text 其他资产
+						423 cell
+							424 text 892.96
+						425 cell
+							426 text 0.59%
+					427 row
+						428 cell
+							429 text 合计
+						430 cell
+							431 text 152,600.66
+						432 cell
+							433 text 100.00%
+		434 container fhxx
+			435 text 分红信息
+			436 text 基金分红记录
+			437 text 暂无内容
+		438 container news
+			439 text 新闻公告
+			440 container
+				441 container news-list-box
+					442 text 临时公告
+					443 text 定期报告
+					444 text 法律文件
+					445 text 基金通知
+				446 container
+					447 image
+					448 text field (settable) queryStrings
+					449 button 搜索
+			450 content list newslist
+				451 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）业务的公告 2026-09-22, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）业务的公告, Value: huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf
+				452 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告 2026-04-23, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告, Value: huatai-pb.com/upload/pdf/1776840600073-156-1kmddiq2mjc1p.pdf
+				453 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）2026年境外主要投资场所节假日暂停申购（含定期定额投资）和赎回业务的公告 2026-01-06, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）2026年境外主要投资场所节假日暂停申购（含定期定额投资）和赎回业务的公告, Value: huatai-pb.com/upload/pdf/1767602100147-20260105-163243-117.pdf
+				454 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告 2025-11-21, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告, Value: huatai-pb.com/upload/pdf/1763620880847-htbrnsdk100jyxkfszszqtzjjfqsljjj(QDII)dzdesg(hdqdetz)rywdgg.pdf
+				455 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告 2025-11-07, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告, Value: huatai-pb.com/upload/pdf/1762421613527-htbrnsdk100jyxkfszszqtzjjfqsljjj(QDII)dzdesg(hdqdetz)rywdgg.pdf
+				456 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告 2025-10-31, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告, Value: huatai-pb.com/upload/pdf/1761811826453-htbrnsdk100jyxkfszszqtzjjfqsljjj(QDII)dzdesg(hdqdetz)rywdgg.pdf
+				457 link Description: 华泰柏瑞基金管理有限公司关于华泰柏瑞纳斯达克100交易型开放式指数证券投资基金（QDII）二级市场交易价格溢价风险提示公告 2025-10-29, Help: 华泰柏瑞基金管理有限公司关于华泰柏瑞纳斯达克100交易型开放式指数证券投资基金（QDII）二级市场交易价格溢价风险提示公告, Value: huatai-pb.com/upload/pdf/1761641700018-htbrjjglyxgsgyhtbrnsdk100jyxkfszszqtzjj(QDII)ejscjyjgyjfxtsgg.pdf
+				458 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告 2025-10-29, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告, Value: huatai-pb.com/upload/pdf/1761640385176-htbrnsdk100jyxkfszszqtzjjfqsljjj(QDII)dzdesg(hdqdetz)rywdgg.pdf
+				459 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告 2025-10-25, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告, Value: huatai-pb.com/upload/pdf/1761629854183-htbrnsdk100jyxkfszszqtzjjfqsljjj(QDII)dzdesg(hdqdetz)rywdgg.pdf
+				460 link Description: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告 2025-10-23, Help: 华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）入业务的公告, Value: huatai-pb.com/upload/pdf/1761119325958-htbrnsdk100jyxkfszszqtzjjfqsljjj(QDII)dzdesg(hdqdetz)rywdgg.pdf
+			461 container newspage
+				462 container
+					463 text 第 1 页
+				464 text /共4页
+				465 text <
+				466 text 1
+				467 text 2
+				468 text 3
+				469 text 4
+				470 text >
+				471 container
+					472 text 前往
+					473 text field (settable) contentpage-d544f7aa324a453bbff124f4d6c50f64
+					474 text 页
+		475 container xsjg
+			476 text 销售机构
+			477 table
+				478 row
+					479 cell
+						480 text 序号
+					481 cell
+						482 text 机构名称
+					483 cell
+						484 text 联系方式
+				485 container xgjg-list
+					486 row
+						487 cell
+							488 text 1
+						489 cell
+							490 text 嘉兴银行股份有限公司
+						491 cell
+							492 text 0573-96528
+					493 row
+						494 cell
+							495 text 2
+						496 cell
+							497 text 中国邮政储蓄银行股份有限公司
+						498 cell
+							499 text 95580
+					500 row
+						501 cell
+							502 text 3
+						503 cell
+							504 text 深圳前海微众银行股份有限公司
+						505 cell
+							506 text 400-999-8800
+					507 row
+						508 cell
+							509 text 4
+						510 cell
+							511 text 交通银行股份有限公司
+						512 cell
+							513 text 95559
+					514 row
+						515 cell
+							516 text 5
+						517 cell
+							518 text 中信银行股份有限公司
+						519 cell
+							520 text 95558
+					521 row
+						522 cell
+							523 text 6
+						524 cell
+							525 text 中国建设银行股份有限公司
+						526 cell
+							527 text 95533
+					528 row
+						529 cell
+							530 text 7
+						531 cell
+							532 text 招商银行股份有限公司
+						533 cell
+							534 text 95555
+					535 row
+						536 cell
+							537 text 8
+						538 cell
+							539 text 中信证券华南股份有限公司
+						540 cell
+							541 text 95396
+					542 row
+						543 cell
+							544 text 9
+						545 cell
+							546 text 信达证券股份有限公司
+						547 cell
+							548 text 95321
+					549 row
+						550 cell
+							551 text 10
+						552 cell
+							553 text 光大证券股份有限公司
+						554 cell
+							555 text 95525
+			556 container xsjg-page
+				557 container
+					558 text 第 1 页
+				559 text /共9页
+				560 text <
+				561 text 1
+				562 text 2
+				563 text 3
+				564 text ...
+				565 text 9
+				566 text >
+				567 container
+					568 text 前往
+					569 text field (settable) agencypage
+					570 text 页
+	571 text 客服热线
+	572 text 400-888-0001
+	573 text 客服邮箱
+	574 text 人工服务时间：周一至周五 上午 09:00-11:30 下午13:00-17:30（法定节假日除外）
+	575 text 华泰柏瑞公众号
+	576 text 华泰柏瑞基金APP
+	577 container
+		578 text 友情链接
+		579 image
+	580 content list
+		581 link Description: 反洗钱, Value: huatai-pb.com/AML/AMLBaseKnowledge/index.html
+		582 link Description: 职位机会, Value: huatai-pb.com/aboutUs/joinUs/index.html
+		583 link Description: 投资者教育, Value: huatai-pb.com/service/investor/InverstorEducation/index.html
+		584 link Description: 信息保护政策, Value: huatai-pb.com/service/investor/informationPolicy/index.html
+		585 link Description: 风险提示, Value: huatai-pb.com/service/investor/riskNotice/index.html
+		586 link Description: 权益须知, Value: huatai-pb.com/service/investor/InvestorsInterests/index.html
+		587 link Description: 联系我们, Value: huatai-pb.com/aboutUs/contactUs/index.html
+		588 link Description: 下载中心, Value: huatai-pb.com/service/download/organizaition/account/index.html
+	589 container
+		590 text ©2015-2023 版权所有 华泰柏瑞基金管理有限公司 
+		591 link Description: 沪ICP备05012900号-4, Value: beian.miit.gov.cn/#/Integrated/index
+		592 text  本网站支持IPv6
+	593 container
+		594 link Description:  基金超市, Value: huatai-pb.com/products/index.html
+		595 link Description:  APP下载, Value: huatai-pb.com/sales/APP/index.html
+		596 link Description:  在线客服, Value: service.huatai-pb.com/im-client/
+
+The focused UI element is 1 AXWebArea 华泰柏瑞基金, URL: huatai-pb.com/products/zhishu/019524/index.html

@@ -1,0 +1,4 @@
+Browser tab: 6, Title: "gffunds.com.cn/jjgg/zdsj/202609/P020260910307983942745.pdf", URL: "https://www.gffunds.com.cn/jjgg/zdsj/202609/P020260910307983942745.pdf".
+1 AXWebArea gffunds.com.cn/jjgg/zdsj/202609/P020260910307983942745.pdf
+
+The focused UI element is 1 AXWebArea gffunds.com.cn/jjgg/zdsj/202609/P020260910307983942745.pdf

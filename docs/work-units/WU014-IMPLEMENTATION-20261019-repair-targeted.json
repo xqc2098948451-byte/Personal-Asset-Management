@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "result": "PASS",
+  "passed": 141,
+  "exit_code": 0,
+  "recorded_at_utc": "2026-10-19T02:04:45.767225+00:00",
+  "test_scope": "FOUR_WU014_RETENTION_NAV_FILES_PLUS_ONE_SECURITY_SCHEMA_TEST",
+  "duration_seconds": 114.36,
+  "command": [
+    ".venv-current/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/collector/test_fund_universe.py",
+    "tests/collector/test_retention_foundation.py",
+    "tests/collector/test_fund_nav.py",
+    "tests/collector/test_fund_nav_regressions.py",
+    "tests/security/test_session.py::test_sqlite_auth_database_is_a_real_file_in_delete_mode",
+    "-q"
+  ],
+  "working_directory": "backend",
+  "stdout_log": "docs/work-units/WU014-IMPLEMENTATION-20261019-repair-green.txt",
+  "stdout_sha256": "c2d246e5465a54314173f5ed6a983f4b2e7d524a71ec1479a5dd2a275cb20b79",
+  "red_receipt": {
+    "result": "EXPECTED_RED_REPRODUCED",
+    "failed": 1,
+    "exit_code": 1,
+    "duration_seconds": 2.93,
+    "command": [
+      ".venv-current/Scripts/python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/security/test_session.py::test_sqlite_auth_database_is_a_real_file_in_delete_mode",
+      "-q"
+    ],
+    "working_directory": "backend",
+    "stdout_log": "docs/work-units/WU014-IMPLEMENTATION-20261019-repair-red.txt",
+    "stdout_sha256": "2bd922d70b3aff845b4c92300a46e18ad5b244068fb15d9585734c7a6d4a4230",
+    "failure_assertion": "Exact table_names set omitted seven WU014 tables; real-file/DELETE/FK assertions had passed"
+  },
+  "root_cause": "The explicit full-schema security allowlist predated migration0011 and omitted its seven authorized WU014 tables. This was a stale test inventory, not damaged SQLite, PRAGMA or persistence behavior.",
+  "fix": {
+    "path": "backend/tests/security/test_session.py",
+    "before_sha256": "b96848e394eb42c7ec609a143a4e9b9b259ce250704f187a634f2f869d027190",
+    "after_sha256": "fd3136bd1504b98176cfdd93b026359dff20dc49b5cc928b70e154bf1338ebc2",
+    "added_lines": 4,
+    "removed_lines": 0,
+    "added_table_names": [
+      "market_funduniverseartifact",
+      "market_funduniversecurrent",
+      "market_funduniversemember",
+      "market_funduniversepublication",
+      "market_funduniversesnapshot",
+      "market_funduniversevalidationclosure",
+      "market_funduniversevalidationwindow"
+    ],
+    "precise_set_equality_preserved": true,
+    "real_file_delete_mode_foreign_keys_assertions_preserved": true,
+    "other_test_content_unchanged": true
+  },
+  "prior_full_backend_round": {
+    "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-full-backend-r1.json",
+    "sha256": "ed81acd9d08dead000f58d1dbced4915573eb84c36c4520252b8795e966dfaee",
+    "result": "INCOMPLETE_STOPPED_AFTER_CONFIRMED_SCHEMA_INVENTORY_FAILURE",
+    "exit_code": 4294967295,
+    "completed": false,
+    "junit_generated": false,
+    "summary_counts_available": false,
+    "counts_semantics": "Original counts0 are placeholders because no JUnit/final summary was produced; they are not evidence of zero failures.",
+    "known_observed_failure": "tests/security/test_session.py::test_sqlite_auth_database_is_a_real_file_in_delete_mode",
+    "original_receipt_modified_by_repair": false
+  },
+  "baseline_head": "5ea107f31ea262e292521c94e0911bb8c4d1b094",
+  "baseline_backend_tree": "b73cd7b05cc2f7976da8f5c1389064df4efe10aa",
+  "original_runtime_files_unchanged": true,
+  "original_runtime_file_count": 9,
+  "runtime_file_hash_proof": [
+    {
+      "path": "backend/pam/market/models.py",
+      "before_sha256": "8d3cba565003e87841c2f821daf51496403b24441dab67926985aef480d06148",
+      "after_sha256": "8d3cba565003e87841c2f821daf51496403b24441dab67926985aef480d06148",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/retention.py",
+      "before_sha256": "c312be02c65b4214867c84829089d0953d847e5e5a8359855fb8e592c68693d8",
+      "after_sha256": "c312be02c65b4214867c84829089d0953d847e5e5a8359855fb8e592c68693d8",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/universe.py",
+      "before_sha256": "42732423be941066f410380b7b338793fab76f0f74c7974517843579a6409411",
+      "after_sha256": "42732423be941066f410380b7b338793fab76f0f74c7974517843579a6409411",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/universe_store.py",
+      "before_sha256": "75171d988a7cd2881ba30ab5b91dbfd9c2bbf7c3f39a0fa58398a072f9f13f4f",
+      "after_sha256": "75171d988a7cd2881ba30ab5b91dbfd9c2bbf7c3f39a0fa58398a072f9f13f4f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/adapters/fund_universe.py",
+      "before_sha256": "62a5018f6e825adfc03cd829a529eb8bc9a69a21552b50d61cf750b8d480859e",
+      "after_sha256": "62a5018f6e825adfc03cd829a529eb8bc9a69a21552b50d61cf750b8d480859e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/data/source02-v1.json",
+      "before_sha256": "d1c8c8f119d3a17254bcc463101cce0f5ad3081545b141dd5266236f88676fff",
+      "after_sha256": "d1c8c8f119d3a17254bcc463101cce0f5ad3081545b141dd5266236f88676fff",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/migrations/0011_fund_universe.py",
+      "before_sha256": "41881dd815cb01909ff59062f610c223f44d8f27f1dd875417b8500535acaf8f",
+      "after_sha256": "41881dd815cb01909ff59062f610c223f44d8f27f1dd875417b8500535acaf8f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/migrations/0012_fund_universe_guards.py",
+      "before_sha256": "f25567416198f2760674a4c03e3562fe30fc6605c59794de4ca2035d9c3efd1d",
+      "after_sha256": "f25567416198f2760674a4c03e3562fe30fc6605c59794de4ca2035d9c3efd1d",
+      "unchanged": true
+    },
+    {
+      "path": "backend/tests/collector/test_fund_universe.py",
+      "before_sha256": "97512c0026f41b3fd7b81419a0cc0b796b0e9d97c6dc40ad2b908039a6ea4af9",
+      "after_sha256": "97512c0026f41b3fd7b81419a0cc0b796b0e9d97c6dc40ad2b908039a6ea4af9",
+      "unchanged": true
+    }
+  ],
+  "original_140_targeted_receipts_unchanged": true,
+  "original_140_receipt_hashes": [
+    {
+      "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-targeted.json",
+      "sha256": "e56644cfa2d6ba8510d0882202fa46b1930384d3c1f4234f207b382ec491c7df"
+    },
+    {
+      "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-targeted.md",
+      "sha256": "40d2cfd6903c07bdb4078de3c0e1388fbd1a04a3640c6ae40e25b40db4124426"
+    }
+  ],
+  "only_modified_backend_file": "backend/tests/security/test_session.py",
+  "runtime_behavior_modified": false,
+  "committed_by_implementer": false,
+  "full_backend_run_by_repair_implementer": false,
+  "other_hardcoded_schema_inventory_scan": "No other affected global exact-schema allowlist. Accounts/core inventories filter their namespace or use subsets; upgrade snapshots are dynamic.",
+  "pending": [
+    "Parent code commit and refreshed exact-tree overlay",
+    "Fresh independent review of repaired code plus overlay",
+    "After fresh review PASS: complete backend round2 on that backend tree"
+  ]
+}

@@ -1,0 +1,557 @@
+FFFFFFFFFFFFFFFFFFFFFF                                                   [100%]
+================================== FAILURES ===================================
+_ test_all_accepted_fields_and_provenance_survive_without_reclassifying_business _
+
+    def test_all_accepted_fields_and_provenance_survive_without_reclassifying_business():
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+_____ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[78] ______
+
+mutation = '78'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+__ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[duplicate] __
+
+mutation = 'duplicate'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+_ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[substitute] __
+
+mutation = 'substitute'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+___ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[parent] ____
+
+mutation = 'parent'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+____ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[class] ____
+
+mutation = 'class'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+__ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[currency] ___
+
+mutation = 'currency'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+___ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[target] ____
+
+mutation = 'target'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+____ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[field] ____
+
+mutation = 'field'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+_ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[provenance] __
+
+mutation = 'provenance'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+__ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[manifest] ___
+
+mutation = 'manifest'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+___ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[cutoff] ____
+
+mutation = 'cutoff'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+_ test_complete_counts_cannot_self_certify_wrong_scope_or_fields[policy_date] _
+
+mutation = 'policy_date'
+
+    @pytest.mark.parametrize('mutation', ['78', 'duplicate', 'substitute', 'parent', 'class', 'currency', 'target',
+                                          'field', 'provenance', 'manifest', 'cutoff', 'policy_date'])
+    def test_complete_counts_cannot_self_certify_wrong_scope_or_fields(mutation):
+>       c = candidate()
+            ^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\collector\test_fund_universe.py:36: in candidate
+    return adapter().load_packaged(snapshot_version=version)
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+______ test_accepted_bytes_are_bound_and_canonical_identity_excludes_rnd ______
+
+    def test_accepted_bytes_are_bound_and_canonical_identity_excludes_rnd():
+>       a = adapter()
+            ^^^^^^^^^
+
+tests\collector\test_fund_universe.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def adapter():
+>       assert importlib.util.find_spec('pam.market.adapters.fund_universe'), 'WU014 accepted-artifact adapter missing'
+E       AssertionError: WU014 accepted-artifact adapter missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.adapters.fund_universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:30: AssertionError
+__________ test_direct_sales_A_B_C_D_and_qualified_scope_precedence ___________
+
+    def test_direct_sales_A_B_C_D_and_qualified_scope_precedence():
+>       u = api()
+            ^^^^^
+
+tests\collector\test_fund_universe.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def api():
+>       assert importlib.util.find_spec('pam.market.universe'), 'WU014 normalized contracts missing'
+E       AssertionError: WU014 normalized contracts missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.universe')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:24: AssertionError
+_______ test_complete_atomic_publication_and_last_valid_source_failure ________
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def test_complete_atomic_publication_and_last_valid_source_failure(env):
+>       s = storage(env); snap = publish(s)
+            ^^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def storage(env):
+>       assert importlib.util.find_spec('pam.market.universe_store'), 'WU014 atomic storage missing'
+E       AssertionError: WU014 atomic storage missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.universe_store')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:149: AssertionError
+_ test_failure_during_publication_rolls_back_members_protections_and_pointer[member] _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000022D7F27D4F0>
+failure_stage = 'member'
+
+    @pytest.mark.parametrize('failure_stage', ['member', 'pin'])
+    def test_failure_during_publication_rolls_back_members_protections_and_pointer(env, monkeypatch, failure_stage):
+>       s = storage(env); old = publish(s)
+            ^^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def storage(env):
+>       assert importlib.util.find_spec('pam.market.universe_store'), 'WU014 atomic storage missing'
+E       AssertionError: WU014 atomic storage missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.universe_store')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:149: AssertionError
+_ test_failure_during_publication_rolls_back_members_protections_and_pointer[pin] _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000022D7DEEAA80>
+failure_stage = 'pin'
+
+    @pytest.mark.parametrize('failure_stage', ['member', 'pin'])
+    def test_failure_during_publication_rolls_back_members_protections_and_pointer(env, monkeypatch, failure_stage):
+>       s = storage(env); old = publish(s)
+            ^^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def storage(env):
+>       assert importlib.util.find_spec('pam.market.universe_store'), 'WU014 atomic storage missing'
+E       AssertionError: WU014 atomic storage missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.universe_store')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:149: AssertionError
+_ test_immutable_history_and_current_pointer_cannot_select_unpublished_snapshot _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def test_immutable_history_and_current_pointer_cannot_select_unpublished_snapshot(env):
+>       s = storage(env); old = publish(s); new = publish(s, candidate('v2'))
+            ^^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def storage(env):
+>       assert importlib.util.find_spec('pam.market.universe_store'), 'WU014 atomic storage missing'
+E       AssertionError: WU014 atomic storage missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.universe_store')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:149: AssertionError
+_ test_current_previous_validation_protect_and_ordinary_history_can_be_pruned _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def test_current_previous_validation_protect_and_ordinary_history_can_be_pruned(env):
+>       s = storage(env)
+            ^^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def storage(env):
+>       assert importlib.util.find_spec('pam.market.universe_store'), 'WU014 atomic storage missing'
+E       AssertionError: WU014 atomic storage missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.universe_store')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:149: AssertionError
+______ test_shared_body_other_owner_still_blocks_after_validation_close _______
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def test_shared_body_other_owner_still_blocks_after_validation_close(env):
+>       s = storage(env); old = publish(s)
+            ^^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def storage(env):
+>       assert importlib.util.find_spec('pam.market.universe_store'), 'WU014 atomic storage missing'
+E       AssertionError: WU014 atomic storage missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.universe_store')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:149: AssertionError
+_ test_publication_does_not_self_declare_global_protection_and_missing_present_fails _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def test_publication_does_not_self_declare_global_protection_and_missing_present_fails(env):
+        env['m'].MarketState.objects.filter(pk=1).update(protection_complete=False)
+>       s = storage(env); snap = publish(s)
+            ^^^^^^^^^^^^
+
+tests\collector\test_fund_universe.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def storage(env):
+>       assert importlib.util.find_spec('pam.market.universe_store'), 'WU014 atomic storage missing'
+E       AssertionError: WU014 atomic storage missing
+E       assert None
+E        +  where None = <function find_spec at 0x0000022D79672FC0>('pam.market.universe_store')
+E        +    where <function find_spec at 0x0000022D79672FC0> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests\collector\test_fund_universe.py:149: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/collector/test_fund_universe.py::test_all_accepted_fields_and_provenance_survive_without_reclassifying_business
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[78]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[duplicate]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[substitute]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[parent]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[class]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[currency]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[target]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[field]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[provenance]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[manifest]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[cutoff]
+FAILED tests/collector/test_fund_universe.py::test_complete_counts_cannot_self_certify_wrong_scope_or_fields[policy_date]
+FAILED tests/collector/test_fund_universe.py::test_accepted_bytes_are_bound_and_canonical_identity_excludes_rnd
+FAILED tests/collector/test_fund_universe.py::test_direct_sales_A_B_C_D_and_qualified_scope_precedence
+FAILED tests/collector/test_fund_universe.py::test_complete_atomic_publication_and_last_valid_source_failure
+FAILED tests/collector/test_fund_universe.py::test_failure_during_publication_rolls_back_members_protections_and_pointer[member]
+FAILED tests/collector/test_fund_universe.py::test_failure_during_publication_rolls_back_members_protections_and_pointer[pin]
+FAILED tests/collector/test_fund_universe.py::test_immutable_history_and_current_pointer_cannot_select_unpublished_snapshot
+FAILED tests/collector/test_fund_universe.py::test_current_previous_validation_protect_and_ordinary_history_can_be_pruned
+FAILED tests/collector/test_fund_universe.py::test_shared_body_other_owner_still_blocks_after_validation_close
+FAILED tests/collector/test_fund_universe.py::test_publication_does_not_self_declare_global_protection_and_missing_present_fails
+22 failed in 3.62s

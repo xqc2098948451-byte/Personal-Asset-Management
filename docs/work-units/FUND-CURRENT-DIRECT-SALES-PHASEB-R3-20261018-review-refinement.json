@@ -1,0 +1,15 @@
+{
+  "initial_review_manifest_sha256": "6f1ec8c1026d70bb80229c153ad913910a7d2cdc121e4f6a029a614029f17e01",
+  "changed_files": [
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-build.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-cache-index.json",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-common.py",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-verify.py",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-R3.json",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-R3.csv"
+  ],
+  "reason": "Correct R3 matrix HTTP method provenance and keep Word extraction method separate from network method; conservative historical complete-PDF cache classification clarified. Normalized URL/body pairs and all captured raw/request logs/decision rows unchanged.",
+  "decision_rows_canonical_sha256": "986fc0f7415286cd5b5e2636d46c22df347fbf6c0881ff58a6b80f29acf95c7b",
+  "no_further_source_requests": true,
+  "source_requests_total": 15
+}

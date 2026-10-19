@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "frozen_business": "23/79/29/48/2/0 UNCHANGED",
+  "exact_cells": 695,
+  "exact_cells_required": 711,
+  "exact_missing": 16,
+  "complete_exact_shares": 68,
+  "registry_entries": 359,
+  "field_groups": 9,
+  "new_http_attempts": 5,
+  "current_browser_navigations": 7,
+  "runtime_changed": false,
+  "nav_in_source02_gate": false,
+  "general_terms_not_hard_block": true
+}

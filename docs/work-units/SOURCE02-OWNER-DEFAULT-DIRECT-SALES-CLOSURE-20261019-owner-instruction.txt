@@ -1,0 +1,1201 @@
+你现在执行：
+
+CLOSE WU-014 SOURCE02 WITH OWNER DEFAULT DIRECT-SALES POLICY
++
+COMPLETE FORMAL WU-014 RUNTIME CANDIDATE
+
+这不是新的正式 Work Unit。
+
+所属正式节点：
+
+WU-014 —
+S&P 500 / Nasdaq 100 Manager Direct-Sales OTC Universe
+
+==================================================
+0. Owner最终决定
+==================================================
+
+Owner明确决定：
+
+不再继续补充 DIRECT_SALES_ELIGIBILITY 的官方来源。
+
+对于当前WU-014目标基金：
+
+如果CSRC EID没有明确提供
+DIRECT_SALES_ELIGIBILITY，
+
+默认：
+
+DIRECT_SALES_ELIGIBILITY = YES
+
+但必须明确标记：
+
+EVIDENCE_BASIS =
+OWNER_POLICY_DEFAULT
+
+不得伪造成：
+
+OFFICIAL_CURRENT_POSITIVE
+EID_CONFIRMED
+MANAGER_CONFIRMED
+
+该默认规则只用于填补：
+
+EID缺少直销渠道语义的当前21个exact-share cells。
+
+它不是“官方事实”。
+
+==================================================
+1. lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+EXPECTED_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+最新EID统一来源candidate：
+
+EID_SOURCE_SHA =
+2604d623a891ff062008b7572c6c2a6f05c8cca3
+
+其上游：
+
+5f208c4e0b0378fa6bf72f52b783c8dab241803b
+
+最终business freeze：
+
+50a77fb7d42ba7a32cf25a04785de28b6cdc26d8
+
+开始前：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 2604d623a891ff062008b7572c6c2a6f05c8cca3
+
+建议branch：
+
+wu014-close-source02-owner-default-direct-sales-20261019
+
+基于：
+
+2604d623a891ff062008b7572c6c2a6f05c8cca3
+
+==================================================
+2. 当前已验证事实
+==================================================
+
+EID exact-share mapping：
+
+79/79
+
+23 fundIds
+
+EID总字段：
+
+690/711
+
+其中8个字段组：
+
+LEGAL_IDENTITY = 79/79
+TARGET_INDEX = 79/79
+TARGET_ETF_RELATION = 79/79
+SHARE_CLASS = 79/79
+CURRENCY = 79/79
+MANAGER_IDENTITY = 79/79
+PURCHASE_STATUS = 79/79
+PURCHASE_LIMIT = 79/79
+
+以上全部：
+
+632/632
+
+正式source覆盖完整。
+
+DIRECT_SALES_ELIGIBILITY：
+
+EID explicit coverage =
+58/79
+
+EID missing/ambiguous =
+21/79
+
+==================================================
+3. 当前21个Owner default cells
+==================================================
+
+只处理以下21个：
+
+003718
+003722
+012860
+012861
+012871
+016452
+016453
+017028
+017030
+018966
+018967
+018968
+018969
+019736
+019737
+021000
+021773
+040047
+040048
+160213
+161125
+
+对这些cells：
+
+DIRECT_SALES_ELIGIBILITY = YES
+
+EVIDENCE_BASIS =
+OWNER_POLICY_DEFAULT
+
+POLICY_ID =
+OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1
+
+不得继续寻找：
+
+manager website
+manager PDF
+manager API
+其他第三方source
+
+==================================================
+4. 默认规则优先级
+==================================================
+
+定义正式优先级：
+
+1. explicit current official negative
+2. explicit current official positive
+3. OWNER_POLICY_DEFAULT = YES
+
+也就是说：
+
+Owner default只在没有明确当前官方反证时使用。
+
+如果未来正式来源出现明确：
+
+不支持管理人直销
+
+则：
+
+official negative覆盖Owner default。
+
+但本轮不得因为未来可能变化而阻塞。
+
+==================================================
+5. 不重新研究业务冻结
+==================================================
+
+现有最终业务事实继续保持：
+
+TARGET_PARENTS = 23
+
+EXACT_SHARES = 79
+
+CURRENTLY_AVAILABLE = 29
+
+TEMPORARY_CURRENT_EXCLUSION = 48
+
+INELIGIBLE = 2
+
+UNRESOLVED = 0
+
+不得因为Owner default：
+
+重新改变29/48/2/0。
+
+如果某share当前INELIGIBLE：
+
+必须保留其现有业务classification。
+
+Owner default只是：
+
+DIRECT_SALES_ELIGIBILITY字段缺省策略，
+
+不是无条件改写最终eligibility state。
+
+==================================================
+PHASE A
+MINIMAL GOVERNANCE CLOSURE
+==================================================
+
+6. 修改source contract
+==================================================
+
+当前9个business field groups继续存在。
+
+但是：
+
+DIRECT_SALES_ELIGIBILITY
+
+不再要求：
+
+79/79都有official automated source。
+
+新合同：
+
+DIRECT_SALES_ELIGIBILITY =
+SOURCE_PREFERRED / OWNER_DEFAULT_ALLOWED
+
+其余8组：
+
+OFFICIAL_SOURCE_REQUIRED
+
+==================================================
+7. Source-required coverage重新定义
+==================================================
+
+必须透明报告：
+
+TOTAL_BUSINESS_FIELD_CELLS =
+711
+
+BUSINESS_FIELD_COVERAGE =
+711/711
+
+其中：
+
+OFFICIAL_EID_FIELD_CELLS =
+690
+
+OWNER_POLICY_DEFAULT_CELLS =
+21
+
+不得伪称：
+
+OFFICIAL_SOURCE_COVERAGE = 711/711
+
+正式source强制字段：
+
+8 × 79 = 632
+
+因此：
+
+SOURCE_REQUIRED_FIELD_GROUPS =
+8
+
+SOURCE_REQUIRED_FIELD_CELLS =
+632
+
+SOURCE_REQUIRED_COVERAGE =
+632/632
+
+另外：
+
+DIRECT_SALES_EID_EXPLICIT =
+58/79
+
+DIRECT_SALES_OWNER_DEFAULT =
+21/79
+
+==================================================
+8. 最小治理变更
+==================================================
+
+读取当前：
+
+BCR-003
+相关fund universe BCR
+market-data architecture
+WU-014
+IPCR-010
+当前implementation manifest
+
+如果冻结合同要求：
+
+DIRECT_SALES_ELIGIBILITY必须official source证明，
+
+创建最小治理变更。
+
+不得静默违反。
+
+只修改：
+
+DIRECT_SALES_ELIGIBILITY evidence requirement。
+
+不得增加新WU。
+
+不得改变DAG。
+
+==================================================
+9. 治理规则必须明确
+==================================================
+
+新规则至少表达：
+
+“对于V1当前目标基金范围，
+DIRECT_SALES_ELIGIBILITY优先使用当前官方证据。
+
+当统一正式来源CSRC EID未提供足以判定
+manager-own direct-sales channel的字段时，
+
+允许使用Owner批准的：
+
+OWNER_POLICY_DEFAULT_DIRECT_SALES_ELIGIBLE = TRUE。
+
+该值必须保留Owner provenance，
+不得标为官方事实。
+
+如果存在明确当前官方negative，
+official negative优先。”
+
+==================================================
+10. Manager production dependency
+==================================================
+
+保持：
+
+PRIMARY_FORMAL_FUND_SOURCE =
+CSRC_EID
+
+MANAGER_PRODUCTION_DEPENDENCY =
+NO
+
+此前manager材料：
+
+HISTORICAL_EVIDENCE_ONLY
+CORROBORATION_ONLY
+MANUAL_REFERENCE
+
+不得恢复为生产必需adapter。
+
+==================================================
+11. Fresh governance review
+==================================================
+
+如产生治理修改：
+
+执行Fresh：
+
+Product review
+Architecture/security/maintainability review
+Implementation/DAG review
+
+要求全部：
+
+PASS
+0 material findings
+
+44 WUs保持不变。
+
+依赖边保持不变。
+
+==================================================
+PHASE B
+CLOSE SOURCE02
+==================================================
+
+12. 生成最终711-cell matrix
+==================================================
+
+基于：
+
+690 EID source-backed cells
+
++
+
+21 OWNER_POLICY_DEFAULT cells
+
+程序生成：
+
+711/711 business cells。
+
+不得手填统计。
+
+==================================================
+13. 21格provenance
+==================================================
+
+每个Owner default cell至少记录：
+
+share_code
+
+field_group =
+DIRECT_SALES_ELIGIBILITY
+
+value =
+YES
+
+evidence_basis =
+OWNER_POLICY_DEFAULT
+
+policy_id =
+OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1
+
+policy_effective_date =
+2026-10-19
+
+source_id =
+NULL / NOT_APPLICABLE
+
+official_source_claim =
+FALSE
+
+owner_policy_provenance =
+TRUE
+
+==================================================
+14. 不制造URL
+==================================================
+
+Owner default cell不得：
+
+复制EID URL假装支持该字段
+
+复制manager URL
+
+生成虚假document locator
+
+source字段应该明确：
+
+NOT_APPLICABLE_OWNER_POLICY_DEFAULT
+
+==================================================
+15. 58个EID direct-sales cells保持
+==================================================
+
+已有：
+
+58/79 EID explicit DIRECT_SALES_ELIGIBILITY
+
+继续保留：
+
+EID evidence/provenance。
+
+不要全部降成Owner default。
+
+最终：
+
+58 EID-backed
++
+21 Owner-default
+=
+79/79 business values。
+
+==================================================
+16. SOURCE02最终gate
+==================================================
+
+如果：
+
+EID exact mapping =
+79/79
+
+source-required fields =
+632/632
+
+DIRECT_SALES business field =
+79/79
+
+total business cells =
+711/711
+
+business freeze =
+23 parents / 79 shares / 29/48/2/0
+
+Fresh Review =
+PASS / 0 material
+
+则：
+
+CURRENT_SOURCE_USE_ADMITTED_FOR_V1 =
+PASS
+
+SOURCE02_STATUS =
+PASS_FOR_WU014_V1_SCOPE
+
+==================================================
+17. Fresh SOURCE02 closure review
+==================================================
+
+Reviewer重点检查：
+
+1. 690和21严格分开；
+2. 没有声称711格都来自EID；
+3. Owner default没有伪装官方；
+4. 58个EID direct-sales证据继续保留；
+5. 21格exact list正确；
+6. official negative优先规则存在；
+7. 29/48/2/0未改变；
+8. manager production dependency仍NO；
+9. source-required coverage正确为632/632；
+10. business coverage正确为711/711；
+11. 不需要再搜索manager官网；
+12. SOURCE02 gate与新Owner policy一致。
+
+要求：
+
+PASS
+0 material findings
+
+==================================================
+PHASE C
+FORMAL WU-014 RUNTIME IMPLEMENTATION
+==================================================
+
+18. SOURCE02 PASS后直接继续
+==================================================
+
+如果SOURCE02 closure review PASS：
+
+无需再次询问Owner。
+
+直接继续正式：
+
+WU-014 runtime implementation
+
+严格按：
+
+docs/implementation/WORK_UNITS.md#wu-014
+
+==================================================
+19. 实现FundUniverseSnapshot
+==================================================
+
+实现冻结WU要求中的：
+
+FundUniverseSnapshot
+
+FundUniverseMember
+或仓库正式等价模型
+
+包括：
+
+snapshot_version
+
+manifest_hash
+
+assessment_cutoff
+
+publication/version date
+
+created_at
+
+coverage state
+
+source/evidence provenance
+
+business state
+
+==================================================
+20. runtime数据输入
+==================================================
+
+正式输入固定：
+
+TARGET_PARENTS = 23
+EXACT_SHARES = 79
+
+AVAILABLE = 29
+TEMPORARY = 48
+INELIGIBLE = 2
+UNRESOLVED = 0
+
+必须从accepted artifacts程序读取/验证。
+
+不得在业务代码手填79行。
+
+==================================================
+21. Direct-sales runtime representation
+==================================================
+
+DIRECT_SALES_ELIGIBILITY必须同时支持：
+
+OFFICIAL_POSITIVE
+
+OWNER_POLICY_DEFAULT_POSITIVE
+
+以及当前架构已有的其他必要状态。
+
+对于当前79条：
+
+58 =
+official/EID-backed
+
+21 =
+OWNER_POLICY_DEFAULT_POSITIVE
+
+但：
+
+最终current eligibility classification
+继续使用已冻结29/48/2/0。
+
+==================================================
+22. evidence_basis不得丢失
+==================================================
+
+runtime snapshot中：
+
+Owner default必须保留：
+
+policy id
+policy version/date
+provenance type
+
+不能在normalization后丢失。
+
+==================================================
+23. source independence
+==================================================
+
+domain不能直接依赖：
+
+eid HTML字段名
+fundId URL拼接
+DOM selector
+XHR field name
+
+source adapter：
+
+EID-specific
+
+domain：
+
+normalized contracts only。
+
+==================================================
+24. canonical EID identity
+==================================================
+
+使用：
+
+fundId
+
+作为EID source identity组成部分。
+
+不得把：
+
+rnd
+
+写入canonical source contract。
+
+==================================================
+25. partial replacement保护
+==================================================
+
+必须测试：
+
+current complete snapshot =
+79
+
+incoming candidate =
+78
+
+结果：
+
+reject publication
+
+current pointer仍为完整79。
+
+不能用partial替换complete。
+
+==================================================
+26. snapshot completeness
+==================================================
+
+完整性必须同时检查：
+
+23 parent coverage
+
+79 exact shares
+
+required business field coverage
+
+state counts
+
+source/policy provenance
+
+不能只检查row count。
+
+==================================================
+27. historical immutability
+==================================================
+
+2026-10-18/19 accepted snapshot：
+
+发布后不可原地修改。
+
+未来变化：
+
+产生new snapshot revision。
+
+==================================================
+28. explicit negative未来语义
+==================================================
+
+runtime/data model必须允许未来：
+
+official negative
+
+覆盖：
+
+OWNER_POLICY_DEFAULT_POSITIVE
+
+但本WU不实现scheduler。
+
+只需保证：
+
+data contract可以表达。
+
+==================================================
+29. failure semantics
+==================================================
+
+source读取失败时：
+
+不得：
+
+清空last-valid snapshot
+
+把unknown改成available
+
+删除share
+
+必须保留：
+
+last-valid complete snapshot
+
+但WU014本身不启动refresh job。
+
+==================================================
+30. 不启动scheduler
+==================================================
+
+明确：
+
+WU020_STARTED = NO
+
+SCHEDULER_ENABLED = NO
+
+CLEANUP_ENABLED = NO
+
+不得创建：
+
+hourly timer
+cron
+background refresh activation
+
+==================================================
+31. WU014 migrations
+==================================================
+
+按冻结WU需要实现必要：
+
+schema
+migration
+repository/storage
+
+但仅限WU014 scope。
+
+不得进入WU016 purchase execution constraints。
+
+==================================================
+32. targeted tests
+==================================================
+
+至少覆盖：
+
+79-row conservation
+
+23-parent coverage
+
+identity
+
+share class
+
+currency
+
+target relation
+
+direct-sales official evidence
+
+direct-sales Owner default evidence
+
+official-negative-over-default precedence contract
+
+business state conservation
+
+partial replacement rejection
+
+complete snapshot publication
+
+history immutability
+
+assessment date vs publication date
+
+manifest hash
+
+provenance
+
+EID fundId canonicalization
+
+rnd exclusion
+
+source failure semantics
+
+==================================================
+33. Owner default专项测试
+==================================================
+
+必须明确测试：
+
+Case A:
+EID direct-sales explicit positive
+→ OFFICIAL evidence wins
+
+Case B:
+EID direct-sales absent
+→ OWNER_POLICY_DEFAULT_POSITIVE
+
+Case C:
+official explicit negative
+→ default不得覆盖negative
+
+Case D:
+Owner default
+→ official_source_claim = false
+
+==================================================
+34. Fresh Independent Code Review
+==================================================
+
+实现完成后：
+
+Fresh独立code review。
+
+至少检查：
+
+WU scope
+source/domain separation
+provenance correctness
+Owner default不伪装official
+snapshot atomicity
+partial protection
+history immutable
+security
+maintainability
+
+要求：
+
+PASS
+0 material findings
+
+==================================================
+35. Fresh full backend
+==================================================
+
+Fresh code review PASS后：
+
+在最终exact tree运行完整backend suite。
+
+要求：
+
+exit 0
+
+报告fresh test count。
+
+不得继承历史测试结果。
+
+==================================================
+36. WU014完成条件
+==================================================
+
+只有：
+
+Governance review PASS
+
+SOURCE02 closure PASS
+
+SOURCE02 =
+PASS_FOR_WU014_V1_SCOPE
+
+WU014 targeted tests PASS
+
+Fresh code review PASS
+
+Fresh full backend PASS
+
+才：
+
+RESULT =
+WU014_IMPLEMENTATION_COMPLETE_CANDIDATE
+
+==================================================
+37. 本轮停止点
+==================================================
+
+WU014 candidate完成后立即STOP。
+
+不得开始：
+
+WU016
+
+WU020
+
+任何下一WU。
+
+不得push。
+
+不得merge。
+
+==================================================
+38. 产物
+==================================================
+
+至少生成：
+
+SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019.md
+SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019.json
+SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CELLS-20261019.csv
+SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv
+SOURCE02-FINAL-SOURCE-POLICY-COVERAGE-20261019.json
+
+WU014-IMPLEMENTATION-20261019.md
+WU014-IMPLEMENTATION-20261019.json
+
+相关：
+
+governance reviews
+source closure review
+code review
+test evidence
+sha256 manifest
+
+按仓库现有命名/目录规范调整。
+
+==================================================
+39. 最终返回
+==================================================
+
+RESULT =
+
+WU014_IMPLEMENTATION_COMPLETE_CANDIDATE
+
+或精确 blocker。
+
+
+OWNER_DIRECT_SALES_POLICY:
+
+DEFAULT_WHEN_EID_MISSING =
+YES
+
+DEFAULT_EVIDENCE_BASIS =
+OWNER_POLICY_DEFAULT
+
+OFFICIAL_SOURCE_CLAIM_FOR_DEFAULT =
+NO
+
+OFFICIAL_NEGATIVE_OVERRIDES_DEFAULT =
+YES
+
+
+SOURCE02:
+
+PRIMARY_FORMAL_FUND_SOURCE =
+CSRC_EID
+
+MANAGER_PRODUCTION_DEPENDENCY =
+NO
+
+EID_EXACT_SHARE_MAPPING =
+79/79
+
+SOURCE_REQUIRED_FIELD_GROUPS =
+8
+
+SOURCE_REQUIRED_FIELD_CELLS =
+632
+
+SOURCE_REQUIRED_COVERAGE =
+632/632
+
+DIRECT_SALES_EID_EXPLICIT =
+58/79
+
+DIRECT_SALES_OWNER_DEFAULT =
+21/79
+
+TOTAL_BUSINESS_FIELD_CELLS =
+711
+
+OFFICIAL_EID_FIELD_CELLS =
+690
+
+OWNER_POLICY_DEFAULT_CELLS =
+21
+
+BUSINESS_FIELD_COVERAGE =
+711/711
+
+CURRENT_SOURCE_USE_ADMITTED_FOR_V1 =
+PASS / NOT_PASS
+
+SOURCE02_STATUS =
+PASS_FOR_WU014_V1_SCOPE / NOT_PASS
+
+SOURCE_CLOSURE_REVIEW =
+PASS / FAIL
+
+
+BUSINESS_FREEZE:
+
+TARGET_PARENTS =
+23
+
+EXACT_SHARES =
+79
+
+AVAILABLE =
+29
+
+TEMPORARY =
+48
+
+INELIGIBLE =
+2
+
+UNRESOLVED =
+0
+
+
+WU014:
+
+IMPLEMENTED =
+YES / NO
+
+SNAPSHOT_VERSION =
+...
+
+MANIFEST_HASH =
+...
+
+COMPLETE_PARENT_COVERAGE =
+.../23
+
+COMPLETE_SHARE_COVERAGE =
+.../79
+
+PARTIAL_REPLACEMENT_PROTECTION =
+PASS / FAIL
+
+HISTORY_IMMUTABILITY =
+PASS / FAIL
+
+OWNER_DEFAULT_PROVENANCE =
+PASS / FAIL
+
+OFFICIAL_NEGATIVE_PRECEDENCE =
+PASS / FAIL
+
+EID_CANONICAL_FUNDID =
+PASS / FAIL
+
+RND_EXCLUDED_FROM_CANONICAL_ID =
+PASS / FAIL
+
+TARGETED_TESTS =
+...
+
+FRESH_CODE_REVIEW =
+PASS / FAIL
+
+FRESH_FULL_BACKEND =
+PASS / FAIL
+
+FULL_BACKEND_TEST_COUNT =
+...
+
+
+NAV_OWNER_SCOPE:
+
+TOTAL_AVAILABLE =
+29
+
+NAV_REQUIRED_CNY =
+23
+
+NAV_NOT_REQUIRED_USD =
+6
+
+NAV_REQUIRED_GAPS =
+0
+
+NAV_REQUIRED_SCOPE_STATUS =
+CLOSED
+
+
+SOURCE01_MODIFIED =
+NO
+
+BUSINESS_FACTS_CHANGED =
+NO
+
+WU013_REOPENED =
+NO
+
+WU016_STARTED =
+NO
+
+WU020_STARTED =
+NO
+
+SCHEDULER_ENABLED =
+NO
+
+CLEANUP_ENABLED =
+NO
+
+THIRD_PARTY_BUSINESS_SOURCES_USED =
+0
+
+FINANCIAL_LOGIN_USED =
+NO
+
+SECURITY_BYPASS_USED =
+NO
+
+
+ARTIFACTS =
+[...]
+
+SHA256 =
+[...]
+
+COMMIT =
+...
+
+BRANCH =
+wu014-close-source02-owner-default-direct-sales-20261019
+
+PUSH =
+NOT_PERFORMED
+
+MERGE =
+NOT_PERFORMED
+
+
+NEXT_ACTION =
+
+IF RESULT == WU014_IMPLEMENTATION_COMPLETE_CANDIDATE:
+
+RETURN_TO_OWNER_FOR_WU014_INTEGRATION
+
+ELSE:
+
+RETURN_TO_OWNER_WITH_EXACT_BLOCKER_ONLY
+
+
+最后明确写：
+
+“Owner已决定停止继续补充DIRECT_SALES_ELIGIBILITY官方来源。CSRC EID缺少该字段时，当前V1范围默认DIRECT_SALES_ELIGIBILITY=YES，并以OWNER_POLICY_DEFAULT记录，绝不伪装成官方事实。EID继续作为统一正式基金数据主源；其余8个source-required字段已632/632完整覆盖。58个直销字段保留EID官方证据，21个使用Owner默认规则，形成711/711完整业务字段覆盖。明确官方negative优先于默认规则。本轮闭环SOURCE02并完成WU-014候选，随后停止，不启动WU-016/WU-020。”

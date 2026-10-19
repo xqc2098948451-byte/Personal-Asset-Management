@@ -1,0 +1,39 @@
+{
+  "required_field_groups": 9,
+  "field_groups_covered": 9,
+  "field_cells_covered": 706,
+  "field_cells_required": 711,
+  "complete_exact_shares": 74,
+  "exact_shares_required": 79,
+  "target_cells": 16,
+  "formalized_target_cells": 11,
+  "remaining_target_cells": 5,
+  "missing_cells": [
+    {
+      "share_code": "019524",
+      "field_group": "PURCHASE_LIMIT"
+    },
+    {
+      "share_code": "019525",
+      "field_group": "PURCHASE_LIMIT"
+    },
+    {
+      "share_code": "019736",
+      "field_group": "PURCHASE_LIMIT"
+    },
+    {
+      "share_code": "019737",
+      "field_group": "PURCHASE_LIMIT"
+    },
+    {
+      "share_code": "022664",
+      "field_group": "PURCHASE_LIMIT"
+    }
+  ],
+  "baseline_695_cells_unchanged": true,
+  "baseline_313_formal_entries_unchanged": true,
+  "formal_v1_source_entries": 324,
+  "registry_entries": 366,
+  "no_new_business_adjudication": true,
+  "business_input_sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6"
+}

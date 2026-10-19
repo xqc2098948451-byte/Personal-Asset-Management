@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=&start=&end=&page=1",
+    "manager_name": "建信基金管理有限责任公司",
+    "purpose": "Unified current parent official announcement directory: latest and subscription-specific check"
+  },
+  {
+    "url": "https://www.ccbfund.cn/website/v1/api/fund/notice?fundCode=539001&categoryId=&keyword=%E7%94%B3%E8%B4%AD&start=&end=&page=1",
+    "manager_name": "建信基金管理有限责任公司",
+    "purpose": "Unified current parent official announcement directory: latest and subscription-specific check"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=647299",
+    "parents": [
+      "539001"
+    ],
+    "role": "TARGETED_DATE_DOCUMENT",
+    "discovery": "R0155 exact C/RMB and A/C USD establishment/activation or transformation document"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=642661",
+    "parents": [
+      "539001"
+    ],
+    "role": "TARGETED_DATE_DOCUMENT",
+    "discovery": "R0155 exact C/RMB and A/C USD establishment/activation or transformation document"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22161125%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222016-12-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222016-12-10%22%7D%5D",
+    "parents": [
+      "161125"
+    ],
+    "role": "INITIAL_EFFECTIVENESS_DIRECTORY",
+    "discovery": "Official initial offering and prospectus give this exact initial period; seek original effectiveness table"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22161130%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222017-06-20%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222017-06-30%22%7D%5D",
+    "parents": [
+      "161130"
+    ],
+    "role": "INITIAL_EFFECTIVENESS_DIRECTORY",
+    "discovery": "Official initial offering and prospectus give this exact initial period; seek original effectiveness table"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A5%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundCode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundId%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22reportName%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22uploadDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportType%22%2C%22value%22%3A%22FC%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22040046%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%222013-08-01%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%222013-08-10%22%7D%5D",
+    "parents": [
+      "040046"
+    ],
+    "role": "INITIAL_EFFECTIVENESS_DIRECTORY",
+    "discovery": "Official initial offering and prospectus give this exact initial period; seek original effectiveness table"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/advanced_search_xbrl.do?aoData=%5B%7B%22name%22%3A%22sEcho%22%2C%22value%22%3A1%7D%2C%7B%22name%22%3A%22iColumns%22%2C%22value%22%3A6%7D%2C%7B%22name%22%3A%22sColumns%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22iDisplayStart%22%2C%22value%22%3A0%7D%2C%7B%22name%22%3A%22iDisplayLength%22%2C%22value%22%3A20%7D%2C%7B%22name%22%3A%22mDataProp_0%22%2C%22value%22%3A%22fundcode%22%7D%2C%7B%22name%22%3A%22mDataProp_1%22%2C%22value%22%3A%22fundshortName%22%7D%2C%7B%22name%22%3A%22mDataProp_2%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_3%22%2C%22value%22%3A%22name%22%7D%2C%7B%22name%22%3A%22mDataProp_4%22%2C%22value%22%3A%22reportDesp%22%7D%2C%7B%22name%22%3A%22mDataProp_5%22%2C%22value%22%3A%22reportSendDate%22%7D%2C%7B%22name%22%3A%22fundType%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22reportTypeCode%22%2C%22value%22%3A%22FA010%22%7D%2C%7B%22name%22%3A%22reportYear%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCompanyShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22fundCode%22%2C%22value%22%3A%22022664%22%7D%2C%7B%22name%22%3A%22fundShortName%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22startUploadDate%22%2C%22value%22%3A%22%22%7D%2C%7B%22name%22%3A%22endUploadDate%22%2C%22value%22%3A%22%22%7D%5D",
+    "parents": [
+      "019524"
+    ],
+    "role": "EXACT_CURRENT_I_SUMMARY_DIRECTORY",
+    "discovery": "R0152 exact I code 022664, independently disclosed class; verify current class-specific inception"
+  }
+]

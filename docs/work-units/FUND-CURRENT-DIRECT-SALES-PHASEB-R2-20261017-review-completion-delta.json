@@ -1,0 +1,26 @@
+{
+  "reviewed_json_sha256": "caae6f88cfda4b473d3847319ee2cd9fcd0d251f2b1c26ffa8d0d232d717489d",
+  "final_json_sha256": "e1f653f3f03ee7393b24133b55b40d5aba5d916ba5ded756cd099034e2b4e0a9",
+  "business_csv_hashes_unchanged": {
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-results.csv": "f0a0efbfa98461aaf5244e966f3cace642d7bbddef0e2fe9cc52f3fec89099cb",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-available.csv": "11641b860844288287e92b5b43647341d62762fc0b4a3e2a3120cd04e09d139b",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-temporary-exclusion.csv": "4571f4e5d9866bc5f54db80f5de78f15deee1a26b79c0e4da2296e48dc32f2f2",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-ineligible.csv": "e1d69fb260323e3c7465d9b9447c10b97346bcfe08bef88b48f8c6c55bd4b084",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-unresolved.csv": "b3d625bb16850c4b2a9733521487a32cde94d6def64cb08713f9a9d907bcf857",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-limit-scope.csv": "544258dac99866dafe1fd97c11a7750e1084295c441e10b8a1be880ad87255bf",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-evidence.csv": "94146f85daf30b2e3a952b856ce67d80c59d3179c349fea15bfdd3aef9f25e27",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-manager-summary.csv": "1d9bec8748f97e78a989b1768204e2275617d0f0b8a03d95abd19437c02f260e",
+    "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-targeted-audit.csv": "17c69aac1f34d6bc4a2ee3a1e77fff24c9693ebf54efd632670a1e18282b379a",
+    "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261017-R2.csv": "941f16c8729f7c2ef395352eb204d31335521130a4dd040c81619f5cfe3bd946",
+    "FUND-NAV-SOURCE-NEXT-INPUT-20261017-R2.csv": "ec8ba2c02653c955a505b4ef881c6e36767ce4c078139677e86f75eb94ddd11b"
+  },
+  "results_canonical_sha256": "0adfce9eadb3e3b619afea9d385156f294dc867c8ab6004e4cbf571e6e36dd60",
+  "allowed_post_review_changes": [
+    "summary independent review status PENDING to PASS",
+    "artifact/hash manifest pointers",
+    "plan completion checkboxes and validation record",
+    "additional regression/discovery/finalization metadata only",
+    "verification metadata host keys sorted only; two hash-seed RED/GREEN byte comparison passed; no business assertion changed"
+  ],
+  "business_rows_changed": false
+}

@@ -1,0 +1,214 @@
+{
+  "019736_REVIEW": {
+    "parent_code": "019736",
+    "CURRENT_SHARE_VECTOR": [
+      {
+        "share_code": "019736",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "official_share_name": "宝盈纳斯达克100指数发起（QDII）A人民币",
+        "current_active": true,
+        "effective_from_exact": "2024-03-22",
+        "effective_from_upper_bound": "2024-03-22",
+        "effective_date_status": "EXACT"
+      },
+      {
+        "share_code": "019737",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "official_share_name": "宝盈纳斯达克100指数发起（QDII）C人民币",
+        "current_active": true,
+        "effective_from_exact": "2024-03-22",
+        "effective_from_upper_bound": "2024-03-22",
+        "effective_date_status": "EXACT"
+      },
+      {
+        "parent_code": "019736",
+        "observed_share_name": "宝盈纳斯达克100指数发起（QDII）A美元现汇",
+        "share_code": "019738",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "share_existence_status": "SHARE_EXISTENCE_PROVEN_LEGAL_SETTING",
+        "share_code_status": "SHARE_CODE_PROVEN",
+        "current_active": "UNKNOWN",
+        "current_status": "CURRENT_STATUS_UNRESOLVED",
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "UNKNOWN",
+        "effective_date_status": "UNRESOLVED",
+        "effective_to": "UNKNOWN",
+        "note": "R0084 original offering explicitly assigns this code but excludes USD from that initial offering; A0173 current prospectus explicitly retains A/C USD spot settings. Current operative activation/nonactivation and independent commencement remain unresolved. No zero-balance or missing-summary negative inference.",
+        "evidence": [
+          {
+            "request_id": "R0084",
+            "provenance": "R2_NEW_REQUEST",
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1039346",
+            "retrieved_at": "2026-10-17T11:03:58.980014+00:00",
+            "HTTP_status": 200,
+            "body_sha256": "2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068",
+            "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.body",
+            "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.txt",
+            "locator": "PDF pages 1/6 exact code/name table; initial RMB-only offering qualification",
+            "claim": "Exact USD code and legal category; initial launch was not proved",
+            "quote": ""
+          },
+          {
+            "request_id": "A0173",
+            "provenance": "REUSED_REJECTED_R1_RAW_ONLY",
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445514",
+            "retrieved_at": "2026-10-17T10:11:36.157042+00:00",
+            "HTTP_status": 200,
+            "body_sha256": "e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0",
+            "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.body",
+            "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.txt",
+            "locator": "Fund raising / nine, category settings",
+            "claim": "Current law specifies A/C USD spot; activation gap retained",
+            "quote": ""
+          }
+        ]
+      },
+      {
+        "parent_code": "019736",
+        "observed_share_name": "宝盈纳斯达克100指数发起（QDII）C美元现汇",
+        "share_code": "019739",
+        "share_class": "C",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "share_existence_status": "SHARE_EXISTENCE_PROVEN_LEGAL_SETTING",
+        "share_code_status": "SHARE_CODE_PROVEN",
+        "current_active": "UNKNOWN",
+        "current_status": "CURRENT_STATUS_UNRESOLVED",
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "UNKNOWN",
+        "effective_date_status": "UNRESOLVED",
+        "effective_to": "UNKNOWN",
+        "note": "R0084 original offering explicitly assigns this code but excludes USD from that initial offering; A0173 current prospectus explicitly retains A/C USD spot settings. Current operative activation/nonactivation and independent commencement remain unresolved. No zero-balance or missing-summary negative inference.",
+        "evidence": [
+          {
+            "request_id": "R0084",
+            "provenance": "R2_NEW_REQUEST",
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1039346",
+            "retrieved_at": "2026-10-17T11:03:58.980014+00:00",
+            "HTTP_status": 200,
+            "body_sha256": "2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068",
+            "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.body",
+            "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/2be1bf1ffddfb14f2240b289ce7afd55ec43c20a6a05fbca0a56b0ba53a2c068.txt",
+            "locator": "PDF pages 1/6 exact code/name table; initial RMB-only offering qualification",
+            "claim": "Exact USD code and legal category; initial launch was not proved",
+            "quote": ""
+          },
+          {
+            "request_id": "A0173",
+            "provenance": "REUSED_REJECTED_R1_RAW_ONLY",
+            "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445514",
+            "retrieved_at": "2026-10-17T10:11:36.157042+00:00",
+            "HTTP_status": 200,
+            "body_sha256": "e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0",
+            "raw_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.body",
+            "text_path": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.txt",
+            "locator": "Fund raising / nine, category settings",
+            "claim": "Current law specifies A/C USD spot; activation gap retained",
+            "quote": ""
+          }
+        ]
+      }
+    ],
+    "USD_SHARE_STATUS": "EXACT_CODES_019738_019739_PROVEN_CURRENT_ACTIVE_UNRESOLVED",
+    "COMPLETENESS": "UNRESOLVED"
+  },
+  "040046_REVIEW": {
+    "parent_code": "040046",
+    "CURRENT_SHARE_VECTOR": [
+      {
+        "share_code": "014978",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "official_share_name": "华安纳斯达克100ETF联接（QDII）C",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2026-09-18",
+        "effective_date_status": "UPPER_BOUND_ONLY"
+      },
+      {
+        "share_code": "040046",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "official_share_name": "华安纳斯达克100ETF联接（QDII）A",
+        "current_active": true,
+        "effective_from_exact": "2013-08-02",
+        "effective_from_upper_bound": "2013-08-02",
+        "effective_date_status": "EXACT"
+      },
+      {
+        "share_code": "040047",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "CASH",
+        "official_share_name": "华安纳斯达克100ETF联接（QDII）A（美元现钞）",
+        "current_active": true,
+        "effective_from_exact": "2013-08-02",
+        "effective_from_upper_bound": "2013-08-02",
+        "effective_date_status": "EXACT"
+      },
+      {
+        "share_code": "040048",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "official_share_name": "华安纳斯达克100ETF联接（QDII）A（美元现汇）",
+        "current_active": true,
+        "effective_from_exact": "2013-08-02",
+        "effective_from_upper_bound": "2013-08-02",
+        "effective_date_status": "EXACT"
+      }
+    ],
+    "USD_SHARE_STATUS": "A_CASH_040047_A_SPOT_040048_CURRENT; C_ONLY_RMB_BY_EXPLICIT_CURRENT_LEGAL_CLAUSE",
+    "COMPLETENESS": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL"
+  },
+  "015518_REVIEW": {
+    "parent_code": "015299",
+    "CURRENT_SHARE_VECTOR": [
+      {
+        "share_code": "015299",
+        "share_class": "A",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "official_share_name": "华夏纳斯达克100ETF发起式联接(QDII)A(人民币)",
+        "current_active": true,
+        "effective_from_exact": "2022-04-14",
+        "effective_from_upper_bound": "2022-04-14",
+        "effective_date_status": "EXACT"
+      },
+      {
+        "share_code": "015300",
+        "share_class": "C",
+        "currency": "CNY",
+        "currency_form": "RMB",
+        "official_share_name": "华夏纳斯达克100ETF发起式联接(QDII)C",
+        "current_active": true,
+        "effective_from_exact": "2022-04-14",
+        "effective_from_upper_bound": "2022-04-14",
+        "effective_date_status": "EXACT"
+      },
+      {
+        "share_code": "015518",
+        "share_class": "A",
+        "currency": "USD",
+        "currency_form": "SPOT",
+        "official_share_name": "华夏纳斯达克100ETF发起式联接（QDII）A（美元现汇）",
+        "current_active": true,
+        "effective_from_exact": "UNKNOWN",
+        "effective_from_upper_bound": "2022-04-20",
+        "effective_date_status": "UPPER_BOUND_ONLY"
+      }
+    ],
+    "USD_SHARE_STATUS": "A_USD_SPOT_015518_PROVEN; C_USD_EXPLICITLY_NOT_OPENED_IN_CURRENT_LAW",
+    "COMPLETENESS": "CLOSED_CURRENT_BUT_HISTORY_PARTIAL",
+    "USD_SPOT_SHARE": "PROVEN",
+    "EXACT_CODE": "015518"
+  }
+}

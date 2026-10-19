@@ -1,0 +1,24 @@
+[
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "018043",
+      "018044",
+      "022525"
+    ],
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/e86faf849932c6322be615f0cec79d8c.pdf",
+    "purpose": "CURRENT_AC_SUSPENSION_EXACT_D_EXCLUSION_AND_CONTINUED_LIMIT",
+    "discovery_url": "http://cdn-thweb.tianhongjijin.com.cn/fundnotice/e86faf849932c6322be615f0cec79d8c.pdf"
+  },
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "018043",
+      "018044",
+      "022525"
+    ],
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/a63a69bc56fcdf5214ff8b34ae70b403.pdf",
+    "purpose": "CURRENT_EXACT_ACD_RESUMPTION_POSITIVE_LIMIT",
+    "discovery_url": "http://cdn-thweb.tianhongjijin.com.cn/fundnotice/a63a69bc56fcdf5214ff8b34ae70b403.pdf"
+  }
+]

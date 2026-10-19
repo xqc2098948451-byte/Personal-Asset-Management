@@ -1,0 +1,246 @@
+{
+  "audit_scope": "Accepted 2026-10-18 operational scope only; not absolute legal nonexistence or future completeness",
+  "source_commits": {
+    "direct_sales_freeze": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+    "eid_validation": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf"
+  },
+  "TARGET_PARENT_COUNT": 23,
+  "EXACT_SHARE_ROWS": 79,
+  "UNIQUE_CODES": 79,
+  "DUPLICATES": 0,
+  "STATES": {
+    "CURRENTLY_AVAILABLE": 29,
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 0
+  },
+  "BY_INDEX": {
+    "NASDAQ100": {
+      "parent_count": 17,
+      "share_count": 58,
+      "states": {
+        "CURRENTLY_AVAILABLE": 24,
+        "TEMPORARY_CURRENT_EXCLUSION": 32,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 0
+      }
+    },
+    "SP500": {
+      "parent_count": 6,
+      "share_count": 21,
+      "states": {
+        "CURRENTLY_AVAILABLE": 5,
+        "TEMPORARY_CURRENT_EXCLUSION": 16,
+        "INELIGIBLE": 0,
+        "UNRESOLVED": 0
+      }
+    }
+  },
+  "EVIDENCE_BASIS_COUNTS": {
+    "OFFICIAL_CURRENT_POSITIVE": 29,
+    "OFFICIAL_CURRENT_SUSPENSION": 48,
+    "OFFICIAL_PERSONAL_MANAGER_DIRECT_QUALIFICATION_EXCLUSION": 2
+  },
+  "CURRENT_AVAILABLE_CURRENCY_COUNTS": {
+    "CNY": 23,
+    "USD": 6
+  },
+  "ELIGIBLE_IS_EXACT_FULL_ROW_FILTER": true,
+  "OWNER_NAV_SCOPE_ORIGINAL_BUSINESS_FIELDS_UNCHANGED": true,
+  "IDENTITY_CONSERVATION_AGAINST_REVIEWED_R5": true,
+  "OWNER_ADJUDICATION_PROVENANCE_PRESERVED": true,
+  "owner_policy_017028": {
+    "CURRENT_OPERATIONAL_SHARES": [
+      "017028",
+      "017030"
+    ],
+    "LEGAL_CONFIGURED_NOT_ACTIVATED": [
+      "USD_A",
+      "USD_C"
+    ],
+    "USD_A_EXACT_CODE": "NOT_PROVEN",
+    "USD_C_EXACT_CODE": "NOT_PROVEN",
+    "USD_A_TERMINATION": "NOT_PROVEN",
+    "USD_C_TERMINATION": "NOT_PROVEN",
+    "PARENT_STATUS": "CLOSED_BY_OWNER_OPERATIONAL_POLICY",
+    "DECISION_AUTHORITY": "OWNER_ADJUDICATION"
+  },
+  "coverage_semantics": "Complete accepted operational identity/business classification; source-use admission remains separate",
+  "assessment_cutoff": "2026-10-18",
+  "assessment_cutoff_timezone": "Asia/Shanghai",
+  "last_target3_capture_saved_at": "2026-10-18T09:48:55.579Z",
+  "date_policy": "Per-source publication/effective/retrieval and per-row current_check_cutoff retained verbatim; unpublished dates remain unknown; captured-at is not publication/status date",
+  "BUSINESS_ACCURACY_REVIEW": "PASS; does not grant source admission",
+  "SOURCE02_INHERITED_STATUS": "NOT_PASS",
+  "source_use_matrix_observations": {
+    "LEGAL_IDENTITY": {
+      "rows": 78,
+      "terms_review_status": {
+        "RECURRING_USE_AND_AUTOMATION_TERMS_NOT_REVIEWED_OR_ADMITTED": 78
+      },
+      "adapter_contract_status": {
+        "NOT_ADMITTED_BY_THIS_WORK_UNIT": 78
+      }
+    },
+    "TARGET_INDEX": {
+      "rows": 78,
+      "terms_review_status": {
+        "RECURRING_USE_AND_AUTOMATION_TERMS_NOT_REVIEWED_OR_ADMITTED": 78
+      },
+      "adapter_contract_status": {
+        "NOT_ADMITTED_BY_THIS_WORK_UNIT": 78
+      }
+    },
+    "TARGET_ETF_RELATION": {
+      "rows": 78,
+      "terms_review_status": {
+        "RECURRING_USE_AND_AUTOMATION_TERMS_NOT_REVIEWED_OR_ADMITTED": 78
+      },
+      "adapter_contract_status": {
+        "NOT_ADMITTED_BY_THIS_WORK_UNIT": 47,
+        "NOT_APPLICABLE": 31
+      }
+    },
+    "SHARE_CLASS_CURRENCY": {
+      "rows": 79,
+      "terms_review_status": {
+        "RECURRING_USE_AND_AUTOMATION_TERMS_NOT_REVIEWED_OR_ADMITTED": 79
+      },
+      "adapter_contract_status": {
+        "NOT_ADMITTED_BY_THIS_WORK_UNIT": 79
+      }
+    },
+    "DIRECT_SALES_ELIGIBILITY": {
+      "rows": 105,
+      "terms_review_status": {
+        "AUTOMATION_NOT_ADMITTED": 13,
+        "NOT_ADMITTED": 13,
+        "RECURRING_USE_AND_AUTOMATION_TERMS_NOT_REVIEWED_OR_ADMITTED": 79
+      },
+      "adapter_contract_status": {
+        "NOT_ADMITTED": 3,
+        "NOT_ADMITTED_BY_THIS_WORK_UNIT": 102
+      }
+    },
+    "PURCHASE_STATUS": {
+      "rows": 105,
+      "terms_review_status": {
+        "AUTOMATION_NOT_ADMITTED": 13,
+        "NOT_ADMITTED": 13,
+        "RECURRING_USE_AND_AUTOMATION_TERMS_NOT_REVIEWED_OR_ADMITTED": 79
+      },
+      "adapter_contract_status": {
+        "NOT_ADMITTED": 3,
+        "NOT_ADMITTED_BY_THIS_WORK_UNIT": 102
+      }
+    },
+    "PURCHASE_LIMIT": {
+      "rows": 105,
+      "terms_review_status": {
+        "AUTOMATION_NOT_ADMITTED": 13,
+        "NOT_ADMITTED": 13,
+        "RECURRING_USE_AND_AUTOMATION_TERMS_NOT_REVIEWED_OR_ADMITTED": 79
+      },
+      "adapter_contract_status": {
+        "NOT_ADMITTED": 3,
+        "NOT_ADMITTED_BY_THIS_WORK_UNIT": 102
+      }
+    }
+  },
+  "source_use_matrix_sha256": "91702183e9020e0799dc93b15131a71f86c6b71d11f5c5596bfc876e54e70f0b",
+  "source_use_policy_ref": "docs/architecture/05-market-data-architecture.md#md-09",
+  "source_use_assessment_rule": "Historical NOT_ADMITTED labels alone do not decide reassessment; requires current-use reviewer judgement against retained evidence. WU014 implementation and WU020 activation are not admission prerequisites.",
+  "business_freeze_manifest_sha256": "7fadfca2cace4ef2e4d09a8c22cede8e257e2ab4b1a7d8e9020109851699471f",
+  "final_member_csv_sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+  "verified_bound_artifacts": [
+    {
+      "path": "docs/work-units/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018.json",
+      "sha256": "c2d5ba513f1f46987da776bf4e7f6b00b574f91a1e5951b97f7bfeae005e8ce6",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-results.csv",
+      "sha256": "611f668b6cfed5859e8bd8b644f0bdf460daabad8dce47fee2954f7cb7d24fc4",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-evidence.csv",
+      "sha256": "46f310959c474349c5f952ca0b052a6ae8ef21627f4cd05e10a340f0d96982b8",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-field-semantics.csv",
+      "sha256": "c82f4135d107fec372788a20736eeadc0b49a9bfbd4101405b094f9625ad3611",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-source-timeline.csv",
+      "sha256": "f1cb82d3ef684991a93c2ca40a05691679c423a3658211c5eae02a0c23983752",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-review-candidate.json",
+      "sha256": "b209841654e4cb49c0cc9a0fbca43253c93273b22d6da47942b93fd9f2ef3ae6",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-accuracy-review.json",
+      "sha256": "0a6e5485d52a5076ff8b37e2d2e90ef5e922eb951befc4f773ffc04133ae0891",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv",
+      "sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv",
+      "sha256": "fb1c175650a72ba19773ba7424d4cadc90689b8c143e446b14f4a9b334a2b5fc",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-NAV-SOURCE-NEXT-INPUT-20261018-CLOSED.csv",
+      "sha256": "6cd35d72dd0df343cc38ed2cb166660dbf5d077b202c31731557c019ea50cb4f",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-CLOSED.csv",
+      "sha256": "91702183e9020e0799dc93b15131a71f86c6b71d11f5c5596bfc876e54e70f0b",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-CLOSED.json",
+      "sha256": "ce36b7f03a675fd26f9cec5b45210e53b913fe76ff876e7f28417529c2b9910f",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-CLOSED.csv",
+      "sha256": "77e531d86e9ec6eeeb3f47bedbb94579d1b295987bcb1483e7f8f2a153c9dc26",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-BUSINESS-GAPS-20261018-CLOSED.csv",
+      "sha256": "98a262eac8c52792772a139a7b677458ac1fe9f1c0856fa933d62889ae1dc4eb",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    }
+  ],
+  "verified_source_manifests": [
+    {
+      "path": "docs/work-units/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-sha256.json",
+      "sha256": "04cc10ccad79fede98a8ba37489ae446771f958e9c16a70e6d91d23ee4b9351f",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+      "verified_entries": 57,
+      "verification_scope": "Exact historical Git blobs; later .gitattributes revisions are not core evidence corruption"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-sha256.json",
+      "sha256": "8130a268191a10973d3d2fa10560decc765036f2a0ad9acdf22b2d8a303ad703",
+      "commit": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf",
+      "verified_entries": 80,
+      "verification_scope": "Exact historical Git blobs; later .gitattributes revisions are not core evidence corruption"
+    }
+  ],
+  "SOURCE_HASH_ASSERTIONS": 151,
+  "backend_tree": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+  "NEW_EXTERNAL_REQUESTS": 0
+}

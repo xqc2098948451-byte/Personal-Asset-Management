@@ -1,0 +1,82 @@
+[
+  {
+    "host": "www.huatai-pb.com",
+    "query_type": "A",
+    "checked_at": "2026-10-18T08:50:10.9946132+00:00",
+    "records": [
+      {
+        "Name": "www.huatai-pb.com",
+        "Type": 5,
+        "IPAddress": null,
+        "NameHost": "www.ad.huatai-pb.com",
+        "TTL": 1
+      },
+      {
+        "Name": "www.ad.huatai-pb.com",
+        "Type": 1,
+        "IPAddress": "116.228.173.35",
+        "NameHost": null,
+        "TTL": 1
+      }
+    ],
+    "error": null
+  },
+  {
+    "host": "www.huatai-pb.com",
+    "query_type": "AAAA",
+    "checked_at": "2026-10-18T08:50:11.3654426+00:00",
+    "records": [],
+    "error": null
+  },
+  {
+    "host": "www.byfunds.com",
+    "query_type": "A",
+    "checked_at": "2026-10-18T08:50:11.3662699+00:00",
+    "records": [
+      {
+        "Name": "www.byfunds.com",
+        "Type": 5,
+        "IPAddress": null,
+        "NameHost": "www.f5.byfunds.com",
+        "TTL": 1
+      },
+      {
+        "Name": "www.f5.byfunds.com",
+        "Type": 1,
+        "IPAddress": "218.17.165.121",
+        "NameHost": null,
+        "TTL": 1
+      }
+    ],
+    "error": null
+  },
+  {
+    "host": "www.byfunds.com",
+    "query_type": "AAAA",
+    "checked_at": "2026-10-18T08:50:11.3690721+00:00",
+    "records": [],
+    "error": null
+  },
+  {
+    "host": "www.gffunds.com.cn",
+    "query_type": "A",
+    "checked_at": "2026-10-18T08:50:11.3696386+00:00",
+    "records": [
+      {
+        "Name": "www.gffunds.com.cn",
+        "Type": 1,
+        "IPAddress": "120.236.140.217",
+        "NameHost": null,
+        "TTL": 1
+      }
+    ],
+    "error": null
+  },
+  {
+    "host": "www.gffunds.com.cn",
+    "query_type": "AAAA",
+    "checked_at": "2026-10-18T08:50:11.3703494+00:00",
+    "records": [],
+    "error": null
+  }
+]

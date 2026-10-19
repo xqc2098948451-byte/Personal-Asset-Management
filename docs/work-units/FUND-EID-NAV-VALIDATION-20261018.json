@@ -1,0 +1,148 @@
+{
+  "RESULT": "FUND_EID_NAV_SOURCE_VALIDATION_COMPLETE",
+  "VALIDATION_OUTCOME": "PASS_PARTIAL_COVERAGE",
+  "SOURCE_BUSINESS_FREEZE_SHA": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "CURRENT_MAIN_SHA": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "ELIGIBLE_INPUT_ROWS": 29,
+  "UNIQUE_SHARE_CODES": 29,
+  "EID_EXACT_IDENTITY_FOUND": 27,
+  "EID_EXACT_SHARE_NAV_VALIDATED": 27,
+  "EID_NAV_MISSING": 0,
+  "EID_SEMANTICS_UNRESOLVED": 0,
+  "EID_IDENTITY_NOT_FOUND": 2,
+  "TECHNICAL_FAILURE": 0,
+  "OFFICIAL_SOURCE_CONFLICT": 0,
+  "EID_NAV_COVERAGE": "27/29",
+  "BY_INDEX": {
+    "NASDAQ100": {
+      "ELIGIBLE": 24,
+      "EID_VALIDATED": 24,
+      "EID_GAPS": 0
+    },
+    "SP500": {
+      "ELIGIBLE": 5,
+      "EID_VALIDATED": 3,
+      "EID_GAPS": 2
+    }
+  },
+  "TOTAL_SOURCE01_CONTRACTS": 6,
+  "ELIGIBLE_SOURCE01_OVERLAP": 3,
+  "SOURCE01_OVERLAP_CODES": [
+    "016452",
+    "017641",
+    "019172"
+  ],
+  "CROSSCHECK_SHARES": 3,
+  "CROSSCHECK_COMMON_DATES": 15,
+  "CROSSCHECK_UNIQUE_CALENDAR_DATES": 5,
+  "EXACT_MATCH_ROWS": 15,
+  "ROUNDING_COMPATIBLE_ROWS": 0,
+  "MISMATCH_ROWS": 0,
+  "DATE_MISMATCH_ROWS": 0,
+  "CURRENCY_MISMATCH_ROWS": 0,
+  "CROSSCHECK_BY_SHARE": [
+    {
+      "share_code": "016452",
+      "common_dates": [
+        "2026-10-15",
+        "2026-10-14",
+        "2026-10-13",
+        "2026-10-12",
+        "2026-10-09"
+      ],
+      "status": "COMPLETED_5_COMMON_DATES"
+    },
+    {
+      "share_code": "017641",
+      "common_dates": [
+        "2026-10-15",
+        "2026-10-14",
+        "2026-10-13",
+        "2026-10-12",
+        "2026-10-09"
+      ],
+      "status": "COMPLETED_5_COMMON_DATES"
+    },
+    {
+      "share_code": "019172",
+      "common_dates": [
+        "2026-10-15",
+        "2026-10-14",
+        "2026-10-13",
+        "2026-10-12",
+        "2026-10-09"
+      ],
+      "status": "COMPLETED_5_COMMON_DATES"
+    }
+  ],
+  "MISMATCH_DETAILS": [],
+  "EARLIEST_LATEST_NAV_DATE": "2026-10-15",
+  "LATEST_LATEST_NAV_DATE": "2026-10-15",
+  "UNIT_NAV_FIELD": "shareNetValue",
+  "CUMULATIVE_NAV_FIELD": "totalNetValue",
+  "NAV_DATE_FIELD": "valuationDate",
+  "CURRENCY_FIELD": "No populated dedicated currency field; explicit shortName or frozen exact-code official identity inheritance",
+  "EID_NAV_PRIMARY_SOURCE_CANDIDATE": "YES_WITH_GAPS",
+  "PROVISIONAL_EID_NAV_PRIMARY_SOURCE_CANDIDATE": "YES_WITH_GAPS",
+  "RECOMMENDED_SOURCE_ROLE": "EID_AND_MANAGER_CROSS_CHECK_REQUIRED",
+  "SOURCE_USE_TERMS_STATUS": "UNRESOLVED",
+  "PRODUCTION_ADMITTED": "NO",
+  "SOURCE_ADMISSION_CEILING": "PRODUCTION_SOURCE_CANDIDATE",
+  "ADMITTED_NAV_CALENDARS": [],
+  "FALLBACK_REQUIRED_SHARE_COUNT": 2,
+  "FALLBACK_REQUIRED_CODES": [
+    "017642",
+    "017643"
+  ],
+  "EID_REQUESTS": 44,
+  "EID_SUCCESS": 43,
+  "EID_FAILURES": 1,
+  "EID_RETRIES": 0,
+  "EID_HTTP_2XX": 44,
+  "EID_WAF_BLOCKED_REQUEST_IDS": [
+    "N0044"
+  ],
+  "EID_REUSED_RAW_RESPONSES": 4,
+  "MINIMUM_EID_REQUEST_START_INTERVAL_SECONDS": 5.150669,
+  "SOURCE01_LOCAL_READS": 5,
+  "SOURCE01_VALIDATION_REQUESTS": 0,
+  "MANAGER_NEW_NETWORK_REQUESTS": 0,
+  "MANAGER_NEW_NAV_DISCOVERY_REQUESTS": 0,
+  "DUPLICATE_RAW_DOWNLOADS": 0,
+  "DUPLICATE_RAW_DOWNLOADS_DEFINITION": "Repeated (method, normalized_url, form, body_sha256). Distinct public POST exact-code forms are distinct queries even if both negative response bodies are identical; raw storage is content-addressed.",
+  "THIRD_PARTY_BUSINESS_SOURCES_USED": 0,
+  "FINANCIAL_LOGIN_USED": "NO",
+  "SOURCE02_STATUS": "NOT_PASS",
+  "INDEPENDENT_ACCURACY_REVIEW": "PASS",
+  "BRANCH": "fund-eid-nav-source-validation-20261018",
+  "PUSH": "NOT_PERFORMED",
+  "MERGE": "NOT_PERFORMED",
+  "BLOCKERS": [
+    "EID exact NAV identity unclosed for 017642,017643"
+  ],
+  "PRODUCTION_BLOCKERS": [
+    "source-use terms unresolved",
+    "adapter/parser tests and contract admission not implemented",
+    "freshness/calendar/fail-safe/scheduler decisions pending",
+    "stability observed in one bounded capture only; no uptime guarantee"
+  ],
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_EID_PLUS_MANAGER_FALLBACK_PLAN",
+  "ARTIFACTS": [
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018.md",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018.json",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-coverage.csv",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-identity-map.csv",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-nav-samples.csv",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-source01-crosscheck.csv",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-request-manifest.jsonl",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-source-semantics.json",
+    "docs/work-units/FUND-EID-NAV-SOURCE-CONTRACT-CANDIDATE-20261018.json",
+    "docs/work-units/FUND-EID-NAV-FALLBACK-NEXT-INPUT-20261018.csv",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-accuracy-review.md",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-accuracy-review.json",
+    "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-sha256.json"
+  ],
+  "SHA256_MANIFEST": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-sha256.json",
+  "COMMIT_LOCATOR": "Local branch final commit; exact SHA returned to owner after commit (not self-embedded)",
+  "FINAL_SCOPE_STATEMENT": "本Work Unit仅验证CSRC EID是否能够作为29条当前可购精确份额的统一官方NAV来源。即使29/29覆盖和语义验证通过，也只将EID提升为生产来源候选，不直接修改SOURCE01或实现生产adapter。UNIT_NAV、CUMULATIVE_NAV、NAV_DATE和currency始终分别建模；QDII披露日期不使用统一T+n假设。"
+}

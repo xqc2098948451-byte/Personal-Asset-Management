@@ -1,0 +1,75 @@
+{
+  "policy_id": "FUND-NAV-OWNER-REQUIRED-SCOPE-POLICY-20261018",
+  "record_type": "SOURCE_NAV_APPLICABILITY_ADDENDUM",
+  "decision_authority": "OWNER_ADJUDICATION",
+  "owner_decision": "美元份额 NAV 不需要确认。",
+  "assessment_date": "2026-10-18",
+  "timezone": "Asia/Shanghai",
+  "scope": "CURRENTLY_AVAILABLE exact operational shares only",
+  "rules": {
+    "CNY": "REQUIRED_BY_OWNER_POLICY",
+    "USD": "NOT_REQUIRED_BY_OWNER_POLICY",
+    "OTHER": "OWNER_DECISION_REQUIRED_FOR_OTHER_CURRENCY; STOP_WU014_ADMISSION_CLOSURE"
+  },
+  "official_market_fact_change": false,
+  "business_identity_or_status_change": false,
+  "observation_change": false,
+  "WU013_REOPENED": "NO",
+  "WU013_CURRENT_AUTHORITY": "INTEGRATED / COMPLETED; historical plan text explicitly superseded by current status/manifest",
+  "authority_refs": [
+    "docs/DEVELOPMENT_STATUS.md",
+    "docs/implementation/README.md",
+    "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+    "docs/implementation/WORK_UNITS.md"
+  ],
+  "NEW_EID_NAV_REQUESTS": 0,
+  "NEW_MANAGER_NAV_REQUESTS": 0,
+  "inputs": [
+    {
+      "path": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv",
+      "sha256": "fb1c175650a72ba19773ba7424d4cadc90689b8c143e446b14f4a9b334a2b5fc",
+      "commit": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018-coverage.csv",
+      "sha256": "c458b4b60fff98dd17429ac3a3f0cf7d45329b26f713f6e14d98f6ddefcd6793",
+      "commit": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-NAV-VALIDATION-20261018.json",
+      "sha256": "5a40e97e397b2404fbb2d1e3f1cfd4ade1bf3037bba9e902b441d1ab9e79020a",
+      "commit": "6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf"
+    }
+  ],
+  "TOTAL_CURRENTLY_AVAILABLE_SHARES": 29,
+  "CURRENCY_COUNTS": {
+    "CNY": 23,
+    "USD": 6
+  },
+  "NAV_REQUIRED_SHARES": 23,
+  "NAV_NOT_REQUIRED_USD_SHARES": 6,
+  "NAV_REQUIRED_EID_VALIDATED": 23,
+  "NAV_REQUIRED_GAPS": 0,
+  "OTHER_CURRENCY_SHARES": 0,
+  "NAV_REQUIRED_SCOPE_STATUS": "CLOSED",
+  "EID_NAV_REQUIRED_SCOPE_COVERAGE": "100_PERCENT",
+  "EID_OBSERVED_VALIDATED_SHARES": 27,
+  "EID_OBSERVED_ELIGIBLE_SHARES": 29,
+  "EID_ALL_ELIGIBLE_SHARE_OBSERVED_COVERAGE": "27/29",
+  "USD_OBSERVED_VALIDATED": 4,
+  "USD_OBSERVED_UNCLOSED": 2,
+  "FALLBACK_REQUIRED_FOR_OWNER_NAV_SCOPE": 0,
+  "USD_NAV_MANAGER_FALLBACK_REQUIRED": "NO",
+  "USD_CODES": [
+    "012751",
+    "012753",
+    "017642",
+    "017643",
+    "019174",
+    "019175"
+  ],
+  "NAV_REQUIRED_GAP_CODES": [],
+  "OTHER_CURRENCY_CODES": [],
+  "scope_csv": "FUND-NAV-REQUIRED-SCOPE-20261018.csv",
+  "production_source_admission": "UNCHANGED; NOT_GRANTED_BY_APPLICABILITY_POLICY"
+}

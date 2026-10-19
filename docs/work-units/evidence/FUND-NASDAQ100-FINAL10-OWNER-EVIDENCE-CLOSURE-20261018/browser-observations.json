@@ -1,0 +1,99 @@
+[
+  {
+    "url": "http://www.byfunds.com/fundDetail/019736/index.html",
+    "share_codes": [
+      "019736"
+    ],
+    "transport": "NORMAL_BROWSER",
+    "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+    "observed_at": "2026-10-18T08:53:12.915Z",
+    "raw_files": [
+      "BY-019736-overview.ax.txt",
+      "BY-019736-sales.ax.txt",
+      "BY-019736-notices.ax.txt"
+    ],
+    "access_result": "CURRENT_EXACT_PAGE_READ",
+    "financial_login": false
+  },
+  {
+    "url": "http://www.byfunds.com/fundDetail/019737/index.html",
+    "share_codes": [
+      "019737"
+    ],
+    "transport": "NORMAL_BROWSER",
+    "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+    "observed_at": "2026-10-18T08:53:17.042Z",
+    "raw_files": [
+      "BY-019737-overview.ax.txt",
+      "BY-019737-sales.ax.txt",
+      "BY-019737-notices.ax.txt"
+    ],
+    "access_result": "CURRENT_EXACT_PAGE_READ",
+    "financial_login": false
+  },
+  {
+    "url": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=000055",
+    "share_codes": [
+      "000055"
+    ],
+    "transport": "NORMAL_BROWSER_PUBLIC_API",
+    "source_type": "MANAGER_OFFICIAL_PUBLIC_API_BROWSER_RENDERED",
+    "observed_at": "2026-10-18T08:56:42.851Z",
+    "raw_files": [
+      "GF-000055-current-public-baseinfo.ax.txt",
+      "GF-000055-current-public-baseinfo.json"
+    ],
+    "http_status": "NOT_EXPOSED",
+    "access_result": "EXACT_CURRENT_SUSPENSION",
+    "financial_login": false
+  },
+  {
+    "url": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480",
+    "share_codes": [
+      "006480"
+    ],
+    "transport": "NORMAL_BROWSER_PUBLIC_API",
+    "source_type": "MANAGER_OFFICIAL_PUBLIC_API_BROWSER_RENDERED",
+    "observed_at": "2026-10-18T08:56:43.036Z",
+    "raw_files": [
+      "GF-006480-current-public-baseinfo.ax.txt",
+      "GF-006480-current-public-baseinfo.json"
+    ],
+    "http_status": "NOT_EXPOSED",
+    "access_result": "EXACT_CURRENT_SUSPENSION",
+    "financial_login": false
+  },
+  {
+    "url": "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=",
+    "share_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "021778",
+      "270042"
+    ],
+    "source_type": "MANAGER_OFFICIAL_RENDERED_ANNOUNCEMENT_DIRECTORY",
+    "observed_at": "2026-10-18T09:01:50.123Z",
+    "raw_files": [
+      "GF-current-announcement-index.ax.txt",
+      "GF-current-announcement-links.json"
+    ],
+    "access_result": "BOUNDED_LATEST_DIRECTORY_READ",
+    "financial_login": false
+  },
+  {
+    "url": "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B+%E7%BE%8E%E5%85%83&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=",
+    "share_codes": [
+      "000055",
+      "006480"
+    ],
+    "source_type": "MANAGER_OFFICIAL_RENDERED_ANNOUNCEMENT_DIRECTORY",
+    "observed_at": "2026-10-18T09:01:50.123Z",
+    "raw_files": [
+      "GF-current-USD-announcement-index.ax.txt",
+      "GF-current-USD-announcement-links.json"
+    ],
+    "access_result": "BOUNDED_LATEST_USD_DIRECTORY_READ",
+    "financial_login": false
+  }
+]

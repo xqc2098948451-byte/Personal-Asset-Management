@@ -1,0 +1,292 @@
+[
+  {
+    "share_code": "000834",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "008971",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "012751",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "012752",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "012753",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "014978",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "016452",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": true
+  },
+  {
+    "share_code": "016453",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "017641",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": true
+  },
+  {
+    "share_code": "017642",
+    "status": "NOT_APPLICABLE_NO_EXACT_NAV",
+    "observed_valid_records": 0,
+    "unique_dates": 0,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "017643",
+    "status": "NOT_APPLICABLE_NO_EXACT_NAV",
+    "observed_valid_records": 0,
+    "unique_dates": 0,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019172",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": true
+  },
+  {
+    "share_code": "019173",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019174",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019175",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019305",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019441",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019442",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019524",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019525",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019736",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "019737",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "021000",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "022523",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "022525",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "022664",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "023422",
+    "status": "PASS",
+    "observed_valid_records": 14,
+    "unique_dates": 14,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "040046",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  },
+  {
+    "share_code": "539001",
+    "status": "PASS",
+    "observed_valid_records": 10,
+    "unique_dates": 10,
+    "future_date_count": 0,
+    "duplicate_date_conflicts": 0,
+    "problems": [],
+    "manager_crosscheck": false
+  }
+]

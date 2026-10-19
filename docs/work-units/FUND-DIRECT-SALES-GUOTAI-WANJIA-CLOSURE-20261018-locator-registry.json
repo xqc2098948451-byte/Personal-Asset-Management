@@ -1,0 +1,125 @@
+{
+  "research_only": true,
+  "SEARCH_ENGINE_REQUIRED": "NO",
+  "targets": [
+    {
+      "manager": "GUOTAI",
+      "product_url_template": "https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}",
+      "share_code": "017028",
+      "official_url": "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    },
+    {
+      "manager": "GUOTAI",
+      "product_url_template": "https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}",
+      "share_code": "017030",
+      "official_url": "https://e.gtfund.com/Etrade/Jijin/view/id/017030",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    },
+    {
+      "manager": "GUOTAI",
+      "product_url_template": "https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}",
+      "share_code": "160213",
+      "official_url": "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    },
+    {
+      "manager": "WANJIA",
+      "product_url_template": "https://www.wjasset.com/products/qdii/{share_code}/index.html",
+      "share_code": "019441",
+      "official_url": "https://www.wjasset.com/products/qdii/019441/index.html",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    },
+    {
+      "manager": "WANJIA",
+      "product_url_template": "https://www.wjasset.com/products/qdii/{share_code}/index.html",
+      "share_code": "019442",
+      "official_url": "https://www.wjasset.com/products/qdii/019442/index.html",
+      "search_engine_required": false,
+      "dynamic_content_required": "DETERMINE_AFTER_STATIC_CAPTURE",
+      "known_tabs": [
+        "交易状态",
+        "销售机构",
+        "基金公告"
+      ],
+      "known_current_fields": [
+        "exact_share_code",
+        "direct_sales_channels",
+        "purchase_status",
+        "single_transaction_limit",
+        "daily_cumulative_limit",
+        "page_time_fields"
+      ]
+    }
+  ],
+  "workflow_states": [
+    "OFFICIAL_PAGE_NOT_FOUND",
+    "OFFICIAL_PAGE_ACCESS_BLOCKED",
+    "OFFICIAL_PAGE_FOUND_STATIC_CONTENT_INCOMPLETE",
+    "OFFICIAL_PAGE_FOUND_DYNAMIC_RENDER_REQUIRED",
+    "OFFICIAL_PAGE_CURRENT_EVIDENCE_FOUND"
+  ],
+  "dynamic_fallback_order": [
+    "rendered DOM after normal address guard",
+    "embedded JSON",
+    "public no-login official XHR/API discovered from page",
+    "script initialization data",
+    "Owner-provided rendered official page admission with separate provenance"
+  ]
+}

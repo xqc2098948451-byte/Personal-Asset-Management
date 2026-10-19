@@ -1,0 +1,697 @@
+{
+  "hosts": [
+    {
+      "host": "www.thfund.com.cn",
+      "share_codes": [
+        "018043",
+        "018044",
+        "022525"
+      ],
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY",
+      "checked_at": "2026-10-18T07:55:03.980475+00:00",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.222.230.10",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "share_codes": [
+        "018043",
+        "018044",
+        "022525"
+      ],
+      "manager_names": [
+        "天弘基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY",
+      "checked_at": "2026-10-18T07:55:04.007614+00:00",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.222.230.10",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED"
+    },
+    {
+      "host": "www.byfunds.com",
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "manager_names": [
+        "宝盈基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "218.17.165.121"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY",
+      "checked_at": "2026-10-18T07:55:04.010167+00:00",
+      "resolved_ipv4": [
+        "218.17.165.121"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "218.17.165.121",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "218.17.165.121",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "manager_names": [
+        "华泰柏瑞基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "58.246.247.235"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY",
+      "checked_at": "2026-10-18T07:55:04.011860+00:00",
+      "resolved_ipv4": [
+        "58.246.247.235"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "58.246.247.235",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "58.246.247.235",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "manager_names": [
+        "广发基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "120.236.140.214"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY",
+      "checked_at": "2026-10-18T07:55:04.013395+00:00",
+      "resolved_ipv4": [
+        "120.236.140.214",
+        "14.152.64.51"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.236.140.214",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.236.140.214",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "14.152.64.51",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED"
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "manager_names": [
+        "广发基金管理有限公司"
+      ],
+      "historical_resolution": [
+        "120.236.140.217"
+      ],
+      "scope": "NASDAQ100_RESIDUAL_ONLY",
+      "checked_at": "2026-10-18T07:55:04.014856+00:00",
+      "resolved_ipv4": [
+        "120.236.140.217"
+      ],
+      "resolved_ipv6": [],
+      "tcp_443_success": true,
+      "remote_address": "120.236.140.217",
+      "tcp_error": "",
+      "resolver_errors": [],
+      "classification": [
+        {
+          "ip": "120.236.140.217",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "HOST_HTTP_ADMISSION": "YES",
+      "environment_status": "PUBLIC_RESOLUTION_CONFIRMED"
+    }
+  ],
+  "dns": [
+    {
+      "host": "www.thfund.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8955165+00:00"
+    },
+    {
+      "host": "www.thfund.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8963408+00:00"
+    },
+    {
+      "host": "www.thfund.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T07:55:03.980475+00:00"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.5012212+00:00"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8903571+00:00"
+    },
+    {
+      "host": "cdn-thweb.tianhongjijin.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.222.230.10",
+        "120.222.230.15",
+        "120.222.230.16",
+        "120.222.230.17",
+        "120.222.230.18",
+        "120.222.230.7",
+        "120.222.230.8",
+        "120.222.230.9"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.222.230.10",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.15",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.16",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.17",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.18",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.7",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.8",
+          "classification": "PUBLIC_GLOBAL"
+        },
+        {
+          "ip": "120.222.230.9",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T07:55:04.007614+00:00"
+    },
+    {
+      "host": "www.byfunds.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "218.17.165.121"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "218.17.165.121",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8922676+00:00"
+    },
+    {
+      "host": "www.byfunds.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8928902+00:00"
+    },
+    {
+      "host": "www.byfunds.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "218.17.165.121"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "218.17.165.121",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T07:55:04.010167+00:00"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "58.246.247.235"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.246.247.235",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8944510+00:00"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8950546+00:00"
+    },
+    {
+      "host": "www.huatai-pb.com",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "58.246.247.235"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "58.246.247.235",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T07:55:04.011860+00:00"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "14.152.64.51"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "14.152.64.51",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8910288+00:00"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8916376+00:00"
+    },
+    {
+      "host": "gfwx.gffunds.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.236.140.214"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.236.140.214",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T07:55:04.013395+00:00"
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "A",
+      "resolved_ipv4": [
+        "120.236.140.217"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.236.140.217",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8934216+00:00"
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "resolver": "Resolve-DnsName_SYSTEM",
+      "query_type": "AAAA",
+      "resolved_ipv4": [],
+      "resolved_ipv6": [],
+      "classification": [],
+      "error": null,
+      "checked_at": "2026-10-18T07:55:03.8939865+00:00"
+    },
+    {
+      "host": "www.gffunds.com.cn",
+      "resolver": "socket.getaddrinfo_SYSTEM",
+      "query_type": "AF_UNSPEC",
+      "resolved_ipv4": [
+        "120.236.140.217"
+      ],
+      "resolved_ipv6": [],
+      "classification": [
+        {
+          "ip": "120.236.140.217",
+          "classification": "PUBLIC_GLOBAL"
+        }
+      ],
+      "error": [],
+      "checked_at": "2026-10-18T07:55:04.014856+00:00"
+    }
+  ],
+  "complete": true,
+  "python_version": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+  "normal_system_stack": true
+}

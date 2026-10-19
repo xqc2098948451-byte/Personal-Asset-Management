@@ -1,0 +1,14 @@
+{
+  "matrix_csv": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-FINAL10-OWNER-CLOSURE.csv",
+  "gaps_csv": "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-FINAL10-OWNER-CLOSURE.csv",
+  "original_rows_preserved": 1474,
+  "overlay_rows": 30,
+  "only_field_groups": [
+    "DIRECT_SALES_ELIGIBILITY",
+    "PURCHASE_STATUS",
+    "PURCHASE_LIMIT"
+  ],
+  "non_target69_original_rows_inherited": true,
+  "SOURCE02_STATUS": "NOT_PASS",
+  "research_required_input_gate": "SATISFIED_OWNER_RENDERED_OFFICIAL_ORIGINAL"
+}

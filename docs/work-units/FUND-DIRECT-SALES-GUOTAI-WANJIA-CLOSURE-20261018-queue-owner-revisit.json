@@ -1,0 +1,26 @@
+[
+  {
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+    "share_codes": [
+      "017028"
+    ],
+    "purpose": "OWNER_EXPLICITLY_REQUESTED_NORMAL_URL_REVISIT",
+    "owner_authorized_revisit": true
+  },
+  {
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/017030",
+    "share_codes": [
+      "017030"
+    ],
+    "purpose": "OWNER_EXPLICITLY_REQUESTED_NORMAL_URL_REVISIT",
+    "owner_authorized_revisit": true
+  },
+  {
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+    "share_codes": [
+      "160213"
+    ],
+    "purpose": "OWNER_EXPLICITLY_REQUESTED_NORMAL_URL_REVISIT",
+    "owner_authorized_revisit": true
+  }
+]

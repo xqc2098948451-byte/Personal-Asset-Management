@@ -1,0 +1,89 @@
+[
+  {
+    "share_code": "018043",
+    "url": "https://www.thfund.com.cn/fundinfo/018043",
+    "observed_at": "2026-10-18T07:56:26.785Z",
+    "transport": "NORMAL_BROWSER",
+    "raw_kind": "RENDERED_AX",
+    "subscription": "关闭",
+    "dca": "关闭",
+    "temporary_declared": "31",
+    "temporary_rendered": 31,
+    "newest": "2026-09-18",
+    "access_result": "OFFICIAL_CURRENT_EXACT_RENDERED_CONTENT",
+    "financial_login": false,
+    "security_bypass": false
+  },
+  {
+    "share_code": "018044",
+    "url": "https://www.thfund.com.cn/fundinfo/018044",
+    "observed_at": "2026-10-18T07:56:33.228Z",
+    "transport": "NORMAL_BROWSER",
+    "raw_kind": "RENDERED_AX",
+    "subscription": "关闭",
+    "dca": "关闭",
+    "temporary_declared": "31",
+    "temporary_rendered": 31,
+    "newest": "2026-09-18",
+    "access_result": "OFFICIAL_CURRENT_EXACT_RENDERED_CONTENT",
+    "financial_login": false,
+    "security_bypass": false
+  },
+  {
+    "share_code": "022525",
+    "url": "https://www.thfund.com.cn/fundinfo/022525",
+    "observed_at": "2026-10-18T07:56:38.424Z",
+    "transport": "NORMAL_BROWSER",
+    "raw_kind": "RENDERED_AX",
+    "subscription": "开放",
+    "dca": "开放",
+    "temporary_declared": "16",
+    "temporary_rendered": 16,
+    "newest": "2026-09-01",
+    "access_result": "OFFICIAL_CURRENT_EXACT_RENDERED_CONTENT",
+    "financial_login": false,
+    "security_bypass": false
+  },
+  {
+    "share_code": "019524",
+    "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+    "observed_at": "2026-10-18T07:57:37.530Z",
+    "transport": "NORMAL_BROWSER",
+    "access_result": "OFFICIAL_CURRENT_EXACT_RENDERED_CONTENT",
+    "financial_login": false,
+    "security_bypass": false
+  },
+  {
+    "share_code": "019525",
+    "url": "https://www.huatai-pb.com/products/zhishu/019525/index.html",
+    "observed_at": "2026-10-18T07:57:38.096Z",
+    "transport": "NORMAL_BROWSER",
+    "access_result": "OFFICIAL_CURRENT_EXACT_RENDERED_CONTENT",
+    "financial_login": false,
+    "security_bypass": false
+  },
+  {
+    "share_code": "022664",
+    "url": "https://www.huatai-pb.com/products/zhishu/022664/index.html",
+    "observed_at": "2026-10-18T07:57:38.674Z",
+    "transport": "NORMAL_BROWSER",
+    "access_result": "OFFICIAL_CURRENT_EXACT_RENDERED_CONTENT",
+    "financial_login": false,
+    "security_bypass": false
+  },
+  {
+    "share_codes": [
+      "019736",
+      "019737"
+    ],
+    "url": "https://www.byfunds.com/fundDetail/019736/index.html",
+    "observed_at": "2026-10-18T07:58:38.683Z",
+    "transport": "NORMAL_BROWSER",
+    "access_result": "TLS_OR_TRANSPORT_FAILURE",
+    "browser_error": "ERR_CONNECTION_CLOSED",
+    "error_page_snapshot": "UNAVAILABLE_BROWSER_POLICY_ON_INTERNAL_DATA_ERROR_PAGE",
+    "second_exact_page_not_repeated_due_shared_host_transport_failure": true,
+    "financial_login": false,
+    "security_bypass": false
+  }
+]

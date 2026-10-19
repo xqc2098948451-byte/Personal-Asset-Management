@@ -1,0 +1,52 @@
+{
+  "host": {
+    "host": "etrade.thfund.com.cn",
+    "manager_names": [
+      "天弘基金管理有限公司"
+    ],
+    "share_codes": [
+      "007721",
+      "007722",
+      "022523"
+    ],
+    "historical_resolution": [],
+    "checked_at": "2026-10-18T07:23:32.467970+00:00",
+    "resolved_ipv4": [
+      "8.139.72.144"
+    ],
+    "resolved_ipv6": [],
+    "classification": [
+      {
+        "ip": "8.139.72.144",
+        "classification": "PUBLIC_GLOBAL"
+      }
+    ],
+    "HOST_HTTP_ADMISSION": "YES",
+    "tcp_443_success": true,
+    "remote_address": "8.139.72.144",
+    "tcp_error": "",
+    "resolver_errors": [],
+    "environment_status": "PUBLIC_RESOLUTION_CONFIRMED"
+  },
+  "Resolve_DnsName_SYSTEM": [
+    {
+      "Name": "etrade.thfund.com.cn",
+      "Type": 5,
+      "IPAddress": null,
+      "NameHost": "vl1tkcrknuqc6jaizmjwuhvxfhyxiait.alicloudwaf.com",
+      "TTL": 60
+    },
+    {
+      "Name": "vl1tkcrknuqc6jaizmjwuhvxfhyxiait.alicloudwaf.com",
+      "Type": 1,
+      "IPAddress": "8.139.72.144",
+      "NameHost": null,
+      "TTL": 300
+    }
+  ],
+  "socket_getaddrinfo_SYSTEM": [
+    "8.139.72.144"
+  ],
+  "checked_at": "2026-10-18T07:23:32.467970+00:00",
+  "discovery": "Literal manager-owned purchase URL in saved official thfund-front-fund-list.js; public fundList exact query, no login"
+}

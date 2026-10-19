@@ -1,0 +1,94 @@
+{
+  "result": "PASS",
+  "phase": "PHASE_A_CANDIDATE_MECHANICAL_VALIDATION_ONLY",
+  "source_work_sha": "5f208c4e0b0378fa6bf72f52b783c8dab241803b",
+  "candidate_inventory_sha256": "3c8164d3933afe1fe6f0f453a3b057f14a8dd59b6d90a7d796d51945a85339e4",
+  "checks": {
+    "prior_published_frozen_bodies": {
+      "count": 66,
+      "blob_mismatches": 0,
+      "manifests_preserved_unpublished": true
+    },
+    "candidate_frozen_bodies": {
+      "count": 69,
+      "by_scope": {
+        "Product": {
+          "INHERITED": 6,
+          "CHANGED": 2,
+          "NEW": 1
+        },
+        "Architecture": {
+          "CHANGED": 4,
+          "INHERITED": 35,
+          "NEW": 1
+        },
+        "Implementation": {
+          "CHANGED": 3,
+          "INHERITED": 16,
+          "NEW": 1
+        }
+      }
+    },
+    "dag": {
+      "nodes": 44,
+      "table_direct_edges": 100,
+      "mermaid_direct_edges": 100,
+      "edge_sets_equal": true,
+      "acyclic": true,
+      "blob_unchanged": true
+    },
+    "requirements": {
+      "stable_ids": 79,
+      "unchanged_id_order": true,
+      "unique_primary_mappings": 79,
+      "mapping_blob_unchanged": true
+    },
+    "work_units": {
+      "total": 44,
+      "changed_sections": [
+        "014"
+      ],
+      "other_sections_byte_equivalent": 43
+    },
+    "business_freeze": {
+      "parents": 23,
+      "exact_shares": 79,
+      "eligibility": {
+        "TEMPORARY_CURRENT_EXCLUSION": 48,
+        "CURRENTLY_AVAILABLE": 29,
+        "INELIGIBLE": 2
+      },
+      "unresolved": 0,
+      "byte_identical_to_business_freeze": true,
+      "sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6"
+    },
+    "machine_contract": {
+      "json_yaml_subset_valid": true,
+      "schema_unchanged": true,
+      "actual_code_map_unchanged": true,
+      "code_file_paths_and_python_symbols_valid": true,
+      "only_source02_role_and_planned_fund_source_inventory_changed": true,
+      "security_budgets_other_sources_unchanged": true,
+      "candidate_version": "V3"
+    },
+    "links": {
+      "new_broken_internal_links": 0,
+      "inherited_link_defects": []
+    },
+    "scope": {
+      "runtime_framework_unchanged": true,
+      "historical_workunit_files_checked": 2889,
+      "historical_workunit_artifacts_unchanged": true,
+      "old_change_records_unchanged": true,
+      "published_manifests_unchanged": true,
+      "diff_check": "PASS",
+      "network_requests_by_verifier": 0
+    }
+  },
+  "governance_reviews": "PENDING",
+  "publication": "NOT_PERFORMED",
+  "commit": "NOT_PERFORMED",
+  "source02_admission": "NOT_CLAIMED_BY_GOVERNANCE",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED"
+}

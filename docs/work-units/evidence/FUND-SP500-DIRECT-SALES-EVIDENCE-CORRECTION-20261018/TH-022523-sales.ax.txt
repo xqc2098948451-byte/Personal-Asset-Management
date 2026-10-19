@@ -1,0 +1,296 @@
+Browser tab: 3, Title: "| 天弘基金管理有限公司", URL: "https://www.thfund.com.cn/fundinfo/022523".
+1 AXWebArea | 天弘基金管理有限公司, URL: thfund.com.cn/fundinfo/022523
+	2 link Description: 跳转到主要内容, Value: thfund.com.cn/fundinfo/022523#main-content
+	3 text 尊敬的投资者：天弘基金全国统一客服热线于2025年12月1日起变更为 400-986-8888。原热线95046已于2026年1月1日停用。   天弘基金管理有限公司发布关于防范不法分子冒用公司名义进行诈骗活动的风险提示（详情请关注公司公告）
+	4 content list
+		5 link Description: 登录, Value: etrade.thfund.com.cn/webtrade/page/index.html
+		6 text |
+		7 link Description: 查询, Value: query.thfund.com.cn/thjj.jsp
+		8 text |
+		9 link Description: 客户服务, Value: thfund.com.cn/help
+		10 text |
+		11 link Description: 客服热线:400-986-8888, Value: javascript:void(0)
+		12 text |
+		13 link Description: 投教基地, Value: edu.thfund.com.cn/
+		14 text |
+		15 link Description: 天弘创新, Value: thfund.com.cn/thfund_innovation
+	16 container
+		17 link Description: iDea, Value: thfund.com.cn/
+		18 content list
+			19 heading 首页, Value: 5
+				20 link Description: 首页, Value: thfund.com.cn/
+			21 heading 个人理财, Value: 5
+				22 link Description: 个人理财, Value: thfund.com.cn/fundlist
+			23 heading 机构业务, Value: 5
+				24 link Description: 机构业务, Value: thfund.com.cn/inst_service
+			25 heading 官方APP, Value: 5
+				26 link Description: 官方APP, Value: thfund.com.cn/app
+			27 heading 关于我们, Value: 5
+				28 link Description: 关于我们, Value: thfund.com.cn/about/company
+	29 content list
+		30 link Description: 首页 >, Value: thfund.com.cn/
+		31 link Description: 旗下基金 >, Value: thfund.com.cn/fundlist
+		32 text 基金详情
+	33 container
+		34 container block-system-main
+			35 container
+				36 container
+					37 heading 天弘标普500发起（QDII-FOF）D, Value: 3
+						38 text 天弘标普500发起（QDII-FOF）D
+					39 text 基金代码：022523
+				40 text QDII
+				41 text 中高
+				42 image
+				43 text 领取体验金
+				44 container fund-finance-chart2
+					45 container
+						46 text field (settable) 2026-04-15
+						47 text field (settable) 2026-10-15
+					48 image Created with Highstock 4.2.2
+						49 text 3个月
+						50 text 6个月
+						51 text 1年
+						52 text 历史所有
+						53 text 2026-05
+						54 text 2026-06
+						55 text 2026-07
+						56 text 2026-08
+						57 text 2026-09
+						58 container 2026-10
+							59 text 2…
+						60 text 2.0000
+						61 text 2.0500
+						62 text 2.1000
+						63 text 2.1500
+						64 text 2.2000
+						65 text 2.2500
+						66 text 2.3000
+				67 container
+					68 container
+						69 text 单位净值(10.15) 2.2155
+					70 container
+						71 text 涨跌幅(近三个月) 1.12%
+					72 container
+						73 text 历史涨跌幅(10.15) 24.75%
+					74 content list
+						75 container
+							76 text 最新累计净值：  2.2155 申购状态： 开放
+						77 container
+							78 text 申购确认：2个工作日 赎回状态： 开放
+						79 container
+							80 text 赎回确认：2个工作日 定投状态： 开放
+					81 container
+						82 text 申 购 定 投
+				83 container
+					84 container
+						85 heading 胡超, Value: 4
+							86 text 胡超
+						87 text 基金经理
+					88 text 证券从业年限 9年 管理基金  8  只
+					89 content list
+						90 text 天弘标普500
+						91 text 天弘越南市场
+						92 text 天弘中证中美互联网
+						93 text 天弘恒生科技指数
+						94 text 天弘全球新能源汽车股票型证券投资基金（QDII-LOF）
+						95 text 天弘纳斯达克100指数型发起式证券投资基金（QDII）
+						96 text 天弘中证港股通高股息投资指数发起
+						97 text 天弘恒生科技ETF
+					98 link Description: 查看更多基金经理信息 >, Value: thfund.com.cn/fundinfo/022523#htab4, ID: check_jijinjingli
+			99 container
+				100 tab group
+					101 tab (collapsed, settable) 基金详情, Help: 综合排名, Secondary Actions: Expand
+					102 tab (settable) 净值表现, Help: 销量
+					103 tab (settable) 公告通知, Help: 销量
+					104 tab (settable) 基金经理, Help: 销量
+					105 tab (settable) 资产组合分析, Help: 销量
+					106 tab (expanded, settable) 销售机构, Secondary Actions: Collapse
+				409 container htab7
+					410 heading  直销机构, Value: 5
+						411 text 
+						412 text 直销机构
+					413 table
+						414 row
+							415 cell
+								416 text 直销机构
+							417 cell
+								418 text 名称
+							419 cell
+								420 text 天弘基金管理有限公司
+						421 row
+							422 cell
+								423 text 住所
+							424 cell
+								425 text 天津自贸试验区（中心商务区）新华路3678号宝风大厦（新金融大厦）16层02单元3号房间
+						426 row
+							427 cell
+								428 text 办公地址
+							429 cell
+								430 text 天津市河西区马场道59号天津国际经济贸易中心A座16层
+						431 row
+							432 cell
+								433 text 法定代表人
+							434 cell
+								435 text 黄辰立
+						436 row
+							437 cell
+								438 text 电话
+							439 cell
+								440 text (022) 83865560
+						441 row
+							442 cell
+								443 text 传真
+							444 cell
+								445 text (022) 83865564
+						446 row
+							447 cell
+								448 text 联系人
+							449 cell
+								450 text 司媛
+						451 row
+							452 cell
+								453 text 客服电话
+							454 cell
+								455 text 400-986-8888
+						456 row
+							457 cell
+								458 text 直销机构网点信息
+							459 cell
+								460 text 本基金在直销机构上线的具体情况详询直销中心电话 (022) 83865560 或登录本公司网上直销系统查询
+					461 heading  代销机构, Value: 5
+						462 text 
+						463 text 代销机构
+					464 text 本基金在各销售机构上线具体业务情况可到其营业网点或网站进行查询。
+					465 table
+						466 row
+							467 cell
+								468 text 序号
+							469 cell
+								470 text 机构全称
+							471 cell
+								472 text 办公地址
+							473 cell
+								474 text 客服电话
+							475 cell
+								476 text 网址
+						477 row
+							478 cell
+								479 text 1
+							480 cell
+								481 text 腾安基金销售（深圳）有限公司
+							482 cell
+								483 text 深圳市前海深港合作区南山街道听海大道5212号腾讯数码大厦2栋（南塔）
+							484 cell
+								485 text 95788
+							486 cell
+								487 text www.txfund.com
+						488 row
+							489 cell
+								490 text 2
+							491 cell
+								492 text 北京度小满基金销售有限公司
+							493 cell
+								494 text 北京市海淀区西北旺东路10号院西区4号楼
+							495 cell
+								496 text 95055-4
+							497 cell
+								498 text www.baiyingfund.com
+						499 row
+							500 cell
+								501 text 3
+							502 cell
+								503 text 海南有知有行基金销售有限公司
+							504 cell
+								505 text 海南省海口市龙华区中海国际中心-1705
+							506 cell
+								507 text 0898-36313308
+							508 cell
+								509 text https://youzhiyouxing.com/
+						510 row
+							511 cell
+								512 text 4
+							513 cell
+								514 text 蚂蚁（杭州）基金销售有限公司
+							515 cell
+								516 text 浙江省杭州市西湖区西溪路556号
+							517 cell
+								518 text 95188-8
+							519 cell
+								520 text www.fund123.cn
+						521 row
+							522 cell
+								523 text 5
+							524 cell
+								525 text 京东肯特瑞基金销售有限公司
+							526 cell
+								527 text 北京市通州区亦庄经济技术开发区科创十一街18号院京东集团总部A座15层
+							528 cell
+								529 text 95118
+							530 cell
+								531 text kenterui.jd.com
+						532 row
+							533 cell
+								534 text 6
+							535 cell
+								536 text 北京雪球基金销售有限公司
+							537 cell
+								538 text 北京市朝阳区创远路34号院6号楼15层1501室
+							539 cell
+								540 text 400-061-8518
+							541 cell
+								542 text www.ncfjj.com
+	356 container
+		357 container
+			358 content list
+				359 link Description: 关于天弘 |, Value: thfund.com.cn/about/company
+				360 link Description: 人才招聘 |, Value: app.mokahr.com/social-recruitment/thfund/46218
+				361 link Description: 联系我们 |, Value: thfund.com.cn/about/contact
+				362 link Description: 人员查询 |, Value: thfund.com.cn/about/person_publicity
+				363 link Description: 第三方互联网平台合作信息 |, Value: thfund.com.cn/third_party_platforms
+				364 link Description: 持有人大会投票, Value: thfund.com.cn/vote
+			365 content list
+				366 link Description: 风险提示函 |, Value: thfund.com.cn/content/6310
+				367 link Description: 风险免责条款 |, Value: thfund.com.cn/node/3784
+				368 link Description: 反商业贿赂 |, Value: thfund.com.cn/anti_commercial_bribery
+				369 link Description: 反洗钱专栏 |, Value: thfund.com.cn/aml_special
+				370 link Description: 投资者保护专栏 |, Value: thfund.com.cn/Investor_Education_Protection
+				371 link Description: 用户隐私政策及应急处理提示, Value: etrade.thfund.com.cn/webtrade/page/agreement/upa.htm
+		372 container
+			373 text Copyright © 2016 天弘基金 
+			374 link Description: 津ICP备14001249号-1, Value: beian.miit.gov.cn/
+			375 text  本网站支持 IPv6 访问
+			376 link Description: 津公网安备 12010302001402号, Value: beian.gov.cn/portal/registerSystemInfo?recordcode=12010302001402
+		377 text 官方理财平台
+		378 image 天弘基金APP扫描图片
+		379 text 天弘基金APP
+		380 text 关注我们
+		381 content list
+			382 link Description: 官方微信, Value: javascript:void(0)
+			383 link Description: 官方微博, Value: javascript:void(0)
+			384 link Description: 支付宝财富号, Value: javascript:void(0)
+		385 image 微信扫描图片
+		386 heading 友情链接, Value: 6
+			387 text 友情链接
+		388 content list
+			389 link Description: 天天盈, Value: ttyfund.com/
+			390 link Description: 通联支付, Value: allinpay.com/
+			391 link Description: 宝粉网, Value: baofen.cn/
+			392 link Description: 中国证券报, Value: cs.com.cn/
+			393 link Description: 上海证券报, Value: cnstock.com/
+			394 link Description: 证券时报网, Value: stcn.com/
+			395 link Description: 和讯基金, Value: funds.hexun.com/
+			396 link Description: 新浪财经纵横, Value: finance.sina.com.cn/
+			397 link Description: 好买基金网, Value: howbuy.com/
+			398 link Description: 全景基金, Value: p5w.net/
+			399 link Description: 中国基金网, Value: cnfund.cn/
+			400 link Description: 金牛理财网, Value: jnlc.com/
+			401 link Description: 交通银行, Value: bankcomm.com/BankCommSite/default.shtml
+			402 link Description: 兴业银行, Value: cib.com.cn/cn/index.html
+			403 link Description: 中国工商银行, Value: icbc.com.cn/icbc/
+			404 link Description: 中国建设银行, Value: ccb.com/cn/home/indexv3.html
+			405 link Description: 招商银行, Value: cmbchina.com/
+			406 link Description: 中信银行, Value: citicbank.com/
+	407 link tongji.baidu.com/hm-web/welcome/ico?s=b1796b2aefaf130c5f0a5b40de4d342b
+	408 link Description: Loading..., Help: Click to cancel, Value: javascript:;
+
+The focused UI element is 106 tab (expanded, settable) 销售机构, Secondary Actions: Collapse

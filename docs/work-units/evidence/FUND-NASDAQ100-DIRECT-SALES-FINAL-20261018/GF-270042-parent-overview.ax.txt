@@ -1,0 +1,1906 @@
+Browser tab: 5, Title: "270042 广发纳指100ETF联接（QDII）人民币A-广发基金", URL: "https://gfwx.gffunds.com.cn/funds/?fundcode=270042".
+0 AXWebArea 270042 广发纳指100ETF联接（QDII）人民币A-广发基金, URL: gfwx.gffunds.com.cn/funds/?fundcode=270042
+	1 container override-css
+		2 container header
+			3 content list
+				4 container
+					5 AXListMarker • 
+					6 link Description: 随身理财, Value: gfwx.gffunds.com.cn/funds/cpmp/201208/t20120817_22992.shtml#
+				7 container
+					8 AXListMarker • 
+					9 link Description: 客户服务, Value: gfwx.gffunds.com.cn/funds/cpmp/201208/t20120817_22992.shtml#
+			10 text 客服热线：95105828
+			11 content list
+				12 container
+					13 AXListMarker • 
+					14 link Description: 投教基地, Value: edu.gffunds.com.cn/
+				15 text |
+				16 container
+					17 AXListMarker • 
+					18 link Description: 广发国际, Value: gffunds.com.hk/en/
+				19 text |
+				20 container
+					21 AXListMarker • 
+					22 link Description: 瑞元资本, Value: gffunds.com.cn/ryzb/rycp/
+				23 text |
+				24 container
+					25 AXListMarker • 
+					26 link Description: English, Value: gffunds.com.cn/en/
+			27 heading 广发基金, Value: 1
+				28 link Description: 广发基金, Value: gffunds.com.cn/
+			29 content list
+				30 container sy_cur
+					31 AXListMarker • 
+					32 link Description: 首页, Value: gffunds.com.cn/
+				33 container jjcs_cur
+					34 AXListMarker • 
+					35 link Description: 个人理财, Value: gffunds.com.cn/funds/
+					36 container
+						37 link Description: 基金超市, Value: gffunds.com.cn/funds/
+						38 link Description: 钱袋子, Value: trade.gffunds.com.cn/wallet/my-wallet
+						39 link Description: 基金投顾, Value: gffunds.com.cn/html/jjzt/gfjjtg/
+						40 link Description: 智能定投, Value: gffunds.com.cn/html/ydt/
+				41 container header_vip_cur
+					42 AXListMarker • 
+					43 link Description: 高端理财, Value: trade.gffunds.com.cn/html/app/pc-static/vip-introduction/index.html
+				44 container
+					45 AXListMarker • 
+					46 link Description: 企业理财, Value: gffunds.com.cn/html/jjzt/gf-kapok-financials/
+					47 link Description: 木棉司库 （在线理财）, Value: gffunds.com.cn/html/jjzt/gf-kapok-financials/
+					48 link Description: 柜台理财, Value: gffunds.com.cn/xswd/bgxz/jglyw/
+				49 container gywm_cur
+					50 AXListMarker • 
+					51 link Description: 关于广发, Value: gffunds.com.cn/gywm/
+					52 container
+						53 link Description: 公司简介, Value: gffunds.com.cn/gywm/gsjj/
+						54 link Description: 聚焦广发, Value: gffunds.com.cn/gywm/4/
+						55 link Description: 公益广发, Value: gffunds.com.cn/gongyi/
+						56 link Description: 可持续投资, Value: gffunds.com.cn/gywm/esg/
+						57 link Description: 成长与荣誉 , Value: gffunds.com.cn/gywm/czyry/
+						58 link Description: 信息披露, Value: gffunds.com.cn/jjgg/?v=2.0
+						59 link Description: 加入我们, Value: gffunds.com.cn/recruitment/
+						60 link Description: 联系我们, Value: gffunds.com.cn/gywm/lxwm/
+			61 text 产品
+			62 text field (settable) Value: 基金/基金经理/重仓股, ID: fundPicker
+		63 heading 2
+		64 text 提示
+		65 link Description: 确定, Value: javascript:;
+		66 container content
+			67 container
+				68 link Description: 首页, Value: gfwx.gffunds.com.cn/
+				69 text  > 
+				70 link Description: 基金超市, Value: gfwx.gffunds.com.cn/funds/
+			71 heading 回报走势图, Value: 2
+				72 text 回报走势图
+			73 heading 广发纳指100ETF联接（QDII）人民币A, Value: 2
+				74 text 广发纳指100ETF联接（QDII）人民币A
+			75 text 基金代码 270042
+			76 container
+				77 image 相关基金
+				78 text xx 等0只基金
+			79 text 基金份额说明
+			80 text A份额：在申购时收取申购费（各销售机构有折扣费率优惠，请留意公告及页面提示），更适合长期持有。
+			81 container
+				82 text 基金类型：
+				83 link javascript:;
+			84 container
+				85 text 基金规模： 亿元 ( )
+			86 container
+				87 text 成立日期： 2012-08-15
+			88 text 交易限额：
+			89 text 风险等级：
+			90 container
+				91 text 基金经理：
+				92 link Description: 刘杰, Value: gfwx.gffunds.com.cn/jjjl/gpl/201411/t20141125_40645.shtml
+			93 image
+			94 text 境外股
+			95 link Description: 购买, Value: javascript:;
+			96 link Description: 定投, Value: javascript:;
+			97 content list
+				98 container
+					99 AXListMarker • 
+					100 text 产品优势
+				101 container
+					102 AXListMarker • 
+					103 text 基金档案
+				104 container
+					105 AXListMarker • 
+					106 text 基金概况
+				107 container
+					108 AXListMarker • 
+					109 text 交易费率
+				110 container
+					111 AXListMarker • 
+					112 text 要闻公告
+				113 container
+					114 AXListMarker • 
+					115 text 销售机构
+			116 container profile
+				117 text 数据来源：第三方数据，我司不保证该产品全部详细信息的准确性或完整性，数据内容仅供参考。
+				118 heading 业绩表现, Value: 2
+					119 text 业绩表现
+				120 table
+					121 row
+						122 cell
+							123 text 今年以来
+						124 cell
+							125 text 近1周
+						126 cell
+							127 text 近1月
+						128 cell
+							129 text 近3月
+						130 cell
+							131 text 近6月
+						132 cell
+							133 text 近1年
+						134 cell
+							135 text 近2年
+						136 cell
+							137 text 近3年
+				138 heading 历史净值 - 分红查询, Value: 2
+					139 text 历史净值
+					140 text field startdate
+					141 text -
+					142 text field enddate
+					143 link Description: 分红查询, Value: javascript:;
+				144 table
+					145 row
+						146 cell
+							147 text 净值日期
+						148 cell
+							149 text 单位净值
+						150 cell
+							151 text 累计净值
+						152 cell
+							153 text 净值涨跌
+						154 cell
+							155 text 净值增长率
+				156 table
+					157 row
+						158 cell
+							159 text 净值日期
+						160 cell
+							161 text 七日年化收益率
+				162 heading 投资组合数据来源：基金季报/半年报/年报, Value: 2
+					163 container
+						164 text 投资组合 数据来源：基金季报/半年报/年报
+				165 text 暂无相关数据
+				166 heading 基金经理 刘杰, Value: 2
+					167 text 基金经理
+					168 content list
+						169 container
+							170 AXListMarker • 
+							171 text 刘杰
+				172 definition list
+					173 link gffunds.com.cn/jjjl/gpl/201411/t20141125_40645.shtml
+					174 container
+						175 heading 基金经理主页, Value: 3
+							176 link Description: 基金经理主页, Value: gffunds.com.cn/jjjl/gpl/201411/t20141125_40645.shtml
+						177 text 工学学士，持有中国证券投资基金业从业证书。现任广发基金管理有限公司指数投资部总经理助理。曾任广发基金管理有限公司信息技术部系统开发专员、数量投资部研究员，广发沪深300指数证券投资基金基金经理(自2014年4月1日至2016年1月17日)、广发中证环保产业指数型发起式证券投资基金基金经理(自2016年1月25日至2018年4月25日)、广发量化稳健混合型证券投资基金基金经理(自2017年8月4日至2018年11月30日)、广发中小企业300交易型开放式指数证券投资基金联接基金基金经理(自2016年1月25日至2019年11月14日)、广发中小企业300交易型开放式指数证券投资基金基金经理(自2016年1月25日至2019年11月14日)、广发中证养老产业指数型发起式证券投资基金基金经理(自2016年1月25日至2019年11月14日)、广发中证军工交易型开放式指数证券投资基金基金经理(自2016年8月30日至2019年11月14日)、广发中证军工交易型开放式指数证券投资基金发起式联接基金基金经理(自2016年9月26日至2019年11月14日)、广发中证环保产业交易型开放式指数证券投资基金基金经理(自2017年1月25日至2019年11月14日)、广发中证环保产业交易型开放式指数证券投资基金发起式联接基金基金经理(自2018年4月26日至2019年11月14日)、广发标普全球农业指数证券投资基金基金经理(自2018年8月6日至2020年2月28日)、广发粤港澳大湾区创新100交易型开放式指数证券投资基金联接基金基金经理(自2020年5月21日至2021年7月2日)、广发美国房地产指数证券投资基金基金经理(自2018年8月6日至2021年9月16日)、广发全球医疗保健指数证券投资基金基金经理(自2018年8月6日至2021年9月16日)、广发纳斯达克生物科技指数型发起式证券投资基金基金经理(自2018年8月6日至2021年9月16日)、广发道琼斯美国石油开发与生产指数证券投资基金(QDII-LOF)基金经理(自2018年8月6日至2021年9月16日)、广发粤港澳大湾区创新100交易型开放式指数证券投资基金基金经理(自2019年12月16日至2021年9月16日)、广发中证央企创新驱动交易型开放式指数证券投资基金基金经理(自2019年9月20日至2021年11月17日)、广发中证央企创新驱动交易型开放式指数证券投资基金联接基金基金经理(自2019年11月6日至2021年11月17日)、广发纳斯达克100指数证券投资基金基金经理(自2018年8月6日至2022年3月31日)、广发恒生中国企业精明指数型发起式证券投资基金(QDII)基金经理(自2019年5月9日至2022年4月28日)、广发沪深300交易型开放式指数证券投资基金基金经理(自2015年8月20日至2023年2月22日)、广发沪深300交易型开放式指数证券投资基金联接基金基金经理(自2016年1月18日至2023年2月22日)、广发恒生科技指数证券投资基金（QDII）基金经理(自2021年8月11日至2023年3月7日)、广发港股通恒生综合中型股指数证券投资基金(LOF)基金经理(自2018年8月6日至2023年12月13日)、广发美国房地产指数证券投资基金基金经理(自2022年11月16日至2023年12月13日)、广发恒生科技交易型开放式指数证券投资基金联接基金(QDII)基金经理(自2023年3月8日至2024年3月30日)、广发中证红利交易型开放式指数证券投资基金基金经理(自2024年3月14日至2026年10月17日)。
+				178 heading 管理基金, Value: 2
+					179 text 管理基金
+				180 table
+					181 row
+						182 cell
+							183 text 基金代码
+						184 cell
+							185 text 基金名称
+						186 cell
+							187 text 任职天数
+						188 cell
+							189 text 管理日期
+						190 cell
+							191 text 任期内回报
+			192 heading 基金概况, Value: 2
+				193 text 基金概况
+			194 container
+				195 container 基金全称 :
+					196 text 基金全称 :
+				197 container 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）
+					198 text 广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）
+				199 container 基金代码 :
+					200 text 基金代码 :
+				201 container 270042
+					202 text 270042
+				203 container 基金简称 :
+					204 text 基金简称 :
+				205 container 广发纳指100ETF联接（QDII）人民币A
+					206 text 广发纳指100ETF联接（QDII）人民币A
+				207 container 基金管理人 :
+					208 text 基金管理人 :
+				209 container 广发基金管理有限公司
+					210 text 广发基金管理有限公司
+				211 container 基金经理 :
+					212 text 基金经理 :
+				213 container 刘杰
+					214 text 刘杰
+				215 container 成立日期 :
+					216 text 成立日期 :
+				217 container 2012-08-15
+					218 text 2012-08-15
+				219 container 基金托管人 :
+					220 text 基金托管人 :
+				221 container 中国银行股份有限公司
+					222 text 中国银行股份有限公司
+				223 container 业绩比较基准 :
+					224 text 业绩比较基准 :
+				225 container 人民币计价的纳斯达克100总收益指数收益率
+					226 text 人民币计价的纳斯达克100总收益指数收益率
+				227 container 风险收益特征 :
+					228 text 风险收益特征 :
+				229 container 本基金为ETF联接基金，目标ETF为股票型基金，本基金的预期风险与预期收益高于混合型基金、债券型基金与货币市场基金。本基金主要通过投资于目标ETF跟踪标的指数表现，具有与标的指数以及标的指数所代表的股票市场相似的风险收益特征。
+					230 text 本基金为ETF联接基金，目标ETF为股票型基金，本基金的预期风险与预期收益高于混合型基金、债券型基金与货币市场基金。本基金主要通过投资于目标ETF跟踪标的指数表现，具有与标的指数以及标的指数所代表的股票市场相似的风险收益特征。
+				231 container 投资范围 :
+					232 text 投资范围 :
+				233 container 本基金主要投资于目标 ETF（广发纳斯达克100交易型开放式指数证券投资基金）、美国证券市场中的纳斯达克100指数成份股、备选成份股、以纳斯达克100指数为投资标的的交易型开放式指数基金（ETF）、新股（一级市场初次发行或增发）等，其中，本基金投资于目标 ETF 的比例不低于基金资产净值的 90%，现金或者到期日在一年以内的政府债券不低于基金资产净值的5%，其中现金不包括结算备付金、存出保证金、应收申购款等。本基金还可投资全球证券市场中具有良好流动性的其他金融工具，包括在证券市场挂牌交易的普通股、优先股、存托凭证、公募基金、结构性投资产品、金融衍生产品、银行存款、短期政府债券等以及中国证监会允许基金投资的其他金融工具。本基金的标的指数为纳斯达克100指数（NASDAQ-100 Index）。 如法律法规或监管机构以后允许本基金投资其他品种，基金管理人在履行适当程序后，可以将其纳入投资范围。如法律法规或中国证监会变更投资品种比例限制的，基金管理人在与基金托管人协商一致并履行相关程序后，可相应调整本基金的投资比例规定，不需经基金份额持有人大会审议。（详情可查询基金合同、招募说明书等文件）
+					234 text 本基金主要投资于目标 ETF（广发纳斯达克100交易型开放式指数证券投资基金）、美国证券市场中的纳斯达克100指数成份股、备选成份股、以纳斯达克100指数为投资标的的交易型开放式指数基金（ETF）、新股（一级市场初次发行或增发）等，其中，本基金投资于目标 ETF 的比例不低于基金资产净值的 90%，现金或者到期日在一年以内的政府债券不低于基金资产净值的5%，其中现金不包括结算备付金、存出保证金、应收申购款等。本基金还可投资全球证券市场中具有良好流动性的其他金融工具，包括在证券市场挂牌交易的普通股、优先股、存托凭证、公募基金、结构性投资产品、金融衍生产品、银行存款、短期政府债券等以及中国证监会允许基金投资的其他金融工具。本基金的标的指数为纳斯达克100指数（NASDAQ-100 Index）。
+					235 text 如法律法规或监管机构以后允许本基金投资其他品种，基金管理人在履行适当程序后，可以将其纳入投资范围。如法律法规或中国证监会变更投资品种比例限制的，基金管理人在与基金托管人协商一致并履行相关程序后，可相应调整本基金的投资比例规定，不需经基金份额持有人大会审议。（详情可查询基金合同、招募说明书等文件）
+				236 container 投资策略：
+					237 text 投资策略：
+				238 container 本基金为ETF联接基金，主要通过投资于目标ETF实现对标的指数的紧密跟踪。在正常情况下，力争将本基金净值增长率与业绩比较基准之间的日均跟踪偏离度的绝对值控制在0.5%以内，年跟踪误差控制在5%以内。 具体包括：1、资产配置策略；2、目标ETF投资策略；3、股票投资策略；4、固定收益类投资策略；5、衍生品投资策略。（详情可查询基金合同、招募说明书等文件）
+					239 text 本基金为ETF联接基金，主要通过投资于目标ETF实现对标的指数的紧密跟踪。在正常情况下，力争将本基金净值增长率与业绩比较基准之间的日均跟踪偏离度的绝对值控制在0.5%以内，年跟踪误差控制在5%以内。
+					240 text 具体包括：1、资产配置策略；2、目标ETF投资策略；3、股票投资策略；4、固定收益类投资策略；5、衍生品投资策略。（详情可查询基金合同、招募说明书等文件）
+			241 heading 费率结构 点此查看网上交易优惠费率表, Value: 2
+				242 text 费率结构
+				243 link Description: 点此查看网上交易优惠费率表, Value: gffunds.com.cn/jyxg/wsjyflxeb/201804/t20180402_242866.shtml
+			244 heading 临时公告, Value: 2
+				245 text 临时公告
+			246 heading 定期报告, Value: 2
+				247 text 定期报告
+			248 heading 法律文件, Value: 2
+				249 text 法律文件
+			250 heading 通知, Value: 2
+				251 text 通知
+			252 AXWebArea about:blank
+			253 container agency-ps
+				254 definition list
+					255 text 查询结果供参考，具体交易细则请咨询各销售机构。
+				256 table
+					257 row
+						258 cell
+							259 text 销售机构
+						260 cell
+							261 text 客服电话
+						262 cell
+							263 text 公司网站
+					264 row
+						265 cell
+							266 text 万和证券股份有限公司
+						267 cell
+							268 text 4008-882-882
+						269 cell
+							270 text www.vanho.cn
+					271 row
+						272 cell
+							273 text 万家财富基金销售（天津）有限公司
+						274 cell
+							275 text 010-59013895
+						276 cell
+							277 text www.wanjiawealth.com
+					278 row
+						279 cell
+							280 text 万联证券股份有限公司
+						281 cell
+							282 text 95322
+						283 cell
+							284 text www.wlzq.cn
+					285 row
+						286 cell
+							287 text 上海万得基金销售有限公司
+						288 cell
+							289 text 4007991888
+						290 cell
+							291 text www.520fund.com.cn
+					292 row
+						293 cell
+							294 text 上海中欧财富基金销售有限公司
+						295 cell
+							296 text 4001002666
+						297 cell
+							298 text www.zocaifu.com
+					299 row
+						300 cell
+							301 text 上海中正达广基金销售有限公司
+						302 cell
+							303 text 4006767523
+						304 cell
+							305 text www.zzwealth.cn
+					306 row
+						307 cell
+							308 text 上海农村商业银行股份有限公司
+						309 cell
+							310 text 962999
+						311 cell
+							312 text www.srcb.com
+					313 row
+						314 cell
+							315 text 上海利得基金销售有限公司
+						316 cell
+							317 text 95733
+						318 cell
+							319 text www.leadfund.com.cn
+					320 row
+						321 cell
+							322 text 上海华夏财富投资管理有限公司
+						323 cell
+							324 text 4008175666
+						325 cell
+							326 text www.amcfortune.com
+					327 row
+						328 cell
+							329 text 上海基煜基金销售有限公司
+						330 cell
+							331 text 4008205369
+						332 cell
+							333 text www.jiyufund.com.cn
+					334 row
+						335 cell
+							336 text 上海大智慧基金销售有限公司
+						337 cell
+							338 text 021-20292031
+						339 cell
+							340 text www.wg.com.cn
+					341 row
+						342 cell
+							343 text 上海天天基金销售有限公司
+						344 cell
+							345 text 95021
+						346 cell
+							347 text www.1234567.com.cn
+					348 row
+						349 cell
+							350 text 上海好买基金销售有限公司
+						351 cell
+							352 text 4007009665
+						353 cell
+							354 text www.howbuy.com
+					355 row
+						356 cell
+							357 text 上海挖财基金销售有限公司
+						358 cell
+							359 text 4007118718
+						360 cell
+							361 text www.wacaijijin.com
+					362 row
+						363 cell
+							364 text 上海汇付基金销售有限公司
+						365 cell
+							366 text 4008202819
+						367 cell
+							368 text www.ttyfund.com
+					369 row
+						370 cell
+							371 text 上海浦东发展银行股份有限公司
+						372 cell
+							373 text 95528
+						374 cell
+							375 text www.spdb.com.cn
+					376 row
+						377 cell
+							378 text 上海联泰基金销售有限公司
+						379 cell
+							380 text 4001666788
+						381 cell
+							382 text www.66liantai.com
+					383 row
+						384 cell
+							385 text 上海证券有限责任公司
+						386 cell
+							387 text 4008918918
+						388 cell
+							389 text www.962518.com
+					390 row
+						391 cell
+							392 text 上海银行股份有限公司
+						393 cell
+							394 text 95594
+						395 cell
+							396 text www.bosc.cn
+					397 row
+						398 cell
+							399 text 上海长量基金销售有限公司
+						400 cell
+							401 text 4008202899
+						402 cell
+							403 text www.erichfund.com
+					404 row
+						405 cell
+							406 text 上海陆享基金销售有限公司
+						407 cell
+							408 text 400-168-1235
+						409 cell
+							410 text www.lupuamc.com
+					411 row
+						412 cell
+							413 text 上海陆金所基金销售有限公司
+						414 cell
+							415 text 4008219031
+						416 cell
+							417 text www.lufunds.com
+					418 row
+						419 cell
+							420 text 世纪证券有限责任公司
+						421 cell
+							422 text 4008323000
+						423 cell
+							424 text www.csco.com.cn
+					425 row
+						426 cell
+							427 text 东兴证券股份有限公司
+						428 cell
+							429 text 95309
+						430 cell
+							431 text www.dxzq.net.cn
+					432 row
+						433 cell
+							434 text 东北证券股份有限公司
+						435 cell
+							436 text 95360
+						437 cell
+							438 text www.nesc.cn
+					439 row
+						440 cell
+							441 text 东吴证券股份有限公司
+						442 cell
+							443 text 95330
+						444 cell
+							445 text www.dwzq.com.cn
+					446 row
+						447 cell
+							448 text 东方证券股份有限公司
+						449 cell
+							450 text 95503
+						451 cell
+							452 text www.dfzq.com.cn
+					453 row
+						454 cell
+							455 text 东方财富证券股份有限公司
+						456 cell
+							457 text 95357
+						458 cell
+							459 text www.18.cn
+					460 row
+						461 cell
+							462 text 东海证券股份有限公司
+						463 cell
+							464 text 95531
+						465 cell
+							466 text www.longone.com.cn
+					467 row
+						468 cell
+							469 text 东莞农村商业银行股份有限公司
+						470 cell
+							471 text 0769-961122
+						472 cell
+							473 text www.drcbank.com
+					474 row
+						475 cell
+							476 text 东莞证券股份有限公司
+						477 cell
+							478 text 95328
+						479 cell
+							480 text www.dgzq.com.cn
+					481 row
+						482 cell
+							483 text 东莞银行股份有限公司
+						484 cell
+							485 text 956033
+						486 cell
+							487 text www.dongguanbank.cn
+					488 row
+						489 cell
+							490 text 中信建投证券股份有限公司
+						491 cell
+							492 text 4008888108
+						493 cell
+							494 text www.csc108.com
+					495 row
+						496 cell
+							497 text 中信期货有限公司
+						498 cell
+							499 text 4009908826
+						500 cell
+							501 text www.citicsf.com
+					502 row
+						503 cell
+							504 text 中信证券华南股份有限公司
+						505 cell
+							506 text 95548
+						507 cell
+							508 text www.gzs.com.cn
+					509 row
+						510 cell
+							511 text 中信证券股份有限公司
+						512 cell
+							513 text 95548
+						514 cell
+							515 text www.cs.ecitic.com
+					516 row
+						517 cell
+							518 text 中信证券（山东）有限责任公司
+						519 cell
+							520 text 95548
+						521 cell
+							522 text http://sd.citics.com/
+					523 row
+						524 cell
+							525 text 中信银行股份有限公司
+						526 cell
+							527 text 95558
+						528 cell
+							529 text www.citicbank.com
+					530 row
+						531 cell
+							532 text 中原证券股份有限公司
+						533 cell
+							534 text 95377
+						535 cell
+							536 text www.ccnew.com
+					537 row
+						538 cell
+							539 text 中原银行股份有限公司
+						540 cell
+							541 text 95186
+						542 cell
+							543 text www.zybank.com.cn
+					544 row
+						545 cell
+							546 text 中国中金财富证券有限公司
+						547 cell
+							548 text 95532、4006008008
+						549 cell
+							550 text www.china-invs.cn
+					551 row
+						552 cell
+							553 text 中国人寿保险股份有限公司
+						554 cell
+							555 text 95519
+						556 cell
+							557 text www.chinalife.com.cn
+					558 row
+						559 cell
+							560 text 中国光大银行股份有限公司
+						561 cell
+							562 text 95595
+						563 cell
+							564 text www.cebbank.com
+					565 row
+						566 cell
+							567 text 中国农业银行股份有限公司
+						568 cell
+							569 text 95599
+						570 cell
+							571 text www.abchina.com
+					572 row
+						573 cell
+							574 text 中国国际金融股份有限公司
+						575 cell
+							576 text 4008209068
+						577 cell
+							578 text www.cicc.com.cn
+					579 row
+						580 cell
+							581 text 中国工商银行股份有限公司
+						582 cell
+							583 text 95588
+						584 cell
+							585 text www.icbc.com.cn
+					586 row
+						587 cell
+							588 text 中国建设银行股份有限公司
+						589 cell
+							590 text 95533
+						591 cell
+							592 text www.ccb.com
+					593 row
+						594 cell
+							595 text 中国民生银行股份有限公司
+						596 cell
+							597 text 95568
+						598 cell
+							599 text www.cmbc.com.cn
+					600 row
+						601 cell
+							602 text 中国邮政储蓄银行股份有限公司
+						603 cell
+							604 text 95580
+						605 cell
+							606 text www.psbc.com
+					607 row
+						608 cell
+							609 text 中国银河证券股份有限公司
+						610 cell
+							611 text 95551、4008888888
+						612 cell
+							613 text www.chinastock.com.cn
+					614 row
+						615 cell
+							616 text 中国银行股份有限公司
+						617 cell
+							618 text 95566
+						619 cell
+							620 text www.boc.cn
+					621 row
+						622 cell
+							623 text 中天证券股份有限公司
+						624 cell
+							625 text 024-95346
+						626 cell
+							627 text www.iztzq.com
+					628 row
+						629 cell
+							630 text 中山证券有限责任公司
+						631 cell
+							632 text 95329
+						633 cell
+							634 text www.zszq.com
+					635 row
+						636 cell
+							637 text 中泰证券股份有限公司
+						638 cell
+							639 text 95538
+						640 cell
+							641 text www.zts.com.cn
+					642 row
+						643 cell
+							644 text 中航证券有限公司
+						645 cell
+							646 text 95335
+						647 cell
+							648 text www.avicsec.com
+					649 row
+						650 cell
+							651 text 中邮证券有限责任公司
+						652 cell
+							653 text 4008888005
+						654 cell
+							655 text www.cnpsec.com.cn
+					656 row
+						657 cell
+							658 text 中银国际证券股份有限公司
+						659 cell
+							660 text 4006208888
+						661 cell
+							662 text www.bocichina.com
+					663 row
+						664 cell
+							665 text 乌鲁木齐银行股份有限公司
+						666 cell
+							667 text 96518
+						668 cell
+							669 text www.uccb.com.cn
+					670 row
+						671 cell
+							672 text 九江银行股份有限公司
+						673 cell
+							674 text 95316
+						675 cell
+							676 text www.jjccb.com
+					677 row
+						678 cell
+							679 text 五矿证券有限公司
+						680 cell
+							681 text 4001840028
+						682 cell
+							683 text www.wkzq.com.cn
+					684 row
+						685 cell
+							686 text 交通银行股份有限公司
+						687 cell
+							688 text 95559
+						689 cell
+							690 text www.bankcomm.com
+					691 row
+						692 cell
+							693 text 京东肯特瑞基金销售有限公司
+						694 cell
+							695 text 95118
+						696 cell
+							697 text http://kenterui.jd.com/
+					698 row
+						699 cell
+							700 text 佛山农村商业银行股份有限公司
+						701 cell
+							702 text 96138
+						703 cell
+							704 text www.foshanbank.cn
+					705 row
+						706 cell
+							707 text 信达证券股份有限公司
+						708 cell
+							709 text 95321
+						710 cell
+							711 text www.cindasc.com
+					712 row
+						713 cell
+							714 text 光大证券股份有限公司
+						715 cell
+							716 text 95525
+						717 cell
+							718 text www.ebscn.com
+					719 row
+						720 cell
+							721 text 兴业证券股份有限公司
+						722 cell
+							723 text 95562
+						724 cell
+							725 text www.xyzq.com.cn
+					726 row
+						727 cell
+							728 text 兴业银行股份有限公司
+						729 cell
+							730 text 95561
+						731 cell
+							732 text www.cib.com.cn
+					733 row
+						734 cell
+							735 text 内蒙古银行股份有限公司
+						736 cell
+							737 text 4000596019
+						738 cell
+							739 text www.boimc.com
+					740 row
+						741 cell
+							742 text 北京农村商业银行股份有限公司
+						743 cell
+							744 text 4006696198
+						745 cell
+							746 text www.bjrcb.com
+					747 row
+						748 cell
+							749 text 北京创金启富基金销售有限公司
+						750 cell
+							751 text 4006262818
+						752 cell
+							753 text www.5irich.com
+					754 row
+						755 cell
+							756 text 北京坤元基金销售有限公司
+						757 cell
+							758 text 010-85354356
+						759 cell
+							760 text www.kunyuanfund.com
+					761 row
+						762 cell
+							763 text 北京展恒基金销售股份有限公司
+						764 cell
+							765 text 4008188000
+						766 cell
+							767 text www.myfund.com
+					768 row
+						769 cell
+							770 text 北京度小满基金销售有限公司
+						771 cell
+							772 text 95055
+						773 cell
+							774 text www.baiyingfund.com
+					775 row
+						776 cell
+							777 text 北京格上富信基金销售有限公司
+						778 cell
+							779 text 4000668586
+						780 cell
+							781 text www.gesafe.com
+					782 row
+						783 cell
+							784 text 北京汇成基金销售有限公司
+						785 cell
+							786 text 010-63158805
+						787 cell
+							788 text www.hcfunds.com
+					789 row
+						790 cell
+							791 text 北京济安基金销售有限公司
+						792 cell
+							793 text 4006737010
+						794 cell
+							795 text www.jianfortune.com
+					796 row
+						797 cell
+							798 text 北京辉腾汇富基金销售有限公司
+						799 cell
+							800 text 4008291218
+						801 cell
+							802 text www.htfund.com
+					803 row
+						804 cell
+							805 text 北京银行股份有限公司
+						806 cell
+							807 text 95526
+						808 cell
+							809 text www.bankofbeijing.com.cn
+					810 row
+						811 cell
+							812 text 北京雪球基金销售有限公司
+						813 cell
+							814 text 4001599288
+						815 cell
+							816 text https://danjuanapp.com/
+					817 row
+						818 cell
+							819 text 华安证券股份有限公司
+						820 cell
+							821 text 95318
+						822 cell
+							823 text www.hazq.com
+					824 row
+						825 cell
+							826 text 华宝证券有限责任公司
+						827 cell
+							828 text 4008209898
+						829 cell
+							830 text www.cnhbstock.com
+					831 row
+						832 cell
+							833 text 华泰期货有限公司
+						834 cell
+							835 text 4006280888
+						836 cell
+							837 text www.htfc.com
+					838 row
+						839 cell
+							840 text 华泰证券股份有限公司
+						841 cell
+							842 text 95597
+						843 cell
+							844 text www.htsc.com.cn
+					845 row
+						846 cell
+							847 text 华源证券股份有限公司
+						848 cell
+							849 text 95305-8
+						850 cell
+							851 text www.huayuanstock.com
+					852 row
+						853 cell
+							854 text 华福证券有限责任公司
+						855 cell
+							856 text 95547
+						857 cell
+							858 text www.hfzq.com.cn
+					859 row
+						860 cell
+							861 text 华西证券股份有限公司
+						862 cell
+							863 text 95584
+						864 cell
+							865 text www.hx168.com.cn
+					866 row
+						867 cell
+							868 text 华金证券股份有限公司
+						869 cell
+							870 text 956011
+						871 cell
+							872 text www.huajinsc.cn
+					873 row
+						874 cell
+							875 text 华鑫证券有限责任公司
+						876 cell
+							877 text 4001099918、95323
+						878 cell
+							879 text www.cfsc.com.cn
+					880 row
+						881 cell
+							882 text 华龙证券股份有限公司
+						883 cell
+							884 text 95368
+						885 cell
+							886 text www.hlzq.com
+					887 row
+						888 cell
+							889 text 南京苏宁基金销售有限公司
+						890 cell
+							891 text 95177
+						892 cell
+							893 text www.snjijin.com
+					894 row
+						895 cell
+							896 text 南京证券股份有限公司
+						897 cell
+							898 text 95386
+						899 cell
+							900 text www.njzq.com.cn
+					901 row
+						902 cell
+							903 text 南京银行股份有限公司
+						904 cell
+							905 text 95302
+						906 cell
+							907 text www.njcb.com.cn
+					908 row
+						909 cell
+							910 text 南洋商业银行（中国）有限公司
+						911 cell
+							912 text 400-820-7898
+						913 cell
+							914 text https://www.ncbchina.cn
+					915 row
+						916 cell
+							917 text 博时财富基金销售有限公司
+						918 cell
+							919 text 4006105568
+						920 cell
+							921 text www.boserawealth.com
+					922 row
+						923 cell
+							924 text 厦门国际银行股份有限公司
+						925 cell
+							926 text 4001623623
+						927 cell
+							928 text www.xib.com.cn
+					929 row
+						930 cell
+							931 text 厦门市鑫鼎盛控股有限公司
+						932 cell
+							933 text 4006533789
+						934 cell
+							935 text www.xds.com.cn
+					936 row
+						937 cell
+							938 text 厦门银行股份有限公司
+						939 cell
+							940 text 4008588888
+						941 cell
+							942 text www.xmbankonline.com
+					943 row
+						944 cell
+							945 text 吉林银行股份有限公司
+						946 cell
+							947 text 400-88-96666
+						948 cell
+							949 text www.jlbank.com.cn
+					950 row
+						951 cell
+							952 text 和耕传承基金销售有限公司
+						953 cell
+							954 text 4000555671
+						955 cell
+							956 text www.hgccpb.com
+					957 row
+						958 cell
+							959 text 和讯信息科技有限公司
+						960 cell
+							961 text 4009200022
+						962 cell
+							963 text http://licaike.hexun.com/
+					964 row
+						965 cell
+							966 text 哈尔滨银行股份有限公司
+						967 cell
+							968 text 95537
+						969 cell
+							970 text www.hrbb.com.cn
+					971 row
+						972 cell
+							973 text 嘉兴银行股份有限公司
+						974 cell
+							975 text 96528
+						976 cell
+							977 text www.jxccb.com
+					978 row
+						979 cell
+							980 text 嘉实财富管理有限公司
+						981 cell
+							982 text 4000218850
+						983 cell
+							984 text www.harvestwm.cn
+					985 row
+						986 cell
+							987 text 四川天府银行股份有限公司
+						988 cell
+							989 text 40016-96869
+						990 cell
+							991 text www.tf.cn
+					992 row
+						993 cell
+							994 text 国信证券股份有限公司
+						995 cell
+							996 text 95536
+						997 cell
+							998 text www.guosen.com.cn
+					999 row
+						1000 cell
+							1001 text 国元证券股份有限公司
+						1002 cell
+							1003 text 95578
+						1004 cell
+							1005 text www.gyzq.com.cn
+					1006 row
+						1007 cell
+							1008 text 国投证券股份有限公司
+						1009 cell
+							1010 text 95517
+						1011 cell
+							1012 text www.sdicsc.com.cn
+					1013 row
+						1014 cell
+							1015 text 国新证券股份有限公司
+						1016 cell
+							1017 text 95390
+						1018 cell
+							1019 text www.hrsec.com.cn
+					1020 row
+						1021 cell
+							1022 text 国泰海通证券股份有限公司
+						1023 cell
+							1024 text 95521、4008888666
+						1025 cell
+							1026 text www.gtja.com
+					1027 row
+						1028 cell
+							1029 text 国海证券股份有限公司
+						1030 cell
+							1031 text 95563
+						1032 cell
+							1033 text www.ghzq.com.cn
+					1034 row
+						1035 cell
+							1036 text 国盛证券股份有限公司
+						1037 cell
+							1038 text 956080
+						1039 cell
+							1040 text www.gszq.com
+					1041 row
+						1042 cell
+							1043 text 国联民生证券股份有限公司
+						1044 cell
+							1045 text 95570
+						1046 cell
+							1047 text www.glsc.com.cn
+					1048 row
+						1049 cell
+							1050 text 国融证券股份有限公司
+						1051 cell
+							1052 text 95385
+						1053 cell
+							1054 text www.grzq.com
+					1055 row
+						1056 cell
+							1057 text 国都证券股份有限公司
+						1058 cell
+							1059 text 4008188118
+						1060 cell
+							1061 text www.guodu.com
+					1062 row
+						1063 cell
+							1064 text 国金证券股份有限公司
+						1065 cell
+							1066 text 95310
+						1067 cell
+							1068 text www.gjzq.com.cn
+					1069 row
+						1070 cell
+							1071 text 大同证券有限责任公司
+						1072 cell
+							1073 text 4007121212
+						1074 cell
+							1075 text www.dtsbc.com.cn
+					1076 row
+						1077 cell
+							1078 text 大有期货有限公司
+						1079 cell
+							1080 text 4006365058
+						1081 cell
+							1082 text www.dayouf.com
+					1083 row
+						1084 cell
+							1085 text 大连银行股份有限公司
+						1086 cell
+							1087 text 4006640099
+						1088 cell
+							1089 text www.bankofdl.com
+					1090 row
+						1091 cell
+							1092 text 天津银行股份有限公司
+						1093 cell
+							1094 text 4006-960296
+						1095 cell
+							1096 text www.bank-of-tianjin.com
+					1097 row
+						1098 cell
+							1099 text 天风证券股份有限公司
+						1100 cell
+							1101 text 4008005000
+						1102 cell
+							1103 text www.tfzq.com
+					1104 row
+						1105 cell
+							1106 text 奕丰基金销售有限公司
+						1107 cell
+							1108 text 4006840500
+						1109 cell
+							1110 text www.ifastps.com.cn
+					1111 row
+						1112 cell
+							1113 text 宁波银行股份有限公司
+						1114 cell
+							1115 text 95574
+						1116 cell
+							1117 text www.nbcb.com.cn
+					1118 row
+						1119 cell
+							1120 text 宜信普泽（北京）基金销售有限公司
+						1121 cell
+							1122 text 4006099200
+						1123 cell
+							1124 text www.yixinfund.com
+					1125 row
+						1126 cell
+							1127 text 富滇银行股份有限公司
+						1128 cell
+							1129 text 4008896533
+						1130 cell
+							1131 text www.fudian-bank.com
+					1132 row
+						1133 cell
+							1134 text 山西证券股份有限公司
+						1135 cell
+							1136 text 4006661618
+						1137 cell
+							1138 text www.i618.com.cn
+					1139 row
+						1140 cell
+							1141 text 平安证券股份有限公司
+						1142 cell
+							1143 text 95511-8
+						1144 cell
+							1145 text stock.pingan.com
+					1146 row
+						1147 cell
+							1148 text 平安银行股份有限公司
+						1149 cell
+							1150 text 95511-3
+						1151 cell
+							1152 text www.bank.pingan.com
+					1153 row
+						1154 cell
+							1155 text 广东华兴银行股份有限公司
+						1156 cell
+							1157 text 4008308001
+						1158 cell
+							1159 text www.ghbank.com.cn
+					1160 row
+						1161 cell
+							1162 text 广东南海农村商业银行股份有限公司
+						1163 cell
+							1164 text 96138
+						1165 cell
+							1166 text www.nanhaibank.com
+					1167 row
+						1168 cell
+							1169 text 广东顺德农村商业银行股份有限公司
+						1170 cell
+							1171 text 0757-22223388
+						1172 cell
+							1173 text www.sdebank.com
+					1174 row
+						1175 cell
+							1176 text 广发期货有限公司
+						1177 cell
+							1178 text 95105826
+						1179 cell
+							1180 text www.gfqh.com.cn
+					1181 row
+						1182 cell
+							1183 text 广发证券股份有限公司
+						1184 cell
+							1185 text 95575
+						1186 cell
+							1187 text www.gf.com.cn
+					1188 row
+						1189 cell
+							1190 text 广发银行股份有限公司
+						1191 cell
+							1192 text 4008308003
+						1193 cell
+							1194 text www.cgbchina.com.cn
+					1195 row
+						1196 cell
+							1197 text 广州农村商业银行股份有限公司
+						1198 cell
+							1199 text 95313
+						1200 cell
+							1201 text www.grcbank.com
+					1202 row
+						1203 cell
+							1204 text 广州银行股份有限公司
+						1205 cell
+							1206 text 4008396699
+						1207 cell
+							1208 text www.gzcb.com.cn
+					1209 row
+						1210 cell
+							1211 text 开源证券股份有限公司
+						1212 cell
+							1213 text 95325
+						1214 cell
+							1215 text www.kysec.cn
+					1216 row
+						1217 cell
+							1218 text 德州银行股份有限公司
+						1219 cell
+							1220 text 40084-96588
+						1221 cell
+							1222 text www.dzbchina.com
+					1223 row
+						1224 cell
+							1225 text 德邦证券股份有限公司
+						1226 cell
+							1227 text 4008888128
+						1228 cell
+							1229 text www.tebon.com.cn
+					1230 row
+						1231 cell
+							1232 text 徽商期货有限责任公司
+						1233 cell
+							1234 text 4008878707
+						1235 cell
+							1236 text www.hsqh.net
+					1237 row
+						1238 cell
+							1239 text 徽商银行股份有限公司
+						1240 cell
+							1241 text 4008896588
+						1242 cell
+							1243 text www.hsbank.com.cn
+					1244 row
+						1245 cell
+							1246 text 招商证券股份有限公司
+						1247 cell
+							1248 text 4008888111、95565
+						1249 cell
+							1250 text www.newone.com.cn
+					1251 row
+						1252 cell
+							1253 text 招商银行股份有限公司
+						1254 cell
+							1255 text 95555
+						1256 cell
+							1257 text www.cmbchina.com
+					1258 row
+						1259 cell
+							1260 text 方正证券股份有限公司
+						1261 cell
+							1262 text 95571
+						1263 cell
+							1264 text www.foundersc.com
+					1265 row
+						1266 cell
+							1267 text 日照银行股份有限公司
+						1268 cell
+							1269 text 4006896588
+						1270 cell
+							1271 text www.bankofrizhao.com.cn
+					1272 row
+						1273 cell
+							1274 text 杭州联合农村商业银行股份有限公司
+						1275 cell
+							1276 text 96596
+						1277 cell
+							1278 text https://www.urcb.com
+					1279 row
+						1280 cell
+							1281 text 杭州银行股份有限公司
+						1282 cell
+							1283 text 4008888508
+						1284 cell
+							1285 text www.hzbank.com.cn
+					1286 row
+						1287 cell
+							1288 text 民生证券股份有限公司
+						1289 cell
+							1290 text 95376
+						1291 cell
+							1292 text www.mszq.com
+					1293 row
+						1294 cell
+							1295 text 江海证券有限公司
+						1296 cell
+							1297 text 956007
+						1298 cell
+							1299 text www.jhzq.com.cn
+					1300 row
+						1301 cell
+							1302 text 江苏汇林保大基金销售有限公司
+						1303 cell
+							1304 text 025-66046166
+						1305 cell
+							1306 text —
+					1307 row
+						1308 cell
+							1309 text 江苏江南农村商业银行股份有限公司
+						1310 cell
+							1311 text 0519-96005
+						1312 cell
+							1313 text www.jnbank.com.cn
+					1314 row
+						1315 cell
+							1316 text 江苏江阴农村商业银行股份有限公司
+						1317 cell
+							1318 text 96078
+						1319 cell
+							1320 text www.jybank.com.cn
+					1321 row
+						1322 cell
+							1323 text 江苏苏州农村商业银行股份有限公司
+						1324 cell
+							1325 text 4008696068
+						1326 cell
+							1327 text www.szrcb.com
+					1328 row
+						1329 cell
+							1330 text 江苏银行股份有限公司
+						1331 cell
+							1332 text 95319
+						1333 cell
+							1334 text www.jsbchina.cn
+					1335 row
+						1336 cell
+							1337 text 河北银行股份有限公司
+						1338 cell
+							1339 text 4006129999
+						1340 cell
+							1341 text www.hebbank.com
+					1342 row
+						1343 cell
+							1344 text 泉州银行股份有限公司
+						1345 cell
+							1346 text 4008896312
+						1347 cell
+							1348 text www.qzccbank.com
+					1349 row
+						1350 cell
+							1351 text 泛华普益基金销售有限公司
+						1352 cell
+							1353 text 400-080-3388
+						1354 cell
+							1355 text www.puyifund.com
+					1356 row
+						1357 cell
+							1358 text 泰信财富基金销售有限公司
+						1359 cell
+							1360 text 4000048821
+						1361 cell
+							1362 text www.taixincf.com
+					1363 row
+						1364 cell
+							1365 text 洪泰财富(青岛)基金销售有限责任公司
+						1366 cell
+							1367 text 4008189598
+						1368 cell
+							1369 text www.hongtaiwealth.com
+					1370 row
+						1371 cell
+							1372 text 浙商证券股份有限公司
+						1373 cell
+							1374 text 95345
+						1375 cell
+							1376 text www.stocke.com.cn
+					1377 row
+						1378 cell
+							1379 text 浙商银行股份有限公司
+						1380 cell
+							1381 text 95527
+						1382 cell
+							1383 text www.czbank.com
+					1384 row
+						1385 cell
+							1386 text 浙江同花顺基金销售有限公司
+						1387 cell
+							1388 text 952555
+						1389 cell
+							1390 text www.5ifund.com
+					1391 row
+						1392 cell
+							1393 text 浙江民泰商业银行股份有限公司
+						1394 cell
+							1395 text 95343
+						1396 cell
+							1397 text https://www.mintaibank.com
+					1398 row
+						1399 cell
+							1400 text 浙江泰隆商业银行股份有限公司
+						1401 cell
+							1402 text 95347
+						1403 cell
+							1404 text www.zjtlcb.com
+					1405 row
+						1406 cell
+							1407 text 浙江温州鹿城农村商业银行股份有限公司
+						1408 cell
+							1409 text 96526
+						1410 cell
+							1411 text www.lcrcbank.com
+					1412 row
+						1413 cell
+							1414 text 海通证券股份有限公司
+						1415 cell
+							1416 text 95553
+						1417 cell
+							1418 text www.htsec.com
+					1419 row
+						1420 cell
+							1421 text 海银基金销售有限公司
+						1422 cell
+							1423 text 4008081016
+						1424 cell
+							1425 text www.fundhaiyin.com
+					1426 row
+						1427 cell
+							1428 text 深圳众禄基金销售股份有限公司
+						1429 cell
+							1430 text 4006788887
+						1431 cell
+							1432 text www.zlfund.cn
+					1433 row
+						1434 cell
+							1435 text 深圳前海微众银行股份有限公司
+						1436 cell
+							1437 text 95384
+						1438 cell
+							1439 text www.webank.com
+					1440 row
+						1441 cell
+							1442 text 深圳市新兰德证券投资咨询有限公司
+						1443 cell
+							1444 text 4001661188
+						1445 cell
+							1446 text www.new-rand.cn
+					1447 row
+						1448 cell
+							1449 text 深圳市金斧子基金销售有限公司
+						1450 cell
+							1451 text 4009302888
+						1452 cell
+							1453 text www.jfzinv.com
+					1454 row
+						1455 cell
+							1456 text 渣打银行（中国）有限公司
+						1457 cell
+							1458 text 8008208088
+						1459 cell
+							1460 text www.standardchartered.com.cn
+					1461 row
+						1462 cell
+							1463 text 渤海证券股份有限公司
+						1464 cell
+							1465 text 4006515988
+						1466 cell
+							1467 text www.ewww.com.cn
+					1468 row
+						1469 cell
+							1470 text 渤海银行股份有限公司
+						1471 cell
+							1472 text 95541
+						1473 cell
+							1474 text www.cbhb.com.cn
+					1475 row
+						1476 cell
+							1477 text 湖南银行股份有限公司
+						1478 cell
+							1479 text 96599
+						1480 cell
+							1481 text www.hrxjbank.com.cn
+					1482 row
+						1483 cell
+							1484 text 湘财证券股份有限公司
+						1485 cell
+							1486 text 95351
+						1487 cell
+							1488 text www.xcsc.com
+					1489 row
+						1490 cell
+							1491 text 爱建证券有限责任公司
+						1492 cell
+							1493 text 4001962502
+						1494 cell
+							1495 text www.ajzq.com
+					1496 row
+						1497 cell
+							1498 text 玄元保险代理有限公司
+						1499 cell
+							1500 text 400-080-8208
+						1501 cell
+							1502 text www.licaimofang.com
+					1503 row
+						1504 cell
+							1505 text 珠海华润银行股份有限公司
+						1506 cell
+							1507 text 96588
+						1508 cell
+							1509 text www.crbank.com.cn
+					1510 row
+						1511 cell
+							1512 text 珠海盈米基金销售有限公司
+						1513 cell
+							1514 text 020-89629066
+						1515 cell
+							1516 text www.yingmi.cn
+					1517 row
+						1518 cell
+							1519 text 申万宏源西部证券有限公司
+						1520 cell
+							1521 text 95523、4008895523
+						1522 cell
+							1523 text www.swhysc.com
+					1524 row
+						1525 cell
+							1526 text 申万宏源证券有限公司
+						1527 cell
+							1528 text 95523、4008895523
+						1529 cell
+							1530 text www.swhysc.com
+					1531 row
+						1532 cell
+							1533 text 福克斯（北京）基金销售有限公司
+						1534 cell
+							1535 text 010-84084940
+						1536 cell
+							1537 text www.haofunds.com
+					1538 row
+						1539 cell
+							1540 text 福建海峡银行股份有限公司
+						1541 cell
+							1542 text 4008939999
+						1543 cell
+							1544 text www.fjhxbank.com
+					1545 row
+						1546 cell
+							1547 text 第一创业证券股份有限公司
+						1548 cell
+							1549 text 95358
+						1550 cell
+							1551 text www.firstcapital.com.cn
+					1552 row
+						1553 cell
+							1554 text 粤开证券股份有限公司
+						1555 cell
+							1556 text 95564
+						1557 cell
+							1558 text www.lxsec.com
+					1559 row
+						1560 cell
+							1561 text 红塔证券股份有限公司
+						1562 cell
+							1563 text 4008718880
+						1564 cell
+							1565 text www.hongtastock.com
+					1566 row
+						1567 cell
+							1568 text 联储证券股份有限公司
+						1569 cell
+							1570 text 4006206868
+						1571 cell
+							1572 text www.lczq.com
+					1573 row
+						1574 cell
+							1575 text 腾安基金销售（深圳）有限公司
+						1576 cell
+							1577 text 4000890555
+						1578 cell
+							1579 text www.tenganxinxi.com
+					1580 row
+						1581 cell
+							1582 text 苏州银行股份有限公司
+						1583 cell
+							1584 text 96067
+						1585 cell
+							1586 text www.suzhoubank.com
+					1587 row
+						1588 cell
+							1589 text 英大证券有限责任公司
+						1590 cell
+							1591 text 400188688
+						1592 cell
+							1593 text www.ydsc.com.cn
+					1594 row
+						1595 cell
+							1596 text 蒙商银行股份有限公司
+						1597 cell
+							1598 text 95352
+						1599 cell
+							1600 text www.msbank.com
+					1601 row
+						1602 cell
+							1603 text 蚂蚁（杭州）基金销售有限公司
+						1604 cell
+							1605 text 95188
+						1606 cell
+							1607 text www.fund123.cn
+					1608 row
+						1609 cell
+							1610 text 西南证券股份有限公司
+						1611 cell
+							1612 text 95355
+						1613 cell
+							1614 text www.swsc.com.cn
+					1615 row
+						1616 cell
+							1617 text 西安银行股份有限公司
+						1618 cell
+							1619 text 4008696779
+						1620 cell
+							1621 text www.xacbank.com
+					1622 row
+						1623 cell
+							1624 text 西部证券股份有限公司
+						1625 cell
+							1626 text 95582
+						1627 cell
+							1628 text www.west95582.com
+					1629 row
+						1630 cell
+							1631 text 诚通证券股份有限公司
+						1632 cell
+							1633 text 95399
+						1634 cell
+							1635 text www.xsdzq.cn
+					1636 row
+						1637 cell
+							1638 text 诺亚正行基金销售有限公司
+						1639 cell
+							1640 text 4008215399
+						1641 cell
+							1642 text www.noah-fund.com
+					1643 row
+						1644 cell
+							1645 text 财信证券有限责任公司
+						1646 cell
+							1647 text 95317
+						1648 cell
+							1649 text www.cfzq.com
+					1650 row
+						1651 cell
+							1652 text 财达证券股份有限公司
+						1653 cell
+							1654 text 0311-95363
+						1655 cell
+							1656 text www.95363.com
+					1657 row
+						1658 cell
+							1659 text 财通证券股份有限公司
+						1660 cell
+							1661 text 95336
+						1662 cell
+							1663 text www.ctsec.com
+					1664 row
+						1665 cell
+							1666 text 贵州银行股份有限公司
+						1667 cell
+							1668 text 4000696655
+						1669 cell
+							1670 text www.bgzchina.com
+					1671 row
+						1672 cell
+							1673 text 通华财富（上海）基金销售有限公司
+						1674 cell
+							1675 text 4001019301
+						1676 cell
+							1677 text www.tonghuafund.com
+					1678 row
+						1679 cell
+							1680 text 金元证券股份有限公司
+						1681 cell
+							1682 text 95372
+						1683 cell
+							1684 text www.jyzq.cn
+					1685 row
+						1686 cell
+							1687 text 金融街证券股份有限公司
+						1688 cell
+							1689 text 956088
+						1690 cell
+							1691 text www.cnht.com.cn
+					1692 row
+						1693 cell
+							1694 text 银泰证券有限责任公司
+						1695 cell
+							1696 text 95341
+						1697 cell
+							1698 text www.ytzq.com
+					1699 row
+						1700 cell
+							1701 text 长城国瑞证券有限公司
+						1702 cell
+							1703 text 4000099886
+						1704 cell
+							1705 text www.gwgsc.com
+					1706 row
+						1707 cell
+							1708 text 长城证券股份有限公司
+						1709 cell
+							1710 text 95514
+						1711 cell
+							1712 text www.cgws.com
+					1713 row
+						1714 cell
+							1715 text 长江证券股份有限公司
+						1716 cell
+							1717 text 95579、4008888999
+						1718 cell
+							1719 text www.95579.com
+					1720 row
+						1721 cell
+							1722 text 长沙银行股份有限公司
+						1723 cell
+							1724 text 0731-96511
+						1725 cell
+							1726 text www.bankofchangsha.com
+					1727 row
+						1728 cell
+							1729 text 阳光人寿保险股份有限公司
+						1730 cell
+							1731 text 95510
+						1732 cell
+							1733 text fund.sinosig.com
+					1734 row
+						1735 cell
+							1736 text 青岛银行股份有限公司
+						1737 cell
+							1738 text 4006696588
+						1739 cell
+							1740 text www.qdccb.com
+					1741 row
+						1742 cell
+							1743 text 首创证券有限责任公司
+						1744 cell
+							1745 text 95381
+						1746 cell
+							1747 text www.sczq.com.cn
+					1748 row
+						1749 cell
+							1750 text 麦高证券有限责任公司
+						1751 cell
+							1752 text 400-618-3355
+						1753 cell
+							1754 text www.mgzq.com
+					1755 row
+						1756 cell
+							1757 text 鼎信汇金（北京）投资管理有限公司
+						1758 cell
+							1759 text 4001585050
+						1760 cell
+							1761 text www.9ifund.com
+					1762 row
+						1763 cell
+							1764 text 齐商银行股份有限公司
+						1765 cell
+							1766 text 400-86-96588
+						1767 cell
+							1768 text www.qsbank.cc
+			1769 container
+				1770 text 风险提示：基金投资有风险，基金管理人和基金销售机构不保证本基金一定盈利，也不保证最低收益。投资者在投资前应当认真阅读基金合同、招募说明书和完整的 
+				1771 link Description: 《风险提示函》, Value: gffunds.com.cn/jyxg/201606/t20160618_52969.shtml
+			1772 heading 热销排行, Value: 3
+				1773 text 热销排行
+			1774 table
+				1775 row
+					1776 cell
+						1777 text 排名
+					1778 cell
+						1779 text 基金名称
+					1780 cell
+						1781 text 今年以来收益
+				1782 row
+					1783 cell
+						1784 text 1
+					1785 cell
+						1786 link Description: 广发纳指100ETF联接（QDII）人民币F, Value: gffunds.com.cn/funds/?fundcode=021778
+					1787 cell
+						1788 text 11.93%
+				1789 row
+					1790 cell
+						1791 text 2
+					1792 cell
+						1793 link Description: 广发纳指100ETF联接（QDII）人民币A, Value: gffunds.com.cn/funds/?fundcode=270042
+					1794 cell
+						1795 text 12.08%
+				1796 row
+					1797 cell
+						1798 text 3
+					1799 cell
+						1800 link Description: 广发纳指100ETF联接（QDII）人民币C, Value: gffunds.com.cn/funds/?fundcode=006479
+					1801 cell
+						1802 text 11.92%
+				1803 row
+					1804 cell
+						1805 text 4
+					1806 cell
+						1807 link Description: 广发全球精选股票（QDII）人民币A, Value: gffunds.com.cn/funds/?fundcode=270023
+					1808 cell
+						1809 text 27.53%
+				1810 row
+					1811 cell
+						1812 text 5
+					1813 cell
+						1814 link Description: 广发景秀纯债A, Value: gffunds.com.cn/funds/?fundcode=006670
+					1815 cell
+						1816 text 3.90%
+		1817 container footer
+			1818 link gffunds.com.cn/
+			1819 definition list
+				1820 container 新手指南
+					1821 link Description: 新手指南, Value: gffunds.com.cn/service/faq.shtml#cate=15b7f89d8e9bed4df3a565342389ff4f
+				1822 content list
+					1823 container
+						1824 AXListMarker • 
+						1825 link Description: 了解基金, Value: gffunds.com.cn/service/faq.shtml#cate=15ad5192b8ff82dc93f6f0c4feb94716
+					1826 container
+						1827 AXListMarker • 
+						1828 link Description: 新手上路, Value: gffunds.com.cn/service/faq.shtml#cate=158530a2fffddd429a04e8b4b3b8e2ac
+					1829 container
+						1830 AXListMarker • 
+						1831 link Description: 交易规则, Value: gffunds.com.cn/service/faq.shtml#cate=158703cf91e45a5c6f5ac75499d9dd15
+			1832 definition list
+				1833 container 常见问题
+					1834 link Description: 常见问题, Value: gffunds.com.cn/service/faq.shtml
+				1835 content list
+					1836 container
+						1837 AXListMarker • 
+						1838 link Description: 开户交易, Value: gffunds.com.cn/service/faq.shtml#cate=158530a2fe41851420cac8e44b896357
+					1839 container
+						1840 AXListMarker • 
+						1841 link Description: 支付限额、折扣, Value: gffunds.com.cn/jyxg/wsjyflxeb/201804/t20180402_242866.shtml
+					1842 container
+						1843 AXListMarker • 
+						1844 link Description: 变更银行卡, Value: gffunds.com.cn/service/faq.shtml#cate=158530a2fd21437d09294da468989a59
+			1845 definition list
+				1846 container 客户服务
+					1847 link Description: 客户服务, Value: gffunds.com.cn/service/
+				1848 content list
+					1849 container
+						1850 AXListMarker • 
+						1851 link Description: 帮助手册, Value: gffunds.com.cn/service/faq.shtml
+					1852 container
+						1853 AXListMarker • 
+						1854 link Description: 表格下载, Value: gffunds.com.cn/xswd/bgxz/
+					1855 container
+						1856 AXListMarker • 
+						1857 link Description: 电话服务流程, Value: gffunds.com.cn/service/dhfw/
+			1858 definition list
+				1859 container ETF申赎清单和券商
+					1860 link Description: ETF申赎清单和券商, Value: gffunds.com.cn/funds/pcf_and_agency.shtml
+				1861 content list
+					1862 container
+						1863 AXListMarker • 
+						1864 text 广发沪深300ETF
+						1865 link Description: 券商, Value: gffunds.com.cn/funds/?fundcode=510360#tab-etf-agency
+						1866 text |
+						1867 link Description: 清单, Value: gffunds.com.cn/funds/?fundcode=510360#tab-pcf
+					1868 container
+						1869 AXListMarker • 
+						1870 text 广发中证500ETF
+						1871 link Description: 券商, Value: gffunds.com.cn/funds/?fundcode=510510#tab-etf-agency
+						1872 text |
+						1873 link Description: 清单, Value: gffunds.com.cn/funds/?fundcode=510510#tab-pcf
+					1874 container
+						1875 AXListMarker • 
+						1876 text 广发创业板ETF
+						1877 link Description: 券商, Value: gffunds.com.cn/funds/?fundcode=159952#tab-etf-agency
+						1878 text |
+						1879 link Description: 清单, Value: gffunds.com.cn/funds/?fundcode=159952#tab-pcf
+			1880 container
+				1881 link Description: 风险提示函, Value: gffunds.com.cn/jyxg/201606/t20160618_52969.shtml
+				1882 text | 
+				1883 link Description: 投资者教育, Value: edu.gffunds.com.cn/index/
+				1884 text | 
+				1885 link Description: 反洗钱, Value: gffunds.com.cn/jjkt/djwffz/166/
+				1886 text | 
+				1887 link Description: 基金业务规则, Value: gffunds.com.cn/jyxg/jbywgz/
+				1888 text | 
+				1889 link Description: 隐私与安全, Value: gffunds.com.cn/jyxg/aqyys/
+				1890 text | 
+				1891 link Description: 应急处理提示, Value: gffunds.com.cn/jyxg/wsjygz/202408/t20240808_396574.shtml
+			1892 container
+				1893 text 广发基金管理有限公司 版权所有 All Rights Reserved. 
+				1894 link Description: [ICP 备案登记证编号:粤ICP备12020109号], Value: beian.miit.gov.cn/
+				1895 image
+				1896 link Description: 粤公网安备44010502002952, Value: beian.mps.gov.cn/#/query/webSearch?code=44010502002952
+				1897 text  本网站支持IPv6
+			1898 text 传真：020-89899158 交易传真：020-89899069 地址：广州市海珠区琶洲大道168号星河湾中心28层 邮编：510308
+			1899 container
+				1900 text 客服热线：95105828或020-83936999 客服邮箱：
+				1901 link Description:  services@gffunds.com.cn, Value: mailto:services@gffunds.com.cn
+		1902 link Description: 在线客服, Value: live800.gffunds.com.cn/live800/chatClient/chatbox.jsp?companyID=203&configID=78270&prplType=%E5%AE%98%E7%BD%91&platform=Ch_WEB
+
+The focused UI element is 0 AXWebArea 270042 广发纳指100ETF联接（QDII）人民币A-广发基金, URL: gfwx.gffunds.com.cn/funds/?fundcode=270042

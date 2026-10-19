@@ -1,0 +1,33 @@
+{
+  "status": "REVIEWED_FINALIZATION_VERIFIED",
+  "source_diagnostic_sha": "8de5a7f58e20e109cfad69d21d626c41c01bca3e",
+  "source_r3_sha": "f9528b1909f5771b1e3a529dc217c7b5a53b1ac7",
+  "review_status": "PASS",
+  "fresh_independent": true,
+  "review_round": 2,
+  "review_json_sha256": "57132bba4a435db1e17260d6e7d3a024bdc4a176d10fe99f15c93cb082d50da8",
+  "review_md_sha256": "64e6436371d7aeb9c44e838911cd3989cd0e51e0fc9b76957d1c1a2d193cb1cd",
+  "review_input_manifest_sha256": "2281a9e8d9ed357069837271df9fee2e23a20596ccb9419234adb19104f72f3c",
+  "review_frozen_files_unchanged": 24,
+  "allowed_final_summary_fields_changed": [
+    "RESULT",
+    "INDEPENDENT_ACCURACY_REVIEW"
+  ],
+  "canonical_data_sections_unchanged": true,
+  "stable_summary_and_normalized_markdown_unchanged": true,
+  "new_dns_calls_during_review_or_finalization": 0,
+  "new_http_requests_during_review_or_finalization": 0,
+  "total_dns_diagnostic_calls": 42,
+  "total_new_official_http_requests": 0,
+  "hosts_file_sha256_before_and_after": "ce44d858ef28f09073edcb5bb805fc1800663e94eb540518a66680cb0d08fdda",
+  "hosts_file_unchanged": true,
+  "business_status_changed": false,
+  "R3_79_rows_unchanged": true,
+  "SOURCE01_unchanged": true,
+  "runtime_security_unchanged": true,
+  "SOURCE02_STATUS": "NOT_PASS",
+  "local_commit_only": true,
+  "commit_identity_is_recorded_externally_in_git": "A commit cannot contain its own SHA; delivery reports final identity after commit.",
+  "push_performed": false,
+  "merge_performed": false
+}

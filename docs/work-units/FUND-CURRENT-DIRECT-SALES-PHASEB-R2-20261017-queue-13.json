@@ -1,0 +1,24 @@
+[
+  {
+    "url": "https://www.jsfund.cn/servlet/json",
+    "manager_name": "嘉实基金管理有限公司",
+    "method": "POST",
+    "form": {
+      "funcNo": "741015",
+      "product_id": "1950",
+      "curtpage": "1",
+      "numperpage": "15",
+      "keyword": "申购",
+      "start_date": "",
+      "end_date": "",
+      "type": "",
+      "select_time": ""
+    },
+    "purpose": "Current parent subscription-notice directory search after product returns is_buy0/fund_status5; no semantic guessing"
+  },
+  {
+    "url": "https://www.ccbfund.cn/static/js/0.e60704b1efa5e18c0ad4.js",
+    "manager_name": "建信基金管理有限责任公司",
+    "purpose": "Shared anonymous official API module referenced by fund-list component"
+  }
+]

@@ -9,9 +9,13 @@
 
 本候选满足此前 WU-031..038 的 formal frontend design 前置，但不满足其技术前置、不授权实现；各 WU 仍按 WORK_UNITS / DEPENDENCY_GRAPH 的 predecessor、review、测试与普通集成纪律执行。
 
+V6 candidate：[BCR-005](changes/BCR-005-source02-owner-default-direct-sales.md) 仅改变EQ-003的DIRECT_SALES_ELIGIBILITY证据：精确21code可Owner default，其他八组632格仍official required；690EID+21Owner=711业务格，availability双basis与29/48/2/0不变。79稳定ID/FrontendV3继承；三类fresh review及publication前不生效，不自授source PASS。
+
+V5 candidate：[BCR-004](changes/BCR-004-source02-eid-unified-formal-source.md) 仅对齐 EQ-003 的 SOURCE02 正式来源角色；79需求ID不增删，FrontendV3原blob继承。EID-only能力须另行验证，旧记录/版本标记保留原时点；以 manifest 的 exact review/publication 为生效依据。
+
 项目：Personal-Asset-Management
 
-Baseline: `PRODUCT_BASELINE_V4`
+Baseline: `PRODUCT_BASELINE_V6`
 
 Status: `CANDIDATE / NOT PUBLISHED`
 
@@ -66,7 +70,7 @@ ID 在冻结版本内固定，不重新编号，不复用已删除或已废止�
 | --- | --- | --- | --- | --- | --- | --- |
 | EQ-001 | 股票页面包含总览、持仓基金、定投状态、基金池、执行约束、风险分析；主要使用场外指数基金定投。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.1 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-002 | 权益战略桶默认 S&P 500 35%–45%、Nasdaq 100 45%–50%、中国低波红利 10%–20%，口径为权益资产；全部可配置、版本化，不硬编码。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
-| EQ-003 | S&P 500 / Nasdaq 100 官方直销场外池按当前固定 CSRC 2026-06-30 快照 → 官方 QDII 分类集合精确代码交集 → 合法目标 / ETF 联接 → 完整所需场外份额向量发现；快照 cutoff、官方发文、网页 PubDate 与评估截止分开，未来新增进新 revision。QDII / 名称或混合基金 benchmark 引用不自动证明目标资格。五分类与双 evidence_basis 继承 BCR-002，成功当前检查等前提不变；持仓 / 定投独立，正限额不排除，全面暂停临时排除。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md)；[BCR-003](changes/BCR-003-current-use-refresh-maintenance.md) | PRODUCT_BASELINE_V4 | CANDIDATE | TBD | TBD |
+| EQ-003 | S&P 500 / Nasdaq 100 官方直销场外池按当前固定 CSRC 2026-06-30 快照 → 官方 QDII 分类集合精确代码交集 → 合法目标 / ETF 联接 → 完整所需场外份额向量发现；快照 cutoff、官方发文、网页 PubDate 与评估截止分开，未来新增进新 revision。QDII / 名称或混合基金 benchmark 引用不自动证明目标资格。五分类与双 evidence_basis 继承 BCR-002，成功当前检查等前提不变；SOURCE02优先CSRC_EID，管理人依法披露在EID的exact-share字段语义/时点/scope可验时可正式使用，manager网站无强制生产依赖；历史manager不补EID覆盖；仅BCR-005精确21code直销字段允许Owner政策默认，当前official negative>positive>default，Owner不冒充official，其余八组632格强制official，711业务=690EID+21Owner，availability原basis/分类不变。持仓 / 定投独立，正限额不排除，全面暂停临时排除。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03；[BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md)；[BCR-003](changes/BCR-003-current-use-refresh-maintenance.md)；[BCR-004](changes/BCR-004-source02-eid-unified-formal-source.md)；[BCR-005](changes/BCR-005-source02-owner-default-direct-sales.md) | PRODUCT_BASELINE_V6 | CANDIDATE | TBD | TBD |
 | EQ-004 | 中国低波红利只跟踪实际投资基金的当前持仓、当前定投和官方基金净值，不建立全市场池。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-005 | 股票展示 current market value、total cost、unrealized P/L、unrealized return、bucket weight、target range、distance from target、DCA plan、QDII execution status、purchase suspension、Pending Allocation、execution constraint impact、data date。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | EQ-006 | 月度人工确认基金代码、份额、当前总成本、在途金额或份额（若存在）、确认日期。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §3.3；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-03 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |

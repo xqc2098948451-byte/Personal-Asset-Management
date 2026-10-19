@@ -1,0 +1,42 @@
+[
+  {
+    "url": "https://www.byfunds.com/",
+    "parents": [
+      "019736"
+    ],
+    "role": "MANAGER_CURRENT_DISCOVERY",
+    "discovery": "Inherited official manager root; prior run transport failed, fresh R2 manual check"
+  },
+  {
+    "url": "https://www.huaan.com.cn/funds/014978/index.shtml",
+    "parents": [
+      "040046"
+    ],
+    "role": "CURRENT_CLASS_COMMENCEMENT",
+    "discovery": "Observed exact manager URL pattern and legally proved C RMB code"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_html_view.do?instanceId=21996894",
+    "parents": [
+      "019736"
+    ],
+    "role": "CURRENT_CODE_SUMMARY",
+    "discovery": "A0085 official XBRL uploadInfoId for 019737"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_html_view.do?instanceId=21996895",
+    "parents": [
+      "019736"
+    ],
+    "role": "CURRENT_CODE_SUMMARY",
+    "discovery": "A0085 official XBRL uploadInfoId for 019736"
+  },
+  {
+    "url": "http://eid.csrc.gov.cn/fund/disclose/instance_html_view.do?instanceId=23808892",
+    "parents": [
+      "040046"
+    ],
+    "role": "CURRENT_CODE_SUMMARY",
+    "discovery": "A0087 official XBRL uploadInfoId for 014978"
+  }
+]

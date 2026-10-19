@@ -1,0 +1,67 @@
+{
+  "admitted_at": "2026-10-18T05:54:22.290513+00:00",
+  "instruction_sha256": "c43a7082667eebe1b71f9ec2fd467a5ce1c01aec91b1991ec18e7625ab1541e5",
+  "decision_authority": "OWNER_EVIDENCE_ADMISSION",
+  "source_type": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+  "screenshot_bytes_provided": false,
+  "original_capture_timestamp_provided": false,
+  "records": [
+    {
+      "share_code": "017028",
+      "official_url": "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+      "observed_field": "销售机构 → 直销机构",
+      "observed_value": [
+        "国泰基金管理有限公司电子交易平台",
+        "国泰基金管理有限公司直销柜台"
+      ],
+      "captured_at": null,
+      "captured_at_context": "Owner-provided rendered official exact-page observation stated in 2026-10-18 work-unit instruction §4; image bytes and original observation time were not supplied.",
+      "evidence_acquisition": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+      "decision_authority": "OWNER_EVIDENCE_ADMISSION",
+      "admission_scope": "MANAGER_OWN_DIRECT_SALES_ELIGIBILITY_ONLY",
+      "source_type": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+      "not_a_codex_http_fetch": true
+    },
+    {
+      "share_code": "017030",
+      "official_url": "https://e.gtfund.com/etrade/jijin/view/id/017030",
+      "observed_field": "销售机构 → 直销机构",
+      "observed_value": [
+        "国泰基金管理有限公司电子交易平台",
+        "国泰基金管理有限公司直销柜台"
+      ],
+      "captured_at": null,
+      "captured_at_context": "Owner-provided rendered official exact-page observation stated in 2026-10-18 work-unit instruction §4; image bytes and original observation time were not supplied.",
+      "evidence_acquisition": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+      "decision_authority": "OWNER_EVIDENCE_ADMISSION",
+      "admission_scope": "MANAGER_OWN_DIRECT_SALES_ELIGIBILITY_ONLY",
+      "source_type": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+      "not_a_codex_http_fetch": true
+    },
+    {
+      "share_code": "160213",
+      "official_url": "https://e.gtfund.com/Etrade/Jijin/view/id/160213",
+      "observed_field": "销售机构 → 直销机构",
+      "observed_value": [
+        "国泰基金管理有限公司电子交易平台",
+        "国泰基金管理有限公司直销柜台"
+      ],
+      "captured_at": null,
+      "captured_at_context": "Owner-provided rendered official exact-page observation stated in 2026-10-18 work-unit instruction §4; image bytes and original observation time were not supplied.",
+      "evidence_acquisition": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+      "decision_authority": "OWNER_EVIDENCE_ADMISSION",
+      "admission_scope": "MANAGER_OWN_DIRECT_SALES_ELIGIBILITY_ONLY",
+      "source_type": "OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE",
+      "not_a_codex_http_fetch": true
+    }
+  ],
+  "additional_owner_reported_context": {
+    "share_code": "160213",
+    "single_transaction_limit_reported": 100,
+    "daily_cumulative_limit_reported": 100,
+    "currency": "CNY",
+    "page_time_field": "NOT_SUPPLIED",
+    "admission_scope": "CONTEXT_ONLY_NOT_INDEPENDENT_CURRENT_STATUS_OR_LIMIT_ADMISSION",
+    "reason": "Current page/time could not be revalidated through the address guard; saved historical initialization is separately retained."
+  }
+}

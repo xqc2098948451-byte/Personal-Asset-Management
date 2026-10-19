@@ -1,0 +1,1255 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="renderer" content="webkit">
+<meta name="Keywords" content="" />
+<meta name="Description" content="" />
+<title>大成基金管理有限公司</title>
+<link rel="shortcut icon" href="/ws/images/favicon.ico">
+
+<link rel="stylesheet" href="/ws/css/swiper.min.css">
+<link rel="stylesheet" href="/ws/css/style.css">
+<link rel="stylesheet" href="/ws/css/scrollBar.css">
+<script type="text/javascript" src="/ws/js/jquery-3.6.0.min.js"></script>
+<script type="text/javascript" src="/ws/js/jquery-migrate-3.3.2.min.js"></script>
+<script type="text/javascript"  src="/ws/js/swiper.min.js"></script>
+<script type="text/javascript"  src="/ws/js/scrollBar.js"></script>
+<script type="text/javascript" src="/ws/js/jquery.SuperSlide.2.1.3.js"></script>
+<script src="/ws/js/sensorsdata.min.js"></script>
+<script type="text/javascript">
+	var sensors = window['sensorsDataAnalytic201505'];
+	sensors.init({
+  		server_url: 'https://appsensors.dcfund.com.cn:4430/sa?project=default',// 数据接收地址
+		is_track_single_page:true, // 单页面配置，默认开启，若页面中有锚点设计，需要将该配置删除，否则触发锚点会多触发 $pageview 事件
+		use_client_time:true, 
+  		send_type:'beacon',
+		heatmap: {
+			//是否开启点击图，default 表示开启，自动采集 $WebClick 事件，可以设置 'not_collect' 表示关闭。
+			clickmap:'not_collect',
+			//是否开启触达图，not_collect 表示关闭，不会自动采集 $WebStay 事件，可以设置 'default' 表示开启。
+			scroll_notice_map:'not_collect'
+		}   
+	});
+	// 注册公共属性
+	sensors.registerPage({
+		platform_name: "大成基金",
+		data_source: "web"
+	});
+	sensors.quick('autoTrack');
+</script>
+<style type="text/css" style="display: none;"> 
+</style>
+</head>
+<body>
+<!--引入头部模板 start-->
+<div id="headerContent">
+<div  id="main_include_header">
+		<div id="home_head" class="header home_header animate">
+			<div class="header_top animate">
+				<div class="header_topwrap clearfix">
+					<div class="left fl">
+						<a href="https://www.dcfund.com.hk/cn/" target="_blank" class="animate" style="display:none;"><em class="animate"></em>大成国际</a>
+						<a href="http://www.dcicm.com.cn/" class="animate" target='_blank' style="display:none;"><em class="animate"></em>大成创新资本</a>
+						<span>400-888-5558</span>
+					</div>
+					<div class="right fr">
+						<!--<a href="https://www.dcfund.com.cn/dcjj" class="animate" target='_blank'><i class="animate"></i>返回旧版官网</a>-->
+						<a href="https://etrading.dcfund.com.cn/#/" class="animate" target='_blank'><i class="animate"></i>登录/开户</a>
+						<a href="/main/customerservice/servicehall/index.shtml" class="animate"><i class="animate" target='_blank'></i>自助服务</a>
+						<!--<a href="javascript:void(0);" class="animate"><i class="animate" target='_blank'></i>手机理财</a>-->
+						<!--<a href="javascript:void(0);" class="animate"><i class="animate" target='_blank'></i>站点地图</a>-->
+					</div>
+				</div>
+			</div>
+			<div class="header_cont animate  clearfix">
+				<div class="logo"><a class="animate" href="javascript:void(0);"></a></div>
+				<div class="header_search fl">
+					<div class="top_search_wrap">
+						<div class="top_search_select" style="display: none;">
+							<div class="value" style="display: none;"><span>产品</span><i class="arrow"></i></div>
+							<div class="sc_layer" style="display: none;">
+								<a class="active" href="javascript:void(0);">产品</a>
+								<a href="javascript:void(0);">资讯</a>
+								<a href="javascript:void(0);">公告</a>
+								<a href="javascript:void(0);">经理</a>
+							</div>
+						</div>
+						<div class="top_search">
+							<input class="t1" type="text" id="head_key_word" placeholder="请输入关键词" />
+							<a class="btn" id="head_search" href="javascript:void(0);"><i></i></a>
+							<div class="query_ly01" style="display: none;">
+								<ul>
+									<li>111111</li>
+									<li>22222</li>
+									<li>33333</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="header_login fr">
+					<a target="_blank" href="https://etrading.dcfund.com.cn/#/" class="btn animate"><i></i>登录</a>
+				</div>
+				<div class="header_w_link fr">
+					<a target="_blank" href="https://etrading.dcfund.com.cn/etrading/fromSite.action?business=trade" class="btn animate">交易<i class="arrow"></i></a>
+					<div class="header_w_layer">
+						<a target="_blank" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2Fhome">账户资产</a>
+						<a target="_blank" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2Fcurrencyfund%2Fcurrencycharge">充值钱柜</a>
+						<a target="_blank" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2Fgfund%2Fglist">基金定投</a>
+						<a target="_blank" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2Ftraderecord">交易记录</a>
+						<a target="_blank" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2FacctManager%3FactiveIndex%3D4-1">银行卡</a>
+					</div>
+				</div>
+				<div class="header_nav fr">
+										<ul class="nav_list clearfix">
+					<!--一级-->
+						<li route="2|3"><a class="animate"   href="/main/home/index.shtml">首页<i class="animate"></i></a>
+						<li route="2|5"><a class="animate"   href="/main/fund/index.shtml">旗下基金<i class="animate"></i></a>
+						<div class="nav_subbox">
+							<ul class="nav_sublist">
+								<!--二级-->
+								<li route="2|5|122"><a  href="/main/fund/index.shtml?jjlx=%E8%82%A1%E7%A5%A8%E5%9E%8B">股票型</a></li>
+								<li route="2|5|123"><a  href="/main/fund/index.shtml?jjlx=%E6%B7%B7%E5%90%88%E5%9E%8B">混合型</a></li>
+								<li route="2|5|124"><a  href="/main/fund/index.shtml?jjlx=%E8%B4%A7%E5%B8%81%E5%9E%8B">货币型</a></li>
+								<li route="2|5|125"><a  href="/main/fund/index.shtml?jjlx=%E5%80%BA%E5%88%B8%E5%9E%8B">债券型</a></li>
+								<li route="2|5|126"><a  href="/main/fund/index.shtml?jjlx=%E6%8C%87%E6%95%B0%E5%9E%8B">指数型</a></li>
+								<li route="2|5|127"><a  href="/main/fund/index.shtml?jjlx=QDII">QDII</a></li>
+							</ul>
+						</div>
+						<li route="2|6"><a class="animate"   href="/main/financial/index.shtml">稳健理财<i class="animate"></i></a>
+						<div class="nav_subbox">
+							<ul class="nav_sublist">
+								<!--二级-->
+								<li route="2|6|128"><a  href="/main/fund/productdetail/index.shtml?product_code=008686">7天</a></li>
+								<li route="2|6|129"><a  href="/main/fund/productdetail/index.shtml?product_code=090021">30天</a></li>
+								<li route="2|6|130"><a  href="/main/fund/productdetail/index.shtml?product_code=013790">60天</a></li>
+								<li route="2|6|131"><a  href="/main/fund/productdetail/index.shtml?product_code=013399">90天</a></li>
+							</ul>
+						</div>
+						<li route="2|7"><a class="animate"   href="/main/pensions/index.shtml">养老投资<i class="animate"></i></a>
+						<li route="2|10"><a class="animate"   href="/main/aboutus/companyintro/companyprofile/index.shtml">关于大成<i class="animate"></i></a>
+						<div class="nav_subbox">
+							<ul class="nav_sublist">
+								<!--二级-->
+								<li route="2|10|48"><a  href="/main/aboutus/companyintro/companyprofile/index.shtml">公司介绍</a></li>
+								<li route="2|10|49"><a  href="/main/aboutus/investmentresearch/index.shtml">投研能力</a></li>
+								<li route="2|10|50"><a  href="/main/aboutus/information/index.shtml">信息披露</a></li>
+								<li route="2|10|52"><a  href="/main/aboutus/sustainable/index.shtml">可持续投资</a></li>
+								<li route="2|10|51"><a  href="/main/aboutus/publicwelfare/index.shtml">大成公益</a></li>
+								<li route="2|10|113"><a  href="https://dachengjj.zhiye.com/">加入我们</a></li>
+								<li route="2|10|53"><a  href="/main/aboutus/contactus/index.shtml">联系我们</a></li>
+							</ul>
+						</div>
+						<li route="2|9"><a class="animate"   href="/main/customerservice/servicehall/index.shtml">客户服务<i class="animate"></i></a>
+					</ul>
+
+				</div>
+			</div>
+		</div>
+</div>
+</div>
+<!--引入头部模板 end-->
+	<div class="section hm_section" id="main_home_index">
+		<div class="banner_box">
+			<div class="swiper-container">
+				<ul class="swiper-wrapper">
+												<li class="swiper-slide">
+								<div class="video-wrapper">
+										<a class="banner_link" href="/main/fund/productdetail/index.shtml?product_code=096001" target="_blank"></a>
+									<img src="/plat_files/upload/png_upload/20261015/202610151792047940267.jpg" />
+								</div>
+							</li>
+							<li class="swiper-slide">
+								<div class="video-wrapper">
+										<a class="banner_link" href="/main/fund/productdetail/index.shtml?product_code=002236" target="_blank"></a>
+									<img src="/plat_files/upload/png_upload/20260803/202608031785746365575.jpg" />
+								</div>
+							</li>
+							<li class="swiper-slide">
+								<div class="video-wrapper">
+										<a class="banner_link" href="/main/fund/productdetail/index.shtml?product_code=008846" target="_blank"></a>
+									<img src="/plat_files/upload/png_upload/20260806/202608061786005664336.jpg" />
+								</div>
+							</li>
+							<li class="swiper-slide">
+								<div class="video-wrapper">
+										<a class="banner_link" href="/main/fund/productdetail/index.shtml?product_code=090010" target="_blank"></a>
+									<img src="/plat_files/upload/png_upload/20260924/202609241790241849526.jpg" />
+								</div>
+							</li>
+							<li class="swiper-slide">
+								<div class="video-wrapper">
+										<a class="banner_link" href="/main/fund/productdetail/index.shtml?product_code=021131" target="_blank"></a>
+									<img src="/plat_files/upload/png_upload/20260728/202607281785230923048.jpg" />
+								</div>
+							</li>
+							<li class="swiper-slide">
+								<div class="video-wrapper">
+										<a class="banner_link" href="/main/fund/productdetail/index.shtml?product_code=000834" target="_blank"></a>
+									<img src="/plat_files/upload/png_upload/20260626/202606261782455929253.jpg" />
+								</div>
+							</li>
+				</ul>
+				<a class="ban_prevbtn" href="javascript:void(0)"></a>
+				<a class="ban_nextbtn" href="javascript:void(0)"></a>
+				<div class="ban_dot"></div>
+			</div>
+			<div class="bn_loginbox">
+				<div class="bn_login_btn">
+					<a class="btn_01" target="_blank" href="https://etrading.dcfund.com.cn/#/">交易</a>
+					<a class="btn_02" target="_blank" href="https://etrading.dcfund.com.cn/#/register?tit=%E5%BF%AB%E9%80%9F%E5%BC%80%E6%88%B7">开户</a>
+				</div>
+				<div class="bn_login_tips">
+					<h5>用钱柜买基  费率0折起</h5>
+					<div class="bn_probox" style="display:none;">
+						<div class="col_01">
+							<div id="income_annual_sd" class="num"></div>
+							<p id="nav_date"></p>
+						</div>
+						<a class="btn" target="_blank" href="/main/aboutus/cashier/index.shtml"><span>去充值</span></a>
+					</div>
+				</div>
+			</div>
+		</div>
+			
+
+		<div class="home_module mod_01">
+			<div class="wrapfix">
+				<div class="home_md_title">
+					<i class="icon"></i>
+					<h2>镇店好基</h2>
+				</div>
+				<ul class="fund_list clearfix">
+				<!--镇店好基-->
+									<li url="/main/fund/productdetail/index.shtml?product_code=000834" data-value-content_id="7" data-value-fund_name="大成纳斯达克100ETF联接（QDII）A" data-value-fund_code="000834" data-value-fund_type="">
+						<div class="fund_cd_item">
+						<!--标签数据-->
+							<h3>汇集全球AI科技巨头</h3>
+							<p class="p1">A/C各限额100元，支持日定投</p>
+							<p class="p2">大成纳斯达克100ETF联接（QDII）A</p>
+							<!--区分-->
+							<div class="data">
+								<span class="num">12.54%</span>
+							</div>
+							<p class="p3">一年收益</p>	
+							<!--区分根据产品状态判断--> 
+									<a class="btn" onclick="javascript:event.stopPropagation();" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2Ffund%2Fbuyfund%3Ffundcode%3D000834">立即申购</a>
+							<!--
+							<a class="btn" href="javascript:void(0);">订阅提醒</a>
+							-->
+						</div>
+					</li>
+					<li url="/main/fund/productdetail/index.shtml?product_code=008988" data-value-content_id="8" data-value-fund_name="大成科技创新混合A " data-value-fund_code="008988" data-value-fund_type="">
+						<div class="fund_cd_item">
+						<!--标签数据-->
+							<h3>郭玮羚代表作</h3>
+							<p class="p1">布局AI产业链</p>
+							<p class="p2">大成科技创新混合A </p>
+							<!--区分-->
+							<div class="data">
+								<span class="num">36.90%</span>
+							</div>
+							<p class="p3">一年收益</p>	
+							<!--区分根据产品状态判断--> 
+									<a class="btn" onclick="javascript:event.stopPropagation();" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2Ffund%2Fbuyfund%3Ffundcode%3D008988">立即申购</a>
+							<!--
+							<a class="btn" href="javascript:void(0);">订阅提醒</a>
+							-->
+						</div>
+					</li>
+					<li url="/main/fund/productdetail/index.shtml?product_code=000628" data-value-content_id="5" data-value-fund_name="大成高鑫股票A" data-value-fund_code="000628" data-value-fund_type="">
+						<div class="fund_cd_item">
+						<!--标签数据-->
+							<h3>权益投资大满贯</h3>
+							<p class="p1">三次获得金牛奖 连续跑赢大盘</p>
+							<p class="p2">大成高鑫股票A</p>
+							<!--区分-->
+							<div class="data">
+								<span class="num">-6.73%</span>
+							</div>
+							<p class="p3">一年收益</p>	
+							<!--区分根据产品状态判断--> 
+									<a class="btn" onclick="javascript:event.stopPropagation();" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2Ffund%2Fbuyfund%3Ffundcode%3D000628">立即申购</a>
+							<!--
+							<a class="btn" href="javascript:void(0);">订阅提醒</a>
+							-->
+						</div>
+					</li>
+					<li url="/main/fund/productdetail/index.shtml?product_code=021131" data-value-content_id="4" data-value-fund_name="大成稳康6个月持有期债券A" data-value-fund_code="021131" data-value-fund_type="">
+						<div class="fund_cd_item">
+						<!--标签数据-->
+							<h3>震荡市理财优选</h3>
+							<p class="p1">6个月 投资中长债</p>
+							<p class="p2">大成稳康6个月持有期债券A</p>
+							<!--区分-->
+							<div class="data">
+								<span class="num">4.98%</span>
+							</div>
+							<p class="p3">一年收益</p>	
+							<!--区分根据产品状态判断--> 
+									<a class="btn" onclick="javascript:event.stopPropagation();" href="https://etrading.dcfund.com.cn/#/fund-company-sso?redirect=%2Ffund%2Fbuyfund%3Ffundcode%3D021131">立即申购</a>
+							<!--
+							<a class="btn" href="javascript:void(0);">订阅提醒</a>
+							-->
+						</div>
+					</li>
+
+				</ul>
+				<ul class="fund_tpyelist clearfix">
+				<li>
+					<a href="/main/home/hottop/index.shtml">
+					<div class="f_type_item s1" style="height: 100px;">
+						<h5>
+							<img src="/ws/images/hm_fd_ic01.png" />
+							热门主题
+						</h5>
+					</div>
+					</a>
+				</li>
+				<li>
+					<a href="/main/financial/index.shtml">
+					<div class="f_type_item s1" style="height: 100px;">
+						<h5>
+							<img src="/ws/images/hm_fd_ic02.png" />
+							稳健理财
+						</h5>
+					</div>
+					</a>
+				</li>	
+				<li>
+					<a href="/main/home/fixedinvest/index.shtml">
+					<div class="f_type_item s1" style="height: 100px;">
+						<h5>
+							<img src="/ws/images/hm_fd_ic03.png" />
+							基金定投
+						</h5>
+					</div>
+					</a>
+				</li>	
+				<!--
+									<li>
+						<a href="/main/home/hottop/index.shtml">
+						<div class="f_type_item s1">
+							<h5>
+								<img src="/ws/images/hm_fd_ic01.png" />
+								热门主题
+							</h5>
+							
+							<div class="link">
+								<a href="/main/home/hottop/detail.shtml?them_id=3">
+								新能源
+								</a> 
+								<a href="/main/home/hottop/detail.shtml?them_id=2">
+								大基建
+								</a> 
+							</div>
+							
+						</div>
+						</a>
+					</li>			 
+					<li>
+						<a href="/main/home/hottop/index.shtml">
+						<div class="f_type_item s1">
+							<h5>
+								<img src="/ws/images/hm_fd_ic02.png" />
+								稳健理财
+							</h5>
+							
+							<div class="link">
+								<a href="/main/financial/index.shtml">
+								闲钱理财
+								</a> 
+								<a href="/main/financial/index.shtml">
+								避险利器
+								</a> 
+								<a href="/main/financial/index.shtml">
+								收益进阶
+								</a> 
+							</div>
+							
+						</div>
+						</a>
+					</li>			 
+					<li>
+						<a href="/main/home/hottop/index.shtml">
+						<div class="f_type_item s1">
+							<h5>
+								<img src="/ws/images/hm_fd_ic03.png" />
+								基金定投
+							</h5>
+							
+							<div class="link">
+								<a href="/main/home/fixedinvest/index.shtml">
+								目标盈
+								</a> 
+								<a href="/main/home/fixedinvest/index.shtml">
+								智能定投
+								</a> 
+								<a href="/main/home/fixedinvest/index.shtml">
+								定投排行
+								</a> 
+							</div>
+							
+						</div>
+						</a>
+					</li>			 
+	
+				-->
+				</ul>
+			</div>	
+		</div>
+		<div class="home_module mod_02">
+			<div class="wrapfix">
+				<div class="home_md_title">
+					<i class="icon"></i>
+					<h2>热门基金经理</h2>
+					<a class="link_btn" href="/main/home/fundmanatopic/index.shtml">查看更多</a>
+				</div>
+				<div class="hot_mangerbox">
+					<ul class="f_manger_list clearfix">	 
+					<!--查询基金经理-->
+											<li>
+							<div class="f_manger_item">
+								<div class="pic">
+									<div class="wrap"><img src="/dcjj/u/cms/www/202212/01112233xtuv.png" /></div>
+								</div>
+								<div class="cont">
+									<div class="f_manger_name">
+										<h5>冉凌浩</h5>
+										<p>投资理念：追求跟踪误差最小化</p>
+									</div>
+									<!--经理标签-->
+									<div class="f_manger_tag" style="display:none;">
+										<div class="item">
+											<strong>QDII投资</strong>
+											<!--<em>同类排名第一</em>-->
+										</div>
+									</div>
+									<div class="f_manger_info">
+										<h5>大成纳斯达克100ETF联接（QDII）A</h5>
+										<p class="p1">拥有丰富的QDII指数投资管理经验，投资范围覆盖港美股指数。</p>
+										<div class="num">73.07%</div>
+										<p class="p2">三年收益</p>
+										<a data-value-fund_type="" data-value-fund_manager="冉凌浩" data-value-fund_name="大成纳斯达克100ETF联接（QDII）A" data-value-fund_code="" class="btn" href="/main/home/fundmanatopic/index.shtml?search=950">点击查看</a>
+									</div>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="f_manger_item">
+								<div class="pic">
+									<div class="wrap"><img src="/dcjj/u/cms/www/202212/01110915tboz.png" /></div>
+								</div>
+								<div class="cont">
+									<div class="f_manger_name">
+										<h5>郭玮羚</h5>
+										<p>投资理念：聚焦大级别、长期性的科技产业趋势</p>
+									</div>
+									<!--经理标签-->
+									<div class="f_manger_tag" style="display:none;">
+										<div class="item">
+											<strong>成长</strong>
+											<!--<em>同类排名第一</em>-->
+										</div>
+									</div>
+									<div class="f_manger_info">
+										<h5>大成科技创新混合A </h5>
+										<p class="p1">寻找优秀的、低估的、竞争优势突出、成长空间大的公司，深入跟踪研究，在有充分确定性的时候重仓买入。</p>
+										<div class="num">36.90%</div>
+										<p class="p2">一年收益</p>
+										<a data-value-fund_type="" data-value-fund_manager="郭玮羚" data-value-fund_name="大成科技创新混合A " data-value-fund_code="" class="btn" href="/main/home/fundmanatopic/index.shtml?search=10085674">点击查看</a>
+									</div>
+								</div>
+							</div>
+						</li>
+	
+					</ul>
+				</div>
+			</div>
+		</div>
+		<!--基金超市-->
+		<div class="home_module mod_03">
+			<div class="wrapfix">
+				<div class="home_md_title">
+					<i class="icon"></i>
+					<h2>基金超市</h2>
+										<a class="link_btn" href="/main/fund/index.shtml">全部基金(530)</a>
+
+					<div class="search_box fund">
+						<input class="t1" id="fund_keyword" type="text" placeholder="请输入产品代码、名称" />
+						<a id="fund_search_btn" class="btn" href="javascript:void(0);"><i></i></a>
+						<div class="query_ly01" style="display: none;">
+							<ul>
+								<li>111111</li>
+								<li>22222</li>
+								<li>33333</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="fund_main">
+					<div class="fund_tab" id="jj_supermakr_firsttab">
+						<ul>
+							<li data-type="1" class="active"><a href="javascript:void(0);">全部基金</a></li>
+														<li data-type="2" data-no='38'><a href="javascript:void(0);">稳健专区</a></li> 
+							<li data-type="2" data-no='36'><a href="javascript:void(0);">金牛基金</a></li> 
+							<li data-type="2" data-no='35'><a href="javascript:void(0);">热门指数</a></li> 
+							<li data-type="2" data-no='37'><a href="javascript:void(0);">热点主题</a></li> 
+							<li data-type="2" data-no='64'><a href="javascript:void(0);">ETF</a></li> 
+						</ul>
+					</div>
+					<div class="fund_subtab" id="jj_supermakr_secondtab">
+						<ul>
+						    <li data-type="1" data-no="股票型"><a href="javascript:void(0)">股票型</a></li>
+							<li data-type="1" data-no="混合型"><a href="javascript:void(0)">混合型</a></li>
+							<li data-type="1" data-no="指数型"><a href="javascript:void(0)">指数型</a></li>
+							<li data-type="1" data-no="货币型"><a href="javascript:void(0)">货币型</a></li>
+							<li data-type="1" data-no="QDII"><a href="javascript:void(0)">QDII</a></li>
+							<li data-type="1" data-no="场内ETF"><a href="javascript:void(0)">场内ETF</a></li>
+							<li data-type="1" data-no="债券型"><a href="javascript:void(0)">债券型</a></li>
+							<li data-type="1" data-no="FOF"><a href="javascript:void(0)">FOF</a></li>
+							<li style="display:none;" data-type="2" data-no='65' parent-data-no="64"><a href="javascript:void(0);">宽基</a></li>
+							<li style="display:none;" data-type="2" data-no='66' parent-data-no="64"><a href="javascript:void(0);">行业/主题</a></li>
+							<li style="display:none;" data-type="2" data-no='67' parent-data-no="64"><a href="javascript:void(0);">Smart Beta</a></li>
+							<li style="display:none;" data-type="2" data-no='68' parent-data-no="64"><a href="javascript:void(0);">全球配置</a></li>
+							<li style="display:none;" data-type="2" data-no='69' parent-data-no="64"><a href="javascript:void(0);">商品期货</a></li>
+							<li style="display:none;" data-type="2" data-no='70' parent-data-no="64"><a href="javascript:void(0);">固收</a></li>
+						</ul>
+					</div>	
+					<div class="fund_table_wrap">
+						
+					</div>
+				</div>
+				<div class="more_div">
+					<a href="/main/fund/index.shtml?jjlx=股票型" class="index_more_btn" style="">查看更多</a>
+				</div>
+				<div style="padding-top: 10px;line-height:28px;">风险提示：基金的过往业绩不预示其未来表现，且基金管理人管理的其他基金的业绩不构成基金业绩表现的保证。本页面适合专业投资者及基金风险等级不高于风险承受能力的普通投资者浏览，请投资者根据自身风险承受能力评估结果选择浏览。</div>
+			</div>
+		</div>
+		<div class="home_module mod_04">
+			<div class="wrapfix">
+				<div class="home_md_title">
+					<i class="icon"></i>
+					<h2>投资有料</h2>
+					<a class="link_btn" href="/main/home/investmentinfor/managersaid/index.shtml">查看更多</a>
+				</div>
+				<div class="hm_tz_ctbox clearfix">
+					<div class="tz_leftbox">
+						<div class="tz_video_list">
+														<div class="tz_video_item">
+								<div class="window_box">
+									<div class="video_wrap">
+										<!--
+										<video loop="loop" preload="" src="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E5%88%98%E6%97%AD_1.mp4" url="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E5%88%98%E6%97%AD_1.mp4" poster="/plat_files/upload/png_upload/20260108/202601081767862501829.png"></video>
+										-->
+										<img src="/plat_files/upload/png_upload/20260108/202601081767862501829.png">
+									</div>
+									<div class="v_shadow"></div>
+									<a data-value-id="112" data-value-title="刘旭2026年策略分享" class="play_btn01" href="/main/video/detail.shtml?video_id=112"></a>
+									<div class="info">
+										<span class="duration"></span>
+										<span class="view_num"></span>
+									</div>
+								</div>
+								<h5>刘旭2026年策略分享</h5>
+							</div>
+							<div class="tz_video_item">
+								<div class="window_box">
+									<div class="video_wrap">
+										<!--
+										<video loop="loop" preload="" src="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E5%86%89%E5%87%8C%E6%B5%A9.mp4" url="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E5%86%89%E5%87%8C%E6%B5%A9.mp4" poster="/plat_files/upload/png_upload/20260108/202601081767862462230.png"></video>
+										-->
+										<img src="/plat_files/upload/png_upload/20260108/202601081767862462230.png">
+									</div>
+									<div class="v_shadow"></div>
+									<a data-value-id="111" data-value-title="冉凌浩2026年策略分享" class="play_btn01" href="/main/video/detail.shtml?video_id=111"></a>
+									<div class="info">
+										<span class="duration"></span>
+										<span class="view_num"></span>
+									</div>
+								</div>
+								<h5>冉凌浩2026年策略分享</h5>
+							</div>
+							<div class="tz_video_item">
+								<div class="window_box">
+									<div class="video_wrap">
+										<!--
+										<video loop="loop" preload="" src="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E9%83%AD%E7%8E%AE%E7%BE%9A.mp4" url="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E9%83%AD%E7%8E%AE%E7%BE%9A.mp4" poster="/plat_files/upload/png_upload/20260108/202601081767862270194.png"></video>
+										-->
+										<img src="/plat_files/upload/png_upload/20260108/202601081767862270194.png">
+									</div>
+									<div class="v_shadow"></div>
+									<a data-value-id="110" data-value-title="郭玮羚2026年策略分享" class="play_btn01" href="/main/video/detail.shtml?video_id=110"></a>
+									<div class="info">
+										<span class="duration"></span>
+										<span class="view_num"></span>
+									</div>
+								</div>
+								<h5>郭玮羚2026年策略分享</h5>
+							</div>
+							<div class="tz_video_item">
+								<div class="window_box">
+									<div class="video_wrap">
+										<!--
+										<video loop="loop" preload="" src="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E5%AD%99%E4%B8%B9.mp4" url="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E5%AD%99%E4%B8%B9.mp4" poster="/plat_files/upload/png_upload/20260108/202601081767862223131.png"></video>
+										-->
+										<img src="/plat_files/upload/png_upload/20260108/202601081767862223131.png">
+									</div>
+									<div class="v_shadow"></div>
+									<a data-value-id="109" data-value-title="孙丹2026年策略分享" class="play_btn01" href="/main/video/detail.shtml?video_id=109"></a>
+									<div class="info">
+										<span class="duration"></span>
+										<span class="view_num"></span>
+									</div>
+								</div>
+								<h5>孙丹2026年策略分享</h5>
+							</div>
+							<div class="tz_video_item">
+								<div class="window_box">
+									<div class="video_wrap">
+										<!--
+										<video loop="loop" preload="" src="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E5%AD%99%E9%9B%A8.mp4" url="https://dcapp-cdn.dcfund.com.cn/innerdcapp/IntroPage/videos/2026%E5%B9%B4%E4%BA%91%E7%AB%AF%E7%AD%96%E7%95%A5%E4%BC%9A/2026%E7%AD%96%E7%95%A5%E4%BC%9A-%E5%AD%99%E9%9B%A8.mp4" poster="/plat_files/upload/png_upload/20260108/202601081767862158271.png"></video>
+										-->
+										<img src="/plat_files/upload/png_upload/20260108/202601081767862158271.png">
+									</div>
+									<div class="v_shadow"></div>
+									<a data-value-id="108" data-value-title="孙雨2026年策略分享" class="play_btn01" href="/main/video/detail.shtml?video_id=108"></a>
+									<div class="info">
+										<span class="duration"></span>
+										<span class="view_num"></span>
+									</div>
+								</div>
+								<h5>孙雨2026年策略分享</h5>
+							</div>
+	
+						</div>
+					</div>
+					<div class="tz_rightbox">
+						<div class="tz_hottitle">
+							<h3><i class="hot_titicon"></i>热门视频榜</h3>
+						</div>
+						<ul class="hot_videolist">
+													<li>
+								<a data-value-id="80" data-value-title="大成投资，与您同行" href="/main/video/detail.shtml?video_id=80">
+									<span class="num"><em>1</em></span>
+									<p>大成投资，与您同行</p>
+									<span class="view_num"></span>
+								</a>
+							</li>
+							<li>
+								<a data-value-id="78" data-value-title="大成指数团队" href="/main/video/detail.shtml?video_id=78">
+									<span class="num"><em>2</em></span>
+									<p>大成指数团队</p>
+									<span class="view_num"></span>
+								</a>
+							</li>
+							<li>
+								<a data-value-id="77" data-value-title="大成固收团队" href="/main/video/detail.shtml?video_id=77">
+									<span class="num"><em>3</em></span>
+									<p>大成固收团队</p>
+									<span class="view_num"></span>
+								</a>
+							</li>
+	
+							<!--<li><a href="javascript:void(0);"><span class="num"><em>01</em></span><p>谁才是A股的王者荣耀？</p><span class="view_num">16.6万</span></a></li>
+							<li><a href="javascript:void(0);"><span class="num"><em>02</em></span><p>最新观点：国内疫情趋缓，此前持续低估值的券商板...</p><span class="view_num">16.6万</span></a></li>
+							<li><a href="javascript:void(0);"><span class="num"><em>03</em></span><p>券商板块有望迎来机会</p><span class="view_num">16.6万</span></a></li>
+							<li><a href="javascript:void(0);"><span class="num"><em>04</em></span><p>最新观点：国内疫情趋缓，此前持续低估值的券商板...</p><span class="view_num">16.6万</span></a></li>
+							<li><a href="javascript:void(0);"><span class="num"><em>05</em></span><p>谁才是A股的王者荣耀？</p><span class="view_num">16.6万</span></a></li>-->
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="home_module mod_05">
+			<div class="wrapfix">
+				<div class="home_md_title flex">
+					<i class="icon"></i>
+					<h2>观点资讯</h2>
+					<!--
+					<div class="home_md_tabnav">
+						<a class="active" href="javascript:void(0)" onmouseover="$('#link_message').attr('href','/main/home/dynamics/index.shtml');">公司动态</a>
+						<a   href="javascript:void(0)" onmouseover="$('#link_message').attr('href','/main/home/viewpoint/changecomments/index.shtml');" >投研观点</a>
+					</div>
+					<a class="link_btn" id="link_message" href="/main/home/dynamics/index.shtml">查看更多</a>
+					-->
+					<a class="link_btn" id="link_message" href="/main/home/viewpoint/changecomments/index.shtml">查看更多</a>
+				</div>
+				<!--
+				<div class="hm_dtbox gsdt">
+					<a class="mod_prev_btn" href="javascript:void(0)"></a>
+					<a class="mod_next_btn" href="javascript:void(0)"></a>
+					
+					<div class="swiper-container">
+						<div class="swiper-wrapper">
+														<div class="swiper-slide">
+								<div class="hm_dt_item">
+									<div class="pic"><img src="/plat_files/upload/png_upload/20240516/202405161715823176026.png" /></div>
+									<div class="cont">
+										<h5>
+											<a href="/main/a/20240516/11485.shtml">
+											权威发布！大成基金主动股票投资管理能力长期突出 
+											</a>
+										</h5>
+										<div class="time"> 2024-05-16</div>
+										<p class="info">近十年以来，公募基金行业发展趋于成熟，行业内的基金业绩竞争也走向激烈。在旷日持久的争霸赛中，基金公司的抗风险能力以及把握市场机遇的能力成为赢家的制胜武器。近期，银河证券基金研究中心发布《公募基金管理人...</p>
+										<div class="dt_other_wrap">
+												<a class="link_btn" href="/main/a/20240516/11485.shtml">查看详情</a>
+										</div>
+									</div>
+									<div class="tag_wrap">
+									</div>
+								</div>
+							</div>
+							<div class="swiper-slide">
+								<div class="hm_dt_item">
+									<div class="pic"><img src="/plat_files/upload/png_upload/20240516/202405161715822786835.png" /></div>
+									<div class="cont">
+										<h5>
+											<a href="/main/a/20240516/11484.shtml">
+											大成公益15年：坚信爱与长期的力量 
+											</a>
+										</h5>
+										<div class="time"> 2024-05-16</div>
+										<p class="info">4月12日，在大成基金成立25周年的特殊时刻，一年一度的大成公益日也正式拉开序幕。今年的公益日，大成基金发起“大成公益跑”活动，邀请广大爱心人士一起,为欠发达地区的25所乡村学校建立爱心阅读角，以实际...</p>
+										<div class="dt_other_wrap">
+												<a class="link_btn" href="/main/a/20240516/11484.shtml">查看详情</a>
+										</div>
+									</div>
+									<div class="tag_wrap">
+									</div>
+								</div>
+							</div>
+							<div class="swiper-slide">
+								<div class="hm_dt_item">
+									<div class="pic"><img src="/plat_files/upload/png_upload/20240516/202405161715822455731.png" /></div>
+									<div class="cont">
+										<h5>
+											<a href="/main/a/20240516/11483.shtml">
+											大成中证A50ETF“龙”重上市！ 
+											</a>
+										</h5>
+										<div class="time"> 2024-05-16</div>
+										<p class="info">经过二十余年发展，我国ETF市场日益成熟。值得关注的是，在2023年市场整体震荡下行、基金发行面临压力的背景下，ETF规模却逆市扩大。与此同时，我国指数体系也持续扩充迭代，为指数类基金拓宽成长空间,充...</p>
+										<div class="dt_other_wrap">
+												<a class="link_btn" href="/main/a/20240516/11483.shtml">查看详情</a>
+										</div>
+									</div>
+									<div class="tag_wrap">
+									</div>
+								</div>
+							</div>
+	 
+						</div>
+						<div class="ban_dot"></div>
+					</div>
+				</div>
+				-->
+				<!--投研观点-->
+				<div class="hm_dtbox tygd">
+					<a class="mod_prev_btn" href="javascript:void(0)"></a>
+					<a class="mod_next_btn" href="javascript:void(0)"></a>
+					<div class="swiper-container">
+						<div class="swiper-wrapper">
+							<!--查询详情-->
+														<div class="swiper-slide">
+								<div class="hm_dt_item">
+									<div class="pic"><img src="/plat_files/upload/png_upload/20240425/202404251714028614969.png" /></div>
+									<div class="cont">
+										<h5>
+										<a href="https://dcapp.dcfund.com.cn/dcm-etrade-app/static/article/index.html?articleid=18927" target="_blank">
+										【权益周评】避险情绪升温，A股震荡调整 
+										</a></h5>
+										<div class="time"> 2026-10-16</div>
+										<p class="info"></p>
+										<div class="dt_other_wrap">
+											<a class="link_btn" href="https://dcapp.dcfund.com.cn/dcm-etrade-app/static/article/index.html?articleid=18927" target="_blank">查看详情</a>
+												
+										</div>
+									</div>
+									<div class="tag_wrap">
+										<!--标签数据-->
+									</div>
+								</div>
+							</div>
+							<div class="swiper-slide">
+								<div class="hm_dt_item">
+									<div class="pic"><img src="/plat_files/upload/png_upload/20240425/202404251714028614969.png" /></div>
+									<div class="cont">
+										<h5>
+										<a href="https://dcapp.dcfund.com.cn/dcm-etrade-app/static/article/index.html?articleid=18848" target="_blank">
+										【市场解读】市场震荡蓄势，业绩验证与利率拐点成为关键 
+										</a></h5>
+										<div class="time"> 2026-10-13</div>
+										<p class="info"></p>
+										<div class="dt_other_wrap">
+											<a class="link_btn" href="https://dcapp.dcfund.com.cn/dcm-etrade-app/static/article/index.html?articleid=18848" target="_blank">查看详情</a>
+												
+										</div>
+									</div>
+									<div class="tag_wrap">
+										<!--标签数据-->
+									</div>
+								</div>
+							</div>
+							<div class="swiper-slide">
+								<div class="hm_dt_item">
+									<div class="pic"><img src="/plat_files/upload/png_upload/20240425/202404251714028614969.png" /></div>
+									<div class="cont">
+										<h5>
+										<a href="https://dcapp.dcfund.com.cn/dcm-etrade-app/static/article/index.html?articleid=18848" target="_blank">
+										【有色周报】节后宏观逆风集中释放，工业金属铜韧性凸显 
+										</a></h5>
+										<div class="time"> 2026-10-13</div>
+										<p class="info"></p>
+										<div class="dt_other_wrap">
+											<a class="link_btn" href="https://dcapp.dcfund.com.cn/dcm-etrade-app/static/article/index.html?articleid=18848" target="_blank">查看详情</a>
+												
+										</div>
+									</div>
+									<div class="tag_wrap">
+										<!--标签数据-->
+									</div>
+								</div>
+							</div>
+	 
+						</div>
+						<div class="ban_dot"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="home_module mod_06">
+			<div class="wrapfix">
+				<div class="home_md_title flex">
+					<i class="icon"></i>
+					<h2>信息披露</h2>
+					<div class="home_md_tabnav">
+						<a class="active" href="javascript:void(0)" onmouseover="$('#link_imp').attr('href','/main/aboutus/information/index.shtml');">公司公告</a>
+						<a href="javascript:void(0)" onmouseover="$('#link_imp').attr('href','/main/home/importanttip/index.shtml');">重要提示</a>
+					</div>
+					<a class="link_btn" id="link_imp" href="/main/aboutus/information/index.shtml">查看更多</a>
+				</div>
+				<div class="hm_newsbox">
+					<ul class="hm_news_list">
+					<!--信息披露-->
+												<li>
+						<a href="/main/fund/productdetail/detailcpgg.shtml?ad_id=1742320" target="_blank">大成基金管理有限公司提醒投资者谨防金融诈骗的公告</a>
+						<span class="time">2026-10-17</span></li> 
+						<li>
+						<a href="/main/fund/productdetail/detailcpgg.shtml?ad_id=1742322" target="_blank">大成中证AAA科技创新公司债交易型开放式指数证券投资基金更新招募说明书</a>
+						<span class="time">2026-10-17</span></li> 
+						<li>
+						<a href="/main/fund/productdetail/detailcpgg.shtml?ad_id=1742321" target="_blank">大成基金管理有限公司关于大成多元恒健三个月持有期混合型基金中基金（FOF）提前结束募集的公告</a>
+						<span class="time">2026-10-17</span></li> 
+						<li>
+						<a href="/main/fund/productdetail/detailcpgg.shtml?ad_id=1742313" target="_blank">大成纳斯达克100交易型开放式指数证券投资基金（QDII）二级市场交易价格溢价风险提示公告</a>
+						<span class="time">2026-10-16</span></li> 
+						<li>
+						<a href="/main/fund/productdetail/detailcpgg.shtml?ad_id=1742314" target="_blank">大成中证有色金属矿业主题指数型发起式证券投资基金(A类份额)基金产品资料概要更新</a>
+						<span class="time">2026-10-16</span></li> 
+
+					</ul>
+					<!--公司公告-->
+					<!--<ul class="hm_news_list" style="display:none">
+													<li>
+								<a href="/main/a/20240516/11485.shtml">权威发布！大成基金主动股票投资管理能力长期突出</a>
+							<span class="time">2024-05-16</span></li> 
+							<li>
+								<a href="/main/a/20240516/11484.shtml">大成公益15年：坚信爱与长期的力量</a>
+							<span class="time">2024-05-16</span></li> 
+							<li>
+								<a href="/main/a/20240516/11483.shtml">大成中证A50ETF“龙”重上市！</a>
+							<span class="time">2024-05-16</span></li> 
+	
+					</ul>	-->
+					<!--重要提示-->
+					<ul class="hm_news_list" style="display:none">
+												<li>
+							<a href="/main/a/20260930/12793.shtml">大成基金通过以下第三方互联网平台营销旗下基金</a>
+							<span class="time">2026-09-30</span></li> 
+						<li>
+							<a href="/main/a/20260812/12721.shtml">关于暂停网上交易系统及APP服务的温馨提示</a>
+							<span class="time">2026-08-15</span></li> 
+						<li>
+							<a href="/main/a/20251119/12404.shtml">关于暂停网上直销平安银行支付渠道基金相关交易业务的温馨提示</a>
+							<span class="time">2025-11-19</span></li> 
+						<li>
+							<a href="/main/a/20250814/12285.shtml">关于暂停和恢复网上直销服务的温馨提示</a>
+							<span class="time">2025-08-15</span></li> 
+						<li>
+							<a href="/main/a/20250325/12079.shtml">关于暂停网上直销邮储银行支付渠道基金相关交易业务的温馨提示</a>
+							<span class="time">2025-03-25</span></li> 
+	
+					</ul>	
+				</div>
+			</div>
+		</div>
+		<!--<div>
+			<div class="pg_banner" style="margin-bottom: unset;">
+				<div class="pic"><img src="/ws/images/pg_banner12.png"></div>
+				<div class="gy_ban_txt" style="left: 12%;width: 900px;">
+					<h5>捐助70万元用于福建省平和县寨河小学建设</h5>
+					<p style="text-align: justify;">2011年11月，广东省大成慈善基金会（以下简称大成慈善基金会）与福建省平和县教育局签署了捐赠项目协议书， 决定向福建省平和县寨河小学捐资70万元人民币，用于福建省平和县大成基金寨河小学教学楼的建设。 该小学是大成慈善基金会捐助的第六所大成基金小学。</p>
+					<div class="mt20"><a class="detail_link_01" href="/main/aboutus/publicwelfare/index.shtml">查看大成公益<i></i></a></div>
+				</div>
+			</div>
+		</div>-->
+		<!--
+		<div class="bottom_recom">
+			<ul class="swiper-wrapper">			
+					
+			</ul>
+		<div class="ban_dot"></div>
+		</div>
+		-->
+	</div>
+	
+	<!--底部模块start-->
+	<div class="footer_wrap" id="main_include_footer">
+	<div class="footer">
+		<div class="right qr-code">
+		   <div class="qr-code-list">
+						<div class="qr-code-item left">
+				<div class="qr-code-head">
+					<img src="/ws/images/foot_ic01.png" alt="">大成APP
+				</div>
+					<div class="qr-code-cont">
+						<img src="/plat_files/upload/png_upload/20260116/202601161768545220021.png" alt="">
+					</div>
+				</div>
+			<div class="qr-code-item left">
+				<div class="qr-code-head">
+					<img src="/ws/images/foot_ic01.png" alt="">官方微信
+				</div>
+					<div class="qr-code-cont">
+						<img src="/plat_files/upload/png_upload/20221103/202211031667441458761.jpg" alt="">
+					</div>
+				</div>
+			<div class="qr-code-item left">
+				<div class="qr-code-head">
+					<img src="/ws/images/foot_ic01.png" alt="">大成小爱-抖音
+				</div>
+					<div class="qr-code-cont">
+						<img src="/plat_files/upload/png_upload/20240927/202409271727417545052.png" alt="">
+					</div>
+				</div>
+	
+			</div>
+		</div>
+		<div class="footer-nav">
+			<div class="footer-item right">
+				<div class="footer-title">客服热线：</div>
+				<div class="footer-tel">400-888-5558</div>
+				<div class="work-desc">
+					<span>周一至周五8:30-17:00 (法定节假日除外)</span>
+					<span>客服邮箱：callcenter@dcfund.com.cn</span>
+				</div>
+			</div>
+			<div class="footer-item left">
+				<p class="footer-title">快捷服务通道</p>
+								<ul class="footer-list">
+					<li>
+						<a href="/main/home/personnel/bondtraders/index.shtml">
+						人员公示
+						</a>
+					</li>    	                    
+					<li>
+						<a href="/main/customerservice/servicehall/index.shtml">
+						常见问题
+						</a>
+					</li>    	                    
+					<li>
+						<a href="/main/customerservice/servicehall/businessguide/accountopening/index.shtml">
+						业务指南
+						</a>
+					</li>    	                    
+				</ul>
+				<ul class="footer-list">
+					<li>
+						<a href="/main/home/privacy/privacyterms/index.shtml">
+						隐私条款
+						</a>
+					</li>    	                    
+					<li>
+						<a href="/main/customerservice/servicehall/download/index.shtml">
+						下载表格
+						</a>
+					</li>    	                    
+					<li>
+						<a href="/main/home/investoreduc/aml/index.shtml">
+						反洗钱专栏
+						</a>
+					</li>    	                    
+				</ul>
+				<ul class="footer-list">
+					<li>
+						<a href="/main/home/privacy/disclaimers/index.shtml">
+						免责声明
+						</a>
+					</li>    	                    
+					<li>
+						<a href="/main/aboutus/contactus/index.shtml">
+						联系客服
+						</a>
+					</li>    	                    
+					<li>
+						<a href="/main/home/investoreduc/noticetoInvestors/index.shtml">
+						投资者教育
+						</a>
+					</li>    	                    
+				</ul>
+				<ul class="footer-list">
+					<li>
+						<a href="/main/home/privacy/riskstatement/index.shtml">
+						风险提示
+						</a>
+					</li>    	                    
+					<li>
+						<a href="/main/fast/bqxx/index.shtml"  target="_blank">
+						补券信息查询
+						</a>
+					</li>    	                    
+					<li>
+						<a href="/main/a/20260930/12793.shtml">
+						网络营销披露
+						</a>
+					</li>    	                    
+				</ul>
+			
+			</div>
+		</div>
+	</div>
+	<div class="footer-bottom-bg">
+		<div class="footer-bottom">
+			<div class="footer-bot-nav">
+				 <a href="/main/home/privacy/disclaimers/index.shtml">
+			 免责声明
+			 </a>  	   
+			 <a href="/main/home/privacy/riskstatement/index.shtml">
+			 风险提示
+			 </a>  	   
+			 <a href="/main/home/privacy/privacyterms/index.shtml">
+			 隐私条款
+			 </a>  	   
+	
+			</div>
+			<div class="jsfund_cofig">
+				<span>大成基金管理有限公司 版权所有</span>
+				<span class="ipv6_span">IPv6</span>
+				<span title="公司地址：广东省深圳市南山区海德三道1236号大成基金总部大厦5层、27-33层">公司地址：广东省深圳市南山区海德三道1236号大成基金总部大厦5层、27-33层</span>
+				
+				<span><img src="/ws/images/ts_01.png" style="width: 25px;height: 25px;"/><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030502010408" target="_blank">粤公网安备44030502010408号</a></span>
+				<span><img src="/ws/images/ts_02.png" style="width: 25px;height: 25px;"/><a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank">粤ICP备06012659号</a></span>
+			</div>
+		</div>
+	</div>
+	
+	<!--特殊代码块配置start-->	
+								 <input    id="_etf_special_newsjs"  value="511691|516611|560520"   style="display:none">  </input> 	   
+						 <input    id="_specFeeFw"  value=""   style="display:none">  </input> 	   
+						 <input    id="_specFeeGl"  value="017282|022973|022927"   style="display:none">  </input> 	   
+						 <input    id="_etf_special_dxjg"  value="159923"   style="display:none">  </input> 	   
+						 <input    id="_etf_fund_multi_market_cashlist"  value="159923_A59923"   style="display:none">  </input> 	   
+						 <input    id="_wddtprod"  value="000834|yieldrate3y|近三年收益,519300|yieldrate|成立以来,090010|yieldrate|成立以来"   style="display:none">  </input> 	   
+						 <input    id="_etf_fund_shenzhen"  value="159513|159642|159980|159740|159906|159923|159932|159943|159833|159595|159542|159303|A59923|159358|159395|159216|159235|159242|159298|159113|159155|159013|159027|159048|159045|159059|159058|158053"   style="display:none">  </input> 	   
+						 <input    id="_etf_fund_shanghai"  value="515520|516610|510440|560520|511690|516611"   style="display:none">  </input> 	   
+						 <input    id="_yjbc"  value="019363"   style="display:none">  </input> 	   
+						 <input    id="_marketdes"  value="159833"   style="display:none">  </input> 	   
+						 <input    id="_etf_f_cash_list"  value="515521|516611|560520|511691"   style="display:none">  </input> 	   
+						 <input    id="_etf_buyratio_list"  value="159513|159642|159980|159740|159906|159943|159932|159923|159595|159542|159303|A59923|159358|159395|159216|159235|159242|159298|159113|159155|159013|159027|159048|159045|159059|159058|158053"   style="display:none">  </input> 	   
+						 <input    id="_etf_cash_list"  value="159513|159642|159980|159740|159906|159943|159932|159923|159595|159542|159303|A59923|159358|159395|159216|159235|159242|159298|159113|159155|159013|159027|159048|159045|159059|159058|158053"   style="display:none">  </input> 	   
+						 <input    id="_etf_marketno_list"  value="159642|159595|159542|A59923|159358|159235|159113|159155|159013|159027|159048|159045|159059|159058"   style="display:none">  </input> 	   
+						 <input    id="_etf_yj_rate_list"  value="515521|516611|560520|511691"   style="display:none">  </input> 	   
+						 <input    id="_etf_recordnum_list"  value="159642|159595|159542|159303|A59923|159358|159235|159113|159155|159013|159027|159048|159045|159059|159058"   style="display:none">  </input> 	   
+						 <input    id="_etf_gold_list"  value="511691|515521|510441|516611|560520"   style="display:none">  </input> 	   
+						 <input    id="_etf_daily_list"  value="159513|159642|159980|159740|159906|159923|159932|159943|159833|159595|159542|159303|A59923|159358|159395|159216|159235|159242|159298|159113|159155|159013|159027|159048|159045|159059|159058|158053"   style="display:none">  </input> 	   
+						 <input    id="_specFee"  value="017282|022973|022927"   style="display:none">  </input> 	   
+						 <input    id="_bqxx"  value="516610|159642|159595|560520|159542|159358|159235|159155|159013|159027|159048|159045|159059|159058"   style="display:none">  </input> 	   
+						 <input    id="_etfssqd"  value="159513|159906|159923|159943|515520|159642|511690|159980|516610|159740|159833|159932|510440|159595|560520|159542|159303|A59923|159358|159395|159216|159235|159242|159298|159113|159155|159013|159027|159048|159045|159059|159058|158053"   style="display:none">  </input> 	   
+						 <input    id="_hundredFund"  value="511690"   style="display:none">  </input> 	   
+						 <input    id="_millionFund"  value="519898|519899"   style="display:none">  </input> 	   
+						 <input    id="_product_code"  value="000726"   style="display:none">  </input> 	   
+	
+<!--特殊代码块配置end-->		
+	
+</div>
+	<!--底部模块end-->
+	<!-- 浮动按钮 start-->
+	<!-- 浮动按钮  -->
+<div class="float_link">
+	<ul>
+		<li class="s1">
+			<a class="f_code_link" href="javascript:void(0);"><i></i></a>
+			<div class="f_code_ly">
+				<div class="pic"><img src="/ws/images/float_codeimg.png" /></div>
+				<p>扫码下载APP</p>
+			</div>
+		</li>
+		<li>
+			<a class="f_online_cs" href="http://aics.dcfund.com.cn:8082/OnlineCustomer_DCJJ/?code=DC"><i></i></a>
+		</li>
+		<li>
+			<a style="display: none;" id="back-top" class="f_top_back" href="javascript:void(0);"><i></i></a>
+		</li>
+	</ul>
+</div>
+<script type="text/javascript">
+	$(".f_online_cs").click(function(){
+		sensors.track('online_service', {
+			source_page:window.location.href
+		});
+	});
+</script>
+	<!-- 浮动按钮 end--> 
+	<script type="text/javascript">
+		//定义头部滚动方法
+		$.fn.headFun = function(){
+			if($(window).scrollTop()>50){
+				$('.header').addClass('inner');
+			}else{
+				$('.header').removeClass('inner');
+			}
+			if($(window).scrollTop()>400){
+				$('.header').addClass('fixed');
+			}else{
+				$('.header').removeClass('fixed');
+			}
+		}
+		$(document).ready(function(){	
+			
+			$.fn.headFun(); 
+			
+			$(window).scroll(function(){
+				$.fn.headFun(); 
+			});
+			
+			$(window).bind("scroll",function(){
+				var top_H = ($(window).height())/2;
+				
+				/*返回顶部按钮显示隐藏*/
+				if($(window).scrollTop()>= top_H){
+					$("#back-top").fadeIn();
+				}else {
+					$("#back-top").fadeOut();
+				}
+			
+			});
+			
+			/*返回顶部*/
+			$("#back-top").click(function() {
+				 $('body,html').animate({
+					 scrollTop: '0'
+				 }, 800);
+				 return false; //防止默认事件行为
+			 })
+			
+			/* banner轮播 */
+			if($(".banner_box .swiper-wrapper li").length==1){
+				$(".banner_box .ban_prevbtn").hide();
+				$(".banner_box .ban_nextbtn").hide();
+				
+			}else
+			{
+				var banner_swiper = new Swiper('.banner_box .swiper-container', {
+					pagination: '.banner_box .ban_dot',
+					paginationClickable: true,
+					nextButton: '.ban_nextbtn',
+					prevButton: '.ban_prevbtn',
+					autoplay:5000,
+					loop:true,
+					speed:500
+				});
+			}
+			
+			/* 重要公告轮播 */
+			if($(".imp_ctbox .swiper-wrapper li").length==0){
+			       //隐藏重要公告
+                  $('.imp_module').hide();  
+		    }else{
+			    //显示重要公告
+				if($(".imp_ctbox .swiper-wrapper li").length==1){
+				var imp_swiper = new Swiper('.imp_ctbox.swiper-container', {
+				autoplay:3000,
+				loop:false,
+				speed:1000,
+				direction: 'vertical'	
+                   });				
+				}else{
+				var imp_swiper = new Swiper('.imp_ctbox.swiper-container', {
+				autoplay:3000,
+				loop:true,
+				speed:1000,
+				direction: 'vertical'		
+				
+			});
+			}
+			}
+			
+			
+			/* 公司动态 */
+			var dt_swiper = new Swiper('.hm_dtbox.gsdt .swiper-container', {
+				nextButton: '.hm_dtbox.gsdt .mod_next_btn',
+				prevButton: '.hm_dtbox.gsdt .mod_prev_btn',
+				speed:500,
+				pagination: '.hm_dtbox.gsdt .ban_dot',
+				paginationClickable: true
+			});
+			
+			
+			/* 首页公益轮播 
+			var recom_swiper = new Swiper('.bottom_recom', {
+				pagination: '.bottom_recom .ban_dot',
+				paginationClickable: true,
+				effect: 'fade',
+				autoplay:5000,
+				loop:true,
+				speed:500
+				
+			});
+			*/
+			/* 视频列表滚动 */
+			$(".tz_leftbox").scrollBar();
+			
+			// 重要提示
+			$(".imp_module .close").click(function(){
+				$(".imp_module").slideUp();
+			});
+			
+			
+			/*h5导航*/
+			$(".h5_icon_nav").click(function(){
+				$(".nav_pagelayer").fadeIn(300);
+				$("html").css({"overflow": "hidden"})
+			})
+			$(".h5_icon_close").click(function(){
+				$(".nav_pagelayer").fadeOut(300);
+				$("html").css({"overflow": "auto"})
+				
+			})
+			var tygd_swiper = new Swiper('.hm_dtbox.tygd .swiper-container', {
+				nextButton: '.hm_dtbox.tygd .mod_next_btn',
+				prevButton: '.hm_dtbox.tygd .mod_prev_btn',
+				speed:500,
+				pagination: '.hm_dtbox.tygd .ban_dot',
+				paginationClickable: true
+			});
+		})
+</script>
+<script>
+//项目主体页面 pageCode:页面路径编码,jsonParam:参数，isLoad:是否每次都加载
+ var _defaultPage = {
+ "pageCode": "main/home/index",
+ "jsonParam": {},
+ "isLoad": false
+ };
+</script>
+<input type="hidden" id="_route" value="2|3"/>
+
+<input type="hidden" id="_product_code" value="000726"/>
+<script type="text/javascript" src="/ws/scripts/version.js"></script>
+<script type="text/javascript" src="/ws/scripts/thinkiveJs.min.js"></script>		
+</body>
+</html>

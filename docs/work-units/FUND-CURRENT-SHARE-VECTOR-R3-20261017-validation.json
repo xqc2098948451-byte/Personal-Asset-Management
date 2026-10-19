@@ -1,0 +1,20 @@
+{
+  "status": "STRUCTURAL_PROVENANCE_AND_SCOPE_CHECKS_PASS",
+  "business_completeness": "UNRESOLVED_NOT_APPROVED",
+  "frozen_r2_files_unchanged": 762,
+  "parent_count": 23,
+  "current_confirmed_identities": 79,
+  "extra_legal_records": 4,
+  "new_official_http_requests": 40,
+  "minimum_request_interval_seconds": 5.200466,
+  "all_claim_quotes_match_saved_official_text": true,
+  "runtime_unchanged": true,
+  "r2_unchanged": true,
+  "phase_b": "NOT_PERFORMED",
+  "worker_parent_counts": {
+    "CLOSED_CURRENT_BUT_HISTORY_PARTIAL": 5,
+    "CLOSED_EXACT": 16,
+    "UNRESOLVED": 2
+  },
+  "review_still_required": true
+}

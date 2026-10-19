@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "review_type": "FRESH_INDEPENDENT_ACCURACY_REVIEW",
+  "review_round": 1,
+  "result": "CHANGES_REQUIRED",
+  "material_findings": [
+    {
+      "id": "R1-F01",
+      "severity": "MATERIAL",
+      "priority": 2,
+      "title": "人民币直销资格误套外币排除条款",
+      "share_codes": [
+        "014978",
+        "040046"
+      ],
+      "eid_fund_id": "3456",
+      "field_groups": [
+        "DIRECT_SALES_ELIGIBILITY"
+      ],
+      "actual": {
+        "currency": "CNY",
+        "direct_sales_eligibility": "INELIGIBLE",
+        "qualification_semantics": "EXPLICIT_PERSONAL_FX_DIRECT_EXCLUSION"
+      },
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063.body",
+      "body_sha256": "d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063",
+      "document_instance_id": "1580202",
+      "physical_pdf_page": 62,
+      "printed_page": 61,
+      "evidence_quotes": [
+        "投资者通过代销机构或基金管理人的电子交易系统首次申购人民币份额的单笔最低限额为人民币1元",
+        "投资者通过基金管理人的直销机构首次申购人民币份额的单笔最低限额为人民币100,000元",
+        "直销机构不开通个人投资者外币申购业务以及美元现钞申购业务"
+      ],
+      "problem": "同段分别描述人民币、美元现汇和个人外币范围，外币排除不能推导人民币不适格。提取的人民币own长句包含后面的外币排除，最后negative子串判断无币种scope约束。完整物理p62已重提取并渲染视觉确认。",
+      "code_path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-legal-extract.py",
+      "code_line": 489,
+      "required_change": "按币种与通道子范围判定负例，不能使CNY命中FX排除；基于本页人民币电子/直销条款重新生成两个字段及关联registry/coverage，增加跨币种负例回归并重新封存review。不得改变原79业务freeze。"
+    },
+    {
+      "id": "R1-F02",
+      "severity": "MATERIAL",
+      "priority": 2,
+      "title": "019524合并NAV简称A/C误解析为C类",
+      "share_codes": [
+        "019524"
+      ],
+      "eid_fund_id": "13177",
+      "field_groups": [
+        "LEGAL_IDENTITY",
+        "SHARE_CLASS"
+      ],
+      "affected_metadata": [
+        "identity-map.mapping_provenance",
+        "identity-map.eid_exact_share_names",
+        "exact_scope_evidence",
+        "transaction_identity_bridge"
+      ],
+      "actual": {
+        "official_share_name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)A/C",
+        "share_class": "C",
+        "mapping_status": "EXACT",
+        "binding_method": "EID_EXACT_CODE_NAMED_NAV_IDENTITY_ROW"
+      },
+      "raw_path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/77b02fecc88469410493e0885d61dcd3478480f46c39a0334f699b2869cb4c79.body",
+      "body_sha256": "77b02fecc88469410493e0885d61dcd3478480f46c39a0334f699b2869cb4c79",
+      "document_instance_id": "1585867",
+      "physical_pdf_page": 2,
+      "evidence_quotes": [
+        "下属分级基金的基金简称：华泰柏瑞纳斯达克100ETF发起式联接（QDII）A / 华泰柏瑞纳斯达克100ETF发起式联接（QDII）C / 华泰柏瑞纳斯达克100ETF发起式联接（QDII）I",
+        "下属分级基金的交易代码：019524 / 019525 / 022664"
+      ],
+      "conflicting_raw_path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/30b1053f7d77553d0fb39833d7d1b1488142cfcd26680b32aa6a40484506ac77.body",
+      "conflicting_request_id": "R0046",
+      "problem": "NAV代码/fundId可绑定，但其合并简称A/C不提供单一class。exact公告表明019524为A，现有class正则取末尾C；prior NAV binding又使不带币种的exact法律表不能替换。错误已进入两个FORMAL字段及后续exact identity bridge。",
+      "code_path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-legal-extract.py",
+      "code_lines": [
+        207,
+        272,
+        273,
+        312
+      ],
+      "required_change": "让已封存EID exact法律表优先于合并NAV简称；禁止把A/C这类多class标签当单class，重生成019524准确official name=A与class=A及所有派生provenance。不可从业务freeze抄class填充，须引用1585867等EID原件；增加合并标签回归并重封存。"
+    }
+  ],
+  "material_finding_count": 2,
+  "erroneous_normalized_field_cells": 4,
+  "reviewer": {
+    "agent_identity": "/root/eid_accuracy_review",
+    "role": "independent reviewer; not source author and no participation in previous data review",
+    "independence": "独立脚本/原件语义核验；作者verifier仅辅助，未把其PASS当准确性结论。"
+  },
+  "reviewed_at_utc": "2026-10-18T14:46:00.145170+00:00",
+  "reviewed_source_work_sha": "1dea3041d25cb03df9cc76f0f6a8e73867751be3",
+  "source_base_sha": "5f208c4e0b0378fa6bf72f52b783c8dab241803b",
+  "business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "governance_work_sha": "5496857183af852718b53a43e79e2adb8be2d918",
+  "governance_publication_sha": "2d867473e308b9f073cdb7a11e5facc724c50427",
+  "sealed_input_manifest_path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-review-inputs.json",
+  "sealed_input_manifest_sha256": "afb7093acb7739f0546737d0b58457f70f3b82b89de1ba74bae44d324c11e319",
+  "sealed_input_count": 229,
+  "sealed_input_hash_mismatches": [],
+  "request_manifest_sha256": "0266940b745efa0391e5552170f65c53ede7982f75c4ea853e69efc9b6f25c59",
+  "methods": [
+    "完整读取Owner指令，审查最小source-role governance与旧历史边界。",
+    "独立重算229输入hash/bytes、238 receipt body hashes、79×9矩阵/分区/完整share数。",
+    "独立pypdf/BeautifulSoup递归验证所有legal/transaction/exact-identity引用：388 PDF quotes、97 HTML quotes、36 JSON quotes；521 unique proofs、86PDF bodies、207physical pages。",
+    "按parent/币种/通道分组人工检查全部admitted直销条款家族及21gaps，重读高风险完整页；渲染华安物理p62视觉确认范围。",
+    "独立从receipt query与raw JSON重建42 FC分页组，并对23parent/79share当前链重算分页完整性，检查后续公告/日历/币种与金额aggregation。",
+    "对79class/currency输出做冻结target只读sanity cross-check；差异再以EID raw自行确认，未用freeze赋值。",
+    "独立Git tree比较历史2888blob、businessfreeze CSV及runtime tree；作者verify/seal仅辅助均PASS，仍检出2material根因。"
+  ],
+  "checks": [
+    {
+      "number": 1,
+      "requirement": "EID_FUND_ID_MAPPING",
+      "result": "PASS_WITH_RELATED_IDENTITY_FINDING",
+      "evidence": "79代码均与23个EID fundId及同基金raw桥接；canonical fundId本身无错误。019524份额名称/class错误见R1-F02。"
+    },
+    {
+      "number": 2,
+      "requirement": "RND_NOT_CANONICAL_KEY",
+      "result": "PASS",
+      "evidence": "独立解析79 canonical detail URL，query仅fundId；全部registry canonical URL与所有proof source均为EID，未见rnd作为key。"
+    },
+    {
+      "number": 3,
+      "requirement": "EXACT_SHARE_NOT_PARENT_SUBSTITUTION",
+      "result": "CHANGES_REQUIRED",
+      "evidence": "019524把NAV合并简称A/C当exact名，最终class=C；已封存1585867 p2 exact表可明确其为A。其余78类/币种对照无语义冲突（018968/018969为等义标准化标签）。"
+    },
+    {
+      "number": 4,
+      "requirement": "EID_ONLY_711_CELL_CALCULATION",
+      "result": "PASS_ARITHMETIC_ONLY",
+      "evidence": "独立重建79×9笛卡尔积，711 unique cells = 690 formal +21 missing，58完整shares。registry与coverage/gaps精确分区；计数并不证明四个错误字段值准确。NAV未入9组。"
+    },
+    {
+      "number": 5,
+      "requirement": "NO_MANAGER_SILENT_FILL",
+      "result": "PASS",
+      "evidence": "全部formal/proof provenance及receipt source host均eid.csrc.gov.cn；manager downgrade230 entries contribution=0、production_dependency=NO。旧manager值不参与本次coverage。"
+    },
+    {
+      "number": 6,
+      "requirement": "LEGAL_VERSION_AND_DATES",
+      "result": "PASS_BOUNDED",
+      "evidence": "检查21parent prospectus与summary/report来源版本、正文/目录日期语义；编制/送出/抓取/生效日期区分，未知effective date保持null。重新提取版本封面及关键法律条款，未发现另一个日期实质错误。"
+    },
+    {
+      "number": 7,
+      "requirement": "DIRECT_SALES_REAL_SEMANTICS",
+      "result": "CHANGES_REQUIRED",
+      "evidence": "全量按原始条款分组检查58 admitted cells与21 gaps；发现040046/014978 CNY套用个人外币排除，见R1-F01。003722/012871/040047/040048保持subscope ambiguous missing正确，不能全直销negative。"
+    },
+    {
+      "number": 8,
+      "requirement": "PURCHASE_STATUS_CURRENT_CHAIN",
+      "result": "PASS_WITH_IDENTITY_DEPENDENCY",
+      "evidence": "独立重建42完整有界FC分页组，23parent current链/79shares覆盖，逐项核对原始公告、exact scope和later exclusions；华夏USD从1392652/1392428保留2025-11-24起始并由1548362/1548363确认，不借CNY 2026-08-10。019524 class metadata仍受R1-F02影响须重建。"
+    },
+    {
+      "number": 9,
+      "requirement": "PURCHASE_LIMIT_EID_RAW",
+      "result": "PASS",
+      "evidence": "原始EID PDF实读：HTPB1585867 p2 A/C/I合并5CNY；BY1587707 p1各类各账户每日10CNY；万家1586689 p2直销A/C合并100、代销10，1588878 p1取消总规模不取消相同直销限额；建信1553296 p3 A/C人民币直销50、D人民币10、USD1。"
+    },
+    {
+      "number": 10,
+      "requirement": "NOT_APPLICABLE_SEMANTICS",
+      "result": "PASS",
+      "evidence": "非feeder关系以本基金法律投资范围和独立身份核对为N/A；未把其作为缺格。PURCHASE_LIMIT的N/A仅从已证明当前FULLY_SUSPENDED派生，未把未知额度改成N/A。"
+    },
+    {
+      "number": 11,
+      "requirement": "RAW_DEDUPLICATION",
+      "result": "PASS",
+      "evidence": "238manifest records=169network+69verifiedreuse。85networkPDF canonical URL唯一；不重复下载复用PDF。receipt与raw内容hash逐件重算，原始HTML没有物理PDF页。"
+    },
+    {
+      "number": 12,
+      "requirement": "NO_THIRD_PARTY_SOURCE",
+      "result": "PASS",
+      "evidence": "所有238receipt URL和521unique proofs host为官方EID；manager域只出现在原文/历史降级字段，无第三方body被当正式源。"
+    },
+    {
+      "number": 13,
+      "requirement": "NO_FINANCIAL_LOGIN",
+      "result": "PASS_RECEIPT_AND_CODE",
+      "evidence": "审读capture实现为匿名GET且新Session；169receipt financial_login_used=false、cookies_reused=false；未调用金融登录。审查自身0网络请求。"
+    },
+    {
+      "number": 14,
+      "requirement": "NO_SECURITY_BYPASS",
+      "result": "PASS_RECEIPT_AND_CODE",
+      "evidence": "capture allow_redirects=false，遇安全状态停止，3个302仅逐条官方同host静态HTML解析成功；receipt security_stop/error/bypass均false。未观察401/403/405/412/429后换身份或绕过。"
+    },
+    {
+      "number": 15,
+      "requirement": "MANAGER_HISTORY_PRESERVED",
+      "result": "PASS",
+      "evidence": "独立Git tree比较：sourcebase已存在的2888个work-unit旧文件（不含.gitattributes）到sourceWork全部blob相同；manager历史artifact/hash/provenance未变。"
+    },
+    {
+      "number": 16,
+      "requirement": "BUSINESS_FACTS_UNCHANGED",
+      "result": "PASS",
+      "evidence": "business CSV在businessfreeze50a77…、sourcebase5f208…和sourceWork1dea…的blob均3fb2e5a1b8a3c37f81d475b037b02770902be3ae；独立统计23parents/79codes/29available/48temporary/2ineligible/0unresolved。runtime、scheduler/cleanup、WU016/WU020未开始。"
+    }
+  ],
+  "independent_recalculation": {
+    "matrix": 711,
+    "formal": 690,
+    "missing_cells": 21,
+    "complete_shares": 58,
+    "fund_ids": 23,
+    "coverage": {
+      "LEGAL_IDENTITY": 79,
+      "TARGET_INDEX": 79,
+      "TARGET_ETF_RELATION": 79,
+      "SHARE_CLASS": 79,
+      "CURRENCY": 79,
+      "MANAGER_IDENTITY": 79,
+      "DIRECT_SALES_ELIGIBILITY": 58,
+      "PURCHASE_STATUS": 79,
+      "PURCHASE_LIMIT": 79
+    },
+    "missing": {
+      "NO_DIRECT_SALES_FIELD_IN_EID": 4,
+      "SEMANTICS_AMBIGUOUS": 17
+    },
+    "records": 238,
+    "network": 169,
+    "statuses": {
+      "200": 166,
+      "302": 3
+    }
+  },
+  "deep_verification": {
+    "independent_all_proof_quote_counts": {
+      "pdf_quotes": 388,
+      "json_quotes": 36,
+      "html_quotes": 97
+    },
+    "unique_proofs": 521,
+    "unique_pdf_bodies": 86,
+    "unique_pdf_pages": 207,
+    "net_start_interval_min_seconds": 5.150264,
+    "serial_overlap_count": 0,
+    "unique_network_pdf_downloads": 85,
+    "redirects_verified": 3,
+    "reused_receipts": 69,
+    "retry_sum": 0,
+    "catalogue_groups_complete": 42,
+    "current_chains_independently_pagination_verified": 23,
+    "baseline_workunit_blobs_unchanged": 2888,
+    "negative_cny_cells": [
+      [
+        "014978",
+        {
+          "direct_sales_eligibility": "INELIGIBLE",
+          "investor_scope": "MAINLAND_PERSONAL",
+          "channel_scope": "MANAGER_OWN_DIRECT",
+          "currency": "CNY",
+          "current_purchase_state_asserted": false,
+          "qualification_semantics": "EXPLICIT_PERSONAL_FX_DIRECT_EXCLUSION"
+        }
+      ],
+      [
+        "040046",
+        {
+          "direct_sales_eligibility": "INELIGIBLE",
+          "investor_scope": "MAINLAND_PERSONAL",
+          "channel_scope": "MANAGER_OWN_DIRECT",
+          "currency": "CNY",
+          "current_purchase_state_asserted": false,
+          "qualification_semantics": "EXPLICIT_PERSONAL_FX_DIRECT_EXCLUSION"
+        }
+      ]
+    ]
+  },
+  "capability_ledger_verdict": "原计算690/711与21缺格的分区算术成立，但4个已计入formal的normalized字段值有误，不能认定当前账本准确；要求修复后fresh review。",
+  "gate": {
+    "CURRENT_SOURCE_USE_ADMITTED_FOR_V1": "NOT_PASS",
+    "SOURCE02_STATUS": "NOT_PASS",
+    "EID_COVERAGE_GATE_REOPENED": false,
+    "OWNER_POLICY_DOES_NOT_ASSERT_FULL_CAPABILITY": true
+  },
+  "limitations": [
+    "仅针对不可变sourceWork与229封存输入；父agent在发现交付期间开始修复并改变当前checkout；本报告仍以git show逐项重新验证不可变1dea304原229输入，不把后续修复或新regression脚本作为该Work输入缺陷。",
+    "有界EID已查路径的missing不等于全EID平台不存在字段；17语义/个人或manager-own范围未定和4未见字段须保持区别。",
+    "原始HTTP匿名/无绕过事实以保留receipt和capture代码为证，审查未重新联网；不能独立重演历史网络或证明平台无限未来可用。",
+    "未证明刷新频率、长期稳定性、runtime能力、source许可之外新结论；未实现/开始WU014 runtime、WU016、WU020、scheduler/cleanup；未push/merge/commit。"
+  ],
+  "reviewer_operations": {
+    "network_requests": 0,
+    "source_inputs_modified": false,
+    "runtime_modified": false,
+    "commits_created": 0,
+    "only_repository_outputs": [
+      "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-independent-review-r1.json",
+      "SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-independent-review-r1.md"
+    ]
+  },
+  "independent_helper_script_hashes": [
+    {
+      "file": "audit.py",
+      "sha256": "e63894fd27eb9863ef9ffb358aa3907f9491d50c23390969a8b3ee96c08b068c"
+    },
+    {
+      "file": "deep.py",
+      "sha256": "bbcd157f85f2649c31b13573b4c848c5d561ffca103fdf38e48f01d7893a2cd8"
+    },
+    {
+      "file": "compare.py",
+      "sha256": "2f05a817aced0e8e76bdb47d1ba1b0b51d642e4b901cf0797ea7746abd754780"
+    }
+  ]
+}

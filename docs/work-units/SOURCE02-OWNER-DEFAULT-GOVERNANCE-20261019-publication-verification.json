@@ -1,0 +1,90 @@
+{
+  "result": "PASS",
+  "scope": "LOCAL_BRANCH_METADATA_ONLY_PUBLICATION",
+  "exact_reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007",
+  "reviews_verified": 3,
+  "fresh_pass_zero_material": true,
+  "receipt_sha256_verified": true,
+  "frozen_body_count": 72,
+  "frozen_body_blob_mismatches": 0,
+  "inherited_blob_mismatches": 0,
+  "manifest_tables_match_exact_work": true,
+  "scope_counts": {
+    "Product": 10,
+    "Architecture": 41,
+    "Implementation": 21
+  },
+  "published_manifests": [
+    {
+      "scope": "Product",
+      "path": "docs/BASELINE_MANIFEST.md",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "status": "FROZEN / PUBLISHED / LOCAL_BRANCH_ONLY",
+      "count": 10,
+      "classifications": {
+        "CHANGED": 2,
+        "NEW": 1,
+        "INHERITED": 7
+      },
+      "sha256": "b5d2ba169bcb54cc38887b3b8dddd1a05ed1daa441e6a0c57a054ed6a2117cc0",
+      "sha256_scope": "CANONICAL_GIT_TEXT_LF",
+      "git_blob_sha": "75fbf9147c02b43023ee8858ec87f70fa0de0dc9"
+    },
+    {
+      "scope": "Architecture",
+      "path": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "status": "FROZEN / PUBLISHED / LOCAL_BRANCH_ONLY",
+      "count": 41,
+      "classifications": {
+        "CHANGED": 4,
+        "NEW": 1,
+        "INHERITED": 36
+      },
+      "sha256": "362080aca2011f221397e8eabc84014e24a89f119f53ee7e21417658af4bd7d3",
+      "sha256_scope": "CANONICAL_GIT_TEXT_LF",
+      "git_blob_sha": "b45c2696f994f7683616c2e9f441ed2e39488005"
+    },
+    {
+      "scope": "Implementation",
+      "path": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "status": "FROZEN / PUBLISHED / LOCAL_BRANCH_ONLY",
+      "count": 21,
+      "classifications": {
+        "CHANGED": 3,
+        "NEW": 1,
+        "INHERITED": 17
+      },
+      "sha256": "bf1a408c33212811e31ecfc7d4c825f8afad6a2665fdd92327070e92c56584db",
+      "sha256_scope": "CANONICAL_GIT_TEXT_LF",
+      "git_blob_sha": "8f62301ac62527415a0523a125c2ae25a4a3f30a"
+    }
+  ],
+  "requirements": 79,
+  "wu_nodes": 44,
+  "dag_edges": 100,
+  "dag_and_requirement_mapping_blobs_unchanged": true,
+  "business_freeze_unchanged": true,
+  "business_counts": {
+    "parents": 23,
+    "exact_shares": 79,
+    "currently_available": 29,
+    "temporary_exclusion": 48,
+    "ineligible": 2,
+    "unresolved": 0
+  },
+  "candidate_author_time_pending_metadata_preserved": true,
+  "historical_artifacts_unchanged": true,
+  "runtime_framework_unchanged": true,
+  "diff_check": "PASS",
+  "network_requests": 0,
+  "source02_status": "NOT_PASS",
+  "runtime_implemented": false,
+  "scheduler_cleanup_enabled": false,
+  "main_integration": "NOT_PERFORMED",
+  "commit_by_this_script": "NOT_PERFORMED",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED"
+}

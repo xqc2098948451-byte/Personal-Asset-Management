@@ -1,0 +1,16 @@
+{
+  "observed_at": "2026-10-18T07:26:00.113Z",
+  "requested_url": "https://etrade.thfund.com.cn/webtrade/page/fund/fundList.html?fundcode=022523",
+  "result": "REDIRECT_TO_LOGIN_REQUIRED",
+  "visible_public_notice": "自2020年12月25日起，交易开户、基金认/申购、定投、赎回和转换业务迁移至天弘基金APP；网站保留资产收益和交易记录查询。",
+  "exact_share_catalog_visible": false,
+  "financial_login_used": false,
+  "form_fields_filled": false,
+  "financial_transaction_used": false,
+  "captcha_used": false,
+  "security_bypass_used": false,
+  "admission_artifact": "FUND-SP500-DIRECT-SALES-FINAL-CLOSURE-20261018-direct-host-admission.json",
+  "scope": "PHASE_A_ONLY",
+  "browser_top_level_navigation": 4,
+  "automatic_resource_request_count": "NOT_EXPOSED"
+}

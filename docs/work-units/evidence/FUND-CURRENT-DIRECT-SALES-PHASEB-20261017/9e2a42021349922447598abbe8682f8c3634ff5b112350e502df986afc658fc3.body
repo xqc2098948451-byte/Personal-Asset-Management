@@ -1,0 +1,4845 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+  <title>摩根纳斯达克100人民币A(019172)-基金净值_行情走势_收益率_公告_分红</title>
+  <meta name="Keywords" content='摩根纳斯达克100人民币A,摩根纳斯达克100人民币A基金净值,摩根纳斯达克100人民币A行情,摩根纳斯达克100人民币A收益率' />
+  <meta name="Description" content='摩根资产管理官网提供摩根纳斯达克100人民币A(019172)的净值，分红、收益率，让您及时掌握摩根纳斯达克100人民币A(019172)的行情走势。' />
+  <!-- START Public CSS -->
+  <meta charset='UTF-8'>
+<meta name="baidu-site-verification" content="code-DDjBzcMhDQ" />
+<!-- 声明文档使用的字符编码 -->
+<!-- 优先使用 IE 最新版本和 Chrome -->
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<!-- 强制使用chrome 内核浏览或者IE最高版本浏览 -->
+<!--<meta  name="renderer"  content="webkit|ie-comp|ie-stand">-->
+<!-- 强制使用webkit 内核进行渲染,360 官方文档的说明,为了照顾众多“双核浏览器” -->
+<!--<meta name="renderer" content="webkit">-->
+
+<!-- 网页作者 -->
+<!--<meta name="author" content="name"/>-->
+<!-- 版权所有 -->
+<meta name="copyright" content="摩根基金管理(中国)有限公司" />
+
+<!-- 搜索引擎抓取，robots用来告诉搜索机器人哪些页面需要索引，哪些页面不需要索引，content的参数有all,none,index,noindex,follow,nofollow。默认是all。 -->
+<!--<meta name="robots" content="index,follow"/>-->
+<!-- 信息参数为all：文件将被检索，且页面上的链接可以被查询；
+信息参数为none：文件将不被检索，且页面上的链接不可以被查询；
+信息参数为index：文件将被检索；
+信息参数为follow：页面上的链接可以被查询；
+信息参数为noindex：文件将不被检索，但页面上的链接可以被查询；
+信息参数为nofollow：文件将被检索，但页面上的链接不可以被查询; -->
+
+<meta name="viewport"
+    content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<!-- 忽略将数字变为电话号码 -->
+<!--<meta content="telephone=no" name="format-detection">-->
+
+<!-- favicon -->
+<link rel="icon" href="/favicon.ico?2303">
+<link rel="stylesheet" href="/static/css/global.css?2312">
+<!--[if (gte IE 10)|!(IE)]><!-->
+<link rel="stylesheet" href="/static/css/animate.css">
+<!--<![endif]-->
+<style>
+    .loginnav_getinfo {
+        position: static;
+    }
+
+    .search_data {
+        position: absolute;
+        width: 260px;
+        background: white;
+        border: 1px solid #999;
+        z-index: 99999;
+        display: none;
+    }
+
+    header {
+        height: 50px;
+    }
+
+    .search_data_ul {
+        margin: 0;
+        padding: 0;
+        list-style-type: none;
+    }
+
+    .search_data_li {
+        color: #404040;
+        padding: 1px 0 2px;
+        font-size: 14px;
+        line-height: 25px;
+        float: left;
+        padding-left: 11px;
+        width: 96%;
+        border-bottom: 1px solid #ddd;
+        cursor: pointer;
+    }
+
+    .search_data_li:hover {
+        background-color: #39F;
+        color: #fff;
+    }
+
+    .li_foucs {
+        background-color: #39F;
+        color: #fff;
+    }
+
+    .search_data_selected {
+        background-color: #39F;
+        cursor: default;
+    }
+</style>
+  <!-- END Public CSS -->
+  <!--[if lte IE 9]>
+    <link rel="stylesheet" href="/static/css/idangerous.swiper2.7.6.css">
+    <![endif]-->
+  <!--[if (gte IE 10)|!(IE)]><!-->
+  <link rel="stylesheet" href="/static/css/swiper-3.4.2.min.css">
+  <!--<![endif]-->
+  <link href="/static/css/funddetail.css" rel="stylesheet">
+  <link href="/static/css/laypage.css" rel="stylesheet" />
+  <link href="/static/css/charts.css" rel="stylesheet" />
+  <link href="https://www.cifm.com/fund/fundday/My97DatePicker/skin/WdatePicker.css" rel="stylesheet" />
+  <script>
+    var currentFundCode = '019172';
+    var currentFundName = '摩根纳斯达克100人民币A';
+    var sixFundCode = currentFundCode.substring(0, 6);
+    var clrq = "2005-10-10";
+  </script>
+  <script type="text/javascript" src="/static/js/lib/jquery.new.min.js"></script>
+  <script type="text/javascript" src="https://www.cifm.com/fund/fundday/My97DatePicker/WdatePicker.js"></script>
+  <script type="text/javascript" src="https://www.cifm.com/fund/fundday/images/page.js"></script>
+  <script type="text/javascript" src="/static/js/highstock.js"></script>
+  <script type="text/javascript" src="/static/js/highcharts-zh_CN.js"></script>
+  <script type="text/javascript" src="/static/js/echarts.min.js"></script>
+  <link href="/fund/fundday/images/cont.css" rel="stylesheet" type="text/css" />
+  <script src="/fund/fundday/images/page.js" type="text/javascript"></script>
+  <script src="/fund/fundday/My97DatePicker/WdatePicker.js" type="text/javascript"></script>
+  <script src="/fund/fundday/images/echarts.min.js" type="text/javascript"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    a {
+      color: #626262;
+      text-decoration: none;
+      outline: none;
+      blr: expression(this.onFocus=this.blur())
+    }
+
+    input,
+    textarea {
+      font-size: 12px;
+      color: #626262;
+    }
+
+    a:hover {
+      color: #3e8bca;
+      text-decoration: none;
+    }
+
+    ul,
+    dl,
+    ol,
+    li,
+    dt,
+    dd {
+      list-style: none;
+    }
+
+    em {
+      font-style: normal;
+    }
+
+    img {
+      border: 0;
+    }
+
+    .blue {
+      color: #3E8BCA;
+    }
+
+    .green {
+      color: #45a611;
+    }
+
+    .red {
+      color: #ff0000;
+    }
+
+    .orange1 {
+      color: #d94a12;
+    }
+
+    .orange2 {
+      color: #e96f15;
+    }
+
+    .orange3 {
+      color: #f5a823;
+    }
+
+    body {
+      font-size: 14px;
+      font-family: 'source-han-sans-traditional', sans-serif !important;
+      color: #474747;
+      margin: 0 auto;
+      background: #FFF;
+      overflow-x: hidden;
+    }
+
+    .clear {
+      clear: both;
+    }
+
+    .red {
+      color: #ff0000;
+    }
+
+    .green {
+      color: #008000;
+    }
+
+    .jjxx_zs {
+      margin: auto;
+    }
+
+    .jjxx_zs table {
+      background-color: #FFF;
+    }
+
+    .jjxx_zs input {
+      background: #EEE;
+    }
+
+    .jjxx_zs td {
+      line-height: 20px;
+      height: 20px;
+    }
+
+    .jjxx_zs #table tr td {
+      line-height: 20px;
+      height: 20px;
+    }
+  </style>
+
+</head>
+
+<body onLoad="chartInit()">
+  <!-- START header -->
+  <!--loginnav start-->
+<div class="loginnav">
+  <div class="loginnav_inner">
+    <div class="loginnav_left fl">
+      <div class="login_no" style="font-size: initial;">
+        <img src="/images/header_menu_icon_personaluser_default.png" class="icon_personaluser" />
+        <span>个人用户</span>
+
+        <a href="https://etrade.51fund.com/etrading/account/login/init"
+          target="_blank"><button>登录<span>基金账户</span></button></a>
+        <a href="https://etrade.51fund.com/etrading/account/openacco/registerinit" target="_blank"
+          class="kaihu"><button><span>开户</span></button></a>
+      </div>
+    </div>
+    <div class="loginnav_right fl">
+
+      <div class="loginnav_getinfo">
+        <form action="/web/search?channelid=207436" method="post" target="_blank" onSubmit="" name="headForm"
+          id="headForm">
+          <input type="text" name="searchword" id="searchword" placeholder="请输入关键字,点击显示热搜词" autocomplete="off" value class="login_search searchInput2013" />
+          <input type="image" src="/images/header_searchbar_icon_search.png" class="searchBtn2013" />
+        </form>
+        <div class="search_data" id="js_search_data" style="display: none;">
+          <ul class="search_data_ul">
+            <SCRIPT LANGUAGE="JavaScript">
+              //var hotWord="上海;北京;南京";
+              var hotWord = '电子直销优惠费率;新兴动力;科技前沿;尚睿FOF';
+              var oHotwords = hotWord.split(";");
+              for (var i = 0; i < oHotwords.length; i++) {
+                document.writeln("<li class=\"search_data_li\">" + oHotwords[i] + "<\/li>");
+              }
+            </SCRIPT>
+          </ul>
+        </div>
+      </div>
+
+      <ul class="login_nav_right">
+        <li class="login_nav_right_item"><a href="/aboutus/">关于我们</a></li>
+        <li class="login_nav_right_item" style="font-size: 14px;background-color: #333333;"><a
+            href="https://etrade.51fund.com/qy/ins/dclogin.html" target="_blank" style="color: #FFFFFF;">机构客户登录</a></li>
+        <li class="login_nav_right_item" style="font-size: 14px;background-color: #333333;"><a
+            href="https://etrade.51fund.com/qy/ins/dclogin_en.html" target="_blank" style="color: #FFFFFF;">Account
+            Query</a></li>
+        <!--<li class="loginnav_ico login_nav_right_item"><a id="live800iconlink" target="_self" href="javascript:void(0)" onclick="try{if(typeof globalVar !='undefined'){ globalVisitor.closeMini();}else{parent.closeMini();}}catch(e){}this.newWindow=window.open('https://webchat.cifm.com/live800/chatClient/chatbox.jsp?companyID=9003&amp;configID=4&amp;enterurl=https%3A%2F%2Fwww%2Ecifm%2Ecom%2F&amp;pagereferrer=https%3A%2F%2Fwww%2Ecifm%2Ecom%2Flmgl%2F404%2Findex%2Ehtml&amp;k=1', 'chatbox9003', 'toolbar=0,scrollbars=0,location=0,statusbar=0,menubar=0,resizable=1,width=800,height=540');this.newWindow.focus();this.newWindow.opener=window;void(0);try{if(LIM&amp;&amp;LIM.visitor){LIM.visitor.closeMini();}else{parent.closeMini();}}catch(e){}">在线客服</a></li>-->
+        <li class="loginnav_ico phone_ico login_nav_right_item">
+          <a href="javascript:void;">手机理财</a>
+          <ul class="phone_area">
+            <li><a href="/zt/2017jjez/index.html">官方APP</a></li>
+            <li class="wechat_item">
+              <a href="javascript:void;">官方微信</a>
+              <div class="qrcode_wrapper">
+                <img src="https://cifm.oss-cn-shanghai.aliyuncs.com/mainWeb/qrCode/wxQRCode.png" alt="" />
+              </div>
+            </li>
+          </ul>
+        </li>
+        <li class="login_nav_right_item" style="width: 160px;white-space: nowrap;">
+          <a href="javascript:void;" style="color:#fff;">您好，欢迎来到摩根基金管理（中国）有限公司</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+<!--loginnav end-->
+
+<!--nav start-->
+<div class="nav clearfix">
+  <div class="nav_inner clearfix">
+    <div class="nav_logo">
+      <a href="/">
+        <img src="https://cifm.oss-cn-shanghai.aliyuncs.com/mainWeb/logo/logo.png" class="logo_img" />
+      </a>
+    </div>
+    <div class="nav_menu clearfix">
+      <ul>
+        <li id="li3678"><a href="/">首页</a></li>
+        <li id="li3681" class="fund_supermarket">
+          <a href="/fund/">基金超市</a>
+          <!--<img src="/images/header_menu_icon_arrow_hover.png" class="nav_down" />-->
+          <ul class="hide_nav">
+            <!-- START footer -->
+            
+    <li>
+        股票型<!--(32)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/021187/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根红利优选A<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/001009/" style="font-weight: 100;color: #474747;"><strong>摩根安全战略A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015172/" style="font-weight: 100;color: #474747;"><strong>摩根安全战略C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/376510/" style="font-weight: 100;color: #474747;"><strong>摩根大盘蓝筹A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016401/" style="font-weight: 100;color: #474747;"><strong>摩根大盘蓝筹C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000457/" style="font-weight: 100;color: #474747;"><strong>摩根核心成长A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015170/" style="font-weight: 100;color: #474747;"><strong>摩根核心成长C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005983/" style="font-weight: 100;color: #474747;"><strong>摩根核心精选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014937/" style="font-weight: 100;color: #474747;"><strong>摩根核心精选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/021187/" style="font-weight: 100;color: #474747;"><strong>摩根红利优选A</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/021188/" style="font-weight: 100;color: #474747;"><strong>摩根红利优选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/008314/" style="font-weight: 100;color: #474747;"><strong>摩根慧选成长A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/008315/" style="font-weight: 100;color: #474747;"><strong>摩根慧选成长C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000524/" style="font-weight: 100;color: #474747;"><strong>摩根民生需求A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017099/" style="font-weight: 100;color: #474747;"><strong>摩根民生需求C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/013899/" style="font-weight: 100;color: #474747;"><strong>摩根全景优势A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/013900/" style="font-weight: 100;color: #474747;"><strong>摩根全景优势C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014341/" style="font-weight: 100;color: #474747;"><strong>摩根时代睿选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014342/" style="font-weight: 100;color: #474747;"><strong>摩根时代睿选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/028255/" style="font-weight: 100;color: #474747;"><strong>摩根新能源股票A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/028256/" style="font-weight: 100;color: #474747;"><strong>摩根新能源股票C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/001482/" style="font-weight: 100;color: #474747;"><strong>摩根新兴服务A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017177/" style="font-weight: 100;color: #474747;"><strong>摩根新兴服务C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/011236/" style="font-weight: 100;color: #474747;"><strong>摩根行业睿选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/011237/" style="font-weight: 100;color: #474747;"><strong>摩根行业睿选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/007388/" style="font-weight: 100;color: #474747;"><strong>摩根研究驱动A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/007389/" style="font-weight: 100;color: #474747;"><strong>摩根研究驱动C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/001766/" style="font-weight: 100;color: #474747;"><strong>摩根医疗健康A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014932/" style="font-weight: 100;color: #474747;"><strong>摩根医疗健康C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/001313/" style="font-weight: 100;color: #474747;"><strong>摩根智慧互联A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016919/" style="font-weight: 100;color: #474747;"><strong>摩根智慧互联C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/001126/" style="font-weight: 100;color: #474747;"><strong>摩根卓越制造A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015075/" style="font-weight: 100;color: #474747;"><strong>摩根卓越制造C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+    <li>
+        混合型(偏股)<!--(71)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/377240/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根新兴动力A<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中高风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/377010/" style="font-weight: 100;color: #474747;"><strong>摩根阿尔法A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015637/" style="font-weight: 100;color: #474747;"><strong>摩根阿尔法C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000073/" style="font-weight: 100;color: #474747;"><strong>摩根成长动力A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015638/" style="font-weight: 100;color: #474747;"><strong>摩根成长动力C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/378010/" style="font-weight: 100;color: #474747;"><strong>摩根成长先锋A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015077/" style="font-weight: 100;color: #474747;"><strong>摩根成长先锋C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005593/" style="font-weight: 100;color: #474747;"><strong>摩根创新商业模式A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016418/" style="font-weight: 100;color: #474747;"><strong>摩根创新商业模式C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/006250/" style="font-weight: 100;color: #474747;"><strong>摩根动力精选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/013137/" style="font-weight: 100;color: #474747;"><strong>摩根动力精选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/001219/" style="font-weight: 100;color: #474747;"><strong>摩根动态多因子A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017176/" style="font-weight: 100;color: #474747;"><strong>摩根动态多因子C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026558/" style="font-weight: 100;color: #474747;"><strong>摩根港股通宁远成长混合A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026559/" style="font-weight: 100;color: #474747;"><strong>摩根港股通宁远成长混合C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/370024/" style="font-weight: 100;color: #474747;"><strong>摩根核心优选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015057/" style="font-weight: 100;color: #474747;"><strong>摩根核心优选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/009998/" style="font-weight: 100;color: #474747;"><strong>摩根慧见两年</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/025082/" style="font-weight: 100;color: #474747;"><strong>摩根慧启成长混合A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/025083/" style="font-weight: 100;color: #474747;"><strong>摩根慧启成长混合C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015357/" style="font-weight: 100;color: #474747;"><strong>摩根慧享成长A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/015358/" style="font-weight: 100;color: #474747;"><strong>摩根慧享成长C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/023780/" style="font-weight: 100;color: #474747;"><strong>摩根汇智优选混合A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/023781/" style="font-weight: 100;color: #474747;"><strong>摩根汇智优选混合C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/377150/" style="font-weight: 100;color: #474747;"><strong>摩根健康品质生活A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015346/" style="font-weight: 100;color: #474747;"><strong>摩根健康品质生活C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/013006/" style="font-weight: 100;color: #474747;"><strong>摩根景气甄选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/013007/" style="font-weight: 100;color: #474747;"><strong>摩根景气甄选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026556/" style="font-weight: 100;color: #474747;"><strong>摩根均衡成长混合A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026557/" style="font-weight: 100;color: #474747;"><strong>摩根均衡成长混合C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/021273/" style="font-weight: 100;color: #474747;"><strong>摩根均衡精选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/021274/" style="font-weight: 100;color: #474747;"><strong>摩根均衡精选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/013091/" style="font-weight: 100;color: #474747;"><strong>摩根均衡优选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/013092/" style="font-weight: 100;color: #474747;"><strong>摩根均衡优选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/001538/" style="font-weight: 100;color: #474747;"><strong>摩根科技前沿A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014964/" style="font-weight: 100;color: #474747;"><strong>摩根科技前沿C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005120/" style="font-weight: 100;color: #474747;"><strong>摩根量化多因子</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/006890/" style="font-weight: 100;color: #474747;"><strong>摩根领先优选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017098/" style="font-weight: 100;color: #474747;"><strong>摩根领先优选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/377020/" style="font-weight: 100;color: #474747;"><strong>摩根内需动力A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016402/" style="font-weight: 100;color: #474747;"><strong>摩根内需动力C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/018430/" style="font-weight: 100;color: #474747;"><strong>摩根世代趋势A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/018431/" style="font-weight: 100;color: #474747;"><strong>摩根世代趋势C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/373020/" style="font-weight: 100;color: #474747;"><strong>摩根双核平衡A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015174/" style="font-weight: 100;color: #474747;"><strong>摩根双核平衡C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/373010/" style="font-weight: 100;color: #474747;"><strong>摩根双息平衡A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016803/" style="font-weight: 100;color: #474747;"><strong>摩根双息平衡C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/960005/" style="font-weight: 100;color: #474747;"><strong>摩根双息平衡H</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014261/" style="font-weight: 100;color: #474747;"><strong>摩根沃享远见一年A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014262/" style="font-weight: 100;color: #474747;"><strong>摩根沃享远见一年C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005701/" style="font-weight: 100;color: #474747;"><strong>摩根香港精选港股通A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/016921/" style="font-weight: 100;color: #474747;"><strong>摩根香港精选港股通C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/377240/" style="font-weight: 100;color: #474747;"><strong>摩根新兴动力A</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014642/" style="font-weight: 100;color: #474747;"><strong>摩根新兴动力C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/960007/" style="font-weight: 100;color: #474747;"><strong>摩根新兴动力H</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/377530/" style="font-weight: 100;color: #474747;"><strong>摩根行业轮动A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014641/" style="font-weight: 100;color: #474747;"><strong>摩根行业轮动C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/960006/" style="font-weight: 100;color: #474747;"><strong>摩根行业轮动H</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/011196/" style="font-weight: 100;color: #474747;"><strong>摩根优势成长A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/011197/" style="font-weight: 100;color: #474747;"><strong>摩根优势成长C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/010610/" style="font-weight: 100;color: #474747;"><strong>摩根远见两年</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/001192/" style="font-weight: 100;color: #474747;"><strong>摩根整合驱动A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016920/" style="font-weight: 100;color: #474747;"><strong>摩根整合驱动C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/370027/" style="font-weight: 100;color: #474747;"><strong>摩根智选30A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016400/" style="font-weight: 100;color: #474747;"><strong>摩根智选30C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/375010/" style="font-weight: 100;color: #474747;"><strong>摩根中国优势A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015709/" style="font-weight: 100;color: #474747;"><strong>摩根中国优势C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/379010/" style="font-weight: 100;color: #474747;"><strong>摩根中小盘A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017178/" style="font-weight: 100;color: #474747;"><strong>摩根中小盘C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000328/" style="font-weight: 100;color: #474747;"><strong>摩根转型动力A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015074/" style="font-weight: 100;color: #474747;"><strong>摩根转型动力C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/012904/" style="font-weight: 100;color: #474747;"><strong>摩根鑫睿优选一年</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+    <li>
+        混合型(偏债)<!--(10)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/004361/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根安通回报A<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/004738/" style="font-weight: 100;color: #474747;"><strong>摩根安隆回报A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/004739/" style="font-weight: 100;color: #474747;"><strong>摩根安隆回报C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/012366/" style="font-weight: 100;color: #474747;"><strong>摩根安荣回报A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/012367/" style="font-weight: 100;color: #474747;"><strong>摩根安荣回报C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/004361/" style="font-weight: 100;color: #474747;"><strong>摩根安通回报A</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/004362/" style="font-weight: 100;color: #474747;"><strong>摩根安通回报C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/004823/" style="font-weight: 100;color: #474747;"><strong>摩根安裕回报A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/004824/" style="font-weight: 100;color: #474747;"><strong>摩根安裕回报C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019718/" style="font-weight: 100;color: #474747;"><strong>摩根悦享回报6个月A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019719/" style="font-weight: 100;color: #474747;"><strong>摩根悦享回报6个月C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+    <li>
+        债券型<!--(46)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/014297/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根月月盈30天A<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中低风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/023315/" style="font-weight: 100;color: #474747;"><strong>摩根30天持有期债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/023316/" style="font-weight: 100;color: #474747;"><strong>摩根30天持有期债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/023528/" style="font-weight: 100;color: #474747;"><strong>摩根60天持有期债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/023529/" style="font-weight: 100;color: #474747;"><strong>摩根60天持有期债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022307/" style="font-weight: 100;color: #474747;"><strong>摩根90天持有期债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022308/" style="font-weight: 100;color: #474747;"><strong>摩根90天持有期债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/029224/" style="font-weight: 100;color: #474747;"><strong>摩根安悦回报债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/029225/" style="font-weight: 100;color: #474747;"><strong>摩根安悦回报债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/027638/" style="font-weight: 100;color: #474747;"><strong>摩根安怡回报债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/027639/" style="font-weight: 100;color: #474747;"><strong>摩根安怡回报债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/371020/" style="font-weight: 100;color: #474747;"><strong>摩根纯债A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/371120/" style="font-weight: 100;color: #474747;"><strong>摩根纯债B</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022294/" style="font-weight: 100;color: #474747;"><strong>摩根纯债D</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000839/" style="font-weight: 100;color: #474747;"><strong>摩根纯债丰利A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000840/" style="font-weight: 100;color: #474747;"><strong>摩根纯债丰利C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/020959/" style="font-weight: 100;color: #474747;"><strong>摩根纯债丰利D</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005366/" style="font-weight: 100;color: #474747;"><strong>摩根丰瑞A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005367/" style="font-weight: 100;color: #474747;"><strong>摩根丰瑞C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/021493/" style="font-weight: 100;color: #474747;"><strong>摩根丰瑞D</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022617/" style="font-weight: 100;color: #474747;"><strong>摩根共同分类目录绿色债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/022618/" style="font-weight: 100;color: #474747;"><strong>摩根共同分类目录绿色债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/025160/" style="font-weight: 100;color: #474747;"><strong>摩根恒悦纯债A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/025161/" style="font-weight: 100;color: #474747;"><strong>摩根恒悦纯债C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026193/" style="font-weight: 100;color: #474747;"><strong>摩根恒睿债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026194/" style="font-weight: 100;color: #474747;"><strong>摩根恒睿债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022842/" style="font-weight: 100;color: #474747;"><strong>摩根恒鑫债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022843/" style="font-weight: 100;color: #474747;"><strong>摩根恒鑫债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/372010/" style="font-weight: 100;color: #474747;"><strong>摩根强化回报A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/372110/" style="font-weight: 100;color: #474747;"><strong>摩根强化回报B</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019460/" style="font-weight: 100;color: #474747;"><strong>摩根瑞锦纯债债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/019461/" style="font-weight: 100;color: #474747;"><strong>摩根瑞锦纯债债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/009895/" style="font-weight: 100;color: #474747;"><strong>摩根瑞盛87个月</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/008759/" style="font-weight: 100;color: #474747;"><strong>摩根瑞泰38个月A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/008760/" style="font-weight: 100;color: #474747;"><strong>摩根瑞泰38个月C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016210/" style="font-weight: 100;color: #474747;"><strong>摩根瑞享纯债A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/016211/" style="font-weight: 100;color: #474747;"><strong>摩根瑞享纯债C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/021235/" style="font-weight: 100;color: #474747;"><strong>摩根瑞欣利率债债券A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/021236/" style="font-weight: 100;color: #474747;"><strong>摩根瑞欣利率债债券C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/007329/" style="font-weight: 100;color: #474747;"><strong>摩根瑞益纯债A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/007330/" style="font-weight: 100;color: #474747;"><strong>摩根瑞益纯债C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/021473/" style="font-weight: 100;color: #474747;"><strong>摩根瑞益纯债D</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000377/" style="font-weight: 100;color: #474747;"><strong>摩根双债增利A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000378/" style="font-weight: 100;color: #474747;"><strong>摩根双债增利C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/023813/" style="font-weight: 100;color: #474747;"><strong>摩根双债增利D</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014297/" style="font-weight: 100;color: #474747;"><strong>摩根月月盈30天A</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/014298/" style="font-weight: 100;color: #474747;"><strong>摩根月月盈30天C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+    <li>
+        QDII<!--(20)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/017972/" style="font-weight: 100;color: #474747;"><strong>摩根海外稳健美钞</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017971/" style="font-weight: 100;color: #474747;"><strong>摩根海外稳健美汇</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017970/" style="font-weight: 100;color: #474747;"><strong>摩根海外稳健人民币A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/020512/" style="font-weight: 100;color: #474747;"><strong>摩根海外稳健人民币C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/006282/" style="font-weight: 100;color: #474747;"><strong>摩根欧洲动力策略A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019450/" style="font-weight: 100;color: #474747;"><strong>摩根欧洲动力策略C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/003630/" style="font-weight: 100;color: #474747;"><strong>摩根全球多元配置美钞</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/003631/" style="font-weight: 100;color: #474747;"><strong>摩根全球多元配置美汇</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/003629/" style="font-weight: 100;color: #474747;"><strong>摩根全球多元配置人民币A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019512/" style="font-weight: 100;color: #474747;"><strong>摩根全球多元配置人民币C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/378546/" style="font-weight: 100;color: #474747;"><strong>摩根全球天然资源A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019578/" style="font-weight: 100;color: #474747;"><strong>摩根全球天然资源C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/378006/" style="font-weight: 100;color: #474747;"><strong>摩根全球新兴市场</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/007280/" style="font-weight: 100;color: #474747;"><strong>摩根日本精选A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019449/" style="font-weight: 100;color: #474747;"><strong>摩根日本精选C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/377016/" style="font-weight: 100;color: #474747;"><strong>摩根亚太优势A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019641/" style="font-weight: 100;color: #474747;"><strong>摩根亚太优势C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/001984/" style="font-weight: 100;color: #474747;"><strong>摩根中国生物医药A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019573/" style="font-weight: 100;color: #474747;"><strong>摩根中国生物医药C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/003243/" style="font-weight: 100;color: #474747;"><strong>摩根中国世纪</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+    <li>
+        互认基金<!--(40)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/968219/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根亚洲总收益人民币对冲派息icn<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/968000/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根亚洲总收益债券人民币对冲累计<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/968044/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根亚洲股息人民币对冲累计<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/968052/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根国际债券人民币累计<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中低风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/968054/" style="font-weight: 100;color: #474747;"><strong>摩根国际债券美元累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968055/" style="font-weight: 100;color: #474747;"><strong>摩根国际债券美元派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968050/" style="font-weight: 100;color: #474747;"><strong>摩根国际债券人民币对冲累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968051/" style="font-weight: 100;color: #474747;"><strong>摩根国际债券人民币对冲派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968221/" style="font-weight: 100;color: #474747;"><strong>摩根国际债券人民币对冲派息icn</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968052/" style="font-weight: 100;color: #474747;"><strong>摩根国际债券人民币累计</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968053/" style="font-weight: 100;color: #474747;"><strong>摩根国际债券人民币派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968063/" style="font-weight: 100;color: #474747;"><strong>摩根太平洋科技美元累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968061/" style="font-weight: 100;color: #474747;"><strong>摩根太平洋科技人民币对冲累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968062/" style="font-weight: 100;color: #474747;"><strong>摩根太平洋科技人民币累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/968011/" style="font-weight: 100;color: #474747;"><strong>摩根太平洋证券美元累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968010/" style="font-weight: 100;color: #474747;"><strong>摩根太平洋证券人民币对冲累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968162/" style="font-weight: 100;color: #474747;"><strong>摩根太平洋证券人民币累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968217/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股票高息美元累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968218/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股票高息美元派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968213/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股票高息人民币对冲</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968214/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股票高息人民币对冲派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968223/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股票高息人民币对冲派息icn</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968215/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股票高息人民币累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968216/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股票高息人民币累计派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/968046/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股息美元累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968047/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股息美元派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968044/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股息人民币对冲累计</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968045/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股息人民币对冲派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968220/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股息人民币对冲派息icn</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968048/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股息人民币累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968049/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲股息人民币派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968074/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲增长美元累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968072/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲增长人民币对冲累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968073/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲增长人民币累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/968219/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲总收益人民币对冲派息icn</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968003/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲总收益债券美元累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968004/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲总收益债券美元派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968000/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲总收益债券人民币对冲累计</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968001/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲总收益债券人民币对冲派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968163/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲总收益债券人民币累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968164/" style="font-weight: 100;color: #474747;"><strong>摩根亚洲总收益债券人民币派息</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968160/" style="font-weight: 100;color: #474747;"><strong>摩根宜安香港美元累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968158/" style="font-weight: 100;color: #474747;"><strong>摩根宜安香港人民币对冲累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/968159/" style="font-weight: 100;color: #474747;"><strong>摩根宜安香港人民币累计</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+    <li>
+        货币型<!--(9)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/370010/" style="font-weight: 100;color: #474747;"><strong>摩根货币A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/370010B/" style="font-weight: 100;color: #474747;"><strong>摩根货币B</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/024283/" style="font-weight: 100;color: #474747;"><strong>摩根货币D</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000712/" style="font-weight: 100;color: #474747;"><strong>摩根天添宝A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000713/" style="font-weight: 100;color: #474747;"><strong>摩根天添宝B</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/020418/" style="font-weight: 100;color: #474747;"><strong>摩根天添宝C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000855/" style="font-weight: 100;color: #474747;"><strong>摩根天添盈A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017010/" style="font-weight: 100;color: #474747;"><strong>摩根天添盈C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/000857/" style="font-weight: 100;color: #474747;"><strong>摩根天添盈E</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+    <li>
+        指数型<!--(55)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/022436/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根中证A500ETF联接A<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/021177/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根中证A50ETF联接A<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/018577/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根恒生科技ETF联接A<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中高风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/017641/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根标普500人民币A类<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                            <a href="/fund/005051/" style="font-weight: 100;">
+                                <div class="line_top_item">
+                                    <p class="item_title">摩根标普港股通低波红利A<img src="/images/topnav_fundssupermarket_icon_hot.png" /></p>
+                                    <p class="item_desc">中风险</p><div style="display:none"> 是</div>
+                                    <!--<p class="item_count"><span></span></p>-->
+                                </div>
+                            </a>
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/515770/" style="font-weight: 100;color: #474747;"><strong>摩根MSCI中国A股ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/008944/" style="font-weight: 100;color: #474747;"><strong>摩根MSCI中国A股ETF联接A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/008945/" style="font-weight: 100;color: #474747;"><strong>摩根MSCI中国A股ETF联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017642/" style="font-weight: 100;color: #474747;"><strong>摩根标普500美钞</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017643/" style="font-weight: 100;color: #474747;"><strong>摩根标普500美汇</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017641/" style="font-weight: 100;color: #474747;"><strong>摩根标普500人民币A类</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019305/" style="font-weight: 100;color: #474747;"><strong>摩根标普500人民币C类</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005051/" style="font-weight: 100;color: #474747;"><strong>摩根标普港股通低波红利A</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005052/" style="font-weight: 100;color: #474747;"><strong>摩根标普港股通低波红利C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/513630/" style="font-weight: 100;color: #474747;"><strong>摩根标普港股通低波红利ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/024772/" style="font-weight: 100;color: #474747;"><strong>摩根标普港股通低波红利ETF联接A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/024773/" style="font-weight: 100;color: #474747;"><strong>摩根标普港股通低波红利ETF联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005614/" style="font-weight: 100;color: #474747;"><strong>摩根富时发达市场REITs美钞</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005615/" style="font-weight: 100;color: #474747;"><strong>摩根富时发达市场REITs美汇</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/005613/" style="font-weight: 100;color: #474747;"><strong>摩根富时发达市场REITs人民币A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019495/" style="font-weight: 100;color: #474747;"><strong>摩根富时发达市场REITs人民币C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/520950/" style="font-weight: 100;color: #474747;"><strong>摩根恒生港股通50ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026734/" style="font-weight: 100;color: #474747;"><strong>摩根恒生港股通50ETF联接A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026735/" style="font-weight: 100;color: #474747;"><strong>摩根恒生港股通50ETF联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/513890/" style="font-weight: 100;color: #474747;"><strong>摩根恒生科技ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/018577/" style="font-weight: 100;color: #474747;"><strong>摩根恒生科技ETF联接A</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/018578/" style="font-weight: 100;color: #474747;"><strong>摩根恒生科技ETF联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/520760/" style="font-weight: 100;color: #474747;"><strong>摩根恒生生物科技ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/028221/" style="font-weight: 100;color: #474747;"><strong>摩根恒生生物科技ETF发起式联接A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/028222/" style="font-weight: 100;color: #474747;"><strong>摩根恒生生物科技ETF发起式联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/563900/" style="font-weight: 100;color: #474747;"><strong>摩根沪深300自由现金流ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/024613/" style="font-weight: 100;color: #474747;"><strong>摩根沪深300自由现金流ETF联接A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/024614/" style="font-weight: 100;color: #474747;"><strong>摩根沪深300自由现金流ETF联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019174/" style="font-weight: 100;color: #474747;"><strong>摩根纳斯达克100指数美元A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019175/" style="font-weight: 100;color: #474747;"><strong>摩根纳斯达克100指数美元C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/019172/" style="font-weight: 100;color: #474747;"><strong>摩根纳斯达克100指数人民币A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019173/" style="font-weight: 100;color: #474747;"><strong>摩根纳斯达克100指数人民币C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/551300/" style="font-weight: 100;color: #474747;"><strong>摩根上证AAA科技创新公司债ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/588770/" style="font-weight: 100;color: #474747;"><strong>摩根上证科创板新一代信息技术ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/025315/" style="font-weight: 100;color: #474747;"><strong>摩根上证科创板新一代信息技术ETF联接A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/025316/" style="font-weight: 100;color: #474747;"><strong>摩根上证科创板新一代信息技术ETF联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/008844/" style="font-weight: 100;color: #474747;"><strong>摩根中债1-3年国开行A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/008845/" style="font-weight: 100;color: #474747;"><strong>摩根中债1-3年国开行C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/560530/" style="font-weight: 100;color: #474747;"><strong>摩根中证A500ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022436/" style="font-weight: 100;color: #474747;"><strong>摩根中证A500ETF联接A</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/022437/" style="font-weight: 100;color: #474747;"><strong>摩根中证A500ETF联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022759/" style="font-weight: 100;color: #474747;"><strong>摩根中证A500ETF联接I</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022911/" style="font-weight: 100;color: #474747;"><strong>摩根中证A500ETF联接Y</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/563550/" style="font-weight: 100;color: #474747;"><strong>摩根中证A500增强策略ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/023869/" style="font-weight: 100;color: #474747;"><strong>摩根中证A500指数增强A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/023870/" style="font-weight: 100;color: #474747;"><strong>摩根中证A500指数增强C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/560350/" style="font-weight: 100;color: #474747;"><strong>摩根中证A50ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/021177/" style="font-weight: 100;color: #474747;"><strong>摩根中证A50ETF联接A</strong></a><div style="display:none"> 是</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/021178/" style="font-weight: 100;color: #474747;"><strong>摩根中证A50ETF联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/022110/" style="font-weight: 100;color: #474747;"><strong>摩根中证A50ETF联接E</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/560900/" style="font-weight: 100;color: #474747;"><strong>摩根中证创新药产业ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/588420/" style="font-weight: 100;color: #474747;"><strong>摩根中证科创创业人工智能ETF</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/027890/" style="font-weight: 100;color: #474747;"><strong>摩根中证科创创业人工智能ETF发起式联接A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/027891/" style="font-weight: 100;color: #474747;"><strong>摩根中证科创创业人工智能ETF发起式联接C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/019683/" style="font-weight: 100;color: #474747;"><strong>摩根中证同业存单AAA指数7天持有期</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+    <li>
+        FOF<!--(16)-->
+        <div class="hide_nav_right" style="cursor: default;min-width: 580px;">
+            <div class="line_top">
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+                    
+                        
+                    
+                
+            </div>
+            <div class="line_btm">
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/015359/" style="font-weight: 100;color: #474747;"><strong>摩根博睿均衡一年A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015360/" style="font-weight: 100;color: #474747;"><strong>摩根博睿均衡一年C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/027640/" style="font-weight: 100;color: #474747;"><strong>摩根恒利稳健三个月持有期(ETF-FOF)A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/027641/" style="font-weight: 100;color: #474747;"><strong>摩根恒利稳健三个月持有期(ETF-FOF)C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/007221/" style="font-weight: 100;color: #474747;"><strong>摩根锦程均衡养老三年A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017342/" style="font-weight: 100;color: #474747;"><strong>摩根锦程均衡养老三年Y</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/009143/" style="font-weight: 100;color: #474747;"><strong>摩根锦程稳健养老一年A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/017341/" style="font-weight: 100;color: #474747;"><strong>摩根锦程稳健养老一年Y</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026576/" style="font-weight: 100;color: #474747;"><strong>摩根聚利稳健三个月持有期(FOF)A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/026577/" style="font-weight: 100;color: #474747;"><strong>摩根聚利稳健三个月持有期(FOF)C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+                    <div class="line_btm_item">
+                        
+                            
+
+                                <a href="/fund/006042/" style="font-weight: 100;color: #474747;"><strong>摩根尚睿A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/015054/" style="font-weight: 100;color: #474747;"><strong>摩根尚睿C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/028408/" style="font-weight: 100;color: #474747;"><strong>摩根盈通稳进三个月持有期(FOF)A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/028409/" style="font-weight: 100;color: #474747;"><strong>摩根盈通稳进三个月持有期(FOF)C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/024695/" style="font-weight: 100;color: #474747;"><strong>摩根盈元稳健三个月持有期(FOF)A</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                            
+
+                                <a href="/fund/024696/" style="font-weight: 100;color: #474747;"><strong>摩根盈元稳健三个月持有期(FOF)C</strong></a><div style="display:none"> 否</div>
+
+                            
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </li>
+
+            <!-- END footer -->
+          </ul>
+        </li>
+        <li id="li3803"><a href="/offshore/">海外投资</a></li>
+        <!-- <li id="li5177">
+          <a href="/retire/">退休养老</a>
+        </li> -->
+        <li id="li3810"><a href="/VIP/">贵宾理财</a></li>
+        <li id="li3813"><a href="/ismile/">微笑定投</a></li>
+        <li id="li6387"><a href="/spzq/">视频专区</a></li>
+        <li id="li3824"><a href="/service/">服务中心</a></li>
+      </ul>
+    </div>
+    <div class="nav_logo ">
+      <a href="/">
+        <img src="https://cifm.oss-cn-shanghai.aliyuncs.com/mainWeb/logo/en_logo.svg" class="en_logo" />
+      </a>
+    </div>
+  </div>
+</div>
+<!--nav end-->
+  <!-- END header -->
+
+  <!--banner start-->
+  <div class="banner">
+    <div class="banner_inner type_area">
+      <div class="banner_l fl">
+        <div class="b_l_title">
+          <div class="label" id="Fund_IP"></div>
+          <span id="qyms"></span>
+        </div>
+        <div class="b_l_grow">
+          <h1 class="fl" style="
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 40px;
+            color: #474747;
+          ">
+            摩根纳斯达克100人民币A
+          </h1>
+          <span class="fl">
+            019172
+          </span>
+          <div class="babel_name fl" id="Fund_currency"></div>
+          <div class="babel_kind fl" id="Fund_investtype"></div>
+          <div class="babel_val fl" id="Fund_risklevel"></div>
+          <!--<div class="b_l_btn fl">加入比较</div>-->
+        </div>
+        <div class="b_l_data">
+          <div class="unit fl">
+            <p>单位净值（<span id="fundDate"></span>）</p>
+            <strong id="netValue"></strong>
+          </div>
+          <div class="line_one fl"></div>
+          <div class="total fl">
+            <p>累计净值</p>
+            <strong id="totalNAV"></strong>
+          </div>
+          <div class="line fl"></div>
+          <div class="towrads fl">
+            <p>日涨跌幅</p>
+            <strong id="oneDay"></strong>
+          </div>
+        </div>
+        <div class="b_l_dynamic">
+          <div class="dy_o">
+            <span>近1周：<span id="oneWeek"></span></span>
+            <span>近1月：<span id="oneMonth"></span></span>
+            <span>近6月：<span id="halfYear"></span></span>
+          </div>
+          <div class="dy_t">
+            <span>近1年：<em><span id="oneYear"></span></em></span>
+            <span>今年以来：<em><span id="recentYear"></span></em></span>
+            <span>成立日期：<em id="toDate"></em></span>
+          </div>
+          <div class="dy_h" id="ratio">
+            <span id="volatility">成立以来最大回撤：-</span>
+            <span id="retracement">成立以来波动率：-</span>
+          </div>
+        </div>
+        <div class="b_l_buy">
+          <div id="goumai">
+            <div class="buy_btn fl"
+              onclick="javascript:window.open('https://etrade.51fund.com/etrading/account/login/init')">立即购买
+            </div>
+          </div>
+          <div class="buy_code fl" onclick="javascript:window.open('https://www.cifm.com/zt/2017jjez/index.html')">
+            扫码购
+            <div class="hide_code_box" id="Fund_qcode"></div>
+          </div>
+          <a href="/service/ETguide/?enterId=2" target="_blank" ignoreapd="true">
+            <span style="
+                color: #474747;
+              " class="b_l_di">
+              网上交易享优惠费率
+            </span>
+          </a>
+        </div>
+      </div>
+      <div class="banner_r fl">
+        <h5>基金经理</h5>
+        <div class="b_r_via">
+          
+            <div class="viar fl">
+              <a target="_blank" href="../../aboutus/stars/202608/t20260821_191334.html">
+                <img style="height:80px" src="../../aboutus/stars/202608/W020260825475272776281.png" class="" />
+                <div
+                  style="width: 60px; padding-top: 24px; height: 50px; line-height: 21px; float: right; color: #474747;font-size:14px;">
+                  徐寅
+                </div>
+              </a>
+            </div>
+          
+            <div class="viar fl">
+              <a target="_blank" href="../../aboutus/stars/202102/t20210205_156931.html">
+                <img style="height:80px" src="../../aboutus/stars/202102/W020210209579082688566.png" class="" />
+                <div
+                  style="width: 60px; padding-top: 24px; height: 50px; line-height: 21px; float: right; color: #474747;font-size:14px;">
+                  何智豪
+                </div>
+              </a>
+            </div>
+          
+        </div>
+        <h3 class="b_rao_title">基金资讯<a target="_blank" href="/aboutus/xxpl/">更多</a>
+        </h3>
+        
+          <div class="b_r_parao">
+            <h6><span>
+                基金公告
+              </span>|<a target="_blank" href="./announce/202608/t20260831_191467.html"><span>
+                  摩根纳斯达克100指数型发起式证券投资基金(QDII)20...
+                </span></a></h6>
+          </div>
+        
+          <div class="b_r_parao">
+            <h6><span>
+                法律文件
+              </span>|<a target="_blank" href="./lawfile/202608/P020260826319671441214.pdf"><span>
+                  摩根纳斯达克100指数型发起式证券投资基金(QDII)（...
+                </span></a></h6>
+          </div>
+        
+          <div class="b_r_parao">
+            <h6><span>
+                法律文件
+              </span>|<a target="_blank" href="./lawfile/202608/P020260826319450044446.pdf"><span>
+                  摩根纳斯达克100指数型发起式证券投资基金(QDII)招...
+                </span></a></h6>
+          </div>
+        
+          <div class="b_r_parao">
+            <h6><span>
+                基金公告
+              </span>|<a target="_blank" href="./announce/202608/P020260821629564416115.pdf"><span>
+                  摩根纳斯达克100指数型发起式证券投资基金(QDII)基...
+                </span></a></h6>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+  <!--banner end-->
+
+  <!--content start-->
+  <div class="content">
+    <div class="content_inner clearfix type_area">
+      <div class="con_left fl">
+        <ul class="fundkind" id="gonggao">
+          <li>基金业绩</li>
+          <li>基金档案</li>
+          <li>历史净值</li>
+          <li>基金分红</li>
+          <li>费率结构</li>
+          <li>法律文件</li>
+          <li>基金公告</li>
+          <li>销售机构</li>
+        </ul>
+        <ul class='fund_content'>
+
+          <!--基金业绩走势图-->
+          <li class="disnone  jjyeji active">
+
+            <!--动态内容 需要设置ID Start-->
+
+            <!--需要样式设计 Start-->
+            <div class="fundCharts-nav">
+              <span id="chartPerformaceName" class="hide active"
+                onmouseover="javascript:changeChartType(this,'1')">收益率比较</span>
+              <span id="chartNavName" class="hide" onmouseover="javascript:changeChartType(this,'2')">基金净值走势</span>
+            </div>
+            <!--需要样式设计 End-->
+
+
+            <div class="pro_trend">
+              <ul class="fl pro_trend_date">
+                <li onClick="getAchievementsAndNav(3)" class="active">近1季</li>
+                <li onClick="getAchievementsAndNav(6)">近半年</li>
+                <li onClick="getAchievementsAndNav(12)">近1年</li>
+                <li onClick="getAchievementsAndNav(36)">近3年</li>
+                <li onClick="getAchievementsAndNav(121)">今年以来</li>
+                <li onClick="getAchievementsAndNav(9999)">成立以来</li>
+                <div class="datebox">
+                  <input id="txtBeginDate" name="txtBeginDate" value="" type="text" size="10" class="formtext" onClick="WdatePicker({minDate:'#F{$dp.$D(\'txtBeginDate\')}',maxDate:'%y-%M-%d',onpicking:function(dp){
+                                           changeDate('s',dp);
+                                       }});" readonly="true" />
+                  <span class="">-</span>
+                  <input id="txtEndDate" name="txtEndDate" value="" type="text" size="10" class="formtext" onClick="WdatePicker({minDate:'#F{$dp.$D(\'txtBeginDate\')}',maxDate:'%y-%M-%d',onpicking:function(dp){
+                                           changeDate('e',dp);
+                                       }});" readonly="true" />
+                  <input type="image" src="../../images/header_searchbar_icon_search.png" class="searchBtn2013" onClick="getAchievementsAndNav('custom')" />
+                </div>
+              </ul>
+            </div>
+
+            <div id="yjzs">
+              <h3 style="color: rgb(233, 136, 28);float: left;line-height: 65px;margin-left: 260px;">一</h3>
+              <h3 class="fundName" id="chartFundName"></h3>
+              <h3 style="color: rgb(136, 171, 213);float: left;line-height: 65px;margin-left: 50px;">一</h3>
+              <h3 class="performance" id="performance"></h3>
+            </div>
+
+            <div id="jzzs" style="display:none;">
+              <h3 style="color: rgb(233, 136, 28);float: left;line-height: 65px;margin-left: 260px;">一</h3>
+              <h3 class="fundName" id="fundName1">单位净值</h3>
+              <h3 style="color: rgb(136, 171, 213);float: left;line-height: 65px;margin-left: 50px;">一</h3>
+              <h3 class="performance" id="performance1">累计净值</h3>
+            </div>
+
+            <div id="containerOne" class="graph">
+            </div>
+
+            <div id="containerTwo" class="graph" style="overflow: hidden; display:none;">
+            </div>
+
+            <!--动态内容 需要设置ID End-->
+
+
+            <div class="performace">
+              <h6>业绩表现</h6>
+              <table>
+                <tbody>
+                  <tr>
+                    <td>基金名称</td>
+                    <td>近1周</td>
+                    <td>近1月</td>
+                    <td>近3月</td>
+                    <td>近1年</td>
+                    <td>近3年</td>
+                    <td>近5年</td>
+                    <td>今年以来</td>
+                    <td>成立以来</td>
+                  </tr>
+                  <tr id="jjjingzhi">
+
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </li>
+          <!--基金业绩走势图-->
+
+          <!--基金档案-->
+          <li class="disnone  jjdangan dn">
+
+            <div class="dangan_table">
+              <table class="table_box">
+                <tbody>
+                  <tr>
+                    <td>法定名称</td>
+                    <td id="Fund_fdmc"></td>
+                  </tr>
+                  <tr>
+                    <td>基金代码</td>
+                    <td id="Fund_jjdm"></td>
+                  </tr>
+                  <tr>
+                    <td>基金经理</td>
+                    <td id="Fund_jjjl"></td>
+                  </tr>
+                  <tr>
+                    <td>适宜客户类型</td>
+                    <td id="Fund_sykhlx"></td>
+                  </tr>
+                  <tr>
+                    <td>基金托管人</td>
+                    <td id="Fund_jjtgr"></td>
+                  </tr>
+                  <tr>
+                    <td>成立日期</td>
+                    <td id="Fund_clrq"></td>
+                  </tr>
+                </tbody>
+              </table>
+              <table class="table_box">
+                <tbody>
+                  <tr>
+                    <td>基金简称</td>
+                    <td id="Fund_jjjc"></td>
+                  </tr>
+                  <tr>
+                    <td>运作方式</td>
+                    <td id="Fund_jjlx"></td>
+                  </tr>
+                  <tr>
+                    <td>风险等级</td>
+                    <td id="Fund_fxdj"></td>
+                  </tr>
+                  <tr>
+                    <td>基金管理人</td>
+                    <td id="Fund_jjglr"></td>
+                  </tr>
+                  <tr>
+                    <td>基金发行币种</td>
+                    <td id="Fund_jjfxbz"></td>
+                  </tr>
+                  <tr>
+                    <td>发行日期</td>
+                    <td id="Fund_fxrq"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- <div class="dangan_p">
+                        <h4>认购费用</h4>
+                        <p id="Fund_rgfy"></p>
+                    </div>-->
+            <!--<div class="dangan_p">
+                        <h4>发行日期</h4>
+                        <p id="Fund_fxrq"></p>
+                    </div>-->
+            <div class="dangan_p">
+              <h4>投资目标</h4>
+              <p id="Fund_tzmb"></p>
+            </div>
+            <div class="dangan_p">
+              <h4>投资范围</h4>
+              <p id="Fund_tzfw"></p>
+            </div>
+            <div class="dangan_p">
+              <h4>业绩比较基准</h4>
+              <p id="Fund_yjbjjz"></p>
+            </div>
+            <div class="dangan_p">
+              <h4>风险收益特征</h4>
+              <p id="Fund_fxsytz"></p>
+            </div>
+            <!-- <div class="dangan_tongji">
+                         <h4>投资组合</h4>
+                         <div class="tongji_btm">
+                             <div class="tongji_box">
+                                 <p class="tongji_title"><b>资产分布</b><span>（2018-09-30）</span></p>
+                                 <div class="tongji_main">
+
+                                     <div class="pie_zichan"></div>
+
+                                 </div>
+                             </div>
+                             <div class="tongji_box">
+                                 <p class="tongji_title"><b>行业分布</b><span>（2018-09-30）</span></p>
+                                 <div class="tongji_main">
+
+                                     <div class="pie_hangye"></div>
+
+                                 </div>
+                             </div>
+                         </div>
+                         <div class="tongji_zuhe">
+                             <p><b>资产配置</b><span>（2018-09-30）</span></p>
+                             <table>
+                                 <thead>
+                                     <tr>
+                                         <td>资产类型</td>
+                                         <td>金额(万元)</td>
+                                         <td>占基金总资产的比例(%)</td>
+                                         <td>较上期变动(%)</td>
+                                     </tr>
+                                 </thead>
+                                 <tbody>
+                                     <tr>
+                                         <td>股票</td>
+                                         <td>39,179.23</td>
+                                         <td>89.39%</td>
+                                         <td class="style_red">1.49%</td>
+                                     </tr>
+                                     <tr>
+                                         <td>现金</td>
+                                         <td>35,195.32</td>
+                                         <td>8.14%</td>
+                                         <td class="style_red">10.55%</td>
+                                     </tr>
+                                     <tr>
+                                         <td>其他</td>
+                                         <td>39,179.23</td>
+                                         <td>0.55%</td>
+                                         <td class="style_green">-1.49%</td>
+                                     </tr>
+                                 </tbody>
+                             </table>
+                         </div>
+                         <div class="tongji_paiming">
+                             <p><b>重仓股票TOP 10</b><span>（2018-09-30）</span></p>
+                             <table>
+                                 <thead>
+                                     <tr>
+                                         <td>排名</td>
+                                         <td>股票名称</td>
+                                         <td class="w_210">市值(万元)</td>
+                                         <td>占净值比(%)</td>
+                                         <td>较上期变动(%)</td>
+                                     </tr>
+                                 </thead>
+                                 <tbody>
+                                     <tr>
+                                         <td>1</td>
+                                         <td>欧菲科技</td>
+                                         <td>39,179.23</td>
+                                         <td>9.06</td>
+                                         <td class="style_green">-0.49</td>
+                                     </tr>
+                                     <tr>
+                                         <td>2</td>
+                                         <td>大华股份</td>
+                                         <td>35,195.32</td>
+                                         <td>8.14</td>
+                                         <td class="style_red">0.07</td>
+                                     </tr>
+                                     <tr>
+                                         <td>3</td>
+                                         <td>康得新</td>
+                                         <td>33,144.49</td>
+                                         <td>7.67</td>
+                                         <td class="style_red">0.90</td>
+                                     </tr>
+                                     <tr>
+                                         <td>4</td>
+                                         <td>林洋能源</td>
+                                         <td>32,574.65</td>
+                                         <td>7.54</td>
+                                         <td class="style_red">1.09</td>
+                                     </tr>
+                                     <tr>
+                                         <td>5</td>
+                                         <td>信维通信</td>
+                                         <td>32,109.48</td>
+                                         <td>7.43</td>
+                                         <td class="style_red">3.28</td>
+                                     </tr>
+                                     <tr>
+                                         <td>6</td>
+                                         <td>华帝股份</td>
+                                         <td>27,790.04</td>
+                                         <td>6.43</td>
+                                         <td>新增</td>
+                                     </tr>
+                                     <tr>
+                                         <td>7</td>
+                                         <td>索菲亚</td>
+                                         <td>21,810.45</td>
+                                         <td>5.05</td>
+                                         <td class="style_green">-1.17</td>
+                                     </tr>
+                                     <tr>
+                                         <td>8</td>
+                                         <td>海信家电</td>
+                                         <td>21,621.72</td>
+                                         <td>5.00</td>
+                                         <td class="style_red">0.30</td>
+                                     </tr>
+                                     <tr>
+                                         <td>9</td>
+                                         <td>太阳能</td>
+                                         <td>16,676.02</td>
+                                         <td>3.86</td>
+                                         <td class="style_red">0.43</td>
+                                     </tr>
+                                     <tr>
+                                         <td>10</td>
+                                         <td>顾家家居</td>
+                                         <td>12,791.78</td>
+                                         <td>2.96</td>
+                                         <td class="style_green">-0.05</td>
+                                     </tr>
+                                     <tr>
+                                         <td>合计</td>
+                                         <td></td>
+                                         <td></td>
+                                         <td></td>
+                                         <td>63.14.%</td>
+                                     </tr>
+                                 </tbody>
+                             </table>
+
+                         </div>
+                     </div>-->
+          </li>
+          <!--基金档案-->
+
+          <!--历史净值 TODO-->
+          <li class="disnone  lsjingzhi dn">
+            <!--                    -->
+            <div class="jjxx_zs">
+    <div class="mar-top">
+        <table width="100%" height="60px" border="0" cellpadding="0" cellspacing="0">
+            <tr>
+                <td width="10" height="5"></td>
+                <td width="120"></td>
+                <td width="10"></td>
+                <td width="569"></td>
+            </tr>
+            <tr>
+                <td>&nbsp;</td>
+                <td height="35" align="right">查询区间：</td>
+                <td align="right">&nbsp;</td>
+                <td>
+                    <form name="goform" method="post">
+                        <table border="0" align="left" cellpadding="0" cellspacing="3">
+                            <tr>
+                                <td><input type="radio" value="1" name="type" onclick="gogogo({oldDate: 7,type: 1});" style="cursor:pointer" checked />近一周
+                                </td>
+                                <td><input type="radio" value="2" name="type" onclick="gogogo({oldDate: 31,type: 1});" style="cursor:pointer" />近一月
+                                </td>
+                                <td><input type="radio" value="3" name="type" onclick="gogogo({oldDate: 180,type: 1});" style="cursor:pointer" />近半年
+                                </td>
+                                <td><input type="radio" value="4" name="type" onclick="gogogo({oldDate: 360,type: 1});" style="cursor:pointer" />一年
+                                </td>
+                                <td><input type="radio" value="5" name="type" />自定义
+                                </td>
+                                <td>
+                                    <input id="txtBeginDate1" name="txtBeginDate" value="" type="text" size="10" class="formtext" onclick="javascript:document.getElementsByName('type')[4].checked = true;WdatePicker();" readonly="true" />
+                                    -
+                                    <input id="txtEndDate1" name="txtEndDate" value="" type="text" size="10" class="formtext" onclick="javascript:document.getElementsByName('type')[4].checked = true;WdatePicker();" readonly="true" />
+                                </td>
+                                <td width="10" align="center"></td>
+                                <td width="10"><span class="chartTr1">
+                    <input name="gobtn" id="gobtn" type="button" class="btn" disabled="disabled" onclick="search();" value="&nbsp;&nbsp;查&nbsp;询&nbsp;&nbsp;" />
+                    </span>
+                                </td>
+                                <td width="10">&nbsp;</td>
+                            </tr>
+                        </table>
+                    </form>
+                </td>
+            </tr>
+        </table>
+        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+            <tr>
+                <td>
+                    <div id="Layer7" class="borall mar-top">
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0" class="chart8">
+                            <tr>
+                                <td height="15"></td>
+                            </tr>
+                            <tr>
+                                <td align="center">
+                                    <div id="main" style="width:700px;height:328px;"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td height="15"></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div id="Layer8">
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0" class="chart8">
+                            <tr>
+                                <td height="15">
+                                    <div style="vertical-align: middle; float: right; padding-top:15px; padding-right:15px; padding-bottom:15px; font-size: 12px ">
+                                        美元份额以美元计价，其他以人民币计价
+                                    </div>
+                                    <table id="table" width="100%" border="0" cellpadding="2" cellspacing="1" class="jjxq td_bg">
+                                        <thead>
+                                        <tr>
+                                            <td width="30" align="center" bgcolor="#4D78B8" class="whiteword nosort">
+                                                序号
+                                            </td>
+                                            <td width="150" align="center" bgcolor="#4D78B8" class="whiteword">基金名称</td>
+                                            <td align="center" bgcolor="#4D78B8" class="whiteword" id="jzrqTh">净值日期</td>
+                                            <td align="center" bgcolor="#4D78B8" class="whiteword">单位净值</td>
+                                            <td align="center" bgcolor="#4D78B8" class="whiteword">累计净值</td>
+                                            <td align="center" bgcolor="#4D78B8" class="whiteword">涨跌幅</td>
+                                            <td width="60" align="center" bgcolor="#4D78B8" class="whiteword">状态</td>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="js_html">
+                                        </tbody>
+                                    </table>
+                                </td>
+
+                            </tr>
+                            <tr>
+                                <td height="15">
+                                    <table width="100%" height="60px" border="0" align="center" cellpadding="13" cellspacing="8" id="jspage">
+                                        <tr>
+                                            <td valign="middle" align="left">
+                                                <select onchange="sorter.size(this.value)">
+                                                    <option value="10">10</option>
+                                                    <option value="20" selected="selected">20</option>
+                                                    <option value="50">50</option>
+                                                    <option value="100">100</option>
+                                                </select>
+                                            </td>
+                                            <td valign="middle" width="200">页码信息 <span id="currentpage"></span> / <span
+                                                    id="pagelimit"></span></td>
+                                            <td valign="middle" align="right">
+                                                <img src="/fund/fundday/images/home.gif" style="cursor: pointer" onclick="sorter.move(-1,true)" />
+                                                <img src="/fund/fundday/images/prev.gif" style="cursor: pointer" onclick="sorter.move(-1)" />
+                                                <img src="/fund/fundday/images/next.gif" style="cursor: pointer" onclick="sorter.move(1)" />
+                                                <img src="/fund/fundday/images/end.gif" style="cursor: pointer" onclick="sorter.move(1,true)" /></td>
+                                            <td valign="middle" width="140" align="right">跳转到第<input type="text" name="textfield" id="textfield" size="3" />
+                                                页
+                                            </td>
+                                            <td valign="middle" width="30"><img src="/fund/fundday/images/go.gif" style="cursor: pointer" onclick="sorter.move(6)" /></td>
+
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+          </li>
+          <!--历史净值 TODO-->
+
+          <!--红利发放详情 TODO-->
+          <li class="disnone  jjfenhng dn">
+            <div class="fhsend">
+              <h4>红利发放详情</h4>
+              <table id="table" width="100%" border="0" cellpadding="2" cellspacing="1" bgcolor="#EEEEEE">
+                <thead>
+                  <tr>
+                    <td width="10%" align="center" bgcolor="#EEEEEE" style="width: 10%!important;">序号</td>
+                    <td width="18%" align="center" bgcolor="#EEEEEE" style="width: 18%!important;">基金名称</td>
+                    <td width="16%" align="center" bgcolor="#EEEEEE" style="width: 16%!important;">权益登记日</td>
+                    <td width="18%" align="center" bgcolor="#EEEEEE" style="width: 18%!important;">再投资确定日</td>
+                    <td width="18%" align="center" bgcolor="#EEEEEE" style="width: 18%!important;">红利发放日</td>
+                    <td align="center" bgcolor="#EEEEEE">每单位分红(元)</td>
+                  </tr>
+                </thead>
+                <tbody id="dividendList"></tbody>
+              </table>
+              <!--                        <iframe-->
+              <!--                                src="https://www.cifm.com/fund/fundday/bonus.html?fundCode=019172"-->
+              <!--                                width="100%" height="600" frameborder="0" scrolling="yes"></iframe>-->
+              <p><br /><br /></p>
+            </div>
+          </li>
+          <!--红利发放详情 TODO-->
+
+          <!--费率结构-->
+          <li class="disnone  fljiegou dn">
+            
+              <div class=TRS_Editor><div>&nbsp;</div>
+<div class="fltable">
+<h4>认购费率</h4>
+<table>
+    <thead>
+        <tr>
+            <td>认购区间</td>
+            <td>M&lt;50万</td>
+            <td>50万≤M＜100万</td>
+            <td>100万≤M＜500万</td>
+            <td>500万≤M</td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>费率</td>
+            <td><span>1.0%</span></td>
+            <td><span>0.6%</span></td>
+            <td><span>0.2%</span></td>
+            <td><span>1000元/笔</span></td>
+        </tr>
+    </tbody>
+</table>
+</div>
+<div class="fltable">
+<h4>申购费率</h4>
+<table>
+    <thead>
+        <tr>
+            <td>申购区间</td>
+            <td>M&lt;50万</td>
+            <td>50万≤M＜100万</td>
+            <td>100万≤M＜500万</td>
+            <td>500万≤M</td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>费率</td>
+            <td><span>1.2%</span></td>
+            <td><span>0.8%</span></td>
+            <td><span>0.3%</span></td>
+            <td><span>1000元/笔</span></td>
+        </tr>
+    </tbody>
+</table>
+</div>
+<div class="fltable">
+<h4>赎回费率</h4>
+<table>
+    <thead>
+        <tr>
+            <td>持有期限</td>
+            <td>N&lt;7日</td>
+            <td>7日≤N</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>费率</td>
+            <td>1.5%</td>
+            <td>0</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+<div class="fltable">
+<h4>其他费率</h4>
+<table>
+    <thead>
+        <tr>
+            <td>管理费</td>
+            <td><span>0.5%每年</span></td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>托管费</td>
+            <td>0.1%每年</td>
+        </tr>
+        <tr>
+            <td>转换费率</td>
+            <td class="more_font">基金的转换费，是由转出和转入基金的申购费补差和转出基金的赎回费两部分构成，具体收取情况视转换时两只基金的申购费率差异情况和转出基金的赎回费率而定。<a target="_blank" href="https://www.cifm.com/service/ETguide/">查看详细</a></td>
+        </tr>
+        <tr>
+            <td>最低认/申购金额</td>
+            <td class="more_font">首次认/申购的单笔最低金额为1元人民币（含认/申购费），追加申购的单笔最低金额为人民币1元</td>
+        </tr>
+    </tbody>
+</table>
+</div></div>
+            
+          </li>
+          <!--费率结构-->
+
+          <!--法律文件-->
+          <li class="jjgonggao dn">
+            <p class="gongao_title"><span>文件名称</span><b>日期</b></p>
+            <ul class='gongao_news' id="js_data1">
+
+            </ul>
+            <div class="page">
+              <div class="pageNode" id="js_page1"></div>
+            </div>
+          </li>
+          <!--法律文件-->
+
+          <!--基金公告-->
+          <li class="disnone  jjgonggao dn">
+            <p class="gongao_title"><span>标题公告</span><b>日期</b></p>
+            <ul class='gongao_news' id="js_data">
+
+            </ul>
+            <div class="page">
+              <div class="pageNode" id="js_page"></div>
+            </div>
+          </li>
+          <!--基金公告-->
+
+          <!--销售机构-->
+          <li class="jjyeji dn">
+            <p class="jjyeji_p">
+              <span class="xswd active" onmouseover="javascript:changeType('1')">销售网点</span>
+              <em></em>
+              <span class="dxjg" onmouseover="javascript:changeType('2')">代销机构</span>
+            </p>
+            <div class="xiaoshou">
+
+              <div class="xswd_data">
+                
+                  <div class=TRS_Editor><table id="table" cellspacing="1" cellpadding="2" width="100%" bgcolor="#eeeeee" border="0">
+    <thead>
+        <tr>
+            <td bgcolor="#eeeeee" width="18%" align="center">网点名称</td>
+            <td bgcolor="#eeeeee" width="35%" align="center">网点地址</td>
+            <td bgcolor="#eeeeee" width="18%" align="center">联系电话</td>
+            <td bgcolor="#eeeeee" width="18%" align="center">传真</td>
+            <td bgcolor="#eeeeee" align="center">联系人</td>
+        </tr>
+    </thead>
+    <tbody id="listdata">
+        <tr>
+            <td bgcolor="#ffffff" align="center">高端客户理财中心<br />
+            （上海）</td>
+            <td bgcolor="#ffffff" align="center">上海市浦东新区银城中路501号上海中心大厦42-43层</td>
+            <td bgcolor="#ffffff" align="center">021-2062 8000</td>
+            <td bgcolor="#ffffff" align="center">021-6888 1190</td>
+            <td bgcolor="#ffffff" align="center">朱女士</td>
+        </tr>
+        <tr>
+            <td bgcolor="#ffffff" align="center">高端客户理财中心<br />
+            （北京）</td>
+            <td bgcolor="#ffffff" align="center">北京市西城区金融大街7号英蓝国际中心F1905-1906单元</td>
+            <td bgcolor="#ffffff" align="center">010-5836 9199</td>
+            <td bgcolor="#ffffff" align="center">&nbsp;</td>
+            <td bgcolor="#ffffff" align="center">谭女士</td>
+        </tr>
+        <tr>
+            <td bgcolor="#ffffff" rowspan="2" align="center">机构客户服务中心</td>
+            <td bgcolor="#ffffff" align="center">上海市浦东新区银城中路501号上海中心大厦42-43层</td>
+            <td bgcolor="#ffffff" align="center">021-2062 8000</td>
+            <td bgcolor="#ffffff" align="center">021-6888 1190</td>
+            <td bgcolor="#ffffff" rowspan="2" align="center">尹女士</td>
+        </tr>
+        <tr>
+            <td bgcolor="#ffffff" align="center">北京市西城区金融大街7号英蓝国际中心F1905-1906单元</td>
+            <td bgcolor="#ffffff" align="center">&nbsp;</td>
+            <td bgcolor="#ffffff" align="center">&nbsp;</td>
+        </tr>
+        <tr>
+            <td bgcolor="#ffffff" align="center">电子交易</td>
+            <td style="text-align: left" bgcolor="#ffffff" colspan="4">本公司电子直销交易包括网上交易、官方APP、官方微信公众号等移动客户端。投资者可以通过上述平台办理基金的认/申购、赎回等业务，具体业务办理情况及业务规则请登录本公司网站查询。本公司网上交易登录网址：https://etrade.51fund.com/etrading/account/login/init</td>
+        </tr>
+    </tbody>
+</table>
+<span style="font-size: 14px; padding-left: 18px; line-height: 40px">投诉&amp;客服热线：400-889-4888</span> <br /></div>
+                
+              </div>
+              <div class="dxjg_data disnone" style="display:none">
+                <table>
+                  <thead>
+                    <tr>
+                      <td width="5%" align="center" style="background-color:#F8F8F8">序号</td>
+                      <td width="25%" align="center" style="background-color:#F8F8F8">名称</td>
+                      <!-- <td width="30%" align="center" style="background-color:#F8F8F8">地址</td> -->
+                      <td width="25%" align="center" style="background-color:#F8F8F8">官网网址</td>
+                      <td align="center" style="background-color:#F8F8F8">客服电话</td>
+                    </tr>
+                  </thead>
+                  <tbody id="sellInstitutionList"></tbody>
+                </table>
+                <span
+                  style="font-size: 14px; line-height: 40px; padding-left: 18px;">注：投资者在代销机构办理本基金投资事务，具体发售份额类别、业务办理时间、费率活动内容、业务规则及办理程序以代销机构实际情况为准。</span><br>
+                <span
+                  style="font-size: 14px; line-height: 40px; padding-left: 18px;">投诉&amp;客服热线：400-889-4888</span><br>
+                <span style="font-size: 14px; line-height: 40px; padding-left: 18px;"> </span>
+              </div>
+            </div>
+          </li>
+          <!--销售机构-->
+
+        </ul>
+      </div>
+      <div class="con_right fl">
+        <!-- <div class="con_r_picture"><a target="_blank" href="../yzbg/"><img src="../../images/report_image@2x.png" alt="" /></a>
+        </div> -->
+        <!-- <div class="con_r_news">
+          <h6>焦点解读<a target="_blank" href="https://www.cifm.com/aboutus/jdyd/">更多</a></h6>
+          <div class="focus_img">
+            
+
+            <ul>
+              
+            </ul>
+
+          </div>
+        </div> -->
+        <div class="con_r_list">
+          <h6>热销排行榜</h6>
+          <ul>
+            <div id="sgph">
+            </div>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- 右侧工具栏 -->
+    <div class="global-toolbar">
+  <div class="st_bar" style="display: none"></div>
+  <div class="st_bar" style="display: none"></div>
+  <div class="st_bar">
+    <div class="bar_phone">
+      <div class="bar_phone_right">
+        <img src="https://cifm.oss-cn-shanghai.aliyuncs.com/mainWeb/qrCode/appQRCode.png" class="bar_appdownload" alt="官方APP二维码" />
+        <p>官方APP</p>
+      </div>
+      <div class="bar_phone_left">
+        <img src="https://cifm.oss-cn-shanghai.aliyuncs.com/mainWeb/qrCode/wxQRCode.png" class="bar_wechat" alt="微信服务号二维码" />
+        <p>微信服务号</p>
+      </div>
+    </div>
+  </div>
+  <div class="st_bar" onclick="window.open('/service/jjdx/')">
+    <a href="/service/jjdx/" target="_blank" class="back_ding"></a>
+  </div>
+  <div class="st_bar">
+    <a href="javascript:;" class="back_ding"></a>
+  </div>
+</div>
+  </div>
+  <!--content end-->
+  <!-- START footer -->
+  <div class="footer">
+  <div class="footer_hd">
+    <div class="footer_hd_inner">
+      <ul>
+        
+          <li>
+            <a href="javascript:;">服务介绍</a>
+          </li>
+        
+          <li>
+            <a href="/aboutus/gsdt/">最新资讯</a>
+          </li>
+        
+          <li>
+            <a href="/service/ourservice/">服务中心</a>
+          </li>
+        
+          <li>
+            <a href="/VIP/">贵宾专区</a>
+          </li>
+        
+      </ul>
+      <ul>
+        
+          <li>
+            <a href="javascript:;">交易说明</a>
+          </li>
+        
+          <li>
+            <a href="/service/ETguide/">开户指南</a>
+          </li>
+        
+          <li>
+            <a href="/service/ETguide/">交易指南</a>
+          </li>
+        
+          <li>
+            <a href="/service/ETguide/">优惠费率</a>
+          </li>
+        
+          <li>
+            <a href="/service/xzzx/">下载中心</a>
+          </li>
+        
+      </ul>
+      <ul>
+        
+          <li>
+            <a href="javascript:;">问答专区</a>
+          </li>
+        
+          <li>
+            <a href="/service/cjwt/zhl/">常见问题</a>
+          </li>
+        
+      </ul>
+      <ul>
+        
+          <li>
+            <a href="javascript:;">了解更多</a>
+          </li>
+        
+          <li>
+            <a href="https://www.cifm.com/lmgl/fxq/index.html">反洗钱</a>
+          </li>
+        
+          <li>
+            <a href="/aboutus/aboutus/">关于我们</a>
+          </li>
+        
+          <li>
+            <a href="/fund/">基金产品</a>
+          </li>
+        
+          <li>
+            <a href="/aboutus/ywzz">业务资质</a>
+          </li>
+        
+          <li>
+            <a href="https://www.cifm.com/service/ETguide/rules/202609/t20260930_192056.html">网络营销信息公示</a>
+          </li>
+        
+      </ul>
+      <ul class="specific">
+        <li>扫码关注</li>
+        <li class="specific_item">
+          <div class="wechat_code">
+            <img src="https://cifm.oss-cn-shanghai.aliyuncs.com/mainWeb/qrCode/wxQRCode.jpg" class="code_wechat" alt="code_wechat" />
+            <p>
+              微信服务号
+            </p>
+          </div>
+          <div class="app_code">
+            <img src="https://cifm.oss-cn-shanghai.aliyuncs.com/mainWeb/qrCode/appQRCode.png" class="code_appdownload" alt="code_appdownload" />
+            <p>
+              官方APP
+            </p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer_bd">
+    <img src="https://cifm.oss-cn-shanghai.aliyuncs.com/mainWeb/logo/jpm_am_LSIT.png" alt="lsit" />
+    <p>
+      客服热线：400-889-4888 | 客服邮箱：
+      <a href="mailto:services@jpmamc.com">services@jpmamc.com</a> |
+      <a href="https://www.cifm.com/service/ETguide/rules/201207/t20120703_27628.html" target="_blank">风险声明</a> |
+      <a href="https://www.cifm.com/service/ETguide/rules/201908/t20190822_144519.html" target="_blank">隐私条款</a> |
+      <a href="https://www.cifm.com/service/ETguide/rules/201908/t20190822_144515.html" target="_blank">基金投资人权益须知</a>
+    </p>
+    <p>
+      商业贿赂举报电话：021-20628000 | 举报邮箱：
+      <a href="mailto:compliance_report@jpmamc.com">
+        compliance_report@jpmamc.com
+      </a>
+      | 中国证监会热线:12386
+    </p>
+    <p>
+      2018版权所有 摩根基金管理（中国）有限公司
+      |
+      <a href="http://beian.miit.gov.cn/" target="_blank">沪ICP备07508561号 </a>
+      |
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31011502014592" target="_blank">
+        沪公网安备 31011502014592号
+      </a>
+      | 本网站支持IPv6
+    </p>
+    <p style="
+      width: 720px;
+      margin: auto;
+      text-align: left;
+    ">
+      上投摩根基金管理有限公司于2023年4月正式更名为摩根基金管理（中国）有限公司。摩根基金管理（中国）有限公司在中国内地使用「摩根资产管理」及「J.P. Morgan Asset Management」作为对外品牌名称，与JPMorgan Chase & Co.集团及其全球联署公司旗下资产管理业务的品牌名称保持一致。摩根基金管理（中国）有限公司与股东之间实行业务隔离制度，股东不直接参与基金财产的投资运作。本平台所展示和宣传的基金不代表我公司的主动推荐，需投资人自行根据实际投资需求进行选择。
+    </p>
+    <p>—本平台所展示和宣传的产品仅能在中国内地销售且不代表我公司的主动推荐，仅供投资人参考。—</p>
+  </div>
+  <div class="footer_ft">
+    <img src="/images/W020200824350283336075.png" alt="beian" />
+  </div>
+</div>
+
+<div class="browser" style="text-align: center;" id="browser">
+  <div class="browser_layer">
+    <div class="close_browsere" id="close_browsere">
+      <img src="/images/popover_icon_close.png" alt="" />
+    </div>
+    <img src="../../images/browser-warning.png" onclick="window.open('https://www.google.cn/chrome')" alt="browser-warning.png" />
+  </div>
+</div>
+
+<div class="browser" style="text-align: center;" id="os">
+  <div class="browser_layer" style="height: 300px;">
+    <div class="close_browsere" id="close_os">
+      <img src="/images/popover_icon_close.png" alt="" />
+    </div>
+    <img src="../../images/system-warning.png" alt="system-warning.png" />
+  </div>
+</div>
+  <!-- END footer -->
+  <!-- START Public JS -->
+  <script charset="UTF-8" src="https://static.sensorsdata.cn/sdk/1.18.18/sensorsdata.min.js"></script>
+<script charset="UTF-8">
+    var sensors = window['sensorsDataAnalytic201505'];
+    sensors.init({
+        server_url: 'https://app.cifm.com/sd/sa?project=production',
+        heatmap: {
+            scroll_notice_map: 'not_collect'
+        },
+        use_client_time: true,
+        send_type: 'beacon'
+    });
+    sensors.quick('autoTrack', {
+        plaftform: 'website-cifm'
+    }); 
+</script>
+
+<script src="/static/js/lib/jquery.new.min.js"></script>
+<script src="/static/js/grayscale.js"></script>
+<script src="/static/js/common.js?241016"></script>
+<script src="/static/js/s_utils.js"></script>
+<script type="text/javascript">
+    //Update By Salman 2020年04月03日18:40:54
+    //var navStr = navigator.userAgent.toLowerCase();
+    //if (new Date().getTime() >= new Date('2020-04-03 23:00:00').getTime()) {
+    //         $('html').css('-webkit-filter', 'grayscale(100%)')
+    //           .css('-moz-filter', 'grayscale(100%)')
+    //         .css('-ms-filter', 'grayscale(100%)')
+    //       .css('-o-filter', 'grayscale(100%)')
+    //     .css('filter', 'progid:DXImageTransform.Microsoft.BasicImage(grayscale=1)')
+    //   .css('_filter', 'none');
+    //if (navStr.indexOf("msie 10.0") !== -1 || navStr.indexOf("rv:11.0") !== -1) { // 判断是IE10或者IE11
+    //  grayscale(document.body);
+    //}
+    //}
+
+    $("#searchword").on("dblclick", function () {//双击显示关键词
+        $('#js_search_data').css("display", "block");
+    });
+    $("#searchword").on("focus", function () {//输入框得到焦点时
+        $('#js_search_data').css("display", "block");
+    });
+
+    $('.search_data_li').click(function () {////输入框得到焦点时
+        var form = document.getElementById('headForm');
+        $('#searchword').val($(this).html());
+        //console.log($(this).html());
+        $("#js_search_data").hide();
+        form.submit();
+    });
+    $("#searchword").click(function (event) {
+        event.stopPropagation();
+    });
+    $(".search_data_li").click(function (event) {
+        event.stopPropagation();
+    });
+    $(document).click(function () {
+        $("#js_search_data").hide();
+    });
+</script>
+  <!-- END Public JS -->
+  <script type="text/javascript" src="/static/js/lib/TKRequest.min.js"></script>
+  <script type="text/javascript" src="/static/js/fundPerformanceAndNav.js?2312"></script>
+  <script type="text/javascript" src="https://cifm.oss-cn-shanghai.aliyuncs.com/static/js/TRS.frame-v2.0.0.js" charset="UTF-8"></script>
+  <script src="/static/js/funddetail.js" type="text/javascript"></script>
+  <script type="text/javascript" src="/static/js/funddetail2013.js?2312"></script>
+
+
+  <script type="text/javascript">
+    $(document).ready(function () {
+      var $link = $("#li7734");
+      $link.addClass('active');
+      var $link_1 = $("#li3681");
+      $link_1.addClass('nav_active');
+    });
+  </script>
+  <script type="text/javascript" src="/static/js/fundsearch.js"></script>
+  <script type="text/javascript" src="/static/js/fundDetailsData.js"></script>
+
+
+  <script type="text/javascript">
+    //var pageCount=0;
+    //var pageIndex=0;
+    var nCount = 0;
+    //排序
+    var sorter = null;
+    var seriesData = [];
+    var xAxisData = [];
+    var fund7Xml = "/images/week/net_value_week.xml";
+    var his30xml = "/images/month/net_value_his30.xml";
+    var his180xml = "/images/half/net_value_his180.xml";
+    var his365xml = "/images/year/net_value_his365.xml";
+    var dataURL = fund7Xml;
+  </script>
+  <script src="/images/fundsearch.js" type="text/javascript"></script>
+  <script>
+    var fundCode = currentFundCode;
+    initData(dataURL, {
+      oldDate: 31,
+      type: 1
+    });
+    $("#txtBeginDate1").val(daysSub(30));
+    $("#txtEndDate1").val(new Date().formatDate("yyyy-MM-dd"));
+    $(document).ready(function () {
+      $("#gobtn").attr('disabled', true).css("display", "none");
+      $('input[type=radio][name=type]').change(function () {
+        if (this.value == 5) {
+          $("#gobtn").attr('disabled', false).css("display", "");
+        } else {
+          $("#gobtn").attr('disabled', true).css("display", "none");
+        }
+      });
+    });
+  </script>
+
+
+</body>
+
+</html>

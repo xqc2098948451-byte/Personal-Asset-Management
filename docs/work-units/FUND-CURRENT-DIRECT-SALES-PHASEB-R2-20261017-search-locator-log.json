@@ -1,0 +1,35 @@
+{
+  "purpose": "OFFICIAL_MANAGER_URL_DISCOVERY_ONLY",
+  "decision_evidence_from_search_snippets": false,
+  "queries": [
+    "site.efunds.com.cn 161125 暂停申购 2026 标普500",
+    "site.thfund.com.cn 007721 2026 暂停申购",
+    "site.gtfund.com 017028 2026 暂停 申购",
+    "site.cifm.com 017641 2026 申购",
+    "007721 暂停申购 [thfund.com.cn]",
+    "017028 标普500 申购 暂停 [gtfund.com]",
+    "161125 限制申购 2026 [efunds.com.cn]",
+    "017641 2026年7月27日 限制金额 [cifm.com]",
+    "南方纳斯达克100 2026年7月9日 10元 直销 [nffund.com]",
+    "南方纳斯达克 2026年7月21日 I 200 [nffund.com]",
+    "大成纳斯达克100 100元 2026 限制申购 [dcfund.com.cn]",
+    "南方纳斯达克100 指数 发起 2026 7 9 10 限制 [nffund.com]",
+    "南方纳斯达克100 I 200 2026 7 21 [nffund.com]",
+    "华泰柏瑞 纳斯达克100 申购 官方 [huatai-pb.com]",
+    "博远 纳斯达克100 019736 申购 [byfunds.com]",
+    "广发基金 270042 申购 状态 官方 [gffunds.com.cn]",
+    "国泰 017028 暂停申购 2026 [gtfund.com]",
+    "华泰柏瑞基金 019524 [huatai-pb.com]",
+    "建信 纳斯达克100 539001 暂停申购 [ccbfund.cn]"
+  ],
+  "query_count": 19,
+  "official_locator_examples_used": [
+    "https://www.cifm.com/fund/017641/announce/202607/P020260724555676027312.pdf",
+    "https://www.gtfund.com/Etrade/Report/fundreport/page/267.html",
+    "https://m.ccbfund.cn/ccbfundmob/q/fundList.action?catalog=1",
+    "https://gfwx.gffunds.com.cn/funds/?fundcode=270042",
+    "https://www.nffund.com/new/personal-financing/detail.html?fundCode=016452"
+  ],
+  "source_request_manifest": "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+  "network_count_semantics": "NETWORK_REQUESTS=56 counts actual bounded official source attempts in the manifest, including DNS preflight failures. Search provider locator queries=19 are reported separately; their internal HTTP request counts/status/redirect/timing/raw hashes are not exposed by the search tool and are not invented. Search result metadata is never business evidence."
+}

@@ -1,0 +1,984 @@
+{
+  "kind": "FINAL_ARTIFACT_SHA256_MANIFEST",
+  "reviewed_candidate_commit": "3aa6df6b6895156e62f25ea9423478d586f3b82c",
+  "base_commit": "feba59c7b3eb467db8b73e1f36db9e005baff22e",
+  "self_excluded": true,
+  "files": [
+    {
+      "path": "docs/work-units/.gitattributes",
+      "bytes": 3103,
+      "sha256": "ca13a14390262b65cc388ba58f84c94a0d25b54dcec2f4da44b5f3e746c7ff3f"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-E0.json",
+      "bytes": 11335,
+      "sha256": "db73f2de654160cd634531c93dca03cbf05be81c4614ef7372f362e2d889157d"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-adapter-contracts.json",
+      "bytes": 1652352,
+      "sha256": "f0067dd1ce2c00dbba762b676dc0b08f6f51f4986798303d74b00bbe64ecbd78"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json",
+      "bytes": 1183188,
+      "sha256": "d228de232bee279ea1f531714ce68c93f85ebbd4546722da1a10f4f9f5664d2a"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-build.py",
+      "bytes": 30080,
+      "sha256": "27e73d73a33e6972d4ca3f01b296ac5b399c721656c3dc35380f36e9bb13e209"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-candidate-manifest.json",
+      "bytes": 49709,
+      "sha256": "3eb5d36d28f039882b4ec59107824f3ca0e60cc2884cfec598efa689d57df082"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-capability-matrix.csv",
+      "bytes": 786469,
+      "sha256": "eccda7f632090a4221c5e78ebba58bc66735965b459adbebf2486b988b3aa687"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-capture.py",
+      "bytes": 14463,
+      "sha256": "d34dfd9be961030448dc601dcbb9685401a6b4c16a3f5097ca401c0571bb6e61"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-contracts.py",
+      "bytes": 13422,
+      "sha256": "53fabeb09610e74e1b142b97411edd8c8f12a8b4d2a8aac9ad258d2108f59fc6"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-failsafe-contract.json",
+      "bytes": 1997,
+      "sha256": "f43eaf2002bd2ca946b9041cbe4fca3ce7a33da0b4c6c6fe68e53227b10ae63d"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-finalization.json",
+      "bytes": 461446,
+      "sha256": "6282ae691bbfea862ad158057de6402c370e479d1bcd65da9a043758508007e8"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-independent-review.json",
+      "bytes": 34015,
+      "sha256": "50f3ba8078af7eed391cbaabd1f9db058c391fc90e5d4f43a27b915a9f4eff84"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-independent-review.md",
+      "bytes": 6515,
+      "sha256": "02a7d6901affd1f7db133f362eba19a33cdc904723a188c2fb4f76b1de139df5"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-input-bindings.json",
+      "bytes": 924,
+      "sha256": "c4f8bb8991a90960aa8b63a7b23f46a74eec7c1ce84bb02d02023b6487b77075"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-plan.md",
+      "bytes": 3772,
+      "sha256": "779081b27cd1f9164aa4840541ff6594b9b0db9a4c10a4d88e7b9c81c4c46dc7"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-prepare.py",
+      "bytes": 10754,
+      "sha256": "84a1920b3a13c4cb3d4b5b512b647cb05d5d5573f86211dc0e09b1bcf2285314"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-queue-alternate-paths.json",
+      "bytes": 4980,
+      "sha256": "f96485537cba801514a30e2c653eefde6dc83cf46d256eef4c32ec85af919932"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-queue-capability-final.json",
+      "bytes": 962,
+      "sha256": "b41bf8ef30b1dfae4e3796b4ad2bbdc9ac20750a07fadebf77f552a954b5106c"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-queue-initial.json",
+      "bytes": 14578,
+      "sha256": "18c3e63bf21ab63e033093fc471ad38dcbabc1901d0ba2c56613c0c8d41eeddd"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-queue-terms-followup.json",
+      "bytes": 1168,
+      "sha256": "f2677a1ab7b6460447e75bc39d47f92982c04ace3bc2213acb19b25edd062a8e"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-refresh-capability.json",
+      "bytes": 3150,
+      "sha256": "128fef22b04afeaa586efe0216b8e63be02f1f0062099becb5a909131eeba12c"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-request-manifest.jsonl",
+      "bytes": 139127,
+      "sha256": "93809c246113d1238b45e3aab296c5762032182ffc8707a582915d95311cdac5"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-reuse-index.json",
+      "bytes": 4015106,
+      "sha256": "5a41d2a15a0e10b5bf153b7a96414cf166b8a2b65d0e17da0a76c141e2ff1c87"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-source-inventory.csv",
+      "bytes": 827768,
+      "sha256": "03ae15928726bbc8d414c9c3c7b91f461d4bf4ce1dafde098a5d6d7d298d5161"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-source-inventory.json",
+      "bytes": 90700,
+      "sha256": "3b2ceb26fb2539068391fda0f5340d1b761bdeb2e73e92465fdb44484522086a"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-terms.csv",
+      "bytes": 86764,
+      "sha256": "7d4bfc41625370a4380aaa2fcda00a4f6992d8595d7c65b5acff77ae676cfe56"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-url-bindings.json",
+      "bytes": 3092137,
+      "sha256": "daca73a9658ed330d4dedf0bdd9b35e1435cd8558489e887b905670fc6f83a0c"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-verification.json",
+      "bytes": 304,
+      "sha256": "8d90d9906020ca6ff23e889ce926185e3357ce0d5ed2b45b09a523e3c2f7b4ff"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-verify.py",
+      "bytes": 9578,
+      "sha256": "71fe0fd1dbcadeec14e8dbad87ce552332ee7cf737706e61b5805e15149ea033"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018.json",
+      "bytes": 429716,
+      "sha256": "1eb8df008f5180f21d77f7a336a2f23117eb2a5a131bb6eb0b8c2e13eeeb0884"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018.md",
+      "bytes": 7582,
+      "sha256": "b213147d46688af29c7a6763fae57eb9cb750c2ac8009486bcdd3199d0a364bc"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/.gitattributes",
+      "bytes": 39,
+      "sha256": "a1d8354578ed9ba8a317e05788c4c1d290d4c12242e6827dccd4a2cff23c383b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5.body",
+      "bytes": 9,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5.txt",
+      "bytes": 9,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/08c8e15bcd84b2a78fc52d3d0870ce80d399da0c8ee632feb2f71dbaf0858f6d.body",
+      "bytes": 15781,
+      "sha256": "08c8e15bcd84b2a78fc52d3d0870ce80d399da0c8ee632feb2f71dbaf0858f6d"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/08c8e15bcd84b2a78fc52d3d0870ce80d399da0c8ee632feb2f71dbaf0858f6d.txt",
+      "bytes": 191,
+      "sha256": "49ab893ded1dc644dd0abeb220bfaa6f0150436422d56d8dc4c75a567c66402b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/0a22b120b2590e4216e449503daf5097655c581576c77a660487b160d519187c.body",
+      "bytes": 63,
+      "sha256": "0a22b120b2590e4216e449503daf5097655c581576c77a660487b160d519187c"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/0a22b120b2590e4216e449503daf5097655c581576c77a660487b160d519187c.txt",
+      "bytes": 63,
+      "sha256": "0a22b120b2590e4216e449503daf5097655c581576c77a660487b160d519187c"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/0cfe3b31f46909ad039d992e6e6f3892e6f508bf06ac5c2466dfd8bf40f62ad9.body",
+      "bytes": 180559,
+      "sha256": "0cfe3b31f46909ad039d992e6e6f3892e6f508bf06ac5c2466dfd8bf40f62ad9"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/0cfe3b31f46909ad039d992e6e6f3892e6f508bf06ac5c2466dfd8bf40f62ad9.txt",
+      "bytes": 15586,
+      "sha256": "75b406967e886557257a20c68276033fbf61da7d2b9c97ac34c50800fff1e09e"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/10a9180f13094107f1ec0157d9d88f539c7383a9bff1501a5ba9774f76372c38.body",
+      "bytes": 152429,
+      "sha256": "10a9180f13094107f1ec0157d9d88f539c7383a9bff1501a5ba9774f76372c38"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/10a9180f13094107f1ec0157d9d88f539c7383a9bff1501a5ba9774f76372c38.txt",
+      "bytes": 33456,
+      "sha256": "9b314fa8d565c7a3ac7bdcbd10cc8df75f2e76dbbc48a39cba02850ed04837a8"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/114bb5e3a82d70e33b50a38b216dfd23d197e871c1b67025cac63b884000440a.body",
+      "bytes": 15781,
+      "sha256": "114bb5e3a82d70e33b50a38b216dfd23d197e871c1b67025cac63b884000440a"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/114bb5e3a82d70e33b50a38b216dfd23d197e871c1b67025cac63b884000440a.txt",
+      "bytes": 191,
+      "sha256": "49ab893ded1dc644dd0abeb220bfaa6f0150436422d56d8dc4c75a567c66402b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/1acdba94314acdf53eb39cfda201590a1c93d222431960b185ca2ac1febcf56a.body",
+      "bytes": 22402,
+      "sha256": "1acdba94314acdf53eb39cfda201590a1c93d222431960b185ca2ac1febcf56a"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/1acdba94314acdf53eb39cfda201590a1c93d222431960b185ca2ac1febcf56a.txt",
+      "bytes": 751,
+      "sha256": "812f0690353f2e95b2296aadd18265a64c0ba5cc35173f42edffa981f6297df2"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/22a1ccf884700bb44726575df10ac2d7d8b7cd3f8912099a5fb161bd0f25a395.body",
+      "bytes": 112313,
+      "sha256": "22a1ccf884700bb44726575df10ac2d7d8b7cd3f8912099a5fb161bd0f25a395"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/22a1ccf884700bb44726575df10ac2d7d8b7cd3f8912099a5fb161bd0f25a395.txt",
+      "bytes": 2866,
+      "sha256": "aaf31fcbe1ed155a38fc4ae827af68d2078f3fc51457535c639789564ad272f7"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/295089c19efc39ae6b65d19d433dd3125aba99c1dff056c13db0781075396fa3.body",
+      "bytes": 710,
+      "sha256": "295089c19efc39ae6b65d19d433dd3125aba99c1dff056c13db0781075396fa3"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/295089c19efc39ae6b65d19d433dd3125aba99c1dff056c13db0781075396fa3.txt",
+      "bytes": 710,
+      "sha256": "295089c19efc39ae6b65d19d433dd3125aba99c1dff056c13db0781075396fa3"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/297941e01fd9b18b9f49cffa870f8abc76901c74e4d518c7f0cf979930f51597.body",
+      "bytes": 527,
+      "sha256": "297941e01fd9b18b9f49cffa870f8abc76901c74e4d518c7f0cf979930f51597"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/297941e01fd9b18b9f49cffa870f8abc76901c74e4d518c7f0cf979930f51597.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/2dcfd2123c1c8cd960f4a87a44b1265d1cacd185387a26cee3ac0747fb2f2a06.body",
+      "bytes": 2335,
+      "sha256": "2dcfd2123c1c8cd960f4a87a44b1265d1cacd185387a26cee3ac0747fb2f2a06"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/2dcfd2123c1c8cd960f4a87a44b1265d1cacd185387a26cee3ac0747fb2f2a06.txt",
+      "bytes": 64,
+      "sha256": "5b07c0019cafb68f64b9ff73ae93f8432ede5b43f3e6e28f1f4176d56d54f1bd"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289.body",
+      "bytes": 141,
+      "sha256": "2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/2f4cf60a06ea61fe7a4836116429ea2e02679f23dbbfe658864271a7c6fff289.txt",
+      "bytes": 27,
+      "sha256": "1b711775fb9c88cbf842671bb8953941cb87e0c826159ee5e0146f8e98838526"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/300014152537def8b0aa3f2cc097fc87508e3658789a45a53db12918d17456db.body",
+      "bytes": 375,
+      "sha256": "300014152537def8b0aa3f2cc097fc87508e3658789a45a53db12918d17456db"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/300014152537def8b0aa3f2cc097fc87508e3658789a45a53db12918d17456db.txt",
+      "bytes": 183,
+      "sha256": "4f0d09607762022d7d66d91b34d4909deb415a629123ab57c3b7dcb1ea11b854"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/32f2fa940d4b4fe19aca1e53a24e5aac29c57b7c5ee78588325b87f1b649c864.body",
+      "bytes": 146,
+      "sha256": "32f2fa940d4b4fe19aca1e53a24e5aac29c57b7c5ee78588325b87f1b649c864"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/32f2fa940d4b4fe19aca1e53a24e5aac29c57b7c5ee78588325b87f1b649c864.txt",
+      "bytes": 33,
+      "sha256": "dfd7d63c69c21b54a5b94224c2adf0bf7c28349f3f0088a838a3c8afe7e71b87"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/3c671003090d5c87a8f4ac1eb66e616d885dbc53d08e458594767c2ac1054577.body",
+      "bytes": 25175,
+      "sha256": "3c671003090d5c87a8f4ac1eb66e616d885dbc53d08e458594767c2ac1054577"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/3c671003090d5c87a8f4ac1eb66e616d885dbc53d08e458594767c2ac1054577.txt",
+      "bytes": 6723,
+      "sha256": "32034be20e7c595c9eafe93cc0d77ce2388ea9af7927d348ad3840c4e7d50c2c"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/3d4d28b4aeec336adae7a948a953b6ffad2a2f38ad139f0b0eccfc6b9b4dda5c.body",
+      "bytes": 366,
+      "sha256": "3d4d28b4aeec336adae7a948a953b6ffad2a2f38ad139f0b0eccfc6b9b4dda5c"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/3d4d28b4aeec336adae7a948a953b6ffad2a2f38ad139f0b0eccfc6b9b4dda5c.txt",
+      "bytes": 187,
+      "sha256": "76cd3392862ffc4c4d6289d0943e66154d0703b681de48c5283d48af23c3094c"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1.body",
+      "bytes": 189526,
+      "sha256": "3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/3f3204019219247e1f6e589bebdf9749acc28caa7818d086788957849babeec1.txt",
+      "bytes": 16497,
+      "sha256": "e499b054413f0308742d8cfa3b43d7a55427f42b76a7f3117d3f7610dbd9a621"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a.body",
+      "bytes": 113235,
+      "sha256": "404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4170ee13492e4b163ad72c7ebbb82416cddb8c2a543b61f043521cb2db39431e.body",
+      "bytes": 388203,
+      "sha256": "4170ee13492e4b163ad72c7ebbb82416cddb8c2a543b61f043521cb2db39431e"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4170ee13492e4b163ad72c7ebbb82416cddb8c2a543b61f043521cb2db39431e.txt",
+      "bytes": 23110,
+      "sha256": "57d2d39c5dbdb26f053e95821557a153794289c51e1e495ff9b77731579a8899"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/442f77f4a5a1a78e749436ab16b45d27c4f51d2dcd1e856c730aa5a4d084f1d8.body",
+      "bytes": 137,
+      "sha256": "442f77f4a5a1a78e749436ab16b45d27c4f51d2dcd1e856c730aa5a4d084f1d8"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/442f77f4a5a1a78e749436ab16b45d27c4f51d2dcd1e856c730aa5a4d084f1d8.txt",
+      "bytes": 137,
+      "sha256": "442f77f4a5a1a78e749436ab16b45d27c4f51d2dcd1e856c730aa5a4d084f1d8"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/46e13d9c86967a72b64956698912ab4e937f47ba18c7a460af6799b2e0c83e36.body",
+      "bytes": 79,
+      "sha256": "46e13d9c86967a72b64956698912ab4e937f47ba18c7a460af6799b2e0c83e36"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/46e13d9c86967a72b64956698912ab4e937f47ba18c7a460af6799b2e0c83e36.txt",
+      "bytes": 79,
+      "sha256": "46e13d9c86967a72b64956698912ab4e937f47ba18c7a460af6799b2e0c83e36"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/470fe59d85db37ede76566be169f42e33caccb3a744af1fc5d3634bb2f7f9574.body",
+      "bytes": 366,
+      "sha256": "470fe59d85db37ede76566be169f42e33caccb3a744af1fc5d3634bb2f7f9574"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/470fe59d85db37ede76566be169f42e33caccb3a744af1fc5d3634bb2f7f9574.txt",
+      "bytes": 83,
+      "sha256": "f23bf1452c12106512ff3fa1b151a6f9c16c8cbc71a91511bf6b18b6dc714681"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77.body",
+      "bytes": 8144,
+      "sha256": "4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77.txt",
+      "bytes": 4561,
+      "sha256": "8778e0e2dcf919c3c39752d86b0c23db7cbb82344b4f00532d9af9762574031a"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1.body",
+      "bytes": 52108,
+      "sha256": "4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4cf11632cfed8904c355cfd24d5dc2f226aa73880c682e154959b3afa535803b.body",
+      "bytes": 289,
+      "sha256": "4cf11632cfed8904c355cfd24d5dc2f226aa73880c682e154959b3afa535803b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4cf11632cfed8904c355cfd24d5dc2f226aa73880c682e154959b3afa535803b.txt",
+      "bytes": 215,
+      "sha256": "17a6b02f8525c81a88cc5a48a669ec5035ea102dad276e29fda95939736e3aae"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4f0d209464a0a1080bbba81d0e8a9b4195e2e25a7cac9ba21a6223431d0d4158.body",
+      "bytes": 151738,
+      "sha256": "4f0d209464a0a1080bbba81d0e8a9b4195e2e25a7cac9ba21a6223431d0d4158"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4f0d209464a0a1080bbba81d0e8a9b4195e2e25a7cac9ba21a6223431d0d4158.txt",
+      "bytes": 16822,
+      "sha256": "4f7f90d782c61a722727cd8114c6a22f2cd5c67764960a9cb1af5e80b7b64d9c"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0.body",
+      "bytes": 146,
+      "sha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0.txt",
+      "bytes": 33,
+      "sha256": "f3507adfd520ff1c5902c26faeec04c455e5dd6b687773b731f55eee720eea9e"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/560ec207824d1123834010e8bff09ef1dfa3d4f9dd15a569ae5866503b0aae8a.body",
+      "bytes": 222019,
+      "sha256": "560ec207824d1123834010e8bff09ef1dfa3d4f9dd15a569ae5866503b0aae8a"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/560ec207824d1123834010e8bff09ef1dfa3d4f9dd15a569ae5866503b0aae8a.txt",
+      "bytes": 21141,
+      "sha256": "731f779b7e64f10b15cb8ef8c6d0c3e3d57bd486742f11d9f9198c71e0eeb383"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/634d000ef9830ac7b48144858187e0212574087671e4100737d8b2c357a69cf2.body",
+      "bytes": 32993,
+      "sha256": "634d000ef9830ac7b48144858187e0212574087671e4100737d8b2c357a69cf2"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/634d000ef9830ac7b48144858187e0212574087671e4100737d8b2c357a69cf2.txt",
+      "bytes": 3077,
+      "sha256": "32a27a1df182cb4a2c27abfe6b90d94dfead7c162990b122653f143ea323ffba"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/6ed455b0c2b4578261d7db932e43dbb42f062ce2e92ab6f555a133dfc922ec18.body",
+      "bytes": 202316,
+      "sha256": "6ed455b0c2b4578261d7db932e43dbb42f062ce2e92ab6f555a133dfc922ec18"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/6ed455b0c2b4578261d7db932e43dbb42f062ce2e92ab6f555a133dfc922ec18.txt",
+      "bytes": 70032,
+      "sha256": "838cb8dd9a669fab7a9880406ad3c3cc24ada73bb693e99b868d80684529e36f"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/714b8f2ad42b173e8358eb883c0a54970912ef841774d913a3261fd0af306af6.body",
+      "bytes": 289,
+      "sha256": "714b8f2ad42b173e8358eb883c0a54970912ef841774d913a3261fd0af306af6"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/714b8f2ad42b173e8358eb883c0a54970912ef841774d913a3261fd0af306af6.txt",
+      "bytes": 215,
+      "sha256": "8305749bd5c04248a5d0f48cd137e713c5cc942d8d1948e63bad4c597d0d3099"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/7a7007545d399ef8fee3e18301a83257e4321f3e1ff03ce4810ff3e552fc7300.body",
+      "bytes": 1235083,
+      "sha256": "7a7007545d399ef8fee3e18301a83257e4321f3e1ff03ce4810ff3e552fc7300"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac.body",
+      "bytes": 365185,
+      "sha256": "7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/7bc915329eabc2dfeca022a4d15ac6f3660c50784c9ea60f3c54202bcb204531.body",
+      "bytes": 35828,
+      "sha256": "7bc915329eabc2dfeca022a4d15ac6f3660c50784c9ea60f3c54202bcb204531"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/7bc915329eabc2dfeca022a4d15ac6f3660c50784c9ea60f3c54202bcb204531.txt",
+      "bytes": 9063,
+      "sha256": "e7bc7ead14cd200b028968616a9081c4d76a46e8b9536932f498eecf3e6c4944"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/7c4a736d33d9fd20be63a1a036d5a35dd2cd7635c60a97eb3ed6a4ad5237664d.body",
+      "bytes": 16516,
+      "sha256": "7c4a736d33d9fd20be63a1a036d5a35dd2cd7635c60a97eb3ed6a4ad5237664d"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/7c4a736d33d9fd20be63a1a036d5a35dd2cd7635c60a97eb3ed6a4ad5237664d.txt",
+      "bytes": 1441,
+      "sha256": "5de0bbf466d2e8c3dc35059f1a7df749c2fac195f3c01e6c2aa3a309be37bd56"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/843d887b545626919bb822ce3ab297568d4ef16d161bb5ee6504405caa75ae43.body",
+      "bytes": 15781,
+      "sha256": "843d887b545626919bb822ce3ab297568d4ef16d161bb5ee6504405caa75ae43"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/843d887b545626919bb822ce3ab297568d4ef16d161bb5ee6504405caa75ae43.txt",
+      "bytes": 191,
+      "sha256": "49ab893ded1dc644dd0abeb220bfaa6f0150436422d56d8dc4c75a567c66402b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+      "bytes": 150917,
+      "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.txt",
+      "bytes": 15945,
+      "sha256": "a745f6508bec222947de7c03a9557d1b971d705e95d631f4a95abaddd796a5aa"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/8f03435df5a8dcabc6c25f3370d65ddb914ab3f81d790b48a86ed54a08ebe9ac.body",
+      "bytes": 25249,
+      "sha256": "8f03435df5a8dcabc6c25f3370d65ddb914ab3f81d790b48a86ed54a08ebe9ac"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/8f03435df5a8dcabc6c25f3370d65ddb914ab3f81d790b48a86ed54a08ebe9ac.txt",
+      "bytes": 5009,
+      "sha256": "26f370756ebff9ccb1116257de10b8015433692665cb69ec6ced6e2cbf6edab2"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/907ba78b4545338d3539683e63ecb51cf51c10adc9dabd86e92bd52339f298b9.body",
+      "bytes": 9,
+      "sha256": "907ba78b4545338d3539683e63ecb51cf51c10adc9dabd86e92bd52339f298b9"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/907ba78b4545338d3539683e63ecb51cf51c10adc9dabd86e92bd52339f298b9.txt",
+      "bytes": 9,
+      "sha256": "907ba78b4545338d3539683e63ecb51cf51c10adc9dabd86e92bd52339f298b9"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/948c5d3365a2b6c5561e001f161696ff97cb716536729cc402451dcb7f7b75cc.body",
+      "bytes": 50411,
+      "sha256": "948c5d3365a2b6c5561e001f161696ff97cb716536729cc402451dcb7f7b75cc"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/948c5d3365a2b6c5561e001f161696ff97cb716536729cc402451dcb7f7b75cc.txt",
+      "bytes": 3496,
+      "sha256": "f95b0f52f3b02b8a9710ee71a95d30dd82cf7b0b1e0f291ad642032607257c48"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9516e1f0b8fe390d4ca44345c41540555d0464f8a716c33bd46994f1b16ddb64.body",
+      "bytes": 11760,
+      "sha256": "9516e1f0b8fe390d4ca44345c41540555d0464f8a716c33bd46994f1b16ddb64"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9516e1f0b8fe390d4ca44345c41540555d0464f8a716c33bd46994f1b16ddb64.txt",
+      "bytes": 3672,
+      "sha256": "348552fc9fd4626bc3b40f2e468bd7bc56e795ab09000955abb6c6221bab4295"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9674a96a08461589c7096f0c5a33e21e14faf2c3492d2edf6110271423b13597.body",
+      "bytes": 11975,
+      "sha256": "9674a96a08461589c7096f0c5a33e21e14faf2c3492d2edf6110271423b13597"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9674a96a08461589c7096f0c5a33e21e14faf2c3492d2edf6110271423b13597.txt",
+      "bytes": 1162,
+      "sha256": "eb984315394a14b7d8453ff59b5f7aa8d1f690788acabb5774605b5408acc067"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9af8259f2ce28d33b54f86a30b0b38e71f0b09c57bd1688b643ab0a8f2eeef35.body",
+      "bytes": 10485,
+      "sha256": "9af8259f2ce28d33b54f86a30b0b38e71f0b09c57bd1688b643ab0a8f2eeef35"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9af8259f2ce28d33b54f86a30b0b38e71f0b09c57bd1688b643ab0a8f2eeef35.txt",
+      "bytes": 119,
+      "sha256": "2d4a5a61894d6f8ef290138592697e796cf83800378ff010bbcb30c7e287a3d0"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9b53188b98e135b3ce5df9c2ae1662fdbff802c53588a0dbe4abdf3393e2e804.body",
+      "bytes": 15,
+      "sha256": "9b53188b98e135b3ce5df9c2ae1662fdbff802c53588a0dbe4abdf3393e2e804"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9b53188b98e135b3ce5df9c2ae1662fdbff802c53588a0dbe4abdf3393e2e804.txt",
+      "bytes": 15,
+      "sha256": "9b53188b98e135b3ce5df9c2ae1662fdbff802c53588a0dbe4abdf3393e2e804"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9e17cb15dd75bbbd5dbb984eda674863c3b10ab72613cf8a39a00c3e11a8492a.body",
+      "bytes": 162,
+      "sha256": "9e17cb15dd75bbbd5dbb984eda674863c3b10ab72613cf8a39a00c3e11a8492a"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/9e17cb15dd75bbbd5dbb984eda674863c3b10ab72613cf8a39a00c3e11a8492a.txt",
+      "bytes": 49,
+      "sha256": "e5cef0905445434b8b3bd6bfab0ed1e53f74a1526cfe89cb86237136324742c8"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/a4d10d60a156f36f90fa419f7a0b44ef69f43b29436dcf03a277e62c635a35d1.body",
+      "bytes": 10724,
+      "sha256": "a4d10d60a156f36f90fa419f7a0b44ef69f43b29436dcf03a277e62c635a35d1"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/a4d10d60a156f36f90fa419f7a0b44ef69f43b29436dcf03a277e62c635a35d1.txt",
+      "bytes": 229,
+      "sha256": "7b44af08db82550ef4778e1c1d4cdf75c81f146d127be314e8687c24c76a04b4"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/a9bde5e2f2be235478298b6203059ce34824023a73e49bd292d43509f8ce0eaa.body",
+      "bytes": 107833,
+      "sha256": "a9bde5e2f2be235478298b6203059ce34824023a73e49bd292d43509f8ce0eaa"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ac32a60c51f08849914aa7c5fd5e8e12b9be14b632d43d752924ede0223e78db.body",
+      "bytes": 15781,
+      "sha256": "ac32a60c51f08849914aa7c5fd5e8e12b9be14b632d43d752924ede0223e78db"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ac32a60c51f08849914aa7c5fd5e8e12b9be14b632d43d752924ede0223e78db.txt",
+      "bytes": 191,
+      "sha256": "49ab893ded1dc644dd0abeb220bfaa6f0150436422d56d8dc4c75a567c66402b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/acfcf983c71199c06c7036dab44ad087e1a9966a6cbb9c353b4fb89a754104b6.body",
+      "bytes": 883777,
+      "sha256": "acfcf983c71199c06c7036dab44ad087e1a9966a6cbb9c353b4fb89a754104b6"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/acfcf983c71199c06c7036dab44ad087e1a9966a6cbb9c353b4fb89a754104b6.txt",
+      "bytes": 67888,
+      "sha256": "c65ff3335e6b99f78fb8122ffe45c7dfa13b727c97e2ec782ff09fc50150b0e4"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/af9addf93652d54bcbcf259fc1ada08202dc7687cb0e586a8ba752a99638ff41.body",
+      "bytes": 121891,
+      "sha256": "af9addf93652d54bcbcf259fc1ada08202dc7687cb0e586a8ba752a99638ff41"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/af9addf93652d54bcbcf259fc1ada08202dc7687cb0e586a8ba752a99638ff41.txt",
+      "bytes": 18553,
+      "sha256": "646f05b73d7fca7b7c0e3a344ed48dfd559ec8ed2b98919ae7244e0aa0eb1edf"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b0b5d72a19282832d34826fba7383235f4668b9a4f450b52485a687402083d9f.body",
+      "bytes": 15781,
+      "sha256": "b0b5d72a19282832d34826fba7383235f4668b9a4f450b52485a687402083d9f"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b0b5d72a19282832d34826fba7383235f4668b9a4f450b52485a687402083d9f.txt",
+      "bytes": 191,
+      "sha256": "49ab893ded1dc644dd0abeb220bfaa6f0150436422d56d8dc4c75a567c66402b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b0c0a6153ccffb8603cbbc395c447db5c9964bdf0e117dbd444668df58ebe2c0.body",
+      "bytes": 217,
+      "sha256": "b0c0a6153ccffb8603cbbc395c447db5c9964bdf0e117dbd444668df58ebe2c0"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b0c0a6153ccffb8603cbbc395c447db5c9964bdf0e117dbd444668df58ebe2c0.txt",
+      "bytes": 25,
+      "sha256": "893f5310a5400cb40b3130c4496bc7e33b49ba0991e66362b935c55e8392e35d"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b39ce39079cc17ce7e4abe4ea632d6092d83a3933fd39c1979c0fafe18fee631.body",
+      "bytes": 1500,
+      "sha256": "b39ce39079cc17ce7e4abe4ea632d6092d83a3933fd39c1979c0fafe18fee631"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b39ce39079cc17ce7e4abe4ea632d6092d83a3933fd39c1979c0fafe18fee631.txt",
+      "bytes": 12,
+      "sha256": "b0aec67781dcad65628f584dfccde34ff41b663a9608aca8d12b2aa728758304"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b7cbcaf4166751aa0e7459ed99e2842ee83c37a0ef17e404a0eb1c2aef4bf48b.body",
+      "bytes": 16428,
+      "sha256": "b7cbcaf4166751aa0e7459ed99e2842ee83c37a0ef17e404a0eb1c2aef4bf48b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b7cbcaf4166751aa0e7459ed99e2842ee83c37a0ef17e404a0eb1c2aef4bf48b.txt",
+      "bytes": 16307,
+      "sha256": "dc5453eb109a4c2d216b68683e569c4dc833fc7bcd8a15643a71e7a0e27bf125"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b8aebd514eb9d137ffe05c86ba240406e0ec24e6dd8a2bca73b64a7a1cc52185.body",
+      "bytes": 61,
+      "sha256": "b8aebd514eb9d137ffe05c86ba240406e0ec24e6dd8a2bca73b64a7a1cc52185"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/b8aebd514eb9d137ffe05c86ba240406e0ec24e6dd8a2bca73b64a7a1cc52185.txt",
+      "bytes": 60,
+      "sha256": "7db0c679572ee215c93f4be0f0fc5585649aad711dde1f178d584777396392e2"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ba0a2c3a89fac65973dcaa729787f2609e6ef5450b8faf63e40cce5129cf8e17.body",
+      "bytes": 85648,
+      "sha256": "ba0a2c3a89fac65973dcaa729787f2609e6ef5450b8faf63e40cce5129cf8e17"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ba0a2c3a89fac65973dcaa729787f2609e6ef5450b8faf63e40cce5129cf8e17.txt",
+      "bytes": 11536,
+      "sha256": "0c477c7bc8b4122d1f60819bf6449d00244b38b4d650d02802d3fa1473afc448"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ba820228c9e21515b405baae6c5a5503a025e8aec346198a2590cb1fa6306a83.body",
+      "bytes": 27445,
+      "sha256": "ba820228c9e21515b405baae6c5a5503a025e8aec346198a2590cb1fa6306a83"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ba820228c9e21515b405baae6c5a5503a025e8aec346198a2590cb1fa6306a83.txt",
+      "bytes": 2358,
+      "sha256": "1e27b0ab2cef5d225b0db7981d2bd71c01ad28efa3d8feccaf9dfbc23006a24c"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/bd63ecd2a44c4db51811a992bd9a57431d3a11509e6e01ce305a9358bca13c81.body",
+      "bytes": 169151,
+      "sha256": "bd63ecd2a44c4db51811a992bd9a57431d3a11509e6e01ce305a9358bca13c81"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/bd63ecd2a44c4db51811a992bd9a57431d3a11509e6e01ce305a9358bca13c81.txt",
+      "bytes": 11491,
+      "sha256": "2687d550e6c2dbea8f0e39934984c428bd064b22ce1fc5c92dea9a2f50fdd663"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/bd9df047d51943acc4bc6cf55d88edb5b6785a53337ee2a0f74dd521aedde87d.body",
+      "bytes": 178,
+      "sha256": "bd9df047d51943acc4bc6cf55d88edb5b6785a53337ee2a0f74dd521aedde87d"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/bd9df047d51943acc4bc6cf55d88edb5b6785a53337ee2a0f74dd521aedde87d.txt",
+      "bytes": 49,
+      "sha256": "e5cef0905445434b8b3bd6bfab0ed1e53f74a1526cfe89cb86237136324742c8"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/browser-observations-r2.json",
+      "bytes": 1493,
+      "sha256": "4282784faa1a9be28245e974b51862ba0a0e6d0806cacc6934014e167b638da0"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/browser-observations.json",
+      "bytes": 3547,
+      "sha256": "d96eea6d2af4b06501e9c8a58a45e4edeb7cca07b107182d790851dd7a5a8675"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/c0e49d97068adfa483183995b53353a9db89b3c1d8c2187cc3b9de21705060e6.body",
+      "bytes": 273706,
+      "sha256": "c0e49d97068adfa483183995b53353a9db89b3c1d8c2187cc3b9de21705060e6"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/c0e49d97068adfa483183995b53353a9db89b3c1d8c2187cc3b9de21705060e6.txt",
+      "bytes": 41924,
+      "sha256": "0343daba47a9aa6d606306c4b4192c52eb37b766afc168249dcc6c72e2d601db"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/c6a497e9138137ca734575e88b8a6875fd8841f91ddf303d886dbcfdcb1bd50e.body",
+      "bytes": 12082,
+      "sha256": "c6a497e9138137ca734575e88b8a6875fd8841f91ddf303d886dbcfdcb1bd50e"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/c6a497e9138137ca734575e88b8a6875fd8841f91ddf303d886dbcfdcb1bd50e.txt",
+      "bytes": 12082,
+      "sha256": "c6a497e9138137ca734575e88b8a6875fd8841f91ddf303d886dbcfdcb1bd50e"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/c9c1d085a41b977c3bc55a90ba749c09881cbb238a1f011a0309251a9b26100a.body",
+      "bytes": 56070,
+      "sha256": "c9c1d085a41b977c3bc55a90ba749c09881cbb238a1f011a0309251a9b26100a"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/c9c1d085a41b977c3bc55a90ba749c09881cbb238a1f011a0309251a9b26100a.txt",
+      "bytes": 4415,
+      "sha256": "6160ea0903855a2d3241c20dbb28b8db47b53ce56668326290e4f58c75e3e273"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/cb5e13e1390768dfa1155f11a875cfb5a24b70c8b629d5666714b11866c10087.body",
+      "bytes": 104,
+      "sha256": "cb5e13e1390768dfa1155f11a875cfb5a24b70c8b629d5666714b11866c10087"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/cb5e13e1390768dfa1155f11a875cfb5a24b70c8b629d5666714b11866c10087.txt",
+      "bytes": 104,
+      "sha256": "cb5e13e1390768dfa1155f11a875cfb5a24b70c8b629d5666714b11866c10087"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ce5f73a222d76a363e3bf9c3027863593d45f73ced08bf963bcc5755055b771f.body",
+      "bytes": 2676,
+      "sha256": "ce5f73a222d76a363e3bf9c3027863593d45f73ced08bf963bcc5755055b771f"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ce5f73a222d76a363e3bf9c3027863593d45f73ced08bf963bcc5755055b771f.txt",
+      "bytes": 12,
+      "sha256": "5ac4e28bb4ad7892661a7c2c8d9b4efc478222702d9a8bea65f55dc5016a177f"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/d1f42886d40fcf1bcef49697abd6c87fb57ac2d3353253099aca08fae76af9a8.body",
+      "bytes": 30156,
+      "sha256": "d1f42886d40fcf1bcef49697abd6c87fb57ac2d3353253099aca08fae76af9a8"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/d1f42886d40fcf1bcef49697abd6c87fb57ac2d3353253099aca08fae76af9a8.txt",
+      "bytes": 2345,
+      "sha256": "20f5ef307a081dc1ed3ee850429987bdef439afc58a66fae38f7d2d6f7236437"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/d4f5e66afcc60c702f84e907e99a9f8732aa51b66645028ba5c72fe9f643fde2.body",
+      "bytes": 172,
+      "sha256": "d4f5e66afcc60c702f84e907e99a9f8732aa51b66645028ba5c72fe9f643fde2"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/d4f5e66afcc60c702f84e907e99a9f8732aa51b66645028ba5c72fe9f643fde2.txt",
+      "bytes": 42,
+      "sha256": "b1f53e49983802ba68d820c672c41c5a926624ab7056bf20b3cbd98281490c33"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/d66f4084fd7f3199519eb7e9848db08cd2cbc159c52bbffc6f918fb7c0aa9cac.body",
+      "bytes": 449,
+      "sha256": "d66f4084fd7f3199519eb7e9848db08cd2cbc159c52bbffc6f918fb7c0aa9cac"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/d66f4084fd7f3199519eb7e9848db08cd2cbc159c52bbffc6f918fb7c0aa9cac.txt",
+      "bytes": 7,
+      "sha256": "aeef17dfc5f1d4158fc62c0da8084aa6d226b66e4ad518e25b66803c8be105ff"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/db7beb96612411e9281b5995aae68438c460c022751b961cec4187aeb5727e15.body",
+      "bytes": 10286,
+      "sha256": "db7beb96612411e9281b5995aae68438c460c022751b961cec4187aeb5727e15"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/db7beb96612411e9281b5995aae68438c460c022751b961cec4187aeb5727e15.txt",
+      "bytes": 685,
+      "sha256": "3e3e0f86d7814180dea1b29ed3a29fb89fb392875446caa3992bdbb39fbb0b8d"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/dbd710f54289f4663faa7ac439a5d04769b0d60d05150953bcf7f924202f54fc.body",
+      "bytes": 13516,
+      "sha256": "dbd710f54289f4663faa7ac439a5d04769b0d60d05150953bcf7f924202f54fc"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/dbd710f54289f4663faa7ac439a5d04769b0d60d05150953bcf7f924202f54fc.txt",
+      "bytes": 1480,
+      "sha256": "467b047d77a0eda3d366c921904c90ca659afbcbd9dca46ddc0c7a007b114daa"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3.body",
+      "bytes": 179696,
+      "sha256": "e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3.txt",
+      "bytes": 15414,
+      "sha256": "e14a09d512c45b9ce4770c6196373a648bc507628b6c5ed1f4c9c90a02edee24"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.body",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e5c0780f9fedf06b8ad69428f55d0eeb7b17d1617a48070b82fa705220e85d8e.body",
+      "bytes": 15781,
+      "sha256": "e5c0780f9fedf06b8ad69428f55d0eeb7b17d1617a48070b82fa705220e85d8e"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e5c0780f9fedf06b8ad69428f55d0eeb7b17d1617a48070b82fa705220e85d8e.txt",
+      "bytes": 191,
+      "sha256": "49ab893ded1dc644dd0abeb220bfaa6f0150436422d56d8dc4c75a567c66402b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e65b1b363fafa41d67497dc63007feaab2b79dd3862e57471ce37af71ce2532f.body",
+      "bytes": 169147,
+      "sha256": "e65b1b363fafa41d67497dc63007feaab2b79dd3862e57471ce37af71ce2532f"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e65b1b363fafa41d67497dc63007feaab2b79dd3862e57471ce37af71ce2532f.txt",
+      "bytes": 11491,
+      "sha256": "2687d550e6c2dbea8f0e39934984c428bd064b22ce1fc5c92dea9a2f50fdd663"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e90f83a97bfbcbdfde3f088a82f437b0f2d4b5066fb4d714a9033f6028c045f1.body",
+      "bytes": 16124,
+      "sha256": "e90f83a97bfbcbdfde3f088a82f437b0f2d4b5066fb4d714a9033f6028c045f1"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/e90f83a97bfbcbdfde3f088a82f437b0f2d4b5066fb4d714a9033f6028c045f1.txt",
+      "bytes": 366,
+      "sha256": "d8b04b70d5b56aae08c067a7b4e2ed840d98e09c7d4b080244668881a852049f"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/eb767d5f54db0ab79526b5594a0072bbf63d38516e1ebc07274c92e9bb82745f.body",
+      "bytes": 57637,
+      "sha256": "eb767d5f54db0ab79526b5594a0072bbf63d38516e1ebc07274c92e9bb82745f"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/eb767d5f54db0ab79526b5594a0072bbf63d38516e1ebc07274c92e9bb82745f.txt",
+      "bytes": 20158,
+      "sha256": "c8dd8e63facf910294b038668d36a12d11f73b9f6b9a1dfcd8ecf0ca9e92c041"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ec937be482ea1aac36dc3be14657b8b8890ca085b75404e62608378a16d2ab70.body",
+      "bytes": 93487,
+      "sha256": "ec937be482ea1aac36dc3be14657b8b8890ca085b75404e62608378a16d2ab70"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ec937be482ea1aac36dc3be14657b8b8890ca085b75404e62608378a16d2ab70.txt",
+      "bytes": 9764,
+      "sha256": "ba5962ea0d835cf4d6247e7f31a9ce40e026f14a1582e851bd647b55d0d4b0d7"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ee46c9a668ddecde12de18a12af5a22561806dc0cea977041fefd2f28daaa885.body",
+      "bytes": 15781,
+      "sha256": "ee46c9a668ddecde12de18a12af5a22561806dc0cea977041fefd2f28daaa885"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/ee46c9a668ddecde12de18a12af5a22561806dc0cea977041fefd2f28daaa885.txt",
+      "bytes": 191,
+      "sha256": "49ab893ded1dc644dd0abeb220bfaa6f0150436422d56d8dc4c75a567c66402b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/f0b848672534e61bfd38228affb463cb8455ef8ac295f201dd2377642d565f16.body",
+      "bytes": 980506,
+      "sha256": "f0b848672534e61bfd38228affb463cb8455ef8ac295f201dd2377642d565f16"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/f0b848672534e61bfd38228affb463cb8455ef8ac295f201dd2377642d565f16.txt",
+      "bytes": 110431,
+      "sha256": "3755d4db280358db8437bc0d6f610477df3bd853585b656f15764fc9187c7af6"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/f1bd8a33fc0934c7c4803291ee078a9e29119e624217511c91b3852bce52a35a.body",
+      "bytes": 46481,
+      "sha256": "f1bd8a33fc0934c7c4803291ee078a9e29119e624217511c91b3852bce52a35a"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/f1bd8a33fc0934c7c4803291ee078a9e29119e624217511c91b3852bce52a35a.txt",
+      "bytes": 4103,
+      "sha256": "1d33efd18fe8fda928801f17bd07bcbb97916c06411627318e5be94ada8e70c5"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919.body",
+      "bytes": 83815,
+      "sha256": "f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/f200b8777c497f6475e6377c32e2aa8998612ad67fd997ca6ec7e4ea99676919.txt",
+      "bytes": 9757,
+      "sha256": "157798aacea04bfc9e46c625baf390bef989214ea63f46bf74d757f45c3a3cce"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/f9f56150a083d718b7ce7d6934cb6c6c5563c6a8a208530e86cb212b1e11051e.body",
+      "bytes": 102116,
+      "sha256": "f9f56150a083d718b7ce7d6934cb6c6c5563c6a8a208530e86cb212b1e11051e"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/f9f56150a083d718b7ce7d6934cb6c6c5563c6a8a208530e86cb212b1e11051e.txt",
+      "bytes": 6592,
+      "sha256": "7dc860610f981d994e2dab45926a3a708268658fb14be8b84aa8ea68f5a06253"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/fad87c74c908f5118148a894bfab47b36dad416c094867b08204dc7dc0eb5e0b.body",
+      "bytes": 1127705,
+      "sha256": "fad87c74c908f5118148a894bfab47b36dad416c094867b08204dc7dc0eb5e0b"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/fad87c74c908f5118148a894bfab47b36dad416c094867b08204dc7dc0eb5e0b.txt",
+      "bytes": 55286,
+      "sha256": "fd9900c295791695b188222bb14aba298a18711c04fca0c64b35a664b9a9a814"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651.body",
+      "bytes": 14,
+      "sha256": "fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651"
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651.txt",
+      "bytes": 13,
+      "sha256": "d9066d29c1dfed62e1bbde2c102079a5ccc0c1e9f669644fd89fd652cdc156bb"
+    }
+  ],
+  "file_count": 195
+}

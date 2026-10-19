@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "type": "LOCAL_BRANCH_METADATA_ONLY_GOVERNANCE_PUBLICATION",
+  "branch": "wu014-close-source02-owner-default-direct-sales-20261019",
+  "source_work_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "exact_reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007",
+  "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+  "publication_status": "FROZEN / PUBLISHED / LOCAL_BRANCH_ONLY",
+  "publication_commit": "NOT_ASSIGNED_IN_ARTIFACT; see ordinary Git history",
+  "main_integration": "NOT_PERFORMED",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED",
+  "reviews": [
+    {
+      "scope": "Product",
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-product-review.json",
+      "sha256": "eb43e1ab72e1b50ff2350b486ea1194ddc1748fba8e1a952001af19664d0cd9b",
+      "reviewer": "/root/product_review",
+      "verdict": "PASS",
+      "material_findings": 0,
+      "exact_reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+      "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007"
+    },
+    {
+      "scope": "Architecture/security/maintainability",
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-architecture-review.json",
+      "sha256": "50e7c64ad2392bb2ad9d6ff658ab8164f4b57add7530ddabc353ed1edc37c02e",
+      "reviewer": "/root/architecture_review",
+      "verdict": "PASS",
+      "material_findings": 0,
+      "exact_reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+      "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007"
+    },
+    {
+      "scope": "Implementation/DAG",
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-implementation-review.json",
+      "sha256": "a93347e6686ef254addbcacd676369ac450db0dba78fadf0f368ea432c8d6822",
+      "reviewer": "Codex independent reviewer /root/implementation_review",
+      "verdict": "PASS",
+      "material_findings": 0,
+      "exact_reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+      "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007"
+    }
+  ],
+  "manifests": [
+    {
+      "scope": "Product",
+      "path": "docs/BASELINE_MANIFEST.md",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "status": "FROZEN / PUBLISHED / LOCAL_BRANCH_ONLY",
+      "count": 10,
+      "classifications": {
+        "CHANGED": 2,
+        "NEW": 1,
+        "INHERITED": 7
+      },
+      "sha256": "b5d2ba169bcb54cc38887b3b8dddd1a05ed1daa441e6a0c57a054ed6a2117cc0",
+      "sha256_scope": "CANONICAL_GIT_TEXT_LF",
+      "git_blob_sha": "75fbf9147c02b43023ee8858ec87f70fa0de0dc9"
+    },
+    {
+      "scope": "Architecture",
+      "path": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "status": "FROZEN / PUBLISHED / LOCAL_BRANCH_ONLY",
+      "count": 41,
+      "classifications": {
+        "CHANGED": 4,
+        "NEW": 1,
+        "INHERITED": 36
+      },
+      "sha256": "362080aca2011f221397e8eabc84014e24a89f119f53ee7e21417658af4bd7d3",
+      "sha256_scope": "CANONICAL_GIT_TEXT_LF",
+      "git_blob_sha": "b45c2696f994f7683616c2e9f441ed2e39488005"
+    },
+    {
+      "scope": "Implementation",
+      "path": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "status": "FROZEN / PUBLISHED / LOCAL_BRANCH_ONLY",
+      "count": 21,
+      "classifications": {
+        "CHANGED": 3,
+        "NEW": 1,
+        "INHERITED": 17
+      },
+      "sha256": "bf1a408c33212811e31ecfc7d4c825f8afad6a2665fdd92327070e92c56584db",
+      "sha256_scope": "CANONICAL_GIT_TEXT_LF",
+      "git_blob_sha": "8f62301ac62527415a0523a125c2ae25a4a3f30a"
+    }
+  ],
+  "reviewed_body_count": 72,
+  "reviewed_body_blob_mismatches": 0,
+  "inherited_body_count": 60,
+  "changed_body_count": 9,
+  "new_body_count": 3,
+  "source02_status": "NOT_PASS",
+  "source_coverage_review_status": "NOT_GRANTED_BY_GOVERNANCE_PUBLICATION",
+  "coverage_contract": {
+    "business_cells": 711,
+    "official_eid_cells": 690,
+    "owner_allowed_default_cells": 21,
+    "source_required_field_groups": 8,
+    "source_required_field_cells": 632,
+    "direct_sales_eid_cells": 58,
+    "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+    "effective_date": "2026-10-19",
+    "owner_default_is_official": false,
+    "this_is_not_a_closure_verdict": true
+  },
+  "wu014_runtime_implemented": false,
+  "wu016_started": false,
+  "wu020_started": false,
+  "scheduler": "DISABLED",
+  "cleanup": "DISABLED",
+  "runtime_component_trees": {
+    "backend": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+    "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+    "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+    ".gpt-codex": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+  },
+  "research_gitattributes_change": "EXCLUDED_FROM_GOVERNANCE_PUBLICATION; parent research ownership",
+  "prior_manifest_immutable_refs": [
+    "2604d623a891ff062008b7572c6c2a6f05c8cca3:docs/BASELINE_MANIFEST.md",
+    "2604d623a891ff062008b7572c6c2a6f05c8cca3:docs/architecture/ARCHITECTURE_MANIFEST.md",
+    "2604d623a891ff062008b7572c6c2a6f05c8cca3:docs/implementation/IMPLEMENTATION_MANIFEST.md"
+  ]
+}

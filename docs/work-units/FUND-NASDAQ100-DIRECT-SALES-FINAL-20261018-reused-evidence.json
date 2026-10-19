@@ -1,0 +1,36 @@
+[
+  {
+    "source_url": "https://www.huatai-pb.com/",
+    "body_sha256": "80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db",
+    "source_manifest": "FUND-MANAGER-SITE-CLOSURE-20261017-request-manifest.jsonl",
+    "original_raw_path": "D:\\Asset Manage\\fund-manager-site-closure-evidence-20261017\\raw\\80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db.body",
+    "raw_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db.body",
+    "reuse_purpose": "DETERMINISTIC_TARGET_LOCATOR_DISCOVERY_ONLY",
+    "exact_target_links": [
+      {
+        "text": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)A 019524 | 指数型 | R3中风险",
+        "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html"
+      },
+      {
+        "text": "",
+        "url": "https://etrade.huatai-pb.com/etrading/trade/thirdparttrade/buy?fundcode=019524"
+      },
+      {
+        "text": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)C 019525 | 指数型 | R3中风险",
+        "url": "https://www.huatai-pb.com/products/zhishu/019525/index.html"
+      },
+      {
+        "text": "",
+        "url": "https://etrade.huatai-pb.com/etrading/trade/thirdparttrade/buy?fundcode=019525"
+      },
+      {
+        "text": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)I 022664 | 指数型 | R3中风险",
+        "url": "https://www.huatai-pb.com/products/zhishu/022664/index.html"
+      },
+      {
+        "text": "",
+        "url": "https://etrade.huatai-pb.com/etrading/trade/thirdparttrade/buy?fundcode=022664"
+      }
+    ]
+  }
+]

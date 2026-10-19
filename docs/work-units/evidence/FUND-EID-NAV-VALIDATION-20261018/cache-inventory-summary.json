@@ -1,0 +1,12 @@
+{
+  "inventory_scope": "Local receipt/manifest/capture/result files in existing external evidence directories; no network",
+  "cache_records_discovered": 7372,
+  "reused_request_ids": [
+    "R0001",
+    "R0002",
+    "R0003",
+    "R0004"
+  ],
+  "selected_original_receipts": "Full receipt and original raw SHA256 retained in request-manifest.jsonl",
+  "scratch_index_omitted_from_delivery": "Unrelated cache pointers are not research evidence; regenerate with capture.py inventory if needed."
+}

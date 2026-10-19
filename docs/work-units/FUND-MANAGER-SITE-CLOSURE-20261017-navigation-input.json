@@ -1,0 +1,2561 @@
+{
+  "scope": "NAVIGATION_ONLY_NOT_CLASSIFICATION_EVIDENCE",
+  "funds": [
+    {
+      "code": "026668",
+      "name": "上银稳健睿享三个月持有期混合型发起式基金中基金（FOF）",
+      "reason": "FOF_RELATION_NOT_RESOLVED",
+      "manager": "上银",
+      "domains": [
+        "www.boscam.com.cn"
+      ]
+    },
+    {
+      "code": "026914",
+      "name": "渤海汇金多元积极配置3个月持有期混合型发起式基金中基金（ETF-FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "渤海汇金",
+      "domains": [
+        "www.bhhjamc.com"
+      ]
+    },
+    {
+      "code": "018153",
+      "name": "创金合信汇选6个月持有期混合型发起式基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "创金合信",
+      "domains": [
+        "www.cjhxfund.com"
+      ]
+    },
+    {
+      "code": "027162",
+      "name": "创金合信多资产盈睿平衡3个月持有期混合型发起式基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "创金合信",
+      "domains": [
+        "www.cjhxfund.com"
+      ]
+    },
+    {
+      "code": "027538",
+      "name": "东方红欣益稳健配置3个月持有期混合型发起式基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "东证资管",
+      "domains": [
+        "www.dfham.com"
+      ]
+    },
+    {
+      "code": "027119",
+      "name": "富国盈和优选6个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "027175",
+      "name": "广发悦泰多元稳健三个月持有期混合型基金中基金（ETF-FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "广发",
+      "domains": [
+        "www.gffunds.com.cn"
+      ]
+    },
+    {
+      "code": "026338",
+      "name": "国泰盈享配置6个月持有期混合型发起式基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "国泰",
+      "domains": [
+        "www.gtfund.com"
+      ]
+    },
+    {
+      "code": "027125",
+      "name": "国泰海通善享多元配置三个月持有期混合型基金中基金(ETF-FOF)",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "国泰海通资管",
+      "domains": [
+        "www.gthtzg.com"
+      ]
+    },
+    {
+      "code": "027103",
+      "name": "华安盈和多资产3个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "027238",
+      "name": "交银施罗德盈享多资产六个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "交银施罗德",
+      "domains": [
+        "www.fund001.cn"
+      ]
+    },
+    {
+      "code": "025894",
+      "name": "景顺长城盈丰多元配置三个月持有期混合型基金中基金（ETF-FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "景顺长城",
+      "domains": [
+        "www.igwfmc.com"
+      ]
+    },
+    {
+      "code": "026580",
+      "name": "景顺长城盈景积极配置6个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "景顺长城",
+      "domains": [
+        "www.igwfmc.com"
+      ]
+    },
+    {
+      "code": "020236",
+      "name": "路博迈中国动力股票型证券投资基金",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "路博迈",
+      "domains": [
+        "www.nbchina.com"
+      ]
+    },
+    {
+      "code": "027640",
+      "name": "摩根恒利稳健三个月持有期混合型基金中基金(ETF-FOF)",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "摩根",
+      "domains": [
+        "www.cifm.com"
+      ]
+    },
+    {
+      "code": "026572",
+      "name": "农银汇理安泽多元配置三个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "农银汇理",
+      "domains": [
+        "www.abc-ca.com"
+      ]
+    },
+    {
+      "code": "027461",
+      "name": "平安兴福多元稳健3个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "平安",
+      "domains": [
+        "fund.pingan.com"
+      ]
+    },
+    {
+      "code": "026300",
+      "name": "前海开源裕安3个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "前海开源",
+      "domains": [
+        "www.qhkyfund.com"
+      ]
+    },
+    {
+      "code": "026995",
+      "name": "信澳港股通创新驱动股票型发起式证券投资基金",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "信达澳亚",
+      "domains": [
+        "www.fscinda.com"
+      ]
+    },
+    {
+      "code": "027500",
+      "name": "兴全盈泰多元配置三个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "兴全",
+      "domains": [
+        "www.xqfunds.com"
+      ]
+    },
+    {
+      "code": "026650",
+      "name": "易方达如意安惠6个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "027106",
+      "name": "易方达如意安裕3个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "027211",
+      "name": "易方达如意安悦3个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "027488",
+      "name": "易方达如意安恒3个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "027506",
+      "name": "银华华瑞多元配置三个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "银华",
+      "domains": [
+        "www.yhfund.com.cn"
+      ]
+    },
+    {
+      "code": "025538",
+      "name": "永赢元嘉平衡多资产90天持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "永赢",
+      "domains": [
+        "www.maxwealthfund.com"
+      ]
+    },
+    {
+      "code": "026724",
+      "name": "永赢裕鑫稳健多资产六个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "永赢",
+      "domains": [
+        "www.maxwealthfund.com"
+      ]
+    },
+    {
+      "code": "011267",
+      "name": "长盛鑫盛稳健一年持有期混合型证券投资基金",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "长盛",
+      "domains": [
+        "www.csfunds.com.cn"
+      ]
+    },
+    {
+      "code": "027472",
+      "name": "招商智信优选6个月持有期混合型基金中基金（FOF）",
+      "reason": "REPORT_BODY_NOT_AVAILABLE",
+      "manager": "招商",
+      "domains": [
+        "www.cmfchina.com"
+      ]
+    },
+    {
+      "code": "025253",
+      "name": "安信多元配置三个月持有期混合型发起式基金中基金（FOF）",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "安信",
+      "domains": [
+        "www.essencefund.com"
+      ]
+    },
+    {
+      "code": "006502",
+      "name": "财通集成电路产业股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "财通",
+      "domains": [
+        "www.ctfund.com"
+      ]
+    },
+    {
+      "code": "010703",
+      "name": "财通智选消费股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "财通",
+      "domains": [
+        "www.ctfund.com"
+      ]
+    },
+    {
+      "code": "011685",
+      "name": "创金合信先进装备股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "创金合信",
+      "domains": [
+        "www.cjhxfund.com"
+      ]
+    },
+    {
+      "code": "007439",
+      "name": "东海科技动力混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "东海",
+      "domains": [
+        "www.donghaifunds.com"
+      ]
+    },
+    {
+      "code": "008640",
+      "name": "方正富邦科技创新混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "方正富邦",
+      "domains": [
+        "www.founderff.com"
+      ]
+    },
+    {
+      "code": "000761",
+      "name": "富兰克林国海健康优质生活股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "国海富兰克林",
+      "domains": [
+        "www.ftsfund.com"
+      ]
+    },
+    {
+      "code": "020748",
+      "name": "国联智选先锋股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "国联",
+      "domains": [
+        "www.glfund.com"
+      ]
+    },
+    {
+      "code": "009805",
+      "name": "国泰医药健康股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "国泰",
+      "domains": [
+        "www.gtfund.com"
+      ]
+    },
+    {
+      "code": "025242",
+      "name": "国泰丰华三个月持有期混合型发起式基金中基金（FOF）",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "国泰",
+      "domains": [
+        "www.gtfund.com"
+      ]
+    },
+    {
+      "code": "519606",
+      "name": "国泰金鑫股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "国泰",
+      "domains": [
+        "www.gtfund.com"
+      ]
+    },
+    {
+      "code": "012126",
+      "name": "宏利新能源股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "宏利",
+      "domains": [
+        "www.manulifefund.com.cn"
+      ]
+    },
+    {
+      "code": "014299",
+      "name": "宏利先进制造股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "宏利",
+      "domains": [
+        "www.manulifefund.com.cn"
+      ]
+    },
+    {
+      "code": "000549",
+      "name": "华安大国新经济股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "001028",
+      "name": "华安物联网主题股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "001072",
+      "name": "华安智能装备主题股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "001104",
+      "name": "华安新丝路主题股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "017824",
+      "name": "华安新材料主题股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "021629",
+      "name": "华安红利机遇股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "021937",
+      "name": "华安半导体产业股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "022690",
+      "name": "华安医药生物股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "023117",
+      "name": "华安高端装备股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "024153",
+      "name": "华安消费机遇股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "002980",
+      "name": "华夏创新前沿股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "004640",
+      "name": "华夏节能环保股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "002745",
+      "name": "华银丰利混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "华银基金",
+      "domains": [
+        "www.huayinfund.com"
+      ]
+    },
+    {
+      "code": "015221",
+      "name": "汇添富积极回报一年持有期混合型基金中基金（FOF）",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "015241",
+      "name": "汇添富鑫添利6个月持有期混合型基金中基金（FOF）",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "016036",
+      "name": "汇添富鑫添盈一年持有期混合型基金中基金（FOF）",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "009043",
+      "name": "九泰久信量化股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "九泰",
+      "domains": [
+        "www.jtamc.com"
+      ]
+    },
+    {
+      "code": "009874",
+      "name": "九泰久睿量化股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "九泰",
+      "domains": [
+        "www.jtamc.com"
+      ]
+    },
+    {
+      "code": "010120",
+      "name": "九泰久福量化股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "九泰",
+      "domains": [
+        "www.jtamc.com"
+      ]
+    },
+    {
+      "code": "011500",
+      "name": "九泰量化新兴产业混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "九泰",
+      "domains": [
+        "www.jtamc.com"
+      ]
+    },
+    {
+      "code": "011589",
+      "name": "九泰天利量化股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "九泰",
+      "domains": [
+        "www.jtamc.com"
+      ]
+    },
+    {
+      "code": "026628",
+      "name": "明亚多元配置三个月持有期混合型基金中基金（FOF）",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "明亚",
+      "domains": [
+        "www.mingyafunds.com"
+      ]
+    },
+    {
+      "code": "010815",
+      "name": "农银汇理新兴消费股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "农银汇理",
+      "domains": [
+        "www.abc-ca.com"
+      ]
+    },
+    {
+      "code": "019457",
+      "name": "平安先进制造主题股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "平安",
+      "domains": [
+        "fund.pingan.com"
+      ]
+    },
+    {
+      "code": "008382",
+      "name": "融通产业趋势股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "融通",
+      "domains": [
+        "www.rtfund.com"
+      ]
+    },
+    {
+      "code": "008445",
+      "name": "融通产业趋势先锋股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "融通",
+      "domains": [
+        "www.rtfund.com"
+      ]
+    },
+    {
+      "code": "009899",
+      "name": "上银内需增长股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "上银",
+      "domains": [
+        "www.boscam.com.cn"
+      ]
+    },
+    {
+      "code": "026516",
+      "name": "上银科技先锋股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "上银",
+      "domains": [
+        "www.boscam.com.cn"
+      ]
+    },
+    {
+      "code": "011408",
+      "name": "天弘益新混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "011558",
+      "name": "天弘宁弘六个月持有期混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "003751",
+      "name": "万家瑞隆混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "万家",
+      "domains": [
+        "www.wjasset.com"
+      ]
+    },
+    {
+      "code": "019879",
+      "name": "万家周期驱动股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "万家",
+      "domains": [
+        "www.wjasset.com"
+      ]
+    },
+    {
+      "code": "025445",
+      "name": "万家周期视野股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "万家",
+      "domains": [
+        "www.wjasset.com"
+      ]
+    },
+    {
+      "code": "025449",
+      "name": "万家数字经济股票型发起式证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "万家",
+      "domains": [
+        "www.wjasset.com"
+      ]
+    },
+    {
+      "code": "006266",
+      "name": "永赢智能领先混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "永赢",
+      "domains": [
+        "www.maxwealthfund.com"
+      ]
+    },
+    {
+      "code": "008618",
+      "name": "永赢医药健康股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "永赢",
+      "domains": [
+        "www.maxwealthfund.com"
+      ]
+    },
+    {
+      "code": "008919",
+      "name": "永赢科技驱动混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "永赢",
+      "domains": [
+        "www.maxwealthfund.com"
+      ]
+    },
+    {
+      "code": "014185",
+      "name": "招商专精特新股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "招商",
+      "domains": [
+        "www.cmfchina.com"
+      ]
+    },
+    {
+      "code": "010552",
+      "name": "浙商智选领航三年持有期混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "浙商",
+      "domains": [
+        "www.zsfund.com"
+      ]
+    },
+    {
+      "code": "010876",
+      "name": "浙商智选先锋一年持有期混合型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "浙商",
+      "domains": [
+        "www.zsfund.com"
+      ]
+    },
+    {
+      "code": "011934",
+      "name": "中航量化阿尔法六个月持有期股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "中航",
+      "domains": [
+        "www.avicfund.cn"
+      ]
+    },
+    {
+      "code": "001193",
+      "name": "中金消费升级股票型证券投资基金",
+      "reason": "BENCHMARK_ONLY",
+      "manager": "中金",
+      "domains": [
+        "www.ciccfund.com"
+      ]
+    },
+    {
+      "code": "015993",
+      "name": "博时中证光伏产业交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "博时",
+      "domains": [
+        "www.bosera.com"
+      ]
+    },
+    {
+      "code": "018094",
+      "name": "博时中证机器人指数型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "博时",
+      "domains": [
+        "www.bosera.com"
+      ]
+    },
+    {
+      "code": "018132",
+      "name": "博时中证有色金属矿业主题指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "博时",
+      "domains": [
+        "www.bosera.com"
+      ]
+    },
+    {
+      "code": "020650",
+      "name": "博时国证粮食产业交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "博时",
+      "domains": [
+        "www.bosera.com"
+      ]
+    },
+    {
+      "code": "021233",
+      "name": "博时中证A50交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "博时",
+      "domains": [
+        "www.bosera.com"
+      ]
+    },
+    {
+      "code": "022627",
+      "name": "博时中证A100交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "博时",
+      "domains": [
+        "www.bosera.com"
+      ]
+    },
+    {
+      "code": "160516",
+      "name": "博时中证全指证券公司交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "博时",
+      "domains": [
+        "www.bosera.com"
+      ]
+    },
+    {
+      "code": "501085",
+      "name": "财通科创主题灵活配置混合型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "财通",
+      "domains": [
+        "www.ctfund.com"
+      ]
+    },
+    {
+      "code": "010940",
+      "name": "大成安享得利六个月持有期混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "大成",
+      "domains": [
+        "www.dcfund.com.cn"
+      ]
+    },
+    {
+      "code": "019363",
+      "name": "大成至信回报三年定期开放混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "大成",
+      "domains": [
+        "www.dcfund.com.cn"
+      ]
+    },
+    {
+      "code": "024920",
+      "name": "大成创业板50交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "大成",
+      "domains": [
+        "www.dcfund.com.cn"
+      ]
+    },
+    {
+      "code": "159923",
+      "name": "大成中证A100交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "大成",
+      "domains": [
+        "www.dcfund.com.cn"
+      ]
+    },
+    {
+      "code": "012371",
+      "name": "东财中证沪港深互联网交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "东财基金",
+      "domains": [
+        "www.dongcaijijin.com"
+      ]
+    },
+    {
+      "code": "026117",
+      "name": "东财上证科创板200交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "东财基金",
+      "domains": [
+        "www.dongcaijijin.com"
+      ]
+    },
+    {
+      "code": "017701",
+      "name": "方正富邦中证同业存单AAA指数7天持有期证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "方正富邦",
+      "domains": [
+        "www.founderff.com"
+      ]
+    },
+    {
+      "code": "013421",
+      "name": "富国鑫年混合型基金中基金（FOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "019260",
+      "name": "富国恒生港股通高股息低波动交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "020110",
+      "name": "富国恒生港股通创新药及医疗保健交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "020667",
+      "name": "富国创业板200交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "021245",
+      "name": "富国中证A100交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "021329",
+      "name": "富国上证科创板100交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "023055",
+      "name": "富国上证科创板50成份交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "024662",
+      "name": "富国创业板人工智能交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "024763",
+      "name": "富国上证科创板人工智能交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "159506",
+      "name": "富国恒生港股通创新药及医疗保健交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "159571",
+      "name": "富国创业板200交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "501216",
+      "name": "富国智鑫行业精选股票型基金中基金（FOF-LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "富国",
+      "domains": [
+        "www.fullgoal.com.cn"
+      ]
+    },
+    {
+      "code": "022442",
+      "name": "工银瑞信中证A500交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "工银瑞信",
+      "domains": [
+        "www.icbcubs.com.cn"
+      ]
+    },
+    {
+      "code": "023414",
+      "name": "工银瑞信创业板50交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "工银瑞信",
+      "domains": [
+        "www.icbcubs.com.cn"
+      ]
+    },
+    {
+      "code": "159905",
+      "name": "深证红利交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "工银瑞信",
+      "domains": [
+        "www.icbcubs.com.cn"
+      ]
+    },
+    {
+      "code": "164824",
+      "name": "工银瑞信印度市场证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "工银瑞信",
+      "domains": [
+        "www.icbcubs.com.cn"
+      ]
+    },
+    {
+      "code": "516060",
+      "name": "工银瑞信中证创新药产业交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "工银瑞信",
+      "domains": [
+        "www.icbcubs.com.cn"
+      ]
+    },
+    {
+      "code": "001734",
+      "name": "广发新锐智选混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "广发",
+      "domains": [
+        "www.gffunds.com.cn"
+      ]
+    },
+    {
+      "code": "002802",
+      "name": "广发成长智选混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "广发",
+      "domains": [
+        "www.gffunds.com.cn"
+      ]
+    },
+    {
+      "code": "021092",
+      "name": "广发中证港股通互联网交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "广发",
+      "domains": [
+        "www.gffunds.com.cn"
+      ]
+    },
+    {
+      "code": "023108",
+      "name": "广发中证A50交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "广发",
+      "domains": [
+        "www.gffunds.com.cn"
+      ]
+    },
+    {
+      "code": "023748",
+      "name": "广发上证科创板200交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "广发",
+      "domains": [
+        "www.gffunds.com.cn"
+      ]
+    },
+    {
+      "code": "026265",
+      "name": "广发国证新能源电池交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "广发",
+      "domains": [
+        "www.gffunds.com.cn"
+      ]
+    },
+    {
+      "code": "159305",
+      "name": "广发国证新能源电池交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "广发",
+      "domains": [
+        "www.gffunds.com.cn"
+      ]
+    },
+    {
+      "code": "512760",
+      "name": "国泰CES半导体芯片行业交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "国泰",
+      "domains": [
+        "www.gtfund.com"
+      ]
+    },
+    {
+      "code": "024192",
+      "name": "国投瑞银中证全指公用事业指数发起式",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "国投瑞银",
+      "domains": [
+        "www.ubssdic.com"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "501300",
+      "name": "海富通全球美元收益债券型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "海富通",
+      "domains": [
+        "www.hftfund.com"
+      ]
+    },
+    {
+      "code": "511060",
+      "name": "海富通上证5年期地方政府债交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "海富通",
+      "domains": [
+        "www.hftfund.com"
+      ]
+    },
+    {
+      "code": "511270",
+      "name": "上证10年期地方政府债交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "海富通",
+      "domains": [
+        "www.hftfund.com"
+      ]
+    },
+    {
+      "code": "519601",
+      "name": "海富通中国海外精选混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "海富通",
+      "domains": [
+        "www.hftfund.com"
+      ]
+    },
+    {
+      "code": "013245",
+      "name": "宏利悠然混合型基金中基金(FOF)",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "宏利",
+      "domains": [
+        "www.manulifefund.com.cn"
+      ]
+    },
+    {
+      "code": "020981",
+      "name": "华安国证机器人产业指数型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "022083",
+      "name": "华安中证有色金属矿业主题指数发起式",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "022465",
+      "name": "华安中证A500交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "023466",
+      "name": "华安中证A500增强策略交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "025734",
+      "name": "华安恒生港股通科技主题交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "513880",
+      "name": "华安三菱日联日经225交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华安",
+      "domains": [
+        "www.huaan.com.cn"
+      ]
+    },
+    {
+      "code": "013471",
+      "name": "华宝中证全指农牧渔交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华宝",
+      "domains": [
+        "www.fsfund.com"
+      ]
+    },
+    {
+      "code": "021224",
+      "name": "华宝上证科创板芯片指数发起",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华宝",
+      "domains": [
+        "www.fsfund.com"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "023555",
+      "name": "华宝深证100指数发起",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华宝",
+      "domains": [
+        "www.fsfund.com"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "024752",
+      "name": "华宝上证科创板综合增强策略交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华宝",
+      "domains": [
+        "www.fsfund.com"
+      ]
+    },
+    {
+      "code": "501301",
+      "name": "华宝港股通恒生中国（香港上市）30交易型开放式指数证券投资基金联接基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华宝",
+      "domains": [
+        "www.fsfund.com"
+      ]
+    },
+    {
+      "code": "516380",
+      "name": "华宝中证智能电动汽车交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华宝",
+      "domains": [
+        "www.fsfund.com"
+      ]
+    },
+    {
+      "code": "516700",
+      "name": "华宝中证大数据产业交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华宝",
+      "domains": [
+        "www.fsfund.com"
+      ]
+    },
+    {
+      "code": "410008",
+      "name": "华富中证A100交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华富",
+      "domains": [
+        "www.hffund.com"
+      ]
+    },
+    {
+      "code": "516980",
+      "name": "华富中证证券公司先锋策略交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华富",
+      "domains": [
+        "www.hffund.com"
+      ]
+    },
+    {
+      "code": "001212",
+      "name": "华润元大稳健收益债券型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华润元大",
+      "domains": [
+        "www.cryuantafund.com"
+      ]
+    },
+    {
+      "code": "003680",
+      "name": "华润元大润泰双鑫债券型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华润元大",
+      "domains": [
+        "www.cryuantafund.com"
+      ]
+    },
+    {
+      "code": "001073",
+      "name": "华泰柏瑞量化绝对收益策略定期开放混合型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "001074",
+      "name": "华泰柏瑞量化驱动混合A",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "020515",
+      "name": "华泰柏瑞南方东英新交所泛东南亚科技交易型开放式指数证券投资基金发起式联接基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "023741",
+      "name": "华泰柏瑞上证科创板综合交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "025937",
+      "name": "华泰柏瑞恒生港股通高股息低波动交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "513130",
+      "name": "华泰柏瑞南方东英恒生科技指数交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "513730",
+      "name": "华泰柏瑞南方东英新交所泛东南亚科技交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "517120",
+      "name": "华泰柏瑞中证沪港深创新药产业交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "520830",
+      "name": "华泰柏瑞南方东英沙特阿拉伯交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "520890",
+      "name": "华泰柏瑞恒生港股通高股息低波动交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰柏瑞",
+      "domains": [
+        "www.huatai-pb.com"
+      ]
+    },
+    {
+      "code": "008964",
+      "name": "华泰紫金中债1-5年国开行债券指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰资管",
+      "domains": [
+        "www.htscamc.com"
+      ]
+    },
+    {
+      "code": "511670",
+      "name": "华泰紫金天天金交易型货币市场基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华泰资管",
+      "domains": [
+        "www.htscamc.com"
+      ]
+    },
+    {
+      "code": "006445",
+      "name": "华夏海外聚享混合型发起式证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "007474",
+      "name": "华夏创业板动量成长交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "017610",
+      "name": "华夏恒生港股通中国内地企业高股息率交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "018734",
+      "name": "华夏中证绿色电力交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "020837",
+      "name": "华夏创业板200交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "021142",
+      "name": "华夏中证港股通央企红利交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "022430",
+      "name": "华夏中证A500交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "159573",
+      "name": "华夏创业板200交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "159726",
+      "name": "华夏恒生港股通中国内地企业高股息率交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "501186",
+      "name": "华夏兴融灵活配置混合型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "501207",
+      "name": "华夏创新未来混合型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "513520",
+      "name": "华夏野村日经225交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "华夏",
+      "domains": [
+        "www.chinaamc.com"
+      ]
+    },
+    {
+      "code": "014543",
+      "name": "汇添富中证沪港深云计算产业交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "020628",
+      "name": "汇添富上证科创板芯片交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "023001",
+      "name": "汇添富上证科创板100交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "024002",
+      "name": "汇添富国证自由现金流交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "024063",
+      "name": "汇添富创业板指数A",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "024814",
+      "name": "汇添富沪深300自由现金流交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "501036",
+      "name": "汇添富中证500交易型开放式指数证券投资基金联接基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "汇添富",
+      "domains": [
+        "www.99fund.com"
+      ]
+    },
+    {
+      "code": "013527",
+      "name": "嘉实中证细分化工产业主题交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "嘉实",
+      "domains": [
+        "www.jsfund.cn"
+      ]
+    },
+    {
+      "code": "014604",
+      "name": "嘉实中证光伏产业交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "嘉实",
+      "domains": [
+        "www.jsfund.cn"
+      ]
+    },
+    {
+      "code": "024700",
+      "name": "嘉实中证港股通创新药交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "嘉实",
+      "domains": [
+        "www.jsfund.cn"
+      ]
+    },
+    {
+      "code": "511770",
+      "name": "金鹰现金增益交易型货币市场基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "金鹰",
+      "domains": [
+        "www.gefund.com.cn"
+      ]
+    },
+    {
+      "code": "004093",
+      "name": "金元顺安桉盛债券型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "金元顺安",
+      "domains": [
+        "www.jysa99.com"
+      ]
+    },
+    {
+      "code": "008224",
+      "name": "金元顺安泓丰纯债87个月定期开放债券型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "金元顺安",
+      "domains": [
+        "www.jysa99.com"
+      ]
+    },
+    {
+      "code": "021484",
+      "name": "景顺长城上证科创板50成份交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "景顺长城",
+      "domains": [
+        "www.igwfmc.com"
+      ]
+    },
+    {
+      "code": "159757",
+      "name": "景顺长城国证新能源车电池交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "景顺长城",
+      "domains": [
+        "www.igwfmc.com"
+      ]
+    },
+    {
+      "code": "690008",
+      "name": "民生加银中证内地资源主题指数型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "民生加银",
+      "domains": [
+        "www.msjyfund.com.cn"
+      ]
+    },
+    {
+      "code": "018926",
+      "name": "南方中证电池主题交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "020607",
+      "name": "南方中证机器人交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "021958",
+      "name": "南方中证沪深港黄金产业股票指数发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "021971",
+      "name": "南方中证国新港股通央企红利交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "022750",
+      "name": "南方中证港股通汽车产业主题交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "024315",
+      "name": "南方中证全指家用电器交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "025105",
+      "name": "南方上证科创板人工智能交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "202211",
+      "name": "南方中证A100交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "512160",
+      "name": "MSCI中国A股国际通交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "513800",
+      "name": "南方顶峰TOPIX交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南方",
+      "domains": [
+        "www.nffund.com"
+      ]
+    },
+    {
+      "code": "005625",
+      "name": "南华瑞鑫定期开放债券型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "南华",
+      "domains": [
+        "www.nanhuafunds.com"
+      ]
+    },
+    {
+      "code": "023070",
+      "name": "鹏华恒生港股通高股息率指数发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "鹏华",
+      "domains": [
+        "www.phfund.com.cn"
+      ]
+    },
+    {
+      "code": "159717",
+      "name": "鹏华国证ESG300交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "鹏华",
+      "domains": [
+        "www.phfund.com.cn"
+      ]
+    },
+    {
+      "code": "159870",
+      "name": "鹏华中证细分化工产业主题交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "鹏华",
+      "domains": [
+        "www.phfund.com.cn"
+      ]
+    },
+    {
+      "code": "159872",
+      "name": "鹏华中证车联网主题交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "鹏华",
+      "domains": [
+        "www.phfund.com.cn"
+      ]
+    },
+    {
+      "code": "159880",
+      "name": "鹏华国证有色金属行业交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "鹏华",
+      "domains": [
+        "www.phfund.com.cn"
+      ]
+    },
+    {
+      "code": "160644",
+      "name": "鹏华香港美国互联网股票型证券投资基金(LOF)",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "鹏华",
+      "domains": [
+        "www.phfund.com.cn"
+      ]
+    },
+    {
+      "code": "010643",
+      "name": "平安兴诚混合型基金中基金（FOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "平安",
+      "domains": [
+        "fund.pingan.com"
+      ]
+    },
+    {
+      "code": "025525",
+      "name": "平安恒生港股通科技主题交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "平安",
+      "domains": [
+        "fund.pingan.com"
+      ]
+    },
+    {
+      "code": "159143",
+      "name": "平安恒生港股通中国央企红利交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "平安",
+      "domains": [
+        "fund.pingan.com"
+      ]
+    },
+    {
+      "code": "159322",
+      "name": "平安中证沪深港黄金产业股票交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "平安",
+      "domains": [
+        "fund.pingan.com"
+      ]
+    },
+    {
+      "code": "006555",
+      "name": "浦银全球智能科技股票型证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "浦银基金",
+      "domains": [
+        "www.spdbfunds.com"
+      ]
+    },
+    {
+      "code": "007212",
+      "name": "山证资管裕泰3个月定期开放债券型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "山证资管",
+      "domains": [
+        "szzg.sxzq.com"
+      ]
+    },
+    {
+      "code": "007268",
+      "name": "山证资管裕睿6个月定期开放债券型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "山证资管",
+      "domains": [
+        "szzg.sxzq.com"
+      ]
+    },
+    {
+      "code": "009567",
+      "name": "山证资管裕丰一年定期开放债券型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "山证资管",
+      "domains": [
+        "szzg.sxzq.com"
+      ]
+    },
+    {
+      "code": "018758",
+      "name": "山证资管汇利一年定期开放债券型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "山证资管",
+      "domains": [
+        "szzg.sxzq.com"
+      ]
+    },
+    {
+      "code": "163111",
+      "name": "申万菱信中小企业100指数证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "申万菱信",
+      "domains": [
+        "www.swsmu.com"
+      ]
+    },
+    {
+      "code": "003813",
+      "name": "泰康金泰回报3个月持有期混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "泰康",
+      "domains": [
+        "www.tkfunds.com.cn"
+      ]
+    },
+    {
+      "code": "006111",
+      "name": "泰康弘实3个月定期开放混合型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "泰康",
+      "domains": [
+        "www.tkfunds.com.cn"
+      ]
+    },
+    {
+      "code": "020093",
+      "name": "泰康国证公共卫生与医疗健康交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "泰康",
+      "domains": [
+        "www.tkfunds.com.cn"
+      ]
+    },
+    {
+      "code": "159720",
+      "name": "泰康中证智能电动汽车交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "泰康",
+      "domains": [
+        "www.tkfunds.com.cn"
+      ]
+    },
+    {
+      "code": "560560",
+      "name": "泰康中证内地低碳经济主题交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "泰康",
+      "domains": [
+        "www.tkfunds.com.cn"
+      ]
+    },
+    {
+      "code": "015896",
+      "name": "天弘中证细分化工产业主题交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "017192",
+      "name": "天弘中证工业有色金属主题交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "021535",
+      "name": "天弘中证软件服务交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "021963",
+      "name": "天弘国证新能源电池指数型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "023252",
+      "name": "天弘上证180交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "023410",
+      "name": "天弘恒生港股通高股息低波动指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "024885",
+      "name": "天弘国证港股通科技交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "天弘",
+      "domains": [
+        "www.thfund.com.cn"
+      ]
+    },
+    {
+      "code": "018379",
+      "name": "万家国证新能源车电池交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "万家",
+      "domains": [
+        "www.wjasset.com"
+      ]
+    },
+    {
+      "code": "022440",
+      "name": "万家中证A500交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "万家",
+      "domains": [
+        "www.wjasset.com"
+      ]
+    },
+    {
+      "code": "024011",
+      "name": "万家沪深300交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "万家",
+      "domains": [
+        "www.wjasset.com"
+      ]
+    },
+    {
+      "code": "024578",
+      "name": "万家中证800自由现金流交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "万家",
+      "domains": [
+        "www.wjasset.com"
+      ]
+    },
+    {
+      "code": "010373",
+      "name": "西部利得聚兴一年定期开放混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "西部利得",
+      "domains": [
+        "www.westleadfund.com"
+      ]
+    },
+    {
+      "code": "022330",
+      "name": "鑫元中证800红利低波动交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "鑫元",
+      "domains": [
+        "www.xyamc.com"
+      ]
+    },
+    {
+      "code": "024409",
+      "name": "鑫元上证科创板人工智能交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "鑫元",
+      "domains": [
+        "www.xyamc.com"
+      ]
+    },
+    {
+      "code": "016810",
+      "name": "信澳博见成长一年定期开放混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "信达澳亚",
+      "domains": [
+        "www.fscinda.com"
+      ]
+    },
+    {
+      "code": "001511",
+      "name": "兴全新视野灵活配置定期开放混合型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "兴全",
+      "domains": [
+        "www.xqfunds.com"
+      ]
+    },
+    {
+      "code": "021979",
+      "name": "兴全红利量化选股股票型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "兴全",
+      "domains": [
+        "www.xqfunds.com"
+      ]
+    },
+    {
+      "code": "163402",
+      "name": "兴全趋势投资混合型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "兴全",
+      "domains": [
+        "www.xqfunds.com"
+      ]
+    },
+    {
+      "code": "163409",
+      "name": "兴全绿色投资混合型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "兴全",
+      "domains": [
+        "www.xqfunds.com"
+      ]
+    },
+    {
+      "code": "021377",
+      "name": "兴业中证港股通互联网指数发起式A",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "兴业",
+      "domains": [
+        "www.cib-fund.com.cn"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "023148",
+      "name": "兴业上证180交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "兴业",
+      "domains": [
+        "www.cib-fund.com.cn"
+      ]
+    },
+    {
+      "code": "023865",
+      "name": "兴业中证A500交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "兴业",
+      "domains": [
+        "www.cib-fund.com.cn"
+      ]
+    },
+    {
+      "code": "017646",
+      "name": "易方达中证光伏产业交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "018646",
+      "name": "易方达中证家电龙头交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "020670",
+      "name": "易方达上证科创板芯片交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "020732",
+      "name": "易方达创业板200交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "021033",
+      "name": "易方达国证新能源电池交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "021362",
+      "name": "易方达中证沪深港黄金产业股票指数发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "021457",
+      "name": "易方达恒生港股通高股息低波动交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "023389",
+      "name": "易方达中证港股通高股息投资交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "026444",
+      "name": "易方达中证细分有色金属产业主题交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "159545",
+      "name": "易方达恒生港股通高股息低波动交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "159566",
+      "name": "易方达国证新能源电池交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "159572",
+      "name": "易方达创业板200交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "513000",
+      "name": "易方达奥明日经225交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "520870",
+      "name": "易方达伊塔乌巴西IBOVESPA交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "易方达",
+      "domains": [
+        "www.efunds.com.cn"
+      ]
+    },
+    {
+      "code": "023234",
+      "name": "银华上证180交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "银华",
+      "domains": [
+        "www.yhfund.com.cn"
+      ]
+    },
+    {
+      "code": "159193",
+      "name": "银华国证新能源电池交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "银华",
+      "domains": [
+        "www.yhfund.com.cn"
+      ]
+    },
+    {
+      "code": "511880",
+      "name": "银华交易型货币市场基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "银华",
+      "domains": [
+        "www.yhfund.com.cn"
+      ]
+    },
+    {
+      "code": "023534",
+      "name": "永赢中证港股通央企红利交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "永赢",
+      "domains": [
+        "www.maxwealthfund.com"
+      ]
+    },
+    {
+      "code": "025765",
+      "name": "永赢国证港股通互联网指数",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "永赢",
+      "domains": [
+        "www.maxwealthfund.com"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "159721",
+      "name": "永赢深证100交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "永赢",
+      "domains": [
+        "www.maxwealthfund.com"
+      ]
+    },
+    {
+      "code": "000824",
+      "name": "圆信永丰双红利灵活配置混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "圆信永丰",
+      "domains": [
+        "www.gtsfund.com.cn"
+      ]
+    },
+    {
+      "code": "022097",
+      "name": "长城中证红利低波动100交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "长城",
+      "domains": [
+        "www.ccfund.com.cn"
+      ]
+    },
+    {
+      "code": "024078",
+      "name": "长城国证自由现金流指数",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "长城",
+      "domains": [
+        "www.ccfund.com.cn"
+      ],
+      "navigation_name_source": "IMMUTABLE_RECONCILIATION_CODE_IDENTITY_NOT_A_FINAL_CUTOFF_ASSERTION"
+    },
+    {
+      "code": "501226",
+      "name": "长城全球新能源汽车股票型发起式证券投资基金（QDII-LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "长城",
+      "domains": [
+        "www.ccfund.com.cn"
+      ]
+    },
+    {
+      "code": "506008",
+      "name": "长城科创板两年定期开放混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "长城",
+      "domains": [
+        "www.ccfund.com.cn"
+      ]
+    },
+    {
+      "code": "021828",
+      "name": "招商中证A100交易型开放式指数证券投资基金发起式联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "招商",
+      "domains": [
+        "www.cmfchina.com"
+      ]
+    },
+    {
+      "code": "159631",
+      "name": "招商中证A100交易型开放式指数证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "招商",
+      "domains": [
+        "www.cmfchina.com"
+      ]
+    },
+    {
+      "code": "520580",
+      "name": "招商利安新兴亚洲精选交易型开放式指数证券投资基金（QDII）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "招商",
+      "domains": [
+        "www.cmfchina.com"
+      ]
+    },
+    {
+      "code": "023146",
+      "name": "中金沪深300交易型开放式指数证券投资基金联接基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中金",
+      "domains": [
+        "www.ciccfund.com"
+      ]
+    },
+    {
+      "code": "000894",
+      "name": "中欧睿达6个月持有期混合型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中欧",
+      "domains": [
+        "www.zofund.com"
+      ]
+    },
+    {
+      "code": "008639",
+      "name": "中欧预见稳瑞混合型基金中基金（FOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中欧",
+      "domains": [
+        "www.zofund.com"
+      ]
+    },
+    {
+      "code": "016170",
+      "name": "中欧盈选平衡6个月持有期混合型基金中基金（FOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中欧",
+      "domains": [
+        "www.zofund.com"
+      ]
+    },
+    {
+      "code": "501081",
+      "name": "中欧科创主题混合型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中欧",
+      "domains": [
+        "www.zofund.com"
+      ]
+    },
+    {
+      "code": "501208",
+      "name": "中欧创新未来混合型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中欧",
+      "domains": [
+        "www.zofund.com"
+      ]
+    },
+    {
+      "code": "501213",
+      "name": "中欧汇选混合型基金中基金（FOF-LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中欧",
+      "domains": [
+        "www.zofund.com"
+      ]
+    },
+    {
+      "code": "014623",
+      "name": "中银MSCI中国A50互联互通指数增强型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中银",
+      "domains": [
+        "www.bocim.com"
+      ]
+    },
+    {
+      "code": "015944",
+      "name": "中银中证同业存单AAA指数7天持有期证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中银",
+      "domains": [
+        "www.bocim.com"
+      ]
+    },
+    {
+      "code": "023668",
+      "name": "中银中证A500指数增强型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中银",
+      "domains": [
+        "www.bocim.com"
+      ]
+    },
+    {
+      "code": "163808",
+      "name": "中银中证A100指数增强型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中银",
+      "domains": [
+        "www.bocim.com"
+      ]
+    },
+    {
+      "code": "163819",
+      "name": "中银信用增利债券型证券投资基金（LOF）",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "中银",
+      "domains": [
+        "www.bocim.com"
+      ]
+    },
+    {
+      "code": "003125",
+      "name": "中科沃土沃鑫成长精选灵活配置混合型发起式证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "众盈基金",
+      "domains": [
+        "www.allwinfund.com.cn"
+      ]
+    },
+    {
+      "code": "004596",
+      "name": "中科沃土沃安中短期利率债债券型证券投资基金",
+      "reason": "CUTOFF_CONFLICT",
+      "manager": "众盈基金",
+      "domains": [
+        "www.allwinfund.com.cn"
+      ]
+    }
+  ]
+}

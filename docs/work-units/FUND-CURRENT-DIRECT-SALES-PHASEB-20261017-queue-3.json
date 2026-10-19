@@ -1,0 +1,142 @@
+[
+  {
+    "url": "https://www.wjasset.com/js/fund.js",
+    "target_share_codes": [
+      "019441",
+      "019442"
+    ],
+    "manager_name": "万家基金管理有限公司",
+    "role": "PUBLIC_STATUS_FIELD_MAPPING",
+    "discovery_basis": "B0018/B0019 current script src; decode purchase state rather than fund lifecycle"
+  },
+  {
+    "url": "https://www.nffund.com/js/main-8a67c615.js",
+    "target_share_codes": [
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "manager_name": "南方基金管理股份有限公司",
+    "role": "PUBLIC_UNIFIED_STATUS_ENDPOINT_MAPPING",
+    "discovery_basis": "B0005 current script src, B0028 p.subscriptionAndRedemptionStatus public UI call"
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Jijin/index.html",
+    "target_share_codes": [
+      "017028",
+      "017030",
+      "160213"
+    ],
+    "manager_name": "国泰基金管理有限公司",
+    "role": "CURRENT_OFFICIAL_UNIFIED_PRODUCT_TABLE",
+    "discovery_basis": "B0039 current official fund supermarket link"
+  },
+  {
+    "url": "https://www.ccbfund.cn/static/js/app.86430286cd821371bacd.js",
+    "target_share_codes": [
+      "539001",
+      "012751",
+      "012752",
+      "012753",
+      "023422"
+    ],
+    "manager_name": "建信基金管理有限责任公司",
+    "role": "PUBLIC_STATUS_UI_ENDPOINT_MAPPING",
+    "discovery_basis": "B0041 public script src; do not call private/account interfaces"
+  },
+  {
+    "url": "https://www.cmfchina.com/web/fundDetail/019548/index.html",
+    "target_share_codes": [
+      "019548"
+    ],
+    "manager_name": "招商基金管理有限公司",
+    "role": "CURRENT_EXACT_PRODUCT_AND_NOTICE_INDEX",
+    "discovery_basis": "B0014 exact C navigation; check same current suspension chain"
+  },
+  {
+    "url": "https://www.cifm.com/static/js/funddetail.js",
+    "target_share_codes": [
+      "017641",
+      "017642",
+      "017643",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "role": "PUBLIC_CURRENT_STATUS_UI_MAPPING",
+    "discovery_basis": "B0015 script src; shared root30.1s end-to-start"
+  },
+  {
+    "url": "https://www.efunds.com.cn/js/fundproduct.js",
+    "target_share_codes": [
+      "161125",
+      "161130",
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871"
+    ],
+    "manager_name": "易方达基金管理有限公司",
+    "role": "PUBLIC_PRODUCT_TRANSACTION_UI_MAPPING",
+    "discovery_basis": "B0016/B0046 script src; exclude NAV endpoint calls"
+  },
+  {
+    "url": "https://www.99fund.com/main/products/pofund/018966/fundgg.shtml",
+    "target_share_codes": [
+      "018966",
+      "018967",
+      "018968",
+      "018969",
+      "021773"
+    ],
+    "manager_name": "汇添富基金管理股份有限公司",
+    "role": "CURRENT_EXACT_PARENT_ANNOUNCEMENT_INDEX",
+    "discovery_basis": "B0017 exact parent product 公告 navigation; purUpperLimit template inapplicable toQDII"
+  },
+  {
+    "url": "https://www.jsfund.cn/main/fund/016532/fundAnn.shtml",
+    "target_share_codes": [
+      "016532",
+      "016533",
+      "016534",
+      "016535",
+      "021838"
+    ],
+    "manager_name": "嘉实基金管理有限公司",
+    "role": "CURRENT_EXACT_PARENT_ANNOUNCEMENT_INDEX",
+    "discovery_basis": "Retained official exact product fundAnn route; no query on third-party fund pages"
+  },
+  {
+    "url": "https://www.huaan.com.cn/news/2021-08-30/202457_1.shtml",
+    "target_share_codes": [
+      "040046",
+      "014978",
+      "040047",
+      "040048"
+    ],
+    "manager_name": "华安基金管理有限公司",
+    "role": "CURRENT_LINKED_SUBSCRIPTION_STATUS_INDEX",
+    "discovery_basis": "B0003 current 基金申赎状态 link; publication date not assumed as current as-of"
+  },
+  {
+    "url": "https://www.cifm.com/images/fundsearch.js",
+    "target_share_codes": [
+      "017641",
+      "017642",
+      "017643",
+      "019172",
+      "019173",
+      "019174",
+      "019175",
+      "019305"
+    ],
+    "manager_name": "摩根基金管理（中国）有限公司",
+    "role": "PUBLIC_UNIFIED_FUND_STATUS_DATA",
+    "discovery_basis": "B0015 script src, shared root30.1s end-to-start"
+  }
+]

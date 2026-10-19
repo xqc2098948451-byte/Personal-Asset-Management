@@ -1,0 +1,2038 @@
+{
+  "source": "CSRC EID",
+  "scope": "RESEARCH_ONLY",
+  "share_semantics": [
+    {
+      "share_code": "000834",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=000834",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=000834; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0001\",\"E0002\",\"R2E0001\",\"R2E0002\"]"
+      },
+      "detail_request_id": "N0031",
+      "detail_body_sha256": "9b8bc7289ba43574df831b886d0421bc27b7536588325c9ef01a9145793c8f6f",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "6.3187",
+          "detail_cumulative_nav": "6.3187",
+          "json_unit_nav": "6.3187",
+          "json_cumulative_nav": "6.3187",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "6.3249",
+          "detail_cumulative_nav": "6.3249",
+          "json_unit_nav": "6.3249",
+          "json_cumulative_nav": "6.3249",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "6.4580",
+          "detail_cumulative_nav": "6.4580",
+          "json_unit_nav": "6.4580",
+          "json_cumulative_nav": "6.4580",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "6.4799",
+          "detail_cumulative_nav": "6.4799",
+          "json_unit_nav": "6.4799",
+          "json_cumulative_nav": "6.4799",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "6.5274",
+          "detail_cumulative_nav": "6.5274",
+          "json_unit_nav": "6.5274",
+          "json_cumulative_nav": "6.5274",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "008971",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=008971",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=008971; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0001\",\"E0002\",\"R2E0001\",\"R2E0002\"]"
+      },
+      "detail_request_id": "N0031",
+      "detail_body_sha256": "9b8bc7289ba43574df831b886d0421bc27b7536588325c9ef01a9145793c8f6f",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "6.2575",
+          "detail_cumulative_nav": "6.2575",
+          "json_unit_nav": "6.2575",
+          "json_cumulative_nav": "6.2575",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "6.2638",
+          "detail_cumulative_nav": "6.2638",
+          "json_unit_nav": "6.2638",
+          "json_cumulative_nav": "6.2638",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "6.3956",
+          "detail_cumulative_nav": "6.3956",
+          "json_unit_nav": "6.3956",
+          "json_cumulative_nav": "6.3956",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "6.4173",
+          "detail_cumulative_nav": "6.4173",
+          "json_unit_nav": "6.4173",
+          "json_cumulative_nav": "6.4173",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "6.4645",
+          "detail_cumulative_nav": "6.4645",
+          "json_unit_nav": "6.4645",
+          "json_cumulative_nav": "6.4645",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "012751",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "USD",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=012751",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=012751; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0029\",\"R2E0030\",\"R2E0031\",\"R2E0032\",\"R2E0035\",\"R2E0034\"]"
+      },
+      "detail_request_id": "N0032",
+      "detail_body_sha256": "898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "0.5160",
+          "detail_cumulative_nav": "0.5160",
+          "json_unit_nav": "0.5160",
+          "json_cumulative_nav": "0.5160",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "0.5164",
+          "detail_cumulative_nav": "0.5164",
+          "json_unit_nav": "0.5164",
+          "json_cumulative_nav": "0.5164",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "0.5260",
+          "detail_cumulative_nav": "0.5260",
+          "json_unit_nav": "0.5260",
+          "json_cumulative_nav": "0.5260",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "0.5272",
+          "detail_cumulative_nav": "0.5272",
+          "json_unit_nav": "0.5272",
+          "json_cumulative_nav": "0.5272",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "0.5306",
+          "detail_cumulative_nav": "0.5306",
+          "json_unit_nav": "0.5306",
+          "json_cumulative_nav": "0.5306",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "012752",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=012752",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=012752; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0029\",\"R2E0030\",\"R2E0031\",\"R2E0032\",\"R2E0035\",\"R2E0033\",\"R2E0034\"]"
+      },
+      "detail_request_id": "N0032",
+      "detail_body_sha256": "898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db",
+      "detail_locator": "#isShowClassification4",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "3.3565",
+          "detail_cumulative_nav": "3.3565",
+          "json_unit_nav": "3.3565",
+          "json_cumulative_nav": "3.3565",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "3.3590",
+          "detail_cumulative_nav": "3.3590",
+          "json_unit_nav": "3.3590",
+          "json_cumulative_nav": "3.3590",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "3.4241",
+          "detail_cumulative_nav": "3.4241",
+          "json_unit_nav": "3.4241",
+          "json_cumulative_nav": "3.4241",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "3.4328",
+          "detail_cumulative_nav": "3.4328",
+          "json_unit_nav": "3.4328",
+          "json_cumulative_nav": "3.4328",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "3.4560",
+          "detail_cumulative_nav": "3.4560",
+          "json_unit_nav": "3.4560",
+          "json_cumulative_nav": "3.4560",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "012753",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "USD",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=012753",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=012753; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0029\",\"R2E0030\",\"R2E0031\",\"R2E0032\",\"R2E0035\",\"R2E0034\"]"
+      },
+      "detail_request_id": "N0032",
+      "detail_body_sha256": "898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db",
+      "detail_locator": "#isShowClassification3",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "0.4991",
+          "detail_cumulative_nav": "0.4991",
+          "json_unit_nav": "0.4991",
+          "json_cumulative_nav": "0.4991",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "0.4995",
+          "detail_cumulative_nav": "0.4995",
+          "json_unit_nav": "0.4995",
+          "json_cumulative_nav": "0.4995",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "0.5088",
+          "detail_cumulative_nav": "0.5088",
+          "json_unit_nav": "0.5088",
+          "json_cumulative_nav": "0.5088",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "0.5100",
+          "detail_cumulative_nav": "0.5100",
+          "json_unit_nav": "0.5100",
+          "json_cumulative_nav": "0.5100",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "0.5133",
+          "detail_cumulative_nav": "0.5133",
+          "json_unit_nav": "0.5133",
+          "json_cumulative_nav": "0.5133",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "014978",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=014978",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=014978; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0012\",\"E0013\"]"
+      },
+      "detail_request_id": "N0033",
+      "detail_body_sha256": "a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "8.0678",
+          "detail_cumulative_nav": "8.0678",
+          "json_unit_nav": "8.0678",
+          "json_cumulative_nav": "8.0678",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "8.0727",
+          "detail_cumulative_nav": "8.0727",
+          "json_unit_nav": "8.0727",
+          "json_cumulative_nav": "8.0727",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "8.2438",
+          "detail_cumulative_nav": "8.2438",
+          "json_unit_nav": "8.2438",
+          "json_cumulative_nav": "8.2438",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "8.2718",
+          "detail_cumulative_nav": "8.2718",
+          "json_unit_nav": "8.2718",
+          "json_cumulative_nav": "8.2718",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "8.3311",
+          "detail_cumulative_nav": "8.3311",
+          "json_unit_nav": "8.3311",
+          "json_cumulative_nav": "8.3311",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "016452",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=016452",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=016452; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0032\",\"E0033\",\"E0034\",\"R2E0003\",\"R2E0004\"]"
+      },
+      "detail_request_id": "N0035",
+      "detail_body_sha256": "2acc8c45f1cbe27fd100c1230ebc014950d8f220e90868173b5f5955a12d3abe",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "2.3039",
+          "detail_cumulative_nav": "2.3039",
+          "json_unit_nav": "2.3039",
+          "json_cumulative_nav": "2.3039",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "2.3049",
+          "detail_cumulative_nav": "2.3049",
+          "json_unit_nav": "2.3049",
+          "json_cumulative_nav": "2.3049",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "2.3522",
+          "detail_cumulative_nav": "2.3522",
+          "json_unit_nav": "2.3522",
+          "json_cumulative_nav": "2.3522",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "2.3598",
+          "detail_cumulative_nav": "2.3598",
+          "json_unit_nav": "2.3598",
+          "json_cumulative_nav": "2.3598",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "2.3765",
+          "detail_cumulative_nav": "2.3765",
+          "json_unit_nav": "2.3765",
+          "json_cumulative_nav": "2.3765",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "016453",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=016453",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=016453; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0032\",\"E0035\",\"E0034\",\"R2E0003\",\"R2E0004\"]"
+      },
+      "detail_request_id": "N0035",
+      "detail_body_sha256": "2acc8c45f1cbe27fd100c1230ebc014950d8f220e90868173b5f5955a12d3abe",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "2.2934",
+          "detail_cumulative_nav": "2.2934",
+          "json_unit_nav": "2.2934",
+          "json_cumulative_nav": "2.2934",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "2.2944",
+          "detail_cumulative_nav": "2.2944",
+          "json_unit_nav": "2.2944",
+          "json_cumulative_nav": "2.2944",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "2.3415",
+          "detail_cumulative_nav": "2.3415",
+          "json_unit_nav": "2.3415",
+          "json_cumulative_nav": "2.3415",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "2.3490",
+          "detail_cumulative_nav": "2.3490",
+          "json_unit_nav": "2.3490",
+          "json_cumulative_nav": "2.3490",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "2.3657",
+          "detail_cumulative_nav": "2.3657",
+          "json_unit_nav": "2.3657",
+          "json_cumulative_nav": "2.3657",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "017641",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=017641",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=017641; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0007\",\"R2E0008\",\"R2E0009\",\"R2E0010\",\"R2E0011\",\"R2E0013\",\"R2E0012\",\"R2E0014\"]"
+      },
+      "detail_request_id": "N0036",
+      "detail_body_sha256": "8d963e78283d8df1aa2da77abcc48d839f7c4f28223df9a2ffabd593cf3fdee6",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.7088",
+          "detail_cumulative_nav": "1.7088",
+          "json_unit_nav": "1.7088",
+          "json_cumulative_nav": "1.7088",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.7037",
+          "detail_cumulative_nav": "1.7037",
+          "json_unit_nav": "1.7037",
+          "json_cumulative_nav": "1.7037",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.7233",
+          "detail_cumulative_nav": "1.7233",
+          "json_unit_nav": "1.7233",
+          "json_cumulative_nav": "1.7233",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.7237",
+          "detail_cumulative_nav": "1.7237",
+          "json_unit_nav": "1.7237",
+          "json_cumulative_nav": "1.7237",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.7251",
+          "detail_cumulative_nav": "1.7251",
+          "json_unit_nav": "1.7251",
+          "json_cumulative_nav": "1.7251",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "017642",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "NOT_VALIDATED_NO_EXACT_NAV",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "NOT_ALL_EQUAL_OR_NO_SAMPLE",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "USD",
+      "currency_binding": "NOT_VALIDATED_NO_EXACT_NAV",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=017642",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=017642; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0007\",\"R2E0008\",\"R2E0009\",\"R2E0010\",\"R2E0011\",\"R2E0013\",\"R2E0012\",\"R2E0014\"]"
+      },
+      "detail_request_id": null,
+      "detail_body_sha256": null,
+      "detail_locator": null,
+      "detail_headers": null,
+      "labeled_detail_comparisons": [],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "017643",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "NOT_VALIDATED_NO_EXACT_NAV",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "NOT_ALL_EQUAL_OR_NO_SAMPLE",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "USD",
+      "currency_binding": "NOT_VALIDATED_NO_EXACT_NAV",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=017643",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=017643; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0007\",\"R2E0008\",\"R2E0009\",\"R2E0010\",\"R2E0011\",\"R2E0013\",\"R2E0012\",\"R2E0014\"]"
+      },
+      "detail_request_id": null,
+      "detail_body_sha256": null,
+      "detail_locator": null,
+      "detail_headers": null,
+      "labeled_detail_comparisons": [],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019172",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019172",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019172; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0015\",\"R2E0016\",\"R2E0017\",\"R2E0018\",\"R2E0019\",\"R2E0021\",\"R2E0020\",\"R2E0022\"]"
+      },
+      "detail_request_id": "N0038",
+      "detail_body_sha256": "61d98aa6414ff9230e54e7e7f8d2670a571bef422ede5ae82c81cc8c5725c0fb",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.7634",
+          "detail_cumulative_nav": "1.7634",
+          "json_unit_nav": "1.7634",
+          "json_cumulative_nav": "1.7634",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.7641",
+          "detail_cumulative_nav": "1.7641",
+          "json_unit_nav": "1.7641",
+          "json_cumulative_nav": "1.7641",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.7996",
+          "detail_cumulative_nav": "1.7996",
+          "json_unit_nav": "1.7996",
+          "json_cumulative_nav": "1.7996",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.8053",
+          "detail_cumulative_nav": "1.8053",
+          "json_unit_nav": "1.8053",
+          "json_cumulative_nav": "1.8053",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.8179",
+          "detail_cumulative_nav": "1.8179",
+          "json_unit_nav": "1.8179",
+          "json_cumulative_nav": "1.8179",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019173",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019173",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019173; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0015\",\"R2E0016\",\"R2E0017\",\"R2E0018\",\"R2E0019\",\"R2E0021\",\"R2E0020\",\"R2E0022\"]"
+      },
+      "detail_request_id": "N0038",
+      "detail_body_sha256": "61d98aa6414ff9230e54e7e7f8d2670a571bef422ede5ae82c81cc8c5725c0fb",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.7466",
+          "detail_cumulative_nav": "1.7466",
+          "json_unit_nav": "1.7466",
+          "json_cumulative_nav": "1.7466",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.7473",
+          "detail_cumulative_nav": "1.7473",
+          "json_unit_nav": "1.7473",
+          "json_cumulative_nav": "1.7473",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.7824",
+          "detail_cumulative_nav": "1.7824",
+          "json_unit_nav": "1.7824",
+          "json_cumulative_nav": "1.7824",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.7881",
+          "detail_cumulative_nav": "1.7881",
+          "json_unit_nav": "1.7881",
+          "json_cumulative_nav": "1.7881",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.8006",
+          "detail_cumulative_nav": "1.8006",
+          "json_unit_nav": "1.8006",
+          "json_cumulative_nav": "1.8006",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019174",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "USD",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019174",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019174; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0015\",\"R2E0016\",\"R2E0017\",\"R2E0018\",\"R2E0019\",\"R2E0021\",\"R2E0020\",\"R2E0022\"]"
+      },
+      "detail_request_id": "N0038",
+      "detail_body_sha256": "61d98aa6414ff9230e54e7e7f8d2670a571bef422ede5ae82c81cc8c5725c0fb",
+      "detail_locator": "#isShowClassification3",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.8738",
+          "detail_cumulative_nav": "1.8738",
+          "json_unit_nav": "1.8738",
+          "json_cumulative_nav": "1.8738",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.8747",
+          "detail_cumulative_nav": "1.8747",
+          "json_unit_nav": "1.8747",
+          "json_cumulative_nav": "1.8747",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.9110",
+          "detail_cumulative_nav": "1.9110",
+          "json_unit_nav": "1.9110",
+          "json_cumulative_nav": "1.9110",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.9166",
+          "detail_cumulative_nav": "1.9166",
+          "json_unit_nav": "1.9166",
+          "json_cumulative_nav": "1.9166",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.9295",
+          "detail_cumulative_nav": "1.9295",
+          "json_unit_nav": "1.9295",
+          "json_cumulative_nav": "1.9295",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019175",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "USD",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019175",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019175; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0015\",\"R2E0016\",\"R2E0017\",\"R2E0018\",\"R2E0019\",\"R2E0021\",\"R2E0020\",\"R2E0022\"]"
+      },
+      "detail_request_id": "N0038",
+      "detail_body_sha256": "61d98aa6414ff9230e54e7e7f8d2670a571bef422ede5ae82c81cc8c5725c0fb",
+      "detail_locator": "#isShowClassification4",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.8648",
+          "detail_cumulative_nav": "1.8648",
+          "json_unit_nav": "1.8648",
+          "json_cumulative_nav": "1.8648",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.8657",
+          "detail_cumulative_nav": "1.8657",
+          "json_unit_nav": "1.8657",
+          "json_cumulative_nav": "1.8657",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.9019",
+          "detail_cumulative_nav": "1.9019",
+          "json_unit_nav": "1.9019",
+          "json_cumulative_nav": "1.9019",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.9075",
+          "detail_cumulative_nav": "1.9075",
+          "json_unit_nav": "1.9075",
+          "json_cumulative_nav": "1.9075",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.9204",
+          "detail_cumulative_nav": "1.9204",
+          "json_unit_nav": "1.9204",
+          "json_cumulative_nav": "1.9204",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019305",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019305",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019305; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0007\",\"R2E0008\",\"R2E0009\",\"R2E0010\",\"R2E0011\",\"R2E0013\",\"R2E0012\",\"R2E0014\"]"
+      },
+      "detail_request_id": "N0036",
+      "detail_body_sha256": "8d963e78283d8df1aa2da77abcc48d839f7c4f28223df9a2ffabd593cf3fdee6",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.6920",
+          "detail_cumulative_nav": "1.6920",
+          "json_unit_nav": "1.6920",
+          "json_cumulative_nav": "1.6920",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.6870",
+          "detail_cumulative_nav": "1.6870",
+          "json_unit_nav": "1.6870",
+          "json_cumulative_nav": "1.6870",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.7065",
+          "detail_cumulative_nav": "1.7065",
+          "json_unit_nav": "1.7065",
+          "json_cumulative_nav": "1.7065",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.7068",
+          "detail_cumulative_nav": "1.7068",
+          "json_unit_nav": "1.7068",
+          "json_cumulative_nav": "1.7068",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.7083",
+          "detail_cumulative_nav": "1.7083",
+          "json_unit_nav": "1.7083",
+          "json_cumulative_nav": "1.7083",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019441",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019441",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019441; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0051\",\"WJ-019441-EXACT-DIRECT\",\"WJ-019441-NOTICE-LIMIT\",\"WJ-019441-CURRENT-POSITIVE\"]"
+      },
+      "detail_request_id": "N0039",
+      "detail_body_sha256": "70d4199c9a067fdeb6c226c476c674d8eaa99a560c3ca095d9f183a958071a13",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.6994",
+          "detail_cumulative_nav": "1.6994",
+          "json_unit_nav": "1.6994",
+          "json_cumulative_nav": "1.6994",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.7001",
+          "detail_cumulative_nav": "1.7001",
+          "json_unit_nav": "1.7001",
+          "json_cumulative_nav": "1.7001",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.7345",
+          "detail_cumulative_nav": "1.7345",
+          "json_unit_nav": "1.7345",
+          "json_cumulative_nav": "1.7345",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.7400",
+          "detail_cumulative_nav": "1.7400",
+          "json_unit_nav": "1.7400",
+          "json_cumulative_nav": "1.7400",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.7522",
+          "detail_cumulative_nav": "1.7522",
+          "json_unit_nav": "1.7522",
+          "json_cumulative_nav": "1.7522",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019442",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019442",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019442; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0052\",\"WJ-019442-EXACT-DIRECT\",\"WJ-019442-NOTICE-LIMIT\",\"WJ-019442-CURRENT-POSITIVE\"]"
+      },
+      "detail_request_id": "N0039",
+      "detail_body_sha256": "70d4199c9a067fdeb6c226c476c674d8eaa99a560c3ca095d9f183a958071a13",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.6880",
+          "detail_cumulative_nav": "1.6880",
+          "json_unit_nav": "1.6880",
+          "json_cumulative_nav": "1.6880",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.6887",
+          "detail_cumulative_nav": "1.6887",
+          "json_unit_nav": "1.6887",
+          "json_cumulative_nav": "1.6887",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.7229",
+          "detail_cumulative_nav": "1.7229",
+          "json_unit_nav": "1.7229",
+          "json_cumulative_nav": "1.7229",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.7283",
+          "detail_cumulative_nav": "1.7283",
+          "json_unit_nav": "1.7283",
+          "json_cumulative_nav": "1.7283",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.7405",
+          "detail_cumulative_nav": "1.7405",
+          "json_unit_nav": "1.7405",
+          "json_cumulative_nav": "1.7405",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019524",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019524",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019524; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"AR-ACCESS-019524-AR0015\",\"NDF-019524-DIRECT-MIN\",\"NDF-019524-CONFLICT\",\"NDF-019524-LIMIT\",\"F10-019524-DIRECT-MINIMUM\",\"F10-019524-CURRENT-APPLICABILITY-GAP\",\"F10-019524-SEPT22-MAXIMUM\",\"HT3-019524-PAGE-DIRECT-STATUS\",\"HT3-019524-NOTICE5\",\"HT3-019524-CURRENT-NOTICES\",\"HT3-019524-FUND-NOTICE-SCREEN\"]",
+        "source_refs": "[\"https://www.huatai-pb.com/products/zhishu/019524/index.html\",\"https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf\"]",
+        "final_evidence_refs": "[\"NDF-019524-DIRECT-MIN\",\"NDF-019524-CONFLICT\",\"NDF-019524-LIMIT\"]",
+        "final3_evidence_refs": "[\"HT3-019524-PAGE-DIRECT-STATUS\",\"HT3-019524-NOTICE5\",\"HT3-019524-CURRENT-NOTICES\",\"HT3-019524-FUND-NOTICE-SCREEN\"]"
+      },
+      "detail_request_id": "N0040",
+      "detail_body_sha256": "87d23da3321d76f784bd8778517adecb9b4a406b46fcfbaf02bd96c70cd911ac",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.6587",
+          "detail_cumulative_nav": "1.6587",
+          "json_unit_nav": "1.6587",
+          "json_cumulative_nav": "1.6587",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.6596",
+          "detail_cumulative_nav": "1.6596",
+          "json_unit_nav": "1.6596",
+          "json_cumulative_nav": "1.6596",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.6932",
+          "detail_cumulative_nav": "1.6932",
+          "json_unit_nav": "1.6932",
+          "json_cumulative_nav": "1.6932",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.6986",
+          "detail_cumulative_nav": "1.6986",
+          "json_unit_nav": "1.6986",
+          "json_cumulative_nav": "1.6986",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.7103",
+          "detail_cumulative_nav": "1.7103",
+          "json_unit_nav": "1.7103",
+          "json_cumulative_nav": "1.7103",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019525",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019525",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019525; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"AR-ACCESS-019525-AR0015\",\"NDF-019525-DIRECT-MIN\",\"NDF-019525-CONFLICT\",\"NDF-019525-LIMIT\",\"F10-019525-DIRECT-MINIMUM\",\"F10-019525-CURRENT-APPLICABILITY-GAP\",\"F10-019525-SEPT22-MAXIMUM\",\"HT3-019525-PAGE-DIRECT-STATUS\",\"HT3-019525-NOTICE5\",\"HT3-019525-CURRENT-NOTICES\",\"HT3-019525-FUND-NOTICE-SCREEN\"]",
+        "source_refs": "[\"https://www.huatai-pb.com/products/zhishu/019525/index.html\",\"https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf\"]",
+        "final_evidence_refs": "[\"NDF-019525-DIRECT-MIN\",\"NDF-019525-CONFLICT\",\"NDF-019525-LIMIT\"]",
+        "final3_evidence_refs": "[\"HT3-019525-PAGE-DIRECT-STATUS\",\"HT3-019525-NOTICE5\",\"HT3-019525-CURRENT-NOTICES\",\"HT3-019525-FUND-NOTICE-SCREEN\"]"
+      },
+      "detail_request_id": "N0040",
+      "detail_body_sha256": "87d23da3321d76f784bd8778517adecb9b4a406b46fcfbaf02bd96c70cd911ac",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.6442",
+          "detail_cumulative_nav": "1.6442",
+          "json_unit_nav": "1.6442",
+          "json_cumulative_nav": "1.6442",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.6451",
+          "detail_cumulative_nav": "1.6451",
+          "json_unit_nav": "1.6451",
+          "json_cumulative_nav": "1.6451",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.6784",
+          "detail_cumulative_nav": "1.6784",
+          "json_unit_nav": "1.6784",
+          "json_cumulative_nav": "1.6784",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.6839",
+          "detail_cumulative_nav": "1.6839",
+          "json_unit_nav": "1.6839",
+          "json_cumulative_nav": "1.6839",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.6955",
+          "detail_cumulative_nav": "1.6955",
+          "json_unit_nav": "1.6955",
+          "json_cumulative_nav": "1.6955",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019736",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019736",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019736; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"AR-ACCESS-019736-AR0017\",\"NDF-019736-ACCESS\",\"F10-019736-DIRECT\",\"F10-019736-CURRENT\",\"F10-019736-LATEST-DIRECTORY\",\"F10-019736-OWNER-SEPT24-P1\",\"F10-019736-OWNER-SEPT24-P1TAIL-P2\"]",
+        "source_refs": "[\"http://www.byfunds.com/fundDetail/019736/index.html\",\"http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf\"]",
+        "final_evidence_refs": "[\"NDF-019736-ACCESS\"]"
+      },
+      "detail_request_id": "N0041",
+      "detail_body_sha256": "f5eb4235e868711e9dcbc71d8c691851fbe04e4354caa82aef73eb7a0dbbc862",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.4996",
+          "detail_cumulative_nav": "1.4996",
+          "json_unit_nav": "1.4996",
+          "json_cumulative_nav": "1.4996",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.5002",
+          "detail_cumulative_nav": "1.5002",
+          "json_unit_nav": "1.5002",
+          "json_cumulative_nav": "1.5002",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.5304",
+          "detail_cumulative_nav": "1.5304",
+          "json_unit_nav": "1.5304",
+          "json_cumulative_nav": "1.5304",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.5352",
+          "detail_cumulative_nav": "1.5352",
+          "json_unit_nav": "1.5352",
+          "json_cumulative_nav": "1.5352",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.5459",
+          "detail_cumulative_nav": "1.5459",
+          "json_unit_nav": "1.5459",
+          "json_cumulative_nav": "1.5459",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "019737",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=019737",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=019737; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"AR-ACCESS-019737-AR0018\",\"NDF-019737-ACCESS\",\"F10-019737-DIRECT\",\"F10-019737-CURRENT\",\"F10-019737-LATEST-DIRECTORY\",\"F10-019737-OWNER-SEPT24-P1\",\"F10-019737-OWNER-SEPT24-P1TAIL-P2\"]",
+        "source_refs": "[\"http://www.byfunds.com/fundDetail/019737/index.html\",\"http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf\"]",
+        "final_evidence_refs": "[\"NDF-019737-ACCESS\"]"
+      },
+      "detail_request_id": "N0041",
+      "detail_body_sha256": "f5eb4235e868711e9dcbc71d8c691851fbe04e4354caa82aef73eb7a0dbbc862",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.4887",
+          "detail_cumulative_nav": "1.4887",
+          "json_unit_nav": "1.4887",
+          "json_cumulative_nav": "1.4887",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.4894",
+          "detail_cumulative_nav": "1.4894",
+          "json_unit_nav": "1.4894",
+          "json_cumulative_nav": "1.4894",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.5193",
+          "detail_cumulative_nav": "1.5193",
+          "json_unit_nav": "1.5193",
+          "json_cumulative_nav": "1.5193",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.5241",
+          "detail_cumulative_nav": "1.5241",
+          "json_unit_nav": "1.5241",
+          "json_cumulative_nav": "1.5241",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.5347",
+          "detail_cumulative_nav": "1.5347",
+          "json_unit_nav": "1.5347",
+          "json_cumulative_nav": "1.5347",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "021000",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=021000",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=021000; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0032\",\"E0057\",\"E0034\",\"R2E0005\",\"R2E0006\"]"
+      },
+      "detail_request_id": "N0035",
+      "detail_body_sha256": "2acc8c45f1cbe27fd100c1230ebc014950d8f220e90868173b5f5955a12d3abe",
+      "detail_locator": "#isShowClassification3",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "2.3038",
+          "detail_cumulative_nav": "2.3038",
+          "json_unit_nav": "2.3038",
+          "json_cumulative_nav": "2.3038",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "2.3049",
+          "detail_cumulative_nav": "2.3049",
+          "json_unit_nav": "2.3049",
+          "json_cumulative_nav": "2.3049",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "2.3522",
+          "detail_cumulative_nav": "2.3522",
+          "json_unit_nav": "2.3522",
+          "json_cumulative_nav": "2.3522",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "2.3597",
+          "detail_cumulative_nav": "2.3597",
+          "json_unit_nav": "2.3597",
+          "json_cumulative_nav": "2.3597",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "2.3765",
+          "detail_cumulative_nav": "2.3765",
+          "json_unit_nav": "2.3765",
+          "json_cumulative_nav": "2.3765",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "022523",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=022523",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=022523; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"AR-ACCESS-022523-AR0016\",\"SPC-022523-DIRECT-NOTICE\",\"SPC-022523-CURRENT\",\"SPC-022523-GENERIC-CAVEAT\",\"SPC-022523-LATER-CHECK\",\"SPC-022523-SEPT18\",\"SPC-022523-SEPT01\"]"
+      },
+      "detail_request_id": "N0034",
+      "detail_body_sha256": "588e0c228dfc88ae02fa15a8d9b7de271d955ebe75fa2a0e256220e88685171d",
+      "detail_locator": "#isShowClassification3",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "2.2155",
+          "detail_cumulative_nav": "2.2155",
+          "json_unit_nav": "2.2155",
+          "json_cumulative_nav": "2.2155",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "2.2112",
+          "detail_cumulative_nav": "2.2112",
+          "json_unit_nav": "2.2112",
+          "json_cumulative_nav": "2.2112",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "2.2335",
+          "detail_cumulative_nav": "2.2335",
+          "json_unit_nav": "2.2335",
+          "json_cumulative_nav": "2.2335",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "2.2350",
+          "detail_cumulative_nav": "2.2350",
+          "json_unit_nav": "2.2350",
+          "json_cumulative_nav": "2.2350",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "2.2363",
+          "detail_cumulative_nav": "2.2363",
+          "json_unit_nav": "2.2363",
+          "json_cumulative_nav": "2.2363",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "022525",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=022525",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=022525; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"AR-ACCESS-022525-AR0016\",\"NDF-022525-DIRECT\",\"NDF-022525-CURRENT\",\"NDF-022525-DIRECTORY\",\"NDF-022525-SEPT18\",\"NDF-022525-SEPT01\"]",
+        "final_evidence_refs": "[\"NDF-022525-DIRECT\",\"NDF-022525-CURRENT\",\"NDF-022525-DIRECTORY\",\"NDF-022525-SEPT18\",\"NDF-022525-SEPT01\"]"
+      },
+      "detail_request_id": "N0037",
+      "detail_body_sha256": "54eda7edcaf2f91c0899b44f7056e4ef1baf8c31250c6e3dbb8e44d20b0fc6a2",
+      "detail_locator": "#isShowClassification3",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "2.0253",
+          "detail_cumulative_nav": "2.0253",
+          "json_unit_nav": "2.0253",
+          "json_cumulative_nav": "2.0253",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "2.0263",
+          "detail_cumulative_nav": "2.0263",
+          "json_unit_nav": "2.0263",
+          "json_cumulative_nav": "2.0263",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "2.0674",
+          "detail_cumulative_nav": "2.0674",
+          "json_unit_nav": "2.0674",
+          "json_cumulative_nav": "2.0674",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "2.0742",
+          "detail_cumulative_nav": "2.0742",
+          "json_unit_nav": "2.0742",
+          "json_cumulative_nav": "2.0742",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "2.0888",
+          "detail_cumulative_nav": "2.0888",
+          "json_unit_nav": "2.0888",
+          "json_cumulative_nav": "2.0888",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "022664",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=022664",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=022664; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"AR-ACCESS-022664-AR0015\",\"NDF-022664-DIRECT-MIN\",\"NDF-022664-CONFLICT\",\"NDF-022664-LIMIT\",\"F10-022664-DIRECT-MINIMUM\",\"F10-022664-CURRENT-APPLICABILITY-GAP\",\"F10-022664-SEPT22-MAXIMUM\",\"HT3-022664-PAGE-DIRECT-STATUS\",\"HT3-022664-NOTICE5\",\"HT3-022664-CURRENT-NOTICES\",\"HT3-022664-FUND-NOTICE-SCREEN\"]",
+        "source_refs": "[\"https://www.huatai-pb.com/products/zhishu/022664/index.html\",\"https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf\"]",
+        "final_evidence_refs": "[\"NDF-022664-DIRECT-MIN\",\"NDF-022664-CONFLICT\",\"NDF-022664-LIMIT\"]",
+        "final3_evidence_refs": "[\"HT3-022664-PAGE-DIRECT-STATUS\",\"HT3-022664-NOTICE5\",\"HT3-022664-CURRENT-NOTICES\",\"HT3-022664-FUND-NOTICE-SCREEN\"]"
+      },
+      "detail_request_id": "N0040",
+      "detail_body_sha256": "87d23da3321d76f784bd8778517adecb9b4a406b46fcfbaf02bd96c70cd911ac",
+      "detail_locator": "#isShowClassification3",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "1.6563",
+          "detail_cumulative_nav": "1.6563",
+          "json_unit_nav": "1.6563",
+          "json_cumulative_nav": "1.6563",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "1.6572",
+          "detail_cumulative_nav": "1.6572",
+          "json_unit_nav": "1.6572",
+          "json_cumulative_nav": "1.6572",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "1.6907",
+          "detail_cumulative_nav": "1.6907",
+          "json_unit_nav": "1.6907",
+          "json_cumulative_nav": "1.6907",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "1.6962",
+          "detail_cumulative_nav": "1.6962",
+          "json_unit_nav": "1.6962",
+          "json_cumulative_nav": "1.6962",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "1.7079",
+          "detail_cumulative_nav": "1.7079",
+          "json_unit_nav": "1.7079",
+          "json_cumulative_nav": "1.7079",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "023422",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=023422",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=023422; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0029\",\"R2E0030\",\"R2E0031\",\"R2E0032\",\"R2E0035\",\"R2E0034\"]"
+      },
+      "detail_request_id": "N0032",
+      "detail_body_sha256": "898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db",
+      "detail_locator": "#isShowClassification5",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "3.3726",
+          "detail_cumulative_nav": "3.3726",
+          "json_unit_nav": "3.3726",
+          "json_cumulative_nav": "3.3726",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "3.3751",
+          "detail_cumulative_nav": "3.3751",
+          "json_unit_nav": "3.3751",
+          "json_cumulative_nav": "3.3751",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "3.4405",
+          "detail_cumulative_nav": "3.4405",
+          "json_unit_nav": "3.4405",
+          "json_cumulative_nav": "3.4405",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "3.4492",
+          "detail_cumulative_nav": "3.4492",
+          "json_unit_nav": "3.4492",
+          "json_cumulative_nav": "3.4492",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "3.4726",
+          "detail_cumulative_nav": "3.4726",
+          "json_unit_nav": "3.4726",
+          "json_cumulative_nav": "3.4726",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "040046",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "FROZEN_EXACT_CODE_OFFICIAL_IDENTITY_INHERITANCE",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=040046",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=040046; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"E0012\",\"E0061\"]"
+      },
+      "detail_request_id": "N0033",
+      "detail_body_sha256": "a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec",
+      "detail_locator": "#isShowClassification1",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "8.2394",
+          "detail_cumulative_nav": "8.2394",
+          "json_unit_nav": "8.2394",
+          "json_cumulative_nav": "8.2394",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "8.2444",
+          "detail_cumulative_nav": "8.2444",
+          "json_unit_nav": "8.2444",
+          "json_cumulative_nav": "8.2444",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "8.4190",
+          "detail_cumulative_nav": "8.4190",
+          "json_unit_nav": "8.4190",
+          "json_cumulative_nav": "8.4190",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "8.4476",
+          "detail_cumulative_nav": "8.4476",
+          "json_unit_nav": "8.4476",
+          "json_cumulative_nav": "8.4476",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "8.5081",
+          "detail_cumulative_nav": "8.5081",
+          "json_unit_nav": "8.5081",
+          "json_cumulative_nav": "8.5081",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    },
+    {
+      "share_code": "539001",
+      "unit_nav_source_field": "shareNetValue",
+      "unit_nav_semantics_status": "VALIDATED_LABELED_DETAIL_AND_PUBLIC_JS",
+      "cumulative_nav_source_field": "totalNetValue",
+      "cumulative_nav_semantics_status": "SEPARATE_CUMULATIVE_NAV",
+      "observed_equality": "CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV",
+      "nav_date_source_field": "valuationDate",
+      "nav_date_semantics": "NAV_DATE_FROM_ESTIMATION_DATE_LABEL; not disclosure/retrieval date",
+      "disclosure_date": "NOT_PUBLISHED_IN_QUERY",
+      "currency_source_field": "shortName or frozen exact-code identity",
+      "currency_expected": "CNY",
+      "currency_binding": "EXPLICIT_EID_SHARE_NAME",
+      "frozen_identity_locator": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv#share_code=539001",
+      "frozen_currency_evidence_refs": {
+        "identity_evidence_ref": "FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv#share_code=539001; SHA256=59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+        "evidence_refs": "[\"R2E0029\",\"R2E0030\",\"R2E0031\",\"R2E0032\",\"R2E0035\",\"R2E0033\",\"R2E0034\"]"
+      },
+      "detail_request_id": "N0032",
+      "detail_body_sha256": "898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db",
+      "detail_locator": "#isShowClassification2",
+      "detail_headers": [
+        "估值日期",
+        "单位净值",
+        "累计净值",
+        "基金资产净值",
+        "备注"
+      ],
+      "labeled_detail_comparisons": [
+        {
+          "nav_date": "2026-10-15",
+          "detail_unit_nav": "3.4700",
+          "detail_cumulative_nav": "3.4700",
+          "json_unit_nav": "3.4700",
+          "json_cumulative_nav": "3.4700",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-14",
+          "detail_unit_nav": "3.4726",
+          "detail_cumulative_nav": "3.4726",
+          "json_unit_nav": "3.4726",
+          "json_cumulative_nav": "3.4726",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-13",
+          "detail_unit_nav": "3.5398",
+          "detail_cumulative_nav": "3.5398",
+          "json_unit_nav": "3.5398",
+          "json_cumulative_nav": "3.5398",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-12",
+          "detail_unit_nav": "3.5488",
+          "detail_cumulative_nav": "3.5488",
+          "json_unit_nav": "3.5488",
+          "json_cumulative_nav": "3.5488",
+          "match": true
+        },
+        {
+          "nav_date": "2026-10-09",
+          "detail_unit_nav": "3.5727",
+          "detail_cumulative_nav": "3.5727",
+          "json_unit_nav": "3.5727",
+          "json_cumulative_nav": "3.5727",
+          "match": true
+        }
+      ],
+      "classification_rule": "classification.code is scoped to the parent and exact code; it is not a global A/C/currency enum"
+    }
+  ],
+  "field_provenance": {
+    "public_script_request_id": "R0004",
+    "unit_nav": "defaultColumns third column -> row.shareNetValue; defaultHeader 当日净值; per-share detail labelled 单位净值 with matching values",
+    "cumulative_nav": "defaultColumns fourth column -> row.totalNetValue; header 累计净值; independent detail column",
+    "nav_date": "defaultColumns mData=valuationDate; header 估值日期; independent of empty reportSendDate and retrieval time",
+    "currency": "Never read empty fund.raiseCurrency as evidence; no currency default or FX conversion; inherit only frozen exact-code official identity if name lacks explicit currency"
+  },
+  "terms": {
+    "status": "UNRESOLVED",
+    "index_copyright": "中国证券监督管理委员会; see R0001 footer",
+    "visible_external_website_statement": "http://www.csrc.gov.cn/csrc/c100227/c1362477/content.shtml",
+    "external_statement_read": false,
+    "external_statement_limit": "Outside user-permitted eid.csrc.gov.cn host, so not fetched; no automation permission inferred from public access",
+    "robots": [
+      {
+        "request_id": "N0044",
+        "http_status": 200,
+        "body_sha256": "12c1dbe9bffa4ab1cc863942b3688484090082146d757cd3026a498fad08954e",
+        "access_outcome": "WAF_BLOCKED_HTTP200",
+        "followed_external_assets": false
+      }
+    ]
+  },
+  "observed_disclosure_pattern": "Latest validated exact-share dates observed, lag in Asia/Shanghai calendar days only. No universal QDII T+n, no FRESH/STALE decision, no calendar admission."
+}

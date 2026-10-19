@@ -1,0 +1,470 @@
+[
+  {
+    "source_id": "S02-8B0A42EA8730",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://api.efunds.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-8B0A42EA8730",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://api.efunds.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-8B0A42EA8730",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://api.efunds.com.cn/xcowch/front/fund/tradestatus/161125/dates",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-EC466F79D251",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-EC466F79D251",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-EC466F79D251",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/03dce16e9e068e8edd1a5aa6a127b3de.pdf",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-331FE3A6A471",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://cdn.efunds.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-331FE3A6A471",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://cdn.efunds.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-331FE3A6A471",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://cdn.efunds.com.cn/owch/data/bulletin/20260601/%E6%98%93%E6%96%B9%E8%BE%BE%E6%A0%87%E6%99%AE500%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88LOF%EF%BC%89%E6%9B%B4%E6%96%B0%E7%9A%84%E6%8B%9B%E5%8B%9F%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-02CDACAEA78E",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://e.efunds.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-02CDACAEA78E",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://e.efunds.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-02CDACAEA78E",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://e.efunds.com.cn/cart/subscriptions?form=&fundCode=161125",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-B5EE6E92B285",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://e.gtfund.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-B5EE6E92B285",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://e.gtfund.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-B5EE6E92B285",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://e.gtfund.com/Etrade/Public/cochinBatch",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-96750AD3BDAF",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://eid.csrc.gov.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-96750AD3BDAF",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://eid.csrc.gov.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-7C7674A6FE41",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://gfwx.gffunds.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-7C7674A6FE41",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://gfwx.gffunds.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-7C7674A6FE41",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://gfwx.gffunds.com.cn/funds/?fundcode=270042",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-792C8A0EE9F5",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://huatai-pb.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-792C8A0EE9F5",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://huatai-pb.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-821745907DCA",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://m.ccbfund.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-821745907DCA",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://m.ccbfund.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-821745907DCA",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://m.ccbfund.cn/ccbfundmob/q/fundList.action?catalog=1",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-5FA620825A00",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://st.gtfund.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-5FA620825A00",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://st.gtfund.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-5FA620825A00",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://st.gtfund.com//GSGG/2026/09/02/841618793296.PDF",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4138427B5B06",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.99fund.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4138427B5B06",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.99fund.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4138427B5B06",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.99fund.com/main/products/pofund/018966/fundgg.shtml",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-0B34AA7FF108",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.bosera.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-0B34AA7FF108",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.bosera.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-0B34AA7FF108",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.bosera.com/fund/006075.html",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-C6892344173F",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.byfunds.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-C6892344173F",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.byfunds.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4021575BBEC5",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.ccbfund.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4021575BBEC5",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.ccbfund.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-8CEBA1EC5928",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.chinaamc.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-8CEBA1EC5928",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.chinaamc.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-8CEBA1EC5928",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.chinaamc.com/fund/015299/index.shtml",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4F1C3A499336",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.cifm.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4F1C3A499336",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.cifm.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4F1C3A499336",
+    "purpose": "CURRENT_OFFICIAL_TERMS_CHECK",
+    "url": "https://www.cifm.com/service/ETguide/rules/201207/t20120703_27628.html",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-4F1C3A499336",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.cifm.com/fund/017641/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-D282B95BD483",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.cmfchina.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-D282B95BD483",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.cmfchina.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-D282B95BD483",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.cmfchina.com/web/fundDetail/019547/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-40DD2A4D8FC6",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.csrc.gov.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-40DD2A4D8FC6",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.csrc.gov.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-40DD2A4D8FC6",
+    "purpose": "CURRENT_OFFICIAL_TERMS_CHECK",
+    "url": "https://www.csrc.gov.cn/csrc/c100227/c1362477/content.shtml",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-40DD2A4D8FC6",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.csrc.gov.cn/csrc/c101900/zfxxgk_zdgk.shtml",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-8AE56B6FA1D4",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.dcfund.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-8AE56B6FA1D4",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.dcfund.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-8AE56B6FA1D4",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.dcfund.com.cn/main/home/index.shtml",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-80C84059D4B6",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.efunds.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-80C84059D4B6",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.efunds.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-80C84059D4B6",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.efunds.com.cn/fund/003718.shtml",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-C7E899363E83",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.gffunds.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-C7E899363E83",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.gffunds.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-0387915F2F3E",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.gtfund.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-0387915F2F3E",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.gtfund.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-34C0BF540603",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.huaan.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-34C0BF540603",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.huaan.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-34C0BF540603",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.huaan.com.cn/funds/014978/index.shtml",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-91CB486358FD",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.huatai-pb.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-91CB486358FD",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.huatai-pb.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-9B595251E405",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.jsfund.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-9B595251E405",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.jsfund.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-9B595251E405",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.jsfund.cn/servlet/json",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-C186CEDD1B4E",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.nffund.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-C186CEDD1B4E",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.nffund.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-C186CEDD1B4E",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.nffund.com/js/main-8a67c615.js",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-3A75CA8A2CD1",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.thfund.com.cn/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-3A75CA8A2CD1",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.thfund.com.cn/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-F8AD8ECE1BED",
+    "purpose": "CURRENT_OFFICIAL_LANDING_AND_TERMS_LINK_DISCOVERY",
+    "url": "https://www.wjasset.com/",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-F8AD8ECE1BED",
+    "purpose": "CURRENT_ROBOTS_OBSERVATION_ONLY",
+    "url": "https://www.wjasset.com/robots.txt",
+    "method": "GET"
+  },
+  {
+    "source_id": "S02-F8AD8ECE1BED",
+    "purpose": "ACCEPTED_LITERAL_PATH_ACCESS_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.wjasset.com/js/fund.js",
+    "method": "GET"
+  }
+]

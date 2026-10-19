@@ -1,0 +1,38 @@
+{
+  "source_type": "RECORDED_OBSERVATION_OF_OFFICIAL_PDF_WEB_TOOL_EXTRACTION",
+  "official_url": "https://www.gffunds.com.cn/jjgg/zdsj/202609/P020260910307983942745.pdf",
+  "initial_tool_reference": "turn4view0",
+  "initial_access_result": "OFFICIAL_PDF_2P_FULL_TEXT_PARSED",
+  "raw_pdf_bytes_exposed": false,
+  "body_sha256": "NOT_EXPOSED_BY_WEB_TOOL",
+  "retention_type": "FACT_TRANSCRIPTION_FROM_VISIBLE_TOOL_RESULT_NOT_RAW_RESPONSE",
+  "facts": {
+    "announcement_date": "2026-09-10",
+    "effective_from": "2026-09-11",
+    "exact_codes": [
+      "270042",
+      "006479",
+      "021778",
+      "000055",
+      "006480"
+    ],
+    "class_currency": [
+      "CNY_A",
+      "CNY_C",
+      "CNY_F",
+      "USD_A",
+      "USD_C"
+    ],
+    "suspension_flags": [
+      "-",
+      "-",
+      "-",
+      "是",
+      "是"
+    ],
+    "scope": "美元份额的申购（含定期定额和不定额投资）",
+    "resumption": "恢复办理的具体时间将另行公告"
+  },
+  "later_reopen_attempt": "Timed out; does not erase successful earlier extraction; error retained separately",
+  "current_status_independent_source": "Exact current BaseInfo API for each USD code, all purchase flags N"
+}

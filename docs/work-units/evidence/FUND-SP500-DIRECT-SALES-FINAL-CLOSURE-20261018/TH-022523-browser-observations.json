@@ -1,0 +1,17 @@
+{
+  "official_url": "https://www.thfund.com.cn/fundinfo/022523",
+  "captured_at": "2026-10-18T07:18:04.651Z",
+  "source_type": "MANAGER_OFFICIAL_RENDERED_PAGE",
+  "acquisition": "CODEX_NORMAL_BROWSER_NO_LOGIN",
+  "overview": "TH-022523-overview.ax.txt",
+  "sales": "TH-022523-sales.ax.txt",
+  "notices": "TH-022523-notices.ax.txt",
+  "actions": [
+    "open exact official page",
+    "sales institutions tab",
+    "announcement tab"
+  ],
+  "captcha_solved": false,
+  "security_bypass": false,
+  "automatic_resource_request_count": "NOT_EXPOSED"
+}

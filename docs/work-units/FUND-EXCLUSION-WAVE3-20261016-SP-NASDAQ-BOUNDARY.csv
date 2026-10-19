@@ -1,0 +1,2 @@
+﻿primary_code,official_name,matched_text,resolved_index_identity,target_family,decision,reason,target_protection,cutoff_conflict
+520610,"[""港红利指"",""港股红利低波ETF银华""]","[{""text"":""标普港股通低波红利指数"",""role"":""OWN_INDEX_FIELD"",""ref"":""docs/work-units/FUND-BULK-PATH-20261016-sse-index-relations.csv#row=86""}]","[""标普港股通低波红利""]","[""SP_FAMILY""]",EXCLUDE_OTHER_INDEX,STRUCTURED_EXPLICIT_OTHER_INDEX,FALSE,FALSE

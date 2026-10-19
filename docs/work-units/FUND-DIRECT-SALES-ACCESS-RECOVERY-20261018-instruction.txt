@@ -1,0 +1,1131 @@
+你现在执行：
+
+FUND DIRECT-SALES ACCESS RECOVERY
++ 27 UNRESOLVED REVALIDATION
+
+目标：
+
+在 Owner 已修复 Clash/Mihomo fake-IP DNS 配置之后：
+
+PHASE A
+确认 Codex 当前运行环境对基金官网已经返回真实公网 IP，
+而不是 198.18.0.0/15 fake-IP。
+
+PHASE B
+只有通过 PHASE A 的官方 host，
+才重新核验当前仍未决的 27 条精确份额。
+
+本轮不是重新研究79条。
+不得修改已经闭环的52条业务终态，
+除非发现直接官方冲突。
+
+==================================================
+0. 当前权威状态
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+EXPECTED_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+最新业务revision：
+
+GT_WJ_SHA =
+51e13e9b444df0d28f7f3258eeafa4868f070433
+
+访问环境诊断：
+
+ACCESS_DIAGNOSTIC_SHA =
+0392e2a6ba2e68a4528f9086a6a5a4ca56427a95
+
+上游R3：
+
+R3_SHA =
+f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+当前79行预期状态：
+
+CURRENTLY_AVAILABLE = 22
+TEMPORARY_CURRENT_EXCLUSION = 28
+INELIGIBLE = 2
+UNRESOLVED = 27
+
+但必须从：
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-GT-WJ-REVISION-20261018-results.csv
+
+程序重新计算，
+不得根据本指令手填。
+
+当前27条由：
+
+A. 24条此前official access/environment blocker
+
+B. 国泰3条：
+017028
+017030
+160213
+
+组成。
+
+万家：
+
+019441
+019442
+
+已经闭环，
+本轮只做回归，不重新研究。
+
+==================================================
+1. Owner已完成的环境修复
+==================================================
+
+Owner已修改 Clash Verge / Mihomo：
+
+fake-ip-filter:
+  - 'geosite:cn'
+
+并已在 Windows 系统栈实测：
+
+e.gtfund.com
+→ 36.150.28.207 / 36.156.179.50
+
+www.wjasset.com
+→ 120.222.223.17x
+
+www.efunds.com.cn
+→ 58.248.23.77
+
+www.gffunds.com.cn
+→ 120.236.140.217
+
+且：
+
+Test-NetConnection <host> -Port 443
+
+对上述host均：
+
+TcpTestSucceeded = True
+
+注意：
+
+本Work不能仅依赖Owner观察。
+
+Codex必须在自己的执行环境中重新验证。
+
+==================================================
+2. Git / lineage
+==================================================
+
+开始：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 51e13e9b444df0d28f7f3258eeafa4868f070433
+git cat-file -t 0392e2a6ba2e68a4528f9086a6a5a4ca56427a95
+
+如果origin/main变化：
+
+检查diff。
+
+若只是与基金无关的documentation：
+
+记录 NON_INTERFERING_MAIN_DRIFT 后继续。
+
+若涉及：
+
+docs/work-units/FUND-*
+backend/pam/market/**
+SOURCE01
+基金business/source baseline
+
+则：
+
+RESULT = BLOCKED_BY_INTERFERING_MAIN_DRIFT
+
+建议branch：
+
+fund-direct-sales-access-recovery-r1-20261018
+
+基于：
+
+51e13e9b444df0d28f7f3258eeafa4868f070433
+
+==================================================
+3. 严格scope
+==================================================
+
+本轮新业务核验仅限：
+
+27条当前UNRESOLVED。
+
+必须从最新79行revision筛选：
+
+eligibility == UNRESOLVED
+
+不要预设具体24条代码。
+
+另外明确包含：
+
+017028
+017030
+160213
+
+其余52条：
+
+22 AVAILABLE
+28 TEMPORARY
+2 INELIGIBLE
+
+业务状态全部继承。
+
+==================================================
+4. PHASE A — Codex运行环境DNS重新验收
+==================================================
+
+从历史access diagnostic artifact读取：
+
+此前所有受：
+
+ENVIRONMENT_RESOLUTION_BLOCKER
+NON_PUBLIC_DNS
+ADDRESS_PREFLIGHT_REJECTION
+
+影响的official hosts。
+
+不要只检测聊天中提到的4个host。
+
+生成：
+
+TARGET_OFFICIAL_HOSTS = [...]
+
+对每个host使用当前系统正常解析路径：
+
+Windows优先：
+
+Resolve-DnsName <host>
+
+同时允许：
+
+Python socket.getaddrinfo()
+
+作为同一系统解析栈的交叉验证。
+
+不得：
+
+修改hosts
+使用--resolve
+direct-IP访问
+指定Host header绕过
+关闭private-IP/SSRF检查
+使用VPN/代理绕安全检查
+
+==================================================
+5. IP分类
+==================================================
+
+所有解析出的地址用标准库：
+
+Python ipaddress
+
+分类。
+
+至少：
+
+PUBLIC_GLOBAL
+BENCHMARK_198_18
+PRIVATE
+LOOPBACK
+LINK_LOCAL
+CGNAT
+RESERVED
+OTHER_NON_GLOBAL
+
+每host记录：
+
+resolved_ipv4
+resolved_ipv6
+classification
+checked_at
+
+==================================================
+6. PHASE A通过条件
+==================================================
+
+只有：
+
+所有实际用于HTTP访问的resolved target IP
+
+均为：
+
+PUBLIC_GLOBAL
+
+才允许：
+
+HOST_HTTP_ADMISSION = YES
+
+若仍出现：
+
+198.18.0.0/15
+private
+loopback
+link-local
+reserved non-global
+
+则：
+
+HOST_HTTP_ADMISSION = NO
+
+并继续保留安全阻断。
+
+绝不绕过。
+
+==================================================
+7. TCP 443验收
+==================================================
+
+对PUBLIC_GLOBAL host：
+
+使用标准系统路径检查：
+
+Test-NetConnection <host> -Port 443
+
+或等价标准socket连接。
+
+保存：
+
+remote_address
+tcp_443_success
+
+如果：
+
+tcp_443_success = FALSE
+
+不得自动转成业务negative。
+
+==================================================
+8. 环境修复判定
+==================================================
+
+对每个host比较：
+
+historical_resolution
+vs
+current_resolution
+
+允许状态：
+
+ENVIRONMENT_BLOCKER_RESOLVED
+
+ENVIRONMENT_BLOCKER_STILL_PRESENT
+
+RESOLUTION_CHANGED_BUT_TRANSPORT_FAILED
+
+PUBLIC_RESOLUTION_CONFIRMED
+
+==================================================
+9. 必须单独验证国泰
+==================================================
+
+当前Codex必须重新解析：
+
+e.gtfund.com
+st.gtfund.com
+
+如果：
+
+PUBLIC_GLOBAL
++
+TCP/443可达
+
+则原来的：
+
+198.18.0.65 address preflight blocker
+
+应标：
+
+ENVIRONMENT_BLOCKER_RESOLVED
+
+==================================================
+10. 必须验证24条历史access blocker对应host
+==================================================
+
+从artifact重新实算涉及manager / host。
+
+历史已知manager包括但不限于：
+
+华泰柏瑞
+天弘
+宝盈
+广发
+易方达
+
+不要依赖聊天摘要确定host。
+
+从历史：
+
+hosts.csv
+managers.csv
+requests.csv
+R3 unresolved
+
+恢复精确映射。
+
+==================================================
+11. PHASE B准入
+==================================================
+
+仅对：
+
+HOST_HTTP_ADMISSION = YES
+
+的host进行业务重新验证。
+
+若一个share的所有official host仍未通过Phase A：
+
+该share保持：
+
+UNRESOLVED
+
+reason =
+ENVIRONMENT_RESOLUTION_BLOCKER_STILL_PRESENT
+
+不得继续。
+
+==================================================
+12. Research locator策略修正
+==================================================
+
+本轮不要：
+
+search engine first
+
+而采用：
+
+exact share code
+→ manager deterministic official locator
+→ official product page
+→ sales institution / trading rules / purchase status
+→ current announcements as supplement
+
+搜索引擎仅在：
+
+确定性locator不存在
+
+时用于发现官方URL。
+
+搜索摘要不是业务证据。
+
+==================================================
+13. 已知deterministic locator
+==================================================
+
+国泰：
+
+https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}
+
+当前：
+
+017028
+017030
+160213
+
+万家：
+
+https://www.wjasset.com/products/qdii/{share_code}/index.html
+
+但019441/019442已经闭环，
+仅用于locator regression control。
+
+其他manager：
+
+读取现有locator registry / historical successful URLs，
+优先形成相同的manager-specific deterministic locator。
+
+==================================================
+14. 动态页面不得再误判
+==================================================
+
+如果普通静态HTML缺少浏览器可见字段：
+
+不得直接：
+
+NO_EVIDENCE
+
+必须分类：
+
+OFFICIAL_PAGE_FOUND_DYNAMIC_RENDER_REQUIRED
+
+允许检查：
+
+- rendered DOM；
+- 页面内嵌JSON；
+- 公开XHR/fetch；
+- 同官方域名公开数据接口。
+
+要求：
+
+无需登录
+无需账户token
+无需私有App认证
+无需绕WAF
+
+禁止：
+
+private API
+登录cookie
+金融账户
+CAPTCHA bypass
+header fuzzing
+反检测浏览器绕过
+
+==================================================
+15. 国泰017028 / 017030 / 160213
+==================================================
+
+这三条：
+
+DIRECT_SALES_ELIGIBILITY = PROVEN
+
+已经在51e13中获Fresh Review接受。
+
+本轮不要重新争论直销资格。
+
+需要闭合的只有：
+
+CURRENT_PURCHASE_STATUS
+
+PURCHASE_LIMIT
+
+==================================================
+16. 国泰exact page重新直接获取
+==================================================
+
+分别访问：
+
+https://e.gtfund.com/Etrade/Jijin/view/id/017028
+
+https://e.gtfund.com/Etrade/Jijin/view/id/017030
+
+https://e.gtfund.com/Etrade/Jijin/view/id/160213
+
+如正常direct fetch成功：
+
+保存：
+
+source_type =
+MANAGER_OFFICIAL_DIRECT_FETCH
+
+并与原：
+
+OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE
+
+并存。
+
+不得删除历史Owner provenance。
+
+==================================================
+17. 国泰当前申购状态
+==================================================
+
+必须结合：
+
+exact product page
+
++
+当前“交易规则/申购状态”字段
+
++
+国泰官方公告链
+
+判断截至：
+
+2026-10-18
+
+的当前状态。
+
+已知官方公告：
+
+https://st.gtfund.com//GSGG/2026/09/02/841618793296.PDF
+
+该公告只能作为链条一部分。
+
+必须检查：
+
+2026-09-08恢复之后
+是否存在后续：
+
+暂停
+恢复
+大额申购调整
+额度变化
+其他限制。
+
+只检索：
+
+017028
+017030
+160213
+
+不得无边界抓国泰全站。
+
+==================================================
+18. 国泰160213
+==================================================
+
+此前Owner页面观察包含：
+
+直销单笔限额
+直销累计日限额
+
+可能为：
+
+100 / 100 CNY
+
+但此前因无法direct fetch，
+没有升级成当前业务事实。
+
+本轮如果current official page直接取得相同字段：
+
+保存：
+
+purchase_status =
+LIMITED_OPEN
+
+single_transaction_limit = 100 CNY
+
+daily_cumulative_limit = 100 CNY
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+evidence_basis =
+OFFICIAL_CURRENT_POSITIVE
+
+只能以本轮direct official evidence实际内容为准。
+
+==================================================
+19. 国泰017028 / 017030
+==================================================
+
+同样查当前：
+
+申购状态
+直销限额
+交易规则
+
+若明确：
+
+开放申购
+限额申购
+正数额度
+
+则：
+
+CURRENTLY_AVAILABLE
+OFFICIAL_CURRENT_POSITIVE
+
+若当前明确：
+
+暂停申购
+
+则：
+
+TEMPORARY_CURRENT_EXCLUSION
+
+若仍只有直销资格而无current purchase状态：
+
+继续UNRESOLVED。
+
+==================================================
+20. 24条历史environment blocker重新核验
+==================================================
+
+仅在对应host Phase A通过后执行。
+
+按manager分组：
+
+先查manager统一：
+
+- current transaction status
+- purchase/suspension status
+- direct-sales product list
+- large-purchase limit list
+
+再exact-share绑定。
+
+避免逐share重复请求同一统一页面。
+
+==================================================
+21. 易方达8条特殊处理
+==================================================
+
+此前易方达8条不是单纯网络问题：
+
+OFFICIAL_PAGE_ACCESSIBLE_BUT_STATUS_CONTENT_INSUFFICIENT
+
+且交易相关host又受fake-IP预检影响。
+
+本轮环境修复后：
+
+重点重新访问：
+
+current transaction/direct-sales/status path
+
+而不是重复下载已有法律材料。
+
+目标字段：
+
+exact share code
+manager own direct sales
+current purchase status
+current limit
+
+==================================================
+22. 广发/天弘/华泰柏瑞/宝盈
+==================================================
+
+如果此前是：
+
+address preflight
+TLS
+403
+405
+WAF
+
+本轮先重新判断：
+
+fake-IP blocker是否消失。
+
+如果DNS/TCP已恢复，
+但仍收到：
+
+403
+405
+WAF
+
+则重新分类为：
+
+HTTP_SECURITY_POLICY_BLOCK
+或
+WAF_OR_ANTI_BOT
+
+不能继续称：
+
+ENVIRONMENT_RESOLUTION_BLOCKER。
+
+==================================================
+23. 网络纪律
+==================================================
+
+按manager串行。
+
+优先复用已有official URLs。
+
+每manager：
+
+最多：
+
+1个统一状态源
++
+每个仍需exact绑定share最多1个exact page
++
+必要时1个current announcement source
+
+不做无界抓取。
+
+临时：
+
+5xx / timeout
+
+最多1次retry。
+
+403 / 405 / WAF：
+
+不机械重复。
+
+==================================================
+24. 不降低业务证据标准
+==================================================
+
+CURRENTLY_AVAILABLE仍只能：
+
+OFFICIAL_CURRENT_POSITIVE
+
+或严格符合BCR-002的：
+
+NO_CURRENT_RESTRICTION_PUBLISHED
+
+不得因为网络终于恢复就降低门槛。
+
+==================================================
+25. Access恢复不等于业务闭合
+==================================================
+
+如果：
+
+HTTP 200
+
+但页面没有：
+
+current purchase status
+direct-sales state
+limit
+
+则：
+
+business status仍可保持UNRESOLVED。
+
+必须区分：
+
+ACCESS_RESOLVED
+
+与：
+
+BUSINESS_STATUS_RESOLVED
+
+==================================================
+26. 重新生成完整79行
+==================================================
+
+最终必须从：
+
+51e13最新79行
+
+重建完整结果。
+
+只允许27条UNRESOLVED发生业务变化。
+
+其余52条必须回归一致。
+
+生成：
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-ACCESS-RECOVERY-20261018-results.csv
+
+==================================================
+27. 如果UNRESOLVED减少
+==================================================
+
+重新生成：
+
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-ACCESS-RECOVERY.csv
+
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-ACCESS-RECOVERY.csv
+
+并exact join：
+
+backend/pam/market/data/source01-v1.json
+
+重新计算：
+
+CURRENT_ELIGIBLE_EXACT_SHARES
+
+ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01
+
+ELIGIBLE_SHARES_NEED_NAV_SOURCE
+
+==================================================
+28. Source matrix / gaps
+==================================================
+
+只更新：
+
+DIRECT_SALES_ELIGIBILITY
+PURCHASE_STATUS
+PURCHASE_LIMIT
+
+以及：
+
+ACCESS_DIAGNOSTIC_STATUS
+
+不修改：
+
+UNIT_NAV
+fees
+index reference
+FX
+
+==================================================
+29. research locator chain修复
+==================================================
+
+更新research-only locator registry。
+
+每manager记录：
+
+manager
+official_host
+product_url_pattern
+status_url
+announcement_index
+dynamic_render_required
+public_xhr_if_any
+
+禁止修改production networking/security。
+
+以后：
+
+exact code
+
+必须优先经过deterministic locator，
+不能先靠搜索引擎。
+
+==================================================
+30. false-negative分类
+==================================================
+
+对本轮成功闭合、而此前因工具链保持UNRESOLVED的share：
+
+记录：
+
+PREVIOUS_FALSE_NEGATIVE_CAUSE
+
+枚举：
+
+FAKE_IP_ADDRESS_PREFLIGHT
+
+DETERMINISTIC_LOCATOR_MISSING
+
+DYNAMIC_CONTENT_NOT_RENDERED
+
+STATUS_PAGE_NOT_REACHED
+
+OFFICIAL_CONTENT_INSUFFICIENT
+
+HTTP_SECURITY_BLOCK
+
+OTHER
+
+==================================================
+31. 输出artifact
+==================================================
+
+生成：
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018.md
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018.json
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-dns.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-hosts.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-http.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-share-revalidation.csv
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl
+
+docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-locator-registry.json
+
+以及：
+
+完整79行revision
+eligible revision
+NAV next-input revision
+source matrix/gap revision
+accuracy-review
+sha256
+
+==================================================
+32. Fresh Independent Review
+==================================================
+
+Reviewer至少检查：
+
+1. 当前Codex resolver真的返回PUBLIC_GLOBAL；
+2. 不再出现198.18/15后才发HTTP；
+3. 没有绕过SSRF/private-IP保护；
+4. 27条target集合正确；
+5. 52条已终态完全继承；
+6. 国泰3条直销资格沿用已接受结论；
+7. 国泰current purchase状态使用本轮当前官方数据；
+8. Owner截图没有被伪装成direct fetch；
+9. 易方达重新访问的是交易状态链而不是重复法律材料；
+10. deterministic locator优先于search；
+11. dynamic-content miss不再等于NO_EVIDENCE；
+12. HTTP access恢复与business closure分开；
+13. absence rule未放宽；
+14. 第三方业务证据为0；
+15. 79行守恒；
+16. eligible/NAV input从最终79行重新生成；
+17. SOURCE02仍NOT_PASS。
+
+==================================================
+33. SOURCE02
+==================================================
+
+无论本轮闭合多少：
+
+SOURCE02_STATUS = NOT_PASS
+
+直到：
+
+NAV source
+adapter validation
+refresh
+fail-safe
+production admission
+
+等后续工作完成。
+
+==================================================
+34. Git边界
+==================================================
+
+只提交：
+
+access-recovery diagnostics
+research locator repair
+direct-sales revision artifacts
+
+不得修改：
+
+SSRF/private-IP guard
+Clash/Mihomo配置
+production adapters
+SOURCE01 contracts
+scheduler
+frontend
+investment framework
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+==================================================
+35. 最终返回
+==================================================
+
+RESULT =
+FUND_DIRECT_SALES_ACCESS_RECOVERY_COMPLETE
+
+SOURCE_GT_WJ_SHA =
+51e13e9b444df0d28f7f3258eeafa4868f070433
+
+SOURCE_ACCESS_DIAGNOSTIC_SHA =
+0392e2a6ba2e68a4528f9086a6a5a4ca56427a95
+
+CURRENT_MAIN_SHA = ...
+
+PHASE_A:
+
+HOSTS_ANALYZED = ...
+
+PUBLIC_GLOBAL_HOSTS = ...
+STILL_NONPUBLIC_HOSTS = ...
+TCP_443_SUCCESS_HOSTS = ...
+
+OLD_198_18_BLOCKER_RESOLVED_HOSTS = ...
+
+CODEX_RUNTIME_DNS_FIX_CONFIRMED =
+YES / NO
+
+PHASE_B:
+
+TARGET_UNRESOLVED_ROWS = 27
+
+ACCESS_REVALIDATION_TARGETS = ...
+GUOTAI_CURRENT_STATUS_TARGETS = 3
+
+NEWLY_RESOLVED_AVAILABLE = ...
+NEWLY_RESOLVED_TEMPORARY = ...
+NEWLY_RESOLVED_INELIGIBLE = ...
+STILL_UNRESOLVED = ...
+
+GUOTAI:
+
+017028 =
+DIRECT_SALES_PROVEN
+PURCHASE_STATUS = ...
+LIMIT = ...
+ELIGIBILITY = ...
+
+017030 =
+DIRECT_SALES_PROVEN
+PURCHASE_STATUS = ...
+LIMIT = ...
+ELIGIBILITY = ...
+
+160213 =
+DIRECT_SALES_PROVEN
+PURCHASE_STATUS = ...
+LIMIT = ...
+ELIGIBILITY = ...
+
+FINAL_79:
+
+CURRENTLY_AVAILABLE = ...
+TEMPORARY_CURRENT_EXCLUSION = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+SP500:
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+NASDAQ100:
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+UNRESOLVED_FINAL_REASONS = ...
+
+FALSE_NEGATIVE_CAUSE_COUNTS = ...
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ...
+
+TOTAL_SOURCE01_CONTRACTS = 6
+ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01 = ...
+ELIGIBLE_SHARES_NEED_NAV_SOURCE = ...
+
+SOURCE02_STATUS = NOT_PASS
+
+NETWORK_REQUESTS = ...
+SUCCESS = ...
+FAILURES = ...
+RETRIES = ...
+
+THIRD_PARTY_BUSINESS_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+SECURITY_GUARD_BYPASS_USED = NO
+
+CONSERVATION:
+ROWS = 79
+UNIQUE_CODES = 79
+DUPLICATES = 0
+MISSING = 0
+EXTRA = 0
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH =
+fund-direct-sales-access-recovery-r1-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+BLOCKERS = ...
+
+NEXT_ACTION =
+IF CODEX_RUNTIME_DNS_FIX_CONFIRMED == NO:
+RETURN_TO_OWNER_FOR_RUNTIME_ENVIRONMENT_RECHECK
+
+ELSE IF STILL_UNRESOLVED > 0:
+RETURN_TO_OWNER_WITH_TRUE_RESIDUAL_BUSINESS_GAPS
+
+ELSE:
+RETURN_TO_OWNER_FOR_EXACT_NAV_SOURCE_CLOSURE

@@ -1,0 +1,413 @@
+Browser tab: 2, Title: "| 天弘基金管理有限公司", URL: "https://www.thfund.com.cn/fundinfo/022523".
+0 AXWebArea | 天弘基金管理有限公司, URL: thfund.com.cn/fundinfo/022523
+	1 link Description: 跳转到主要内容, Value: thfund.com.cn/fundinfo/022523#main-content
+	2 text 尊敬的投资者：天弘基金全国统一客服热线于2025年12月1日起变更为 400-986-8888。原热线95046已于2026年1月1日停用。   天弘基金管理有限公司发布关于防范不法分子冒用公司名义进行诈骗活动的风险提示（详情请关注公司公告）
+	3 content list
+		4 link Description: 登录, Value: etrade.thfund.com.cn/webtrade/page/index.html
+		5 text |
+		6 link Description: 查询, Value: query.thfund.com.cn/thjj.jsp
+		7 text |
+		8 link Description: 客户服务, Value: thfund.com.cn/help
+		9 text |
+		10 link Description: 客服热线:400-986-8888, Value: javascript:void(0)
+		11 text |
+		12 link Description: 投教基地, Value: edu.thfund.com.cn/
+		13 text |
+		14 link Description: 天弘创新, Value: thfund.com.cn/thfund_innovation
+	15 container
+		16 link Description: iDea, Value: thfund.com.cn/
+		17 content list
+			18 heading 首页, Value: 5
+				19 link Description: 首页, Value: thfund.com.cn/
+			20 heading 个人理财, Value: 5
+				21 link Description: 个人理财, Value: thfund.com.cn/fundlist
+			22 heading 机构业务, Value: 5
+				23 link Description: 机构业务, Value: thfund.com.cn/inst_service
+			24 heading 官方APP, Value: 5
+				25 link Description: 官方APP, Value: thfund.com.cn/app
+			26 heading 关于我们, Value: 5
+				27 link Description: 关于我们, Value: thfund.com.cn/about/company
+	28 content list
+		29 link Description: 首页 >, Value: thfund.com.cn/
+		30 link Description: 旗下基金 >, Value: thfund.com.cn/fundlist
+		31 text 基金详情
+	32 container
+		33 container block-system-main
+			34 container
+				35 container
+					36 heading 天弘标普500发起（QDII-FOF）D, Value: 3
+						37 text 天弘标普500发起（QDII-FOF）D
+					38 text 基金代码：022523
+				39 text QDII
+				40 text 中高
+				41 image
+				42 text 领取体验金
+				43 container fund-finance-chart2
+					44 container
+						45 text field (settable) 2026-04-15
+						46 text field (settable) 2026-10-15
+					47 image Created with Highstock 4.2.2
+						48 text 3个月
+						49 text 6个月
+						50 text 1年
+						51 text 历史所有
+						52 text 2026-05
+						53 text 2026-06
+						54 text 2026-07
+						55 text 2026-08
+						56 text 2026-09
+						57 container 2026-10
+							58 text 2…
+						59 text 2.0000
+						60 text 2.0500
+						61 text 2.1000
+						62 text 2.1500
+						63 text 2.2000
+						64 text 2.2500
+						65 text 2.3000
+						408 container
+							409 text 日期：2026-04-20 单位净值：2.0889
+				66 container
+					67 container
+						68 text 单位净值(10.15) 2.2155
+					69 container
+						70 text 涨跌幅(近三个月) 1.12%
+					71 container
+						72 text 历史涨跌幅(10.15) 24.75%
+					73 content list
+						74 container
+							75 text 最新累计净值：  2.2155 申购状态： 开放
+						76 container
+							77 text 申购确认：2个工作日 赎回状态： 开放
+						78 container
+							79 text 赎回确认：2个工作日 定投状态： 开放
+					80 container
+						81 text 申 购 定 投
+				82 container
+					83 container
+						84 heading 胡超, Value: 4
+							85 text 胡超
+						86 text 基金经理
+					87 text 证券从业年限 9年 管理基金  8  只
+					88 content list
+						89 text 天弘标普500
+						90 text 天弘越南市场
+						91 text 天弘中证中美互联网
+						92 text 天弘恒生科技指数
+						93 text 天弘全球新能源汽车股票型证券投资基金（QDII-LOF）
+						94 text 天弘纳斯达克100指数型发起式证券投资基金（QDII）
+						95 text 天弘中证港股通高股息投资指数发起
+						96 text 天弘恒生科技ETF
+					97 link Description: 查看更多基金经理信息 >, Value: thfund.com.cn/fundinfo/022523#htab4, ID: check_jijinjingli
+			98 container
+				99 tab group
+					100 tab (selectable, settable, boolean) 基金详情, Help: 综合排名, Value: 0
+					101 tab (selectable, settable, boolean) 净值表现, Help: 销量, Value: 0
+					102 tab (selectable, settable, boolean) 公告通知, Help: 销量, Value: 0
+					103 tab (selectable, settable, boolean) 基金经理, Help: 销量, Value: 0
+					104 tab (selectable, settable, boolean) 资产组合分析, Help: 销量, Value: 0
+					105 tab (selectable, settable, boolean) 销售机构, Value: 0
+				106 container htab1
+					107 container
+						108 heading  基金概况, Value: 5
+							109 text 
+							110 text 基金概况
+						111 table
+							112 row
+								113 cell
+									114 text 基金全称： 天弘标普500发起式证券投资基金（QDII-FOF）
+								115 cell
+									116 text 基金主代码： 007721
+								117 cell
+									118 text 基金类型： 混合型基金
+							119 row
+								120 cell
+									121 text 注册登记人： 天弘基金管理有限公司
+								122 cell
+									123 text 基金合同生效日期： 2019年9月24日
+								124 cell
+									125 text 基金管理人： 天弘基金管理有限公司
+							126 row
+								127 cell
+									128 text 基金托管人： 中信银行股份有限公司
+								129 cell
+									130 text 基金经理： 胡超
+								131 cell
+									132 text 管理费： 年费率0.60%
+							133 row
+								134 cell
+									135 text 托管费： 年费率0.20%
+								136 cell
+									137 text 销售服务费 年费率A类: 0.00%;C类: 0.25%;D类: 0.25%;
+								138 cell
+									139 text 基金发行币种: 人民币
+					140 container
+						141 heading  基金费率, Value: 5
+							142 text 
+							143 text 基金费率
+						144 table
+							145 row
+								146 cell
+									147 text 申购费
+								148 cell
+									149 text 类别
+								150 cell
+									151 text 申购金额（M）
+								152 cell
+									153 text 费率
+							154 row
+								155 cell
+									156 text A类
+								157 cell
+									158 text M<500万元
+								159 cell
+									160 text 1.000000%
+							161 row
+								162 cell
+									163 text 500万元<=M
+								164 cell
+									165 text 1000元/笔
+							166 row
+								167 cell
+									168 text C类
+								169 cell
+									170 text M
+								171 cell
+									172 text 0.000000%
+							173 row
+								174 cell
+									175 text D类
+								176 cell
+									177 text M
+								178 cell
+									179 text 0.000000%
+							180 row
+								181 cell
+									182 text 认购费
+								183 cell
+									184 text 类别
+								185 cell
+									186 text 认购金额（M）
+								187 cell
+									188 text 费率
+							189 row
+								190 cell
+									191 text A类
+								192 cell
+									193 text M<500万元
+								194 cell
+									195 text 0.800000%
+							196 row
+								197 cell
+									198 text 500万元<=M
+								199 cell
+									200 text 1000元/笔
+							201 row
+								202 cell
+									203 text C类
+								204 cell
+									205 text M
+								206 cell
+									207 text 0.000000%
+							208 row
+								209 cell
+									210 text 赎回费
+								211 cell
+									212 text 类别
+								213 cell
+									214 text 持有期限（N）
+								215 cell
+									216 text 赎回费率
+							217 row
+								218 cell
+									219 text A类
+								220 cell
+									221 text N<7天
+								222 cell
+									223 text 1.500000%
+							224 row
+								225 cell
+									226 text 7天<=N<180天
+								227 cell
+									228 text 0.500000%
+							229 row
+								230 cell
+									231 text 180天<=N<365天
+								232 cell
+									233 text 0.250000%
+							234 row
+								235 cell
+									236 text 365天<=N
+								237 cell
+									238 text 0.000000%
+							239 row
+								240 cell
+									241 text C类
+								242 cell
+									243 text N<7天
+								244 cell
+									245 text 1.500000%
+							246 row
+								247 cell
+									248 text 7天<=N
+								249 cell
+									250 text 0.000000%
+							251 row
+								252 cell
+									253 text D类
+								254 cell
+									255 text N<7天
+								256 cell
+									257 text 1.500000%
+							258 row
+								259 cell
+									260 text 7天<=N<30天
+								261 cell
+									262 text 1.000000%
+							263 row
+								264 cell
+									265 text 30天<=N
+								266 cell
+									267 text 0.000000%
+							268 row
+								269 cell
+									270 text 销售服务费
+								271 cell
+									272 text A类
+								273 cell
+									274 text 年费率0.00%
+							275 row
+								276 cell
+									277 text C类
+								278 cell
+									279 text 年费率0.25%
+							280 row
+								281 cell
+									282 text D类
+								283 cell
+									284 text 年费率0.25%
+							285 row
+								286 cell
+									287 text 管理费
+								288 cell
+									289 text A类
+								290 cell
+									291 text 年费率0.60%
+							292 row
+								293 cell
+									294 text C类
+								295 cell
+									296 text 年费率0.60%
+							297 row
+								298 cell
+									299 text D类
+								300 cell
+									301 text 年费率0.60%
+							302 row
+								303 cell
+									304 text 托管费
+								305 cell
+									306 text A类
+								307 cell
+									308 text 年费率0.20%
+							309 row
+								310 cell
+									311 text C类
+								312 cell
+									313 text 年费率0.20%
+							314 row
+								315 cell
+									316 text D类
+								317 cell
+									318 text 年费率0.20%
+					319 container
+						320 heading  独家解基, Value: 5
+							321 text 
+							322 text 独家解基
+						323 heading 投资策略, Value: 6
+							324 text 投资策略
+						325 text 本基金将根据宏观分析进行资产配置，并通过全球范围内精选基金构建组合，以达到预期的风险收益水平。本基金产品投资策略包括：资产配置策略、ETF投资策略、非上市基金投资策略、股票投资策略、固定收益资产投资策略、资产支持证券投资策略、金融衍生品投资策略等策略。
+						326 heading 投资目标, Value: 6
+							327 text 投资目标
+						328 text 在严格控制组合风险的基础上，主要投资于跟踪标普500指数的基金（含ETF），力争实现对标普500指数走势的有效跟踪。
+						329 heading 业绩比较基准, Value: 6
+							330 text 业绩比较基准
+						331 text 95%*标普500指数收益率（使用估值汇率折算）+5%*人民币活期存款利率（税后）。
+						332 heading 收益风险特征, Value: 6
+							333 text 收益风险特征
+						334 text 本基金主要投资于境外跟踪标普500指数的相关基金（包括ETF），力争实现对标普500指数走势的有效跟踪。本基金长期平均风险和预期收益率高于混合型基金、债券型基金和货币市场基金。本基金可投资于境外证券，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇率风险等境外证券市场投资所面临的特别投资风险。
+						335 heading 投资范围, Value: 6
+							336 text 投资范围
+						337 text 本基金可投资境内境外市场：针对境外市场，本基金可投资于下列金融产品或工具：在已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券监管机构登记注册的公开募集证券投资基金（以下简称“公募基金”，包含交易型开放式基金ETF）；普通股、优先股、全球存托凭证和美国存托凭证、房地产信托凭证；政府债券、公司债券、可转换债券、住房按揭支持证券、资产支持证券等及经中国证监会认可的国际金融组织发行的证券；银行存款、可转让存单、银行承兑汇票、银行票据、商业票据、回购协议、短期政府债券等货币市场工具；金融衍生产品（远期合约、互换及经中国证监会认可的境外交易所上市交易的权证、期权、期货等金融衍生产品）、结构性投资产品(与固定收益、股权、信用、商品指数、基金等标的物挂钩的结构性产品)以及中国证监会允许基金投资的其他金融工具。针对境内市场，本基金的投资范围包括境内具有良好流动性的金融工具，包括债券（包括国债、地方政府债、金融债、企业债、公司债、公开发行的次级债、央行票据、中期票据、短期融资券、超短期融资券）、资产支持证券、债券回购、银行存款、同业存单、现金以及法律法规或中国证监会许可的其他金融工具。本基金的投资组合比例为：投资于基金的比例不低于基金资产的80%。本基金投资于标普500指数基金的比例不低于本基金非现金资产的80%；持有现金或到期日在一年以内的政府债券的比例不低于基金资产净值的5%，其中现金不包括结算备付金、存出保证金、应收申购款等。就基金合同而言，标普500指数基金是指全球范围内跟踪标普500指数的公募基金（包含ETF）。 如法律法规或监管机构以后允许基金投资其他品种，基金管理人在履行适当程序后，可以将其纳入投资范围。
+					338 container
+						339 heading  基金历史分红, Value: 5
+							340 text 
+							341 text 基金历史分红
+						342 table
+							343 row
+								344 cell
+									345 text 序号
+								346 cell
+									347 text 权益登记日
+								348 cell
+									349 text 除息日
+								350 cell
+									351 text 每10份红利(元)
+								352 cell
+									353 text 红利发放日
+						354 text 暂无数据
+	355 container
+		356 container
+			357 content list
+				358 link Description: 关于天弘 |, Value: thfund.com.cn/about/company
+				359 link Description: 人才招聘 |, Value: app.mokahr.com/social-recruitment/thfund/46218
+				360 link Description: 联系我们 |, Value: thfund.com.cn/about/contact
+				361 link Description: 人员查询 |, Value: thfund.com.cn/about/person_publicity
+				362 link Description: 第三方互联网平台合作信息 |, Value: thfund.com.cn/third_party_platforms
+				363 link Description: 持有人大会投票, Value: thfund.com.cn/vote
+			364 content list
+				365 link Description: 风险提示函 |, Value: thfund.com.cn/content/6310
+				366 link Description: 风险免责条款 |, Value: thfund.com.cn/node/3784
+				367 link Description: 反商业贿赂 |, Value: thfund.com.cn/anti_commercial_bribery
+				368 link Description: 反洗钱专栏 |, Value: thfund.com.cn/aml_special
+				369 link Description: 投资者保护专栏 |, Value: thfund.com.cn/Investor_Education_Protection
+				370 link Description: 用户隐私政策及应急处理提示, Value: etrade.thfund.com.cn/webtrade/page/agreement/upa.htm
+		371 container
+			372 text Copyright © 2016 天弘基金 
+			373 link Description: 津ICP备14001249号-1, Value: beian.miit.gov.cn/
+			374 text  本网站支持 IPv6 访问
+			375 link Description: 津公网安备 12010302001402号, Value: beian.gov.cn/portal/registerSystemInfo?recordcode=12010302001402
+		376 text 官方理财平台
+		377 image 天弘基金APP扫描图片
+		378 text 天弘基金APP
+		379 text 关注我们
+		380 content list
+			381 link Description: 官方微信, Value: javascript:void(0)
+			382 link Description: 官方微博, Value: javascript:void(0)
+			383 link Description: 支付宝财富号, Value: javascript:void(0)
+		384 image 微信扫描图片
+		385 heading 友情链接, Value: 6
+			386 text 友情链接
+		387 content list
+			388 link Description: 天天盈, Value: ttyfund.com/
+			389 link Description: 通联支付, Value: allinpay.com/
+			390 link Description: 宝粉网, Value: baofen.cn/
+			391 link Description: 中国证券报, Value: cs.com.cn/
+			392 link Description: 上海证券报, Value: cnstock.com/
+			393 link Description: 证券时报网, Value: stcn.com/
+			394 link Description: 和讯基金, Value: funds.hexun.com/
+			395 link Description: 新浪财经纵横, Value: finance.sina.com.cn/
+			396 link Description: 好买基金网, Value: howbuy.com/
+			397 link Description: 全景基金, Value: p5w.net/
+			398 link Description: 中国基金网, Value: cnfund.cn/
+			399 link Description: 金牛理财网, Value: jnlc.com/
+			400 link Description: 交通银行, Value: bankcomm.com/BankCommSite/default.shtml
+			401 link Description: 兴业银行, Value: cib.com.cn/cn/index.html
+			402 link Description: 中国工商银行, Value: icbc.com.cn/icbc/
+			403 link Description: 中国建设银行, Value: ccb.com/cn/home/indexv3.html
+			404 link Description: 招商银行, Value: cmbchina.com/
+			405 link Description: 中信银行, Value: citicbank.com/
+	406 link tongji.baidu.com/hm-web/welcome/ico?s=b1796b2aefaf130c5f0a5b40de4d342b
+	407 link Description: Loading..., Help: Click to cancel, Value: javascript:;
+
+The focused UI element is 0 AXWebArea | 天弘基金管理有限公司, URL: thfund.com.cn/fundinfo/022523

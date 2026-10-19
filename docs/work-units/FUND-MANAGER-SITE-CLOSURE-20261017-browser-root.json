@@ -1,0 +1,145 @@
+[
+  {
+    "primary_code": "025253",
+    "manager": "安信基金管理有限责任公司",
+    "source_url": "https://www.essencefund.com/main/fund/detail.shtml?product_id=1962799724559032320323269",
+    "title": "安信基金官网-基金超市：安信多元配置三个月持有混合发起（FOF）A",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Normal browser visibly loaded the product archive; no HTTP response status was exposed. Saved text is a verbatim visible DOM excerpt, not original HTTP bytes.",
+    "browser_evidence": "基金全称：安信多元配置三个月持有期混合型发起式基金中基金（FOF）A\n产品类型：FOF\n基金代码：025253\n托管机构：招商银行股份有限公司\n管理公司：安信基金管理有限责任公司\n成立日期：2025-09-24\n投资范围\n本基金的投资组合比例为：本基金投资于经中国证监会依法核准或注册的公开募集证券投资基金的比例不低于基金资产的80%，投资于权益类资产、可转换债券（含可分离交易可转债）、可交换债券合计占基金资产的比例为5%-30%（其中，本基金投资于股票及股票型基金占基金资产的比例不低于5%、投资于港股通标的股票不超过股票资产（含存托凭证）的50%）；投资于货币市场基金的比例不超过基金资产的15%，投资于QDII基金、香港互认基金的比例合计不超过基金资产的20%；投资于商品基金的比例不超过基金资产的10%；本基金持有现金或到期日在一年以内的政府债券的比例合计不低于基金资产净值的5%，其中现金不包括结算备付金、存出保证金及应收申购款等。其他金融工具的投资比例依照法律法规或监管机构的规定执行。\n投资策略\n1、资产配置策略。2、基金投资策略。3、债券投资策略。4、可转债和可交债投资策略。5、股票投资策略。6、存托凭证投资策略。7、多资产投资策略。8、资产支持证券投资策略。",
+    "page_or_anchor": "基金档案→概况；#h5fundinfo、#h5tzfw、投资策略"
+  },
+  {
+    "primary_code": "519601",
+    "manager": "海富通基金管理有限公司",
+    "source_url": "https://www.hftfund.com/products/qdii/519601/index.html",
+    "title": "海富通中国海外混合(QDII) - 海富通基金管理有限公司",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Verbatim visible DOM excerpt; browser exposes no HTTP response status; not original server bytes.",
+    "browser_evidence": "基金代码：519601\n基金全称\n海富通中国海外精选混合型证券投资基金\n投资目标\n本基金以在香港、美国等海外证券交易所上市的具有“中国概念”的上市公司为主要投资对象。本基金管理人将深入研究全球及内地经济状况以及政策导向，采取主动精选证券和适度资产配置的投资策略，实施全程风险管理，在保证资产良好流动性的前提下，在一定风险限度内实现基金资产的长期最大化增值。\n投资策略\n根据对境内外证券市场投资经验的认识和对证券市场的实证分析，本基金管理人将基金的整体投资策略分为二个层次：第一层次为适度主动的资产配置，以控制或规避市场系统性风险；第二层次为积极主动的精选证券，以分散或规避个券风险。主动精选证券是本基金投资策略的重点，本基金不积极谋求寻找市场的拐点，主要从控制系统性风险出发适度调整资产配置。",
+    "page_or_anchor": "产品页标题及#productChild→基金概况；或正式公告1 公告基本信息"
+  },
+  {
+    "primary_code": "511060",
+    "manager": "海富通基金管理有限公司",
+    "source_url": "https://www.hftfund.com/products/zhaiquan/511060/index.html",
+    "title": "海富通上证5年期地方政府债ETF - 海富通基金管理有限公司",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Verbatim visible DOM excerpt; browser exposes no HTTP response status; not original server bytes.",
+    "browser_evidence": "基金代码：511060\n基金类型：债券型\n基金全称\n海富通上证5年期地方政府债交易型开放式指数证券投资基金\n风险收益特征\n本基金属于债券型基金，其预期收益及预期风险水平低于股票型基金、混合型基金，高于货币市场基金。\n本基金属于指数基金，采用分层抽样复制策略，跟踪上证5年期地方政府债指数，其风险收益特征与标的指数所表征的债券市场组合的风险收益特征相似。",
+    "page_or_anchor": "产品页标题及#productChild→基金概况；或正式公告1 公告基本信息"
+  },
+  {
+    "primary_code": "511270",
+    "manager": "海富通基金管理有限公司",
+    "source_url": "https://www.hftfund.com/products/zhaiquan/511270/index.html",
+    "title": "海富通上证10年期地方政府债ETF - 海富通基金管理有限公司",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Verbatim visible DOM excerpt; browser exposes no HTTP response status; not original server bytes.",
+    "browser_evidence": "基金代码：511270\n基金全称\n上证10年期地方政府债交易型开放式指数证券投资基金\n风险收益特征\n本基金属于债券型基金，其预期收益及预期风险水平低于股票型基金、混合型基金，高于货币市场基金。本基金属于指数基金，采用分层抽样复制策略，跟踪上证10年期地方政府债指数，其风险收益特征与标的指数所表征的债券市场组合的风险收益特征相似。",
+    "page_or_anchor": "产品页标题及#productChild→基金概况；或正式公告1 公告基本信息"
+  },
+  {
+    "primary_code": "501300",
+    "manager": "海富通基金管理有限公司",
+    "source_url": "https://www.hftfund.com/contents/2017/2/10-9f68ebbfc4f142f195f97d58a6821fcb.html",
+    "title": "海富通全球美元收益债券型证券投资基金(LOF)开放日常申购、赎回业务公告",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Verbatim visible DOM excerpt; browser exposes no HTTP response status; not original server bytes.",
+    "browser_evidence": "时间：2017-02-13\n1 公告基本信息\n基金名称 海富通全球美元收益债券型证券投资基金(LOF)\n基金主代码 501300\n基金运作方式 契约型、开放式\n基金合同生效日 2016年11月28日\n基金管理人名称 海富通基金管理有限公司\n公告依据 依据《中华人民共和国证券投资基金法》及其配套法规以及《海富通全球美元收益债券型证券投资基金(LOF)基金合同》、《海富通全球美元收益债券型证券投资基金(LOF)招募说明书》的相关规定\n注：本基金暂不开放场外份额（含人民币份额和美元份额）的申购。",
+    "page_or_anchor": "产品页标题及#productChild→基金概况；或正式公告1 公告基本信息"
+  },
+  {
+    "primary_code": "159905",
+    "manager": "工银瑞信基金管理有限公司",
+    "source_url": "https://www.icbcubs.com.cn/jj/jjxq/159905.html",
+    "title": "红利ETF工银-工银瑞信基金管理有限公司",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Verbatim visible DOM excerpt, not original HTTP bytes; response status not exposed.",
+    "browser_evidence": "基金全称：\n深证红利交易型开放式指数证券投资基金\n基金简称：\n红利ETF工银\n基金代码：\n159905\n基金管理人：\n工银瑞信基金管理有限公司\n投资目标：\n紧密跟踪标的指数，追求跟踪偏离度和跟踪误差的最小化，力争实现与标的指数表现相一致的长期投资收益。\n投资范围：\n本基金跟踪标的指数：深证红利价格指数。",
+    "page_or_anchor": "基金概况→基金全称、基金代码、基金管理人、投资目标、投资范围；段落开头完整句"
+  },
+  {
+    "primary_code": "516060",
+    "manager": "工银瑞信基金管理有限公司",
+    "source_url": "https://www.icbcubs.com.cn/jj/jjxq/516060.html",
+    "title": "创新药ETF工银-工银瑞信基金管理有限公司",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Verbatim visible DOM excerpt, not original HTTP bytes; response status not exposed.",
+    "browser_evidence": "基金全称：\n工银瑞信中证创新药产业交易型开放式指数证券投资基金\n基金简称：\n创新药ETF工银\n基金代码：\n516060\n基金管理人：\n工银瑞信基金管理有限公司\n投资目标：\n紧密跟踪标的指数，追求跟踪偏离度和跟踪误差的最小化，力争实现与标的指数表现相一致的长期投资收益。\n投资范围：\n本基金跟踪的标的指数为中证创新药产业指数。",
+    "page_or_anchor": "基金概况→基金全称、基金代码、基金管理人、投资目标、投资范围；段落开头完整句"
+  },
+  {
+    "primary_code": "516980",
+    "manager": "华富基金管理有限公司",
+    "source_url": "https://www.hffund.com/agate/jweb/#/fund?secondtype=516980&etfflag=1",
+    "title": "华富基金管理有限公司：华富证券先锋ETF (代码:516980)",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Visible DOM excerpts, not HTTP body bytes; response status not exposed.",
+    "page_or_anchor": "基金概况 #pane-ove；基金名称、基金代码、基金管理人、投资目标",
+    "browser_evidence": "基金名称 华富证券先锋ETF\n基金代码 516980\n基金类型 指数型基金\n成立日期 2021-06-15\n基金管理人 华富基金管理有限公司\n投资目标 本基金采用指数化投资策略，紧密跟踪中证证券公司先锋策略指数。在正常市场情况下， 力争将基金的净值增长率与业绩比较基准之间的日均跟踪偏离度绝对值控制在 0.20%以 内，年跟踪误差控制在 2%以内。"
+  },
+  {
+    "primary_code": "511670",
+    "manager": "华泰证券（上海）资产管理有限公司",
+    "source_url": "https://www.htscamc.com/htscamc/fundPro/511670",
+    "title": "华泰紫金天天金货币ETFA（511670）—华泰资管官网基金详情",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Normal browser rendered own-code product details. Legal-files tab returned 获取法律文件信息失败; no HTTP status inferred.",
+    "page_or_anchor": "基金信息→基本信息、风险收益特征、投资目标、投资范围",
+    "browser_evidence": "基金全称 华泰紫金天天金交易型货币市场基金A份额\n基金类型 货币型\n成立日期 2017-08-11\n基金简称 华泰紫金天天金货币ETFA\n基金管理人 华泰证券（上海）资产管理有限公司\n基金代码 511670\n运作方式\n契约型开放式基金\n风险收益特征\n本基金为货币市场基金，是证券投资基金中的低风险品种。本基金的风险和预期收益低于股票型基金、混合型基金、债券型基金。\n投资目标\n在保持本金的安全性和基金财产的流动性的前提下，追求高于比较基准的稳定收益。\n投资范围\n本基金的投资范围包括： 1、现金； 2、期限在1年以内(含1年)的银行存款、债券回购、中央银行票据、同业存单； 3、剩余期限在397天以内（含397天）的债券、非金融企业债务融资工具、资产支持证券； 4、中国证监会、中国人民银行认可的其他具有良好流动性的货币市场工具。 如法律法规或监管机构以后允许货币市场基金投资其他品种，基金管理人在履行适当程序后，可以将其纳入投资范围。"
+  },
+  {
+    "primary_code": "008964",
+    "manager": "华泰证券（上海）资产管理有限公司",
+    "source_url": "https://www.htscamc.com/htscamc/fundPro/008964",
+    "title": "华泰紫金中债1-5年国开债指数A (008964)—官网基金详情",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Normal browser visible DOM excerpt; not original HTTP bytes; no HTTP response status inferred.",
+    "page_or_anchor": "基金信息→基本信息、投资目标、投资范围、投资比例",
+    "browser_evidence": "基金全称 华泰紫金中债1-5年国开行债券指数证券投资基金A\n基金类型 债券型\n成立日期 2020-05-15\n基金简称 华泰紫金中债1-5年国开债指数A\n基金管理人 华泰证券（上海）资产管理有限公司\n基金代码 008964\n运作方式\n契约型开放式基金\n投资目标\n紧密跟踪标的指数，追求跟踪偏离度和跟踪误差的最小化。\n投资范围\n本基金主要投资于标的指数成份券及备选成份券，为更好实现投资目标，还可以投资于具有良好流动性的金融工具，包括政策性金融债、债券回购以及银行存款。 本基金不投资于除政策性金融债以外的债券资产。\n投资比例\n本基金投资于债券资产的比例不低于基金资产的80%，其中待偿期1至5年的标的指数成份券和备选成份券的比例不低于本基金非现金基金资产的80%；每个交易日终现金或者到期日在一年以内的政府债券不低于基金资产净值的5%，其中现金不包括结算备付金、存出保证金和应收申购款等。"
+  },
+  {
+    "primary_code": "159923",
+    "manager": "大成基金管理有限公司",
+    "source_url": "https://www.dcfund.com.cn/main/fund/productdetail/index.shtml?product_code=159923",
+    "title": "大成中证A100交易型开放式指数证券投资基金159923—官网基金档案",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Verbatim visible DOM excerpt; not HTTP body bytes; response status not exposed.",
+    "page_or_anchor": "基金档案→基金详情；基金全称、基金代码、基金类型、基金管理人、投资目标",
+    "browser_evidence": "基金全称 大成中证A100交易型开放式指数证券投资基金\n运作方式 ETF基金\n基金简称 大成中证A100ETF\n成立日期 2013-02-07\n基金代码 159923\n基金类型 场内ETF\n基金管理人 大成基金管理有限公司\n投资目标 本基金进行被动式指数化投资，紧密跟踪标的指数，追求跟踪偏离度和跟踪误差的最小化。"
+  },
+  {
+    "primary_code": "014604",
+    "manager": "嘉实基金管理有限公司",
+    "source_url": "https://www.jsfund.cn/main/fund/014604/fundRecord.shtml",
+    "title": "嘉实中证光伏产业ETF发起联接A014604—官网基金档案",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Visible DOM excerpts from own-code basic-info table, investment objective and last sentences of investment-scope paragraph; not original HTTP bytes; response status unknown.",
+    "page_or_anchor": "基金档案→基本信息；投资目标；投资范围段末“本基金投资于目标ETF”“本基金标的指数”",
+    "browser_evidence": "基金全称 嘉实中证光伏产业交易型开放式指数证券投资基金发起式联接基金（A类份额）\n运作方式 普通开放式\n基金简称 嘉实中证光伏产业ETF发起联接A\n基金代码 014604\n基金类型 股票指数类\n基金管理人 嘉实基金管理有限公司\n投资目标\n通过主要投资于目标 ETF，紧密跟踪标的指数，追求跟踪偏离度及跟踪误差的最小化，本基金力争日均跟踪偏离度的绝对值不超过 0.35%，年跟踪误差不超过4%。\n投资范围\n本基金投资于目标 ETF 的比例不低于基金资产净值的 90%。本基金应当保持不低于基金资产净值 5%的现金或到期日在一年以内的政府债券，其中现金不包括结算备付金、存出保证金和应收申购款等。 本基金标的指数为中证光伏产业指数。"
+  },
+  {
+    "primary_code": "690008",
+    "manager": "民生加银基金管理有限公司",
+    "source_url": "https://www.msjyfund.com.cn/osoa/views/funds/fundDetail.html?fund_code=8FnOuFe0jqE=&fund_type=M0Uo0ORwvYw=",
+    "title": "民生加银中证内地资源指数A(690008)—官方基本信息",
+    "capture_type": "NORMAL_BROWSER_VISIBLE_DOM_EXCERPT",
+    "HTTP_status": null,
+    "http_status_note": "Normal browser visible own-fund details; verbatim selected fields/paragraphs, not HTTP body bytes; response status unknown.",
+    "page_or_anchor": "基本信息→基金名称/代码/管理人；投资目标；投资范围段末直接标的句",
+    "browser_evidence": "基金名称 民生加银中证内地资源主题指数型证券投资基金（A类份额）(简称 \"民生加银中证内地资源指数A\")\n基金代码 690008\n基金类型 指数型\n成立日期 2012年3月8日\n基金管理人 民生加银基金管理有限公司\n投资目标 本基金采取全样本复制法进行被动指数化投资，力求实现跟踪偏离度与跟踪误差的最小化，获得与标的指数收益相似回报。\n投资范围\n基金的投资组合比例为：本基金投资于中证内地资源主题指数成份股及备选成份股的比例不低于基金资产净值的90%；权证投资比例占基金资产净值的比例不高于3%；保持不低于基金资产净值5%的现金或者到期日在一年以内的政府债券。\n本基金标的指数为中证内地资源主题指数。"
+  }
+]

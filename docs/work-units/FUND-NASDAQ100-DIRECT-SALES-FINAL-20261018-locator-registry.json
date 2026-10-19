@@ -1,0 +1,130 @@
+{
+  "revision": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018",
+  "scope": "RESEARCH_ONLY_TARGET13",
+  "production_networking_changed": false,
+  "inherited_registries": [
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-locator-registry.json",
+    "FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-registry.json"
+  ],
+  "managers": [
+    {
+      "manager": "华泰柏瑞基金管理有限公司",
+      "share_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "official_host": [
+        "www.huatai-pb.com"
+      ],
+      "product_url_pattern": "https://www.huatai-pb.com/products/zhishu/{share_code}/index.html",
+      "exact_urls": {
+        "019524": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+        "019525": "https://www.huatai-pb.com/products/zhishu/019525/index.html",
+        "022664": "https://www.huatai-pb.com/products/zhishu/022664/index.html"
+      },
+      "status_url_pattern": "https://www.huatai-pb.com/products/zhishu/{share_code}/index.html",
+      "announcement_urls": [
+        "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf"
+      ],
+      "announcement_index": "PRODUCT_VISIBLE_ANNOUNCEMENT_SECTION",
+      "dynamic_render_required": "NOT_REQUIRED_FOR_CURRENT_SAVED_FIELDS",
+      "known_public_xhr": [],
+      "locator_proof": "Reused manager root actual target anchors in reused-evidence.json",
+      "source_ref": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-reused-evidence.json",
+      "login_required": false,
+      "admission_status": "RESEARCH_ONLY_NOT_PRODUCTION_ADMITTED"
+    },
+    {
+      "manager": "天弘基金管理有限公司",
+      "share_codes": [
+        "018043",
+        "018044",
+        "022525"
+      ],
+      "official_host": [
+        "www.thfund.com.cn"
+      ],
+      "product_url_pattern": "https://www.thfund.com.cn/fundinfo/{share_code}",
+      "exact_urls": {
+        "018043": "https://www.thfund.com.cn/fundinfo/018043",
+        "018044": "https://www.thfund.com.cn/fundinfo/018044",
+        "022525": "https://www.thfund.com.cn/fundinfo/022525"
+      },
+      "status_url_pattern": "https://www.thfund.com.cn/fundinfo/{share_code}",
+      "announcement_urls": [
+        "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/a63a69bc56fcdf5214ff8b34ae70b403.pdf",
+        "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/e86faf849932c6322be615f0cec79d8c.pdf"
+      ],
+      "announcement_index": "PRODUCT_VISIBLE_ANNOUNCEMENT_SECTION",
+      "dynamic_render_required": "YES",
+      "known_public_xhr": [],
+      "locator_proof": "Inherited committed exact locator registry; current exact-page capture where accessible",
+      "source_ref": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-input.csv",
+      "login_required": false,
+      "admission_status": "RESEARCH_ONLY_NOT_PRODUCTION_ADMITTED"
+    },
+    {
+      "manager": "宝盈基金管理有限公司",
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "official_host": [
+        "www.byfunds.com"
+      ],
+      "product_url_pattern": "https://www.byfunds.com/fundDetail/{share_code}/index.html",
+      "exact_urls": {
+        "019736": "https://www.byfunds.com/fundDetail/019736/index.html",
+        "019737": "https://www.byfunds.com/fundDetail/019737/index.html"
+      },
+      "status_url_pattern": "https://www.byfunds.com/fundDetail/{share_code}/index.html",
+      "announcement_urls": [
+        "https://www.byfunds.com/2026/wsnotice/20260320/f20c91341c8a4649a9671a0b2c98ddc4.pdf"
+      ],
+      "announcement_index": "PRODUCT_VISIBLE_ANNOUNCEMENT_SECTION",
+      "dynamic_render_required": "UNDETERMINED_TRANSPORT_FAILURE",
+      "known_public_xhr": [],
+      "locator_proof": "Inherited committed exact locator registry; current exact-page capture where accessible",
+      "source_ref": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-input.csv",
+      "login_required": false,
+      "admission_status": "RESEARCH_ONLY_NOT_PRODUCTION_ADMITTED"
+    },
+    {
+      "manager": "广发基金管理有限公司",
+      "share_codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "official_host": [
+        "www.gffunds.com.cn"
+      ],
+      "product_url_pattern": "https://www.gffunds.com.cn/funds/?fundcode={share_code}",
+      "exact_urls": {
+        "000055": "https://www.gffunds.com.cn/funds/?fundcode=000055",
+        "006479": "https://www.gffunds.com.cn/funds/?fundcode=006479",
+        "006480": "https://www.gffunds.com.cn/funds/?fundcode=006480",
+        "021778": "https://www.gffunds.com.cn/funds/?fundcode=021778",
+        "270042": "https://www.gffunds.com.cn/funds/?fundcode=270042"
+      },
+      "status_url_pattern": "https://www.gffunds.com.cn/funds/",
+      "announcement_urls": [
+        "https://www.gffunds.com.cn/jjgg/zdsj/202609/P020260910307983942745.pdf",
+        "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf",
+        "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261014313441350967.pdf"
+      ],
+      "announcement_index": "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=1&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=",
+      "dynamic_render_required": "YES",
+      "known_public_xhr": [
+        "https://www.gffunds.com.cn/funds/cpmp/allFunds.js"
+      ],
+      "locator_proof": "GF-exact-target-rows.json actual5 anchors",
+      "source_ref": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-input.csv",
+      "login_required": false,
+      "admission_status": "RESEARCH_ONLY_NOT_PRODUCTION_ADMITTED"
+    }
+  ]
+}

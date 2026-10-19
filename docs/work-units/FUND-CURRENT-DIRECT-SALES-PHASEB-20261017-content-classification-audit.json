@@ -1,0 +1,8 @@
+{
+  "B0010": {
+    "body_hash": "732ecec4b29153020afc6d01901b6dc72334aa0f0f7e57318e0480088e22f4e4",
+    "classification": "WAF_CHALLENGE",
+    "stop_host": true,
+    "reason": "Raw HTML contains aliyun_waf_aa/bb and aliyunCaptcha sliding challenge, not a fund status page. No execution or bypass attempted. Original receipt retained; HTTP200 is not business success."
+  }
+}

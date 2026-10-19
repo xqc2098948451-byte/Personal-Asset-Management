@@ -1,0 +1,107 @@
+[
+  {
+    "share_code": "019524",
+    "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+    "section": "CURRENT_OVERVIEW",
+    "http_status": "NOT_EXPOSED",
+    "event_recorded_at": "2026-10-18T09:47:23.897Z",
+    "retained_file": "HT-019524-current-overview.ax.txt",
+    "capture_saved_at": "2026-10-18T09:48:09.811Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED"
+  },
+  {
+    "share_code": "019524",
+    "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+    "section": "TEMPORARY_NOTICE_DIRECTORY_PAGE1",
+    "visible_latest_transaction_date": "2026-09-22",
+    "list_count": 10,
+    "scope": "EXACT_PRODUCT_DIRECTORY_BOUNDED_NOT_EXHAUSTIVE_ALL_SITE",
+    "event_recorded_at": "2026-10-18T09:47:44.255Z",
+    "retained_file": "HT-019524-current-notices.ax.txt",
+    "capture_saved_at": "2026-10-18T09:47:44.225Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED"
+  },
+  {
+    "share_code": "019524",
+    "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+    "section": "FUND_NOTICE_DIRECTORY_PAGE1",
+    "latest_visible_date": "2026-10-14",
+    "later_title_screening": "ADD_DISTRIBUTOR_ONLY_BY_TITLE; NO_LISTED_TARGET_PURCHASE_STATUS_OVERRIDE",
+    "http_status": "NOT_EXPOSED",
+    "event_recorded_at": "2026-10-18T09:48:09.835Z",
+    "retained_file": "HT-019524-current-fund-notices.ax.txt",
+    "capture_saved_at": "2026-10-18T09:48:09.811Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED",
+    "list_count": 10
+  },
+  {
+    "share_code": "019525",
+    "url": "https://www.huatai-pb.com/products/zhishu/019525/index.html",
+    "section": "CURRENT_OVERVIEW",
+    "http_status": "NOT_EXPOSED",
+    "event_recorded_at": "2026-10-18T09:48:26.585Z",
+    "retained_file": "HT-019525-current-overview.ax.txt",
+    "capture_saved_at": "2026-10-18T09:48:10.289Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED"
+  },
+  {
+    "share_code": "019525",
+    "url": "https://www.huatai-pb.com/products/zhishu/019525/index.html",
+    "section": "TEMPORARY_NOTICE_DIRECTORY_PAGE1",
+    "visible_latest_transaction_date": "2026-09-22",
+    "list_count": 10,
+    "scope": "EXACT_PRODUCT_DIRECTORY_BOUNDED_NOT_EXHAUSTIVE_ALL_SITE",
+    "event_recorded_at": "2026-10-18T09:48:27.059Z",
+    "retained_file": "HT-019525-current-notices.ax.txt",
+    "capture_saved_at": "2026-10-18T09:48:27.035Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED"
+  },
+  {
+    "share_code": "019525",
+    "url": "https://www.huatai-pb.com/products/zhishu/019525/index.html",
+    "section": "FUND_NOTICE_DIRECTORY_PAGE1",
+    "latest_visible_date": "2026-10-14",
+    "later_title_screening": "ADD_DISTRIBUTOR_ONLY_BY_TITLE; NO_LISTED_TARGET_PURCHASE_STATUS_OVERRIDE",
+    "http_status": "NOT_EXPOSED",
+    "event_recorded_at": "2026-10-18T09:48:27.511Z",
+    "retained_file": "HT-019525-current-fund-notices.ax.txt",
+    "capture_saved_at": "2026-10-18T09:48:27.490Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED",
+    "list_count": 10
+  },
+  {
+    "share_code": "022664",
+    "url": "https://www.huatai-pb.com/products/zhishu/022664/index.html",
+    "section": "CURRENT_OVERVIEW",
+    "http_status": "NOT_EXPOSED",
+    "event_recorded_at": "2026-10-18T09:48:54.631Z",
+    "retained_file": "HT-022664-current-overview.ax.txt",
+    "capture_saved_at": "2026-10-18T09:48:27.902Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED"
+  },
+  {
+    "share_code": "022664",
+    "url": "https://www.huatai-pb.com/products/zhishu/022664/index.html",
+    "section": "TEMPORARY_NOTICE_DIRECTORY_PAGE1",
+    "visible_latest_transaction_date": "2026-09-22",
+    "list_count": 10,
+    "scope": "EXACT_PRODUCT_DIRECTORY_BOUNDED_NOT_EXHAUSTIVE_ALL_SITE",
+    "event_recorded_at": "2026-10-18T09:48:55.101Z",
+    "retained_file": "HT-022664-current-notices.ax.txt",
+    "capture_saved_at": "2026-10-18T09:48:55.080Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED"
+  },
+  {
+    "share_code": "022664",
+    "url": "https://www.huatai-pb.com/products/zhishu/022664/index.html",
+    "section": "FUND_NOTICE_DIRECTORY_PAGE1",
+    "latest_visible_date": "2026-08-07",
+    "later_title_screening": "NO_LATER_FUND_NOTICE_LISTED",
+    "http_status": "NOT_EXPOSED",
+    "event_recorded_at": "2026-10-18T09:48:55.600Z",
+    "retained_file": "HT-022664-current-fund-notices.ax.txt",
+    "capture_saved_at": "2026-10-18T09:48:55.579Z",
+    "capture_time_semantics": "LOCAL_ARTIFACT_SAVE_TIME; SOURCE_STATUS_DATE_NOT_PUBLISHED",
+    "list_count": 10
+  }
+]

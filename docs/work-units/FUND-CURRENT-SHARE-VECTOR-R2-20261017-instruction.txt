@@ -1,0 +1,795 @@
+你现在执行：
+
+FUND CURRENT SHARE VECTOR CLOSURE — PHASE A REVISION 2
+
+这是对已拒绝候选：
+
+8ee8f98f0aa847d1a1f426b996a8b20b5ae57453
+
+的专项修订。
+
+上一候选状态：
+
+CANDIDATE_APPROVAL_STATUS = REJECTED
+PHASE_A_INDEPENDENT_REVIEW = FAIL
+
+因此：
+
+不得把8ee8f98视为已接受业务事实；
+可以复用其已经取得的官方raw evidence、请求记录和诊断发现，
+但本Revision必须重新生成独立的份额向量候选。
+
+PHASE B继续禁止执行。
+
+==================================================
+0. 唯一目标
+==================================================
+
+只解决：
+
+23个最终S&P500/Nasdaq100场外目标父基金
+当前全部精确份额的完整枚举。
+
+必须回答：
+
+“每一个parent当前到底有哪些有效share，
+并且我们凭什么知道没有漏掉其他share？”
+
+本轮不核：
+- 当前直销资格
+- 当前申购状态
+- 当前限额
+- NAV
+- 费率
+- adapter
+- scheduler
+
+==================================================
+1. Git / lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+EXPECTED_MAIN_SHA =
+a949d88ca81d8994a033aa795a80c85876ac7181
+
+权威上游来源冻结：
+
+SOURCE_FREEZE_SHA =
+569150f908a87ea5266ef6c55e5691ea762ee65c
+
+被拒绝Phase A候选：
+
+REJECTED_PHASE_A_SHA =
+8ee8f98f0aa847d1a1f426b996a8b20b5ae57453
+
+开始前：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 569150f908a87ea5266ef6c55e5691ea762ee65c
+git cat-file -t 8ee8f98f0aa847d1a1f426b996a8b20b5ae57453
+
+要求：
+
+origin/main ==
+a949d88ca81d8994a033aa795a80c85876ac7181
+
+建议新branch：
+
+fund-current-share-vector-r2-20261017
+
+重要：
+
+新branch基于：
+
+569150f908a87ea5266ef6c55e5691ea762ee65c
+
+不要基于被拒绝的8ee8f98继续堆叠。
+
+8ee8f98仅作为：
+REFERENCE_EVIDENCE_SOURCE
+
+==================================================
+2. 输入目标
+==================================================
+
+重新读取：
+
+FUND-FINAL-OTC-TARGET-SHARES-20261017
+FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017
+FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261017
+
+以及最终Universe R2。
+
+重新证明：
+
+TARGET_PARENT_FUNDS = 23
+SP500_PARENT = 6
+NASDAQ100_PARENT = 17
+
+PRIOR_KNOWN_SHARES = 78
+
+不要把上一候选的：
+
+CURRENT_ACTIVE_EXACT_SHARES = 79
+
+当作预设答案。
+
+==================================================
+3. 复用被拒绝候选的raw evidence
+==================================================
+
+可以读取8ee8f98中的：
+
+- raw manager pages
+- legal PDFs
+- EID material
+- request manifest
+- hashes
+- extracted share observations
+
+但必须独立重新计算：
+
+share identity
+share class
+currency
+effective date
+current status
+parent completeness
+
+不能复制上一candidate summary数字。
+
+==================================================
+4. Reviewer三个blocking findings优先级最高
+==================================================
+
+必须先处理：
+
+A.
+宝盈 019736
+
+B.
+华安 040046
+
+C.
+015518
+
+以及：
+
+68条份额独立生效日期
+
+如果前三项未解决，
+不得宣称任何最终share-vector closure。
+
+==================================================
+5. 019736专项
+==================================================
+
+上一review发现：
+
+019736法律文件存在潜在美元份额，
+但候选将类别完整性视为已闭合。
+
+本轮必须查清：
+
+- parent fund identity
+- 019736自身share class
+- 当前法律文件列出的全部share classes
+- 人民币份额
+- 美元现汇份额
+- 美元现钞份额（若存在）
+- 每个share的独立代码
+- 当前是否仍有效
+- effective date
+
+只能依据：
+
+管理人官方当前法律文件
+份额增设公告
+当前产品资料概要
+EID官方法律披露
+
+禁止根据代码规律猜美元share code。
+
+输出专项记录：
+
+019736_PARENT_SHARE_ENUMERATION = ...
+
+包含：
+
+observed_share_name
+share_code
+share_class
+currency
+effective_from
+effective_to
+current_active
+source_ref
+
+如果官方法律文件明确列出某美元份额，
+但无法确定其share code：
+
+PARENT_SHARE_VECTOR = UNRESOLVED
+
+不能省略该份额。
+
+==================================================
+6. 040046专项
+==================================================
+
+按完全相同标准处理040046。
+
+重点确认：
+
+- 人民币A/C等份额
+- USD现汇
+- USD现钞
+- 其他可能类别
+- exact share codes
+- 当前有效状态
+- 生效日期
+
+禁止：
+
+“已知旧清单只有这些”
+→ 完整向量成立
+
+必须由当前官方法律材料闭合。
+
+==================================================
+7. 015518专项
+==================================================
+
+上一review已经确认：
+
+官方概要明确出现：
+
+美元现汇
+
+因此本轮必须：
+
+1. 精确定位该官方概要；
+2. 解析完整share table；
+3. 确定美元现汇对应：
+   - exact share code
+   - share class
+   - currency
+   - current active status
+   - effective date
+4. 检查是否还有其他人民币/美元类别。
+
+如果美元现汇已明确存在：
+
+不得继续标记：
+
+FORM_UNRESOLVED
+
+除非具体代码仍确实无法从官方材料确定。
+
+如果名称/币种已知但code未知：
+
+单独标：
+
+SHARE_EXISTS_CODE_UNRESOLVED
+
+不能把整个share遗漏。
+
+==================================================
+8. 对全部23 parent做“完整枚举证明”
+==================================================
+
+不能只修三个sentinel然后停止。
+
+每一个parent都必须有：
+
+CURRENT_SHARE_ENUMERATION_PROOF
+
+至少包含：
+
+parent_code
+official_parent_name
+
+enumeration_document_type
+enumeration_document_date
+enumeration_effective_date
+enumeration_source_url
+enumeration_hash
+
+all_current_share_classes
+all_current_share_codes
+all_current_currencies
+
+historical_terminated_shares
+
+completeness_basis
+
+==================================================
+9. completeness_basis枚举
+==================================================
+
+只允许：
+
+CURRENT_LEGAL_DOCUMENT_EXPLICIT_COMPLETE_SHARE_TABLE
+
+CURRENT_PROSPECTUS_EXPLICIT_COMPLETE_SHARE_SECTION
+
+CURRENT_PRODUCT_SUMMARIES_PLUS_SHARE_CHANGE_CHAIN
+
+MANAGER_CURRENT_PRODUCT_PAGE_PLUS_COMPLETE_CHANGE_CHAIN
+
+MULTI_DOCUMENT_COMPLETE_ENUMERATION
+
+UNRESOLVED
+
+不要使用：
+
+SEARCHED_AND_FOUND_NO_MORE
+NO_OTHER_SHARE_SEEN
+OLD_LIST_MATCHES
+
+作为完整性证明。
+
+==================================================
+10. 份额存在与份额代码分开
+==================================================
+
+必须区分：
+
+SHARE_EXISTENCE_PROVEN
+SHARE_CODE_PROVEN
+
+例如法律文件可能明确：
+
+A类人民币
+C类人民币
+美元现汇
+
+但没有在同一段列代码。
+
+这种情况下：
+
+share existence可以成立，
+但exact-code vector仍不能闭合，
+直到从官方材料获得对应code。
+
+保存：
+
+share_existence_status
+share_code_status
+
+==================================================
+11. 68条effective date专项
+==================================================
+
+上一review指出：
+
+68条份额独立生效日期仍未决。
+
+本轮必须逐条处理。
+
+对每个share寻找：
+
+- 初始基金成立文件
+- 新增份额公告
+- 招募说明书首次列示
+- 产品资料概要首次生效
+- 基金合同修订
+- 份额类别增设公告
+
+保存：
+
+effective_from
+
+若终止：
+
+effective_to
+
+==================================================
+12. effective date证据强度
+==================================================
+
+优先：
+
+LEVEL 1
+明确“自YYYY-MM-DD起增设X类份额”的官方公告
+
+LEVEL 2
+法律文件明确生效日期
+
+LEVEL 3
+首次有效官方法律版本能够证明“不晚于该日已存在”
+
+如果只能得到：
+
+NOT_LATER_THAN_DATE
+
+不要伪装成精确effective_from。
+
+字段分开：
+
+effective_from_exact
+effective_from_upper_bound
+effective_date_status
+
+==================================================
+13. 当前有效状态
+==================================================
+
+当前share active的证明和生效日不是同一问题。
+
+允许：
+
+current_active = TRUE
+effective_from_exact = UNKNOWN
+
+但若完整性审查要求历史身份链闭合，
+必须明确该日期缺口是否阻止：
+
+SHARE_VECTOR_CLOSED
+
+不能静默忽略。
+
+==================================================
+14. 重新定义Phase A closure
+==================================================
+
+每个parent：
+
+PARENT_SHARE_VECTOR_STATUS =
+
+CLOSED_EXACT
+CLOSED_CURRENT_BUT_HISTORY_PARTIAL
+UNRESOLVED
+
+CLOSED_EXACT要求：
+
+- 当前全部share existence已完整枚举
+- 每个当前share exact code已确认
+- class已确认
+- currency已确认
+- current active状态已确认
+- 无未解决额外share信号
+- 不存在官方冲突
+
+CLOSED_CURRENT_BUT_HISTORY_PARTIAL：
+
+当前完整份额向量已经有强证据，
+但个别历史effective_from exact date仍只有上界。
+
+这种状态是否足够进入Phase B，
+必须由Reviewer明确裁决，
+Worker不得自行把它等同CLOSED_EXACT。
+
+==================================================
+15. 当前目标身份漂移检查
+==================================================
+
+对23parent current legal docs同时检查：
+
+target_index
+target_etf
+
+如果发现2026-06-30后目标发生变化：
+
+记录：
+
+CURRENT_TARGET_IDENTITY_DRIFT
+
+不要重写历史Universe。
+
+若当前已经不再是S&P500/Nasdaq100目标：
+
+当前运营份额池不能直接沿用历史23parent。
+
+必须返回Owner。
+
+==================================================
+16. 网络来源
+==================================================
+
+允许：
+
+CSRC EID
+对应17个基金管理人官网
+管理人官方静态/CDN
+
+禁止：
+
+第三方平台
+搜索摘要作为最终证据
+银行/券商销售页
+金融登录
+私有App API
+CAPTCHA绕过
+
+==================================================
+17. 请求方法
+==================================================
+
+优先：
+
+按manager聚合。
+
+对每个manager：
+
+1. 当前法律文件目录
+2. 当前产品页
+3. share变更公告
+4. exact parent code查询
+
+尽量复用统一目录，
+不要逐share重复抓同一页面。
+
+==================================================
+18. 失败处理
+==================================================
+
+HTTP失败、405、WAF等：
+
+不得解释为：
+无其他share
+
+记录：
+
+TECHNICAL_ACCESS_GAP
+
+若关键完整性证据因技术失败拿不到：
+
+对应parent保持UNRESOLVED。
+
+==================================================
+19. 新输出
+==================================================
+
+不要覆盖被拒绝R1。
+
+生成：
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017.json
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017.md
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-evidence.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-parent-closure.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-effective-dates.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-delta.csv
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R2-20261017-request-manifest.jsonl
+
+以及：
+
+classifier/reconciler
+accuracy-review
+sha256
+
+==================================================
+20. delta必须明确
+==================================================
+
+相对于原78已知份额：
+
+UNCHANGED_CURRENT_SHARE
+NEWLY_DISCOVERED_CURRENT_SHARE
+TERMINATED_PRIOR_SHARE
+SHARE_CODE_CORRECTION
+SHARE_CLASS_CORRECTION
+CURRENCY_CORRECTION
+FORM_RESOLVED
+EFFECTIVE_DATE_RESOLVED
+EFFECTIVE_DATE_PARTIAL
+UNRESOLVED
+
+==================================================
+21. Sentinel输出
+==================================================
+
+最终必须单独返回：
+
+019736_REVIEW:
+CURRENT_SHARE_VECTOR = [...]
+USD_SHARE_STATUS = ...
+COMPLETENESS = ...
+
+040046_REVIEW:
+CURRENT_SHARE_VECTOR = [...]
+USD_SHARE_STATUS = ...
+COMPLETENESS = ...
+
+015518_REVIEW:
+CURRENT_SHARE_VECTOR = [...]
+USD_SPOT_SHARE = ...
+EXACT_CODE = ...
+COMPLETENESS = ...
+
+==================================================
+22. Parent closure统计
+==================================================
+
+输出：
+
+TARGET_PARENT_FUNDS = 23
+
+PARENTS_CLOSED_EXACT = ?
+PARENTS_CLOSED_CURRENT_HISTORY_PARTIAL = ?
+PARENTS_UNRESOLVED = ?
+
+CURRENT_ACTIVE_EXACT_SHARES = ?
+
+NEWLY_DISCOVERED_CURRENT_SHARES = ?
+TERMINATED_PRIOR_SHARES = ?
+
+SHARES_WITH_EXACT_EFFECTIVE_FROM = ?
+SHARES_WITH_EFFECTIVE_DATE_UPPER_BOUND_ONLY = ?
+SHARES_WITH_EFFECTIVE_DATE_UNRESOLVED = ?
+
+==================================================
+23. Phase B准入条件
+==================================================
+
+本Work Unit中Phase B仍然：
+
+NOT_PERFORMED
+
+不得开始。
+
+本轮结尾只给出：
+
+PHASE_B_READINESS =
+
+READY
+或
+NOT_READY
+
+READY必须至少满足：
+
+所有23 parent当前份额完整枚举已被Fresh Reviewer接受，
+并且所有当前share exact code/class/currency/current-active identity足以作为Phase B输入。
+
+若Reviewer认为：
+
+CLOSED_CURRENT_BUT_HISTORY_PARTIAL
+
+也足以进行“当前直销状态”检查，
+必须在review中明确写：
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT = YES
+
+否则不得READY。
+
+==================================================
+24. Fresh Independent Review
+==================================================
+
+必须重新Fresh Review。
+
+Reviewer重点不是重复看守恒，
+而是质疑“完整性”。
+
+至少核：
+
+1. 019736美元份额；
+2. 040046美元份额；
+3. 015518美元现汇；
+4. 23/23parent是否都有complete-enumeration proof；
+5. 有没有把“没搜到”当“没有”；
+6. 份额存在与份额代码是否混淆；
+7. 68条effective date处理；
+8. current vs historical分离；
+9. 新发现份额是否进入current vector；
+10. terminated是否只保留历史；
+11. target identity drift；
+12. HTTP failure没有形成negative inference。
+
+只有Reviewer PASS才可：
+
+CANDIDATE_APPROVAL_STATUS = APPROVED_FOR_PHASE_B_INPUT
+
+==================================================
+25. Git边界
+==================================================
+
+只提交R2研究artifact。
+
+不修改：
+
+backend production code
+source registry
+NAV adapters
+scheduler
+frontend
+strategy
+
+不得merge main。
+
+未经Owner授权：
+
+PUSH = NOT_PERFORMED
+
+==================================================
+26. 最终返回
+==================================================
+
+RESULT =
+FUND_CURRENT_SHARE_VECTOR_R2_COMPLETE
+或
+STOPPED_BY_PHASE_A_R2_REVIEW_FAIL
+
+SOURCE_MAIN_SHA = ...
+SOURCE_FREEZE_SHA = 569150f908a87ea5266ef6c55e5691ea762ee65c
+REJECTED_R1_SHA = 8ee8f98f0aa847d1a1f426b996a8b20b5ae57453
+
+TARGET_PARENT_FUNDS = 23
+PRIOR_KNOWN_SHARES = 78
+
+CURRENT_ACTIVE_EXACT_SHARES = ...
+NEWLY_DISCOVERED_CURRENT_SHARES = ...
+TERMINATED_PRIOR_SHARES = ...
+
+PARENTS_CLOSED_EXACT = ...
+PARENTS_CLOSED_CURRENT_HISTORY_PARTIAL = ...
+PARENTS_UNRESOLVED = ...
+
+SHARES_WITH_EXACT_EFFECTIVE_FROM = ...
+SHARES_WITH_EFFECTIVE_DATE_UPPER_BOUND_ONLY = ...
+SHARES_WITH_EFFECTIVE_DATE_UNRESOLVED = ...
+
+019736_REVIEW = ...
+040046_REVIEW = ...
+015518_REVIEW = ...
+
+CURRENT_TARGET_IDENTITY_DRIFT = ...
+
+COMPLETE_CURRENT_SHARE_VECTOR =
+CLOSED / UNRESOLVED
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT =
+YES / NO
+
+PHASE_B_READINESS =
+READY / NOT_READY
+
+PHASE_B_STATUS = NOT_PERFORMED
+
+NETWORK_REQUESTS = ...
+FAILURES = ...
+RETRIES = ...
+
+THIRD_PARTY_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+
+INDEPENDENT_ACCURACY_REVIEW = PASS/FAIL
+
+CANDIDATE_APPROVAL_STATUS =
+APPROVED_FOR_PHASE_B_INPUT
+或
+REJECTED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH = fund-current-share-vector-r2-20261017
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+BLOCKERS = ...
+
+NEXT_ACTION =
+IF APPROVED_FOR_PHASE_B_INPUT:
+RETURN_TO_OWNER_FOR_DIRECT_SALES_PHASE_B
+ELSE:
+RETURN_TO_OWNER_FOR_TARGETED_SHARE_VECTOR_GAP_REVIEW
+
+最后明确写：
+
+“本Revision只解决23个目标父基金的当前精确份额完整性，不执行直销状态、限额或NAV工作。只有当前share identity输入经独立审查证明足够完整后，才允许进入Phase B。”

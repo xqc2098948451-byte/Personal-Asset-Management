@@ -1,0 +1,86 @@
+[
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922.pdf",
+    "sha256": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.pdf",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922.txt",
+    "sha256": "21202a59817cdc135976a71a907afb8bf445fb4f3fbde6354980254bce9d9192",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.txt",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-1.png",
+    "sha256": "b76d0db7cb2909d10cc020aff21460802d230c9d62d9740ef0f1d576c78654be",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-1.png",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-2.png",
+    "sha256": "517a3c555f6ddbb9a72e081e95da57ef204791bf6bca74bb22a75cec5c1887cd",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-2.png",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-current-limit-20260922-3.png",
+    "sha256": "9e020f49d319228ca56e94458f60a795560336680feb0eab40bbedc1ef45b1bc",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-3.png",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019524-overview.ax.txt",
+    "sha256": "9359cdf99bbcc4406cbb9c8453c1285d615d8014ca144f3f1c818003a27bf93a",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-019524-overview.ax.txt",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-019525-overview.ax.txt",
+    "sha256": "ccac4ed5fa59feb544c75ba134a3ceef403d3eb7d72c963de0f0411fe48d203a",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-019525-overview.ax.txt",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-022664-overview.ax.txt",
+    "sha256": "c0743f4f368cb34d094b0003040787cd4f04ca0b1a87191684ab8cbb28d790b2",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-022664-overview.ax.txt",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/HT-latest-notice-links.json",
+    "sha256": "ae75de937336f635937fc2e3ed6cb850acf6a639964e8d0769e7026ed6686af3",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-latest-notice-links.json",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-exact-target-rows.json",
+    "sha256": "f65a3e51fcf50092347e8d037d897dae4e5cba2e298d723024f6ee0f3d95decb",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-exact-target-rows.json",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-official-announcement-index.ax.txt",
+    "sha256": "739859b7d3ef7cc8bedbaa91c4467ba5fbbc0888856ef76b635ca680bfa27ef8",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-official-announcement-index.ax.txt",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  },
+  {
+    "path": "evidence/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018/GF-USD-official-announcements.ax.txt",
+    "sha256": "6ac3aed8d805d87c387441ef7e55f0eca7fa763140559efcc980125bb0665e3d",
+    "original_path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-official-announcements.ax.txt",
+    "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+    "reuse_purpose": "OFFICIAL_BODY_OR_PRIOR_CURRENT_RENDERED_EVIDENCE; CURRENT_APPLICABILITY_REASSESSED_SEPARATELY"
+  }
+]

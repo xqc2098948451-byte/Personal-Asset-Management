@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "review_type": "FRESH_INDEPENDENT_WU014_CODE_SECURITY_MAINTAINABILITY_REVIEW",
+  "review_round": 3,
+  "reviewer": {
+    "identity": "/root/wu014_code_review",
+    "independent_from_implementation_author": true,
+    "authored_or_repaired_reviewed_runtime_or_overlay": false,
+    "author_test_receipts_adopted_as_verdict": false,
+    "method": "同一fresh独立reviewer完成R3：审读完整最终scope的新增clock delta、生产日期筛选/默认模型、真实R2失败与当前overlay；逐件重新核验R1/R2已审10文件blobs完全不变；独立运行wholebond33+security1，另以内存pytest teardown探针复跑目标1项并验证两个patch均恢复。未参与author修复、未修改backend/overlay。"
+  },
+  "reviewed_at_utc": "2026-10-19T02:46:30.278511+00:00",
+  "result": "PASS",
+  "material_finding_count": 0,
+  "material_findings": [],
+  "nonmaterial_findings": [],
+  "reviewed_source_work_sha": "750b487093142fab7edc298b6c4f1004d840fa93",
+  "reviewed_backend_tree": "998b6d1b22a240606203785467cbb657ca7bfd43",
+  "code_work_sha": "b8a407f16fcfdd2f8b8681b27ac10c4ab464c261",
+  "base_runtime_work_sha": "bcdc7f2f3aa7fd5cbc8082387ef65274f65fba92",
+  "machine_overlay_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.json",
+  "machine_overlay_sha256": "6eb4dfe0df6a27274a96302f4199a2fac6753691f42e9283bdda1de028b215b1",
+  "checks": [
+    {
+      "requirement": "EXACT_REVIEW_CODE_AND_ACTUAL_MACHINE_OVERLAY",
+      "result": "PASS",
+      "evidence_round": 3,
+      "evidence": "HEAD750b487…与codeWorkb8a407…的backend tree同为998b6d…。当前overlay原字节SHA256 6eb4df…；独立核对11个文件的Git blob/内容SHA256/字节数/工作区过滤后blob及172个AST符号/行号。R2原10文件blobs完全相同，7模型及除codeWork/tree/file-list外全部overlay字段不变；基图/Architecture manifest绑定匹配，72冻结治理正文零差异。R2 review/overlay归档原字节匹配既有SHA，当前图准入仍待R3同tree fresh full PASS。"
+    },
+    {
+      "requirement": "OWNER_AUTHORITY_AND_SOURCE02_PREREQUISITE",
+      "result": "PASS",
+      "evidence": "完整阅读Owner指令、WU014 plan/WORK_UNITS及BCR005/ACR016/IPCR013，审读真实SOURCE02独立review与closure PASS；source receipt固定SHA256 1cfae663956b206d8df405f206c29b7b6beda8f9e00e85c804de15a6a7182c76，属于accepted adapter输入144件hash核验的一部分。独立逐件比较72冻结治理正文candidate blob，零差异。未重开来源研究。",
+      "evidence_round": 1,
+      "basis_revalidated_in_round_2": "R1已独立审读/运行，R2逐件核验其原9个Git blobs完全相同；当前SOURCE02/72治理正文亦未变。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "EXACT_SCOPE_AND_LOSSLESS_NINE_FIELD_BINDING",
+      "result": "PASS",
+      "evidence": "独立解析packaged resource/accepted CSV/原Owner exact清单并复算：23parents/79shares/711唯一字段格，全部711格将source_metadata、normalized_output与provenance重组后逐格等于accepted matrix，availability_json逐份等于business freeze。domain以受审resource canonical SHA256 2373af…锚定每member payload hash与artifact集合；不接受caller自填79或自行重算manifest作为完整证明。",
+      "evidence_round": 1,
+      "basis_revalidated_in_round_2": "R1已独立审读/运行，R2逐件核验其原9个Git blobs完全相同；当前SOURCE02/72治理正文亦未变。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "OFFICIAL_OWNER_PROVENANCE_AND_BUSINESS_CONSERVATION",
+      "result": "PASS",
+      "evidence": "独立复算690 CSRC_EID_FORMAL + 21 OWNER_POLICY_DEFAULT；八组official-required632/632，direct-sales58official+21Owner。21集合与Owner原文精确一致，V1/id/effective2026-10-19保留、official_source_claim=false、source_id=NOT_APPLICABLE且source=NOT_APPLICABLE_OWNER_POLICY_DEFAULT；canonical URL/document instance/official dates/body hash均空、proofs/body_hashes为空。29available/48temporary/2ineligible/0unresolved保持，040047/040048仍INELIGIBLE，availability basis未被direct-sales政策覆盖。",
+      "evidence_round": 1,
+      "basis_revalidated_in_round_2": "R1已独立审读/运行，R2逐件核验其原9个Git blobs完全相同；当前SOURCE02/72治理正文亦未变。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "OFFICIAL_NEGATIVE_PRECEDENCE_AND_SOURCE_INDEPENDENCE",
+      "result": "PASS",
+      "evidence": "universe.py:227-250按exact/current/ALL_MANAGER_OWN_DIRECT语义先negative再positive后有界Owner default；source失败不产生default。A/B/C/D及错share/非current/局部渠道negative均有实际通过断言。未来decision词汇可表达official negative与official proof；本V1发布仍绑定accepted事实，不伪称出现新negative。EID URL/fundId解析仅位于adapter，domain消费normalized contracts，canonical identity是fundId+share并排除rnd。",
+      "evidence_round": 1,
+      "basis_revalidated_in_round_2": "R1已独立审读/运行，R2逐件核验其原9个Git blobs完全相同；当前SOURCE02/72治理正文亦未变。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "ATOMIC_PUBLICATION_PARTIAL_REJECTION_LAST_VALID",
+      "result": "PASS",
+      "evidence": "UniverseStore.publish先validate/stage，再在run_short_write根BEGIN IMMEDIATE事务中创建owner/body注册、snapshot、79members、145artifact refs、durable pins及publication/current；发布前重验实际持久payload。78/错parent/字段或来源篡改拒绝，member与pin注入失败完整回滚，source异常保持last-valid或初始None。publication/current触发器拒绝未完成staging及缺成员/保护的发布。以上定向测试均在scratch disk SQLite实际通过。",
+      "evidence_round": 1,
+      "basis_revalidated_in_round_2": "R1已独立审读/运行，R2逐件核验其原9个Git blobs完全相同；当前SOURCE02/72治理正文亦未变。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "IMMUTABLE_LOGICAL_HISTORY_AND_SQL_GUARDS",
+      "result": "PASS",
+      "evidence": "7个新模型与0011 schema一致，6个不可变历史/validation模型继承ImmutableModel并安装SQLite immutable_sql；current有单行/受控publication更新/no-delete/no-replace。ORM更新、直接SQL UPDATE/DELETE/INSERT OR REPLACE对已发布snapshot/member/artifact/publication及current均实际拒绝；未来修订新版本保留旧79member及旧manifest。",
+      "evidence_round": 1,
+      "basis_revalidated_in_round_2": "R1已独立审读/运行，R2逐件核验其原9个Git blobs完全相同；当前SOURCE02/72治理正文亦未变。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "TRUTHFUL_ARTIFACTS_PROTECTION_AND_RETENTION",
+      "result": "PASS",
+      "evidence": "独立读取144件accepted artifact原字节并核SHA256/size：136 OFFICIAL_ARCHIVED_RESPONSE、7 ACCEPTED_LOCAL_ARTIFACT、1 OWNER_POLICY_AUTHORITY；另每snapshot真实产生NORMALIZED_LOCAL_MANIFEST，合计145引用。无伪MarketSource/HTTP证据插入。current/previous durable body pins、持久SOURCE_VALIDATION窗口与显式Owner closure；无TTL/exit自动结束、无global protection_complete自宣。第三版本释放失去current/previous角色的保护时保留validation/other owners；合法旧ordinary history可PRUNED且逻辑记录不变、shared body其他owner仍阻止裁剪。missing PRESENT body不会由新publication静默修复。",
+      "evidence_round": 1,
+      "basis_revalidated_in_round_2": "R1已独立审读/运行，R2逐件核验其原9个Git blobs完全相同；当前SOURCE02/72治理正文亦未变。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "DATE_VECTOR_AND_MIGRATION_CONSISTENCY",
+      "result": "PASS",
+      "evidence": "assessment2026-10-18、accepted source artifact version date2026-10-18及其显式semantics、原official document/effective/version/retrieved字段、Owner effective2026-10-19、真实UTC created_at分别保存。Shanghai业务日边界测试通过；独立计算全部136official artifact retention_date与其retrieved_at转Asia/Shanghai后的最大业务日一致。临时scratch磁盘库设置下makemigrations --check --dry-run得到No changes detected；定向fixture实际执行0011/0012迁移。",
+      "evidence_round": 1,
+      "basis_revalidated_in_round_2": "R1已独立审读/运行，R2逐件核验其原9个Git blobs完全相同；当前SOURCE02/72治理正文亦未变。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "SCOPE_SECURITY_AND_MAINTAINABILITY",
+      "result": "PASS",
+      "evidence_round": 3,
+      "evidence": "R2 Work910d313…到R3 Work750b487…唯一backend差异为tests/collector/test_bond_contracts.py目标函数；整个函数外AST完全不变。原9 runtime/data/migration/核心测试及security inventory第10文件Git blobs均不变，production bond adapter、两audit model类与BASE2604完全一致。finalizer只新增该明确测试路径，合计严格11路径，并读取实际clock-repair174回执；full runner未变、无filter/skip。frontend/ops/.gpt-codex树不变，无SOURCE01/WU013/NAV或债券production重开。"
+    },
+    {
+      "requirement": "R2_EXACT_SQLITE_SECURITY_SCHEMA_INVENTORY_REPAIR",
+      "result": "PASS",
+      "evidence_round": 2,
+      "evidence": "完整审读test_session.py。新增集合精确为market_funduniversesnapshot/member/artifact/publication/current/validationwindow/validationclosure的7个表，与migration0011七个CreateModel及overlay model/table声明完全一致。真实磁盘文件检查、非memory、PRAGMA journal_mode=delete、foreign_keys=1及set(table_names()) == 完整literal集合均保留，没有改成subset或动态接受未知表。独立运行单项exit0：1 passed in 2.92s。作者RED1failed/后续141passed日志SHA独立核对；作者141结果不作为本reviewer fresh执行数。",
+      "basis_revalidated_in_round_3": "R3核验原9个R1文件及R2 security第10件Git blobs完全相同；72治理正文/accepted资源未变，新增clock delta单独审查。"
+    },
+    {
+      "requirement": "FAILED_FULL_R1_R2_TRUTHFUL_HISTORY_AND_R3_FULL_GATE",
+      "result": "PASS",
+      "evidence_round": 3,
+      "evidence": "R1 full保留FAIL/中断未完成、exit4294967295、无JUnit，counts0为无summary占位不代表零失败。R2完整full的JSON/stdout/JUnit原字节hash独立核对；JUnit确有1975testcases、唯一失败为旧bond clock目标、无error/skip，1974pass/1fail/exit1，pytest1828.87s。旧test在BASE2604与R2为同一blob1ec7…、production adapter同为0e93…；真实RED为历史Oct14 as_of查询看不到Oct19审计，不伪称WU014 production回归。两轮失败不得继承成PASS。R3本review后必须对998b6d…从头fresh full，当前仍PENDING。"
+    },
+    {
+      "requirement": "R3_LOCAL_DETERMINISTIC_AUDIT_CLOCK_REPAIR",
+      "result": "PASS",
+      "evidence_round": 3,
+      "evidence": "完整审读目标函数及production select/collect_code：production继续按as_of在Asia/Shanghai过滤未来failure，并仅以cutoff内且晚于failure的success恢复。唯一目标函数加monkeypatch fixture，在测试体内只替换BondCollectionFailure/SourceValidationRecord两个recorded_at Field.get_default，clock为NOW/NOW+1s/NOW+2s；模块NOW固定2026-10-14及所有原as_of调用保留。AST独立核验5条原assert全部原式保留，新增3条初始/失败/恢复审计值及严格先后assert；未弱化negative、history或recovery语义。原函数外AST未变。独立wholebond33+security1实际34passed8.36s；额外内存pytest teardown probe目标1passed3.07s并断言两get_default方法均恢复原值，无跨测试clock泄漏。"
+    }
+  ],
+  "independently_executed_tests": [
+    {
+      "command": ".venv-current/Scripts/python.exe -B -X utf8 -m pytest tests/collector/test_bond_contracts.py tests/security/test_session.py::test_sqlite_auth_database_is_a_real_file_in_delete_mode -q -p no:cacheprovider --tb=short",
+      "working_directory": "backend",
+      "exit_code": 0,
+      "passed": 34,
+      "failed": 0,
+      "summary": "34 passed in 8.36s",
+      "executed_in_review_round": 3,
+      "scope": "Whole bond contracts33 plus exact SQLite security schema1"
+    },
+    {
+      "command": "In-memory Python pytest.main: target bond conflict/recovery test, -q -p no:cacheprovider --tb=short; custom pytest_runtest_teardown wrapper asserts both Field.get_default methods restored",
+      "working_directory": "backend",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "summary": "1 passed in 3.07s; local_monkeypatch_teardown_probe=PASS; patched_field_default_methods_restored=2",
+      "executed_in_review_round": 3,
+      "scope": "Repeat target to independently test fixture teardown restoration; no repository test file created"
+    }
+  ],
+  "independently_executed_targeted_count": 35,
+  "additional_verification": {
+    "independent_data_audit": "PASS: 711 exact cells, 79 frozen members, 144 input artifact hashes/sizes",
+    "machine_overlay_audit": "PASS: 11 files, 172 AST symbols; R2 original 10 blobs and 7 model declarations unchanged, base bindings",
+    "frozen_governance_bodies": 72,
+    "frozen_governance_blob_mismatches": 0,
+    "migration_consistency": "R1 migration consistency remains applicable: schema/models/migrations unchanged; R3 fresh bond/security tests apply migrations to temporary scratch disk SQLite.",
+    "backend_whitespace_check": "git diff --check 910d3133ff3191881c7bc3229cba93a64f9cae4d 750b487093142fab7edc298b6c4f1004d840fa93 -- backend; exit0",
+    "r2_backend_delta": "Exactly one security test file; seven table literals added, all other Git bytes unchanged",
+    "r3_backend_delta": "Only specified legacy bond test function: local monkeypatch of two recorded_at defaults; original 5 assertions preserved plus3 audit/order assertions; all function-external AST unchanged",
+    "local_monkeypatch_restore_probe": "PASS: target fresh test followed by teardown asserts both Field.get_default equal pretest methods",
+    "r2_full_failure_evidence": "Independently verified stdout/JUnit SHA256 and parsed 1975 cases, exactly1 failure, 0error/skip; FAIL/exit1 retained",
+    "clock_repair_author_logs": "RED, single GREEN and174-targeted raw stdout hashes verified; author174 is not reviewer fresh test count"
+  },
+  "full_backend": {
+    "status": "PENDING_AFTER_THIS_REVIEW_PASS",
+    "run_by_this_reviewer": false,
+    "test_count": null,
+    "required_backend_tree": "998b6d1b22a240606203785467cbb657ca7bfd43",
+    "prior_round_1_result": "FAIL_INCOMPLETE_STOPPED_AFTER_CONFIRMED_SCHEMA_INVENTORY_FAILURE",
+    "prior_round_1_exit_code": 4294967295,
+    "prior_round_1_junit_generated": false,
+    "prior_round_1_counts_semantics": "No summary; zero placeholders are not zero-failure evidence.",
+    "prior_round_2_result": "FAIL_COMPLETE",
+    "prior_round_2_exit_code": 1,
+    "prior_round_2_counts": {
+      "tests": 1975,
+      "passed": 1974,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "prior_round_2_junit_and_stdout_hashes_independently_verified": true,
+    "note": "R1 partial FAIL与R2 complete FAIL均不得继承为PASS。R3 review PASS后父任务必须从头在998b6d…相同tree无筛选运行fresh full；reviewer35定向执行不替代该门槛。"
+  },
+  "limits": [
+    "本PASS仅针对R3 exact Work和当前overlay；R1 partial FAIL、R2 full FAIL均保留。R3 final full仍PENDING，不宣称WU014最终完成/main集成/部署通过。",
+    "原R1/R2独立审阅过的9个runtime相关文件+security清单在R3逐件blob复核未变；本轮fresh测试34个不同case加1次独立teardown探针重跑，总35execution，不能称full。",
+    "已验证当前test时钟一致及局部恢复；未修改production时间、历史as_of筛选或SourceValidation/BondCollectionFailure默认模型，不将测试fixture修复视为其他WU实现。",
+    "未联网重开来源研究、未改runtime/overlay/生产DB、未启动服务/作业、未commit/push/merge。"
+  ],
+  "reviewer_operations": {
+    "network_requests": 0,
+    "production_database_written": false,
+    "runtime_or_overlay_modified": false,
+    "commits_created": 0,
+    "push": false,
+    "merge": false,
+    "only_repository_outputs": [
+      "docs/work-units/WU014-IMPLEMENTATION-20261019-code-review.json",
+      "docs/work-units/WU014-IMPLEMENTATION-20261019-code-review.md"
+    ],
+    "test_storage": "R3 bond/security runs and in-memory teardown probe use pytest temporary disk SQLite/private synthetic BodyStore and mocked public responses; no production DB operation."
+  },
+  "prior_round_verification": {
+    "review_round": 1,
+    "review_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-code-review-r1.json",
+    "review_sha256": "ada59ea52b8dcf6737d4e042e46740c6fd3bf55180bcfb8b4b85a2f8cf2e1d04",
+    "review_md_sha256": "2fcf25d59897d3847e913165b5f38f8f0a3f8987d9d1cdc448bc4ba22507d793",
+    "original_backend_tree": "b73cd7b05cc2f7976da8f5c1389064df4efe10aa",
+    "original_9_git_blobs_reverified_unchanged": true,
+    "independently_executed_targeted_count": 82,
+    "wu014_passed": 29,
+    "retention_foundation_passed": 53,
+    "rerun_under_round_2": false,
+    "reuse_basis": "允许复用reviewer本人R1独立审查/测试的相同9个Git blobs；R2新增schema安全测试已fresh独立执行。"
+  },
+  "independently_executed_unique_test_count": 34,
+  "targeted_count_semantics": "35 actual executions = 34 distinct selected tests plus 1 repeated target under an independent teardown-restoration probe; no full backend executed by reviewer.",
+  "prior_round_2_verification": {
+    "review_round": 2,
+    "review_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-code-review-r2.json",
+    "review_sha256": "2ceadce937ec070105797a5b8f375c6428c2ee71fdc4ad6354304674413218fe",
+    "review_md_sha256": "039079a58fbadf04b0880983d09e3b134979ab3e0f59332941513cab18896378",
+    "original_backend_tree": "f65a2b7dc590cc2405ad97d46cbc9f1d7291256f",
+    "R2_all_10_git_blobs_reverified_unchanged": true,
+    "independent_security_test_passed": 1,
+    "security_test_freshly_rerun_in_round_3": true
+  }
+}

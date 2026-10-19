@@ -199,21 +199,31 @@ def test_future_success_cannot_clear_historical_identity_conflict(env):
     assert adapter.select(row.code,date(2026,10,15))['status']=='CONFLICT'
     assert adapter.select(row.code,date(2026,10,16))['status']=='PARTIAL_DATED_FACT_REVISION'
 
-def test_wrong_identity_evidence_conflict_is_preserved_then_recovers(env):
+def test_wrong_identity_evidence_conflict_is_preserved_then_recovers(env,monkeypatch):
+    from datetime import timedelta
     from pam.market.http import PublicResponse
-    from pam.market.models import BondCollectionFailure,BondInstrumentRevision
+    from pam.market.models import BondCollectionFailure,BondInstrumentRevision,SourceValidationRecord
+    clock=[NOW]
+    for model in (BondCollectionFailure,SourceValidationRecord):
+        monkeypatch.setattr(model._meta.get_field('recorded_at'),'get_default',lambda:clock[0])
     adapter,row=publish(env);c=next(iter(DOCUMENTS.values()))
+    initial=SourceValidationRecord.objects.get();assert initial.parse_success and initial.recorded_at==NOW
     class Client:
         def __init__(self):self.raw=body(c,code='999999')
         def get(self,*args):return PublicResponse(self.raw,{'content-type':'text/html'},c.url,NOW)
     client=Client();adapter.client=client
+    clock[0]=NOW+timedelta(seconds=1)
     result=adapter.collect_code(c.code,as_of=NOW.date())
     assert result['status']=='CONFLICT' and result['reason']=='SOURCE_IDENTITY_CONFLICT' and not result['selected']
     assert BondInstrumentRevision.objects.count()==1
     failed=BondCollectionFailure.objects.get();assert env['store'].read(failed.evidence.body_id)==client.raw
+    assert failed.recorded_at==clock[0] and SourceValidationRecord.objects.get(parse_success=False).recorded_at==failed.recorded_at
     assert adapter.readiness(c.code,NOW.date())['missing'][0]=='SOURCE_IDENTITY_CONFLICT'
+    clock[0]=NOW+timedelta(seconds=2)
     client.raw=body(c);result=adapter.collect_code(c.code,as_of=NOW.date())
     assert result['status']=='PARTIAL_DATED_FACT_REVISION' and BondCollectionFailure.objects.count()==1
+    recovered=SourceValidationRecord.objects.filter(parse_success=True).order_by('-recorded_at').first()
+    assert recovered.recorded_at==clock[0] and initial.recorded_at<failed.recorded_at<recovered.recorded_at
 
 def test_current_retirement_only_owns_current_pins_and_C_survives_body_pruning(env):
     from pam.market.models import RetentionPin,PinRelease

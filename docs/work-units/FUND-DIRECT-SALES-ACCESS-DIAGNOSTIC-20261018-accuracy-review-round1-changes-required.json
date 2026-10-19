@@ -1,0 +1,383 @@
+{
+  "status": "CHANGES_REQUIRED",
+  "fresh_independent": true,
+  "reviewer": {
+    "identity": "Codex fresh independent reviewer /root/offline_access_fresh_review",
+    "date": "2026-10-18",
+    "authored_diagnostic_implementation": false,
+    "review_method": "Read original frozen historical manifests, error fields, raw body bytes and historical capture source. Independently reconstruct request/source rows without importing classifier; independently inspect Chinese denial body semantics. Only offline verification/build scripts additionally ran with byte-stability checks."
+  },
+  "review_input_manifest": "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-review-input-sha256.json",
+  "review_input_manifest_sha256": "1de5fb61da02d1b22b666c3dbd18bbaf916122158ad5369237e712f6efebcaff",
+  "source_R3_SHA": "f9528b1909f5771b1e3a529dc217c7b5a53b1ac7",
+  "new_network_requests_by_reviewer": 0,
+  "checks": [
+    {
+      "id": "offline_execution",
+      "status": "PASS",
+      "evidence": "Reviewer used local file reads and read-only git only. Rebuild ran under blocking socket/HTTP and subprocess allowlist audit guard; network event count 0. No fetch/browser/search/DNS/HTTP/capture ran. Opening fetch instruction correctly yields to later NEW_NETWORK_REQUESTS=0."
+    },
+    {
+      "id": "frozen_input_integrity",
+      "status": "PASS",
+      "frozen_manifest_sha256": "1de5fb61da02d1b22b666c3dbd18bbaf916122158ad5369237e712f6efebcaff",
+      "frozen_file_count": 11,
+      "canonical_objects": [
+        "requests",
+        "shares",
+        "hosts",
+        "managers"
+      ],
+      "build_and_verify_byte_stable": true
+    },
+    {
+      "id": "exact_share_set",
+      "status": "PASS",
+      "shares": 24,
+      "managers": 5,
+      "literal_unresolved_reason_matches": 0,
+      "actual_enum_column": "primary_unresolved_reason",
+      "schema_mapping_disclosed": true,
+      "upstream_modified": false
+    },
+    {
+      "id": "historical_coverage_and_dedup",
+      "status": "PASS",
+      "manifest_files_read": 10,
+      "candidate_attempt_records": 6678,
+      "requests_after_relevance_and_dedup": 261,
+      "target_or_manager_paths": 193,
+      "same_host_counterevidence_only": 68,
+      "all_context_share_codes_empty": true,
+      "event_pairs_combined": true,
+      "jsonl_physical_LF_used": true
+    },
+    {
+      "id": "request_classification_independent_reconstruction",
+      "status": "PASS",
+      "counts": {
+        "SUCCESS_HTTP": 231,
+        "DNS_RESOLUTION_FAILURE": 0,
+        "TCP_CONNECT_FAILURE": 0,
+        "TLS_HANDSHAKE_OR_CERT_FAILURE": 7,
+        "HTTP_401": 0,
+        "HTTP_403": 2,
+        "HTTP_405": 8,
+        "HTTP_429": 0,
+        "HTTP_4XX_OTHER": 0,
+        "HTTP_5XX": 0,
+        "CONNECT_TIMEOUT": 0,
+        "READ_TIMEOUT": 0,
+        "TOTAL_TIMEOUT": 0,
+        "TIMEOUT_UNSPECIFIED": 0,
+        "REDIRECT_LOOP_OR_INVALID_REDIRECT": 0,
+        "AUTH_OR_LOGIN_REQUIRED": 0,
+        "WAF_OR_ANTI_BOT_EXPLICIT": 3,
+        "EMPTY_OR_INVALID_RESPONSE": 0,
+        "CLIENT_METHOD_OR_PROTOCOL_ERROR": 1,
+        "UNKNOWN_FAILURE": 9
+      },
+      "normal_3xx": 14,
+      "distinct_raw_files_verified": 145,
+      "requests_with_saved_body_file": 165,
+      "zero_byte_redirect_bodies": 4,
+      "requests_without_available_raw_body": 96,
+      "classifier_imported_for_independent_reconstruction": false
+    },
+    {
+      "id": "dns_strictness_and_preflight",
+      "status": "PASS",
+      "resolver_failures": 0,
+      "dns_hosts": 0,
+      "shares_with_dns": 0,
+      "dns_only_shares": 0,
+      "mixed_dns_shares": 0,
+      "no_dns_failure_shares": 24,
+      "non_public_address_preflight_rejections": 9,
+      "shares_touched_by_preflight": 22,
+      "evidence": "All 9 NON_PUBLIC_DNS rows have returned 198.18.x addresses and AssertionError. Historical capture source returns getaddrinfo addresses then asserts is_global before HTTP. UNKNOWN plus explicit subtype is justified by limited enum, not missing-error guessing.",
+      "local_dns_configuration_problem": "NOT_PROVEN"
+    },
+    {
+      "id": "explicit_waf_body_semantics",
+      "status": "FAIL",
+      "finding_id": "F1",
+      "reported_explicit_indicators": 3,
+      "independently_observed_explicit_indicators": 13
+    },
+    {
+      "id": "http405_and_tls_timeout_separation",
+      "status": "PASS",
+      "http405_requests": 8,
+      "all_http405_dns_failure_false": true,
+      "tls_explicit_ssl_eof_requests": 7,
+      "timeout_requests": 0,
+      "note": "405 remains HTTP primary class, but security-block body does not prove an origin method change is a remedy. No method experiment was performed."
+    },
+    {
+      "id": "host_counterevidence",
+      "status": "PASS",
+      "host_count": 12,
+      "http_response_used_for_host_resolution_flag": true,
+      "returned_ip_flag_separate": true,
+      "persistent_dns_claim_absent": true,
+      "no_unrelated_product_business_binding": true
+    },
+    {
+      "id": "share_and_manager_blockers",
+      "status": "PASS_WITH_FINDING_F1",
+      "primary_blockers": {
+        "DNS_ONLY_OBSERVED": 0,
+        "DNS_PLUS_OTHER_FAILURES": 0,
+        "HTTP_403_DOMINANT": 0,
+        "HTTP_405_DOMINANT": 0,
+        "WAF_EXPLICIT": 0,
+        "TLS_FAILURE": 0,
+        "TIMEOUT_DOMINANT": 0,
+        "MIXED_TECHNICAL_FAILURES": 16,
+        "OFFICIAL_PATH_RETURNED_BUT_CONTENT_UNUSABLE": 8,
+        "INSUFFICIENT_LOGGING_TO_DETERMINE": 0
+      },
+      "manager_counts": {
+        "华泰柏瑞基金管理有限公司": 3,
+        "天弘基金管理有限公司": 6,
+        "宝盈基金管理有限公司": 2,
+        "广发基金管理有限公司": 5,
+        "易方达基金管理有限公司": 8
+      },
+      "note": "Main blocker grouping 16 mixed / 8 content-unusable is supported; F1 requires independent WAF counts and manager flags to be updated."
+    },
+    {
+      "id": "business_and_git_boundaries",
+      "status": "PASS",
+      "R3_55_files_unchanged": true,
+      "SOURCE01_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+      "eligible_and_NAV_byte_equal_to_R3": true,
+      "eligibility_counts": {
+        "CURRENTLY_AVAILABLE": 20,
+        "TEMPORARY_CURRENT_EXCLUSION": 28,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 29
+      },
+      "target_shares_still_UNRESOLVED": 24,
+      "SOURCE02_business_universe_status": "PARTIAL",
+      "SOURCE02_status": "NOT_PASS",
+      "tracked_diff_from_R3_empty": true,
+      "HEAD": "f9528b1909f5771b1e3a529dc217c7b5a53b1ac7",
+      "branch": "fund-direct-sales-access-failure-offline-diagnostic-20261018",
+      "cached_origin_main": "f8755c497314995171a86ea1c009ebcef819b83c",
+      "remote_ref_refreshed": false,
+      "push": "NOT_PERFORMED",
+      "merge": "NOT_PERFORMED"
+    },
+    {
+      "id": "provided_verification_and_rebuild",
+      "status": "PASS_WITH_COVERAGE_LIMIT",
+      "semantic_controls_passed": 17,
+      "verify_exit_code": 0,
+      "build_exit_code": 0,
+      "frozen_and_main_summary_bytes_stable": true,
+      "note": "Existing controls reuse classifier and omit Chinese explicit security denials, so their PASS is not an independent accuracy conclusion."
+    },
+    {
+      "id": "bottom_line",
+      "status": "PASS",
+      "value": "DOES_NOT_SUPPORT_DNS_AS_PRIMARY_CAUSE",
+      "scope": "DNS here means resolver-layer failure. This must not be read as denying the 9 saved DNS-address preflight rejections affecting 22 shares. Current report discloses that distinction."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "priority": "P2",
+      "status": "OPEN",
+      "title": "Chinese explicit security-policy denial bodies omitted from independent WAF indicators",
+      "location": {
+        "file": "FUND-DIRECT-SALES-ACCESS-DIAGNOSTIC-20261018-classifier.py",
+        "line": 6
+      },
+      "evidence_quote": "您的访问请求可能对网站造成安全威胁，请求已被阻断。 您的请求可能存在威胁，已被拦截！",
+      "reason": "The user allows explicit access denied by security policy body evidence. These saved Chinese bodies explicitly identify security-threat blocking, so this is not automatic status-code-to-WAF inference. Current English/vendor-only patterns falsely report NOT_PROVEN on all 10 records.",
+      "required_change": "Keep HTTP_403 and HTTP_405 primary classes. Mark the 10 independent waf_indicator fields EXPLICIT using narrow Chinese security-policy evidence. Update request/share/host/manager derivatives and summary explicit count from 3 to 13; BY/GF explicit_waf_supported becomes YES. Add Chinese 403 and 405 positive semantic controls while retaining plain 403/405 negative controls. Refreeze all changed data and perform independent re-review.",
+      "unchanged_by_fix": [
+        "HTTP_403 count 2",
+        "HTTP_405 count 8",
+        "WAF_OR_ANTI_BOT_EXPLICIT primary class count 3",
+        "all DNS counts",
+        "primary blocker grouping 16 mixed / 8 content-unusable",
+        "upstream business state"
+      ],
+      "affected_requests": [
+        {
+          "phase": "SHARE_VECTOR_R1_RETAINED",
+          "request_id": "A0014",
+          "manager_name": "广发基金管理有限公司",
+          "http_status": 405,
+          "url": "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=006479",
+          "source_records": [
+            {
+              "artifact": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/request-manifest.jsonl",
+              "line": 14,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/c966e1cd007166c4b5ebbb03dd7d0206f7c8b4e17260e824776e6190992042d7.body",
+          "response_body_sha256": "c966e1cd007166c4b5ebbb03dd7d0206f7c8b4e17260e824776e6190992042d7"
+        },
+        {
+          "phase": "SHARE_VECTOR_R1_RETAINED",
+          "request_id": "A0036",
+          "manager_name": "广发基金管理有限公司",
+          "http_status": 405,
+          "url": "https://www.gffunds.com.cn/jjgg/flwj/202606/P020260605334092544639.pdf",
+          "source_records": [
+            {
+              "artifact": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/request-manifest.jsonl",
+              "line": 36,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/704f52f442b0645bae4734be5b11d6ef71879a70f2532b27a9f453546ca9169b.body",
+          "response_body_sha256": "704f52f442b0645bae4734be5b11d6ef71879a70f2532b27a9f453546ca9169b"
+        },
+        {
+          "phase": "SHARE_VECTOR_R1_RETAINED",
+          "request_id": "A0037",
+          "manager_name": "广发基金管理有限公司",
+          "http_status": 405,
+          "url": "https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261012571415396720.pdf",
+          "source_records": [
+            {
+              "artifact": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/request-manifest.jsonl",
+              "line": 37,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/8c79d329db4a8526eda774130c1107e554d75b5b17dcfa6d60cd961cfe15bdf9.body",
+          "response_body_sha256": "8c79d329db4a8526eda774130c1107e554d75b5b17dcfa6d60cd961cfe15bdf9"
+        },
+        {
+          "phase": "FUND-CURRENT-SHARE-VECTOR-R2-20261017",
+          "request_id": "R0163",
+          "manager_name": "宝盈基金管理有限公司",
+          "http_status": 403,
+          "url": "http://www.byfunds.com/baoying/products/index.html",
+          "source_records": [
+            {
+              "artifact": "FUND-CURRENT-SHARE-VECTOR-R2-20261017-request-manifest.jsonl",
+              "line": 163,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/5ae9fbace030e9ca04d7e1c3775d642867fb59b2d9cd38216c1d9cce7cf2dba1.body",
+          "response_body_sha256": "5ae9fbace030e9ca04d7e1c3775d642867fb59b2d9cd38216c1d9cce7cf2dba1"
+        },
+        {
+          "phase": "FUND-CURRENT-SHARE-VECTOR-R3-20261017",
+          "request_id": "T0011",
+          "manager_name": "广发基金管理有限公司",
+          "http_status": 405,
+          "url": "https://www.gffunds.com.cn/jjgg/flwj/202106/P020210602338500243576.pdf",
+          "source_records": [
+            {
+              "artifact": "FUND-CURRENT-SHARE-VECTOR-R3-20261017-request-manifest.jsonl",
+              "line": 11,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-SHARE-VECTOR-R3-20261017/2d0e0bc62354d53a34fd98beb8bf62173c84cbec4c9b062c33fdcad28d885286.body",
+          "response_body_sha256": "2d0e0bc62354d53a34fd98beb8bf62173c84cbec4c9b062c33fdcad28d885286"
+        },
+        {
+          "phase": "FUND-CURRENT-SHARE-VECTOR-R4-20261017",
+          "request_id": "V0014",
+          "manager_name": "宝盈基金管理有限公司",
+          "http_status": 403,
+          "url": "http://www.byfunds.com/2026/wsnotice/20260320/a59ff5af3b9548a2ab04dc048dd7a43f.pdf",
+          "source_records": [
+            {
+              "artifact": "FUND-CURRENT-SHARE-VECTOR-R4-20261017-request-manifest.jsonl",
+              "line": 14,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-SHARE-VECTOR-R4-20261017/560b84815f049f6740a781be95e39e24b0db081d378dafc95b9e4400071090a0.body",
+          "response_body_sha256": "560b84815f049f6740a781be95e39e24b0db081d378dafc95b9e4400071090a0"
+        },
+        {
+          "phase": "PHASE_B_INITIAL",
+          "request_id": "B0012",
+          "manager_name": "广发基金管理有限公司",
+          "http_status": 405,
+          "url": "https://www.gffunds.com.cn/funds/",
+          "source_records": [
+            {
+              "artifact": "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-request-manifest.jsonl",
+              "line": 12,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/8eb3732aa1a27d0dffb00bca2eb4a8b832563d5d55ae69f51adeea9ba367b1b3.body",
+          "response_body_sha256": "8eb3732aa1a27d0dffb00bca2eb4a8b832563d5d55ae69f51adeea9ba367b1b3"
+        },
+        {
+          "phase": "PHASE_B_R2",
+          "request_id": "C0040",
+          "manager_name": "广发基金管理有限公司",
+          "http_status": 405,
+          "url": "https://www.gffunds.com.cn/",
+          "source_records": [
+            {
+              "artifact": "FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017-request-manifest.jsonl",
+              "line": 40,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R2-20261017/710cdeca1611402d6b49ccd6fcc7118acff54ae0f40366ffcdaa0b27ff9f5a7f.body",
+          "response_body_sha256": "710cdeca1611402d6b49ccd6fcc7118acff54ae0f40366ffcdaa0b27ff9f5a7f"
+        },
+        {
+          "phase": "PHASE_B_R3",
+          "request_id": "D0005",
+          "manager_name": "广发基金管理有限公司",
+          "http_status": 405,
+          "url": "https://www.gffunds.com.cn/jjgg/zdsj/202602/P020260203511984525611.pdf",
+          "source_records": [
+            {
+              "artifact": "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-request-manifest.jsonl",
+              "line": 5,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018/a00573ecd38c8f5e5f646e184178360ae82a70ac7f2e94b6fe1d6554cd02c2e4.body",
+          "response_body_sha256": "a00573ecd38c8f5e5f646e184178360ae82a70ac7f2e94b6fe1d6554cd02c2e4"
+        },
+        {
+          "phase": "PHASE_B_R3",
+          "request_id": "D0006",
+          "manager_name": "广发基金管理有限公司",
+          "http_status": 405,
+          "url": "https://www.gffunds.com.cn/was5/web/search?andsen=&channelid=276901&exclude=&keyword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&orderby=-DOCRELTIME&orsen=&outlinepage=10&page=2&perpage=10&searchword=%E5%B9%BF%E5%8F%91%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B&templet=informationSearch.jsp&timescope=&timescopecolumn=&total=",
+          "source_records": [
+            {
+              "artifact": "FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018-request-manifest.jsonl",
+              "line": 6,
+              "event": "RECORD"
+            }
+          ],
+          "raw_path_used": "evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-R3-20261018/a17bdc8407f7ff02083eec4f6c6490a74cc9a22ca90577b8b1c628dae654316c.body",
+          "response_body_sha256": "a17bdc8407f7ff02083eec4f6c6490a74cc9a22ca90577b8b1c628dae654316c"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Historical bounded repository snapshot only; no live DNS/network diagnosis or retry.",
+    "The reviewer can establish logged near causes and explicit security-policy blocking, not resolver/network ownership, WAF vendor/architecture, or whether an alternate HTTP method would work.",
+    "96 included request records lack an available raw body; metadata-only successes establish a response, not usable current business content or absence of WAF.",
+    "NEW_NETWORK_REQUESTS=0 is supported by reviewer tool operations, script static review and guarded offline rebuild. This is not a system-wide packet capture audit.",
+    "R3 business truth was checked for conservation; this review does not re-research or upgrade any share eligibility."
+  ],
+  "recommended_disposition": "Do not mark full independent accuracy review PASS until F1 is corrected and the new frozen input is reviewed.",
+  "frozen_inputs_unchanged_at_review_end": true
+}

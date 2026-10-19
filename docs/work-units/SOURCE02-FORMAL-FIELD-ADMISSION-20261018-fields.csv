@@ -1,0 +1,10 @@
+field_group,formal_source_entries,exact_shares_covered,exact_shares_missing,has_formal_source,complete
+LEGAL_IDENTITY,23,79,[],True,True
+TARGET_INDEX,23,79,[],True,True
+TARGET_ETF_RELATION,23,79,[],True,True
+SHARE_CLASS,23,79,[],True,True
+CURRENCY,23,79,[],True,True
+MANAGER_IDENTITY,23,79,[],True,True
+DIRECT_SALES_ELIGIBILITY,53,78,"[""017030""]",True,False
+PURCHASE_STATUS,63,74,"[""000055"", ""006479"", ""006480"", ""021778"", ""270042""]",True,False
+PURCHASE_LIMIT,59,69,"[""000055"", ""006479"", ""006480"", ""019524"", ""019525"", ""019736"", ""019737"", ""021778"", ""022664"", ""270042""]",True,False

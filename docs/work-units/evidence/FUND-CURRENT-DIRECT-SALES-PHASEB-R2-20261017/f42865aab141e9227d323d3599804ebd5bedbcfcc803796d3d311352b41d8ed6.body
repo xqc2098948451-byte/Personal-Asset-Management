@@ -1,0 +1,174 @@
+{
+  "code" : "ETS-5BP00000",
+  "message" : "操作成功",
+  "data" : {
+    "total" : 27,
+    "list" : [ {
+      "id" : 133684,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2026-07-08 17:06:54",
+      "linkUrl" : "/main/files/2026/07/08/015716542930.pdf",
+      "createTimeString" : "2026-07-08",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 133336,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2026-06-17 15:00:00",
+      "linkUrl" : "/main/files/2026/06/17/679367897008.pdf",
+      "createTimeString" : "2026-06-17",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 131905,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2026-04-08 08:00:00",
+      "linkUrl" : "/main/files/2026/04/07/559018143102.pdf",
+      "createTimeString" : "2026-04-08",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 129740,
+      "title" : "关于南方纳斯达克100指数发起式证券投资基金（QDII）2026年境外主要市场节假日申购赎回安排的公告",
+      "publishTime" : "2026-01-08 08:00:00",
+      "linkUrl" : "/main/files/2026/01/07/758031306301.pdf",
+      "createTimeString" : "2026-01-08",
+      "jjtype" : "1987",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 129422,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-12-05 18:03:13",
+      "linkUrl" : "/main/files/2025/12/05/288423796284.pdf",
+      "createTimeString" : "2025-12-05",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 129163,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-11-20 08:00:00",
+      "linkUrl" : "/main/files/2025/11/19/369909084677.pdf",
+      "createTimeString" : "2025-11-20",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 129028,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-10-31 08:00:00",
+      "linkUrl" : "/main/files/2025/10/30/172843870012.pdf",
+      "createTimeString" : "2025-10-31",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 128333,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-10-20 08:00:00",
+      "linkUrl" : "/main/files/2025/10/17/936721350896.pdf",
+      "createTimeString" : "2025-10-20",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 128139,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-09-27 08:00:00",
+      "linkUrl" : "/main/files/2025/09/26/759406326760.pdf",
+      "createTimeString" : "2025-09-27",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 127385,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-08-16 08:00:00",
+      "linkUrl" : "/main/files/2025/08/15/607961734003.pdf",
+      "createTimeString" : "2025-08-16",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 126335,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-06-18 08:00:00",
+      "linkUrl" : "/main/files/2025/06/17/480896256029.pdf",
+      "createTimeString" : "2025-06-18",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 125842,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-04-25 08:00:00",
+      "linkUrl" : "/main/files/2025/04/24/835396738303.pdf",
+      "createTimeString" : "2025-04-25",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 123211,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-01-13 08:00:00",
+      "linkUrl" : "/main/files/2025/01/10/033626380323.pdf",
+      "createTimeString" : "2025-01-13",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 123189,
+      "title" : "关于调整南方纳斯达克100指数发起式证券投资基金（QDII）申购、定投及转换转入业务金额限制的公告",
+      "publishTime" : "2025-01-08 08:00:00",
+      "linkUrl" : "/main/files/2025/01/07/400262999127.pdf",
+      "createTimeString" : "2025-01-08",
+      "jjtype" : "-1",
+      "jjcode" : "016452;016453;021000;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    }, {
+      "id" : 123134,
+      "title" : "南方基金管理股份有限公司关于旗下部分基金2025年1月9日暂停申购赎回等业务的公告",
+      "publishTime" : "2025-01-07 08:00:00",
+      "linkUrl" : "/main/files/2025/01/06/440474049349.pdf",
+      "createTimeString" : "2025-01-07",
+      "jjtype" : "1987",
+      "jjcode" : ";006476;012584;012585;016452;016453;021000;021189;021190;159687;160140;160141;202801;501018;513650;",
+      "typeName" : "临时报告",
+      "type" : "3"
+    } ],
+    "pageNum" : 1,
+    "pageSize" : 15,
+    "size" : 15,
+    "startRow" : 1,
+    "endRow" : 15,
+    "pages" : 2,
+    "prePage" : 0,
+    "nextPage" : 2,
+    "isFirstPage" : true,
+    "isLastPage" : false,
+    "hasPreviousPage" : false,
+    "hasNextPage" : true,
+    "navigatePages" : 8,
+    "navigatepageNums" : [ 1, 2 ],
+    "navigateFirstPage" : 1,
+    "navigateLastPage" : 2
+  }
+}

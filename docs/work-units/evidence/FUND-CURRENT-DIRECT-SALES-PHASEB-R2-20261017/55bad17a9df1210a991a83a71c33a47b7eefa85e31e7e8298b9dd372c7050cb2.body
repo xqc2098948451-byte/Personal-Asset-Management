@@ -1,0 +1,602 @@
+<!doctype html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<script type="text/javascript">
+var _speedMark = new Date();
+</script>
+<meta name="format-detection" content="telephone=no" />
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-status-bar-style" content="black">
+<link type="image/x-icon" href="/Public/static/etrade/1/dist/i/common/fav.png" rel="icon">
+<meta name="renderer" content="webkit">
+<title>国泰基金</title>
+<meta name="keywords" content="基金,理财,基金理财,国泰基金,国泰,国泰基金官网,国泰基金官方网站,华夏,广发,南方,博时,嘉时,招商基金,兴全,天天基金,申坤,周伟峰,彭凌志,杨飞,程洲,阿尔法战队,0.1折起" />
+<meta name="description" content="国泰基金20年老品牌，值得信赖，利是宝购基,省钱省心，利是宝申购基金,享费率优惠，专业保障，安全理财：多重安全验证，资金同卡进出，基金交易，高效便捷：在线开户，随时随地进行认/申购、定投、转换、赎回等交易，盈亏明细随时查看，快速取现，实时到账：支持T+0快速取现，实时到账。" />
+<script src="/Public/static/etrade/1/common/js/jquery.min.2.x.js"></script>
+<!--[if lte IE 9]>
+<script src="/Public/static/etrade/1/common/js//jquery.min.1.11.3.js"></script>
+<script src="/Public/static/etrade/1/common/js/modernizr.js"></script>
+<script src="/Public/static/etrade/1/common/js/amazeui.ie8polyfill.min.js"></script>
+<![endif]-->
+<script src="/Public/static/js/upload/gta-data-min-1.0.0.js"></script>
+<script type="text/javascript" src="/Public/static/etrade/1/dist/js/common.js?v=hy187"></script>
+<meta name="sogou_site_verification" content="ogIFwk4WcI" />
+    <link rel="stylesheet" href="/Public/static/etrade/1/dist/css/news_research.css?v=hy187" />
+<meta name="__hash__" content="d41d8cd98f00b204e9800998ecf8427e_bd9ba0c2bd45cac3104f92d5d09629e7" /></head>
+<body class="">
+    <div class="gt-header">
+  <link rel="stylesheet" href="/Public/static/etrade/1/dist/css/topbar.css?v=hy187">
+    <!-- 移动端提示条 -->
+    <!-- <div id="mobile-tip-bar" class="mobile-tip-bar" style="display: none;">
+        <div class="mobile-tip-content">
+            <span class="mobile-tip-text">请前往 <a href="https://m.gtfund.com" target="_blank" rel="noopener">m.gtfund.com</a> 移动端获得更好体验</span>
+            <span class="mobile-tip-close" onclick="closeMobileTip()">×</span>
+        </div>
+    </div> -->
+    <div class="gt-wrapper">
+        <table>
+            <tr>
+                <td class="gt-text-left" style="width: 380px;">
+                    <div class="header-search">
+                        <form id="topFrm" action="//e.gtfund.com/Etrade/Search/index" method="get" style="width: 400px;">
+                            <input type="search" name="word" id="search" autocomplete="off" style="width: 316px;" class="gt-text-middle J_topbar_search_input" placeholder="搜基金名称/代码/基金经理" etrade-domain="//e.gtfund.com/Etrade/Search/topbarSearch">
+                            <div id="inputbtn" class="search-btn gt-text-middle J_topbar_search" >搜索</div>
+                        <input type="hidden" name="__hash__" value="d41d8cd98f00b204e9800998ecf8427e_bd9ba0c2bd45cac3104f92d5d09629e7" /></form>
+                        <div id="recommend-funds" class="recommend-funds">
+                          <div class="hot_search" id="hot_search"></div>
+                          <textarea id="hot_search_text">
+
+                            <% if(data.fund&&data.fund.length>0) { %>
+                              <div class="title">
+                                <div>产品 <sub>共<%= data.fund.length %>条</sub></div>
+                                <% if(data.fund.length>5) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=fundList">查看更多</a>
+                                <% } %>
+                              </div>
+                              <% for (let i = 0; i < Math.min(data.fund.length, 5); i++) { %>
+                                <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.fund[i][4]%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.fund[i][0]%>" data-name="<%= data.fund[i][1] %>">
+                                    <div class="fundname searchStyle"></div>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.article&&data.article.hits&&data.article.hits.length>0) { %>
+                              <div class="title">
+                                <div>泰·资讯 <sub>共<%= data.article.total %>条</sub></div>
+                                <% if(data.article.total>3) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=articleList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.article.hits.length, 3); i++) { %>
+                                  <a href="//e.gtfund.com/Etrade/NewsResearch/brahmaview/id/<%= data.article.hits[i].id%>/routie/<%= data.article.hits[i].column%>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="article">
+                                      <div class="fundname articleStyle"></div>
+                                      <span class="artTime"><%= data.article.hits[i].published_at %></span>
+                                    </div>
+                                    <div class="articleTextStyle"></div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.report&&data.report.hits&&data.report.hits.length>0) { %>
+                              <div class="title">
+                                <div>公告 <sub>共<%= data.report.total %>条</sub></div>
+                                <% if(data.report.total>3) { %>
+                                  <a class="more" href="//e.gtfund.com/Etrade/Search/index?word=<%= data.input%>&type=reportList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.report.hits.length, 3); i++) { %>
+                                  <a href="<%= data.report.hits[i].pdf %>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="fundname reportStyle"></div>
+                                    <div class="subtext">
+                                      <span><%= data.report.hits[i].type %></span>
+                                      <span><%= data.report.hits[i].published_at %></span>
+                                    </div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.historyText&&data.historyText.length>0) { %>
+                              <div class="title">
+                                <div>搜索历史</div>
+                                <span class="del" id="historytext">清除记录</span>
+                              </div>
+                              <% if(data.historyText.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyText.length, 5); i++) { %>
+                                    <div class="list historyInput" data-history="<%= data.historyText[i]%>">
+                                      <div class="fundname"><%= data.historyText[i] %></div>
+                                    </div>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.historyFunds&&data.historyFunds.length>0) { %>
+                              <div class="title">
+                                <div>最近浏览</div>
+                                <span class="del" id="historyfund">清除记录</span>
+                              </div>
+                              <% if(data.historyFunds.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyFunds.length, 5); i++) { %>
+                                  <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.historyFunds[i].code%>">
+                                    <div class="list hot_fund_id" data-code="<%= data.historyFunds[i].code%>" data-name="<%= data.historyFunds[i].name %>">
+                                      <div class="fundname"><%= data.historyFunds[i].name %></div>
+                                      <div class="fundname" style="color: #8b8e92;"><%= data.historyFunds[i].code %></div>
+                                    </div>
+                                  </a>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.hot) { %>
+                              <div class="title">热搜基金</div>
+                              <% for (let i = 0; i < data.hot.length; i++) { %>
+                                <a href="//e.gtfund.com/Etrade/Jijin/view/id/<%= data.hot[i].fund%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.hot[i].fund%>" data-name="<%= data.hot[i].name %>">
+                                    <div class="name"><%= data.hot[i].name %></div>
+                                    <% if(data.hot[i].m6) { %>
+                                      <div class="shou">
+                                        <div class="time">近六月收益率</div>
+                                        <% if(data.hot[i].m6>=0) { %>
+                                          <div class="red">+<%= data.hot[i].m6 %>%</div>
+                                        <% } else { %>
+                                          <div class="red"><%= data.hot[i].m6 %>%</div>
+                                        <% } %>
+                                      </div>
+                                    <% } %>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+
+                          </textarea>
+                        </div>
+                    </div>
+                </td>
+                <td class="gt-text-right">
+                    <span class="J_Login" style="display:none">
+                        <a href="//e.gtfund.com/Etrade/User/index" class="header-login">你好，匿名用户</a> <a href="//e.gtfund.com/Etrade/User/logout" class="header-logout">[退出]</a>
+                    </span>
+                    <span class="J_no_login" style="display:none">
+                        <a href="//e.gtfund.com/Etrade/User/login" class="header-login">登录</a><span class="gt-split-v3">|</span><a href="//e.gtfund.com/Etrade/User/mobileReg">注册</a>
+<!--                        <a href="//e.gtfund.com/Etrade/User/login" class="header-login">登录</a><span class="gt-split-v3">|</span><a href="//e.gtfund.com/Etrade/User/reg">注册</a>-->
+                    </span>
+                    <span class="gt-split-v3">|</span><a href="//e.gtfund.com/Etrade/Public/goService">智能客服</a><span class="gt-split-v3">|</span><!--<span class="gt-split-v3">|</span><a href="//e.gtfund.com/Etrade/english/mainpage" target="_blank">english</a>--><div class="gt-top-weixin"><div class="top-image-big" id="top-weixin-big"><img src="/Public/static/etrade/1/dist/i/etrade/weixin.png?v=hy187" alt="微信二维码"></div></div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+$(function () {
+  function onError() {
+    $('.J_no_login').show();
+    $('.J_login').hide();
+
+    $('.login-content.mainpage .not-logged-in').show();
+  }
+
+  $.ajax({
+    type: "get",
+    url: '//e.gtfund.com/Etrade/Index/check',
+    dataType: "jsonp",
+    jsonp: "callback",
+    success: function(res) {
+      if (res.data && res.data.isLogin) {
+        $('.J_no_login').hide();
+        $('.J_Login .header-login').text('你好，' + res.data.name)
+        $('.J_Login').show();
+
+        $('.login-content.mainpage .logged-in').show();
+      } else {
+        onError();
+      }
+    },
+    timeout: 3000,
+    error: onError
+  });
+});
+
+// 移动端检测和提示条功能
+function isMobileDevice() {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+           window.innerWidth <= 768;
+}
+
+function showMobileTip() {
+    var mobileTipBar = document.getElementById('mobile-tip-bar');
+    if (mobileTipBar) {
+        mobileTipBar.style.display = 'block';
+        document.body.classList.add('has-mobile-tip');
+    }
+}
+
+function closeMobileTip() {
+    var mobileTipBar = document.getElementById('mobile-tip-bar');
+    if (mobileTipBar) {
+        mobileTipBar.style.display = 'none';
+        document.body.classList.remove('has-mobile-tip');
+        // 可选：将关闭状态保存到localStorage，避免重复显示
+        localStorage.setItem('mobileTipClosed', 'true');
+    }
+}
+
+// 页面加载时检测移动端
+$(document).ready(function() {
+    // 检查是否已经关闭过提示条
+    var tipClosed = localStorage.getItem('mobileTipClosed');
+
+    if (isMobileDevice() && !tipClosed) {
+        // 延迟显示，确保页面完全加载
+        setTimeout(function() {
+            showMobileTip();
+        }, 1000);
+    }
+});
+
+// 监听窗口大小变化
+$(window).resize(function() {
+    var tipClosed = localStorage.getItem('mobileTipClosed');
+    var mobileTipBar = document.getElementById('mobile-tip-bar');
+
+    if (isMobileDevice() && !tipClosed) {
+        if (mobileTipBar) {
+            mobileTipBar.style.display = 'block';
+        }
+    } else {
+        if (mobileTipBar) {
+            mobileTipBar.style.display = 'none';
+        }
+    }
+});
+</script>
+    <div class="gt-top ">
+    <div class="gt-wrapper">
+        <table>
+            <tr>
+                <td>
+                    <div class="logo">
+                        <a href="/Etrade/Index/mainpage.html"><img src="/Public/static/etrade/1/dist/i/logo.png" /></a>
+                    </div>
+                </td>
+                <td>
+                    <div class="gt-menu gt-text-right gt-menu-mar">
+                        <ul>
+                            <li class="active">
+                                <a href="/Etrade/Index/mainpage.html" class="noborder">首页</a>
+                            </li>
+<!--                            <li class="">-->
+<!--                                <a href="//e.gtfund.com/Etrade/Qgj/index">利是宝</a>-->
+<!--                            </li>-->
+                            <li class="">
+                                <a href="/Etrade/Jijin/index.html" class="border">基金超市</a>
+                            </li>
+                            <!-- <li>
+                                <a href="https://qiye.gtfund.com" target="_blank">企业理财</a>
+                            </li> -->
+                            <li class="">
+                                <a href="//e.gtfund.com/Etrade/sma/welcome" class="border">高端理财</a>
+                            </li>
+<!--                            <li class="">-->
+<!--                                <a href="//e.gtfund.com/Etrade/geyang/welcome" class="border">养老专区</a>-->
+<!--                            </li>-->
+                            <!-- <li class="">
+                                <a href="//e.gtfund.com/Etrade/Jike/mainpage">级客专区</a>
+                            </li> -->
+                            <li class="">
+                                <a href="//e.gtfund.com/Etrade/User/index" class="border">我的账户</a>
+                            </li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+
+<div class="gt-main gt-wrapper news-list">
+    <div class="gt-slider ">
+    <h2><span>资讯中心</span></h2>
+    <ul>
+        <li class=""><a href="//e.gtfund.com/Etrade/NewsResearch/brahmaindex/routie/look/page/1">投基有道</a></li>
+        <li class=""><a href="//e.gtfund.com/Etrade/NewsResearch/brahmaindex/routie/news/page/1" data-name="资讯">资讯信息</a></li>
+        <li class=""><a href="/Etrade/Report/companyreport">公司公告</a></li>
+        <li class="active"><a href="/Etrade/Report/fundreport">产品公告</a></li>
+        <li class=""><a href="/Etrade/Report/nianjinreport">企业年金公告</a></li>
+        <li class=""><a href="//e.gtfund.com/Etrade/NewsResearch/brahmaindex/routie/company/page/1">公司动态</a></li>
+        <!-- <li class=""><a href="//e.gtfund.com/Etrade/Hr/index">加入我们</a></li> -->
+    </ul>
+</div>
+
+    <div class="gt-content">
+        <h2>产品公告</h2>
+        <form method="get" action="//e.gtfund.com/Etrade/Report/fundreport">
+            <table class="search-bar">
+                <tr>
+                    <td>
+                        <label>标题：
+                            <input name="search" value="" />
+                        </label>
+                    </td>
+                    <td colspan="2">
+                        <label>披露时间：
+                            <input name="start" class="J_input_date" value="" /> 至
+                            <input name="end" class="J_input_date" value="" />
+                        </label>
+                    </td>
+                    <td>
+                            <button class="gt-btn gt-btn-prima  ry gt-radius">搜索</button>
+                        </td>                </tr>
+                            </table>
+        <input type="hidden" name="__hash__" value="d41d8cd98f00b204e9800998ecf8427e_bd9ba0c2bd45cac3104f92d5d09629e7" /></form>
+        <div></div>
+        <table>
+            <tr>
+                <th>标题</th>
+                <th class="gt-text-center">发表时间</th>
+            </tr>
+            <tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%AF%8C%E6%97%B6%E4%B8%AD%E5%9B%BDA%E8%82%A1%E8%87%AA%E7%94%B1%E7%8E%B0%E9%87%91%E6%B5%81%E8%81%9A%E7%84%A6%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰富时中国A股自由现金流聚焦交易型开放式指数证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%AF%8C%E6%97%B6%E4%B8%AD%E5%9B%BDA%E8%82%A1%E8%87%AA%E7%94%B1%E7%8E%B0%E9%87%91%E6%B5%81%E8%81%9A%E7%84%A6%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰富时中国A股自由现金流聚焦交易型开放式指数证券投资基金发起式联接基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%A4%A7%E5%AE%97%E5%95%86%E5%93%81%E9%85%8D%E7%BD%AE%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91(LOF)2025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰大宗商品配置证券投资基金(LOF)2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%AF%8C%E6%97%B6%E4%B8%AD%E5%9B%BD%E5%9B%BD%E4%BC%81%E5%BC%80%E6%94%BE%E5%85%B1%E8%B5%A2%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰富时中国国企开放共赢交易型开放式指数证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%9B%BD%E8%AF%81%E7%96%AB%E8%8B%97%E4%B8%8E%E7%94%9F%E7%89%A9%E7%A7%91%E6%8A%80%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰国证疫苗与生物科技交易型开放式指数证券投资基金发起式联接基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%9B%BD%E8%AF%81%E6%9C%89%E8%89%B2%E9%87%91%E5%B1%9E%E8%A1%8C%E4%B8%9A%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰国证有色金属行业指数证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%9B%BD%E8%AF%81%E6%96%B0%E8%83%BD%E6%BA%90%E6%B1%BD%E8%BD%A6%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88LOF%EF%BC%892025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰国证新能源汽车指数证券投资基金（LOF）2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%9B%BD%E8%AF%81%E6%88%BF%E5%9C%B0%E4%BA%A7%E8%A1%8C%E4%B8%9A%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰国证房地产行业指数证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%9B%BD%E8%AF%81%E5%8C%BB%E8%8D%AF%E5%8D%AB%E7%94%9F%E8%A1%8C%E4%B8%9A%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰国证医药卫生行业指数证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%9B%BD%E8%AF%81%E4%BF%A1%E6%81%AF%E6%8A%80%E6%9C%AF%E5%88%9B%E6%96%B0%E4%B8%BB%E9%A2%98%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%81%94%E6%8E%A5%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰国证信息技术创新主题交易型开放式指数证券投资基金发起式联接基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%9B%BD%E8%AF%81%E4%BF%A1%E6%81%AF%E6%8A%80%E6%9C%AF%E5%88%9B%E6%96%B0%E4%B8%BB%E9%A2%98%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰国证信息技术创新主题交易型开放式指数证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%9B%BD%E7%AD%96%E9%A9%B1%E5%8A%A8%E7%81%B5%E6%B4%BB%E9%85%8D%E7%BD%AE%E6%B7%B7%E5%90%88%E5%9E%8B%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰国策驱动灵活配置混合型证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%98%89%E7%9D%BF%E7%BA%AF%E5%80%BA%E5%80%BA%E5%88%B8%E5%9E%8B%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰嘉睿纯债债券型证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%90%8C%E7%9B%8A18%E4%B8%AA%E6%9C%88%E6%8C%81%E6%9C%89%E6%9C%9F%E6%B7%B7%E5%90%88%E5%9E%8B%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰同益18个月持有期混合型证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr><tr>
+                    <td>
+                                                <a href="https://st.gtfund.com/report_root/2025/10/%E5%9B%BD%E6%B3%B0%E5%90%88%E8%9E%8D%E7%BA%AF%E5%80%BA%E5%80%BA%E5%88%B8%E5%9E%8B%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%912025%E5%B9%B4%E7%AC%AC3%E5%AD%A3%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf">国泰合融纯债债券型证券投资基金2025年第3季度报告</a>
+                                            </td>
+                    <td class="gt-text-right">2025-10-28 09:59</td>
+                </tr>        </table>
+        <!-- 分页部分 -->
+        <div class="page">
+            <div class="navdate gt-fl">
+            </div>
+            <div class="numbers gt-fr J_page_num">
+                <span></span>
+                <a href="/Etrade/Report/fundreport/page/1.html?">首页</a>
+                <a href="/Etrade/Report/fundreport/page/266.html?">
+                    < ...</a>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <a href="/Etrade/Report/fundreport/page/263.html?" class="">
+                    263                </a>
+                                                                <a href="/Etrade/Report/fundreport/page/264.html?" class="">
+                    264                </a>
+                                                                <a href="/Etrade/Report/fundreport/page/265.html?" class="">
+                    265                </a>
+                                                                <a href="/Etrade/Report/fundreport/page/266.html?" class="">
+                    266                </a>
+                                                                <a href="/Etrade/Report/fundreport/page/267.html?" class="current">
+                    267                </a>
+                                                                <a href="/Etrade/Report/fundreport/page/268.html?" class="">
+                    268                </a>
+                                                                <a href="/Etrade/Report/fundreport/page/269.html?" class="">
+                    269                </a>
+                                                                <a href="/Etrade/Report/fundreport/page/270.html?" class="">
+                    270                </a>
+                                                                <a href="/Etrade/Report/fundreport/page/271.html?" class="">
+                    271                </a>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <a href="/Etrade/Report/fundreport/page/268.html?">
+                    ... ></a>
+                <a href="/Etrade/Report/fundreport/page/2177.html?">末页</a>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="gt-cf"></div>
+<div class="gt-cf gt-padding-v"></div>
+<link rel="stylesheet" href="/Public/static/js/jquery.searchable/jquery.searchableSelect.css" />
+<script type="text/javascript" src="/Public/static/js/jquery.searchable/jquery.searchableSelect.js"></script>
+<script type="text/javascript">
+$('.J_select_search').searchableSelect();
+</script>
+<script type="text/javascript" src="/Public/static/etrade/1/dist/js/news_research.js?v=hy187"></script>
+<div class="gt-footer">
+    <div class="links gt-wrapper">
+        <div class="link">
+            <h2 class="quanyi">&nbsp;投资者权益保障</h2>
+            <ul>
+                <!-- <li><a href="//e.gtfund.com/Etrade/Article/index/routie/tishi" target="_blank">&nbsp;&nbsp;风险提示</a></li> -->
+                <li><a href="//e.gtfund.com/Etrade/Agreement/view/id/PRIVACY_TERMS" target="_blank">&nbsp;&nbsp;隐私政策</a>
+                </li>
+                <!-- <li><a href="//e.gtfund.com/Etrade/Article/index/routie/law" target="_blank">&nbsp;&nbsp;基金业常用法律法规</a></li> -->
+                <li><a href="//e.gtfund.com/Etrade/Article/index/routie/fxq"
+                       target="_blank">&nbsp;&nbsp;反洗钱专栏</a></li>
+                <li><a href="//e.gtfund.com/Etrade/Article/view/id/68c915d4bdd1d22bfbac666c" target="_blank">&nbsp;&nbsp;投资者权益须知</a>
+                <li><a href="//e.gtfund.com/Etrade/Article/view/id/68c915d4bdd1d22bfbac6677" target="_blank">&nbsp;&nbsp;业务规则</a>
+
+                </li>
+                <li><a href="//e.gtfund.com/Etrade/NewsResearch/brahmaview/id/68c919a0bdd1d22bfbad3f4e" target="_blank">&nbsp;&nbsp;基金产品风险等级划分规则说明</a>
+                </li>
+                <li><a href="//e.gtfund.com/Etrade/Edu/index/routie/edu_tai_finance"
+                       target="_blank">&nbsp;&nbsp;投资者教育</a></li>
+                <li><a href="/Etrade/Report/companyreport" target="_blank">&nbsp;&nbsp;公司公告</a></li>
+            </ul>
+        </div>
+        <div class="link">
+            <h2 class="service">&nbsp;便捷服务 </h2>
+            <ul>
+                <li><a href="//e.gtfund.com/Etrade/help/fuwujieshao" target="_blank">&nbsp;&nbsp;客服中心</a></li>
+                <li><a href="//e.gtfund.com/Etrade/help/redianwenti" target="_blank">&nbsp;&nbsp;热点问题</a></li>
+                <li><a href="//e.gtfund.com/Etrade/Jijin/etflist" target="_blank">&nbsp;&nbsp;ETF申赎清单</a></li>
+                <li><a href="//e.gtfund.com/Etrade/help/xiazaizhongxin" target="_blank">&nbsp;&nbsp;下载中心</a></li>
+                <li><a href="//e.gtfund.com/Etrade/help/fuwujieshao#tousu" target="_blank">&nbsp;&nbsp;投诉与建议</a>
+                <li><a href="/Public/static/etrade/upload/yingji.pdf" target="_blank">&nbsp;&nbsp;应急处理提示</a>
+                </li>
+            </ul>
+        </div>
+        <div class="link">
+            <h2 class="bars">&nbsp;公司业务</h2>
+            <ul>
+                <li><a href="/Etrade/Jijin/index.html" target="_blank">&nbsp;&nbsp;公募基金</a></li>
+                <li><a href="//e.gtfund.com/Etrade/about/management" target="_blank">&nbsp;&nbsp;社保管理</a></li>
+                <li><a href="//e.gtfund.com/Etrade/about/pension" target="_blank">&nbsp;&nbsp;企业年金</a></li>
+                <li><a href="//e.gtfund.com/Etrade/about/special" target="_blank">&nbsp;&nbsp;专户理财</a></li>
+                <li><a href="//e.gtfund.com/Etrade/geyang/welcome" target="_blank">&nbsp;&nbsp;养老专区</a></li>
+                <li><a href="//e.gtfund.com/Etrade/Esg/index" target="_blank">&nbsp;&nbsp;ESG投资</a></li>
+            </ul>
+        </div>
+        <div class="link">
+            <h2 class="about">&nbsp;关于国泰</h2>
+                <ul>
+                    <li><a href="//e.gtfund.com/Etrade/about/intro" target="_blank">&nbsp;&nbsp;公司介绍</a></li>
+                <li><a href="https://gtfund.zhiye.com" target="_blank">&nbsp;&nbsp;人才招聘 <img src="/Public/static/etrade/1/dist/i/index/icon_index_hot_small.png" /></a></li>
+                <li><a href="//e.gtfund.com/Etrade/help/lianxiwomen" target="_blank">&nbsp;&nbsp;联系我们</a></li>
+<!--                <li><a href="//e.gtfund.com/Etrade/help/renyuanzizhi" target="_blank">&nbsp;&nbsp;人员资质</a></li>-->
+                <li><a href="//e.gtfund.com/Etrade/help/m" target="_blank">&nbsp;&nbsp;董事、高管人员公示</a></li>
+                <li><a href="//e.gtfund.com/Etrade/help/gongshi" target="_blank">&nbsp;&nbsp;债券投资交易人员公示</a></li>
+                <li><a href="//e.gtfund.com/Etrade/help/gongshi_private" target="_blank">&nbsp;&nbsp;专户投资经理信息公示</a></li>
+                <li><a href="//e.gtfund.com/Etrade/help/gongshi_sales" target="_blank">&nbsp;&nbsp;基金销售人员公示</a></li>
+                <li><a href="//e.gtfund.com/Etrade/Edu/view/id/6ac8c4c0fd9e8458e8d7466e/routie/look" target="_blank">&nbsp;&nbsp;互联网营销信息公示</a></li>
+
+                <!-- <li><a href="//e.gtfund.com/Etrade/Hr/index" target="_blank">&nbsp;&nbsp;加入我们</a></li> -->
+                <li><a href="//e.gtfund.com/Etrade/About/idea" target="_blank">&nbsp;&nbsp;红蜡烛公益</a></li>
+                <li><a href="//e.gtfund.com/Etrade/about/quanqiu" target="_blank">&nbsp;&nbsp;下属控股企业信息查询</a></li>
+
+            </ul>
+        </div>
+        <div class="link">
+            <div class="gt-text-top download">
+                <table>
+                    <tr>
+                        <td><a href="//m.gtfund.com/Go/Download/index" target="_blank"><img src="/Public/static/etrade/1/dist/i/common/download_footer1_1.png?v=hy187"></a></td>
+                        <td>
+                            <img src="/Public/static/etrade/1/dist/i/common/download_footer2.png?v=hy187">
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="copyright">
+        <div class="foot-zj-block"></div>
+        <textarea id="foot-zj" class="J_tempate gt-hide ">
+          {{#data}}
+            <div style="color: #494949; line-height: 26px;padding: 20px 0px 0;text-align: left; width: 1200px">
+<!--            <span style="text-align: left">{{& note}}</span>-->
+            {{& note}}
+            </div>
+          {{/data}}
+        </textarea>
+
+        <div style="line-height: 26px;padding: 10px 0">
+            本网站所有资讯与说明文字仅供参考，不构成公司任何保证性承诺，不存在明示或者暗示保本、无风险或者保收益等情形，请投资者全面、充分、准确理解本网站所载内容，避免因个人主观理解引起误解或歧义。<a
+                href="https://e.gtfund.com/etrade/Article/index/routie/free">免责声明</a>
+            <br/>欢迎通过中国投资者网（www.investor.org.cn）、互联网投教基地以及市场经营主体、自律组织等官方网站获取相关知识和服务。
+        </div>
+        © 2010-2026 版权所有 国泰基金管理有限公司<span class="gt-split-v2">|</span><a href="https://beian.miit.gov.cn"
+                                                                                   target="_blank"
+                                                                                   style="color:#999999">沪ICP备15002268号-1</a><span
+            class="gt-split-v2">|</span><a
+            href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31010902002717" target="_blank"
+            style="color:#999999">沪公网安备 31010902002717号</a> | <span>本站已支持IPv6</span>
+    </div>
+    <div class="contactus">
+    <div class="gt-wrapper">
+        <a href="//e.gtfund.com/Etrade/Public/goService" target="_blank"><div class="help-btn"></div></a>
+        <div class="tel-btn">400-888-8688</div>
+        <div class="go-top J_go_top"><a href="#" style="color:#313131">返回顶部</a></div>
+        <span class="gt-arrow-up arrow-up"></span>
+    </div>
+</div>
+
+</div>
+<!-- PHPStat Start -->
+<script type="text/javascript">
+    var _trackDataType = "web";
+    var _trackData = _trackData || [];
+    // (function() {
+    //     var phpstat_js = document.createElement('script'); phpstat_js.type = 'text/javascript';
+    //     phpstat_js.charset = 'utf-8'; phpstat_js.id = 'phpstat_js_id_10000019'; phpstat_js.async = true;
+    //     phpstat_js.src = 'https://st.gtfund.com/etrade/js/10000019.js';
+    //     var phpstat_cjs = document.getElementsByTagName('script')[0]; phpstat_cjs.parentNode.insertBefore(phpstat_js, phpstat_cjs);
+    //   })();
+
+</script>
+<!--<script type="text/javascript" src="../../../../../webroot/Public/static/etrade/1/app/js/cochin_async.js"></script>-->
+<script type="text/javascript" src="/Public/static/etrade/1/dist/js/foot.js?v=hy187"></script>
+<!--/PHPStat End -->
+<script>
+    // var _hmt = _hmt || [];
+    // (function () {
+    //     var hm = document.createElement("script");
+    //     hm.src = "https://hm.baidu.com/hm.js?c741085096d4baa2cc9aa13db2549f58";
+    //     var s = document.getElementsByTagName("script")[0];
+    //     s.parentNode.insertBefore(hm, s);
+    //
+    // })();
+</script>
+
+</body>
+
+</html>

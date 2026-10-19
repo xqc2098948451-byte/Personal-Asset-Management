@@ -1,0 +1,32 @@
+[
+  {
+    "request_id": "F16WEB001",
+    "tool": "web.open",
+    "url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf",
+    "tool_result": "URL_NOT_ACCESSIBLE_VIA_TOOL",
+    "status": null,
+    "retrieved_at": null,
+    "recorded_at": "2026-10-18",
+    "timestamp_limit": "Exact tool call time not separately retained; local date only; no successful retrieval claimed",
+    "raw_body_obtained": false,
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "network_request_count": "NOT_EXPOSED",
+    "reported_url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf"
+  },
+  {
+    "request_id": "F16WEB002",
+    "tool": "web.open",
+    "url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+    "tool_result": "URL_NOT_ACCESSIBLE_VIA_TOOL",
+    "status": null,
+    "retrieved_at": null,
+    "recorded_at": "2026-10-18",
+    "timestamp_limit": "Exact tool call time not separately retained; local date only; no successful retrieval claimed",
+    "raw_body_obtained": false,
+    "financial_login": false,
+    "security_guard_bypass": false,
+    "network_request_count": "NOT_EXPOSED",
+    "reported_url": "https://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf"
+  }
+]

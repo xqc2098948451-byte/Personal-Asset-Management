@@ -1,0 +1,3 @@
+# Nasdaq100 来源矩阵研究修订
+
+原矩阵历史行完整保留，追加目标13份额×3层的当前研究overlay。历史candidate endpoint不因此被标记为本轮成功核验。原gap仅在目标13的直销资格、申购状态、限额三组增加当前业务结论指引，原missing_requirement保留；追加39条明确业务研究层与adapter/refresh/fail-safe/admission的区别。其余字段组及66份额保持。SOURCE02_STATUS=NOT_PASS。

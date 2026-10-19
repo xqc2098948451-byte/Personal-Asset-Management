@@ -1,0 +1,1463 @@
+基金详情
+搜索
+<% if(data.fund&&data.fund.length>0) { %>
+                              <div class="title">
+                                <div>产品 <sub>共<%= data.fund.length %>条</sub></div>
+                                <% if(data.fund.length>5) { %>
+                                  <a class="more" href="/Etrade/Search/index?word=<%= data.input%>&type=fundList">查看更多</a>
+                                <% } %>
+                              </div>
+                              <% for (let i = 0; i < Math.min(data.fund.length, 5); i++) { %>
+                                <a href="/Etrade/Jijin/view/id/<%= data.fund[i][4]%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.fund[i][0]%>" data-name="<%= data.fund[i][1] %>">
+                                    <div class="fundname searchStyle"></div>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.article&&data.article.hits&&data.article.hits.length>0) { %>
+                              <div class="title">
+                                <div>泰·资讯 <sub>共<%= data.article.total %>条</sub></div>
+                                <% if(data.article.total>3) { %>
+                                  <a class="more" href="/Etrade/Search/index?word=<%= data.input%>&type=articleList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.article.hits.length, 3); i++) { %>
+                                  <a href="/Etrade/NewsResearch/brahmaview/id/<%= data.article.hits[i].id%>/routie/<%= data.article.hits[i].column%>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="article">
+                                      <div class="fundname articleStyle"></div>
+                                      <span class="artTime"><%= data.article.hits[i].published_at %></span>
+                                    </div>
+                                    <div class="articleTextStyle"></div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.report&&data.report.hits&&data.report.hits.length>0) { %>
+                              <div class="title">
+                                <div>公告 <sub>共<%= data.report.total %>条</sub></div>
+                                <% if(data.report.total>3) { %>
+                                  <a class="more" href="/Etrade/Search/index?word=<%= data.input%>&type=reportList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.report.hits.length, 3); i++) { %>
+                                  <a href="<%= data.report.hits[i].pdf %>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="fundname reportStyle"></div>
+                                    <div class="subtext">
+                                      <span><%= data.report.hits[i].type %></span>
+                                      <span><%= data.report.hits[i].published_at %></span>
+                                    </div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.historyText&&data.historyText.length>0) { %>
+                              <div class="title">
+                                <div>搜索历史</div>
+                                <span class="del" id="historytext">清除记录</span>
+                              </div>
+                              <% if(data.historyText.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyText.length, 5); i++) { %>
+                                    <div class="list historyInput" data-history="<%= data.historyText[i]%>">
+                                      <div class="fundname"><%= data.historyText[i] %></div>
+                                    </div>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.historyFunds&&data.historyFunds.length>0) { %>
+                              <div class="title">
+                                <div>最近浏览</div>
+                                <span class="del" id="historyfund">清除记录</span>
+                              </div>
+                              <% if(data.historyFunds.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyFunds.length, 5); i++) { %>
+                                  <a href="/Etrade/Jijin/view/id/<%= data.historyFunds[i].code%>">
+                                    <div class="list hot_fund_id" data-code="<%= data.historyFunds[i].code%>" data-name="<%= data.historyFunds[i].name %>">
+                                      <div class="fundname"><%= data.historyFunds[i].name %></div>
+                                      <div class="fundname" style="color: #8b8e92;"><%= data.historyFunds[i].code %></div>
+                                    </div>
+                                  </a>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.hot) { %>
+                              <div class="title">热搜基金</div>
+                              <% for (let i = 0; i < data.hot.length; i++) { %>
+                                <a href="/Etrade/Jijin/view/id/<%= data.hot[i].fund%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.hot[i].fund%>" data-name="<%= data.hot[i].name %>">
+                                    <div class="name"><%= data.hot[i].name %></div>
+                                    <% if(data.hot[i].m6) { %>
+                                      <div class="shou">
+                                        <div class="time">近六月收益率</div>
+                                        <% if(data.hot[i].m6>=0) { %>
+                                          <div class="red">+<%= data.hot[i].m6 %>%</div>
+                                        <% } else { %>
+                                          <div class="red"><%= data.hot[i].m6 %>%</div>
+                                        <% } %>
+                                      </div>
+                                    <% } %>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+你好，匿名用户
+[退出]
+登录
+|
+注册
+|
+智能客服
+|
+首页
+基金超市
+高端理财
+我的账户
+全部基金
+股票基金
+国泰大健康股票A
+国泰大健康股票C
+国泰大农业股票A
+国泰大农业股票C
+国泰核心价值两年持有期股票A
+国泰核心价值两年持有期股票C
+国泰互联网+股票
+国泰价值领航股票A
+国泰价值领航股票C
+国泰价值先锋股票A
+国泰价值先锋股票C
+国泰金鑫股票A
+国泰金鑫股票C
+国泰消费优选股票
+国泰央企改革股票A
+国泰央企改革股票C
+国泰医药健康股票A
+国泰医药健康股票C
+国泰智能汽车股票A
+国泰智能汽车股票C
+国泰智能装备股票A
+国泰智能装备股票C
+指数基金
+ESGETF国泰
+半导体设备ETF国泰
+创新药ETF国泰
+创业板50ETF国泰
+创业板人工智能ETF国泰
+创业板软件ETF国泰
+创业板算力ETF国泰
+创业板新能源ETF国泰
+创业板医药ETF国泰
+电网设备ETF国泰
+港股国企ETF国泰
+港股互联网ETF国泰
+港股汽车ETF国泰
+港股通50ETF国泰
+钢铁ETF国泰
+工业母机ETF国泰
+光伏ETF国泰
+国泰CES半导体芯片行业ETF联接A
+国泰CES半导体芯片行业ETF联接C
+国泰CES半导体芯片行业ETF联接E
+国泰北证50成份指数发起A
+国泰北证50成份指数发起C
+国泰标普500ETF发起联接（QDII）A人民币
+国泰标普500ETF发起联接（QDII）C人民币
+国泰创业板50ETF发起联接A
+国泰创业板50ETF发起联接C
+国泰创业板人工智能ETF发起联接A
+国泰创业板人工智能ETF发起联接C
+国泰创业板新能源ETF发起联接A
+国泰创业板新能源ETF发起联接C
+国泰创业板医药卫生ETF发起联接A
+国泰创业板医药卫生ETF发起联接C
+国泰创业板指数(LOF)A
+国泰创业板指数(LOF)C
+国泰富时中国A股自由现金流聚焦ETF发起联接A
+国泰富时中国A股自由现金流聚焦ETF发起联接C
+国泰富时中国国企开放共赢ETF发起联接A
+国泰富时中国国企开放共赢ETF发起联接C
+国泰国证房地产行业指数A
+国泰国证房地产行业指数C
+国泰国证航天军工指数(LOF)A
+国泰国证航天军工指数(LOF)C
+国泰国证粮食产业ETF发起联接A
+国泰国证粮食产业ETF发起联接C
+国泰国证绿色电力ETF发起联接A
+国泰国证绿色电力ETF发起联接C
+国泰国证食品饮料行业指数A
+国泰国证食品饮料行业指数C
+国泰国证新能源汽车指数(LOF)A
+国泰国证新能源汽车指数(LOF) C
+国泰国证信息技术创新主题ETF发起联接A
+国泰国证信息技术创新主题ETF发起联接C
+国泰国证疫苗与生物科技ETF发起联接A
+国泰国证疫苗与生物科技ETF发起联接C
+国泰国证医药卫生行业指数A
+国泰国证医药卫生行业指数C
+国泰国证有色金属行业指数A
+国泰国证有色金属行业指数C
+国泰恒生A股电网设备ETF发起联接A
+国泰恒生A股电网设备ETF发起联接C
+国泰恒生生物科技ETF发起联接A
+国泰恒生生物科技ETF发起联接C
+国泰沪深300增强策略ETF发起联接A
+国泰沪深300增强策略ETF发起联接C
+国泰沪深300指数A
+国泰沪深300指数C
+国泰沪深300指数Y
+国泰沪深300指数增强A
+国泰沪深300指数增强C
+黄金ETF国泰
+国泰黄金ETF联接A
+国泰黄金ETF联接C
+国泰黄金ETF联接E
+国泰上证180金融ETF联接A
+国泰上证180金融ETF联接C
+国泰上证国有企业红利ETF发起联接A
+国泰上证国有企业红利ETF发起联接C
+国泰上证科创板100ETF发起联接A
+国泰上证科创板100ETF发起联接C
+国泰上证科创板200ETF发起联接A
+国泰上证科创板200ETF发起联接C
+国泰上证科创板50成份ETF发起联接A
+国泰上证科创板50成份ETF发起联接C
+国泰上证科创板人工智能ETF发起联接A
+国泰上证科创板人工智能ETF发起联接C
+国泰上证科创板芯片ETF发起联接A
+国泰上证科创板芯片ETF发起联接C
+国泰上证科创板芯片设计主题ETF发起联接A
+国泰上证科创板芯片设计主题ETF发起联接C
+国泰上证科创板综合ETF发起联接A
+国泰上证科创板综合ETF发起联接C
+国泰上证综合ETF联接A
+国泰上证综合ETF联接C
+国泰上证综合ETF联接E
+国泰中证500增强C
+国泰中证500增强A
+中证500ETF国泰
+国泰中证800汽车与零部件ETF发起联接A
+国泰中证800汽车与零部件ETF发起联接C
+国泰中证800汽车与零部件ETF发起联接E
+国泰中证A500增强策略ETF发起联接A
+国泰中证A500增强策略ETF发起联接C
+国泰中证A500ETF发起联接A
+国泰中证A500ETF发起联接C
+国泰中证A500ETF发起联接I
+国泰中证A500ETF发起联接Y
+国泰中证半导体材料设备主题ETF发起联接A
+国泰中证半导体材料设备主题ETF发起联接C
+国泰中证动漫游戏ETF联接A
+国泰中证动漫游戏ETF联接C
+国泰中证动漫游戏ETF联接E
+国泰中证港股通高股息投资ETF发起联接A
+国泰中证港股通高股息投资ETF发起联接C
+国泰中证港股通互联网ETF发起联接A
+国泰中证港股通互联网ETF发起联接C
+国泰中证港股通科技ETF发起联接A
+国泰中证港股通科技ETF发起联接C
+国泰中证港股通汽车产业主题ETF发起联接A
+国泰中证港股通汽车产业主题ETF发起联接C
+国泰中证港股通综合指数增强A
+国泰中证港股通综合指数增强C
+国泰中证钢铁ETF联接A
+国泰中证钢铁ETF联接C
+国泰中证钢铁ETF联接E
+国泰中证光伏产业ETF发起联接A
+国泰中证光伏产业ETF发起联接C
+国泰中证光伏产业ETF发起联接E
+国泰中证沪港深创新药产业ETF发起联接A
+国泰中证沪港深创新药产业ETF发起联接C
+国泰中证沪深港黄金产业股票ETF发起联接A
+国泰中证沪深港黄金产业股票ETF发起联接C
+国泰中证环保产业50ETF联接A
+国泰中证环保产业50ETF联接C
+国泰中证环保产业50ETF联接E
+国泰中证机床ETF发起联接A
+国泰中证机床ETF发起联接C
+国泰中证基建ETF发起联接A
+国泰中证基建ETF发起联接C
+国泰中证机器人ETF发起联接A
+国泰中证机器人ETF发起联接C
+国泰中证计算机主题ETF联接A
+国泰中证计算机主题ETF联接C
+国泰中证计算机主题ETF联接E
+国泰中证煤炭ETF联接A
+国泰中证煤炭ETF联接C
+国泰中证煤炭ETF联接E
+国泰中证内地运输主题ETF发起联接A
+国泰中证内地运输主题ETF发起联接C
+国泰中证全指集成电路ETF发起联接A
+国泰中证全指集成电路ETF发起联接C
+国泰中证全指家用电器ETF联接A
+国泰中证全指家用电器ETF联接C
+国泰中证全指家用电器ETF联接E
+国泰中证全指软件ETF联接A
+国泰中证全指软件ETF联接C
+国泰中证全指软件ETF联接E
+国泰中证全指证券公司ETF联接A
+国泰中证全指证券公司ETF联接C
+国泰中证全指证券公司ETF联接E
+国泰中证申万证券行业指数(LOF)A
+国泰中证申万证券行业指数(LOF)C
+国泰中证生物医药ETF联接A
+国泰中证生物医药ETF联接C
+国泰中证生物医药ETF联接E
+国泰中证通信ETF联接A
+国泰中证通信ETF联接C
+国泰中证通信ETF联接E
+国泰中证香港内地国有企业ETF发起联接（QDII）A
+国泰中证香港内地国有企业ETF发起联接（QDII）C
+国泰中证新能源汽车ETF联接A
+国泰中证新能源汽车ETF联接C
+国泰中证新能源汽车ETF联接E
+国泰中证畜牧养殖ETF联接A
+国泰中证畜牧养殖ETF联接C
+国泰中证畜牧养殖ETF联接E
+国泰中证医疗ETF联接A
+国泰中证医疗ETF联接C
+国泰中证医疗ETF联接E
+国泰中证油气产业ETF发起联接A
+国泰中证油气产业ETF发起联接C
+国泰中证有色金属矿业主题ETF发起联接A
+国泰中证有色金属矿业主题ETF发起联接C
+国债ETF国泰
+恒生生物科技ETF国泰
+红利港股ETF国泰
+红利国企ETF国泰
+沪深300增强ETF国泰
+化工ETF国泰
+黄金股ETF国泰
+集成电路ETF国泰
+基建ETF国泰
+机器人ETF国泰
+计算机ETF国泰
+机械ETF国泰
+家电ETF国泰
+建材ETF国泰
+交运ETF国泰
+金融ETF国泰
+军工ETF国泰
+科创200ETF国泰
+科创50ETF国泰
+科创100ETF国泰
+科创创新药ETF国泰
+科创创业ETF国泰
+科创人工智能ETF国泰
+科创芯片ETF国泰
+科创芯片设计ETF国泰
+科创债ETF国泰
+科创综指ETF国泰
+港股科技ETF国泰
+矿业ETF国泰
+粮食ETF国泰
+绿色电力ETF国泰
+煤炭ETF国泰
+汽车ETF国泰
+软件ETF国泰
+上证指数ETF国泰
+生物医药ETF国泰
+十年国债ETF国泰
+石油ETF国泰
+碳中和50ETF国泰
+通信ETF国泰
+现金流ETF国泰
+消电ETF国泰
+新材料ETF国泰
+信创ETF国泰
+新能源车ETF国泰
+芯片ETF国泰
+央企共赢ETF国泰
+养殖ETF国泰
+医疗ETF国泰
+疫苗ETF国泰
+影视ETF国泰
+有色金属ETF国泰
+游戏ETF国泰
+证券ETF国泰
+智能汽车ETF国泰
+中证1000增强ETF国泰
+中证2000ETF国泰
+中证A500增强ETF国泰
+中证A500ETF国泰
+混合基金
+国泰安康定期支付混合A
+国泰安康定期支付混合C
+国泰安益混合A
+国泰安益混合C
+国泰安益混合E
+国泰半导体制造精选混合发起A
+国泰半导体制造精选混合发起C
+国泰策略价值灵活配置混合
+国泰产业机遇混合发起A
+国泰产业机遇混合发起C
+国泰产业精选混合A
+国泰产业精选混合C
+国泰产业升级混合发起A
+国泰产业升级混合发起C
+国泰产业智选混合发起A
+国泰产业智选混合发起C
+国泰成长价值混合A
+国泰成长价值混合C
+国泰成长启航混合A
+国泰成长启航混合C
+国泰成长优选混合
+国泰创新医疗混合发起A
+国泰创新医疗混合发起C
+国泰大制造两年持有期混合
+国泰多策略收益C
+国泰多策略收益E
+国泰多策略收益A
+国泰多资产增益先锋3个月持有混合发起（FOF）A
+国泰多资产增益先锋3个月持有混合发起（FOF）C
+国泰港股通精选混合发起A
+国泰港股通精选混合发起C
+国泰共赢未来混合发起A
+国泰共赢未来混合发起C
+国泰估值优势混合(LOF)A
+国泰估值优势混合(LOF)C
+国泰国策驱动混合A
+国泰国策驱动混合C
+国泰浩益混合A
+国泰浩益混合C
+国泰合利6个月持有混合A
+国泰合利6个月持有混合C
+国泰合益混合A
+国泰合益混合C
+国泰红利智选混合A
+国泰红利智选混合C
+国泰慧益一年持有混合A
+国泰慧益一年持有混合C
+国泰佳益混合A
+国泰佳益混合C
+国泰价值经典灵活配置混合(LOF)
+国泰价值精选灵活配置混合A
+国泰价值精选灵活配置混合C
+国泰价值优选灵活配置混合（LOF）A
+国泰价值优选灵活配置混合（LOF）C
+国泰价值远见混合C
+国泰价值远见混合A
+国泰江源优势精选灵活配置混合A
+国泰江源优势精选灵活配置混合C
+国泰金鼎价值混合
+国泰金龙行业混合
+国泰金鹿混合
+国泰金马稳健混合A
+国泰金马稳健混合C
+国泰金牛创新混合
+国泰金鹏蓝筹混合
+国泰金盛回报混合A
+国泰金盛回报混合C
+国泰金泰灵活配置A
+国泰金泰灵活配置C
+国泰金鹰增长灵活配置混合
+国泰景气行业混合
+国泰景气优选混合A
+国泰景气优选混合C
+国泰聚利价值定期开放灵活配置混合
+国泰聚信价值优势混合A
+国泰聚信价值优势混合C
+国泰聚鑫量化选股混合发起A
+国泰聚鑫量化选股混合发起C
+国泰聚优价值灵活配置混合A
+国泰聚优价值灵活配置混合C
+国泰聚智量化选股混合发起A
+国泰聚智量化选股混合发起C
+国泰科创板两年定开混合（LOF）
+国泰蓝筹精选混合A
+国泰蓝筹精选混合C
+国泰量化策略收益混合C
+国泰量化策略收益混合A
+国泰量化收益混合A
+国泰量化收益混合C
+国泰民福策略价值混合A
+国泰民福策略价值混合C
+国泰民利策略收益混合
+国泰民益混合A
+国泰民益混合C
+国泰浓益混合A
+国泰浓益混合C
+国泰启明回报混合
+国泰区位优势混合A
+国泰区位优势混合C
+国泰融安多策略灵活配置混合A
+国泰融安多策略灵活配置混合C
+国泰融丰外延增长（LOF）A
+国泰融丰外延增长（LOF）C
+国泰瑞乐6个月持有混合发起（FOF）A
+国泰瑞乐6个月持有混合发起（FOF）C
+国泰睿毅三年持有期混合A
+国泰睿毅三年持有期混合C
+国泰事件驱动混合A
+国泰事件驱动混合C
+国泰通利9个月持有期混合A
+国泰通利9个月持有期混合C
+国泰同益18个月持有期混合A
+国泰同益18个月持有期混合C
+国泰消费智选混合发起A
+国泰消费智选混合发起C
+国泰新材料甄选混合发起A
+国泰新材料甄选混合发起C
+国泰鑫策略价值混合C
+国泰鑫策略价值混合E
+国泰鑫策略价值混合A
+国泰鑫澄混合A
+国泰鑫澄混合C
+国泰新经济混合A
+国泰新经济混合C
+国泰鑫利一年持有期混合A
+国泰鑫利一年持有期混合C
+国泰鑫睿混合
+国泰兴益混合A
+国泰兴益混合C
+国泰兴泽优选一年持有期混合A
+国泰兴泽优选一年持有期混合C
+国泰研究精选两年混合
+国泰研究优势混合A
+国泰研究优势混合C
+国泰优势行业混合A
+国泰优势行业混合C
+国泰优质核心混合A
+国泰优质核心混合C
+国泰优质精选混合A
+国泰优质精选混合C
+国泰优质领航混合A
+国泰优质领航混合C
+国泰悦益六个月持有混合A
+国泰悦益六个月持有混合C
+国泰招享添利六个月持有混合发起A
+国泰招享添利六个月持有混合发起C
+国泰招享添利六个月持有混合发起E
+国泰致和混合A
+国泰致和混合C
+国泰致远优势混合
+国泰中小盘成长混合(LOF)
+国泰中证同业存单AAA指数7天持有期
+国泰资源甄选混合发起A
+国泰资源甄选混合发起C
+海外基金
+标普500ETF国泰
+国泰大宗商品(QDII-LOF)A
+国泰大宗商品(QDII-LOF)D
+纳指ETF国泰
+国泰纳斯达克100指数(QDII)
+国泰中国企业境外高收益债券(QDII)
+FOF基金
+国泰多资产稳健领航6个月持有混合（FOF）
+国泰多资产稳健甄选3个月持有混合（FOF）A
+国泰多资产稳健甄选3个月持有混合（FOF）C
+国泰丰华三个月持有期混合发起式（FOF）A
+国泰丰华三个月持有期混合发起式（FOF）C
+国泰行业轮动股票（FOF-LOF）C
+国泰行业轮动股票 （FOF-LOF）A
+国泰民安养老2040三年混合(FOF)A
+国泰民安养老2040三年混合(FOF) Y
+国泰民享稳健养老目标一年持有期混合发起式（FOF）Y
+国泰民享稳健养老目标一年持有期混合发起式（FOF）A
+国泰民泽平衡养老目标 三年持有期混合（FOF） A
+国泰民泽平衡养老目标三年持有期混合（FOF）Y
+国泰全景多资产配置3个月持有混合（FOF）A
+国泰全景多资产配置3个月持有混合（FOF）C
+国泰稳健收益一年持有混合（FOF）
+国泰盈享配置6个月持有混合发起（FOF）A
+国泰盈享配置6个月持有混合发起（FOF）C
+国泰优选领航一年持有期混合（FOF）
+债券基金
+国泰安璟债券A
+国泰安璟债券C
+国泰鼎利债券A
+国泰鼎利债券C
+国泰丰祺纯债债券A
+国泰丰祺纯债债券C
+国泰丰鑫纯债债券A
+国泰丰鑫纯债债券C
+国泰丰盈纯债债券A
+国泰丰盈纯债债券C
+国泰合融纯债债券A
+国泰合融纯债债券C
+国泰弘泽债券发起A
+国泰弘泽债券发起C
+国泰惠丰纯债债券A
+国泰惠丰纯债债券C
+国泰惠富纯债债券A
+国泰惠富纯债债券C
+国泰惠融纯债债券
+国泰惠瑞一年定期开放债券
+国泰惠泰一年定期开放债券
+国泰惠享三个月定期开放债券
+国泰惠信三年定期开放债券
+国泰惠鑫一年定期开放债券
+国泰惠盈纯债债券A
+国泰惠盈纯债债券C
+国泰嘉睿纯债债券A
+国泰嘉睿纯债债券C
+国泰嘉睿纯债债券E
+国泰金龙债券A
+国泰金龙债券C
+国泰金龙债券D
+国泰聚禾纯债A
+国泰聚禾纯债C
+国泰聚瑞纯债债券A
+国泰聚瑞纯债债券C
+国泰聚享纯债债券C
+国泰聚享纯债债券A
+国泰聚鑫纯债债券
+国泰聚盈三年定期开放债券
+国泰可转债债券A
+国泰可转债债券D
+国泰利安中短债债券E
+国泰利安中短债债券A
+国泰利安中短债债券C
+国泰利安中短债债券F
+国泰利恒30天持有债券A
+国泰利恒30天持有债券C
+国泰利惠90天滚动持有债券A
+国泰利惠90天滚动持有债券C
+国泰利民安悦30天持有债券A
+国泰利民安悦30天持有债券C
+国泰利添120天滚动持有债券A
+国泰利添120天滚动持有债券C
+国泰利享安益短债债券A
+国泰利享安益短债债券C
+国泰利享安益短债债券F
+国泰利享鑫益90天持有债券A
+国泰利享鑫益90天持有债券C
+国泰利享中短债债券A
+国泰利享中短债债券C
+国泰利享中短债债券E
+国泰利享中短债债券F
+国泰利盈60天滚动持有中短债A
+国泰利盈60天滚动持有中短债C
+国泰利优30天滚动持有短债债券A
+国泰利优30天滚动持有短债债券C
+国泰利泽90天滚动持有中短债债券A
+国泰利泽90天滚动持有中短债债券C
+国泰民安增利债券A
+国泰民安增利债券C
+国泰民安增利债券D
+国泰民安增利债券F
+国泰民安增益纯债债券A
+国泰民安增益纯债债券C
+国泰民安增益纯债债券E
+国泰农惠定期开放债券C
+国泰农惠定期开放债券A
+国泰农盈债券A
+国泰农盈债券C
+国泰瑞安三个月定期开放债券
+国泰瑞丰纯债债券
+国泰瑞和纯债债券A
+国泰瑞和纯债债券C
+国泰睿鸿一年定期开放债券发起式A
+国泰睿鸿一年定期开放债券发起式C
+国泰瑞锦债券发起A
+国泰瑞锦债券发起C
+国泰瑞泰纯债债券
+国泰瑞鑫一年定期开放债券发起式
+国泰睿元一年定期开放债券发起式
+国泰瑞悦3个月持有债券（FOF）
+国泰润利纯债债券A
+国泰润利纯债债券C
+国泰润泰纯债债券A
+国泰润泰纯债债券C
+国泰润鑫定开发起式债券
+国泰盛合三个月定期开放债券
+国泰双利债券A
+国泰双利债券C
+国泰泰合三个月定期开放债券
+国泰添福一年定期开放债券
+国泰添瑞一年定期开放债券
+国泰稳健添利债券A
+国泰稳健添利债券C
+国泰鑫鸿一年定期开放债券发起式
+国泰信利三个月定期开放债券
+国泰信瑞纯债债券A
+国泰信瑞纯债债券C
+国泰鑫享稳健6个月滚动持有债券A
+国泰鑫享稳健6个月滚动持有债券C
+国泰鑫享稳健6个月滚动持有债券Y
+国泰信用互利债券A
+国泰信用互利债券C
+国泰鑫裕纯债债券
+国泰兴富三个月定期开放债券
+国泰裕祥三个月定期开放债券
+国泰中债1-3年国开债A
+国泰中债1-3年国开债C
+国泰中债1-3年国开债E
+国泰中债1-5年政金债A
+国泰中债1-5年政金债C
+国泰中债1-5年政金债E
+国泰中债优选投资级信用债指数发起A
+国泰中债优选投资级信用债指数发起C
+货币基金
+国泰货币市场基金A
+国泰货币市场基金B
+国泰利是宝货币
+国泰瞬利货币D
+国泰瞬利货币E
+国泰现金管理货币市场基金A
+国泰现金管理货币市场基金B
+货币ETF国泰
+国泰纳斯达克100指数(QDII)
+(160213)
+业绩比较基准收益率
+：
+--
+沪深300
+：
+--
+国泰纳斯达克100指数(QDII)
+：
+--
+2026/10/15
+最近一月
+最近一季度
+最近半年
+最近一年
+海外型
+中高风险
+1元起购
+4.501
+单位净值 10-15
+-0.09%
+日增长率
+业绩比较基准:
+纳斯达克100指数（Nasdaq-100 Index）收益率（总收益指数收益率）
+<% if(data) { %>
+                          <span class="peibanCont" data-id="<%= data.id %>">
+                            <span class="cont title">
+                              【<%= data.type %>】<%= data.title %>
+                            </span>
+                            <span class="cont over"><%= data.abstract %></span>
+                          </span>
+                          <% } %>
+申购
+定投
+历史业绩
+一周
+一月
+三月
+最近一年
+今年以来
+成立以来
+国泰纳斯达克100指数(QDII)
+-2.85%
+2.53%
+0.31%
+14.63%
+13.32%
+1303.30%
+业绩比较基准
+- -
+- -
+- -
+- -
+- -
+- -
+数据截止至：2026/10/15，数据仅供参考，请以账户确认数据为准。
+基金概况
+基金信息
+投资分布
+信息披露
+销售机构
+交易规则
+基金经理
+朱丹，硕士研究生。2016年1月加入国泰基金，历任研究员、基金经理助理。
+2020年11月至2023年5月任国泰恒生港股通指数证券投资基金（LOF）的基金经理。
+2022年1月起兼任国泰大宗商品配置证券投资基金（LOF）和国泰纳斯达克100指数证券投资基金的基金经理。
+2022年12月至2024年2月任国泰蓝筹精选混合型证券投资基金的基金经理。
+2023年6月起任国际业务部副总监。
+2024年7月起兼任国泰中证港股通高股息投资交易型开放式指数证券投资基金的基金经理。
+2024年8月起兼任国泰中国企业境外高收益债券型证券投资基金和国泰中证香港内地国有企业交易型开放式指数证券投资基金的基金经理。
+2024年10月起兼任国泰中证港股通高股息投资交易型开放式指数证券投资基金发起式联接基金的基金经理。
+2025年9月起兼任国泰中证港股通汽车产业主题交易型开放式指数证券投资基金的基金经理。
+投资目标
+通过严格的投资程序约束和数量化风险管理手段，以低成本、低换手率实现本基金对纳斯达克100 指数（Nasdaq-100 Index,以下简称“标的指数”）的有效跟踪，追求跟踪误差最小化。
+投资策略
+本基金原则上采取完全复制策略，即按照标的指数的成份股构成及其权重构建基金股票投资组合，并根据标的指数成份股及其权重的变动进行相应调整。但因特殊情况导致基金无法及时获得足够数量的股票时，基金管理人将运用其他合理的投资方法构建本基金的实际投资组合，追求尽可能贴近目标指数的表现。
+本基金的风险控制目标是追求日均跟踪误差不超过0.5%，年跟踪误差不超过5%（注：以美元资产计价计算）。
+开放式指数基金跟踪误差的来源主要包括现金拖累、成份股调整时的交易策略以及基金每日现金流入/流出的建仓/变现策略、成份股股息的再投资策略等。基金管理人将通过对这些因素的有效管理，追求跟踪误差最小化。
+另外，本基金基于流动性管理的需要，将投资于与本基金有相近的投资目标、投资策略、且以Nasdaq-100指数为投资标的的指数型公募基金（包括ETF）（以下简称“目标基金”）。同时，为更好地实现本基金的投资目标，本基金还将在条件允许的情况下，开展证券借贷业务以及投资于股指期货等金融衍生品，以期降低跟踪误差水平。本基金投资于金融衍生品的目标是替代跟踪标的指数的成份股，使基金的投资组合更紧密地跟踪标的指数。不得应用于投机交易目的，或用作杠杆工具放大基金的投资。
+投资范围
+本基金的投资范围为具有良好流动性的金融工具，包括Nasdaq-100指数成份股、在已与中国证监会签署双边监管合作谅解备忘录的国家或地区证券监管机构登记注册的、以Nasdaq-100指数为投资标的的指数型公募基金（包括ETF）（以下简称“目标基金”）、货币市场工具以及中国证监会允许本基金投资的其他金融工具。
+本基金持有现金或到期日在一年以内的政府债券的比例不低于基金资产净值的5%(若法律法规变更或取消本限制的，则本基金按变更或取消后的规定执行)，其中，现金不包括结算备付金、存出保证金和应收申购款等；本基金至少80%的资产投资于Nasdaq-100指数的成份股和目标基金，其中，本基金持有的目标基金的市值合计不超过本基金资产净值的10%。
+如法律法规或监管机构以后允许基金投资其它品种，基金管理人在履行适当程序后，可以将其纳入投资范围。
+本基金的标的指数为纳斯达克100指数（Nasdaq-100 Index）及其未来可能发生的变更。
+风险揭示
+本基金不提供任何保证。投资者可能损失投资本金。
+投资有风险，投资者购买基金时应认真阅读本基金的招募说明书（更新）等销售文件。
+本基金面临的风险主要有境外投资产品风险、开放式基金风险（包括利率风险、流动性风险、信用风险、跟踪误差风险、指数编制机构停止服务的风险、成份股停牌的风险、操作或技术风险、会计核算风险、税务风险、衍生品风险等）及法律文件风险收益特征表述与销售机构基金风险评级可能不一致的风险等。
+本基金境外投资产品风险：
+（1）海外市场风险
+市场风险是指由于市场因素如基础利率、汇率、股票价格和商品价格的变化或由于这些市场因素的波动率的变化而引起的证券价格的非预期变化，并产生损失的可能性。
+由于本基金将投资于海外股票市场，因此一方面基金净值会因全球股市的整体变化而出现价格波动。另一方面，各国各地区处于不同的产业经济循环周期之中，这也将对基金的投资绩效产生影响。同时，境外证券市场因特有的社会政治环境、法律法规、市场状况和经济发展趋势，对于负面的特定事件的反映存在诸多差异；另外，部分投资市场如美国、英国、香港等证券交易市场对每日证券交易价格并无涨跌幅上下限的规定，使得这些国家或地区证券的每日涨跌幅空间相对较大等。上述因素可能会带来市场的急剧波动，从而导致投资风险的增加。
+（2）汇率风险
+本基金以人民币募集和计价，经过换汇后主要投资于美国市场以美元计价的金融工具，因此人民币与美元之间汇率的变动将影响本基金以人民币计价的基金资产价值，从而导致基金资产面临潜在风险。
+（3）法律和政治风险
+由于各个国家或地区适用不同法律法规的原因，可能导致本基金的某些投资行为在部分国家或地区受到限制或合同不能正常执行，从而使得基金资产面临损失的可能性。
+基金所投资的国家或地区因政治局势变化（如罢工、暴动、战争等）或法令的变动，可能导致市场的较大波动，从而给本基金的投资收益造成直接或间接的影响。
+重要提示
+中国证监会对本基金募集的核准，并不表明其对本基金的价值和收益作出实质性判断或保证，也不表明投资于本基金没有风险。
+基金管理人依照恪尽职守、诚实信用、谨慎勤勉的原则管理和运用基金财产，但不保证基金一定盈利，也不保证最低收益。
+基金投资者自依基金合同取得基金份额，即成为基金份额持有人和基金合同的当事人。
+因《基金合同》而产生的或与《基金合同》有关的一切争议，应经友好协商解决，如经友好协商未能解决的，则任何一方有权按《基金合同》的约定提交仲裁，仲裁机构见《基金合同》。
+基金产品资料概要信息发生重大变更的，基金管理人将在三个工作日内更新，其他信息发生变更的，基金管理人每年更新一次。因此，本文件内容相比基金的实际情况可能存在一定的滞后，如需及时、准确获取基金的相关信息，敬请同时关注基金管理人发布的相关临时公告等。
+注：内容仅供参考，详情请阅相关招书及公告
+申赎清单：
+您希望查看的日期：
+查询
+文件下载
+基本信息
+<table class="baseinfo">
+    {{#info}}
+        <tr>
+            {{#.}}
+            <th class="gt-text-left">{{0}}</th>
+            <td>{{#1}}{{1}}{{/1}}</td>
+            {{/.}}
+        </tr>
+    {{/info}}
+    </table>
+    <h3>{{t-1.date}}日信息内容</h3>
+    <table class="properties baseinfo">
+        {{#t-1.properties}}
+         <tr>
+            {{#.}}
+            <th>{{0}}</th>
+            <td>{{1}}</td>
+            {{/.}}
+
+        </tr>
+    {{/t-1.properties}}
+    </table>
+    <h3>{{t.date}}日信息内容</h3>
+    <table class="properties baseinfo">
+         {{#t.properties}}
+         <tr>
+            {{#.}}
+            <th>{{0}}</th>
+            <td>{{1}}</td>
+            {{/.}}
+
+        </tr>
+    {{/t.properties}}
+    </table>
+
+    {{#securities}}
+    {{#title}}
+    <h3>{{title}}信息内容</h3>
+    {{/title}}
+    <div class="J_page_stock gt-stock">
+    <div id="J_stock_more">
+             <table class="baseinfo stock-top">
+
+                <tr>
+                    {{#cols}}
+                    <td class="middle" width="80">{{.}}</td>
+                    {{/cols}}
+                </tr>
+
+            <tbody class="baseinfo stock-down">
+                {{#rows}}
+                <tr>
+                    {{#.}}
+                    <td class="middle" width="80">{{.}}</td>
+                    {{/.}}
+                </tr>
+                {{/rows}}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    {{/securities}}
+产品资料概要
+更多 >
+暂无产品资料概要
+发行运作
+搜索
+更多 >
+定期报告
+搜索
+更多 >
+临时报告
+搜索
+更多 >
+信息披露
+>  产品资料概要
+暂无产品资料概要
+<table class="baseinfo">
+                                {{#data}}
+                                <tr>
+                                    <td style="width:150px">{{date}}</td>
+                                    <td><a href="{{url}}" target="_blank">{{title}}</a></td>
+                                </tr>
+                                {{/data}}
+                            </table>
+信息披露
+>  发行运作
+<table class="baseinfo">
+                                {{#data}}
+                                <tr>
+                                    <td style="width:150px">{{date}}</td>
+                                    <td><a href="{{pdf.url}}" target="_blank">{{title}}</a></td>
+                                </tr>
+                                {{/data}}
+                            </table>
+首页
+<
+1
+>
+末页
+信息披露
+>  定期报告
+<table class="baseinfo">
+                                {{#data}}
+                                <tr>
+                                    <td style="width:150px">{{date}}</td>
+                                    <td><a href="{{pdf.url}}" target="_blank">{{title}}</a></td>
+                                </tr>
+                                {{/data}}
+                            </table>
+首页
+<
+1
+>
+末页
+信息披露
+>  临时报告
+<table class="baseinfo">
+                                {{#data}}
+                                <tr>
+                                    <td style="width:150px">{{date}}</td>
+                                    <td><a href="{{#pdf}}{{ url }}{{/pdf}}{{^pdf}}/Etrade/Report/view/id/{{ id }}{{/pdf}}" target="_blank">{{title}}</a></td>
+                                </tr>
+                                {{/data}}
+                            </table>
+首页
+<
+1
+>
+末页
+基金全称
+国泰纳斯达克100指数证券投资基金
+基金代码
+160213
+托管人
+中国建设银行股份有限公司
+基金经理
+朱丹
+基金合同生效日
+2010年04月29日
+运作方式
+普通开放式
+基金类型
+海外
+风险等级
+中高（R4）
+总规模
+历史净值
+分红记录查询
+您希望查看的时间段：
+最近一月
+最近一季度
+最近半年
+最近一年
+起止时间：
+-
+查询
+<table class="baseinfo">
+            <tbody>
+                <tr>
+                    <th>日期</th>
+                    {{#headers}}
+                    <th>{{.}}</th>
+                    {{/headers}}
+                </tr>
+                {{#list}}
+                <tr>
+                    <td>{{date}}</td>
+                    {{#values}}
+                    <td>{{.}}</td>
+                    {{/values}}
+                </tr>
+                {{/list}} {{^list}}
+                <tr>
+                    <td colspan="3">没有可用数据 </td>
+                </tr>
+                {{/list}}
+            </tbody>
+        </table>
+<span class="gt-fl">共{{total}}条记录</span>
+        {{#show}}
+        <a href="javascript:;" data-page="1" class="home">首页</a>
+        <a href="javascript:;" class="prev"><</a>
+        {{#pages}}
+            {{#page}}
+            <a href="javascript:;" data-page="{{.}}">{{.}}</a>
+            {{/page}}
+            {{#dot}}
+            <span>...</span>
+            {{/dot}}
+        {{/pages}}
+        <a href="javascript:;" class="next">></a>
+        <a href="javascript:;" data-page="{{last}}">末页</a>
+        {{/show}}
+费率
+基金销售费用
+类别
+金额/期限
+费率
+备注
+申购费
+M<50万元
+1.50%
+--
+50万元≤M<200万元
+1.20%
+--
+200万元≤M<500万元
+0.80%
+--
+M≥500万元
+1000元 / 笔
+--
+赎回费
+Y<7天
+1.50%
+--
+7天≤Y<365天
+0.50%
+--
+365天≤Y<730天
+0.25%
+--
+Y≥730天
+0.00%
+--
+基金运作费用
+类别
+费率
+备注
+管理费
+0.80%
+--
+托管费
+0.20%
+--
+审计费用
+48000.00
+--
+信息披露费
+120000.00
+--
+其他费用
+其他按照国家有关规定和《基金合同》约定可以在基金财产中列支的费用
+相关服务机构
+注：1、本基金交易证券、基金等产生的费用和税负，按实际发生额从基金资产扣除。
+2、上表中年费用金额为基金整体承担费用，非单个份额类别费用，且年金额为预估值，最终实际金额以基金定期报告披露为准。
+注：具体相关费率以招募说明书为准
+，本基金直销不收取买入费用
+资产分布
+<table class="baseinfo">
+                        <tr>
+                            <th class="bold" width="30%" height="30px">类别</th>
+                            <th class="bold" width="30%" height="30px">公允价值(元)</th>
+                            <th class="bold" width="30%" height="30px">总资产占比</th>
+                        </tr>
+                        {{#allocation}}
+                            <tr>
+                                <td>{{0}}</td>
+                                <td>{{1}}</td>
+                                <td>{{2}}</td>
+                            </tr>
+                            {{/allocation}}
+                    </table>
+暂无行业分布信息
+行业分布
+<table class="baseinfo">
+                        <tr>
+                            <th class="bold" width="10%">代码</th>
+                            <th class="bold" width="30%" height="30px">类别</th>
+                            <th class="bold" width="30%" height="30px">公允价值(元)</th>
+                            <th class="bold" width="30%" height="30px">净资产占比</th>
+                        </tr>
+                        {{#allocation}}
+                        <tr>
+                            <td>{{0}}</td>
+                            <td>{{1}}</td>
+                            <td>{{2}}</td>
+                            <td>{{3}}</td>
+                        </tr>
+                        {{/allocation}}
+                    </table>
+暂无行业分布信息
+十大股票持仓
+<table class="baseinfo" width="480px">
+                    <tr>
+                        <th class="bold" width="10%">代码</th>
+                        <th class="bold" width="25%">名称</th>
+                        <th class="bold" width="20%">数量(股)</th>
+                        <th class="bold" width="25%">公允价值(元)</th>
+                        <th class="bold" width="20%">占基金净资产的比例</th>
+                    </tr>
+                    {{#stock}}
+                        <tr>
+                            <td>{{0}}</td>
+                            <td>{{1}}</td>
+                            <td class="right">{{2}}</td>
+                            <td class="right">{{3}}</td>
+                            <td>{{4}}</td>
+                        </tr>
+                        {{/stock}}
+                </table>
+暂无十大股票持仓信息
+五大债券持仓
+<table class="baseinfo sorted_table">
+                        <tr>
+                            <th class="bold" width="15%">代码</th>
+                            <th class="bold" width="25%">名称</th>
+                            <th class="bold" width="20%">数量(张)</th>
+                            <th class="bold" width="25%">公允价值(元)</th>
+                            <th class="bold" width="40%">占基金净资产的比例</th>
+                        </tr>
+                        {{#bond}}
+                        <tr>
+                            <td>{{0}}</td>
+                            <td>{{1}}</td>
+                            <td class="right">{{2}}</td>
+                            <td class="right">{{3}}</td>
+                            <td>{{4}}</td>
+                        </tr>
+                        {{/bond}}
+                    </table>
+                </table>
+暂无五大债券持仓信息
+{{#data}}
+                            <table class="title-table">
+                                <tr>
+                                    <td>数据来源：</td>
+                                    <td>{{year}}年第{{quarter}}季度报告</td>
+                                </tr>
+                            </table>
+                            {{/data}}
+                            <!-- <table class="title-table">
+                                <tr>
+                                    <td>数据来源:   </td>
+                                    <td>
+                                        <div id="title" class="gt-form">
+                                            <select id="fenbu_search">
+                                                {{#data}}
+                                                <option value="{{index}}">{{fundname}}{{year}}年第{{season}}季度报告    </option>
+                                                {{/data}}
+                                            </select>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table> -->
+集合申购清单
+<div>
+                    <h3>认购流程</h3>
+                    <div class="table-wrapper">
+                        <table>
+                        <tr class="title">
+                            <th>认购</th>
+                            <th class="gt-text-center">交易确认</th>
+                            <th class="gt-text-right">查看收益</th>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                            <div class="graphic-img">
+                                <div class="circle"></div>
+                            </div>
+                            </td>
+                        </tr>
+
+                        <tr class="tDay">
+                            <td style="padding-left: 22px;">T日</td>
+                            <td class="gt-text-center">T+1</td>
+                            <td class="gt-text-right">基金成立后
+                            <br />下一工作日</td>
+                        </tr>
+                        </table>
+                    </div>
+                    <ul class="desc">
+                        <li>T日：股市收市时间15点前为T日，即交易日</li>
+                        <li>T+1日：股市收市时间15点后下一个交易日。（周末与节假日不属于交易日）</li>
+                        <li>基金成立后，可查询确认份额，下一工作日净值更新后可查询收益</li>
+                    </ul>
+                </div>
+<h3>申购流程</h3>
+                <div class="table-wrapper">
+                    <table>
+                    <tr class="title">
+                        <th>申购</th>
+                        <th class="gt-text-center">确认份额</th>
+                        <th class="gt-text-right">查看收益</th>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                        <div class="graphic-img">
+                            <div class="circle"></div>
+                        </div>
+                        </td>
+                    </tr>
+                    <tr class="tDay">
+                        <td style="padding-left: 22px;">T日</td>
+                        <td class="gt-text-center">T+<%= confirmT %></span></td>
+                        <td class="gt-text-right">T+<%= confirmT %></span>当日净值更新后</td>
+                    </tr>
+                    </table>
+                </div>
+                <ul class="desc">
+                    <li>T日：股市收市时间15点前为T日，即交易日</li>
+                    <li>T+<%= confirmT %></span>日：股市收市时间15点后下一个交易日。（周末与节假日不属于交易日）</li>
+                    <li>T日申请，将按T日基金净值确认份额。份额确认当日，基金净值更新后即可查看首笔盈亏。开放赎回的基金在申购确认后T+1日可赎回</li>
+                </ul>
+收益规则
+T日充值，T+1日开始计算收益，T+2日可以查看收益
+存入时间
+首次收益时间
+收益显示时间
+上周五15:00～周一15:00
+周二
+周三
+周一15:00～周二15:00
+周三
+周四
+周二15:00～周三15:00
+周四
+周五
+周三15:00～周四15:00
+周五
+下周一
+周四15:00～周五15:00
+下周一
+下周二
+周五15:00～下周一15:00
+下周二
+下周三
+<h3>认购费</h3>
+                <% if (purchase_fee) { %>
+                    <table class="baseinfo">
+                        <tr>
+                            <th class="gt-text-left">金额</th>
+                            <th class="gt-text-right">费率</th>
+                            <th class="gt-text-right">备注</th>
+                        </tr>
+                        <% for (var i = 0; i < purchase_fee.length; ++i) { var fee = purchase_fee[i]; %>
+                            <tr>
+                                <td class="gt-text-left"><%= fee[0] %></td>
+                                <td class="gt-text-right"><%= fee[1] %></td>
+                                <td class="gt-text-right"><%= fee[2] ? fee[2] : '--' %></td>
+                            </tr>
+                        <% } %>
+                    </table>
+                <% } else { %>
+                    <div>本基金不收取认购费用</div>
+                <% } %>
+                <div style="display: none" class="shen-gou-tips tips"></div>
+                <div class="tips">
+                    认购计算：
+                    <br />净认购金额 = 认购金额 ÷ (1 + 认购费率)
+                    <br />认购费用 = 认购金额 - 净认购金额
+                    <br />认购份额 = (净认购金额 + 认购利息) ÷ 成立日基金份额净值
+                </div>
+<h3>申购费</h3>
+                <% if (purchase_fee) { %>
+                    <table class="baseinfo">
+                        <tr>
+                            <th class="gt-text-left">金额</th>
+                            <th class="gt-text-right">费率</th>
+                            <th class="gt-text-right">备注</th>
+                        </tr>
+                        <% for (var i = 0; i < purchase_fee.length; ++i) { var fee = purchase_fee[i]; %>
+                            <tr>
+                                <td class="gt-text-left"><%= fee[0] ? fee[0] : '--' %></td>
+                                <td class="gt-text-right"><%= fee[1] ? fee[1] : '--' %></td>
+                                <td class="gt-text-right"><%= fee[2] ? fee[2] : '--' %></td>
+                            </tr>
+                        <% } %>
+                    </table>
+                    <div style="display: none" class="shen-gou-tips tips"></div>
+                <% } else { %>
+                    <div>本基金不收取申购费用</div>
+                <% } %>
+                <div class="tips">
+                    申购计算：
+                    <br />净申购金额 = 申购金额 ÷ (1 + 申购费率)
+                    <br />申购费用 = 申购金额 - 净申购金额
+                    <br />申购份额 = 净申购金额 ÷ T日基金确认份额净值
+                </div>
+                <a class="lsbHerf" href="/index.php?s=/Etrade/qgj/intro"><div class="lsbIcon"></div>利是宝购基0.1折省钱攻略</a>
+运作规则
+<table class="baseinfo">
+                        <tr>
+                            <th class='gt-text-center gt-nowrap'>费用类别</th>
+                            <th class="gt-text-right gt-nowrap">费率</th>
+                            <th class="gt-text-right gt-nowrap">备注</th>
+                        </tr>
+
+                        <% for (var i = 0; i < operation_fee.length; ++i) { var fee = operation_fee[i]; %>
+                            <tr>
+                                <td class='gt-text-center gt-nowrap'><%= fee[0] %></td>
+                                <td class="gt-text-right"><%= fee[1] %></td>
+                                <td class="gt-text-right"><%= fee[2] ? fee[2] : '--' %></td>
+                            </tr>
+                        <% } %>
+                    </table>
+基金管理费、托管费、销售服务费从基金资产中每日计提，每个工作日公告的基金净值已扣除相应费用，
+无需投资者在每次交易另行支付
+。运作费用详细信息请参考基金招募说明书。
+该基金管理费
+以浮动方式提取，详见公告。
+其他信息
+<table class="baseinfo">
+                        <% for (var i = 0; i < buy_limits.length; ++i) { var r = buy_limits[i]; %>
+                            <tr>
+                                <td class="gt-text-left"><%= r[1] %></td>
+                                <td class="gt-text-right"><%= r[0] %></td>
+                            </tr>
+                        <% } %>
+                    </table>
+详细信息以基金产品资料及国泰基金发布的相关公告为准。
+<h3>赎回流程</h3>
+                <table>
+                    <tr class="title">
+                        <th>赎回</th>
+                        <th class="gt-text-center">确认份额</th>
+                        <th class="gt-text-right">赎回到账</th>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            <div class="graphic-img">
+                            <div class="circle"></div>
+                        </div>
+                        </td>
+                    </tr>
+                    <tr class="tDay">
+                        <td style="padding-left: 22px;">T日</td>
+                        <td class="gt-text-center">T+<%= confirmT %></td>
+                        <td class="gt-text-right">
+                            <% if (quick_redemption) { %>
+                                <div>快速赎回立即到账</div>
+                                <div>普通赎回T+<%= bank.clearT %>日到账</div>
+                            <% } else { %>
+                                <% if (lsb.clearT) { %>
+                                    <div>T+<%= lsb.clearT %>日利是宝</div>
+                                <% } %>
+                                <div>T+<%= bank.clearT %>日银行卡</div>
+                            <% } %>
+                        </td>
+                    </tr>
+                </table>
+
+                <ul class="desc">
+                    <% if (lsb.clearT && !is_lsb) { %>
+                        <li>基金赎回至利是宝T+<%= lsb.clearT %>日24：00前可以在利是宝查询到到账资金，赎回至利是宝更快</li>
+                    <% } %>
+                    <% if(bank.clearT) { %>
+                        <li>基金赎回至银行卡T+<%= bank.clearT %>日24：00前可以在银行卡查询到到账资金。</li>
+                    <% } %>
+                </ul>
+<h3>赎回费</h3>
+            <% if (redemption_fee) { %>
+                <table class="baseinfo">
+                    <tr>
+                        <th class="gt-text-left">期限</th>
+                        <th class="gt-text-right">费率</th>
+                        <th class="gt-text-center">备注</th>
+                    </tr>
+                    <% for (var i = 0; i < redemption_fee.length; ++i) { var fee = redemption_fee[i]; %>
+                        <tr>
+                            <td class="gt-text-left"><%= fee[0] %></td>
+                            <td class="gt-text-right"><%= fee[1] %></td>
+                            <td class="gt-text-center"><%= fee[2] || '--' %></td>
+                        </tr>
+                    <% } %>
+                </table>
+            <% } else { %>
+                <div>本基金不收取赎回费用</div>
+            <% } %>
+            <div class="tips">
+                基金赎回时一般按照先进先出规则、部分基金赎回按照后进先出规则。基金赎回手续费与持有期相关，实际费用收取请以交易确认为准。
+                <br />赎回计算公式：
+                <br />赎回总额 = 赎回份额 × T日基金份额净值
+                <br />赎回费用 = 赎回总额 × 赎回费率
+                <br />赎回金额 = 赎回总额 - 赎回费用
+                <br />
+            </div>
+其他信息
+<table class="baseinfo">
+                        <% for (var i = 0; i < sell_limits.length; ++i) { var r = sell_limits[i]; %>
+                            <tr>
+                                <td class="gt-text-left"><%= r[1] %><% if (r[2]) { %><div class="col-tips"><%= r[2] %></div><% } %></td>
+                                <td class="gt-text-right"><%= r[0] %></td>
+                            </tr>
+                        <% } %>
+                    </table>
+详细信息以基金产品资料及国泰基金发布的相关公告为准。
+提示
+0.80%
+查看详情
+我知道了
+分红记录
+除息日
+权益登记日
+红利分配日
+每份分红(元)
+投资者权益保障
+隐私政策
+反洗钱专栏
+投资者权益须知
+业务规则
+基金产品风险等级划分规则说明
+投资者教育
+公司公告
+便捷服务
+客服中心
+热点问题
+ETF申赎清单
+下载中心
+投诉与建议
+应急处理提示
+公司业务
+公募基金
+社保管理
+企业年金
+专户理财
+养老专区
+ESG投资
+关于国泰
+公司介绍
+人才招聘
+联系我们
+董事、高管人员公示
+债券投资交易人员公示
+专户投资经理信息公示
+基金销售人员公示
+互联网营销信息公示
+红蜡烛公益
+下属控股企业信息查询
+{{#data}}
+            <div style="color: #494949; line-height: 26px;padding: 20px 0px 0;text-align: left; width: 1200px">
+<!--            <span style="text-align: left">{{& note}}</span>-->
+            {{& note}}
+            </div>
+          {{/data}}
+本网站所有资讯与说明文字仅供参考，不构成公司任何保证性承诺，不存在明示或者暗示保本、无风险或者保收益等情形，请投资者全面、充分、准确理解本网站所载内容，避免因个人主观理解引起误解或歧义。
+免责声明
+欢迎通过中国投资者网（www.investor.org.cn）、互联网投教基地以及市场经营主体、自律组织等官方网站获取相关知识和服务。
+© 2010-2026 版权所有 国泰基金管理有限公司
+|
+沪ICP备15002268号-1
+|
+沪公网安备 31010902002717号
+|
+本站已支持IPv6
+400-888-8688
+返回顶部

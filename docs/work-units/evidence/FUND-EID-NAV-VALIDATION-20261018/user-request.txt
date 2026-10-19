@@ -1,0 +1,1287 @@
+你现在执行：
+
+FUND EID EXACT-SHARE NAV SOURCE VALIDATION
+
+目标：
+
+针对已经冻结的29条 CURRENTLY_AVAILABLE 精确份额，
+验证中国证监会 EID：
+
+http://eid.csrc.gov.cn/fund/disclose/index.html
+
+是否可以作为统一官方 UNIT_NAV 主来源。
+
+本轮只做：
+
+- exact-share NAV覆盖验证
+- 字段语义验证
+- NAV日期验证
+- 币种验证
+- UNIT_NAV / CUMULATIVE_NAV区分
+- 与现有SOURCE01少量交叉验证
+- EID source contract候选设计
+
+本轮不：
+
+- 修改生产adapter
+- 修改SOURCE01
+- 开scheduler
+- 做manager NAV fallback
+- 做fee/index/FX实现
+- 把SOURCE02改成PASS
+
+==================================================
+0. 权威业务输入
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+远端main预期：
+
+EXPECTED_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+最终直销业务冻结：
+
+BUSINESS_FREEZE_SHA =
+50a77fb7d42ba7a32cf25a04785de28b6cdc26d8
+
+业务状态：
+
+TOTAL_CURRENT_SHARES = 79
+
+CURRENTLY_AVAILABLE = 29
+TEMPORARY_CURRENT_EXCLUSION = 48
+INELIGIBLE = 2
+UNRESOLVED = 0
+
+CURRENT_DIRECT_SALES_BUSINESS_SCOPE = CLOSED
+
+最新 eligible manifest：
+
+docs/work-units/
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv
+
+最新 NAV next input：
+
+docs/work-units/
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-CLOSED.csv
+
+必须从文件程序实算：
+
+ELIGIBLE_INPUT_ROWS = 29
+
+不能根据聊天摘要手填29个代码。
+
+==================================================
+1. Git / lineage
+==================================================
+
+开始：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 50a77fb7d42ba7a32cf25a04785de28b6cdc26d8
+git show --no-patch --format=fuller \
+50a77fb7d42ba7a32cf25a04785de28b6cdc26d8
+
+如果50a77对象不可访问：
+
+RESULT =
+BLOCKED_BY_BUSINESS_FREEZE_NOT_ACCESSIBLE
+
+停止。
+
+如果origin/main漂移：
+
+检查：
+
+git diff --name-status \
+f8755c497314995171a86ea1c009ebcef819b83c \
+origin/main
+
+若仅无关documentation：
+
+记录 NON_INTERFERING_MAIN_DRIFT 后继续。
+
+若涉及：
+
+docs/work-units/FUND-*
+backend/pam/market/**
+SOURCE01
+market-data architecture
+fund source baseline
+
+则：
+
+RESULT =
+BLOCKED_BY_INTERFERING_MAIN_DRIFT
+
+建议branch：
+
+fund-eid-nav-source-validation-20261018
+
+基于：
+
+50a77fb7d42ba7a32cf25a04785de28b6cdc26d8
+
+==================================================
+2. 输入守恒
+==================================================
+
+读取：
+
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv
+
+验证：
+
+ROWS = 29
+UNIQUE_SHARE_CODES = 29
+
+每条至少读取：
+
+parent_code
+share_code
+official_share_name
+share_class
+currency
+target_index
+manager
+eligibility
+purchase_status
+
+只允许：
+
+eligibility = CURRENTLY_AVAILABLE
+
+进入本Work Unit。
+
+==================================================
+3. 本轮核心假设不是事实
+==================================================
+
+待验证假设：
+
+“EID能够按29个exact share code稳定提供官方基金单位净值。”
+
+禁止预设该假设成立。
+
+最终允许：
+
+PASS_FULL_COVERAGE
+
+PASS_PARTIAL_COVERAGE
+
+FAIL_SEMANTICS
+
+BLOCKED_TECHNICAL
+
+==================================================
+4. EID访问边界
+==================================================
+
+只允许：
+
+eid.csrc.gov.cn
+
+及其明确同源官方静态资源/接口。
+
+禁止：
+
+第三方基金数据网站
+银行/券商
+天天基金
+东方财富
+搜索结果摘要作为业务证据
+
+不需要：
+
+金融登录
+账号cookie
+OTP
+CAPTCHA绕过
+私有App API
+
+==================================================
+5. EID请求纪律
+==================================================
+
+延续此前EID访问纪律：
+
+start-to-start >= 5.1 seconds
+
+按host串行。
+
+不并发轰击。
+
+已有raw evidence可复用时不要重复下载。
+
+所有请求记录：
+
+request_id
+started_at
+finished_at
+url
+method
+http_status
+redirect_count
+retry_count
+content_type
+body_sha256
+purpose
+
+临时：
+
+timeout
+5xx
+
+最多1次retry。
+
+403/405/WAF：
+
+不机械重复。
+
+==================================================
+6. 先确定EID NAV真实数据链路
+==================================================
+
+不要猜endpoint。
+
+从EID公开页面：
+
+http://eid.csrc.gov.cn/fund/disclose/index.html
+
+开始，确定：
+
+share code
+→ EID identity/fundId
+→ fund detail
+→ NAV数据页面/API/XHR
+
+可以检查：
+
+HTML
+公开XHR
+公开JSON
+公开接口参数
+页面脚本
+
+但必须：
+
+无需登录
+无需token
+无需绕安全保护。
+
+==================================================
+7. 记录EID实体映射
+==================================================
+
+对29条分别保存：
+
+share_code
+official_share_name
+
+eid_fund_id
+eid_identity_url
+eid_detail_url
+
+NAV endpoint / request form
+
+mapping_status：
+
+EXACT_SHARE_MATCH
+PARENT_LEVEL_ONLY
+AMBIGUOUS
+NOT_FOUND
+
+只有：
+
+EXACT_SHARE_MATCH
+
+才能直接作为exact-share NAV主源候选。
+
+==================================================
+8. exact-share要求非常严格
+==================================================
+
+A/C/D/I/USD等份额不得借证。
+
+例如：
+
+A类EID页面有NAV
+
+不能自动证明：
+
+C类
+D类
+美元类
+
+相同NAV来源成立。
+
+必须证明：
+
+EID fundId / NAV result
+
+明确绑定到当前 exact share code。
+
+==================================================
+9. 每条至少获取近期NAV样本
+==================================================
+
+对每个exact share：
+
+尽量取得最近：
+
+10个可用NAV记录
+
+如接口只能给更少：
+
+全部保留。
+
+每条记录保存：
+
+share_code
+nav_date
+unit_nav
+cumulative_nav
+currency
+eid_fund_id
+source_url
+retrieved_at
+
+以及原始字段名。
+
+不要把抓取日期写成NAV_DATE。
+
+==================================================
+10. UNIT_NAV语义
+==================================================
+
+必须证明哪个EID字段是：
+
+UNIT_NAV
+
+即：
+
+基金单位净值 / 每份净值
+
+不能：
+
+凭列位置猜。
+
+必须从：
+
+字段名
+页面表头
+接口字段说明
+官方页面语义
+
+建立映射。
+
+记录：
+
+unit_nav_source_field
+unit_nav_semantics_status
+
+==================================================
+11. CUMULATIVE_NAV必须独立
+==================================================
+
+累计净值必须单独保存：
+
+cumulative_nav
+
+即使：
+
+unit_nav == cumulative_nav
+
+也不得：
+
+合并字段
+删除一列
+假定两者永远一致。
+
+状态：
+
+CUMULATIVE_NAV_EQUAL_TO_UNIT_NAV
+
+只能表示：
+
+当前观测数值相同。
+
+不能表示：
+
+字段语义相同。
+
+==================================================
+12. NAV_DATE
+==================================================
+
+必须区分：
+
+NAV_DATE
+DISCLOSURE_DATE
+RETRIEVED_AT
+
+尤其QDII：
+
+NAV_DATE可能滞后于当前日期。
+
+不得把：
+
+2026-10-18网页抓取
+
+写成：
+
+2026-10-18 NAV。
+
+必须保存EID官方对应的实际净值日期。
+
+==================================================
+13. QDII不得统一套T+n
+==================================================
+
+不假设：
+
+T+1
+T+2
+T+3
+
+所有QDII相同。
+
+只记录：
+
+该share实际EID披露的NAV_DATE序列。
+
+同时输出：
+
+latest_nav_date
+retrieved_at
+observed_lag_days
+
+但：
+
+observed lag
+不是生产freshness SLA。
+
+==================================================
+14. 币种验证
+==================================================
+
+每条必须验证：
+
+share currency
+vs
+EID NAV currency
+
+允许：
+
+CNY
+USD
+其他官方份额币种
+
+如果EID没有显式currency字段：
+
+必须判断是否能从：
+
+exact share identity
+官方份额名称
+法律文件
+
+无歧义继承。
+
+若币种仍不明确：
+
+NAV_SOURCE_STATUS =
+SEMANTICS_UNRESOLVED
+
+==================================================
+15. 不进行FX转换
+==================================================
+
+本轮原样保存官方NAV币种。
+
+禁止：
+
+USD NAV → CNY
+
+这属于后续FX/portfolio valuation。
+
+本轮只验证原始share NAV。
+
+==================================================
+16. 覆盖率定义
+==================================================
+
+每条最终：
+
+EID_NAV_STATUS =
+
+VALIDATED_EXACT_SHARE_NAV
+
+EXACT_SHARE_FOUND_NAV_MISSING
+
+IDENTITY_FOUND_NAV_SEMANTICS_UNRESOLVED
+
+EID_EXACT_SHARE_NOT_FOUND
+
+TECHNICAL_ACCESS_FAILURE
+
+OFFICIAL_SOURCE_CONFLICT
+
+==================================================
+17. Full coverage条件
+==================================================
+
+只有29/29全部：
+
+VALIDATED_EXACT_SHARE_NAV
+
+才可：
+
+EID_EXACT_SHARE_NAV_COVERAGE =
+29/29
+
+EID_NAV_PRIMARY_SOURCE_CANDIDATE =
+YES
+
+否则：
+
+YES_WITH_GAPS
+或
+NO
+
+==================================================
+18. SOURCE01交叉验证
+==================================================
+
+读取：
+
+backend/pam/market/data/source01-v1.json
+
+现有：
+
+TOTAL_SOURCE01_CONTRACTS = 6
+
+不要假设其中哪3条属于当前eligible。
+
+必须与29条exact-code join，程序得出：
+
+ELIGIBLE_SOURCE01_OVERLAP = ?
+
+预期上游曾为3，
+但必须实算。
+
+==================================================
+19. 交叉验证方式
+==================================================
+
+对所有：
+
+eligible
+AND
+existing SOURCE01 contract
+
+的share：
+
+用现有manager official SOURCE01
+与EID对比。
+
+每条至少比较：
+
+最近5个双方都有数据的共同NAV_DATE
+
+字段：
+
+share_code
+nav_date
+
+eid_unit_nav
+source01_unit_nav
+
+absolute_difference
+relative_difference
+
+eid_currency
+source01_currency
+
+==================================================
+20. 交叉验证不能只看最新一天
+==================================================
+
+至少：
+
+5个共同NAV_DATE
+
+如果历史交集不足5：
+
+用全部交集，
+并明确：
+
+INSUFFICIENT_OVERLAP_DATES
+
+不能补造。
+
+==================================================
+21. 数值一致性判断
+==================================================
+
+优先：
+
+decimal exact comparison
+
+考虑官方展示小数位。
+
+不得使用float直接比较。
+
+使用Decimal。
+
+状态：
+
+EXACT_MATCH
+
+ROUNDING_COMPATIBLE
+
+MISMATCH
+
+DATE_MISMATCH
+
+CURRENCY_MISMATCH
+
+==================================================
+22. rounding compatible规则
+==================================================
+
+只有能够证明：
+
+一个来源比另一个少展示小数位
+
+且按其官方展示精度四舍五入后相等，
+
+才可：
+
+ROUNDING_COMPATIBLE
+
+不得随意设大容差掩盖差异。
+
+==================================================
+23. 对非SOURCE01份额做内部合理性校验
+==================================================
+
+剩余无manager cross-check的shares：
+
+至少检查：
+
+nav_date非未来
+unit_nav > 0
+日期序列合理
+无明显重复日期冲突
+同一日期没有多组互斥unit_nav
+字段类型可稳定解析
+
+这不是替代manager cross-check，
+只做structural validation。
+
+==================================================
+24. A/C等NAV相同不能用于合并source
+==================================================
+
+即使某parent：
+
+A与C近期NAV完全相同，
+
+仍保持：
+
+两个exact share records
+
+两个exact share identities。
+
+不能因为数值相同：
+
+去重到parent level。
+
+==================================================
+25. EID历史深度
+==================================================
+
+对每条记录：
+
+earliest_nav_date_observed
+latest_nav_date_observed
+records_available_in_query
+
+不要为了本轮验证抓全部历史。
+
+目标是：
+
+生产当前NAV可用性，
+不是历史全量回填。
+
+==================================================
+26. 最新NAV可用性
+==================================================
+
+对每条输出：
+
+latest_nav_date
+latest_unit_nav
+latest_cumulative_nav
+retrieved_at
+
+days_between_nav_and_retrieval
+
+但不得直接判：
+
+FRESH / STALE
+
+除非已有该基金官方披露周期contract。
+
+==================================================
+27. disclosure calendar仍不得自动承认
+==================================================
+
+现有生产架构：
+
+ADMITTED_NAV_CALENDARS = empty
+
+本轮不要因为观察到EID数据规律就：
+
+自动建立freshness SLA。
+
+只生成：
+
+OBSERVED_DISCLOSURE_PATTERN
+
+候选。
+
+==================================================
+28. EID source contract候选
+==================================================
+
+如果EID数据链稳定：
+
+生成research-only：
+
+FUND-EID-NAV-SOURCE-CONTRACT-CANDIDATE-20261018.json
+
+至少定义：
+
+source_id
+official_owner
+base_url
+
+identity_lookup_method
+exact_share_binding_method
+
+nav_endpoint
+request_method
+required_params
+
+response_format
+
+unit_nav_field
+cumulative_nav_field
+nav_date_field
+currency_field
+
+parser_rules
+
+missing_value_rules
+
+request_rate_rule
+
+error_handling
+
+no_login_required
+
+==================================================
+29. 不修改SOURCE01
+==================================================
+
+严禁：
+
+编辑 backend/pam/market/data/source01-v1.json
+
+现有6条合同全部保持。
+
+EID候选只能在：
+
+docs/work-units/
+
+形成research artifact。
+
+==================================================
+30. EID primary/fallback建议
+==================================================
+
+最终只允许以下建议：
+
+A.
+EID_PRIMARY_MANAGER_FALLBACK
+
+B.
+MANAGER_PRIMARY_EID_FALLBACK
+
+C.
+EID_AND_MANAGER_CROSS_CHECK_REQUIRED
+
+D.
+EID_NOT_ADMISSIBLE
+
+必须由验证结果推导。
+
+不得因为EID是监管官网就自动选A。
+
+==================================================
+31. Source authority与production admissibility分开
+==================================================
+
+即使：
+
+EID是官方监管来源
+
+也不能自动：
+
+PRODUCTION_ADMITTED = YES
+
+需要分别评估：
+
+technical stability
+exact-share semantics
+field semantics
+freshness observability
+source-use / terms
+rate limits
+fail-safe behavior
+
+本轮最多：
+
+PRODUCTION_SOURCE_CANDIDATE
+
+==================================================
+32. source-use / terms
+==================================================
+
+只检查EID公开可见的：
+
+使用条款
+版权说明
+robots/访问提示
+页面限制说明
+
+不做法律推断。
+
+若没有明确批量/自动化授权：
+
+SOURCE_USE_TERMS_STATUS =
+UNRESOLVED
+
+不得写：
+
+ALLOWED
+
+仅因为公开可访问。
+
+==================================================
+33. 网络计数
+==================================================
+
+输出：
+
+EID_REQUESTS
+EID_SUCCESS
+EID_FAILURES
+EID_RETRIES
+
+SOURCE01_LOCAL_READS
+
+MANAGER_NEW_NETWORK_REQUESTS = 0
+
+本轮不重新访问manager官网做新NAV补证。
+
+SOURCE01比较：
+
+优先使用已有contract和已有/可通过现有adapter安全取得的数据。
+
+如果现有SOURCE01 cross-check必须联网：
+
+只允许其原已批准literal official URL，
+并单独计数：
+
+SOURCE01_VALIDATION_REQUESTS
+
+不得扩展manager scope。
+
+==================================================
+34. 原始证据保存
+==================================================
+
+保存：
+
+raw response
+request metadata
+SHA256
+
+以及：
+
+share_code
+eid_fund_id
+source locator
+
+避免重复下载。
+
+建立：
+
+normalized_url
+body_sha256
+
+DUPLICATE_RAW_DOWNLOADS = 0
+
+==================================================
+35. 输出artifact
+==================================================
+
+生成：
+
+docs/work-units/
+FUND-EID-NAV-VALIDATION-20261018.md
+
+docs/work-units/
+FUND-EID-NAV-VALIDATION-20261018.json
+
+docs/work-units/
+FUND-EID-NAV-VALIDATION-20261018-coverage.csv
+
+docs/work-units/
+FUND-EID-NAV-VALIDATION-20261018-identity-map.csv
+
+docs/work-units/
+FUND-EID-NAV-VALIDATION-20261018-nav-samples.csv
+
+docs/work-units/
+FUND-EID-NAV-VALIDATION-20261018-source01-crosscheck.csv
+
+docs/work-units/
+FUND-EID-NAV-VALIDATION-20261018-request-manifest.jsonl
+
+docs/work-units/
+FUND-EID-NAV-VALIDATION-20261018-source-semantics.json
+
+docs/work-units/
+FUND-EID-NAV-SOURCE-CONTRACT-CANDIDATE-20261018.json
+
+如果存在EID缺口：
+
+docs/work-units/
+FUND-EID-NAV-FALLBACK-NEXT-INPUT-20261018.csv
+
+只列：
+
+EID未闭合的exact shares。
+
+以及：
+
+accuracy-review
+sha256
+
+==================================================
+36. Coverage统计
+==================================================
+
+最终必须输出：
+
+ELIGIBLE_INPUT_ROWS = 29
+
+EID_EXACT_IDENTITY_FOUND = ?
+
+EID_EXACT_SHARE_NAV_VALIDATED = ?
+
+EID_NAV_MISSING = ?
+
+EID_SEMANTICS_UNRESOLVED = ?
+
+EID_IDENTITY_NOT_FOUND = ?
+
+TECHNICAL_FAILURE = ?
+
+覆盖率：
+
+EID_NAV_COVERAGE =
+validated / 29
+
+==================================================
+37. 按指数统计
+==================================================
+
+分别：
+
+SP500_ELIGIBLE_SHARES = ?
+
+EID_VALIDATED = ?
+EID_GAPS = ?
+
+NASDAQ100_ELIGIBLE_SHARES = ?
+
+EID_VALIDATED = ?
+EID_GAPS = ?
+
+==================================================
+38. SOURCE01交叉结果
+==================================================
+
+输出：
+
+ELIGIBLE_SOURCE01_OVERLAP = ?
+
+CROSSCHECK_SHARES = ?
+
+CROSSCHECK_COMMON_DATES = ?
+
+EXACT_MATCH_ROWS = ?
+
+ROUNDING_COMPATIBLE_ROWS = ?
+
+MISMATCH_ROWS = ?
+
+DATE_MISMATCH_ROWS = ?
+
+CURRENCY_MISMATCH_ROWS = ?
+
+任何MISMATCH：
+
+必须逐条列出。
+
+==================================================
+39. EID source decision gate
+==================================================
+
+只有同时满足：
+
+29/29 exact share identity可无歧义绑定
+
+29/29能够取得UNIT_NAV
+
+NAV_DATE语义明确
+
+UNIT_NAV字段明确
+
+currency明确
+
+SOURCE01交叉验证无实质mismatch
+
+endpoint/response可稳定解析
+
+Fresh Review PASS
+
+才允许：
+
+EID_NAV_PRIMARY_SOURCE_CANDIDATE =
+YES
+
+否则：
+
+YES_WITH_GAPS
+或
+NO
+
+==================================================
+40. 不能自动宣布生产完成
+==================================================
+
+即使29/29验证成功：
+
+SOURCE02_STATUS =
+NOT_PASS
+
+因为仍需下一阶段：
+
+adapter implementation
+parser tests
+source contract admission
+refresh/freshness policy
+fail-safe
+scheduler decision
+terms/source-use decision
+
+==================================================
+41. Fresh Independent Review
+==================================================
+
+必须Fresh Reviewer。
+
+Reviewer至少检查：
+
+1. 输入exactly29条；
+2. 全部来自最终CURRENTLY_AVAILABLE manifest；
+3. exact-share binding；
+4. A/C/D不得借证；
+5. UNIT_NAV字段语义；
+6. CUMULATIVE_NAV独立；
+7. NAV_DATE不是retrieved_at；
+8. QDII没有套统一T+n；
+9. currency正确；
+10. SOURCE01 overlap程序实算；
+11. Decimal比较；
+12. rounding规则没有放宽；
+13. mismatch没有隐藏；
+14. EID coverage可复算；
+15. request间隔符合EID纪律；
+16. duplicate raw download = 0；
+17. 没有第三方数据；
+18. SOURCE01未修改；
+19. production code未修改；
+20. EID candidate没有被写成production admitted；
+21. SOURCE02仍NOT_PASS。
+
+==================================================
+42. Git边界
+==================================================
+
+本轮只提交：
+
+research scripts
+raw/evidence manifests
+coverage
+source contract candidate
+review/hash
+
+禁止修改：
+
+backend production adapters
+SOURCE01
+scheduler
+frontend
+direct-sales freeze
+investment framework
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+==================================================
+43. 最终返回
+==================================================
+
+RESULT =
+FUND_EID_NAV_SOURCE_VALIDATION_COMPLETE
+
+SOURCE_BUSINESS_FREEZE_SHA =
+50a77fb7d42ba7a32cf25a04785de28b6cdc26d8
+
+CURRENT_MAIN_SHA = ...
+
+ELIGIBLE_INPUT_ROWS = 29
+UNIQUE_SHARE_CODES = 29
+
+EID:
+
+EXACT_IDENTITY_FOUND = ...
+EXACT_SHARE_NAV_VALIDATED = ...
+NAV_MISSING = ...
+SEMANTICS_UNRESOLVED = ...
+IDENTITY_NOT_FOUND = ...
+TECHNICAL_FAILURE = ...
+
+EID_NAV_COVERAGE = .../29
+
+SP500:
+ELIGIBLE = ...
+EID_VALIDATED = ...
+EID_GAPS = ...
+
+NASDAQ100:
+ELIGIBLE = ...
+EID_VALIDATED = ...
+EID_GAPS = ...
+
+SOURCE01:
+
+TOTAL_CONTRACTS = 6
+ELIGIBLE_OVERLAP = ...
+CROSSCHECK_SHARES = ...
+COMMON_NAV_DATES = ...
+
+EXACT_MATCH_ROWS = ...
+ROUNDING_COMPATIBLE_ROWS = ...
+MISMATCH_ROWS = ...
+DATE_MISMATCH_ROWS = ...
+CURRENCY_MISMATCH_ROWS = ...
+
+LATEST_NAV:
+
+EARLIEST_LATEST_NAV_DATE = ...
+LATEST_LATEST_NAV_DATE = ...
+
+UNIT_NAV_FIELD = ...
+CUMULATIVE_NAV_FIELD = ...
+NAV_DATE_FIELD = ...
+CURRENCY_FIELD = ...
+
+EID_NAV_PRIMARY_SOURCE_CANDIDATE =
+YES / YES_WITH_GAPS / NO
+
+RECOMMENDED_SOURCE_ROLE =
+EID_PRIMARY_MANAGER_FALLBACK
+/
+MANAGER_PRIMARY_EID_FALLBACK
+/
+EID_AND_MANAGER_CROSS_CHECK_REQUIRED
+/
+EID_NOT_ADMISSIBLE
+
+SOURCE_USE_TERMS_STATUS =
+VALIDATED / UNRESOLVED / RESTRICTED
+
+FALLBACK_REQUIRED_SHARE_COUNT = ...
+FALLBACK_REQUIRED_CODES = [...]
+
+NETWORK:
+
+EID_REQUESTS = ...
+EID_SUCCESS = ...
+EID_FAILURES = ...
+EID_RETRIES = ...
+
+SOURCE01_VALIDATION_REQUESTS = ...
+
+MANAGER_NEW_NAV_DISCOVERY_REQUESTS = 0
+
+DUPLICATE_RAW_DOWNLOADS = 0
+
+THIRD_PARTY_BUSINESS_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+
+SOURCE02_STATUS = NOT_PASS
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH =
+fund-eid-nav-source-validation-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+BLOCKERS = ...
+
+NEXT_ACTION =
+
+IF EID_NAV_PRIMARY_SOURCE_CANDIDATE == YES:
+RETURN_TO_OWNER_FOR_EID_NAV_ADAPTER_IMPLEMENTATION_PLAN
+
+ELSE IF EID_NAV_PRIMARY_SOURCE_CANDIDATE == YES_WITH_GAPS:
+RETURN_TO_OWNER_FOR_EID_PLUS_MANAGER_FALLBACK_PLAN
+
+ELSE:
+RETURN_TO_OWNER_FOR_MANAGER_NAV_SOURCE_CLOSURE
+
+最后明确写：
+
+“本Work Unit仅验证CSRC EID是否能够作为29条当前可购精确份额的统一官方NAV来源。即使29/29覆盖和语义验证通过，也只将EID提升为生产来源候选，不直接修改SOURCE01或实现生产adapter。UNIT_NAV、CUMULATIVE_NAV、NAV_DATE和currency始终分别建模；QDII披露日期不使用统一T+n假设。”

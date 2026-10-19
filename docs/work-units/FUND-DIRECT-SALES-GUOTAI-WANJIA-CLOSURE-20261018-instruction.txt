@@ -1,0 +1,939 @@
+你现在执行：
+
+FUND DIRECT-SALES EVIDENCE CHAIN REPAIR
++ GUOTAI/WANJIA TARGETED CLOSURE
+
+目标：
+
+1. 修复此前 direct-sales research 的“证据发现链路”：
+   不再以搜索引擎能否搜到为主要依据，
+   改为 exact-share → manager official deterministic product page → current transaction/status evidence。
+
+2. 仅闭环以下5条：
+
+国泰：
+017028
+017030
+160213
+
+万家：
+019441
+019442
+
+3. 本轮不处理其余24条环境访问阻断share。
+4. 不做NAV adapter。
+5. 不修改R5 share universe。
+
+==================================================
+0. 当前上游
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+CURRENT_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+R3 BUSINESS SHA =
+f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+ACCESS DIAGNOSTIC SHA =
+0392e2a6ba2e68a4528f9086a6a5a4ca56427a95
+
+当前79条：
+
+AVAILABLE = 20
+TEMPORARY = 28
+INELIGIBLE = 2
+UNRESOLVED = 29
+
+本轮只处理5条非技术缺口。
+
+建议branch：
+
+fund-direct-sales-guotai-wanjia-closure-20261018
+
+基于：
+
+0392e2a6ba2e68a4528f9086a6a5a4ca56427a95
+
+==================================================
+1. 修复research locator链路
+==================================================
+
+此前存在false negative：
+
+官方exact-share产品页实际存在，
+但自动研究流程因为：
+
+- 搜索引擎未命中；
+- 动态页面静态解析不完整；
+- Mihomo fake-IP / address preflight；
+- 没有使用manager稳定URL模板；
+
+而错误保持UNRESOLVED。
+
+本轮建立research-only locator规则：
+
+不要修改production networking。
+
+==================================================
+2. Manager deterministic locator规则
+==================================================
+
+国泰：
+
+exact product page模板：
+
+https://e.gtfund.com/Etrade/Jijin/view/id/{share_code}
+
+大小写路径差异视为同一官方route。
+
+当前目标：
+
+017028
+017030
+160213
+
+万家：
+
+exact product page模板：
+
+https://www.wjasset.com/products/qdii/{share_code}/index.html
+
+当前目标：
+
+019441
+019442
+
+优先直接访问exact URL。
+
+不得先依赖搜索引擎。
+
+搜索引擎只能作为fallback locator。
+
+==================================================
+3. 动态页面处理规则
+==================================================
+
+如果静态HTML没有出现浏览器可见内容：
+
+不得直接结论：
+
+NO_EVIDENCE
+
+必须先判断：
+
+DYNAMIC_RENDERED_CONTENT_REQUIRED
+
+然后检查：
+
+- rendered DOM；
+- 页面内嵌JSON；
+- 页面公开XHR/API；
+- script初始化数据；
+
+仅允许公开、无需登录的官方接口。
+
+禁止：
+
+- 私有App API；
+- 登录token；
+- cookie绕过；
+- WAF绕过；
+- direct-IP；
+- --resolve；
+- hosts修改；
+- 关闭SSRF/private-IP安全检查。
+
+==================================================
+4. Owner-provided official evidence
+==================================================
+
+本轮Owner已提供以下官方source locators和浏览器观察：
+
+国泰：
+
+https://e.gtfund.com/Etrade/Jijin/view/id/017028
+
+https://e.gtfund.com/etrade/jijin/view/id/017030
+
+https://e.gtfund.com/Etrade/Jijin/view/id/160213
+
+以及：
+
+https://st.gtfund.com//GSGG/2026/09/02/841618793296.PDF
+
+浏览器观察明确显示：
+
+017028：
+销售机构 → 直销机构 →
+国泰基金管理有限公司电子交易平台
+国泰基金管理有限公司直销柜台
+
+017030：
+同样明确显示上述两个国泰自营直销渠道。
+
+160213：
+同样明确显示上述两个国泰自营直销渠道。
+
+如果Codex自动fetch仍受fake-IP环境限制：
+
+不得把Owner提供的官方网页证据降级成“不存在”。
+
+允许记录：
+
+evidence_acquisition =
+OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE
+
+decision_authority =
+OWNER_EVIDENCE_ADMISSION
+
+但必须保存：
+
+official_url
+share_code
+observed_field
+observed_value
+captured_at/context
+
+不得伪装成：
+
+CODEX_DIRECT_HTTP_FETCH
+
+==================================================
+5. 万家Owner提供的官方source
+==================================================
+
+exact pages：
+
+https://www.wjasset.com/products/qdii/019441/index.html
+
+https://www.wjasset.com/products/qdii/019442/index.html
+
+当前官方页面已经显示：
+
+- exact share code；
+- 申购；
+- 定投；
+- 销售机构；
+- 网上直销平台；
+- 万家基金直销中心。
+
+限额公告：
+
+https://www.wjasset.com/upload/pdf/1790250891945-gywjnsdk100zsxfqszqtzjj(QDII)qxzgmsxdgg.pdf
+
+公告日期：
+
+2026-09-28
+
+必须从原件解析，不依赖聊天摘要。
+
+==================================================
+6. 万家019441 / 019442预期证据链
+==================================================
+
+分别证明：
+
+exact share:
+019441 / 019442
+
+manager own direct-sales:
+PROVEN
+
+current purchase:
+PROVEN
+
+公告明确：
+
+A/C两类
+
+代销渠道：
+单日单个基金账户
+单笔或多笔
+申购含定投
+A/C合并计算
+< 10 CNY
+
+直销渠道：
+单日单个基金账户
+单笔或多笔
+申购含定投
+A/C合并计算
+< 100 CNY
+
+注意：
+
+“不含100元”。
+
+因此保存：
+
+purchase_status =
+LIMITED_OPEN
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+evidence_basis =
+OFFICIAL_CURRENT_POSITIVE
+
+direct_sales_limit_threshold =
+100 CNY
+
+threshold_inclusive =
+FALSE
+
+aggregation_scope =
+A_AND_C_COMBINED
+
+period_scope =
+PER_DAY
+
+account_scope =
+PER_FUND_ACCOUNT
+
+transaction_scope =
+SINGLE_OR_MULTIPLE_AGGREGATED
+
+business_scope =
+SUBSCRIPTION_AND_DCA
+
+channel_scope =
+MANAGER_DIRECT_SALES
+
+==================================================
+7. 万家原缺口关闭
+==================================================
+
+原：
+
+019441
+STATUS_BINDING_INSUFFICIENT
+
+019442
+STATUS_BINDING_INSUFFICIENT
+
+若官方原件验证一致：
+
+两条均改为：
+
+CURRENTLY_AVAILABLE /
+OFFICIAL_CURRENT_POSITIVE /
+LIMITED_OPEN
+
+并：
+
+STATUS_BINDING_INSUFFICIENT = RESOLVED
+
+==================================================
+8. 国泰直销资格先单独闭合
+==================================================
+
+对：
+
+017028
+017030
+160213
+
+当前Owner提供的exact official pages
+均显示：
+
+国泰基金管理有限公司电子交易平台
+国泰基金管理有限公司直销柜台
+
+因此：
+
+DIRECT_SALES_ELIGIBILITY
+
+不得再保持：
+
+NOT_PROVEN
+
+只要官方exact-page evidence经本轮admission验证，
+应更新：
+
+DIRECT_SALES_ELIGIBILITY = PROVEN
+
+==================================================
+9. 国泰017028 / 017030 current purchase status
+==================================================
+
+必须组合：
+
+A. exact official product page
+
+B. 2026-09-02国泰官方公告
+
+公告：
+
+https://st.gtfund.com//GSGG/2026/09/02/841618793296.PDF
+
+从原件验证：
+
+017028
+017030
+
+是否被明确列入相关申购/定投业务恢复范围。
+
+同时检查：
+
+从该公告effective date之后，
+截至本轮cutoff，
+
+是否存在新的：
+
+- 全面暂停申购；
+- 调整为0额度；
+- 取消直销；
+- 其他当前限制公告。
+
+只查国泰官方公告目录，
+范围严格限定：
+
+017028
+017030
+
+不得全站无界研究。
+
+==================================================
+10. 国泰017028 / 017030限额
+==================================================
+
+已有历史官方公告曾明确：
+
+017028
+017030
+
+恢复限额申购，
+单个基金账户单日累计1000元。
+
+但这不是自动等于当前limit。
+
+必须判断：
+
+该1000元限制是否仍为当前有效，
+还是之后已有调整。
+
+若当前exact product page直接显示：
+
+直销单笔限额
+直销累计日限额
+
+优先使用当前页面。
+
+如果无法证明当前具体限额：
+
+允许：
+
+eligibility = CURRENTLY_AVAILABLE
+
+purchase_status = LIMITED_OPEN / OPEN
+（仅按现有current evidence能支持的状态）
+
+purchase_limit_status = PARTIAL / UNRESOLVED
+
+不能因为limit精度不足重新把eligibility变UNRESOLVED。
+
+==================================================
+11. 国泰160213
+==================================================
+
+官方exact product page当前已经能够显示：
+
+share_code = 160213
+
+申购
+定投
+
+以及：
+
+直销单笔限额 = 100元
+直销累计日限额 = 100元
+
+必须核实页面当前时间字段并保存。
+
+若原件一致：
+
+DIRECT_SALES_ELIGIBILITY = PROVEN
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+evidence_basis =
+OFFICIAL_CURRENT_POSITIVE
+
+purchase_status =
+LIMITED_OPEN
+
+purchase_limit_amount =
+100 CNY
+
+single_transaction_limit =
+100 CNY
+
+daily_cumulative_limit =
+100 CNY
+
+==================================================
+12. 不要用按钮颜色做业务判断
+==================================================
+
+Owner截图中的：
+
+“申购”按钮是否灰色
+
+不得作为：
+
+OPEN / SUSPENDED
+
+的独立证据。
+
+必须使用：
+
+页面文字字段
+交易状态数据
+当前公告
+明确限额数据
+
+判断。
+
+==================================================
+13. Evidence strength
+==================================================
+
+优先级：
+
+LEVEL 1
+exact official product page current transaction fields
+
+LEVEL 2
+current manager official suspension/resumption/limit announcement
+
+LEVEL 3
+owner-provided rendered official exact-share page
+
+LEVEL 4
+older official evidence used only for continuity/history
+
+第三方 = 禁止。
+
+==================================================
+14. Evidence provenance必须分开
+==================================================
+
+字段：
+
+source_type
+
+允许：
+
+MANAGER_OFFICIAL_DIRECT_FETCH
+
+MANAGER_OFFICIAL_RENDERED_PAGE
+
+MANAGER_OFFICIAL_PDF
+
+OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE
+
+不得把Owner截图写成：
+
+DIRECT_FETCH
+
+==================================================
+15. 修复locator research helper
+==================================================
+
+允许新增：
+
+research-only deterministic locator script/config
+
+例如：
+
+manager
+product_url_template
+share_code
+dynamic_content_required
+known_tabs
+known_current_fields
+
+但必须位于：
+
+docs/work-units tooling
+或 research-only tooling
+
+禁止修改：
+
+production adapter
+runtime networking
+SSRF guard
+SOURCE01
+
+==================================================
+16. Locator regression test
+==================================================
+
+对国泰：
+
+017028
+017030
+160213
+
+输入exact code后，
+locator必须直接生成官方product URL。
+
+对万家：
+
+019441
+019442
+
+同样。
+
+测试必须证明：
+
+SEARCH_ENGINE_REQUIRED = NO
+
+==================================================
+17. “页面未静态解析”状态修复
+==================================================
+
+research workflow以后必须区分：
+
+OFFICIAL_PAGE_NOT_FOUND
+
+OFFICIAL_PAGE_ACCESS_BLOCKED
+
+OFFICIAL_PAGE_FOUND_STATIC_CONTENT_INCOMPLETE
+
+OFFICIAL_PAGE_FOUND_DYNAMIC_RENDER_REQUIRED
+
+OFFICIAL_PAGE_CURRENT_EVIDENCE_FOUND
+
+禁止把后四种统一变成：
+
+NO_EVIDENCE
+
+==================================================
+18. 本轮79行revision
+==================================================
+
+只允许改变：
+
+017028
+017030
+160213
+019441
+019442
+
+其他74条业务状态完全继承R3。
+
+24条环境访问阻断不得本轮重查或改变。
+
+==================================================
+19. 重新生成完整79行
+==================================================
+
+如果5条状态有变化：
+
+从R3完整79行重建：
+
+FUND-CURRENT-DIRECT-SALES-PHASEB-GT-WJ-REVISION-20261018-results.csv
+
+不是patch表。
+
+守恒：
+
+AVAILABLE
++
+TEMPORARY
++
+INELIGIBLE
++
+UNRESOLVED
+=
+79
+
+==================================================
+20. 预期方向但不得手填
+==================================================
+
+起点：
+
+AVAILABLE = 20
+TEMPORARY = 28
+INELIGIBLE = 2
+UNRESOLVED = 29
+
+万家2条如果闭合：
+至少：
+
+UNRESOLVED减少2
+AVAILABLE增加2
+
+国泰3条根据实际current evidence决定。
+
+不得预先强制全部3条AVAILABLE。
+
+==================================================
+21. 更新eligible manifest
+==================================================
+
+若有状态变化：
+
+重新生成：
+
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-GT-WJ-REVISION.csv
+
+从79行最终结果筛：
+
+CURRENTLY_AVAILABLE
+
+==================================================
+22. 更新NAV next input
+==================================================
+
+重新生成：
+
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-GT-WJ-REVISION.csv
+
+并exact join：
+
+backend/pam/market/data/source01-v1.json
+
+重新统计：
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ?
+
+ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01 = ?
+
+ELIGIBLE_SHARES_NEED_NAV_SOURCE = ?
+
+==================================================
+23. Source matrix/gap revision
+==================================================
+
+只更新这5条对应：
+
+DIRECT_SALES_ELIGIBILITY
+PURCHASE_STATUS
+PURCHASE_LIMIT
+
+不得修改其他field groups。
+
+==================================================
+24. Access环境问题继续保留
+==================================================
+
+Mihomo fake-IP诊断：
+
+6 host
+198.18.0.0/15
+
+保持既有diagnostic结论。
+
+本Work不负责修改Mihomo配置。
+
+不得：
+
+关闭安全预检
+绕过fake-IP
+direct-IP请求
+
+本轮的chain repair是：
+
+evidence locator / extraction logic修复，
+
+不是：
+
+network safety bypass。
+
+==================================================
+25. 输出artifact
+==================================================
+
+生成：
+
+docs/work-units/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.md
+
+docs/work-units/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018.json
+
+docs/work-units/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-evidence.csv
+
+docs/work-units/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-registry.json
+
+docs/work-units/FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-regression.json
+
+必要的79行revision
+eligible revision
+NAV input revision
+source matrix/gap revision
+
+以及：
+
+accuracy-review
+sha256
+
+==================================================
+26. Fresh Independent Review
+==================================================
+
+Reviewer必须核：
+
+1. 5条scope准确；
+2. 其余74条未改；
+3. 万家019441/019442 exact binding；
+4. 万家直销100元规则的：
+   - 不含100
+   - A/C合并
+   - 单日
+   - 单账户
+   - 多笔累计
+   - 申购含定投
+   全部保存；
+5. 国泰3条exact page明确属于国泰自营直销；
+6. Owner-provided screenshot provenance没有伪装成HTTP fetch；
+7. 017028/017030 current status不是只凭2024旧公告；
+8. 160213当前100元limit取自current official page；
+9. 灰色按钮没有被当成暂停证据；
+10. locator chain能够从exact code直接定位官方页面；
+11. dynamic page parse failure不再等于NO_EVIDENCE；
+12. 没有绕过fake-IP/SSRF保护；
+13. 79行守恒；
+14. eligible/NAV input重新生成；
+15. SOURCE02仍NOT_PASS。
+
+==================================================
+27. SOURCE02
+==================================================
+
+本轮即使5条全部闭合：
+
+SOURCE02_STATUS =
+NOT_PASS
+
+因为其余access gaps、NAV、adapter等仍存在。
+
+==================================================
+28. Git边界
+==================================================
+
+只提交：
+
+research chain repair
+GT/WJ closure artifacts
+
+禁止修改：
+
+production network security
+SOURCE01 contracts
+NAV adapter
+scheduler
+frontend
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+==================================================
+29. 最终返回
+==================================================
+
+RESULT =
+FUND_DIRECT_SALES_GUOTAI_WANJIA_CLOSURE_COMPLETE
+
+SOURCE_R3_SHA =
+f9528b1909f5771b1e3a529dc217c7b5a53b1ac7
+
+SOURCE_ACCESS_DIAGNOSTIC_SHA =
+0392e2a6ba2e68a4528f9086a6a5a4ca56427a95
+
+CURRENT_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+TARGET_CODES =
+017028
+017030
+160213
+019441
+019442
+
+GUOTAI:
+
+017028:
+DIRECT_SALES_ELIGIBILITY = ...
+PURCHASE_STATUS = ...
+PURCHASE_LIMIT = ...
+FINAL_ELIGIBILITY = ...
+
+017030:
+DIRECT_SALES_ELIGIBILITY = ...
+PURCHASE_STATUS = ...
+PURCHASE_LIMIT = ...
+FINAL_ELIGIBILITY = ...
+
+160213:
+DIRECT_SALES_ELIGIBILITY = ...
+PURCHASE_STATUS = ...
+PURCHASE_LIMIT = ...
+FINAL_ELIGIBILITY = ...
+
+WANJIA:
+
+019441:
+DIRECT_SALES_ELIGIBILITY = PROVEN/...
+PURCHASE_STATUS = ...
+DIRECT_LIMIT = ...
+FINAL_ELIGIBILITY = ...
+
+019442:
+DIRECT_SALES_ELIGIBILITY = PROVEN/...
+PURCHASE_STATUS = ...
+DIRECT_LIMIT = ...
+FINAL_ELIGIBILITY = ...
+
+LOCATOR_CHAIN_REPAIR:
+
+DETERMINISTIC_OFFICIAL_LOCATORS = ...
+SEARCH_ENGINE_REQUIRED = NO
+
+DYNAMIC_RENDER_FALLBACK_IMPLEMENTED = YES/NO
+
+FALSE_NEGATIVE_CAUSE =
+...
+
+FINAL_79_ROW_COUNTS:
+
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+UNRESOLVED_REDUCTION = ...
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ...
+
+TOTAL_SOURCE01_CONTRACTS = 6
+ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01 = ...
+ELIGIBLE_SHARES_NEED_NAV_SOURCE = ...
+
+SOURCE02_STATUS = NOT_PASS
+
+THIRD_PARTY_BUSINESS_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+SECURITY_GUARD_BYPASS_USED = NO
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH =
+fund-direct-sales-guotai-wanjia-closure-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+NEXT_ACTION =
+RETURN_TO_OWNER_FOR_POST_GT_WJ_DIRECT_SALES_STATUS

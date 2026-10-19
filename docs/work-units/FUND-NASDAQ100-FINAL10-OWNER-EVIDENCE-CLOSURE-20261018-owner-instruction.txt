@@ -1,0 +1,1067 @@
+你现在执行：
+
+FUND NASDAQ100 — FINAL 10 OWNER OFFICIAL EVIDENCE CLOSURE
+
+目标：
+
+只对当前仍为 UNRESOLVED 的最后10条 Nasdaq100 精确份额，
+使用 Owner 已提供的基金管理人官方产品页 / 官方公告原件进行最终裁决。
+
+本轮目标是：
+
+- 广发5条闭环
+- 华泰柏瑞3条闭环
+- 宝盈2条闭环
+- Fresh Independent Review
+- 重新生成完整79行最终结果
+- 如果10条全部闭合，则：
+  NASDAQ100_UNRESOLVED = 0
+  全部79条直销业务状态不再存在UNRESOLVED
+
+本轮不得重新研究其余69条。
+不得开始NAV adapter。
+不得修改SOURCE01。
+不得降低官方证据标准。
+
+==================================================
+0. 权威 lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+CURRENT_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+最新 Nasdaq100 residual 上游：
+
+SOURCE_SHA =
+eaa6eb77ea1526378fb75a60c9558530eff564fc
+
+其当前实算状态：
+
+完整79行：
+CURRENTLY_AVAILABLE = 24
+TEMPORARY_CURRENT_EXCLUSION = 43
+INELIGIBLE = 2
+UNRESOLVED = 10
+
+S&P500:
+UNRESOLVED = 0
+CURRENT_DIRECT_SALES_SCOPE = CLOSED
+
+Nasdaq100:
+CURRENTLY_AVAILABLE = 19
+TEMPORARY_CURRENT_EXCLUSION = 27
+INELIGIBLE = 2
+UNRESOLVED = 10
+
+最新10条未决：
+
+000055
+006479
+006480
+019524
+019525
+019736
+019737
+021778
+022664
+270042
+
+必须从上游artifact重新筛选并验证，
+不得根据本指令直接手填。
+
+==================================================
+1. Git / branch
+==================================================
+
+开始：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t eaa6eb77ea1526378fb75a60c9558530eff564fc
+
+若source commit不可访问：
+
+RESULT = BLOCKED_BY_SOURCE_COMMIT_NOT_ACCESSIBLE
+
+若origin/main变化：
+
+检查diff。
+
+只有涉及：
+fund work-units
+fund business/source baseline
+backend/pam/market
+SOURCE01
+
+才阻断。
+
+建议branch：
+
+fund-nasdaq100-final-10-owner-closure-20261018
+
+基于：
+
+eaa6eb77ea1526378fb75a60c9558530eff564fc
+
+==================================================
+2. 本轮严格scope
+==================================================
+
+只允许改变以下10条：
+
+广发：
+270042
+006479
+021778
+000055
+006480
+
+华泰柏瑞：
+019524
+019525
+022664
+
+宝盈：
+019736
+019737
+
+其余69条：
+
+所有业务字段必须完整继承。
+
+==================================================
+3. Owner提供的官方证据 — 广发
+==================================================
+
+必须读取官方PDF原件：
+
+https://www.gffunds.com.cn/jjgg/zdsj/202610/P020261014313441350967.pdf
+
+不得仅使用聊天摘要。
+
+同时复用仓库已有：
+
+广发官方精确产品页
+广发官方销售机构/网上直销证据
+广发历史exact-share直销证据
+相关公告证据
+
+本轮只允许使用：
+
+gffunds.com.cn
+及广发基金明确官方域名/CDN
+
+第三方业务来源 = 0
+
+==================================================
+4. 广发5条 exact-share 集合
+==================================================
+
+必须从官方PDF核验是否明确覆盖：
+
+270042
+006479
+021778
+000055
+006480
+
+并分别保存：
+
+share_code
+share_class
+currency
+official_name
+
+announcement_date
+effective_date
+
+purchase_status
+
+suspension_status
+
+direct_sales_scope
+
+purchase_limit
+if any
+
+source_locator
+body_sha256
+
+==================================================
+5. 广发人民币3条
+==================================================
+
+重点核验：
+
+270042
+006479
+021778
+
+Owner提供信息指向：
+
+2026-10-15起：
+
+暂停申购
+暂停转换转入
+暂停定期定额投资
+
+但必须以官方PDF原文为准。
+
+如果官方原件明确 exact-code binding 成立：
+
+purchase_status =
+TEMPORARILY_SUSPENDED
+
+eligibility =
+TEMPORARY_CURRENT_EXCLUSION
+
+DIRECT_SALES_ELIGIBILITY：
+
+使用已有广发官方产品页 / 网上直销正面证据闭合。
+
+不得因为暂停而改成INELIGIBLE。
+
+==================================================
+6. 广发美元2条
+==================================================
+
+目标：
+
+000055
+006480
+
+重点核验：
+
+A.
+它们是否明确不属于2026-10-15人民币A/C/F暂停范围；
+
+B.
+当前管理人自营直销资格是否已有exact-share官方正面证据；
+
+C.
+当前是否存在新的暂停 / 恢复 / 大额申购限制公告；
+
+D.
+当前公开官方产品页是否仍有购买/定投等正面业务状态。
+
+如果最新官方链条明确：
+
+当前仍允许正数申购
+
+则：
+
+purchase_status =
+OPEN
+或
+LIMITED_OPEN
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+evidence_basis =
+OFFICIAL_CURRENT_POSITIVE
+
+如果具体限额scope不完整：
+
+允许：
+
+LIMIT_SCOPE_PARTIAL
+
+但不能因此重新UNRESOLVED。
+
+==================================================
+7. 广发证据时间链
+==================================================
+
+必须形成：
+
+latest suspension
+latest resumption
+latest limit change
+latest current product status
+
+最终状态必须取：
+
+截至2026-10-18最新仍有效官方事实。
+
+禁止：
+
+旧开放覆盖新暂停
+
+或
+
+旧暂停覆盖后续恢复。
+
+==================================================
+8. Owner提供的官方证据 — 华泰柏瑞
+==================================================
+
+必须读取官方PDF原件：
+
+https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf
+
+目标：
+
+019524
+019525
+022664
+
+不得仅使用Owner摘要“限购5元”。
+
+必须从官方PDF解析：
+
+- exact share codes
+- 公告日期
+- effective date
+- 限制金额
+- 单笔 / 单日累计 / 单账户等scope
+- 是否适用于直销
+- 是否包含定投
+- 是否A/C等合并计算
+- 后续恢复条件
+
+==================================================
+9. 华泰柏瑞原OFFICIAL_SOURCE_CONFLICT必须重审
+==================================================
+
+上游未决原因：
+
+OFFICIAL_SOURCE_CONFLICT
+
+原因：
+
+精确产品页存在“直销起购10元”
+而后续官方公告存在“当前5元限额”。
+
+Fresh Reviewer不得简单二选一。
+
+必须明确区分字段语义：
+
+PRODUCT_PAGE_MINIMUM_SUBSCRIPTION_AMOUNT
+
+vs
+
+CURRENT_MAXIMUM_PURCHASE_LIMIT
+
+以及：
+
+channel_scope
+effective_date
+current applicability
+
+==================================================
+10. 华泰柏瑞关键逻辑
+==================================================
+
+如果官方公告明确：
+
+当前允许申购，
+但大额申购上限为5元，
+
+则首先判断：
+
+产品页“起购10元”是否：
+
+- 已过时；
+- 属于默认参数；
+- 属于不同渠道；
+- 属于普通最低申购金额但被最新公告临时规则覆盖；
+- 或与5元上限确实形成不可执行冲突。
+
+不得因为数字10和5不同自动叫“冲突”。
+
+==================================================
+11. 华泰柏瑞closure gate
+==================================================
+
+只有官方证据足以说明：
+
+当前存在一个实际可执行的正数申购范围
+
+才可：
+
+purchase_status =
+LIMITED_OPEN
+
+eligibility =
+CURRENTLY_AVAILABLE
+
+current_limit =
+5 CNY
+（如果官方原件确实如此）
+
+如果：
+
+minimum = 10
+maximum = 5
+
+且两者确实同时作用于同一渠道、同一时点、同一share，
+导致没有任何可执行申购金额，
+
+则不能强行CURRENTLY_AVAILABLE。
+
+必须保持：
+
+UNRESOLVED
+或按官方语义重新裁决。
+
+Fresh Reviewer必须明确说明这一点。
+
+==================================================
+12. 华泰柏瑞直销资格
+==================================================
+
+沿用并核验已有：
+
+exact-share官方产品页
+管理人自营直销渠道证据
+
+如果已经足够：
+
+DIRECT_SALES_ELIGIBILITY = PROVEN
+
+不得因限额字段争议回退到：
+
+NOT_PROVEN
+
+==================================================
+13. Owner提供的官方证据 — 宝盈
+==================================================
+
+Owner提供精确产品页：
+
+http://www.byfunds.com/fundDetail/019736/index.html
+
+Owner提供官方公告：
+
+http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf
+
+目标：
+
+019736
+019737
+
+==================================================
+14. 宝盈019736精确页面
+==================================================
+
+Owner提供的官方精确页面已经观察到：
+
+- 宝盈基金官网
+- share code = 019736
+- 基金状态 = 正常交易
+- 单位净值日期 = 2026-10-15
+- 起购金额 = 1元
+- “立即购买”
+- 销售机构 → 网上直销
+- 宝盈基金网上交易平台
+- 宝盈APP
+- 宝盈基金微信公众号
+
+Codex必须：
+
+A.
+尽量通过当前已修复网络直接重新取得官方页面；
+
+B.
+如果仍发生TLS/transport异常，
+不得否认Owner提供的rendered official page。
+
+允许保存：
+
+source_type =
+OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE
+
+decision_authority =
+OWNER_EVIDENCE_ADMISSION
+
+不得伪装成DIRECT_FETCH。
+
+==================================================
+15. 宝盈019737
+==================================================
+
+必须通过：
+
+官方产品页
+官方公告
+官方法律/定期报告已有exact identity
+
+确认：
+
+019737 C人民币
+
+当前是否与019736共享：
+
+直销渠道
+当前交易状态
+限额规则
+
+不能只因为同parent自动继承。
+
+必须有：
+
+exact-code
+或
+官方明确A/C共同适用规则。
+
+==================================================
+16. 宝盈2026-09-24公告
+==================================================
+
+必须直接读取：
+
+86ef8dc72fc44fc1b4966c76acdaf383.pdf
+
+解析：
+
+是否明确覆盖：
+
+019736
+019737
+
+以及：
+
+申购状态
+大额申购限制
+限额金额
+生效日期
+渠道scope
+A/C是否共同适用
+定投是否包含
+
+最终以官方原文为准。
+
+==================================================
+17. 宝盈closure
+==================================================
+
+如果：
+
+019736官方精确产品页当前显示正常交易 / 立即购买 / 网上直销
+
+且：
+
+最新官方公告没有更晚暂停
+
+则：
+
+019736可按证据裁决：
+
+CURRENTLY_AVAILABLE
+或
+LIMITED_OPEN
+
+具体依据原件。
+
+019737只有在exact-share或A/C共同适用证据成立后才可同步闭合。
+
+==================================================
+18. 不再允许旧TLS失败作为当前业务blocker
+==================================================
+
+此前：
+
+019736
+019737
+
+unresolved_reason =
+TLS_OR_TRANSPORT_FAILURE
+
+但Owner浏览器已正常进入官网。
+
+本轮如Codex direct fetch仍失败：
+
+必须区分：
+
+TRANSPORT_TOOL_FAILURE
+
+与：
+
+BUSINESS_EVIDENCE_ABSENT
+
+Owner official rendered evidence允许纳入，
+但provenance必须明确。
+
+不得继续把：
+
+“Codex TLS失败”
+
+等同于：
+
+“宝盈当前状态无法证明”。
+
+==================================================
+19. 证据优先级
+==================================================
+
+本轮统一：
+
+LEVEL 1
+最新exact-share当前官方交易状态页
+
+LEVEL 2
+最新exact-share官方暂停/恢复/限额公告
+
+LEVEL 3
+当前管理人官方销售机构 / 网上直销页面
+
+LEVEL 4
+Owner提供的rendered official exact-share page
+
+LEVEL 5
+较旧官方正面证据用于连续性
+
+specific + later evidence
+优先于
+generic + older evidence
+
+==================================================
+20. Owner-provided evidence provenance
+==================================================
+
+必须允许：
+
+OWNER_PROVIDED_OFFICIAL_URL
+
+OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE
+
+但禁止写成：
+
+CODEX_DIRECT_FETCH
+
+如果Codex自行成功抓到同一页面：
+
+可以新增：
+
+MANAGER_OFFICIAL_DIRECT_FETCH
+
+两条provenance并存。
+
+==================================================
+21. 当前10条必须逐条重新裁决
+==================================================
+
+每条最终只能：
+
+CURRENTLY_AVAILABLE
+
+TEMPORARY_CURRENT_EXCLUSION
+
+INELIGIBLE
+
+UNRESOLVED
+
+必须给：
+
+direct_sales_eligibility
+
+purchase_status
+
+purchase_limit_status
+
+eligibility
+
+evidence_basis
+
+status_as_of
+
+effective_date
+
+source_refs
+
+==================================================
+22. 不允许为了“闭环”降低标准
+==================================================
+
+Owner目标是闭合10条，
+
+但如果某条官方原文确实仍存在不可解释冲突：
+
+保持UNRESOLVED。
+
+不得强行归类。
+
+Fresh Review必须独立。
+
+==================================================
+23. 预期方向仅作control，不是答案
+==================================================
+
+根据Owner目前提供的官方材料，待验证方向：
+
+广发：
+270042 → TEMPORARY
+006479 → TEMPORARY
+021778 → TEMPORARY
+000055 → AVAILABLE/LIMITED_OPEN候选
+006480 → AVAILABLE/LIMITED_OPEN候选
+
+华泰柏瑞：
+019524 → LIMITED_OPEN候选
+019525 → LIMITED_OPEN候选
+022664 → LIMITED_OPEN候选
+
+宝盈：
+019736 → AVAILABLE候选
+019737 → AVAILABLE候选
+
+禁止直接把这些候选值写成最终答案。
+
+必须由官方原件支持。
+
+==================================================
+24. 完整79行重建
+==================================================
+
+如果任意业务状态变化：
+
+从上游完整79行：
+
+FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL-20261018-results.csv
+
+重建新版本：
+
+docs/work-units/
+FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL10-CLOSURE-20261018-results.csv
+
+其余69条：
+
+每个原字段必须完全继承。
+
+==================================================
+25. 守恒
+==================================================
+
+必须：
+
+AVAILABLE
++
+TEMPORARY
++
+INELIGIBLE
++
+UNRESOLVED
+=
+79
+
+且：
+
+UNIQUE_CODES = 79
+
+DUPLICATES = 0
+MISSING = 0
+EXTRA = 0
+
+==================================================
+26. Nasdaq100 closure
+==================================================
+
+重新实算：
+
+NASDAQ100:
+AVAILABLE = ?
+TEMPORARY = ?
+INELIGIBLE = ?
+UNRESOLVED = ?
+
+如果：
+
+UNRESOLVED = 0
+
+则：
+
+NASDAQ100_CURRENT_DIRECT_SALES_SCOPE =
+CLOSED
+
+并且：
+
+ALL_TARGET_DIRECT_SALES_BUSINESS_CLASSIFICATION =
+CLOSED_FOR_CURRENT_POSITIVE_EVIDENCE_SCOPE
+
+注意：
+
+SOURCE02仍不是PASS。
+
+==================================================
+27. Eligible manifest
+==================================================
+
+重新生成：
+
+docs/work-units/
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-FINAL.csv
+
+只含：
+
+CURRENTLY_AVAILABLE
+
+==================================================
+28. NAV next input
+==================================================
+
+重新生成：
+
+docs/work-units/
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-FINAL.csv
+
+与：
+
+backend/pam/market/data/source01-v1.json
+
+exact join。
+
+输出：
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ?
+
+TOTAL_SOURCE01_CONTRACTS = 6
+
+SOURCE01_COVERED = ?
+
+NEED_NAV_SOURCE = ?
+
+==================================================
+29. Source matrix / gaps
+==================================================
+
+更新：
+
+DIRECT_SALES_ELIGIBILITY
+PURCHASE_STATUS
+PURCHASE_LIMIT
+
+如果Nasdaq100未决清零：
+
+移除对应business direct-sales gaps。
+
+但继续保留：
+
+NAV
+fees
+index reference
+FX
+adapter validation
+refresh
+fail-safe
+
+==================================================
+30. 输出artifact
+==================================================
+
+生成：
+
+FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018.md
+
+FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018.json
+
+FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-results.csv
+
+FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-evidence.csv
+
+FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-source-timeline.csv
+
+FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-provenance.csv
+
+完整79行revision
+
+eligible final
+
+NAV next-input final
+
+source matrix/gap revision
+
+以及：
+
+accuracy-review
+sha256
+
+==================================================
+31. Fresh Independent Review
+==================================================
+
+Reviewer必须逐项检查：
+
+广发：
+1. 五个exact codes是否全部绑定；
+2. 人民币3条暂停范围；
+3. 美元2条没有错误继承人民币暂停；
+4. 美元当前正面申购证据；
+5. manager-direct evidence。
+
+华泰柏瑞：
+6. 三个exact codes；
+7. 5元公告语义；
+8. 10元产品页字段到底是什么；
+9. 是否真正存在可执行正数申购范围；
+10. 是否错误把最低起购和最高限额视为同一字段。
+
+宝盈：
+11. 019736 exact current page；
+12. 019737 exact/A-C共同绑定；
+13. 2026-09-24公告；
+14. TLS工具失败没有被误写成业务失败；
+15. Owner rendered evidence provenance真实。
+
+总体：
+16. 只有10条发生变化；
+17. 69条原字段继承；
+18. 时间链正确；
+19. third-party = 0；
+20. 79行守恒；
+21. eligible从79行重建；
+22. NAV input从eligible重建；
+23. SOURCE02仍NOT_PASS。
+
+==================================================
+32. SOURCE02
+==================================================
+
+即使：
+
+UNRESOLVED = 0
+
+仍：
+
+SOURCE02_STATUS = NOT_PASS
+
+因为仍缺：
+
+exact NAV source coverage
+adapter implementation/validation
+refresh policy
+fail-safe
+production admission
+source-use/terms validation
+
+==================================================
+33. Git边界
+==================================================
+
+只提交：
+
+final10 research artifacts
+business revision
+eligible/NAV next-input
+source matrix/gap revision
+
+禁止修改：
+
+production adapters
+SOURCE01 contracts
+scheduler
+frontend
+network security
+investment framework
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+==================================================
+34. 最终返回
+==================================================
+
+RESULT =
+FUND_NASDAQ100_FINAL10_OWNER_EVIDENCE_CLOSURE_COMPLETE
+
+SOURCE_SHA =
+eaa6eb77ea1526378fb75a60c9558530eff564fc
+
+CURRENT_MAIN_SHA = ...
+
+TARGET_CODES =
+[000055,006479,006480,019524,019525,
+ 019736,019737,021778,022664,270042]
+
+GUANGFA:
+
+270042 = ...
+006479 = ...
+021778 = ...
+000055 = ...
+006480 = ...
+
+HUATAI_PB:
+
+019524 = ...
+019525 = ...
+022664 = ...
+
+BAOYING:
+
+019736 = ...
+019737 = ...
+
+FINAL_NASDAQ100:
+
+CURRENTLY_AVAILABLE = ...
+TEMPORARY_CURRENT_EXCLUSION = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+NASDAQ100_UNRESOLVED_CODES = [...]
+
+NASDAQ100_CURRENT_DIRECT_SALES_SCOPE =
+CLOSED / PARTIAL
+
+FINAL_79:
+
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+SP500_UNRESOLVED = 0
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ...
+
+TOTAL_SOURCE01_CONTRACTS = 6
+SOURCE01_COVERED = ...
+NEED_NAV_SOURCE = ...
+NAV_NEXT_INPUT_ROWS = ...
+
+THIRD_PARTY_BUSINESS_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+SECURITY_GUARD_BYPASS_USED = NO
+
+CONSERVATION:
+ROWS = 79
+UNIQUE_CODES = 79
+DUPLICATES = 0
+MISSING = 0
+EXTRA = 0
+
+SOURCE02_STATUS = NOT_PASS
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH =
+fund-nasdaq100-final-10-owner-closure-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+BLOCKERS = ...
+
+NEXT_ACTION =
+
+IF FINAL_79.UNRESOLVED == 0:
+RETURN_TO_OWNER_FOR_EXACT_NAV_SOURCE_CLOSURE
+
+ELSE:
+RETURN_TO_OWNER_WITH_ONLY_TRUE_RESIDUAL_BUSINESS_GAPS
+
+最后明确写：
+
+“本轮仅使用广发、华泰柏瑞、宝盈基金管理人官方来源及Owner提供的官方页面/公告，对Nasdaq100最后10条未决精确份额重新裁决。Owner提供的截图或页面观察单独保留provenance，不伪装成Codex直接抓取。若Fresh Review确认10条全部闭合，则S&P500与Nasdaq100当前直销业务分类均结束，下一阶段只进入当前可购精确份额的NAV官方来源闭合。”

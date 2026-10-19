@@ -1,0 +1,88 @@
+{
+  "status": "OFFLINE_CURRENT_SALES_SCOPE_AND_PROVENANCE_PASS",
+  "input_rows": 79,
+  "r5_bound_files_unchanged": 961,
+  "unique_current_codes": 79,
+  "eligibility_counts": {
+    "UNRESOLVED": 47,
+    "CURRENTLY_AVAILABLE": 7,
+    "TEMPORARY_CURRENT_EXCLUSION": 23,
+    "INELIGIBLE": 2
+  },
+  "target_counts": {
+    "NASDAQ100": {
+      "AVAILABLE": 7,
+      "TEMPORARY": 15,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 34
+    },
+    "SP500": {
+      "AVAILABLE": 0,
+      "TEMPORARY": 8,
+      "INELIGIBLE": 0,
+      "UNRESOLVED": 13
+    }
+  },
+  "source01_join": {
+    "source01_path": "backend/pam/market/data/source01-v1.json",
+    "source01_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+    "total_contracts": 6,
+    "eligible_codes": [
+      "000834",
+      "008971",
+      "014978",
+      "016452",
+      "016453",
+      "021000",
+      "040046"
+    ],
+    "covered_eligible_codes": [
+      "016452"
+    ],
+    "eligible_needing_nav_source": [
+      "000834",
+      "008971",
+      "014978",
+      "016453",
+      "021000",
+      "040046"
+    ]
+  },
+  "evidence_claims": 70,
+  "all_quotes_and_body_hashes_match": true,
+  "negative_controls_rejected": [
+    "available_without_own_personal_direct_proof",
+    "unsubstantiated_absence_rule",
+    "zero_cap_not_available",
+    "dca_or_suspension_cannot_replace_subscription",
+    "sibling_or_manager_evidence_borrowing"
+  ],
+  "network": {
+    "source_attempts": 76,
+    "success": 67,
+    "failures": 8,
+    "redirects": 1,
+    "retries": 0,
+    "minimum_end_to_start_seconds_by_host": {
+      "www.wjasset.com": 5.200239,
+      "www.chinaamc.com": 5.200242,
+      "www.huaan.com.cn": 5.200355,
+      "www.nffund.com": 182.64039,
+      "www.bosera.com": 5.200248,
+      "www.jsfund.cn": 164.336254,
+      "www.dcfund.com.cn": 281.125301,
+      "www.ccbfund.cn": 160.503902,
+      "www.cmfchina.com": 5.200611,
+      "cifm.com_SHARED_ROOT": 30.101226,
+      "www.efunds.com.cn": 5.200241,
+      "www.99fund.com": 5.200242,
+      "www.gtfund.com": 5.200376
+    }
+  },
+  "protected_matrix_records_unchanged": 1092,
+  "non_direct_gap_original_fields_unchanged": true,
+  "legal_only_forms_excluded": true,
+  "runtime_unchanged": true,
+  "SOURCE02_STATUS": "NOT_PASS",
+  "fresh_business_accuracy_review_still_required": true
+}

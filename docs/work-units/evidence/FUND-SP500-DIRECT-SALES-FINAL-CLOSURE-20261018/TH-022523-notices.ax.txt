@@ -1,0 +1,280 @@
+Browser tab: 2, Title: "| 天弘基金管理有限公司", URL: "https://www.thfund.com.cn/fundinfo/022523".
+0 AXWebArea | 天弘基金管理有限公司, URL: thfund.com.cn/fundinfo/022523
+	1 link Description: 跳转到主要内容, Value: thfund.com.cn/fundinfo/022523
+	2 text 尊敬的投资者：天弘基金全国统一客服热线于2025年12月1日起变更为 400-986-8888。原热线95046已于2026年1月1日停用。   天弘基金管理有限公司发布关于防范不法分子冒用公司名义进行诈骗活动的风险提示（详情请关注公司公告）
+	3 content list
+		4 link Description: 登录, Value: etrade.thfund.com.cn/webtrade/page/index.html
+		5 text |
+		6 link Description: 查询, Value: query.thfund.com.cn/thjj.jsp
+		7 text |
+		8 link Description: 客户服务, Value: thfund.com.cn/help
+		9 text |
+		10 link Description: 客服热线:400-986-8888, Value: javascript:void(0)
+		11 text |
+		12 link Description: 投教基地, Value: edu.thfund.com.cn/
+		13 text |
+		14 link Description: 天弘创新, Value: thfund.com.cn/thfund_innovation
+	15 container
+		16 link Description: iDea, Value: thfund.com.cn/
+		17 content list
+			18 heading 首页, Value: 5
+				19 link Description: 首页, Value: thfund.com.cn/
+			20 heading 个人理财, Value: 5
+				21 link Description: 个人理财, Value: thfund.com.cn/fundlist
+			22 heading 机构业务, Value: 5
+				23 link Description: 机构业务, Value: thfund.com.cn/inst_service
+			24 heading 官方APP, Value: 5
+				25 link Description: 官方APP, Value: thfund.com.cn/app
+			26 heading 关于我们, Value: 5
+				27 link Description: 关于我们, Value: thfund.com.cn/about/company
+	28 content list
+		29 link Description: 首页 >, Value: thfund.com.cn/
+		30 link Description: 旗下基金 >, Value: thfund.com.cn/fundlist
+		31 text 基金详情
+	32 container
+		33 container block-system-main
+			34 container
+				35 container
+					36 heading 天弘标普500发起（QDII-FOF）D, Value: 3
+						37 text 天弘标普500发起（QDII-FOF）D
+					38 text 基金代码：022523
+				39 text QDII
+				40 text 中高
+				41 image
+				42 text 领取体验金
+				43 container fund-finance-chart2
+					44 container
+						45 text field (settable) 2026-04-15
+						46 text field (settable) 2026-10-15
+					47 image Created with Highstock 4.2.2
+						48 text 3个月
+						49 text 6个月
+						50 text 1年
+						51 text 历史所有
+						52 text 2026-05
+						53 text 2026-06
+						54 text 2026-07
+						55 text 2026-08
+						56 text 2026-09
+						57 container 2026-10
+							58 text 2…
+						59 text 2.0000
+						60 text 2.0500
+						61 text 2.1000
+						62 text 2.1500
+						63 text 2.2000
+						64 text 2.2500
+						65 text 2.3000
+						408 container
+							409 text 日期：2026-04-20 单位净值：2.0889
+				66 container
+					67 container
+						68 text 单位净值(10.15) 2.2155
+					69 container
+						70 text 涨跌幅(近三个月) 1.12%
+					71 container
+						72 text 历史涨跌幅(10.15) 24.75%
+					73 content list
+						74 container
+							75 text 最新累计净值：  2.2155 申购状态： 开放
+						76 container
+							77 text 申购确认：2个工作日 赎回状态： 开放
+						78 container
+							79 text 赎回确认：2个工作日 定投状态： 开放
+					80 container
+						81 text 申 购 定 投
+				82 container
+					83 container
+						84 heading 胡超, Value: 4
+							85 text 胡超
+						86 text 基金经理
+					87 text 证券从业年限 9年 管理基金  8  只
+					88 content list
+						89 text 天弘标普500
+						90 text 天弘越南市场
+						91 text 天弘中证中美互联网
+						92 text 天弘恒生科技指数
+						93 text 天弘全球新能源汽车股票型证券投资基金（QDII-LOF）
+						94 text 天弘纳斯达克100指数型发起式证券投资基金（QDII）
+						95 text 天弘中证港股通高股息投资指数发起
+						96 text 天弘恒生科技ETF
+					97 link Description: 查看更多基金经理信息 >, Value: thfund.com.cn/fundinfo/022523, ID: check_jijinjingli
+			98 container
+				99 tab group
+					100 tab (collapsed, settable) 基金详情, Help: 综合排名, Secondary Actions: Expand
+					101 tab (settable) 净值表现, Help: 销量
+					102 tab (expanded, settable) 公告通知, Help: 销量, Secondary Actions: Collapse
+					103 tab (settable) 基金经理, Help: 销量
+					104 tab (settable) 资产组合分析, Help: 销量
+					105 tab (collapsed, settable) 销售机构, Secondary Actions: Expand
+				410 container htab3
+					411 container
+						412 heading 基金公告总数: 47, Value: 5
+							413 text 基金公告总数: 47
+					414 container
+						415 heading  临时公告 (18), Value: 5
+							416 text 
+							417 text 临时公告 (18)
+						418 container rmjs-1
+							419 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）恢复申购、定期定额投资业务及限制大额申购、定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/dfca051dd3c690d265ddd3380bc5be5b.pdf
+							420 text 2026-09-01
+							421 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）暂停申购及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/99b930170d43660d698379b6b1ecaa7d.pdf
+							422 text 2026-05-29
+							423 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）调整大额申购及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/adffd552093b1d388c522852b4938b51.pdf
+							424 text 2026-04-07
+							425 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）恢复申购、定期定额投资业务及限制大额申购、定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/5cdac8158d1b8ac199ae56edbc4ff329.pdf
+							426 text 2026-03-31
+							427 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）在境外主要投资场所2026年节假日暂停申购、定期定额投资、赎回业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/91e1f3ebae582e3bc6fc951eb44e8c32.pdf
+							428 text 2026-01-15
+							429 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）暂停申购及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/ef22a2ac4a5b28b88dc45efee293c333.pdf
+							430 text 2025-12-30
+							431 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）调整大额申购及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/8a09ec54a6bcc5799f14a5d685be5825.pdf
+							432 text 2025-11-06
+							433 link Description: 天弘基金管理有限公司关于调整天弘标普500发起式证券投资基金（QDII-FOF）在基金销售机构及直销机构的单笔最低申购金额、单笔最低追加申购金额、单笔最低赎回份额及最低持有份额的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/%E8%B0%83%E6%95%B4%E5%A4%A9%E5%BC%98%E6%A0%87%E6%99%AE500%E5%8F%91%…
+							434 text 2025-06-03
+							435 link Description: 关于天弘基金管理有限公司旗下部分指数基金指数使用费调整为基金管理人承担并修订基金合同的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/%E5%85%B3%E4%BA%8E%E5%A4%A9%E5%BC%98%E5%9F%BA%E9%87%91%E7%AE%A1%E7%…
+							436 text 2025-03-19
+							437 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）D类基金份额调整大额申购及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/ad545b74c99f0e7a0bbc527bced3dfd0.pdf
+							438 text 2025-03-11
+							439 link Description: 天弘基金管理有限公司关于旗下部分基金调低管理费率、托管费率并相应修订基金合同、托管协议等法律文件的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/%E5%A4%A9%E5%BC%98%E5%9F%BA%E9%87%91%E7%AE%A1%E7%90%86%E6%9C%89%E9%…
+							440 text 2025-02-12
+							441 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）于2025年1月9日暂停申购、赎回及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/1c4a6d4ca411c4efcf5c25ed3e6369f5.pdf
+							442 text 2025-01-08
+							443 link Description: 天弘基金管理有限公司关于旗下部分基金在境外主要投资场所2025年节假日暂停申购、赎回、定期定额投资业务的公告, Value: thfund.com.cn/notice/39730
+							444 text 2024-12-30
+							445 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）调整大额申购及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/1a1b11f1791a51baf504acf4e3b57232.pdf
+							446 text 2024-12-05
+							447 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）调整大额申购及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/612c3e4bfa79d90d5f150399f798702f.pdf
+							448 text 2024-11-18
+							449 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）调整大额申购及定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/c020f7f86f6c19845bb884b58f84a13a.pdf
+							450 text 2024-11-11
+							451 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）增设份额并相应修改相关法律文件的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/9188409fc8ec57b37b453ec16cc1d8c0.pdf
+							452 text 2024-11-01
+							453 link Description: 天弘基金管理有限公司关于天弘标普500发起式证券投资基金（QDII-FOF）之D类基金份额开放日常申购、赎回及定期定额投资业务暨暂停大额申购和定期定额投资业务的公告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/b3d84e71ee44524822e87469151a6df1.pdf
+							454 text 2024-11-01
+						455 link Description: 查看更多, Value: thfund.com.cn/fundinfo/022523
+					456 container
+						457 heading  定期公告 (11), Value: 5
+							458 text 
+							459 text 定期公告 (11)
+						460 container rmjs-2
+							461 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2026年中期报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/43779214dc8edf45cd0f2ea4386e5bbe.pdf
+							462 text 2026-08-31
+							463 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2026年第2季度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/2cdfe10286bdd0b1113c2a9139d01a5a.pdf
+							464 text 2026-07-21
+							465 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2026年第1季度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/d6c6e7c3e272730a123c19b1a280b8ff.pdf
+							466 text 2026-04-22
+							467 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2025年年度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/04dc85dfd060f30f3f946c53ca9a4f24.pdf
+							468 text 2026-03-31
+							469 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2025年第4季度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/b8abb217f42a0e8a27c9f0865464b642.pdf
+							470 text 2026-01-22
+							471 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2025年第3季度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/ec04c83eee396fd5681559523102e367.pdf
+							472 text 2025-10-28
+							473 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2025年中期报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/acf0e0b4ae3389ccc5c8a5a364392be1.pdf
+							474 text 2025-08-29
+							475 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2025年第2季度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/990835f0333b63ed231d0bbeec8150b5.pdf
+							476 text 2025-07-21
+							477 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2025年第1季度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/b8897d73203f4216d0d8f51b10dc141c.pdf
+							478 text 2025-04-22
+							479 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2024年年度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/5a44fe1569b55ad4d3aa1293f2684be1.pdf
+							480 text 2025-03-31
+							481 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）2024年第4季度报告, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/64f6f84535d297de3c838683343512e5.pdf
+							482 text 2025-01-22
+						483 link Description: 查看更多, Value: thfund.com.cn/fundinfo/022523
+					484 container
+						485 heading  法律文件 (18), Value: 5
+							486 text 
+							487 text 法律文件 (18)
+						488 container rmjs-3
+							489 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）（D类份额）基金产品资料概要（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/9389c7d1b6ab4d7243875ab281eaa880.pdf
+							490 text 2026-06-26
+							491 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）招募说明书（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/89ab1491429d726147c65da25b8bb78c.pdf
+							492 text 2025-10-21
+							493 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）招募说明书（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/4371acacf49327f77a09acdff2027e5e.pdf
+							494 text 2025-08-18
+							495 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）（D类份额）基金产品资料概要（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/9b765a4f7d864a139abad5c8c66688f3.pdf
+							496 text 2025-06-27
+							497 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）招募说明书（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/20250604%E5%A4%A9%E5%BC%98%E6%A0%87%E6%99%AE500%E5%8F%91%E8%B5%B7%E…
+							498 text 2025-06-04
+							499 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）（D类份额）基金产品资料概要（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/30b13bc8559fa2fb078386cd5853ee43.pdf
+							500 text 2025-03-21
+							501 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）招募说明书（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/e7c24420325ef3ec70d7be52f9c1aae6.pdf
+							502 text 2025-03-21
+							503 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）托管协议, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/58045cd35fef4a21f2d4aaf05d798f3b.pdf
+							504 text 2025-03-21
+							505 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）基金合同, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/8539ae0ff6f4d27fa2b46b6030ed6c6b.pdf
+							506 text 2025-03-21
+							507 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）基金合同, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/d169fa74ed337258bc1ac21c1bfe6ea4.pdf
+							508 text 2025-02-13
+							509 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）托管协议, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/ac1f5897b0dee77b384fa47a5180c7b0.pdf
+							510 text 2025-02-13
+							511 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）（D类份额）基金产品资料概要（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/30f3a116055423fcc02c21bf7fede700.pdf
+							512 text 2025-02-13
+							513 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）招募说明书（更新）, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/03335965255735a2a5e8f5373440dd34.pdf
+							514 text 2025-02-13
+							515 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）托管协议, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/a2724694a41c8819e65953f7a750070c.pdf
+							516 text 2025-01-22
+							517 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）基金合同, Value: cdn-thweb.tianhongjijin.com.cn/fundnotice/72bb3b106322c6a2b954ec6f8858d63a.pdf
+							518 text 2025-01-22
+							519 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）招募说明书（更新）, Value: …
+							520 text 2024-12-30
+							521 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）（D类份额）基金产品资料概要（更新）, Value: …
+							522 text 2024-11-01
+							523 link Description: 天弘标普500发起式证券投资基金（QDII-FOF）招募说明书（更新）, Value: …
+							524 text 2024-11-01
+						525 link Description: 查看更多, Value: thfund.com.cn/fundinfo/022523
+	355 container
+		356 container
+			357 content list
+				358 link Description: 关于天弘 |, Value: thfund.com.cn/about/company
+				359 link Description: 人才招聘 |, Value: …
+				360 link Description: 联系我们 |, Value: …
+				361 link Description: 人员查询 |, Value: …
+				362 link Description: 第三方互联网平台合作信息 |, Value: …
+				363 link Description: 持有人大会投票, Value: …
+			364 content list
+				365 link Description: 风险提示函 |, Value: …
+				366 link Description: 风险免责条款 |, Value: …
+				367 link Description: 反商业贿赂 |, Value: …
+				368 link Description: 反洗钱专栏 |, Value: …
+				369 link Description: 投资者保护专栏 |, Value: …
+				370 link Description: 用户隐私政策及应急处理提示, Value: …
+		371 container
+			372 text Copyright © 2016 天弘基金 
+			373 link Description: 津ICP备14001249号-1, Value: …
+			374 text  本网站支持 IPv6 访问
+			375 link Description: 津公网安备 12010302001402号, Value: …
+		376 text 官方理财平台
+		377 image 天弘基金APP扫描图片
+		378 text 天弘基金APP
+		379 text 关注我们
+		380 content list
+			381 link Description: 官方微信, Value: …
+			382 link Description: 官方微博, Value: …
+			383 link Description: 支付宝财富号, Value: …
+		384 image 微信扫描图片
+		385 heading 友情链接, Value: 6
+			386 text 友情链接
+		387 content list
+			388 link Description: 天天盈, Value: …
+			389 link Description: 通联支付, Value: …
+			390 link Description: 宝粉网, Value: …
+			391 link Description: 中国证券报, Value: …
+			392 link Description: 上海证券报, Value: …
+			393 link Description: 证券时报网, Value: …
+			394 link Description: 和讯基金, Value: …
+			395 link Description: 新浪财经纵横, Value: …
+			396 link Description: 好买基金网, Value: …
+			397 link Description: 全景基金, Value: …
+			398 link Description: 中国基金网, Value: …
+			399 link Description: 金牛理财网, Value: …
+			400 link Description: 交通银行, Value: …
+			401 link Description: 兴业银行, Value: …
+			402 link Description: 中国工商银行, Value: …
+			403 link Description: 中国建设银行, Value: …
+			404 link Description: 招商银行, Value: …
+			405 link Description: 中信银行, Value: …
+	406 link …
+	407 link Description: Loading..., Help: Click to cancel, Value: …
+
+The focused UI element is 102 tab (expanded, settable) 公告通知, Help: 销量, Secondary Actions: Collapse

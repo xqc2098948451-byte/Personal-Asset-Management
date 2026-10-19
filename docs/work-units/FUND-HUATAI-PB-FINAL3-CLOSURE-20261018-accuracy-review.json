@@ -1,0 +1,200 @@
+{
+  "verdict": "PASS",
+  "review_kind": "FRESH_INDEPENDENT_ACCURACY_REVIEW",
+  "reviewer_task": "/root/huatai_final3_fresh_review",
+  "reviewed_at": "2026-10-18T09:56:57Z",
+  "source_sha": "093a7ddd13914f15b86154771f6e23223d139495",
+  "current_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "candidate_manifest": {
+    "path": "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-review-candidate.json",
+    "sha256": "b209841654e4cb49c0cc9a0fbca43253c93273b22d6da47942b93fd9f2ef3ae6",
+    "file_count": 51,
+    "independently_verified_file_hashes": 51,
+    "hash_mismatches": 0
+  },
+  "independence": {
+    "candidate_business_artifacts_authored_by_reviewer": false,
+    "network_used_by_reviewer": false,
+    "other76_funds_researched_by_reviewer": false,
+    "official_original_reviewed_before_candidate": true,
+    "all_three_pdf_page_pngs_visually_examined": true,
+    "verification_method": "Independent read-only CSV/JSON parsing, Git SOURCE blob comparisons, SHA256 calculations, exact-code/class/currency join and direct source-page/PDF examination; implementation verifier output was not substituted for independent review.",
+    "files_written_by_reviewer": [
+      "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-accuracy-review.json",
+      "FUND-HUATAI-PB-FINAL3-CLOSURE-20261018-accuracy-review.md"
+    ]
+  },
+  "official_notice": {
+    "source_authority": "HUATAI_PB_MANAGER_OFFICIAL_NOTICE",
+    "source_url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf",
+    "document_title": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）调整大额申购（含定期定额投资）业务的公告",
+    "announcement_date": "2026-09-22",
+    "effective_date": "2026-09-22",
+    "body_sha256": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6",
+    "exact_locators": [
+      "p1: 公告送出日期2026年9月22日",
+      "p2 section1: A019524/C019525/I022664精确代码及各5.00元申购、定投限制",
+      "p2 section2: 原大额申购限制由10元调整为5元；单日单个基金账户单笔或累计超过5元（不含5元），A/C/I份额合并计算",
+      "p3 continuation: 超额该笔或多笔申请有权拒绝；赎回等正常办理；恢复正常申购具体时间另行公告"
+    ],
+    "visually_examined_pages": [
+      "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-1.png",
+      "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-2.png",
+      "evidence/FUND-HUATAI-PB-FINAL3-CLOSURE-20261018/HT-current-limit-20260922-3.png"
+    ]
+  },
+  "checks": [
+    {
+      "id": 1,
+      "topic": "官方PDF是否规定5元",
+      "verdict": "PASS",
+      "evidence": "官方原PDF及全部三页PNG；p2表格、节2及p3延续段",
+      "rationale": "三条现行大额申购和定投阈值均为5 CNY。超过5元（不含5元）时管理人有权拒绝超额申请；5元不在该超额拒绝阈值内。该规则不等于承诺任何5元及以下订单必然被受理。"
+    },
+    {
+      "id": 2,
+      "topic": "三条exact-share binding",
+      "verdict": "PASS",
+      "evidence": "p2下属分级基金简称、交易代码及限制金额三列表格",
+      "rationale": "原件分别明确A019524、C019525、I022664，不依赖其他份额推及。A/C/I合并计算，不可解释为每类分别独享5元、合计15元。"
+    },
+    {
+      "id": 3,
+      "topic": "产品页10元来源及字段语义",
+      "verdict": "PASS",
+      "evidence": "三个exact产品页保留AX原文、field-semantics.csv中的PRODUCT_PAGE_MINIMUM行",
+      "rationale": "每页均显示精确代码、正常开放及直销起购金额10元。语义为DIRECT_SALES_MINIMUM_DISPLAY_FIELD；页面没有给出该参数生效日期、首次/追加差异或当前特定订单适用规则。上游保存时间及本轮capture_saved_at均保留；缺少上游精确fetch时间已显式披露。"
+    },
+    {
+      "id": 4,
+      "topic": "两种10元及公告5元未混写",
+      "verdict": "PASS",
+      "evidence": "p2节2；每个份额三个独立field_kind行；主JSON limitations",
+      "rationale": "公告确实出现10元，但指被5元替代的旧大额申购上限，绝非最低起购金额。产品页10元另存。候选没有照抄Owner概括为公告完全没有10，也未称最低金额已改为1或5。"
+    },
+    {
+      "id": 5,
+      "topic": "10/5是否构成真实同场景约束冲突",
+      "verdict": "PASS",
+      "evidence": "field-semantics.csv；三条purchase_limit_scope；conflict_resolution_note",
+      "rationale": "最低展示值与最大限制是不同业务字段，数值大小本身不足以证明无可执行区间。不同字段仍可能共同约束订单，但现有官方证据未证明10元最低与5元最高在同份额、同一直销渠道、同种申购、同一时点且无例外地同时适用。因此候选将当前conflict置False、未宣称已证实不可执行，并保留最低实际适用缺口。"
+    },
+    {
+      "id": 6,
+      "topic": "latest-specific规则及正面状态依据",
+      "verdict": "PASS",
+      "evidence": "精确专项公告、当前正常开放页面、上游已证直销资格及有界目录",
+      "rationale": "9/22是当前保留目录中最新有日期的专项交易限额规则；结合当前正常开放及既有PROVEN直销资格，足以支持LIMITED_OPEN/CURRENTLY_AVAILABLE业务分类。未把目录未发现后续公告单独当作正面申购证据；未宣称9/22晚于当前页面采集或10/10法律文件，也未推定专项上限自动覆盖最低规则。"
+    },
+    {
+      "id": 7,
+      "topic": "直销资格及未决历史分层",
+      "verdict": "PASS",
+      "evidence": "SOURCE git blob与三条最终行比较；latest_upstream_unresolved_reason及previous_unresolved_reason",
+      "rationale": "三条direct_sales_eligibility及direct_sales_qualified继续PROVEN。SOURCE最新未决CURRENT_PURCHASE_STATUS_NOT_PROVEN与更早OFFICIAL_SOURCE_CONFLICT分列保留，本轮以RESOLVED_SEMANTIC_FIELD_MISMATCH说明裁决，没有跳过最新上游或回退资格。"
+    },
+    {
+      "id": 8,
+      "topic": "limit scope与eligibility分离",
+      "verdict": "PASS",
+      "evidence": "三条purchase_limit_scope、limit_scope_status、execution_constraint及final3_execution_scope_gaps",
+      "rationale": "账户、单日、单笔和累计、ACI合并、含定投及生效日已明确；首次/追加、最低实际执行和跨渠道等仍PARTIAL。候选以当前官方正面限额开放业务状态闭合分类，保留订单执行精度缺口；不保证任意(0,5]金额可执行，不假定页面旧、默认或最低获豁免。"
+    },
+    {
+      "id": 9,
+      "topic": "截至2026-10-18时间链",
+      "verdict": "PASS",
+      "evidence": "source-timeline.csv、三个当前临时公告/基金通知目录、browser-observations.json及法律目录",
+      "rationale": "公告送出和生效均9/22。10/18本地保存时间与官方状态日期分开；三条临时公告目录首条均9/22，A/C后续10/14标题为增加代销机构，I通知最新8/7。本轮有界检查未发现后续目标状态覆盖，并未作全站穷尽承诺。10/10法律文件仅目录可见、原文未读，未据此编造最低执行条款。"
+    },
+    {
+      "id": 10,
+      "topic": "只有目标3条业务字段变化",
+      "verdict": "PASS",
+      "evidence": "SOURCE完整79行git blob与最终79行逐字段比较；Git变更边界",
+      "rationale": "原字段发生变化的代码集合恰为019524/019525/022664，各42个原字段变化。全79行身份字段一致。已跟踪变更仅docs/work-units/.gitattributes，新增候选均位于研究artifact范围；未改生产代码或SOURCE01合同。"
+    },
+    {
+      "id": 11,
+      "topic": "其他76条逐字段继承",
+      "verdict": "PASS",
+      "evidence": "独立读取SOURCE093a7ddd的完整79行，与最终文件按share_code比较所有原列",
+      "rationale": "其他76条全部原字段零差异，未重新研究这些基金。新增审计字段未覆盖其原业务字段或原证据。"
+    },
+    {
+      "id": 12,
+      "topic": "79行守恒及分类实算",
+      "verdict": "PASS",
+      "evidence": "独立CSV计数、代码集合比较及主JSON/三条结果对照",
+      "rationale": "79行、79唯一代码、重复0、缺失0、新增0。SP500为5/16/0/0，NASDAQ100为24/32/2/0，合计29/48/2/0；顺序为CURRENTLY_AVAILABLE/TEMPORARY_CURRENT_EXCLUSION/INELIGIBLE/UNRESOLVED。三条CSV与完整79子集及主JSON完全一致。"
+    },
+    {
+      "id": 13,
+      "topic": "Eligible manifest重新生成",
+      "verdict": "PASS",
+      "evidence": "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-CLOSED.csv与最终79行逐行比较",
+      "rationale": "29行manifest恰等于最终79行eligibility=CURRENTLY_AVAILABLE的完整行过滤结果，无重复、漏项或额外代码。"
+    },
+    {
+      "id": 14,
+      "topic": "NAV next-input重新exact join SOURCE01",
+      "verdict": "PASS",
+      "evidence": "29行NAV输入、最终eligible identities及SOURCE git blob中的source01-v1.json",
+      "rationale": "SOURCE01共6份合同；代码、份额类别及币种同时匹配的交集为016452/017641/019172，共3。29 eligible中26需NAV source，NAV输入29行，现有URL绑定一致，production_admitted全部False。SOURCE01工作树与SOURCE Git内容归一化换行后相同，Git无该文件差异。"
+    },
+    {
+      "id": 15,
+      "topic": "业务gaps清零且源/生产要求保留",
+      "verdict": "PASS",
+      "evidence": "最终79行、独立业务gap CSV、source matrix/gap revision与SOURCE对应文件",
+      "rationale": "从最终79行UNRESOLVED筛得0，权威业务gap文件仅表头。矩阵历史1504行完整保持，只增目标3×3=9行。源gap保留2531行及全部原missing_requirement；27条原行说明变化均限目标3业务组，保护组及其他76原字段无差异。306条对应当前79业务组加CLOSED分类标签，同时标记源/执行生产要求RETAINED_NOT_ADMITTED，未把PARTIAL执行scope抹除。"
+    },
+    {
+      "id": 16,
+      "topic": "SOURCE02仍NOT_PASS及后置冻结门",
+      "verdict": "PASS",
+      "evidence": "主JSON、matrix元数据、freeze.py及verify.py只读代码审查",
+      "rationale": "SOURCE02明确NOT_PASS，NAV合同/adapter/refresh/fail-safe/生产准入/terms/fees/index/FX仍待闭合。正式freeze尚未生成；后置脚本先要求16项Fresh Review PASS、review绑定候选manifest、候选全部哈希一致及最终零UNRESOLVED，再生成绑定review和核心artifact哈希的冻结JSON/MD。脚本不改已审候选。审查者未执行冻结脚本。"
+    }
+  ],
+  "independent_recalculation": {
+    "SP500": {"CURRENTLY_AVAILABLE": 5, "TEMPORARY_CURRENT_EXCLUSION": 16, "INELIGIBLE": 0, "UNRESOLVED": 0},
+    "NASDAQ100": {"CURRENTLY_AVAILABLE": 24, "TEMPORARY_CURRENT_EXCLUSION": 32, "INELIGIBLE": 2, "UNRESOLVED": 0},
+    "FINAL79": {"CURRENTLY_AVAILABLE": 29, "TEMPORARY_CURRENT_EXCLUSION": 48, "INELIGIBLE": 2, "UNRESOLVED": 0},
+    "ROWS": 79,
+    "UNIQUE_CODES": 79,
+    "DUPLICATES": 0,
+    "MISSING": 0,
+    "EXTRA": 0,
+    "NON_TARGET_ORIGINAL_FIELD_DIFFERENCES": 0,
+    "CURRENT_ELIGIBLE_EXACT_SHARES": 29,
+    "TOTAL_SOURCE01_CONTRACTS": 6,
+    "SOURCE01_COVERED_CODES": ["016452", "017641", "019172"],
+    "SOURCE01_COVERED": 3,
+    "NEED_NAV_SOURCE": 26,
+    "NAV_NEXT_INPUT_ROWS": 29,
+    "DIRECT_SALES_BUSINESS_GAPS_REMAINING": 0,
+    "SOURCE_MATRIX_HISTORICAL_ROWS": 1504,
+    "SOURCE_MATRIX_CURRENT_OVERLAY_ROWS": 9,
+    "SOURCE_GAP_REQUIREMENT_ROWS_RETAINED": 2531
+  },
+  "findings": [],
+  "required_changes": [],
+  "retained_limitations": [
+    "页面10元的当前特定订单适用、首次/追加最低、跨渠道累计及其他执行规则仍PARTIAL；本Review认可业务分类，不认证实际订单受理或任意(0,5]区间。",
+    "10/10法律文件原文未读，仅保留官方目录，未据此推断最低豁免或上限覆盖。",
+    "后续公告检查限三个精确产品当前目录，未声称全站穷尽；其他76条按SOURCE继承。",
+    "SOURCE02保持NOT_PASS；正式冻结只代表直销业务分类闭合，不代表生产源或NAV adapter准入。"
+  ],
+  "post_review_freeze_logic": {
+    "verdict": "PASS",
+    "reviewer_executed_freeze": false,
+    "freeze_files_existed_at_review": false,
+    "candidate_immutable_after_review_required": true,
+    "approval_condition": "This exact candidate manifest remains unchanged; this review remains PASS; final79 UNRESOLVED remains zero; execute the reviewed freeze script to emit hash-bound freeze artifacts."
+  },
+  "CANDIDATE_APPROVAL_STATUS": "APPROVED_DIRECT_SALES_BUSINESS_FREEZE",
+  "CURRENT_DIRECT_SALES_BUSINESS_SCOPE": "CLOSED",
+  "SOURCE02_STATUS": "NOT_PASS",
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_EXACT_NAV_SOURCE_CLOSURE"
+}

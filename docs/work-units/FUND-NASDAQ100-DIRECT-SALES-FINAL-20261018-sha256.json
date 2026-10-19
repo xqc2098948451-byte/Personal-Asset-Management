@@ -1,0 +1,475 @@
+{
+  "algorithm": "SHA256",
+  "source_sha": "6369338e75c6e98c4972b824e32a8c62ccbfdd70",
+  "candidate_manifest_sha256": "b363e08873f28e67fa094b1d72f29410f803047520dd4ef730dc1706862a2569",
+  "accuracy_review_sha256": "f2ed271af0738e0c8826412f2a188a66371372699c2f1fb3c98bd098065b0081",
+  "file_count": 93,
+  "self_excluded": true,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "313f18ea5d5aea6ed40f95118b6c336d70985aab698df09eecf7d83f5f005130",
+      "bytes": 1560
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/.gitattributes",
+      "sha256": "9da6d4d8189f4a2281326f10f66126d496304a7d05aa00f7e0a05e426d10d0fc",
+      "bytes": 23
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/232e970650a487db9942de46f7ef6d2c18f8da65dac66e42bc92162da0d42cb4.body",
+      "sha256": "232e970650a487db9942de46f7ef6d2c18f8da65dac66e42bc92162da0d42cb4",
+      "bytes": 366718
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/232e970650a487db9942de46f7ef6d2c18f8da65dac66e42bc92162da0d42cb4.txt",
+      "sha256": "f1f73d2cf7a2d09c2953c38d8b837af7cca8f8cc90171208a4fbfdfcfb81bb29",
+      "bytes": 2884
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/77bd3e05d652ae11874ff418f8fd23ed75213a58fded818aa2353af0e090a2a0.body",
+      "sha256": "77bd3e05d652ae11874ff418f8fd23ed75213a58fded818aa2353af0e090a2a0",
+      "bytes": 15781
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/77bd3e05d652ae11874ff418f8fd23ed75213a58fded818aa2353af0e090a2a0.txt",
+      "sha256": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+      "bytes": 193
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db.body",
+      "sha256": "80a88a9887e198e150a58d1e27a0746ce83f3ae2c98f41c1a81652bac133e7db",
+      "bytes": 1352503
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/browser-downloads.json",
+      "sha256": "2e2e3a52c15d5fc93282f8346237c98400c82496cd5dd76fe89bcc6e31c5bd0e",
+      "bytes": 790
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/browser-observations.json",
+      "sha256": "8af42a4681e706e9b400835a46b9f460516297b2c3c66fa10169580e18ed3071",
+      "bytes": 2895
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/c0c8186d0b7b4b91b246cb0d6cfa2de9dca27fef7f6c5cadb8327a66ce336db7.body",
+      "sha256": "c0c8186d0b7b4b91b246cb0d6cfa2de9dca27fef7f6c5cadb8327a66ce336db7",
+      "bytes": 15781
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/c0c8186d0b7b4b91b246cb0d6cfa2de9dca27fef7f6c5cadb8327a66ce336db7.txt",
+      "sha256": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+      "bytes": 193
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/cdbdd506a2f4e64e0af9aa38f94ed3a7dd613f2248638b7ffa4f86433bf79cc1.body",
+      "sha256": "cdbdd506a2f4e64e0af9aa38f94ed3a7dd613f2248638b7ffa4f86433bf79cc1",
+      "bytes": 15781
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/cdbdd506a2f4e64e0af9aa38f94ed3a7dd613f2248638b7ffa4f86433bf79cc1.txt",
+      "sha256": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+      "bytes": 193
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/dd553815667bac33af4eafe74294eae2f98563631535a1d4cdc2bd0d3bb9ec97.body",
+      "sha256": "dd553815667bac33af4eafe74294eae2f98563631535a1d4cdc2bd0d3bb9ec97",
+      "bytes": 217422
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/dd553815667bac33af4eafe74294eae2f98563631535a1d4cdc2bd0d3bb9ec97.txt",
+      "sha256": "3d35cbb53069fa56606dc0dfa570c929cedd034ea78f9fc9dc526830660211dd",
+      "bytes": 2723
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/ea7d24ac77587a3506901e8aa4b905a1b1ed3c75d5fbc1e173da6d38c129cae1.body",
+      "sha256": "ea7d24ac77587a3506901e8aa4b905a1b1ed3c75d5fbc1e173da6d38c129cae1",
+      "bytes": 15781
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/ea7d24ac77587a3506901e8aa4b905a1b1ed3c75d5fbc1e173da6d38c129cae1.txt",
+      "sha256": "6e864297fe37b482dce3196652cedc510af6ed68c4dd39d43c6ca442b4cfb513",
+      "bytes": 193
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-270042-official-product.ax.txt",
+      "sha256": "e5f2841a4a7240bc9c826669c4879be6c1e983f351a17539024fd3782f5de605",
+      "bytes": 28262
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-270042-parent-overview.ax.txt",
+      "sha256": "e9ee3f3417917097093bb1a974d2713bdc3d0fca140aba9a1a789316af14442f",
+      "bytes": 60451
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-exact-target-rows.json",
+      "sha256": "f65a3e51fcf50092347e8d037d897dae4e5cba2e298d723024f6ee0f3d95decb",
+      "bytes": 11098
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-official-announcement-index.ax.txt",
+      "sha256": "739859b7d3ef7cc8bedbaa91c4467ba5fbbc0888856ef76b635ca680bfa27ef8",
+      "bytes": 9642
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-parent-public-scripts.json",
+      "sha256": "03a2f61e00e0d990b2173303451723aad53e5d034d595cc60ed7cf8ed9430e63",
+      "bytes": 2784
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-product-visible-links.json",
+      "sha256": "6a8b3211e3f8d6e36dde72e74202002d1c01bff2c5aa80f73ffbfdcfb8b3055b",
+      "bytes": 1287
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-unified-funds.ax.txt",
+      "sha256": "9485478df1b0ab1d04de1e12c88e43ad773b9007198f646a7eaca701c7c70898",
+      "bytes": 264361
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-unified-public-scripts.json",
+      "sha256": "b1f2a9b5db98bb74ca8c82f5c408fe77e4a2ed7f61b61f1b362cc7a7bfd2ca3d",
+      "bytes": 21288
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-latest-notice-url.json",
+      "sha256": "32178ddc7f1710fb428b72ba13d6678446b1b8d88a5595f63f691cfbaf425fdb",
+      "bytes": 521
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-official-announcements.ax.txt",
+      "sha256": "6ac3aed8d805d87c387441ef7e55f0eca7fa763140559efcc980125bb0665e3d",
+      "bytes": 10263
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-pdf-viewer.ax.txt",
+      "sha256": "4cc94f1e30a3558cee6fdeaf302341a08146eb46d3e0d7fba90982c3dead9aa8",
+      "bytes": 332
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/GF-USD-pdf-viewer.png",
+      "sha256": "98e02f058b6419ca2d5be2753b48d4f41f21257e105c36b50cab1b188bdbc6f4",
+      "bytes": 5008
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-019524-overview.ax.txt",
+      "sha256": "9359cdf99bbcc4406cbb9c8453c1285d615d8014ca144f3f1c818003a27bf93a",
+      "bytes": 26887
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-019525-overview.ax.txt",
+      "sha256": "ccac4ed5fa59feb544c75ba134a3ceef403d3eb7d72c963de0f0411fe48d203a",
+      "bytes": 24267
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-022664-overview.ax.txt",
+      "sha256": "c0743f4f368cb34d094b0003040787cd4f04ca0b1a87191684ab8cbb28d790b2",
+      "bytes": 24553
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-1.png",
+      "sha256": "b76d0db7cb2909d10cc020aff21460802d230c9d62d9740ef0f1d576c78654be",
+      "bytes": 75817
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-2.png",
+      "sha256": "517a3c555f6ddbb9a72e081e95da57ef204791bf6bca74bb22a75cec5c1887cd",
+      "bytes": 341834
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922-3.png",
+      "sha256": "9e020f49d319228ca56e94458f60a795560336680feb0eab40bbedc1ef45b1bc",
+      "bytes": 161996
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.pdf",
+      "sha256": "ede9632ecde50e640e2bb1a459ef91c284d69b0ae29e9a6da9e46936247c19a6",
+      "bytes": 142500
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-current-limit-20260922.txt",
+      "sha256": "21202a59817cdc135976a71a907afb8bf445fb4f3fbde6354980254bce9d9192",
+      "bytes": 4189
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/HT-latest-notice-links.json",
+      "sha256": "ae75de937336f635937fc2e3ed6cb850acf6a639964e8d0769e7026ed6686af3",
+      "bytes": 846
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018043-notices.ax.txt",
+      "sha256": "62282e1120a652a56e96a9c6ab2cc801783e6aca154b45f09079631075fdd789",
+      "bytes": 24570
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018043-overview.ax.txt",
+      "sha256": "6da5f73bc40c222287f118092e676979020a0a27e1e61ed826d7959519e99ceb",
+      "bytes": 17829
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018043-sales.ax.txt",
+      "sha256": "128a3399b68ac95bc2b4b55a5dc085c887124caf3b563c3ef9f8302f14df7012",
+      "bytes": 54748
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018044-notices.ax.txt",
+      "sha256": "6ea88b807633330b6709bc0b31c55ea28fbc0ad385f16682b90d7ed225ea5b37",
+      "bytes": 23854
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018044-overview.ax.txt",
+      "sha256": "85589e3c9cff81d6133d2de2da100c17787c0fad5942b91e856fa37e6155e4e1",
+      "bytes": 17254
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-018044-sales.ax.txt",
+      "sha256": "b2d736771c36c894db7e5b25cc259d23d39b616c0db8d7f59f507961f8ae52cd",
+      "bytes": 53829
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-022525-notices.ax.txt",
+      "sha256": "4dba82c561bb087c18d78adaa4878836be861bb15b9cd25cade44d6f73834000",
+      "bytes": 17880
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-022525-overview.ax.txt",
+      "sha256": "486630200dca254237c8aa5ea56c42fbae6d8b491340c797e667850c2daa6f64",
+      "bytes": 17253
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-022525-sales.ax.txt",
+      "sha256": "3daf226f5337b9c047d6546227df61beb40d7c6127985cec358b14045d75e575",
+      "bytes": 11317
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-current-notice-link.json",
+      "sha256": "7f7d1d85cff149545796499fcdef2b2edac56fe09ad07b885c79545d4b3abb6b",
+      "bytes": 313
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-suspension-20260918-1.png",
+      "sha256": "385c9f71d23a3e1ac7daa7d26b6a715f8bda857f0a129699f1c433a7e5071f37",
+      "bytes": 236011
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-suspension-20260918-2.png",
+      "sha256": "3bbeccf863a4448bd8cd073a9532bbb7e563b18a3171e9501b0b03c3c5a78f1c",
+      "bytes": 228087
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-AC-suspension-20260918.pdf",
+      "sha256": "232e970650a487db9942de46f7ef6d2c18f8da65dac66e42bc92162da0d42cb4",
+      "bytes": 366718
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-ACD-resumption-20260901-1.png",
+      "sha256": "47583f560be9bbeb0e864e4a53921473cdd30d488cdd6efa519bc82b7a093f7e",
+      "bytes": 273230
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-ACD-resumption-20260901-2.png",
+      "sha256": "0114be88f6a8aab1ab65a9ec077a6bf2747146f6f5500f7f14c93f9af62a7585",
+      "bytes": 164544
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-ACD-resumption-20260901.pdf",
+      "sha256": "dd553815667bac33af4eafe74294eae2f98563631535a1d4cdc2bd0d3bb9ec97",
+      "bytes": 217422
+    },
+    {
+      "path": "evidence/FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018/TH-visible-notice-links.json",
+      "sha256": "2af5db0a0a294a7c82105137c98e22810e9796612da32d8e72b0285dad6c0407",
+      "bytes": 1674
+    },
+    {
+      "path": "FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL-20261018-results.csv",
+      "sha256": "9520f9dacec22fa87054b587f04a1450e5f46e33e24e8b76b73b8f8e2fb85968",
+      "bytes": 251313
+    },
+    {
+      "path": "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-NASDAQ100-FINAL.csv",
+      "sha256": "490ea8b89bdf8916a5177652c9f99c0ffaa25ba7612c65e0e6b4c80816d8f659",
+      "bytes": 89637
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-accuracy-review.json",
+      "sha256": "f2ed271af0738e0c8826412f2a188a66371372699c2f1fb3c98bd098065b0081",
+      "bytes": 26621
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-accuracy-review.md",
+      "sha256": "c1cb0cdaecccf8a0c9d69f7d973c361af41bb695b720ad1deaf6d5643d91ae52",
+      "bytes": 3363
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-baseline.json",
+      "sha256": "d1afc870866984b3c2e9f4ff87c8eb21d513fa42b788487549b9d552f7daecfc",
+      "bytes": 5891
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-build.py",
+      "sha256": "ba42accdc30bdb37ae750f651eb98880add12205f49f2208ae2bd0cca8ab388c",
+      "bytes": 51711
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-cache-index.json",
+      "sha256": "e74bd28d86e5d866e4754feb2ac267aee8bca7357d313668777cb0705ba42b52",
+      "bytes": 11584
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-capture.py",
+      "sha256": "2be99e5211a761f645dd2989c9fc52c7dd6a0556ffb5b42637ad243afbf636cc",
+      "bytes": 1772
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-dns-capture.ps1",
+      "sha256": "4dba6bfafbb73f403f07c390c27631b38d4c585647a61d62231acac22d039bbf",
+      "bytes": 903
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-dns.csv",
+      "sha256": "4f3747130edf72b4f3c1646f90c4ca9581514715a0e47b1d53d86865bc689323",
+      "bytes": 5343
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-evidence.csv",
+      "sha256": "0b0edd884fe431d68fc839f91676f18b785be6b6a53554b23cbd54c2c0b1b508",
+      "bytes": 23587
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-hosts.csv",
+      "sha256": "cdb8957727faf44aa220066d18fc9967a074e90a6e3c6c2f838837e34fd316cb",
+      "bytes": 3856
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-http.csv",
+      "sha256": "320b0836b2d2430bb0b5aae7883e0332ba396ed320162a08cb822156b82c332f",
+      "bytes": 5023
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-input.csv",
+      "sha256": "4ffcf4a641a8133081e7c08ec661ebdf07a2b1fcd6110cef0e5609fe7be7b61d",
+      "bytes": 10807
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-locator-registry.json",
+      "sha256": "c1229ca5f68e5f348312e53ff05f38ff1572c12a490d662a7c3241c500415752",
+      "bytes": 5788
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-manager-input-groups.csv",
+      "sha256": "0d987d9b3a213bba292b9347a0bca1370779775f3acd272f7879263fb92066e4",
+      "bytes": 989
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-manager-summary.csv",
+      "sha256": "8ab9c5565b5607a80fe8378f822ff21fc5f296cf663a1793d2be3d15c66bb197",
+      "bytes": 772
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-owner-instruction.txt",
+      "sha256": "aa8de326bc79cf029f559d5cd2297dfc9e2fe39789af39d7ecd3d490cd447736",
+      "bytes": 18520
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-phase-a-raw.json",
+      "sha256": "a2692ff281d34c0d42164e7704efaf41b5f30e4140e26f780704b6c8ddcb9fd4",
+      "bytes": 18250
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-queue-gf-latest-notice.json",
+      "sha256": "ed6d7525c2e534f9a480923e2d38a6088c777d943dea0d41c5f4524e10c97d7e",
+      "bytes": 292
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-queue-gf-public-data.json",
+      "sha256": "9fae5127b2a8ae57579a1e7f1a86b076999ce94ed1f5ab75717d026fecec49dc",
+      "bytes": 633
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-queue-initial.json",
+      "sha256": "bdb5af233eb3d0bce66b5eaef11e057d7efa76d4fcdd35cc414c1f25e890b045",
+      "bytes": 524
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-queue-th-current.json",
+      "sha256": "9cc3548789ba3114ee10769e5c36a866e7be4a37958d9a1ddb0a0efae85f29f5",
+      "bytes": 829
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-request-manifest.jsonl",
+      "sha256": "6c8a2a3240ce4523ce36c5dc121e68cd390584aa8621df7d6ec038ac119c0010",
+      "bytes": 30854
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-resolve-dnsname-raw.json",
+      "sha256": "6f425eaa471387787062c3ca3d6a3b7ed4a6f8c5bd61303293a8cd032355fd74",
+      "bytes": 7467
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-results.csv",
+      "sha256": "0fad0975b465467160d43cccfcdd215cd3f854705fcd62031bf69f0bffcc0e7e",
+      "bytes": 53595
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-reused-evidence.json",
+      "sha256": "d694bfda7ca3f4e0d63df7118d32b6d648917de7ddd841f41680f47e08c20f2f",
+      "bytes": 1635
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-review-candidate.json",
+      "sha256": "b363e08873f28e67fa094b1d72f29410f803047520dd4ef730dc1706862a2569",
+      "bytes": 17471
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-verification.json",
+      "sha256": "2801a4afd6b1c28c83a09a632aa740de4b45ab599ea81fe0b1dc12c7b0264211",
+      "bytes": 2123
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-verify.py",
+      "sha256": "402a0087d6878e91e7566072795917cbfba1403cd9c0fdea75fddbbbe2b233e0",
+      "bytes": 11794
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018.json",
+      "sha256": "4c25b307b764d3afeac6beabf217e7fa1decede33326bdab60601af1ad796c00",
+      "bytes": 121695
+    },
+    {
+      "path": "FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018.md",
+      "sha256": "eac249ded6ea27a8fb61e56bf76932e7b888547ff7c1cd9502babcb8019f7ec3",
+      "bytes": 9047
+    },
+    {
+      "path": "FUND-NASDAQ100-OWNER-MANUAL-REVIEW-20261018.csv",
+      "sha256": "cc2c7dd96fb483ecc38047e2d4d33c0a7c360dc1c4d342bd10e6b34d651911e1",
+      "bytes": 12192
+    },
+    {
+      "path": "FUND-NAV-SOURCE-NEXT-INPUT-20261018-NASDAQ100-FINAL.csv",
+      "sha256": "2a835cb8a7fb31bafff0ff64fd054097af8c55b8312e6f1b60bee5fe5f2e0ac0",
+      "bytes": 6715
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-NASDAQ100-FINAL.csv",
+      "sha256": "2c052f0ec5bc60734585e4742f8ca4238ee10fc8dcfcc96013296a53440e04c1",
+      "bytes": 1400854
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-NASDAQ100-FINAL.csv",
+      "sha256": "333b05dc7dd062d82d88221910a43676da722fda5c9f947691b1b1a90be4ea50",
+      "bytes": 2638871
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-NASDAQ100-FINAL.json",
+      "sha256": "966270be3998f1c75d4e113d7f93649b65d9d3ecde9464e6412d185be0c73f09",
+      "bytes": 593
+    },
+    {
+      "path": "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-NASDAQ100-FINAL.md",
+      "sha256": "923a5b3b35d493144ef282bd002126ede544c55836e1411ae6c1813b16ee6f11",
+      "bytes": 462
+    }
+  ]
+}

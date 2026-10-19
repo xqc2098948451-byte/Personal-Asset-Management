@@ -1,0 +1,38 @@
+[
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "007721",
+      "007722",
+      "022523"
+    ],
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/%E8%B0%83%E6%95%B4%E5%A4%A9%E5%BC%98%E6%A0%87%E6%99%AE500%E5%8F%91%E8%B5%B7%E5%BC%8F%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%EF%BC%88QDII-FOF%EF%BC%89%E5%9C%A8%E5%9F%BA%E9%87%91%E9%94%80%E5%94%AE%E6%9C%BA%E6%9E%84%E5%8F%8A%E7%9B%B4%E9%94%80%E6%9C%BA%E6%9E%84%E7%9A%84%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%BF%BD%E5%8A%A0%E7%94%B3%E8%B4%AD%E9%87%91%E9%A2%9D%E3%80%81%E5%8D%95%E7%AC%94%E6%9C%80%E4%BD%8E%E8%B5%8E%E5%9B%9E%E4%BB%BD%E9%A2%9D%E5%8F%8A%E6%9C%80%E4%BD%8E%E6%8C%81%E6%9C%89%E4%BB%BD%E9%A2%9D.pdf",
+    "purpose": "EXACT_SHARE_MANAGER_OFFICIAL_DIRECT_SALES_NOTICE",
+    "previous_sha256": "b9bcd6e3b569bce8bfaae3f35ceff969d754268ca1c2e749fa81962590d8e6a0",
+    "slot": "EXISTING_OFFICIAL_PDF_ORIGINAL"
+  },
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "007721",
+      "007722",
+      "022523"
+    ],
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/dfca051dd3c690d265ddd3380bc5be5b.pdf",
+    "purpose": "SEPT01_EXACT_CLASS_RESUMPTION_AND_POSITIVE_LIMIT",
+    "previous_sha256": "23d6d0dd7d1e1cec78aa1cb26b2240994e63db4847c4cc85eb0a08053540340d",
+    "slot": "EXISTING_OFFICIAL_PDF_ORIGINAL"
+  },
+  {
+    "manager": "天弘基金管理有限公司",
+    "share_codes": [
+      "007721",
+      "007722",
+      "022523"
+    ],
+    "url": "https://cdn-thweb.tianhongjijin.com.cn/fundnotice/03dce16e9e068e8edd1a5aa6a127b3de.pdf",
+    "purpose": "SEPT18_AC_SUSPENSION_AND_D_CONTINUED_LIMIT",
+    "previous_sha256": "7b09d344fbdef9cb492f56bb08600585109b2a321d5f6a333c3bf0a993f707ac",
+    "slot": "EXISTING_OFFICIAL_PDF_ORIGINAL"
+  }
+]

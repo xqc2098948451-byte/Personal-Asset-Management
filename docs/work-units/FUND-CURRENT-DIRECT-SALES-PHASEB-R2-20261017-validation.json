@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "input_rows": 79,
+  "targeted_unresolved": 47,
+  "targeted_limit_scope": 5,
+  "sp500_targeted": 13,
+  "nasdaq_targeted": 34,
+  "eligibility_counts": {
+    "UNRESOLVED": 29,
+    "CURRENTLY_AVAILABLE": 20,
+    "TEMPORARY_CURRENT_EXCLUSION": 28,
+    "INELIGIBLE": 2
+  },
+  "unique_evidence_claims": 105,
+  "all_raw_text_hashes_and_quotes_match": true,
+  "terminal_eligibility_inherited": true,
+  "non_target_terminal_fields_unchanged": true,
+  "identities_unchanged": true,
+  "all_current_evidence_nonchallenge_official": true,
+  "absence_rule_promotions": 0,
+  "negative_controls_rejected": [
+    "no personal scope",
+    "zero cap",
+    "sibling/manager borrowed status",
+    "unqualified absence rule"
+  ],
+  "scope_partial_does_not_revoke_eligibility": true,
+  "source01_covered_codes": [
+    "016452",
+    "017641",
+    "019172"
+  ],
+  "source01_needs_nav": 17,
+  "host_min_end_to_start_seconds": {
+    "www.ccbfund.cn": 5.200097,
+    "www.cifm.com": 30.100097,
+    "www.gtfund.com": 5.20187,
+    "www.jsfund.cn": 5.200573,
+    "www.nffund.com": 5.200345,
+    "www.thfund.com.cn": 5.200387,
+    "www.wjasset.com": 5.200432
+  },
+  "network_source_attempts": 56,
+  "new_network_third_party": 0,
+  "financial_login_used": false,
+  "runtime_r5_protected": true,
+  "independent_review_is_separate": true,
+  "cross_round_valid_page_repetitions": {
+    "C0003": [
+      "A0012"
+    ],
+    "C0006": [
+      "A0040"
+    ]
+  },
+  "repetition_disclosure_complete": true
+}

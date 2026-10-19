@@ -1,0 +1,651 @@
+{
+  "verdict": "PASS",
+  "review_type": "FRESH_INDEPENDENT_OFFLINE_ACCURACY_REVIEW",
+  "reviewed_at": "2026-10-18T06:46:22.722131+00:00",
+  "reviewer": "Independent delegated reviewer /root/independent_accuracy_review",
+  "scope": "本轮ACCESS-RECOVERY研究包；以51e13 Git blob为业务基线；独立阅读原始响应与脚本、重算集合/守恒/join/安全及网络统计。",
+  "base_commit": "51e13e9b444df0d28f7f3258eeafa4868f070433",
+  "branch": "fund-direct-sales-access-recovery-r1-20261018",
+  "current_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "network_requests_made_by_reviewer": 0,
+  "production_or_business_artifacts_modified_by_reviewer": false,
+  "verification": {
+    "command": "python docs/work-units/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-verify.py",
+    "final_exit_code": 0,
+    "final_verdict": "PASS",
+    "independent_recomputation": "PASS; separate in-memory Python assertions without importing builder or capture for core calculations",
+    "raw_body_and_text_sha256": "All local response artifacts and evidence references checked",
+    "visual_inspection": [
+      "AR0013.png page 1",
+      "AR0014.png page 1",
+      "AR0006-page2.png"
+    ],
+    "reviewer_written_files": [
+      "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-accuracy-review.json",
+      "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-accuracy-review.md"
+    ],
+    "verify_output_refresh": "verify.py refreshes only the validation artifact as part of its authorized execution",
+    "final_refresh_after_all_metadata_changes": "Full verify independently rerun, exit 0 PASS; all reviewed_artifact_sha256 snapshots match final disk"
+  },
+  "section32_checks": [
+    {
+      "id": 1,
+      "requirement": "当前Codex resolver返回PUBLIC_GLOBAL",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-resolve-dnsname-raw.json",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-dns.csv",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-hosts.csv",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-phase-a-raw.json",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-dns-capture.ps1"
+      ],
+      "detail": "对本轮保存的Resolve-DnsName A/AAAA 32组及socket交叉验证逐IP用ipaddress独立重判；16 hosts、48观测行均无非公网地址，16个TCP/443连接成功。审核遵守离线约束，没有重发DNS或HTTP。"
+    },
+    {
+      "id": 2,
+      "requirement": "无198.18/15后才发HTTP",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-capture.py",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-phase-a-raw.json"
+      ],
+      "detail": "38次local请求均晚于Phase A采样完成，各自resolved_target_ips非空且全部global；35次取得HTTP响应的连接peer均global。历史7个非公网阻断host已解除；未用历史fake-IP发本轮HTTP。"
+    },
+    {
+      "id": 3,
+      "requirement": "未绕过SSRF/private-IP保护",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-capture.py",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-classification-corrections.json",
+        "git diff/status relative to 51e13e9b444df0d28f7f3258eeafa4868f070433"
+      ],
+      "detail": "审阅collector：普通hostname解析和连接、HTTPS verify=True、trust_env=False、follow_redirects=False、每请求全部地址准入及peer复核。未设置Host绕过、--resolve、direct-IP、代理或登录cookie；生产网络及guard零修改。失败无response的http_sent正确记UNKNOWN。"
+    },
+    {
+      "id": 4,
+      "requirement": "27条target集合正确",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-CURRENT-DIRECT-SALES-PHASEB-GT-WJ-REVISION-20261018-results.csv",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-baseline.json",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-share-revalidation.csv"
+      ],
+      "detail": "从git show 51e13的79行精确筛选eligibility=UNRESOLVED得到27代码，与baseline、share-revalidation及最终target集合逐项相同，含国泰3条；其余24条按历史official mapping追溯。"
+    },
+    {
+      "id": 5,
+      "requirement": "52条已终态完全继承",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-CURRENT-DIRECT-SALES-ACCESS-RECOVERY-20261018-results.csv",
+        "git show 51e13e9b444df0d28f7f3258eeafa4868f070433:docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-GT-WJ-REVISION-20261018-results.csv"
+      ],
+      "detail": "直接用51e13 Git blob逐代码逐原列比较，52条全部相同，万家019441/019442一并通过。新增研究列对继承行为空，不改变其业务值。"
+    },
+    {
+      "id": 6,
+      "requirement": "国泰3条直销资格沿用已接受结论",
+      "verdict": "PASS",
+      "evidence": [
+        "results 017028/017030/160213",
+        "GT-WJ accepted baseline",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv"
+      ],
+      "detail": "国泰direct_sales_eligibility仍为PROVEN，全部含direct_sales/provenance的原列及prior_qualification_metadata_ref逐值相同；旧evidence_refs完整保留前缀，矩阵直销资格Owner记录原样继承。"
+    },
+    {
+      "id": 7,
+      "requirement": "国泰current purchase使用本轮官方数据",
+      "verdict": "PASS",
+      "evidence": [
+        "AR0001",
+        "AR0002",
+        "AR0003",
+        "AR0006 page 2",
+        "AR0012",
+        "AR0013",
+        "AR0014",
+        "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/AR0013.png",
+        "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/AR0014.png",
+        "evidence/FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018/AR0006-page2.png"
+      ],
+      "detail": "AR0001/2/3 exact页面fundcode一致、declare_state=false且申购按钮disabled。AR0013/14原始PDF及PNG明确暂停，AR0006第2页保留其他限制。AR0012每code最近50条temporary目录按日期降序，最早覆盖暂停以前，未见后续恢复。三条TEMPORARY正确；160213 100/100仅inactive设置。"
+    },
+    {
+      "id": 8,
+      "requirement": "Owner截图未伪装direct fetch",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl",
+        "results direct_sales_provenance and gt_wj_evidence_provenance"
+      ],
+      "detail": "Owner历史资格provenance原样继承；本轮新增PAGE/SUSPENSION/CURRENT-INDEX证据均有独立local request ID、official URL、原始响应和匹配SHA256。EF8新增provenance明确MANAGER_OFFICIAL_DIRECT_FETCH；未把Owner历史记录重标。"
+    },
+    {
+      "id": 9,
+      "requirement": "易方达访问交易状态链而非重复法律材料",
+      "verdict": "PASS",
+      "evidence": [
+        "AR0020",
+        "AR0021",
+        "AR0022",
+        "AR0024-AR0031",
+        "AR0033-AR0038",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv"
+      ],
+      "detail": "8条均独立核验exact product页literal exact-code tradestatus XHR及自身响应，individual网上直销/直销中心subscription均false；当前页明确暂停。2026-10-16来自交易状态date参数及/dates，不是NAV日期，effective_from均UNKNOWN。没有EF法律PDF请求，也未用父/兄弟份额推断。"
+    },
+    {
+      "id": 10,
+      "requirement": "deterministic locator优先search",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-locator-registry.json",
+        "queue-*.json"
+      ],
+      "detail": "首批即国泰exact URL；其他manager复用历史官方locator或统一状态页。search engine请求为0；AR0007/8/9为官网公告目录的有界查询，不是搜索引擎证据。research-only registry明确未验证的华泰category与广发parent绑定限制。"
+    },
+    {
+      "id": 11,
+      "requirement": "dynamic miss不再等于NO_EVIDENCE",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-capture.py",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-build.py",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-locator-registry.json",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-share-revalidation.csv",
+        "AR0005 official public script"
+      ],
+      "detail": "国泰使用嵌入JSON、页面脚本声明的info.fund.report公开批查询；易方达使用每code页面literal公开XHR。share-revalidation记录initial dynamic state与解析方法，locator保留DYNAMIC_RENDER_REQUIRED流程状态；没有因为静态缺字段给业务negative。"
+    },
+    {
+      "id": 12,
+      "requirement": "access恢复与business closure分开",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-share-revalidation.csv",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv",
+        "results primary_unresolved_reason"
+      ],
+      "detail": "16host的DNS/TCP通过不等于业务closed。剩余16条仍UNRESOLVED，按份额为WAF6/HTTP405安全策略5/TLS传输5；技术失败只在ACCESS证据中记录，不再标当前DNS阻断，也不当作暂停/不适格业务事实。"
+    },
+    {
+      "id": 13,
+      "requirement": "absence rule未放宽",
+      "verdict": "PASS",
+      "evidence": [
+        "results changed 11 rows",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-build.py"
+      ],
+      "detail": "11条新闭合均OFFICIAL_CURRENT_SUSPENSION且absence_rule_used=False；没有新增AVAILABLE。GT公告目录仅补充明确暂停和当前页面，未用无公告推导开放；52条原有规则与状态完整继承。"
+    },
+    {
+      "id": 14,
+      "requirement": "第三方业务证据为0",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl#WEB0001"
+      ],
+      "detail": "49条新增evidence全部指向manager官方local请求。WEB0001仅外部工具打开官网失败诊断，business_evidence=false，不进入业务证据；未使用金融登录、私有API、账户token或第三方业务来源。"
+    },
+    {
+      "id": 15,
+      "requirement": "79行守恒",
+      "verdict": "PASS",
+      "evidence": [
+        "final results CSV",
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-verify.py",
+        "independent in-memory recomputation"
+      ],
+      "detail": "独立重算79行=79唯一代码、无重复/缺失/额外；identity列全部一致。22 AVAILABLE、39 TEMPORARY、2 INELIGIBLE、16 UNRESOLVED。仅GT3+EF8共11行从原UNRESOLVED转TEMPORARY。"
+    },
+    {
+      "id": 16,
+      "requirement": "eligible/NAV从最终79重建",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-ACCESS-RECOVERY.csv",
+        "FUND-NAV-SOURCE-NEXT-INPUT-20261018-ACCESS-RECOVERY.csv",
+        "backend/pam/market/data/source01-v1.json",
+        "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-ACCESS-RECOVERY.csv",
+        "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-ACCESS-RECOVERY.csv"
+      ],
+      "detail": "eligible CSV与最终结果CURRENTLY_AVAILABLE的22完整行逐值一致；NAV input22代码集合相同。SOURCE01有6精确contracts，join精确覆盖016452/017641/019172=3，需NAV19；currency/share_class/source_url逐项核对。矩阵/GAPS受保护记录1327/2354条逐值一致，每表只新增27条ACCESS_DIAGNOSTIC_STATUS。"
+    },
+    {
+      "id": 17,
+      "requirement": "SOURCE02仍NOT_PASS",
+      "verdict": "PASS",
+      "evidence": [
+        "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018.json#summary/SOURCE02_STATUS",
+        "source01-v1.json sha256 3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+        "git scope audit"
+      ],
+      "detail": "主报告、matrix及NAV gaps均保持NOT_PASS或未准入。SOURCE01当前文件与51e13原文标准化换行后完全一致；没有adapter/refresh/fail-safe/production admission变更。"
+    }
+  ],
+  "independent_recomputed": {
+    "baseline_counts": {
+      "UNRESOLVED": 27,
+      "CURRENTLY_AVAILABLE": 22,
+      "TEMPORARY_CURRENT_EXCLUSION": 28,
+      "INELIGIBLE": 2
+    },
+    "target_codes": [
+      "000055",
+      "003718",
+      "003722",
+      "006479",
+      "006480",
+      "007721",
+      "007722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "017028",
+      "017030",
+      "018043",
+      "018044",
+      "019524",
+      "019525",
+      "019736",
+      "019737",
+      "021778",
+      "022523",
+      "022525",
+      "022664",
+      "160213",
+      "161125",
+      "161130",
+      "270042"
+    ],
+    "terminal_original_columns_identical": 52,
+    "changed_eligibility_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012870",
+      "012871",
+      "017028",
+      "017030",
+      "160213",
+      "161125",
+      "161130"
+    ],
+    "final_counts": {
+      "CURRENTLY_AVAILABLE": 22,
+      "TEMPORARY_CURRENT_EXCLUSION": 39,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 16
+    },
+    "by_index": {
+      "SP500": {
+        "CURRENTLY_AVAILABLE": 4,
+        "TEMPORARY_CURRENT_EXCLUSION": 14,
+        "INELIGIBLE": 0,
+        "UNRESOLVED": 3
+      },
+      "NASDAQ100": {
+        "CURRENTLY_AVAILABLE": 18,
+        "TEMPORARY_CURRENT_EXCLUSION": 25,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 13
+      }
+    },
+    "conservation": {
+      "rows": 79,
+      "unique_codes": 79,
+      "duplicates": 0,
+      "missing": 0,
+      "extra": 0
+    },
+    "residual_business_gaps": {
+      "HTTP_SECURITY_POLICY_BLOCK": 5,
+      "WAF_OR_ANTI_BOT": 6,
+      "TLS_OR_TRANSPORT_FAILURE": 5
+    },
+    "phase_a": {
+      "hosts": 16,
+      "public_global_hosts": 16,
+      "nonpublic_hosts": 0,
+      "tcp_443_success_hosts": 16,
+      "dns_rows": 48,
+      "resolve_dnsname_A_AAAA_records": 32,
+      "environment_statuses": {
+        "ENVIRONMENT_BLOCKER_RESOLVED": 7,
+        "PUBLIC_RESOLUTION_CONFIRMED": 9
+      }
+    },
+    "network": {
+      "NETWORK_REQUESTS": 39,
+      "DIRECT_COLLECTOR_ATTEMPTS": 38,
+      "EXTERNAL_WEB_TOOL_DIAGNOSTIC_CALLS": 1,
+      "SUCCESS": 31,
+      "FAILURES": 8,
+      "HTTP_2XX": 33,
+      "RETRIES": 0,
+      "APPLICATION_PARAMETER_CORRECTIONS": 1,
+      "SEARCH_ENGINE_QUERIES": 0,
+      "REDIRECTS_FOLLOWED": 0,
+      "BROWSER_NAVIGATIONS": 0
+    },
+    "network_outcomes": {
+      "ACCESS_RESOLVED": 31,
+      "APPLICATION_PARAMETER_VALIDATION_FAILURE": 1,
+      "TLS_OR_TRANSPORT_FAILURE": 3,
+      "WAF_OR_ANTI_BOT": 1,
+      "HTTP_SECURITY_POLICY_BLOCK": 2,
+      "EXTERNAL_TOOL_URL_INACCESSIBLE": 1
+    },
+    "local_responses_with_public_peer": 35,
+    "evidence_records": 49,
+    "eligible_exact_shares": 22,
+    "source01_contracts": 6,
+    "source01_exact_covered_codes": [
+      "016452",
+      "017641",
+      "019172"
+    ],
+    "needs_nav_source": 19,
+    "protected_matrix_records_identical": 1327,
+    "protected_gap_records_identical": 2354,
+    "source02_status": "NOT_PASS",
+    "newly_resolved": {
+      "NEWLY_RESOLVED_AVAILABLE": 0,
+      "NEWLY_RESOLVED_TEMPORARY": 11,
+      "NEWLY_RESOLVED_INELIGIBLE": 0
+    }
+  },
+  "guotai_current_status_review": [
+    {
+      "share_code": "017028",
+      "direct_sales_eligibility": "PROVEN_INHERITED",
+      "owner_provenance_columns_identical": [
+        "direct_sales_qualified",
+        "prior_qualification_metadata_ref",
+        "direct_sales_positive_evidence_date",
+        "direct_sales_evidence_refs",
+        "direct_sales_evidence_ref",
+        "direct_sales_eligibility",
+        "direct_sales_provenance",
+        "direct_sales_decision_authority",
+        "direct_sales_observation_timestamp",
+        "gt_wj_evidence_provenance",
+        "direct_sales_limit_threshold"
+      ],
+      "current_exact_request_id": "AR0001",
+      "purchase_status": "TEMPORARILY_SUSPENDED",
+      "effective_from": "2025-10-17",
+      "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+      "active_limit": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+      "inactive_page_limit_observation": {
+        "high": 10000,
+        "low": 10,
+        "add": null,
+        "ccn": "申购",
+        "application": 99999,
+        "accumulation": 10000
+      },
+      "announcement_query": "AR0012",
+      "temporary_rows_returned": 50,
+      "temporary_total": "55",
+      "newest": "2026-09-01T16:00:00.000Z",
+      "oldest": "2023-04-03T00:54:00.000Z"
+    },
+    {
+      "share_code": "017030",
+      "direct_sales_eligibility": "PROVEN_INHERITED",
+      "owner_provenance_columns_identical": [
+        "direct_sales_qualified",
+        "prior_qualification_metadata_ref",
+        "direct_sales_positive_evidence_date",
+        "direct_sales_evidence_refs",
+        "direct_sales_evidence_ref",
+        "direct_sales_eligibility",
+        "direct_sales_provenance",
+        "direct_sales_decision_authority",
+        "direct_sales_observation_timestamp",
+        "gt_wj_evidence_provenance",
+        "direct_sales_limit_threshold"
+      ],
+      "current_exact_request_id": "AR0002",
+      "purchase_status": "TEMPORARILY_SUSPENDED",
+      "effective_from": "2025-10-17",
+      "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+      "active_limit": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+      "inactive_page_limit_observation": {
+        "high": 10000,
+        "low": 10,
+        "add": null,
+        "ccn": "申购",
+        "application": 99999,
+        "accumulation": 10000
+      },
+      "announcement_query": "AR0012",
+      "temporary_rows_returned": 50,
+      "temporary_total": "55",
+      "newest": "2026-09-01T16:00:00.000Z",
+      "oldest": "2023-04-03T00:54:00.000Z"
+    },
+    {
+      "share_code": "160213",
+      "direct_sales_eligibility": "PROVEN_INHERITED",
+      "owner_provenance_columns_identical": [
+        "direct_sales_qualified",
+        "prior_qualification_metadata_ref",
+        "direct_sales_positive_evidence_date",
+        "direct_sales_evidence_refs",
+        "direct_sales_evidence_ref",
+        "direct_sales_eligibility",
+        "direct_sales_provenance",
+        "direct_sales_decision_authority",
+        "direct_sales_observation_timestamp",
+        "gt_wj_evidence_provenance",
+        "direct_sales_limit_threshold"
+      ],
+      "current_exact_request_id": "AR0003",
+      "purchase_status": "TEMPORARILY_SUSPENDED",
+      "effective_from": "2026-09-28",
+      "eligibility": "TEMPORARY_CURRENT_EXCLUSION",
+      "active_limit": "NOT_APPLICABLE_WHILE_FULLY_SUSPENDED",
+      "inactive_page_limit_observation": {
+        "high": 100,
+        "low": 1,
+        "add": null,
+        "ccn": "申购",
+        "application": 99999,
+        "accumulation": 100
+      },
+      "announcement_query": "AR0012",
+      "temporary_rows_returned": 50,
+      "temporary_total": "72",
+      "newest": "2026-09-22T00:28:00.000Z",
+      "oldest": "2016-01-06T16:00:00.000Z"
+    }
+  ],
+  "efunds_exact_binding_review": [
+    {
+      "share_code": "003718",
+      "exact_page": "AR0024",
+      "exact_status_xhr": "AR0033",
+      "literal_exact_binding": true,
+      "individual_direct_channels": {
+        "网上直销": false,
+        "直销中心": false
+      },
+      "status_as_of": "2026-10-16",
+      "effective_from": "UNKNOWN",
+      "current_warning_retrieved_at": "2026-10-18T06:33:57.667191+00:00",
+      "provenance": "MANAGER_OFFICIAL_DIRECT_FETCH"
+    },
+    {
+      "share_code": "003722",
+      "exact_page": "AR0025",
+      "exact_status_xhr": "AR0034",
+      "literal_exact_binding": true,
+      "individual_direct_channels": {
+        "网上直销": false,
+        "直销中心": false
+      },
+      "status_as_of": "2026-10-16",
+      "effective_from": "UNKNOWN",
+      "current_warning_retrieved_at": "2026-10-18T06:33:58.883728+00:00",
+      "provenance": "MANAGER_OFFICIAL_DIRECT_FETCH"
+    },
+    {
+      "share_code": "012860",
+      "exact_page": "AR0026",
+      "exact_status_xhr": "AR0035",
+      "literal_exact_binding": true,
+      "individual_direct_channels": {
+        "网上直销": false,
+        "直销中心": false
+      },
+      "status_as_of": "2026-10-16",
+      "effective_from": "UNKNOWN",
+      "current_warning_retrieved_at": "2026-10-18T06:34:00.058640+00:00",
+      "provenance": "MANAGER_OFFICIAL_DIRECT_FETCH"
+    },
+    {
+      "share_code": "012861",
+      "exact_page": "AR0027",
+      "exact_status_xhr": "AR0036",
+      "literal_exact_binding": true,
+      "individual_direct_channels": {
+        "网上直销": false,
+        "直销中心": false
+      },
+      "status_as_of": "2026-10-16",
+      "effective_from": "UNKNOWN",
+      "current_warning_retrieved_at": "2026-10-18T06:34:01.272242+00:00",
+      "provenance": "MANAGER_OFFICIAL_DIRECT_FETCH"
+    },
+    {
+      "share_code": "012870",
+      "exact_page": "AR0028",
+      "exact_status_xhr": "AR0037",
+      "literal_exact_binding": true,
+      "individual_direct_channels": {
+        "网上直销": false,
+        "直销中心": false
+      },
+      "status_as_of": "2026-10-16",
+      "effective_from": "UNKNOWN",
+      "current_warning_retrieved_at": "2026-10-18T06:34:02.596124+00:00",
+      "provenance": "MANAGER_OFFICIAL_DIRECT_FETCH"
+    },
+    {
+      "share_code": "012871",
+      "exact_page": "AR0029",
+      "exact_status_xhr": "AR0038",
+      "literal_exact_binding": true,
+      "individual_direct_channels": {
+        "网上直销": false,
+        "直销中心": false
+      },
+      "status_as_of": "2026-10-16",
+      "effective_from": "UNKNOWN",
+      "current_warning_retrieved_at": "2026-10-18T06:34:03.806374+00:00",
+      "provenance": "MANAGER_OFFICIAL_DIRECT_FETCH"
+    },
+    {
+      "share_code": "161125",
+      "exact_page": "AR0030",
+      "exact_status_xhr": "AR0021",
+      "literal_exact_binding": true,
+      "individual_direct_channels": {
+        "网上直销": false,
+        "直销中心": false
+      },
+      "status_as_of": "2026-10-16",
+      "effective_from": "UNKNOWN",
+      "current_warning_retrieved_at": "2026-10-18T06:34:05.053194+00:00",
+      "provenance": "MANAGER_OFFICIAL_DIRECT_FETCH"
+    },
+    {
+      "share_code": "161130",
+      "exact_page": "AR0031",
+      "exact_status_xhr": "AR0022",
+      "literal_exact_binding": true,
+      "individual_direct_channels": {
+        "网上直销": false,
+        "直销中心": false
+      },
+      "status_as_of": "2026-10-16",
+      "effective_from": "UNKNOWN",
+      "current_warning_retrieved_at": "2026-10-18T06:34:06.330984+00:00",
+      "provenance": "MANAGER_OFFICIAL_DIRECT_FETCH"
+    }
+  ],
+  "findings": [],
+  "issues_found_and_resolved_during_review": [
+    {
+      "issue": "collector transport label and ARG_ERR classification normalization not originally native",
+      "resolution": "collector now writes LOCAL_SYSTEM_STACK, detects ARG_ERR; corrections documented; retained raw hashes unchanged",
+      "accepted": true
+    },
+    {
+      "issue": "No-response transport attempt http_sent could not be established",
+      "resolution": "marked UNKNOWN_NO_RESPONSE_HEADERS instead of claiming no HTTP was sent",
+      "accepted": true
+    },
+    {
+      "issue": "verify git helper stripped leading status whitespace after tracked .gitattributes changed",
+      "evidence": "Fresh verify failed with AssertionError: ocs/work-units/.gitattributes",
+      "resolution": "helper now uses rstrip CR/LF; reviewer reran full verify and observed exit 0 PASS",
+      "accepted": true
+    },
+    {
+      "issue": "EF8 current direct-fetch provenance needed explicit labeling",
+      "resolution": "direct_sales_provenance/decision_authority/observation timestamp now explicitly derive from own exact official response; GT inherited Owner metadata remains identical",
+      "accepted": true
+    }
+  ],
+  "accepted_metadata_changes": [
+    "historical GT host resolved_ips and GW request IDs recovered from retained manifest without repeating DNS/HTTP",
+    "actual official_host values in locator registry, with parent-only or unverified category bindings retained as limitations",
+    "initial dynamic state/extraction method in share revalidation",
+    "explicit zero-valued four-status summary fields and artifact/hash pointers",
+    "scoped .gitattributes -text entries for this research package to preserve byte hashes across CRLF checkouts",
+    "summary新增闭合计数从final79/target集合重算为0/11/0；matrix更新条目的fallback_validation_status与业务closed同步，78条逐行核验一致"
+  ],
+  "limitations": [
+    "这是对已保存2026-10-18执行证据的独立离线复核；遵守禁止网络请求要求，未另行实时探测resolver或官网。",
+    "外部WEB0001没有可用响应或peer，不能据其断言访问成功；仅作为单独的失败诊断计数。",
+    "国泰temporary目录有界为每code最新50条，覆盖当前暂停起点；当前禁用页面与明确暂停公告共同支持结论。",
+    "易方达交易状态日期为2026-10-16，当前exact页面暂停提示在2026-10-18取回；暂停开始日期未知。",
+    "16条真正业务缺口仍UNRESOLVED；该PASS仅审核研究包准确性，不代表这些份额已闭合或SOURCE02生产准入。"
+  ],
+  "reviewed_artifact_sha256": {
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-capture.py": "530e99d800447a632e5ae72e82bf9189497951aa5d6fbf75dd305c99208c9585",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-build.py": "3595a4f999ec4869929269406dc468b5e5b61007a41c1f913d0e33d0a189a83b",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-verify.py": "d22b4dc2095043d8c55ff7998f931d3ec1c712a2f9835d2c3176caa2bfbfa54e",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-dns-capture.ps1": "10fa10750057c5ec37efca0db8c5f02ea84b206707ade183814a2e117753d19f",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-baseline.json": "9cf35117458d5140954b27f36f6d52abb3ddb5d34b512bda4e01978adfea8daf",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-phase-a-raw.json": "3b65a46f338319baa7a1bc2a512dc59df9a14f1fb4bf83548abaface597d94ce",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-resolve-dnsname-raw.json": "c2ceb6d7b136d80f6c67177990503ba259b2749ededb31cd689b4f4582cd1423",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-dns.csv": "6871aaa0fbc9010c8a3a6d8561ac75a5cca06190a1a36e70fbad29e9992ded40",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-hosts.csv": "f6af79f0465836fe3688b7827a2ff2a803df38f36715392d9f19c87d3dadec9c",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-http.csv": "2dc869224be659555ac4181d3e3d35fec502a449b8c9737bc787caf1fecb2f98",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-request-manifest.jsonl": "551d4d3933e6c85887b1a81e5d6b1e3936b4c99b645ff3323a8aeaef5ace9d63",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-classification-corrections.json": "dd17e10e673fb8ecb36ebfddae9903d5d923125c4edd859a9ad2323906d139b2",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv": "06f78c2f28d01d9dba17f72451cab7a721710b079548ce94a287419c78f07f28",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-share-revalidation.csv": "fa76e4dfbeb147c9295fbbe05fdadeac3503749bce7399d12e13e50ff4b1f68f",
+    "FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-locator-registry.json": "6ab0511b74e3081bc38006f1958f173e8e63ff78d46523226f0ef037795cb82c",
+    "FUND-CURRENT-DIRECT-SALES-ACCESS-RECOVERY-20261018-results.csv": "e5a78f8af6c39b239de21c4f2c87678efaf781f96ac24ab0dfc5e77ad8cda474",
+    "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-ACCESS-RECOVERY.csv": "4af0bc0ac41d2a983d7e0d615d826caf4ea96aea74b4ee7c6f99482374e2ff25",
+    "FUND-NAV-SOURCE-NEXT-INPUT-20261018-ACCESS-RECOVERY.csv": "1fc2bc1d79e49c6298afd792d365f76586a1532ad870cc2017658b5dfdf8cfec",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-ACCESS-RECOVERY.csv": "3219d9a0a18ab04ef00e433076c65b12ba60b1d70eb7ce81e1c30e7432138118",
+    "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-ACCESS-RECOVERY.csv": "b9af9137f5b9f544f7eed83d06327009cb9c9627bfb311100464719a132b2646",
+    ".gitattributes": "6ab6760e3ab62de15d97566492e0e10016877c6cfd6fea794c1982a15c63863c"
+  },
+  "source01_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789"
+}

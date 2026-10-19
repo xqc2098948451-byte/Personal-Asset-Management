@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "status": "RUNTIME_IMPLEMENTED_TARGETED_VERIFIED_PENDING_INDEPENDENT_CODE_REVIEW",
+  "recorded_at_utc": "2026-10-19T01:43:52.180883+00:00",
+  "starting_code_head": "bcdc7f2f3aa7fd5cbc8082387ef65274f65fba92",
+  "runtime_code_committed_by_implementer": false,
+  "full_backend_run_by_implementer": false,
+  "source02_acceptance": {
+    "business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+    "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+    "review_sha256": "1cfae663956b206d8df405f206c29b7b6beda8f9e00e85c804de15a6a7182c76",
+    "sealed_input_manifest_sha256": "0925091c97021b3b0e759e5850856c6915cce7314a294090957e72e70c10b685",
+    "source_base_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+    "source_work": "a6e51183d1357eca73daae793da50b0df4c89b46",
+    "status": "PASS_FOR_WU014_V1_SCOPE"
+  },
+  "sealed_closure_inputs_reverified": 243,
+  "sealed_input_mismatches": 0,
+  "normalized_resource": {
+    "path": "backend/pam/market/data/source02-v1.json",
+    "canonical_sha256": "2373af2918ef0c9dd2c28eba5bb3cf8350974727bd5fdfa5e949db39525b7b8f",
+    "bytes": 9303954,
+    "sha256_semantics": "Canonical semantic JSON; Git LF/CRLF independent. Original field/provenance strings remain exact."
+  },
+  "snapshot": {
+    "snapshot_version": "WU014-SOURCE02-20261018-OWNER-POLICY-20261019-V1",
+    "manifest_hash": "017fbc806c711da0f8d17a0fbd15731ca7d8c3bb2ce83ad87bb0c8202ddf228f",
+    "manifest_bytes": 1281883,
+    "assessment_cutoff": "2026-10-18",
+    "publication_version_date": "2026-10-18",
+    "publication_version_date_semantics": "ACCEPTED_SOURCE_ARTIFACT_VERSION_DATE",
+    "coverage_state": "COMPLETE",
+    "policy_effective_business_date": "2026-10-19",
+    "policy_version": "V1",
+    "source_checks_relabelled_as_new_live_checks": false,
+    "actual_publication": "TEST_SCRATCH_DATABASES_ONLY"
+  },
+  "coverage": {
+    "business_field_coverage": 711,
+    "direct_sales_eid_explicit": 58,
+    "direct_sales_owner_default": 21,
+    "eid_fund_ids": 23,
+    "exact_share_mappings": 79,
+    "official_eid_field_cells": 690,
+    "owner_policy_default_cells": 21,
+    "source_required_covered_cells": 632,
+    "source_required_field_cells": 632,
+    "source_required_field_groups": 8,
+    "total_business_field_cells": 711
+  },
+  "business_state_counts": {
+    "CURRENTLY_AVAILABLE": 29,
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 0
+  },
+  "artifacts": {
+    "official_archived_response_bodies": 136,
+    "accepted_local_or_owner_authority_artifacts": 8,
+    "snapshot_local_normalized_manifest_bodies": 1,
+    "forged_http_evidence_records": 0
+  },
+  "tests": [
+    {
+      "kind": "RED: missing WU014 modules",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py -q",
+      "working_directory": "backend",
+      "actual_exit_code": 1,
+      "failed": 22,
+      "passed": 0,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-targeted-red.txt",
+      "log_sha256": "32865e605b523d70888933f28a4c81d420cbe7d491e9e057604124c1b6fbe02b",
+      "summary": "22 failed in 3.62s"
+    },
+    {
+      "kind": "GREEN: contracts/adapter",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py -q -k 'not publication and not history and not shared and not global'",
+      "working_directory": "backend",
+      "actual_exit_code": 0,
+      "failed": 0,
+      "passed": 15,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-contracts-green.txt",
+      "log_sha256": "ee07314749567a1821492148b12167b3dcc0e82547072ded7cd6bf19cfbfc3a3",
+      "summary": "15 passed, 7 deselected in 5.86s"
+    },
+    {
+      "kind": "GREEN: first complete WU014 implementation",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py -q",
+      "working_directory": "backend",
+      "actual_exit_code": 0,
+      "failed": 0,
+      "passed": 22,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-storage-first.txt",
+      "log_sha256": "8b85f7bc0a3cc8ca1665689d6c3e9e8d6444cfc60c6bacd69bd9c9fc1b89cf82",
+      "summary": "22 passed in 72.96s (0:01:12)"
+    },
+    {
+      "kind": "RED: explicit source artifact version-date semantics absent",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py -q -k source_version_date_has",
+      "working_directory": "backend",
+      "actual_exit_code": 1,
+      "failed": 1,
+      "passed": 0,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-date-semantics-red.txt",
+      "log_sha256": "486f23e90a0653e3a1f6f9c25688eeb4e4eb29d2cc8ddc2c5ebe333cba41973d",
+      "summary": "1 failed, 24 deselected in 0.56s"
+    },
+    {
+      "kind": "GREEN: date semantics and staging/byte guards",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py -q -k 'source_version_date_has or invalid_artifact_bytes or unpublished_staging'",
+      "working_directory": "backend",
+      "actual_exit_code": 0,
+      "failed": 0,
+      "passed": 3,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-guards-dates-green.txt",
+      "log_sha256": "e03199ef0846ce6742cd91fabdf63366ae9d985fe5d0282c85ba01d64bcd1684",
+      "summary": "3 passed, 22 deselected in 15.84s"
+    },
+    {
+      "kind": "GREEN: intermediate targeted regressions",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py tests/collector/test_retention_foundation.py tests/collector/test_fund_nav.py tests/collector/test_fund_nav_regressions.py -q",
+      "working_directory": "backend",
+      "actual_exit_code": 0,
+      "failed": 0,
+      "passed": 136,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-targeted-regression.txt",
+      "log_sha256": "3b7ea8cc1e9e2ed29a3ca04481a4a51ccf3873e4f91d90a8a5c49968af20b60f",
+      "summary": "136 passed in 111.85s (0:01:51)"
+    },
+    {
+      "kind": "RED: coverage state, immutable typed proof and Shanghai business date boundary",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py -q -k 'explicit_complete_coverage or mutable_untyped or policy_effectivity'",
+      "working_directory": "backend",
+      "actual_exit_code": 1,
+      "failed": 3,
+      "passed": 0,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-coverage-business-date-red.txt",
+      "log_sha256": "bb76b25cd0acd54db05820a3f29f841364ea07e83f995aededed747c445dadc7",
+      "summary": "3 failed, 26 deselected in 8.82s"
+    },
+    {
+      "kind": "GREEN: final contract boundary fixes",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py -q -k 'explicit_complete_coverage or mutable_untyped or policy_effectivity'",
+      "working_directory": "backend",
+      "actual_exit_code": 0,
+      "failed": 0,
+      "passed": 3,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-coverage-business-date-green.txt",
+      "log_sha256": "c8a46d18e5b338147d0cf9c51cdb198cc6755740dd556ce50d1ef4ee185f5f45",
+      "summary": "3 passed, 26 deselected in 8.36s"
+    },
+    {
+      "kind": "GREEN: final frozen backend implementation",
+      "command": ".venv-current/Scripts/python.exe -B -m pytest tests/collector/test_fund_universe.py tests/collector/test_retention_foundation.py tests/collector/test_fund_nav.py tests/collector/test_fund_nav_regressions.py -q",
+      "working_directory": "backend",
+      "actual_exit_code": 0,
+      "failed": 0,
+      "passed": 140,
+      "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-targeted-final.txt",
+      "log_sha256": "e5a3e45d946a268f65ef383775836b37fe11ba812281c8084087d12f065b7bfe",
+      "summary": "140 passed in 109.65s (0:01:49)"
+    }
+  ],
+  "final_targeted_test_count": 140,
+  "wu014_test_count": 29,
+  "migration_consistency": {
+    "command": ".venv-current/Scripts/python.exe -B manage.py makemigrations --check --dry-run",
+    "actual_exit_code": 0,
+    "result": "No changes detected",
+    "database": "IGNORED_SCRATCH_DATABASE_ONLY",
+    "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-migration-final.txt",
+    "working_directory": "backend"
+  },
+  "recipe_check": {
+    "command": "backend/.venv-current/Scripts/python.exe -B -X utf8 docs/work-units/WU014-IMPLEMENTATION-20261019-generate-input.py --check",
+    "actual_exit_code": 0,
+    "log_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-recipe-final.txt"
+  },
+  "diff_check": {
+    "command": "git diff --check",
+    "actual_exit_code": 0
+  },
+  "implementation_files": [
+    {
+      "path": "backend/pam/market/models.py",
+      "working_tree_sha256": "8d3cba565003e87841c2f821daf51496403b24441dab67926985aef480d06148"
+    },
+    {
+      "path": "backend/pam/market/retention.py",
+      "working_tree_sha256": "c312be02c65b4214867c84829089d0953d847e5e5a8359855fb8e592c68693d8"
+    },
+    {
+      "path": "backend/pam/market/universe.py",
+      "working_tree_sha256": "42732423be941066f410380b7b338793fab76f0f74c7974517843579a6409411"
+    },
+    {
+      "path": "backend/pam/market/universe_store.py",
+      "working_tree_sha256": "75171d988a7cd2881ba30ab5b91dbfd9c2bbf7c3f39a0fa58398a072f9f13f4f"
+    },
+    {
+      "path": "backend/pam/market/adapters/fund_universe.py",
+      "working_tree_sha256": "62a5018f6e825adfc03cd829a529eb8bc9a69a21552b50d61cf750b8d480859e"
+    },
+    {
+      "path": "backend/pam/market/data/source02-v1.json",
+      "working_tree_sha256": "d1c8c8f119d3a17254bcc463101cce0f5ad3081545b141dd5266236f88676fff"
+    },
+    {
+      "path": "backend/pam/market/migrations/0011_fund_universe.py",
+      "working_tree_sha256": "41881dd815cb01909ff59062f610c223f44d8f27f1dd875417b8500535acaf8f"
+    },
+    {
+      "path": "backend/pam/market/migrations/0012_fund_universe_guards.py",
+      "working_tree_sha256": "f25567416198f2760674a4c03e3562fe30fc6605c59794de4ca2035d9c3efd1d"
+    },
+    {
+      "path": "backend/tests/collector/test_fund_universe.py",
+      "working_tree_sha256": "97512c0026f41b3fd7b81419a0cc0b796b0e9d97c6dc40ad2b908039a6ea4af9"
+    },
+    {
+      "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-generate-input.py",
+      "working_tree_sha256": "5215f942614830e112e1ab3cc45edd9f320ca5b2e7e63830f3f7ff6780d65ad6"
+    }
+  ],
+  "protection_contract": {
+    "current_and_previous": "EXPLICIT_DURABLE_BODY_PINS",
+    "source_validation": "PERSISTED_WINDOW_EXPLICIT_OWNER_CLOSURE_ONLY",
+    "ordinary_history": "IMMUTABLE_LOGICAL_HASHES_WITHOUT_PERMANENT_RAW_PINS",
+    "global_protection_complete_self_declared": false,
+    "local_artifact_provenance": "TYPED_OFFLINE_ARTIFACT_NOT_HTTP_RESPONSE",
+    "legal_pruned_history_supported": true
+  },
+  "boundaries": {
+    "network_requests": 0,
+    "scheduler_enabled": false,
+    "cleanup_enabled": false,
+    "frontend_modified": false,
+    "source01_modified": false,
+    "wu013_modified": false,
+    "wu016_started": false,
+    "wu020_started": false,
+    "push": false,
+    "merge": false
+  },
+  "pending": [
+    "Parent immutable code commit and exact-tree machine overlay",
+    "Fresh independent code/security/maintainability review",
+    "After review PASS: final same-backend-tree fresh full backend suite",
+    "Final parent candidate report and Owner integration decision"
+  ],
+  "execution_notes": [
+    "An initial PowerShell here-string invocation was rejected before pytest executed; corrected immediately. No test result was inferred from it.",
+    "Test fixture migrations/publications used isolated disk SQLite scratch databases and private test BodyStore paths.",
+    "Validation-window closure was exercised only under explicit synthetic test Owner authorization; no actual SOURCE02 validation window was closed.",
+    "Parent removed one extra blank EOF line in the test file before code commit; no test logic changed. Raw RED stdout whitespace is preserved verbatim and checked separately from source whitespace."
+  ]
+}

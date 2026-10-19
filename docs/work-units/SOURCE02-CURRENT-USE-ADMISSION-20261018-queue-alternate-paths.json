@@ -1,0 +1,107 @@
+[
+  {
+    "source_id": "S02-B5EE6E92B285",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://e.gtfund.com/Etrade/Jijin/view/id/017028",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-C6892344173F",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.byfunds.com/fundDetail/019736/index.html",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-C6892344173F",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.byfunds.com/2026/wsnotice/20260320/f20c91341c8a4649a9671a0b2c98ddc4.pdf",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-4021575BBEC5",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.ccbfund.cn/website/v1/api/fund/detail?fundCode=539001",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-C7E899363E83",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.gffunds.com.cn/funds/?fundcode=000055",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-C7E899363E83",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.gffunds.com.cn/jjgg/flwj/202606/P020260605334094923477.pdf",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-0387915F2F3E",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.gtfund.com/Etrade/Jijin/view/id/017028",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-91CB486358FD",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.huatai-pb.com/products/zhishu/019524/index.html",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-91CB486358FD",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.huatai-pb.com/upload/pdf/1789981500303-410-1l1g2i32nj2cm.pdf",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-C186CEDD1B4E",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.nffund.com/new/transaction-guide/",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-C186CEDD1B4E",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.nffund.com/main/files/2025/01/10/033626380323.pdf",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-3A75CA8A2CD1",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.thfund.com.cn/fundinfo/007721",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-F8AD8ECE1BED",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.wjasset.com/products/qdii/019441/index.html",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-F8AD8ECE1BED",
+    "purpose": "OFFICIAL_ALTERNATE_LITERAL_PATH_CAPABILITY_ONLY_NO_BUSINESS_RECLASSIFICATION",
+    "url": "https://www.wjasset.com/upload/pdf/1790250891945-gywjnsdk100zsxfqszqtzjj(QDII)qxzgmsxdgg.pdf",
+    "method": "GET",
+    "basis": "Derived accepted source URLs; root or earlier locator was insufficient, not a bypass"
+  },
+  {
+    "source_id": "S02-4138427B5B06",
+    "purpose": "CURRENT_KNOWN_OFFICIAL_TERMS_RECHECK",
+    "url": "https://www.99fund.com/main/service/education/fxts/index.shtml",
+    "method": "GET",
+    "basis": "SOURCE02-wave6-mapping-terms-20261014.json"
+  }
+]

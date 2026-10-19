@@ -1,0 +1,19 @@
+[
+  {
+    "url": "https://www.jsfund.cn/servlet/json",
+    "manager_name": "嘉实基金管理有限公司",
+    "method": "POST",
+    "form": {
+      "funcNo": "741011",
+      "product_id": "1950",
+      "channel_source": "",
+      "sessionId": "2"
+    },
+    "purpose": "Anonymous public product detail: product_id1950 from exact016532 HTML; sessionId2 is public static constant, no user credentials/account"
+  },
+  {
+    "url": "https://www.ccbfund.cn/static/js/4.2606b61d77b7d54d8139.js",
+    "manager_name": "建信基金管理有限责任公司",
+    "purpose": "Official fund-list component; public status/announcement discovery"
+  }
+]

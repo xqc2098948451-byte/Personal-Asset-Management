@@ -407,3 +407,153 @@ class BondCollectionFailure(ImmutableModel):
                 raise ValueError('Failure identity mismatch.')
             if self.evidence_id and self.evidence.source_id!=self.source_id:raise ValueError('Failure source mismatch.')
         except (KeyError,ValueError) as exc:raise ValidationError('Invalid bond failure provenance.') from exc
+
+
+class FundUniverseSnapshot(ImmutableModel):
+    """An accepted, compact manifest. Only a complete publication can be current."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    snapshot_version = models.CharField(max_length=100, unique=True)
+    manifest_hash = models.CharField(max_length=64)
+    manifest = models.JSONField()
+    assessment_cutoff = BusinessDateField()
+    publication_version_date = BusinessDateField()
+    publication_version_date_semantics = models.CharField(max_length=64)
+    source_version = models.CharField(max_length=100)
+    acceptance = models.JSONField()
+    official_dates = models.JSONField()
+    coverage = models.JSONField()
+    coverage_state = models.CharField(max_length=24, default='COMPLETE')
+    created_at = UTCDateTimeField(default=utc_now)
+
+    def clean(self):
+        from .universe import validate_manifest, digest, POLICY_DATE
+        from zoneinfo import ZoneInfo
+        try:
+            validate_manifest(self.manifest)
+            if (digest(self.manifest) != self.manifest_hash or self.snapshot_version != self.manifest['snapshot_version']
+                    or self.assessment_cutoff.isoformat() != self.manifest['assessment_cutoff']
+                    or self.publication_version_date.isoformat() != self.manifest['publication_version_date']
+                    or self.publication_version_date_semantics != self.manifest['publication_version_date_semantics']
+                    or self.source_version != self.manifest['source_version'] or self.acceptance != self.manifest['acceptance']
+                    or self.coverage != self.manifest['coverage'] or self.coverage_state != self.manifest['coverage_state']
+                    or self.created_at.astimezone(ZoneInfo('Asia/Shanghai')).date() < POLICY_DATE):
+                raise ValueError('Snapshot dates/manifest/acceptance mismatch.')
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            raise ValidationError('Invalid accepted universe manifest.') from exc
+
+
+class FundUniverseMember(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    snapshot = models.ForeignKey(FundUniverseSnapshot, related_name='members', on_delete=models.PROTECT)
+    share_code = models.CharField(max_length=6)
+    parent_code = models.CharField(max_length=6)
+    share_class = models.CharField(max_length=32)
+    currency = models.CharField(max_length=3)
+    target_index = models.CharField(max_length=16)
+    business_state = models.CharField(max_length=32)
+    availability_evidence_basis = models.CharField(max_length=80)
+    direct_sales_evidence_basis = models.CharField(max_length=64)
+    policy_id = models.CharField(max_length=64, null=True, blank=True)
+    policy_version = models.CharField(max_length=16, null=True, blank=True)
+    policy_effective_date = BusinessDateField(null=True, blank=True)
+    payload = models.JSONField()
+    payload_hash = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('snapshot', 'share_code'), name='market_universe_exact_share')]
+
+    def clean(self):
+        from .universe import validate_member_payload, digest
+        try:
+            member = validate_member_payload(self.payload)
+            direct = member.field('DIRECT_SALES_ELIGIBILITY')
+            expected = dict(share_code=member.share_code, parent_code=member.parent_code, share_class=member.share_class,
+                currency=member.currency, target_index=member.target_index, business_state=member.business_state,
+                availability_evidence_basis=member.availability_evidence_basis,
+                direct_sales_evidence_basis=member.direct_sales_evidence_basis, policy_id=direct.policy_id,
+                policy_version=direct.policy_version, policy_effective_date=direct.policy_effective_date)
+            if digest(self.payload) != self.payload_hash or any(getattr(self, k) != v for k, v in expected.items()):
+                raise ValueError('Member index/provenance mismatch.')
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ValidationError('Invalid accepted universe member.') from exc
+
+
+class FundUniverseArtifact(ImmutableModel):
+    """Truthful offline artifact origins, distinct from HTTP RawMarketEvidence."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    snapshot = models.ForeignKey(FundUniverseSnapshot, related_name='artifacts', on_delete=models.PROTECT)
+    body = models.ForeignKey(RawBody, on_delete=models.PROTECT)
+    path = models.CharField(max_length=512)
+    provenance_kind = models.CharField(max_length=32)
+    retention_date = BusinessDateField()
+    provenance_json = models.TextField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('snapshot', 'path'), name='market_universe_artifact_path')]
+
+    def clean(self):
+        from .universe import canonical, ArtifactBinding
+        from zoneinfo import ZoneInfo
+        try:
+            snapshot = self.snapshot
+            if self.provenance_kind == 'NORMALIZED_LOCAL_MANIFEST':
+                if (self.body_id != snapshot.manifest_hash or self.path != 'wu014:manifest:'+snapshot.manifest_hash
+                        or self.retention_date != snapshot.created_at.astimezone(ZoneInfo('Asia/Shanghai')).date()
+                        or self.provenance_json != canonical(dict(official_source_claim=False,
+                            snapshot_version=snapshot.snapshot_version, manifest_hash=snapshot.manifest_hash))
+                        or self.body.size != len(canonical(snapshot.manifest).encode())):
+                    raise ValueError('Local manifest origin mismatch.')
+            else:
+                binding = ArtifactBinding(self.path, self.body_id, self.body.size, self.provenance_kind,
+                    self.retention_date, self.provenance_json).payload()
+                if binding not in snapshot.manifest['artifacts']:
+                    raise ValueError('Unaccepted artifact origin/hash.')
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ValidationError('Invalid WU014 artifact provenance.') from exc
+
+
+class FundUniversePublication(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    snapshot = models.OneToOneField(FundUniverseSnapshot, related_name='publication', on_delete=models.PROTECT)
+    previous_snapshot = models.ForeignKey(FundUniverseSnapshot, null=True, blank=True, on_delete=models.PROTECT)
+    created_at = UTCDateTimeField(default=utc_now)
+
+    def clean(self):
+        from .universe_store import validate_persisted_snapshot
+        try:
+            validate_persisted_snapshot(self.snapshot, require_present=True)
+        except ValueError as exc:
+            raise ValidationError('Only a complete validated universe may be published.') from exc
+
+
+class FundUniverseCurrent(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1)
+    publication = models.ForeignKey(FundUniversePublication, on_delete=models.PROTECT)
+    previous_snapshot = models.ForeignKey(FundUniverseSnapshot, null=True, blank=True, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name='market_universe_single_current')]
+
+
+class FundUniverseValidationWindow(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    review_sha256 = models.CharField(max_length=64, unique=True)
+    opened_at = UTCDateTimeField(default=utc_now)
+
+    def clean(self):
+        from .universe import _ACCEPTANCE
+        import json
+        if self.review_sha256 != json.loads(_ACCEPTANCE)['review_sha256']:
+            raise ValidationError('Unaccepted SOURCE02 validation window.')
+
+
+class FundUniverseValidationClosure(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    window = models.OneToOneField(FundUniverseValidationWindow, on_delete=models.PROTECT)
+    reason = models.CharField(max_length=512)
+    authorization_reference = models.CharField(max_length=512)
+    closed_at = UTCDateTimeField(default=utc_now)
+
+    def clean(self):
+        if not self.reason.strip() or not self.authorization_reference.strip():
+            raise ValidationError('Explicit Owner authorization/reference and closure reason required.')

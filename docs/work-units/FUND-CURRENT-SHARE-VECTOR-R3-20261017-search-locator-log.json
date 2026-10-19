@@ -1,0 +1,24 @@
+{
+  "purpose": "OFFICIAL_URL_LOCATION_ONLY; search snippets excluded from decision evidence",
+  "query_count": 10,
+  "queries": [
+    "site:byfunds.com \"019738\"",
+    "site:gtfund.com \"017028\" \"美元\"",
+    "site:gtfund.com \"160213\" \"基金份额类别\"",
+    "site:efunds.com.cn \"易方达纳斯达克100交易型开放式指数证券投资基金\" \"基金代码\"",
+    "site:byfunds.com \"纳斯达克100\" \"美元\"",
+    "site:gtfund.com \"标普500\" \"美元现汇\" \"代码\"",
+    "site:dcfund.com.cn \"008971\" \"增设\"",
+    "site:gffunds.com.cn \"美元\" \"纳斯达克\" \"增设\"",
+    "site:dcfund.com.cn \"纳斯达克100\" \"增设\" \"C\"",
+    "site:byfunds.com \"纳斯达克100\" \"暂不\" \"美元\""
+  ],
+  "located_urls": [
+    "https://e.gtfund.com/etrade/Jijin/view/id/017028",
+    "https://www.efunds.com.cn/fund/159696.shtml",
+    "https://www.gffunds.com.cn/jjgg/flwj/202106/P020210602338500243576.pdf",
+    "https://www.byfunds.com/2026/wsnotice/20260320/a59ff5af3b9548a2ab04dc048dd7a43f.pdf"
+  ],
+  "network_accounting": "SEARCH_LOCATOR_QUERIES tracked separately; NETWORK_REQUESTS counts directly captured official source HTTP requests. Search backend request fan-out is not observable.",
+  "excluded_locator_result": "etradetest.gtfund.com: test host excluded, not authoritative current evidence."
+}

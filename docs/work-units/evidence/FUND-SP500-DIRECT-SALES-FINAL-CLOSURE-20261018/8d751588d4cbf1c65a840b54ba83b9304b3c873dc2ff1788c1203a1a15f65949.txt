@@ -1,0 +1,2 @@
+appkey: "CF_APP_WAF", // 应用标识var AC_Opt = {userUserId: requestInfo.userUserId
+var requestInfo = {"data":"","region":"cn","sceneId":"19x5u7lo","token":"[REDACTED]","traceid":"76b20fb517923077001703832ee37a","type":"GET","userId":"HpadJlQnz2zSKcSmjXBaqQvjYUvP4jMJIk/ZwGNDNiM=","userUserId":"6PtRf/hGpF3b9FNANe8KJRvBRGfzPHo++jklGzL7Auo="};

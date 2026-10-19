@@ -1,0 +1,15 @@
+<script language="javascript">
+//aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+//aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+//aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+	var the_url=document.location.href;
+	if(the_url.indexOf("/page/px")!=-1){
+		//alert(the_url);
+	the_url = the_url.replace("www.huaan.com.cn","old.huaan.com.cn");
+	//alert(the_url);
+	window.location=the_url;
+	}else{
+	window.location='/404/404notfound.html';
+	}
+
+</script>

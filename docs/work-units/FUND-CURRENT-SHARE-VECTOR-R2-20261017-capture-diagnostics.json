@@ -1,0 +1,10 @@
+{
+  "empty_parameter_requests": [
+    "R0003",
+    "R0004",
+    "R0005"
+  ],
+  "cause": "Uppercase instanceId is not the observed public lowercase instanceid key; empty HTTP200 bodies do not prove absence.",
+  "redirect_guard_stop": "After R0008 the inherited helper incorrectly counted three ordinary recorded 302 redirects as failures. R2 helper now counts only technical/HTTP>=400/challenge failures; raw receipts remain unchanged.",
+  "verification": "Four offline source_failed assertions passed; no network calls in this verification."
+}

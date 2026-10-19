@@ -1,0 +1,2362 @@
+{
+  "schema_version": "FUND_EID_REVIEW_RESOLUTION_V3",
+  "prior_candidate_commit": "bddc90f25ae359063499711928aaeea94bc1e41e",
+  "prior_resolution_git_path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-review-resolution.json",
+  "prior_resolution_sha256": "5b6e644096f38a8a42514e38d55d0482ce6d2071c656b791a4b02a34f2523cdf",
+  "review_history": [
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-accuracy-review-initial-fail.json",
+      "sha256": "13ccd55dfd3ec555d12327cf213f7727a9020b7727d3d92b7f7d14e974174c44"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-accuracy-review-second-fail.json",
+      "sha256": "4b65e008f173631bc425b7000fed1d481c95d468024d7b97009fbee36ffdf5f2"
+    },
+    {
+      "path": "docs/work-units/FUND-EID-FINAL-PASS-20261016-accuracy-review-third-fail.json",
+      "sha256": "ec00e2b7d1f4ce8ffaf5b56348a3818255912c0cb5fd41a24e232b867377c1bb"
+    }
+  ],
+  "source_adjudicator_sha256": "3038574318464563f6937ec36e741e8e27faa657de05800ca36589493c8440b2",
+  "old_results_sha256": "4461101246b0c0caf2531caf75dc8d56738009b3a8f66048d3e81508c86d4da0",
+  "new_results_sha256": "bcdd53a7e290ce458a3c4ef5fe5dc7351d8e07e5f7b5a089aa50c75d1d6a1f5b",
+  "tests": {
+    "count": 71,
+    "status": "PASS",
+    "complete_receipt_affected_code_regressions": 153,
+    "additional_same_mechanism_actual_codes": [
+      "000996",
+      "002229",
+      "018045"
+    ],
+    "total_actual_active_regressions": 156,
+    "log_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\offline-tests-71-after-fix.txt",
+    "log_sha256": "cb28ac05bac1249de4d612979556ac13c7a2d31d37206ec5ad8db6f6666a7728",
+    "red_test_log_path": "D:\\Asset Manage\\fund-eid-final-pass-evidence-20261016\\offline-tests-70-before-fix.txt",
+    "red_failures": 47
+  },
+  "new_network_requests": 0,
+  "changed_business_statuses": 38,
+  "all_status_changes": "INFORMATION_INSUFFICIENT_TO_NON_TARGET_WITH_AFFIRMATIVE_OWN_EID_EVIDENCE",
+  "request_manifest_unchanged": true,
+  "delta": [
+    {
+      "primary_code": "000831",
+      "official_name": "工银瑞信医疗保健行业股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50470000_000831_FB020010_20260005/CN_50470000_000831_FB020010_20260005.html",
+      "evidence_hash": "e56b8b9ab3bf55f819f4f81fc47e879966d23163d9e74e4440597e9323c5763e",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "工银瑞信医疗保健行业股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 20,
+          "cells": [
+            "投资目标",
+            "通过深入分析医疗保健行业的成长驱动力，把握以创新为主的核心竞争力，在合理风险限度内，追求基金资产长期稳定增值，力争实现超越业绩基准的超额收益。"
+          ],
+          "label": "投资目标",
+          "value": "通过深入分析医疗保健行业的成长驱动力，把握以创新为主的核心竞争力，在合理风险限度内，追求基金资产长期稳定增值，力争实现超越业绩基准的超额收益。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 21,
+          "cells": [
+            "投资策略",
+            "本基金的类别资产配置策略主要是通过对宏观经济周期运行规律的研究，基于定量与定性相结合的宏观及市场分析，确定组合中股票、债券、货币市场工具及其他金融工具的比例，从而在一定程度上规避系统性风险。"
+          ],
+          "label": "投资策略",
+          "value": "本基金的类别资产配置策略主要是通过对宏观经济周期运行规律的研究，基于定量与定性相结合的宏观及市场分析，确定组合中股票、债券、货币市场工具及其他金融工具的比例，从而在一定程度上规避系统性风险。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 22,
+          "cells": [
+            "业绩比较基准",
+            "85%×中证医药指数收益率+15%×中债综合财富（总值）指数收益率。"
+          ],
+          "label": "业绩比较基准",
+          "value": "85%×中证医药指数收益率+15%×中债综合财富（总值）指数收益率。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 23,
+          "cells": [
+            "风险收益特征",
+            "本基金是股票型基金，其预期收益及风险水平高于货币市场基金、债券型基金与混合型基金。本基金主要投资于医疗保健行业股票，其风险高于全市场范围内投资的股票型基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金是股票型基金，其预期收益及风险水平高于货币市场基金、债券型基金与混合型基金。本基金主要投资于医疗保健行业股票，其风险高于全市场范围内投资的股票型基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "000996",
+      "official_name": "中银新动力股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50400000_000996_FB020010_20260005/CN_50400000_000996_FB020010_20260005.html",
+      "evidence_hash": "a66cee7688d745a074a6ed5a2085962fd1b55efa7d2605d72a316e20531b28c7",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "中银新动力股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金通过深入研究经济发展的“新常态”和大趋势，挖掘推动经济转型升级、持续发展的新动力，积极把握其中的投资机会，力争实现基金资产的长期稳定增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金通过深入研究经济发展的“新常态”和大趋势，挖掘推动经济转型升级、持续发展的新动力，积极把握其中的投资机会，力争实现基金资产的长期稳定增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "经过30年每年平均高达两位数的持续增长，我国经济已经由高速增长转向中高速增长，出现了明显不同于以往的许多特征，不仅表现为经济增速的放缓，更表现为增长动力的转换、经济结构的优化升级。本基金充分发挥基金管理人的投资研究优势，在大类资产配置的基础上，积极挖掘与经济增长新动力相关行业与个股的投资机会，谋求基金资产的长期稳定增长。"
+          ],
+          "label": "投资策略",
+          "value": "经过30年每年平均高达两位数的持续增长，我国经济已经由高速增长转向中高速增长，出现了明显不同于以往的许多特征，不仅表现为经济增速的放缓，更表现为增长动力的转换、经济结构的优化升级。本基金充分发挥基金管理人的投资研究优势，在大类资产配置的基础上，积极挖掘与经济增长新动力相关行业与个股的投资机会，谋求基金资产的长期稳定增长。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "沪深300指数收益率×80%＋中债综合指数收益率×20%"
+          ],
+          "label": "业绩比较基准",
+          "value": "沪深300指数收益率×80%＋中债综合指数收益率×20%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型证券投资基金，属于高预期风险和高预期收益的证券投资基金品种，其预期风险和预期收益高于混合型基金、债券型基金和货币市场基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型证券投资基金，属于高预期风险和高预期收益的证券投资基金品种，其预期风险和预期收益高于混合型基金、债券型基金和货币市场基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "001042",
+      "official_name": "华夏领先股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50030000_001042_FB020010_20260005/CN_50030000_001042_FB020010_20260005.html",
+      "evidence_hash": "9d99ea9adba0a1f0bd79f65f2be95a006b09b3e391894c9d318deec441366089",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "华夏领先股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 20,
+          "cells": [
+            "投资目标",
+            "把握经济发展趋势和市场运行特征，挖掘经济发展过程中具有领先优势的企业，追求基金资产的长期、持续增值。"
+          ],
+          "label": "投资目标",
+          "value": "把握经济发展趋势和市场运行特征，挖掘经济发展过程中具有领先优势的企业，追求基金资产的长期、持续增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 21,
+          "cells": [
+            "投资策略",
+            "主要投资策略包括资产配置策略、股票投资策略、债券投资策略、中小企业私募债券投资策略、权证投资策略、资产支持证券投资策略、股指期货投资策略、国债期货投资策略等。在股票投资策略上，本基金将重点关注具有较强竞争优势和增长潜力且估值合理的领先企业。"
+          ],
+          "label": "投资策略",
+          "value": "主要投资策略包括资产配置策略、股票投资策略、债券投资策略、中小企业私募债券投资策略、权证投资策略、资产支持证券投资策略、股指期货投资策略、国债期货投资策略等。在股票投资策略上，本基金将重点关注具有较强竞争优势和增长潜力且估值合理的领先企业。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 22,
+          "cells": [
+            "业绩比较基准",
+            "本基金业绩比较基准为：沪深300指数×90%＋上证国债指数×10%。"
+          ],
+          "label": "业绩比较基准",
+          "value": "本基金业绩比较基准为：沪深300指数×90%＋上证国债指数×10%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 23,
+          "cells": [
+            "风险收益特征",
+            "本基金属于股票基金，风险与收益高于混合基金、债券基金与货币市场基金，属于较高风险、较高收益的品种。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金属于股票基金，风险与收益高于混合基金、债券基金与货币市场基金，属于较高风险、较高收益的品种。"
+        }
+      ]
+    },
+    {
+      "primary_code": "001571",
+      "official_name": "嘉合磐石混合型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50940000_001571_FB020010_20260005/CN_50940000_001571_FB020010_20260005.html",
+      "evidence_hash": "9001066344ac1f3db1f229263c21f6bdf5f2898a88cfc422854bb14aa5efad45",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "嘉合磐石混合型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在严格控制投资风险、保持组合流动性的前提下，本基金通过大类资产配置，优选投资标的，力争实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "在严格控制投资风险、保持组合流动性的前提下，本基金通过大类资产配置，优选投资标的，力争实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "1、大类资产配置；2、债券投资策略；3、股票投资策略；4、存托凭证投资策略；5、权证投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "1、大类资产配置；2、债券投资策略；3、股票投资策略；4、存托凭证投资策略；5、权证投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "一年期人民币定期存款利率（税后）+3%"
+          ],
+          "label": "业绩比较基准",
+          "value": "一年期人民币定期存款利率（税后）+3%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金是混合型基金，其预期收益及风险水平高于货币市场基金和债券型基金，低于股票型基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金是混合型基金，其预期收益及风险水平高于货币市场基金和债券型基金，低于股票型基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "002210",
+      "official_name": "创金合信量化多因子股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50990000_002210_FB020010_20260005/CN_50990000_002210_FB020010_20260005.html",
+      "evidence_hash": "59ea62826e1394740112f7da8e4f266bd71e305f0ec31accb179d9458d86f12f",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "创金合信量化多因子股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在控制风险的同时，追求超越业绩比较基准的投资回报。"
+          ],
+          "label": "投资目标",
+          "value": "在控制风险的同时，追求超越业绩比较基准的投资回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金为股票型基金，股票投资部分占基金资产的比例不低于80%。本基金将采取定量与定性相结合的方法，运用“自上而下”的资产配置逻辑，形成对大类资产预期收益及风险的判断，进而确定资产配置的具体比例。其中，本基金在进行资产配置决策时将主要考虑宏观经济、政策预期、产业经济、市场情绪、投资者行为等因素。"
+          ],
+          "label": "投资策略",
+          "value": "本基金为股票型基金，股票投资部分占基金资产的比例不低于80%。本基金将采取定量与定性相结合的方法，运用“自上而下”的资产配置逻辑，形成对大类资产预期收益及风险的判断，进而确定资产配置的具体比例。其中，本基金在进行资产配置决策时将主要考虑宏观经济、政策预期、产业经济、市场情绪、投资者行为等因素。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证1000指数收益率×90%+银行人民币活期存款利率（税后）×10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证1000指数收益率×90%+银行人民币活期存款利率（税后）×10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，长期来看，其预期风险与预期收益水平高于混合型基金、债券型基金和货币市场基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，长期来看，其预期风险与预期收益水平高于混合型基金、债券型基金和货币市场基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "002229",
+      "official_name": "华夏经济转型股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50030000_002229_FB020010_20260005/CN_50030000_002229_FB020010_20260005.html",
+      "evidence_hash": "b9b61e57de3c00ebb65079662c35a7631e2bb16c060bd1b7d3d6d32c7217e345",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "华夏经济转型股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 20,
+          "cells": [
+            "投资目标",
+            "把握经济深化改革方向，挖掘经济转型中的优秀上市公司，追求基金资产的长期、持续增值。"
+          ],
+          "label": "投资目标",
+          "value": "把握经济深化改革方向，挖掘经济转型中的优秀上市公司，追求基金资产的长期、持续增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 21,
+          "cells": [
+            "投资策略",
+            "主要投资策略包括资产配置策略、股票投资策略、债券投资策略、中小企业私募债券投资策略、权证投资策略、股指期货投资策略、国债期货投资策略等。在股票投资策略上，本基金所指经济转型为符合国家经济结构转型和产业结构转型升级和区域结构调整优化政策的，并从中受益的行业和公司；参与混合所有制改革、国企改革等制度转型升级的，并从中获得增长潜力的行业和公司；主动采用技术革新、重组、兼并等方式积极调整实现转型升级的，并因此持续健康成长的行业和公司。"
+          ],
+          "label": "投资策略",
+          "value": "主要投资策略包括资产配置策略、股票投资策略、债券投资策略、中小企业私募债券投资策略、权证投资策略、股指期货投资策略、国债期货投资策略等。在股票投资策略上，本基金所指经济转型为符合国家经济结构转型和产业结构转型升级和区域结构调整优化政策的，并从中受益的行业和公司；参与混合所有制改革、国企改革等制度转型升级的，并从中获得增长潜力的行业和公司；主动采用技术革新、重组、兼并等方式积极调整实现转型升级的，并因此持续健康成长的行业和公司。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 22,
+          "cells": [
+            "业绩比较基准",
+            "沪深300指数收益率×90%＋上证国债指数收益率×10%。"
+          ],
+          "label": "业绩比较基准",
+          "value": "沪深300指数收益率×90%＋上证国债指数收益率×10%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 23,
+          "cells": [
+            "风险收益特征",
+            "本基金属于股票基金，风险与收益高于混合基金、债券基金与货币市场基金，属于较高风险、较高收益的品种。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金属于股票基金，风险与收益高于混合基金、债券基金与货币市场基金，属于较高风险、较高收益的品种。"
+        }
+      ]
+    },
+    {
+      "primary_code": "004683",
+      "official_name": "建信高端医疗股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50500000_004683_FB020010_20260005/CN_50500000_004683_FB020010_20260005.html",
+      "evidence_hash": "2c10592902122675636488a3c0ffc245f9be7e00add994c4963239390e00eda5",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "建信高端医疗股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "挖掘我国人口老龄化过程中对医疗服务需求不断增加的投资机会，以高端医疗服务为切入点，投资医疗、制药、器械、养老等相关产业的上市公司及上下游产业链的上市公司。通过深入研究发达国家新的医疗模式和医疗产业升级状况，在严格控制投资风险的前提下、力争实现基金资产的长期稳定增值。"
+          ],
+          "label": "投资目标",
+          "value": "挖掘我国人口老龄化过程中对医疗服务需求不断增加的投资机会，以高端医疗服务为切入点，投资医疗、制药、器械、养老等相关产业的上市公司及上下游产业链的上市公司。通过深入研究发达国家新的医疗模式和医疗产业升级状况，在严格控制投资风险的前提下、力争实现基金资产的长期稳定增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金以追求基金资产收益长期增长为目标，根据宏观经济趋势、市场政策、资产估值水平、外围主要经济体宏观经济和资本市场的运行状况等因素的变化在本基金的投资范围内进行适度动态配置，力争获得与所承担的风险相匹配的收益。"
+          ],
+          "label": "投资策略",
+          "value": "本基金以追求基金资产收益长期增长为目标，根据宏观经济趋势、市场政策、资产估值水平、外围主要经济体宏观经济和资本市场的运行状况等因素的变化在本基金的投资范围内进行适度动态配置，力争获得与所承担的风险相匹配的收益。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证医药卫生指数收益率×80%+中债综合全价（总值）指数收益率×20%。"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证医药卫生指数收益率×80%+中债综合全价（总值）指数收益率×20%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，具有较高预期风险、较高预期收益的特征，其预期风险和预期收益均高于混合型基金、债券型基金和货币市场基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，具有较高预期风险、较高预期收益的特征，其预期风险和预期收益均高于混合型基金、债券型基金和货币市场基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "005259",
+      "official_name": "建信龙头企业股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50500000_005259_FB020010_20260005/CN_50500000_005259_FB020010_20260005.html",
+      "evidence_hash": "78cc4497c79dd0448fbd85141343fc691a5266ca68cf55a95b0026c27a09f179",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "建信龙头企业股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 20,
+          "cells": [
+            "投资目标",
+            "在严格控制风险的前提下，积极挖掘A股市场和港股市场（通过港股通）所蕴含的投资机会，重点投资沪港深股票市场各细分行业中的龙头公司，追求超越业绩比较基准的投资回报，力争实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "在严格控制风险的前提下，积极挖掘A股市场和港股市场（通过港股通）所蕴含的投资机会，重点投资沪港深股票市场各细分行业中的龙头公司，追求超越业绩比较基准的投资回报，力争实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 21,
+          "cells": [
+            "投资策略",
+            "本基金以追求基金资产收益长期增长为目标，根据宏观经济趋势、市场政策、资产估值水平、外围主要经济体宏观经济和资本市场的运行状况等因素的变化在本基金的投资范围内进行适度动态配置，力争获得与所承担的风险相匹配的收益。"
+          ],
+          "label": "投资策略",
+          "value": "本基金以追求基金资产收益长期增长为目标，根据宏观经济趋势、市场政策、资产估值水平、外围主要经济体宏观经济和资本市场的运行状况等因素的变化在本基金的投资范围内进行适度动态配置，力争获得与所承担的风险相匹配的收益。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 22,
+          "cells": [
+            "业绩比较基准",
+            "沪深300指数收益率×60%+恒生指数收益率（使用估值汇率折算）×20%+中债综合全价（总值）指数收益率×20%。"
+          ],
+          "label": "业绩比较基准",
+          "value": "沪深300指数收益率×60%+恒生指数收益率（使用估值汇率折算）×20%+中债综合全价（总值）指数收益率×20%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 23,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，具有较高预期风险、较高预期收益的特征，其预期风险和预期收益均高于混合型基金、债券型基金和货币市场基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，具有较高预期风险、较高预期收益的特征，其预期风险和预期收益均高于混合型基金、债券型基金和货币市场基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "005777",
+      "official_name": "广发科技动力股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50300000_005777_FB020010_20260005/CN_50300000_005777_FB020010_20260005.html",
+      "evidence_hash": "8d62d4021a45992715f9875f815bfe7644fc54d39a6d50ab83836e5ec3891596",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "广发科技动力股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 20,
+          "cells": [
+            "投资目标",
+            "本基金主要投资于境内市场和香港市场的股票，在深入研究的基础上，重点投资以科研技术为核心驱动力的行业及个股，在严格控制风险的前提下，追求超越业绩比较基准的投资回报。"
+          ],
+          "label": "投资目标",
+          "value": "本基金主要投资于境内市场和香港市场的股票，在深入研究的基础上，重点投资以科研技术为核心驱动力的行业及个股，在严格控制风险的前提下，追求超越业绩比较基准的投资回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 21,
+          "cells": [
+            "投资策略",
+            "本基金为一只股票型基金，其股票投资比例占基金资产的比例为80%-95%。在基金合同以及法律法规所允许的范围内，本基金将根据对宏观经济环境、所投资主要市场的估值水平、证券市场走势等进行综合分析，合理地进行股票、债券及现金类资产的配置。"
+          ],
+          "label": "投资策略",
+          "value": "本基金为一只股票型基金，其股票投资比例占基金资产的比例为80%-95%。在基金合同以及法律法规所允许的范围内，本基金将根据对宏观经济环境、所投资主要市场的估值水平、证券市场走势等进行综合分析，合理地进行股票、债券及现金类资产的配置。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 22,
+          "cells": [
+            "业绩比较基准",
+            "中证800指数收益率×60%＋人民币计价的恒生综合指数收益率×20%+中证全债指数收益率×20%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证800指数收益率×60%＋人民币计价的恒生综合指数收益率×20%+中证全债指数收益率×20%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 23,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，其风险和预期收益均高于混合型基金、债券型基金和货币市场基金。 本基金若投资于港股通标的股票，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险，包括港股市场股价波动较大的风险、汇率风险、港股通机制下交易日不连贯可能带来的风险等。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，其风险和预期收益均高于混合型基金、债券型基金和货币市场基金。 本基金若投资于港股通标的股票，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险，包括港股市场股价波动较大的风险、汇率风险、港股通机制下交易日不连贯可能带来的风险等。"
+        }
+      ]
+    },
+    {
+      "primary_code": "005805",
+      "official_name": "华泰柏瑞医疗健康混合型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50440000_005805_FB020010_20260005/CN_50440000_005805_FB020010_20260005.html",
+      "evidence_hash": "41ae4c9c21f85f0f9c41847c1630fc9bbf19ef62bc2c439d079e610249465e60",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "华泰柏瑞医疗健康混合型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在严格控制风险和保持资产流动性的前提下，把握医疗健康相关的行业投资机会，追求超越业绩比较基准的投资回报，力争基金资产的持续稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "在严格控制风险和保持资产流动性的前提下，把握医疗健康相关的行业投资机会，追求超越业绩比较基准的投资回报，力争基金资产的持续稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金在宏观经济分析基础上，结合政策面、市场资金面等情况，在经济周期不同阶段，依据市场不同表现，在大类资产中进行配置，把握医疗健康相关行业的行业投资机会，保证整体投资业绩的持续性。"
+          ],
+          "label": "投资策略",
+          "value": "本基金在宏观经济分析基础上，结合政策面、市场资金面等情况，在经济周期不同阶段，依据市场不同表现，在大类资产中进行配置，把握医疗健康相关行业的行业投资机会，保证整体投资业绩的持续性。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证医药卫生指数收益率*65%+中债综合指数收益率*35%。"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证医药卫生指数收益率*65%+中债综合指数收益率*35%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金，其预期风险与预期收益高于债券型基金与货币市场基金，低于股票型基金。 本基金可能投资港股通标的股票，除需承担与境内证券投资基金类似的市场波动风险等一般投资风险，还需承担汇率风险以及香港市场风险等境外证券市场投资所面临的特别投资风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金，其预期风险与预期收益高于债券型基金与货币市场基金，低于股票型基金。 本基金可能投资港股通标的股票，除需承担与境内证券投资基金类似的市场波动风险等一般投资风险，还需承担汇率风险以及香港市场风险等境外证券市场投资所面临的特别投资风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "005927",
+      "official_name": "创金合信新能源汽车主题股票型发起式证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50990000_005927_FB020010_20260005/CN_50990000_005927_FB020010_20260005.html",
+      "evidence_hash": "731c310808fa72f4de1da10e1cdb896082918d3810c7a9e212f1fc4200a69b8f",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "创金合信新能源汽车主题股票型发起式证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金主要投资新能源汽车主题股票，在严格控制风险的前提下，追求超越业绩比较基准的投资回报。"
+          ],
+          "label": "投资目标",
+          "value": "本基金主要投资新能源汽车主题股票，在严格控制风险的前提下，追求超越业绩比较基准的投资回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金采取自上而下的资产配置思路，根据宏观经济发展趋势、政策面因素、金融市场的利率变动和市场情绪，综合运用定性和定量的方法，对股票、债券和现金类资产的预期收益、风险水平及相对投资价值进行评估，确定基金资产在股票、债券及现金类资产等资产类别的具体分配比例。"
+          ],
+          "label": "投资策略",
+          "value": "本基金采取自上而下的资产配置思路，根据宏观经济发展趋势、政策面因素、金融市场的利率变动和市场情绪，综合运用定性和定量的方法，对股票、债券和现金类资产的预期收益、风险水平及相对投资价值进行评估，确定基金资产在股票、债券及现金类资产等资产类别的具体分配比例。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证新能源汽车产业指数收益率*90%+人民币活期存款利率（税后）*10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证新能源汽车产业指数收益率*90%+人民币活期存款利率（税后）*10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，理论上其预期风险与预期收益水平高于混合型基金、债券型基金和货币市场基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，理论上其预期风险与预期收益水平高于混合型基金、债券型基金和货币市场基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "006080",
+      "official_name": "海富通电子信息传媒产业股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50250000_006080_FB020010_20260005/CN_50250000_006080_FB020010_20260005.html",
+      "evidence_hash": "3644e3df2b53f99b3fed7a539d25b10f5c5a8176a168907a945e4983180431a9",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "海富通电子信息传媒产业股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金重点投资于与电子信息传媒产业相关的子行业或企业，分享中国电子信息传媒产业发展带来的投资机会，在严格控制投资组合风险的前提下，力争获得超越业绩比较基准的收益。"
+          ],
+          "label": "投资目标",
+          "value": "本基金重点投资于与电子信息传媒产业相关的子行业或企业，分享中国电子信息传媒产业发展带来的投资机会，在严格控制投资组合风险的前提下，力争获得超越业绩比较基准的收益。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金为股票型基金，股票投资及存托凭证占基金资产的比例为 80-95%，在进行资产配置决策时，在研究宏观经济基本面、政策面、市场情绪、资金面和投资者行为等多种因素的基础上，形成对不同市场周期的预测和判断， 根据经济周期不同阶段各类资产市场表现变化情况， 确定股票、债券、货币市场工具和其他金融工具的投资比例。本基金依托基金管理人的投资研究平台，重点关注我国电子信息传媒产业发展带来的投资机会，投资于电子信息传媒产业相关行业或主题的股票及存托凭证占非现金基金资产的比例不低于 80%。"
+          ],
+          "label": "投资策略",
+          "value": "本基金为股票型基金，股票投资及存托凭证占基金资产的比例为 80-95%，在进行资产配置决策时，在研究宏观经济基本面、政策面、市场情绪、资金面和投资者行为等多种因素的基础上，形成对不同市场周期的预测和判断， 根据经济周期不同阶段各类资产市场表现变化情况， 确定股票、债券、货币市场工具和其他金融工具的投资比例。本基金依托基金管理人的投资研究平台，重点关注我国电子信息传媒产业发展带来的投资机会，投资于电子信息传媒产业相关行业或主题的股票及存托凭证占非现金基金资产的比例不低于 80%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证TMT产业主题指数收益率×70%＋中证港股通TMT主题指数收益率×15%＋上证国债指数收益率×15%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证TMT产业主题指数收益率×70%＋中证港股通TMT主题指数收益率×15%＋上证国债指数收益率×15%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，其预期风险及预期收益水平高于混合型基金、债券型基金和货币市场基金。本基金将投资港股通标的股票，需承担港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，其预期风险及预期收益水平高于混合型基金、债券型基金和货币市场基金。本基金将投资港股通标的股票，需承担港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "007163",
+      "official_name": "浦银环保新能源混合型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50590000_007163_FB020010_20260005/CN_50590000_007163_FB020010_20260005.html",
+      "evidence_hash": "fb6f710b3338924c1d16f9a572ad6d86fa5ae415a990fb6e7c536ea02dfaf44f",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "浦银环保新能源混合型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金主要投资于环保新能源相关行业的股票，把握中国绿色经济转型升级的投资机遇，以基本面分析为立足点，在严格控制风险的前提下，力争实现基金资产的长期稳定增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金主要投资于环保新能源相关行业的股票，把握中国绿色经济转型升级的投资机遇，以基本面分析为立足点，在严格控制风险的前提下，力争实现基金资产的长期稳定增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "资产配置策略采用基金管理人资产配置模型，通过宏观经济、估值水平、流动性和市场政策等四个因素的分析框架，动态把握不同资产类别的投资价值、投资时机以及其风险收益特征的相对变化，进行股票、固定收益证券和现金等大类资产的合理配置，在严格控制投资风险的基础上追求基金资产的长期持续稳定增长。"
+          ],
+          "label": "投资策略",
+          "value": "资产配置策略采用基金管理人资产配置模型，通过宏观经济、估值水平、流动性和市场政策等四个因素的分析框架，动态把握不同资产类别的投资价值、投资时机以及其风险收益特征的相对变化，进行股票、固定收益证券和现金等大类资产的合理配置，在严格控制投资风险的基础上追求基金资产的长期持续稳定增长。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证内地低碳经济主题指数收益率*80%+中证全债指数收益率*20%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证内地低碳经济主题指数收益率*80%+中证全债指数收益率*20%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金，其风险收益预期高于货币市场基金和债券型基金，低于股票型基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金，其风险收益预期高于货币市场基金和债券型基金，低于股票型基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "007354",
+      "official_name": "创金合信港股通量化股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50990000_007354_FB020010_20260005/CN_50990000_007354_FB020010_20260005.html",
+      "evidence_hash": "bebba2d77f32c0552faf3ed096aafc83364c7df028cea8d5dd686ca600fb72ec",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "创金合信港股通量化股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在严格控制风险的同时，追求超越业绩比较基准的投资回报。"
+          ],
+          "label": "投资目标",
+          "value": "在严格控制风险的同时，追求超越业绩比较基准的投资回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金将采取定量与定性相结合的方法，运用\"自上而下\"的资产配置逻辑，形成对大类资产预期收益及风险的判断，进而确定资产配置的具体比例。其中，本基金在进行资产配置决策时将主要考虑宏观经济、政策预期、产业经济、市场情绪、投资者行为等因素。本基金股票投资组合的构建以多因子模型为基础框架，并根据预先设定的风险预算、交易成本、投资限制等实际情况的需要进行组合优化。即，本基金股票组合的构建包括多因子模型和投资组合优化两个部分。"
+          ],
+          "label": "投资策略",
+          "value": "本基金将采取定量与定性相结合的方法，运用\"自上而下\"的资产配置逻辑，形成对大类资产预期收益及风险的判断，进而确定资产配置的具体比例。其中，本基金在进行资产配置决策时将主要考虑宏观经济、政策预期、产业经济、市场情绪、投资者行为等因素。本基金股票投资组合的构建以多因子模型为基础框架，并根据预先设定的风险预算、交易成本、投资限制等实际情况的需要进行组合优化。即，本基金股票组合的构建包括多因子模型和投资组合优化两个部分。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证港股通综合指数收益率（经汇率调整后）×90%+银行人民币活期存款利率（税后）×10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证港股通综合指数收益率（经汇率调整后）×90%+银行人民币活期存款利率（税后）×10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，理论上其预期风险和预期收益水平高于混合型基金、债券型基金及货币市场基金。本基金主要投资港股通标的股票，除需承担与境内证券投资基金类似的市场波动风险等一般投资风险，还需承担汇率风险以及香港市场风险等境外证券市场投资所面临的特别投资风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，理论上其预期风险和预期收益水平高于混合型基金、债券型基金及货币市场基金。本基金主要投资港股通标的股票，除需承担与境内证券投资基金类似的市场波动风险等一般投资风险，还需承担汇率风险以及香港市场风险等境外证券市场投资所面临的特别投资风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "007944",
+      "official_name": "永赢乾元三年定期开放混合型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50880000_007944_FB020010_20260005/CN_50880000_007944_FB020010_20260005.html",
+      "evidence_hash": "d8fc287dfe0e5875f6ac0d256083d6a323d2533682e353111d6642e92ac53f21",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "永赢乾元三年定期开放混合型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 20,
+          "cells": [
+            "投资目标",
+            "在力争控制投资组合风险的前提下，追求资产净值的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "在力争控制投资组合风险的前提下，追求资产净值的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 21,
+          "cells": [
+            "投资策略",
+            "基于本基金每满三年开放一次，除开放期外封闭运作的特点，基金管理人在临近开放期和开放期内将重点关注基金资产的流动性和变现能力，分散投资，做好流动性管理以应对开放期投资人的赎回需求。 本基金的投资策略分为两方面：一方面体现在采取“自上而下”的方式对权益类、固定收益类等不同类别资产进行大类配置；另一方面体现在对单个投资品种的精选上。主要投资策略有资产配置策略、股票投资策略、固定收益投资策略、可转换债券投资策略、资产支持证券投资策略、股指期货投资策略和国债期货投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "基于本基金每满三年开放一次，除开放期外封闭运作的特点，基金管理人在临近开放期和开放期内将重点关注基金资产的流动性和变现能力，分散投资，做好流动性管理以应对开放期投资人的赎回需求。 本基金的投资策略分为两方面：一方面体现在采取“自上而下”的方式对权益类、固定收益类等不同类别资产进行大类配置；另一方面体现在对单个投资品种的精选上。主要投资策略有资产配置策略、股票投资策略、固定收益投资策略、可转换债券投资策略、资产支持证券投资策略、股指期货投资策略和国债期货投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 22,
+          "cells": [
+            "业绩比较基准",
+            "沪深300指数收益率*75%+中国债券综合全价指数收益率*25%"
+          ],
+          "label": "业绩比较基准",
+          "value": "沪深300指数收益率*75%+中国债券综合全价指数收益率*25%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 23,
+          "cells": [
+            "风险收益特征",
+            "本基金是混合型证券投资基金，预期风险和预期收益高于债券型基金和货币市场基金，但低于股票型基金，属于证券投资基金中的中风险和中等预期收益产品。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金是混合型证券投资基金，预期风险和预期收益高于债券型基金和货币市场基金，但低于股票型基金，属于证券投资基金中的中风险和中等预期收益产品。"
+        }
+      ]
+    },
+    {
+      "primary_code": "009147",
+      "official_name": "建信新能源行业股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50500000_009147_FB020010_20260005/CN_50500000_009147_FB020010_20260005.html",
+      "evidence_hash": "ad11d3e614cb234383837cfd60246b844e74e17b0aa249788a75c8e824efe9ab",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "建信新能源行业股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金重点投资于新能源主题相关的上市公司，在严格控制风险和保持良好流动性的前提下，力争实现基金资产的长期稳定增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金重点投资于新能源主题相关的上市公司，在严格控制风险和保持良好流动性的前提下，力争实现基金资产的长期稳定增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "（一）资产配置策略 本基金以追求基金资产收益长期增长为目标，根据宏观经济趋势、市场政策、资产估值水平、外围主要经济体宏观经济和资本市场的运行状况等因素的变化在本基金的投资范围内进行适度动态配置，力争获得与所承担的风险相匹配的收益。 （二）股票投资策略 新能源又称非常规能源，是指煤炭、石油、天然气等已广泛使用的传统能源之外的各种能源形式。新能源行业主要包括太阳能、核电、地热能、风电、新能源汽车及新能源服务等相关行业。本基金投资的新能源行业界定如下： （1）直接从事新能源产业相关的行业，包括：太阳能、光伏、风能、核能、水能、电力、页岩气、绿色照明、生物资源、天然气发电、地热、建筑节能、玻璃类/太阳能光电幕墙、乙醇汽油、氢能、锂电池、垃圾发电、节能 LED 照明、节能环保、新能源汽车、新能源汽车电子等。投资标的涵盖新能源产业链的上下游企业，包括上游大能源、大资源类、设备厂商类及下游运营商上市公司。 （2）受益于新能源主题的行业，包括：有潜力成为以上述新能源产业作为公司重要收入或利润来源或增长点的公司股票；与新能源主题相关的服务行业；投资于新能源产业相关的上市公司；因与新能源主题相关的产业结构升级、消费生活模式转变而受益的其他上市公司等。未来随着科技进步、政策或市场环境发生变化导致本基金对相关行业的界定范围发生变动，本基金可调整上述界定标准，并在更新的招募说明书中进行公告。"
+          ],
+          "label": "投资策略",
+          "value": "（一）资产配置策略 本基金以追求基金资产收益长期增长为目标，根据宏观经济趋势、市场政策、资产估值水平、外围主要经济体宏观经济和资本市场的运行状况等因素的变化在本基金的投资范围内进行适度动态配置，力争获得与所承担的风险相匹配的收益。 （二）股票投资策略 新能源又称非常规能源，是指煤炭、石油、天然气等已广泛使用的传统能源之外的各种能源形式。新能源行业主要包括太阳能、核电、地热能、风电、新能源汽车及新能源服务等相关行业。本基金投资的新能源行业界定如下： （1）直接从事新能源产业相关的行业，包括：太阳能、光伏、风能、核能、水能、电力、页岩气、绿色照明、生物资源、天然气发电、地热、建筑节能、玻璃类/太阳能光电幕墙、乙醇汽油、氢能、锂电池、垃圾发电、节能 LED 照明、节能环保、新能源汽车、新能源汽车电子等。投资标的涵盖新能源产业链的上下游企业，包括上游大能源、大资源类、设备厂商类及下游运营商上市公司。 （2）受益于新能源主题的行业，包括：有潜力成为以上述新能源产业作为公司重要收入或利润来源或增长点的公司股票；与新能源主题相关的服务行业；投资于新能源产业相关的上市公司；因与新能源主题相关的产业结构升级、消费生活模式转变而受益的其他上市公司等。未来随着科技进步、政策或市场环境发生变化导致本基金对相关行业的界定范围发生变动，本基金可调整上述界定标准，并在更新的招募说明书中进行公告。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证新能源指数收益率×75%+恒生能源行业指数×10%+中证全债指数收益率×15%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证新能源指数收益率×75%+恒生能源行业指数×10%+中证全债指数收益率×15%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，其预期收益及预期风险水平高于混合型基金、债券型基金及货币市场基金。本基金的基金资产如投资于港股，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，其预期收益及预期风险水平高于混合型基金、债券型基金及货币市场基金。本基金的基金资产如投资于港股，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "009476",
+      "official_name": "建信食品饮料行业股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50500000_009476_FB020010_20260005/CN_50500000_009476_FB020010_20260005.html",
+      "evidence_hash": "9cc7926e9f7a9f3ac9889c66e5c8c4f7656ef3303f8729565e478e7cf09bb10a",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "建信食品饮料行业股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金重点投资于食品饮料主题相关的上市公司，在严格控制风险和保持良好流动性的前提下，力争实现基金资产的长期稳定增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金重点投资于食品饮料主题相关的上市公司，在严格控制风险和保持良好流动性的前提下，力争实现基金资产的长期稳定增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "（一）资产配置策略 本基金以追求基金资产收益长期增长为目标，根据宏观经济趋势、市场政策、资产估值水平、外围主要经济体宏观经济和资本市场的运行状况等因素的变化在本基金的投资范围内进行适度动态配置，力争获得与所承担的风险相匹配的收益。 （二）股票投资策略 本基金界定的食品饮料行业是指在国民经济活动中，从事与消费者饮食相关的各个行业的集合，包括但不限于白酒、啤酒、葡萄酒、黄酒及其他饮料，肉制品、调味品、乳制品及其他食品等。一般情况下，本基金将参考中证行业分类体系对食品饮料行业股票进行界定。随着中国经济结构调整及产业升级的加快，食品饮料行业包括的上市公司可能发生变化，本基金将根据实际情况进行调整。如果未来基金管理人认为有更适当的食品饮料行业界定标准，本基金可调整上述界定标准，并在更新的招募说明书中进行公告。"
+          ],
+          "label": "投资策略",
+          "value": "（一）资产配置策略 本基金以追求基金资产收益长期增长为目标，根据宏观经济趋势、市场政策、资产估值水平、外围主要经济体宏观经济和资本市场的运行状况等因素的变化在本基金的投资范围内进行适度动态配置，力争获得与所承担的风险相匹配的收益。 （二）股票投资策略 本基金界定的食品饮料行业是指在国民经济活动中，从事与消费者饮食相关的各个行业的集合，包括但不限于白酒、啤酒、葡萄酒、黄酒及其他饮料，肉制品、调味品、乳制品及其他食品等。一般情况下，本基金将参考中证行业分类体系对食品饮料行业股票进行界定。随着中国经济结构调整及产业升级的加快，食品饮料行业包括的上市公司可能发生变化，本基金将根据实际情况进行调整。如果未来基金管理人认为有更适当的食品饮料行业界定标准，本基金可调整上述界定标准，并在更新的招募说明书中进行公告。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证食品饮料指数收益率*75%+恒生必需性消费业指数收益率(按估值汇率调整)*15%+中债总指数收益率*10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证食品饮料指数收益率*75%+恒生必需性消费业指数收益率(按估值汇率调整)*15%+中债总指数收益率*10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，其预期收益及预期风险水平高于混合型基金、债券型基金及货币市场基金。本基金的基金资产如投资于港股，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，其预期收益及预期风险水平高于混合型基金、债券型基金及货币市场基金。本基金的基金资产如投资于港股，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "009568",
+      "official_name": "浙商智多宝稳健一年持有期混合型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50630000_009568_FB020010_20260005/CN_50630000_009568_FB020010_20260005.html",
+      "evidence_hash": "85bb478031265773bae3491caf181d6eaa3408ea8023c38d78097c2578eab68f",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "浙商智多宝稳健一年持有期混合型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "基于基金管理人对市场机会的判断，灵活应用多种稳健回报策略，在严格的风险管理下，追求基金资产长期持续稳定的绝对回报。"
+          ],
+          "label": "投资目标",
+          "value": "基于基金管理人对市场机会的判断，灵活应用多种稳健回报策略，在严格的风险管理下，追求基金资产长期持续稳定的绝对回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金旨在追求低波动回报，注重风险控制，通过自主研发的大类资产配置策略和个券精选策略控制下行风险，运用多样化的投资策略实现基金资产稳定增值。"
+          ],
+          "label": "投资策略",
+          "value": "本基金旨在追求低波动回报，注重风险控制，通过自主研发的大类资产配置策略和个券精选策略控制下行风险，运用多样化的投资策略实现基金资产稳定增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "沪深300指数收益率×12%+恒生指数收益率×3%+中债综合全价指数收益率×75%+一年期人民币定期存款基准利率(税后) ×10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "沪深300指数收益率×12%+恒生指数收益率×3%+中债综合全价指数收益率×75%+一年期人民币定期存款基准利率(税后) ×10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金，其预期风险和预期收益高于债券型基金、货币市场基金，但低于股票型基金。本基金将投资于港股通标的股票，需面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金，其预期风险和预期收益高于债券型基金、货币市场基金，但低于股票型基金。本基金将投资于港股通标的股票，需面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "009875",
+      "official_name": "天弘甄选食品饮料股票型发起式证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50430000_009875_FB020010_20260008/CN_50430000_009875_FB020010_20260008.html",
+      "evidence_hash": "ab2d5a8db7d4151fbf5a54b12b04aa02457e1acbc1101d5943cd31c49c0138ee",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "天弘甄选食品饮料股票型发起式证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金将以竞争优势挖掘为核心，在严格控制风险的前提下，主要投资于具备较高内在价值和良好成长性的股票，以此为基础构建股票投资组合，力求实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金将以竞争优势挖掘为核心，在严格控制风险的前提下，主要投资于具备较高内在价值和良好成长性的股票，以此为基础构建股票投资组合，力求实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金的主要投资策略包括：大类资产配置策略、股票投资策略、债券投资策略、资产支持证券投资策略、流通受限证券的投资策略、金融衍生品投资策略、存托凭证投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "本基金的主要投资策略包括：大类资产配置策略、股票投资策略、债券投资策略、资产支持证券投资策略、流通受限证券的投资策略、金融衍生品投资策略、存托凭证投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证食品饮料指数收益率*80%+恒生必需性消费业指数收益率（经汇率调整）*5%+中证综合债指数收益率*15%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证食品饮料指数收益率*80%+恒生必需性消费业指数收益率（经汇率调整）*5%+中证综合债指数收益率*15%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金属于股票型基金，其预期的风险和收益高于货币市场基金、债券型基金、混合型基金。本基金将投资港股通标的股票，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金属于股票型基金，其预期的风险和收益高于货币市场基金、债券型基金、混合型基金。本基金将投资港股通标的股票，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "010495",
+      "official_name": "创金合信创新驱动股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50990000_010495_FB020010_20260005/CN_50990000_010495_FB020010_20260005.html",
+      "evidence_hash": "42d137a96dd2099cbff9c380aacda1a72c999e2761c5bd6ca6cdb7b0f66b730c",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "创金合信创新驱动股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金主要投资于创新驱动主题相关的上市公司，在严格控制风险的前提下，追求超越业绩比较基准的投资回报。"
+          ],
+          "label": "投资目标",
+          "value": "本基金主要投资于创新驱动主题相关的上市公司，在严格控制风险的前提下，追求超越业绩比较基准的投资回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金采取自上而下的资产配置思路，根据宏观经济发展趋势、政策面因素、金融市场的利率变动和市场情绪，综合运用定性和定量的方法，对股票、债券和现金类资产的预期收益、风险水平及相对投资价值进行评估，确定基金资产在股票、债券及现金类资产等资产类别的具体分配比例。"
+          ],
+          "label": "投资策略",
+          "value": "本基金采取自上而下的资产配置思路，根据宏观经济发展趋势、政策面因素、金融市场的利率变动和市场情绪，综合运用定性和定量的方法，对股票、债券和现金类资产的预期收益、风险水平及相对投资价值进行评估，确定基金资产在股票、债券及现金类资产等资产类别的具体分配比例。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证科技驱动100指数收益率×90%+中证全债指数收益率×10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证科技驱动100指数收益率×90%+中证全债指数收益率×10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，理论上其预期风险和预期收益水平高于混合型基金、债券型基金和货币市场基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，理论上其预期风险和预期收益水平高于混合型基金、债券型基金和货币市场基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "010539",
+      "official_name": "浙商智多金稳健一年持有期混合型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50630000_010539_FB020010_20260005/CN_50630000_010539_FB020010_20260005.html",
+      "evidence_hash": "ee360f29f490d6a5105190409168ea5ed6adabdf634c872184b51f49df7a16fb",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "浙商智多金稳健一年持有期混合型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "基于基金管理人对市场机会的判断，灵活应用多种稳健回报策略，以控制波动和最大回撤为前提，努力实现既定的目标收益。"
+          ],
+          "label": "投资目标",
+          "value": "基于基金管理人对市场机会的判断，灵活应用多种稳健回报策略，以控制波动和最大回撤为前提，努力实现既定的目标收益。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金采用股债轮动，叠加高质量股票策略和利率配置及交易策略力争实现基金资产长期持续稳定的回报。"
+          ],
+          "label": "投资策略",
+          "value": "本基金采用股债轮动，叠加高质量股票策略和利率配置及交易策略力争实现基金资产长期持续稳定的回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "沪深300指数收益率×12%+恒生指数收益率×3%+中债综合全价指数收益率×75%+一年期人民币定期存款基准利率(税后) ×10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "沪深300指数收益率×12%+恒生指数收益率×3%+中债综合全价指数收益率×75%+一年期人民币定期存款基准利率(税后) ×10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金，其预期风险和预期收益高于债券型基金、货币市场基金，但低于股票型基金。本基金投资于港股通标的股票后，需面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金，其预期风险和预期收益高于债券型基金、货币市场基金，但低于股票型基金。本基金投资于港股通标的股票后，需面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "010592",
+      "official_name": "南方医药创新股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50020000_010592_FB020010_20260005/CN_50020000_010592_FB020010_20260005.html",
+      "evidence_hash": "b77a02fb6ab8c860727ced55e5fee30e5aab8758c261a67d72a6d18d8d338b54",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "南方医药创新股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在有效控制组合风险并保持良好流动性的前提下，重点投资于医药创新主题相关的优质上市公司，力争实现基金资产的长期稳定增值。"
+          ],
+          "label": "投资目标",
+          "value": "在有效控制组合风险并保持良好流动性的前提下，重点投资于医药创新主题相关的优质上市公司，力争实现基金资产的长期稳定增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金的主要投资策略为股票投资策略，本基金依托于基金管理人的投资研究平台，分享中国人口老龄化以及经济转型趋势所带来的行业投资收益，努力挖掘质地优秀、具备长期价值增长潜力的上市公司, 重点投资于医药创新主题相关的优质上市公司。其他投资策略包括：资产配置策略、债券投资策略、金融衍生品投资策略、资产支持证券投资策略和存托凭证的投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "本基金的主要投资策略为股票投资策略，本基金依托于基金管理人的投资研究平台，分享中国人口老龄化以及经济转型趋势所带来的行业投资收益，努力挖掘质地优秀、具备长期价值增长潜力的上市公司, 重点投资于医药创新主题相关的优质上市公司。其他投资策略包括：资产配置策略、债券投资策略、金融衍生品投资策略、资产支持证券投资策略和存托凭证的投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证医药卫生指数收益率×65%+中证港股通综合指数（人民币）收益率×20%+上证国债指数收益率×15%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证医药卫生指数收益率×65%+中证港股通综合指数（人民币）收益率×20%+上证国债指数收益率×15%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，一般而言，其长期平均风险和预期收益率高于债券型基金、货币市场基金和混合型基金。本基金可投资港股通股票，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇率风险、香港市场风险等境外证券市场投资所面临的特别投资风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，一般而言，其长期平均风险和预期收益率高于债券型基金、货币市场基金和混合型基金。本基金可投资港股通股票，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇率风险、香港市场风险等境外证券市场投资所面临的特别投资风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "012023",
+      "official_name": "兴业聚乾混合型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50810000_012023_FB020010_20260005/CN_50810000_012023_FB020010_20260005.html",
+      "evidence_hash": "f2e9c1512f82eaaf39345c98b629ee3a78e3fcbe59e85b9fdf5fe523326ebe1a",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "兴业聚乾混合型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金在严格控制风险的前提下，追求基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金在严格控制风险的前提下，追求基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金把握宏观经济和投资市场的变化趋势，动态调整投资组合比例，自上而下配置资产，有效分散风险，力求获取超额收益。主要投资策略为资产配置策略、债券类资产投资策略、资产支持证券投资策略、股票投资策略、股指期货投资策略、国债期货投资策略、风险管理策略。"
+          ],
+          "label": "投资策略",
+          "value": "本基金把握宏观经济和投资市场的变化趋势，动态调整投资组合比例，自上而下配置资产，有效分散风险，力求获取超额收益。主要投资策略为资产配置策略、债券类资产投资策略、资产支持证券投资策略、股票投资策略、股指期货投资策略、国债期货投资策略、风险管理策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中债综合（全价）指数收益率*80%+沪深300指数收益率*20%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中债综合（全价）指数收益率*80%+沪深300指数收益率*20%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金，其预期风险与预期收益高于债券型基金和货币市场基金，低于股票型基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金，其预期风险与预期收益高于债券型基金和货币市场基金，低于股票型基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "012025",
+      "official_name": "兴业聚兴混合型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50810000_012025_FB020010_20260005/CN_50810000_012025_FB020010_20260005.html",
+      "evidence_hash": "c6374cba270a0208141fc01c4bb0079bc27455b4f455a110320b55e9d4a050a9",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "兴业聚兴混合型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金在严格控制风险的前提下，追求基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金在严格控制风险的前提下，追求基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金把握宏观经济和投资市场的变化趋势，动态调整投资组合比例，自上而下配置资产，有效分散风险，力求获取超额收益。主要投资策略为资产配置策略、债券类资产投资策略、股票投资策略、股指期货投资策略、资产支持证券投资策略、国债期货投资策略、风险管理策略。"
+          ],
+          "label": "投资策略",
+          "value": "本基金把握宏观经济和投资市场的变化趋势，动态调整投资组合比例，自上而下配置资产，有效分散风险，力求获取超额收益。主要投资策略为资产配置策略、债券类资产投资策略、股票投资策略、股指期货投资策略、资产支持证券投资策略、国债期货投资策略、风险管理策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中债综合（全价）指数收益率*90%+沪深300指数收益率*10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中债综合（全价）指数收益率*90%+沪深300指数收益率*10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金，其预期风险与预期收益高于货币市场基金和债券型基金，低于股票型基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金，其预期风险与预期收益高于货币市场基金和债券型基金，低于股票型基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "013049",
+      "official_name": "兴业能源革新股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50810000_013049_FB020010_20260005/CN_50810000_013049_FB020010_20260005.html",
+      "evidence_hash": "ea67308f9b5a7fb7c1485ea5b46bdd78a75849a2819e3af6beaed722a85ea96e",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "兴业能源革新股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在有效控制组合风险并保持良好流动性的前提下，重点投资于能源革新主题相关优质上市公司，力争实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "在有效控制组合风险并保持良好流动性的前提下，重点投资于能源革新主题相关优质上市公司，力争实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金把握宏观经济和投资市场的变化趋势，动态调整投资组合比例，自上而下配置资产，有效分散风险，力求获取超额收益。主要投资策略为大类资产配置策略、股票投资策略、债券投资策略、股指期货投资策略、资产支持证券投资策略、可转换债券投资策略、可交换债券投资策略、证券公司短期公司债券投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "本基金把握宏观经济和投资市场的变化趋势，动态调整投资组合比例，自上而下配置资产，有效分散风险，力求获取超额收益。主要投资策略为大类资产配置策略、股票投资策略、债券投资策略、股指期货投资策略、资产支持证券投资策略、可转换债券投资策略、可交换债券投资策略、证券公司短期公司债券投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "80%*中证新能源指数收益率+20%*中证全债指数收益率"
+          ],
+          "label": "业绩比较基准",
+          "value": "80%*中证新能源指数收益率+20%*中证全债指数收益率"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，其预期收益和风险水平高于混合型基金、债券型基金与货币市场基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，其预期收益和风险水平高于混合型基金、债券型基金与货币市场基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "015884",
+      "official_name": "中欧港股数字经济混合型发起式证券投资基金（QDII）",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50570000_015884_FB020010_20260005/CN_50570000_015884_FB020010_20260005.html",
+      "evidence_hash": "2dcf63d4114f17cca1a86e772ad4103fd707457033164f009903bb33ac88f962",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "中欧港股数字经济混合型发起式证券投资基金（QDII）"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金主要通过投资港股数字经济主题的股票，在严格控制投资组合风险的前提下，力争获得基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金主要通过投资港股数字经济主题的股票，在严格控制投资组合风险的前提下，力争获得基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金为混合型基金，以股票投资为主，本基金业绩比较基准中股票资产部分以恒生科技指数为基准指数，对看好的部分行业适当增加投资，对看淡的行业适当减少投资，力求获得超越业绩比较基准的投资回报。该“锁定基准，适当灵活”的强调纪律的投资风格有利于充分发挥本基金管理人的专业优势和团队优势；同时对行业投资比例增减的适度控制又可以减小本基金对市场基准的偏离，从而在适度风险基础上为投资人实现优厚的回报。 本基金所定义的港股数字经济主题是指在香港市场上市的且主营业务符合数字经济主题的公司所发行的证券。关于数字经济的定义，本基金参照国务院2021年发布的《中华人民共和国国民经济和社会发展第十四个五年规划和2035年远景目标纲要》中的表述，即通过充分发挥海量数据和丰富应用场景优势，促进数字技术与实体经济深度融合，赋能传统产业转型升级并催生新产业新业态新模式的经济行为。"
+          ],
+          "label": "投资策略",
+          "value": "本基金为混合型基金，以股票投资为主，本基金业绩比较基准中股票资产部分以恒生科技指数为基准指数，对看好的部分行业适当增加投资，对看淡的行业适当减少投资，力求获得超越业绩比较基准的投资回报。该“锁定基准，适当灵活”的强调纪律的投资风格有利于充分发挥本基金管理人的专业优势和团队优势；同时对行业投资比例增减的适度控制又可以减小本基金对市场基准的偏离，从而在适度风险基础上为投资人实现优厚的回报。 本基金所定义的港股数字经济主题是指在香港市场上市的且主营业务符合数字经济主题的公司所发行的证券。关于数字经济的定义，本基金参照国务院2021年发布的《中华人民共和国国民经济和社会发展第十四个五年规划和2035年远景目标纲要》中的表述，即通过充分发挥海量数据和丰富应用场景优势，促进数字技术与实体经济深度融合，赋能传统产业转型升级并催生新产业新业态新模式的经济行为。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "恒生科技指数收益率×80%＋银行活期存款利率(税后)×20%"
+          ],
+          "label": "业绩比较基准",
+          "value": "恒生科技指数收益率×80%＋银行活期存款利率(税后)×20%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金是混合型证券投资基金，预期风险和预期收益高于债券型基金和货币市场基金，但低于股票型基金。 本基金将投资于港股通标的股票，除了需要承担与内地证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临港股通机制下市场制度以及交易规则等差异带来的特有风险。 此外，本基金主要投资于境外市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，还面临汇率风险以及境外市场的投资风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金是混合型证券投资基金，预期风险和预期收益高于债券型基金和货币市场基金，但低于股票型基金。 本基金将投资于港股通标的股票，除了需要承担与内地证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临港股通机制下市场制度以及交易规则等差异带来的特有风险。 此外，本基金主要投资于境外市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，还面临汇率风险以及境外市场的投资风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "016153",
+      "official_name": "中银慧泽稳健3个月持有期混合型发起式基金中基金（FOF）",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50400000_016153_FB020010_20260005/CN_50400000_016153_FB020010_20260005.html",
+      "evidence_hash": "32b09661bfab79bed9bb399ebf82d2b809db9a96765a50399cc1cfc6aa45518f",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "中银慧泽稳健3个月持有期混合型发起式基金中基金（FOF）"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金在严格控制风险的前提下，追求基金资产的长期稳健增值，为投资人提供稳健的投资产品。"
+          ],
+          "label": "投资目标",
+          "value": "本基金在严格控制风险的前提下，追求基金资产的长期稳健增值，为投资人提供稳健的投资产品。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金采用“自上而下”的资产配置方法确定各类资产的配置比例。首先，本基金基于宏观经济情况及证券市场整体走势的前瞻性研究，通过研判股票市场和债券市场相对投资收益的周期性特征开展战略资产配置。其次，本基金将从资金与流动性、市场交易特征和市场结构特征等层面开展战术资产配置，在对证券市场当期的系统性风险及各类资产的预期风险收益进行充分分析的基础上，合理调整股票资产、债券资产和其他金融工具的投资权重，以达到控制风险、增加收益的目的。"
+          ],
+          "label": "投资策略",
+          "value": "本基金采用“自上而下”的资产配置方法确定各类资产的配置比例。首先，本基金基于宏观经济情况及证券市场整体走势的前瞻性研究，通过研判股票市场和债券市场相对投资收益的周期性特征开展战略资产配置。其次，本基金将从资金与流动性、市场交易特征和市场结构特征等层面开展战术资产配置，在对证券市场当期的系统性风险及各类资产的预期风险收益进行充分分析的基础上，合理调整股票资产、债券资产和其他金融工具的投资权重，以达到控制风险、增加收益的目的。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证全指指数收益率×10%+中债综合全价（总值）指数收益率×85%+银行人民币活期存款利率(税后)×5%。"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证全指指数收益率×10%+中债综合全价（总值）指数收益率×85%+银行人民币活期存款利率(税后)×5%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金中基金（FOF），预期风险和预期收益低于股票型基金、股票型基金中基金，高于债券型基金、债券型基金中基金、货币市场基金和货币型基金中基金。 本基金可投资港股通标的股票，将面临需承担汇率风险、境外市场风险以及港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金中基金（FOF），预期风险和预期收益低于股票型基金、股票型基金中基金，高于债券型基金、债券型基金中基金、货币市场基金和货币型基金中基金。 本基金可投资港股通标的股票，将面临需承担汇率风险、境外市场风险以及港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "016725",
+      "official_name": "农银汇理品质农业股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50600000_016725_FB020010_20260005/CN_50600000_016725_FB020010_20260005.html",
+      "evidence_hash": "b60f2d7054f06d28dfcd558cb1801eeb180081a8ea34039cdb05603159188d43",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "农银汇理品质农业股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金主要投资于品质农业主题相关企业，在严格控制风险和保持良好流动性的前提下，追求超越业绩比较基准的投资回报。"
+          ],
+          "label": "投资目标",
+          "value": "本基金主要投资于品质农业主题相关企业，在严格控制风险和保持良好流动性的前提下，追求超越业绩比较基准的投资回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金在宏观经济分析基础上，结合政策面、市场资金面等情况，在经济周期不同阶段，依据市场不同表现，在大类资产中进行配置，把握品质农业主题相关企业的投资机会，保证整体投资业绩的持续性。 1、大类资产配置。2、股票投资策略：（1）品质农业主题的界定（2）股票组合构建策略。3、债券投资策略：（1）合理预计利率水平（2）灵活调整组合久期（3）科学配置投资品种（4）谨慎选择个券（5）可转换债券和可交换债券投资策略（6）信用债投资策略。4、股指期货投资策略。5、国债期货投资策略。6、资产支持证券投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "本基金在宏观经济分析基础上，结合政策面、市场资金面等情况，在经济周期不同阶段，依据市场不同表现，在大类资产中进行配置，把握品质农业主题相关企业的投资机会，保证整体投资业绩的持续性。 1、大类资产配置。2、股票投资策略：（1）品质农业主题的界定（2）股票组合构建策略。3、债券投资策略：（1）合理预计利率水平（2）灵活调整组合久期（3）科学配置投资品种（4）谨慎选择个券（5）可转换债券和可交换债券投资策略（6）信用债投资策略。4、股指期货投资策略。5、国债期货投资策略。6、资产支持证券投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证大农业指数收益率×80%+中证全债指数收益率×20%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证大农业指数收益率×80%+中证全债指数收益率×20%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，其预期风险和预期收益水平高于货币市场基金、债券型基金与混合型基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，其预期风险和预期收益水平高于货币市场基金、债券型基金与混合型基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "018045",
+      "official_name": "东方创新医疗股票型证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50390000_018045_FB020010_20260005/CN_50390000_018045_FB020010_20260005.html",
+      "evidence_hash": "ef0875c0d0459134d8b9382be2b593b013b827de22ece8bf219dbc83b5e99ee7",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "东方创新医疗股票型证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金在控制风险并保持基金资产良好的流动性的前提下，重点挖掘并捕捉“创新医疗”主题行业及相关上市公司的投资机会，力争实现基金资产的长期、稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金在控制风险并保持基金资产良好的流动性的前提下，重点挖掘并捕捉“创新医疗”主题行业及相关上市公司的投资机会，力争实现基金资产的长期、稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金的主要投资策略包括：资产配置策略、股票投资策略、债券投资策略、资产支持证券投资策略、信用衍生品投资策略、股指期货投资策略、国债期货投资策略等。"
+          ],
+          "label": "投资策略",
+          "value": "本基金的主要投资策略包括：资产配置策略、股票投资策略、债券投资策略、资产支持证券投资策略、信用衍生品投资策略、股指期货投资策略、国债期货投资策略等。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证医药卫生指数收益率×65%+恒生医疗保健指数收益率（使用估值汇率调整）×20%＋中债综合全价指数收益率×15%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证医药卫生指数收益率×65%+恒生医疗保健指数收益率（使用估值汇率调整）×20%＋中债综合全价指数收益率×15%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金属于股票型基金，其预期风险和预期收益理论上高于混合型基金、债券型基金和货币市场基金。本基金可投资港股通标的股票，将面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金属于股票型基金，其预期风险和预期收益理论上高于混合型基金、债券型基金和货币市场基金。本基金可投资港股通标的股票，将面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "021830",
+      "official_name": "国寿安保农业产业股票型发起式证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50900000_021830_FB020010_20260005/CN_50900000_021830_FB020010_20260005.html",
+      "evidence_hash": "1d2ca37868b215aea356e87c38cf999a6f5368fca640e62737e4313b0f232c5c",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "国寿安保农业产业股票型发起式证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在严格控制风险的前提下，本基金通过专业化研究分析，重点投资于农业产业主题相关股票，力争实现基金资产的长期稳定增值。"
+          ],
+          "label": "投资目标",
+          "value": "在严格控制风险的前提下，本基金通过专业化研究分析，重点投资于农业产业主题相关股票，力争实现基金资产的长期稳定增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "1、资产配置策略 通过对宏观政策、经济环境等的研究和对高频经济数据的跟踪和前瞻性研判，综合评估各类资产的风险收益，动态调整策略，在保持总体风险水平相对稳定的基础上，力争投资组合的稳定增值。 2、“农业产业”主题界定 本基金所界定的“农业产业”主题，主要是指申万行业分类（2021年）中农林牧渔一级行业及与其密切相关的上市公司，从上游的农业生产资料环节、中游的农产品生产制造环节以及下游的农产品加工环节进行界定如下： （1）上游的农业生产资料环节，主要包括从事种子、农用化工、农用机械、饲料、动物保健相关业务的企业。 （2）中游的农产品生产制造环节，主要包括从事种植业、养殖业、渔业、林业相关业务的企业。 （3）下游的农产品加工环节，主要包括从事粮油加工、果蔬加工、屠宰与肉制品、乳制品、糖业、棉业相关业务的企业。 本基金将对农业产业主题相关行业及上市公司进行密切跟踪，未来随着科技进步及商业模式发展，农业产业主题的外延将可能会不断扩大，相关上市公司的范围也会相应改变。在不改变本基金投资目标及风险收益特征的前提下，经履行适当必要的程序后，本基金将根据实际情况调整农业产业主题的界定标准。"
+          ],
+          "label": "投资策略",
+          "value": "1、资产配置策略 通过对宏观政策、经济环境等的研究和对高频经济数据的跟踪和前瞻性研判，综合评估各类资产的风险收益，动态调整策略，在保持总体风险水平相对稳定的基础上，力争投资组合的稳定增值。 2、“农业产业”主题界定 本基金所界定的“农业产业”主题，主要是指申万行业分类（2021年）中农林牧渔一级行业及与其密切相关的上市公司，从上游的农业生产资料环节、中游的农产品生产制造环节以及下游的农产品加工环节进行界定如下： （1）上游的农业生产资料环节，主要包括从事种子、农用化工、农用机械、饲料、动物保健相关业务的企业。 （2）中游的农产品生产制造环节，主要包括从事种植业、养殖业、渔业、林业相关业务的企业。 （3）下游的农产品加工环节，主要包括从事粮油加工、果蔬加工、屠宰与肉制品、乳制品、糖业、棉业相关业务的企业。 本基金将对农业产业主题相关行业及上市公司进行密切跟踪，未来随着科技进步及商业模式发展，农业产业主题的外延将可能会不断扩大，相关上市公司的范围也会相应改变。在不改变本基金投资目标及风险收益特征的前提下，经履行适当必要的程序后，本基金将根据实际情况调整农业产业主题的界定标准。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "申万农林牧渔一级行业指数收益率*80%+中证综合债指数收益率*15%+恒生指数收益率*5%。"
+          ],
+          "label": "业绩比较基准",
+          "value": "申万农林牧渔一级行业指数收益率*80%+中证综合债指数收益率*15%+恒生指数收益率*5%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，其预期收益和预期风险高于货币市场基金、债券型基金、混合型基金。本基金将投资港股通标的股票，需承担汇率风险以及境外市场的风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，其预期收益和预期风险高于货币市场基金、债券型基金、混合型基金。本基金将投资港股通标的股票，需承担汇率风险以及境外市场的风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "022565",
+      "official_name": "银华华丰三个月持有期混合型基金中基金（FOF）",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50140000_022565_FB020010_20260005/CN_50140000_022565_FB020010_20260005.html",
+      "evidence_hash": "e55dd40f472ec4bf6d9b9a09bc691cb0a6a2ddd74cc41db49224b3fa3ea10850",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "银华华丰三个月持有期混合型基金中基金（FOF）"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在严格控制风险的前提下，追求超越业绩比较基准的投资回报，力争实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "在严格控制风险的前提下，追求超越业绩比较基准的投资回报，力争实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金实施偏稳健的整体资产配置，通过对国内外宏观经济状况、证券市场走势、市场利率走势以及市场资金供求状况、信用风险情况、风险预算等进行合理的资产配置。 本基金投资组合比例为：80%以上的基金资产投资于经中国证监会依法核准或注册的公开募集证券投资基金（包括封闭式基金、开放式基金、上市开放式基金（LOF）、交易型开放式基金（ETF）、QDII基金、公开募集基础设施证券投资基金（公募REITs）、香港互认基金、商品期货基金、黄金ETF，不包括基金中基金），其中，投资于股票、股票型基金、混合型基金（此处混合型基金是指根据定期报告，最近四个季度披露的股票资产占基金资产的比例均不低于60%的混合型基金）的资产占基金资产的比例为0%-30%；本基金投资于QDII基金及香港互认基金合计占基金资产的比例不超过20%；本基金投资于港股通标的股票的比例占本基金股票资产的0%-50%；本基金投资于货币市场基金的比例不得超过基金资产的15%；本基金投资于封闭运作基金、定期开放基金等流通受限基金的资产占基金资产净值的比例不得超过10%；本基金应当保持现金或者到期日在一年以内的政府债券不低于基金资产净值的5%；其中，现金不包括结算备付金、存出保证金和应收申购款等。"
+          ],
+          "label": "投资策略",
+          "value": "本基金实施偏稳健的整体资产配置，通过对国内外宏观经济状况、证券市场走势、市场利率走势以及市场资金供求状况、信用风险情况、风险预算等进行合理的资产配置。 本基金投资组合比例为：80%以上的基金资产投资于经中国证监会依法核准或注册的公开募集证券投资基金（包括封闭式基金、开放式基金、上市开放式基金（LOF）、交易型开放式基金（ETF）、QDII基金、公开募集基础设施证券投资基金（公募REITs）、香港互认基金、商品期货基金、黄金ETF，不包括基金中基金），其中，投资于股票、股票型基金、混合型基金（此处混合型基金是指根据定期报告，最近四个季度披露的股票资产占基金资产的比例均不低于60%的混合型基金）的资产占基金资产的比例为0%-30%；本基金投资于QDII基金及香港互认基金合计占基金资产的比例不超过20%；本基金投资于港股通标的股票的比例占本基金股票资产的0%-50%；本基金投资于货币市场基金的比例不得超过基金资产的15%；本基金投资于封闭运作基金、定期开放基金等流通受限基金的资产占基金资产净值的比例不得超过10%；本基金应当保持现金或者到期日在一年以内的政府债券不低于基金资产净值的5%；其中，现金不包括结算备付金、存出保证金和应收申购款等。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中债综合（全价）指数收益率*80%+中证红利指数收益率*20%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中债综合（全价）指数收益率*80%+中证红利指数收益率*20%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金中基金，预期收益及风险水平高于货币市场基金、债券型基金、货币型基金中基金、债券型基金中基金。 本基金若投资香港联合交易所上市的股票，将面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。本基金可根据投资策略需要或不同配置地市场环境的变化，选择将部分基金资产投资于港股通标的股票或选择不将基金资产投资于港股通标的股票，基金资产并非必然投资港股通标的股票。 本基金投资于科创板股票，会面临科创板机制下因投资标的、市场制度以及交易规则等差异带来的特有风险，包括但不限于科创板上市公司股票价格波动较大的风险、流动性风险、退市风险和投资集中风险等。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金中基金，预期收益及风险水平高于货币市场基金、债券型基金、货币型基金中基金、债券型基金中基金。 本基金若投资香港联合交易所上市的股票，将面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险。本基金可根据投资策略需要或不同配置地市场环境的变化，选择将部分基金资产投资于港股通标的股票或选择不将基金资产投资于港股通标的股票，基金资产并非必然投资港股通标的股票。 本基金投资于科创板股票，会面临科创板机制下因投资标的、市场制度以及交易规则等差异带来的特有风险，包括但不限于科创板上市公司股票价格波动较大的风险、流动性风险、退市风险和投资集中风险等。"
+        }
+      ]
+    },
+    {
+      "primary_code": "025337",
+      "official_name": "华泰柏瑞盈泰稳健3个月持有期混合型基金中基金（FOF）",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50440000_025337_FB020010_20260005/CN_50440000_025337_FB020010_20260005.html",
+      "evidence_hash": "d63aa28287fe7dfba1458955b95959a6290ac48ac5e0f68da52e546979ae1256",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "华泰柏瑞盈泰稳健3个月持有期混合型基金中基金（FOF）"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金以稳健的投资风格对大类资产进行配置，在严格控制风险并保持基金资产流动性的前提下，力争实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金以稳健的投资风格对大类资产进行配置，在严格控制风险并保持基金资产流动性的前提下，力争实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "1、资产配置策略 在基金运作过程中，本基金将综合考虑宏观经济发展趋势、货币政策以及各类资产的收益水平、估值水平等，结合组合的投资目标和风险政策，选取合适的资产种类、把握各类资产的变动趋势，以获取资产配置带来的收益。 2、基金投资策略；3、股票投资策略；4、债券投资策略；5、资产支持证券投资策略；6、存托凭证投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "1、资产配置策略 在基金运作过程中，本基金将综合考虑宏观经济发展趋势、货币政策以及各类资产的收益水平、估值水平等，结合组合的投资目标和风险政策，选取合适的资产种类、把握各类资产的变动趋势，以获取资产配置带来的收益。 2、基金投资策略；3、股票投资策略；4、债券投资策略；5、资产支持证券投资策略；6、存托凭证投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中国债券总指数收益率*85%+中证800指数收益率*8%+恒生指数收益率（经估值汇率调整）*4%+上海黄金交易所Au99.99现货实盘合约收益率*3%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中国债券总指数收益率*85%+中证800指数收益率*8%+恒生指数收益率（经估值汇率调整）*4%+上海黄金交易所Au99.99现货实盘合约收益率*3%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金中基金（FOF），理论上其预期收益及预期风险水平高于货币市场基金、债券型基金、货币型基金中基金（FOF）、债券型基金中基金（FOF），低于股票型基金、股票型基金中基金（FOF）。 本基金可通过内地与香港股票市场交易互联互通机制投资于香港证券市场，除需承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇率风险以及通过内地与香港股票市场交易互联互通机制投资的风险等特有风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金中基金（FOF），理论上其预期收益及预期风险水平高于货币市场基金、债券型基金、货币型基金中基金（FOF）、债券型基金中基金（FOF），低于股票型基金、股票型基金中基金（FOF）。 本基金可通过内地与香港股票市场交易互联互通机制投资于香港证券市场，除需承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还面临汇率风险以及通过内地与香港股票市场交易互联互通机制投资的风险等特有风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "026127",
+      "official_name": "鹏扬多元均衡三个月持有期混合型基金中基金（ETF-FOF）",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_51190000_026127_FB020010_20260137/CN_51190000_026127_FB020010_20260137.html",
+      "evidence_hash": "1ceb95fce98275b5d1e9c7df00d4ced86197453f331f2ab5cc3e9d12c414961b",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "鹏扬多元均衡三个月持有期混合型基金中基金（ETF-FOF）"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金通过风险平价策略进行大类资产配置，分散投资于不同风险收益特征的基金，力争实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金通过风险平价策略进行大类资产配置，分散投资于不同风险收益特征的基金，力争实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "本基金的投资策略包括：大类资产配置策略、基金投资策略、股票投资策略、固定收益品种投资策略、资产支持证券投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "本基金的投资策略包括：大类资产配置策略、基金投资策略、股票投资策略、固定收益品种投资策略、资产支持证券投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证国债指数收益率×75%+中证800指数收益率×10%+中证商品期货成份指数收益率×10%+银行活期存款利率(税后)×5%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证国债指数收益率×75%+中证800指数收益率×10%+中证商品期货成份指数收益率×10%+银行活期存款利率(税后)×5%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为混合型基金中基金，其预期风险和收益水平高于债券型基金中基金和货币型基金中基金，低于股票型基金中基金。本基金可能投资于港股通标的证券，需承担汇率风险及境外市场的风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为混合型基金中基金，其预期风险和收益水平高于债券型基金中基金和货币型基金中基金，低于股票型基金中基金。本基金可能投资于港股通标的证券，需承担汇率风险及境外市场的风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "026223",
+      "official_name": "广发消费领航股票型发起式证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50300000_026223_FB020010_20260002/CN_50300000_026223_FB020010_20260002.html",
+      "evidence_hash": "238c905dc2935a343654e1d84ff2fb86c3cded37de69c59f621fdc39b7c8a98e",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "广发消费领航股票型发起式证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "本基金主要投资于消费主题相关股票，在有效控制组合风险并保持良好流动性的前提下，追求超越业绩比较基准的投资回报。"
+          ],
+          "label": "投资目标",
+          "value": "本基金主要投资于消费主题相关股票，在有效控制组合风险并保持良好流动性的前提下，追求超越业绩比较基准的投资回报。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "在基金合同以及法律法规所允许的范围内，本基金将对宏观经济环境、所投资主要市场的估值水平、证券市场走势等进行综合分析，合理地进行股票、债券及现金类资产的配置。 在境内股票和香港股票方面，本基金将综合考虑以下因素进行两地股票的配置：1、宏观经济因素；2、估值因素；3、政策因素（如财政政策、货币政策等）；4、流动性因素等。 本基金所界定的消费主题相关企业，不仅涵盖在商业模式、产品设计、服务体验、渠道布局以及品牌建设等方面具备持续创新能力的消费类公司，还包括那些紧随经济社会发展趋势和科技进步方向，积极推进自身转型升级，具备创新能力和成长潜力的优质消费企业，尤其是具备全球比较优势，能够进行全球化业务布局的出海型品牌企业。未来，随着整体经济社会的发展、消费行业的发展变化，消费行业相关领域及公司范畴可能发生变化，届时基金管理人在履行适当程序后可以相应对消费行业的界定方法进行调整并及时公告，无需基金份额持有人大会审议。 具体包括：1、资产配置策略；2、股票（含存托凭证）投资策略；3、债券投资策略；4、金融衍生品投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "在基金合同以及法律法规所允许的范围内，本基金将对宏观经济环境、所投资主要市场的估值水平、证券市场走势等进行综合分析，合理地进行股票、债券及现金类资产的配置。 在境内股票和香港股票方面，本基金将综合考虑以下因素进行两地股票的配置：1、宏观经济因素；2、估值因素；3、政策因素（如财政政策、货币政策等）；4、流动性因素等。 本基金所界定的消费主题相关企业，不仅涵盖在商业模式、产品设计、服务体验、渠道布局以及品牌建设等方面具备持续创新能力的消费类公司，还包括那些紧随经济社会发展趋势和科技进步方向，积极推进自身转型升级，具备创新能力和成长潜力的优质消费企业，尤其是具备全球比较优势，能够进行全球化业务布局的出海型品牌企业。未来，随着整体经济社会的发展、消费行业的发展变化，消费行业相关领域及公司范畴可能发生变化，届时基金管理人在履行适当程序后可以相应对消费行业的界定方法进行调整并及时公告，无需基金份额持有人大会审议。 具体包括：1、资产配置策略；2、股票（含存托凭证）投资策略；3、债券投资策略；4、金融衍生品投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证内地消费主题指数收益率×65%+中证港股通大消费主题指数收益率（经估值汇率折算）×20%+中债-综合全价（总值）指数收益率×10%+银行活期存款利率（税后）×5%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证内地消费主题指数收益率×65%+中证港股通大消费主题指数收益率（经估值汇率折算）×20%+中债-综合全价（总值）指数收益率×10%+银行活期存款利率（税后）×5%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金是股票型基金，其预期收益及风险水平高于货币市场基金、债券型基金、混合型基金。 本基金资产若投资于港股，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险，包括港股市场股价波动较大的风险（港股市场实行T+0回转交易，且对个股不设涨跌幅限制，港股股价可能表现出比A股更为剧烈的股价波动）、汇率风险（汇率波动可能对基金的投资收益造成损失）、港股通机制下交易日不连贯可能带来的风险（在内地开市香港休市的情形下，港股通不能正常交易，港股不能及时卖出，可能带来一定的流动性风险）等。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金是股票型基金，其预期收益及风险水平高于货币市场基金、债券型基金、混合型基金。 本基金资产若投资于港股，会面临港股通机制下因投资环境、投资标的、市场制度以及交易规则等差异带来的特有风险，包括港股市场股价波动较大的风险（港股市场实行T+0回转交易，且对个股不设涨跌幅限制，港股股价可能表现出比A股更为剧烈的股价波动）、汇率风险（汇率波动可能对基金的投资收益造成损失）、港股通机制下交易日不连贯可能带来的风险（在内地开市香港休市的情形下，港股通不能正常交易，港股不能及时卖出，可能带来一定的流动性风险）等。"
+        }
+      ]
+    },
+    {
+      "primary_code": "050020",
+      "official_name": "博时抗通胀增强回报证券投资基金",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50050000_050020_FB020010_20260005/CN_50050000_050020_FB020010_20260005.html",
+      "evidence_hash": "d118457317589524620801f013c4de6b026ad833beae7080c0b3aace3fc14dd7",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "博时抗通胀增强回报证券投资基金"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 20,
+          "cells": [
+            "投资目标",
+            "本基金通过进行全球大类资产配置，投资于通胀（通缩）相关的各类资产，在有效控制风险的前提下，力争为投资者资产提供通胀（通缩）保护，同时力争获取较高的超额收益。"
+          ],
+          "label": "投资目标",
+          "value": "本基金通过进行全球大类资产配置，投资于通胀（通缩）相关的各类资产，在有效控制风险的前提下，力争为投资者资产提供通胀（通缩）保护，同时力争获取较高的超额收益。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 21,
+          "cells": [
+            "投资策略",
+            "本基金采用将自上而下的资产配置与自下而上的个股选择相结合、构造被动的通胀跟踪组合与适度的主动投资以获取超额收益相结合的策略。资产配置策略包括战术和战略两个层面。各子类资产策略包括通胀保护债券投资策略、大宗商品相关资产投资策略、权益类资产投资策略和衍生品投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "本基金采用将自上而下的资产配置与自下而上的个股选择相结合、构造被动的通胀跟踪组合与适度的主动投资以获取超额收益相结合的策略。资产配置策略包括战术和战略两个层面。各子类资产策略包括通胀保护债券投资策略、大宗商品相关资产投资策略、权益类资产投资策略和衍生品投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 22,
+          "cells": [
+            "业绩比较基准",
+            "标普高盛贵金属类总收益指数收益率×20%+标普高盛农产品总收益指数收益率×30%+标普高盛能源类总收益指数收益率×20%+巴克莱美国通胀保护债券指数收益率×30%。"
+          ],
+          "label": "业绩比较基准",
+          "value": "标普高盛贵金属类总收益指数收益率×20%+标普高盛农产品总收益指数收益率×30%+标普高盛能源类总收益指数收益率×20%+巴克莱美国通胀保护债券指数收益率×30%。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 23,
+          "cells": [
+            "风险收益特征",
+            "本基金主要投资于具有良好流动性的境外相关金融工具，主要投资范围为抗通胀相关主题的资产。本基金所指的抗通胀相关主题的资产包括抗通胀主题相关的基金和其他资产。抗通胀相关主题的其他资产主要指通胀挂钩债券和通胀相关的权益类资产等。本基金的收益和风险低于股票型基金，高于债券型基金和货币市场基金，属于中高风险/收益特征的开放式基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金主要投资于具有良好流动性的境外相关金融工具，主要投资范围为抗通胀相关主题的资产。本基金所指的抗通胀相关主题的资产包括抗通胀主题相关的基金和其他资产。抗通胀相关主题的其他资产主要指通胀挂钩债券和通胀相关的权益类资产等。本基金的收益和风险低于股票型基金，高于债券型基金和货币市场基金，属于中高风险/收益特征的开放式基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "160919",
+      "official_name": "大成产业升级股票型证券投资基金(LOF)",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50090000_160919_FB020010_20260005/CN_50090000_160919_FB020010_20260005.html",
+      "evidence_hash": "77cd779e973e16885b4f9d03daa7f8c9d4484663f65232cf1d7511ff132b56e5",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "大成产业升级股票型证券投资基金(LOF)"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "投资目标",
+            "本基金重点投资于与产业升级主题相关的行业和企业，在严格控制风险的前提下，力争把握标的行业投资机会实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金重点投资于与产业升级主题相关的行业和企业，在严格控制风险的前提下，力争把握标的行业投资机会实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "投资策略",
+            "本基金采取“自上而下”的方式进行大类资产配置，根据对宏观经济、市场面、政策面等因素进行定量与定性相结合的分析研究，确定组合中股票、债券、货币市场工具及其他金融工具的比例。"
+          ],
+          "label": "投资策略",
+          "value": "本基金采取“自上而下”的方式进行大类资产配置，根据对宏观经济、市场面、政策面等因素进行定量与定性相结合的分析研究，确定组合中股票、债券、货币市场工具及其他金融工具的比例。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 28,
+          "cells": [
+            "业绩比较基准",
+            "沪深300指数收益率*85%+中债-国债总财富(1-3年)指数收益率*15%"
+          ],
+          "label": "业绩比较基准",
+          "value": "沪深300指数收益率*85%+中债-国债总财富(1-3年)指数收益率*15%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 29,
+          "cells": [
+            "风险收益特征",
+            "本基金是股票型基金，其预期收益及风险水平高于货币市场基金、债券型基金与混合型基金，属于风险水平较高的基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金是股票型基金，其预期收益及风险水平高于货币市场基金、债券型基金与混合型基金，属于风险水平较高的基金。"
+        }
+      ]
+    },
+    {
+      "primary_code": "164212",
+      "official_name": "天弘全球新能源汽车股票型证券投资基金（QDII-LOF）",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "BENCHMARK_ONLY",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50430000_164212_FB020010_20260005/CN_50430000_164212_FB020010_20260005.html",
+      "evidence_hash": "0efc78ff5013c39e6710638949d7952e687b4f3502030c023d80879dcdd30349",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "天弘全球新能源汽车股票型证券投资基金（QDII-LOF）"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 24,
+          "cells": [
+            "投资目标",
+            "在严格控制风险的前提下，把握全球新能源汽车产业链发展带来的机会，挖掘相关产业链优质公司，力争为投资者获取超越业绩比较基准的收益。"
+          ],
+          "label": "投资目标",
+          "value": "在严格控制风险的前提下，把握全球新能源汽车产业链发展带来的机会，挖掘相关产业链优质公司，力争为投资者获取超越业绩比较基准的收益。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 25,
+          "cells": [
+            "投资策略",
+            "资产配置策略、股票投资策略、固定收益资产投资策略、境内资产支持证券投资策略、金融衍生品投资策略、境内存托凭证投资策略。"
+          ],
+          "label": "投资策略",
+          "value": "资产配置策略、股票投资策略、固定收益资产投资策略、境内资产支持证券投资策略、金融衍生品投资策略、境内存托凭证投资策略。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "业绩比较基准",
+            "中证港美上市全球智能汽车主题指数（人民币）收益率*60%+中证新能源汽车指数收益率*30%+人民币活期存款基准利率*10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "中证港美上市全球智能汽车主题指数（人民币）收益率*60%+中证新能源汽车指数收益率*30%+人民币活期存款基准利率*10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "风险收益特征",
+            "本基金为股票型基金，风险与收益高于混合型基金、债券型基金与货币市场基金。本基金主要投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还将面临汇率风险、境外证券市场风险等特殊投资风险。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金为股票型基金，风险与收益高于混合型基金、债券型基金与货币市场基金。本基金主要投资于境外证券市场，除了需要承担与境内证券投资基金类似的市场波动风险等一般投资风险之外，本基金还将面临汇率风险、境外证券市场风险等特殊投资风险。"
+        }
+      ]
+    },
+    {
+      "primary_code": "501225",
+      "official_name": "景顺长城全球半导体芯片产业股票型证券投资基金（QDII-LOF）",
+      "before_status": "EID_INFORMATION_INSUFFICIENT",
+      "before_reason": "ACTIVE_OR_PASSIVE_AMBIGUOUS",
+      "after_status": "EID_NON_TARGET_PROVEN",
+      "after_reason": "POSITIVE_OWN_ACTIVE_STRATEGY",
+      "evidence_url": "http://eid.csrc.gov.cn/xbrl/REPORT/HTML/2026/FB020010/CN_50290000_501225_FB020010_20260005/CN_50290000_501225_FB020010_20260005.html",
+      "evidence_hash": "7dc55a2b42746b6fb5514ad6a4f83543fb4113718a87e89cfbc6d9b2020f8c9b",
+      "evidence_type": "OWN_EXACT_CODE_2026_INTERIM_LEGAL_BODY",
+      "positive_proof": [
+        {
+          "label": "基金名称",
+          "value": "景顺长城全球半导体芯片产业股票型证券投资基金（QDII-LOF）"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 26,
+          "cells": [
+            "投资目标",
+            "本基金在严格控制组合风险与保持资产流动性的基础上，主要投资于全球范围内半导体芯片产业主题相关的公募基金的基金份额和相关上市公司，力争实现基金资产的长期稳健增值。"
+          ],
+          "label": "投资目标",
+          "value": "本基金在严格控制组合风险与保持资产流动性的基础上，主要投资于全球范围内半导体芯片产业主题相关的公募基金的基金份额和相关上市公司，力争实现基金资产的长期稳健增值。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 27,
+          "cells": [
+            "投资策略",
+            "1、国家与地区配置策略 本基金在全球范围内进行投资，采用“自上而下”方法进行国家及地区的资产配置。本基金将综合运用定性和定量分析方法，分析各个国家及地区的人口结构、宏观经济形势、经济政策等，以及各个市场估值水平，并结合各市场的风险水平，动态地确定基金资产在各个国家及地区的资产配置。 2、主题界定 本基金采取主题投资策略，本基金的半导体芯片产业主题的界定如下：（1）对于股票型基金，主要指境内外跟踪半导体或芯片产业相关指数的ETF或者指数型证券投资基金；（2）对于股票，主要投资于境内外半导体或芯片产业相关指数的成份股及其备选成份股。 3、基金投资策略 本基金在全球范围内精选跟踪全球半导体芯片产业的主题基金（含ETF和其它指数型证券投资基金），通过定量分析和定性分析相结合的方式筛选标的基金。 4、股票投资策略 本基金将挑选出境内外半导体或芯片产业具有代表性的相关指数，采用抽样复制和动态最优化的方法，选取相关指数成份股和备选成份股中流动性较好的股票，构造与本基金主题投资相匹配和风险收益特征相似的股票组合，进行被动式投资。 5、存托凭证投资策略 本基金的存托凭证投资将根据本基金的投资目标和上述股票投资策略，基于对基础证券投资价值的深入研究判断，通过定性和定量分析相结合的方式，筛选具有比较优势的存托凭证作为投资标的。 6、金融衍生品投资策略 本基金将按照风险管理的原则，谨慎参与各类金融衍生品投资，将适度投资于经中国证监会允许的各类金融衍生品，如期货、期权、权证、远期合约、掉期、结构性投资产品以及其他衍生工具。7、债券投资策略 出于对流动性、跟踪误差、有效利用基金资产的考量，本基金适时对债券进行投资。 8、资产支持证券投资策略 本基金将通过对宏观经济、提前偿还率、资产池结构以及资产池资产所在行业景气变化等因素的研究，预测资产池未来现金流变化，并通过研究标的证券发行条款，预测提前偿还率变化对标的证券的久期与收益率的影响。"
+          ],
+          "label": "投资策略",
+          "value": "1、国家与地区配置策略 本基金在全球范围内进行投资，采用“自上而下”方法进行国家及地区的资产配置。本基金将综合运用定性和定量分析方法，分析各个国家及地区的人口结构、宏观经济形势、经济政策等，以及各个市场估值水平，并结合各市场的风险水平，动态地确定基金资产在各个国家及地区的资产配置。 2、主题界定 本基金采取主题投资策略，本基金的半导体芯片产业主题的界定如下：（1）对于股票型基金，主要指境内外跟踪半导体或芯片产业相关指数的ETF或者指数型证券投资基金；（2）对于股票，主要投资于境内外半导体或芯片产业相关指数的成份股及其备选成份股。 3、基金投资策略 本基金在全球范围内精选跟踪全球半导体芯片产业的主题基金（含ETF和其它指数型证券投资基金），通过定量分析和定性分析相结合的方式筛选标的基金。 4、股票投资策略 本基金将挑选出境内外半导体或芯片产业具有代表性的相关指数，采用抽样复制和动态最优化的方法，选取相关指数成份股和备选成份股中流动性较好的股票，构造与本基金主题投资相匹配和风险收益特征相似的股票组合，进行被动式投资。 5、存托凭证投资策略 本基金的存托凭证投资将根据本基金的投资目标和上述股票投资策略，基于对基础证券投资价值的深入研究判断，通过定性和定量分析相结合的方式，筛选具有比较优势的存托凭证作为投资标的。 6、金融衍生品投资策略 本基金将按照风险管理的原则，谨慎参与各类金融衍生品投资，将适度投资于经中国证监会允许的各类金融衍生品，如期货、期权、权证、远期合约、掉期、结构性投资产品以及其他衍生工具。7、债券投资策略 出于对流动性、跟踪误差、有效利用基金资产的考量，本基金适时对债券进行投资。 8、资产支持证券投资策略 本基金将通过对宏观经济、提前偿还率、资产池结构以及资产池资产所在行业景气变化等因素的研究，预测资产池未来现金流变化，并通过研究标的证券发行条款，预测提前偿还率变化对标的证券的久期与收益率的影响。"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 28,
+          "cells": [
+            "业绩比较基准",
+            "费城半导体指数收益率(PHLXSemiconductorSectorIndex)*70%+中证芯片产业指数收益率*20%+人民币活期存款基准利率*10%"
+          ],
+          "label": "业绩比较基准",
+          "value": "费城半导体指数收益率(PHLXSemiconductorSectorIndex)*70%+中证芯片产业指数收益率*20%+人民币活期存款基准利率*10%"
+        },
+        {
+          "anchor": "tabItem1_explain",
+          "occurrence_0": 0,
+          "ordinal_0": 29,
+          "cells": [
+            "风险收益特征",
+            "本基金投资于ETF的比例不低于本基金资产的80%，投资于本基金界定的半导体芯片产业主题的权益类资产（包括股票、股票型基金）的比例不低于本基金非现金资产部分的80%，其长期平均风险和预期收益水平高于混合型证券投资基金、债券型证券投资基金及货币市场基金。"
+          ],
+          "label": "风险收益特征",
+          "value": "本基金投资于ETF的比例不低于本基金资产的80%，投资于本基金界定的半导体芯片产业主题的权益类资产（包括股票、股票型基金）的比例不低于本基金非现金资产部分的80%，其长期平均风险和预期收益水平高于混合型证券投资基金、债券型证券投资基金及货币市场基金。"
+        }
+      ]
+    }
+  ]
+}

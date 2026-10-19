@@ -1,0 +1,238 @@
+{
+  "status": "PASS",
+  "reviewer": {
+    "agent": "/root/wave4_accuracy_review",
+    "role": "Independent accuracy reviewer",
+    "independent_from_author": true,
+    "language": "zh-CN"
+  },
+  "reviewed_author_candidate_commit": "7aa969d1f6b7d938440db2ea13518325c2ded1ed",
+  "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "wave3_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
+  "fixed_cutoff": "2026-06-30",
+  "reviewed_stable_artifact_bindings": [
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-classifier.py",
+      "sha256": "2659e38a6809cf775f030dc903336c5333699f6ca2f84c753daff05f44a3f914",
+      "bytes": 39976
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-diagnostic.json",
+      "sha256": "ce91c9328c24f5da6e6593f36450abb0f9706ff3678e2e2a7f8074e49a58c20f",
+      "bytes": 2696600
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-excluded.csv",
+      "sha256": "e2ca938ad99a071e342a1318e571baff4ba014659aa3e788420ff1d49e1ad2af",
+      "bytes": 34850373
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-remaining.csv",
+      "sha256": "dbe1a76f88dc15e1552e93b989b1d9abf997140b7efde19a8a5ce68651b63de2",
+      "bytes": 1263974
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-ambiguous.csv",
+      "sha256": "bb299da37c916918ffee23c5f0e34040249f983b05a7a665b6a14fd1a84a8b3e",
+      "bytes": 1511201
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-evidence.csv",
+      "sha256": "ecd721bdc55a885556fbcaa67d631e08e454cb4a09a525b739d90052e5cc56ec",
+      "bytes": 36360950
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-controls.csv",
+      "sha256": "e60781913fb42da96e4aa4d01e61dc33bb53566e32105b5601980863876b331b",
+      "bytes": 2144856
+    }
+  ],
+  "checks": [
+    {
+      "id": "lineage_and_readonly_scope",
+      "status": "PASS",
+      "detail": "亲验HEAD为审查候选，直接父为指定Wave3，origin/main为固定main；diff-tree仅新增10件Wave4产物。全程仓库、Git refs/index只读，无网络请求。"
+    },
+    {
+      "id": "immutable_full_6919_input",
+      "status": "PASS",
+      "detail": "从Wave3固定Git blob读取remaining，6919行且6919唯一primary_code；逐码复算全部输入，5821仅为历史参照，未作过滤或减数。"
+    },
+    {
+      "id": "stable_artifact_byte_binding",
+      "status": "PASS",
+      "detail": "7件稳定产物逐一比较工作文件与候选Git blob字节，分别复核SHA256及bytes；与summary stable_artifact_bindings完全一致。"
+    },
+    {
+      "id": "official_provenance_exact_code",
+      "status": "PASS",
+      "detail": "阅读固定Wave3及R2来源validator；其65056条名称引用经过主体代码与字段校验。另独立实现Git引用定位器，逐一核对全部5424项chosen证据的primary_code、原文字段及source artifact SHA256，跨5个来源Git blob；无fundId、模糊名称或相邻份额join。官方snapshot锚点为CSRC截至2026-06-30产品索引。"
+    },
+    {
+      "id": "all_input_and_control_recomputation",
+      "status": "PASS",
+      "detail": "runpy只读载入后先load_inputs，再safeguards/classify；6919输入及199控制逐码与CSV对照decision、active classes、positive/protection evidence、conflicts、benchmark fields及所有boolean gates，全部一致。未调用diagnostic/save/default run。"
+    },
+    {
+      "id": "positive_evidence_and_no_absence_inference",
+      "status": "PASS",
+      "detail": "全部5424类别证据均为Level A。独立核查混合/灵活配置正面类别、股票加精选/优选/成长/价值/优势/策略等主动语义；FOF要求额外养老/目标/配置语义。全部5204排除具有正证，absence of index没有充当正证。"
+    },
+    {
+      "id": "global_passive_precedence",
+      "status": "PASS",
+      "detail": "全部hard记录passive/index/target ETF/SP-Nasdaq/context/cutoff均FALSE；另独立扫描所有被排除基金全部官方名称，无指数/ETF/联接/SP/Nasdaq等硬保护字样。77项独立边界矩阵覆盖多种主动类别与被动名称、目标ETF关系、index_code/name、跟踪复制策略的组合，保护均优先。"
+    },
+    {
+      "id": "known39_independent_controls",
+      "status": "PASS",
+      "detail": "从既有legal classifications重建10 S&P500及29 Nasdaq100；同一classify复算，误排0、被动保护39。控制未混入输入。"
+    },
+    {
+      "id": "sentinel_160140",
+      "status": "PASS",
+      "detail": "不在6919输入，位于独立controls。实际已有case264 /rows/175/own_legal_fields/1策略明确被动式指数化投资、有效跟踪及完全复制。复算passive TRUE、active FALSE、HARD FALSE、KEEP。"
+    },
+    {
+      "id": "qdii_fof_boundaries",
+      "status": "PASS",
+      "detail": "QDII本身、股票QDII本身、FOF本身、混合FOF本身均不排；主动成长/精选股票QDII及明确养老/配置FOF正证可排，仍受所有保护覆盖。实际输入QDII正证0；237主动FOF命中，330 FOF因证据不足保留；所有实际FOF排除独立检查额外养老或资产配置语义。"
+    },
+    {
+      "id": "cutoff_type_name_conflicts",
+      "status": "PASS",
+      "detail": "继承父轮物质冲突并检查新名称/类型冲突；实际250冲突全部非hard。逐项阅读32个raw正证保留项，其中2指数冲突、30名称/截止日冲突。未以当前metadata覆盖截止日名称，也未猜测简称等价以扩大排除。"
+    },
+    {
+      "id": "conservation_and_inherited_fields",
+      "status": "PASS",
+      "detail": "亲验5204+1715=6919；交集、重复、missing、extra均0；ambiguous集合与remaining相等；remaining所有33个继承字段逐字符串相同，顺序严格为父输入减去excluded；evidence严格覆盖6919，controls独立199且与输入不交。"
+    },
+    {
+      "id": "high_risk_names_quantitative_enhanced",
+      "status": "PASS",
+      "detail": "诊断997个高风险名称代码全部使用同一保护和冲突逻辑。全部excluded官方名称独立扫描保护字样。8个名称含增强的排除项均有独立混合类别正证；增强或量化字样自身不构成排除；指数增强/增强指数/enhanced index均通过独立KEEP测试。"
+    },
+    {
+      "id": "benchmark_and_unknown_index_context",
+      "status": "PASS",
+      "detail": "阅读label精确匹配的benchmark分支；独立测试3种明确benchmark标签含S&P/MSCI仍允许已证主动混合排除，未明MSCI字段、跟踪误差投资目标和完全复制策略均KEEP。实际15个未明指数语境保留；当前输入无case264自有法律字段，不虚构实盘C类排除。"
+    },
+    {
+      "id": "full_diagnostics_and_category_overlap",
+      "status": "PASS",
+      "detail": "6919条diagnostic逐字段比对重新classify结果；raw主动候选5236，类别和5424、重叠代码220、去重5204，diagnostic counts和remaining reason counts均一致。"
+    },
+    {
+      "id": "official_raw_bindings_and_manifest",
+      "status": "PASS",
+      "detail": "亲验全部33个source_input_bindings的Git blob OID/SHA256/bytes以及195个本地官方材料SHA256/bytes；候选manifest全部9件列入文件hash通过。"
+    },
+    {
+      "id": "known159_positive_control",
+      "status": "PASS",
+      "detail": "159非目标控制用同一classify运行，主动命中6；未要求全部非目标均由本轮主动规则命中。"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "INFO",
+      "blocking": false,
+      "id": "CONSERVATIVE_NAME_EQUIVALENCE",
+      "detail": "32个raw主动正证项被保留：2个指数冲突、30个名称/截止日冲突。部分差异可能仅为简称，例如001511定开/定期开放、006111三个月/三月、010940六个月/六月；本轮没有依据名称猜测建立等价，符合冲突优先KEEP。CUTOFF_ACTIVE_STATUS_CONFLICT在这里表示未闭合的截止日名称/身份疑点，不证明实际发生产品转型。"
+    }
+  ],
+  "open_findings": [],
+  "verified_counts": {
+    "input_rows": 6919,
+    "input_unique_codes": 6919,
+    "previous_active_deferred": 5821,
+    "active_candidates_rediscovered_in_6919": 5236,
+    "diagnostic_counts": {
+      "OFFICIAL_MIXED_TYPE": 5323,
+      "OFFICIAL_STOCK_TYPE": 588,
+      "ACTIVE_NAME_STRONG": 2893,
+      "ACTIVE_QDII": 0,
+      "ACTIVE_FOF": 241,
+      "PASSIVE_OR_INDEX_PROTECTED": 403,
+      "SP_NASDAQ_SIGNAL_PROTECTED": 0,
+      "TYPE_OR_NAME_CONFLICT": 250
+    },
+    "proven_active_class_counts": {
+      "PROVEN_ACTIVE_MIXED": 4977,
+      "PROVEN_ACTIVE_STOCK": 210,
+      "PROVEN_ACTIVE_QDII": 0,
+      "PROVEN_ACTIVE_FOF": 237,
+      "PROVEN_ACTIVE_STRATEGY": 0
+    },
+    "raw_category_sum": 5424,
+    "overlap_code_count": 220,
+    "unique_wave4_exclusion": 5204,
+    "wave4_excluded": 5204,
+    "wave4_remaining": 1715,
+    "ambiguous_wave4": 1715,
+    "ambiguous_reason_counts": {
+      "PASSIVE_OR_INDEX_PROTECTED": 401,
+      "SP_NASDAQ_SIGNAL_PROTECTED": 0,
+      "ACTIVE_AND_INDEX_CONFLICT": 2,
+      "STOCK_TYPE_NOT_SUFFICIENTLY_ACTIVE_PROVEN": 359,
+      "FOF_TARGET_RELATION_UNRESOLVED": 330,
+      "INDEX_CONTEXT_AMBIGUOUS": 15,
+      "THEME_ONLY_NOT_SUFFICIENT": 31,
+      "CUTOFF_ACTIVE_STATUS_CONFLICT": 51,
+      "OFFICIAL_NAME_CONFLICT": 0,
+      "NO_POSITIVE_ACTIVE_EVIDENCE": 526,
+      "OTHER": 0
+    },
+    "known39_false_positives": 0,
+    "known39_passive_protected": 39,
+    "known_target_counts": {
+      "TARGET_NASDAQ100": 29,
+      "TARGET_S&P500": 10
+    },
+    "known_non_target_active_control_matches": 6,
+    "high_risk_name_code_count": 997,
+    "sentinel_160140": {
+      "in_input": false,
+      "passive_protection": true,
+      "active_signal": false,
+      "decision": "KEEP",
+      "reason": "PASSIVE_OR_INDEX_PROTECTED",
+      "scope": "CONTROL_ONLY_OUTSIDE_INPUT",
+      "official_names": [
+        "南方道琼斯美国精选REIT指数证券投资基金(QDII-LOF)",
+        "南方道琼斯美国精选REIT指数（QDII-LOF）",
+        "美国REIT精选LOF"
+      ]
+    },
+    "conservation": {
+      "excluded_plus_remaining": 6919,
+      "intersection": 0,
+      "missing": 0,
+      "extra": 0,
+      "duplicates": 0,
+      "ambiguous_subset_of_remaining": true,
+      "inherited_fields_preserved": 33,
+      "ordered_input_minus_excluded": true
+    }
+  },
+  "additional_verified_counts": {
+    "independent_boundary_tests": 77,
+    "chosen_evidence_items_directly_rejoined": 5424,
+    "chosen_evidence_source_git_blobs": 5,
+    "validated_official_name_references": 65056,
+    "source_git_bindings": 33,
+    "local_official_evidence_bindings": 195,
+    "controls": 199,
+    "conflicting_codes": 250,
+    "conflicting_codes_hard_excluded": 0,
+    "reviewer_new_external_requests": 0
+  },
+  "limitations": [
+    "审查仅针对固定官方材料与本候选字节，不作官网补证、最终目标身份或当前在售状态判断。",
+    "6776个输入EID行的classificationCode均为空；input与case264法律正文、legal history、QDII appendix匹配均0。实际硬排除全部为A；B/C分支验证包括独立边界测试和已有控制材料，不代表本轮有B/C输入排除证据。",
+    "按用户Level A政策接受官方exact-code产品简称中明确混合/灵活配置类别及股票类别加明确主动语义；未将所有股票、主题、FOF、QDII一律排除。",
+    "对名称不能证明等价的代码保守保留，可能降低召回；未发现需要阻断的实际错误排除或绕过保护。",
+    "PASS绑定7件稳定产物与作者候选提交。后续封存仅可加入本回执并更新summary/report/manifest；稳定文件变化需重新审查。"
+  ]
+}

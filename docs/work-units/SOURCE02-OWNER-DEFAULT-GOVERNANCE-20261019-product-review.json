@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "review_type": "Fresh independent Product governance review",
+  "result": "PASS",
+  "material_findings": [],
+  "material_findings_count": 0,
+  "reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "base_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007",
+  "repository": "xqc2098948451-byte/Personal-Asset-Management",
+  "repository_id": "1403500640",
+  "expected_main_reference_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "reviewed_at": "2026-10-19T09:10:48.290600+08:00",
+  "independence": {
+    "reviewer_identity": "/root/product_review",
+    "role": "Fresh independent Product governance reviewer",
+    "independent_of_current_governance_author": true,
+    "authored_or_edited_current_reviewed_governance_bodies": false,
+    "fresh_immutable_diff_and_mechanical_checks_executed": true,
+    "author_mechanical_verdict_not_adopted_as_review_verdict": true,
+    "prior_related_work_disclosure": "This agent previously reviewed the 2026-10-18 Product governance change and participated in EID transaction extraction. It did not author this BCR005/ACR016/IPCR013 or the current candidate governance bodies. This review does not re-review source accuracy or certify the earlier extractor; it verifies the immutable accepted partition only."
+  },
+  "scope": {
+    "product_baseline": "PRODUCT_BASELINE_V6",
+    "change_record": "BCR-005",
+    "primary_product_bodies": [
+      "docs/PROJECT_GOVERNANCE.md",
+      "docs/BUSINESS_BASELINE.md",
+      "docs/PRODUCT_BOUNDARIES.md",
+      "docs/FRONTEND_BASELINE.md",
+      "docs/REQUIREMENTS_TRACEABILITY.md",
+      "docs/changes/BCR-001-direct-sales-fund-universe.md",
+      "docs/changes/BCR-002-official-snapshot-availability-evidence.md",
+      "docs/changes/BCR-003-current-use-refresh-maintenance.md",
+      "docs/changes/BCR-004-source02-eid-unified-formal-source.md",
+      "docs/changes/BCR-005-source02-owner-default-direct-sales.md"
+    ],
+    "all_scope_inventory_binding": "72 bodies; Product10/Architecture41/Implementation21; all blobs and canonical LF content hashes independently checked",
+    "supporting_governance_reviewed": [
+      "docs/architecture/05-market-data-architecture.md",
+      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+      "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+      "docs/implementation/WORK_UNITS.md",
+      "docs/implementation/LOCAL_ACCEPTANCE_PLAN.md",
+      "docs/implementation/changes/IPCR-013-source02-owner-default-direct-sales.md",
+      "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-review-input.md",
+      "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-candidate-manifest.json",
+      "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-candidate-seal.json"
+    ],
+    "exclusions": [
+      "All uncommitted source-closure/runtime artifacts and plans",
+      "New source accuracy, direct-sales factual classification or SOURCE02 closure verdict",
+      "Runtime code correctness, test execution and actual after-runtime overlay verification",
+      "Other two independent governance review verdicts"
+    ]
+  },
+  "checks": {
+    "immutable_work_and_inventory": {
+      "result": "PASS",
+      "method": "Independent Git rev-parse WORK/WORK^; git show WORK:path; compare every inventory candidate/prior blob; recompute canonical LF content SHA256 and canonical JSON inventory SHA256",
+      "reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+      "work_parent_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+      "candidate_frozen_bodies": 72,
+      "prior_published_manifest_bodies_verified": 69,
+      "candidate_blob_mismatches": 0,
+      "candidate_content_sha256_mismatches": 0,
+      "prior_manifest_blob_mismatches": 0,
+      "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007",
+      "classifications": {
+        "Product": {
+          "INHERITED": 7,
+          "CHANGED": 2,
+          "NEW": 1
+        },
+        "Architecture": {
+          "INHERITED": 36,
+          "CHANGED": 4,
+          "NEW": 1
+        },
+        "Implementation": {
+          "INHERITED": 17,
+          "CHANGED": 3,
+          "NEW": 1
+        }
+      },
+      "candidate_manifest_and_seal_bindings_match": true
+    },
+    "owner_exact_policy_scope": {
+      "result": "PASS",
+      "method": "Read complete Owner attachment and independently verify its byte SHA256; compare BCR005 exact code list, machine policy and immutable base gaps.csv code/field set",
+      "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "exact_share_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012871",
+        "016452",
+        "016453",
+        "017028",
+        "017030",
+        "018966",
+        "018967",
+        "018968",
+        "018969",
+        "019736",
+        "019737",
+        "021000",
+        "021773",
+        "040047",
+        "040048",
+        "160213",
+        "161125"
+      ],
+      "exact_cells": 21,
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_version": "V1",
+      "policy_effective_date": "2026-10-19",
+      "no_other_share_or_field_or_failed_request_default": true
+    },
+    "coverage_partition_and_official_preservation": {
+      "result": "PASS",
+      "method": "csv.DictReader on BASE committed field-coverage.csv and gaps.csv; unique policy-gap set comparison; exact BASE/WORK blob comparisons",
+      "base_business_field_cells": 711,
+      "base_official_eid_field_cells": 690,
+      "base_direct_sales_official_eid_cells": 58,
+      "base_direct_sales_missing_cells": 21,
+      "official_required_group_count": 8,
+      "official_required_field_cells": 632,
+      "official_required_fields": [
+        "LEGAL_IDENTITY",
+        "TARGET_INDEX",
+        "TARGET_ETF_RELATION",
+        "SHARE_CLASS",
+        "CURRENCY",
+        "MANAGER_IDENTITY",
+        "PURCHASE_STATUS",
+        "PURCHASE_LIMIT"
+      ],
+      "all_632_required_cells_formal_in_accepted_base": true,
+      "accepted_source_csv_blobs_unchanged": true,
+      "policy_allows_business_coverage": "690 EID + 21 Owner = 711 business cells",
+      "governance_does_not_claim_711_official_eid_cells": true,
+      "existing_58_eid_provenance_not_downgraded": true,
+      "scope_limit": "Partition/integrity of already accepted base only; not a new source accuracy or source closure review"
+    },
+    "provenance_truthfulness_and_precedence": {
+      "result": "PASS",
+      "method": "Manual exact-diff review of BCR005 lines 13-25, Business new policy paragraph, EQ003 and supporting ACR016/MD09/WU014 contracts; inspect machine policy JSON values",
+      "precedence": [
+        "EXPLICIT_CURRENT_OFFICIAL_NEGATIVE",
+        "EXPLICIT_CURRENT_OFFICIAL_POSITIVE",
+        "OWNER_POLICY_DEFAULT"
+      ],
+      "default_value": "YES",
+      "default_evidence_basis": "OWNER_POLICY_DEFAULT",
+      "owner_policy_provenance": true,
+      "official_source_claim": false,
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "official_source_locator": null,
+      "official_document_or_raw_body_locator_for_policy_forbidden": true,
+      "identity_url_not_used_as_direct_sales_official_proof": true,
+      "future_explicit_negative_expressible_as_new_snapshot_revision": true
+    },
+    "availability_and_business_semantics": {
+      "result": "PASS",
+      "method": "Exact inherited BCR002 blob; unchanged Business paragraph containing both existing availability basis codes; committed business CSV row/count/byte comparison with BASE and BUSINESS_FREEZE_SHA; manual bounded override review",
+      "availability_evidence_basis_independent_of_direct_sales_evidence_basis": true,
+      "existing_availability_basis_codes": [
+        "OFFICIAL_CURRENT_POSITIVE",
+        "NO_CURRENT_RESTRICTION_PUBLISHED"
+      ],
+      "five_classifications_preserved": [
+        "CURRENTLY_AVAILABLE / OFFICIAL_CURRENT_POSITIVE",
+        "CURRENTLY_AVAILABLE / NO_CURRENT_RESTRICTION_PUBLISHED",
+        "TEMPORARY_CURRENT_EXCLUSION",
+        "INELIGIBLE",
+        "UNRESOLVED"
+      ],
+      "successful_current_check_remains_required": true,
+      "access_failure_not_absence_or_available": true,
+      "parents": 23,
+      "exact_shares": 79,
+      "CURRENTLY_AVAILABLE": 29,
+      "TEMPORARY_CURRENT_EXCLUSION": 48,
+      "INELIGIBLE": 2,
+      "UNRESOLVED": 0,
+      "business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+      "business_csv_sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+      "business_csv_bytes_unchanged": true,
+      "ineligible_not_reclassified_by_default_yes": true,
+      "default_does_not_override_purchase_status_limit_or_other_qualification_failure": true
+    },
+    "other_product_source_and_nav_boundaries": {
+      "result": "PASS",
+      "method": "Manual new BCR/ACR/IPCR scope review; exact inherited Product/Frontend contracts; immutable historical work-unit paths; WU013 and other WU body comparison",
+      "primary_formal_fund_source": "CSRC_EID",
+      "manager_production_dependency": "NO",
+      "manager_history_preserved": true,
+      "manager_adapter_or_fallback_not_required": true,
+      "official_direct_sales_supplement_search_stopped_for_21_policy_cells": true,
+      "NAV_not_in_711_gate": true,
+      "NAV_SOURCE01_and_WU013_not_changed_or_reopened": true,
+      "strategy_risk_UI_frontend_product_boundaries_and_other_WUs_preserved": true
+    },
+    "requirements_DAG_and_WU_scope": {
+      "result": "PASS",
+      "method": "Ordered requirement ID regex and per-row comparison; exact REQUIREMENT_MAPPING blob; split WORK_UNITS at stable anchors; independently parse DAG table/Mermaid edge sets and topological order",
+      "stable_unique_requirements": 79,
+      "ordered_requirement_ids_unchanged": true,
+      "only_changed_requirement_row": "EQ-003",
+      "requirement_mapping_blob_unchanged": true,
+      "WU_nodes": 44,
+      "DAG_direct_edges_table": 100,
+      "DAG_direct_edges_mermaid": 100,
+      "edge_sets_equal": true,
+      "acyclic": true,
+      "DAG_blob_unchanged": true,
+      "only_changed_WU_body": "014",
+      "other_unchanged_WU_bodies": 43
+    },
+    "governance_closure_runtime_gate_sequence": {
+      "result": "PASS",
+      "method": "Manual BCR005/ACR016/IPCR013/MD09/WORK_UNITS/LOCAL_ACCEPTANCE_PLAN exact-diff review",
+      "sequence": [
+        "Three fresh governance reviews PASS/0 material on same Work/inventory",
+        "Metadata-only local branch publication",
+        "Separate fresh SOURCE02 closure review PASS/0 material and new source gate",
+        "WU014 runtime candidate from accepted artifacts; targeted tests",
+        "Fresh independent code/security/maintainability review PASS/0 material",
+        "Final exact-tree fresh complete backend exit 0",
+        "Return WU014_IMPLEMENTATION_COMPLETE_CANDIDATE to Owner and STOP"
+      ],
+      "governance_PASS_not_source_or_runtime_PASS": true,
+      "closure_PASS_allows_WU014_without_another_owner_confirmation": true,
+      "WU016_WU020_other_next_WU_forbidden_this_round": true,
+      "scheduler_cleanup_timer_cron_refresh_activation_forbidden": true,
+      "push_merge_forbidden": true,
+      "no_new_HTTP_production_or_collector_authorization": true
+    },
+    "machine_V4_base_and_after_runtime_overlay": {
+      "result": "PASS",
+      "method": "Compare committed machine JSON schema/code_file_map/runtime_component_trees and unrelated source/security fields with BASE; manually inspect planned overlay metadata, machine MD opening protocol and ACR016 overlay clauses",
+      "governance_authoring_actual_code_map_and_trees_unchanged": true,
+      "schema_unchanged": true,
+      "unrelated_sources_and_security_budgets_unchanged": true,
+      "planned_overlay_json_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.json",
+      "planned_overlay_md_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.md",
+      "current_map_rule": "FROZEN_V4_BASE_PLUS_EXACT_RUNTIME_REVIEWED_WU014_ACTUAL_OVERLAY",
+      "requires_already_existing_runtime_code_SHA_and_backend_tree": true,
+      "requires_base_map_blob_and_actual_file_hashes": true,
+      "fresh_code_security_maintainability_review_covers_code_and_overlay": true,
+      "fresh_full_uses_same_backend_tree": true,
+      "missing_or_mismatch": "MACHINE_MAP_STALE; no complete WU014 candidate claim",
+      "overlay_changes_need_affected_scope_fresh_review": true,
+      "does_not_claim_overlay_exists_or_runtime_is_implemented_in_governance_Work": true
+    },
+    "scope_historical_evidence_publication_and_git_metadata": {
+      "result": "PASS",
+      "method": "git diff BASE WORK name list; exact runtime/framework/three published-manifest blobs; intersect changed set with all BASE historical work-unit and old change-record paths; inspect separate .gitattributes addition",
+      "changed_files": 22,
+      "frozen_body_changed_or_new_files": 12,
+      "runtime_trees_unchanged": [
+        "backend",
+        "frontend",
+        "ops",
+        ".gpt-codex"
+      ],
+      "three_published_manifests_unchanged": true,
+      "historical_workunit_paths_checked": 3076,
+      "historical_evidence_changes": 0,
+      "old_change_records_checked": 31,
+      "old_change_records_changed": 0,
+      "only_preexisting_workunit_path_changed": "docs/work-units/.gitattributes",
+      "attributes_change_is_separate_package_metadata": true,
+      "attributes_git_blob_sha": "a5ff11742a245ed9a40216c6c94301ff3a36cd48",
+      "attributes_sha256": "67cb04aed6a4a0891f25823945841a450d60704f73dff32568cbda11b5f96821",
+      "attributes_excluded_from_72_body_inventory": true
+    },
+    "links_diff_and_package_hashes": {
+      "result": "PASS",
+      "method": "Resolve changed/new Product Markdown internal links and anchors against committed WORK tree; git diff --check BASE WORK; independently compare eight committed package sha256 entries",
+      "product_internal_links_checked": 164,
+      "broken_links_or_anchors": 0,
+      "diff_check_exit_code": 0,
+      "package_hash_entries_checked": 8,
+      "package_hash_mismatches": 0
+    },
+    "review_execution": {
+      "result": "PASS",
+      "network_requests": 0,
+      "only_two_product_review_files_written": true,
+      "author_verifier_executed": false,
+      "source_closure_or_runtime_edited_or_reviewed": false,
+      "reviewed_frozen_body_edited": false,
+      "commit_push_merge": "NOT_PERFORMED"
+    }
+  },
+  "product_blob_inventory": [
+    {
+      "path": "docs/PROJECT_GOVERNANCE.md",
+      "prior_blob_sha": "272f4c2e7b8580e0ccf86be2ac4468a174a3cb77",
+      "candidate_blob_sha": "272f4c2e7b8580e0ccf86be2ac4468a174a3cb77",
+      "canonical_content_sha256": "02d71f3eb3f96529a8f931aef79448a61a7d1a3f197b89efd0827581470bfefa",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/BUSINESS_BASELINE.md",
+      "prior_blob_sha": "392a6e50f51811c13a73599d4ae595cf21ac4649",
+      "candidate_blob_sha": "69290e131afeb24848f5fe35b397d3de9bb1001b",
+      "canonical_content_sha256": "785b17cd08557721eeb6a41e1af5c60500009ebf34bff403db610b015a0a0211",
+      "classification": "CHANGED"
+    },
+    {
+      "path": "docs/PRODUCT_BOUNDARIES.md",
+      "prior_blob_sha": "c65f86852351d52d8499aa7293891709e53aa47c",
+      "candidate_blob_sha": "c65f86852351d52d8499aa7293891709e53aa47c",
+      "canonical_content_sha256": "9499f184e9e3504fe7ca004bf3c26372f8bf707046302d7f9b4f5d93aae36f36",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/FRONTEND_BASELINE.md",
+      "prior_blob_sha": "e6b4ea661c6f45e20ad2402f18c773d8cd1fc67d",
+      "candidate_blob_sha": "e6b4ea661c6f45e20ad2402f18c773d8cd1fc67d",
+      "canonical_content_sha256": "584c796aad918d84d203e3f0fc1c1eb52e410b2a47f5bbb058eb8a2734aa990e",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/REQUIREMENTS_TRACEABILITY.md",
+      "prior_blob_sha": "af373e4b7778a07d43baa7c615184c4ba387d52d",
+      "candidate_blob_sha": "53a79bccfb97c4b98da8a0501c4ed555c2f33287",
+      "canonical_content_sha256": "6249a6829c7f99a50d60fb3c376fec3f0757d87b7012e927ac836ab1373d1520",
+      "classification": "CHANGED"
+    },
+    {
+      "path": "docs/changes/BCR-001-direct-sales-fund-universe.md",
+      "prior_blob_sha": "0cc36d89467821bee24487f62f678600c1ff0864",
+      "candidate_blob_sha": "0cc36d89467821bee24487f62f678600c1ff0864",
+      "canonical_content_sha256": "2761cd1ae959566e31e7b6e3a9edfc63fd1bb1bf3aa001b3dea9b0b9eaaf3abf",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/changes/BCR-002-official-snapshot-availability-evidence.md",
+      "prior_blob_sha": "5c623f9ca6d3431469a824647618af1e70edf93e",
+      "candidate_blob_sha": "5c623f9ca6d3431469a824647618af1e70edf93e",
+      "canonical_content_sha256": "6b099613af7dc1610a2aaeabe3aa196a663e110c5e61ca362800cb4f8fe1d4bd",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/changes/BCR-003-current-use-refresh-maintenance.md",
+      "prior_blob_sha": "d2be87ee05a008b29a9de023a02bcc533fd4adf6",
+      "candidate_blob_sha": "d2be87ee05a008b29a9de023a02bcc533fd4adf6",
+      "canonical_content_sha256": "71184ceb22e65329f6fe3d40b90ef34d4eef18f417f5f51c154e28e21eec0313",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/changes/BCR-004-source02-eid-unified-formal-source.md",
+      "prior_blob_sha": "a2d346a1408549728d6638a5393832a2cc7541f1",
+      "candidate_blob_sha": "a2d346a1408549728d6638a5393832a2cc7541f1",
+      "canonical_content_sha256": "20373d77c02481274433ee186a4b48c42bb56ee82f669beb5ae0f2f363325730",
+      "classification": "INHERITED"
+    },
+    {
+      "path": "docs/changes/BCR-005-source02-owner-default-direct-sales.md",
+      "prior_blob_sha": null,
+      "candidate_blob_sha": "777ef2f25427235ba2750d0df1ed42c1b6fcdcad",
+      "canonical_content_sha256": "509daab470cde565d819d46c001cf7b7d80572d0f25483b5e575c196c70eb098",
+      "classification": "NEW"
+    }
+  ],
+  "package_hashes_checked": [
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-architecture-candidate.md",
+      "sha256": "0082a50d4896701dc3b5dcb3537b924436734dc246a37cc3a49b73d014b91837"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-candidate-manifest.json",
+      "sha256": "9ce10ace20e6a0c1a7d7b3e7365b79540f6d34286185359a2e172a818db50b5e"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-candidate-seal.json",
+      "sha256": "f8e65a827518e253766ef805a6dba8937b5d87fd8d975efe14b9caae0e0a19df"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-implementation-candidate.md",
+      "sha256": "23a0f71c87c71b70afb4f02c1cc0cfc17134a5a7907a5ce110a2bd6173546598"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-product-candidate.md",
+      "sha256": "f40f8580e0bcf29aa8237c8c5db54e6a42bb27230acb85a646737c2532609ded"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-review-input.md",
+      "sha256": "26332566bcbc6b3f1a9acaf064c7fc19f23e4eaab5d0a23002e0f8134c1cf423"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-verification.json",
+      "sha256": "c07bb3a8afd0607ec16cb7bab64fdaa9a4ad4c0e2468caa471d46addab1ab2d5"
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-verify.py",
+      "sha256": "b223fa202f55e8187032e01389105708ba10ce65b5f3d53d61f821a027d6644d"
+    }
+  ],
+  "conclusion": "PASS / 0 material findings for the exact Product governance candidate only. The narrow 21-cell Owner policy exception is transparent, precedence-preserving and separate from availability evidence and the 690 official cells. Existing business facts, NAV/SOURCE01/WU013, other requirements and DAG remain unchanged. Publication, SOURCE02 closure, actual runtime candidate/overlay and code/full-test gates remain separate and are not awarded by this receipt."
+}

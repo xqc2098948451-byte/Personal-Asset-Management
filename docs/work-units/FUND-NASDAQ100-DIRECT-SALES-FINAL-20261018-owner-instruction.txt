@@ -1,0 +1,982 @@
+你现在执行：
+
+FUND NASDAQ100 CURRENT DIRECT-SALES — FINAL 13 RESIDUAL CLOSURE
+
+目标：
+
+只处理最新业务结果中：
+
+target_index = NASDAQ100
+AND
+eligibility = UNRESOLVED
+
+的精确份额。
+
+当前预期数量：
+
+13
+
+但必须从最新已提交 artifact 程序筛选，
+不得根据聊天摘要手填代码。
+
+本轮禁止重新研究：
+
+- 已闭合的 S&P500
+- 已 AVAILABLE 的 Nasdaq100
+- 已 TEMPORARY_CURRENT_EXCLUSION 的 Nasdaq100
+- 已 INELIGIBLE 的 Nasdaq100
+
+除非仅作为回归控制。
+
+==================================================
+0. 权威 lineage
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+CURRENT_MAIN_SHA =
+f8755c497314995171a86ea1c009ebcef819b83c
+
+最新 SP500 correction：
+
+SOURCE_SHA =
+6369338e75c6e98c4972b824e32a8c62ccbfdd70
+
+其业务结果：
+
+SP500_UNRESOLVED = 0
+SP500_CURRENT_DIRECT_SALES_SCOPE = CLOSED
+
+完整79行：
+
+AVAILABLE = 23
+TEMPORARY_CURRENT_EXCLUSION = 41
+INELIGIBLE = 2
+UNRESOLVED = 13
+
+预期：
+
+NASDAQ100_UNRESOLVED = 13
+
+但全部数字必须从 artifact 实算。
+
+==================================================
+1. Git / branch
+==================================================
+
+开始前：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 6369338e75c6e98c4972b824e32a8c62ccbfdd70
+git show --no-patch --format=fuller 6369338e75c6e98c4972b824e32a8c62ccbfdd70
+
+如果 commit 不可访问：
+
+RESULT = BLOCKED_BY_SOURCE_COMMIT_NOT_ACCESSIBLE
+
+停止。
+
+如果 origin/main 已变化：
+
+检查：
+
+git diff --name-status \
+f8755c497314995171a86ea1c009ebcef819b83c \
+origin/main
+
+若变化只涉及与基金无关文档：
+
+MAIN_DRIFT_CLASSIFICATION =
+NON_INTERFERING
+
+继续。
+
+若涉及：
+
+docs/work-units/FUND-*
+backend/pam/market/**
+SOURCE01
+基金 business/source baseline
+
+则：
+
+RESULT = BLOCKED_BY_INTERFERING_MAIN_DRIFT
+
+停止。
+
+建议 branch：
+
+fund-nasdaq100-final-13-closure-20261018
+
+基于：
+
+6369338e75c6e98c4972b824e32a8c62ccbfdd70
+
+==================================================
+2. 输入 artifact
+==================================================
+
+优先读取最新完整79行：
+
+docs/work-units/
+FUND-CURRENT-DIRECT-SALES-SP500-CORRECTION-20261018-results.csv
+
+并读取相关：
+
+FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-evidence.csv
+
+FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-share-revalidation.csv
+
+FUND-DIRECT-SALES-ACCESS-RECOVERY-20261018-locator-registry.json
+
+FUND-DIRECT-SALES-GUOTAI-WANJIA-CLOSURE-20261018-locator-registry.json
+
+以及上一轮 Nasdaq / direct-sales gap artifacts。
+
+==================================================
+3. 首先锁定13条
+==================================================
+
+程序筛选：
+
+target_index = NASDAQ100
+AND
+eligibility = UNRESOLVED
+
+输出：
+
+NASDAQ100_UNRESOLVED_INPUT_COUNT = ?
+
+NASDAQ100_UNRESOLVED_INPUT_CODES = [...]
+
+若不是13：
+
+不得强行凑13。
+
+先报告：
+
+EXPECTED = 13
+ACTUAL = ?
+
+并继续以 artifact 实际结果为准，
+除非存在数据结构冲突。
+
+==================================================
+4. 先做离线分组
+==================================================
+
+在新增网络访问前，
+对13条逐条整理：
+
+share_code
+official_share_name
+parent_code
+manager_name
+share_class
+currency
+
+direct_sales_eligibility
+purchase_status
+purchase_limit_status
+
+unresolved_reason
+
+last_known_official_host
+last_known_official_product_url
+last_known_status_url
+last_known_announcement_url
+
+last_access_result
+
+然后按 manager 聚合：
+
+manager
+share_count
+share_codes
+primary_blocker
+official_hosts
+known_deterministic_locator
+dynamic_render_required
+
+==================================================
+5. 当前网络环境已修复
+==================================================
+
+此前 Mihomo fake-IP 导致：
+
+198.18.0.0/15
+
+地址预检阻断。
+
+后续 Access Recovery 已确认：
+
+CODEX_RUNTIME_DNS_FIX_CONFIRMED = YES
+
+16个官方host：
+PUBLIC_GLOBAL = 16
+TCP/443 success = 16
+
+因此本轮：
+
+不得沿用旧的：
+
+ENVIRONMENT_RESOLUTION_BLOCKER
+
+除非当前重新验证发现网络状态再次变化。
+
+==================================================
+6. 每个目标host先做轻量验收
+==================================================
+
+每个本轮实际需要访问的 official host：
+
+先验证：
+
+DNS → PUBLIC_GLOBAL
+
+TCP/443 → reachable
+
+仅在通过后再发 HTTP。
+
+如重新出现：
+
+198.18/15
+private
+reserved
+loopback
+link-local
+
+则：
+
+HOST_HTTP_ADMISSION = NO
+
+不得绕过。
+
+==================================================
+7. Research链路必须使用确定性优先
+==================================================
+
+对每条 share：
+
+exact share code
+
+→ manager official deterministic product page
+
+→ 销售机构 / 直销机构
+
+→ 当前申购状态
+
+→ 当前暂停/恢复/限额
+
+→ 最新公告补充
+
+不得：
+
+search-engine first
+
+搜索引擎只能用于：
+
+发现 manager official URL。
+
+搜索结果摘要不得作为业务证据。
+
+==================================================
+8. manager-specific locator
+==================================================
+
+优先读取现有 locator registry。
+
+若某 manager 没有 deterministic locator：
+
+本轮允许建立 research-only locator：
+
+manager
+official_host
+product_url_pattern
+status_url_pattern
+announcement_index
+dynamic_render_required
+known_public_xhr
+
+但只写研究 artifact。
+
+禁止修改 production networking。
+
+==================================================
+9. 动态页面处理
+==================================================
+
+如果：
+
+HTTP 200
+但静态HTML没有浏览器可见字段
+
+不得判：
+
+NO_EVIDENCE
+
+必须分类：
+
+OFFICIAL_PAGE_FOUND_DYNAMIC_RENDER_REQUIRED
+
+然后检查：
+
+1. rendered DOM
+2. 内嵌 JSON
+3. 公开 XHR/fetch
+4. 官方公开数据接口
+
+前提：
+
+无需登录
+无需金融账户
+无需token
+无需私有App认证
+
+禁止：
+
+WAF绕过
+CAPTCHA绕过
+登录cookie
+private API
+direct-IP
+--resolve
+hosts覆盖
+代理绕安全检查
+
+==================================================
+10. 每条必须独立判断3层
+==================================================
+
+A.
+DIRECT_SALES_ELIGIBILITY
+
+B.
+CURRENT_PURCHASE_STATUS
+
+C.
+PURCHASE_LIMIT
+
+不得把三者混成一个字段。
+
+==================================================
+11. DIRECT_SALES_ELIGIBILITY
+==================================================
+
+PROVEN 需要：
+
+exact share
++
+manager own official direct-sales evidence
+
+可接受：
+
+- 官方精确产品页“直销机构”
+- 官方网上交易平台明确列出 exact code
+- 官方直销产品清单
+- 官方直销费率/交易规则明确绑定 exact code
+- 官方公告明确写“本公司直销机构”并列出 exact code
+
+不能用：
+
+第三方销售平台
+同parent其他share
+银行/券商可买
+
+代替。
+
+==================================================
+12. CURRENTLY_AVAILABLE
+==================================================
+
+只有当前官方正面证据明确：
+
+开放申购
+正常申购
+恢复申购
+限额申购且额度 > 0
+
+才能：
+
+eligibility = CURRENTLY_AVAILABLE
+
+evidence_basis =
+OFFICIAL_CURRENT_POSITIVE
+
+==================================================
+13. TEMPORARY_CURRENT_EXCLUSION
+==================================================
+
+如果官方明确：
+
+暂停申购
+暂停新增
+额度为0
+当前不能新增申购
+
+则：
+
+purchase_status =
+TEMPORARILY_SUSPENDED
+
+eligibility =
+TEMPORARY_CURRENT_EXCLUSION
+
+==================================================
+14. INELIGIBLE
+==================================================
+
+只有明确结构性不适格：
+
+机构专属
+场内only
+份额终止
+不属于大陆个人
+无管理人自营直销资格
+其他明确永久失败
+
+才：
+
+INELIGIBLE
+
+访问失败不能变成 INELIGIBLE。
+
+==================================================
+15. NO_CURRENT_RESTRICTION_PUBLISHED
+==================================================
+
+BCR-002规则不放宽。
+
+必须全部满足：
+
+- exact share identity已知
+- class/currency已知
+- target relation已知
+- historical exact-share manager-direct positive evidence
+- 本轮current official check成功
+- 无later restriction
+- 无冲突
+
+才可使用。
+
+若没有满足：
+
+继续UNRESOLVED。
+
+==================================================
+16. limit与eligibility分离
+==================================================
+
+如果当前可申购已经正面证明，
+但：
+
+账户范围
+周期
+跨渠道聚合
+A/C合并
+
+不完整，
+
+允许：
+
+CURRENTLY_AVAILABLE
+
++
+LIMIT_SCOPE_PARTIAL
+
+不得因为limit精度不足重新变成UNRESOLVED。
+
+==================================================
+17. WAF / HTTP安全阻断
+==================================================
+
+当前13条若仍遇到：
+
+HTTP 403
+HTTP 405
+WAF
+anti-bot
+TLS/transport error
+
+必须记录真实原因。
+
+不得再归为DNS问题。
+
+对同一URL：
+
+403/405/WAF
+不机械重复。
+
+如果浏览器公开可见但自动HTTP被WAF挡：
+
+生成 Owner 手工核验任务。
+
+==================================================
+18. Owner手工核验输出
+==================================================
+
+对于本轮仍无法由Codex直接闭合的 share，
+必须生成：
+
+docs/work-units/
+FUND-NASDAQ100-OWNER-MANUAL-REVIEW-20261018.csv
+
+每条包括：
+
+share_code
+official_share_name
+manager
+
+exact_official_url
+
+需要Owner确认：
+
+DIRECT_SALES_ELIGIBILITY
+CURRENT_PURCHASE_STATUS
+PURCHASE_LIMIT
+
+并明确写：
+
+PAGE_SECTION_TO_CHECK
+
+例如：
+
+销售机构
+直销机构
+交易规则
+申购状态
+申购/定投按钮旁文字
+暂停公告
+大额申购公告
+
+以及：
+
+EXPECTED_TEXT_OR_FIELD
+
+让Owner直接打开页面，
+不需要重新搜索。
+
+==================================================
+19. 公告时间链
+==================================================
+
+对每条最终状态必须处理时间顺序：
+
+latest positive status
+latest suspension
+latest resumption
+latest limit change
+
+最终采用：
+
+截至 2026-10-18
+最新仍有效的官方状态。
+
+不能：
+
+用旧“开放”覆盖新“暂停”
+
+也不能：
+
+用旧“暂停”覆盖后续“恢复”。
+
+==================================================
+20. 按manager批量查
+==================================================
+
+同一manager有多条share时：
+
+先找统一：
+
+current status table
+purchase limit table
+direct-sales list
+announcement index
+
+再exact-code join。
+
+不要重复下载同一个页面。
+
+==================================================
+21. evidence缓存
+==================================================
+
+对已有raw evidence：
+
+若仍足够支持判断，
+直接复用。
+
+建立：
+
+normalized_url
+body_sha256
+
+避免重复下载。
+
+输出：
+
+RAW_EVIDENCE_REUSED = ?
+NEW_RAW_EVIDENCE = ?
+DUPLICATE_RAW_DOWNLOADS = 0
+
+==================================================
+22. 网络纪律
+==================================================
+
+按host串行、低频。
+
+每manager最多：
+
+1个统一状态源
++
+必要的 exact product page
++
+必要的最新公告
+
+临时5xx/timeout：
+最多1次retry。
+
+403/405/WAF：
+不机械重试。
+
+==================================================
+23. 13条全部必须得到终态或明确剩余gap
+==================================================
+
+每条最终只能：
+
+CURRENTLY_AVAILABLE
+
+TEMPORARY_CURRENT_EXCLUSION
+
+INELIGIBLE
+
+UNRESOLVED
+
+若仍UNRESOLVED，
+必须给：
+
+unresolved_reason
+
+且枚举限制为：
+
+DIRECT_SALES_ELIGIBILITY_NOT_PROVEN
+
+CURRENT_PURCHASE_STATUS_NOT_PROVEN
+
+STATUS_BINDING_INSUFFICIENT
+
+WAF_OR_ANTI_BOT
+
+HTTP_SECURITY_POLICY_BLOCK
+
+TLS_OR_TRANSPORT_FAILURE
+
+OFFICIAL_PAGE_ACCESSIBLE_BUT_CONTENT_INSUFFICIENT
+
+OFFICIAL_SOURCE_CONFLICT
+
+OTHER_EXPLICIT
+
+==================================================
+24. Nasdaq100 closure gate
+==================================================
+
+最终重新计算：
+
+NASDAQ100:
+AVAILABLE = ?
+TEMPORARY = ?
+INELIGIBLE = ?
+UNRESOLVED = ?
+
+只有：
+
+UNRESOLVED = 0
+
+才能：
+
+NASDAQ100_CURRENT_DIRECT_SALES_SCOPE =
+CLOSED
+
+否则：
+
+PARTIAL
+
+==================================================
+25. 完整79行必须重建
+==================================================
+
+如果13条任何业务状态变化：
+
+从 latest SP500 correction 79行完整重建：
+
+docs/work-units/
+FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL-20261018-results.csv
+
+禁止只输出patch。
+
+其余66条必须字段回归一致。
+
+==================================================
+26. 最终eligible manifest
+==================================================
+
+重新生成：
+
+docs/work-units/
+FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-NASDAQ100-FINAL.csv
+
+只包含：
+
+CURRENTLY_AVAILABLE
+
+==================================================
+27. NAV next input
+==================================================
+
+重新生成：
+
+docs/work-units/
+FUND-NAV-SOURCE-NEXT-INPUT-20261018-NASDAQ100-FINAL.csv
+
+与：
+
+backend/pam/market/data/source01-v1.json
+
+做 exact share-code join。
+
+输出：
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ?
+
+TOTAL_SOURCE01_CONTRACTS = 6
+
+ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01 = ?
+
+ELIGIBLE_SHARES_NEED_NAV_SOURCE = ?
+
+==================================================
+28. Source matrix / gaps
+==================================================
+
+只更新：
+
+DIRECT_SALES_ELIGIBILITY
+PURCHASE_STATUS
+PURCHASE_LIMIT
+
+不得修改：
+
+UNIT_NAV
+CUMULATIVE_NAV
+FEES
+INDEX_REFERENCE
+FX_REFERENCE
+
+==================================================
+29. 输出文件
+==================================================
+
+生成：
+
+FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018.md
+
+FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018.json
+
+FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-input.csv
+
+FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-results.csv
+
+FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-evidence.csv
+
+FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-manager-summary.csv
+
+FUND-NASDAQ100-DIRECT-SALES-FINAL-20261018-request-manifest.jsonl
+
+FUND-NASDAQ100-OWNER-MANUAL-REVIEW-20261018.csv
+
+locator-registry revision
+
+完整79行 revision
+eligible revision
+NAV next-input revision
+source matrix/gap revision
+
+以及：
+
+accuracy-review
+sha256
+
+==================================================
+30. Fresh Independent Review
+==================================================
+
+必须Fresh Reviewer。
+
+重点检查：
+
+1. 输入仅13条 Nasdaq100 unresolved；
+2. S&P500完全不重查；
+3. 其余66条业务终态保持；
+4. DNS/fake-IP blocker没有错误复用；
+5. deterministic locator优先；
+6. dynamic page miss不等于NO_EVIDENCE；
+7. exact-share direct-sales binding；
+8. current status时间链；
+9. limit scope和eligibility分开；
+10. third-party = 0；
+11. WAF没有绕过；
+12. Owner手工任务URL均为官方；
+13. 79行守恒；
+14. eligible manifest从完整79行重建；
+15. NAV input只含available；
+16. SOURCE02仍NOT_PASS。
+
+==================================================
+31. SOURCE02
+==================================================
+
+无论 Nasdaq 是否闭合：
+
+SOURCE02_STATUS = NOT_PASS
+
+后续仍需要：
+
+exact NAV source
+adapter validation
+refresh
+fail-safe
+production admission
+
+==================================================
+32. Git边界
+==================================================
+
+本轮只提交：
+
+Nasdaq100 residual research
+research locator artifacts
+79行 business revision
+eligible/NAV next input
+
+禁止修改：
+
+production adapters
+SOURCE01 contracts
+scheduler
+frontend
+network security
+investment framework
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+==================================================
+33. 最终返回
+==================================================
+
+RESULT =
+FUND_NASDAQ100_FINAL_13_REVIEW_COMPLETE
+
+SOURCE_SHA =
+6369338e75c6e98c4972b824e32a8c62ccbfdd70
+
+CURRENT_MAIN_SHA = ...
+
+INPUT:
+
+NASDAQ100_UNRESOLVED_INPUT_COUNT = ...
+NASDAQ100_UNRESOLVED_INPUT_CODES = [...]
+
+MANAGER_GROUPS = ...
+
+FINAL_NASDAQ100:
+
+CURRENTLY_AVAILABLE = ...
+TEMPORARY_CURRENT_EXCLUSION = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+UNRESOLVED_CODES = [...]
+
+UNRESOLVED_REASON_COUNTS = ...
+
+MANUAL_OWNER_REVIEW_REQUIRED = ...
+MANUAL_OWNER_REVIEW_CODES = [...]
+
+FALSE_NEGATIVE_CAUSE_COUNTS = ...
+
+FINAL_79:
+
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+SP500_UNRESOLVED = 0
+
+NASDAQ100_CURRENT_DIRECT_SALES_SCOPE =
+CLOSED / PARTIAL
+
+CURRENT_ELIGIBLE_EXACT_SHARES = ...
+
+TOTAL_SOURCE01_CONTRACTS = 6
+SOURCE01_COVERED = ...
+NEED_NAV_SOURCE = ...
+NAV_NEXT_INPUT_ROWS = ...
+
+RAW_EVIDENCE_REUSED = ...
+NEW_RAW_EVIDENCE = ...
+DUPLICATE_RAW_DOWNLOADS = 0
+
+NETWORK_REQUESTS = ...
+SUCCESS = ...
+FAILURES = ...
+RETRIES = ...
+
+THIRD_PARTY_BUSINESS_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+SECURITY_GUARD_BYPASS_USED = NO
+
+CONSERVATION:
+ROWS = 79
+UNIQUE_CODES = 79
+DUPLICATES = 0
+MISSING = 0
+EXTRA = 0
+
+SOURCE02_STATUS = NOT_PASS
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH =
+fund-nasdaq100-final-13-closure-20261018
+
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+NEXT_ACTION =
+
+IF NASDAQ100.UNRESOLVED == 0:
+RETURN_TO_OWNER_FOR_EXACT_NAV_SOURCE_CLOSURE
+
+ELSE IF MANUAL_OWNER_REVIEW_REQUIRED > 0:
+RETURN_TO_OWNER_WITH_EXACT_NASDAQ100_OFFICIAL_PAGES_TO_CHECK
+
+ELSE:
+RETURN_TO_OWNER_WITH_TRUE_RESIDUAL_NASDAQ100_GAPS
+
+最后明确写：
+
+“本轮只处理最新业务结果中的 Nasdaq100 未决精确份额。S&P500 已闭合，不再重查。所有仍需Owner人工确认的项目均提供精确官方页面和需要查看的字段，不再要求Owner自行搜索。”

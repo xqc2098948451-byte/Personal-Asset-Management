@@ -1,0 +1,635 @@
+{
+  "schema": "SOURCE02_CURRENT_USE_INDEPENDENT_REVIEW_V1",
+  "review_kind": "FRESH_INDEPENDENT_SOURCE_CURRENT_USE_REVIEW",
+  "reviewer": "/root/current_use_fresh_review",
+  "reviewed_at": "2026-10-18T11:59:37.836788+00:00",
+  "review_method": "Independent offline inspection of exact Git candidates, governance, generation logic, original raw/receipt bytes, current clauses and role/scope outcomes. No network, business/NAV re-research or candidate modification.",
+  "candidate": {
+    "commit": "3aa6df6b6895156e62f25ea9423478d586f3b82c",
+    "base_commit": "feba59c7b3eb467db8b73e1f36db9e005baff22e",
+    "candidate_manifest_path": "docs/work-units/SOURCE02-CURRENT-USE-ADMISSION-20261018-candidate-manifest.json",
+    "candidate_manifest_sha256": "3eb5d36d28f039882b4ec59107824f3ca0e60cc2884cfec598efa689d57df082",
+    "manifest_file_count": 191,
+    "changed_file_count_including_self_excluded_manifest": 192
+  },
+  "authority": [
+    {
+      "path": "docs/changes/BCR-003-current-use-refresh-maintenance.md",
+      "sha256": "1409bf86f074def682202efe8ad8263b16847f65dcc5ab3a95bc9096c02f3639"
+    },
+    {
+      "path": "docs/architecture/05-market-data-architecture.md",
+      "sha256": "047303346e6dce7114580ffbc58d9026758cc122b32a14c79834242ac124c439"
+    },
+    {
+      "path": "docs/implementation/changes/IPCR-010-current-use-refresh-maintenance.md",
+      "sha256": "240937843143f90ded457238d182e2fffa71d145f60d4dcd8b34723b77c24d5a"
+    },
+    {
+      "path": "docs/implementation/WORK_UNITS.md",
+      "sha256": "660b23371dddfae6b120a72803c83b90cc8cc2c1f938207156cb2e88740427c3"
+    }
+  ],
+  "ARTIFACT_CORRECTNESS_REVIEW": "PASS",
+  "MATERIAL_FINDINGS": 0,
+  "CURRENT_SOURCE_USE_ADMITTED_FOR_V1": "NOT_PASS",
+  "SOURCE02_EXACT_CURRENT_SCOPE": "NOT_PASS",
+  "SOURCE02_STATUS": "NOT_PASS",
+  "SOURCE_REVIEW": "FAIL",
+  "verdict_semantics": "PASS/0 material applies only to the accuracy, source contracts and evidence reporting of this corrected candidate. Required source-use admission remains NOT_PASS; SOURCE_REVIEW=FAIL is not a fresh code-review or backend result and grants no runtime authorization.",
+  "review_rounds": [
+    {
+      "round": 0,
+      "candidate_commit": "56c858a6c3ac8563918b597aa8f34b8283eb5754",
+      "candidate_manifest_sha256": "c17c26bbd1b32ee896c28f9c8b5a4bf3a95dbf1a733a301d0f5abf62cddf6b84",
+      "ARTIFACT_CORRECTNESS_REVIEW": "FAIL",
+      "MATERIAL_FINDINGS": 1,
+      "finding": {
+        "priority": "P1",
+        "source_id": "S02-B5EE6E92B285",
+        "role": "MANAGER_OWN_DIRECT_ELIGIBILITY",
+        "problem": "Other-role locators plus one successful host path promoted Owner-only/no-locator direct eligibility to ADMITTED_FOR_V1/autoYES. CU0083 agency section retained empty container and ds/etrade templates, not applicable agency values.",
+        "locations": [
+          "SOURCE02-CURRENT-USE-ADMISSION-20261018-build.py:83",
+          "SOURCE02-CURRENT-USE-ADMISSION-20261018-url-bindings.json:11167",
+          "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/6ed455b0c2b4578261d7db932e43dbb42f062ce2e92ab6f555a133dfc922ec18.body:1172"
+        ],
+        "resolution": "RESOLVED_IN_FINAL_CANDIDATE: role remains PARTIAL/NOT_ADMITTED_CAPABILITY and dynamic_render_required=YES; original accepted business result unchanged."
+      }
+    },
+    {
+      "round": 1,
+      "candidate_commit": "4081f27f4a36d52b61888409fb469e88dfb1c233",
+      "candidate_manifest_sha256": "b3f10fee015e3b23d24089335aecfde878b5385ffab80e2e994bd7d830dd88d4",
+      "ARTIFACT_CORRECTNESS_REVIEW": "FAIL",
+      "MATERIAL_FINDINGS": 1,
+      "prior_round_finding": "RESOLVED",
+      "finding": {
+        "priority": "P1",
+        "source_id": "S02-B5EE6E92B285",
+        "role": "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+        "problem": "Parent-only role binding for160213 inherited host-wide share scope017028/017030/160213, although role evidence covered parent160213 only.",
+        "resolution": "RESOLVED_IN_FINAL_CANDIDATE: required scope and recipe scope derive separately from their bindings; parent-only rows expand only accepted same-parent shares. GT identity is strictly parents160213/shares160213. Every autoYES role requires complete recipe scope."
+      }
+    },
+    {
+      "round": 2,
+      "candidate_commit": "3aa6df6b6895156e62f25ea9423478d586f3b82c",
+      "candidate_manifest_sha256": "3eb5d36d28f039882b4ec59107824f3ca0e60cc2884cfec598efa689d57df082",
+      "ARTIFACT_CORRECTNESS_REVIEW": "PASS",
+      "MATERIAL_FINDINGS": 0,
+      "prior_findings": "BOTH_RESOLVED",
+      "source_gate": "NOT_PASS"
+    }
+  ],
+  "sixteen_point_review": [
+    {
+      "id": "BCR003_CURRENT_USE",
+      "criterion": "有界当前用途定义正确，不继承旧NOT_ADMITTED为自动结论",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "DEFINED_CORRECTLY"
+    },
+    {
+      "id": "NO_PERMANENCE_REQUIREMENT",
+      "criterion": "未要求永久URL/API、无限未来可用或explicit licence",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "DEFINED_CORRECTLY"
+    },
+    {
+      "id": "PERMISSION_SEMANTICS",
+      "criterion": "未把无明确禁止、robots缺失或404写成明示许可",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "NO_EXPLICIT_PERMISSION_CLAIMED"
+    },
+    {
+      "id": "EXPLICIT_PROHIBITION_PRIORITY",
+      "criterion": "明确禁止优先，Owner风险接受不得覆盖",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "CONTRACT_REQUIRES_STOP; FOUR_CURRENT_ACTION_CLAUSES_UNRESOLVED"
+    },
+    {
+      "id": "CURRENT_OFFICIAL_PATHS",
+      "criterion": "当前官方路径与证据真实保留，已知失败未伪装成功",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "NOT_PASS_REQUIRED_PATH_GAPS_REMAIN"
+    },
+    {
+      "id": "NO_FINANCIAL_LOGIN",
+      "criterion": "记录及合同未使用金融登录",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "NO_LOGIN_IN_REVIEWED_RECORDS"
+    },
+    {
+      "id": "NO_ACCESS_BYPASS",
+      "criterion": "未改变TLS/DNS/认证、未解决CAPTCHA或绕过WAF",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "NO_BYPASS_IN_REVIEWED_RECORDS"
+    },
+    {
+      "id": "EXACT_SOURCE_ROLE_SCOPE",
+      "criterion": "逐角色和精确父/份额范围裁决，替代边逐角色验证",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "NOT_PASS_32_UNCOVERED_ROLE_ROWS"
+    },
+    {
+      "id": "SOURCE_INDEPENDENCE",
+      "criterion": "业务仅消费normalized candidate/provenance，源结构属于adapter合同",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "PASS_CONTRACT_ONLY"
+    },
+    {
+      "id": "AUTOMATIC_LOW_FREQUENCY",
+      "criterion": "具体角色recipe与scope及请求方法/参数可审计；缺口保持PARTIAL/NO",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "FAIL_OVERALL_CAPABILITY; SCHEDULER_DISABLED"
+    },
+    {
+      "id": "REPLACEABILITY",
+      "criterion": "替代adapter须独立准入、输出兼容、受控替换",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "PASS_CONTRACT_ONLY"
+    },
+    {
+      "id": "FAIL_CLOSED",
+      "criterion": "失败/partial/conflict不得发布或修改accepted完整snapshot",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "PASS_CONTRACT_ONLY"
+    },
+    {
+      "id": "LAST_VALID_AND_PINS",
+      "criterion": "保留last-valid、原日期、history、validation/evidence/pins保护",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "PASS_CONTRACT_ONLY"
+    },
+    {
+      "id": "BUSINESS_NAV_CONSERVATION",
+      "criterion": "accepted23/79与29/48/2/0及NAV23CNY/6USD/0gap未改",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "HASH_AND_CONSERVATION_CONFIRMED"
+    },
+    {
+      "id": "CURRENT_TERMS_TIMESTAMPS",
+      "criterion": "当前条款raw/hash和2026-10-18检查时间保留；缺失如实记录",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "NOT_PASS_FOUR_EXACT_ACTION_TERMS_UNRESOLVED"
+    },
+    {
+      "id": "EVERY_REQUIRED_ROLE_DECIDED",
+      "criterion": "每个derived required role有明确结果，未把Owner分组当准入证明",
+      "artifact_review": "PASS",
+      "actual_gate_condition": "NOT_PASS_ALL_REQUIRED_ROLES_NOT_ADMITTED"
+    }
+  ],
+  "independent_verification": {
+    "manifest_bytes_and_sha256": "191/191 MATCH",
+    "diff_manifest_coverage": "192 changed paths; only candidate-manifest itself intentionally excluded",
+    "accepted_input_bindings": "6/6 hash match and unchanged from base after historical CRLF checkout normalization; no business payload changes",
+    "new_request_manifest_raw_bindings": "ALL MATCH;101 explicit HTTP and6 browser top-level observations",
+    "reused_raw_bindings": "616/616 SHA256 MATCH",
+    "per_role_required_and_recipe_scope_checks": "89 role records independently recomputed; all match",
+    "alternative_role_scope_edges": "6 independently checked for same owner, same role, admitted alternative role and complete parent/share scope",
+    "generator_verifier": {
+      "mode": "OFFLINE_READ_ONLY; final write intercepted and compared byte-for-byte with retained verification artifact",
+      "result": "PASS_ARTIFACT_INTEGRITY_ONLY",
+      "assertions": 1283,
+      "failed": 0,
+      "scope": "ARTIFACT_INTEGRITY_ONLY; not source PASS, runtime tests or full backend"
+    },
+    "git_diff_check": "PASS",
+    "protected_and_runtime_tree_diff_from_base": "EMPTY",
+    "worktree_clean_before_receipts": true
+  },
+  "source_counts": {
+    "all_derived_hosts": 90,
+    "current_role_hosts": 28,
+    "archival_only_hosts": 62,
+    "fully_admitted_current_hosts": 15,
+    "not_fully_admitted_current_hosts": 13,
+    "current_host_status_counts": {
+      "ADMITTED_FOR_V1": 15,
+      "NOT_ADMITTED_CAPABILITY": 4,
+      "NOT_ADMITTED_ACCESS": 5,
+      "UNRESOLVED_TERMS": 4
+    },
+    "current_host_terms_counts": {
+      "NO_EXPLICIT_PROHIBITION_FOUND_AFTER_BOUNDED_CHECK": 19,
+      "UNRESOLVED_CURRENT_TERMS": 9
+    },
+    "uncovered_role_rows": 32,
+    "owner_blocker_groups": 8,
+    "count_semantics": "13 is not the number of independent Owner actions. Four not-fully-admitted hosts have validated precise-role alternatives; blockers are8 owner groups and32 uncovered role rows. Archival provenance is not new collection admission."
+  },
+  "terms_independent_decisions": [
+    {
+      "source_id": "S02-4138427B5B06",
+      "official_owner": "汇添富基金管理股份有限公司",
+      "official_host": "www.99fund.com",
+      "decision": "UNRESOLVED_CURRENT_TERMS",
+      "explicit_permission_found": "NO",
+      "explicit_prohibition_of_exact_private_use_established": "NO",
+      "current_exact_action": "Private retention of source raw copies for validation, retrieval and provenance/history; no sale, public feed/API or public redistribution.",
+      "independent_reason": "当前条款明确列举复制及储存于检索系统，本用途实际包含这些动作；末尾商业/公共用途对前述动作的修饰范围未由当前证据消解。故保留当前用途适用范围未决，未认定普遍私人使用禁令，也未要求explicit licence。Owner风险接受不能覆盖日后或当前已明确适用的禁止。",
+      "clauses": [
+        {
+          "request_id": "CU0097",
+          "exact_clause": "未经汇添富基金管理股份有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+          "url": "https://www.99fund.com/main/service/education/fxts/index.shtml",
+          "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/3c671003090d5c87a8f4ac1eb66e616d885dbc53d08e458594767c2ac1054577.body",
+          "sha256": "3c671003090d5c87a8f4ac1eb66e616d885dbc53d08e458594767c2ac1054577",
+          "checked_at": "2026-10-18T11:21:28.251773+00:00"
+        }
+      ],
+      "required_next_evidence": "权威官方澄清该条款对精确私有raw验证/provenance保留动作的适用，或另行准入、覆盖相同角色的官方替代路径。"
+    },
+    {
+      "source_id": "S02-4F1C3A499336",
+      "official_owner": "摩根基金管理（中国）有限公司",
+      "official_host": "www.cifm.com",
+      "decision": "UNRESOLVED_CURRENT_TERMS",
+      "explicit_permission_found": "NO",
+      "explicit_prohibition_of_exact_private_use_established": "NO",
+      "current_exact_action": "Private retention of source raw copies for validation, retrieval and provenance/history; no sale, public feed/API or public redistribution.",
+      "independent_reason": "当前条款明确列举复制及储存于检索系统，本用途实际包含这些动作；末尾商业/公共用途对前述动作的修饰范围未由当前证据消解。故保留当前用途适用范围未决，未认定普遍私人使用禁令，也未要求explicit licence。Owner风险接受不能覆盖日后或当前已明确适用的禁止。",
+      "clauses": [
+        {
+          "request_id": "CU0044",
+          "exact_clause": "未经本公司事前以书面同意，不可将此等材料的任何部分修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+          "url": "https://www.cifm.com/service/ETguide/rules/201207/t20120703_27628.html",
+          "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05.body",
+          "sha256": "88b591e396fc50c9001c44c2c65a51d7e600b4c5966100848534c917cf7d0d05",
+          "checked_at": "2026-10-18T11:17:12.955075+00:00"
+        },
+        {
+          "request_id": "CU0079",
+          "exact_clause": "未经本公司事先书面同意，任何前述资料的任何部分均不得修改、储存于检索系统、传送、复制、分发或以任何其它方式用作商业或公开用途。",
+          "url": "https://www.cifm.com/service/ETguide/rules/201708/t20170816_116979.html",
+          "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4f0d209464a0a1080bbba81d0e8a9b4195e2e25a7cac9ba21a6223431d0d4158.body",
+          "sha256": "4f0d209464a0a1080bbba81d0e8a9b4195e2e25a7cac9ba21a6223431d0d4158",
+          "checked_at": "2026-10-18T11:20:05.022579+00:00"
+        }
+      ],
+      "required_next_evidence": "权威官方澄清该条款对精确私有raw验证/provenance保留动作的适用，或另行准入、覆盖相同角色的官方替代路径。"
+    },
+    {
+      "source_id": "S02-8AE56B6FA1D4",
+      "official_owner": "大成基金管理有限公司",
+      "official_host": "www.dcfund.com.cn",
+      "decision": "UNRESOLVED_CURRENT_TERMS",
+      "explicit_permission_found": "NO",
+      "explicit_prohibition_of_exact_private_use_established": "NO",
+      "current_exact_action": "Private retention of source raw copies for validation, retrieval and provenance/history; no sale, public feed/API or public redistribution.",
+      "independent_reason": "当前条款明确列举复制及储存于检索系统，本用途实际包含这些动作；末尾商业/公共用途对前述动作的修饰范围未由当前证据消解。故保留当前用途适用范围未决，未认定普遍私人使用禁令，也未要求explicit licence。Owner风险接受不能覆盖日后或当前已明确适用的禁止。",
+      "clauses": [
+        {
+          "request_id": "CU0080",
+          "exact_clause": "未经大成基金管理有限公司事前以书面同意，不可将此等材料的任何部分修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+          "url": "https://www.dcfund.com.cn/main/home/privacy/disclaimers/index.shtml",
+          "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/8f03435df5a8dcabc6c25f3370d65ddb914ab3f81d790b48a86ed54a08ebe9ac.body",
+          "sha256": "8f03435df5a8dcabc6c25f3370d65ddb914ab3f81d790b48a86ed54a08ebe9ac",
+          "checked_at": "2026-10-18T11:20:05.760724+00:00"
+        }
+      ],
+      "required_next_evidence": "权威官方澄清该条款对精确私有raw验证/provenance保留动作的适用，或另行准入、覆盖相同角色的官方替代路径。"
+    },
+    {
+      "source_id": "S02-F8AD8ECE1BED",
+      "official_owner": "万家基金管理有限公司",
+      "official_host": "www.wjasset.com",
+      "decision": "UNRESOLVED_CURRENT_TERMS",
+      "explicit_permission_found": "NO",
+      "explicit_prohibition_of_exact_private_use_established": "NO",
+      "current_exact_action": "Private retention of source raw copies for validation, retrieval and provenance/history; no sale, public feed/API or public redistribution.",
+      "independent_reason": "当前条款明确列举复制及储存于检索系统，本用途实际包含这些动作；末尾商业/公共用途对前述动作的修饰范围未由当前证据消解。故保留当前用途适用范围未决，未认定普遍私人使用禁令，也未要求explicit licence。Owner风险接受不能覆盖日后或当前已明确适用的禁止。",
+      "clauses": [
+        {
+          "request_id": "CU0082",
+          "exact_clause": "未经万家基金管理有限公司事前书面同意，不可对此等材料的任何部分有下列违约和/或侵权行为，该行为包括但不限于修改、翻版、储存于检索系统、传送、复制、分发或以任何其它方式作商业或公共用途。",
+          "url": "https://www.wjasset.com/say/index.html",
+          "raw_path": "evidence/SOURCE02-CURRENT-USE-ADMISSION-20261018/4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77.body",
+          "sha256": "4890cf520ab4d9153e4bdeba119673bce2392c95d01b726b58be95c4e31bfb77",
+          "checked_at": "2026-10-18T11:20:06.692815+00:00"
+        }
+      ],
+      "required_next_evidence": "权威官方澄清该条款对精确私有raw验证/provenance保留动作的适用，或另行准入、覆盖相同角色的官方替代路径。"
+    }
+  ],
+  "BLOCKERS": [
+    {
+      "blocking_source": [
+        "e.gtfund.com"
+      ],
+      "source_ids": [
+        "S02-B5EE6E92B285"
+      ],
+      "official_owner": "国泰基金管理有限公司",
+      "blocking_role": [
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-B5EE6E92B285",
+          "reason": "NOT_ADMITTED_CAPABILITY",
+          "automatic_refresh": "PARTIAL",
+          "terms_status": "NO_EXPLICIT_PROHIBITION_FOUND_AFTER_BOUNDED_CHECK"
+        }
+      ],
+      "exact_scope_and_evidence_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018.json#/BLOCKERS/0",
+      "uncovered_role_results_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json#sources (source_id and source_role keys)",
+      "owner_action_required": false,
+      "owner_action": "No business re-adjudication or Owner risk waiver required. Before runtime, a normal safe official route must recover or an exact-role unattended recipe/official replacement must be validated; current gate remains closed.",
+      "alternative_official_path_exists": false,
+      "alternative_path_assessment": "Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability."
+    },
+    {
+      "blocking_source": [
+        "eid.csrc.gov.cn"
+      ],
+      "source_ids": [
+        "S02-96750AD3BDAF"
+      ],
+      "official_owner": "中国证券监督管理委员会",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+        "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-96750AD3BDAF",
+          "reason": "NOT_ADMITTED_ACCESS",
+          "automatic_refresh": "NO",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_scope_and_evidence_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018.json#/BLOCKERS/1",
+      "uncovered_role_results_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json#sources (source_id and source_role keys)",
+      "owner_action_required": false,
+      "owner_action": "No business re-adjudication or Owner risk waiver required. Before runtime, a normal safe official route must recover or an exact-role unattended recipe/official replacement must be validated; current gate remains closed.",
+      "alternative_official_path_exists": false,
+      "alternative_path_assessment": "Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability."
+    },
+    {
+      "blocking_source": [
+        "huatai-pb.com",
+        "www.huatai-pb.com"
+      ],
+      "source_ids": [
+        "S02-792C8A0EE9F5",
+        "S02-91CB486358FD"
+      ],
+      "official_owner": "华泰柏瑞基金管理有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-792C8A0EE9F5",
+          "reason": "NOT_ADMITTED_ACCESS",
+          "automatic_refresh": "NO",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        },
+        {
+          "source_id": "S02-91CB486358FD",
+          "reason": "NOT_ADMITTED_ACCESS",
+          "automatic_refresh": "NO",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_scope_and_evidence_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018.json#/BLOCKERS/2",
+      "uncovered_role_results_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json#sources (source_id and source_role keys)",
+      "owner_action_required": false,
+      "owner_action": "No business re-adjudication or Owner risk waiver required. Before runtime, a normal safe official route must recover or an exact-role unattended recipe/official replacement must be validated; current gate remains closed.",
+      "alternative_official_path_exists": false,
+      "alternative_path_assessment": "Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability."
+    },
+    {
+      "blocking_source": [
+        "www.99fund.com"
+      ],
+      "source_ids": [
+        "S02-4138427B5B06"
+      ],
+      "official_owner": "汇添富基金管理股份有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "EXACT_SHARE_IDENTITY_CLASS_CURRENCY",
+        "LEGAL_TARGET_INDEX_ETF_FEEDER_RELATION",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-4138427B5B06",
+          "reason": "UNRESOLVED_TERMS",
+          "automatic_refresh": "YES",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_scope_and_evidence_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018.json#/BLOCKERS/3",
+      "uncovered_role_results_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json#sources (source_id and source_role keys)",
+      "owner_action_required": true,
+      "owner_action": "Resolve applicability of the quoted copying/search-storage clause to private raw validation/provenance retention through authoritative official clarification or a separately admissible official alternative. Risk acceptance cannot override explicit prohibition.",
+      "alternative_official_path_exists": false,
+      "alternative_path_assessment": "Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability."
+    },
+    {
+      "blocking_source": [
+        "www.byfunds.com"
+      ],
+      "source_ids": [
+        "S02-C6892344173F"
+      ],
+      "official_owner": "宝盈基金管理有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-C6892344173F",
+          "reason": "NOT_ADMITTED_ACCESS",
+          "automatic_refresh": "NO",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_scope_and_evidence_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018.json#/BLOCKERS/4",
+      "uncovered_role_results_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json#sources (source_id and source_role keys)",
+      "owner_action_required": false,
+      "owner_action": "No business re-adjudication or Owner risk waiver required. Before runtime, a normal safe official route must recover or an exact-role unattended recipe/official replacement must be validated; current gate remains closed.",
+      "alternative_official_path_exists": false,
+      "alternative_path_assessment": "Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability."
+    },
+    {
+      "blocking_source": [
+        "www.cifm.com"
+      ],
+      "source_ids": [
+        "S02-4F1C3A499336"
+      ],
+      "official_owner": "摩根基金管理（中国）有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-4F1C3A499336",
+          "reason": "UNRESOLVED_TERMS",
+          "automatic_refresh": "YES",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_scope_and_evidence_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018.json#/BLOCKERS/5",
+      "uncovered_role_results_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json#sources (source_id and source_role keys)",
+      "owner_action_required": true,
+      "owner_action": "Resolve applicability of the quoted copying/search-storage clause to private raw validation/provenance retention through authoritative official clarification or a separately admissible official alternative. Risk acceptance cannot override explicit prohibition.",
+      "alternative_official_path_exists": false,
+      "alternative_path_assessment": "Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability."
+    },
+    {
+      "blocking_source": [
+        "www.dcfund.com.cn"
+      ],
+      "source_ids": [
+        "S02-8AE56B6FA1D4"
+      ],
+      "official_owner": "大成基金管理有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-8AE56B6FA1D4",
+          "reason": "UNRESOLVED_TERMS",
+          "automatic_refresh": "YES",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_scope_and_evidence_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018.json#/BLOCKERS/6",
+      "uncovered_role_results_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json#sources (source_id and source_role keys)",
+      "owner_action_required": true,
+      "owner_action": "Resolve applicability of the quoted copying/search-storage clause to private raw validation/provenance retention through authoritative official clarification or a separately admissible official alternative. Risk acceptance cannot override explicit prohibition.",
+      "alternative_official_path_exists": false,
+      "alternative_path_assessment": "Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability."
+    },
+    {
+      "blocking_source": [
+        "www.wjasset.com"
+      ],
+      "source_ids": [
+        "S02-F8AD8ECE1BED"
+      ],
+      "official_owner": "万家基金管理有限公司",
+      "blocking_role": [
+        "CURRENT_PURCHASE_LIMIT",
+        "CURRENT_PURCHASE_STATUS",
+        "MANAGER_DIRECT_STATUS_LIMIT_REFERENCE",
+        "MANAGER_OWN_DIRECT_ELIGIBILITY"
+      ],
+      "blocking_reason": [
+        {
+          "source_id": "S02-F8AD8ECE1BED",
+          "reason": "UNRESOLVED_TERMS",
+          "automatic_refresh": "PARTIAL",
+          "terms_status": "UNRESOLVED_CURRENT_TERMS"
+        }
+      ],
+      "exact_scope_and_evidence_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018.json#/BLOCKERS/7",
+      "uncovered_role_results_ref": "SOURCE02-CURRENT-USE-ADMISSION-20261018-assessment-records.json#sources (source_id and source_role keys)",
+      "owner_action_required": true,
+      "owner_action": "Resolve applicability of the quoted copying/search-storage clause to private raw validation/provenance retention through authoritative official clarification or a separately admissible official alternative. Risk acceptance cannot override explicit prohibition.",
+      "alternative_official_path_exists": false,
+      "alternative_path_assessment": "Candidate official URLs are recorded in per-source matrix; no complete currently admitted replacement for these precise uncovered roles/scope was established. This is a bounded finding, not permanent source unavailability."
+    }
+  ],
+  "capability_results": {
+    "AUTOMATIC_REFRESH_CAPABILITY": "FAIL",
+    "REPLACEABLE_ADAPTER_CAPABILITY": "PASS_CONTRACT_ONLY",
+    "FAILSAFE_SNAPSHOT_CAPABILITY": "PASS_CONTRACT_ONLY",
+    "runtime_implemented": false
+  },
+  "network_review": {
+    "new_requests_by_reviewer": 0,
+    "candidate_explicit_http_attempts": 101,
+    "candidate_browser_top_level_navigations": 6,
+    "browser_subrequests": "NOT_OBSERVED",
+    "browser_status_retry_redirect_counts": "NOT_EXPOSED; manually transcribed browser metadata is not an original HTTP raw receipt",
+    "preserved_rate_deviations": [
+      {
+        "request_id": "CU0044",
+        "host": "www.cifm.com",
+        "observed_interval_seconds": 5.100239,
+        "required_seconds": 30.0,
+        "disposition": "PRESERVED_RESEARCH_DEVIATION; collector corrected before followup; do not claim all historical requests compliant or use this as a production transport admission"
+      },
+      {
+        "request_id": "CU0045",
+        "host": "www.cifm.com",
+        "observed_interval_seconds": 5.100427,
+        "required_seconds": 30.0,
+        "disposition": "PRESERVED_RESEARCH_DEVIATION; collector corrected before followup; do not claim all historical requests compliant or use this as a production transport admission"
+      }
+    ],
+    "conclusion": "The two initial Morgan30s interval deviations remain failures of those historical research requests. Later collector correction is evidenced; no claim that all historical requests complied, and no production transport admission."
+  },
+  "business_conservation": {
+    "IMPLEMENTED": "NO",
+    "TARGET_PARENT_COUNT": 23,
+    "EXACT_SHARE_ROWS": 79,
+    "CURRENTLY_AVAILABLE": 29,
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 0,
+    "SNAPSHOT_VERSION": "NOT_CREATED_GATE_BLOCKED",
+    "MANIFEST_HASH": "NOT_CREATED_GATE_BLOCKED",
+    "PARTIAL_REPLACEMENT_PROTECTION": "NOT_IMPLEMENTED_GATE_BLOCKED",
+    "HISTORY_IMMUTABILITY": "NOT_IMPLEMENTED_GATE_BLOCKED",
+    "OWNER_ADJUDICATION_PROVENANCE": "PRESERVED_IN_ACCEPTED_INPUT; RUNTIME_NOT_IMPLEMENTED",
+    "TARGETED_TESTS": "ADMISSION_ARTIFACT_VALIDATION_ONLY",
+    "FRESH_CODE_REVIEW": "NOT_RUN_NO_RUNTIME",
+    "FRESH_FULL_BACKEND": "NOT_RUN_NO_RUNTIME",
+    "FULL_BACKEND_TEST_COUNT": null
+  },
+  "owner_nav_scope": {
+    "TOTAL_AVAILABLE": 29,
+    "NAV_REQUIRED_CNY": 23,
+    "NAV_NOT_REQUIRED_USD": 6,
+    "NAV_REQUIRED_GAPS": 0,
+    "NAV_REQUIRED_SCOPE_STATUS": "CLOSED"
+  },
+  "stops": {
+    "WU014_RUNTIME_AUTHORIZED": false,
+    "WU014_IMPLEMENTED": false,
+    "WU016_STARTED": false,
+    "WU020_STARTED": false,
+    "SCHEDULER_ENABLED": false,
+    "REFRESH_JOB_ENABLED": false,
+    "CLEANUP_ENABLED": false,
+    "SOURCE01_MODIFIED": false,
+    "FRESH_CODE_REVIEW": "NOT_RUN_NO_RUNTIME",
+    "FRESH_FULL_BACKEND": "NOT_RUN_NO_RUNTIME",
+    "FULL_BACKEND_TEST_COUNT": null,
+    "HISTORICAL_BACKEND_RESULT_INHERITED": false,
+    "PUSH": "NOT_PERFORMED",
+    "MERGE": "NOT_PERFORMED"
+  },
+  "review_limitations": [
+    "Current source and terms conclusions concern retained timestamped evidence and exact bounded private use; review performed no new network observation.",
+    "Normal anonymous browser observations establish only the recorded path/locator scope; browser subrequests/status/retries are unknown.",
+    "Contract-level replaceability and snapshot safety are reviewed requirements, not implemented or tested WU014 runtime behavior.",
+    "Official alternatives not established in this bounded package are not claimed permanently unavailable."
+  ],
+  "next_action": "RETURN_TO_OWNER_WITH_EXACT_SOURCE02_ADMISSION_BLOCKERS; do not begin WU014 runtime until exact current-use gate and fresh source review pass."
+}

@@ -1,0 +1,43 @@
+{
+  "verification": "PASS",
+  "mode": "final",
+  "checked_at": "2026-10-18T07:45:16.047274+00:00",
+  "source_commit": "bfb5cf3d718363e62734c07d2ef6002798642ed4",
+  "source_baseline_blob_exact": true,
+  "complete79_unique": true,
+  "sp50021_unique": true,
+  "changed_exact_codes": [
+    "007721",
+    "007722",
+    "022523"
+  ],
+  "non_target_original_fields_preserved": 76,
+  "nasdaq_original_fields_preserved": 58,
+  "SP500": {
+    "CURRENTLY_AVAILABLE": 5,
+    "TEMPORARY_CURRENT_EXCLUSION": 16,
+    "INELIGIBLE": 0,
+    "UNRESOLVED": 0
+  },
+  "NASDAQ100": {
+    "CURRENTLY_AVAILABLE": 18,
+    "TEMPORARY_CURRENT_EXCLUSION": 25,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 13
+  },
+  "FULL79": {
+    "CURRENTLY_AVAILABLE": 23,
+    "TEMPORARY_CURRENT_EXCLUSION": 41,
+    "INELIGIBLE": 2,
+    "UNRESOLVED": 13
+  },
+  "evidence_source_hashes_verified": 18,
+  "normal_stack_pdf_requests_verified": 3,
+  "only_two_existing_official_hosts": true,
+  "no_search_engine_requests": true,
+  "no_phase_b": true,
+  "phase_b_guard": "BLOCKED_BEFORE_NETWORK",
+  "daily100_boundary": "PRESERVED_PARTIAL",
+  "source02": "NOT_PASS",
+  "business_review": "PASS"
+}

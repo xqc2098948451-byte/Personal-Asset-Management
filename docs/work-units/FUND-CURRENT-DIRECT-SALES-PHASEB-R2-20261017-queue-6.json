@@ -1,0 +1,71 @@
+[
+  {
+    "url": "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+    "manager_name": "南方基金管理股份有限公司",
+    "method": "POST",
+    "form": {
+      "fundCode": "016452",
+      "title": "",
+      "infoType": "",
+      "tabsid": "newgg",
+      "type": "0",
+      "curPage": "1",
+      "pageSize": "15"
+    },
+    "purpose": "Five-limit专项: official parent announcement directory; exact limit notices discovered before download"
+  },
+  {
+    "url": "https://www.nffund.com/nfwebApi/notice/fundAnnouncement",
+    "manager_name": "南方基金管理股份有限公司",
+    "method": "POST",
+    "form": {
+      "fundCode": "016452",
+      "title": "申购",
+      "infoType": "",
+      "tabsid": "newgg",
+      "type": "0",
+      "curPage": "1",
+      "pageSize": "15"
+    },
+    "purpose": "Five-limit专项: official parent announcement directory; exact limit notices discovered before download"
+  },
+  {
+    "url": "https://www.wjasset.com/common-web/cms/content/getContents",
+    "manager_name": "万家基金管理有限公司",
+    "method": "POST",
+    "form": {
+      "categoryId": "028ba7cde31941d8b08f378afe50556d",
+      "pageNumber": "1",
+      "pageSize": "10"
+    },
+    "purpose": "Current exact-share announcement category from own official product page"
+  },
+  {
+    "url": "https://www.wjasset.com/common-web/cms/content/getContents",
+    "manager_name": "万家基金管理有限公司",
+    "method": "POST",
+    "form": {
+      "categoryId": "d5d370c6e50d49029b6ab195a2f63b5f",
+      "pageNumber": "1",
+      "pageSize": "10"
+    },
+    "purpose": "Current exact-share announcement category from own official product page"
+  },
+  {
+    "url": "https://www.jsfund.cn/configuration.js",
+    "manager_name": "嘉实基金管理有限公司",
+    "purpose": "Anonymous official-page script configuration; discover public product/announcement service"
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/1.html?search=%E6%A0%87%E6%99%AE500&start=&end=",
+    "manager_name": "国泰基金管理有限公司",
+    "purpose": "Official current per-parent announcement index using published GET search form",
+    "alternate_official_path": true
+  },
+  {
+    "url": "https://www.gtfund.com/Etrade/Report/fundreport/page/1.html?search=%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100&start=&end=",
+    "manager_name": "国泰基金管理有限公司",
+    "purpose": "Official current per-parent announcement index using published GET search form",
+    "alternate_official_path": true
+  }
+]

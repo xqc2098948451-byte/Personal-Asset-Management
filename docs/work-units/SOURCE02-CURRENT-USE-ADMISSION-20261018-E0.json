@@ -1,0 +1,231 @@
+{
+  "kind": "E0_SOURCE02_CURRENT_USE_ADMISSION_ONLY",
+  "base_commit": "feba59c7b3eb467db8b73e1f36db9e005baff22e",
+  "review_candidate_commit": "56c858a6c3ac8563918b597aa8f34b8283eb5754",
+  "initial_git_checks": [
+    {
+      "command": "git fetch origin",
+      "exit_code": 0
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "stdout": ""
+    },
+    {
+      "command": "git rev-parse origin/main",
+      "exit_code": 0,
+      "stdout": "f8755c497314995171a86ea1c009ebcef819b83c"
+    },
+    {
+      "command": "git cat-file -t feba59c7b3eb467db8b73e1f36db9e005baff22e / 50a77fb7d42ba7a32cf25a04785de28b6cdc26d8 / 6f87f131b5e4f9305fbc7781e32bca5b02bbb5cf",
+      "exit_code": 0,
+      "each_stdout": "commit"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "docs\\work-units\\SOURCE02-CURRENT-USE-ADMISSION-20261018-verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"result\": \"PASS_ARTIFACT_INTEGRITY_ONLY\", \"assertions\": 742, \"failed\": 0, \"source_gate\": \"NOT_PASS\", \"http_attempts\": 101, \"browser_top_level_navigations\": 6, \"historical30s_rate_deviations_preserved\": 2, \"runtime_tests\": \"NOT_RUN_NO_RUNTIME\", \"full_backend\": \"NOT_RUN_NO_RUNTIME\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "docs\\work-units\\WU014-OWNER-NAV-SCOPE-20261018-audit.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"mode\": \"CHECK\", \"artifacts\": 4, \"TOTAL_CURRENTLY_AVAILABLE_SHARES\": 29, \"CURRENCY_COUNTS\": {\"CNY\": 23, \"USD\": 6}, \"NAV_REQUIRED_SHARES\": 23, \"NAV_NOT_REQUIRED_USD_SHARES\": 6, \"NAV_REQUIRED_EID_VALIDATED\": 23, \"NAV_REQUIRED_GAPS\": 0, \"OTHER_CURRENCY_SHARES\": 0, \"NAV_REQUIRED_SCOPE_STATUS\": \"CLOSED\", \"EID_NAV_REQUIRED_SCOPE_COVERAGE\": \"100_PERCENT\", \"EID_OBSERVED_VALIDATED_SHARES\": 27, \"EID_OBSERVED_ELIGIBLE_SHARES\": 29, \"EID_ALL_ELIGIBLE_SHARE_OBSERVED_COVERAGE\": \"27/29\", \"USD_OBSERVED_VALIDATED\": 4, \"USD_OBSERVED_UNCLOSED\": 2, \"FALLBACK_REQUIRED_FOR_OWNER_NAV_SCOPE\": 0, \"USD_NAV_MANAGER_FALLBACK_REQUIRED\": \"NO\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "docs\\work-units\\WU014-SOURCE02-ADMISSION-20261018-audit.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"mode\": \"CHECK\", \"TARGET_PARENT_COUNT\": 23, \"EXACT_SHARE_ROWS\": 79, \"UNIQUE_CODES\": 79, \"DUPLICATES\": 0, \"STATES\": {\"CURRENTLY_AVAILABLE\": 29, \"TEMPORARY_CURRENT_EXCLUSION\": 48, \"INELIGIBLE\": 2, \"UNRESOLVED\": 0}, \"BY_INDEX\": {\"NASDAQ100\": {\"parent_count\": 17, \"share_count\": 58, \"states\": {\"CURRENTLY_AVAILABLE\": 24, \"TEMPORARY_CURRENT_EXCLUSION\": 32, \"INELIGIBLE\": 2, \"UNRESOLVED\": 0}}, \"SP500\": {\"parent_count\": 6, \"share_count\": 21, \"states\": {\"CURRENTLY_AVAILABLE\": 5, \"TEMPORARY_CURRENT_EXCLUSION\": 16, \"INELIGIBLE\": 0, \"UNRESOLVED\": 0}}}, \"SOURCE_HASH_ASSERTIONS\": 151}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "feba59c7b3eb467db8b73e1f36db9e005baff22e"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "feba59c7b3eb467db8b73e1f36db9e005baff22e",
+        "--",
+        "backend",
+        "frontend",
+        "ops",
+        ".gpt-codex",
+        "docs/architecture",
+        "docs/implementation",
+        "docs/changes",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "preserved_failed_work_checks": [
+    {
+      "command": "prepare.py initial run",
+      "exit_code": 1,
+      "cause": "R5 current_target_index_evidence is a dict, not the evidence_refs list",
+      "correction": "Typed evidence containers before iteration; no input artifact changed"
+    },
+    {
+      "command": "capture.py prepare initial run",
+      "exit_code": 1,
+      "cause": "Historical receipt raw_path may be null",
+      "correction": "Skip null/non-path receipts, verify bytes and all supported hash field names"
+    },
+    {
+      "command": "capture.py initial fixed queue first session",
+      "exit_code": 1,
+      "cause": "Controller interrupted after10 completed receipts to add robots-rule handling; resumed without re-requesting completed items",
+      "correction": "Actual receipts retained; final collector records both explicit requests and browser observations separately"
+    },
+    {
+      "command": "build.py candidate refresh with conditional alternative field",
+      "exit_code": 1,
+      "cause": "CSV field list did not include a later conditional key",
+      "correction": "Union of declared row fields, reproducible generated matrix"
+    },
+    {
+      "command": "verify.py first two source-input checks",
+      "exit_code": 1,
+      "cause": "Overly strict worktree byte/clean-filter assumptions for historical mixed CRLF Git artifacts",
+      "correction": "Require unchanged Git diff and equality after only CRLF normalization; frozen raw bodies still require exact hash"
+    },
+    {
+      "command": "git diff --cached --check on initial external evidence package",
+      "exit_code": 2,
+      "cause": "Unmodified external source/extracted text has original trailing whitespace/CRLF",
+      "correction": "Preserve all source bytes; scope -whitespace only to external evidence/*.txt. Authored files still checked; ordinary correction commit56c858a6c3ac8563918b597aa8f34b8283eb5754 retained."
+    }
+  ],
+  "network_evidence": "See append-only request-manifest:101 explicit HTTP attempts (100 GET +1 HEAD),6 normal-browser top-level navigations; browser resource count/retries/status not exposed",
+  "network_rate_deviations": "CU0044/CU0045 were below newly observed Morgan30s robots interval. Preserved in main summary; later collector enforced30s. No all-history compliance claim.",
+  "new_nav_requests": 0,
+  "business_reclassification": false,
+  "full_business_universe_refetched": false,
+  "fresh_full_backend": "NOT_RUN_SOURCE_GATE_NOT_PASS_NO_RUNTIME",
+  "targeted_runtime_tests": "NOT_RUN_NO_RUNTIME",
+  "fresh_code_review": "NOT_RUN_NO_RUNTIME",
+  "historical_backend_test_results_reused": false,
+  "source01_modified": false,
+  "db_models_migrations_pins_changed": false,
+  "scheduler_refresh_cleanup_enabled": false,
+  "independent_review": "PENDING; resolved by separate finalization after exact candidate receipt",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED",
+  "commit_binding": "Final ordinary local SHA returned to Owner, not self-embedded",
+  "corrected_review_candidate_commit": "BOUND_BY_FINALIZATION_AND_CANDIDATE_MANIFEST",
+  "review_round_0": {
+    "reviewer": "/root/current_use_fresh_review",
+    "candidate_commit": "56c858a6c3ac8563918b597aa8f34b8283eb5754",
+    "candidate_manifest_sha256": "c17c26bbd1b32ee896c28f9c8b5a4bf3a95dbf1a733a301d0f5abf62cddf6b84",
+    "artifact_correctness_review": "FAIL",
+    "material_findings": 1,
+    "finding": "P1: e.gtfund.com MANAGER_OWN_DIRECT_ELIGIBILITY Owner-only/no locator incorrectly admitted from other-role host path.",
+    "disposition": "Corrected per-role assessment and exact-scope alternatives; GT direct eligibility PARTIAL/NOT_ADMITTED_CAPABILITY. Original business classification unchanged. Pending independent re-review."
+  },
+  "correction_failures": [
+    {
+      "command": "python docs\\work-units\\SOURCE02-CURRENT-USE-ADMISSION-20261018-verify.py",
+      "exit_code": 1,
+      "reason": "CSV per-role JSON exceeded default 131072 field limit; replaced duplicated full recipes with versioned contract refs and set bounded 8MiB CSV reader limit. No source/raw/runtime change."
+    }
+  ],
+  "correction_checks": [
+    {
+      "argv": [
+        "python",
+        "docs\\work-units\\SOURCE02-CURRENT-USE-ADMISSION-20261018-verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"result\": \"PASS_ARTIFACT_INTEGRITY_ONLY\", \"assertions\": 1283, \"failed\": 0, \"source_gate\": \"NOT_PASS\", \"http_attempts\": 101, \"browser_top_level_navigations\": 6, \"historical30s_rate_deviations_preserved\": 2, \"runtime_tests\": \"NOT_RUN_NO_RUNTIME\", \"full_backend\": \"NOT_RUN_NO_RUNTIME\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "docs\\work-units\\WU014-OWNER-NAV-SCOPE-20261018-audit.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"mode\": \"CHECK\", \"artifacts\": 4, \"TOTAL_CURRENTLY_AVAILABLE_SHARES\": 29, \"CURRENCY_COUNTS\": {\"CNY\": 23, \"USD\": 6}, \"NAV_REQUIRED_SHARES\": 23, \"NAV_NOT_REQUIRED_USD_SHARES\": 6, \"NAV_REQUIRED_EID_VALIDATED\": 23, \"NAV_REQUIRED_GAPS\": 0, \"OTHER_CURRENCY_SHARES\": 0, \"NAV_REQUIRED_SCOPE_STATUS\": \"CLOSED\", \"EID_NAV_REQUIRED_SCOPE_COVERAGE\": \"100_PERCENT\", \"EID_OBSERVED_VALIDATED_SHARES\": 27, \"EID_OBSERVED_ELIGIBLE_SHARES\": 29, \"EID_ALL_ELIGIBLE_SHARE_OBSERVED_COVERAGE\": \"27/29\", \"USD_OBSERVED_VALIDATED\": 4, \"USD_OBSERVED_UNCLOSED\": 2, \"FALLBACK_REQUIRED_FOR_OWNER_NAV_SCOPE\": 0, \"USD_NAV_MANAGER_FALLBACK_REQUIRED\": \"NO\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "docs\\work-units\\WU014-SOURCE02-ADMISSION-20261018-audit.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"mode\": \"CHECK\", \"TARGET_PARENT_COUNT\": 23, \"EXACT_SHARE_ROWS\": 79, \"UNIQUE_CODES\": 79, \"DUPLICATES\": 0, \"STATES\": {\"CURRENTLY_AVAILABLE\": 29, \"TEMPORARY_CURRENT_EXCLUSION\": 48, \"INELIGIBLE\": 2, \"UNRESOLVED\": 0}, \"BY_INDEX\": {\"NASDAQ100\": {\"parent_count\": 17, \"share_count\": 58, \"states\": {\"CURRENTLY_AVAILABLE\": 24, \"TEMPORARY_CURRENT_EXCLUSION\": 32, \"INELIGIBLE\": 2, \"UNRESOLVED\": 0}}, \"SP500\": {\"parent_count\": 6, \"share_count\": 21, \"states\": {\"CURRENTLY_AVAILABLE\": 5, \"TEMPORARY_CURRENT_EXCLUSION\": 16, \"INELIGIBLE\": 0, \"UNRESOLVED\": 0}}}, \"SOURCE_HASH_ASSERTIONS\": 151}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "feba59c7b3eb467db8b73e1f36db9e005baff22e"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "feba59c7b3eb467db8b73e1f36db9e005baff22e",
+        "--",
+        "backend",
+        "frontend",
+        "ops",
+        ".gpt-codex",
+        "docs/architecture",
+        "docs/implementation",
+        "docs/changes",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "review_round_1": {
+    "reviewer": "/root/current_use_fresh_review",
+    "candidate_commit": "4081f27f4a36d52b61888409fb469e88dfb1c233",
+    "candidate_manifest_sha256": "b3f10fee015e3b23d24089335aecfde878b5385ffab80e2e994bd7d830dd88d4",
+    "artifact_correctness_review": "FAIL",
+    "material_findings": 1,
+    "original_P1": "RESOLVED",
+    "finding": "Parent-scoped GT160213 identity recipe incorrectly inherited whole-host shares017028/017030/160213.",
+    "disposition": "Role exact scope now expands parent-only rows through accepted79 vector and never falls back to host scope. Every admitted automatic recipe must cover required role parent/share scope. Pending exact candidate independent re-review."
+  }
+}

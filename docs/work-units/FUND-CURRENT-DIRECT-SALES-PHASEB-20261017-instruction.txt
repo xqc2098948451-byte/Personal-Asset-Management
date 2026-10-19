@@ -1,0 +1,1066 @@
+你现在执行：
+
+FUND CURRENT DIRECT SALES — PHASE B
+
+目标：
+对 R5 已批准的 79 条 CURRENT_ACTIVE_EXACT_SHARES，
+逐份额核验“当前管理人官方直销资格 + 当前申购状态 + 当前申购限额”。
+
+本轮只解决当前销售资格。
+不做 NAV adapter。
+不做费率闭合。
+不做 scheduler。
+不升级 SOURCE-02 为 PASS。
+
+==================================================
+0. 权威输入
+==================================================
+
+Repository:
+
+xqc2098948451-byte/Personal-Asset-Management
+
+EXPECTED_MAIN_SHA =
+a949d88ca81d8994a033aa795a80c85876ac7181
+
+R5：
+
+R5_SHA =
+55b734b0d1f105f1319019bac2cf4b9f32a23b87
+
+R5状态：
+
+CURRENT_SHARE_IDENTITY_COMPLETENESS =
+COMPLETE_FOR_OPERATIONAL_SCOPE
+
+COMPLETE_CURRENT_SHARE_VECTOR =
+CLOSED_FOR_CURRENT_OPERATIONAL_SCOPE
+
+PHASE_B_INPUT_IDENTITY_SUFFICIENT =
+YES
+
+CANDIDATE_APPROVAL_STATUS =
+APPROVED_FOR_PHASE_B_INPUT
+
+PHASE_B_INPUT_ROWS = 79
+
+唯一允许的业务输入：
+
+docs/work-units/FUND-CURRENT-SHARE-VECTOR-R5-20261017-phase-b-input.csv
+
+其 SHA256：
+
+59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef
+
+开始前重新校验文件字节与hash。
+
+==================================================
+1. Git / lineage
+==================================================
+
+执行：
+
+git fetch origin
+git status --short
+git rev-parse origin/main
+
+git cat-file -t 55b734b0d1f105f1319019bac2cf4b9f32a23b87
+git show --no-patch --format=fuller 55b734b0d1f105f1319019bac2cf4b9f32a23b87
+
+要求：
+
+origin/main ==
+a949d88ca81d8994a033aa795a80c85876ac7181
+
+如不一致：
+
+RESULT = BLOCKED_BY_MAIN_DRIFT
+
+建议新branch：
+
+fund-current-direct-sales-phase-b-20261017
+
+基于：
+
+55b734b0d1f105f1319019bac2cf4b9f32a23b87
+
+不得从旧main重新构造79条。
+
+==================================================
+2. 本轮时间口径
+==================================================
+
+本轮核验的是：
+
+CURRENT
+
+不是：
+
+2026-06-30历史快照。
+
+每条current status必须保存：
+
+checked_at
+status_as_of
+effective_from（如官方明确）
+source_retrieved_at
+
+不要用历史可购状态冒充当前状态。
+
+==================================================
+3. 最终业务范围
+==================================================
+
+最终基金池要求：
+
+中国大陆个人投资者
+
+通过：
+
+基金管理人自身官方直销渠道
+
+当前能够新增申购的精确场外份额。
+
+第三方代销不计入。
+
+银行、券商、支付宝、天天基金、东方财富等：
+不能证明“管理人官方直销资格”。
+
+==================================================
+4. 79条逐份额独立判断
+==================================================
+
+每个 exact share 单独判断。
+
+严禁借证：
+
+A份额开放
+!=
+C份额开放
+
+人民币开放
+!=
+美元开放
+
+同一个parent其他份额直销
+!=
+当前share直销
+
+只有官方页面/公告明确同时覆盖多个列明share时，
+才允许复用同一证据原件。
+
+==================================================
+5. 最终 eligibility 枚举
+==================================================
+
+每条share只能进入：
+
+CURRENTLY_AVAILABLE
+
+TEMPORARY_CURRENT_EXCLUSION
+
+INELIGIBLE
+
+UNRESOLVED
+
+不得新增模糊自由文本终态。
+
+CURRENTLY_AVAILABLE必须同时带：
+
+evidence_basis =
+
+OFFICIAL_CURRENT_POSITIVE
+
+或
+
+NO_CURRENT_RESTRICTION_PUBLISHED
+
+==================================================
+6. OFFICIAL_CURRENT_POSITIVE
+==================================================
+
+只有管理人当前官方来源明确给出正面状态，例如：
+
+开放申购
+可申购
+正常申购
+恢复申购
+限额申购
+单日申购上限 > 0
+其他明确允许新增申购
+
+才可：
+
+eligibility = CURRENTLY_AVAILABLE
+evidence_basis = OFFICIAL_CURRENT_POSITIVE
+
+保存：
+
+purchase_status
+limit
+status_as_of
+effective_date
+source
+
+==================================================
+7. 限额仍然可以CURRENTLY_AVAILABLE
+==================================================
+
+如果官方当前明确：
+
+限额 10元
+限额 100元
+限额 1000元
+或其他正数
+
+仍然属于：
+
+CURRENTLY_AVAILABLE
+
+并标：
+
+purchase_status = LIMITED_OPEN
+
+绝不能因为限额低而排除。
+
+==================================================
+8. NO_CURRENT_RESTRICTION_PUBLISHED
+==================================================
+
+此状态只能在全部前置成立时使用：
+
+1. exact share identity已由R5批准；
+2. class已知；
+3. currency已知；
+4. target index / feeder relation已知；
+5. 该精确share此前已有：
+   中国大陆个人
+   管理人自身直销
+   的官方正面证据；
+6. 本轮当前管理人官方来源成功访问；
+7. 已完成有界当前检查；
+8. 未发现后来：
+   - 全面暂停
+   - 关闭个人直销
+   - 零申购
+   - 份额终止
+   - 机构专属
+   - 其他明示禁止；
+9. 无官方冲突。
+
+只有全部成立：
+
+CURRENTLY_AVAILABLE /
+NO_CURRENT_RESTRICTION_PUBLISHED
+
+禁止：
+
+“当前没搜到暂停公告”
+→ 自动AVAILABLE
+
+==================================================
+9. 当前检查覆盖要求
+==================================================
+
+若使用 NO_CURRENT_RESTRICTION_PUBLISHED，
+必须记录实际检查了哪些当前官方来源：
+
+current product status page
+purchase/transaction status page
+limit announcement/index
+suspension/resumption announcement page
+current product page
+必要的当前法律/产品页面
+
+有限关键词未命中不算完整检查。
+
+==================================================
+10. TEMPORARY_CURRENT_EXCLUSION
+==================================================
+
+如果：
+
+管理人官方直销资格本身成立，
+
+但当前官方证据明确：
+
+暂停申购
+暂停新增申购
+暂停大额申购且实际上零可新增额度
+其他当前不能新增申购状态
+
+则：
+
+TEMPORARY_CURRENT_EXCLUSION
+
+保存：
+
+suspension_reason
+effective_from
+current_status_source
+恢复公告（若有）
+
+目标基金身份不改变。
+
+==================================================
+11. INELIGIBLE
+==================================================
+
+只有官方正面证据明确：
+
+机构专属
+非大陆个人适用
+该份额无管理人自身直销资格
+份额已终止
+场内交易份额only
+其他明确永久/结构性资格失败
+
+才允许：
+
+INELIGIBLE
+
+禁止：
+
+没有直销证据
+→ INELIGIBLE
+
+这种情况必须：
+
+UNRESOLVED
+
+==================================================
+12. UNRESOLVED
+==================================================
+
+以下一律：
+
+UNRESOLVED
+
+- 当前官方页面访问失败
+- WAF / 403 / TLS / DNS阻断
+- 当前状态页不存在且缺少absence-rule前置
+- 历史直销正面证据缺失
+- exact share在状态页面无法绑定
+- 多份官方资料冲突
+- 只找到第三方销售页面
+- 限额语义无法确认且影响当前可购判断
+- USD/特殊份额的个人直销范围不明
+- 其他不能可靠分类的情况
+
+==================================================
+13. purchase_status枚举
+==================================================
+
+每条记录：
+
+purchase_status =
+
+OPEN
+LIMITED_OPEN
+TEMPORARILY_SUSPENDED
+CLOSED
+UNRESOLVED
+
+并与eligibility保持逻辑一致。
+
+例如：
+
+CURRENTLY_AVAILABLE
+→ OPEN / LIMITED_OPEN
+
+TEMPORARY_CURRENT_EXCLUSION
+→ TEMPORARILY_SUSPENDED
+
+==================================================
+14. 限额字段
+==================================================
+
+每条share尽量解析：
+
+purchase_limit_status
+
+purchase_limit_amount
+purchase_limit_currency
+purchase_limit_scope
+
+limit_effective_from
+
+limit_status_as_of
+
+允许：
+
+NO_SPECIAL_LIMIT_PUBLISHED
+
+但只有在成功当前官方检查后使用。
+
+不要把空字段直接解释成无限额。
+
+==================================================
+15. limit scope必须保存
+==================================================
+
+区分例如：
+
+single_transaction
+single_day
+single_account
+all_channels
+manager_direct_only
+specific_sales_channel
+large_subscription_only
+other
+
+如果官网说：
+
+“大额申购限制为10元”
+
+必须保存其真实语义，
+不能只写：
+
+limit = 10
+
+==================================================
+16. 定投状态不要替代申购状态
+==================================================
+
+如果官方显示：
+
+定投开放
+但普通申购暂停
+
+不能写普通申购CURRENTLY_AVAILABLE。
+
+可另外记录：
+
+dca_status
+
+但本轮eligibility仍按：
+“当前新增申购”
+定义。
+
+同理：
+
+申购开放
+不自动证明定投开放。
+
+==================================================
+17. 管理人官方来源优先级
+==================================================
+
+优先：
+
+LEVEL 1
+管理人统一当前产品状态/交易状态/限额表
+
+LEVEL 2
+精确基金产品页当前交易状态
+
+LEVEL 3
+当前有效暂停/恢复/限额公告
+
+LEVEL 4
+管理人自身官方电子直销公开页面
+
+历史法律文件只能证明历史资格，
+不能独立证明当前状态。
+
+==================================================
+18. 按管理人批量处理
+==================================================
+
+79条应按manager聚合。
+
+先统计：
+
+UNIQUE_MANAGERS = ?
+
+对每个manager优先寻找：
+
+统一产品状态页
+统一交易状态表
+统一限额表
+统一公告索引
+
+一次抓取后exact-code匹配多个share。
+
+避免79份额逐个重复请求相同页面。
+
+==================================================
+19. 允许访问的域
+==================================================
+
+本轮主要允许：
+
+79条share对应基金管理人官方域名
+及其官方静态/CDN域
+
+如确实需要核对已批准share identity：
+
+可复用已有EID证据，
+但不应重新大规模查询EID。
+
+禁止：
+
+第三方销售平台
+搜索摘要作为业务证据
+金融登录
+OTP
+账户态cookie/token
+CAPTCHA绕过
+私有App接口
+付费数据源
+
+==================================================
+20. 搜索引擎仅作导航
+==================================================
+
+如管理人官网检索差：
+
+允许搜索引擎定位官方URL。
+
+但：
+
+搜索结果摘要
+不是业务证据。
+
+最终证据必须落在：
+
+基金管理人官方域名
+或其明确官方静态/CDN域。
+
+==================================================
+21. 网络失败处理
+==================================================
+
+HTTP：
+
+403
+405
+429
+5xx
+timeout
+TLS
+DNS
+WAF
+
+均不能转换成业务负面。
+
+记录技术状态，
+对应share：
+
+UNRESOLVED
+
+除非已有另一条完整官方当前证据路径闭合。
+
+==================================================
+22. 请求纪律
+==================================================
+
+按host串行、低频、有界。
+
+如仓库已有该manager的访问纪律，
+必须沿用更严格规则。
+
+不得并发轰击。
+
+记录：
+
+request_started_at
+request_finished_at
+host
+URL
+status
+redirects
+retry_count
+body_hash
+content_type
+
+==================================================
+23. raw evidence
+==================================================
+
+对实际用于决策的页面/文件保存：
+
+source_url
+retrieved_at
+HTTP_status
+body_sha256
+manager_name
+share_code
+locator
+observed_status
+effective_date
+
+一个统一状态表可以被多个share引用，
+不要重复伪造不同raw evidence。
+
+==================================================
+24. R5 Owner activation policy必须保留
+==================================================
+
+017028中：
+
+USD_A
+USD_C
+
+LEGAL_CONFIGURED_NOT_ACTIVATED
+
+不属于Phase B输入。
+
+不得重新把它们加入79条。
+
+同样保持：
+
+019736中未启用美元法律配置不进入Phase B输入。
+
+Phase B输入必须exactly等于R5批准79行。
+
+==================================================
+25. 逐码结果字段
+==================================================
+
+至少：
+
+parent_code
+share_code
+official_share_name
+share_class
+currency
+target_index
+manager_name
+
+eligibility
+evidence_basis
+
+purchase_status
+
+purchase_limit_status
+purchase_limit_amount
+purchase_limit_currency
+purchase_limit_scope
+
+direct_sales_positive_evidence_date
+current_check_cutoff
+status_as_of
+
+explicit_current_positive
+absence_rule_used
+
+current_source_urls
+evidence_refs
+
+conflict
+unresolved_reason
+
+==================================================
+26. 输出
+==================================================
+
+生成：
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-results.csv
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-available.csv
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-temporary-exclusion.csv
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-ineligible.csv
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-unresolved.csv
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-evidence.csv
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-manager-summary.csv
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-request-manifest.jsonl
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017.json
+
+docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017.md
+
+以及：
+
+accuracy-review
+sha256
+
+==================================================
+27. Current eligible manifest
+==================================================
+
+生成：
+
+docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261017.csv
+
+只包含：
+
+eligibility = CURRENTLY_AVAILABLE
+
+每行至少：
+
+parent_code
+share_code
+official_share_name
+share_class
+currency
+target_index
+manager
+
+evidence_basis
+
+purchase_status
+purchase_limit_status
+purchase_limit_amount
+purchase_limit_currency
+purchase_limit_scope
+
+status_as_of
+
+identity_evidence_ref
+direct_sales_evidence_ref
+purchase_status_evidence_ref
+
+==================================================
+28. Source matrix R2
+==================================================
+
+读取：
+
+FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017
+
+生成：
+
+FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017-R2.csv
+.json
+.md
+
+本轮只允许更新：
+
+DIRECT_SALES_ELIGIBILITY
+PURCHASE_STATUS
+PURCHASE_LIMIT
+
+SHARE_CLASS_CURRENCY沿用R5批准身份结果。
+
+不要在本轮修改：
+
+UNIT_NAV
+CUMULATIVE_NAV
+FEES
+INDEX_REFERENCE
+FX_REFERENCE
+
+==================================================
+29. Gap matrix R2
+==================================================
+
+生成：
+
+FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261017-R2.csv
+
+直销相关缺口必须反映本轮最新结果。
+
+同时保留尚未解决的：
+
+NAV
+fee
+index reference
+FX
+adapter validation
+
+缺口。
+
+==================================================
+30. NAV下一阶段输入
+==================================================
+
+生成：
+
+docs/work-units/FUND-NAV-SOURCE-NEXT-INPUT-20261017.csv
+
+原则：
+
+只包含：
+
+CURRENTLY_AVAILABLE exact shares
+
+因为下一阶段先为当前直销池闭合生产NAV来源。
+
+每行：
+
+parent_code
+share_code
+manager
+currency
+
+existing_source01_contract
+existing_nav_source_url
+candidate_nav_source
+nav_source_gap
+
+不要实现adapter。
+
+==================================================
+31. SOURCE01精确join
+==================================================
+
+读取：
+
+backend/pam/market/data/source01-v1.json
+
+现有：
+
+TOTAL_SOURCE01_CONTRACTS = 6
+
+与本轮最终：
+
+CURRENTLY_AVAILABLE
+
+做exact share-code join。
+
+重新计算：
+
+ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01 = ?
+
+ELIGIBLE_SHARES_NEED_NAV_SOURCE = ?
+
+不要沿用旧3/75。
+
+==================================================
+32. 79行守恒
+==================================================
+
+必须：
+
+CURRENTLY_AVAILABLE
++
+TEMPORARY_CURRENT_EXCLUSION
++
+INELIGIBLE
++
+UNRESOLVED
+=
+79
+
+每个share唯一终态。
+
+同时：
+
+OFFICIAL_CURRENT_POSITIVE
++
+NO_CURRENT_RESTRICTION_PUBLISHED
+=
+CURRENTLY_AVAILABLE
+
+==================================================
+33. 按target统计
+==================================================
+
+分别统计：
+
+SP500_CURRENT_SHARES:
+AVAILABLE = ?
+TEMPORARY = ?
+INELIGIBLE = ?
+UNRESOLVED = ?
+
+NASDAQ100_CURRENT_SHARES:
+AVAILABLE = ?
+TEMPORARY = ?
+INELIGIBLE = ?
+UNRESOLVED = ?
+
+不要只给总数。
+
+==================================================
+34. 父基金层统计
+==================================================
+
+同时输出23个parent：
+
+ALL_SHARES_AVAILABLE
+PARTIALLY_AVAILABLE
+NO_CURRENTLY_AVAILABLE_SHARE
+HAS_UNRESOLVED_SHARE
+
+但不要因为一个parent某份额可购，
+就自动把所有份额归为可购。
+
+==================================================
+35. SOURCE-02业务状态
+==================================================
+
+当前share vector已经：
+
+CLOSED_FOR_CURRENT_OPERATIONAL_SCOPE
+
+本轮如果：
+
+UNRESOLVED = 0
+
+则允许：
+
+SOURCE02_BUSINESS_UNIVERSE_STATUS =
+CLOSED_CURRENT_DIRECT_SALES_SCOPE
+
+如果还有UNRESOLVED：
+
+PARTIAL
+
+但无论如何：
+
+SOURCE02_STATUS = NOT_PASS
+
+因为仍缺：
+
+NAV production coverage
+adapter validation
+refresh validation
+fail-safe
+terms/source-use validation
+等。
+
+==================================================
+36. 本轮不做的事情
+==================================================
+
+明确禁止：
+
+- NAV页面大规模补证
+- NAV adapter开发
+- 费率闭合
+- 指数参考adapter
+- FX adapter
+- scheduler
+- frontend
+- production source admission
+- SOURCE-02 PASS
+- merge main
+
+==================================================
+37. Fresh Independent Review
+==================================================
+
+完成后必须Fresh Reviewer。
+
+重点核：
+
+1. 输入exactly 79行；
+2. R5 input hash；
+3. 无legal-only unactivated forms混入；
+4. 每share独立判断；
+5. A/C/I/D没有借证；
+6. manager official direct-sales证据；
+7. 第三方销售没有混入；
+8. CURRENTLY_AVAILABLE evidence_basis有效；
+9. absence-rule前置全部满足；
+10. 当前检查失败保持UNRESOLVED；
+11. 限额>0没有误排；
+12. 暂停状态正确；
+13. 限额scope没有丢失；
+14. 79行守恒；
+15. NAV next input只含CURRENTLY_AVAILABLE；
+16. SOURCE02仍NOT_PASS。
+
+==================================================
+38. 最终返回
+==================================================
+
+RESULT =
+FUND_CURRENT_DIRECT_SALES_PHASEB_COMPLETE
+
+SOURCE_MAIN_SHA = ...
+R5_SHA = 55b734b0d1f105f1319019bac2cf4b9f32a23b87
+
+INPUT_ROWS = 79
+INPUT_SHA256 =
+59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef
+
+UNIQUE_MANAGERS = ...
+
+RESULT_COUNTS:
+CURRENTLY_AVAILABLE = ...
+  OFFICIAL_CURRENT_POSITIVE = ...
+  NO_CURRENT_RESTRICTION_PUBLISHED = ...
+
+TEMPORARY_CURRENT_EXCLUSION = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+SP500:
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+NASDAQ100:
+AVAILABLE = ...
+TEMPORARY = ...
+INELIGIBLE = ...
+UNRESOLVED = ...
+
+PURCHASE_STATUS:
+OPEN = ...
+LIMITED_OPEN = ...
+TEMPORARILY_SUSPENDED = ...
+CLOSED = ...
+UNRESOLVED = ...
+
+PURCHASE_LIMIT:
+RESOLVED = ...
+UNRESOLVED = ...
+
+PARENT_STATUS:
+ALL_SHARES_AVAILABLE = ...
+PARTIALLY_AVAILABLE = ...
+NO_CURRENTLY_AVAILABLE_SHARE = ...
+HAS_UNRESOLVED_SHARE = ...
+
+TOTAL_SOURCE01_CONTRACTS = 6
+ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01 = ...
+ELIGIBLE_SHARES_NEED_NAV_SOURCE = ...
+
+NAV_NEXT_INPUT_ROWS = ...
+
+SOURCE02_BUSINESS_UNIVERSE_STATUS =
+CLOSED_CURRENT_DIRECT_SALES_SCOPE / PARTIAL
+
+SOURCE02_STATUS = NOT_PASS
+
+NETWORK_REQUESTS = ...
+SUCCESS = ...
+FAILURES = ...
+REDIRECTS = ...
+RETRIES = ...
+
+THIRD_PARTY_SOURCES_USED = 0
+FINANCIAL_LOGIN_USED = NO
+
+CONSERVATION:
+FINAL_ROWS = 79
+UNIQUE_CODES = 79
+DUPLICATES = 0
+MISSING = 0
+EXTRA = 0
+
+INDEPENDENT_ACCURACY_REVIEW =
+PASS / CHANGES_REQUIRED / BLOCKED
+
+ARTIFACTS = [...]
+SHA256 = [...]
+
+COMMIT = ...
+BRANCH = fund-current-direct-sales-phase-b-20261017
+PUSH = NOT_PERFORMED
+MERGE = NOT_PERFORMED
+
+BLOCKERS = ...
+
+NEXT_ACTION =
+IF UNRESOLVED == 0:
+RETURN_TO_OWNER_FOR_EXACT_NAV_SOURCE_CLOSURE
+ELSE:
+RETURN_TO_OWNER_FOR_DIRECT_SALES_GAP_REVIEW
+
+最后明确写：
+
+“本轮以R5批准的79条当前运营精确份额为固定输入，逐份额核验管理人官方直销资格、当前申购状态和限额。只有CURRENTLY_AVAILABLE份额进入下一阶段NAV来源闭合；暂停、不可用和未决份额均不会提前建立生产NAV adapter。SOURCE-02仍保持NOT_PASS。”

@@ -1,0 +1,670 @@
+{
+  "work_unit": "FUND-CURRENT-DIRECT-SALES-PHASEB-20261017",
+  "artifact_type": "FRESH_INDEPENDENT_ACCURACY_REVIEW",
+  "verdict": "PASS",
+  "reviewed_at": "2026-10-17T14:00:57.028306+00:00",
+  "reviewer": "phase_b_fresh_review; sole fresh independent reviewer",
+  "governance": "MANUAL_GIT_GOVERNANCE; archived .gpt-codex evidence is not an authority gate",
+  "approval_scope": "Frozen Phase B research classifications, exact eligible/NAV-next manifest filter and evidence preservation only; unresolved outcomes explicitly accepted as unresolved. No production admission or complete direct-sales universe claim.",
+  "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "r5_sha": "55b734b0d1f105f1319019bac2cf4b9f32a23b87",
+  "frozen_review_input": {
+    "path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-sha256.json",
+    "sha256": "8d89b2a4992d9fa35d54f2b50fa73fbe7b4938f2921dbecb002c2c01846c66d2",
+    "paths_relative_to": "REPOSITORY_ROOT",
+    "file_count": 1150,
+    "all_hashes_match": true,
+    "upstream_r5_bound_files": 961,
+    "new_phase_b_files": 181,
+    "additional_unchanged_dependencies": 8,
+    "manifest_self_excluded": true
+  },
+  "candidate": {
+    "path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017.json",
+    "sha256": "9a5466a51001c6014b928730e3b570b9a19f50416975b6268bb97b654df4db70",
+    "pending_review_fields_preserved": true
+  },
+  "eligible_manifest": {
+    "path": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261017.csv",
+    "sha256": "c9bea80aa4a4ff9ac8b78c7b30affea8828a8ac67db835cd2b7f349905311ae0",
+    "approved_codes": [
+      "000834",
+      "008971",
+      "014978",
+      "016452",
+      "016453",
+      "021000",
+      "040046"
+    ],
+    "basis": "7 OFFICIAL_CURRENT_POSITIVE; 0 NO_CURRENT_RESTRICTION_PUBLISHED",
+    "all_purchase_status": "LIMITED_OPEN",
+    "scope": "Only these seven may enter next-phase exact NAV-source research; no adapter created or admitted."
+  },
+  "metrics": {
+    "INPUT_ROWS": 79,
+    "INPUT_SHA256": "59cce712ce081ec05d696bd6f09e598f974c7e6bed238ea7b1ffb4ba3513baef",
+    "UNIQUE_MANAGERS": 17,
+    "RESULT_COUNTS": {
+      "UNRESOLVED": 47,
+      "CURRENTLY_AVAILABLE": 7,
+      "TEMPORARY_CURRENT_EXCLUSION": 23,
+      "INELIGIBLE": 2,
+      "OFFICIAL_CURRENT_POSITIVE": 7,
+      "NO_CURRENT_RESTRICTION_PUBLISHED": 0
+    },
+    "BY_TARGET": {
+      "NASDAQ100": {
+        "AVAILABLE": 7,
+        "TEMPORARY": 15,
+        "INELIGIBLE": 2,
+        "UNRESOLVED": 34
+      },
+      "SP500": {
+        "AVAILABLE": 0,
+        "TEMPORARY": 8,
+        "INELIGIBLE": 0,
+        "UNRESOLVED": 13
+      }
+    },
+    "PURCHASE_STATUS": {
+      "OPEN": 0,
+      "LIMITED_OPEN": 7,
+      "TEMPORARILY_SUSPENDED": 23,
+      "CLOSED": 2,
+      "UNRESOLVED": 47
+    },
+    "PURCHASE_LIMIT": {
+      "RESOLVED": 27,
+      "UNRESOLVED": 52
+    },
+    "PARENT_STATUS": {
+      "ALL_SHARES_AVAILABLE": 2,
+      "PARTIALLY_AVAILABLE": 1,
+      "NO_CURRENTLY_AVAILABLE_SHARE": 6,
+      "HAS_UNRESOLVED_SHARE": 14
+    },
+    "TOTAL_SOURCE01_CONTRACTS": 6,
+    "ELIGIBLE_SHARES_ALREADY_COVERED_BY_SOURCE01": 1,
+    "ELIGIBLE_SHARES_NEED_NAV_SOURCE": 6,
+    "NAV_NEXT_INPUT_ROWS": 7,
+    "SOURCE02_BUSINESS_UNIVERSE_STATUS": "PARTIAL",
+    "SOURCE02_STATUS": "NOT_PASS",
+    "CONSERVATION": {
+      "FINAL_ROWS": 79,
+      "UNIQUE_CODES": 79,
+      "DUPLICATES": 0,
+      "MISSING": 0,
+      "EXTRA": 0
+    }
+  },
+  "parent_count_semantics": {
+    "exclusive_priority": "HAS_UNRESOLVED_SHARE takes priority, then all/partial/no available",
+    "availability_pattern": {
+      "ALL_SHARES_AVAILABLE": 2,
+      "PARTIALLY_AVAILABLE": 1,
+      "NO_CURRENTLY_AVAILABLE_SHARE": 20
+    },
+    "parents_with_unresolved": 14
+  },
+  "limit_adjudication": {
+    "resolved": 27,
+    "unresolved": 52,
+    "resolved_composition": {
+      "fully_suspended_not_applicable": 23,
+      "ineligible_channel_not_applicable": 2,
+      "positive_amount_and_scope_proven": 2
+    },
+    "unresolved_composition": {
+      "no_complete_current_path": 47,
+      "positive_cap_scope_partial": 5
+    },
+    "scope_partial_codes": [
+      "000834",
+      "008971",
+      "016452",
+      "016453",
+      "021000"
+    ],
+    "ruling": "Positive ordinary subscription status and positive cap establish nonzero availability; missing account/period aggregation prevents a complete executable limit rule, not the supported availability class. Gaps remain explicit; no zero, unlimited, or historical scope inferred."
+  },
+  "manager_adjudication": [
+    {
+      "manager": "万家基金管理有限公司",
+      "codes": [
+        "019441",
+        "019442"
+      ],
+      "counts": {
+        "UNRESOLVED": 2
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0018/B0019/B0053/B0065/B0066",
+      "reason": "019441/019442的fundState回包fundcode为空；declarestate=1不能补足exact binding，生命周期statusStr与模板购买控件不能授予普通申购。"
+    },
+    {
+      "manager": "华夏基金管理有限公司",
+      "codes": [
+        "015299",
+        "015300",
+        "018064",
+        "018065",
+        "018066",
+        "015518"
+      ],
+      "counts": {
+        "TEMPORARY_CURRENT_EXCLUSION": 6
+      },
+      "adjudication": "TEMPORARY_CURRENT_EXCLUSION",
+      "evidence_refs": "E0014-E0019/E0038-E0042/E0070; A0161/A0168/R0086; B0002/B0020-B0024",
+      "reason": "六个exact当前页均明示暂停申购。015518另由R0086物理p1绑定美元现汇代码、p2明确管理人自身直销美元申购，配A0161个人直销条款；未借人民币或2022历史开放充当当前。018066由A0168自身人民币/美元申购及个人直销条款支持。"
+    },
+    {
+      "manager": "华安基金管理有限公司",
+      "codes": [
+        "014978",
+        "040046",
+        "040047",
+        "040048"
+      ],
+      "counts": {
+        "CURRENTLY_AVAILABLE": 2,
+        "INELIGIBLE": 2
+      },
+      "adjudication": "MIXED_AVAILABLE_AND_INELIGIBLE",
+      "evidence_refs": "E0012/E0013/E0061-E0065; A0174 p62/p106/p155; B0003/B0025-B0027/B0062",
+      "reason": "040046/014978各自当前exact页普通申购限额5元，单日单账户，独立于开放定投。040047/040048以2026-09-18现行招募p62个人外币直销禁止及p106电子平台属于直销机构联合支持当前结构性不符；当前USD页--本身不作负面。CLOSED仅限本轮个人自身直销，不代表份额终止、代销关闭或永久不可修订。"
+    },
+    {
+      "manager": "华泰柏瑞基金管理有限公司",
+      "codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "counts": {
+        "UNRESOLVED": 3
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0004",
+      "reason": "公共DNS地址预检失败，无完整替代当前路径；不能转成销售负面。"
+    },
+    {
+      "manager": "南方基金管理股份有限公司",
+      "codes": [
+        "016452",
+        "016453",
+        "021000"
+      ],
+      "counts": {
+        "CURRENTLY_AVAILABLE": 3
+      },
+      "adjudication": "CURRENTLY_AVAILABLE",
+      "evidence_refs": "E0032-E0035/E0057; H0001 p2; B0005/B0028/B0054/B0064",
+      "reason": "016452/016453/021000在当前统一表各有独立fundCode，sgStatus=1经公开UI映射为开放申购；限额10/10/200元，生效2026-07-09/07-09/07-21。H0001 p2逐列列明A/C/I及本公司直销个人，只作历史资格。当前账户/周期聚合未充分说明，三条限额仍未决，旧1000元及其scope不补入当前。"
+    },
+    {
+      "manager": "博时基金管理有限公司",
+      "codes": [
+        "006075",
+        "013425",
+        "013499",
+        "016055",
+        "016056",
+        "016057",
+        "016058",
+        "018738",
+        "024237",
+        "050025"
+      ],
+      "counts": {
+        "TEMPORARY_CURRENT_EXCLUSION": 10
+      },
+      "adjudication": "TEMPORARY_CURRENT_EXCLUSION",
+      "evidence_refs": "B0006/B0029-B0037; each exact page sales-object/selling-institution/status sections",
+      "reason": "十个exact页逐码明示暂停申购，且同页销售对象含个人、销售机构明确博时自身。USD、E、I均有各自exact页，不借兄弟份额；通用购买按钮不能盖过暂停。"
+    },
+    {
+      "manager": "嘉实基金管理有限公司",
+      "codes": [
+        "016532",
+        "016533",
+        "016534",
+        "016535",
+        "021838"
+      ],
+      "counts": {
+        "UNRESOLVED": 5
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0007/B0038/B0061",
+      "reason": "目录仅身份/NAV，产品路由301未跟随，公告shell的通用销售文案没有exact普通申购状态；未使用absence-rule。"
+    },
+    {
+      "manager": "国泰基金管理有限公司",
+      "codes": [
+        "017028",
+        "017030",
+        "160213"
+      ],
+      "counts": {
+        "UNRESOLVED": 3
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "E0036/E0037/E0069; B0008/B0039/B0055/B0067-B0070",
+      "reason": "017028/017030/160213 exact buyDisabled=true且forInstitution=false，不能识别暂停或渠道性质，也未闭合个人自身直销资格；e主机DNS失败及www三条404均不能构成结构性排除。"
+    },
+    {
+      "manager": "大成基金管理有限公司",
+      "codes": [
+        "000834",
+        "008971"
+      ],
+      "counts": {
+        "CURRENTLY_AVAILABLE": 2
+      },
+      "adjudication": "CURRENTLY_AVAILABLE",
+      "evidence_refs": "E0001/E0002; A0159 p151; B0009/B0040",
+      "reason": "官网当前li[data-value-fund_code=000834]明确A/C各限额100元并有普通立即申购动作；R5绑定A000834/C008971，属于公告明确覆盖两个列明class，不是从A开放推C。A0159 p151明确个人通过官网/移动平台申购。横幅为当前官方正面但未陈明周期/账户聚合，两条限额范围保留未决；B0040模板不增添授予。"
+    },
+    {
+      "manager": "天弘基金管理有限公司",
+      "codes": [
+        "007721",
+        "007722",
+        "018043",
+        "018044",
+        "022523",
+        "022525"
+      ],
+      "counts": {
+        "UNRESOLVED": 6
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0010; content-classification-audit.json#/B0010",
+      "reason": "HTTP200原件为aliyun WAF challenge；原收据保留，由追加审计标记stop。无绕过/重试，不能算业务成功。"
+    },
+    {
+      "manager": "宝盈基金管理有限公司",
+      "codes": [
+        "019736",
+        "019737"
+      ],
+      "counts": {
+        "UNRESOLVED": 2
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0011; R5 activation policy",
+      "reason": "TLS失败只保留未决；019738/019739法律配置继续排除于79输入之外。"
+    },
+    {
+      "manager": "广发基金管理有限公司",
+      "codes": [
+        "000055",
+        "006479",
+        "006480",
+        "021778",
+        "270042"
+      ],
+      "counts": {
+        "UNRESOLVED": 5
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0012",
+      "reason": "HTTP405后停止该host，无完整替代当前路径；五份额未决。"
+    },
+    {
+      "manager": "建信基金管理有限责任公司",
+      "codes": [
+        "012751",
+        "012752",
+        "012753",
+        "023422",
+        "539001"
+      ],
+      "counts": {
+        "UNRESOLVED": 5
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0013/B0041/B0056/B0071",
+      "reason": "fundList/detail绑定身份但无普通申购/限额业务状态；不把NAV/产品目录当销售状态。"
+    },
+    {
+      "manager": "招商基金管理有限公司",
+      "codes": [
+        "019547",
+        "019548"
+      ],
+      "counts": {
+        "TEMPORARY_CURRENT_EXCLUSION": 2
+      },
+      "adjudication": "TEMPORARY_CURRENT_EXCLUSION",
+      "evidence_refs": "E0053-E0056; A0172; B0042/B0043/B0057",
+      "reason": "2026-10-14公告explicit019547/019548均暂停申购，当前C产品公告索引仍列此公告。覆盖2026-09-02自身直销10元旧限额；旧公告仅支持直销资格，通用购买/限额widget不能授予可购。"
+    },
+    {
+      "manager": "摩根基金管理（中国）有限公司",
+      "codes": [
+        "017641",
+        "017642",
+        "017643",
+        "019172",
+        "019173",
+        "019174",
+        "019175",
+        "019305"
+      ],
+      "counts": {
+        "UNRESOLVED": 8
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0015/B0044/B0058/B0063/B0075",
+      "reason": "八份额当前父页/公开脚本只有通用购买与最低额，未闭合exact ordinary current及个人币种渠道；未请求NAV XML或私有App接口。"
+    },
+    {
+      "manager": "易方达基金管理有限公司",
+      "codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012870",
+        "012871",
+        "161125",
+        "161130"
+      ],
+      "counts": {
+        "UNRESOLVED": 8
+      },
+      "adjudication": "UNRESOLVED",
+      "evidence_refs": "B0016/B0045/B0046/B0059/B0073/B0074; retained R0020/R0037",
+      "reason": "个人页面、日历/暂停提醒及购买控件未绑定各exact普通申购状态。历史直销中心暂不开通个人外币条款仅限定中心，不能扩展为全部自身电子渠道的结构性失败；八份额未决合理。"
+    },
+    {
+      "manager": "汇添富基金管理股份有限公司",
+      "codes": [
+        "018966",
+        "018967",
+        "018968",
+        "018969",
+        "021773"
+      ],
+      "counts": {
+        "TEMPORARY_CURRENT_EXCLUSION": 5
+      },
+      "adjudication": "TEMPORARY_CURRENT_EXCLUSION",
+      "evidence_refs": "E0046-E0050; H0002 p69/p81/p83/p136; B0060/B0076",
+      "reason": "B0076原始PDF p1-p4明确人民币A/C/E、美元现钞/现汇五代码自2026-09-24全暂停，恢复另行公告，当前公告列表保留该最近业务公告。H0002 p83明确A/C/E及美元线上直销申购，配p69个人销售对象/p136自身直销；不用p75认购段代替当前申购状态。"
+    }
+  ],
+  "original_and_locator_adjudication": [
+    {
+      "request_id": "A0174",
+      "registry_ids": [
+        "E0012",
+        "E0062",
+        "E0064"
+      ],
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1580202",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063.body",
+      "raw_sha256": "d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063",
+      "locator": "physical p1, p62 (printed61), p106 (printed105), p155",
+      "short_quote": "直销机构不开通个人投资者外币申购业务以及美元现钞申购业务",
+      "adjudication": "p106将电子交易平台列在1、直销机构下，解决p62限制是否仅线下中心的疑问；接受当前结构性排除，不使用--作负面。"
+    },
+    {
+      "request_id": "H0002",
+      "registry_ids": [
+        "E0046",
+        "E0047"
+      ],
+      "source_url": "https://www.99fund.com/announcement/zx/upload/2026/20260813/6493101051fa41f598580d3f18aa711b.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.body",
+      "raw_sha256": "3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722",
+      "locator": "physical p69/p81/p83 (printed77)/p136",
+      "short_quote": "通过基金管理人线上直销系统申购的单笔最低金额为1美元",
+      "adjudication": "p83补强E0047的p75认购定位；p81列人民币A/C、美元以及E的日常申购开放历史，p83给各币种线上直销申购规则，仅证明资格。"
+    },
+    {
+      "request_id": "H0001",
+      "registry_ids": [
+        "E0032"
+      ],
+      "source_url": "https://www.nffund.com/main/files/2025/01/10/033626380323.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/historical-direct/4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1.body",
+      "raw_sha256": "4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1",
+      "locator": "physical p2: exact-code columns, note, sections2(1)-(3); retained rendered PNG visually inspected",
+      "short_quote": "本基金此次调整仅针对本公司直销渠道个人投资者",
+      "adjudication": "原raw52108字节及视觉衍生物保全；历史HTTP元数据UNKNOWN不伪造200；旧1000元不是当前限额。"
+    },
+    {
+      "request_id": "B0064",
+      "registry_ids": [
+        "E0033",
+        "E0035",
+        "E0057"
+      ],
+      "source_url": "https://www.nffund.com/nfwebApi/customer/subscriptionAndRedemptionStatus",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290.body",
+      "raw_sha256": "01536dda520c6a48855c775abf6e30ad96b4dfb1ef110e602ed491c25f7a7290",
+      "locator": "data.currentDate and data.fundlist[fundCode=016452|016453|021000]; B0028 mapping; B0054 public endpoint definition",
+      "short_quote": "",
+      "adjudication": "公开匿名空form只读POST，currentDate2026年10月17日；普通sgStatus与dtStatus区分。"
+    },
+    {
+      "request_id": "B0009",
+      "registry_ids": [
+        "E0002"
+      ],
+      "source_url": "https://www.dcfund.com.cn/main/home/index.shtml",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/c9c1d085a41b977c3bc55a90ba749c09881cbb238a1f011a0309251a9b26100a.body",
+      "raw_sha256": "c9c1d085a41b977c3bc55a90ba749c09881cbb238a1f011a0309251a9b26100a",
+      "locator": "li[data-value-fund_code='000834'] .p1 and ordinary purchase anchor",
+      "short_quote": "A/C各限额100元，支持日定投",
+      "adjudication": "当前明确A/C共同列示正数cap，不借A状态；周期与账户聚合仍未决。"
+    },
+    {
+      "request_id": "A0159",
+      "registry_ids": [
+        "E0001"
+      ],
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1364173",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb.body",
+      "raw_sha256": "6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb",
+      "locator": "physical p151",
+      "short_quote": "本基金管理人已开通个人投资者网上交易业务",
+      "adjudication": "个人官网/移动平台申购资格；与当前横幅组合，历史招募不单独证明当前开放。"
+    },
+    {
+      "request_id": "R0086",
+      "registry_ids": [
+        "E0016",
+        "E0017"
+      ],
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=721000",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/999922dad3b5b376858243e1be8a427cd1a353cde39981309c36ca4b5c5e82dd.body",
+      "raw_sha256": "999922dad3b5b376858243e1be8a427cd1a353cde39981309c36ca4b5c5e82dd",
+      "locator": "physical p1 exact015518/USD; p2 manager-own USD subscription",
+      "short_quote": "",
+      "adjudication": "015518历史资格单独闭合，不从人民币份额借证；2022开放日不冒充当前。"
+    },
+    {
+      "request_id": "B0042",
+      "registry_ids": [
+        "E0055"
+      ],
+      "source_url": "https://www.cmfchina.com/web/noticedetails/226476/index.html",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/e74bbec6e50ad1c5a1aeb1a802ef218ed07ba82cfc526e033fcdbf240bbecb47.body",
+      "raw_sha256": "e74bbec6e50ad1c5a1aeb1a802ef218ed07ba82cfc526e033fcdbf240bbecb47",
+      "locator": "notice table and section2; effective2026-10-14",
+      "short_quote": "",
+      "adjudication": "019547/019548全暂停覆盖旧直销10元。"
+    },
+    {
+      "request_id": "B0076",
+      "registry_ids": [
+        "E0048",
+        "E0049"
+      ],
+      "source_url": "https://www.99fund.com/announcement/zx/upload/2026/20260923/37d76102d2a341e5bf1825a9b369e2da.pdf",
+      "raw_path": "docs/work-units/evidence/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017/a0f00484caea28014183b8fc58489289de210bfc1c3525595baf0ddb9ae30973.body",
+      "raw_sha256": "a0f00484caea28014183b8fc58489289de210bfc1c3525595baf0ddb9ae30973",
+      "locator": "physical p1 effective date; p3 five-code aligned columns; p3-p4 restoration notice",
+      "short_quote": "",
+      "adjudication": "五份额全暂停，不借currency/E；B0060为当前公告版本检查。"
+    }
+  ],
+  "evidence_audit": {
+    "bound_registry": "docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017.json#/evidence_registry",
+    "registry_claims": 70,
+    "independent_raw_quote_checks": 69,
+    "visual_original_check": "H0001 retained p2 image inspected",
+    "page_marker_handling": "E0047 crosses p75-p76; synthetic [PDFPAGE76] removed only for independent raw-PDF quote comparison. The saved derivative stays unchanged.",
+    "raw_hashes_and_quotes_verified": true,
+    "no_sibling_class_currency_borrowing": true,
+    "legal_only_forms_excluded": [
+      "017028 USD_A (no approved exact code)",
+      "017028 USD_C (no approved exact code)",
+      "019736 USD_A 019738",
+      "019736 USD_C 019739"
+    ],
+    "historical_evidence_not_current_status": true
+  },
+  "freshness_audit": {
+    "request_window_utc": [
+      "2026-10-17T13:15:20.726972+00:00",
+      "2026-10-17T13:30:20.328783+00:00"
+    ],
+    "row_checked_at_and_cutoff_preserved": true,
+    "status_as_of": "Explicit table date when published; otherwise NOT_PUBLISHED_CURRENT_OFFICIAL_PAGE/UNKNOWN or retained current legal version; NAV2026-10-15 is never substituted.",
+    "absence_rule_used": 0,
+    "unresolved_47_correctly_retained": true,
+    "dca_not_substituted_for_ordinary_subscription": true
+  },
+  "network_audit": {
+    "source_attempts": 76,
+    "complete_nonwaf_HTTP200": 67,
+    "failures": 8,
+    "unfollowed_redirects": 1,
+    "retries": 0,
+    "HTTP_responses": 73,
+    "failure_breakdown": {
+      "public_address_DNS_preflight": 2,
+      "TLS": 1,
+      "HTTP405": 1,
+      "HTTP404": 3,
+      "HTTP200_WAF": 1
+    },
+    "minimum_standard_host_end_to_start_seconds": 5.200239,
+    "minimum_cifm_shared_root_end_to_start_seconds": 30.101226,
+    "body_limit_bytes": 2097152,
+    "public_dns_and_peer_checks": true,
+    "TLS_validation": true,
+    "trust_env": false,
+    "account_cookie_reuse": false,
+    "requests_after_host_stop": 0,
+    "search_queries": 0,
+    "third_party_sources_used": 0,
+    "financial_login_used": false,
+    "private_app_requests": 0,
+    "reviewer_new_network_requests": 0,
+    "semantics": "HTTP200 transport success is not business success. Three exact404s are distinct paths; designated stop/DNS/TLS/405/WAF hosts were not revisited. Git lineage fetch is separately counted."
+  },
+  "matrix_and_gap_audit": {
+    "protected_JSON_records_unchanged": 1092,
+    "protected_field_groups": 14,
+    "allowed_business_groups": [
+      "DIRECT_SALES_ELIGIBILITY",
+      "PURCHASE_STATUS",
+      "PURCHASE_LIMIT"
+    ],
+    "identity_projection": "79 rows from approved R5 only",
+    "CSV_json_cell_serialization_changes": {
+      "identity_parameters": 1092,
+      "field_value_or_scope": 272
+    },
+    "CSV_normalization": "Parse JSON-valued cells with json.loads; only separator whitespace changed. Every other original cell is exact string-equal; semantic business differences=0.",
+    "non_direct_gap_rows_original_fields_preserved": 2189,
+    "original_gap_fields": [
+      "share_code",
+      "field_group",
+      "missing_requirement",
+      "candidate_source",
+      "reason_not_fixed",
+      "next_validation_needed"
+    ],
+    "new015518_only_four_matrix_groups": true,
+    "new015518_non_sales_gaps_explicit": true,
+    "NAV_fees_index_FX_not_upgraded": true
+  },
+  "source01_audit": {
+    "path": "backend/pam/market/data/source01-v1.json",
+    "sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+    "contracts": 6,
+    "covered_eligible_codes": [
+      "016452"
+    ],
+    "eligible_needing_NAV": 6,
+    "exact_join_recomputed": true,
+    "old_3_75_not_reused": true
+  },
+  "verification": {
+    "command": "C:\\Python313\\python.exe -B -X utf8 docs/work-units/FUND-CURRENT-DIRECT-SALES-PHASEB-20261017-verify.py --no-write",
+    "exit_code": 0,
+    "status": "OFFLINE_CURRENT_SALES_SCOPE_AND_PROVENANCE_PASS",
+    "independent_of_author_verifier": "Read original PDFs/HTML/JSON, inspect H0001 image, independently hash1150 files, compare staged blobs, recompute counts/network/protected scope; did not rely solely on verifier.",
+    "staged_added_paths": 182,
+    "staged_blob_bytes_equal_worktree": true,
+    "HEAD_unchanged": true,
+    "staged_paths_modes_blobs_unchanged": true,
+    "index_physical_bytes_note": "Index physical hash changed during read-only Git inspection, consistent with stat-cache refresh; no staging/reset/commit command was issued. Logical staged content remains the same182 additions with identical frozen bytes. No physical-index restoration attempted.",
+    "candidate_or_old_artifact_writes": 0,
+    "rebuilt": false,
+    "default_verify_run": false,
+    "stage": false,
+    "commit": false,
+    "push": false,
+    "merge": false
+  },
+  "findings": [
+    {
+      "id": "OBS-01",
+      "severity": "INFORMATIONAL",
+      "blocking": false,
+      "subject": "H0002 citation precision",
+      "detail": "Registry E0047 quotes historical认购 on p75 and spans a synthetic page marker. This review independently binds the same immutable original p83 ordinary subscription clauses, p69 personal sales object and p136 own channels. This strengthens the qualification locator; current suspension remains solely B0076/B0060. No result correction required."
+    },
+    {
+      "id": "OBS-02",
+      "severity": "INFORMATIONAL",
+      "blocking": false,
+      "subject": "CSV protected-record serialization",
+      "detail": "JSON cell whitespace differs in R2 CSV, so byte-identical cells must not be claimed. JSON structures and all business values remain unchanged; original old CSV is immutable."
+    }
+  ],
+  "accuracy_blockers": [],
+  "owner_business_blockers": [
+    {
+      "type": "DIRECT_SALES_UNRESOLVED",
+      "rows": 47,
+      "action": "Owner review of targeted public-source gaps; no automatic AVAILABLE/INELIGIBLE inference"
+    },
+    {
+      "type": "POSITIVE_LIMIT_SCOPE_PARTIAL",
+      "rows": 5,
+      "codes": [
+        "000834",
+        "008971",
+        "016452",
+        "016453",
+        "021000"
+      ],
+      "action": "Clarify account/period/channel aggregation before executable limit logic"
+    },
+    {
+      "type": "PRODUCTION_ADMISSION_NOT_PERFORMED",
+      "action": "NAV coverage, adapter/refresh/fail-safe and terms/source-use remain separate work; SOURCE02 NOT_PASS"
+    }
+  ],
+  "NEXT_ACTION": "RETURN_TO_OWNER_FOR_DIRECT_SALES_GAP_REVIEW",
+  "final_scope_statement": "本轮以R5批准的79条当前运营精确份额为固定输入，逐份额核验管理人官方直销资格、当前申购状态和限额。只有CURRENTLY_AVAILABLE份额进入下一阶段NAV来源闭合；暂停、不可用和未决份额均不会提前建立生产NAV adapter。SOURCE-02仍保持NOT_PASS。"
+}

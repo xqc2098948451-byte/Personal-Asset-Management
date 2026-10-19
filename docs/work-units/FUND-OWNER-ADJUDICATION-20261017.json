@@ -1,0 +1,81 @@
+{
+  "authority": "OWNER_ADJUDICATION",
+  "date": "2026-10-17",
+  "decisions": [
+    {
+      "primary_code": "000824",
+      "prior_status": "OFFICIAL_PUBLIC_DATA_UNRESOLVED",
+      "prior_unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+      "owner_decision": "NON_TARGET",
+      "owner_decision_scope": "S&P500_AND_NASDAQ100",
+      "owner_decision_date": "2026-10-17",
+      "official_evidence_closed": "FALSE",
+      "business_classification_closed": "TRUE",
+      "decision_authority": "OWNER_ADJUDICATION",
+      "evidence_closure_status": "OWNER_ADJUDICATED_AFTER_OFFICIAL_DATA_GAP",
+      "official_public_data_status": "UNRESOLVED_AT_MANAGER_PASS",
+      "decision_source": "CURRENT_OWNER_WORK_UNIT_INSTRUCTION_20261017",
+      "notes": "Owner明确裁定不属于完整S&P500或Nasdaq-100指数目标；无新增官方证明。原始未决原因与原有证据字段保留，不为Owner决定捏造URL、官方文件、哈希或法律依据。"
+    },
+    {
+      "primary_code": "023234",
+      "prior_status": "OFFICIAL_PUBLIC_DATA_UNRESOLVED",
+      "prior_unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+      "owner_decision": "NON_TARGET",
+      "owner_decision_scope": "S&P500_AND_NASDAQ100",
+      "owner_decision_date": "2026-10-17",
+      "official_evidence_closed": "FALSE",
+      "business_classification_closed": "TRUE",
+      "decision_authority": "OWNER_ADJUDICATION",
+      "evidence_closure_status": "OWNER_ADJUDICATED_AFTER_OFFICIAL_DATA_GAP",
+      "official_public_data_status": "UNRESOLVED_AT_MANAGER_PASS",
+      "decision_source": "CURRENT_OWNER_WORK_UNIT_INSTRUCTION_20261017",
+      "notes": "Owner明确裁定不属于完整S&P500或Nasdaq-100指数目标；无新增官方证明。原始未决原因与原有证据字段保留，不为Owner决定捏造URL、官方文件、哈希或法律依据。"
+    },
+    {
+      "primary_code": "027125",
+      "prior_status": "OFFICIAL_PUBLIC_DATA_UNRESOLVED",
+      "prior_unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+      "owner_decision": "NON_TARGET",
+      "owner_decision_scope": "S&P500_AND_NASDAQ100",
+      "owner_decision_date": "2026-10-17",
+      "official_evidence_closed": "FALSE",
+      "business_classification_closed": "TRUE",
+      "decision_authority": "OWNER_ADJUDICATION",
+      "evidence_closure_status": "OWNER_ADJUDICATED_AFTER_OFFICIAL_DATA_GAP",
+      "official_public_data_status": "UNRESOLVED_AT_MANAGER_PASS",
+      "decision_source": "CURRENT_OWNER_WORK_UNIT_INSTRUCTION_20261017",
+      "notes": "Owner明确裁定不属于完整S&P500或Nasdaq-100指数目标；无新增官方证明。原始未决原因与原有证据字段保留，不为Owner决定捏造URL、官方文件、哈希或法律依据。"
+    },
+    {
+      "primary_code": "027506",
+      "prior_status": "OFFICIAL_PUBLIC_DATA_UNRESOLVED",
+      "prior_unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+      "owner_decision": "NON_TARGET",
+      "owner_decision_scope": "S&P500_AND_NASDAQ100",
+      "owner_decision_date": "2026-10-17",
+      "official_evidence_closed": "FALSE",
+      "business_classification_closed": "TRUE",
+      "decision_authority": "OWNER_ADJUDICATION",
+      "evidence_closure_status": "OWNER_ADJUDICATED_AFTER_OFFICIAL_DATA_GAP",
+      "official_public_data_status": "UNRESOLVED_AT_MANAGER_PASS",
+      "decision_source": "CURRENT_OWNER_WORK_UNIT_INSTRUCTION_20261017",
+      "notes": "Owner明确裁定不属于完整S&P500或Nasdaq-100指数目标；无新增官方证明。原始未决原因与原有证据字段保留，不为Owner决定捏造URL、官方文件、哈希或法律依据。"
+    },
+    {
+      "primary_code": "159193",
+      "prior_status": "OFFICIAL_PUBLIC_DATA_UNRESOLVED",
+      "prior_unresolved_reason": "MANAGER_SITE_TECHNICAL_FAILURE",
+      "owner_decision": "NON_TARGET",
+      "owner_decision_scope": "S&P500_AND_NASDAQ100",
+      "owner_decision_date": "2026-10-17",
+      "official_evidence_closed": "FALSE",
+      "business_classification_closed": "TRUE",
+      "decision_authority": "OWNER_ADJUDICATION",
+      "evidence_closure_status": "OWNER_ADJUDICATED_AFTER_OFFICIAL_DATA_GAP",
+      "official_public_data_status": "UNRESOLVED_AT_MANAGER_PASS",
+      "decision_source": "CURRENT_OWNER_WORK_UNIT_INSTRUCTION_20261017",
+      "notes": "Owner明确裁定不属于完整S&P500或Nasdaq-100指数目标；无新增官方证明。原始未决原因与原有证据字段保留，不为Owner决定捏造URL、官方文件、哈希或法律依据。"
+    }
+  ]
+}

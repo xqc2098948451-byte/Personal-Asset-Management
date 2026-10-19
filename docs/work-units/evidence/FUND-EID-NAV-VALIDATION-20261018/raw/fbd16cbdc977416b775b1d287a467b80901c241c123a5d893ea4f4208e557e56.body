@@ -1,0 +1,70 @@
+
+<style>
+    #show_table_content thead th {
+        background-color: #ddd;
+    }
+</style>
+<!-- 搜索区域 -->
+<div class="posr-lz">
+ <!--<span class="ico-nav hidden-lg hidden-md">全部分类</span>-->
+ <a id="a" onclick="btnToggle()" class="btn-pack">收起筛选</a>
+</div>
+<div class="g-box2 m-query">
+    <div class="row" style="padding-top:0px">
+        <div class="col-md-2 p1">
+            <input type="text" id="fundCompanyShortName" class="inp1" name="fundCompanyShortName" placeholder="基金管理人简称"
+                   onblur="AntiSqlValid(this)">
+        </div>
+        <div class="col-md-2 p1">
+            <input type="text" id="fund_code" class="inp1" placeholder="基金代码"
+                   onblur="AntiSqlValid(this)"/>
+        </div>
+        <div class="col-md-2 p1">
+            <input type="text" id="fund_name" class="inp1" placeholder="基金简称"
+                   onblur="AntiSqlValid(this)"/>
+         </div>
+       <!-- <div class="col-md-2 p1">
+            <select id="fund_type">
+                <option value="all">请选择基金类型</option>
+                <option value="6020-6010">股票型</option>
+                <option value="6020-6040">混合型</option>
+                <option value="6020-6020">货币型</option>
+                <option value="6020-6030">债券型</option>
+                <option value="6020-6050">QDII</option>
+                <option value="6030-1010">封闭式</option>
+                <option value="6020-6060">短期理财债券型</option>
+            </select>
+        </div> -->
+        <div class="col-md-2 p1">
+			<select name="fund_type" id="fund_type">
+			<option value="all" >请选择基金类型</option>
+			</select>
+		</div>
+        <div class="col-md-1 p1"><input id="query" type="button" onclick="search()" value="查询" class="g-btn1"></div>
+    </div>
+    
+    <div class="row" style="padding-top: 30px;">
+        <div class="col-md-2 p1">
+            <input id="startDate" type="text"
+                   readonly="readonly" class="data-pick" placeholder="请输入开始时间"
+                   onfocus="WdatePicker({maxDate:'#F{$dp.$D(\'endDate\')}',dateFmt:'yyyy-MM-dd'})">
+        </div>
+        <div class="col-md-2 p1">
+            <input id="endDate" type="text"
+                   readonly="readonly" class="data-pick" placeholder="请输入结束时间"
+                   onfocus="WdatePicker({minDate:'#F{$dp.$D(\'startDate\')}',dateFmt:'yyyy-MM-dd'})">
+        </div>
+    </div>
+</div>
+<!-- 内容区域 -->
+<table id="show_table_content" class="m-table2 hover stripe table-list" style="font-size: 14px;" cellspacing="0" cellpadding="0" >
+    <thead>
+    <tr class="text-c" id="headRow"></tr>
+    </thead>
+</table>
+<div id = "isHiddenExegesis" style="display:block;text-align:left;font-size:9pt;">
+	注[1]：对于摊余成本法核算的货币市场基金，此列代表“每（百/万/百万）份基金已实现收益”。
+	<br />
+	注[2]：对于摊余成本法核算的货币市场基金，此列代表“7日年化收益率”。
+</div>
+<script type="text/javascript" src="/fund/subpage/public_net_value_subpage.js?ver=1.0"></script>

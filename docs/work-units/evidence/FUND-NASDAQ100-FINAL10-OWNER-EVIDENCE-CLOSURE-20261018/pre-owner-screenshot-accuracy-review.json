@@ -1,0 +1,498 @@
+{
+  "verdict": "BLOCKED",
+  "artifact_integrity_verdict": "PASS",
+  "business_completion_gate": "BLOCKED_REQUIRED_BY_NOTICE_ORIGINAL",
+  "completion_claimed": false,
+  "review_type": "FRESH_INDEPENDENT_OFFLINE_REVIEW",
+  "reviewer": "/root/nasdaq_final10_fresh_review",
+  "reviewed_at_utc": "2026-10-18T09:22:05.842526+00:00",
+  "source_sha": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+  "current_main_sha": "f8755c497314995171a86ea1c009ebcef819b83c",
+  "branch": "fund-nasdaq100-final-10-owner-closure-20261018",
+  "candidate_manifest": {
+    "path": "docs/work-units/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-review-candidate.json",
+    "sha256": "e77a908c7bef4198647fb33899e4f7ea10734f8286e3efa2b289519e78924871",
+    "file_count": 100,
+    "all100_file_hashes_independently_verified": true
+  },
+  "independence": {
+    "network_used": false,
+    "research_or_implementation_modified": false,
+    "prior_reviewer_conclusions_reused": false,
+    "producer_checks_substituted_for_independent_validation": false
+  },
+  "finding_summary": "Mandatory BY Sep24 official original is missing. Retain an incomplete blocked research checkpoint; no additional terminal-classification correction identified.",
+  "blocking_findings": [
+    {
+      "id": "B01",
+      "share_codes": [
+        "019736",
+        "019737"
+      ],
+      "requirement": "User section16 and review item13: read official Sep24 original",
+      "official_url": "http://www.byfunds.com/2026/wsnotice/20260924/86ef8dc72fc44fc1b4966c76acdaf383.pdf",
+      "impact": "Original cap/effective/channel/AC/aggregation/DCA scope unverified; full completion cannot pass. Exact current-positive direct research observations remain supported.",
+      "remediation": "Read and retain official original body with accurate provenance; reassess limits/status, regenerate derivatives and obtain another hash-bound review."
+    }
+  ],
+  "true_business_residuals": {
+    "share_codes": [
+      "019524",
+      "019525",
+      "022664"
+    ],
+    "direct_sales_eligibility": "PROVEN",
+    "eligibility": "UNRESOLVED",
+    "reason": "CURRENT_PURCHASE_STATUS_NOT_PROVEN",
+    "needed": "Official current minimum/first-additional/channel applicability or explicit exception proving positive executable direct purchase range; neither automatic override nor10-versus5 alone is sufficient."
+  },
+  "material_limitations": [
+    {
+      "id": "L01",
+      "codes": [
+        "000055",
+        "006480"
+      ],
+      "detail": "Current API suspension independently verified. Sep10/Sep11 dates rely on recorded producer official-tool observation; original PDF/full successful tool extraction not retained, so reviewer did not independently reread or hash that PDF."
+    },
+    {
+      "id": "L02",
+      "codes": [
+        "019736",
+        "019737"
+      ],
+      "detail": "AVAILABLE/OPEN accepted as current-positive research with LIMIT_SCOPE_PARTIAL and DCA not proven, not full limit closure/order-acceptance guarantee/production admission."
+    }
+  ],
+  "checks": [
+    {
+      "item": 1,
+      "subject": "GF five exact-code bindings",
+      "status": "PASS",
+      "assessment": "Original Oct14 aligned table binds all five codes/classes/currencies; no parent-only join.",
+      "evidence_refs": [
+        "GF-RMB-suspension-20261014-p1.png",
+        "GF-exact-target-rows.json"
+      ]
+    },
+    {
+      "item": 2,
+      "subject": "GF RMB suspension",
+      "status": "PASS",
+      "assessment": "CNY A270042/C006479/F021778: subscription, conversion-in and fixed/irregular periodic investment suspended from Oct15. Oct13 reopening caps are superseded.",
+      "evidence_refs": [
+        "GF-RMB-suspension-20261014-p1.png",
+        "GF-RMB-suspension-20261014-p2.png",
+        "GF-RMB-resumption-20261012-p1.png",
+        "GF-RMB-resumption-20261012-p2.png",
+        "GF-RMB-resumption-20261012-p3.png"
+      ]
+    },
+    {
+      "item": 3,
+      "subject": "GF USD separate scope",
+      "status": "PASS",
+      "assessment": "USD dashes in RMB notice imply neither suspension nor reopening. Each USD share uses its own current official API.",
+      "evidence_refs": [
+        "F10-000055-OCT14-EXACT-TABLE",
+        "F10-006480-OCT14-EXACT-TABLE",
+        "F10-000055-CURRENT-API",
+        "F10-006480-CURRENT-API"
+      ]
+    },
+    {
+      "item": 4,
+      "subject": "GF USD current purchase evidence",
+      "status": "PASS",
+      "assessment": "Expected OPEN control is contradicted: both exact USD API rows explicitly suspended, with all five purchase/DCA flags N. TEMPORARY_CURRENT_EXCLUSION is supported; no positive purchase claimed.",
+      "evidence_refs": [
+        "GF-000055-current-public-baseinfo.ax.txt",
+        "GF-006480-current-public-baseinfo.ax.txt"
+      ]
+    },
+    {
+      "item": 5,
+      "subject": "GF manager-own direct evidence",
+      "status": "PASS",
+      "assessment": "Official prospectus physicalp54 personal online direct, p60 explicit class/currency subscription rules, p61 definitions, joined to Oct14 exact code table. Suspension does not imply ineligibility.",
+      "evidence_refs": [
+        "GF-prospectus-202606-p54.png",
+        "GF-prospectus-202606-p60.png",
+        "GF-prospectus-202606-p61.png",
+        "GF-RMB-suspension-20261014-p1.png"
+      ]
+    },
+    {
+      "item": 6,
+      "subject": "HT exact codes",
+      "status": "PASS",
+      "assessment": "Sep22 original explicitly covers A019524/C019525/I022664; three exact product pages agree.",
+      "evidence_refs": [
+        "HT-current-limit-20260922-2.png",
+        "HT-019524-current.ax.txt",
+        "HT-019525-overview.ax.txt",
+        "HT-022664-overview.ax.txt"
+      ]
+    },
+    {
+      "item": 7,
+      "subject": "HT 5 CNY semantics",
+      "status": "PASS",
+      "assessment": "Sent/effective Sep22; single fund account, single order or daily cumulative above5 may be refused;5 included; A/C/I combined; DCA included; no stated direct exemption or minimum reduction.",
+      "evidence_refs": [
+        "HT-current-limit-20260922-1.png",
+        "HT-current-limit-20260922-2.png",
+        "HT-current-limit-20260922-3.png"
+      ]
+    },
+    {
+      "item": 8,
+      "subject": "HT 10 CNY field meaning",
+      "status": "PASS",
+      "assessment": "Label is manager-direct minimum subscription amount, distinct from maximum. First/additional, effective date and current exceptions are not established.",
+      "evidence_refs": [
+        "HT-019524-current.ax.txt",
+        "HT-019525-overview.ax.txt",
+        "HT-022664-overview.ax.txt"
+      ]
+    },
+    {
+      "item": 9,
+      "subject": "HT executable positive range",
+      "status": "PASS_WITH_TRUE_RESIDUAL",
+      "assessment": "No current direct positive executable range proved. Retain UNRESOLVED/CURRENT_PURCHASE_STATUS_NOT_PROVEN and direct=PROVEN. Later Oct10 prospectus is listed but unread. No universal impossibility finding.",
+      "evidence_refs": [
+        "HT-current-legal-links.json",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-remaining-gaps.csv"
+      ]
+    },
+    {
+      "item": 10,
+      "subject": "HT minimum versus maximum",
+      "status": "PASS",
+      "assessment": "Separate semantics/channel/effective applicability retained; neither automatic minimum override nor numeric mismatch alone is treated as proven conflict.",
+      "evidence_refs": [
+        "F10-019524-DIRECT-MINIMUM",
+        "F10-019524-SEPT22-MAXIMUM",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-results.csv"
+      ]
+    },
+    {
+      "item": 11,
+      "subject": "BY019736 exact current page",
+      "status": "PASS",
+      "assessment": "Own exact A/CNY page: normal trading,1 CNY minimum,019736 buy link and own online-direct sales tab. AVAILABLE accepted only within current-positive research scope with partial cap.",
+      "evidence_refs": [
+        "BY-019736-overview.ax.txt",
+        "BY-019736-sales.ax.txt"
+      ]
+    },
+    {
+      "item": 12,
+      "subject": "BY019737 exact binding",
+      "status": "PASS",
+      "assessment": "Own exact C/CNY page independently shows normal trading,1 CNY minimum,019737 buy link and online-direct sales tab. No A-to-C status/cap inheritance.",
+      "evidence_refs": [
+        "BY-019737-overview.ax.txt",
+        "BY-019737-sales.ax.txt"
+      ]
+    },
+    {
+      "item": 13,
+      "subject": "BY mandatory Sep24 original",
+      "status": "BLOCKED",
+      "assessment": "User section16 and review item13 require86ef8dc72fc44fc1b4966c76acdaf383.pdf body. It is unread; cap/effective/channel/AC/aggregation/DCA remain unverified. Required work cannot pass; candidate honestly marks incomplete.",
+      "evidence_refs": [
+        "BY-original-access-attempts.json",
+        "BY-current-limit-pdf-viewer.ax.txt",
+        "BY-current-limit-pdf-viewer.png",
+        "F10-019736-LIMIT-ORIGINAL-MISSING",
+        "F10-019737-LIMIT-ORIGINAL-MISSING"
+      ]
+    },
+    {
+      "item": 14,
+      "subject": "BY transport versus business",
+      "status": "PASS",
+      "assessment": "TLS/HTTP403/viewer failure is transport metadata, not business absence. Exact positive pages retain direct/current status; DCA not upgraded from a link.",
+      "evidence_refs": [
+        "BY-original-access-attempts.json",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-results.csv"
+      ]
+    },
+    {
+      "item": 15,
+      "subject": "Owner rendered provenance",
+      "status": "PASS",
+      "assessment": "019736 Owner textual observation admitted as OWNER_PROVIDED_RENDERED_OFFICIAL_PAGE/OWNER_EVIDENCE_ADMISSION; screenshot_attached=false; no Codex direct-fetch relabeling or Owner019737 observation. Separate Codex browser evidence retained. ",
+      "evidence_refs": [
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-provenance.csv",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-instruction.txt",
+        "browser-observations.json"
+      ]
+    },
+    {
+      "item": 16,
+      "subject": "Only target10 revised",
+      "status": "PASS",
+      "assessment": "Exactly10 original rows revised;7 terminal classifications change. Identity fields inherited; no out-of-scope code changes.",
+      "evidence_refs": [
+        "SOURCE_FULL79_GIT_BLOB",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-input.csv",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-results.csv"
+      ]
+    },
+    {
+      "item": 17,
+      "subject": "Other69 original fields",
+      "status": "PASS",
+      "assessment": "Independently compared every original field for69 other codes: zero differences. SOURCE01 unchanged after normalizing CRLF checkout.",
+      "evidence_refs": [
+        "SOURCE_FULL79_GIT_BLOB",
+        "SOURCE01_GIT_BLOB",
+        "SOURCE01_WORKTREE"
+      ]
+    },
+    {
+      "item": 18,
+      "subject": "Time chain",
+      "status": "PASS_WITH_LIMITATION",
+      "assessment": "Original RMB sent/effective Oct13 despite filenameOct12; Oct14/Oct15 suspension supersedes. USD current pause independently proved by exact API; Sep10/Sep11 dates only researcher transcription of official web extraction, not an original this reviewer reread. Directory labels, unverified applicability and observation timestamps now separated.",
+      "evidence_refs": [
+        "GF-RMB-resumption-20261012.pdf",
+        "GF-RMB-suspension-20261014.pdf",
+        "GF-USD-suspension-initial-web-observation.json",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-source-timeline.csv"
+      ]
+    },
+    {
+      "item": 19,
+      "subject": "Third-party business sources",
+      "status": "PASS",
+      "assessment": "All39 new business evidence records use only www.gffunds.com.cn,www.huatai-pb.com,www.byfunds.com. Prior69 inherited, not re-researched. ",
+      "evidence_refs": [
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-evidence.csv",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-provenance.csv"
+      ]
+    },
+    {
+      "item": 20,
+      "subject": "79-row conservation",
+      "status": "PASS",
+      "assessment": "Rows79/unique79/duplicates0/missing0/extra0. Full26/48/2/3; Nasdaq21/32/2/3; SP500 unresolved0. CSV/JSON/full79 agree.",
+      "evidence_refs": [
+        "FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL10-CLOSURE-20261018-results.csv",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018.json"
+      ]
+    },
+    {
+      "item": 21,
+      "subject": "Eligible rebuilt",
+      "status": "PASS",
+      "assessment": "Exactly26 rows from full79 CURRENTLY_AVAILABLE filter, full ordered rows identical; remains research with required-input gate blocked.",
+      "evidence_refs": [
+        "FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-FINAL.csv"
+      ]
+    },
+    {
+      "item": 22,
+      "subject": "NAV input exact join",
+      "status": "PASS",
+      "assessment": "All26 rows join eligible by code/class/currency. Six SOURCE01 contracts cover016452/A/CNY,017641/A/CNY,019172/A/CNY:3 covered,23 need source. No adapters/admission.",
+      "evidence_refs": [
+        "FUND-NAV-SOURCE-NEXT-INPUT-20261018-FINAL.csv",
+        "SOURCE01_GIT_BLOB"
+      ]
+    },
+    {
+      "item": 23,
+      "subject": "SOURCE02 NOT_PASS",
+      "status": "PASS",
+      "assessment": "Matrix retains1474 historical rows and adds30 business overlays. Protected/non-target gap rows inherited; target business gap statuses updated with30 latest records. NAV/fees/index/FX/adapter/refresh/fail-safe/terms/admission gaps remain. SOURCE02 NOT_PASS.",
+      "evidence_refs": [
+        "FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-FINAL10-OWNER-CLOSURE.json",
+        "FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-FINAL10-OWNER-CLOSURE.csv",
+        "FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018.json"
+      ]
+    }
+  ],
+  "check_count": 23,
+  "check_status_counts": {
+    "PASS": 20,
+    "PASS_WITH_TRUE_RESIDUAL": 1,
+    "BLOCKED": 1,
+    "PASS_WITH_LIMITATION": 1
+  },
+  "recomputed": {
+    "target_codes": [
+      "000055",
+      "006479",
+      "006480",
+      "019524",
+      "019525",
+      "019736",
+      "019737",
+      "021778",
+      "022664",
+      "270042"
+    ],
+    "revised_original_rows": 10,
+    "terminal_classification_changes": 7,
+    "unchanged_original_rows": 69,
+    "final79": {
+      "TEMPORARY_CURRENT_EXCLUSION": 48,
+      "CURRENTLY_AVAILABLE": 26,
+      "UNRESOLVED": 3,
+      "INELIGIBLE": 2
+    },
+    "nasdaq100": {
+      "TEMPORARY_CURRENT_EXCLUSION": 32,
+      "CURRENTLY_AVAILABLE": 21,
+      "UNRESOLVED": 3,
+      "INELIGIBLE": 2
+    },
+    "sp500_unresolved": 0,
+    "rows": 79,
+    "unique_codes": 79,
+    "duplicates": 0,
+    "missing": 0,
+    "extra": 0,
+    "eligible_rows": 26,
+    "source01_contracts": 6,
+    "source01_covered": 3,
+    "need_nav_source": 23,
+    "nav_rows": 26,
+    "exact_covered_shares": [
+      [
+        "016452",
+        "A",
+        "CNY"
+      ],
+      [
+        "017641",
+        "A",
+        "CNY"
+      ],
+      [
+        "019172",
+        "A",
+        "CNY"
+      ]
+    ],
+    "third_party_new_business_sources": 0,
+    "evidence_rows": 39,
+    "timeline_rows": 25,
+    "historical_matrix_rows_preserved": 1474,
+    "business_overlay_rows": 30,
+    "SOURCE02_STATUS": "NOT_PASS"
+  },
+  "core_input_sha256": [
+    {
+      "path": "docs/work-units/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-input.csv",
+      "sha256": "99a5dc93f3e0a3a89977b454d283bec0480817eadbf3508cf4c310b604f3141a"
+    },
+    {
+      "path": "docs/work-units/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-results.csv",
+      "sha256": "8f17eb2641acf333c22bfb5926389acb529b034e63d33f2e8db68bd53c774b40"
+    },
+    {
+      "path": "docs/work-units/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-evidence.csv",
+      "sha256": "094dc131cbc789fc6f8b94a0a103de3a6656f4785c076760e86c919935971f11"
+    },
+    {
+      "path": "docs/work-units/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-provenance.csv",
+      "sha256": "4c102bc3d2acc583dc391164d3b95032938280427e7511776b9fec45c2f2bbe6"
+    },
+    {
+      "path": "docs/work-units/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-source-timeline.csv",
+      "sha256": "3729e49796ffbc367b48792da0dcc30fe4632c50f91ea824b6b2aa77774cf21d"
+    },
+    {
+      "path": "docs/work-units/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018-owner-instruction.txt",
+      "sha256": "4726a743328c2fab5ac3db1d23d5802f955437f2f54da679a0afc0c6df6cf56b"
+    },
+    {
+      "path": "docs/work-units/FUND-NASDAQ100-FINAL10-OWNER-EVIDENCE-CLOSURE-20261018.json",
+      "sha256": "229421bd88990ba2226ec9290e6f73a6ccffb763a81d02e55d04adacedc709d4"
+    },
+    {
+      "path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL10-CLOSURE-20261018-results.csv",
+      "sha256": "c193843be81b9b4d3eac2bba39e61b19e5c2b5fd63f8669d8b524f63102475a8"
+    },
+    {
+      "path": "docs/work-units/FUND-CURRENT-OTC-ELIGIBLE-SHARES-20261018-FINAL.csv",
+      "sha256": "e825cbc7f4bf4819c9e3a90335b6602636e4aa80f883a3d5b67b146346e8f92d"
+    },
+    {
+      "path": "docs/work-units/FUND-NAV-SOURCE-NEXT-INPUT-20261018-FINAL.csv",
+      "sha256": "c23d0615e7f417da39f8f1e367afe015a0bf14e5ed6eb341239d5abb3b5d47aa"
+    },
+    {
+      "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-FINAL10-OWNER-CLOSURE.csv",
+      "sha256": "5f9be9ac54de2ad30fffd989a2cad5aaba57ba077060b0d42e2a523e210cdbfc"
+    },
+    {
+      "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-FINAL10-OWNER-CLOSURE.csv",
+      "sha256": "fc1ca63f987860d3373f85734a4037395a7d04148d3ed285ae73de894e0d0f72"
+    }
+  ],
+  "source_git_blob_sha256": [
+    {
+      "id": "SOURCE_FULL79_GIT_BLOB",
+      "path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-NASDAQ100-FINAL-20261018-results.csv",
+      "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+      "sha256": "9520f9dacec22fa87054b587f04a1450e5f46e33e24e8b76b73b8f8e2fb85968",
+      "hash_semantics": "GIT_BLOB_BYTES"
+    },
+    {
+      "id": "SOURCE01_GIT_BLOB",
+      "path": "backend/pam/market/data/source01-v1.json",
+      "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+      "sha256": "b16448342d2ea7aab9332298d844439a61cf26cb1bd9b0c98651dfe664458642",
+      "hash_semantics": "GIT_BLOB_BYTES"
+    },
+    {
+      "id": "SOURCE_MATRIX_GIT_BLOB",
+      "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261018-NASDAQ100-FINAL.csv",
+      "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+      "sha256": "333b05dc7dd062d82d88221910a43676da722fda5c9f947691b1b1a90be4ea50",
+      "hash_semantics": "GIT_BLOB_BYTES"
+    },
+    {
+      "id": "SOURCE_GAPS_GIT_BLOB",
+      "path": "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261018-NASDAQ100-FINAL.csv",
+      "source_commit": "eaa6eb77ea1526378fb75a60c9558530eff564fc",
+      "sha256": "2c052f0ec5bc60734585e4742f8ca4238ee10fc8dcfcc96013296a53440e04c1",
+      "hash_semantics": "GIT_BLOB_BYTES"
+    }
+  ],
+  "additional_input_sha256": [
+    {
+      "id": "OWNER_ORIGINAL_INSTRUCTION",
+      "path": "C:\\Users\\xqc\\.codex\\attachments\\47e45005-4750-4716-8a5b-f5b0f4442300\\已粘贴的文本.txt",
+      "sha256": "4726a743328c2fab5ac3db1d23d5802f955437f2f54da679a0afc0c6df6cf56b",
+      "role": "USER_AUTHORITY"
+    },
+    {
+      "id": "SOURCE01_WORKTREE",
+      "path": "D:\\Asset Manage\\PAM-fund-sp500-nasdaq-20261018\\backend\\pam\\market\\data\\source01-v1.json",
+      "sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+      "role": "CRLF_CHECKOUT_CONTRACT_JOIN"
+    },
+    {
+      "id": "GF_ORIGINAL_REQUEST_MANIFEST",
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\phase4-requests.json",
+      "sha256": "ed79d5f6778ee89ff572ccce6f4463133aa5d9e9060c98055bc9e909326514e7",
+      "role": "OFFICIAL_URL_TO_ORIGINAL_HASH_BINDING"
+    },
+    {
+      "id": "PRIOR_ASSESSMENT_DISCOVERY_ONLY",
+      "path": "D:\\Asset Manage\\PAM-fund-sp500-nasdaq-20261018\\docs\\work-units\\SOURCE02-direct-sales-assessment-20261014-v10.json",
+      "sha256": "d345af77f8d1e3aa66d514feefdfa7a4872242a2de391ea9963a37d22457423e",
+      "role": "RAW_FILE_DISCOVERY_ONLY_NOT_CURRENT_DECISION_AUTHORITY"
+    }
+  ],
+  "hash_binding_note": "Complete100-file hashes are carried by the bound candidate manifest; reviewer independently checked every one. Core inputs and all additional read inputs are explicitly hashed here. SOURCE01 git/worktree difference is solely CRLF. The prior assessment was used only to discover original files, never as current conclusion authority.",
+  "disposition": "RETAIN_INCOMPLETE_BLOCKED_RESEARCH_CHECKPOINT",
+  "next_action": "RETURN_TO_OWNER_WITH_TRUE_HT_RESIDUALS_AND_REQUIRED_BY_ORIGINAL"
+}

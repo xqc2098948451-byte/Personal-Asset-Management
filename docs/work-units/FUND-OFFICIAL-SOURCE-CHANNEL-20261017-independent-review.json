@@ -1,0 +1,1169 @@
+{
+  "review_id": "FUND-OFFICIAL-SOURCE-CHANNEL-20261017-independent-review",
+  "phase": "B",
+  "result": "FAIL",
+  "reviewer": "Fresh independent reviewer /root/phase_b_review; different agent from Phase A; no author edits performed",
+  "reviewed_at_utc": "2026-10-17T09:30:29.072903+00:00",
+  "scope": "User §§9-24 plus explicit permitted-gap semantics; source-channel candidate/gap packet only, never production admission",
+  "independence": {
+    "author_stopped_editing": true,
+    "reviewer_network_requests": 0,
+    "author_verifier_executed": false,
+    "review_method": "Independent inline read-only Python/PowerShell computations, original body/schema/table inspection and source read; only the two reviewer report files written."
+  },
+  "authority": {
+    "base_commit": "b29507da402488a2297561e69cfb624709fb34fa",
+    "head": "b29507da402488a2297561e69cfb624709fb34fa",
+    "branch": "fund-final-freeze-and-source-channel-20261017",
+    "user_request": "C:/Users/xqc/.codex/attachments/8e638f25-43d4-4559-9476-28b48e02dc6d/已粘贴的文本.txt",
+    "phase_a_result": "PASS",
+    "phase_a_8_hashes_match": true
+  },
+  "executed_verification": [
+    "Read full user instruction, Phase B builder/capture/verifier, matrix policy and summary, inherited6 NAV resource plus funds.py and fund_nav.py.",
+    "Independently recompute R2 parent/index and accepted exact-share/class/currency/graph joins.",
+    "Re-extract all23 raw EID own fund identity tables, compare exact manager/name/main code/share-name columns and SHA256.",
+    "Compare every manifest/matrix/manager-family CSV cell against nested JSON serialization.",
+    "Recompute all1404matrix states/crossproduct/group counts and2813gap coverage; preserve name/vector ambiguities.",
+    "Hash149 referenced evidence files and all6new raw bodies.",
+    "Inspect all45 fixed direct source bodies, parse all10selected JSON bodies; review own-direct historical proof locators, legal joins and dynamic shells.",
+    "Parse new South BIFF8 and Morgan XML independently, verify exact NAV/date/units and existing contract overlap.",
+    "Read Nasdaq and CFETS retained HTML identity/content and retain S&P403 result.",
+    "Inspect all7 API candidate method/host/path/parameters/MIME/shape/rate declarations; unknowns retained.",
+    "Read/hash supplemental South evidence package/browser records; confirm seed known-current3rows ignored by builder.",
+    "Compare protected runtime to base, inspect capture no auth/no bypass controls; no network executed."
+  ],
+  "checks": [
+    {
+      "requirement": "§8/9 Phase A gate",
+      "status": "PASS",
+      "evidence": "A result PASS; 8 reviewed artifacts byte SHA256 still match; build lines157-159 gate precedes Phase B mutation."
+    },
+    {
+      "requirement": "§9/24 parent/index exact sets",
+      "status": "PASS",
+      "evidence": "23 manifest parents exactly equal R2 is_otc_target set; SP500=6, NASDAQ100=17; all accepted target paths and target_etf_code joins match."
+    },
+    {
+      "requirement": "§10/18 exact share vector and ambiguity",
+      "status": "PASS_WITH_EXPLICIT_LIMITATION",
+      "evidence": "78 unique known codes, exact parent/code union equals accepted seeds; no invented ETF siblings; all vectors UNRESOLVED; complete current count null."
+    },
+    {
+      "requirement": "§10/11C/24 code/class/currency/name",
+      "status": "PASS_WITH_EXPLICIT_LIMITATION",
+      "evidence": "All class/currency_form match inherited exact facts; only USD_* ISO normalization. 53 aligned EID share-name labels + 9 exact manager labels + 8 exact XML labels =70; 8 names remain blank with gaps. Unlettered USD retained; 160213 class ambiguity retained. No report accounting currency copied as share currency."
+    },
+    {
+      "requirement": "§11A-C EID/manager responsibility",
+      "status": "PASS",
+      "evidence": "All23 own EID identity tables re-extracted independently and raw hash checked. EID primary legal/target; manager primary class/currency; manager/EID cross-check roles separately recorded."
+    },
+    {
+      "requirement": "§11D-F/24 selected own-direct/status/limit channels",
+      "status": "FAIL",
+      "finding_ids": [
+        "B-F1",
+        "B-F2"
+      ],
+      "evidence": "All45 selected fixed direct bodies inspected for JSON errors, empty templates and identity;10 selected JSON bodies parsed. Only006480 application-error;016452 selected template empty. Other fixed own-direct selected bodies contain code, or008971 joins explicit A/C banner with legal code mapping. 000055 API20000 success independently distinguished from errors."
+    },
+    {
+      "requirement": "§11G-H/13/24 exact NAV contracts",
+      "status": "PASS",
+      "evidence": "All6 SOURCE01 codes preserved; exact target overlap016452/017641/019172=3; known missing75. New BIFF8 header/date/value and XML code/date/unit/cumulative fields independently parsed. Extra5 Morgan codes remain candidate; no runtime expansion."
+    },
+    {
+      "requirement": "§11I/12/24 per-fund disclosure/cadence",
+      "status": "PASS_WITH_EXPLICIT_LIMITATION",
+      "evidence": "3 inherited fund-specific rules retained, 017641 half/year-end next2 valuation days differs from019172 next2 workdays. Other75 rules remain candidate/unresolved. Every row separates cadence from freshness; no admitted calendar."
+    },
+    {
+      "requirement": "§11J-L fee/scale/holdings semantics",
+      "status": "PASS_WITH_EXPLICIT_LIMITATION",
+      "evidence": "Fee locators remain candidate/unresolved. EID 2026_INTERIM/as_of2026-06-30 scale/holdings channels explicit parent/report semantics, no real-time claim; latest version/refresh gaps retained."
+    },
+    {
+      "requirement": "§11M-N/24 official index identity",
+      "status": "PASS_WITH_EXPLICIT_LIMITATION",
+      "evidence": "S&P DJI SP500 vs Nasdaq official NDX literal pages; return variants and T2 roles preserved; NDX retained body title/content confirmed. S&P403 retained, index numerical adapters not fixed."
+    },
+    {
+      "requirement": "§11O/24 conditional FX",
+      "status": "PASS_WITH_EXPLICIT_LIMITATION",
+      "evidence": "55CNY shares N/A;23USD shares CFETS candidate only, pair/rate/date/quote-unit required, no default1. CFETS retained page confirms central parity owner; exact PBOC fallback unresolved."
+    },
+    {
+      "requirement": "§14-16 manager families/API metadata/states",
+      "status": "FAIL",
+      "finding_ids": [
+        "B-F1",
+        "B-F2"
+      ],
+      "evidence": "17 families, 7 public API/XML/JS families; API methods/MIME unknown where not retained, rate limits not invented. Declared source states are valid enums but selected FIXED semantics fail in6rows. Runtime admission explicitly not granted."
+    },
+    {
+      "requirement": "§17/23 SOURCE02 and runtime governance",
+      "status": "PASS",
+      "evidence": "SOURCE02 NOT_PASS; all production backend and .gpt-codex diffs against base empty, no untracked runtime files;3 required SOURCE01 files equal base allowing checkout line endings. No scheduler or registry mutation."
+    },
+    {
+      "requirement": "§19-22 matrix/gaps/count integrity",
+      "status": "PASS_STRUCTURAL_FAIL_SEMANTIC",
+      "finding_ids": [
+        "B-F1",
+        "B-F2"
+      ],
+      "evidence": "1404 distinct78x18 matrix; all3 CSV/JSON pairs cell-by-cell match; field counts independently match summary;2813gap rows; every unfixed and every fixed-with-downstream gap has coverage; all78 vector gaps and8name gaps present. Counts require regeneration after fixes."
+    },
+    {
+      "requirement": "§15/24 official-only bounded network",
+      "status": "PASS_RETAINED_RECORD_SCOPE",
+      "evidence": "No reviewer network. All literal selected/API/raw source URLs official manager/EID/index/CFETS hosts. Capture code6serial stateless GETs/no redirect/no retry/login/cookie/token/OTP/bypass; bodies hash match. 3web open+3find reported separately; underlying transport count not exposed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "B-F1",
+      "priority": "P1",
+      "title": "006480 的已知错误响应被提升为三个字段的固定渠道",
+      "affected_share_codes": [
+        "006480"
+      ],
+      "affected_field_groups": [
+        "DIRECT_SALES_ELIGIBILITY",
+        "PURCHASE_STATUS",
+        "PURCHASE_LIMIT"
+      ],
+      "affected_fixed_rows": 3,
+      "matrix_csv_lines": [
+        114,
+        115,
+        116
+      ],
+      "builder_lines": [
+        96,
+        105,
+        293,
+        338,
+        339
+      ],
+      "evidence": {
+        "url": "https://www.gffunds.com.cn/api/v1/funds/fund-person-limit.shtml?fundcode=006480",
+        "raw_path": "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\17a8e86883b1c0da59a44d2d27249216847fd29fafe6de3c10234182c1bb2060.body",
+        "raw_sha256": "17a8e86883b1c0da59a44d2d27249216847fd29fafe6de3c10234182c1bb2060",
+        "parsed_body": {
+          "ERROR": "查无信息"
+        },
+        "alternative_exact_observation_url": "https://www.gffunds.com.cn/apistore/JsonService?service=BaseInfo&method=Fund&op=queryFundByGFFundcode&fundcode=006480",
+        "alternative_raw_sha256": "c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59"
+      },
+      "explanation": "构建器仅凭URL排序、原始字节/hash存在和另一证据中的历史个人直销资格，把该error-only endpoint标为FIXED。其响应没有FUNDCODE、直销状态或限额，不能作为任何一个所选字段的固定来源。相同错误URL还被用于006480的UNIT_NAV和CUMULATIVE_NAV候选，并写入manifest.direct_sales_channel。API清单虽记录ERROR形状，却未阻止固定状态。",
+      "required_fix": "按字段检查响应语义与exact identity后选择来源；使用已经保存的同代码JsonService/官网证据中实际支持该字段的对象和locator，或将无法支持的字段降为CANDIDATE/UNRESOLVED并列出具体错误响应缺口。错误限额API不得继续作为成功固定渠道。重新生成manifest、matrix、families、summary和gaps，并加入只读的application-error/identity检查。不要凭统一errorno非零判断错误：000055的errorno=20000配合Success!及有效exact data是该API的成功形状。"
+    },
+    {
+      "id": "B-F2",
+      "priority": "P1",
+      "title": "南方三个已接受精确状态渠道被遗漏，空动态模板反而被标固定",
+      "affected_share_codes": [
+        "016452",
+        "016453",
+        "021000"
+      ],
+      "affected_field_groups": [
+        "DIRECT_SALES_ELIGIBILITY",
+        "PURCHASE_STATUS",
+        "PURCHASE_LIMIT"
+      ],
+      "affected_matrix_rows": 9,
+      "unsupported_fixed_rows": 3,
+      "matrix_csv_lines": [
+        474,
+        475,
+        476,
+        492,
+        493,
+        494,
+        1086,
+        1087,
+        1088
+      ],
+      "builder_lines": [
+        217,
+        218,
+        221,
+        252,
+        270,
+        271,
+        293,
+        338,
+        339
+      ],
+      "evidence": {
+        "old_empty_template_url": "https://www.nffund.com/main/nffund/personal-financing/detail.shtml?fundCode=016452",
+        "old_empty_template_sha256": "63a337ccfe29060c1911c5c7a74649ba21192b738a3fcffd744f34bd3bcae386",
+        "old_v10_finding": "current_official_check: Fund identity/status/announcements/legal rows are unhydrated; generic South own-direct tab cannot establish current exact status.",
+        "accepted_seed_locator": "FUND-TARGET-CLOSURE-20261016-share-current-seeds.json#/known_current/south_three_not_rechecked",
+        "later_exact_source_url": "https://www.nffund.com/new/transaction-guide/product-status-and-limits.html",
+        "later_capture_utc": "2026-10-15T10:58:32.612Z",
+        "later_evidence_package_path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-current-evidence.json",
+        "later_evidence_package_sha256": "9f0a99de8f3fb81e8273b6d0407921a0d6bd6512590212284912f8bea1e1805f",
+        "browser_records_sha256": "2565b44790b88a28234b96cf49c35387c14580e0306d94ba6b6610fd23482b23",
+        "later_rows": [
+          {
+            "code": "016452",
+            "table_ordinal": 491,
+            "status": "开放申购",
+            "limit_CNY": 10,
+            "effective_date": "2026-07-09"
+          },
+          {
+            "code": "016453",
+            "table_ordinal": 492,
+            "status": "开放申购",
+            "limit_CNY": 10,
+            "effective_date": "2026-07-09"
+          },
+          {
+            "code": "021000",
+            "table_ordinal": 613,
+            "status": "开放申购",
+            "limit_CNY": 200,
+            "effective_date": "2026-07-21"
+          }
+        ]
+      },
+      "explanation": "builder只从v10.raw_provenance选择产品渠道，未接入自身seed已经保留的10/15南方三份额官方状态表。结果016452的空模板无代码/名称/业务行，却3字段FIXED；016453、021000的3字段各被报无渠道，manager family遗漏真实已知URL。三份额inherited_purchase_status/limit为字符串null，丢失已经接受的开放状态和10/10/200 CNY历史限额。此问题不是尚未证明2026-10-17当前状态，而是遗漏已存可定位渠道及其原时点事实。",
+      "required_fix": "从全部已接受证据继承exact source，而非只读取旧v10。绑定10/15公开状态表的原始浏览器记录及每个代码行，保留其BROWSER_RENDERED_DOM_NOT_HTTP_RAW限制；历史状态、限额、有效日和捕获日一并继承，分别为A/C 10、I 200，不可复用7/8旧I1000或旧6/18 A/C50。每字段按真实支持程度重判FIXED/CANDIDATE/UNRESOLVED；如原证据仍不够，应明确写出所缺条件，而非称未找到URL。当前10/17字段仍应UNRESOLVED。空模板不能继续证明FIXED。"
+    }
+  ],
+  "quantification": {
+    "target_parent_funds": 23,
+    "sp500_parent_otc": 6,
+    "nasdaq100_parent_otc": 17,
+    "known_exact_shares": 78,
+    "complete_current_exact_share_count": null,
+    "complete_current_vectors_proven": 0,
+    "unique_managers": 17,
+    "matrix_rows": 1404,
+    "field_groups": 18,
+    "declared_state_counts": {
+      "FIXED_WITH_EXISTING_EVIDENCE_NOT_LIVE_RECHECKED": 500,
+      "CANDIDATE_NEEDS_ADAPTER_VALIDATION": 517,
+      "NOT_APPLICABLE": 86,
+      "UNRESOLVED_SOURCE_CHANNEL": 295,
+      "FIXED_VALIDATED_CURRENTLY_ACCESSIBLE": 6
+    },
+    "gap_rows": 2813,
+    "all_unfixed_rows_have_gap": true,
+    "missing_exact_share_names": 8,
+    "fixed_direct_selected_bodies_inspected": 45,
+    "selected_fixed_json_bodies_parsed": 10,
+    "application_error_selected_fixed_sources": 1,
+    "unsupported_empty_selected_fixed_sources": 1,
+    "unsupported_fixed_matrix_rows": 6,
+    "omitted_later_south_exact_share_channels": 3,
+    "source01_exact_contracts": 6,
+    "known_target_shares_covered": 3,
+    "known_target_shares_missing_contract": 75,
+    "source02_status": "NOT_PASS",
+    "reviewed_B_artifacts": 16,
+    "new_raw_files": 6,
+    "all_referenced_evidence_files_hash_verified": 149
+  },
+  "verdict": "FAIL: resolve B-F1 and B-F2 and regenerate/revalidate outputs before fresh re-review. The honest78-known/complete-vector-unknown scope and explicit gaps are acceptable; these findings concern unsupported FIXED labels and omitted already accepted exact channels, not a demand to invent or finish missing production adapters.",
+  "limitations": [
+    "Offline review; no claim that any untested endpoint is currently accessible on2026-10-17.",
+    "149 hash checks prove byte identity of retained references, not every historical legal interpretation; exact share facts are inherited accepted facts and selected source semantics were independently checked.",
+    "Browser DOM captures are evidence, not raw HTTP; cookie/cache/network internals cannot be inferred from their stored UI records.",
+    "All current direct eligibility/purchase/limit values remain unresolved; full exact share vector, current legal revision chain, calendar, adapters, recurring terms and fail-safe remain open.",
+    "No main drift refresh/push/merge or production execution performed by reviewer."
+  ],
+  "reviewed_artifact_sha256": {
+    "docs/work-units/FUND-FINAL-OTC-TARGET-SHARES-20261017.csv": {
+      "sha256": "b96c9c0756f0e3d7e947768f9002bfeb7c7dd661931d03324e3d02f9650000d1",
+      "bytes": 119383
+    },
+    "docs/work-units/FUND-FINAL-OTC-TARGET-SHARES-20261017.json": {
+      "sha256": "473e15d9dc75d4585535b8b63986af11c65eb43a651e29b3e726b8a39385a18f",
+      "bytes": 208668
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-20261017-build.py": {
+      "sha256": "b30d224990e6fb2255f9cc079c98eba63818bc74935933e046f2976f167cba95",
+      "bytes": 54055
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-20261017-capture.py": {
+      "sha256": "0a420e301e78ffa57ad722916356d3aedfcfc35fd2e811ef651a32ff7504ff91",
+      "bytes": 3704
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-20261017-network.json": {
+      "sha256": "e03206d91267c8164545cb81e194e7cb6d5c6014f5df345e97c32df04e5b988f",
+      "bytes": 5278
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-20261017-validation.json": {
+      "sha256": "d61d53f20895550162d6222275e8f4d2f388b4700dab13fd5844c359d1a1ba31",
+      "bytes": 991
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-20261017-verify.py": {
+      "sha256": "024ca1d2798a15a3872a6d40356b483d1b05197a3594fc22bccb6960b9471bc9",
+      "bytes": 8772
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-API-CANDIDATES-20261017.json": {
+      "sha256": "2e215053d1edfe7ff6c2be42578212ad81c2dc39f69ee5a379589ced331590b6",
+      "bytes": 23560
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-BINDINGS-20261017.json": {
+      "sha256": "3a871f45d59b8dd04c91d2c147eabc2ceb583378c4ed0b388bf9fef8da83a973",
+      "bytes": 1229262
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-GAPS-20261017.csv": {
+      "sha256": "faf94f564db37513662d4a70a1b0605bf576634026ec7f07d3604d9248fd10a8",
+      "bytes": 1308904
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MANAGER-FAMILIES-20261017.csv": {
+      "sha256": "1cd84154c798383bcf74f8a3db5fce0064738107e69067e453a72161cb7dceee",
+      "bytes": 17119
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MANAGER-FAMILIES-20261017.json": {
+      "sha256": "d2e9a25bed40687d026aa102aec126e7e92edf7465240499cb512371ffb74c28",
+      "bytes": 23830
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017.csv": {
+      "sha256": "08a7946b285b6764f013e6b6015d9db4f5f8f158a36b62ca05e837b5d3ff540f",
+      "bytes": 2662844
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017.json": {
+      "sha256": "dff36bf1867db027457d2b4c9242d508629545e8f5cb8e7f7948b78fc510a3fd",
+      "bytes": 3740765
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-MATRIX-20261017.md": {
+      "sha256": "088d3142a89aa36597a16256ce8bc836c7a72b89076bef39b7ec7377dee41de7",
+      "bytes": 5551
+    },
+    "docs/work-units/FUND-OFFICIAL-SOURCE-CHANNEL-SUMMARY-20261017.json": {
+      "sha256": "5cc58f4cd2920de366429eac8049e07d173e71b706e779834e26fd4ad825b6f7",
+      "bytes": 7310
+    }
+  },
+  "new_raw_sha256": {
+    "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/2e253ddeb38cda02aeeca84666f6462137d96edf5587b3096a727bdbd78f3a78.body": {
+      "sha256": "2e253ddeb38cda02aeeca84666f6462137d96edf5587b3096a727bdbd78f3a78",
+      "bytes": 303842
+    },
+    "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/440e20dd1409d839e1eebba47e22461c0f8c3e5a2cdd091a2e78c43e14c6f965.body": {
+      "sha256": "440e20dd1409d839e1eebba47e22461c0f8c3e5a2cdd091a2e78c43e14c6f965",
+      "bytes": 425
+    },
+    "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac.body": {
+      "sha256": "6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac",
+      "bytes": 684721
+    },
+    "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044.body": {
+      "sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "bytes": 577534
+    },
+    "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec.body": {
+      "sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "bytes": 97280
+    },
+    "docs/work-units/evidence/FUND-OFFICIAL-SOURCE-CHANNEL-20261017/f817d6f534aab85bad724c8477099c26492583fa827d462683d69f0d5d0bcebf.body": {
+      "sha256": "f817d6f534aab85bad724c8477099c26492583fa827d462683d69f0d5d0bcebf",
+      "bytes": 24469
+    }
+  },
+  "referenced_evidence_sha256": {
+    "D:\\Asset Manage\\PAM-fund-manager-site-final-closure-20261017\\docs\\work-units\\evidence\\FUND-OFFICIAL-SOURCE-CHANNEL-20261017\\2e253ddeb38cda02aeeca84666f6462137d96edf5587b3096a727bdbd78f3a78.body": {
+      "sha256": "2e253ddeb38cda02aeeca84666f6462137d96edf5587b3096a727bdbd78f3a78",
+      "bytes": 303842,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\PAM-fund-manager-site-final-closure-20261017\\docs\\work-units\\evidence\\FUND-OFFICIAL-SOURCE-CHANNEL-20261017\\440e20dd1409d839e1eebba47e22461c0f8c3e5a2cdd091a2e78c43e14c6f965.body": {
+      "sha256": "440e20dd1409d839e1eebba47e22461c0f8c3e5a2cdd091a2e78c43e14c6f965",
+      "bytes": 425,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\PAM-fund-manager-site-final-closure-20261017\\docs\\work-units\\evidence\\FUND-OFFICIAL-SOURCE-CHANNEL-20261017\\6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac.body": {
+      "sha256": "6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac",
+      "bytes": 684721,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\PAM-fund-manager-site-final-closure-20261017\\docs\\work-units\\evidence\\FUND-OFFICIAL-SOURCE-CHANNEL-20261017\\9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044.body": {
+      "sha256": "9aecd2b1dac0eed2e19d3db5e560e3ea19418424afb8680475775fe269f1e044",
+      "bytes": 577534,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\PAM-fund-manager-site-final-closure-20261017\\docs\\work-units\\evidence\\FUND-OFFICIAL-SOURCE-CHANNEL-20261017\\bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec.body": {
+      "sha256": "bb77473a2817e9a9967b734b7692cf5c4c7eb5fce14e864069de075c825680ec",
+      "bytes": 97280,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\PAM-fund-manager-site-final-closure-20261017\\docs\\work-units\\evidence\\FUND-OFFICIAL-SOURCE-CHANNEL-20261017\\f817d6f534aab85bad724c8477099c26492583fa827d462683d69f0d5d0bcebf.body": {
+      "sha256": "f817d6f534aab85bad724c8477099c26492583fa827d462683d69f0d5d0bcebf",
+      "bytes": 24469,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-source02-user-evidence\\docs\\work-units\\SOURCE02-current-share-evidence-20261014.json": {
+      "sha256": "d55942f0e04363b945fda8b53f50ba8f86c8bc666da284ca2880c2fdcba95ca8",
+      "bytes": 17354,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-source02-user-evidence\\docs\\work-units\\SOURCE02-direct-sales-reclassification-20261013.md": {
+      "sha256": "7993093151bad8893d8650362d35c05ef25375cfa7b6399cdc78b926175fb0e8",
+      "bytes": 8727,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-source02-user-evidence\\docs\\work-units\\SOURCE02-direct-sales-share-class-pool-20261014-v9.csv": {
+      "sha256": "d830905d88c5a5363205249ad2148a5d56cef554eef7e03bfbe1c55cdc18c9f2",
+      "bytes": 170311,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-source02-user-evidence\\docs\\work-units\\SOURCE02-wave2-evidence-20261014.json": {
+      "sha256": "2804b3ab813d0cf36a28544cf56725a17e3531b501d0bfae3c43092c543cdefa",
+      "bytes": 275930,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-source02-user-evidence\\docs\\work-units\\SOURCE02-wave3-evidence-20261014.json": {
+      "sha256": "09e83aea488f6b25e89391a3904403d23b4510716ad4f58f484b6c3496153f0b",
+      "bytes": 257274,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\29612bb265a00de1d83626eca55228903c58145db5ff5a265cc27a4ff2be6ee1.body": {
+      "sha256": "29612bb265a00de1d83626eca55228903c58145db5ff5a265cc27a4ff2be6ee1",
+      "bytes": 774626,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\5375f70179781a633a75fe986bc52be24c95242b15ee98062ff4171ffcf4a135.body": {
+      "sha256": "5375f70179781a633a75fe986bc52be24c95242b15ee98062ff4171ffcf4a135",
+      "bytes": 790888,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\8fb0c1871ff437b277582ba80bd6704308b1e7e1962225336ff5991d1595dfe0.body": {
+      "sha256": "8fb0c1871ff437b277582ba80bd6704308b1e7e1962225336ff5991d1595dfe0",
+      "bytes": 37659,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\.venv\\source-acceptance-20261013\\d14d6d0c5045ec7dbd78cb855b614dd67651b327c578f5a1ce128cdd16489c9b.body": {
+      "sha256": "d14d6d0c5045ec7dbd78cb855b614dd67651b327c578f5a1ce128cdd16489c9b",
+      "bytes": 36477,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-docs\\7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e.body": {
+      "sha256": "7cffb54e9b6ab2b27dbf458f0bd2f2791fa7eaeb9397c1a05bf43f79f16a3e5e",
+      "bytes": 996012,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\Personal-Asset-Management-wu-013\\ops\\local\\.artifacts\\wu-013\\source01-after-dns-restore-20261013\\morgan-sp500-prospectus\\b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5.body": {
+      "sha256": "b27c018b941efa91caf5089247b5433af3cb1339f9f97edde59128e0e17ccab5",
+      "bytes": 954047,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\89e39de5dd3ff4e2217e9ef73d99f6c43f792c9eeaaf9e39ff6b5cb64f397bca.body": {
+      "sha256": "89e39de5dd3ff4e2217e9ef73d99f6c43f792c9eeaaf9e39ff6b5cb64f397bca",
+      "bytes": 727851,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\00cca375ad243f9d8d463de0d6479759e3d577db69983f8e6af529d478dc317e.body": {
+      "sha256": "00cca375ad243f9d8d463de0d6479759e3d577db69983f8e6af529d478dc317e",
+      "bytes": 673056,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\0abe50545986f884eb3526da7553d6df2492d177f33ebe0a03936ff83e4348d9.body": {
+      "sha256": "0abe50545986f884eb3526da7553d6df2492d177f33ebe0a03936ff83e4348d9",
+      "bytes": 694324,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\0acd89ccf29ad667281c9cc56a2c8683e688f1ad0ad789d17164949b51af3fba.body": {
+      "sha256": "0acd89ccf29ad667281c9cc56a2c8683e688f1ad0ad789d17164949b51af3fba",
+      "bytes": 682705,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\116cefb2e5f3e088a0a2998d08e43b10d09b7d3973f328ea86016f7ccb5a6845.body": {
+      "sha256": "116cefb2e5f3e088a0a2998d08e43b10d09b7d3973f328ea86016f7ccb5a6845",
+      "bytes": 747932,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\22e11bde0babf117927c1d4f25d27991b4fdeb8b4bd004319a55c45068306017.body": {
+      "sha256": "22e11bde0babf117927c1d4f25d27991b4fdeb8b4bd004319a55c45068306017",
+      "bytes": 762113,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\26c13aea853848d2eaa947d3e0a08606bf00b0f6d4c35aead4792d998eb82c37.body": {
+      "sha256": "26c13aea853848d2eaa947d3e0a08606bf00b0f6d4c35aead4792d998eb82c37",
+      "bytes": 673648,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\42260098965d0dfe5695e00221c454592fa617fc7840c5515d97bb94a209964a.body": {
+      "sha256": "42260098965d0dfe5695e00221c454592fa617fc7840c5515d97bb94a209964a",
+      "bytes": 743303,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\4c219a6aa3e45bb7116fab1b316396196b883c7a10b539d854aa6d8559b4839a.body": {
+      "sha256": "4c219a6aa3e45bb7116fab1b316396196b883c7a10b539d854aa6d8559b4839a",
+      "bytes": 809068,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\63b2ab79fdf2a24e4059d6c043ec69e2cf9e6cf4a727e78890fe8b5a18381b0f.body": {
+      "sha256": "63b2ab79fdf2a24e4059d6c043ec69e2cf9e6cf4a727e78890fe8b5a18381b0f",
+      "bytes": 962250,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\694f564695146750c018e2ac7d9e54c8e9473f41dc095386aa776f2bdacee0b0.body": {
+      "sha256": "694f564695146750c018e2ac7d9e54c8e9473f41dc095386aa776f2bdacee0b0",
+      "bytes": 693185,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\69acc809ff61245b2775af4fd5218f03f5537f79d71e6faff5c454d1f8a70102.body": {
+      "sha256": "69acc809ff61245b2775af4fd5218f03f5537f79d71e6faff5c454d1f8a70102",
+      "bytes": 685767,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\6b77ea5c3e72b1b67dcd2deae70e49fcdce1d746f3480a2d61437101a130c0be.body": {
+      "sha256": "6b77ea5c3e72b1b67dcd2deae70e49fcdce1d746f3480a2d61437101a130c0be",
+      "bytes": 755341,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac.body": {
+      "sha256": "6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac",
+      "bytes": 684721,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\746f3ceddafa7b187cff157863327cfe8f5fc89c0ee60f8a80fa05069038be2f.body": {
+      "sha256": "746f3ceddafa7b187cff157863327cfe8f5fc89c0ee60f8a80fa05069038be2f",
+      "bytes": 628082,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\779d6aeeada3b8a0e1baf997fef3844607da7b127a95854387a552c887eb1a7a.body": {
+      "sha256": "779d6aeeada3b8a0e1baf997fef3844607da7b127a95854387a552c887eb1a7a",
+      "bytes": 761968,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\84100b3a7d8d3197669b94695eef050e027d3da13879134e976cf78b04e2e7de.body": {
+      "sha256": "84100b3a7d8d3197669b94695eef050e027d3da13879134e976cf78b04e2e7de",
+      "bytes": 658497,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\925c979bc09b749611c4378d9b7a457c611cf5d31b74238f9fdbf51512e54b5a.body": {
+      "sha256": "925c979bc09b749611c4378d9b7a457c611cf5d31b74238f9fdbf51512e54b5a",
+      "bytes": 697059,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\944d19119fc3a13c5459ba0c0a0e879d9bd573f18a7195cce418baf006887a71.body": {
+      "sha256": "944d19119fc3a13c5459ba0c0a0e879d9bd573f18a7195cce418baf006887a71",
+      "bytes": 689604,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\9c44ea60d49271abe29b103a2845f214261ba48a3291995c96ac55bf2375aef4.body": {
+      "sha256": "9c44ea60d49271abe29b103a2845f214261ba48a3291995c96ac55bf2375aef4",
+      "bytes": 668714,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\a8b37c4e88f8b9dad84a0096651f11a655f627014f390baaf377c9a3e65d1ad3.body": {
+      "sha256": "a8b37c4e88f8b9dad84a0096651f11a655f627014f390baaf377c9a3e65d1ad3",
+      "bytes": 656651,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\b0be9974eac31b511d6c657c1966bbefd788ca24621e3a13f916738b5fa66078.body": {
+      "sha256": "b0be9974eac31b511d6c657c1966bbefd788ca24621e3a13f916738b5fa66078",
+      "bytes": 989194,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\b8e18180211d5691a52ef794f79a12261cc2d701a74f0a933a43293613bb0809.body": {
+      "sha256": "b8e18180211d5691a52ef794f79a12261cc2d701a74f0a933a43293613bb0809",
+      "bytes": 660046,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source01-closure-20261014\\36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf.body": {
+      "sha256": "36a05a921d53717f58a7ad9607b89da78ae98b8f873d37c118de24999dd530cf",
+      "bytes": 415681,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e.body": {
+      "sha256": "142e02573ebbd0d8c037818f20636825c436b17bb69fce8a6b3e289c5230aa7e",
+      "bytes": 193313,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc.body": {
+      "sha256": "320c438faf30ed55921981ee4350f88f59ee644b42a0b354adb3d91d31b982dc",
+      "bytes": 1081736,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\3d5e22b9acccac3af9c8674dd4437eeca4144321e262d39b3846d99da28b5077.body": {
+      "sha256": "3d5e22b9acccac3af9c8674dd4437eeca4144321e262d39b3846d99da28b5077",
+      "bytes": 90664,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a.body": {
+      "sha256": "404abe6fb50626ea231069ae88dcf5803606c99fc2b1cc3fcba2aedef6dd8e8a",
+      "bytes": 113235,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856.body": {
+      "sha256": "42318d6db97418e1a7c846234e4e3ba79e46edf90f319f4dadb4111c9c715856",
+      "bytes": 2026396,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\d0b513eaf1728b14b65c50205c2a389780a06970169e49f3ee47ecd8ae5b044d.body": {
+      "sha256": "d0b513eaf1728b14b65c50205c2a389780a06970169e49f3ee47ecd8ae5b044d",
+      "bytes": 842963,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-closure-20261014\\dc3d5f7e968d977055465d8f58a4f1786d1b21caf2ec804cc7dd2f8800917bb8.body": {
+      "sha256": "dc3d5f7e968d977055465d8f58a4f1786d1b21caf2ec804cc7dd2f8800917bb8",
+      "bytes": 85343,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-cmf-direct-sales-20261013\\body-05bbbc3a0d79e1a2.html": {
+      "sha256": "d9f3c70a094549500c46f7da877441931779c9bf010e14a6b5e4b60e583edb21",
+      "bytes": 272634,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-cmf-direct-sales-20261013\\body-2327d4f34ec6c207.html": {
+      "sha256": "03ce5963a3a1a6fc0171bb64b07a546cbae05810bd98e08e34292327455ff63e",
+      "bytes": 242094,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-cmf-direct-sales-20261013\\body-ae62b0dd7332d4ac.html": {
+      "sha256": "d3b33f8227a2e1ed28573635f51c8675af72346aadd9cdacb4b300ccdcff9c05",
+      "bytes": 268303,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-cmf-direct-sales-20261013\\body-f3ad431588889ee3.pdf": {
+      "sha256": "fae4736fe1208a76f2c773a14916895b451f84d0ef1fb74cf975367979825d8c",
+      "bytes": 927873,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\4268013a875343de0ee0ff449ce536a28217b0b14521f112eae21802284c1cf3.body": {
+      "sha256": "4268013a875343de0ee0ff449ce536a28217b0b14521f112eae21802284c1cf3",
+      "bytes": 36847,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\4a77608b0d4975f6c6d992dc25b844b09b288e98b5871b83fd4ba75016edfe6f.body": {
+      "sha256": "4a77608b0d4975f6c6d992dc25b844b09b288e98b5871b83fd4ba75016edfe6f",
+      "bytes": 37286,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\538ead98574ecbb8eaf38d81a22b81e59ba1bea25e0ba9f65e77ff943d075b42.body": {
+      "sha256": "538ead98574ecbb8eaf38d81a22b81e59ba1bea25e0ba9f65e77ff943d075b42",
+      "bytes": 36069,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\6e6d396f28a23c533d82cb74a53018a19202bca250933c28376ea59ebafb2db3.body": {
+      "sha256": "6e6d396f28a23c533d82cb74a53018a19202bca250933c28376ea59ebafb2db3",
+      "bytes": 35832,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\9130062d24a5c0810969f530efd7ce06d7e8c356cedd8c3a9307e052cc3130ce.body": {
+      "sha256": "9130062d24a5c0810969f530efd7ce06d7e8c356cedd8c3a9307e052cc3130ce",
+      "bytes": 35198,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\9d8336889a56441a0c0df8cdabda2981cdfbaa42e194c937280fcda910e4816a.body": {
+      "sha256": "9d8336889a56441a0c0df8cdabda2981cdfbaa42e194c937280fcda910e4816a",
+      "bytes": 35868,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\aa64af6ab10794a3640b98ce1de3dc4e1f3564f07936095b637bc8059272ac62.body": {
+      "sha256": "aa64af6ab10794a3640b98ce1de3dc4e1f3564f07936095b637bc8059272ac62",
+      "bytes": 37320,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\b53faf0addf57f86beb4e31e50f13c4b73a27f0ed25362061852ca78b5741619.body": {
+      "sha256": "b53faf0addf57f86beb4e31e50f13c4b73a27f0ed25362061852ca78b5741619",
+      "bytes": 50152,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\batch2\\19e9b4271956c3514c31680e6f6e1f57d6f038fb3e9d3b5fd3b0ef368e72dd3b.body": {
+      "sha256": "19e9b4271956c3514c31680e6f6e1f57d6f038fb3e9d3b5fd3b0ef368e72dd3b",
+      "bytes": 14716,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\batch2\\326e2db949e1f7b7aa5bbf1247cb7d43268e6036daa2eae982e899fd15146eb6.body": {
+      "sha256": "326e2db949e1f7b7aa5bbf1247cb7d43268e6036daa2eae982e899fd15146eb6",
+      "bytes": 16415,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\batch2\\74743cfbef293263cc490bb268e6703916e68b47b9d102085485c216546f06d1.body": {
+      "sha256": "74743cfbef293263cc490bb268e6703916e68b47b9d102085485c216546f06d1",
+      "bytes": 14290,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\batch2\\b0c9db63985d806587b1841574c5aa47bd834f454638b47fe1e4770bd757e2e3.body": {
+      "sha256": "b0c9db63985d806587b1841574c5aa47bd834f454638b47fe1e4770bd757e2e3",
+      "bytes": 34586,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\batch2\\b6e783bb87fd014d293b2adc2acfdd0950da61a0f532e3e6b5de06a23797a668.body": {
+      "sha256": "b6e783bb87fd014d293b2adc2acfdd0950da61a0f532e3e6b5de06a23797a668",
+      "bytes": 14140,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\batch2\\bd87bad5ff61be8b33d6140e95026eda044566cf0548858bba500177fef8f2cc.body": {
+      "sha256": "bd87bad5ff61be8b33d6140e95026eda044566cf0548858bba500177fef8f2cc",
+      "bytes": 13784,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\batch2\\d4e8b0ff38c63bb81ec5d4d1e67c684b28244ecf734037cfa8079d73f2aa94ed.body": {
+      "sha256": "d4e8b0ff38c63bb81ec5d4d1e67c684b28244ecf734037cfa8079d73f2aa94ed",
+      "bytes": 14716,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\batch2\\ffda4db5eb40107d40b1eb6fe416315fcb7898d2b8260f5efa63aae565f90203.body": {
+      "sha256": "ffda4db5eb40107d40b1eb6fe416315fcb7898d2b8260f5efa63aae565f90203",
+      "bytes": 34889,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\dfb1f82cfb9baf535fe334a44527d40a133c57c72790d370ff44a99b5414c549.body": {
+      "sha256": "dfb1f82cfb9baf535fe334a44527d40a133c57c72790d370ff44a99b5414c549",
+      "bytes": 37688,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\f7c707de4be52f0e4191b99cd664e642262be827f8fe50ccaefaded48149eed7.body": {
+      "sha256": "f7c707de4be52f0e4191b99cd664e642262be827f8fe50ccaefaded48149eed7",
+      "bytes": 37287,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\field-evidence-corrected.json": {
+      "sha256": "6d3daa29281efd0d3988f7e0c0e1be12febf314b0f6edc57f8a0bd0bf6af9c4b",
+      "bytes": 70770,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4.docx": {
+      "sha256": "cb2d523e3cdf3e6f67af6dbd1437b2d688fd1f9247f5ea108a619b418b5621d4",
+      "bytes": 308654,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-unresolved-followup-20261013\\legal\\f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf.docx": {
+      "sha256": "f514d7c36fc73c22536715b22943edf296460cfeebbfd66620ff0457401a3edf",
+      "bytes": 282928,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\066f52a034853f6287f536caa8a1d89461f623c9600e85b1a207a4dd266fd21c.body": {
+      "sha256": "066f52a034853f6287f536caa8a1d89461f623c9600e85b1a207a4dd266fd21c",
+      "bytes": 134323,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\16a9a7ac27112d62547da117b28f10f5cf48d5c6d4f570b94aa7a4f972dcf065.body": {
+      "sha256": "16a9a7ac27112d62547da117b28f10f5cf48d5c6d4f570b94aa7a4f972dcf065",
+      "bytes": 134323,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb.pdf": {
+      "sha256": "1fd02ac29ef6601797b0733bd490e8425e1c8a7f33a172e2ff2dd40b5d893afb",
+      "bytes": 103927,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\33fc990080b339794a77083dd9d7fd748dac68f288650fdf28c4da93911d2c94.body": {
+      "sha256": "33fc990080b339794a77083dd9d7fd748dac68f288650fdf28c4da93911d2c94",
+      "bytes": 56071,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\3b747bd215e3d90d5977b1248b0b7d3b86aa41e0cac8375021fbeb46c383f5c9.body": {
+      "sha256": "3b747bd215e3d90d5977b1248b0b7d3b86aa41e0cac8375021fbeb46c383f5c9",
+      "bytes": 112191,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722.pdf": {
+      "sha256": "3bc64a31188955503fb630a803c4c321b85354f7a4ad1884298bce9682476722",
+      "bytes": 1294130,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\46b431dcbe50c964871a476b11f660607f5fdce938202b5e3ba455852c45e4e7.pdf": {
+      "sha256": "46b431dcbe50c964871a476b11f660607f5fdce938202b5e3ba455852c45e4e7",
+      "bytes": 65002,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\4c29be8cec84d00050c29c2751f9752feca6e365217332dd064877d44c9cdb58.body": {
+      "sha256": "4c29be8cec84d00050c29c2751f9752feca6e365217332dd064877d44c9cdb58",
+      "bytes": 50316,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\4d5c033d606633b8804de02df68f6751f976ccc4758c7698f2f9cec09f480277.body": {
+      "sha256": "4d5c033d606633b8804de02df68f6751f976ccc4758c7698f2f9cec09f480277",
+      "bytes": 23644,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\5717b863ce7f79008625cfb11ced0ba1053d7b58a6652c77def6a83461ea11ca.body": {
+      "sha256": "5717b863ce7f79008625cfb11ced0ba1053d7b58a6652c77def6a83461ea11ca",
+      "bytes": 112216,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\5e725a381cff9510c63f171907349f3ddfc284fa1f5f915c4bb929073b3fccff.body": {
+      "sha256": "5e725a381cff9510c63f171907349f3ddfc284fa1f5f915c4bb929073b3fccff",
+      "bytes": 141586,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\68e220f2815558a48311a62c09cd643eead5ffbfe8a45d2559fbde29c597f434.body": {
+      "sha256": "68e220f2815558a48311a62c09cd643eead5ffbfe8a45d2559fbde29c597f434",
+      "bytes": 123476,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\6a2da436718d211ee8c2e5b2fd6ccdbe7169b31303b68ec39b0bdbdf59bbf901.body": {
+      "sha256": "6a2da436718d211ee8c2e5b2fd6ccdbe7169b31303b68ec39b0bdbdf59bbf901",
+      "bytes": 134344,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\739b8a5ded04f9ffd22a95f8c84662e11929005b672b39dd662c93ef35ea1176.body": {
+      "sha256": "739b8a5ded04f9ffd22a95f8c84662e11929005b672b39dd662c93ef35ea1176",
+      "bytes": 132814,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\7b39e9a8aec7e70ca2e799ae4092fc15af33006e1c071eca31b8996f0c31fede.body": {
+      "sha256": "7b39e9a8aec7e70ca2e799ae4092fc15af33006e1c071eca31b8996f0c31fede",
+      "bytes": 112191,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\90b199b2794d385c93d1697913bd6b90d7d77c512cd357cd285218f7bdae883a.pdf": {
+      "sha256": "90b199b2794d385c93d1697913bd6b90d7d77c512cd357cd285218f7bdae883a",
+      "bytes": 390511,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\915f722840e59d650cd19e7ee86f07edf5dd3d2e734b18e916a7616346964776.pdf": {
+      "sha256": "915f722840e59d650cd19e7ee86f07edf5dd3d2e734b18e916a7616346964776",
+      "bytes": 177046,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\a0f00484caea28014183b8fc58489289de210bfc1c3525595baf0ddb9ae30973.pdf": {
+      "sha256": "a0f00484caea28014183b8fc58489289de210bfc1c3525595baf0ddb9ae30973",
+      "bytes": 82971,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33.pdf": {
+      "sha256": "a8e8bcc242d8095bc102bc193f30c87de88cc0034670a750d03557d6d44c1c33",
+      "bytes": 397856,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\b77df46355ef6c84db6b35daf4fd7ba278869d28c9049e8c72afc7c917f5dcf4.body": {
+      "sha256": "b77df46355ef6c84db6b35daf4fd7ba278869d28c9049e8c72afc7c917f5dcf4",
+      "bytes": 50372,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\c6586c3cb94a3ba314f063329881fe575a05b8950a682f7e8391674e9d5121ee.pdf": {
+      "sha256": "c6586c3cb94a3ba314f063329881fe575a05b8950a682f7e8391674e9d5121ee",
+      "bytes": 64105,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde.pdf": {
+      "sha256": "ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde",
+      "bytes": 816082,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\cba3bf6c25db8706a018421b629c19194a72af52428385b83b9ddd5cd3c6b5cf.body": {
+      "sha256": "cba3bf6c25db8706a018421b629c19194a72af52428385b83b9ddd5cd3c6b5cf",
+      "bytes": 50410,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\cd784523939a1d462d69e7fc12e38badf55d235f08d649a66684b03381d23959.body": {
+      "sha256": "cd784523939a1d462d69e7fc12e38badf55d235f08d649a66684b03381d23959",
+      "bytes": 134323,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\e740e8652a7615d0977eedf079c194b55d98ffed23bdcbe028e44c70bda24975.body": {
+      "sha256": "e740e8652a7615d0977eedf079c194b55d98ffed23bdcbe028e44c70bda24975",
+      "bytes": 112191,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\e7422dcdcf2f38cee919a758ab57b90bac75fabff8915c44e110f135f72499fd.body": {
+      "sha256": "e7422dcdcf2f38cee919a758ab57b90bac75fabff8915c44e110f135f72499fd",
+      "bytes": 112216,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\e8bd1f4310693fb454b1c2ed5ce0d688d41b4326c1a6005938c689f23cea9276.body": {
+      "sha256": "e8bd1f4310693fb454b1c2ed5ce0d688d41b4326c1a6005938c689f23cea9276",
+      "bytes": 50354,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\ea1a84c460cf3e1c2ab0c55cf52972b9dc9ab5175db8adb6214b4596c19406e6.body": {
+      "sha256": "ea1a84c460cf3e1c2ab0c55cf52972b9dc9ab5175db8adb6214b4596c19406e6",
+      "bytes": 50357,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\f0e4a2adf9c4d88b87f34d5cdb86a869aa4b819ad8a687f8e40acf53463be7a5.body": {
+      "sha256": "f0e4a2adf9c4d88b87f34d5cdb86a869aa4b819ad8a687f8e40acf53463be7a5",
+      "bytes": 741704,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-a-20261014\\f3945bf72db84ee8c840284d7efcf6b042b30d233d2a5037cf681ac65ef5faa1.body": {
+      "sha256": "f3945bf72db84ee8c840284d7efcf6b042b30d233d2a5037cf681ac65ef5faa1",
+      "bytes": 134340,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\00ed2fd5a08d010ff10c615d228c478677d068fbd1bf90fe7c08395f103ae657.body": {
+      "sha256": "00ed2fd5a08d010ff10c615d228c478677d068fbd1bf90fe7c08395f103ae657",
+      "bytes": 9703,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d.body": {
+      "sha256": "079beb48fe122d845c2c881727d0e3118a63c618ccc00011a8c305a49480e63d",
+      "bytes": 51712,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\10a9392b5eb35c3de353bff9b1587ed1c0783ad5158ded35dced5cdcd99a5a26.body": {
+      "sha256": "10a9392b5eb35c3de353bff9b1587ed1c0783ad5158ded35dced5cdcd99a5a26",
+      "bytes": 356136,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\1346e803a40804bbe3035ccbec9a64c6ed12635da050a09c7718ece3a0e25a18.body": {
+      "sha256": "1346e803a40804bbe3035ccbec9a64c6ed12635da050a09c7718ece3a0e25a18",
+      "bytes": 178930,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\23ecd466cccc2e0b65e255f686f7f65912a222e35ea226cb859c0c7115d20089.body": {
+      "sha256": "23ecd466cccc2e0b65e255f686f7f65912a222e35ea226cb859c0c7115d20089",
+      "bytes": 128447,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\2d22c0d8ff600d8e391664126d5471e5c2a8e52ef20766c0ecc9078b4fd35acb.body": {
+      "sha256": "2d22c0d8ff600d8e391664126d5471e5c2a8e52ef20766c0ecc9078b4fd35acb",
+      "bytes": 11543,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\2d9825b9ef6c3ac0afd2a171cc5a97b4f4c8e81a090c5d6d1c9bcd9d4b885b44.body": {
+      "sha256": "2d9825b9ef6c3ac0afd2a171cc5a97b4f4c8e81a090c5d6d1c9bcd9d4b885b44",
+      "bytes": 180286,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\32f92e4836104a8323891844a090e616da37960a1d289c61713de1449fc36e02.body": {
+      "sha256": "32f92e4836104a8323891844a090e616da37960a1d289c61713de1449fc36e02",
+      "bytes": 88,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966.body": {
+      "sha256": "354699df90bdffce74a3ee9a65d99804b97db33cb815a859e69059ee04b4b966",
+      "bytes": 136767,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\3565110fc0ab6d2ae914afb6e06dd2a3cc3be86662e6a8177c97791ca55cc332.body": {
+      "sha256": "3565110fc0ab6d2ae914afb6e06dd2a3cc3be86662e6a8177c97791ca55cc332",
+      "bytes": 14537,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71.body": {
+      "sha256": "4b61dcdb1bbc44e3e003507301d8bd9eb0bdf6a3e3c364e43b6da5b929802d71",
+      "bytes": 1738,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\53b22833b80f92139887102613f09462d2a4b9848debd1b56e958fc1317aa712.body": {
+      "sha256": "53b22833b80f92139887102613f09462d2a4b9848debd1b56e958fc1317aa712",
+      "bytes": 88,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\5b981d71305b1454e5582948f47a22bda3a40d42b150b97f085387b20c70dbf1.body": {
+      "sha256": "5b981d71305b1454e5582948f47a22bda3a40d42b150b97f085387b20c70dbf1",
+      "bytes": 176855,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44.body": {
+      "sha256": "60fd773c0e08237171496027b0fa4da9f461deceef71c553ef87849e863c8d44",
+      "bytes": 121824,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\63a337ccfe29060c1911c5c7a74649ba21192b738a3fcffd744f34bd3bcae386.body": {
+      "sha256": "63a337ccfe29060c1911c5c7a74649ba21192b738a3fcffd744f34bd3bcae386",
+      "bytes": 61322,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\6e0a824849fffe55d202892c68df8cb09a5baff37d695ff15c4af4a2e2c153f1.body": {
+      "sha256": "6e0a824849fffe55d202892c68df8cb09a5baff37d695ff15c4af4a2e2c153f1",
+      "bytes": 179752,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\8ce684e1466c3baf49f28d5c0f1278b22fe0afe988fe2c240674314b557a46ad.body": {
+      "sha256": "8ce684e1466c3baf49f28d5c0f1278b22fe0afe988fe2c240674314b557a46ad",
+      "bytes": 51112,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\9becbea6a101cf6b3846d3164ffa1dfa64f28fc7995811fa041f418983d61028.body": {
+      "sha256": "9becbea6a101cf6b3846d3164ffa1dfa64f28fc7995811fa041f418983d61028",
+      "bytes": 1776035,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\9c695f8cb787e810d4f7ff055bf099917847dd9bb8fff89bd6667dd4775d738c.body": {
+      "sha256": "9c695f8cb787e810d4f7ff055bf099917847dd9bb8fff89bd6667dd4775d738c",
+      "bytes": 128527,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3.body": {
+      "sha256": "9e2a42021349922447598abbe8682f8c3634ff5b112350e502df986afc658fc3",
+      "bytes": 180229,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\a0e28ef13637bfd7f4e0258bd2f3327b5b06c3b6e69aae70998363ff979b5bb1.body": {
+      "sha256": "a0e28ef13637bfd7f4e0258bd2f3327b5b06c3b6e69aae70998363ff979b5bb1",
+      "bytes": 9168,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\b3473bdaf0fdcb7f3d3279bc72fd05d7d3fa91a26704fda1f4ff388c74a24590.body": {
+      "sha256": "b3473bdaf0fdcb7f3d3279bc72fd05d7d3fa91a26704fda1f4ff388c74a24590",
+      "bytes": 696239,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\b495832321850f6aa0d2341b2ba076f100e8672c1be8b4d4a0af0b49370d2c97.body": {
+      "sha256": "b495832321850f6aa0d2341b2ba076f100e8672c1be8b4d4a0af0b49370d2c97",
+      "bytes": 90,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\bb603294f1f4bce8a2bbc846c27c80621f665b8d7cdf9b9adc0ea2c772e9a057.body": {
+      "sha256": "bb603294f1f4bce8a2bbc846c27c80621f665b8d7cdf9b9adc0ea2c772e9a057",
+      "bytes": 99,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\c3b4541125822ad79c55ff0e3a9d4dbd3a073d3fe6dc353f63488a205358a186.body": {
+      "sha256": "c3b4541125822ad79c55ff0e3a9d4dbd3a073d3fe6dc353f63488a205358a186",
+      "bytes": 49152,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\ca0890344440020d4cc3f7a3331903a82fea1aff3d143d3efdfa8cf882c782b4.body": {
+      "sha256": "ca0890344440020d4cc3f7a3331903a82fea1aff3d143d3efdfa8cf882c782b4",
+      "bytes": 72249,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\cad913e92966f01d5c3684db04a5700207251a4836f454f0265a3007c8fcef81.body": {
+      "sha256": "cad913e92966f01d5c3684db04a5700207251a4836f454f0265a3007c8fcef81",
+      "bytes": 773120,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\d8bd32c30b2fc5b690075fb17409f2146dd55843c88d6569a7b9c0bd8c028033.body": {
+      "sha256": "d8bd32c30b2fc5b690075fb17409f2146dd55843c88d6569a7b9c0bd8c028033",
+      "bytes": 100987,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\d96ed663ba2e6cdecc1923e5010f912141d5412ea40083ecfed3aa4920122010.body": {
+      "sha256": "d96ed663ba2e6cdecc1923e5010f912141d5412ea40083ecfed3aa4920122010",
+      "bytes": 12080,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3.body": {
+      "sha256": "e1dc35dcac5115c12b34ee061dcdc635d861a5a2d900b025090750baf2d2a7f3",
+      "bytes": 179696,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\e412b9e9ab278352e24ae561df4d718031b12b71c65860807f131aaf4ca29ee5.body": {
+      "sha256": "e412b9e9ab278352e24ae561df4d718031b12b71c65860807f131aaf4ca29ee5",
+      "bytes": 179472,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\ec8efad90c7e22aea827d93f5034667ed89d2a37d6f32dcb88a8d42e12e01b80.body": {
+      "sha256": "ec8efad90c7e22aea827d93f5034667ed89d2a37d6f32dcb88a8d42e12e01b80",
+      "bytes": 27424,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\ede148b121a3ba7b09d11ff8e7cc8d6440bdbbc1d512d8feecbb8425d55654d3.body": {
+      "sha256": "ede148b121a3ba7b09d11ff8e7cc8d6440bdbbc1d512d8feecbb8425d55654d3",
+      "bytes": 179439,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\ee57193cff98efec81917df3cc076bb78554ae80ced3426aee4ec2d111ed1893.body": {
+      "sha256": "ee57193cff98efec81917df3cc076bb78554ae80ced3426aee4ec2d111ed1893",
+      "bytes": 370451,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\f1ee554cc2e4be325c2a1410ce464c56e1c84a7e5f57d6ba7ed616a230735ef3.body": {
+      "sha256": "f1ee554cc2e4be325c2a1410ce464c56e1c84a7e5f57d6ba7ed616a230735ef3",
+      "bytes": 97651,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave2-managers-b-20261014\\fd0e5120ea8e8139528667be9f608ac860f7fb3561b1cc4f9974e6da2e7835ab.body": {
+      "sha256": "fd0e5120ea8e8139528667be9f608ac860f7fb3561b1cc4f9974e6da2e7835ab",
+      "bytes": 9169,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\17a8e86883b1c0da59a44d2d27249216847fd29fafe6de3c10234182c1bb2060.body": {
+      "sha256": "17a8e86883b1c0da59a44d2d27249216847fd29fafe6de3c10234182c1bb2060",
+      "bytes": 24,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\454e82fbb766d69b1d50da1bc227b2b6b8987a9ea11f93cda94b445b9d8ee224.pdf": {
+      "sha256": "454e82fbb766d69b1d50da1bc227b2b6b8987a9ea11f93cda94b445b9d8ee224",
+      "bytes": 1115960,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\62fa917e4404e5b146a19ac6600c27c1cc2a4a23d5c2592440b002734cad9547.pdf": {
+      "sha256": "62fa917e4404e5b146a19ac6600c27c1cc2a4a23d5c2592440b002734cad9547",
+      "bytes": 271932,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\a46d3d53f9502317359d91b3935dc3bf5d87191d90ac4b44b169aad3f4b61a1a.body": {
+      "sha256": "a46d3d53f9502317359d91b3935dc3bf5d87191d90ac4b44b169aad3f4b61a1a",
+      "bytes": 71119,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59.body": {
+      "sha256": "c1435c85f537a33a149c9bc64a0301569255dae46544b6c07b0303722eacda59",
+      "bytes": 1766,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a.body": {
+      "sha256": "c23d4c9f5797372682c55cb88a606237bb03df59178dfda859142f476342e12a",
+      "bytes": 1794,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\cc7f79537d4e4cf5f990636d90c87d088c4a10b69cd5eec0b9563f38164ffaa7.pdf": {
+      "sha256": "cc7f79537d4e4cf5f990636d90c87d088c4a10b69cd5eec0b9563f38164ffaa7",
+      "bytes": 264121,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave3-rows-20261014\\fd9102e4ca1b5b7c01a601b219446d43ff7e4fe3633361add6151cf66ab8b180.body": {
+      "sha256": "fd9102e4ca1b5b7c01a601b219446d43ff7e4fe3633361add6151cf66ab8b180",
+      "bytes": 70873,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave4-rows-20261014\\rows-final-snapshot.json": {
+      "sha256": "9d968c377c09a3d1a21a23d60d093b587d7e1982354d974956e0e07d858569c5",
+      "bytes": 145842,
+      "verified_against_referenced_sha256": true
+    },
+    "D:\\Asset Manage\\continuation-evidence\\source02-wave5-other-rows-20261014\\4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1.pdf": {
+      "sha256": "4a42cf22e5b2ad0dcf515a5f24c3fa9362122f5166adcc7753af33880987f2f1",
+      "bytes": 52108,
+      "verified_against_referenced_sha256": true
+    }
+  },
+  "supplementary_south_evidence_sha256": {
+    "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-current-evidence.json": {
+      "sha256": "9f0a99de8f3fb81e8273b6d0407921a0d6bd6512590212284912f8bea1e1805f",
+      "bytes": 8583
+    },
+    "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-existing-public-browser-tool-records.json": {
+      "sha256": "2565b44790b88a28234b96cf49c35387c14580e0306d94ba6b6610fd23482b23",
+      "bytes": 15720
+    },
+    "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-016452-limit-20260708.pdf": {
+      "sha256": "5fa5eac3e9c21a7abed92c4e958a5f8fb0627835dbaaf0a787520c1a4e3c8970",
+      "bytes": 51536
+    },
+    "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-016452-limit-p2.png": {
+      "sha256": "9850d86e7d4125b6d72dc6bf9108a47897b73811256f470b05405f21a4274a9a",
+      "bytes": 443175
+    },
+    "D:\\Asset Manage\\business-first-evidence-20261015\\fund-south\\south-016452-limit-pages.json": {
+      "sha256": "4f103ba5dfb21cbd43989ecb87da3b61377d83932f2135e043fc11e7ba6b3abe",
+      "bytes": 3300
+    }
+  },
+  "review_inputs_sha256": {
+    "docs/work-units/FUND-FINAL-UNIVERSE-20260630-R2.csv": "bab1f697f469fe3a8e7ff4a1c43b74ebe6c56f7e891a49423b919ca1a665b5f6",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-share-current-seeds.json": "c6ced64689d59257df09f4e45a9b372544167fcdb4ea988a696b5a426a08ce65",
+    "docs/work-units/FUND-TARGET-CLOSURE-20261016-relation-graph.json": "2ced93059e638337ceb228add95e0aa793aaa95ab12b4586f2ebbadf186e57b6",
+    "docs/work-units/FUND-EID-WAVE3-20261016-control-relations.json": "ded89c402952608bce0d3dd1cae9ed7af6bcbc0be608de50b863f9f50bc978a3",
+    "docs/work-units/SOURCE02-direct-sales-assessment-20261014-v10.json": "d345af77f8d1e3aa66d514feefdfa7a4872242a2de391ea9963a37d22457423e",
+    "docs/work-units/FUND-OWNER-ADJUDICATION-20261017-independent-review.json": "cacd0fdb54541c7be16767b45d0f2e16f8e4e69d082363aca581378be9681b03",
+    "docs/work-units/FUND-BUSINESS-20261015.json": "0fdf1f67f6949bb3b4eb56394d7d60e3b101bf279786043ed9ac1c73eb330ea4"
+  },
+  "runtime_base_comparison": {
+    "backend/pam/market/data/source01-v1.json": {
+      "worktree_sha256": "3533acf36414d147516fecd6f17827314ea6d43a641bdb0a536c3bda4ab96789",
+      "base_blob_sha256": "b16448342d2ea7aab9332298d844439a61cf26cb1bd9b0c98651dfe664458642",
+      "same_content_allowing_git_line_endings": true
+    },
+    "backend/pam/market/funds.py": {
+      "worktree_sha256": "3ee58096eb84e54e11c7ffc82808f911a279d8165ed664800d095425a543dd2c",
+      "base_blob_sha256": "8b82bf1b3bbd6bc41e0d203bf96b0ef68671ee8ae58f0af6b95fa117445349f0",
+      "same_content_allowing_git_line_endings": true
+    },
+    "backend/pam/market/adapters/fund_nav.py": {
+      "worktree_sha256": "192fa9376cc2da0c066dc40515bf14ed8bbc3dfc124f5e20a2118515f30c090a",
+      "base_blob_sha256": "010d7eb7d3b91c23b94d459ffc988120b3a135d2598da680f7f8e23969926a08",
+      "same_content_allowing_git_line_endings": true
+    }
+  }
+}

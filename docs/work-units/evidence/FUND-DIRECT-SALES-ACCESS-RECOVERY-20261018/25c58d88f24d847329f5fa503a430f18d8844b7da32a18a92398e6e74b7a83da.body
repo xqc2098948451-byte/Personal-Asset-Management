@@ -1,0 +1,525 @@
+<!doctype html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<script type="text/javascript">
+var _speedMark = new Date();
+</script>
+<meta name="format-detection" content="telephone=no" />
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-status-bar-style" content="black">
+<link type="image/x-icon" href="/Public/static/etrade/1/dist/i/common/fav.png" rel="icon">
+<meta name="renderer" content="webkit">
+<title>国泰基金</title>
+<meta name="keywords" content="基金,理财,基金理财,国泰基金,国泰,国泰基金官网,国泰基金官方网站,华夏,广发,南方,博时,嘉时,招商基金,兴全,天天基金,申坤,周伟峰,彭凌志,杨飞,程洲,阿尔法战队,0.1折起" />
+<meta name="description" content="国泰基金20年老品牌，值得信赖，利是宝购基,省钱省心，利是宝申购基金,享费率优惠，专业保障，安全理财：多重安全验证，资金同卡进出，基金交易，高效便捷：在线开户，随时随地进行认/申购、定投、转换、赎回等交易，盈亏明细随时查看，快速取现，实时到账：支持T+0快速取现，实时到账。" />
+<script src="/Public/static/etrade/1/common/js/jquery.min.2.x.js"></script>
+<!--[if lte IE 9]>
+<script src="/Public/static/etrade/1/common/js//jquery.min.1.11.3.js"></script>
+<script src="/Public/static/etrade/1/common/js/modernizr.js"></script>
+<script src="/Public/static/etrade/1/common/js/amazeui.ie8polyfill.min.js"></script>
+<![endif]-->
+<script src="/Public/static/js/upload/gta-data-min-1.0.0.js"></script>
+<script type="text/javascript" src="/Public/static/etrade/1/dist/js/common.js?v=hy187"></script>
+<meta name="sogou_site_verification" content="ogIFwk4WcI" />
+    <link rel="stylesheet" href="/Public/static/etrade/1/dist/css/news_research.css?v=hy187" />
+<meta name="__hash__" content="c2ca7dd8ba6b37b54d6b7a2b83a4fb6b_09c560ae08fec2b05b9e639afce28aef" /></head>
+<body class="">
+    <div class="gt-header">
+  <link rel="stylesheet" href="/Public/static/etrade/1/dist/css/topbar.css?v=hy187">
+    <!-- 移动端提示条 -->
+    <!-- <div id="mobile-tip-bar" class="mobile-tip-bar" style="display: none;">
+        <div class="mobile-tip-content">
+            <span class="mobile-tip-text">请前往 <a href="https://m.gtfund.com" target="_blank" rel="noopener">m.gtfund.com</a> 移动端获得更好体验</span>
+            <span class="mobile-tip-close" onclick="closeMobileTip()">×</span>
+        </div>
+    </div> -->
+    <div class="gt-wrapper">
+        <table>
+            <tr>
+                <td class="gt-text-left" style="width: 380px;">
+                    <div class="header-search">
+                        <form id="topFrm" action="/Etrade/Search/index" method="get" style="width: 400px;">
+                            <input type="search" name="word" id="search" autocomplete="off" style="width: 316px;" class="gt-text-middle J_topbar_search_input" placeholder="搜基金名称/代码/基金经理" etrade-domain="/Etrade/Search/topbarSearch">
+                            <div id="inputbtn" class="search-btn gt-text-middle J_topbar_search" >搜索</div>
+                        <input type="hidden" name="__hash__" value="c2ca7dd8ba6b37b54d6b7a2b83a4fb6b_09c560ae08fec2b05b9e639afce28aef" /></form>
+                        <div id="recommend-funds" class="recommend-funds">
+                          <div class="hot_search" id="hot_search"></div>
+                          <textarea id="hot_search_text">
+
+                            <% if(data.fund&&data.fund.length>0) { %>
+                              <div class="title">
+                                <div>产品 <sub>共<%= data.fund.length %>条</sub></div>
+                                <% if(data.fund.length>5) { %>
+                                  <a class="more" href="/Etrade/Search/index?word=<%= data.input%>&type=fundList">查看更多</a>
+                                <% } %>
+                              </div>
+                              <% for (let i = 0; i < Math.min(data.fund.length, 5); i++) { %>
+                                <a href="/Etrade/Jijin/view/id/<%= data.fund[i][4]%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.fund[i][0]%>" data-name="<%= data.fund[i][1] %>">
+                                    <div class="fundname searchStyle"></div>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.article&&data.article.hits&&data.article.hits.length>0) { %>
+                              <div class="title">
+                                <div>泰·资讯 <sub>共<%= data.article.total %>条</sub></div>
+                                <% if(data.article.total>3) { %>
+                                  <a class="more" href="/Etrade/Search/index?word=<%= data.input%>&type=articleList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.article.hits.length, 3); i++) { %>
+                                  <a href="/Etrade/NewsResearch/brahmaview/id/<%= data.article.hits[i].id%>/routie/<%= data.article.hits[i].column%>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="article">
+                                      <div class="fundname articleStyle"></div>
+                                      <span class="artTime"><%= data.article.hits[i].published_at %></span>
+                                    </div>
+                                    <div class="articleTextStyle"></div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.report&&data.report.hits&&data.report.hits.length>0) { %>
+                              <div class="title">
+                                <div>公告 <sub>共<%= data.report.total %>条</sub></div>
+                                <% if(data.report.total>3) { %>
+                                  <a class="more" href="/Etrade/Search/index?word=<%= data.input%>&type=reportList">查看更多</a>
+                                <% } %>
+                              </div>
+                                <% for (let i = 0; i <  Math.min(data.report.hits.length, 3); i++) { %>
+                                  <a href="<%= data.report.hits[i].pdf %>" target="_blank">
+                                  <div class="list" style="flex-wrap: wrap;">
+                                    <div class="fundname reportStyle"></div>
+                                    <div class="subtext">
+                                      <span><%= data.report.hits[i].type %></span>
+                                      <span><%= data.report.hits[i].published_at %></span>
+                                    </div>
+                                  </div>
+                                  </a>
+                                <% } %>
+                            <% } %>
+
+                            <% if(data.historyText&&data.historyText.length>0) { %>
+                              <div class="title">
+                                <div>搜索历史</div>
+                                <span class="del" id="historytext">清除记录</span>
+                              </div>
+                              <% if(data.historyText.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyText.length, 5); i++) { %>
+                                    <div class="list historyInput" data-history="<%= data.historyText[i]%>">
+                                      <div class="fundname"><%= data.historyText[i] %></div>
+                                    </div>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.historyFunds&&data.historyFunds.length>0) { %>
+                              <div class="title">
+                                <div>最近浏览</div>
+                                <span class="del" id="historyfund">清除记录</span>
+                              </div>
+                              <% if(data.historyFunds.length>0) { %>
+                                <% for (let i = 0; i < Math.min(data.historyFunds.length, 5); i++) { %>
+                                  <a href="/Etrade/Jijin/view/id/<%= data.historyFunds[i].code%>">
+                                    <div class="list hot_fund_id" data-code="<%= data.historyFunds[i].code%>" data-name="<%= data.historyFunds[i].name %>">
+                                      <div class="fundname"><%= data.historyFunds[i].name %></div>
+                                      <div class="fundname" style="color: #8b8e92;"><%= data.historyFunds[i].code %></div>
+                                    </div>
+                                  </a>
+                                <% } %>
+                              <% } %>
+                            <% } %>
+
+                            <% if(data.hot) { %>
+                              <div class="title">热搜基金</div>
+                              <% for (let i = 0; i < data.hot.length; i++) { %>
+                                <a href="/Etrade/Jijin/view/id/<%= data.hot[i].fund%>">
+                                  <div class="list hot_fund_id" data-code="<%= data.hot[i].fund%>" data-name="<%= data.hot[i].name %>">
+                                    <div class="name"><%= data.hot[i].name %></div>
+                                    <% if(data.hot[i].m6) { %>
+                                      <div class="shou">
+                                        <div class="time">近六月收益率</div>
+                                        <% if(data.hot[i].m6>=0) { %>
+                                          <div class="red">+<%= data.hot[i].m6 %>%</div>
+                                        <% } else { %>
+                                          <div class="red"><%= data.hot[i].m6 %>%</div>
+                                        <% } %>
+                                      </div>
+                                    <% } %>
+                                  </div>
+                                </a>
+                              <% } %>
+                            <% } %>
+
+                          </textarea>
+                        </div>
+                    </div>
+                </td>
+                <td class="gt-text-right">
+                    <span class="J_Login" style="display:none">
+                        <a href="/Etrade/User/index" class="header-login">你好，匿名用户</a> <a href="/Etrade/User/logout" class="header-logout">[退出]</a>
+                    </span>
+                    <span class="J_no_login" style="display:none">
+                        <a href="/Etrade/User/login" class="header-login">登录</a><span class="gt-split-v3">|</span><a href="/Etrade/User/mobileReg">注册</a>
+<!--                        <a href="/Etrade/User/login" class="header-login">登录</a><span class="gt-split-v3">|</span><a href="/Etrade/User/reg">注册</a>-->
+                    </span>
+                    <span class="gt-split-v3">|</span><a href="/Etrade/Public/goService">智能客服</a><span class="gt-split-v3">|</span><!--<span class="gt-split-v3">|</span><a href="/Etrade/english/mainpage" target="_blank">english</a>--><div class="gt-top-weixin"><div class="top-image-big" id="top-weixin-big"><img src="/Public/static/etrade/1/dist/i/etrade/weixin.png?v=hy187" alt="微信二维码"></div></div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+$(function () {
+  function onError() {
+    $('.J_no_login').show();
+    $('.J_login').hide();
+
+    $('.login-content.mainpage .not-logged-in').show();
+  }
+
+  $.ajax({
+    type: "get",
+    url: '/Etrade/Index/check',
+    dataType: "jsonp",
+    jsonp: "callback",
+    success: function(res) {
+      if (res.data && res.data.isLogin) {
+        $('.J_no_login').hide();
+        $('.J_Login .header-login').text('你好，' + res.data.name)
+        $('.J_Login').show();
+
+        $('.login-content.mainpage .logged-in').show();
+      } else {
+        onError();
+      }
+    },
+    timeout: 3000,
+    error: onError
+  });
+});
+
+// 移动端检测和提示条功能
+function isMobileDevice() {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+           window.innerWidth <= 768;
+}
+
+function showMobileTip() {
+    var mobileTipBar = document.getElementById('mobile-tip-bar');
+    if (mobileTipBar) {
+        mobileTipBar.style.display = 'block';
+        document.body.classList.add('has-mobile-tip');
+    }
+}
+
+function closeMobileTip() {
+    var mobileTipBar = document.getElementById('mobile-tip-bar');
+    if (mobileTipBar) {
+        mobileTipBar.style.display = 'none';
+        document.body.classList.remove('has-mobile-tip');
+        // 可选：将关闭状态保存到localStorage，避免重复显示
+        localStorage.setItem('mobileTipClosed', 'true');
+    }
+}
+
+// 页面加载时检测移动端
+$(document).ready(function() {
+    // 检查是否已经关闭过提示条
+    var tipClosed = localStorage.getItem('mobileTipClosed');
+
+    if (isMobileDevice() && !tipClosed) {
+        // 延迟显示，确保页面完全加载
+        setTimeout(function() {
+            showMobileTip();
+        }, 1000);
+    }
+});
+
+// 监听窗口大小变化
+$(window).resize(function() {
+    var tipClosed = localStorage.getItem('mobileTipClosed');
+    var mobileTipBar = document.getElementById('mobile-tip-bar');
+
+    if (isMobileDevice() && !tipClosed) {
+        if (mobileTipBar) {
+            mobileTipBar.style.display = 'block';
+        }
+    } else {
+        if (mobileTipBar) {
+            mobileTipBar.style.display = 'none';
+        }
+    }
+});
+</script>
+    <div class="gt-top ">
+    <div class="gt-wrapper">
+        <table>
+            <tr>
+                <td>
+                    <div class="logo">
+                        <a href="/Etrade/Index/mainpage.html"><img src="/Public/static/etrade/1/dist/i/logo.png" /></a>
+                    </div>
+                </td>
+                <td>
+                    <div class="gt-menu gt-text-right gt-menu-mar">
+                        <ul>
+                            <li class="active">
+                                <a href="/Etrade/Index/mainpage.html" class="noborder">首页</a>
+                            </li>
+<!--                            <li class="">-->
+<!--                                <a href="/Etrade/Qgj/index">利是宝</a>-->
+<!--                            </li>-->
+                            <li class="">
+                                <a href="/Etrade/Jijin/index.html" class="border">基金超市</a>
+                            </li>
+                            <!-- <li>
+                                <a href="https://qiye.gtfund.com" target="_blank">企业理财</a>
+                            </li> -->
+                            <li class="">
+                                <a href="/Etrade/sma/welcome" class="border">高端理财</a>
+                            </li>
+<!--                            <li class="">-->
+<!--                                <a href="/Etrade/geyang/welcome" class="border">养老专区</a>-->
+<!--                            </li>-->
+                            <!-- <li class="">
+                                <a href="/Etrade/Jike/mainpage">级客专区</a>
+                            </li> -->
+                            <li class="">
+                                <a href="/Etrade/User/index" class="border">我的账户</a>
+                            </li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+
+<div class="gt-main gt-wrapper news-list">
+    <div class="gt-slider ">
+    <h2><span>资讯中心</span></h2>
+    <ul>
+        <li class=""><a href="/Etrade/NewsResearch/brahmaindex/routie/look/page/1">投基有道</a></li>
+        <li class=""><a href="/Etrade/NewsResearch/brahmaindex/routie/news/page/1" data-name="资讯">资讯信息</a></li>
+        <li class=""><a href="/Etrade/Report/companyreport">公司公告</a></li>
+        <li class="active"><a href="/Etrade/Report/fundreport">产品公告</a></li>
+        <li class=""><a href="/Etrade/Report/nianjinreport">企业年金公告</a></li>
+        <li class=""><a href="/Etrade/NewsResearch/brahmaindex/routie/company/page/1">公司动态</a></li>
+        <!-- <li class=""><a href="/Etrade/Hr/index">加入我们</a></li> -->
+    </ul>
+</div>
+
+    <div class="gt-content">
+        <h2>产品公告</h2>
+        <form method="get" action="/Etrade/Report/fundreport">
+            <table class="search-bar">
+                <tr>
+                    <td>
+                        <label>标题：
+                            <input name="search" value="017028" />
+                        </label>
+                    </td>
+                    <td colspan="2">
+                        <label>披露时间：
+                            <input name="start" class="J_input_date" value="2026-09-08" /> 至
+                            <input name="end" class="J_input_date" value="2026-10-18" />
+                        </label>
+                    </td>
+                                    </tr>
+                <tr>
+                        <td>
+                            基金：
+                            <select name="fund" class="J_select_search">
+                                <option value="">全部</option>
+                                <option  value="004678">国泰安惠收益定期开放债券A (004678)</option><option  value="004679">国泰安惠收益定期开放债券C (004679)</option><option  value="016419">国泰安璟债券A (016419)</option><option  value="016420">国泰安璟债券C (016420)</option><option  value="000367">国泰安康定期支付混合A (000367)</option><option  value="002061">国泰安康定期支付混合C (002061)</option><option  value="002204">国泰安心回报混合 (002204)</option><option  value="001850">国泰安益混合A (001850)</option><option  value="004252">国泰安益混合C (004252)</option><option  value="022049">国泰安益混合E (022049)</option><option  value="159516">半导体设备ETF国泰 (159516)</option><option  value="025686">国泰半导体制造精选混合发起A (025686)</option><option  value="025687">国泰半导体制造精选混合发起C (025687)</option><option  value="021101">国泰北证50成份指数发起A (021101)</option><option  value="021102">国泰北证50成份指数发起C (021102)</option><option  value="159612">标普500ETF国泰 (159612)</option><option  value="017028">国泰标普500ETF发起联接（QDII）A人民币 (017028)</option><option  value="017030">国泰标普500ETF发起联接（QDII）C人民币 (017030)</option><option  value="020022">国泰策略价值灵活配置混合 (020022)</option><option  value="008281">国泰CES半导体芯片行业ETF联接A (008281)</option><option  value="008282">国泰CES半导体芯片行业ETF联接C (008282)</option><option  value="022497">国泰CES半导体芯片行业ETF联接E (022497)</option><option  value="026602">国泰产业机遇混合发起A (026602)</option><option  value="026603">国泰产业机遇混合发起C (026603)</option><option  value="018073">国泰产业精选混合A (018073)</option><option  value="014239">国泰产业精选混合C (014239)</option><option  value="026253">国泰产业升级混合发起A (026253)</option><option  value="026254">国泰产业升级混合发起C (026254)</option><option  value="026990">国泰产业智选混合发起A (026990)</option><option  value="026991">国泰产业智选混合发起C (026991)</option><option  value="011995">国泰诚益混合A (011995)</option><option  value="011996">国泰诚益混合C (011996)</option><option  value="010912">国泰成长价值混合A (010912)</option><option  value="010913">国泰成长价值混合C (010913)</option><option  value="027397">国泰成长启航混合A (027397)</option><option  value="027398">国泰成长启航混合C (027398)</option><option  value="020026">国泰成长优选混合 (020026)</option><option  value="020029">国泰创利债券 (020029)</option><option  value="517110">创新药ETF国泰 (517110)</option><option  value="018159">国泰创新医疗混合发起A (018159)</option><option  value="018160">国泰创新医疗混合发起C (018160)</option><option  value="023371">国泰创业板50ETF发起联接A (023371)</option><option  value="023372">国泰创业板50ETF发起联接C (023372)</option><option  value="159375">创业板50ETF国泰 (159375)</option><option  value="025492">国泰创业板人工智能ETF发起联接A (025492)</option><option  value="025493">国泰创业板人工智能ETF发起联接C (025493)</option><option  value="159388">创业板人工智能ETF国泰 (159388)</option><option  value="158011">创业板软件ETF国泰 (158011)</option><option  value="158055">创业板算力ETF国泰 (158055)</option><option  value="025362">国泰创业板新能源ETF发起联接A (025362)</option><option  value="025363">国泰创业板新能源ETF发起联接C (025363)</option><option  value="159387">创业板新能源ETF国泰 (159387)</option><option  value="159377">创业板医药ETF国泰 (159377)</option><option  value="024982">国泰创业板医药卫生ETF发起联接A (024982)</option><option  value="024983">国泰创业板医药卫生ETF发起联接C (024983)</option><option  value="160223">国泰创业板指数(LOF)A (160223)</option><option  value="015600">国泰创业板指数(LOF)C (015600)</option><option  value="001645">国泰大健康股票A (001645)</option><option  value="011321">国泰大健康股票C (011321)</option><option  value="001579">国泰大农业股票A (001579)</option><option  value="015588">国泰大农业股票C (015588)</option><option  value="008415">国泰大制造两年持有期混合 (008415)</option><option  value="160216">国泰大宗商品(QDII-LOF)A (160216)</option><option  value="025162">国泰大宗商品(QDII-LOF)D (025162)</option><option  value="561380">电网设备ETF国泰 (561380)</option><option  value="025966">国泰鼎利债券A (025966)</option><option  value="025967">国泰鼎利债券C (025967)</option><option  value="02A002">国泰多策略绝对收益股票型养老金产品 (02A002)</option><option  value="02B002">国泰多策略绝对收益混合型养老金 (02B002)</option><option  value="001922">国泰多策略收益A (001922)</option><option  value="023289">国泰多策略收益C (023289)</option><option  value="024233">国泰多策略收益E (024233)</option><option  value="025798">国泰多资产稳健领航6个月持有混合（FOF） (025798)</option><option  value="025796">国泰多资产稳健甄选3个月持有混合（FOF）A (025796)</option><option  value="025797">国泰多资产稳健甄选3个月持有混合（FOF）C (025797)</option><option  value="026570">国泰多资产增益先锋3个月持有混合发起（FOF）A (026570)</option><option  value="026571">国泰多资产增益先锋3个月持有混合发起（FOF）C (026571)</option><option  value="159621">ESGETF国泰 (159621)</option><option  value="025242">国泰丰华三个月持有期混合发起式（FOF）A (025242)</option><option  value="025243">国泰丰华三个月持有期混合发起式（FOF）C (025243)</option><option  value="006116">国泰丰祺纯债债券A (006116)</option><option  value="016932">国泰丰祺纯债债券C (016932)</option><option  value="007105">国泰丰鑫纯债债券A (007105)</option><option  value="022113">国泰丰鑫纯债债券C (022113)</option><option  value="003686">国泰丰益混合A (003686)</option><option  value="003687">国泰丰益混合C (003687)</option><option  value="006725">国泰丰盈纯债债券A (006725)</option><option  value="016539">国泰丰盈纯债债券C (016539)</option><option  value="023919">国泰富时中国A股自由现金流聚焦ETF发起联接A (023919)</option><option  value="023920">国泰富时中国A股自由现金流聚焦ETF发起联接C (023920)</option><option  value="019259">国泰富时中国国企开放共赢ETF发起联接A (019259)</option><option  value="019269">国泰富时中国国企开放共赢ETF发起联接C (019269)</option><option  value="001813">国泰福益混合 (001813)</option><option  value="159519">港股国企ETF国泰 (159519)</option><option  value="513720">港股互联网ETF国泰 (513720)</option><option  value="520720">港股汽车ETF国泰 (520720)</option><option  value="159712">港股通50ETF国泰 (159712)</option><option  value="026167">国泰港股通精选混合发起A (026167)</option><option  value="026168">国泰港股通精选混合发起C (026168)</option><option  value="515210">钢铁ETF国泰 (515210)</option><option  value="02A003">国泰高分红策略股票型养老金产品 (02A003)</option><option  value="159667">工业母机ETF国泰 (159667)</option><option  value="026752">国泰共赢未来混合发起A (026752)</option><option  value="026753">国泰共赢未来混合发起C (026753)</option><option  value="160212">国泰估值优势混合(LOF)A (160212)</option><option  value="016616">国泰估值优势混合(LOF)C (016616)</option><option  value="159864">光伏ETF国泰 (159864)</option><option  value="000511">国泰国策驱动混合A (000511)</option><option  value="002062">国泰国策驱动混合C (002062)</option><option  value="511010">国债ETF国泰 (511010)</option><option  value="160218">国泰国证房地产行业指数A (160218)</option><option  value="150117">国泰国证房地产A (150117)</option><option  value="150118">国泰国证房地产B (150118)</option><option  value="015042">国泰国证房地产行业指数C (015042)</option><option  value="501019">国泰国证航天军工指数(LOF)A (501019)</option><option  value="015599">国泰国证航天军工指数(LOF)C (015599)</option><option  value="028824">国泰国证粮食产业ETF发起联接A (028824)</option><option  value="028825">国泰国证粮食产业ETF发起联接C (028825)</option><option  value="018034">国泰国证绿色电力ETF发起联接A (018034)</option><option  value="018035">国泰国证绿色电力ETF发起联接C (018035)</option><option  value="160222">国泰国证食品饮料行业指数A (160222)</option><option  value="150198">国泰国证食品A (150198)</option><option  value="150199">国泰国证食品B (150199)</option><option  value="015040">国泰国证食品饮料行业指数C (015040)</option><option  value="160225">国泰国证新能源汽车指数(LOF)A (160225)</option><option  value="014997">国泰国证新能源汽车指数(LOF) C (014997)</option><option  value="020278">国泰国证信息技术创新主题ETF发起联接A (020278)</option><option  value="020279">国泰国证信息技术创新主题ETF发起联接C (020279)</option><option  value="017185">国泰国证疫苗与生物科技ETF发起联接A (017185)</option><option  value="017186">国泰国证疫苗与生物科技ETF发起联接C (017186)</option><option  value="160219">国泰国证医药卫生行业指数A (160219)</option><option  value="150130">国泰国证医药A (150130)</option><option  value="150131">国泰国证医药B (150131)</option><option  value="010144">国泰国证医药卫生行业指数C (010144)</option><option  value="160221">国泰国证有色金属行业指数A (160221)</option><option  value="150196">国泰国证有色A (150196)</option><option  value="150197">国泰国证有色B (150197)</option><option  value="015596">国泰国证有色金属行业指数C (015596)</option><option  value="501220">国泰行业轮动股票 （FOF-LOF）A (501220)</option><option  value="014197">国泰行业轮动股票（FOF-LOF）C (014197)</option><option  value="009691">国泰浩益混合A (009691)</option><option  value="009692">国泰浩益混合C (009692)</option><option  value="023232">国泰合利6个月持有混合A (023232)</option><option  value="023233">国泰合利6个月持有混合C (023233)</option><option  value="008207">国泰合融纯债债券A (008207)</option><option  value="016575">国泰合融纯债债券C (016575)</option><option  value="011645">国泰核心价值两年持有期股票A (011645)</option><option  value="011646">国泰核心价值两年持有期股票C (011646)</option><option  value="010832">国泰合益混合A (010832)</option><option  value="010833">国泰合益混合C (010833)</option><option  value="023638">国泰恒生A股电网设备ETF发起联接A (023638)</option><option  value="023639">国泰恒生A股电网设备ETF发起联接C (023639)</option><option  value="501309">国泰恒生港股通指数（LOF） (501309)</option><option  value="027410">国泰恒生生物科技ETF发起联接A (027410)</option><option  value="027411">国泰恒生生物科技ETF发起联接C (027411)</option><option  value="520930">恒生生物科技ETF国泰 (520930)</option><option  value="004620">国泰恒益灵活配置混合A (004620)</option><option  value="004621">国泰恒益灵活配置混合C (004621)</option><option  value="159331">红利港股ETF国泰 (159331)</option><option  value="510720">红利国企ETF国泰 (510720)</option><option  value="024354">国泰红利智选混合A (024354)</option><option  value="024355">国泰红利智选混合C (024355)</option><option  value="003689">国泰鸿益混合A (003689)</option><option  value="003690">国泰鸿益混合C (003690)</option><option  value="009481">国泰宏益一年持有期混合A (009481)</option><option  value="009482">国泰宏益一年持有期混合C (009482)</option><option  value="029442">国泰弘泽债券发起A (029442)</option><option  value="029443">国泰弘泽债券发起C (029443)</option><option  value="001542">国泰互联网+股票 (001542)</option><option  value="021847">国泰沪深300增强策略ETF发起联接A (021847)</option><option  value="021848">国泰沪深300增强策略ETF发起联接C (021848)</option><option  value="561300">沪深300增强ETF国泰 (561300)</option><option  value="020011">国泰沪深300指数A (020011)</option><option  value="005867">国泰沪深300指数C (005867)</option><option  value="022936">国泰沪深300指数Y (022936)</option><option  value="000512">国泰沪深300指数增强A (000512)</option><option  value="002063">国泰沪深300指数增强C (002063)</option><option  value="516220">化工ETF国泰 (516220)</option><option  value="518800">黄金ETF国泰 (518800)</option><option  value="000218">国泰黄金ETF联接A (000218)</option><option  value="004253">国泰黄金ETF联接C (004253)</option><option  value="022502">国泰黄金ETF联接E (022502)</option><option  value="517400">黄金股ETF国泰 (517400)</option><option  value="007214">国泰惠丰纯债债券A (007214)</option><option  value="021249">国泰惠丰纯债债券C (021249)</option><option  value="006955">国泰惠富纯债债券A (006955)</option><option  value="016931">国泰惠富纯债债券C (016931)</option><option  value="007331">国泰惠融纯债债券 (007331)</option><option  value="008496">国泰惠瑞一年定期开放债券 (008496)</option><option  value="008414">国泰惠泰一年定期开放债券 (008414)</option><option  value="007871">国泰惠享三个月定期开放债券 (007871)</option><option  value="008017">国泰惠信三年定期开放债券 (008017)</option><option  value="008278">国泰惠鑫一年定期开放债券 (008278)</option><option  value="017454">国泰慧益一年持有混合A (017454)</option><option  value="017455">国泰慧益一年持有混合C (017455)</option><option  value="006941">国泰惠盈纯债债券A (006941)</option><option  value="016930">国泰惠盈纯债债券C (016930)</option><option  value="010538">国泰惠元混合 (010538)</option><option  value="511620">货币ETF国泰 (511620)</option><option  value="015379">国泰瞬利货币D (015379)</option><option  value="015380">国泰瞬利货币E (015380)</option><option  value="020007">国泰货币市场基金A (020007)</option><option  value="005253">国泰货币市场基金B (005253)</option><option  value="159546">集成电路ETF国泰 (159546)</option><option  value="159619">基建ETF国泰 (159619)</option><option  value="159551">机器人ETF国泰 (159551)</option><option  value="512720">计算机ETF国泰 (512720)</option><option  value="516960">机械ETF国泰 (516960)</option><option  value="159996">家电ETF国泰 (159996)</option><option  value="006475">国泰嘉睿纯债债券A (006475)</option><option  value="016604">国泰嘉睿纯债债券C (016604)</option><option  value="022086">国泰嘉睿纯债债券E (022086)</option><option  value="02Ac01">国泰佳泰股票专项型养老金产品 (02Ac01)</option><option  value="02A004">国泰佳泰价值平衡股票型养老金产品 (02A004)</option><option  value="02B003">国泰佳泰可转债策略混合型养老金产品 (02B003)</option><option  value="003756">国泰嘉益混合A (003756)</option><option  value="012277">国泰佳益混合A (012277)</option><option  value="003757">国泰嘉益混合C (003757)</option><option  value="012278">国泰佳益混合C (012278)</option><option  value="160215">国泰价值经典灵活配置混合(LOF) (160215)</option><option  value="005726">国泰价值精选灵活配置混合A (005726)</option><option  value="011324">国泰价值精选灵活配置混合C (011324)</option><option  value="013004">国泰价值领航股票A (013004)</option><option  value="013005">国泰价值领航股票C (013005)</option><option  value="011042">国泰价值先锋股票A (011042)</option><option  value="011043">国泰价值先锋股票C (011043)</option><option  value="501064">国泰价值优选灵活配置混合（LOF）A (501064)</option><option  value="016617">国泰价值优选灵活配置混合（LOF）C (016617)</option><option  value="012308">国泰价值远见混合A (012308)</option><option  value="012309">国泰价值远见混合C (012309)</option><option  value="159745">建材ETF国泰 (159745)</option><option  value="005730">国泰江源优势精选灵活配置混合A (005730)</option><option  value="011325">国泰江源优势精选灵活配置混合C (011325)</option><option  value="561320">交运ETF国泰 (561320)</option><option  value="519021">国泰金鼎价值混合 (519021)</option><option  value="010446">国泰金福三个月定期开放混合 (010446)</option><option  value="020003">国泰金龙行业混合 (020003)</option><option  value="020002">国泰金龙债券A (020002)</option><option  value="020012">国泰金龙债券C (020012)</option><option  value="023141">国泰金龙债券D (023141)</option><option  value="020018">国泰金鹿混合 (020018)</option><option  value="020005">国泰金马稳健混合A (020005)</option><option  value="015589">国泰金马稳健混合C (015589)</option><option  value="020010">国泰金牛创新混合 (020010)</option><option  value="020009">国泰金鹏蓝筹混合 (020009)</option><option  value="510230">金融ETF国泰 (510230)</option><option  value="02Ca02">国泰金色年华固定收益型（1 号）养老金产品 (02Ca02)</option><option  value="02Ca01">国泰金色年华固定收益型养老金产品 (02Ca01)</option><option  value="02A001">国泰金色年华股票型养老金产品 (02A001)</option><option  value="02B001">国泰金色年华混合型养老金产品 (02B001)</option><option  value="02D001">国泰金色年华货币型养老金产品 (02D001)</option><option  value="02Ca03">国泰金色年华稳定类固定收益型养老金产品 (02Ca03)</option><option  value="Cf0101">国泰金色年华信托型养老金产品1期 (Cf0101)</option><option  value="Cf0102">国泰金色年华信托型养老金产品2期 (Cf0102)</option><option  value="019328">国泰金盛回报混合A (019328)</option><option  value="019329">国泰金盛回报混合C (019329)</option><option  value="519020">国泰金泰灵活配置A (519020)</option><option  value="519022">国泰金泰灵活配置C (519022)</option><option  value="519606">国泰金鑫股票A (519606)</option><option  value="015593">国泰金鑫股票C (015593)</option><option  value="020001">国泰金鹰增长灵活配置混合 (020001)</option><option  value="003593">国泰景气行业混合 (003593)</option><option  value="012880">国泰景气优选混合A (012880)</option><option  value="012881">国泰景气优选混合C (012881)</option><option  value="003694">国泰景益混合A (003694)</option><option  value="003695">国泰景益混合C (003695)</option><option  value="006596">国泰聚禾纯债A (006596)</option><option  value="028497">国泰聚禾纯债C (028497)</option><option  value="005746">国泰聚利价值定期开放灵活配置混合 (005746)</option><option  value="008206">国泰聚瑞纯债债券A (008206)</option><option  value="016538">国泰聚瑞纯债债券C (016538)</option><option  value="006762">国泰聚享纯债债券A (006762)</option><option  value="021808">国泰聚享纯债债券C (021808)</option><option  value="008921">国泰聚鑫纯债债券 (008921)</option><option  value="000362">国泰聚信价值优势混合A (000362)</option><option  value="000363">国泰聚信价值优势混合C (000363)</option><option  value="023313">国泰聚鑫量化选股混合发起A (023313)</option><option  value="023314">国泰聚鑫量化选股混合发起C (023314)</option><option  value="008217">国泰聚盈三年定期开放债券 (008217)</option><option  value="005244">国泰聚优价值灵活配置混合A (005244)</option><option  value="005245">国泰聚优价值灵活配置混合C (005245)</option><option  value="023386">国泰聚智量化选股混合发起A (023386)</option><option  value="023387">国泰聚智量化选股混合发起C (023387)</option><option  value="512660">军工ETF国泰 (512660)</option><option  value="589220">科创200ETF国泰 (589220)</option><option  value="589360">科创50ETF国泰 (589360)</option><option  value="588120">科创100ETF国泰 (588120)</option><option  value="506009">国泰科创板两年定开混合（LOF）  (506009)</option><option  value="589720">科创创新药ETF国泰 (589720)</option><option  value="588360">科创创业ETF国泰 (588360)</option><option  value="589110">科创人工智能ETF国泰 (589110)</option><option  value="589100">科创芯片ETF国泰 (589100)</option><option  value="589260">科创芯片设计ETF国泰 (589260)</option><option  value="551800">科创债ETF国泰 (551800)</option><option  value="589630">科创综指ETF国泰 (589630)</option><option  value="513020">港股科技ETF国泰 (513020)</option><option  value="005246">国泰可转债债券A (005246)</option><option  value="025464">国泰可转债债券D (025464)</option><option  value="561330">矿业ETF国泰 (561330)</option><option  value="008174">国泰蓝筹精选混合A (008174)</option><option  value="008175">国泰蓝筹精选混合C (008175)</option><option  value="016947">国泰利安中短债债券A (016947)</option><option  value="022126">国泰利安中短债债券E (022126)</option><option  value="016948">国泰利安中短债债券C (016948)</option><option  value="022201">国泰利安中短债债券F (022201)</option><option  value="020399">国泰利恒30天持有债券A (020399)</option><option  value="020400">国泰利恒30天持有债券C (020400)</option><option  value="024277">国泰利惠90天滚动持有债券A (024277)</option><option  value="024278">国泰利惠90天滚动持有债券C (024278)</option><option  value="022007">国泰利民安悦30天持有债券A (022007)</option><option  value="022008">国泰利民安悦30天持有债券C (022008)</option><option  value="003515">国泰利是宝货币 (003515)</option><option  value="022611">国泰利添120天滚动持有债券A (022611)</option><option  value="022612">国泰利添120天滚动持有债券C (022612)</option><option  value="017314">国泰利享安益短债债券A (017314)</option><option  value="017315">国泰利享安益短债债券C (017315)</option><option  value="022141">国泰利享安益短债债券F (022141)</option><option  value="025739">国泰利享鑫益90天持有债券A (025739)</option><option  value="025740">国泰利享鑫益90天持有债券C (025740)</option><option  value="006597">国泰利享中短债债券A (006597)</option><option  value="006598">国泰利享中短债债券C (006598)</option><option  value="014217">国泰利享中短债债券E (014217)</option><option  value="022176">国泰利享中短债债券F (022176)</option><option  value="016483">国泰利盈60天滚动持有中短债A (016483)</option><option  value="016484">国泰利盈60天滚动持有中短债C (016484)</option><option  value="012452">国泰利优30天滚动持有短债债券A (012452)</option><option  value="012453">国泰利优30天滚动持有短债债券C (012453)</option><option  value="013065">国泰利泽90天滚动持有中短债债券A (013065)</option><option  value="013066">国泰利泽90天滚动持有中短债债券C (013066)</option><option  value="000199">国泰量化策略收益混合A (000199)</option><option  value="015582">国泰量化策略收益混合C (015582)</option><option  value="005095">国泰量化成长优选混合A (005095)</option><option  value="005096">国泰量化成长优选混合C (005096)</option><option  value="005115">国泰量化价值精选混合A (005115)</option><option  value="005116">国泰量化价值精选混合C (005116)</option><option  value="001789">国泰量化收益混合A (001789)</option><option  value="011907">国泰量化收益混合C (011907)</option><option  value="159033">粮食ETF国泰 (159033)</option><option  value="159669">绿色电力ETF国泰 (159669)</option><option  value="000193">国泰美国房地产开发股票(QDII) (000193)</option><option  value="515220">煤炭ETF国泰 (515220)</option><option  value="007231">国泰民安养老2040三年混合(FOF)A (007231)</option><option  value="017302">国泰民安养老2040三年混合(FOF) Y (017302)</option><option  value="020033">国泰民安增利债券A (020033)</option><option  value="020034">国泰民安增利债券C (020034)</option><option  value="025640">国泰民安增利债券D (025640)</option><option  value="026061">国泰民安增利债券F (026061)</option><option  value="004101">国泰民安增益纯债债券A (004101)</option><option  value="006340">国泰民安增益纯债债券C (006340)</option><option  value="022656">国泰民安增益纯债债券E (022656)</option><option  value="003955">国泰民丰回报定期开放混合 (003955)</option><option  value="002489">国泰民福策略价值混合A (002489)</option><option  value="014998">国泰民福策略价值混合C (014998)</option><option  value="003899">国泰民惠收益定期开放债券 (003899)</option><option  value="002458">国泰民利策略收益混合 (002458)</option><option  value="004619">国泰民润纯债债券 (004619)</option><option  value="014898">国泰民享稳健养老目标一年持有期混合发起式（FOF）A (014898)</option><option  value="027108">国泰民享稳健养老目标一年持有期混合发起式（FOF）Y (027108)</option><option  value="160220">国泰民益混合A (160220)</option><option  value="160226">国泰民益混合C (160226)</option><option  value="006354">国泰民裕进取灵活配置混合 (006354)</option><option  value="008631">国泰民泽平衡养老目标 三年持有期混合（FOF） A (008631)</option><option  value="018353">国泰民泽平衡养老目标三年持有期混合（FOF）Y (018353)</option><option  value="513100">纳指ETF国泰 (513100)</option><option  value="160213">国泰纳斯达克100指数(QDII) (160213)</option><option  value="005816">国泰农惠定期开放债券A (005816)</option><option  value="016603">国泰农惠定期开放债券C (016603)</option><option  value="000526">国泰浓益混合A (000526)</option><option  value="002059">国泰浓益混合C (002059)</option><option  value="027886">国泰农盈债券A (027886)</option><option  value="027887">国泰农盈债券C (027887)</option><option  value="003754">国泰普益混合A (003754)</option><option  value="003755">国泰普益混合C (003755)</option><option  value="516110">汽车ETF国泰 (516110)</option><option  value="024356">国泰启明回报混合 (024356)</option><option  value="020015">国泰区位优势混合A (020015)</option><option  value="015594">国泰区位优势混合C (015594)</option><option  value="025244">国泰全景多资产配置3个月持有混合（FOF）A (025244)</option><option  value="025245">国泰全景多资产配置3个月持有混合（FOF）C (025245)</option><option  value="001936">国泰全球绝对收益(QDII-FOF)(人民币) (001936)</option><option  value="001935">国泰全球绝对收益(QDII-FOF)(美元) (001935)</option><option  value="003516">国泰融安多策略灵活配置混合A (003516)</option><option  value="014960">国泰融安多策略灵活配置混合C (014960)</option><option  value="501017">国泰融丰外延增长（LOF）A (501017)</option><option  value="015017">国泰融丰外延增长（LOF）C (015017)</option><option  value="501027">国泰融信灵活配置混合 (501027)</option><option  value="515230">软件ETF国泰 (515230)</option><option  value="006994">国泰瑞安三个月定期开放债券 (006994)</option><option  value="014230">国泰瑞丰纯债债券 (014230)</option><option  value="006037">国泰瑞和纯债债券A (006037)</option><option  value="020784">国泰瑞和纯债债券C (020784)</option><option  value="014952">国泰睿鸿一年定期开放债券发起式A (014952)</option><option  value="028727">国泰睿鸿一年定期开放债券发起式C (028727)</option><option  value="000953">国泰睿吉混合A (000953)</option><option  value="000954">国泰睿吉混合C (000954)</option><option  value="027344">国泰瑞锦债券发起A (027344)</option><option  value="027345">国泰瑞锦债券发起C (027345)</option><option  value="026624">国泰瑞乐6个月持有混合发起（FOF）A (026624)</option><option  value="026625">国泰瑞乐6个月持有混合发起（FOF）C (026625)</option><option  value="010836">国泰瑞泰纯债债券 (010836)</option><option  value="002203">国泰睿信平衡混合 (002203)</option><option  value="013159">国泰瑞鑫一年定期开放债券发起式 (013159)</option><option  value="004622">国泰瑞益灵活配置混合A (004622)</option><option  value="004623">国泰瑞益灵活配置混合C (004623)</option><option  value="013890">国泰睿毅三年持有期混合A (013890)</option><option  value="013891">国泰睿毅三年持有期混合C (013891)</option><option  value="013773">国泰睿元一年定期开放债券发起式 (013773)</option><option  value="016644">国泰瑞悦3个月持有债券（FOF） (016644)</option><option  value="003517">国泰润利纯债债券A (003517)</option><option  value="021785">国泰润利纯债债券C (021785)</option><option  value="003457">国泰润泰纯债债券A (003457)</option><option  value="016615">国泰润泰纯债债券C (016615)</option><option  value="004665">国泰润享纯债债券 (004665)</option><option  value="003696">国泰润鑫定开发起式债券 (003696)</option><option  value="020021">国泰上证180金融ETF联接A (020021)</option><option  value="014994">国泰上证180金融ETF联接C (014994)</option><option  value="020035">国泰上证5年期国债ETF联接A (020035)</option><option  value="020036">国泰上证5年期国债ETF联接C (020036)</option><option  value="510760">上证指数ETF国泰 (510760)</option><option  value="021701">国泰上证国有企业红利ETF发起联接A (021701)</option><option  value="021702">国泰上证国有企业红利ETF发起联接C (021702)</option><option  value="019866">国泰上证科创板100ETF发起联接A (019866)</option><option  value="019867">国泰上证科创板100ETF发起联接C (019867)</option><option  value="026843">国泰上证科创板200ETF发起联接A (026843)</option><option  value="026844">国泰上证科创板200ETF发起联接C (026844)</option><option  value="027675">国泰上证科创板50成份ETF发起联接A (027675)</option><option  value="027676">国泰上证科创板50成份ETF发起联接C (027676)</option><option  value="026613">国泰上证科创板人工智能ETF发起联接A (026613)</option><option  value="026614">国泰上证科创板人工智能ETF发起联接C (026614)</option><option  value="024853">国泰上证科创板芯片ETF发起联接A (024853)</option><option  value="024854">国泰上证科创板芯片ETF发起联接C (024854)</option><option  value="028149">国泰上证科创板芯片设计主题ETF发起联接A (028149)</option><option  value="028150">国泰上证科创板芯片设计主题ETF发起联接C (028150)</option><option  value="023733">国泰上证科创板综合ETF发起联接A (023733)</option><option  value="023734">国泰上证科创板综合ETF发起联接C (023734)</option><option  value="011319">国泰上证综合ETF联接A (011319)</option><option  value="011320">国泰上证综合ETF联接C (011320)</option><option  value="022494">国泰上证综合ETF联接E (022494)</option><option  value="007532">国泰盛合三个月定期开放债券 (007532)</option><option  value="512290">生物医药ETF国泰 (512290)</option><option  value="001491">国泰生益混合A (001491)</option><option  value="002045">国泰生益混合C (002045)</option><option  value="020023">国泰事件驱动混合A (020023)</option><option  value="015592">国泰事件驱动混合C (015592)</option><option  value="511260">十年国债ETF国泰 (511260)</option><option  value="561360">石油ETF国泰 (561360)</option><option  value="020019">国泰双利债券A (020019)</option><option  value="020020">国泰双利债券C (020020)</option><option  value="020660">国泰泰合三个月定期开放债券 (020660)</option><option  value="159861">碳中和50ETF国泰 (159861)</option><option  value="000302">国泰淘金互联网债券 (000302)</option><option  value="009444">国泰添福一年定期开放债券 (009444)</option><option  value="008268">国泰添瑞一年定期开放债券 (008268)</option><option  value="001923">国泰添益混合 (001923)</option><option  value="010830">国泰通利9个月持有期混合A (010830)</option><option  value="010831">国泰通利9个月持有期混合C (010831)</option><option  value="515880">通信ETF国泰 (515880)</option><option  value="010834">国泰同益18个月持有期混合A (010834)</option><option  value="010835">国泰同益18个月持有期混合C (010835)</option><option  value="014067">国泰稳健收益一年持有混合（FOF） (014067)</option><option  value="025266">国泰稳健添利债券A (025266)</option><option  value="025267">国泰稳健添利债券C (025267)</option><option  value="003758">国泰稳益定期开放灵活配置混合A (003758)</option><option  value="003759">国泰稳益定期开放灵活配置混合C (003759)</option><option  value="003552">国泰现金宝货币A (003552)</option><option  value="003553">国泰现金宝货币B (003553)</option><option  value="020031">国泰现金管理货币市场基金A (020031)</option><option  value="020032">国泰现金管理货币市场基金B (020032)</option><option  value="159399">现金流ETF国泰 (159399)</option><option  value="561310">消电ETF国泰 (561310)</option><option  value="005970">国泰消费优选股票 (005970)</option><option  value="027267">国泰消费智选混合发起A (027267)</option><option  value="027268">国泰消费智选混合发起C (027268)</option><option  value="159761">新材料ETF国泰 (159761)</option><option  value="027916">国泰新材料甄选混合发起A (027916)</option><option  value="027917">国泰新材料甄选混合发起C (027917)</option><option  value="002197">国泰鑫策略价值混合A (002197)</option><option  value="022784">国泰鑫策略价值混合C (022784)</option><option  value="022785">国泰鑫策略价值混合E (022785)</option><option  value="027187">国泰鑫澄混合A (027187)</option><option  value="027188">国泰鑫澄混合C (027188)</option><option  value="159537">信创ETF国泰 (159537)</option><option  value="018255">国泰鑫鸿一年定期开放债券发起式 (018255)</option><option  value="000742">国泰新经济混合A (000742)</option><option  value="014989">国泰新经济混合C (014989)</option><option  value="006782">国泰信利三个月定期开放债券 (006782)</option><option  value="008666">国泰鑫利一年持有期混合A (008666)</option><option  value="008667">国泰鑫利一年持有期混合C (008667)</option><option  value="159806">新能源车ETF国泰 (159806)</option><option  value="512760">芯片ETF国泰 (512760)</option><option  value="016426">国泰信瑞纯债债券A (016426)</option><option  value="029019">国泰信瑞纯债债券C (029019)</option><option  value="007835">国泰鑫睿混合 (007835)</option><option  value="011653">国泰鑫享稳健6个月滚动持有债券A (011653)</option><option  value="011654">国泰鑫享稳健6个月滚动持有债券C (011654)</option><option  value="029387">国泰鑫享稳健6个月滚动持有债券Y (029387)</option><option  value="001786">国泰信益混合 (001786)</option><option  value="003941">国泰鑫益混合A (003941)</option><option  value="003942">国泰鑫益混合C (003942)</option><option  value="160217">国泰信用互利债券A (160217)</option><option  value="150066">国泰信用互利分级债券A (150066)</option><option  value="150067">国泰信用互利分级债券B (150067)</option><option  value="008504">国泰信用互利债券C (008504)</option><option  value="020027">国泰信用债券A (020027)</option><option  value="020028">国泰信用债券C (020028)</option><option  value="017428">国泰鑫裕纯债债券 (017428)</option><option  value="007278">国泰兴富三个月定期开放债券 (007278)</option><option  value="001265">国泰兴益混合A (001265)</option><option  value="002055">国泰兴益混合C (002055)</option><option  value="012173">国泰兴泽优选一年持有期混合A (012173)</option><option  value="012174">国泰兴泽优选一年持有期混合C (012174)</option><option  value="008370">国泰研究精选两年混合 (008370)</option><option  value="009804">国泰研究优势混合A (009804)</option><option  value="018638">国泰研究优势混合C (018638)</option><option  value="001626">国泰央企改革股票A (001626)</option><option  value="019117">国泰央企改革股票C (019117)</option><option  value="517090">央企共赢ETF国泰 (517090)</option><option  value="159865">养殖ETF国泰 (159865)</option><option  value="159828">医疗ETF国泰 (159828)</option><option  value="159643">疫苗ETF国泰 (159643)</option><option  value="009805">国泰医药健康股票A (009805)</option><option  value="011326">国泰医药健康股票C (011326)</option><option  value="516620">影视ETF国泰 (516620)</option><option  value="026338">国泰盈享配置6个月持有混合发起（FOF）A (026338)</option><option  value="026339">国泰盈享配置6个月持有混合发起（FOF）C (026339)</option><option  value="159881">有色金属ETF国泰 (159881)</option><option  value="005819">国泰优势行业混合A (005819)</option><option  value="015585">国泰优势行业混合C (015585)</option><option  value="517500">游戏沪港深ETF (517500)</option><option  value="516010">游戏ETF国泰 (516010)</option><option  value="013279">国泰优选领航一年持有期混合（FOF） (013279)</option><option  value="025060">国泰优质核心混合A (025060)</option><option  value="025061">国泰优质核心混合C (025061)</option><option  value="021427">国泰优质精选混合A (021427)</option><option  value="021428">国泰优质精选混合C (021428)</option><option  value="019999">国泰优质领航混合A (019999)</option><option  value="020000">国泰优质领航混合C (020000)</option><option  value="006795">国泰裕祥三个月定期开放债券 (006795)</option><option  value="017224">国泰悦益六个月持有混合A (017224)</option><option  value="017225">国泰悦益六个月持有混合C (017225)</option><option  value="003943">国泰泽益混合A (003943)</option><option  value="003944">国泰泽益混合C (003944)</option><option  value="005185">国泰招惠收益定期开放债券 (005185)</option><option  value="019727">国泰招享添利六个月持有混合发起A (019727)</option><option  value="019728">国泰招享添利六个月持有混合发起C (019728)</option><option  value="023924">国泰招享添利六个月持有混合发起E (023924)</option><option  value="512880">证券ETF国泰 (512880)</option><option  value="012816">国泰致和混合A (012816)</option><option  value="012817">国泰致和混合C (012817)</option><option  value="159889">智能汽车ETF国泰 (159889)</option><option  value="001790">国泰智能汽车股票A (001790)</option><option  value="011323">国泰智能汽车股票C (011323)</option><option  value="001576">国泰智能装备股票A (001576)</option><option  value="011322">国泰智能装备股票C (011322)</option><option  value="014433">国泰智享科技1个月滚动持有混合发起A (014433)</option><option  value="014434">国泰智享科技1个月滚动持有混合发起C (014434)</option><option  value="009474">国泰致远优势混合 (009474)</option><option  value="000103">国泰中国企业境外高收益债券(QDII) (000103)</option><option  value="004161">国泰中国企业信用精选债券(QDII)A人民币 (004161)</option><option  value="004162">国泰中国企业信用精选债券(QDII)A美元 (004162)</option><option  value="004164">国泰中国企业信用精选债券(QDII)C人民币 (004164)</option><option  value="160211">国泰中小盘成长混合(LOF) (160211)</option><option  value="003945">国泰众益混合A (003945)</option><option  value="003946">国泰众益混合C (003946)</option><option  value="009593">国泰中债1-3年国开债A (009593)</option><option  value="009594">国泰中债1-3年国开债C (009594)</option><option  value="020643">国泰中债1-3年国开债E (020643)</option><option  value="011880">国泰中债1-5年政金债A (011880)</option><option  value="011881">国泰中债1-5年政金债C (011881)</option><option  value="020644">国泰中债1-5年政金债E (020644)</option><option  value="023634">国泰中债优选投资级信用债指数发起A (023634)</option><option  value="023635">国泰中债优选投资级信用债指数发起C (023635)</option><option  value="159679">中证1000增强ETF国泰 (159679)</option><option  value="561370">中证2000ETF国泰 (561370)</option><option  value="003760">国泰中证500增强A (003760)</option><option  value="003761">国泰中证500增强C (003761)</option><option  value="561350">中证500ETF国泰 (561350)</option><option  value="013833">国泰中证500ETF发起联接A (013833)</option><option  value="013834">国泰中证500ETF发起联接C (013834)</option><option  value="012973">国泰中证800汽车与零部件ETF发起联接A (012973)</option><option  value="012974">国泰中证800汽车与零部件ETF发起联接C (012974)</option><option  value="021689">国泰中证800汽车与零部件ETF发起联接E (021689)</option><option  value="028732">国泰中证A500增强策略ETF发起联接A (028732)</option><option  value="028733">国泰中证A500增强策略ETF发起联接C (028733)</option><option  value="159226">中证A500增强ETF国泰 (159226)</option><option  value="159338">中证A500ETF国泰 (159338)</option><option  value="022448">国泰中证A500ETF发起联接A (022448)</option><option  value="022449">国泰中证A500ETF发起联接C (022449)</option><option  value="022610">国泰中证A500ETF发起联接I (022610)</option><option  value="026615">国泰中证A500ETF发起联接Y (026615)</option><option  value="019632">国泰中证半导体材料设备主题ETF发起联接A (019632)</option><option  value="019633">国泰中证半导体材料设备主题ETF发起联接C (019633)</option><option  value="012728">国泰中证动漫游戏ETF联接A (012728)</option><option  value="012729">国泰中证动漫游戏ETF联接C (012729)</option><option  value="022481">国泰中证动漫游戏ETF联接E (022481)</option><option  value="014689">国泰中证港股通50ETF发起联接A (014689)</option><option  value="014690">国泰中证港股通50ETF发起联接C (014690)</option><option  value="022274">国泰中证港股通高股息投资ETF发起联接A (022274)</option><option  value="022275">国泰中证港股通高股息投资ETF发起联接C (022275)</option><option  value="027127">国泰中证港股通互联网ETF发起联接A (027127)</option><option  value="027128">国泰中证港股通互联网ETF发起联接C (027128)</option><option  value="015739">国泰中证港股通科技ETF发起联接A (015739)</option><option  value="015740">国泰中证港股通科技ETF发起联接C (015740)</option><option  value="026091">国泰中证港股通汽车产业主题ETF发起联接A (026091)</option><option  value="026092">国泰中证港股通汽车产业主题ETF发起联接C (026092)</option><option  value="027470">国泰中证港股通综合指数增强A (027470)</option><option  value="027471">国泰中证港股通综合指数增强C (027471)</option><option  value="008189">国泰中证钢铁ETF联接A (008189)</option><option  value="008190">国泰中证钢铁ETF联接C (008190)</option><option  value="022586">国泰中证钢铁ETF联接E (022586)</option><option  value="013601">国泰中证光伏产业ETF发起联接A (013601)</option><option  value="013602">国泰中证光伏产业ETF发起联接C (013602)</option><option  value="021698">国泰中证光伏产业ETF发起联接E (021698)</option><option  value="501020">国泰中证国有企业改革指数(LOF) (501020)</option><option  value="014117">国泰中证沪港深创新药产业ETF发起联接A (014117)</option><option  value="014118">国泰中证沪港深创新药产业ETF发起联接C (014118)</option><option  value="021673">国泰中证沪深港黄金产业股票ETF发起联接A (021673)</option><option  value="021674">国泰中证沪深港黄金产业股票ETF发起联接C (021674)</option><option  value="012503">国泰中证环保产业50ETF联接A (012503)</option><option  value="012504">国泰中证环保产业50ETF联接C (012504)</option><option  value="021610">国泰中证环保产业50ETF联接E (021610)</option><option  value="017471">国泰中证机床ETF发起联接A (017471)</option><option  value="017472">国泰中证机床ETF发起联接C (017472)</option><option  value="016836">国泰中证基建ETF发起联接A (016836)</option><option  value="016837">国泰中证基建ETF发起联接C (016837)</option><option  value="020289">国泰中证机器人ETF发起联接A (020289)</option><option  value="020290">国泰中证机器人ETF发起联接C (020290)</option><option  value="160224">国泰中证计算机主题ETF联接A (160224)</option><option  value="150215">国泰深证TMT50A (150215)</option><option  value="150216">国泰深证TMT50B (150216)</option><option  value="010210">国泰中证计算机主题ETF联接C (010210)</option><option  value="022541">国泰中证计算机主题ETF联接E (022541)</option><option  value="013306">国泰中证科创创业50ETF发起联接A (013306)</option><option  value="013307">国泰中证科创创业50ETF发起联接C (013307)</option><option  value="008279">国泰中证煤炭ETF联接A (008279)</option><option  value="008280">国泰中证煤炭ETF联接C (008280)</option><option  value="022501">国泰中证煤炭ETF联接E (022501)</option><option  value="018905">国泰中证内地运输主题ETF发起联接A (018905)</option><option  value="018906">国泰中证内地运输主题ETF发起联接C (018906)</option><option  value="020226">国泰中证全指集成电路ETF发起联接A (020226)</option><option  value="020227">国泰中证全指集成电路ETF发起联接C (020227)</option><option  value="008713">国泰中证全指家用电器ETF联接A (008713)</option><option  value="008714">国泰中证全指家用电器ETF联接C (008714)</option><option  value="022483">国泰中证全指家用电器ETF联接E (022483)</option><option  value="013019">国泰中证全指建筑材料ETF发起联接A (013019)</option><option  value="013020">国泰中证全指建筑材料ETF发起联接C (013020)</option><option  value="012636">国泰中证全指软件ETF联接A (012636)</option><option  value="012637">国泰中证全指软件ETF联接C (012637)</option><option  value="021672">国泰中证全指软件ETF联接E (021672)</option><option  value="012362">国泰中证全指证券公司ETF联接A (012362)</option><option  value="012363">国泰中证全指证券公司ETF联接C (012363)</option><option  value="022509">国泰中证全指证券公司ETF联接E (022509)</option><option  value="501016">国泰中证申万证券行业指数(LOF)A (501016)</option><option  value="015598">国泰中证申万证券行业指数(LOF)C (015598)</option><option  value="006756">国泰中证生物医药ETF联接A (006756)</option><option  value="006757">国泰中证生物医药ETF联接C (006757)</option><option  value="022498">国泰中证生物医药ETF联接E (022498)</option><option  value="007817">国泰中证通信ETF联接A (007817)</option><option  value="007818">国泰中证通信ETF联接C (007818)</option><option  value="022500">国泰中证通信ETF联接E (022500)</option><option  value="015825">国泰中证同业存单AAA指数7天持有期 (015825)</option><option  value="012730">国泰中证细分化工产业主题ETF联接A (012730)</option><option  value="012731">国泰中证细分化工产业主题ETF联接C (012731)</option><option  value="012516">国泰中证细分机械设备产业主题ETF联接A (012516)</option><option  value="012517">国泰中证细分机械设备产业主题ETF联接C (012517)</option><option  value="021044">国泰中证香港内地国有企业ETF发起联接（QDII）A (021044)</option><option  value="021045">国泰中证香港内地国有企业ETF发起联接（QDII）C (021045)</option><option  value="014906">国泰中证消费电子主题ETF发起联接A (014906)</option><option  value="014907">国泰中证消费电子主题ETF发起联接C (014907)</option><option  value="014908">国泰中证新材料主题ETF发起联接A (014908)</option><option  value="014909">国泰中证新材料主题ETF发起联接C (014909)</option><option  value="009067">国泰中证新能源汽车ETF联接A (009067)</option><option  value="009068">国泰中证新能源汽车ETF联接C (009068)</option><option  value="022482">国泰中证新能源汽车ETF联接E (022482)</option><option  value="012724">国泰中证畜牧养殖ETF联接A (012724)</option><option  value="012725">国泰中证畜牧养殖ETF联接C (012725)</option><option  value="022475">国泰中证畜牧养殖ETF联接E (022475)</option><option  value="012634">国泰中证医疗ETF联接A (012634)</option><option  value="012635">国泰中证医疗ETF联接C (012635)</option><option  value="021681">国泰中证医疗ETF联接E (021681)</option><option  value="020405">国泰中证油气产业ETF发起联接A (020405)</option><option  value="020406">国泰中证油气产业ETF发起联接C (020406)</option><option  value="013218">国泰中证有色金属ETF发起联接A (013218)</option><option  value="013219">国泰中证有色金属ETF发起联接C (013219)</option><option  value="021686">国泰中证有色金属ETF发起联接E (021686)</option><option  value="018167">国泰中证有色金属矿业主题ETF发起联接A (018167)</option><option  value="018168">国泰中证有色金属矿业主题ETF发起联接C (018168)</option><option  value="027963">国泰资源甄选混合发起A (027963)</option><option  value="027964">国泰资源甄选混合发起C (027964)</option>                            </select>
+                        </td>
+                        <td>
+                            公告类型：
+                            <select name="type" class="J_select_search">
+                                <option value="">全部</option>
+                                <option  value="basic">基本信息</option><option  value="periodical">定期报告</option><option  value="temporary">临时报告</option>                            </select>
+                        </td>
+                        <td>
+                            <button class="gt-btn gt-btn-primary gt-radius">搜索</button>
+                        </td>
+                    </tr>            </table>
+        <input type="hidden" name="__hash__" value="c2ca7dd8ba6b37b54d6b7a2b83a4fb6b_09c560ae08fec2b05b9e639afce28aef" /></form>
+        <div></div>
+        <table>
+            <tr>
+                <th>标题</th>
+                <th class="gt-text-center">发表时间</th>
+            </tr>
+                    </table>
+        <!-- 分页部分 -->
+        <div class="page">
+            <div class="navdate gt-fl">
+            </div>
+            <div class="numbers gt-fr J_page_num">
+                <span></span>
+                <a href="/Etrade/Report/fundreport/page/1.html?search=017028&start=2026-09-08&end=2026-10-18&fund=&type=">首页</a>
+                <a href="/Etrade/Report/fundreport/page/1.html?search=017028&start=2026-09-08&end=2026-10-18&fund=&type=">
+                    < </a>
+                                <a href="/Etrade/Report/fundreport/page/0.html?search=017028&start=2026-09-08&end=2026-10-18&fund=&type=">
+                     ></a>
+                <a href="/Etrade/Report/fundreport/page/0.html?search=017028&start=2026-09-08&end=2026-10-18&fund=&type=">末页</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // window.funds = { $funds | json_encode };
+    </script><div class="gt-cf"></div>
+<div class="gt-cf gt-padding-v"></div>
+<link rel="stylesheet" href="/Public/static/js/jquery.searchable/jquery.searchableSelect.css" />
+<script type="text/javascript" src="/Public/static/js/jquery.searchable/jquery.searchableSelect.js"></script>
+<script type="text/javascript">
+$('.J_select_search').searchableSelect();
+</script>
+<script type="text/javascript" src="/Public/static/etrade/1/dist/js/news_research.js?v=hy187"></script>
+<div class="gt-footer">
+    <div class="links gt-wrapper">
+        <div class="link">
+            <h2 class="quanyi">&nbsp;投资者权益保障</h2>
+            <ul>
+                <!-- <li><a href="/Etrade/Article/index/routie/tishi" target="_blank">&nbsp;&nbsp;风险提示</a></li> -->
+                <li><a href="/Etrade/Agreement/view/id/PRIVACY_TERMS" target="_blank">&nbsp;&nbsp;隐私政策</a>
+                </li>
+                <!-- <li><a href="/Etrade/Article/index/routie/law" target="_blank">&nbsp;&nbsp;基金业常用法律法规</a></li> -->
+                <li><a href="/Etrade/Article/index/routie/fxq"
+                       target="_blank">&nbsp;&nbsp;反洗钱专栏</a></li>
+                <li><a href="/Etrade/Article/view/id/68c915d4bdd1d22bfbac666c" target="_blank">&nbsp;&nbsp;投资者权益须知</a>
+                <li><a href="/Etrade/Article/view/id/68c915d4bdd1d22bfbac6677" target="_blank">&nbsp;&nbsp;业务规则</a>
+
+                </li>
+                <li><a href="/Etrade/NewsResearch/brahmaview/id/68c919a0bdd1d22bfbad3f4e" target="_blank">&nbsp;&nbsp;基金产品风险等级划分规则说明</a>
+                </li>
+                <li><a href="/Etrade/Edu/index/routie/edu_tai_finance"
+                       target="_blank">&nbsp;&nbsp;投资者教育</a></li>
+                <li><a href="/Etrade/Report/companyreport" target="_blank">&nbsp;&nbsp;公司公告</a></li>
+            </ul>
+        </div>
+        <div class="link">
+            <h2 class="service">&nbsp;便捷服务 </h2>
+            <ul>
+                <li><a href="/Etrade/help/fuwujieshao" target="_blank">&nbsp;&nbsp;客服中心</a></li>
+                <li><a href="/Etrade/help/redianwenti" target="_blank">&nbsp;&nbsp;热点问题</a></li>
+                <li><a href="/Etrade/Jijin/etflist" target="_blank">&nbsp;&nbsp;ETF申赎清单</a></li>
+                <li><a href="/Etrade/help/xiazaizhongxin" target="_blank">&nbsp;&nbsp;下载中心</a></li>
+                <li><a href="/Etrade/help/fuwujieshao#tousu" target="_blank">&nbsp;&nbsp;投诉与建议</a>
+                <li><a href="/Public/static/etrade/upload/yingji.pdf" target="_blank">&nbsp;&nbsp;应急处理提示</a>
+                </li>
+            </ul>
+        </div>
+        <div class="link">
+            <h2 class="bars">&nbsp;公司业务</h2>
+            <ul>
+                <li><a href="/Etrade/Jijin/index.html" target="_blank">&nbsp;&nbsp;公募基金</a></li>
+                <li><a href="/Etrade/about/management" target="_blank">&nbsp;&nbsp;社保管理</a></li>
+                <li><a href="/Etrade/about/pension" target="_blank">&nbsp;&nbsp;企业年金</a></li>
+                <li><a href="/Etrade/about/special" target="_blank">&nbsp;&nbsp;专户理财</a></li>
+                <li><a href="/Etrade/geyang/welcome" target="_blank">&nbsp;&nbsp;养老专区</a></li>
+                <li><a href="/Etrade/Esg/index" target="_blank">&nbsp;&nbsp;ESG投资</a></li>
+            </ul>
+        </div>
+        <div class="link">
+            <h2 class="about">&nbsp;关于国泰</h2>
+                <ul>
+                    <li><a href="/Etrade/about/intro" target="_blank">&nbsp;&nbsp;公司介绍</a></li>
+                <li><a href="https://gtfund.zhiye.com" target="_blank">&nbsp;&nbsp;人才招聘 <img src="/Public/static/etrade/1/dist/i/index/icon_index_hot_small.png" /></a></li>
+                <li><a href="/Etrade/help/lianxiwomen" target="_blank">&nbsp;&nbsp;联系我们</a></li>
+<!--                <li><a href="/Etrade/help/renyuanzizhi" target="_blank">&nbsp;&nbsp;人员资质</a></li>-->
+                <li><a href="/Etrade/help/m" target="_blank">&nbsp;&nbsp;董事、高管人员公示</a></li>
+                <li><a href="/Etrade/help/gongshi" target="_blank">&nbsp;&nbsp;债券投资交易人员公示</a></li>
+                <li><a href="/Etrade/help/gongshi_private" target="_blank">&nbsp;&nbsp;专户投资经理信息公示</a></li>
+                <li><a href="/Etrade/help/gongshi_sales" target="_blank">&nbsp;&nbsp;基金销售人员公示</a></li>
+                <li><a href="/Etrade/Edu/view/id/6ac8c4c0fd9e8458e8d7466e/routie/look" target="_blank">&nbsp;&nbsp;互联网营销信息公示</a></li>
+
+                <!-- <li><a href="/Etrade/Hr/index" target="_blank">&nbsp;&nbsp;加入我们</a></li> -->
+                <li><a href="/Etrade/About/idea" target="_blank">&nbsp;&nbsp;红蜡烛公益</a></li>
+                <li><a href="/Etrade/about/quanqiu" target="_blank">&nbsp;&nbsp;下属控股企业信息查询</a></li>
+
+            </ul>
+        </div>
+        <div class="link">
+            <div class="gt-text-top download">
+                <table>
+                    <tr>
+                        <td><a href="//m.gtfund.com/Go/Download/index" target="_blank"><img src="/Public/static/etrade/1/dist/i/common/download_footer1_1.png?v=hy187"></a></td>
+                        <td>
+                            <img src="/Public/static/etrade/1/dist/i/common/download_footer2.png?v=hy187">
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="copyright">
+        <div class="foot-zj-block"></div>
+        <textarea id="foot-zj" class="J_tempate gt-hide ">
+          {{#data}}
+            <div style="color: #494949; line-height: 26px;padding: 20px 0px 0;text-align: left; width: 1200px">
+<!--            <span style="text-align: left">{{& note}}</span>-->
+            {{& note}}
+            </div>
+          {{/data}}
+        </textarea>
+
+        <div style="line-height: 26px;padding: 10px 0">
+            本网站所有资讯与说明文字仅供参考，不构成公司任何保证性承诺，不存在明示或者暗示保本、无风险或者保收益等情形，请投资者全面、充分、准确理解本网站所载内容，避免因个人主观理解引起误解或歧义。<a
+                href="https://e.gtfund.com/etrade/Article/index/routie/free">免责声明</a>
+            <br/>欢迎通过中国投资者网（www.investor.org.cn）、互联网投教基地以及市场经营主体、自律组织等官方网站获取相关知识和服务。
+        </div>
+        © 2010-2026 版权所有 国泰基金管理有限公司<span class="gt-split-v2">|</span><a href="https://beian.miit.gov.cn"
+                                                                                   target="_blank"
+                                                                                   style="color:#999999">沪ICP备15002268号-1</a><span
+            class="gt-split-v2">|</span><a
+            href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31010902002717" target="_blank"
+            style="color:#999999">沪公网安备 31010902002717号</a> | <span>本站已支持IPv6</span>
+    </div>
+    <div class="contactus">
+    <div class="gt-wrapper">
+        <a href="/Etrade/Public/goService" target="_blank"><div class="help-btn"></div></a>
+        <div class="tel-btn">400-888-8688</div>
+        <div class="go-top J_go_top"><a href="#" style="color:#313131">返回顶部</a></div>
+        <span class="gt-arrow-up arrow-up"></span>
+    </div>
+</div>
+
+</div>
+<!-- PHPStat Start -->
+<script type="text/javascript">
+    var _trackDataType = "web";
+    var _trackData = _trackData || [];
+    // (function() {
+    //     var phpstat_js = document.createElement('script'); phpstat_js.type = 'text/javascript';
+    //     phpstat_js.charset = 'utf-8'; phpstat_js.id = 'phpstat_js_id_10000019'; phpstat_js.async = true;
+    //     phpstat_js.src = 'https://st.gtfund.com/etrade/js/10000019.js';
+    //     var phpstat_cjs = document.getElementsByTagName('script')[0]; phpstat_cjs.parentNode.insertBefore(phpstat_js, phpstat_cjs);
+    //   })();
+
+</script>
+<!--<script type="text/javascript" src="../../../../../webroot/Public/static/etrade/1/app/js/cochin_async.js"></script>-->
+<script type="text/javascript" src="/Public/static/etrade/1/dist/js/foot.js?v=hy187"></script>
+<!--/PHPStat End -->
+<script>
+    // var _hmt = _hmt || [];
+    // (function () {
+    //     var hm = document.createElement("script");
+    //     hm.src = "https://hm.baidu.com/hm.js?c741085096d4baa2cc9aa13db2549f58";
+    //     var s = document.getElementsByTagName("script")[0];
+    //     s.parentNode.insertBefore(hm, s);
+    //
+    // })();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,1946 @@
+{
+  "result": "FUND_EXCLUSION_WAVE5_EXCHANGE_ONLY_COMPLETE",
+  "source_main_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+  "wave4_sha": "88548124074e036e3425358dd45603a180aa5486",
+  "fixed_cutoff": "2026-06-30",
+  "input_rows": 1715,
+  "input_unique_codes": 1715,
+  "diagnostic_counts": {
+    "EXPLICIT_ETF_NAME": 226,
+    "ETF_FEEDER_NAME": 130,
+    "LOF_NAME": 44,
+    "FOF_NAME": 358,
+    "PLAIN_INDEX_FUND": 20,
+    "SSE_SZSE_EXACT_MATCH": 51,
+    "OTC_EVIDENCE_PRESENT": 0,
+    "DUAL_EVIDENCE_PRESENT": 0,
+    "CHANNEL_NO_EVIDENCE": 1664
+  },
+  "channel_state_counts": {
+    "PROVEN_EXCHANGE_ONLY": 50,
+    "PROVEN_OTC_ACCESSIBLE": 0,
+    "PROVEN_DUAL_CHANNEL": 0,
+    "CHANNEL_STILL_UNKNOWN": 1665
+  },
+  "wave5_excluded": 50,
+  "wave5_remaining": 1665,
+  "ambiguous_wave5": 1665,
+  "remaining_reason_counts": {
+    "PROVEN_OTC_ACCESSIBLE": 0,
+    "PROVEN_DUAL_CHANNEL": 0,
+    "ETF_IDENTITY_INSUFFICIENT": 175,
+    "LOF_CHANNEL_NOT_FULLY_PROVEN": 42,
+    "FOF_OR_WRAPPER": 345,
+    "INDEX_FUND_CHANNEL_UNKNOWN": 20,
+    "STOCK_FUND_CHANNEL_UNKNOWN": 361,
+    "CUTOFF_CHANNEL_CONFLICT": 1,
+    "OFFICIAL_NAME_CONFLICT": 0,
+    "NO_CHANNEL_EVIDENCE": 592,
+    "OTHER": 129
+  },
+  "known39_channel_control": {
+    "TOTAL": 39,
+    "EXPECTED_EXCHANGE_ONLY": 16,
+    "EXPECTED_OTC_OR_DUAL": 23,
+    "CORRECT_EXCHANGE_EXCLUSIONS": 16,
+    "OTC_TARGET_RECALL": 23,
+    "UNEXPECTED_OTC_TARGET_EXCLUSIONS": [],
+    "expected_exchange_codes": [
+      "159501",
+      "159513",
+      "159612",
+      "159632",
+      "159655",
+      "159659",
+      "159660",
+      "159696",
+      "159941",
+      "513100",
+      "513110",
+      "513300",
+      "513390",
+      "513500",
+      "513650",
+      "513870"
+    ],
+    "expected_otc_or_dual_codes": [
+      "000834",
+      "007721",
+      "015299",
+      "016055",
+      "016452",
+      "016532",
+      "017028",
+      "017641",
+      "018043",
+      "018064",
+      "018966",
+      "019172",
+      "019441",
+      "019524",
+      "019547",
+      "019736",
+      "040046",
+      "050025",
+      "160213",
+      "161125",
+      "161130",
+      "270042",
+      "539001"
+    ],
+    "in_wave5_input_count": 0,
+    "count_scope": "CONTROL_CLASSIFIER_RESULTS_SEPARATE_FROM_ACTUAL_1715_INPUT_EXCLUSIONS",
+    "reconstruction": "Accepted official relation graph ETF_TRACKS_INDEX own ETF nodes form 16 expectations; accepted Known39 minus those nodes forms23; all actual channel results independently reparse own legal reports, no expectation lookup in classifier"
+  },
+  "known_dual_channel_false_exclusions": 0,
+  "known_dual_channel_control_count": 28,
+  "known_etf_feeder_false_exclusions": 0,
+  "known_etf_feeder_control_count": 47,
+  "sentinel_160140": {
+    "in_input": false,
+    "decision_scope": "NOT_APPLICABLE_NOT_IN_INPUT",
+    "input_decision": "NOT_APPLICABLE_NOT_IN_INPUT",
+    "classifier_channel_decision": "PROVEN_DUAL_CHANNEL",
+    "classifier_exclusion": false
+  },
+  "cumulative": {
+    "START": 13822,
+    "WAVE1_EXCLUDED": 3993,
+    "WAVE2_R2_EXCLUDED": 2377,
+    "WAVE3_EXCLUDED": 533,
+    "WAVE4_EXCLUDED": 5204,
+    "WAVE5_EXCLUDED": 50,
+    "TOTAL_EXCLUDED": 12157,
+    "REMAINING": 1665,
+    "actual_code_sets_pairwise_disjoint": true,
+    "actual_final_remainder_equals_initial_minus_union": true
+  },
+  "conservation": {
+    "excluded_plus_remaining": 1715,
+    "intersection": 0,
+    "missing": 0,
+    "extra": 0,
+    "duplicates": 0,
+    "ambiguous_subset_of_remaining": true,
+    "inherited_fields_preserved": 36,
+    "ordered_input_minus_excluded": true,
+    "control_leakage": 0
+  },
+  "new_external_requests": 0,
+  "authorized_git_fetch_origin_performed": true,
+  "classification_history_changed": false,
+  "target_index_protection_veto_applied": false,
+  "code_prefix_used_as_channel_evidence": false,
+  "absence_of_otc_used_as_exchange_proof": false,
+  "evidence_policy": {
+    "exchange_B": "Own exact official ETF row + listingDate<=cutoff + independently bound own ETF name at cutoff; official SSE JavaScript maps type00/subclass33 to crossborder ETF; monetary and LOF types never qualify",
+    "exchange_C": "Own interim legal main code, ETF legal name, trading-open operation, named listing exchange and date<=cutoff, no own feeder/LOF/FOF/ordinary-open conflict",
+    "OTC": "Positive own ordinary-open legal operation denotes legal OTC subscription structure, not a current purchase availability promise; names alone remain UNKNOWN",
+    "DUAL": "Positive own listed ordinary-open LOF operation plus own listing facts; LOF name/listing alone remain candidates",
+    "time": "Current ETF rows never independently establish cutoff product type; historical ETF name or own cutoff legal operation also required; post-cutoff listing or conflicting structure retains",
+    "identity": "All joins require own six-digit primary_code; underlying target ETF and portfolio mentions never supply own-code evidence",
+    "conflicts": "Only channel/product-structure conflicts gate this wave; inherited index-name disagreements stay in inherited fields and do not reclassify index identity",
+    "known39": "16 expected exchange classifier controls and23 OTC/dual controls are outside input; control exclusions are not counted in Wave5 actual exclusions"
+  },
+  "retained_exact_exchange_candidates": [
+    {
+      "primary_code": "520890",
+      "reason": "ETF_IDENTITY_INSUFFICIENT",
+      "cutoff_etf_name_present": false
+    }
+  ],
+  "source_input_bindings": [
+    {
+      "source_sha": "c3e6e75887e987e9228bcc4b27f16d12bb84bebf",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-remaining.csv",
+      "sha256": "cad7d1c868264bff4dcbfcdcc93ed527bff73c047a0ec4de25e2d79e9dae5b9f",
+      "bytes": 6196465,
+      "git_blob_oid": "34543b4d6e69044a31a20a682316584019140cab"
+    },
+    {
+      "source_sha": "c3e6e75887e987e9228bcc4b27f16d12bb84bebf",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016.json",
+      "sha256": "106c51d2009a7ec543e46ad563460d5a42cd214de11868d6467d3eaf35c3b279",
+      "bytes": 39608,
+      "git_blob_oid": "ccb94a09c1d7023d36d922d3de647b9ad8bc3ead"
+    },
+    {
+      "source_sha": "c3e6e75887e987e9228bcc4b27f16d12bb84bebf",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-names.csv",
+      "sha256": "b416e51a2759969907ac42dcf0b67b31ef092454e293936ccfe9fcf8373d2f38",
+      "bytes": 13548849,
+      "git_blob_oid": "d0b8bdcf62c7d8bf987ac3842fbfea5e0a3ee915"
+    },
+    {
+      "source_sha": "c3e6e75887e987e9228bcc4b27f16d12bb84bebf",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-controls.csv",
+      "sha256": "5feb03cbd769a39b6726e284b8b12bf9ffc9a4ec3e738160e3f438549f2ba0e3",
+      "bytes": 423591,
+      "git_blob_oid": "676727fc4675f216dedbc61ed77cd40c084e6c21"
+    },
+    {
+      "source_sha": "c3e6e75887e987e9228bcc4b27f16d12bb84bebf",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-ambiguous.csv",
+      "sha256": "7595cf5c8c8d2a7657c667628381e1528606e38c3dc17e019bd89877baf24550",
+      "bytes": 276653,
+      "git_blob_oid": "2a2b21d70c0d6f3fb3b74d9924113f64b4b88f13"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-legal-classifications.json",
+      "sha256": "5a2cd37dff975805ac380a6f73557a82128f8714be98c74c864d1eb3d41ac703",
+      "bytes": 471898,
+      "git_blob_oid": "031b28cb26730d007cd367792e1eacad6ba545b1"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-cases.json",
+      "sha256": "e13c0963a15e4ae330860a60de77468ab1238aeca5b7b289731489bad19b7a7a",
+      "bytes": 2932721,
+      "git_blob_oid": "e59c827601f87e1f3879a01791a528e09d71d421"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BUSINESS-20261015-target-coverage.csv",
+      "sha256": "fbacfd1b82840abe516831c1c33f9955e0bbc2f45ac2991704385ed1c1eae505",
+      "bytes": 6221369,
+      "git_blob_oid": "63598fa03dd476bb84af2ad39d7aa29aee46f70e"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BUSINESS-WAVE2-20261016-target-coverage.csv",
+      "sha256": "e24e4a4568efc979179a800adc923b4cf8e49175126d1dcedc1c93c79c694139",
+      "bytes": 3982336,
+      "git_blob_oid": "50aeb10da205f38404580cd4994b671a18508cb0"
+    },
+    {
+      "source_sha": "39918b3148e75f93250e9fb94743cbf7d12ee05a",
+      "path": "docs/work-units/FUND-CHANNEL-UNKNOWN-13822-20261016.csv",
+      "sha256": "18019abd69ed622083bb40e80d97e6c28c851df8ce40db73de06c4a0b02baf5a",
+      "bytes": 8365111,
+      "git_blob_oid": "f228491589408a1a089babfefa0f8e266a43d792"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-EID-METADATA-20261016-fixed-code-identity.csv",
+      "sha256": "9bc8228361804e6479ac634304a6be1b4281e95dc009a1c64c3a3eed2ca6a37e",
+      "bytes": 4877919,
+      "git_blob_oid": "829b1fd1258e8ed802575a74f0517c66ca5a6fed"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-EID-METADATA-20261016-normalized-metadata.csv",
+      "sha256": "82b1505f4f0acfa5e436096bb4df7d8cadcc0bc7f6b67941bc74b5b9305c6bd8",
+      "bytes": 6809221,
+      "git_blob_oid": "f9eed9643f466982d83813b8ee7b11f7602b2fe3"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-EID-WAVE3-20261016-code-document-relation.csv",
+      "sha256": "55ce26a1f4fe581eda699ace2c9536347a920fc7a6a6b180d510be3e031e5f9a",
+      "bytes": 4018740,
+      "git_blob_oid": "00c307316f2b018e6af484c09d6f9f4e61e4bfd8"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-fixed-coverage.csv",
+      "sha256": "f3c967f4c4c24e08d7d8758f38d8d90ac1ab2e62c892f1cc6f8eed7072248eba",
+      "bytes": 5087009,
+      "git_blob_oid": "edeec45e52deef9c81ae7cb01becbe51eeb5d349"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BULK-PATH-20261016-eid-qdii-registry.csv",
+      "sha256": "4133c9f4ad34522cc82fdd429b15cd961840df8b222e2469a7652aff4ebd4f14",
+      "bytes": 132047,
+      "git_blob_oid": "7ed53da5d1d239473e8cbc6d4f93c0fb2e1d81c7"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-inherited-identity-observations.json",
+      "sha256": "854cd2b78ad2c14cfb0628fd6f243120243e63850736da041dc17f04ccb664e3",
+      "bytes": 2284254,
+      "git_blob_oid": "7a6786de16815ebcfc6261a7c58a3859c930164a"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-cases.csv",
+      "sha256": "7d2edb74f4daa049882884d2476dbfc22ff5305ecfad198addada088a2ef3501",
+      "bytes": 94722,
+      "git_blob_oid": "b93a5e8795ff4a3737a7c05eff2d4c66d8c5a63a"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-legal-qdii-positive-appendix.json",
+      "sha256": "6a58b98ce558d3a8290aa6710336469afb626d9ce2d167ef22fbb7c18cd06c09",
+      "bytes": 1565269,
+      "git_blob_oid": "8880f74b31476b436e5901a5333460ae27fa3b38"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BULK-PATH-20261016-qdii-counterexamples.csv",
+      "sha256": "62475a2e2ee896a0f2d2fddf4c4cfb9f8daeda35c8ec8798b3a858edfe4c5c9e",
+      "bytes": 3360,
+      "git_blob_oid": "cd48d9214508c791b81ad612a7c98a5bf0d24fac"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BULK-PATH-20261016-sse-index-relations.csv",
+      "sha256": "257ca8ef8c2e8f92bbbb4ea3307598b21ca8548feb382c1763eb534b9aa7dbd1",
+      "bytes": 47616,
+      "git_blob_oid": "da1da15fb39b9631ff0ed92ab4300b2493467ebc"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-TARGET-CLOSURE-20261016-relation-graph.json",
+      "sha256": "04dbdd121bb3b11d3c398a1cde7761035be99d02dace2c80ec25ad46076b18d3",
+      "bytes": 1196533,
+      "git_blob_oid": "aca8e7b2a796c3270f43ba2430f04bbb3b48560b"
+    },
+    {
+      "source_sha": "2791666ca2c0c268bd3d6a656e92f9f4b6e37b47",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-remaining.csv",
+      "sha256": "efe89b5841d9c40cddcdefccb27a50d06736d93c7a61233d6783e60a12aeb751",
+      "bytes": 4906255,
+      "git_blob_oid": "073e8a0bc9758fd449f7058c0a93b336fd63190d"
+    },
+    {
+      "source_sha": "2791666ca2c0c268bd3d6a656e92f9f4b6e37b47",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016.json",
+      "sha256": "d0418ef1ddc21bdf4ac5e010fa9d60818b1635d56babbc31f55383d86fd8b1df",
+      "bytes": 45741,
+      "git_blob_oid": "08996e992ca657d6ccda25f933bb155bbff09e14"
+    },
+    {
+      "source_sha": "2791666ca2c0c268bd3d6a656e92f9f4b6e37b47",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-accuracy-review.json",
+      "sha256": "b15b4850fdb45bfe4321f787dbfec155c57c708d8914b21a6a0e309cf4aa565a",
+      "bytes": 12562,
+      "git_blob_oid": "f520ebff14021b884577a91ed46f34badc504b7b"
+    },
+    {
+      "source_sha": "2791666ca2c0c268bd3d6a656e92f9f4b6e37b47",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-evidence.csv",
+      "sha256": "7ca35086ce21bd6153cc2248451bc899721826564133080da1772435a229502c",
+      "bytes": 6400586,
+      "git_blob_oid": "73b511a3f2fac10320be39a68f64ac4ae203c849"
+    },
+    {
+      "source_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-remaining.csv",
+      "sha256": "896ad5affc2b6690482d637d3ce0173257831e6cb8e2da790acf56af0db752d7",
+      "bytes": 4760118,
+      "git_blob_oid": "4207879f9979e904f1a059cb80fb0b0d79b94720"
+    },
+    {
+      "source_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-evidence.csv",
+      "sha256": "791546345dced3b0bc81428d59ec622987484adb78aff751d18bf51c97e3ca22",
+      "bytes": 10333653,
+      "git_blob_oid": "02d814ccf927d32e6f955aec9a5dc434c65e40bf"
+    },
+    {
+      "source_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-ambiguous.csv",
+      "sha256": "ffde24f9943928377b27c567c20c3b9388128384e733651de219177c3d50aeee",
+      "bytes": 4032833,
+      "git_blob_oid": "a3c67e7cdd7be098c82a136ee17d19e34a0df7a5"
+    },
+    {
+      "source_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016.json",
+      "sha256": "40d130641ce8396aed4d6922c26e4a0459306a57503d076e9400f1118336ff69",
+      "bytes": 34057,
+      "git_blob_oid": "cd2a4daa3d028ce90851067afa95346e86db6ad7"
+    },
+    {
+      "source_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-accuracy-review.json",
+      "sha256": "9aba908d5a626e42df6e493bc3e983c5c95b361c3afee547526abdb29fb57ce6",
+      "bytes": 6602,
+      "git_blob_oid": "a23e3c85488bf8d81c8fa679365ebe6815279493"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-CANDIDATE264-20261016-legal-history-supplement.json",
+      "sha256": "b95cb008e6df7ba73d1fdc2b0753a1812765d411c78fec3472247feed29e30b4",
+      "bytes": 300441,
+      "git_blob_oid": "28a1d2e186a57ae45397929311784d8106536563"
+    },
+    {
+      "source_sha": "88548124074e036e3425358dd45603a180aa5486",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-remaining.csv",
+      "sha256": "dbe1a76f88dc15e1552e93b989b1d9abf997140b7efde19a8a5ce68651b63de2",
+      "bytes": 1263974,
+      "git_blob_oid": "b1f6bcef192cd26b4996a2384b973311e6799426"
+    },
+    {
+      "source_sha": "88548124074e036e3425358dd45603a180aa5486",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016.json",
+      "sha256": "72bf64548ad5ea74412c7495bfa4337e7c17dd6b4816dc03f73da2a066fad0b7",
+      "bytes": 100368,
+      "git_blob_oid": "264ca4352c5caa2bd083a21a572e5df49896a247"
+    },
+    {
+      "source_sha": "88548124074e036e3425358dd45603a180aa5486",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-accuracy-review.json",
+      "sha256": "d9f77e46af6bfae71e78a173988767a8111d64dcbeb4c39b77af4e88eef57de2",
+      "bytes": 11882,
+      "git_blob_oid": "c4ba1f2c07e77fb3bbada3c2fa14df8605e77f3a"
+    },
+    {
+      "source_sha": "a949d88ca81d8994a033aa795a80c85876ac7181",
+      "path": "docs/work-units/FUND-BULK-PATH-20261016-raw-manifest.json",
+      "sha256": "767ae1998490bcbd215118b74c0e4f639449430cc506757878553b33ba91a6d7",
+      "bytes": 158231,
+      "git_blob_oid": "3d2e0986f153d02c7dcec69a6cfd7ce6b0f461dc"
+    },
+    {
+      "source_sha": "c3e6e75887e987e9228bcc4b27f16d12bb84bebf",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE1-ASSETCLASS-20261016-excluded.csv",
+      "sha256": "93399e2dc759c3bc983ef592ab354762f238a2278b1d97cb88aa129c5ace90f8",
+      "bytes": 3436655,
+      "git_blob_oid": "7828a0f51ae4e39fa145a3ab5cb966c11a613d88"
+    },
+    {
+      "source_sha": "2791666ca2c0c268bd3d6a656e92f9f4b6e37b47",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-excluded.csv",
+      "sha256": "b1bfbf22d4c5e218af5eb1ba1da4bfed969537c118c96f923ecd875bfcc5f041",
+      "bytes": 2274151,
+      "git_blob_oid": "ea00e69e5cac2cf95c5fbfe56d34f7fe7a5fd8dc"
+    },
+    {
+      "source_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-excluded.csv",
+      "sha256": "921c52d769a7b9c7e1a46bcf64d4a43b4078ed219446daa143cf335e263bc2e8",
+      "bytes": 3610112,
+      "git_blob_oid": "bfc4d1c844ab4e59b10bec61ac29c70fd4ac2fb5"
+    },
+    {
+      "source_sha": "88548124074e036e3425358dd45603a180aa5486",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-excluded.csv",
+      "sha256": "e2ca938ad99a071e342a1318e571baff4ba014659aa3e788420ff1d49e1ad2af",
+      "bytes": 34850373,
+      "git_blob_oid": "2a646371f8c9f9266d6f0adbb9f5ea7a257a925e"
+    },
+    {
+      "source_sha": "2791666ca2c0c268bd3d6a656e92f9f4b6e37b47",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE2-R2-20261016-classifier.py",
+      "sha256": "50a7e1d95ec9a7bf6c24ededb6b411fc0964d3d0f2fdff4d882606e051d3f3b5",
+      "bytes": 44755,
+      "git_blob_oid": "d2cf8b778237827d366a7ace8b0c4aebcd066dcf"
+    },
+    {
+      "source_sha": "0b18c77f5b9bdba0c12883cccb2d0d089dda08ae",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE3-OTHER-INDEX-20261016-classifier.py",
+      "sha256": "6242939473f0079883b21ba897954b21d9ce2a28b7c115eb6447d44db403d4a5",
+      "bytes": 38476,
+      "git_blob_oid": "58ce81df0880724d37c56b4ecebd2b9ff43f0dda"
+    },
+    {
+      "source_sha": "88548124074e036e3425358dd45603a180aa5486",
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE4-ACTIVE-NONINDEX-20261016-classifier.py",
+      "sha256": "2659e38a6809cf775f030dc903336c5333699f6ca2f84c753daff05f44a3f914",
+      "bytes": 39976,
+      "git_blob_oid": "63c15339f9c7a6c29b6614cbb4dc70417583a7db"
+    }
+  ],
+  "retained_local_official_evidence_bindings": [
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\000834-interim-pages.json",
+      "sha256": "3b1dfe1f40d0ae5524ef1175ed0de3361e178b2fda9d5d3bbf6dfa54369964d5",
+      "bytes": 178307
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\005051-interim-pages.json",
+      "sha256": "590e267d5bbe8122097d3da431a77229f6eb3af8efce2d08cc9fc2335bfa677e",
+      "bytes": 181444
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\007721-interim-pages.json",
+      "sha256": "a7c4608949a9609eda7c0ff04e072ce61ad5931583c6c7ca329fe3574c00b5c7",
+      "bytes": 183198
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\007896-interim-pages.json",
+      "sha256": "30a795ce391ab0fc1707afb87b0c98d5a4c0a4231a8fc5eb2f49ac3d6e05fb44",
+      "bytes": 210413
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\008163-interim-pages.json",
+      "sha256": "a7e764f586d04164b9be6538244b387018e3edd0c22d588a95335a6cd1460745",
+      "bytes": 216387
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\012535-interim-pages.json",
+      "sha256": "31f20d42600e268378d7706383108d15cb6f6dea27c1a37305310342ab539dd6",
+      "bytes": 601396
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\015299-interim-pages.json",
+      "sha256": "9bb110f2a360e5c86adfcb3317ead72572c530e567a8c52da5d2a03f5e09dcb5",
+      "bytes": 197762
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016055-interim-pages.json",
+      "sha256": "d1fd7533e798b8ff815d6c1c2bfae927baf7b0e77c12b231fcae2ea339941411",
+      "bytes": 167737
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016452-interim-pages.json",
+      "sha256": "40b3b9594064859571f44564b149cf85c18d19be8ef154b6c8e9d14eaecf302c",
+      "bytes": 225924
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\016532-interim-pages.json",
+      "sha256": "7a161f1f6dcf29bfc51772d9538e815bdb1b352d61d2a629a4a2c97026d9c05a",
+      "bytes": 183030
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017028-interim-pages.json",
+      "sha256": "2a0ffe70a47609582cecdfe5c02d43a349bee900685666d51cbf60298863493d",
+      "bytes": 138371
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017091-interim-pages.json",
+      "sha256": "87aab28fad6c415cc04009a99b10f89c99d0ab29a033d8b8f8858cd2add963e3",
+      "bytes": 194855
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017436-interim-pages.json",
+      "sha256": "06b7cca913ea2f2da3e1c4d27d938184282d60cd33360a2a99a3d7260785e266",
+      "bytes": 199880
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017641-interim-pages.json",
+      "sha256": "ed3f3662c390813726a6fce3a82f2cffcc7578e444581d5ef650549b1d8273e6",
+      "bytes": 285591
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\017894-interim-pages.json",
+      "sha256": "01e333b8b3c78bfb0b2b4ca0a2a08a0c8d171e626a9d3aa964a71342f9436d9a",
+      "bytes": 229290
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018043-interim-pages.json",
+      "sha256": "03c3757837b83c277a22fd7ca91a7f150722228d8e6bc148b691d174fb2958f4",
+      "bytes": 234147
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018064-interim-pages.json",
+      "sha256": "585f8afdbfb39e70592eefba96c42fd2d989da3dda7996ea2fba8060f70285ed",
+      "bytes": 194361
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018475-interim-pages.json",
+      "sha256": "def20ecb4d9d8cec9b3b456d6603b4c71da7815ea486f1ee34b8f725cf802580",
+      "bytes": 174953
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018851-interim-pages.json",
+      "sha256": "4f64228798e17bca4a44e2f26ea5e9107012cc1c3c20bd39f2ed291414d20b75",
+      "bytes": 171005
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\018966-interim-pages.json",
+      "sha256": "3da9523a347ac99b6e50b8ce9af54c8547fe037ada2eb29f12562493f3617b21",
+      "bytes": 245725
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019172-interim-pages.json",
+      "sha256": "a5bb4c33a7ea0c994030f7966639c144eb14de5d83470186d7f2dd15fa125895",
+      "bytes": 210034
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019441-interim-pages.json",
+      "sha256": "e6a2cee6494eb10cf58895438dfe01ebc3b0a61b54566ffc0ddc06ff86444757",
+      "bytes": 197003
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019524-interim-pages.json",
+      "sha256": "2629506d3d5f9018b9203cf3ac5c22d0580e35cfe0c593e04fe914d82c9c4a31",
+      "bytes": 202868
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019547-interim-pages.json",
+      "sha256": "d9b250b02c75ffd35c8cdf52591ad1859fd1001af703c20323e2336702dd0687",
+      "bytes": 158438
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\019736-interim-pages.json",
+      "sha256": "53065f3696e925e04f9ce3136d1c3f377a5d62bbd128abda27ecec9d3802a118",
+      "bytes": 209424
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-021044-interim-pages.json",
+      "sha256": "99c8c9323005e289a54c24beed8a3b9f52dc739bc052d46841351367e68492f0",
+      "bytes": 104889
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\022887-interim-pages.json",
+      "sha256": "b736cf02d7a1327bd85376726c88e5e8fd867b03886a86be3a3f663b2745e9cd",
+      "bytes": 181048
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\024772-interim-pages.json",
+      "sha256": "009cbbb0419dc906bacba8cb277ec26822eb44ea9dfbd439fd185cd97658ebe2",
+      "bytes": 172947
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\025661-interim-pages.json",
+      "sha256": "72d96689100c09452864cfe0ec18e4670f9ca39f1db381510c2a84faa52913d2",
+      "bytes": 240866
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-025852-interim-pages.json",
+      "sha256": "10cf366389acbfd19a5c76e7be0ebae4a48550153fbc35ae320444a42cdee5b3",
+      "bytes": 133311
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-026259-interim-pages.json",
+      "sha256": "e6a21731aa334c40743c9e49b0f2d008091edefdab12456077542bc2c6822666",
+      "bytes": 129564
+    },
+    {
+      "path": "D:\\Asset Manage\\stateless-source-evidence-20261015\\source02\\eid-027379-interim-pages.json",
+      "sha256": "70d3896b67414f08eac4670f4647f32862e429e93cd9d69509a72ef6f5288c45",
+      "bytes": 111451
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\040046-interim-pages.json",
+      "sha256": "b710232fb22d14dc4117a05b6a7019d6376ab73584e0aa92f7e91c462df75c94",
+      "bytes": 185590
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\050025-interim-pages.json",
+      "sha256": "58470af88c7ca3e5d0722ca33865948ee250b29b0a0da89063381ae4d3168a46",
+      "bytes": 166249
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\096001-interim-pages.json",
+      "sha256": "8bcbddf71cb6522f1b0a35634928a5397551774b288e0e1ccf4b239cd285cc7a",
+      "bytes": 285410
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\118002-interim-pages.json",
+      "sha256": "61b4a793fac510cd27b816492469f997db0f707b8c2c8736b9b4b0d786c8a19c",
+      "bytes": 228654
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159118-interim-pages.json",
+      "sha256": "f659037fce950ea66e1becedf3d2fba093feb4b62c388c3819766b58a53f01e0",
+      "bytes": 174099
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159188-interim-pages.json",
+      "sha256": "2682d1a47523e5b5cec0f56716734f0de628be42f01196bbdcbd478f7ec3392e",
+      "bytes": 189058
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159202-interim-pages.json",
+      "sha256": "e1cd503c179c910320acf653c247bcc9ce428131620fefa918047118962bbedc",
+      "bytes": 167417
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159220-interim-pages.json",
+      "sha256": "1d4ed0def4ba91758fa242243f5fd993ada1f94b9df764602a72ea7bffd9be68",
+      "bytes": 183625
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159501-interim-pages.json",
+      "sha256": "85fc6b70ddb28a522ab3926753cca64ef4314791f7022a9317347f1f85ff234a",
+      "bytes": 204451
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159502-interim-pages.json",
+      "sha256": "bdffba63899c80714c18d199e53ca3fc0aaa67f828bbe083a6400c1a5f5d6e39",
+      "bytes": 191411
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159509-interim-pages.json",
+      "sha256": "be7d600d98263ed56c3ee0b78ac7accd2f84193965fc4e7227aabc4eec7d070c",
+      "bytes": 245868
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159513-interim-pages.json",
+      "sha256": "520728477dcea60ca789745cf403c18289905cc3a3341b49defc401bb927109e",
+      "bytes": 205758
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159518-interim-pages.json",
+      "sha256": "da20e4285170313512e965b491ed514a699f6ffc6a5c9a5b76de58676f54418a",
+      "bytes": 179496
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159529-interim-pages.json",
+      "sha256": "1eacc2c71d69c6bcb542a1cca0905aca7387cac27bef9bb87a8759be309c6f81",
+      "bytes": 189849
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159612-interim-pages.json",
+      "sha256": "c8deba31a321cbd29553f4677057f1714e68cedb42eb295a2acb037205597530",
+      "bytes": 245275
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159632-interim-pages.json",
+      "sha256": "62beb3f2e3dd75511491161d785e3564e64da084cd6017996c595993053a91e3",
+      "bytes": 212841
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159655-interim-pages.json",
+      "sha256": "85e46c40630d78e7dd13306174ffaf99de3e6f442a36fea5e7fdff8c09249982",
+      "bytes": 371559
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159659-interim-pages.json",
+      "sha256": "4624a555f591736c21de926a36e59c083c10c41406d6c6dc8a39153e18ee84e0",
+      "bytes": 190880
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159660-interim-pages.json",
+      "sha256": "97160446668cd77d4df7a40a92de92909dd2af914e1877d32b6f172b90d478b6",
+      "bytes": 259681
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159696-interim-pages.json",
+      "sha256": "b910ce6a572550229be34aace6a9c78ec8ce80b5d8c3f972f266e56ea6211470",
+      "bytes": 240322
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\159941-interim-pages.json",
+      "sha256": "03130b4ce753140d30924129ba8c93f0ed09d40651ef739a4d87c9ec182840d3",
+      "bytes": 244516
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\160213-interim-pages.json",
+      "sha256": "bb7257f5c737b39c2d26ecb74e51c142b573eb86f12c0c9e058473c5d88f3691",
+      "bytes": 155794
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\160416-interim-pages.json",
+      "sha256": "52d04a5e5cf8007da9ecd0643ca20d506a3a13647c395408869baba18b216f4e",
+      "bytes": 225732
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161125-interim-pages.json",
+      "sha256": "bd2438b714bbedecad8b4d62869d41f13779b7d0d2b242cdfa421ecc7aff411a",
+      "bytes": 341347
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161126-interim-pages.json",
+      "sha256": "5138d0246185b2d4ee9d8ffdefd92b3dff7ca695820dc9fa16f0cf9e2cb6f7fb",
+      "bytes": 204856
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161127-interim-pages.json",
+      "sha256": "4e589c93d32b67b2ddc3039f84e57a32ba1e6f98d5d3daf4592fd63ef80dbc58",
+      "bytes": 229726
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161128-interim-pages.json",
+      "sha256": "4cfeb3a89877804243cc680de333c1a92da1323960f0ce623a6a3737599968a0",
+      "bytes": 219783
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\161130-interim-pages.json",
+      "sha256": "5d10a7c16ac1333eb7dea68018120c6eeb7fd351d152dd01170ca3eec66207c3",
+      "bytes": 199935
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\270042-interim-pages.json",
+      "sha256": "3f80f5d25c4a62f7e89f9779c72c9a8f03bb5b656853fe1a0798d5c980861e4b",
+      "bytes": 208497
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\501021-interim-pages.json",
+      "sha256": "dd3aded195251561618b6a2c39183aad22bc8275d8b7328d2ba3e49ac0f2b9a4",
+      "bytes": 418986
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\501029-interim-pages.json",
+      "sha256": "79251741e18416d8834acf4c40c6a6e1b2eea144ee9fa2b16efb6674a74939de",
+      "bytes": 199848
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\501310-interim-pages.json",
+      "sha256": "2547f3d10fab403bc8fc422684de261e4832d382b5d37e28c470d3c055d11941",
+      "bytes": 213447
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513100-interim-pages.json",
+      "sha256": "52459a4b1987ab046e5ad90c7237ad0168c90a4e3c29365f4826b227dfb39e55",
+      "bytes": 207351
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513110-interim-pages.json",
+      "sha256": "080b22c89a0e97c4a146596d91af493bd3a5eb28e1824854f8617d978be97734",
+      "bytes": 242248
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513290-interim-pages.json",
+      "sha256": "a3ccece5815ec8ff64ff051ff8a79d11a19e8c5844af20b5660d9a0841b52bda",
+      "bytes": 288586
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513300-interim-pages.json",
+      "sha256": "d206c7abed9bb2b2c5a515b2092a6552210e603a38bf717e101fa63931768c68",
+      "bytes": 242771
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513350-interim-pages.json",
+      "sha256": "b4afe3e8681df7629d87c741e40520d34cbb411bb6d7193782b65cd42615fba6",
+      "bytes": 192866
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513390-interim-pages.json",
+      "sha256": "e52680564121a2530dd132c82ce81023b7c61ead0c0a58f19496afe8fceea444",
+      "bytes": 221418
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513500-interim-pages.json",
+      "sha256": "bbe51c367f4fde5319f83f2d29dfcb6322279f349f5e2c32a08f344c4c42b586",
+      "bytes": 308896
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513630-interim-pages.json",
+      "sha256": "b5d32886aa4cecdd9840e09275afae3978b33c320a161986319ea30ffa1d2e9a",
+      "bytes": 168762
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513650-interim-pages.json",
+      "sha256": "6aff38a8ea977b07aff849761bc6de2bc23737c0d2b5961fbc2b5dd3a7aaeb86",
+      "bytes": 349477
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\513870-interim-pages.json",
+      "sha256": "57664f983c1a69c8f3cb127b5c7d3e6b60b2af300cd729bb5537aa4d18e19a36",
+      "bytes": 204722
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\515450-interim-pages.json",
+      "sha256": "640bcd8053ff4877c70b98a7844fc3281d454b23348fa8c61456139abc7cc91f",
+      "bytes": 181760
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\519981-interim-pages.json",
+      "sha256": "9e03bf9e0302f387dc67a76ffca5342966fdaec15c4d211e38e81f2ede13e511",
+      "bytes": 198184
+    },
+    {
+      "path": "D:\\Asset Manage\\linux-unified-evidence-20261015\\source02\\eid-520590-interim-pages.json",
+      "sha256": "b218b684ace85464ccff70beae1a9e1602a64a3bd6b51caa64e82c083ac2ecd3",
+      "bytes": 126867
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\539001-interim-pages.json",
+      "sha256": "a2e6705e5f97320fb5066540ce7055f8732058d229bd1acb2ba1d5db8253711e",
+      "bytes": 200199
+    },
+    {
+      "path": "D:\\Asset Manage\\business-first-evidence-20261015\\fund\\562060-interim-pages.json",
+      "sha256": "c5cd815f866ed8beb0828f16c8d5b0ac5e1e938d45a005ddb044a41e04f390bc",
+      "bytes": 198152
+    },
+    {
+      "path": "D:\\Asset Manage\\continuation-evidence\\source02-user-alignment-snapshot-20261014\\0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0.body",
+      "sha256": "0f6ac234b792bb6334c0c94ec37fa6c0548363c80017c946d11a5c7e95d3a9e0",
+      "bytes": 1062379,
+      "role": "CSRC_OFFICIAL_CUTOFF_SNAPSHOT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\075e12c8bc5840938d463247a97b7355.body",
+      "sha256": "2dffacc9ae777b41a1a64d27aa8ce6a559f65dbed66168288bd6afdec7250e0a",
+      "bytes": 629121,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b0f5ef36a1a741e5987c14743459482b.body",
+      "sha256": "95c13101411d04ac28c8a5c17ca8788f71015b31811c14730a353d4d9ad712a7",
+      "bytes": 738567,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\67bfe5c1c6ca4c70ac48f488871c9f2c.body",
+      "sha256": "d831966fab8560fc7d37051873ede92877bd687110e5ea0d0e4604177bebf9ed",
+      "bytes": 707115,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\9c4908a09822430289b814c67ad4645b.body",
+      "sha256": "359e934aeec6535d2dd9ed39a254b4ff200d23589ed2068057b6ff1b42722982",
+      "bytes": 667217,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3c25fcc74c334c238a2bd02addad232c.body",
+      "sha256": "93177cbcfac145b1c63c2084a9556abc65b894bdc5a2b0f4b6f5e378824faf8b",
+      "bytes": 844913,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\5a6c681fe85649a1a62f7cbc304f2240.body",
+      "sha256": "4758012e4f52a53527dfc43389a42a94a086d4105e3edeac79875d49aed6fa09",
+      "bytes": 697732,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\66ba2f32a44a4b3682a7c0a232a930cf.body",
+      "sha256": "7adf5a05b107f5bd53b9bbac4794dbf7a8bfe32cda08442ee81e53af36ede688",
+      "bytes": 693894,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4f94688b3b17481fbb72e07866a2864c.body",
+      "sha256": "b319b119722b39325318776336a1abb917bc41a4393f3a3a1c2519738867430e",
+      "bytes": 679833,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\595fdbb193be4e32aa1cc820b249c2a6.body",
+      "sha256": "62f1b52e445940be910b6097b7eb1ad9c1b4eac3ca5e7f2e20990a0f51b72f4b",
+      "bytes": 673436,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\1ca0487a85174f73affb03f268e0a02e.body",
+      "sha256": "37c0427aceb3051e7bf1718a426bbf22c723715f7486b1af34f24ceb6ef1d9f9",
+      "bytes": 680620,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\6d4a9554e4f24ac6ab8b0ecc1c4d3a7c.body",
+      "sha256": "a58f7e314916e96f1452ede140ef9a7328ea87c0a3647937a8730cca1776be04",
+      "bytes": 657354,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\2b2b049ec1414a899dfd47a151932738.body",
+      "sha256": "22ec7e27c2c91e25b1c4c57a251694dfca44e0ab00fb5ddfd52fc7e253e8a20f",
+      "bytes": 672707,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\2d8225aa6ae842b38ca04db451d6d30c.body",
+      "sha256": "3e60ab254340f2b16a6fcc76a8c177e3d610766bacb0649a4aef38716579b35d",
+      "bytes": 727157,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\865f06a551de4590ab75d04a8dcb7eed.body",
+      "sha256": "f8df0ef46ac148ba61dd5d42bd0322a7840422f0c9bcabb20f97d9cb5155c4a4",
+      "bytes": 644899,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\5201f09ddb0044cbba2c38390195a38f.body",
+      "sha256": "027879ec59d6c9b42a0ef39dd117955167ad619cf253374c63528b6223998ae8",
+      "bytes": 695621,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\a95aa24fa78c4557b9599b4f4e668d61.body",
+      "sha256": "5d1f88453ad75534243d08794b68eca42879af9ca7f498b80323603b4cef69ca",
+      "bytes": 643438,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\74983dea2a144892bc448996c7ed8ee2.body",
+      "sha256": "879098d4d1af7b11fab07c9cb6b3353b14a64a49045ee03ab944d0d98a5638b4",
+      "bytes": 643060,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\2f89a85b88974f1ba7dc33a49953d1d0.body",
+      "sha256": "33aa7b0f3209cdff3c08f04eea55bd32dede41791e7be89708464133086ec8d8",
+      "bytes": 644193,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\dee38bafa6804f8aad39148d393079cf.body",
+      "sha256": "3e6b5b525bd87580217e0820a1aa8c2835e8bb95650c90554471934d822168af",
+      "bytes": 702730,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\8e11cc54bb554b348faca42113f56eab.body",
+      "sha256": "8eaf8a776a8cd7532044ff71a26b95d98832c80a25c4a48057447d8d3651d43f",
+      "bytes": 658651,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\17c44d49e59d42458bb5d0147fe63f44.body",
+      "sha256": "216ef3513329f8cb350c089e23bd49bf4a58c2e361f3f68e8cd7b4cb2d1536d7",
+      "bytes": 675169,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\9ca4d2a9dc5640ebb6736ba6d5a6a8af.body",
+      "sha256": "e85bc2dcef526d95b9eb086b21e68a695bacd7fdf950ad5ce7787b049544e353",
+      "bytes": 727023,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\14db57a384bf45a686b15fb6ebe24f38.body",
+      "sha256": "7857d2e4c552936c82605e812ac8a261bd1ce6befc5195294c903c6e8d986819",
+      "bytes": 735475,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\c9e922667cc8409e97985b3900131329.body",
+      "sha256": "7ace8d9867e8bb4598cef343073a97f1c9acb67e9e60d743fb2e8c14481dcd2b",
+      "bytes": 688614,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ef34195c9c1b4f4e8140e5ce02a46f49.body",
+      "sha256": "30ca457bbcbd9dbbbf59c6f9e85ded379aa6c7afe87b229522f0288dd9076bc7",
+      "bytes": 652418,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\00d01de473084aa88fb84ff5c6366206.body",
+      "sha256": "6a70678bb8ce5f32999fe5d85a79775c7fdc338f22a8700fc89eb56ffec4aff2",
+      "bytes": 673571,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\a9cc25e1154d4c13a16769fd622c186b.body",
+      "sha256": "c4acb1b0772ee60c5347f079c087e71ce519c7b9e69b30e2b7e43c4f6c3b8a53",
+      "bytes": 727587,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\5e35b6bf672f4c03966b0f6d957334d8.body",
+      "sha256": "913ec855a68dfd520b2aa56038b68c2b8f5b27d03b5133dc0be09261ed736e4b",
+      "bytes": 650826,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4a4619f21321493dbf459e308f843dbd.body",
+      "sha256": "2df5e7d6c62093db65c2f7521199e386ea070324d50e2a22352ff8cd55c1c881",
+      "bytes": 665879,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\a73bdd31ac174c6cb214bbdf6920ac8b.body",
+      "sha256": "ee41d6450bf95002a1364a587a8e0268b9c98442eba9a137bfd6360a37010479",
+      "bytes": 608321,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\601dc2fb87804b51ba651a3e0a763705.body",
+      "sha256": "526044d2507be375f6fd700ccc078859ef50e0a3b81802628ec0afe8f4dd0d6f",
+      "bytes": 720125,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ad0f0fe26953404f9dfa3102942249d2.body",
+      "sha256": "04cffb86b926254d85aaa9b12cbf2ae74c77be6142cc25a8bff0bf94909a844b",
+      "bytes": 707252,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b19f07f8b95c4540a8e8c523dc159bd0.body",
+      "sha256": "64ec8fc0cf473547139c7378ac78ee36621d9f8a3b9b6f05de35218d9ba5e346",
+      "bytes": 667504,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\99c687ebf116403496153e45fd855002.body",
+      "sha256": "3ebfdaf4d5e9e3e5426ef533ff8e2cb8bfdd6c055b57bdf1b3d6f028f233199e",
+      "bytes": 652864,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\300f5a4f1d9a492a864d82b625ae34cb.body",
+      "sha256": "7de074f4ff27476942c8e5e0f5b9ad15e8194a7f59a3dbcd5f67e7508164bf69",
+      "bytes": 667756,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\6bc83b6c10244c1a9fc6115574a9dc41.body",
+      "sha256": "b30fb56d0956a5da1322244f6eb8388d063da9b3defe6ac7ae1c0dc03e59d77a",
+      "bytes": 754552,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\8c45617e0e614455aaaffb1e58056269.body",
+      "sha256": "b256329d59302dbda6df6a4e4b85273c350a9ba43bd90623de85d61764927ce6",
+      "bytes": 705238,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\d21b62c87c1e493092f3ecd11fa53a7d.body",
+      "sha256": "7fbea5e39fd785227f5ce7474877e1736e6ef008b8325857315a8ed225d6d554",
+      "bytes": 705190,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\d0fc6f75745f4b1b9aaa82a72b9e7b3c.body",
+      "sha256": "e7f12f152b52d9d8505a1b881893b762ad6974cc548e06446404e23eb035805d",
+      "bytes": 689485,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\0db19e6e621b4f4b96a3cd227a5198cc.body",
+      "sha256": "e7e824edd5d2dbf11537f8e88cbf7f27e25a4297411c1935f5b3a44e0b6e2da8",
+      "bytes": 761509,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\5bb4d88e708d4363b206b056581d895e.body",
+      "sha256": "072e7779c486c279f5ce71d921e6c5c5b98e80394a221ea15f359f54f1c03151",
+      "bytes": 679522,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\18eb81b0c646469eb75f9a60306173b0.body",
+      "sha256": "e6094ba4d6f8a7a3c9cb6c57c2ed85d9435635a4e72c3d051accbbcf15b1dd3e",
+      "bytes": 679788,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3a359e195b9740608cbd02809c3e6a3b.body",
+      "sha256": "50545de0d5aa753c31e36b0a8bba1317a53514bd1a83deb851f7bda83ce37695",
+      "bytes": 697094,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\cb54e3ed053b4e14bbe21f9786cea5cd.body",
+      "sha256": "7bd78d0ad50ac1e8ca8284159d15567fb8ce92efeaea3110e8c1ac6b6936ed3b",
+      "bytes": 652145,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3701eb25bf0f4152ae2f6d530d0aad5c.body",
+      "sha256": "3729e35e83e8cd5f9cc358aaabd07e6309a62e4d97a8db6d2b421547633fbfb3",
+      "bytes": 708866,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\5e5e2ec5f0c74055a0533891113a894a.body",
+      "sha256": "1d67bdb57eea17f0ed432260d6fb795461ee2297cc25743ebea448c790bfdd2e",
+      "bytes": 683515,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3ad3bdbb0a0f40d9b34440e6f8298b5c.body",
+      "sha256": "1114ec59217d315f27404c3591d9f30357688417d73a34f8ab4df8c587b8cdf3",
+      "bytes": 719895,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\6134a6bdbd5346c59c223017d2464f80.body",
+      "sha256": "076e97561285a5655318385cee600dde5fafbff734247ff498f12dc4edd5a414",
+      "bytes": 657558,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ca3bf41de4ca48519e21ec3b87863dcc.body",
+      "sha256": "3b427c50ac0a94df89763bc41285e0536e17d039966cc025c05294caeec36023",
+      "bytes": 626414,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\cbe64b62313d4d2db4639125b3979c6d.body",
+      "sha256": "f4ea1cc2ec407974ce37287703167a7eba6f798ae5dc24ddc64e272c13cb2e25",
+      "bytes": 659497,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e663454d8e594bc38b53207088bcc0f9.body",
+      "sha256": "5676d6302b83c326c4a7c9c6aeefc9c3c55ccb21a303f28b33b6a0343370c969",
+      "bytes": 611567,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\35bfbaef21cc4500a498e988b1252811.body",
+      "sha256": "f757133bc5c1f4f559a4b9d0c6b1ef82c1271665a3cc8d829c1a85c0113636f5",
+      "bytes": 703945,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3a54495b20fd4f68b55577dd9f0e4a3b.body",
+      "sha256": "c8f7bdb4ab0e2dc2785cd08dcdbd4fe4b01def791da9d967bc0e8bc1912c6d34",
+      "bytes": 621588,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\08fd891f57ad4c5d9579dc09600b8a80.body",
+      "sha256": "da93071c3ce20e022646a0e932da03e33ce12af42b782357d54112d42dd27b1d",
+      "bytes": 640143,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\f5c4125cbf994253a82ff12c2f2b4adc.body",
+      "sha256": "2fca10c4d4876e1b39d7c77bb081e900fa23dcec9b804e491965807db4f71c1c",
+      "bytes": 700767,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\355c00e88b824b90a4d3656ee32b1100.body",
+      "sha256": "d6968e7f6876daa56ccbb42a65e3eab6b12aff10e1732ee0590230c73a4c3f8c",
+      "bytes": 673915,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b00ed71491764ef1911c8c25a8e78db0.body",
+      "sha256": "128b86931d72a00a222d81d6829765a1f173a03277bd8d4b043499dbdbf23c5a",
+      "bytes": 733680,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\2ff09ce374f34b618a3ae880a6574499.body",
+      "sha256": "4a6f42e1826800e07ea807ffcee83645832fdca6ca704ec9d8d9bb97bd0b09c8",
+      "bytes": 640203,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\8648a797aede473696a757ee75b1e885.body",
+      "sha256": "16e377e1b19917cd1d2aa7a90d04b5a68475a45ec0d242b97b87bc9ff1bae258",
+      "bytes": 680838,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\43e4aef19aac4ecc9249f6168d2a148a.body",
+      "sha256": "057ff8b2ca1275d52d9147ab38ea83b31bf864e61e800092864d2e0c959ea027",
+      "bytes": 662627,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\94db7e879a2142bea744b7a1c41f104c.body",
+      "sha256": "8a82341570a7258e22476705dc49d4098fec55c2edcd4eb0fe4f2fe479a6a325",
+      "bytes": 634174,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\aeec05b55ce745e5bf034863dbce0057.body",
+      "sha256": "47e299a71382fcb4361c22da65021cf6c147811d4cd10a8f7294aebe5bef691a",
+      "bytes": 672511,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\faa0258832ec4827bbdb6036c56abb6b.body",
+      "sha256": "4cfe5d982fcb944645441e8cb3c32655d3791a52eabab3197a6dcf3645a49ebe",
+      "bytes": 667795,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\666750bd84dc41778796704a0a891668.body",
+      "sha256": "c604820fe0c2e3279e67b0e323a75433c745fd7817f53d4bd0fd4a0eac754e58",
+      "bytes": 698646,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e97a3e406da94b78bfa16d4972b50087.body",
+      "sha256": "bffe6b6576203d4b4720749eb78dfde45e404421727881a299b89e431f2ef0b4",
+      "bytes": 679874,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\2e4fe7893a334ccf9500d7c57d50075f.body",
+      "sha256": "9f29d0cb247c266f5869f9b38c529f8dfaa45ea93044adf6632067675eb22b6f",
+      "bytes": 661635,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3013fc6bdc7e4ef8a84c8a9a9fcdea48.body",
+      "sha256": "2c0f126d4060bf2f95027407ba6b5df64210e732dfd49e1dee825d891ac22a2b",
+      "bytes": 678963,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\1dd0c0d9a7cb410486f99c4fe082352d.body",
+      "sha256": "b713f6b6e50bf6576c33757609afe2928bc191463ab0141c5bad3a97f06b3301",
+      "bytes": 711895,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\2aa8f1cfe059445f81323ed6fb76f649.body",
+      "sha256": "872ca2250b1367796ddf2897cf16b7704b447b636f9fdff3f285eb4093545142",
+      "bytes": 621595,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\3360dca5568047008baa23d8a2a58013.body",
+      "sha256": "ec2c1f99c24f8ab4a418c4cc437bf09611a5ef344c8739102e1ea52349d8b167",
+      "bytes": 637090,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\21b9f5f018194a3998f85799c6256d36.body",
+      "sha256": "e500feb5d1bf64e433e71cd14866135503681bc2c80983a980a066b6757130aa",
+      "bytes": 636676,
+      "role": "OWN_INTERIM_LEGAL_FIELDS"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\649b1df0d46d45b4935c46a73970c85d.body",
+      "sha256": "977a504750348f965f21cd19db8f886368717c755371ff0f76027ce5aa5bd1c9",
+      "bytes": 668777,
+      "role": "OWN_INTERIM_LEGAL_FIELDS"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\be6d55fbdcb84f3fb8f2e33d66ab8463.body",
+      "sha256": "dc56859bb24028e9179fda4feaa0c471c9a40df5f01f36b878cd69373facc2d0",
+      "bytes": 734655,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\fe49548dd77d45129e737114480057fb.body",
+      "sha256": "12228a84a3af57c0d217f793b151d9ad419cb2ed16d6970d73648d90ba0b8c1b",
+      "bytes": 683947,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\7bec855f463e4ddd855044af17bd11d5.body",
+      "sha256": "b28c7ce9cd1971f3d7927f17c51afdbb5d15e464f61752d1a085aa9a5980add7",
+      "bytes": 639444,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\8bb81964d73441278425db47cf3a52fd.body",
+      "sha256": "7ce751e74a8b61b235caf9ccf5be63f79024d4d25fbc64622f3a5f5ff0d41b36",
+      "bytes": 737712,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\1917a16291cd401796a62073204e91df.body",
+      "sha256": "8c148aa20fca707ba730fd8af6b4ad4885184da64ebc92ca59fa179351585851",
+      "bytes": 826715,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\dfc5877eaf854ebc943f17fc22c3cb24.body",
+      "sha256": "3c590a3550e338536edd624d8dfa5261bee3a3bb3f7cccd638d2936ceb8e38fd",
+      "bytes": 681346,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\bfcf362b4785404da2927eeafa1e6d99.body",
+      "sha256": "4175d729223dbcca2d5d71547aa87b13f2515bfcc9306e2567e24f4ff6012e9f",
+      "bytes": 727678,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\582a0d284838482197ce498e2eed3e48.body",
+      "sha256": "1edce78b5e7166f33bb498c4df0a380d7009574964851fc9c283433dd7753f31",
+      "bytes": 711546,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ab4996977110461c8facdb649c37a5f5.body",
+      "sha256": "cc6946bd5593f49af29b246c2f4a78b262b35880017209deafcd34f4a8bfd525",
+      "bytes": 735008,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\65388172bae74ce58262050724fb4801.body",
+      "sha256": "e390fe5cb0e64d5c461aaa83b62d15ffcc057867e49f6c55609fe21f24a26b9f",
+      "bytes": 804210,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\407d4837aeda4e59be09d3ffe0c15fe7.body",
+      "sha256": "29644fec234e16ef8b80e0b811975fc747fcc7c5943b1a0a98b689ef2ef4a0b8",
+      "bytes": 686726,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\40e0608a875c4d439baca2d7d7af177d.body",
+      "sha256": "5dc5e6e59b899458460076705ec1b91aaa789b83443061420b9a0e00cf94f765",
+      "bytes": 632612,
+      "role": "OWN_INTERIM_LEGAL_FIELDS"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\321066330a694836ba4acf8cdd928d80.body",
+      "sha256": "57a67fa233aec7c1899a1f9114cc6a53e5d4c838932243b0a118c2a74fc8e9e7",
+      "bytes": 687750,
+      "role": "OWN_INTERIM_LEGAL_FIELDS"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\d9794c6488404c1a9f94f3597a85ea21.body",
+      "sha256": "927b4d940d4943eb0e98000e3d6615c78ba57ec645089243a11c32e04b137a39",
+      "bytes": 687853,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\079f0531f60f4d14835d578aa150e5ba.body",
+      "sha256": "fe6465a0a497543533009836fe8af64b50ed46284cbbee954f38b2af7289a904",
+      "bytes": 679717,
+      "role": "OWN_INTERIM_LEGAL_FIELDS"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\f43319d421d648d29b1831320922718f.body",
+      "sha256": "eca9bcac6311a3bf277d205f97d856b2361339bfc468702cd4a9d6e8193699b1",
+      "bytes": 693538,
+      "role": "OWN_INTERIM_LEGAL_FIELDS"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\a04229de61634a94bea73004f738db49.body",
+      "sha256": "4ea237d386f9d218fce4be047bb142a5c2ea8a8723ba74e00bd4c84ac175b13f",
+      "bytes": 685856,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b05559708869460fba37b5e06945d42d.body",
+      "sha256": "09fce11cbdf9abb1a053e89a5d700305045da9d54e817d7cc74c0d5a5bb8f4a1",
+      "bytes": 705435,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b6ada714714e4558b1358ef6ddcf08d3.body",
+      "sha256": "890f638d3479b3d8a979a5c0a139b829826c70f39cbbf582e160e46359386bfa",
+      "bytes": 643547,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\593cc0bc99444663a840ad8f8f6d7017.body",
+      "sha256": "a89d696c1944df523221559dd2e3e746361f18cc7d08acb844add117bbd78745",
+      "bytes": 674495,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b4e87cc101ee4846ac2441ed08a6d026.body",
+      "sha256": "8340b68810e86176731615e5317f54b34c07b50dbfb4faf44427337f57abb77f",
+      "bytes": 688034,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\c55c5d2f980f43bf98e1ae005b846d47.body",
+      "sha256": "2e7b40d8121462529b340819b1db1ec04938d0a2e41914ec5d0351b4b35cefb2",
+      "bytes": 639129,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e76d70e6e3ad44f5a4dd5ebb47acf35e.body",
+      "sha256": "324ea5c473398cbba8ec7c5e80313eddb0c16c47800006cca9e8bf07f79b4727",
+      "bytes": 705981,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e250ba80466e4e9fa63eefdbd6bee916.body",
+      "sha256": "dee153297321b6738cfccf41751af5db018cb1ab9bc68fa82baf708d7f463b7f",
+      "bytes": 657645,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\628cca8bb59a49aeb89297a40a4e6d72.body",
+      "sha256": "783be99039506784767c2c04d9cb87782fe7b3b86a43b0d02649046df0baeba5",
+      "bytes": 741350,
+      "role": "OWN_INTERIM_LEGAL_FIELDS"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\7199b95a5acb4c4ea052053395ac538b.body",
+      "sha256": "31e1e468026eb6138eb1ba48c4c620349ab88c7a843144670e313f2cbf00d00a",
+      "bytes": 737822,
+      "role": "OWN_INTERIM_LEGAL_FIELDS"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\90c2c3a5d4e54cc2960b6140471cda06.body",
+      "sha256": "997f9ec67ab5e030c201d0a794982fbe19610fbe251b10a2b087feb88c76acce",
+      "bytes": 906341,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\a259d18c20714e7cbd3fdd2c71e0a1da.body",
+      "sha256": "ff73ff3e9cbfde9425257067b52fff00e6b74fb055be63717dacdf0890597aeb",
+      "bytes": 627782,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\c7991a90982540d38ab77b394972f1b5.body",
+      "sha256": "40468eaac023990b6df34ff6ba7260594a8b4f052eb0d9e7e4dc4d6a3e6fabc8",
+      "bytes": 665418,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ecb84e6911ee43f1a8c174323fb321d5.body",
+      "sha256": "e2514d40b5090528cf93aaab656b58f254b19bc6f28de65bd5d8ee5680d4cf4a",
+      "bytes": 639578,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4aef587baef34cbebe80029e22547221.body",
+      "sha256": "2e8402903a9d474c0fb63b26ae0e8c30666d81d01a4372d1ee02e1902f918e32",
+      "bytes": 683118,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\a6a922e9b6194ed4affd952a05a165f4.body",
+      "sha256": "478fb2a504bf779d9aa33d390febf523650085b143c9b79fa8c686c85919f1a2",
+      "bytes": 706691,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ab99fc7866094b7d80203bc464aa7e94.body",
+      "sha256": "4ff434ebe9d9a9aafefbe6233a4fcdf20e2247a34decb729e9d851fffae90773",
+      "bytes": 688991,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e81b4ca46885493dbd7203ff38f281ff.body",
+      "sha256": "fd088fd9b10b09e0e8032189cedd17b89f14b8f477dfc4c4244679e023250aaa",
+      "bytes": 627985,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\4bc8901712ce49d39b6ff375c0da350a.body",
+      "sha256": "5e67abce984f72616042747b130fee004ccb73823f5776bddc5299ee3e1a524a",
+      "bytes": 688816,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\44e927b2f05c41e7958aee2ecb2aee32.body",
+      "sha256": "2b054b14e14305c60ff746b2313b7c60c3fa1f0410e520157c1df3c52efc2216",
+      "bytes": 658339,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\7198ecee461b4df0931164af02b237ec.body",
+      "sha256": "e2b42d8a104fd59c2dca51b9a03720a9c66012538117dbc249b5ff640e1b1212",
+      "bytes": 716912,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\b1ebd68207674a24b93a77fa8b70a6ec.body",
+      "sha256": "da42628185e64d7fb9be1880be5d0d3610f11cbee9648b92ecd72ed6198c7577",
+      "bytes": 690973,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\56b267dc345d4dcbb84c4e05ff0e57d3.body",
+      "sha256": "390150ca590d7d06e9435f34672e3cf6e4f27d48b467964c494f951aed35eb48",
+      "bytes": 673412,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\279944a7a0364cfd9dcee88173708846.body",
+      "sha256": "5eae689619b405cec3f9fdb81c093ba9d1423185459e5b6410c4d28ec887229a",
+      "bytes": 683320,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\51653e5278c146d7add6ae95cc372e29.body",
+      "sha256": "91ee2eb510d33d3753fd473790872c0b903b7919dc32f70e284df2a39f2e5900",
+      "bytes": 662279,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\1c699c4da3634206842aa1ea0277114a.body",
+      "sha256": "ea37b29d3e9b5e2b418052886e2a68453599ce8618dd91540df0e052fe2c9261",
+      "bytes": 645737,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\fd5fd2ea85174d8885c4c3636233321c.body",
+      "sha256": "186dea0afcaf7c9463003a387bc6d31eb2085d4f41c8146fb8164b68dfb38160",
+      "bytes": 721799,
+      "role": "OWN_LEGAL_QDII_MEMBERSHIP"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\official-list-search\\sse-fund-js.body",
+      "sha256": "ee70d82951b241476dfeceaae265adaccc0a3e059b65459c72c911f15117559c",
+      "bytes": 209898,
+      "role": "EXISTING_OFFICIAL_EXCHANGE_CAPTURE"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\official-list-search\\sse-crossborder33-full.body",
+      "sha256": "ecb5dd2e2a0591b230c469263456aea19cf602215e90e37b55f3f0c9ce802e22",
+      "bytes": 95903,
+      "role": "EXISTING_OFFICIAL_EXCHANGE_CAPTURE"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-bulk-path-evidence-20261016\\official-list-search\\szse-fund-report-first.body",
+      "sha256": "69803d2a75b8a87e8a8ac034ce8164b97c1963feb99241975ef2df8580cc813b",
+      "bytes": 24411,
+      "role": "EXISTING_OFFICIAL_EXCHANGE_CAPTURE"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac.body",
+      "sha256": "6ef56e950f31656f1b76972618d78139d921296f0ec4d87c223cb738132d65ac",
+      "bytes": 684721,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\944d19119fc3a13c5459ba0c0a0e879d9bd573f18a7195cce418baf006887a71.body",
+      "sha256": "944d19119fc3a13c5459ba0c0a0e879d9bd573f18a7195cce418baf006887a71",
+      "bytes": 689604,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\84100b3a7d8d3197669b94695eef050e027d3da13879134e976cf78b04e2e7de.body",
+      "sha256": "84100b3a7d8d3197669b94695eef050e027d3da13879134e976cf78b04e2e7de",
+      "bytes": 658497,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\88a25ff4fe54475dad3cfe24007824d2.body",
+      "sha256": "bfcfc1ba8c350f19c49bba9a2361866920c7bc8ab722c5c8fe5b37725b022483",
+      "bytes": 719837,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\b8e18180211d5691a52ef794f79a12261cc2d701a74f0a933a43293613bb0809.body",
+      "sha256": "b8e18180211d5691a52ef794f79a12261cc2d701a74f0a933a43293613bb0809",
+      "bytes": 660046,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\6b77ea5c3e72b1b67dcd2deae70e49fcdce1d746f3480a2d61437101a130c0be.body",
+      "sha256": "6b77ea5c3e72b1b67dcd2deae70e49fcdce1d746f3480a2d61437101a130c0be",
+      "bytes": 755341,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\0abe50545986f884eb3526da7553d6df2492d177f33ebe0a03936ff83e4348d9.body",
+      "sha256": "0abe50545986f884eb3526da7553d6df2492d177f33ebe0a03936ff83e4348d9",
+      "bytes": 694324,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\746f3ceddafa7b187cff157863327cfe8f5fc89c0ee60f8a80fa05069038be2f.body",
+      "sha256": "746f3ceddafa7b187cff157863327cfe8f5fc89c0ee60f8a80fa05069038be2f",
+      "bytes": 628082,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\63b2ab79fdf2a24e4059d6c043ec69e2cf9e6cf4a727e78890fe8b5a18381b0f.body",
+      "sha256": "63b2ab79fdf2a24e4059d6c043ec69e2cf9e6cf4a727e78890fe8b5a18381b0f",
+      "bytes": 962250,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\22e11bde0babf117927c1d4f25d27991b4fdeb8b4bd004319a55c45068306017.body",
+      "sha256": "22e11bde0babf117927c1d4f25d27991b4fdeb8b4bd004319a55c45068306017",
+      "bytes": 762113,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\a8b37c4e88f8b9dad84a0096651f11a655f627014f390baaf377c9a3e65d1ad3.body",
+      "sha256": "a8b37c4e88f8b9dad84a0096651f11a655f627014f390baaf377c9a3e65d1ad3",
+      "bytes": 656651,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\4c219a6aa3e45bb7116fab1b316396196b883c7a10b539d854aa6d8559b4839a.body",
+      "sha256": "4c219a6aa3e45bb7116fab1b316396196b883c7a10b539d854aa6d8559b4839a",
+      "bytes": 809068,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\779d6aeeada3b8a0e1baf997fef3844607da7b127a95854387a552c887eb1a7a.body",
+      "sha256": "779d6aeeada3b8a0e1baf997fef3844607da7b127a95854387a552c887eb1a7a",
+      "bytes": 761968,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\116cefb2e5f3e088a0a2998d08e43b10d09b7d3973f328ea86016f7ccb5a6845.body",
+      "sha256": "116cefb2e5f3e088a0a2998d08e43b10d09b7d3973f328ea86016f7ccb5a6845",
+      "bytes": 747932,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\69acc809ff61245b2775af4fd5218f03f5537f79d71e6faff5c454d1f8a70102.body",
+      "sha256": "69acc809ff61245b2775af4fd5218f03f5537f79d71e6faff5c454d1f8a70102",
+      "bytes": 685767,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\694f564695146750c018e2ac7d9e54c8e9473f41dc095386aa776f2bdacee0b0.body",
+      "sha256": "694f564695146750c018e2ac7d9e54c8e9473f41dc095386aa776f2bdacee0b0",
+      "bytes": 693185,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave2-evidence-20261016\\fund\\89e39de5dd3ff4e2217e9ef73d99f6c43f792c9eeaaf9e39ff6b5cb64f397bca.body",
+      "sha256": "89e39de5dd3ff4e2217e9ef73d99f6c43f792c9eeaaf9e39ff6b5cb64f397bca",
+      "bytes": 727851,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\ae35ab4e78554bbb96141a3245246c5c.body",
+      "sha256": "6a1ff5d6bdfc543f1c19c230561ed6f226b4a802d022c79903a6768d6cdc877b",
+      "bytes": 694228,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\a0e220a40fde4ea3a849c3e28350bbea.body",
+      "sha256": "e530c24a3466adce33e8fa348c4ed5e00647e0db1d13c80720a3dd51d14aa47c",
+      "bytes": 666898,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\0acd89ccf29ad667281c9cc56a2c8683e688f1ad0ad789d17164949b51af3fba.body",
+      "sha256": "0acd89ccf29ad667281c9cc56a2c8683e688f1ad0ad789d17164949b51af3fba",
+      "bytes": 682705,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\26c13aea853848d2eaa947d3e0a08606bf00b0f6d4c35aead4792d998eb82c37.body",
+      "sha256": "26c13aea853848d2eaa947d3e0a08606bf00b0f6d4c35aead4792d998eb82c37",
+      "bytes": 673648,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\7fe83b036ce2342f83b1148aa3320aea6321a26897b9d61f6bb6b99aa01b5584.body",
+      "sha256": "7fe83b036ce2342f83b1148aa3320aea6321a26897b9d61f6bb6b99aa01b5584",
+      "bytes": 745371,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\d1d57a84766c15e533482411cb42ecd8bc8a5b4373fe6ec706bb1008cbbf93a4.body",
+      "sha256": "d1d57a84766c15e533482411cb42ecd8bc8a5b4373fe6ec706bb1008cbbf93a4",
+      "bytes": 733565,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\487a362e030da17048a3ced7d0cbb8af3950c63ec3b0facd741e9ab02bfd56da.body",
+      "sha256": "487a362e030da17048a3ced7d0cbb8af3950c63ec3b0facd741e9ab02bfd56da",
+      "bytes": 947832,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\883edcd80e11ecbb9b9e337cf5367de7dc5fa1d6d72e845eae2ef07dc63d8cc3.body",
+      "sha256": "883edcd80e11ecbb9b9e337cf5367de7dc5fa1d6d72e845eae2ef07dc63d8cc3",
+      "bytes": 738633,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\4fd9e69b1fc627f202b6b8cdab04af85f9a69272ca93e27fe60c9419acbe63b5.body",
+      "sha256": "4fd9e69b1fc627f202b6b8cdab04af85f9a69272ca93e27fe60c9419acbe63b5",
+      "bytes": 914415,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\51e7e5d06ce1a2fc41cbdecdd5775f94079233a93b2d2070ebfd225ac4368909.body",
+      "sha256": "51e7e5d06ce1a2fc41cbdecdd5775f94079233a93b2d2070ebfd225ac4368909",
+      "bytes": 764947,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\aa9192f1fd00f0fefbbdd3f8d268e5e892aa7c4703abd8f480aec483f7be577b.body",
+      "sha256": "aa9192f1fd00f0fefbbdd3f8d268e5e892aa7c4703abd8f480aec483f7be577b",
+      "bytes": 827220,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\19d327d54ec38ebb55f0cd247f175cf9a863ff0efea3b82e78ad30db25b9188c.body",
+      "sha256": "19d327d54ec38ebb55f0cd247f175cf9a863ff0efea3b82e78ad30db25b9188c",
+      "bytes": 730075,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\b200edbf160092b03115edaf82611af2c943b8f1e18eb54b0620132bcb294a83.body",
+      "sha256": "b200edbf160092b03115edaf82611af2c943b8f1e18eb54b0620132bcb294a83",
+      "bytes": 751413,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\00cca375ad243f9d8d463de0d6479759e3d577db69983f8e6af529d478dc317e.body",
+      "sha256": "00cca375ad243f9d8d463de0d6479759e3d577db69983f8e6af529d478dc317e",
+      "bytes": 673056,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\265b0741e17b4c6e98461c47ec711e67.body",
+      "sha256": "3cb1d9b13624e0702dbabefe8cb77f1141e315c31f5c800c74af93f87f20af0d",
+      "bytes": 623855,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\811a8096a45146309fc938e34801bd2a.body",
+      "sha256": "01e608c60292293d425990e1f370074322b9148675646a55fd1ce98d9927d958",
+      "bytes": 670039,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\e4ba09198abc45dba6b50ce28fb653eb.body",
+      "sha256": "cb9e2b762e099c0436db8c18ae99a4b5789ab7222a07217bae9a03f7adcdb09a",
+      "bytes": 675371,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\8fa1fde41ab347d88540a1a761b33e53.body",
+      "sha256": "7bded1d45ec5f1cf0aaaaf36d5faec1417be8c7b580a881cd49747aeb850aac8",
+      "bytes": 665502,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\b0be9974eac31b511d6c657c1966bbefd788ca24621e3a13f916738b5fa66078.body",
+      "sha256": "b0be9974eac31b511d6c657c1966bbefd788ca24621e3a13f916738b5fa66078",
+      "bytes": 989194,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\9c44ea60d49271abe29b103a2845f214261ba48a3291995c96ac55bf2375aef4.body",
+      "sha256": "9c44ea60d49271abe29b103a2845f214261ba48a3291995c96ac55bf2375aef4",
+      "bytes": 668714,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\5c2e871be7a64987b9a6d9ee3e020775.body",
+      "sha256": "cdd1449ce9de3ade2379a521db4066a303b0231e2cfc970454c107f971ff7a5d",
+      "bytes": 671018,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\89f3d48fe49d499b80a789d03757ec63.body",
+      "sha256": "42595dc70a03423ba9d555dde95a667b87832bc9e2b8a8869ab883498066ed74",
+      "bytes": 646845,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\fef6543e14964e65b9eb1e5c327fce9f.body",
+      "sha256": "78c6377ef158b3bc602d4ec2be79015af68caa8e7ec101f8ca1e155f55c19f1e",
+      "bytes": 624248,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\84e9d6f3e5184347b33c9c4e1cacbe97.body",
+      "sha256": "0efc78ff5013c39e6710638949d7952e687b4f3502030c023d80879dcdd30349",
+      "bytes": 761803,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\5508e4a9aa8844679f23bf21207b1dec.body",
+      "sha256": "9a45308bc959b55a77197f9b7acad39d6632c9bc6e8dde4c677719c4e3cd6647",
+      "bytes": 741417,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\576180e3754d42d0815cde1023786801.body",
+      "sha256": "c20947c05dc3f45d323ea2cf5e8441c51f2bc863fc672c508c0e9b033bb35a41",
+      "bytes": 656162,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\18ba98471b274140b5dd0907cfac133a.body",
+      "sha256": "3d82bd58ff1903aa4915bc835bdc2bcddbab2aaa33f1c5f854907b3b0a5b57af",
+      "bytes": 665553,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\925c979bc09b749611c4378d9b7a457c611cf5d31b74238f9fdbf51512e54b5a.body",
+      "sha256": "925c979bc09b749611c4378d9b7a457c611cf5d31b74238f9fdbf51512e54b5a",
+      "bytes": 697059,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\44040e02bcf245d1a34cf1918452819a.body",
+      "sha256": "7dc55a2b42746b6fb5514ad6a4f83543fb4113718a87e89cfbc6d9b2020f8c9b",
+      "bytes": 812137,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\86094a80d15441c488b84526cdb6d910.body",
+      "sha256": "bf3a28a7f0cced92558059dfd36d5be49a3ea55e1d014bd7a898dd08b323578f",
+      "bytes": 738552,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\38fde152ab2549bdad7caf42e75d1495.body",
+      "sha256": "291bd42d302b568b91b71c2047c90c2f87495ee1fc4c7a15f9d4a1a06b4a208c",
+      "bytes": 623828,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\fund-candidate264-evidence-20261016\\http\\6f0e014462bc448b886b9a6927ca117e.body",
+      "sha256": "53d47550e78ecf2ffa58aac6d4e3a91bc796d5c2710d17c6c1e86b7780744386",
+      "bytes": 686478,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\1a4e04012c5b8d7f0f1f83fe524418dba713a90e953aee244178683ccc6cc78d.body",
+      "sha256": "1a4e04012c5b8d7f0f1f83fe524418dba713a90e953aee244178683ccc6cc78d",
+      "bytes": 781238,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\586c599f2860b97d28f4fe4cc990afdda09c759b5f79742e3b76302722029b0b.body",
+      "sha256": "586c599f2860b97d28f4fe4cc990afdda09c759b5f79742e3b76302722029b0b",
+      "bytes": 765051,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\a009c80c667f021956aa8c24dd80d2e825a078627472d37ef8becf659098244e.body",
+      "sha256": "a009c80c667f021956aa8c24dd80d2e825a078627472d37ef8becf659098244e",
+      "bytes": 731142,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\a4cb5ed0d4bc03d44048e7713ff0a3919b574ac1abcce69182a2c09d9240fe7f.body",
+      "sha256": "a4cb5ed0d4bc03d44048e7713ff0a3919b574ac1abcce69182a2c09d9240fe7f",
+      "bytes": 754845,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\45f1301eade684d2d7bdbb4b58f89309eb28d39238438688f439cb820d77d6d8.body",
+      "sha256": "45f1301eade684d2d7bdbb4b58f89309eb28d39238438688f439cb820d77d6d8",
+      "bytes": 1033280,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\7118e0c617c92699fa76a1e3380823a8f91736409ce42352fefa5d0c0822cad8.body",
+      "sha256": "7118e0c617c92699fa76a1e3380823a8f91736409ce42352fefa5d0c0822cad8",
+      "bytes": 989202,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\24d126ba13de215f25542597351b4520885960a3b8df142bc1ce54f765157a87.body",
+      "sha256": "24d126ba13de215f25542597351b4520885960a3b8df142bc1ce54f765157a87",
+      "bytes": 773834,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    },
+    {
+      "path": "D:\\Asset Manage\\business-closure-wave3-evidence-20261016\\fund\\raw\\42260098965d0dfe5695e00221c454592fa617fc7840c5515d97bb94a209964a.body",
+      "sha256": "42260098965d0dfe5695e00221c454592fa617fc7840c5515d97bb94a209964a",
+      "bytes": 743303,
+      "role": "OWN_CUTOFF_LEGAL_CHANNEL_REPORT"
+    }
+  ],
+  "stable_artifact_bindings": [
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-classifier.py",
+      "sha256": "bdbe68b6c0bd34b6d0241476109d81a94e67f5e575d84f3a2e96862ca38972fe",
+      "bytes": 44099
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-diagnostic.json",
+      "sha256": "1c05850ebc22f26e34b9d27e381d39c20c1f7c09502dce645ecfcf771f615316",
+      "bytes": 702783
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-excluded.csv",
+      "sha256": "ab0f3aee394e10b4af550ab558e4dcc0698776994a509ee69027fd6ee8266d04",
+      "bytes": 404817
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-remaining.csv",
+      "sha256": "5d80005811513bb2685a6770d3cc196620b2e8c878acb0f522de3118db83b0bb",
+      "bytes": 1307200
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-ambiguous.csv",
+      "sha256": "f96371c9a6a0fe7690d96233e85a5e33378632fc33b98c275645b1bb7d88ef0d",
+      "bytes": 7355469
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-evidence.csv",
+      "sha256": "b0115939a101c81bcea569b750bac7a0024991cc75a49c7eeed14823cbc0033b",
+      "bytes": 7759689
+    },
+    {
+      "path": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-controls.csv",
+      "sha256": "f37dda771d82dbc23ada0bda984f268f1b4ff9ff87559cbb02691b6f6408c667",
+      "bytes": 1251514
+    }
+  ],
+  "independent_accuracy_review": "PASS",
+  "accuracy_review_receipt": "docs/work-units/FUND-EXCLUSION-WAVE5-EXCHANGE-ONLY-20261016-accuracy-review.json",
+  "reviewed_author_candidate_commit": "669e7a1a09b406b2028d2c87b4277377d04dde3f",
+  "branch": "fund-exclusion-wave5-exchange-only-20261016",
+  "branch_base": "88548124074e036e3425358dd45603a180aa5486",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED",
+  "next_action": "RETURN_TO_OWNER_FOR_FINAL_REMAINDER_CLASSIFICATION"
+}
