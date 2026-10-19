@@ -1,6 +1,6 @@
 # SOURCE02 Owner 默认直销策略闭合候选
 
-状态：PENDING。独立 closure review 尚未执行，CURRENT_SOURCE_USE_ADMITTED_FOR_V1=NOT_PASS，SOURCE02_STATUS=NOT_PASS。
+状态：PASS。Fresh independent closure review PASS / 0 material findings；CURRENT_SOURCE_USE_ADMITTED_FOR_V1=PASS，SOURCE02_STATUS=PASS_FOR_WU014_V1_SCOPE。官方覆盖仍690/711，业务覆盖711/711，二者没有混同。
 
 基于 `2604d623a891ff062008b7572c6c2a6f05c8cca3` 已独立审查的 690 格 EID 字段及 21 个 exact-share 缺口生成；本次未联网，未改旧 artifact、治理正文或 runtime。
 
@@ -21,3 +21,7 @@ Owner default 仅作用于 DIRECT_SALES_ELIGIBILITY。`evidence_basis` 是 cell 
 source inputs 在构建数据前封存，candidate data 与脚本另由 `SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-seal.py` 封存至 review-inputs。报告、verification、review receipt、sha index 是独立的 review 展示元数据，不进入不可变 review 输入集合；后续只有父 agent 在独立 review PASS/0 material 后可更新 gate 元数据。构建器不会自行宣告 closure PASS。
 
 验证：运行 `python -X utf8 docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-verify.py`。重建：运行 build.py 后重新 seal；重建会回到 PENDING/NOT_PASS，不继承审查结论。
+
+## Fresh closure review and admission
+
+独立审查受审Work `a6e51183d1357eca73daae793da50b0df4c89b46`，243封存输入SHA256 `0925091c97021b3b0e759e5850856c6915cce7314a294090957e72e70c10b685`。12项检查PASS /0 material findings；回执 `SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-independent-review.json` SHA256 `1cfae663956b206d8df405f206c29b7b6beda8f9e00e85c804de15a6a7182c76`。父执行者已逐件重验与不可变Work字节一致，只更新本展示状态与索引，不改变矩阵或source输入。按Owner授权直接继续WU014 runtime候选，仍不开始WU016/WU020，不启scheduler/cleanup，不push/merge。

@@ -23,6 +23,16 @@
       "bytes": 21084
     },
     {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-independent-review.json",
+      "sha256": "1cfae663956b206d8df405f206c29b7b6beda8f9e00e85c804de15a6a7182c76",
+      "bytes": 15861
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-independent-review.md",
+      "sha256": "e87edcb8f9f25247bbb4eb6bb9f08a2ea6bacfdfa24796310ea275ae354062fd",
+      "bytes": 4042
+    },
+    {
       "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
       "sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
       "bytes": 20644
@@ -44,8 +54,8 @@
     },
     {
       "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-verification.json",
-      "sha256": "c13c3e0178b1cd5041caa12cc37103c57be1fe1e1eb8f9131b7798cc96bdc2ba",
-      "bytes": 2627
+      "sha256": "9fab140044e22a96c881800b0b14c089b046fd397f701b309ae16ff68cb8f228",
+      "bytes": 2624
     },
     {
       "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-verify.py",
@@ -54,13 +64,13 @@
     },
     {
       "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019.json",
-      "sha256": "cab9e25788cec276fca8db08965014259cf6c5af28bcd0e74d9c579d1b8123fe",
-      "bytes": 4797
+      "sha256": "938663090093c6e3a54b8e9433306e886d07991173ae83ad2d22771f1898cbf4",
+      "bytes": 5296
     },
     {
       "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019.md",
-      "sha256": "0d577c9b94b57b73faff3e5ff14cae2daaeecb65e57af0656d38dd59b610eee9",
-      "bytes": 3434
+      "sha256": "68a2f22ba9a5375fcbf7294f71c8c95fa9a99c1caad68780b88765c93febc04b",
+      "bytes": 4179
     }
   ],
   "self_hash": "EXCLUDED_TO_AVOID_RECURSION",

@@ -71,7 +71,7 @@
   ],
   "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
   "source_input_manifest_sha256": "8c7ec37d2fa7c8aa7380ca02362ca6f266db6d0436f31fe2df78832660180172",
-  "independent_closure_review_status": "PENDING",
+  "independent_closure_review_status": "PASS",
   "network_requests": 0,
   "runtime_tests_performed": false,
   "gate_admitted_by_this_verifier": false
