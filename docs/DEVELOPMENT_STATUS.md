@@ -1,3 +1,21 @@
+## 2026-10-19 最新权威状态 — WU-016 集成完成与正式发布
+
+Status: WU016_INTEGRATED_COMPLETED / SOURCE04_V1_CLOSED / REMOTE_PUBLICATION_ON_VERIFIED_MAIN_PUSH
+
+- `WU-016 = INTEGRATED / COMPLETED`。本次普通 main push 成功且 fresh fetch 核验 local main = origin/main = 本次 status/integration HEAD 后，正式状态为 `INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；在此之前不以本地 metadata commit 声称远端发布。最终 HEAD 和实际远端等值证据由仓库外 `D:/Asset Manage/wu016-integration-evidence-20261019/owner-return.json` 绑定，不自引用本文 commit。
+- Approved candidate `40625bdef2889e215b35efb6b9c98ffbc002736b`，implementation `ea9bde682beab1511ac2240366f4a54c08dabfdb`，base `b9c2a9ded15b9b4747a484e060890538ad22c0aa`；普通 no-ff merge `d4e23ea7c965e5b5e10b643b3fa8bce271242d2f` 无冲突。merge 全 tree 等于 candidate；通过本轮 fresh 回归的 backend tree 为 `d0aa2038cfad55ed23fe08cd84a65ec21443fab9`。本节及 [WU-016 integration seal](work-units/WU-016-integration-20261019.md) 是 docs-only metadata，runtime tree 不变。
+- Candidate 已核验：194 targeted PASS、fresh independent review PASS / 0 material findings、fresh full backend 2047 PASS。Integrated main 在本轮实际 fresh 运行 **194 targeted PASS + 2047 complete backend PASS**，均 exit0、0 failed、0 errors、0 skipped，Python **3.13.16**。完整回归完成时间 `2026-10-19T21:50:38.162267+08:00`（Asia/Shanghai）；不继承 candidate 结果冒充本轮回归。
+- `SOURCE04 = PASS_FOR_WU016_V1_SCOPE`，仅限已审的 2026-10-19 bounded V1 checkpoint：79/79 exact shares、3/3 known current QDII holdings；`DCA = NOT_APPLICABLE_NO_ACTIVE_DCA_OWNER_CONFIRMED`；source-fact unknown=0、conflict=0。不是永久有效或超出 scope 的完整性保证。
+- 29 个 LIMITED 份额在 requested/planned amount == published cumulative limit 且累计已使用额度不可知时，execution feasibility 保持 UNKNOWN / NOT RELIABLY EVALUABLE（reviewed domain 中 `CONSTRAINED + feasible=None`）；本轮逐一核验 all29。`SOURCE04_UNKNOWN_COUNT=0` 只表示来源事实闭合，不表示 remaining cumulative capacity 已知，不自动判 EXECUTABLE。
+- `WU-014 = INTEGRATED / COMPLETED / REMOTE_PUBLISHED` 及 `SOURCE02 = CLOSED_FOR_APPROVED_WU014_OWNER_POLICY_V1_SCOPE` 保持。业务 **23 parents / 79 shares / 29 可购 / 48 暂排 / 2 不合格 / 0 未决**；**632/632 official source-required**；**711/711 business fields = 690 EID + 21 Owner policy**；直销 **58 official + 21 OWNER_POLICY_DEFAULT**。21 defaults 保留 policy provenance、`official_source_claim=false`，不是 official fact；official negative precedence PASS。
+- 项目完成度 **21/44 = 47.73%**，remaining **23/44**。完成 WU：**WU-001..016、WU-018、WU-019、WU-028、WU-029、WU-030**。冻结的 44-WU / 100-edge 定义不改，不重写 WORK_UNITS 的历史 execution status，不修改 BASELINE_MANIFEST。
+- `WU-017 = NOT_IMPLEMENTED / BLOCKED_BY_SOURCE05_NOT_PASS / TRANSPORT_AND_BODYSTORE_NOT_ADMITTED`。`WU-020 = NOT_ELIGIBLE / NOT_IMPLEMENTED`，主要未完成 predecessor 现在为 WU-017；不授予 WU-020 或 scheduler 实施权限。`NEXT_CRITICAL_WU = WU-017`，blocker 保留 SOURCE-05 production transport、schema/security、BodyStore admission、business quote semantics；只记录，不开始。
+- StrategyVersion、allocation targets/ranges、DCA strategic target/current plan definition 均未修改；无 auto replacement、auto splitting 或 order generation。`scheduler / cleanup = DISABLED`；Release / Deployment 仍 NOT_PASSED、Gate8 / Gate9 仍 UNCLAIMED、服务器仍未授权。Frontend V4 正式发布及 FE-01 alignment ACR 要求继承，不创建 ACR 或 frontend runtime，不做 SOURCE-05 网络研究或 ChinaBond/ABC quote 请求。
+
+本次在全部测试、只读 invariants、bounded metadata consistency review、push 前 remote race gate 和普通 push 后 fresh remote equality 核验通过后停止并返回 Owner，等待 WU-017 / SOURCE-05 决策。以下正文保持各自历史时点，不覆盖本节最新状态；历史 FAIL / STOP 不改写。
+
+---
+
 ## 2026-10-19 最新权威状态 — BCR-006 / FRONTEND_BASELINE_V4 正式发布
 
 Status: FRONTEND_BASELINE_V4_FROZEN_PUBLISHED_REMOTE_PUBLISHED / BCR006_REVIEWED_PUBLISHED / FORMAL_FRONTEND_DESIGN_HOLD_SATISFIED
