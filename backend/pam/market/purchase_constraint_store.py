@@ -2,7 +2,9 @@
 from hashlib import sha256
 from uuid import UUID, uuid4
 
-from pam.core.transactions import run_short_write
+from django.db import connection
+
+from pam.core.transactions import read_generation, run_short_write
 from pam.core.values import require_utc, utc_now
 from .contracts import canonical
 from .guards import _permit
@@ -52,13 +54,22 @@ class PurchaseConstraintStore:
             self.body_store.read(identity)
 
     @staticmethod
-    def _upstream(candidate, upstream):
-        pointer = FundUniverseCurrent.objects.select_related('publication').filter(pk=1).first()
+    def _upstream(candidate, upstream, *, validate_payloads=True):
+        pointer = FundUniverseCurrent.objects.select_related('publication__snapshot').filter(pk=1).first()
         if (upstream is None or pointer is None or pointer.publication.snapshot_id != upstream.pk
-                or upstream.manifest_hash != candidate.upstream_manifest_hash
-                or upstream.snapshot_version != candidate.upstream_snapshot_version):
+                or pointer.publication.snapshot.manifest_hash != candidate.upstream_manifest_hash
+                or pointer.publication.snapshot.snapshot_version != candidate.upstream_snapshot_version):
             raise ValueError('Current exact integrated WU014 upstream is required.')
-        validate_persisted_snapshot(upstream, require_present=True)
+        if validate_payloads:
+            validate_persisted_snapshot(pointer.publication.snapshot, require_present=True)
+
+    @staticmethod
+    def _publication_fence():
+        state = MarketState.objects.get(pk=1)
+        if not state.policy_id or not state.integrity_ok or not state.migration_complete:
+            raise ValueError('Invalid publication fence: policy, integrity and migration state are required.')
+        return (state.data_generation, state.protection_generation, state.policy_id,
+                state.integrity_ok, state.migration_complete, state.protection_complete, read_generation())
 
     def current(self):
         versions = self._versions()
@@ -106,7 +117,6 @@ class PurchaseConstraintStore:
             existing = RawBody.objects.filter(pk=identity).first()
             if existing and (existing.size != len(body) or existing.availability == 'PRUNING'):
                 raise ValueError('SOURCE04 evidence body identity/pruning conflict.')
-            self.body_store._read_bytes(identity)
             if existing is None:
                 RawBody.objects.create(content_hash=identity, size=len(body))
             elif existing.availability == 'PRUNED':
@@ -138,9 +148,14 @@ class PurchaseConstraintStore:
                         reason='Explicit window closure or no longer current/fallback; other owners still rechecked')
 
     def publish(self, candidate, *, upstream, reader, created_at=None):
+        if connection.in_atomic_block:
+            raise ValueError('Short write requires an outermost transaction boundary.')
         created_at = created_at or utc_now()
         require_utc(created_at)
         validate_candidate(candidate)
+        # Capture before any physical verification/staging. Existing generation
+        # triggers fence prune ABA, publications and protection changes together.
+        fence = self._publication_fence()
         self._upstream(candidate, upstream)
         self._required_files()
         if PurchaseConstraintObservation.objects.filter(snapshot_version=candidate.snapshot_version).exists():
@@ -154,9 +169,11 @@ class PurchaseConstraintStore:
         staged = self._stage(candidate, reader)
 
         def save():
-            validate_candidate(candidate)
-            self._upstream(candidate, upstream)
-            self._required_files()
+            # BEGIN IMMEDIATE serializes the DB-only metadata publication. All
+            # bytes are already durable; changed state requires a new preflight.
+            if self._publication_fence() != fence:
+                raise ValueError('Concurrent state changed the SOURCE04 publication fence.')
+            self._upstream(candidate, upstream, validate_payloads=False)
             if PurchaseConstraintObservation.objects.filter(snapshot_version=candidate.snapshot_version).exists():
                 raise ValueError('Concurrent SOURCE04 publication requires a fresh read.')
             versions = self._versions()

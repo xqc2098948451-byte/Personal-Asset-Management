@@ -205,3 +205,90 @@ def test_constraint_publication_writes_only_market_tables(env):
     assert writes
     assert all('market_' in sql for sql in writes)
     assert all(all(name not in sql.lower() for name in ('strategy_', 'accounts_', 'order_', 'replacement_')) for sql in writes)
+
+
+def test_publication_performs_all_file_io_outside_short_write(env, monkeypatch):
+    adapter, store, upstream = source04(env)
+    calls = []
+    for name in ('read', 'write', '_read_bytes'):
+        original = getattr(env['store'], name)
+        def guarded(*args, _name=name, _original=original, **kwargs):
+            assert not connection.in_atomic_block, f'{_name} inside saving transaction'
+            calls.append(_name)
+            return _original(*args, **kwargs)
+        monkeypatch.setattr(env['store'], name, guarded)
+    store.publish(adapter.load_packaged(), upstream=upstream,
+        reader=lambda path: (ROOT/path).read_bytes(), created_at=NOW)
+    assert {'read', 'write', '_read_bytes'} <= set(calls)
+    assert store.current() == adapter.load_packaged()
+
+
+@pytest.mark.parametrize('change', ['data', 'protection', 'core', 'policy', 'integrity',
+    'migration', 'coverage', 'body_pruning', 'body_aba', 'owner', 'pin'])
+def test_preflight_race_rejects_without_partial_publication(env, monkeypatch, change):
+    from datetime import timedelta
+    from uuid import uuid4
+    from django.db.models import F
+    from pam.core.transactions import bump_generation
+    from pam.market.guards import _permit
+    from pam.market.models import (MarketState, RawBody, ProtectionOwner, RetentionPin,
+        PurchaseConstraintObservation, PurchaseConstraintArtifact, PurchaseConstraintValidationWindow)
+    adapter, store, upstream, rows = publish(env)
+    previous = adapter.load_packaged()
+    next_candidate = adapter.load_packaged(snapshot_version='WU016-RACE-CANDIDATE')
+    protected = (PurchaseConstraintObservation, PurchaseConstraintArtifact, PurchaseConstraintValidationWindow)
+    counts = [model.objects.count() for model in protected]
+    pins = RetentionPin.objects.filter(owner_id=store.OWNER).count()
+    original = store._stage
+    def stage_then_change(candidate, reader):
+        staged = original(candidate, reader)
+        if change in {'data', 'protection'}:
+            field = change+'_generation'
+            MarketState.objects.filter(pk=1).update(**{field: F(field)+1})
+        elif change == 'core':
+            bump_generation()
+        elif change == 'policy':
+            env['r'].configure_policy(env['r'].Policy('WU016-RACE-POLICY'))
+        elif change in {'integrity', 'migration', 'coverage'}:
+            field = {'integrity':'integrity_ok', 'migration':'migration_complete', 'coverage':'protection_complete'}[change]
+            state = MarketState.objects.get(pk=1)
+            MarketState.objects.filter(pk=1).update(**{field: not getattr(state, field)})
+        elif change.startswith('body_'):
+            identity = rows[0].body_id
+            with _permit(('body', identity)):
+                RawBody.objects.filter(pk=identity).update(availability='PRUNING', prune_intent=uuid4())
+                if change == 'body_aba':
+                    RawBody.objects.filter(pk=identity).update(availability='PRUNED')
+                    RawBody.objects.filter(pk=identity).update(availability='PRESENT', prune_intent=None)
+        elif change == 'owner':
+            ProtectionOwner.objects.create(name='wu016-race-owner', version='owner-protocol-v1')
+        elif change == 'pin':
+            state = MarketState.objects.select_related('policy').get(pk=1)
+            RetentionPin.objects.create(group=uuid4(), owner_id='test-owner', reference='race',
+                pin_class='EXPLICIT_HISTORICAL_EVIDENCE', reason='Simulated concurrent protection',
+                target_kind='body', target_identity=rows[0].body_id, durable=True,
+                policy_version=state.policy.version, protection_version=state.protection_generation)
+        return staged
+    monkeypatch.setattr(store, '_stage', stage_then_change)
+    with pytest.raises(ValueError, match='changed|fence|Concurrent'):
+        store.publish(next_candidate, upstream=upstream, reader=lambda path: (ROOT/path).read_bytes(),
+            created_at=NOW+timedelta(seconds=1))
+    assert [model.objects.count() for model in protected] == counts
+    assert RetentionPin.objects.filter(owner_id=store.OWNER).count() == pins
+    assert store._versions()[0][0] == previous.snapshot_version
+
+
+def test_generation_is_captured_before_protected_file_verification(env, monkeypatch):
+    from datetime import timedelta
+    from django.db.models import F
+    from pam.market.models import MarketState, PurchaseConstraintObservation
+    adapter, store, upstream, _ = publish(env)
+    original = store._required_files
+    def verify_then_change():
+        original()
+        MarketState.objects.filter(pk=1).update(protection_generation=F('protection_generation')+1)
+    monkeypatch.setattr(store, '_required_files', verify_then_change)
+    with pytest.raises(ValueError, match='changed|fence|Concurrent'):
+        store.publish(adapter.load_packaged(snapshot_version='WU016-PROTECTED-FILE-RACE'), upstream=upstream,
+            reader=lambda path: (ROOT/path).read_bytes(), created_at=NOW+timedelta(seconds=1))
+    assert PurchaseConstraintObservation.objects.count() == 79
