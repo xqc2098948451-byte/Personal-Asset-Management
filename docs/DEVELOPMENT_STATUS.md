@@ -1,3 +1,17 @@
+Status: PROJECT_PROGRESS_20_OF_44 / WU014_REMOTE_PUBLISHED / SOURCE02_OWNER_POLICY_V1_CLOSED / FRONTEND_DESIGN_CONFIRMED / NEXT_WU016
+
+2026-10-19 当前权威进度快照：remote `main` = `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`。按冻结的 44 个 Work Unit / 100 条直接依赖边统计，已完成并集成 **20/44（45.45%）**，剩余 **24/44（54.55%）**。冻结 `WORK_UNITS.md` 中部分 `Current execution status` 为各版本创作时点的历史文字，当前完成度以已集成证据、remote main 与本状态前缀为准，不据旧字段回退已完成 WU。
+
+已完成 WU：`WU-001..WU-015`、`WU-018`、`WU-019`、`WU-028`、`WU-029`、`WU-030`。其中 `WU-014` 已完成 sanitized lineage 远端发布：authoritative candidate `72348814eeb66af88732eeab44007ea7476ef36d`，integrated main `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`；最终 backend 为 **1975 passed / exit 0**（通过 exact runtime-tree 等价继承）。SOURCE02 在批准的 Owner-policy V1 scope 内闭合；业务冻结保持 **23 parents / 79 shares / 29可购 / 48暂排 / 2不合格 / 0未决**，source-required **632/632**，business fields **711/711**，DIRECT_SALES_ELIGIBILITY 为 **58 official + 21 OWNER_POLICY_DEFAULT**，默认值不转换为官方事实且 official negative 优先。
+
+阶段进度：基础与核心前置 `WU-001..012 = 12/12`；市场数据/来源/调度段 `WU-013..020 = 5/8`（已完成 013/014/015/018/019）；估值发布/快照/API `WU-021..027 = 0/7`；前端基础 `WU-028..030 = 3/3`；正式业务前端 `WU-031..038 = 0/8`；运维/发布/验收/部署 `WU-039..044 = 0/6`。
+
+当前关键路径：`WU-016` 的 WU-013/WU-014 技术前置已满足，下一开发任务为 **WU-016 QDII Purchase Constraints**；`WU-017` 仍受 SOURCE05 / transport / BodyStore 准入约束；`WU-020` 依赖 013/014/015/016/017/018/019，故在 016/017 完成前仍 NOT_ELIGIBLE。随后核心链为 `WU-020 → WU-021 → WU-022..027 → WU-031..038 → WU-039..044`。
+
+前端正式设计方向已由用户确认（MagicPath「方案 C · 编辑式极简」），设计前置不再是产品决策阻塞；但 `FRONTEND_BASELINE_V4` 仍处治理候选，正式业务前端 WU-031..038 不因设计完成自动计入 WU 完成数，仍需各自技术 predecessor、独立 review、测试与授权。Scheduler / destructive cleanup 继续 DISABLED；Release / Deployment 仍 NOT_PASSED；Gate8 / Gate9 仍 UNCLAIMED。
+
+以下内容保留各自历史时点，不覆盖上述 2026-10-19 当前权威进度。
+
 Status: FUND_CANDIDATE264_ACCURACY_REVIEWED / FUND_BUSINESS_PARTIAL / SOURCE02_NOT_PASS / STOP
 
 2026-10-16 基金264候选有界法律补证：Base `032da207a4a95f61cd87df098030e261a3e33c2e`；9份新docs/evidence经两条fresh independent exact-Work审查PASS_ACCURACY_ONLY/0material，exactWork与回执/hash/正文Git blob见[审查索引](work-units/reviews/FUND-CANDIDATE264-review-index-20261016.json)，[完整结论](work-units/FUND-CANDIDATE264-20261016.md)。本publication只加索引/状态前缀；受审作者正文pending措辞及历史记录原Git payload保留。
