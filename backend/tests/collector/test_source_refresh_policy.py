@@ -416,3 +416,23 @@ def test_every_reserve_claim_and_completion_sql_write_failure_keeps_atomic_state
     assert SourceRefreshAttempt.objects.get().phase == 'COMPLETED'
     for state in SourceRefreshState.objects.exclude(pk='policy:fund_refresh'):
         assert state.status == 'READY' and state.payload['interval_seconds'] >= 5
+
+
+def test_rollback_failure_discards_connection_and_fresh_reader_sees_no_partial_reserve(policy, monkeypatch):
+    from django.db import connection, OperationalError
+    from pam.market.models import SourceRefreshAttempt, SourceRefreshState
+    p, coordinator, clock, model = policy
+    original_save = p._save
+    def save_then_fail(state):
+        original_save(state)
+        raise OSError('Synthetic interrupted reserve')
+    def rollback_fails():
+        raise OperationalError('Synthetic rollback IOERR')
+    with monkeypatch.context() as patch:
+        patch.setattr(p, '_save', save_then_fail)
+        patch.setattr(connection, '_rollback', rollback_fails)
+        with pytest.raises(p.PolicyRejected, match='PERSISTENCE'):
+            coordinator.acquire_one_shot(PROFILE)
+        assert connection.connection is None
+    assert not SourceRefreshAttempt.objects.exists()
+    assert all(s.status == 'READY' and s.pending_id is None for s in SourceRefreshState.objects.all())
