@@ -1,0 +1,145 @@
+{
+  "result": "MECHANICAL_CHECKS_PASSED_NOT_INDEPENDENT_REVIEW",
+  "phase": "PHASE_A_CANDIDATE_MECHANICAL_VALIDATION_ONLY",
+  "source_work_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007",
+  "checks": {
+    "prior_published_frozen_bodies": {
+      "count": 69,
+      "blob_mismatches": 0,
+      "manifests_preserved_unpublished": true
+    },
+    "candidate_frozen_bodies": {
+      "count": 72,
+      "by_scope": {
+        "Product": {
+          "INHERITED": 7,
+          "CHANGED": 2,
+          "NEW": 1
+        },
+        "Architecture": {
+          "CHANGED": 4,
+          "INHERITED": 36,
+          "NEW": 1
+        },
+        "Implementation": {
+          "CHANGED": 3,
+          "INHERITED": 17,
+          "NEW": 1
+        }
+      }
+    },
+    "dag": {
+      "nodes": 44,
+      "table_direct_edges": 100,
+      "mermaid_direct_edges": 100,
+      "edge_sets_equal": true,
+      "acyclic": true,
+      "blob_unchanged": true
+    },
+    "requirements": {
+      "stable_ids": 79,
+      "unchanged_id_order": true,
+      "unique_primary_mappings": 79,
+      "mapping_blob_unchanged": true
+    },
+    "work_units": {
+      "total": 44,
+      "changed_sections": [
+        "014"
+      ],
+      "other_sections_byte_equivalent": 43
+    },
+    "business_freeze": {
+      "parents": 23,
+      "exact_shares": 79,
+      "eligibility": {
+        "TEMPORARY_CURRENT_EXCLUSION": 48,
+        "CURRENTLY_AVAILABLE": 29,
+        "INELIGIBLE": 2
+      },
+      "unresolved": 0,
+      "byte_identical_to_business_freeze": true,
+      "sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6"
+    },
+    "machine_contract": {
+      "json_yaml_subset_valid": true,
+      "schema_unchanged": true,
+      "actual_code_map_unchanged": true,
+      "code_file_paths_and_python_symbols_valid": true,
+      "only_source02_direct_sales_evidence_policy_contract_changed": true,
+      "security_budgets_other_sources_unchanged": true,
+      "candidate_version": "V4"
+    },
+    "owner_policy_shape_and_frozen_source_partition": {
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_version": "V1",
+      "effective_date": "2026-10-19",
+      "exact_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012871",
+        "016452",
+        "016453",
+        "017028",
+        "017030",
+        "018966",
+        "018967",
+        "018968",
+        "018969",
+        "019736",
+        "019737",
+        "021000",
+        "021773",
+        "040047",
+        "040048",
+        "160213",
+        "161125"
+      ],
+      "prior_eid_official_cells": 690,
+      "prior_eid_direct_sales_cells": 58,
+      "owner_allowed_direct_sales_cells": 21,
+      "source_required_field_groups": 8,
+      "source_required_field_cells": 632,
+      "business_field_cells": 711,
+      "official_claim_for_policy": false,
+      "official_locator_for_policy": null,
+      "precedence": [
+        "EXPLICIT_CURRENT_OFFICIAL_NEGATIVE",
+        "EXPLICIT_CURRENT_OFFICIAL_POSITIVE",
+        "OWNER_POLICY_DEFAULT"
+      ],
+      "existing_eid_evidence_preserved": true,
+      "this_check_is_not_a_source_closure_review": true
+    },
+    "links": {
+      "new_broken_internal_links": 0,
+      "inherited_link_defects": []
+    },
+    "scope": {
+      "runtime_framework_unchanged": true,
+      "historical_workunit_files_checked": 3076,
+      "historical_workunit_artifacts_unchanged": true,
+      "old_change_records_unchanged": true,
+      "published_manifests_unchanged": true,
+      "diff_check": "PASS",
+      "network_requests_by_verifier": 0
+    },
+    "new_package_git_attributes": {
+      "path": "docs/work-units/.gitattributes",
+      "excluded_from_frozen_body_inventory": true,
+      "owner": "PARENT_EXECUTOR_PACKAGE_METADATA",
+      "git_blob_sha": "a5ff11742a245ed9a40216c6c94301ff3a36cd48",
+      "sha256": "67cb04aed6a4a0891f25823945841a450d60704f73dff32568cbda11b5f96821",
+      "changed_from_base": true
+    }
+  },
+  "governance_reviews": "PENDING",
+  "publication": "NOT_PERFORMED",
+  "commit": "NOT_PERFORMED",
+  "source02_admission": "NOT_CLAIMED_BY_GOVERNANCE",
+  "push": "NOT_PERFORMED",
+  "merge": "NOT_PERFORMED"
+}

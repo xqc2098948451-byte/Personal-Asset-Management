@@ -1,4 +1,8 @@
-# Machine Maintenance Architecture V3
+# Machine Maintenance Architecture V4
+
+当前有效机器图按ACR016定义为本冻结V4基图加 `docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.json` / `.md` 的WU014实际overlay（实现后才存在）。overlay须绑定已存在runtime code SHA/backend tree、基图blob及真实模型/模块/migration/tests差量，由fresh code/security/maintainability review同时审查，并与最终fresh full相同backend tree；缺失/失配即MACHINE_MAP_STALE，不能宣称WU014完整候选。禁止事后无审查修改基图或overlay；无新scheduler/source/部署授权。
+
+V4 evidence-policy candidate：[ACR-016](changes/ACR-016-source02-owner-default-direct-sales.md) / ProductV6 / ArchitectureV17 / PlanV14，工作起点2604d623a891ff062008b7572c6c2a6f05c8cca3。仅当前精确21code的直销字段Owner default，八官方必需组632格、58EID直销、21Owner及690/711官方 vs711/711业务分开；official negative>positive>Owner，Owner无official URL/claim。实际code map/runtime trees本治理作者时点未变，SOURCE02仍待closure review、future路径仍PLANNED_NOT_IMPLEMENTED；closure PASS后可本轮实现WU014候选并reconcile实际映射，fresh code review/最终fresh full后STOP，不016/020/activation/push/merge。历史V3/V2/V1仅原时点；三类fresh治理review及manifest publication前NOT PUBLISHED。
 
 V3 SOURCE02 superseding candidate：[ACR-015](changes/ACR-015-source02-eid-unified-formal-source.md) / ProductV5 / ArchitectureV16 / PlanV13。generated_from_main=f8755c497314995171a86ea1c009ebcef819b83c；本候选工作起点5f208c4e0b0378fa6bf72f52b783c8dab241803b。PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID，MANAGER_PRODUCTION_DEPENDENCY=NO；EID 内管理人依法披露且 exact scope/语义/时点可验证的字段可正式使用，不预断能力。未来 fund adapter inventory 为 CSRCIndexAdapter/CSRCEIDAdapter，不再强制 ManagerDirectStatusAdapter；manager 历史保留且不填 EID-only 覆盖。实际 runtime trees/code map、其他来源、现有 WU013 NAV、安全/HTTP production授权及部署前门槛不变；全部 runtime 仍待独立实施。下述 V2/V1 盘点为历史时点，本候选须 exact fresh reviews 与 manifest publication 后生效，当前 NOT PUBLISHED。本轮不实施014/016/020，不激活 scheduler/cleanup。
 

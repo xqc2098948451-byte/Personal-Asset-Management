@@ -1,7 +1,7 @@
 {
   "metadata": {
     "artifact_id": "MACHINE_MAINTENANCE_ARCHITECTURE",
-    "version": "MACHINE_MAINTENANCE_ARCHITECTURE_V3",
+    "version": "MACHINE_MAINTENANCE_ARCHITECTURE_V4",
     "schema_version": 1,
     "format": "YAML_1_2_JSON_SUBSET",
     "publication_status": "CANDIDATE_UNTIL_MANIFEST",
@@ -11,13 +11,13 @@
       "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
       "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40"
     },
-    "product_baseline": "PRODUCT_BASELINE_V5",
+    "product_baseline": "PRODUCT_BASELINE_V6",
     "frontend_baseline": "FRONTEND_BASELINE_V3",
-    "architecture_baseline": "ARCHITECTURE_BASELINE_V16",
-    "plan_baseline": "IMPLEMENTATION_PLAN_V13",
-    "baseline_version_semantics": "Target ProductV5/ArchitectureV16/PlanV13 until exact independent review and manifest publication; starting published ProductV4/FrontendV3/ArchitectureV15/PlanV12.",
+    "architecture_baseline": "ARCHITECTURE_BASELINE_V17",
+    "plan_baseline": "IMPLEMENTATION_PLAN_V14",
+    "baseline_version_semantics": "Target ProductV6/ArchitectureV17/PlanV14 until fresh exact independent governance reviews and local-branch metadata publication; prior local published ProductV5/FrontendV3/ArchitectureV16/PlanV13.",
     "repository": "xqc2098948451-byte/Personal-Asset-Management",
-    "inventory_date": "2026-10-18",
+    "inventory_date": "2026-10-19",
     "scope": "Governance-only current integrated code inventory plus explicitly labelled future contracts; no runtime implementation or activation.",
     "authority_limit": "Maintenance map and safe change contract, not an independent source of product truth. Current published baselines and exact user authorization govern; source code establishes implemented topology, not permission to alter product rules.",
     "work_sha_binding": "Exact reviewed Work SHA/blob map and receipt are fixed by publication manifest/external review receipt; no self/future commit SHA in this body.",
@@ -45,6 +45,16 @@
       "configuration_groups": 17,
       "test_change_classes": 15,
       "actual_interface_bindings": 165
+    },
+    "wu014_actual_reconciliation_overlay": {
+      "status": "PLANNED_NOT_IMPLEMENTED_AT_GOVERNANCE_AUTHORING",
+      "json_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.json",
+      "human_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.md",
+      "effective_current_map": "FROZEN_V4_BASE_PLUS_EXACT_RUNTIME_REVIEWED_WU014_ACTUAL_OVERLAY",
+      "binding": "Existing runtime code commit/backend tree, base-map Git blob, actual changed paths/models/migrations/interfaces/tests and review/full-test refs; no self/future SHA.",
+      "review": "Fresh exact code/security/maintainability review binds code plus overlay; full backend uses same tree.",
+      "missing_or_mismatch": "MACHINE_MAP_STALE; do not claim current reconciliation or complete WU014 candidate",
+      "scope": "WU014 actual delta only; no job/source/deployment activation; changes beyond this contract need normal governance."
     }
   },
   "authority": {
@@ -2226,7 +2236,7 @@
     },
     {
       "source_id": "SOURCE-02",
-      "role": "Official fixed snapshot/discovery -> legal S&P500/Nasdaq100 exact-share vector -> manager-own direct-sales current eligibility/status/limits via verifiable manager-filed CSRC EID disclosures; PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID; MANAGER_PRODUCTION_DEPENDENCY=NO. Policy is not a claim of EID field availability.",
+      "role": "Official fixed snapshot/discovery -> legal S&P500/Nasdaq100 exact-share vector -> manager-own direct-sales current eligibility/status/limits via verifiable manager-filed CSRC EID disclosures; PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID; MANAGER_PRODUCTION_DEPENDENCY=NO. Policy is not a claim of EID field availability. Only DIRECT_SALES_ELIGIBILITY for the exact BCR005 21-code scope may use OWNER_POLICY_DEFAULT, effective 2026-10-19; all eight other groups remain official required; negative > positive > default. 690 EID +21 Owner =711 business cells; not 711 official cells.",
       "current_adapter_paths": [],
       "normalized_outputs": [
         "PLANNED FundUniverseSnapshot/versioned complete manifest/member states"
@@ -8775,7 +8785,50 @@
           "CORROBORATION_ONLY",
           "MANUAL_REVIEW_REFERENCE"
         ],
-        "source02_field_admission": "Actual EID-only exact-share semantics/date/scope validation; no manager/parent/known historical value gap-fill; incomplete coverage NOT_PASS."
+        "source02_field_admission": "79 exact mappings; eight official-required groups 632/632; direct-sales 58 EID+21 exact Owner defaults; business 711/711=690 EID+21 Owner; current-use conditions + fresh closure review before PASS. Owner is not official and does not change frozen 29/48/2/0.",
+        "direct_sales_owner_policy": {
+          "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+          "policy_version": "V1",
+          "policy_effective_date": "2026-10-19",
+          "exact_share_codes": [
+            "003718",
+            "003722",
+            "012860",
+            "012861",
+            "012871",
+            "016452",
+            "016453",
+            "017028",
+            "017030",
+            "018966",
+            "018967",
+            "018968",
+            "018969",
+            "019736",
+            "019737",
+            "021000",
+            "021773",
+            "040047",
+            "040048",
+            "160213",
+            "161125"
+          ],
+          "field_group": "DIRECT_SALES_ELIGIBILITY",
+          "value": "YES",
+          "evidence_basis": "OWNER_POLICY_DEFAULT",
+          "official_source_claim": false,
+          "owner_policy_provenance": true,
+          "source_id": null,
+          "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+          "official_source_locator": null,
+          "precedence": [
+            "EXPLICIT_CURRENT_OFFICIAL_NEGATIVE",
+            "EXPLICIT_CURRENT_OFFICIAL_POSITIVE",
+            "OWNER_POLICY_DEFAULT"
+          ],
+          "other_eight_groups": "OFFICIAL_SOURCE_REQUIRED",
+          "changes_business_classification": false
+        }
       },
       "bond": {
         "transport": "generic_official_source_transport",
@@ -8799,6 +8852,6 @@
     "operational_timezone_is_not_source_business_timezone": true,
     "csrc_http_production_authorization": "NOT_GRANTED_BY_ACR014; exact protected decision if HTTPS unavailable",
     "preflight_contract": "docs/architecture/changes/ACR-014-linux-unified-source-infrastructure.md",
-    "implementation_plan": "docs/implementation/changes/IPCR-012-source02-eid-unified-formal-source.md"
+    "implementation_plan": "docs/implementation/changes/IPCR-013-source02-owner-default-direct-sales.md"
   }
 }

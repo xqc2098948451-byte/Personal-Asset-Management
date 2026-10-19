@@ -79,3 +79,8 @@ SOURCE02-MANAGER-SOURCE-DOWNGRADE-20261018.csv -text
 evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/** -text whitespace=cr-at-eol
 evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/**/*.body -diff
 SOURCE02-EID-GOVERNANCE-20261018-product-review.md -text whitespace=-blank-at-eol,cr-at-eol
+
+# Preserve Owner-policy closure, exact review receipts and WU-014 test evidence.
+SOURCE02-OWNER-DEFAULT-* -text whitespace=cr-at-eol
+SOURCE02-FINAL-* -text whitespace=cr-at-eol
+WU014-IMPLEMENTATION-20261019* -text whitespace=cr-at-eol

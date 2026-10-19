@@ -1,5 +1,7 @@
 # 业务需求基线
 
+V6 direct-sales evidence candidate：[BCR-005](changes/BCR-005-source02-owner-default-direct-sales.md) 仅对当前明确21个exact code的DIRECT_SALES_ELIGIBILITY允许OWNER_POLICY_DEFAULT（OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1 / V1 / effective2026-10-19），不冒充official；明确当前official negative > official positive > Owner default。其他八组632格仍official required，九业务组711=690EID+21Owner，58个EID直销证据保留。旧availability双basis/业务29/48/2/0不改。SOURCE02 closure fresh review PASS后本轮直接继续WU014候选，完成后STOP，不016/020、不scheduler/cleanup、不push/merge。新候选须三类fresh独立治理review及metadata publication，当前NOT PUBLISHED；下述旧phase的全EID/STOP文字保留原时点，仅本记录精确覆盖。
+
 V5 SOURCE02 source-role candidate：[BCR-004](changes/BCR-004-source02-eid-unified-formal-source.md) 将基金正式生产来源统一优先设为 CSRC_EID；EID 中管理人依法披露且字段语义、时点、exact scope 可验证的文件/公告/状态/限制可作正式来源，MANAGER_PRODUCTION_DEPENDENCY=NO。仅前瞻覆盖旧 V4 的 SOURCE02 来源平台职责；业务/五分类/双basis、79份额及29/48/2/0不变，FrontendV3继承。新方向不证明 EID 字段能力；manager历史证据不计 EID-only 覆盖。三类 fresh 独立治理审查及 metadata-only publication 前本段 NOT PUBLISHED；旧阶段文字仅保留原时点，本轮不实施runtime。
 
 Current candidate: `PRODUCT_BASELINE_V4 / NOT PUBLISHED`；[BCR-003](changes/BCR-003-current-use-refresh-maintenance.md)。Frontend V3 继承不变。V4 的新来源 / 刷新 / 维护要求只在精确独立审查、冻结和 publication 后生效；下述初始冻结过程文字与 §16 为历史阶段记录，当前状态由 manifest 和 DEVELOPMENT_STATUS 决定，本波不实施 runtime。
@@ -90,6 +92,8 @@ S&P 500 与 Nasdaq 100 分别覆盖：
 当前选定官方 scope 为中国证监会《公募基金产品索引（截至20260630）》：snapshot cutoff `2026-06-30`、官方发文字段 `2026-07-19`、网页 PubDate / generated `2026-08-22 19:47:19` 分别保留，不互相替代。完整性发现顺序为固定 CSRC 快照 → 官方 / 法律 QDII 分类集合 → 精确代码交集 → 合法目标关系 → S&P500 / Nasdaq100 → ETF / feeder 映射 → 完整所需场外份额向量。不得用简称含“QDII”作为权威分类，也不要求从全部中国公募逐只证明非目标。QDII 只是第一层；混合 / 全球基金 benchmark 引用目标指数，不自动证明其属于目标产品。
 
 SOURCE02 的 `PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID`，`MANAGER_PRODUCTION_DEPENDENCY=NO`。CSRC EID 电子披露系统中由基金管理人依法披露的 exact-share 法律文件、公告、状态/限制信息，在字段语义、时点及 exact scope 可以验证时，可作为正式基金数据来源。管理人是 disclosure issuer，CSRC EID 是 source platform；manager website 不再是该字段的强制生产依赖，不要求每家管理人独立 production adapter。此为来源方向，不是 EID 已覆盖字段或已获生产准入的声明；EID 页面/API 结构仍隔离在 adapter 边界内。manager 历史 artifact/hash/provenance 保留，仅作 historical/corroboration/manual reference，不填 EID-only coverage；缺字段明确 EID_FIELD_NOT_AVAILABLE，不能借 parent、旧 manager 值或猜测补齐。详见 [BCR-004](changes/BCR-004-source02-eid-unified-formal-source.md)。
+
+当前V1的DIRECT_SALES_ELIGIBILITY为SOURCE_PREFERRED / OWNER_DEFAULT_ALLOWED；仅[BCR-005](changes/BCR-005-source02-owner-default-direct-sales.md)精确21code在EID缺少manager-own直销语义且无明确当前官方negative时，允许YES的OWNER_POLICY_DEFAULT。policy_id=OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1、V1、effective2026-10-19；保留owner provenance与official_source_claim=false，source_id=null/NOT_APPLICABLE，source=NOT_APPLICABLE_OWNER_POLICY_DEFAULT，不造official URL/document locator。58个官方直销格继续保留EID证据，其余八字段632格仍强制官方；业务711=690EID+21Owner，不称EID711。当前official negative > official positive > default；此字段依据单独为direct_sales_evidence_basis，不改availability原evidence_basis、五分类或23parents/79shares/29可购48暂排2不合0未决，INELIGIBLE不因默认YES重分类。
 
 官方直销仅包括基金管理人自行运营并明确标识为直销的渠道；银行、券商、支付宝、天天基金及其他第三方代销不计入。当前可申购可由管理人当前官方正面确认（OFFICIAL_CURRENT_POSITIVE），或精确身份/class/currency/benchmark或联接关系与此前大陆个人管理人自身直销官方证明齐备、成功完成当前官方来源检查且无后来限制/冲突（NO_CURRENT_RESTRICTION_PUBLISHED）支持。两者 evidence_basis 必须在 UI/API/evidence 分开披露。历史证明单独不足以确认当前状态；访问失败、身份缺证或冲突保持 UNRESOLVED，跳转代销或未证实渠道不能入池。核验不要求也不授权登录金融账户。
 
