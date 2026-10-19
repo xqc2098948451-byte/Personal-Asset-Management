@@ -10,8 +10,8 @@
   "architecture_manifest_git_blob": "b45c2696f994f7683616c2e9f441ed2e39488005",
   "architecture_manifest_git_content_sha256": "362080aca2011f221397e8eabc84014e24a89f119f53ee7e21417658af4bd7d3",
   "base_runtime_work_sha": "bcdc7f2f3aa7fd5cbc8082387ef65274f65fba92",
-  "code_work_sha": "152c84c77ae02aad8b7816d4d288da864537f02f",
-  "backend_tree": "b73cd7b05cc2f7976da8f5c1389064df4efe10aa",
+  "code_work_sha": "944c8b2b812272fcce0092d4f6fc5192521abc75",
+  "backend_tree": "f65a2b7dc590cc2405ad97d46cbc9f1d7291256f",
   "frontend_tree": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
   "ops_tree": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
   "file_hash_semantics": "Exact Git blobs/canonical Git content; working-tree Git filters must produce the same blob.",
@@ -781,6 +781,75 @@
         {
           "symbol": "test_initial_loading_failure_preserves_unknown_without_publishing_empty_universe",
           "line": 333,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "backend/tests/security/test_session.py",
+      "role": "test",
+      "git_blob_sha": "a3774e0506dc64632b24959a5d909b2268d8e9f8",
+      "git_content_sha256": "03ae5d0ee7ad0bf604abd743e49088d35ee400032c44a13355a8c9215a1ff56e",
+      "git_content_bytes": 7929,
+      "symbols": [
+        {
+          "symbol": "test_login_rotates_existing_session_and_csrf",
+          "line": 10,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_logout_invalidates_replayed_cookie",
+          "line": 25,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_same_owner_relogin_rotates_and_revokes_previous_cookie",
+          "line": 37,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_concurrent_revocation_at_response_save_is_json",
+          "line": 54,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_session_save_write_lock_is_bounded_json_and_recovers",
+          "line": 66,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_idle_expiry_is_checked_on_server",
+          "line": 86,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_activity_extends_idle_but_not_absolute_lifetime",
+          "line": 99,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_missing_timeout_metadata_fails_closed",
+          "line": 114,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_builtin_password_change_invalidates_old_session",
+          "line": 121,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_database_expiry_rejects_replayed_cookie",
+          "line": 127,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_alive_stays_constant_even_with_invalid_or_expired_cookie",
+          "line": 132,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_sqlite_auth_database_is_a_real_file_in_delete_mode",
+          "line": 139,
           "kind": "FunctionDef"
         }
       ]
