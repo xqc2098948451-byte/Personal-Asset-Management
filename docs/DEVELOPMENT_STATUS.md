@@ -1,3 +1,20 @@
+## 2026-10-19 最新权威状态 — WU-014 已集成并远端发布
+
+Status: WU014_INTEGRATED_REMOTE_PUBLISHED / SOURCE02_OWNER_POLICY_V1_CLOSED / FUND_BUSINESS_WU014_COMPLETE / FRONTEND_DESIGN_CANDIDATE
+
+- `WU-014 = INTEGRATED / COMPLETED / REMOTE_PUBLISHED`。已核验的 sanitized 集成及远端发布 main 锚点为 `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`，authoritative sanitized candidate 为 `72348814eeb66af88732eeab44007ea7476ef36d`；该 main SHA 是本次 metadata seal 之前的发布锚点，后续 metadata HEAD 由 Git 历史和本轮返回回执追溯。
+- `SOURCE02 = APPROVED_OWNER_POLICY_V1_SCOPE_CLOSED`，只关闭批准的 WU-014 Owner-policy V1 scope。CSRC EID 继续为统一正式基金数据主源；SOURCE05 及其他 source / transport / BodyStore 准入状态不由此提升。
+- 业务冻结为 `23 parents / 79 shares / 29 可购 / 48 暂排 / 2 不合格 / 0 未决`；8 个 source-required 字段 `632/632 official`，业务字段 `711/711 = 690 EID + 21 Owner policy`；DIRECT_SALES_ELIGIBILITY 为 `58 official + 21 OWNER_POLICY_DEFAULT`。21 条默认保留 policy provenance、`official_source_claim=false`，不冒充监管机构、EID 或基金管理人官网当前官方确认；official negative precedence 保持有效。
+- 完整后端证据 `1975 passed / exit 0` 通过 backend tree `998b6d1b22a240606203785467cbb657ca7bfd43` 的 exact runtime-tree equivalence 继承。本任务不重复 full backend，不声称 sanitized docs 在本轮重新跑过 1975 tests。
+- `WU-016 = NOT_IMPLEMENTED`；`WU-017 = NOT_IMPLEMENTED / BLOCKED_BY_SOURCE05_NOT_PASS / TRANSPORT_AND_BODYSTORE_NOT_ADMITTED`，按既有状态继承；`WU-020 = NOT_ELIGIBLE / NOT_IMPLEMENTED`。
+- `scheduler / cleanup = DISABLED`；`Release / Deployment = NOT_PASSED`；`Gate8 / Gate9 = UNCLAIMED`；服务器仍未获部署授权。
+- Frontend：用户已确认“方案 C · 编辑式极简”正式设计方向；`FRONTEND_BASELINE_V4 = CANDIDATE / NOT PUBLISHED`，尚需 fresh independent review / 0 material findings 及单独 publication，不因 WU-014 发布而自动生效。
+- `WU-031..038 = FORMAL DESIGN USER-CONFIRMED / WAITING_FOR_TECHNICAL_PREDECESSORS / NOT_AUTHORIZED`；`ARCHITECTURE_FE01_ALIGNMENT_REQUIRED=YES`，单独 ACR 须先于 runtime implementation。此前 Figma PENDING / design HOLD 文字保留为历史，不作为当前设计确认状态。
+
+本段仅封存已发生的 WU-014 集成、远端发布及当前治理状态，不启动 WU-016、WU-017、WU-020、WU-031..038、scheduler、cleanup 或新 source research。以下全部历史状态段落原文保留，不改写过去。
+
+## 历史状态 — 以下原文保留各自时点
+
 Status: FUND_CANDIDATE264_ACCURACY_REVIEWED / FUND_BUSINESS_PARTIAL / SOURCE02_NOT_PASS / STOP
 
 2026-10-16 基金264候选有界法律补证：Base `032da207a4a95f61cd87df098030e261a3e33c2e`；9份新docs/evidence经两条fresh independent exact-Work审查PASS_ACCURACY_ONLY/0material，exactWork与回执/hash/正文Git blob见[审查索引](work-units/reviews/FUND-CANDIDATE264-review-index-20261016.json)，[完整结论](work-units/FUND-CANDIDATE264-20261016.md)。本publication只加索引/状态前缀；受审作者正文pending措辞及历史记录原Git payload保留。

@@ -1,5 +1,25 @@
 # PRODUCT_BASELINE_V6 冻结清单
 
+## 2026-10-19 当前权威状态 — WU-014 remote publication metadata seal
+
+Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`
+
+Baseline: `PRODUCT_BASELINE_V6` / `FROZEN / PUBLISHED` / `REMOTE_PUBLISHED`
+
+`MAIN_INTEGRATION=PERFORMED` / `REMOTE_PUBLICATION=PERFORMED` / `PUSH=PERFORMED` / `MERGE=PERFORMED`。WU-014 为 `INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；已核验的 sanitized WU-014 集成及远端发布 main 锚点为 `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`，authoritative sanitized candidate 为 `72348814eeb66af88732eeab44007ea7476ef36d`。此处 main SHA 是本次 metadata seal 之前的 WU-014 发布锚点；后续 metadata commit / 集成 HEAD 由普通 Git 历史和本轮返回回执追溯，不引用本文未来自身 SHA。
+
+`SOURCE02_CURRENT_STATUS=CLOSED_FOR_APPROVED_WU014_OWNER_POLICY_V1_SCOPE`，仅表示批准的 WU-014 Owner-policy V1 scope 已 closure；不外推其他 source / transport / BodyStore / WU 或部署 gate。`PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID`、`MANAGER_PRODUCTION_DEPENDENCY=NO` 保持。
+
+业务冻结保持 `23 parents / 79 shares / 29 可购 / 48 暂排 / 2 不合格 / 0 未决`。8 个 source-required 字段为 `632/632 official`；DIRECT_SALES_ELIGIBILITY 为 `58 official + 21 OWNER_POLICY_DEFAULT`，总业务字段 `711/711 = 690 EID + 21 Owner policy`，不得称为 711 official。21 条默认保留 Owner policy provenance、`official_source_claim=false`，不转换成官方来源；explicit official negative 始终优先。
+
+完整后端证据为 `1975 passed / exit 0`，由相同 backend tree `998b6d1b22a240606203785467cbb657ca7bfd43` 的 exact runtime-tree equivalence 继承；本次 metadata correction 不重复 full backend，也不把历史证据描述为本次新运行。
+
+已发布前端基线仍继承下方冻结表中的 `FRONTEND_BASELINE_V3`；用户已确认“方案 C · 编辑式极简”正式设计方向，但 `FRONTEND_BASELINE_V4=CANDIDATE / NOT PUBLISHED`。`ARCHITECTURE_FE01_ALIGNMENT_REQUIRED=YES`，单独 ACR 必须先于 WU-031..038 runtime implementation；本 seal 不发布 Frontend V4，不改变 frozen Architecture、Implementation Plan、业务正文或 runtime。
+
+下方冻结正文表、历史 Work / review / SHA 引用及原 local-branch publication metadata 按各自作者时点保留。此前的 LOCAL_BRANCH_ONLY、未集成/未 push、SOURCE02 NOT_PASS 及 runtime 未实施文字均属于下方历史阶段，当前 WU-014 状态以上述权威状态为准。旧 pre-sanitization SHA 仅作历史追溯，不替代上述 sanitized identifiers。
+
+## 历史 local-branch publication 记录 — 原作者时点保留
+
 Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`
 
 Baseline: `PRODUCT_BASELINE_V6` / `FROZEN / PUBLISHED` / `LOCAL_BRANCH_ONLY`
