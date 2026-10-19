@@ -34,6 +34,7 @@ def _remaining(deadline, sample, maximum):
 
 
 def _resolve_public(profile, deadline, sample):
+    deadline = min(deadline, sample().mono + profile.dns_timeout)
     if not _DNS_SLOTS.acquire(blocking=False):
         raise TransportRejected('DNS_BUSY')
     result = queue.Queue(maxsize=1)
@@ -77,6 +78,7 @@ def _peer(connection, selected):
 
 
 def _connect_tls(profile, selected, deadline, sample):
+    deadline = min(deadline, sample().mono + profile.connect_timeout)
     selected_ip = _public_ip(selected)
     context = _tls_context()
     if context.verify_mode != ssl.CERT_REQUIRED or not context.check_hostname or context.keylog_filename is not None:

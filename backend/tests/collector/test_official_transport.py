@@ -234,3 +234,53 @@ def test_buffered_second_response_is_protocol_failure_without_second_request(wir
     with pytest.raises(module.TransportRejected, match='PROTOCOL'):
         transport.request('CHINABOND_ABC_0002', quotation_date='2026-10-19')
     assert len(tls.sent) == 1
+
+
+@pytest.mark.parametrize('addresses', [[], ['93.184.216.34', '127.0.0.1'], ['93.184.216.34', '::ffff:93.184.216.34']])
+def test_dns_rejects_empty_or_any_nonpublic_result_not_only_selected(monkeypatch, addresses):
+    import socket
+    from pam.market import official_network as network
+    clock = Clock()
+    monkeypatch.setattr(network.socket, 'getaddrinfo', lambda *args, **kwargs:
+        [(socket.AF_INET, socket.SOCK_STREAM, 6, '', (address, 443)) for address in addresses])
+    with pytest.raises(network.TransportRejected):
+        network._resolve_public(official_profiles.CHINABOND_ABC_0002, clock.mono + 30, clock)
+
+
+def test_tcp_and_tls_share_one_connect_phase_deadline(monkeypatch):
+    import ssl
+    from pam.market import official_network as network
+    clock = Clock()
+    class Raw:
+        def settimeout(self, value): pass
+        def connect(self, target): clock.mono += 3
+        def getpeername(self): return ('93.184.216.34', 443)
+        def close(self): pass
+    class Encrypted(Raw):
+        def do_handshake(self): clock.mono += 3
+    class Context:
+        verify_mode, check_hostname, keylog_filename = ssl.CERT_REQUIRED, True, None
+        def wrap_socket(self, *args, **kwargs): return Encrypted()
+    monkeypatch.setattr(network.socket, 'socket', lambda *args: Raw())
+    monkeypatch.setattr(network, '_tls_context', lambda: Context())
+    with pytest.raises(network.TransportRejected, match='TIME'):
+        network._connect_tls(official_profiles.CHINABOND_ABC_0002, '93.184.216.34', clock.mono + 30, clock)
+
+
+def test_exact_two_mib_body_is_transport_eligible_without_becoming_source_pass(wire):
+    module, transport, coordinator, clock, tls = wire
+    body = b'x' * (2 * 1024 * 1024)
+    tls.response = response(body=body)
+    assert transport.request('CHINABOND_ABC_0002', quotation_date='2026-10-19').body == body
+
+
+def test_dns_phase_elapsed_limit_is_not_replaced_by_total_deadline(monkeypatch):
+    import socket
+    from pam.market import official_network as network
+    clock = Clock()
+    def resolve(*args, **kwargs):
+        clock.mono += 6
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('93.184.216.34', 443))]
+    monkeypatch.setattr(network.socket, 'getaddrinfo', resolve)
+    with pytest.raises(network.TransportRejected, match='TIME'):
+        network._resolve_public(official_profiles.CHINABOND_ABC_0002, clock.mono + 30, clock)

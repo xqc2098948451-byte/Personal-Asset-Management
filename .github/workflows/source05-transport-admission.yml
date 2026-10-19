@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  linux-preflight:
+  targeted-linux:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,16 +21,52 @@ jobs:
           python-version: '3.13'
       - name: Record actual test environment
         run: |
-          uname -a
-          cat /etc/os-release
+          mkdir -p "$RUNNER_TEMP/source05-admission"
           python - <<'PY'
-          import json, platform, sqlite3, ssl, sys
+          import json, os, pathlib, platform, sqlite3, ssl, sys
           assert sys.platform == 'linux'
           assert sys.version_info[:2] == (3, 13)
-          print(json.dumps({'purpose': 'test-only; no deployment or source IO', 'python': platform.python_version(), 'openssl': ssl.OPENSSL_VERSION, 'sqlite': sqlite3.sqlite_version}, indent=2))
+          result = {'purpose': 'test-only; no deployment or live source IO', 'sha': os.environ['GITHUB_SHA'], 'uname': list(os.uname()), 'distro': platform.freedesktop_os_release(), 'python': platform.python_version(), 'openssl': ssl.OPENSSL_VERSION, 'sqlite': sqlite3.sqlite_version}
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'source05-admission', 'linux-environment.json').write_text(json.dumps(result, indent=2))
+          print(json.dumps(result, indent=2))
           PY
       - name: Install exact existing test lock
         run: python -m pip install --require-hashes -r backend/requirements-test.lock
-      - name: Verify existing backend collection
+      - name: Bind local synthetic public-IP fixture on ephemeral runner
+        run: sudo ip address add 93.184.216.34/32 dev lo
+      - name: Run policy process transport and actual Linux security tests
         working-directory: backend
-        run: python -m pytest --collect-only -q
+        run: python -m pytest tests/collector/test_source_refresh_policy.py tests/collector/test_official_transport.py tests/collector/test_source05_security.py tests/integration/test_source_refresh_processes.py tests/integration/test_official_transport_linux.py -q --junitxml="$RUNNER_TEMP/source05-admission/targeted.xml"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source05-targeted
+          path: ${{ runner.temp }}/source05-admission/
+          if-no-files-found: error
+  full-linux:
+    if: ${{ github.run_attempt != '1' }}
+    needs: targeted-linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install exact existing test lock
+        run: python -m pip install --require-hashes -r backend/requirements-test.lock
+      - name: Bind local synthetic public-IP fixture on ephemeral runner
+        run: sudo ip address add 93.184.216.34/32 dev lo
+      - name: Run fresh complete backend after exact-head review
+        working-directory: backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/source05-full"
+          python -m pytest -q --junitxml="$RUNNER_TEMP/source05-full/full-backend.xml"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source05-full-backend
+          path: ${{ runner.temp }}/source05-full/
+          if-no-files-found: error
