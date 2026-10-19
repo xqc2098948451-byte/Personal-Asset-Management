@@ -8,7 +8,7 @@ Scope: frontend presentation / interaction baseline only
 
 Target baseline: `FRONTEND_BASELINE_V4`
 
-Product baseline dependency: `PRODUCT_BASELINE_V4`
+Product baseline dependency: `PRODUCT_BASELINE_V6`
 
 ## 1. User decision
 
@@ -23,7 +23,7 @@ FRONTEND_BASELINE_V3 已冻结页面范围和业务语义，但在正式视觉�
 - 当前产品范围不需要页面搜索框；
 - 客户可见文案应简体中文优先，避免无必要中英并列；
 - 总览、现金、股票、风险、策略、历史、设置的信息结构已通过最终设计确认；
-- WU-014 新 provenance 语义需要前端预留不误导的展示方式：OWNER_POLICY_DEFAULT 不能伪装成官方确认；
+- 已集成并远端发布的 WU-014 provenance 语义需要前端准确展示：OWNER_POLICY_DEFAULT 不能伪装成官方确认；
 - 旧状态仍记录 WU-031..038 formal design HOLD，需要区分“设计前置已满足”和“技术前置仍未满足”。
 
 ## 3. Exact changes
@@ -67,9 +67,21 @@ FRONTEND_BASELINE_V3 已冻结页面范围和业务语义，但在正式视觉�
 - 不修改 WU-031..038 的技术 predecessor。
 - 不启动 WU-031..038。
 - 不修改 backend/frontend runtime code。
-- 不改变 SOURCE-02 / SOURCE-05、scheduler、cleanup、release、deployment、Gate8/Gate9 状态。
-- 不把 OWNER_POLICY_DEFAULT 变成官方来源事实；该展示只有在相应上游治理/实现正式集成后才消费。
+- SOURCE02 继承下述已完成的 Owner-policy V1 scope closure；本候选不扩大该 scope，不改变 SOURCE-05、scheduler、cleanup、release、deployment、Gate8/Gate9 状态。
+- 不把 OWNER_POLICY_DEFAULT 变成官方来源事实；该展示消费已正式集成并远端发布的 WU-014 V1 provenance，WU-016 申购约束仍未实现。
 - 现有 `docs/architecture/07-frontend-architecture.md` 中“深色 / 深蓝 sidebar”属于旧架构视觉措辞；本 BCR 不直接修改冻结 Architecture。若本候选获批发布，必须在任何 WU-031..038 runtime 实施前通过单独 ACR 将 FE-01 视觉描述与 FRONTEND_BASELINE_V4 对齐。
+
+## 4A. Current upstream status
+
+2026-10-19 对齐已发布的 sanitized main；以下是当前上游事实，不是 FRONTEND_BASELINE_V4 publication 或 independent review PASS 声明：
+
+- `WU-014 = INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；authoritative sanitized candidate 为 `72348814eeb66af88732eeab44007ea7476ef36d`，integrated main 为 `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`。
+- `SOURCE02 = APPROVED_OWNER_POLICY_V1_SCOPE_CLOSED`；CSRC EID 继续为统一正式基金数据主源，8 个 source-required 字段保持 `632/632` 官方覆盖，最终业务字段 `711/711`。
+- `DIRECT_SALES_ELIGIBILITY = 58 official + 21 OWNER_POLICY_DEFAULT`。21 条默认在客户界面显示“V1规则默认”，不是监管机构、EID 或基金管理人官网当前官方确认；provenance 保留 Owner policy 属性，explicit official negative 始终优先。
+- 业务冻结状态保持 `23 parents / 79 shares / 29 可购 / 48 暂排 / 2 不合格 / 0 未决`；直销资格、申购约束、最终执行状态继续分离。
+- `WU-016 = NOT_IMPLEMENTED`；不启动 SOURCE04 research、purchase constraint implementation、scheduler、cleanup 或任何后续 WU。
+- `ARCHITECTURE_FE01_ALIGNMENT_REQUIRED=YES`；冻结 Architecture 保持原字节，单独 ACR 必须在 WU-031..038 runtime implementation 之前完成。
+- `FRONTEND_BASELINE_V4 = CANDIDATE / NOT PUBLISHED`；Draft PR #1 仍需 fresh independent review / 0 material findings，未通过本次 main 对齐获得 publication。
 
 ## 5. WU-031..038 status interpretation
 

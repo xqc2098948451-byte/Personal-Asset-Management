@@ -3,7 +3,7 @@
 项目：Personal-Asset-Management
 Baseline: `FRONTEND_BASELINE_V4`
 Status: `CANDIDATE / NOT PUBLISHED`
-Product Baseline: `PRODUCT_BASELINE_V4`
+Product Baseline: `PRODUCT_BASELINE_V6`
 
 本文件冻结已经确认的页面范围、展示字段和交互规则，补充 [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) 的既有业务含义。它不选择前端框架、不设计组件或技术架构、不创建前端代码。改变冻结规则必须遵循 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)。
 
@@ -11,12 +11,14 @@ Product Baseline: `PRODUCT_BASELINE_V4`
 
 用户已明确确认 MagicPath「方案 C · 编辑式极简」为当前正式前端设计方向。本候选只固化前端展示与交互约束，不实施 WU-031..038、不修改后端/API、不启用 scheduler/cleanup，也不改变既有 DAG 技术前置。
 
+上游状态对齐已远端发布的 sanitized main `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`：WU-014 为 `INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；SOURCE02 在批准的 Owner-policy V1 scope 内完成 closure，CSRC EID 继续作为统一正式基金数据主源。8 个 source-required 字段保持 `632/632` 官方覆盖，业务字段 `711/711`；DIRECT_SALES_ELIGIBILITY 为 `58 official + 21 OWNER_POLICY_DEFAULT`。该前端 V4 仍为 `CANDIDATE / NOT PUBLISHED`，WU-016 仍为 `NOT_IMPLEMENTED`；精确 sanitized candidate 与业务冻结状态见 [BCR-004 §4A](changes/BCR-004-frontend-design-finalization.md#4a-current-upstream-status)。
+
 - 视觉骨架采用 desktop-first 的“编辑式极简”浅色工作台：左侧固定浅色导航、近白暖灰主画布、白色卡片、蓝色主强调、细边框、小圆角、极轻阴影；不转为交易终端或高密度行情界面。该正式设计前瞻替代 V3 旧有“深色 / 深蓝导航区域”视觉描述。
 - 当前 V1 产品范围不需要搜索能力：所有主页面、数据日期区域、表格/卡片区域不设置搜索框、搜索输入或放大镜搜索按钮。
 - 用户可见文案采用简体中文，不做无必要中英并列；仅保留 NAV、YTM、DV01、VaR、DCA、UTC 等必要专业缩写。内部英文枚举可保留于数据/API 层，不直接作为客户界面文案。
 - 投资风险、数据状态、目标路径、执行状态四套语义永久分离；未知/缺失/冲突不得填 0、不得自动显示正常或 GREEN。
 - 总览首层为总资产、投资资产、总现金、长期目标完成度；战略配置只含股票、债券、黄金、投资现金，应急现金计入总资产但默认不进入战略投资资产比例分母；历史趋势称“总资产月度变化”，不得冒充精确投资收益。
-- 股票页按“持仓明细 / 权益配置 / 基金池 / 执行约束 / 风险”组织；直销资格、当前申购约束、最终执行状态分层展示。若上游 provenance 为 OWNER_POLICY_DEFAULT，客户文案为“V1规则默认”，并明确其不是监管机构、EID 或基金管理人官网当前确认；任何 official negative 优先于默认规则。此展示规则仅在相应上游治理/实现正式集成后消费，不提前授权 WU-014/WU-016。
+- 股票页按“持仓明细 / 权益配置 / 基金池 / 执行约束 / 风险”组织；直销资格、当前申购约束、最终执行状态分层展示。若上游 provenance 为 OWNER_POLICY_DEFAULT，客户文案为“V1规则默认”，并明确其不是监管机构、EID 或基金管理人官网当前官方确认；任何 official negative 优先于默认规则。此展示规则消费已集成并远端发布的 WU-014 V1 provenance，不将直销资格当作 WU-016 申购约束已实现。
 - 债券页必须区分客户买入与客户卖出方向；空间不足可展开行详情，不得删除方向语义，不将报价做成交易按钮。
 - 黄金页只跟踪当前投资黄金基金，不扩成全市场基金池。
 - 现金页顶层业务分类固定显示“应急现金 / 投资现金 / 待分配现金”；活期存款、货币基金、结算资金等只作为“账户 / 存放明细”。待分配现金显示“计划用途”，不以英文 intended asset 作为客户文案。

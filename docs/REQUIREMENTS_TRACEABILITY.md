@@ -7,6 +7,8 @@
 
 受影响的既有需求主要包括 UI-001..007、PORT-001..004、EQ-001/003/005/008/009、BOND-001/003/004/005/006、GOLD-001..004、CASH-001..004、RISK-001..008、GOAL-002..004、HIST-001..005、OPS-001..006。具体增量包括：全局取消当前范围内搜索控件、客户可见文案简体中文优先、四套状态语义分离、现金三分类、基金直销 provenance 与申购约束分层、策略区间化展示、风险页取消单一评分、历史“总资产变化”命名，以及设置页四区域信息结构。
 
+当前上游已对齐 sanitized main `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`：WU-014 为 `INTEGRATED / COMPLETED / REMOTE_PUBLISHED`，SOURCE02 在批准的 Owner-policy V1 scope 内已 closed；`632/632` source-required、`711/711` 业务字段及 `23/79/29/48/2/0` 业务状态保持不变。直销资格为 `58 official + 21 OWNER_POLICY_DEFAULT`，后者显示“V1规则默认”，不是监管机构、EID 或基金管理人官网当前官方确认，official negative 优先。WU-016 为 `NOT_IMPLEMENTED`。精确 sanitized candidate 及范围见 [BCR-004 §4A](changes/BCR-004-frontend-design-finalization.md#4a-current-upstream-status)。FRONTEND_BASELINE_V4 仍为 `CANDIDATE / NOT PUBLISHED`；`ARCHITECTURE_FE01_ALIGNMENT_REQUIRED=YES`，单独 ACR 须先于 WU-031..038 runtime 实施。
+
 本候选满足此前 WU-031..038 的 formal frontend design 前置，但不满足其技术前置、不授权实现；各 WU 仍按 WORK_UNITS / DEPENDENCY_GRAPH 的 predecessor、review、测试与普通集成纪律执行。
 
 V6 candidate：[BCR-005](changes/BCR-005-source02-owner-default-direct-sales.md) 仅改变EQ-003的DIRECT_SALES_ELIGIBILITY证据：精确21code可Owner default，其他八组632格仍official required；690EID+21Owner=711业务格，availability双basis与29/48/2/0不变。79稳定ID/FrontendV3继承；三类fresh review及publication前不生效，不自授source PASS。
