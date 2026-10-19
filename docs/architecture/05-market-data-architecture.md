@@ -1,5 +1,7 @@
 # 公开市场数据架构
 
+V18 candidate authority：[ACR-017](changes/ACR-017-source05-normalized-quote-semantics.md) / BCR-007 / IPCR-014；CANDIDATE / NOT PUBLISHED。仅MD-05/MD-10相关SOURCE-05语义精确覆盖旧phase；其它source与安全、terms、预算、retention、STOP合同不变。
+
 V17 direct-sales evidence candidate：[ACR-016](changes/ACR-016-source02-owner-default-direct-sales.md) / ProductV6 / PlanV14，仅BCR005精确21code的DIRECT_SALES_ELIGIBILITY允许Owner default，policy OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1 / V1 / effective2026-10-19，当前official negative > positive > default；Owner provenance无official声明/URL。八组632格强制official，690EID+21Owner=711业务格，58direct EID保留，29/48/2/0不变。EID主源/manager非生产、安全/NAV/其他WU不变；fresh source closure PASS后本轮继续WU014候选后STOP，不016/020/activation/push/merge。新合同须三类fresh review及publication，当前NOT PUBLISHED；下述旧phase全EID/STOP仅原时点，按本记录精确覆盖。
 
 V16 SOURCE02 source-role candidate：[ACR-015](changes/ACR-015-source02-eid-unified-formal-source.md) / ProductV5 / PlanV13：PRIMARY_FORMAL_FUND_SOURCE=CSRC_EID，MANAGER_PRODUCTION_DEPENDENCY=NO。EID 中管理人依法披露且 exact scope/字段语义/时点可验证的文件、公告、状态/限制可作正式源；只替代旧 SOURCE02 的 manager 网站强制生产路径，旧change records保留。方向不代表 EID 字段已覆盖/已准入；manager历史不填EID-only覆盖。Linux运输/安全/HTTP production授权边界不改，现有WU013 dated NAV合同独立。本轮无runtime；新合同须三类fresh独立review全PASS及metadata-only publication，当前NOT PUBLISHED。
@@ -106,9 +108,9 @@ Requirement IDs: EQ-003、BOND-003、OPS-002、OPS-DEPLOY-001。
 
 当前未执行上述验证。已知 source integration risk：农行匿名报价完整性、官方直销份额池当前性与完整性、指数使用许可，以及具体用户基金来源/披露周期。它们阻止未来相关验收/部署，不是本架构遗漏需求，也不能通过购买付费源或金融登录默默解决。[农行官网数据说明与业务规则公告](https://www.abchina.com/cn/PersonalServices/SvcBulletin/202602/t20260202_2550366.htm)是来源核查参考，不代替机器采集验证。
 
-SOURCE-05 的 source-use evidence 与 [UDR-005](../decisions/UDR-005-chinabond-bounded-use.md)用户风险接受分别记录，不能将 terms `UNRESOLVED` 改作 explicit permission。具体禁止拟议用途的权威条款优先并停止受影响收集。`curTimeStr` 当前是 `TIME_ONLY_UNZONED`；请求 `quotationDate`/UI 筛选不是返回行的业务日期证明。只有官方 query semantics 证实日期与各返回行的绑定并经独立复核，才可使用该日期；时区仍须独立证实。不完整时间不得造日期/时区或精确 lag，也不能宣称 FRESH，受影响计算安全降级。ChinaBond 不承担完整合同/conventions；SOURCE-06/WU-018 继续字段组合及五类别验收。
+SOURCE-05 source-use evidence 与 [UDR-005](../decisions/UDR-005-chinabond-bounded-use.md)风险接受分开，terms不变成explicit permission，权威明确禁止优先。V18候选改由[ACR-017 §3](changes/ACR-017-source05-normalized-quote-semantics.md)五项AND验证同次单日request/UI标题/XHR/strict schema-security/无日期冲突后形成VALIDATED_RESULT_SET_CONTEXT；raw行quotationDate/quotationDateStr仍NULL，不称ROW_FIELD_DATE。缺证不发布dated accepted quote、不推进成功业务日期，保留旧accepted原值。Owner确认Asia/Shanghai/+08 policy与严格HH:MM:SS、validated quote_date共同构造timestamp，保留raw/date/basis，OFFICIAL_SOURCE_TIMEZONE_CLAIM=NO；不使用OS默认时区。ChinaBond不承担完整合同；WU-018/SOURCE-06精确accepted revision提供maturity及计算conventions，dated listing facts不等同完整金融合同。
 
-ACR-007运输/evidence边界不代替上述语义检查；还须准确price denominator/per100及currency、no-quote/suspended、多个真实正常cycle和holiday/non-trading证据，完整原件schema/无敏感验证与独立review另行先满足。SOURCE-05精确PASS+fresh零实质问题审查后才能实施WU-017；实现相关targeted、独立code review、fresh full backend和普通集成缺一不可。
+V18 SOURCE-05业务语义按ACR-017 §4–6：7 observed+1 maturity enriched+2 system YTM+1 normalized date，逐侧全价+精确合同计算，mandatory缺项NE但保留quote；单侧独立不补齐，缺行不推停牌，无新quote保留旧accepted原price/date/side/source。Owner已接受normal count2、bounded calendar/rest三项PASS，发布后不再是V1业务阻断，无需真实单侧新样本或无限holiday证明。price denominator/per100、currency及逐响应日期/安全条件仍须可靠。transport、strict schema/security、必要BodyStore、terms边界及fresh source review独立满足后才SOURCE05精确PASS，再实施WU017；targeted、独立code review、fresh full backend和普通集成纪律继承。
 
 Gate3/source-validation/contract fixture 的证据按独立 release/validation 有效窗口建立 SOURCE_VALIDATION pin，包含所需 observation、metadata/body、source/parser versions 与人工核对资料。由 validation owner 明确释放，不用普通行情保留天数替代验证证据周期；本冻结工作不宣称真实源 PASS。
 
@@ -185,6 +187,6 @@ OptionA威胁模型与ACR012安全合同继承：bugs/重复jobs/正常跨进程
 
 现有hard ceilings仍为Asia/Shanghai请求策略08:00:00≤local wall≤19:00:00、每local date/hour最多1机会、每日至多12、quote至少3600秒、同host GET/POST至少5秒及更严格Retry-After，均是上限/下界而非目标频率；严格19点边界不延到19:59。旧JOB02“约每60分钟+收盘”只是例子，收盘不是额外第13次或重试豁免，必须进入同一预算。真实cadence可更低，配置调频不能绕过post-persist/post-TLS最终检查、预算、重启等待和失败消费合同。请求策略时区不证明curTimeStr时区。
 
-WU017仅消费规范化accepted BondQuoteSnapshot/同义合同，adapter外不依赖ChinaBond源JSON；保留五类债production scope，不用六code assessment whitelist。SOURCE05 PASS仍需admitted当前production transport、strict v1 schema/security、必要BodyStore独立准入，以及币种、行业务日、请求日绑定、TIME_ONLY_UNZONED时区、空/无报价、单边、暂停/不可用、stale/previous、真实normal cycles、holiday/nontrading十项REQUIRED_BLOCKING。现在10项/qualified cycles0不变。准入transport/schema/必要存储及独立受审assessment入口后，具体获批机会的安全观察可用于闭合业务，不循环要求业务PASS先于必要观察；任何source PASS均不由本docs取得。
+WU017仅消费规范化accepted BondQuoteSnapshot/同义合同，adapter外不依赖ChinaBond源JSON；五类production scope保留，无六code白名单。[ACR-017](changes/ACR-017-source05-normalized-quote-semantics.md)为V18候选的精确语义合同，取代SOURCE-05旧10项全部blocking/cycles0的当前解释：Owner bounded normal count2、calendar/rest PASS，双侧YTM改系统计算、日期改五条件result-set context、Owner timezone独立provenance、单侧用synthetic验证。SOURCE05_BUSINESS_SEMANTICS=READY_FOR_FRESH_REVIEW，不是SOURCE05 PASS。未发布前不改变已发布版本；正式发布后工程仍须独立transport/strict-v1/必要BodyStore/terms/source review，当前transport和BodyStore均NOT_ADMITTED。单侧规则不把strict-v1 STRING价格类型改nullable，未知null/type变体仍整响应拒绝。未来有资格的安全观察不循环要求SOURCE05先PASS，但本轮不授权任何新请求或runtime。
 
 ACR010 exact issuerAcct风险/形状例外、globalK02、禁止业务使用、固定endpoint/method/0002/七stringfields、TLS/DNS/peer/限额/无认证代理cookiesredirectretry，以及BodyStore pre-write/retention/pin独立门槛均保留；本节未修改其数值或授予新I/O。

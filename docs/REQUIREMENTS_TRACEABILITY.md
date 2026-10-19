@@ -1,5 +1,9 @@
 # 需求追踪
 
+## PRODUCT_BASELINE_V7 SOURCE-05 candidate — 2026-10-19
+
+Authority: [BCR-007](changes/BCR-007-source05-derived-ytm-and-quote-semantics.md)；Status: CANDIDATE / NOT PUBLISHED。仅下表BOND-005 provenance及来源版本修订；79个稳定Requirement IDs/primary ownership保持。FRONTEND_BASELINE_V4已发布正文继承不变，后面的V3/V4 pending/WU016未实施文字仅为历史。当前发布lineage仍ProductV6/ArchitectureV17/PlanV14，最新进度21/44、WU016已集成；本轮不改publication metadata。
+
 
 ## FRONTEND_BASELINE_V4 候选对齐 — 2026-10-19
 
@@ -17,7 +21,7 @@ V5 candidate：[BCR-004](changes/BCR-004-source02-eid-unified-formal-source.md) 
 
 项目：Personal-Asset-Management
 
-Baseline: `PRODUCT_BASELINE_V6`
+Baseline: `PRODUCT_BASELINE_V7` (candidate; published predecessor V6)
 
 Status: `CANDIDATE / NOT PUBLISHED`
 
@@ -89,7 +93,7 @@ ID 在冻结版本内固定，不重新编号，不复用已删除或已废止�
 | BOND-002 | 第一版范围为国债、地方政府债、国家开发银行债、中国农业发展银行债、中国进出口银行债，暂不重点支持信用债。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.1；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | BOND-003 | 核心数据为农行债市宝公开行情与必要债券基础资料；稳定可靠公开参考数据可辅助，其他字段只有稳定可靠获取才展示。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | BOND-004 | 组合展示 market value、portfolio YTM、Modified Duration、DV01、maturity structure、duration contribution、DV01 contribution、coupon/principal cashflow、liquidity status、data date。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.3；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
-| BOND-005 | 债市宝展示 code、name、type、coupon、maturity、remaining maturity、client buy price、client buy YTM、client sell price、client sell YTM、quote date。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.2；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
+| BOND-005 | 11项保留：code/name/type/coupon/remaining maturity/client buy price/client sell price为7项SOURCE_OBSERVED；maturity为1项WU018_SOURCE06_ENRICHED；client buy/sell YTM为2项SYSTEM_CALCULATED；quote date为1项NORMALIZED_VALIDATED_RESULT_SET_CONTEXT。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md#bond005-v7) §4.2；[BCR-007](changes/BCR-007-source05-derived-ytm-and-quote-semantics.md)；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04（V4继承） | PRODUCT_BASELINE_V7 / BCR-007 | CANDIDATE | TBD | TBD |
 | BOND-006 | client buy 表示用户向农行买债；client sell 表示用户把债卖给农行；仅为公开报价字段，不构成交易执行入口。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | BOND-007 | Duration target、Duration tolerance、YTM mode、YTM target/reference、YTM tolerance、rebalance schedule 全部可配置，不硬编码历史讨论数值。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | BOND-008 | YTM modes 为 MARKET_MEDIAN、FIXED_RANGE、DISABLED；风险约束优先于收益目标，第一版不展示税务。 | [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §4.4；[FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-04 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
