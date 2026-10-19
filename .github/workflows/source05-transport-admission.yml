@@ -1,0 +1,36 @@
+name: SOURCE05 generic transport Linux admission
+
+on:
+  push:
+    branches:
+      - source05-generic-transport-admission-20261019
+
+permissions:
+  contents: read
+
+jobs:
+  linux-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Record actual test environment
+        run: |
+          uname -a
+          cat /etc/os-release
+          python - <<'PY'
+          import json, platform, sqlite3, ssl, sys
+          assert sys.platform == 'linux'
+          assert sys.version_info[:2] == (3, 13)
+          print(json.dumps({'purpose': 'test-only; no deployment or source IO', 'python': platform.python_version(), 'openssl': ssl.OPENSSL_VERSION, 'sqlite': sqlite3.sqlite_version}, indent=2))
+          PY
+      - name: Install exact existing test lock
+        run: python -m pip install --require-hashes -r backend/requirements-test.lock
+      - name: Verify existing backend collection
+        working-directory: backend
+        run: python -m pytest --collect-only -q
