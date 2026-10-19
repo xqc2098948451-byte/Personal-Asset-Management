@@ -6,7 +6,7 @@ is intentionally no path/root/alias argument on any public entry point.
 """
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, time as wall_time, timezone
-from email.utils import parsedate_to_datetime
+from email.utils import format_datetime, parsedate_to_datetime
 import math
 from pathlib import Path
 import re
@@ -113,7 +113,7 @@ def _state(scope, identifier):
     if (s.scope != scope or s.identifier != identifier or type(s.generation) is not int or not 0 <= s.generation < INT64_MAX
             or s.status not in {'READY', 'PENDING', 'BLOCKED'}
             or (s.status == 'PENDING') != (s.pending_id is not None)
-            or type(d) is not dict or set(d) != set(initial_payload()) or d['schema'] != 1):
+            or type(d) is not dict or set(d) != set(initial_payload()) or type(d['schema']) is not int or d['schema'] != 1):
         raise PolicyRejected('STATE')
     for key in ['consumed_count', 'debt_version']:
         if type(d[key]) is not int or not 0 <= d[key] < INT64_MAX:
@@ -171,6 +171,12 @@ def _boundary(callback):
     except PolicyRejected:
         raise
     except Exception:
+        # A failed commit/rollback may leave this connection's state uncertain.
+        # A later call must use a healthy new reader, never this handle.
+        try:
+            connection.close()
+        except Exception:
+            pass
         raise PolicyRejected('PERSISTENCE') from None
 
 
@@ -214,6 +220,11 @@ def _retry_after(values, wire, parsed):
             try:
                 deadline = parsedate_to_datetime(value)
                 if deadline.tzinfo is None or deadline.utcoffset() != timedelta(0):
+                    raise ValueError
+                # The stdlib parser accepts ignored suffixes. Only a complete,
+                # canonical IMF-fixdate is supported; ambiguous/obsolete forms
+                # fail closed rather than silently discarding input.
+                if format_datetime(deadline, usegmt=True) != value:
                     raise ValueError
                 conservative_now = min(parsed.utc, wire.utc + timedelta(seconds=parsed.mono - wire.mono))
                 seconds = max((deadline - conservative_now).total_seconds(), 0)

@@ -250,6 +250,7 @@ def test_reduced_daily_limit_is_enforced_independently(policy):
 
 
 def test_reserve_commit_ambiguity_never_returns_capability_and_remains_spent(policy, monkeypatch):
+    from django.db import connection
     p, coordinator, clock, model = policy
     from pam.market.models import SourceRefreshAttempt
     original = p.run_short_write
@@ -259,6 +260,7 @@ def test_reserve_commit_ambiguity_never_returns_capability_and_remains_spent(pol
     monkeypatch.setattr(p, 'run_short_write', publish_then_raise)
     with pytest.raises(p.PolicyRejected, match='PERSISTENCE'):
         coordinator.acquire_one_shot(PROFILE)
+    assert connection.connection is None, 'Uncertain connection must be discarded'
     monkeypatch.setattr(p, 'run_short_write', original)
     assert SourceRefreshAttempt.objects.count() == 1
     with pytest.raises(p.PolicyRejected, match='PENDING'):
@@ -267,6 +269,7 @@ def test_reserve_commit_ambiguity_never_returns_capability_and_remains_spent(pol
 
 @pytest.mark.parametrize('publish', [False, True])
 def test_uncertain_completion_exposes_pending_or_complete_debt_never_free_without_debt(policy, monkeypatch, publish):
+    from django.db import connection
     p, coordinator, clock, model = policy
     from pam.market.models import SourceRefreshState
     attempt = coordinator.acquire_one_shot(PROFILE)
@@ -279,6 +282,7 @@ def test_uncertain_completion_exposes_pending_or_complete_debt_never_free_withou
     monkeypatch.setattr(p, 'run_short_write', uncertain)
     with pytest.raises(p.PolicyRejected, match='PERSISTENCE'):
         coordinator._complete(attempt, outcome='OK', feedback=(), wire=clock())
+    assert connection.connection is None, 'Uncertain connection must be discarded'
     monkeypatch.setattr(p, 'run_short_write', original)
     state = SourceRefreshState.objects.get(pk='policy:bond_refresh')
     assert state.status == ('READY' if publish else 'PENDING')
@@ -346,10 +350,69 @@ def test_policy_database_guard_prevents_mutating_captured_conditions_while_pendi
         model.objects.filter(pk='bond_refresh').update(version=3, enabled=False)
 
 
-def test_retry_after_ambiguous_http_date_must_not_be_partially_parsed(policy):
+@pytest.mark.parametrize('suffix', [', 0', ' junk', '; ignored', ' GMT'])
+def test_retry_after_ambiguous_http_date_must_not_be_partially_parsed(policy, suffix):
     p, coordinator, clock, model = policy
     attempt = coordinator.acquire_one_shot(PROFILE)
     coordinator._claim_send(attempt)
-    value = (NOW + timedelta(hours=2)).strftime('%a, %d %b %Y %H:%M:%S GMT') + ', 0'
+    value = (NOW + timedelta(hours=2)).strftime('%a, %d %b %Y %H:%M:%S GMT') + suffix
     with pytest.raises(p.PolicyRejected, match='BLOCKED'):
         coordinator._complete(attempt, outcome='OK', feedback=(value,), wire=clock())
+
+
+@pytest.mark.parametrize('scope', ['policy:bond_refresh', 'source:SOURCE05', 'host:www.chinabond.com.cn:443'])
+def test_boolean_schema_version_is_corrupt_state(policy, scope):
+    from pam.market.models import SourceRefreshState
+    p, coordinator, clock, model = policy
+    state = SourceRefreshState.objects.get(pk=scope)
+    state.payload['schema'] = True
+    state.save(update_fields=['payload'])
+    with pytest.raises(p.PolicyRejected, match='STATE'):
+        coordinator.acquire_one_shot(PROFILE)
+
+
+def test_every_reserve_claim_and_completion_sql_write_failure_keeps_atomic_state(policy):
+    from django.db import connection
+    from pam.market.models import SourceRefreshAttempt, SourceRefreshState
+    p, coordinator, clock, model = policy
+    attempt = None
+    for phase in ['reserve', 'claim', 'completion']:
+        for fail_at in range(1, 20):
+            writes = 0
+            injected = False
+            def fault(execute, sql, params, many, context):
+                nonlocal writes, injected
+                if sql.lstrip().upper().startswith(('INSERT ', 'UPDATE ')) and 'market_sourcerefresh' in sql.lower():
+                    writes += 1
+                    if writes == fail_at:
+                        injected = True
+                        raise OSError('Synthetic disk-full/IOERR at one SQL write')
+                return execute(sql, params, many, context)
+            try:
+                with connection.execute_wrapper(fault):
+                    if phase == 'reserve':
+                        result = coordinator.acquire_one_shot(PROFILE)
+                    elif phase == 'claim':
+                        result = coordinator._claim_send(attempt)
+                    else:
+                        result = coordinator._complete(attempt, outcome='OK', feedback=(), wire=clock())
+            except p.PolicyRejected as error:
+                assert injected and str(error) == 'PERSISTENCE'
+                assert connection.connection is None
+                states = list(SourceRefreshState.objects.exclude(pk='policy:fund_refresh'))
+                if phase == 'reserve':
+                    assert not SourceRefreshAttempt.objects.exists()
+                    assert all(s.status == 'READY' for s in states)
+                else:
+                    assert all(s.status == 'PENDING' and s.pending_id == attempt.opportunity_id for s in states)
+                    assert SourceRefreshAttempt.objects.get().phase == ('RESERVED' if phase == 'claim' else 'CLAIMED')
+                continue
+            assert not injected and writes == fail_at - 1 and writes >= 4
+            if phase == 'reserve':
+                attempt = result
+            break
+        else:
+            pytest.fail('SQL failure matrix did not reach a healthy transaction')
+    assert SourceRefreshAttempt.objects.get().phase == 'COMPLETED'
+    for state in SourceRefreshState.objects.exclude(pk='policy:fund_refresh'):
+        assert state.status == 'READY' and state.payload['interval_seconds'] >= 5
