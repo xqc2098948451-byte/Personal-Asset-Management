@@ -557,3 +557,116 @@ class FundUniverseValidationClosure(ImmutableModel):
     def clean(self):
         if not self.reason.strip() or not self.authorization_reference.strip():
             raise ValidationError('Explicit Owner authorization/reference and closure reason required.')
+
+
+class PurchaseConstraintObservation(ImmutableModel):
+    """B-class exact public fact; offline origin is separate from HTTP evidence."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    upstream_snapshot = models.ForeignKey(FundUniverseSnapshot, on_delete=models.PROTECT)
+    snapshot_version = models.CharField(max_length=100)
+    manifest_hash = models.CharField(max_length=64)
+    source_id = models.CharField(max_length=64)
+    semantic_key = models.TextField(max_length=1024)
+    share_code = models.CharField(max_length=6)
+    share_class = models.CharField(max_length=32)
+    currency = models.CharField(max_length=3)
+    channel = models.CharField(max_length=64)
+    constraint_scope = models.CharField(max_length=128)
+    status = models.CharField(max_length=16)
+    limit_text = models.CharField(max_length=64, null=True, blank=True)
+    limit_unit = models.CharField(max_length=32, null=True, blank=True)
+    effective_date = BusinessDateField(null=True, blank=True)
+    source_date = BusinessDateField(null=True, blank=True)
+    source_url = models.CharField(max_length=512)
+    fetched_at = UTCDateTimeField()
+    checked_at = UTCDateTimeField()
+    evidence_hash = models.CharField(max_length=64)
+    parser_version = models.CharField(max_length=64)
+    revision = models.CharField(max_length=64)
+    validation_status = models.CharField(max_length=16, default='ACCEPTED')
+    retention_class = models.CharField(max_length=1, default='B')
+    payload = models.JSONField()
+    # Truthful normalized artifact body; original EID document hashes/locators
+    # remain in the fact and separately bound PurchaseConstraintArtifact rows.
+    body = models.ForeignKey(RawBody, on_delete=models.PROTECT)
+    created_at = UTCDateTimeField(default=utc_now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('snapshot_version','source_id','semantic_key','revision'),
+                            name='market_purchase_exact_revision'),
+            models.CheckConstraint(condition=models.Q(retention_class='B', validation_status='ACCEPTED'),
+                            name='market_purchase_accepted_b'),
+            models.CheckConstraint(condition=models.Q(status__in=('OPEN','LIMITED','SUSPENDED','UNKNOWN')),
+                            name='market_purchase_status')]
+
+    def clean(self):
+        from hashlib import sha256
+        from .contracts import canonical
+        from .adapters.purchase_constraints import load_packaged, validate_fact_payload
+        try:
+            fact = validate_fact_payload(self.payload)
+            candidate = load_packaged(snapshot_version=self.snapshot_version)
+            expected = dict(source_id=fact.source_id, semantic_key=fact.semantic_key().serialize(),
+                share_code=fact.share_code, share_class=fact.share_class, currency=fact.currency,
+                channel=fact.channel, constraint_scope=fact.scope, status=fact.status,
+                limit_text=fact.payload()['limit'], limit_unit=fact.limit_unit,
+                effective_date=fact.effective_date, source_date=fact.source_date, source_url=fact.source_url,
+                fetched_at=fact.fetched_at, checked_at=fact.checked_at, evidence_hash=fact.evidence_hash,
+                parser_version=fact.parser_version, revision=fact.revision)
+            if (any(getattr(self, k) != v for k,v in expected.items())
+                    or self.manifest_hash != candidate.manifest_hash or self.retention_class != 'B'
+                    or self.validation_status != 'ACCEPTED'
+                    or self.upstream_snapshot.manifest_hash != candidate.upstream_manifest_hash
+                    or self.upstream_snapshot.snapshot_version != candidate.upstream_snapshot_version
+                    or self.body_id != sha256(canonical(self.payload).encode()).hexdigest()
+                    or self.body.size != len(canonical(self.payload).encode())):
+                raise ValueError('Constraint identity/provenance mismatch.')
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise ValidationError('Invalid accepted purchase constraint.') from exc
+
+
+class PurchaseConstraintArtifact(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    snapshot_version = models.CharField(max_length=100)
+    manifest_hash = models.CharField(max_length=64)
+    body = models.ForeignKey(RawBody, on_delete=models.PROTECT)
+    path = models.CharField(max_length=512)
+    provenance_kind = models.CharField(max_length=32)
+    retention_date = BusinessDateField()
+    provenance_json = models.TextField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('snapshot_version','path'), name='market_purchase_artifact_path')]
+
+    def clean(self):
+        from .adapters.purchase_constraints import load_packaged
+        from .universe import ArtifactBinding
+        candidate = load_packaged(snapshot_version=self.snapshot_version)
+        binding = ArtifactBinding(self.path, self.body_id, self.body.size, self.provenance_kind,
+            self.retention_date, self.provenance_json)
+        if candidate.manifest_hash != self.manifest_hash or binding not in candidate.artifacts:
+            raise ValidationError('Invalid SOURCE04 original/normalized artifact binding.')
+
+
+class PurchaseConstraintValidationWindow(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    snapshot_version = models.CharField(max_length=100, unique=True)
+    manifest_hash = models.CharField(max_length=64)
+    opened_at = UTCDateTimeField(default=utc_now)
+
+    def clean(self):
+        from .adapters.purchase_constraints import load_packaged
+        if self.manifest_hash != load_packaged(snapshot_version=self.snapshot_version).manifest_hash:
+            raise ValidationError('Unaccepted SOURCE04 validation checkpoint.')
+
+
+class PurchaseConstraintValidationClosure(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    window = models.OneToOneField(PurchaseConstraintValidationWindow, on_delete=models.PROTECT)
+    reason = models.CharField(max_length=512)
+    authorization_reference = models.CharField(max_length=512)
+    closed_at = UTCDateTimeField(default=utc_now)
+
+    def clean(self):
+        if not self.reason.strip() or not self.authorization_reference.strip():
+            raise ValidationError('Explicit Owner authorization and SOURCE04 closure reason required.')

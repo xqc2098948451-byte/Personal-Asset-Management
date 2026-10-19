@@ -347,9 +347,11 @@ class RetentionService:
         evidence = list(RawMarketEvidence.objects.filter(body=body))
         # Offline accepted artifacts have their own truthful provenance. They
         # are not HTTP responses and never require a fabricated MarketSource.
-        from .models import FundUniverseArtifact
+        from .models import FundUniverseArtifact, PurchaseConstraintArtifact, PurchaseConstraintObservation
         universe_artifacts = list(FundUniverseArtifact.objects.filter(body=body).select_related('snapshot', 'body'))
-        if not evidence and not universe_artifacts:
+        purchase_artifacts = list(PurchaseConstraintArtifact.objects.filter(body=body).select_related('body'))
+        purchase_facts = list(PurchaseConstraintObservation.objects.filter(body=body).select_related('body','upstream_snapshot'))
+        if not evidence and not universe_artifacts and not purchase_artifacts and not purchase_facts:
             return self._deny(result, "UNKNOWN_BODY_PROVENANCE")
         try:
             pins = self._pins()
@@ -361,12 +363,19 @@ class RetentionService:
             if pin.target_kind == "body" and pin.target_identity == identity:
                 return self._deny(result, pin.pin_class)
         cutoff = policy.cutoff(now, "body")
-        for artifact in universe_artifacts:
+        for artifact in (*universe_artifacts, *purchase_artifacts):
             try:
                 artifact.clean()
             except Exception:
                 return self._deny(result, 'INTEGRITY_UNKNOWN')
             if artifact.retention_date >= cutoff:
+                return self._deny(result, 'BODY_CUTOFF_NOT_STRICTLY_EARLIER')
+        for fact in purchase_facts:
+            try:
+                fact.clean()
+            except Exception:
+                return self._deny(result, 'INTEGRITY_UNKNOWN')
+            if fact.created_at.astimezone(ZoneInfo(policy.timezone)).date() >= cutoff:
                 return self._deny(result, 'BODY_CUTOFF_NOT_STRICTLY_EARLIER')
         for ev in evidence:
             try:
