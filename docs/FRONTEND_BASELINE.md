@@ -1,11 +1,32 @@
 # 前端基线
 
 项目：Personal-Asset-Management
-Baseline: `FRONTEND_BASELINE_V3`
-Status: `FROZEN`
-Product Baseline: `PRODUCT_BASELINE_V3`
+Baseline: `FRONTEND_BASELINE_V4`
+Status: `CANDIDATE / NOT PUBLISHED`
+Product Baseline: `PRODUCT_BASELINE_V4`
 
 本文件冻结已经确认的页面范围、展示字段和交互规则，补充 [BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) 的既有业务含义。它不选择前端框架、不设计组件或技术架构、不创建前端代码。改变冻结规则必须遵循 [Baseline Change Process](PROJECT_GOVERNANCE.md#gov-03-baseline-change-process)。
+
+## FRONTEND_BASELINE_V4 候选增量 — 2026-10-19 正式界面定稿
+
+用户已明确确认 MagicPath「方案 C · 编辑式极简」为当前正式前端设计方向。本候选只固化前端展示与交互约束，不实施 WU-031..038、不修改后端/API、不启用 scheduler/cleanup，也不改变既有 DAG 技术前置。
+
+- 视觉骨架保持 desktop-first、左侧固定导航、浅色主内容、白色卡片、蓝色强调、细边框/小圆角/轻阴影；不转为交易终端或高密度行情界面。
+- 当前 V1 产品范围不需要搜索能力：所有主页面、数据日期区域、表格/卡片区域不设置搜索框、搜索输入或放大镜搜索按钮。
+- 用户可见文案采用简体中文，不做无必要中英并列；仅保留 NAV、YTM、DV01、VaR、DCA、UTC 等必要专业缩写。内部英文枚举可保留于数据/API 层，不直接作为客户界面文案。
+- 投资风险、数据状态、目标路径、执行状态四套语义永久分离；未知/缺失/冲突不得填 0、不得自动显示正常或 GREEN。
+- 总览首层为总资产、投资资产、总现金、长期目标完成度；战略配置只含股票、债券、黄金、投资现金，应急现金计入总资产但默认不进入战略投资资产比例分母；历史趋势称“总资产月度变化”，不得冒充精确投资收益。
+- 股票页按“持仓明细 / 权益配置 / 基金池 / 执行约束 / 风险”组织；直销资格、当前申购约束、最终执行状态分层展示。若上游 provenance 为 OWNER_POLICY_DEFAULT，客户文案为“V1规则默认”，并明确其不是监管机构、EID 或基金管理人官网当前确认；任何 official negative 优先于默认规则。此展示规则仅在相应上游治理/实现正式集成后消费，不提前授权 WU-014/WU-016。
+- 债券页必须区分客户买入与客户卖出方向；空间不足可展开行详情，不得删除方向语义，不将报价做成交易按钮。
+- 黄金页只跟踪当前投资黄金基金，不扩成全市场基金池。
+- 现金页顶层业务分类固定显示“应急现金 / 投资现金 / 待分配现金”；活期存款、货币基金、结算资金等只作为“账户 / 存放明细”。待分配现金显示“计划用途”，不以英文 intended asset 作为客户文案。
+- 策略页以目标区间而非单点目标呈现，主要操作文案为“编辑策略参数”；保存继续执行“编辑 → 变更摘要 → 明确确认 → 新不可变版本”，技术 hash/source/完整 UTC 信息下沉到版本/技术详情。
+- 风险页不使用 0–100 单一风险评分或半圆评分仪表盘；首层展示投资风险、数据状态、当前红色事项数、当前黄色事项数。Sharpe/VaR/最大回撤/波动率等如存在，下沉为分析指标。
+- 历史页使用“总资产变化”，保留原始/已更正、策略版本、数据状态、投资风险及更正链，不将资产变化称为精确投资收益。
+- 设置页按“系统健康 / 数据源状态 / 人工确认状态 / 维护与备份”组织；“部分可用”不得与“正常”使用完全相同的正常态视觉。
+
+此前“formal Figma 前 WU-031..038 HOLD”中的设计前置，由本次用户明确确认的正式 MagicPath 设计满足。该条件满足只解除设计层 HOLD，不代表 WU-031..038 已具备技术执行条件；各 WU 仍必须等待冻结 DAG 的后端/API 前置、独立 review、测试及单独执行授权。
+
 
 ## FE-01 视觉与导航
 
@@ -21,10 +42,10 @@ Product Baseline: `PRODUCT_BASELINE_V3`
 3. 债券
 4. 黄金
 5. 现金
-6. 策略设置
-7. 风险提示
-8. 历史报告
-9. 系统设置
+6. 策略
+7. 风险
+8. 历史
+9. 设置
 
 没有独立“数据记录”页面。系统设置不隐含金融账户连接、导入、主动通知或其他未冻结能力。
 
@@ -54,7 +75,7 @@ Sections：总览、持仓基金、定投状态、基金池、执行约束、风
 
 S&P 500、Nasdaq 100 分别展示指数数据、中国大陆个人投资者可通过基金管理人官方直销渠道当前申购的场外基金份额池、当前持仓、当前定投计划以及 QDII 限额 / 申购状态。基金池逐份额展示直销资格、申购限额、暂停状态及数据日期；限额仍允许申购时不得自动排除，完全暂停新增申购时标明临时排除。中国低波红利只跟踪当前投资基金，不建立全市场基金池。
 
-按 [BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) 披露本 manifest 官方快照版本/发布日和评估截止，完整性只针对该快照。可申购必须区分 evidence_basis：OFFICIAL_CURRENT_POSITIVE 显示“可申购 · 官网当前已确认”；NO_CURRENT_RESTRICTION_PUBLISHED 显示“可申购 · 官网未见限购/暂停公告”，并可查看最后官方正面证据日期与当前检查截止。后一类不表示当前正面确认；检查失败/证据缺失/冲突显示未决。API/evidence保留同一区分，客户 UI 不显示内部 SOURCE ID。范围目标、容忍带、投资现金/应急现金分开、待分配仍为现金、Investment Risk/Data Status/Goal Path 分开、策略预览后新不可变版本，以及 formal Figma 前 WU-031..038 HOLD 均继承。
+按 [BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) 披露本 manifest 官方快照版本/发布日和评估截止，完整性只针对该快照。可申购必须区分 evidence_basis：OFFICIAL_CURRENT_POSITIVE 显示“可申购 · 官网当前已确认”；NO_CURRENT_RESTRICTION_PUBLISHED 显示“可申购 · 官网未见限购/暂停公告”，并可查看最后官方正面证据日期与当前检查截止。后一类不表示当前正面确认；检查失败/证据缺失/冲突显示未决。API/evidence保留同一区分，客户 UI 不显示内部 SOURCE ID。范围目标、容忍带、投资现金/应急现金分开、待分配仍为现金、Investment Risk/Data Status/Goal Path 分开、策略预览后新不可变版本均继承。此前 formal Figma 前的 WU-031..038 设计 HOLD 条件由 2026-10-19 用户确认的 MagicPath 正式设计满足；这只解除设计前置，不改变各 WU 技术依赖、review/integration 纪律或执行授权。
 
 展示 current market value、total cost、unrealized P/L、unrealized return、bucket weight、target range、distance from target、DCA plan、QDII execution status、purchase suspension、Pending Allocation、execution constraint impact、data date。
 
@@ -90,9 +111,9 @@ Duration target、Duration tolerance、YTM mode、YTM target/reference、YTM tol
 
 ## FE-06 现金
 
-只做月度人工确认，不实时更新。分类为 Emergency Cash、Investment Cash、Pending Allocation Cash；Pending Allocation 可记录 intended asset。
+只做月度人工确认，不实时更新。客户界面的顶层业务分类为应急现金、投资现金、待分配现金；待分配现金可记录计划用途。活期存款、货币基金、结算资金等仅作为账户 / 存放明细，不替代上述业务分类。
 
-展示 total cash、emergency cash、expense coverage months、investment cash、pending allocation、intended asset、confirmation date、data status、monthly history。记录计划用途不构成自动配置或交易授权。
+展示现金总额、应急现金、生活费覆盖月数、投资现金、待分配现金、计划用途、确认日期、数据状态、月度历史。记录计划用途不构成自动配置或交易授权。
 
 ## FE-07 策略设置与再平衡
 
@@ -108,7 +129,7 @@ Duration target、Duration tolerance、YTM mode、YTM target/reference、YTM tol
 
 ## FE-08 风险提示
 
-排序固定为 RED、YELLOW、INFO。INFO 是信息提示，不是投资风险等级。
+排序固定为 RED、YELLOW、INFO。INFO 是信息提示，不是投资风险等级。客户界面不使用 0–100 单一风险评分或半圆评分仪表盘；首层展示投资风险、数据状态、当前 RED 事项数量与当前 YELLOW 事项数量。Sharpe、VaR、最大回撤、波动率等如展示，仅作为次级分析指标。
 
 每项展示 level、module、current value、target/threshold、reason、data date；覆盖配置、债券 / 利率、执行约束和流动性风险，数据问题通过独立 Data Status 展示。
 

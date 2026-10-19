@@ -1,5 +1,14 @@
 # 需求追踪
 
+
+## FRONTEND_BASELINE_V4 候选对齐 — 2026-10-19
+
+[BCR-004](changes/BCR-004-frontend-design-finalization.md) 固化用户已确认的 MagicPath「方案 C · 编辑式极简」正式设计。该候选不新增 Requirement ID、不改变 79 个稳定需求总数、primary owner 或 44-WU / 100-edge DAG；只细化既有前端展示/交互约束及设计前置状态。
+
+受影响的既有需求主要包括 UI-001..007、PORT-001..004、EQ-001/003/005/008/009、BOND-001/003/004/005/006、GOLD-001..004、CASH-001..004、RISK-001..008、GOAL-002..004、HIST-001..005、OPS-001..006。具体增量包括：全局取消当前范围内搜索控件、客户可见文案简体中文优先、四套状态语义分离、现金三分类、基金直销 provenance 与申购约束分层、策略区间化展示、风险页取消单一评分、历史“总资产变化”命名，以及设置页四区域信息结构。
+
+本候选满足此前 WU-031..038 的 formal frontend design 前置，但不满足其技术前置、不授权实现；各 WU 仍按 WORK_UNITS / DEPENDENCY_GRAPH 的 predecessor、review、测试与普通集成纪律执行。
+
 项目：Personal-Asset-Management
 
 Baseline: `PRODUCT_BASELINE_V4`
