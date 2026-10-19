@@ -1,4 +1,22 @@
-## 2026-10-19 最新权威状态 — WU-014 已集成并远端发布
+## 2026-10-19 最新权威状态 — BCR-006 / FRONTEND_BASELINE_V4 正式发布
+
+Status: FRONTEND_BASELINE_V4_FROZEN_PUBLISHED_REMOTE_PUBLISHED / BCR006_REVIEWED_PUBLISHED / FORMAL_FRONTEND_DESIGN_HOLD_SATISFIED
+
+- `FRONTEND_BASELINE_V4 = FROZEN / PUBLISHED / REMOTE_PUBLISHED`；`BCR-006 = REVIEWED / PASS / 0 MATERIAL FINDINGS / PUBLISHED`。正式设计为“方案 C · 编辑式极简”；Product dependency 保持 `PRODUCT_BASELINE_V6`。
+- Exact reviewed Work / review exact HEAD: `021e110f2dc0fe0260d671b918de6f9e493592b4`；[fresh independent review](https://github.com/xqc2098948451-byte/Personal-Asset-Management/pull/1#pullrequestreview-5569622599) 为 PASS / 0 material findings。PR #1 的普通 Work merge commit 为 `ddb4bb968974caa4f411f4672eb396bdb80f8f5a`；reviewed frontend、traceability 和 BCR-006 正文原 Git blob 保持，精确清单见 [BASELINE_MANIFEST 当前 Frontend V4 发布节](BASELINE_MANIFEST.md)。正文 CANDIDATE / NOT PUBLISHED 保留其 Work 时点，当前状态由本段及该 manifest 表达。
+- `FORMAL_FRONTEND_DESIGN_HOLD = SATISFIED`；`WU-031..038 = DESIGN_APPROVED / WAITING_FOR_TECHNICAL_PREDECESSORS / NOT_AUTHORIZED`。设计发布不提升技术 predecessor 或授予 implementation 权限；本次没有新增 WU，已完成 WU 仍为 `20/44`，需求 `79`、WU `44`、DAG direct edges `100` 均不变。
+- `ARCHITECTURE_FE01_ALIGNMENT_REQUIRED=YES`；冻结 Architecture FE-01 的深色 / 深蓝 sidebar 原字节不改。下一治理动作：**SEPARATE ACR REQUIRED BEFORE WU-031..038 RUNTIME**；本任务不创建 ACR。
+- `WU-014 = INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；sanitized runtime publication anchor `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`、authoritative sanitized candidate `72348814eeb66af88732eeab44007ea7476ef36d` 及 metadata seal `8decd251a431db2eb5e15d7a940a9a7624473c55` 保持有效。
+- `SOURCE02 = CLOSED_FOR_APPROVED_WU014_OWNER_POLICY_V1_SCOPE`，不外推其他 source / transport / BodyStore / WU 准入。业务保持 `23 parents / 79 shares / 29 可购 / 48 暂排 / 2 不合格 / 0 未决`；`632/632 official source-required`、`711/711 business fields = 690 EID + 21 Owner policy`，直销 `58 official + 21 OWNER_POLICY_DEFAULT`。默认客户显示“V1规则默认”，并非监管机构、EID 或基金管理人官网当前官方确认；official negative 始终优先，不称 711 official。
+- `WU-016 = NOT_IMPLEMENTED`；`WU-017 = NOT_IMPLEMENTED / BLOCKED_BY_SOURCE05_NOT_PASS / TRANSPORT_AND_BODYSTORE_NOT_ADMITTED`；`WU-020 = NOT_ELIGIBLE / NOT_IMPLEMENTED`，均继承既有状态。
+- `scheduler / cleanup = DISABLED`；`Release / Deployment = NOT_PASSED`；`Gate8 / Gate9 = UNCLAIMED`；服务器仍未获部署授权。
+- runtime tree 与原 main 完全相同；`1975 passed / exit 0` 是 backend tree `998b6d1b22a240606203785467cbb657ca7bfd43` 的继承验证，本 publication 未重跑 full backend。
+
+本次仅独立发布 BASELINE_MANIFEST / DEVELOPMENT_STATUS metadata；Publication Commit 的 SHA 由普通 Git 历史和最终 remote 核验返回，不自引用。发布后停止并返回 Owner 决定 Architecture FE-01 alignment ACR；不启动 WU-016、WU-017、WU-020、WU-031..038、source research、scheduler 或 cleanup。
+
+以下历史状态保留原时点；其 Frontend V3、V4 candidate / pending 或旧设计 HOLD 文字不覆盖上述当前正式发布状态。
+
+## 历史权威状态 — 2026-10-19 WU-014 已集成并远端发布
 
 Status: WU014_INTEGRATED_REMOTE_PUBLISHED / SOURCE02_OWNER_POLICY_V1_CLOSED / FUND_BUSINESS_WU014_COMPLETE / FRONTEND_DESIGN_CANDIDATE
 

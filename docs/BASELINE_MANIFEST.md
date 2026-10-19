@@ -1,6 +1,36 @@
 # PRODUCT_BASELINE_V6 冻结清单
 
-## 2026-10-19 当前权威状态 — WU-014 remote publication metadata seal
+## 2026-10-19 当前权威状态 — BCR-006 / FRONTEND_BASELINE_V4 正式发布
+
+Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`
+
+Frontend baseline: `FRONTEND_BASELINE_V4 = FROZEN / PUBLISHED / REMOTE_PUBLISHED`
+
+Change record: [BCR-006 — Frontend Design Finalization](changes/BCR-006-frontend-design-finalization.md)。Product dependency: `PRODUCT_BASELINE_V6`；既有 Product V6 发布状态不变。
+
+Exact reviewed Work: `021e110f2dc0fe0260d671b918de6f9e493592b4`。普通 Work merge commit: `ddb4bb968974caa4f411f4672eb396bdb80f8f5a`；merge parents 为原 main `8decd251a431db2eb5e15d7a940a9a7624473c55` 和该 exact Work，完整 merge tree 与 reviewed Work 相同。PR #1 使用普通 merge commit 集成，不 squash / rebase；历史 branch 名称与 commit 审计链保留。
+
+Fresh independent review: **PASS / 0 material findings**；review exact HEAD = `021e110f2dc0fe0260d671b918de6f9e493592b4`。Durable reference: [GitHub PR #1 review 5569622599](https://github.com/xqc2098948451-byte/Personal-Asset-Management/pull/1#pullrequestreview-5569622599)，2026-10-19；该既有 review 绑定 exact Work，不以旧 metadata review 代替。
+
+以下为 Frontend V4 当前正式发布的精确正文；三份正文均与 exact reviewed Work 原 Git blob 一致，其中 `CANDIDATE / NOT PUBLISHED` 是 Work 创作时点，当前发布状态以本节及 DEVELOPMENT_STATUS 顶部元数据为准。本次独立 Publication Commit 仅修改这两个 metadata 文件；其 commit SHA 由普通 Git 历史及最终 remote publication 核验绑定，不引用自身未来 SHA。
+
+| Path | Git blob SHA | Source / Work commit |
+| --- | --- | --- |
+| [docs/FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) | `34ef481327be5f6e58d4e8cc22668ed768b67e99` | `021e110f2dc0fe0260d671b918de6f9e493592b4` |
+| [docs/REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) | `a399e9c229bb151e9795d23b7668ad0378f24e8a` | `021e110f2dc0fe0260d671b918de6f9e493592b4` |
+| [docs/changes/BCR-006-frontend-design-finalization.md](changes/BCR-006-frontend-design-finalization.md) | `6a0537fa0d0d8ee89c5f903dbbd985703946b4b5` | `021e110f2dc0fe0260d671b918de6f9e493592b4` |
+
+`BCR-006 = REVIEWED / PASS / 0 MATERIAL FINDINGS / PUBLISHED`；`FORMAL_FRONTEND_DESIGN_HOLD = SATISFIED`。`WU-031..038 = DESIGN_APPROVED / WAITING_FOR_TECHNICAL_PREDECESSORS / NOT_AUTHORIZED`；本次 publication 不是新增 WU，不改变 79 个 Requirement ID、44 个 WU 或 100 条 direct DAG edges；已完成 WU 仍为 `20/44`，不因设计发布增加。
+
+`ARCHITECTURE_FE01_ALIGNMENT_REQUIRED=YES`。冻结 [Architecture FE-01](architecture/07-frontend-architecture.md#fe-01-shell路由与视觉) 的深色 / 深蓝 sidebar 原字节保留；Frontend V4 为浅色 sidebar。下一治理动作是 **SEPARATE ACR REQUIRED BEFORE WU-031..038 RUNTIME**，本任务不创建该 ACR，也不授权 runtime。
+
+`WU-014 = INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；`SOURCE02 = CLOSED_FOR_APPROVED_WU014_OWNER_POLICY_V1_SCOPE`。业务保持 `23 parents / 79 shares / 29 可购 / 48 暂排 / 2 不合格 / 0 未决`；`632/632 official source-required`、`711/711 business fields = 690 EID + 21 Owner policy`；直销资格 `58 official + 21 OWNER_POLICY_DEFAULT`。Owner policy 显示“V1规则默认”，不是监管机构、EID 或基金管理人官网当前官方确认，explicit official negative 始终优先；711/711 不能称为 711 official。
+
+本次 runtime tree 与原 main 完全相同。`1975 passed / exit 0` 是 backend tree `998b6d1b22a240606203785467cbb657ca7bfd43` 的继承验证，本 publication 未重跑 full backend。BUSINESS_BASELINE、PRODUCT_BOUNDARIES、frozen Architecture、Implementation Plan、WU / DAG 和 runtime 不变；不启动 WU-016、WU-017、WU-020、WU-031..038、source research、scheduler 或 cleanup。发布后停止返回 Owner。
+
+以下历史 V3、Product V6 冻结表、原 Work / review / SHA 与 WU-014 metadata seal 原时点记录保留；本节只替代其当前前端发布状态，不重写历史。
+
+## 历史权威状态 — 2026-10-19 WU-014 remote publication metadata seal
 
 Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`
 
