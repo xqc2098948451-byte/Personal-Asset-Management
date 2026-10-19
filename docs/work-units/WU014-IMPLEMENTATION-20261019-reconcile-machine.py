@@ -90,7 +90,7 @@ def expected_overlay(code_work):
     assert changed and not deleted, "WU014 adds/integrates a bounded runtime; no historical code deletion."
     records = []
     for path in changed:
-        assert path.startswith(("backend/pam/market/", "backend/tests/collector/")), path
+        assert path.startswith(("backend/pam/market/", "backend/tests/collector/")) or path == "backend/tests/security/test_session.py", path
         body = git("show", code_work + ":" + path)
         kind = "test" if path.startswith("backend/tests/") else "migration" if "/migrations/" in path else "data" if "/data/" in path else "runtime"
         row = dict(path=path, role=kind, git_blob_sha=textgit("rev-parse", code_work + ":" + path),

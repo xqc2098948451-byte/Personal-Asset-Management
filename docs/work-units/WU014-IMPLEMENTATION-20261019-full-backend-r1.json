@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "test_round": 1,
+  "result": "FAIL",
+  "exit_code": 4294967295,
+  "started_at": "2026-10-19T01:53:10.675057+00:00",
+  "finished_at": "2026-10-19T02:00:58.198972+00:00",
+  "duration_seconds": 467.523915,
+  "command": [
+    "D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\.venv-current\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--junitxml=D:\\Asset Manage\\PAM-wu014-implementation-20261018\\docs\\work-units\\WU014-IMPLEMENTATION-20261019-full-backend-r1.xml"
+  ],
+  "scope": "COMPLETE_BACKEND_SUITE_NO_SELECTION_FILTER",
+  "git_head": "5ea107f31ea262e292521c94e0911bb8c4d1b094",
+  "reviewed_source_work_sha": "3420287932c8c1df758c67823e6b5e3d576ca7c3",
+  "backend_tree": "b73cd7b05cc2f7976da8f5c1389064df4efe10aa",
+  "exact_reviewed_backend_tree_unchanged": true,
+  "independent_code_review": "PASS",
+  "code_review_sha256": "ada59ea52b8dcf6737d4e042e46740c6fd3bf55180bcfb8b4b85a2f8cf2e1d04",
+  "python": "3.13.16 (tags/v3.13.16:cbc944f, Sep 30 2026, 19:17:50) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "counts": {
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "passed": 0,
+  "stdout_log": "docs/work-units/WU014-IMPLEMENTATION-20261019-full-backend-r1.log",
+  "stdout_sha256": "9415d9b1f93759ae22cb00486d0f83acbaea28a563dd535e1788291b40dbc62c",
+  "junit_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-full-backend-r1.xml",
+  "junit_sha256": null,
+  "scheduler_activation": false,
+  "cleanup_activation": false
+}

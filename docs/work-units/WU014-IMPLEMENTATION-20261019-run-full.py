@@ -41,7 +41,7 @@ def main():
     junit = D / (stem + ".xml")
     round_record = D / (stem + ".json")
     assert not any(p.exists() for p in (log, junit, round_record)), "Never overwrite a completed/failed test round."
-    command = [sys.executable, "-X", "utf8", "-m", "pytest", "-q", "--tb=short", "--junitxml=" + str(junit)]
+    command = [sys.executable, "-X", "utf8", "-m", "pytest", "-q", "--tb=short", "--durations=10", "--junitxml=" + str(junit)]
     started = datetime.now(timezone.utc)
     with log.open("w", encoding="utf-8", newline="\n") as stream:
         process = subprocess.Popen(command, cwd=ROOT / "backend", stdout=subprocess.PIPE,

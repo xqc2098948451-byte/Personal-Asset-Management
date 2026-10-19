@@ -63,7 +63,7 @@ def verify_scope():
         'backend/pam/market/adapters/fund_universe.py', 'backend/pam/market/data/source02-v1.json',
         'backend/pam/market/migrations/0011_fund_universe.py',
         'backend/pam/market/migrations/0012_fund_universe_guards.py',
-        'backend/tests/collector/test_fund_universe.py'}
+        'backend/tests/collector/test_fund_universe.py', 'backend/tests/security/test_session.py'}
     assert set(git('diff', '--name-only', RUNTIME_BASE, 'HEAD', '--', 'backend').splitlines()) == allowed
     for suffix in ('verify.py', 'seal.py'):
         subprocess.run([sys.executable, '-X', 'utf8', str(D/(C+'-'+suffix)),
@@ -105,10 +105,12 @@ def build():
     from pam.market.adapters.fund_universe import load_packaged
     candidate = load_packaged()
     review, full, targeted = [read(P+s) for s in ('-code-review.json', '-full-backend.json', '-targeted.json')]
+    repair = read(P+'-repair-targeted.json')
     closure = read(C+'.json')
     assert closure['SOURCE02_STATUS'] == 'PASS_FOR_WU014_V1_SCOPE'
     assert full['result'] == review['result'] == 'PASS'
     assert targeted['final_targeted_test_count'] == 140 and targeted['wu014_test_count'] == 29
+    assert repair['result'] == 'PASS' and repair['passed'] == 141 and repair['exit_code'] == 0
     counts = Counter(m.business_state for m in candidate.members)
     assert counts == {'CURRENTLY_AVAILABLE':29,'TEMPORARY_CURRENT_EXCLUSION':48,'INELIGIBLE':2}
     result = dict(schema_version=1, RESULT='WU014_IMPLEMENTATION_COMPLETE_CANDIDATE',
@@ -131,7 +133,7 @@ def build():
             ACTUAL_PUBLICATION='ISOLATED_TEST_DATABASES_ONLY; NO_PRODUCTION_DB_MUTATION',
             PARTIAL_REPLACEMENT_PROTECTION='PASS', HISTORY_IMMUTABILITY='PASS', OWNER_DEFAULT_PROVENANCE='PASS',
             OFFICIAL_NEGATIVE_PRECEDENCE='PASS', EID_CANONICAL_FUNDID='PASS', RND_EXCLUDED_FROM_CANONICAL_ID='PASS',
-            SOURCE_FAILURE_LAST_VALID='PASS', TARGETED_TESTS=dict(regressions=140, wu014_core=29, parent_independent_core=29, exit_code=0),
+            SOURCE_FAILURE_LAST_VALID='PASS', TARGETED_TESTS=dict(final_regressions=141, initial_regressions=140, wu014_core=29, parent_independent_core=29, exit_code=0),
             FRESH_CODE_REVIEW='PASS', CODE_REVIEW_MATERIAL_FINDINGS=0, FRESH_FULL_BACKEND='PASS',
             FULL_BACKEND_TEST_COUNT=full['counts']['tests'], FULL_BACKEND_PASSED=full['passed'], FULL_BACKEND_EXIT_CODE=full['exit_code'],
             CODE_WORK_SHA=review['code_work_sha'], REVIEWED_WORK_SHA=review['reviewed_source_work_sha'], BACKEND_TREE=review['reviewed_backend_tree'],
@@ -142,7 +144,7 @@ def build():
         ARTIFACTS=dict(source_closure='docs/work-units/'+C+'.json', source_matrix='docs/work-units/SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv',
             owner_cells='docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CELLS-20261019.csv',
             source_policy='docs/work-units/SOURCE02-FINAL-SOURCE-POLICY-COVERAGE-20261019.json',
-            code_review='docs/work-units/'+P+'-code-review.json', targeted='docs/work-units/'+P+'-targeted.json',
+            code_review='docs/work-units/'+P+'-code-review.json', targeted='docs/work-units/'+P+'-targeted.json', repair_targeted='docs/work-units/'+P+'-repair-targeted.json',
             full_backend='docs/work-units/'+P+'-full-backend.json', machine_overlay='docs/work-units/'+P+'-machine-reconciliation.json',
             final_verification='docs/work-units/'+P+'-final-verification.json', sha256_manifest='docs/work-units/'+P+'-sha256.json'),
         SHA256=dict(source_matrix=sha(D/'SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv'),
@@ -150,6 +152,8 @@ def build():
             accepted_resource_canonical='2373af2918ef0c9dd2c28eba5bb3cf8350974727bd5fdfa5e949db39525b7b8f'),
         COMMIT='Use final metadata commit containing this artifact; no self-referential future SHA', BRANCH=BRANCH, PUSH='NOT_PERFORMED', MERGE='NOT_PERFORMED',
         NEXT_ACTION='RETURN_TO_OWNER_FOR_WU014_INTEGRATION', OWNER_FINAL_STATEMENT=FINAL_SENTENCE,
+        FAILED_ROUNDS=dict(full_backend_round1='Stopped after independently reproduced stale schema allowlist failure; incomplete, exit4294967295, no JUnit summary; original record/log retained.',
+            repair='Only synchronized seven accepted WU014 table names in the exact security schema set; file/DELETE/FK checks and == comparison remain.'),
         LIMITATIONS=['Local implementation candidate; Owner integration remains pending.',
             'No source research, live refresh, job activation or production snapshot publication.',
             'Current acceptance validator intentionally pins this reviewed V1 resource; future accepted inputs require a new reviewed resource/revision.',
@@ -159,7 +163,8 @@ def build():
         '# WU-014 implementation candidate', '', '`RESULT=WU014_IMPLEMENTATION_COMPLETE_CANDIDATE`', '',
         'SOURCE02已按Owner政策闭合。业务字段711/711 = 690格EID官方 + 21格Owner默认；强制官方字段632/632，直销58官方+21默认。23父基金/79份额、29可购/48暂排/2不合格/0未决保持。040047/040048仍为INELIGIBLE。', '',
         '已实现独立domain/accepted-artifact adapter、不可变snapshot/member/typed provenance、原子完整发布和current指针、78行拒绝、失败保留last-valid、current/previous及显式validation保护、合法PRUNED历史。增加forward-only migrations0011/0012。', '',
-        '治理三类复核、SOURCE02闭合复核、fresh代码/安全/可维护性复核均PASS/0material。最终定向140通过（WU01429）；父独立核心29通过。fresh完整backend在复核PASS后的相同backend tree执行：'+str(full['passed'])+' passed / exit0；failures/errors/skipped='+str(full['counts']['failures'])+'/'+str(full['counts']['errors'])+'/'+str(full['counts']['skipped'])+'。', '',
+        '治理三类复核、SOURCE02闭合复核、fresh代码/安全/可维护性复核均PASS/0material。最终定向141通过（WU01429，含原有retention/NAV及安全schema清单）；父独立核心29通过。fresh完整backend在最终复核PASS后的相同backend tree执行：'+str(full['passed'])+' passed / exit0；failures/errors/skipped='+str(full['counts']['failures'])+'/'+str(full['counts']['errors'])+'/'+str(full['counts']['skipped'])+'。', '',
+        '首轮full尝试发现既有安全测试精确schema清单未同步新增7表，独立单项复现后停止该失败轮；未完成、无JUnit总结，绝不计为通过。仅补齐7个明确表名，保留file/DELETE/FK及精确==断言；修复后重新复核和从头full，所有失败轮/RED证据保留。', '',
         'Snapshot version: `'+candidate.snapshot_version+'`。', '', 'Manifest SHA256: `'+candidate.manifest_hash+'`。', '',
         'Assessment/source artifact version date2026-10-18；Owner policy V1有效业务日2026-10-19；实际created_at为UTC，分开保存。仅scratch测试数据库发布，生产数据库未写入。', '',
         'Backend tree: `'+review['reviewed_backend_tree']+'`；reviewed Work: `'+review['reviewed_source_work_sha']+'`。V4冻结基图+已复核exact-runtime overlay为当前映射；72治理正文及三manifest无变化，44WU/100依赖边保持。', '',
@@ -169,6 +174,8 @@ def build():
     names = git('ls-files', '--cached', '--others', '--exclude-standard').splitlines()
     paths = {ROOT/n for n in names if n.startswith('docs/work-units/') and Path(n).name.startswith((P, G, 'SOURCE02-OWNER-DEFAULT-', 'SOURCE02-FINAL-'))}
     paths.add(ROOT/full['stdout_log'])
+    for record in D.glob(P+'-full-backend-r*.json'):
+        paths.add(ROOT/json.loads(record.read_text('utf-8-sig'))['stdout_log'])
     index = D/(P+'-sha256.json')
     paths.discard(index)
     records = [dict(path=p.relative_to(ROOT).as_posix(), bytes=p.stat().st_size, sha256=sha(p)) for p in sorted(paths) if p.is_file()]
