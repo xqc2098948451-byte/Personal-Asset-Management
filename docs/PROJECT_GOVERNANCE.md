@@ -63,7 +63,9 @@ V3 经 [BCR-002](changes/BCR-002-official-snapshot-availability-evidence.md) 仅
 
 ## GOV-05 投资研究权威隔离
 
-`docs/investment-framework/**` 是 `EVOLVING_RESEARCH_KNOWLEDGE_BASE`，不是 `PRODUCT_REQUIREMENTS_AUTHORITY`，不属于 `PRODUCT_BASELINE_V1`。
+投资研究已迁移至独立私有仓库 [xqc2098948451-byte/Investment-Research-Knowledge-Base](https://github.com/xqc2098948451-byte/Investment-Research-Knowledge-Base)，角色为 `EVOLVING_RESEARCH_KNOWLEDGE_BASE`，不是 `PRODUCT_REQUIREMENTS_AUTHORITY`，不属于 `PRODUCT_BASELINE_V1`；仓库边界与迁移锚点见 [INVESTMENT_RESEARCH.md](INVESTMENT_RESEARCH.md)。
+
+外部 research repo 不是 runtime dependency；Personal-Asset-Management 的 build / test / deploy 不得依赖其实时可访问性。研究结论转为产品规则须回到本项目，经明确 Owner decision 和适用 BCR / ACR / IPCR。
 
 研究可以独立演进，但不能自动改变 product baseline、frontend baseline、asset allocation targets、risk thresholds、business rules 或 strategy defaults。需要将研究结论转成产品规则时，必须先走 GOV-03 的 Baseline Change Request；研究更新不直接授予架构、实现或部署权限。
 
