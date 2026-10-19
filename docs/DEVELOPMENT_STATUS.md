@@ -1,3 +1,50 @@
+## 2026-10-19 最新权威状态 — SOURCE-05 residual semantics governance 正式发布
+
+Status: SOURCE05_GOVERNANCE_PUBLISHED / REMOTE_PUBLICATION_ON_VERIFIED_MAIN_PUSH
+
+Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`。Governance: `MANUAL_GIT_GOVERNANCE`。
+
+Owner authority: SOURCE-05 RESIDUAL SEMANTICS GOVERNANCE FORMAL PUBLICATION；批准 exact reviewed Work `f25cddc9d4379cf37d02d8b996d461f6cf223a80`，原指令 SHA-256 `ba5dbc823658c39e370be8b6159b11c8e44f63b778b96b5b4fc0961a1e9eba1b`。Owner 另明确确认 BCR-007 使用该 exact HEAD 的实际路径 `docs/changes/BCR-007-source05-derived-ytm-and-quote-semantics.md`，保留文件名与正文；指令中的 quote-time 路径不新增、不重命名。
+
+Exact reviewed Work / original review exact HEAD: `f25cddc9d4379cf37d02d8b996d461f6cf223a80`；BASE_MAIN: `469b0c87d674d949cc3761e620cc62cff4dcbaaf`。Ordinary Work merge commit: `ddfebbc37dab3985252c770a8e87051865c3a0fe`，parents 依次为 BASE_MAIN 和 exact Work，`ORDINARY_NO_FF_MERGE`、无 conflict，完整 merge tree 等于 reviewed Work。禁止 squash/rebase/cherry-pick/force/history rewrite；11份 reviewed changed/new body blobs 原样保存。
+
+本独立 publication commit 仅修改三份 manifest 和 DEVELOPMENT_STATUS 四份 metadata/status，不修改 reviewed 正文或 README。Publication commit 自身 SHA 不写入本文，以真实 Git parent/history 和仓库外 `D:/Asset Manage/source05-governance-publication-20261019/owner-return.json` 绑定；fresh publication metadata review 也绑定该实际存在的 exact commit。未经 fresh PASS/0 material findings 与 push 前 race gate，不推 main。
+
+当前 aligned governance: `PRODUCT_BASELINE_V7` / `ARCHITECTURE_BASELINE_V18` / `IMPLEMENTATION_PLAN_V15`。`FRONTEND_BASELINE_V4 = FROZEN / PUBLISHED / REMOTE_PUBLISHED` 继承，视觉正文及 BCR-006 原 blob 不变；不重新打开前端设计或另行 FE-01 alignment ACR。
+
+Remote 状态解释：本 commit 创作时远端尚未发布，明确为 `REMOTE_PUBLICATION_PENDING`；普通 `git push origin main` 成功且其后 fresh fetch 证明 local main = origin/main = actual publication HEAD 后，本节 authoritative remote 状态才收口为 `FROZEN / PUBLISHED / REMOTE_PUBLISHED`。未满足之前不作远端完成声明。真实 push/fetch/equality/clean 证据写入上述仓库外 owner-return；无需为未来自身 SHA 改写 reviewed body 或再提交一个未审发布状态。
+
+三类 original fresh independent governance review 均绑定下列 exact Work，不以 publication review 替代原正文审查；回执已按实际字节 SHA-256 核验：
+
+| Scope | Review exact HEAD | 仓库外原始 receipt | SHA-256 | Result |
+| --- | --- | --- | --- | --- |
+| product | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/product-review-f25cddc.json` | `4042986e1842b523982cc3f3d9c53140ef9cb6e072995375f3a86f7021656ba4` | PASS / 0 material findings |
+| architecture | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/architecture-review-f25cddc.json` | `6d436ca98da11d064f8520d96b2d20de9b6f425bafe3ad3ef771bccd0510774d` | PASS / 0 material findings |
+| implementation | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/implementation-review-f25cddc.json` | `c2821a27606d149f253af63502b768092f8ba7c9d157ce52cb548e64cfb52730` | PASS / 0 material findings |
+
+
+SOURCE05_RESIDUAL_BUSINESS_SEMANTICS_GOVERNANCE=PUBLISHED。PRODUCT_BASELINE_V7=FROZEN / PUBLISHED；ARCHITECTURE_BASELINE_V18=FROZEN / PUBLISHED；IMPLEMENTATION_PLAN_V15=FROZEN / PUBLISHED。三版本commit创作时remote=REMOTE_PUBLICATION_PENDING；普通push成功及fresh remote equality核验后均收口为FROZEN / PUBLISHED / REMOTE_PUBLISHED，不在此之前声称远端完成。BCR007/ACR017/IPCR014均REVIEWED / PUBLISHED。精确正文、INHERITED和Git blob/source locator分别见三份manifest顶部新表。
+
+BOND-005 仍11项=7 SOURCE_OBSERVED（code/name/type/coupon/remaining maturity/client buy price/client sell price）+1 WU018_SOURCE06_ENRICHED maturity+2 SYSTEM_CALCULATED YTM+1 NORMALIZED_VALIDATED_RESULT_SET_CONTEXT quote date。sellDirtyPrice=CLIENT_BUY_FULL_PRICE，buyDirtyPrice=CLIENT_SELL_FULL_PRICE，不反转。两侧YTM分别由该侧全价+exact accepted WU018 BondConventionsRevision 经既有 validated solver求解；mandatory convention不完整为NOT_EVALUATED，不猜惯例、不冒充官方YTM。bondMaturity/bondMaturityStr 仅original tenor，maturity date来自同券accepted WU018/SOURCE06合同。
+
+QUOTE_DATE_BASIS=VALIDATED_RESULT_SET_CONTEXT，保留source row quotationDate/quotationDateStr=NULL；仍须ACR017五条件AND逐次验证，不伪装source scalar。QUOTE_TIMEZONE=Asia/Shanghai、UTC_OFFSET=+08:00、TIMEZONE_BASIS=OWNER_CONFIRMED_BEIJING_TIME_V1、OFFICIAL_SOURCE_TIMEZONE_CLAIM=NO。strict time+validated date+有效Owner policy及raw/date/basis保留条件不变。
+
+NORMAL_CYCLE_EVIDENCE_COUNT=2：2026-10-16非休223行、2026-10-19非休233行；MULTI_NORMAL_CYCLE_STATUS=PASS_FOR_V1_BOUNDED_SCOPE。CHINABOND_BUSINESS_CALENDAR_STATUS=PASS_FOR_V1_BOUNDED_SOURCE05_CALENDAR_USE；2026-10-18标休且无符合条件数据，HOLIDAY_NONTRADING_STATUS=PASS_FOR_V1_OBSERVED_REST_DAY_BEHAVIOR。三项不再是V1业务阻断，只限已审bounded用途，不外推永久/所有future holiday/suspension。
+
+NO_QUOTE_SEMANTICS=FAIL_CLOSED_NO_NEW_QUOTE；ONE_SIDED_SEMANTICS=INDEPENDENT_SIDE_AVAILABILITY_NO_FILL；SUSPENSION_SEMANTICS=UNKNOWN_UNLESS_SOURCE_EXPLICIT；STALE_FALLBACK_SEMANTICS=KEEP_LAST_ACCEPTED_ORIGINAL_DATE。不造零价/行/日期、不由缺行推停牌、不填另一侧、不把旧日改今天。当前strict-v1 STRING-only价格schema不被synthetic单侧fixture扩大。
+
+本 publication 只改变治理生效状态：SOURCE05_RESIDUAL_BUSINESS_SEMANTICS_GOVERNANCE=PUBLISHED；SOURCE05_BUSINESS_SEMANTICS=READY_FOR_FRESH_REVIEW（治理状态亦标记GOVERNANCE_PUBLISHED_READY_FOR_FRESH_REVIEW）；SOURCE05_STATUS=NOT_PASS。PRODUCTION_TRANSPORT_STATUS=NOT_ADMITTED；BODYSTORE_STATUS=NOT_ADMITTED；现有strict exact-v1/schema/security/terms/issuerAcct禁业务/STOP roots及全部预算边界继承。Owner XHR attestation与已落盘DOM/原件边界保持ACR017§2，不将缺失的独立XHR原件冒充新的strict validation PASS。
+
+79 Requirement IDs/primary ownership、44 WU、100 direct DAG edges不变，WU017直接依赖仍仅WU012，消费WU018数据不加边。PROJECT_PROGRESS=21/44，remaining23/44；WU014/WU016及SOURCE02/SOURCE04当前有效状态保留。WU017_STATUS=NOT_IMPLEMENTED；WU020_STATUS=NOT_ELIGIBLE；scheduler/cleanup=DISABLED；Release/Deployment NOT_PASSED、Gate8/9 UNCLAIMED，服务器未获授权。
+
+backend/frontend/ops runtime tree 与 BASE_MAIN 完全相同；本次不重跑 full backend。既有 WU016 2047 PASS 仅是 unchanged exact runtime result retained，不称 publication 本轮新运行。不做ChinaBond请求/source research/transport/BodyStore/WU017/WU020或下一工程动作。发布与fresh remote核验后停止，RETURN_TO_OWNER_FOR_SOURCE05_ENGINEERING_ADMISSION_DECISION。
+
+Runtime Git trees（BASE_MAIN、reviewed Work、Work merge及本publication均相同）：backend `d0aa2038cfad55ed23fe08cd84a65ec21443fab9`；frontend `e847ae2331797cda47ae039ae92bc2d36e0947c8`；ops `15900aa9ffabaea9c6c09b1eab5a5162bd459e40`。`FULL_BACKEND_RERUN=NO_DOCS_ONLY_IDENTICAL_RUNTIME_TREE`；不将历史2047 passed记为本轮新运行。
+
+下列原权威状态及历史审查/测试/FAIL/STOP/evidence按原时点完整保留；最新21/44和SOURCE02/04/WU014/016有效状态未被旧phase文字重置。此publication不增加完成WU数，后续SOURCE05 engineering admission须Owner单独授权。
+
+---
+
 ## 2026-10-19 最新权威状态 — WU-016 集成完成与正式发布
 
 Status: WU016_INTEGRATED_COMPLETED / SOURCE04_V1_CLOSED / REMOTE_PUBLICATION_ON_VERIFIED_MAIN_PUSH

@@ -1,3 +1,73 @@
+# PRODUCT_BASELINE_V7 冻结清单
+
+## 2026-10-19 当前权威状态 — SOURCE-05 residual business semantics 正式发布
+
+Local publication: `PRODUCT_BASELINE_V7 = FROZEN / PUBLISHED`；Commit 创作时点：`PRODUCT_BASELINE_V7 = FROZEN / PUBLISHED / REMOTE_PUBLICATION_PENDING`。远端核验后的正式状态按下述条件为 `PRODUCT_BASELINE_V7 = FROZEN / PUBLISHED / REMOTE_PUBLISHED`。
+
+Change record: `BCR-007 = REVIEWED / PUBLISHED`；正文仍保留 candidate 创作时点字样，当前生效状态由本节表达，不改正文。历史 LOCAL_BRANCH_ONLY/pending/旧版本/旧WU状态不得覆盖本节。
+
+Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`。Governance: `MANUAL_GIT_GOVERNANCE`。
+
+Owner authority: SOURCE-05 RESIDUAL SEMANTICS GOVERNANCE FORMAL PUBLICATION；批准 exact reviewed Work `f25cddc9d4379cf37d02d8b996d461f6cf223a80`，原指令 SHA-256 `ba5dbc823658c39e370be8b6159b11c8e44f63b778b96b5b4fc0961a1e9eba1b`。Owner 另明确确认 BCR-007 使用该 exact HEAD 的实际路径 `docs/changes/BCR-007-source05-derived-ytm-and-quote-semantics.md`，保留文件名与正文；指令中的 quote-time 路径不新增、不重命名。
+
+Exact reviewed Work / original review exact HEAD: `f25cddc9d4379cf37d02d8b996d461f6cf223a80`；BASE_MAIN: `469b0c87d674d949cc3761e620cc62cff4dcbaaf`。Ordinary Work merge commit: `ddfebbc37dab3985252c770a8e87051865c3a0fe`，parents 依次为 BASE_MAIN 和 exact Work，`ORDINARY_NO_FF_MERGE`、无 conflict，完整 merge tree 等于 reviewed Work。禁止 squash/rebase/cherry-pick/force/history rewrite；11份 reviewed changed/new body blobs 原样保存。
+
+本独立 publication commit 仅修改三份 manifest 和 DEVELOPMENT_STATUS 四份 metadata/status，不修改 reviewed 正文或 README。Publication commit 自身 SHA 不写入本文，以真实 Git parent/history 和仓库外 `D:/Asset Manage/source05-governance-publication-20261019/owner-return.json` 绑定；fresh publication metadata review 也绑定该实际存在的 exact commit。未经 fresh PASS/0 material findings 与 push 前 race gate，不推 main。
+
+当前 aligned governance: `PRODUCT_BASELINE_V7` / `ARCHITECTURE_BASELINE_V18` / `IMPLEMENTATION_PLAN_V15`。`FRONTEND_BASELINE_V4 = FROZEN / PUBLISHED / REMOTE_PUBLISHED` 继承，视觉正文及 BCR-006 原 blob 不变；不重新打开前端设计或另行 FE-01 alignment ACR。
+
+Remote 状态解释：本 commit 创作时远端尚未发布，明确为 `REMOTE_PUBLICATION_PENDING`；普通 `git push origin main` 成功且其后 fresh fetch 证明 local main = origin/main = actual publication HEAD 后，本节 authoritative remote 状态才收口为 `FROZEN / PUBLISHED / REMOTE_PUBLISHED`。未满足之前不作远端完成声明。真实 push/fetch/equality/clean 证据写入上述仓库外 owner-return；无需为未来自身 SHA 改写 reviewed body 或再提交一个未审发布状态。
+
+三类 original fresh independent governance review 均绑定下列 exact Work，不以 publication review 替代原正文审查；回执已按实际字节 SHA-256 核验：
+
+| Scope | Review exact HEAD | 仓库外原始 receipt | SHA-256 | Result |
+| --- | --- | --- | --- | --- |
+| product | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/product-review-f25cddc.json` | `4042986e1842b523982cc3f3d9c53140ef9cb6e072995375f3a86f7021656ba4` | PASS / 0 material findings |
+| architecture | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/architecture-review-f25cddc.json` | `6d436ca98da11d064f8520d96b2d20de9b6f425bafe3ad3ef771bccd0510774d` | PASS / 0 material findings |
+| implementation | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/implementation-review-f25cddc.json` | `c2821a27606d149f253af63502b768092f8ba7c9d157ce52cb548e64cfb52730` | PASS / 0 material findings |
+
+
+### Exact frozen body inventory
+
+下表逐项使用 actual reviewed Work 的 Git blob SHA。CHANGED/NEW 相对 exact BASE_MAIN；INHERITED 与 BASE_MAIN 的同一路径实际 blob相同。Source content commit 是可复取该内容的 immutable commit locator，不声称是原始创作commit。旧 manifest/source/work/review lineage 在下方历史和 `469b0c87d674d949cc3761e620cc62cff4dcbaaf:docs/BASELINE_MANIFEST.md` 保留，不以旧表的历史blob替代本表。
+
+| Path | Git blob SHA | Classification | Source content commit |
+| --- | --- | --- | --- |
+| [docs/FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) | `34ef481327be5f6e58d4e8cc22668ed768b67e99` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) | `ab0291b65319aee04fa14383034cddbaa0331b44` | CHANGED | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` |
+| [docs/changes/BCR-006-frontend-design-finalization.md](changes/BCR-006-frontend-design-finalization.md) | `6a0537fa0d0d8ee89c5f903dbbd985703946b4b5` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md) | `55d7eb1689d27b4a48abae6c4effbc8a2b743ac7` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) | `5f0f20e5051151349ef117be768f017879fd19d0` | CHANGED | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` |
+| [docs/PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) | `c65f86852351d52d8499aa7293891709e53aa47c` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/changes/BCR-001-direct-sales-fund-universe.md](changes/BCR-001-direct-sales-fund-universe.md) | `0cc36d89467821bee24487f62f678600c1ff0864` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/changes/BCR-002-official-snapshot-availability-evidence.md](changes/BCR-002-official-snapshot-availability-evidence.md) | `5c623f9ca6d3431469a824647618af1e70edf93e` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/changes/BCR-003-current-use-refresh-maintenance.md](changes/BCR-003-current-use-refresh-maintenance.md) | `d2be87ee05a008b29a9de023a02bcc533fd4adf6` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/changes/BCR-004-source02-eid-unified-formal-source.md](changes/BCR-004-source02-eid-unified-formal-source.md) | `a2d346a1408549728d6638a5393832a2cc7541f1` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/changes/BCR-005-source02-owner-default-direct-sales.md](changes/BCR-005-source02-owner-default-direct-sales.md) | `777ef2f25427235ba2750d0df1ed42c1b6fcdcad` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/changes/BCR-007-source05-derived-ytm-and-quote-semantics.md](changes/BCR-007-source05-derived-ytm-and-quote-semantics.md) | `8d9df97d371636cdadedaa378e5ead37afc9087e` | NEW | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` |
+
+本 scope 12 正文：2 CHANGED / 1 NEW / 9 INHERITED。
+
+BOND-005 仍11项=7 SOURCE_OBSERVED（code/name/type/coupon/remaining maturity/client buy price/client sell price）+1 WU018_SOURCE06_ENRICHED maturity+2 SYSTEM_CALCULATED YTM+1 NORMALIZED_VALIDATED_RESULT_SET_CONTEXT quote date。sellDirtyPrice=CLIENT_BUY_FULL_PRICE，buyDirtyPrice=CLIENT_SELL_FULL_PRICE，不反转。两侧YTM分别由该侧全价+exact accepted WU018 BondConventionsRevision 经既有 validated solver求解；mandatory convention不完整为NOT_EVALUATED，不猜惯例、不冒充官方YTM。bondMaturity/bondMaturityStr 仅original tenor，maturity date来自同券accepted WU018/SOURCE06合同。
+
+QUOTE_DATE_BASIS=VALIDATED_RESULT_SET_CONTEXT，保留source row quotationDate/quotationDateStr=NULL；仍须ACR017五条件AND逐次验证，不伪装source scalar。QUOTE_TIMEZONE=Asia/Shanghai、UTC_OFFSET=+08:00、TIMEZONE_BASIS=OWNER_CONFIRMED_BEIJING_TIME_V1、OFFICIAL_SOURCE_TIMEZONE_CLAIM=NO。strict time+validated date+有效Owner policy及raw/date/basis保留条件不变。
+
+NORMAL_CYCLE_EVIDENCE_COUNT=2：2026-10-16非休223行、2026-10-19非休233行；MULTI_NORMAL_CYCLE_STATUS=PASS_FOR_V1_BOUNDED_SCOPE。CHINABOND_BUSINESS_CALENDAR_STATUS=PASS_FOR_V1_BOUNDED_SOURCE05_CALENDAR_USE；2026-10-18标休且无符合条件数据，HOLIDAY_NONTRADING_STATUS=PASS_FOR_V1_OBSERVED_REST_DAY_BEHAVIOR。三项不再是V1业务阻断，只限已审bounded用途，不外推永久/所有future holiday/suspension。
+
+NO_QUOTE_SEMANTICS=FAIL_CLOSED_NO_NEW_QUOTE；ONE_SIDED_SEMANTICS=INDEPENDENT_SIDE_AVAILABILITY_NO_FILL；SUSPENSION_SEMANTICS=UNKNOWN_UNLESS_SOURCE_EXPLICIT；STALE_FALLBACK_SEMANTICS=KEEP_LAST_ACCEPTED_ORIGINAL_DATE。不造零价/行/日期、不由缺行推停牌、不填另一侧、不把旧日改今天。当前strict-v1 STRING-only价格schema不被synthetic单侧fixture扩大。
+
+本 publication 只改变治理生效状态：SOURCE05_RESIDUAL_BUSINESS_SEMANTICS_GOVERNANCE=PUBLISHED；SOURCE05_BUSINESS_SEMANTICS=READY_FOR_FRESH_REVIEW（治理状态亦标记GOVERNANCE_PUBLISHED_READY_FOR_FRESH_REVIEW）；SOURCE05_STATUS=NOT_PASS。PRODUCTION_TRANSPORT_STATUS=NOT_ADMITTED；BODYSTORE_STATUS=NOT_ADMITTED；现有strict exact-v1/schema/security/terms/issuerAcct禁业务/STOP roots及全部预算边界继承。Owner XHR attestation与已落盘DOM/原件边界保持ACR017§2，不将缺失的独立XHR原件冒充新的strict validation PASS。
+
+79 Requirement IDs/primary ownership、44 WU、100 direct DAG edges不变，WU017直接依赖仍仅WU012，消费WU018数据不加边。PROJECT_PROGRESS=21/44，remaining23/44；WU014/WU016及SOURCE02/SOURCE04当前有效状态保留。WU017_STATUS=NOT_IMPLEMENTED；WU020_STATUS=NOT_ELIGIBLE；scheduler/cleanup=DISABLED；Release/Deployment NOT_PASSED、Gate8/9 UNCLAIMED，服务器未获授权。
+
+backend/frontend/ops runtime tree 与 BASE_MAIN 完全相同；本次不重跑 full backend。既有 WU016 2047 PASS 仅是 unchanged exact runtime result retained，不称 publication 本轮新运行。不做ChinaBond请求/source research/transport/BodyStore/WU017/WU020或下一工程动作。发布与fresh remote核验后停止，RETURN_TO_OWNER_FOR_SOURCE05_ENGINEERING_ADMISSION_DECISION。
+
+---
+
+## 历史 publication metadata — 下列全部保留原时点
+
+下列旧标题、LOCAL_BRANCH_ONLY、未集成/未push、旧版本、旧source/WU状态与正文blob表仅作历史；本次当前版本/生效/remote状态由上方最新权威节及其remote核验条件决定。
+
 # PRODUCT_BASELINE_V6 冻结清单
 
 ## 2026-10-19 当前权威状态 — BCR-006 / FRONTEND_BASELINE_V4 正式发布

@@ -1,3 +1,103 @@
+# ARCHITECTURE_BASELINE_V18 冻结清单
+
+## 2026-10-19 当前权威状态 — SOURCE-05 residual business semantics 正式发布
+
+Local publication: `ARCHITECTURE_BASELINE_V18 = FROZEN / PUBLISHED`；Commit 创作时点：`ARCHITECTURE_BASELINE_V18 = FROZEN / PUBLISHED / REMOTE_PUBLICATION_PENDING`。远端核验后的正式状态按下述条件为 `ARCHITECTURE_BASELINE_V18 = FROZEN / PUBLISHED / REMOTE_PUBLISHED`。
+
+Change record: `ACR-017 = REVIEWED / PUBLISHED`；正文仍保留 candidate 创作时点字样，当前生效状态由本节表达，不改正文。历史 LOCAL_BRANCH_ONLY/pending/旧版本/旧WU状态不得覆盖本节。
+
+Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`。Governance: `MANUAL_GIT_GOVERNANCE`。
+
+Owner authority: SOURCE-05 RESIDUAL SEMANTICS GOVERNANCE FORMAL PUBLICATION；批准 exact reviewed Work `f25cddc9d4379cf37d02d8b996d461f6cf223a80`，原指令 SHA-256 `ba5dbc823658c39e370be8b6159b11c8e44f63b778b96b5b4fc0961a1e9eba1b`。Owner 另明确确认 BCR-007 使用该 exact HEAD 的实际路径 `docs/changes/BCR-007-source05-derived-ytm-and-quote-semantics.md`，保留文件名与正文；指令中的 quote-time 路径不新增、不重命名。
+
+Exact reviewed Work / original review exact HEAD: `f25cddc9d4379cf37d02d8b996d461f6cf223a80`；BASE_MAIN: `469b0c87d674d949cc3761e620cc62cff4dcbaaf`。Ordinary Work merge commit: `ddfebbc37dab3985252c770a8e87051865c3a0fe`，parents 依次为 BASE_MAIN 和 exact Work，`ORDINARY_NO_FF_MERGE`、无 conflict，完整 merge tree 等于 reviewed Work。禁止 squash/rebase/cherry-pick/force/history rewrite；11份 reviewed changed/new body blobs 原样保存。
+
+本独立 publication commit 仅修改三份 manifest 和 DEVELOPMENT_STATUS 四份 metadata/status，不修改 reviewed 正文或 README。Publication commit 自身 SHA 不写入本文，以真实 Git parent/history 和仓库外 `D:/Asset Manage/source05-governance-publication-20261019/owner-return.json` 绑定；fresh publication metadata review 也绑定该实际存在的 exact commit。未经 fresh PASS/0 material findings 与 push 前 race gate，不推 main。
+
+当前 aligned governance: `PRODUCT_BASELINE_V7` / `ARCHITECTURE_BASELINE_V18` / `IMPLEMENTATION_PLAN_V15`。`FRONTEND_BASELINE_V4 = FROZEN / PUBLISHED / REMOTE_PUBLISHED` 继承，视觉正文及 BCR-006 原 blob 不变；不重新打开前端设计或另行 FE-01 alignment ACR。
+
+Remote 状态解释：本 commit 创作时远端尚未发布，明确为 `REMOTE_PUBLICATION_PENDING`；普通 `git push origin main` 成功且其后 fresh fetch 证明 local main = origin/main = actual publication HEAD 后，本节 authoritative remote 状态才收口为 `FROZEN / PUBLISHED / REMOTE_PUBLISHED`。未满足之前不作远端完成声明。真实 push/fetch/equality/clean 证据写入上述仓库外 owner-return；无需为未来自身 SHA 改写 reviewed body 或再提交一个未审发布状态。
+
+三类 original fresh independent governance review 均绑定下列 exact Work，不以 publication review 替代原正文审查；回执已按实际字节 SHA-256 核验：
+
+| Scope | Review exact HEAD | 仓库外原始 receipt | SHA-256 | Result |
+| --- | --- | --- | --- | --- |
+| product | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/product-review-f25cddc.json` | `4042986e1842b523982cc3f3d9c53140ef9cb6e072995375f3a86f7021656ba4` | PASS / 0 material findings |
+| architecture | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/architecture-review-f25cddc.json` | `6d436ca98da11d064f8520d96b2d20de9b6f425bafe3ad3ef771bccd0510774d` | PASS / 0 material findings |
+| implementation | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` | `D:/Asset Manage/source05-semantics-governance-20261019/implementation-review-f25cddc.json` | `c2821a27606d149f253af63502b768092f8ba7c9d157ce52cb548e64cfb52730` | PASS / 0 material findings |
+
+
+### Exact frozen body inventory
+
+下表逐项使用 actual reviewed Work 的 Git blob SHA。CHANGED/NEW 相对 exact BASE_MAIN；INHERITED 与 BASE_MAIN 的同一路径实际 blob相同。Source content commit 是可复取该内容的 immutable commit locator，不声称是原始创作commit。旧 manifest/source/work/review lineage 在下方历史和 `469b0c87d674d949cc3761e620cc62cff4dcbaaf:docs/architecture/ARCHITECTURE_MANIFEST.md` 保留，不以旧表的历史blob替代本表。
+
+| Path | Git blob SHA | Classification | Source content commit |
+| --- | --- | --- | --- |
+| [docs/architecture/README.md](README.md) | `fa99319b29e3c64d252df73ec9f9a218f58844c9` | CHANGED | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` |
+| [docs/architecture/01-system-architecture.md](01-system-architecture.md) | `008ba8d70da812f3ca84ddf982347914c887300b` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/02-domain-model.md](02-domain-model.md) | `ee8d21730f5ac481cfa7d6e30189bdacdf38f30f` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/03-database-design.md](03-database-design.md) | `2ba919388ced2cdf3d81f83e5422f4bcd9bbc655` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/04-api-design.md](04-api-design.md) | `0fa5e9314d9e0f9cdbe9e25448ebaa6206383628` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/05-market-data-architecture.md](05-market-data-architecture.md) | `5cc371e267114dafbe7121a16c6ea560e45337e2` | CHANGED | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` |
+| [docs/architecture/06-risk-calculation-engine.md](06-risk-calculation-engine.md) | `221f09587be1394d8b31bd82b7343251501039dd` | CHANGED | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` |
+| [docs/architecture/07-frontend-architecture.md](07-frontend-architecture.md) | `8dc7f583ae9e76390f8a81901021cf086ebb22ff` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/08-background-jobs.md](08-background-jobs.md) | `a4a03bbec2ed39a20ee95738d170dc0768696136` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/09-security.md](09-security.md) | `fa7bf2aa742f490858041df333046c65725486be` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/10-testing-strategy.md](10-testing-strategy.md) | `356679ae2a4f8fd1240607ea6c2d570a78069d7c` | CHANGED | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` |
+| [docs/architecture/11-backup-recovery.md](11-backup-recovery.md) | `a606077b3a902a784bd29c33e0aed8931fd700c6` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/12-deployment-design.md](12-deployment-design.md) | `d6cd3370be6c0c62424b44402e41ca0070efc845` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/13-requirements-mapping.md](13-requirements-mapping.md) | `e3a9e25f2ba88d643ab92a18452fed95a86de1d5` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-001-backend.md](adr/ADR-001-backend.md) | `d5c8c6192cf3e57b6944f4e4f820240c1dd3924d` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-002-frontend.md](adr/ADR-002-frontend.md) | `4d00dd94e4628dbbe60a2e25e9b8acced3746c0d` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-003-database.md](adr/ADR-003-database.md) | `bf281b701309ffef90f9f93fed4899d13518a6a1` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-004-scheduler.md](adr/ADR-004-scheduler.md) | `99f411370f60453f15ad9dd7f95bd079bf7fa75f` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-005-charting.md](adr/ADR-005-charting.md) | `3791e60d7fc5063ed17e5ee1ade9a355b843a3e2` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-006-native-runtime.md](adr/ADR-006-native-runtime.md) | `dd36228ac1a1c05e78740b43722943e015a8f953` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-007-authentication.md](adr/ADR-007-authentication.md) | `be2577e2a3cadcf7a273fce1071a81a2fc0ea699` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-008-calculation.md](adr/ADR-008-calculation.md) | `a4bd3a0284ac999bb970dfa8c919d6c2c3364a8f` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/adr/ADR-009-public-data.md](adr/ADR-009-public-data.md) | `8c5a1b3a9b598d73acd2d7a5e797088c3fec05d4` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-001-market-data-rolling-retention.md](changes/ACR-001-market-data-rolling-retention.md) | `7b8afa7c81063feccf4c9afcc75941f0164d6b7d` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-002-chinabond-assessment-post.md](changes/ACR-002-chinabond-assessment-post.md) | `1bfe8a461287680afb8d89e8a42610e8c7ad490c` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-003-chinabond-assessment-safe-projection.md](changes/ACR-003-chinabond-assessment-safe-projection.md) | `ac760e7d1f157e4a1c8a13d40e28fde38918b984` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-004-chinabond-corrected-selector-time.md](changes/ACR-004-chinabond-corrected-selector-time.md) | `6c1c37492ae7a75d0516a874e6177efc8043379a` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-005-direct-sales-fund-universe.md](changes/ACR-005-direct-sales-fund-universe.md) | `5a8b16735e501f0d3b1153e3fc8514a9d235cd6b` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-006-chinabond-abc-source-role.md](changes/ACR-006-chinabond-abc-source-role.md) | `1997f8a2030b1050fc89a267f891d709dde969f5` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-007-source05-minimum-production-transport.md](changes/ACR-007-source05-minimum-production-transport.md) | `61ab4e201ecb7fb1a01df50bbbde549872737a8b` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-008-official-snapshot-availability-evidence.md](changes/ACR-008-official-snapshot-availability-evidence.md) | `24bd94922f53112c1d1c6f603b225396f6343715` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md](changes/ACR-009-source05-one-time-private-quarantine.md) | `570c3359d9f4a134309fa987b9de6fec4c383e1e` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md](changes/ACR-010-source05-exact-issueracct-role-risk.md) | `4bfee9609eccb02b1c37241813c486993014cc90` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-011-source05-layered-transport-source-budget.md](changes/ACR-011-source05-layered-transport-source-budget.md) | `6840df6a353cd3c2643dcd45b1126e26b6cf29ad` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-012-source05-option-a-reservation-ledger.md](changes/ACR-012-source05-option-a-reservation-ledger.md) | `e872e7c4e56ab001b2563971ef5cd13b5cad1f90` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-013-current-use-adapters-machine-maintenance.md](changes/ACR-013-current-use-adapters-machine-maintenance.md) | `7de1bb242878b70c62f336ede74a036270743000` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md](MACHINE-MAINTENANCE-ARCHITECTURE.md) | `0199e289cdb5f06f8a233dda3a5836f7982c9c3f` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml](MACHINE-MAINTENANCE-ARCHITECTURE.yaml) | `2da5494507a791cf4d6b7bde6a3e661da90d8c40` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-014-linux-unified-source-infrastructure.md](changes/ACR-014-linux-unified-source-infrastructure.md) | `3954af3de423bdf9cb6373bf0887be32f44f76d2` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-015-source02-eid-unified-formal-source.md](changes/ACR-015-source02-eid-unified-formal-source.md) | `dbdbd36b668a7b7177c4c1f0eb447d0e0405a638` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md](changes/ACR-016-source02-owner-default-direct-sales.md) | `05fa4cbe777d9a9058fd6d852fb52862b0b6506a` | INHERITED | `469b0c87d674d949cc3761e620cc62cff4dcbaaf` |
+| [docs/architecture/changes/ACR-017-source05-normalized-quote-semantics.md](changes/ACR-017-source05-normalized-quote-semantics.md) | `7130fbcaf61cc36cdd65906a5b50ccbdb012635a` | NEW | `f25cddc9d4379cf37d02d8b996d461f6cf223a80` |
+
+本 scope 42 正文：4 CHANGED / 1 NEW / 37 INHERITED。
+
+BOND-005 仍11项=7 SOURCE_OBSERVED（code/name/type/coupon/remaining maturity/client buy price/client sell price）+1 WU018_SOURCE06_ENRICHED maturity+2 SYSTEM_CALCULATED YTM+1 NORMALIZED_VALIDATED_RESULT_SET_CONTEXT quote date。sellDirtyPrice=CLIENT_BUY_FULL_PRICE，buyDirtyPrice=CLIENT_SELL_FULL_PRICE，不反转。两侧YTM分别由该侧全价+exact accepted WU018 BondConventionsRevision 经既有 validated solver求解；mandatory convention不完整为NOT_EVALUATED，不猜惯例、不冒充官方YTM。bondMaturity/bondMaturityStr 仅original tenor，maturity date来自同券accepted WU018/SOURCE06合同。
+
+QUOTE_DATE_BASIS=VALIDATED_RESULT_SET_CONTEXT，保留source row quotationDate/quotationDateStr=NULL；仍须ACR017五条件AND逐次验证，不伪装source scalar。QUOTE_TIMEZONE=Asia/Shanghai、UTC_OFFSET=+08:00、TIMEZONE_BASIS=OWNER_CONFIRMED_BEIJING_TIME_V1、OFFICIAL_SOURCE_TIMEZONE_CLAIM=NO。strict time+validated date+有效Owner policy及raw/date/basis保留条件不变。
+
+NORMAL_CYCLE_EVIDENCE_COUNT=2：2026-10-16非休223行、2026-10-19非休233行；MULTI_NORMAL_CYCLE_STATUS=PASS_FOR_V1_BOUNDED_SCOPE。CHINABOND_BUSINESS_CALENDAR_STATUS=PASS_FOR_V1_BOUNDED_SOURCE05_CALENDAR_USE；2026-10-18标休且无符合条件数据，HOLIDAY_NONTRADING_STATUS=PASS_FOR_V1_OBSERVED_REST_DAY_BEHAVIOR。三项不再是V1业务阻断，只限已审bounded用途，不外推永久/所有future holiday/suspension。
+
+NO_QUOTE_SEMANTICS=FAIL_CLOSED_NO_NEW_QUOTE；ONE_SIDED_SEMANTICS=INDEPENDENT_SIDE_AVAILABILITY_NO_FILL；SUSPENSION_SEMANTICS=UNKNOWN_UNLESS_SOURCE_EXPLICIT；STALE_FALLBACK_SEMANTICS=KEEP_LAST_ACCEPTED_ORIGINAL_DATE。不造零价/行/日期、不由缺行推停牌、不填另一侧、不把旧日改今天。当前strict-v1 STRING-only价格schema不被synthetic单侧fixture扩大。
+
+本 publication 只改变治理生效状态：SOURCE05_RESIDUAL_BUSINESS_SEMANTICS_GOVERNANCE=PUBLISHED；SOURCE05_BUSINESS_SEMANTICS=READY_FOR_FRESH_REVIEW（治理状态亦标记GOVERNANCE_PUBLISHED_READY_FOR_FRESH_REVIEW）；SOURCE05_STATUS=NOT_PASS。PRODUCTION_TRANSPORT_STATUS=NOT_ADMITTED；BODYSTORE_STATUS=NOT_ADMITTED；现有strict exact-v1/schema/security/terms/issuerAcct禁业务/STOP roots及全部预算边界继承。Owner XHR attestation与已落盘DOM/原件边界保持ACR017§2，不将缺失的独立XHR原件冒充新的strict validation PASS。
+
+79 Requirement IDs/primary ownership、44 WU、100 direct DAG edges不变，WU017直接依赖仍仅WU012，消费WU018数据不加边。PROJECT_PROGRESS=21/44，remaining23/44；WU014/WU016及SOURCE02/SOURCE04当前有效状态保留。WU017_STATUS=NOT_IMPLEMENTED；WU020_STATUS=NOT_ELIGIBLE；scheduler/cleanup=DISABLED；Release/Deployment NOT_PASSED、Gate8/9 UNCLAIMED，服务器未获授权。
+
+backend/frontend/ops runtime tree 与 BASE_MAIN 完全相同；本次不重跑 full backend。既有 WU016 2047 PASS 仅是 unchanged exact runtime result retained，不称 publication 本轮新运行。不做ChinaBond请求/source research/transport/BodyStore/WU017/WU020或下一工程动作。发布与fresh remote核验后停止，RETURN_TO_OWNER_FOR_SOURCE05_ENGINEERING_ADMISSION_DECISION。
+
+---
+
+## 历史 publication metadata — 下列全部保留原时点
+
+下列旧标题、LOCAL_BRANCH_ONLY、未集成/未push、旧版本、旧source/WU状态与正文blob表仅作历史；本次当前版本/生效/remote状态由上方最新权威节及其remote核验条件决定。
+
 # ARCHITECTURE_BASELINE_V17 冻结清单
 
 Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`
