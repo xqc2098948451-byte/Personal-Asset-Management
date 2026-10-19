@@ -14,8 +14,8 @@
 
 长期投资思想、AI 产业周期、资本周期与风险监测框架：
 
-- [docs/investment-framework/README.md](./docs/investment-framework/README.md)
+- [独立投资研究知识库与治理边界](./docs/INVESTMENT_RESEARCH.md)
 
-该目录是独立演进的 `EVOLVING_RESEARCH_KNOWLEDGE_BASE`，不属于 `PRODUCT_BASELINE_V1`，不是产品需求权威；后续可以持续由 GPT / Codex 追加研究观点与阶段性判断。研究转为产品规则须走 Baseline Change Request。
+研究已迁移至独立私有仓库 `xqc2098948451-byte/Investment-Research-Knowledge-Base`，角色为 `EVOLVING_RESEARCH_KNOWLEDGE_BASE`，不属于 `PRODUCT_BASELINE_V1`，不是产品需求权威或应用 runtime dependency。研究可独立演进；转为产品规则须经明确 Owner decision 和适用 BCR / ACR / IPCR。
 
 本次用户决策对齐与单次私有来源证据结果见[2026-10-14执行返回包](docs/work-units/SOURCE-USER-ALIGNMENT-RETURN-20261014.md)；两来源仍NOT_PASS，当前生产准入/业务前端/Release门槛未升级。
