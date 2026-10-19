@@ -2,7 +2,7 @@
 
 Frozen V4 base plus this exact overlay is the current-map contract under ACR-016.
 
-Code Work: `944c8b2b812272fcce0092d4f6fc5192521abc75`; backend tree: `f65a2b7dc590cc2405ad97d46cbc9f1d7291256f`.
+Code Work: `b8a407f16fcfdd2f8b8681b27ac10c4ab464c261`; backend tree: `998b6d1b22a240606203785467cbb657ca7bfd43`.
 
 This records actual code topology; review/full admission is read from matching receipts and is not self-granted by the overlay.
 
@@ -16,6 +16,7 @@ This records actual code topology; review/full admission is read from matching r
 | backend/pam/market/retention.py | runtime | `7dca7f80d0b725fd924e0ef4b4dcae0e1eb72a8e` |
 | backend/pam/market/universe.py | runtime | `60e48434922619ab886f1968340b296f4cc98c2c` |
 | backend/pam/market/universe_store.py | runtime | `e9acf827839b0ae36b1f759c58819850b9844682` |
+| backend/tests/collector/test_bond_contracts.py | test | `dccf1f6a6223ec516f80febf0a6270a765afbb79` |
 | backend/tests/collector/test_fund_universe.py | test | `51da1ec6232b713cec48c87a54cd6c636e7943a7` |
 | backend/tests/security/test_session.py | test | `a3774e0506dc64632b24959a5d909b2268d8e9f8` |
 

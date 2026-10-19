@@ -10,8 +10,8 @@
   "architecture_manifest_git_blob": "b45c2696f994f7683616c2e9f441ed2e39488005",
   "architecture_manifest_git_content_sha256": "362080aca2011f221397e8eabc84014e24a89f119f53ee7e21417658af4bd7d3",
   "base_runtime_work_sha": "bcdc7f2f3aa7fd5cbc8082387ef65274f65fba92",
-  "code_work_sha": "944c8b2b812272fcce0092d4f6fc5192521abc75",
-  "backend_tree": "f65a2b7dc590cc2405ad97d46cbc9f1d7291256f",
+  "code_work_sha": "b8a407f16fcfdd2f8b8681b27ac10c4ab464c261",
+  "backend_tree": "998b6d1b22a240606203785467cbb657ca7bfd43",
   "frontend_tree": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
   "ops_tree": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
   "file_hash_semantics": "Exact Git blobs/canonical Git content; working-tree Git filters must produce the same blob.",
@@ -658,6 +658,125 @@
           "symbol": "UniverseStore.close_validation_window",
           "line": 233,
           "kind": "method"
+        }
+      ]
+    },
+    {
+      "path": "backend/tests/collector/test_bond_contracts.py",
+      "role": "test",
+      "git_blob_sha": "dccf1f6a6223ec516f80febf0a6270a765afbb79",
+      "git_content_sha256": "de69b30c961049a982fe526d958725747d282095461e3948ad366d932520f36c",
+      "git_content_bytes": 17566,
+      "symbols": [
+        {
+          "symbol": "body",
+          "line": 17,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_five_categories_and_literal_provenance",
+          "line": 26,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_identity_future_invalid_rejected",
+          "line": 36,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_no_arbitrary_contract_or_executable_pdf",
+          "line": 40,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_selection_future_conflict_old_revision_and_unknown_category",
+          "line": 45,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_calculation_precise_gaps_no_defaults_or_ql",
+          "line": 56,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "publish",
+          "line": 64,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_publish_C_immutable_body_pins_and_temporal_contract",
+          "line": 68,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_idempotence_failure_prior_preserved_and_unknown_auto_queue",
+          "line": 79,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_field_conflict_retains_both_and_quote_not_ttl_for_contract",
+          "line": 89,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_old_date_conflict_originals_stay_protected_after_new_date_and_validation_retirement",
+          "line": 96,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_failed_atomic_pin_registration_does_not_publish_revision",
+          "line": 119,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_fake_abc_quote_snapshot_not_admitted",
+          "line": 127,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_code_queue_is_bounded_and_not_an_url",
+          "line": 132,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_exact_public_get_outside_write_transaction_auto_enrichment",
+          "line": 136,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_timeout_preserves_dated_contract_and_attempt_health",
+          "line": 150,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_dns_failure_preserves_prior_revision_and_continues_bounded_batch",
+          "line": 160,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_future_success_cannot_clear_historical_identity_conflict",
+          "line": 186,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_wrong_identity_evidence_conflict_is_preserved_then_recovers",
+          "line": 202,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_current_retirement_only_owns_current_pins_and_C_survives_body_pruning",
+          "line": 228,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_history_required_original_remains_after_current_and_validation_retirement",
+          "line": 243,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_discount_form_has_precise_unsupported_metric_and_never_QL",
+          "line": 253,
+          "kind": "FunctionDef"
         }
       ]
     },
