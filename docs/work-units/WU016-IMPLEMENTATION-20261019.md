@@ -14,6 +14,8 @@ All protected-file verification, hashing and staging precede the saving transact
 
 The evaluator is pure and uses existing NORMAL/CONSTRAINED/SUSPENDED and DataStatus conventions with explicit UNKNOWN feasibility. Positive caps preserve conditional purchasability; planned amounts above a cap are constrained, not a strategic change. Equality is unknown unless explicitly established. It returns exact channel/scope/aggregation context and original source dates. A resumption/correction must resolve exact lineage; future events, missing effective dates, conflicting evidence and stale/failed source checks never create permission. No remaining account/day allowance is asserted from plan amount alone.
 
+The evaluator lives in `pam.market.execution_constraints`, consuming the pure market fact contract and existing execution/status enums. The closed import boundary of `pam.calculation` is preserved unchanged. A fresh interpreter regression denies business files, database/network/account/strategy imports, environment reads and clock calls; only Python source loading and read-only IANA calendar resources are allowed. This retains the existing Asia/Shanghai date semantics without new calendar/transport/storage behavior.
+
 No StrategyVersion, allocation range, equity/DCA strategic target, current DCA definition, holding or financial account is written. No replacement, splitting, order, endpoint, frontend, refresh job, scheduler, retention job or cleanup is implemented.
 
 Verification, independent exact-HEAD review and final complete-backend evidence are returned separately in `D:/Asset Manage/wu016-qdii-purchase-constraints-20261019/`. This file does not claim integration, remote publication, deployment or the next WU.

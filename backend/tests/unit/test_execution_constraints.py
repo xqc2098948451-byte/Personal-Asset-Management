@@ -13,9 +13,9 @@ CHECKED = datetime(2026, 10, 19, 10, tzinfo=timezone.utc)
 
 def api():
     assert importlib.util.find_spec('pam.market.purchase_constraints'), 'WU016 constraint contracts missing'
-    assert importlib.util.find_spec('pam.calculation.execution_constraints'), 'WU016 execution evaluator missing'
+    assert importlib.util.find_spec('pam.market.execution_constraints'), 'WU016 execution evaluator missing'
     from pam.market.purchase_constraints import PurchaseConstraintFact
-    from pam.calculation.execution_constraints import evaluate_purchase_constraint
+    from pam.market.execution_constraints import evaluate_purchase_constraint
     return PurchaseConstraintFact, evaluate_purchase_constraint
 
 
@@ -38,6 +38,69 @@ def evaluate(facts, **changes):
                   source_ok=True, data_status=DataStatus.FRESH)
     kwargs.update(changes)
     return fn(tuple(facts), **kwargs)
+
+
+def test_fresh_execution_flow_uses_no_business_io_environment_or_clock():
+    """Source loaders and read-only IANA calendar data are library inputs only."""
+    import json
+    from pathlib import Path
+    import subprocess
+    import sys
+    payload = fact().payload()
+    code = r'''
+import builtins, datetime, importlib.abc, json, os, pathlib, socket, sqlite3, sys, time, zoneinfo
+from decimal import localcontext, ROUND_UP
+from pathlib import Path
+backend = Path.cwd().resolve()
+calendar_roots = tuple(Path(root).resolve() for root in zoneinfo.TZPATH)
+def forbidden(*args, **kwargs):
+    raise AssertionError('Forbidden execution side effect')
+class Boundary(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in {'django','httpx','requests','apscheduler','QuantLib'} or fullname.endswith('.models') or fullname.startswith(('pam.accounts','pam.strategy')):
+            raise AssertionError('Forbidden execution import: '+fullname)
+sys.meta_path.insert(0,Boundary())
+def audit(event,args):
+    if event=='open':
+        name, mode, flags = args
+        path=Path(os.fsdecode(name)).resolve() if isinstance(name,(str,bytes)) else None
+        if path is None or flags & (os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC):
+            forbidden()
+        module_source = path.suffix in {'.py','.pyc','.pyd'} and any(path.is_relative_to(root) for root in (backend,Path(sys.base_prefix),Path(sys.prefix)))
+        calendar = (any(path.is_relative_to(root) for root in calendar_roots)
+            or 'tzdata' in path.parts and 'zoneinfo' in path.parts and path.is_relative_to(Path(sys.prefix)))
+        if not (module_source or calendar):
+            forbidden()
+sys.addaudithook(audit)
+os.getenv = type(os.environ).get = type(os.environ).__getitem__ = forbidden
+socket.socket.connect = socket.create_connection = forbidden
+sqlite3.connect = forbidden
+time.time = time.monotonic = time.perf_counter = forbidden
+class ExplicitDate(datetime.date):
+    today = classmethod(forbidden)
+class ExplicitDatetime(datetime.datetime):
+    now = utcnow = today = classmethod(forbidden)
+datetime.date, datetime.datetime = ExplicitDate, ExplicitDatetime
+from pam.market.purchase_constraints import PurchaseConstraintFact
+from pam.market.execution_constraints import evaluate_purchase_constraint
+payload = json.loads(PAYLOAD_JSON)
+fact = PurchaseConstraintFact.from_payload(payload)
+def run():
+    return evaluate_purchase_constraint((fact,),share_code=fact.share_code,share_class=fact.share_class,
+        currency=fact.currency,channel=fact.channel,scope=fact.scope,assessment_date=datetime.date(2026,10,19))
+baseline = run()
+assert baseline.execution_status=='CONSTRAINED' and baseline.feasible is True
+with localcontext() as ambient:
+    ambient.prec, ambient.rounding = 3, ROUND_UP
+    assert run()==baseline
+assert run()==baseline
+assert not any(n.startswith(('django','httpx','requests','apscheduler','QuantLib','pam.accounts','pam.strategy')) for n in sys.modules)
+print('PURE_EXECUTION_NO_BUSINESS_IO_ENVIRONMENT_OR_CLOCK')
+'''.replace('PAYLOAD_JSON', repr(json.dumps(payload)))
+    result = subprocess.run([sys.executable,'-B','-c',code],cwd=Path(__file__).resolve().parents[2],
+        capture_output=True,text=True,timeout=30)
+    assert result.returncode == 0, result.stdout+result.stderr
+    assert 'PURE_EXECUTION_NO_BUSINESS_IO_ENVIRONMENT_OR_CLOCK' in result.stdout
 
 
 @pytest.mark.parametrize('amount,feasible,reason', [
