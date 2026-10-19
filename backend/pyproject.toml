@@ -12,6 +12,7 @@ dependencies = [
     "djangorestframework==3.18.3",
     "waitress==3.0.2",
     "httpx==0.28.1",
+    "h11==0.16.0",
     "APScheduler==3.11.3",
     "argon2-cffi==25.1.0",
     "QuantLib==1.43",

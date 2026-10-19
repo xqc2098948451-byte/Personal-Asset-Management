@@ -138,6 +138,11 @@ def _state(scope, identifier):
         actual = SourceRefreshAttempt.objects.filter(policy_id=identifier, local_date=day).count() if day else 0
         if actual != d['consumed_count']:
             raise PolicyRejected('STATE')
+    binding = {'policy': 'policy_id', 'source': 'source_id', 'host': 'host_id'}[scope]
+    active = list(SourceRefreshAttempt.objects.filter(**{binding: identifier},
+        phase__in=['RESERVED', 'CLAIMED']).values_list('pk', flat=True)[:2])
+    if (s.status == 'PENDING' and active != [s.pending_id]) or (s.status != 'PENDING' and active):
+        raise PolicyRejected('STATE')
     return s
 
 

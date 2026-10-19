@@ -326,3 +326,30 @@ def test_final_authorization_refuses_boundary_crossing_reserved_attempt(policy, 
     clock.advance(delta)
     with pytest.raises(p.PolicyRejected, match='SLOT'):
         coordinator._authorize(claim, clock())
+
+
+def test_ready_state_with_outstanding_attempt_is_corrupt_not_a_new_budget(policy):
+    p, coordinator, clock, model = policy
+    from pam.market.models import SourceRefreshState
+    attempt = coordinator.acquire_one_shot(PROFILE)
+    SourceRefreshState.objects.filter(pending_id=attempt.opportunity_id).update(status='READY', pending_id=None)
+    clock.advance(3600)
+    with pytest.raises(p.PolicyRejected, match='STATE'):
+        coordinator.acquire_one_shot(PROFILE)
+
+
+def test_policy_database_guard_prevents_mutating_captured_conditions_while_pending(policy):
+    from django.db import DatabaseError
+    p, coordinator, clock, model = policy
+    coordinator.acquire_one_shot(PROFILE)
+    with pytest.raises(DatabaseError):
+        model.objects.filter(pk='bond_refresh').update(version=3, enabled=False)
+
+
+def test_retry_after_ambiguous_http_date_must_not_be_partially_parsed(policy):
+    p, coordinator, clock, model = policy
+    attempt = coordinator.acquire_one_shot(PROFILE)
+    coordinator._claim_send(attempt)
+    value = (NOW + timedelta(hours=2)).strftime('%a, %d %b %Y %H:%M:%S GMT') + ', 0'
+    with pytest.raises(p.PolicyRejected, match='BLOCKED'):
+        coordinator._complete(attempt, outcome='OK', feedback=(value,), wire=clock())

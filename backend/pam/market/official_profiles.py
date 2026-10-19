@@ -5,6 +5,7 @@ Only this module's reviewed registry is consumed by the production foundation.
 """
 from dataclasses import dataclass
 from datetime import date
+import ipaddress
 import json
 import re
 from types import MappingProxyType
@@ -35,13 +36,48 @@ class RegisteredProfile:
     auth_policy: str = 'DENY'
     tls_policy: str = 'SYSTEM_VERIFIED_HOSTNAME_NO_KEYLOG'
 
+    def __post_init__(self):
+        if (any(type(v) is not str or not v or len(v) > 180 for v in (
+                self.profile_id, self.version, self.source_id, self.policy_id, self.validator_binding))
+                or self.policy_id not in {'fund_refresh', 'bond_refresh'}
+                or self.scheme != 'https' or self.method not in {'GET', 'POST'}
+                or type(self.host) is not str or re.fullmatch(r'[a-z0-9]+(?:[.-][a-z0-9]+)+', self.host) is None
+                or self.host.endswith('.local') or type(self.port) is not int or not 1 <= self.port <= 65535
+                or type(self.path) is not str or re.fullmatch(r'/[A-Za-z0-9/_.~-]*', self.path) is None
+                or any(p in {'.', '..'} for p in self.path.split('/'))
+                or (self.redirect_policy, self.proxy_policy, self.cookie_policy, self.auth_policy) != ('DENY',) * 4
+                or self.tls_policy != 'SYSTEM_VERIFIED_HOSTNAME_NO_KEYLOG'):
+            raise ValueError('Invalid fixed official profile.')
+        try:
+            ipaddress.ip_address(self.host)
+        except ValueError:
+            pass
+        else:
+            raise ValueError('DNS hostname required.')
+        for value, limit in [(self.dns_timeout, 5), (self.connect_timeout, 5),
+                             (self.read_timeout, 10), (self.total_timeout, 30), (self.max_bytes, 2 * 1024 * 1024)]:
+            if type(value) is not int or not 1 <= value <= limit:
+                raise ValueError('Invalid bounded profile resource policy.')
+        if (type(self.source_interval_seconds) is not int or not 3600 <= self.source_interval_seconds <= 366 * 86400
+                or type(self.host_interval_seconds) is not int or not 5 <= self.host_interval_seconds <= 86400):
+            raise ValueError('Invalid source/host floor.')
+        if self.profile_id == 'CHINABOND_ABC_0002' and (
+                self.source_id, self.policy_id, self.host, self.port, self.method, self.path, self.validator_binding) != (
+                'SOURCE05', 'bond_refresh', 'www.chinabond.com.cn', 443, 'POST',
+                '/dbiw/getCashAndNewIssueBondQuotation', 'S05-REAL-OBSERVED-STRICT-v1'):
+            raise ValueError('ChinaBond exact profile cannot be widened.')
+
+    @property
+    def request_schema(self):
+        return 'EXACT_CHINABOND_SEVEN_STRINGS_V1' if self.method == 'POST' else 'EMPTY_GET_V1'
+
     @property
     def host_id(self):
         return f'{self.host}:{self.port}'
 
     def request_body(self, quotation_date):
-        if self.profile_id != 'CHINABOND_ABC_0002':
-            if self.method != 'GET' or quotation_date is not None:
+        if self.method == 'GET':
+            if quotation_date is not None:
                 raise ValueError('Unregistered request shape.')
             return b''
         if type(quotation_date) is not str or re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', quotation_date, re.ASCII) is None:
