@@ -1,0 +1,589 @@
+{
+  "schema_version": 1,
+  "review_type": "FRESH_INDEPENDENT_IMPLEMENTATION_DAG_GOVERNANCE_REVIEW",
+  "reviewer": "Codex independent reviewer /root/implementation_review",
+  "reviewed_at_utc": "2026-10-19T01:15:43.225190+00:00",
+  "repository": "xqc2098948451-byte/Personal-Asset-Management",
+  "repository_id": "1403500640",
+  "base_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "exact_reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007",
+  "authority_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+  "candidate_manifest": {
+    "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-candidate-manifest.json",
+    "git_blob_sha": "2e69355d532e775f435ae2e6633cf423474c6236",
+    "git_bytes_sha256": "9ce10ace20e6a0c1a7d7b3e7365b79540f6d34286185359a2e172a818db50b5e"
+  },
+  "result": "PASS",
+  "material_findings": 0,
+  "material_finding_count": 0,
+  "findings": [],
+  "checks": [
+    {
+      "id": "I01",
+      "result": "PASS",
+      "subject": "Exact Work and inventory",
+      "evidence": {
+        "ordinary_parent": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+        "candidate_frozen_bodies": 72,
+        "scope_counts": {
+          "Product": 10,
+          "Architecture": 41,
+          "Implementation": 21
+        },
+        "classifications": {
+          "INHERITED": 60,
+          "CHANGED": 9,
+          "NEW": 3
+        },
+        "candidate_prior_content_hash_mismatches": 0,
+        "inventory_hash_method": "SHA256(UTF-8 JSON frozen_bodies; ensure_ascii=false, sort_keys=true, compact comma/colon separators)",
+        "canonical_body_hash_method": "SHA256(committed bytes with CRLF/CR normalized to LF)",
+        "old_published_manifests": [
+          {
+            "path": "docs/BASELINE_MANIFEST.md",
+            "base_body_count": 9,
+            "base_blob_sha": "e0cea60ee3334d8fadfff5c6599dbaff38e5d6ec",
+            "unchanged": true
+          },
+          {
+            "path": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+            "base_body_count": 40,
+            "base_blob_sha": "70977a06f36ec0023150ff043c0211d4be4433b4",
+            "unchanged": true
+          },
+          {
+            "path": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+            "base_body_count": 20,
+            "base_blob_sha": "2c8080aa838866433312f2599393c61982146aa7",
+            "unchanged": true
+          }
+        ],
+        "old_frozen_bodies": 69,
+        "plan_inventory_rows": 21,
+        "plan_candidate_table_matches": true
+      }
+    },
+    {
+      "id": "I02",
+      "result": "PASS",
+      "subject": "WU and DAG",
+      "evidence": {
+        "wu_count": 44,
+        "changed_wu_sections": [
+          "WU-014"
+        ],
+        "other_sections_byte_identical": 43,
+        "table_nodes": 44,
+        "mermaid_nodes": 44,
+        "table_edges": 100,
+        "mermaid_edges": 100,
+        "unique_mermaid_edges": 100,
+        "node_sets_equal": true,
+        "edge_sets_equal": true,
+        "acyclic_kahn_sorted_nodes": 44,
+        "wu020_predecessors": [
+          "WU-013",
+          "WU-014",
+          "WU-015",
+          "WU-016",
+          "WU-017",
+          "WU-018",
+          "WU-019"
+        ],
+        "dag_blob_unchanged": true
+      }
+    },
+    {
+      "id": "I03",
+      "result": "PASS",
+      "subject": "79 requirements / unique primary",
+      "evidence": {
+        "stable_requirement_ids": 79,
+        "unique_primary_ids": 79,
+        "one_primary_per_requirement": true,
+        "all_targets_exist": true,
+        "product_and_mapping_id_sets_match": true,
+        "product_id_order_unchanged": true,
+        "requirement_mapping_blob_sha": "72181557b984a14eaae483935b37c6fc31fbe589",
+        "requirement_mapping_blob_unchanged": true
+      }
+    },
+    {
+      "id": "I04",
+      "result": "PASS",
+      "subject": "Exact Owner scope and accepted EID partition",
+      "evidence": {
+        "exact_codes": [
+          "003718",
+          "003722",
+          "012860",
+          "012861",
+          "012871",
+          "016452",
+          "016453",
+          "017028",
+          "017030",
+          "018966",
+          "018967",
+          "018968",
+          "018969",
+          "019736",
+          "019737",
+          "021000",
+          "021773",
+          "040047",
+          "040048",
+          "160213",
+          "161125"
+        ],
+        "matches_full_owner_and_base_gaps": true,
+        "only_field": "DIRECT_SALES_ELIGIBILITY",
+        "base_identity_mappings": 79,
+        "base_fund_ids": 23,
+        "base_official_registry_cells": 690,
+        "base_official_group_counts": {
+          "LEGAL_IDENTITY": 79,
+          "TARGET_INDEX": 79,
+          "TARGET_ETF_RELATION": 79,
+          "SHARE_CLASS": 79,
+          "CURRENCY": 79,
+          "MANAGER_IDENTITY": 79,
+          "DIRECT_SALES_ELIGIBILITY": 58,
+          "PURCHASE_STATUS": 79,
+          "PURCHASE_LIMIT": 79
+        },
+        "base_missing_cells": 21,
+        "partition_disjoint_and_complete_711": true,
+        "official_required_cells": 632,
+        "official_direct_sales_cells": 58,
+        "base_accepted_artifacts_unchanged": true,
+        "note": "Independent enumeration of committed accepted partition; no source-accuracy or new closure PASS is asserted."
+      }
+    },
+    {
+      "id": "I05",
+      "result": "PASS",
+      "subject": "Provenance / precedence / availability separation",
+      "evidence": {
+        "policy": {
+          "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+          "policy_version": "V1",
+          "policy_effective_date": "2026-10-19",
+          "exact_share_codes": [
+            "003718",
+            "003722",
+            "012860",
+            "012861",
+            "012871",
+            "016452",
+            "016453",
+            "017028",
+            "017030",
+            "018966",
+            "018967",
+            "018968",
+            "018969",
+            "019736",
+            "019737",
+            "021000",
+            "021773",
+            "040047",
+            "040048",
+            "160213",
+            "161125"
+          ],
+          "field_group": "DIRECT_SALES_ELIGIBILITY",
+          "value": "YES",
+          "evidence_basis": "OWNER_POLICY_DEFAULT",
+          "official_source_claim": false,
+          "owner_policy_provenance": true,
+          "source_id": null,
+          "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+          "official_source_locator": null,
+          "precedence": [
+            "EXPLICIT_CURRENT_OFFICIAL_NEGATIVE",
+            "EXPLICIT_CURRENT_OFFICIAL_POSITIVE",
+            "OWNER_POLICY_DEFAULT"
+          ],
+          "other_eight_groups": "OFFICIAL_SOURCE_REQUIRED",
+          "changes_business_classification": false
+        },
+        "no_default_for_other_fields_or_unknown_failed_requests": true,
+        "default_has_no_official_url_document_or_body_locator": true,
+        "direct_sales_evidence_basis_separate_from_availability_evidence_basis": true,
+        "58_official_cells_not_downgraded": true,
+        "other_eight_groups_official_required": true,
+        "transparent_coverage": "711 business =690 EID+21 Owner; required632/632; direct58official+21Owner; never 711official",
+        "ineligible_not_reclassified_by_yes_default": true
+      }
+    },
+    {
+      "id": "I06",
+      "result": "PASS",
+      "subject": "Business and other-source scope conservation",
+      "evidence": {
+        "business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+        "csv_path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv",
+        "csv_blob_sha": "3fb2e5a1b8a3c37f81d475b037b02770902be3ae",
+        "csv_git_bytes_sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+        "identical_to_base_and_freeze": true,
+        "parents": 23,
+        "exact_shares": 79,
+        "available": 29,
+        "temporary": 48,
+        "ineligible": 2,
+        "unresolved": 0,
+        "availability_basis_unchanged": true,
+        "nav_excluded_from_711_gate": true,
+        "source01_wu013_not_reopened": true,
+        "primary_formal_fund_source": "CSRC_EID",
+        "manager_production_dependency": "NO",
+        "manager_historical_artifacts_retained": true
+      }
+    },
+    {
+      "id": "I07",
+      "result": "PASS",
+      "subject": "New authorized sequence and final STOP",
+      "evidence": {
+        "sequence": [
+          "Three fresh governance reviews PASS / zero material against exact Work/inventory",
+          "Local branch metadata-only publication",
+          "Fresh independent SOURCE02 closure review PASS / zero material after mapping79,required632,direct79,business711,current-use/business checks",
+          "Without asking again, implement WU014 candidate only",
+          "Targeted tests PASS",
+          "Fresh independent code/security/maintainability review PASS / zero material",
+          "Final exact-tree fresh complete backend exit0 with actual count",
+          "WU014_IMPLEMENTATION_COMPLETE_CANDIDATE then STOP and return to Owner for integration"
+        ],
+        "governance_grants_source_pass": false,
+        "source_closure_pass_precedes_runtime": true,
+        "wu016_wu020_or_next_wu_authorized": false,
+        "scheduler_cleanup_activation_authorized": false,
+        "push_merge_authorized": false
+      }
+    },
+    {
+      "id": "I08",
+      "result": "PASS",
+      "subject": "Runtime/test obligations remain explicit",
+      "evidence": {
+        "accepted_artifact_programmatic_input": true,
+        "no_handwritten_79_business_rows": true,
+        "normalized_source_domain_boundary": true,
+        "canonical_fundid_exact_share_excludes_rnd": true,
+        "source_and_policy_provenance_stored": true,
+        "targeted_cases": [
+          "Official positive wins",
+          "Only exact21 absent-channel-semantics defaults",
+          "Official negative overrides default",
+          "Default official_source_claim=false and no fake URL",
+          "23parent/79share/identity/class/currency/target/state/field conservation",
+          "Incoming78 rejects current79 replacement",
+          "Atomic complete publication/current pointer",
+          "History immutable/new revision",
+          "Failure preserves last-valid/unknown",
+          "Date vectors/manifest hash/pins/BodyStore"
+        ],
+        "historical_full_suite_not_reusable_as_fresh": true
+      }
+    },
+    {
+      "id": "I09",
+      "result": "PASS",
+      "subject": "Frozen Machine V4 plus versioned actual overlay",
+      "evidence": {
+        "version": "MACHINE_MAINTENANCE_ARCHITECTURE_V4",
+        "overlay_contract": {
+          "status": "PLANNED_NOT_IMPLEMENTED_AT_GOVERNANCE_AUTHORING",
+          "json_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.json",
+          "human_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.md",
+          "effective_current_map": "FROZEN_V4_BASE_PLUS_EXACT_RUNTIME_REVIEWED_WU014_ACTUAL_OVERLAY",
+          "binding": "Existing runtime code commit/backend tree, base-map Git blob, actual changed paths/models/migrations/interfaces/tests and review/full-test refs; no self/future SHA.",
+          "review": "Fresh exact code/security/maintainability review binds code plus overlay; full backend uses same tree.",
+          "missing_or_mismatch": "MACHINE_MAP_STALE; do not claim current reconciliation or complete WU014 candidate",
+          "scope": "WU014 actual delta only; no job/source/deployment activation; changes beyond this contract need normal governance."
+        },
+        "overlay_implemented_in_governance_work": false,
+        "requires_existing_runtime_code_sha_backend_tree": true,
+        "requires_base_map_manifest_per_file_blob_hash_bindings": true,
+        "fresh_review_binds_code_plus_overlay": true,
+        "final_full_same_backend_tree": true,
+        "missing_mismatch": "MACHINE_MAP_STALE; do not claim reconciliation or complete WU014 candidate",
+        "overlay_revisions_require_affected_scope_fresh_review": true,
+        "no_self_future_sha": true,
+        "no_unreviewed_base_map_rewrite": true,
+        "no_additional_source_job_deployment_authority": true
+      }
+    },
+    {
+      "id": "I10",
+      "result": "PASS",
+      "subject": "No implemented-runtime claim or unrelated code change",
+      "evidence": {
+        "unchanged_trees": {
+          "backend": {
+            "base": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+            "work": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d"
+          },
+          "frontend": {
+            "base": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+            "work": "e847ae2331797cda47ae039ae92bc2d36e0947c8"
+          },
+          "ops": {
+            "base": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+            "work": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40"
+          },
+          ".gpt-codex": {
+            "base": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092",
+            "work": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+          },
+          "docs/investment-framework": {
+            "base": "d73e756f5d1028f1f3da44a63e298bdc71c58069",
+            "work": "d73e756f5d1028f1f3da44a63e298bdc71c58069"
+          }
+        },
+        "fund_enabled": false,
+        "fund_status": "PLANNED_NOT_IMPLEMENTED",
+        "scheduler_jobs_unchanged": true,
+        "registered_business_handlers": 0,
+        "destructive_cleanup": "DISABLED",
+        "old_evidence_modified_or_deleted": 0,
+        "gitattributes_change": "Five added package-specific preservation lines; Git metadata outside 72-body inventory.",
+        "gitattributes_blob_sha": "a5ff11742a245ed9a40216c6c94301ff3a36cd48"
+      }
+    },
+    {
+      "id": "I11",
+      "result": "PASS",
+      "subject": "Plan minimum diff / links",
+      "evidence": {
+        "changed_existing_plan_paths": [
+          "docs/implementation/README.md",
+          "docs/implementation/WORK_UNITS.md",
+          "docs/implementation/LOCAL_ACCEPTANCE_PLAN.md"
+        ],
+        "new_plan_path": "docs/implementation/changes/IPCR-013-source02-owner-default-direct-sales.md",
+        "other_plan_bodies_inherited": 17,
+        "added_links_checked": 11,
+        "broken_added_links": 0,
+        "diff_check_exit": 0,
+        "published_manifests_unchanged": true,
+        "checkout_only_closure_and_runtime_files_excluded": true
+      }
+    }
+  ],
+  "reviewed_implementation_inventory": [
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/README.md",
+      "prior_blob_sha": "736f670c726e2e4fcb0da71aa5c87aa6181804a0",
+      "candidate_blob_sha": "ba8444e3301d76cdccbc1d96ce5d1defa644e5ba",
+      "canonical_content_sha256": "d519f66914014312ac75eb86ec20f571c5fd897db4d8922011d5c6b03e6f09fe",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/WORK_UNITS.md",
+      "prior_blob_sha": "da9e7c0986b85518387d21259667ca694a7b3fcd",
+      "candidate_blob_sha": "b70dafdd3a928b3fc3f3f19150748b18c6d2ecde",
+      "canonical_content_sha256": "dada4106aec856fe675f29685f161233e455d3a0c50a2ec66e2f4f349c55e160",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/DEPENDENCY_GRAPH.md",
+      "prior_blob_sha": "e5c3de167fe7dbdbf841269354ae88062251c41f",
+      "candidate_blob_sha": "e5c3de167fe7dbdbf841269354ae88062251c41f",
+      "canonical_content_sha256": "d4168fc449923d8c63c9a309eae0886a8d255852c8493b6948a6d63b2cf388cd",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/REQUIREMENT_MAPPING.md",
+      "prior_blob_sha": "72181557b984a14eaae483935b37c6fc31fbe589",
+      "candidate_blob_sha": "72181557b984a14eaae483935b37c6fc31fbe589",
+      "canonical_content_sha256": "7cf6863ba5d150a6150463537be20d37cf14b6fd4c767d341856eaab6354eb56",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/TEST_GATES.md",
+      "prior_blob_sha": "ee0b275a89317f03d5884fda44832f0cb8daab6e",
+      "candidate_blob_sha": "ee0b275a89317f03d5884fda44832f0cb8daab6e",
+      "canonical_content_sha256": "315ba1afa9475eae3ecc1eaa232d7e8b41773be731cb1df5727ea55661b32e39",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/GIT_WORKFLOW.md",
+      "prior_blob_sha": "e0035adce2d0e60d32fff14ca87d2ae73af65e98",
+      "candidate_blob_sha": "e0035adce2d0e60d32fff14ca87d2ae73af65e98",
+      "canonical_content_sha256": "12055824d8f82f8a44fb775a917d5745a6a74dae5196e04daefbc79de847ff04",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/LOCAL_ACCEPTANCE_PLAN.md",
+      "prior_blob_sha": "2df985dbc820c329f526cb196fb716b64d69c6b7",
+      "candidate_blob_sha": "ca75944d30db87d847e4f9af79dc8a7dadbbcecf",
+      "canonical_content_sha256": "25e3d503c7fdbc1d3610fc8d0a7c479d72a4ba090fcea7cf59652015547801fa",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/USER_DECISIONS.md",
+      "prior_blob_sha": "e2e57843f38505314a465e822f26dbee71fc6353",
+      "candidate_blob_sha": "e2e57843f38505314a465e822f26dbee71fc6353",
+      "canonical_content_sha256": "94b051292f34a321ac43a38be49b71ed6dfe6392af2c16d10c37aaca8b8119e1",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-001-market-data-rolling-retention.md",
+      "prior_blob_sha": "611731bd0bf11174b3aa12db9410398c2b630c31",
+      "candidate_blob_sha": "611731bd0bf11174b3aa12db9410398c2b630c31",
+      "canonical_content_sha256": "0bcc3c12d5ec74c6bf5f2e38d5a76c0b7c3de213ee9aec0fb0bd616d00850046",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-002-direct-sales-fund-universe.md",
+      "prior_blob_sha": "f185a6698d4cefa45d8dc25cb302bf108dbb664c",
+      "candidate_blob_sha": "f185a6698d4cefa45d8dc25cb302bf108dbb664c",
+      "canonical_content_sha256": "1073ac54f041915005b2f007ebed9734f86d2005597b91cd23039b9a321963d9",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-003-chinabond-abc-source-role.md",
+      "prior_blob_sha": "4b76effb90940dd59dd98a902cf8cc9c20bc19ee",
+      "candidate_blob_sha": "4b76effb90940dd59dd98a902cf8cc9c20bc19ee",
+      "canonical_content_sha256": "c4d13d1d042999b20a331f8bc1883ea9eb0b59c14445e00385d24add628e23f0",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-004-source05-minimum-production-transport.md",
+      "prior_blob_sha": "e9c3dfe3f8bc009dd6cbcbbfd8249dd1e930f2d9",
+      "candidate_blob_sha": "e9c3dfe3f8bc009dd6cbcbbfd8249dd1e930f2d9",
+      "canonical_content_sha256": "d9f46de05b623c13921762dcfebf1cf6191fa426e276e65ad11528eab5530181",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-005-official-snapshot-availability-evidence.md",
+      "prior_blob_sha": "771c94410a90fd84330252a6e8cf0ad9fa10874f",
+      "candidate_blob_sha": "771c94410a90fd84330252a6e8cf0ad9fa10874f",
+      "canonical_content_sha256": "5da8f416a5f2d160962b2f9fcd38e55f8baf06b119df5ed99c9e7d6d6dadd3f9",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-006-source05-one-time-private-quarantine.md",
+      "prior_blob_sha": "1fc99acafd1c6f26a358b3ab86159b3af96a6bcd",
+      "candidate_blob_sha": "1fc99acafd1c6f26a358b3ab86159b3af96a6bcd",
+      "canonical_content_sha256": "c80b7ec9889ff461ef9daa7d858874d3c9d61c8617073843adb48d9b4ee2ecf6",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-007-source05-exact-issueracct-role-risk.md",
+      "prior_blob_sha": "09959bcf8cc4cad6ac69688158a71f490a33de42",
+      "candidate_blob_sha": "09959bcf8cc4cad6ac69688158a71f490a33de42",
+      "canonical_content_sha256": "f0684fcbf5d103595cf13746e9388b0ae2496c593ab1bb41fa0a53803c0f8267",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-008-source05-layered-transport-source-budget.md",
+      "prior_blob_sha": "47cec5be0a69403366cb0cbdb6ff6f3c18d472e1",
+      "candidate_blob_sha": "47cec5be0a69403366cb0cbdb6ff6f3c18d472e1",
+      "canonical_content_sha256": "3b4a989acd4a8920c561ee83ae412b7b2c688dda2b106ec57ff22677f2372f3d",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-009-source05-option-a-reservation-ledger.md",
+      "prior_blob_sha": "29dd701fbf123686a937cf5df7ac686e25ba14c7",
+      "candidate_blob_sha": "29dd701fbf123686a937cf5df7ac686e25ba14c7",
+      "canonical_content_sha256": "f28ebeff2001115d5e983439589db045e0d8f6d00d8d6b12c9ec8c473fbfbdd7",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-010-current-use-refresh-maintenance.md",
+      "prior_blob_sha": "7fe450a929318d06d77e38d3104b3b12abeef053",
+      "candidate_blob_sha": "7fe450a929318d06d77e38d3104b3b12abeef053",
+      "canonical_content_sha256": "e129e6ae8b38183e5c4080b7ed7fbe69c8bceca52c9d6745e2d84838df3d3b3d",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-011-linux-unified-source-infrastructure.md",
+      "prior_blob_sha": "aa45d324b0dedf3767dcbcd1c3c5e781a70d8f8d",
+      "candidate_blob_sha": "aa45d324b0dedf3767dcbcd1c3c5e781a70d8f8d",
+      "canonical_content_sha256": "726252324d31c43d99522b6fedf02a9ff3001ed1b0b616c44cc3be63ba40bcf2",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-012-source02-eid-unified-formal-source.md",
+      "prior_blob_sha": "83847acdddd00355046a213c3d4dacc0e1a5a054",
+      "candidate_blob_sha": "83847acdddd00355046a213c3d4dacc0e1a5a054",
+      "canonical_content_sha256": "87c058cc199c8c04099d261905fe8bd16183169814a8201aa8b6fd38b0795d01",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-013-source02-owner-default-direct-sales.md",
+      "prior_blob_sha": null,
+      "candidate_blob_sha": "e1b8ddde8611827aba8e15b3b89f25489599077f",
+      "canonical_content_sha256": "aa94e3cc04d0d406469a7a002bcbbbdb666671a95ee1f6692196e4f9dfe4a5b7",
+      "classification": "NEW"
+    }
+  ],
+  "limits": {
+    "governance_only": true,
+    "source_closure_review_performed": false,
+    "source02_pass_granted": false,
+    "runtime_code_review_performed": false,
+    "wu014_complete_candidate_declared": false,
+    "owner_conditional_runtime_authorization_after_gates_recognized": true,
+    "runtime_tests_executed": false,
+    "author_verifier_executed": false,
+    "author_verification_or_prior_review_used_as_verdict": false,
+    "uncommitted_closure_runtime_files_used": false,
+    "network_requests": 0,
+    "publication_commit_push_merge_performed": false,
+    "only_writes": [
+      "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-implementation-review.json",
+      "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-implementation-review.md"
+    ],
+    "method": "Exact committed diff/blobs; independent inventory/old-manifest hash validation, WU section comparison, table/Mermaid parsing and Kahn DAG, primary mapping, accepted CSV partition/business freeze; inspect policy, execution order and overlay contract.",
+    "scope_change_rule": "Changed reviewed bodies require affected-scope fresh review; all three governance receipts must bind the same final Work/inventory before metadata-only publication."
+  }
+}

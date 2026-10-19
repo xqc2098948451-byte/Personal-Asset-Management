@@ -1,0 +1,853 @@
+{
+  "schema_version": 1,
+  "source_base_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "business_freeze_sha": "50a77fb7d42ba7a32cf25a04785de28b6cdc26d8",
+  "primary_formal_fund_source": "CSRC_EID",
+  "manager_production_dependency": "NO",
+  "manager_historical_evidence_retained": true,
+  "business_field_groups": [
+    "LEGAL_IDENTITY",
+    "TARGET_INDEX",
+    "TARGET_ETF_RELATION",
+    "SHARE_CLASS",
+    "CURRENCY",
+    "MANAGER_IDENTITY",
+    "DIRECT_SALES_ELIGIBILITY",
+    "PURCHASE_STATUS",
+    "PURCHASE_LIMIT"
+  ],
+  "source_required_field_groups": [
+    "LEGAL_IDENTITY",
+    "TARGET_INDEX",
+    "TARGET_ETF_RELATION",
+    "SHARE_CLASS",
+    "CURRENCY",
+    "MANAGER_IDENTITY",
+    "PURCHASE_STATUS",
+    "PURCHASE_LIMIT"
+  ],
+  "coverage": {
+    "total_business_field_cells": 711,
+    "business_field_coverage": 711,
+    "official_eid_field_cells": 690,
+    "owner_policy_default_cells": 21,
+    "source_required_field_groups": 8,
+    "source_required_field_cells": 632,
+    "source_required_covered_cells": 632,
+    "direct_sales_eid_explicit": 58,
+    "direct_sales_owner_default": 21,
+    "exact_share_mappings": 79,
+    "eid_fund_ids": 23
+  },
+  "field_groups": {
+    "LEGAL_IDENTITY": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "TARGET_INDEX": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "TARGET_ETF_RELATION": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "SHARE_CLASS": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "CURRENCY": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "MANAGER_IDENTITY": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "DIRECT_SALES_ELIGIBILITY": {
+      "business": 79,
+      "official_eid": 58,
+      "owner_default": 21,
+      "official_source_required": false
+    },
+    "PURCHASE_STATUS": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    },
+    "PURCHASE_LIMIT": {
+      "business": 79,
+      "official_eid": 79,
+      "owner_default": 0,
+      "official_source_required": true
+    }
+  },
+  "direct_sales_contract": "SOURCE_PREFERRED_OWNER_DEFAULT_ALLOWED",
+  "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+  "policy_effective_date": "2026-10-19",
+  "policy_scope": {
+    "field_group": "DIRECT_SALES_ELIGIBILITY",
+    "exact_share_codes": [
+      "003718",
+      "003722",
+      "012860",
+      "012861",
+      "012871",
+      "016452",
+      "016453",
+      "017028",
+      "017030",
+      "018966",
+      "018967",
+      "018968",
+      "018969",
+      "019736",
+      "019737",
+      "021000",
+      "021773",
+      "040047",
+      "040048",
+      "160213",
+      "161125"
+    ]
+  },
+  "precedence": [
+    "EXPLICIT_CURRENT_OFFICIAL_NEGATIVE",
+    "EXPLICIT_CURRENT_OFFICIAL_POSITIVE",
+    "OWNER_POLICY_DEFAULT_POSITIVE"
+  ],
+  "precedence_scope": "EXACT_SHARE_CURRENT_OFFICIAL_DIRECT_SALES_ONLY",
+  "subchannel_negative_rule": "SUBCHANNEL_OR_AMBIGUOUS_NEGATIVE_IS_NOT_AN_ALL_MANAGER_DIRECT_NEGATIVE",
+  "business_state_counts": {
+    "TEMPORARY_CURRENT_EXCLUSION": 48,
+    "CURRENTLY_AVAILABLE": 29,
+    "INELIGIBLE": 2
+  },
+  "business_state_reclassification": false,
+  "scope_limits": {
+    "nav_is_not_a_wu014_source02_field": true,
+    "business_availability_basis_is_separate": true,
+    "official_eid_coverage_is_not_711": true,
+    "new_network_requests": 0,
+    "runtime_implemented": false
+  },
+  "owner_policy_cells": [
+    {
+      "share_code": "003718",
+      "parent_code": "161125",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "003718",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "003722",
+      "parent_code": "161130",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "003722",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "012860",
+      "parent_code": "161125",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "012860",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "012861",
+      "parent_code": "161125",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "012861",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "012871",
+      "parent_code": "161130",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "012871",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "016452",
+      "parent_code": "016452",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "016452",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "CURRENTLY_AVAILABLE",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_POSITIVE"
+    },
+    {
+      "share_code": "016453",
+      "parent_code": "016452",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "016453",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "CURRENTLY_AVAILABLE",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_POSITIVE"
+    },
+    {
+      "share_code": "017028",
+      "parent_code": "017028",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "017028",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "017030",
+      "parent_code": "017028",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "017030",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "018966",
+      "parent_code": "018966",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "018966",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "018967",
+      "parent_code": "018966",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "018967",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "018968",
+      "parent_code": "018966",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "018968",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "018969",
+      "parent_code": "018966",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "018969",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "019736",
+      "parent_code": "019736",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "019736",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "CURRENTLY_AVAILABLE",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_POSITIVE"
+    },
+    {
+      "share_code": "019737",
+      "parent_code": "019736",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "019737",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "CURRENTLY_AVAILABLE",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_POSITIVE"
+    },
+    {
+      "share_code": "021000",
+      "parent_code": "016452",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "021000",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "CURRENTLY_AVAILABLE",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_POSITIVE"
+    },
+    {
+      "share_code": "021773",
+      "parent_code": "018966",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "021773",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "040047",
+      "parent_code": "040046",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "040047",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "INELIGIBLE",
+      "availability_evidence_basis": "OFFICIAL_PERSONAL_MANAGER_DIRECT_QUALIFICATION_EXCLUSION"
+    },
+    {
+      "share_code": "040048",
+      "parent_code": "040046",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "040048",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "INELIGIBLE",
+      "availability_evidence_basis": "OFFICIAL_PERSONAL_MANAGER_DIRECT_QUALIFICATION_EXCLUSION"
+    },
+    {
+      "share_code": "160213",
+      "parent_code": "160213",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "160213",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    },
+    {
+      "share_code": "161125",
+      "parent_code": "161125",
+      "field_group": "DIRECT_SALES_ELIGIBILITY",
+      "value": "YES",
+      "normalized_output": {
+        "direct_sales_eligibility": "YES"
+      },
+      "evidence_basis": "OWNER_POLICY_DEFAULT",
+      "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+      "policy_effective_date": "2026-10-19",
+      "source_id": null,
+      "source": "NOT_APPLICABLE_OWNER_POLICY_DEFAULT",
+      "source_url": null,
+      "document_locator": null,
+      "official_source_claim": false,
+      "owner_policy_provenance": true,
+      "owner_policy_authority": {
+        "provenance_type": "OWNER_POLICY_DEFAULT",
+        "policy_id": "OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1",
+        "policy_effective_date": "2026-10-19",
+        "share_code": "161125",
+        "field_group": "DIRECT_SALES_ELIGIBILITY",
+        "owner_instruction_path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+        "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+        "official_source_claim": false,
+        "owner_policy_provenance": true
+      },
+      "business_state": "TEMPORARY_CURRENT_EXCLUSION",
+      "availability_evidence_basis": "OFFICIAL_CURRENT_SUSPENSION"
+    }
+  ],
+  "csv_contract": {
+    "path": "docs/work-units/SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv",
+    "columns": [
+      "share_code",
+      "parent_code",
+      "field_group",
+      "eid_fund_id",
+      "status",
+      "normalized_output",
+      "missing_reason",
+      "provenance",
+      "parser_recipe_id",
+      "parser_version",
+      "source_id",
+      "source_platform",
+      "formal_status",
+      "disclosure_issuer",
+      "eid_path_type",
+      "canonical_url",
+      "document_instance_id",
+      "document_date",
+      "effective_date",
+      "effective_version",
+      "body_hash",
+      "body_hashes",
+      "retrieved_at",
+      "schema_version",
+      "value",
+      "evidence_basis",
+      "direct_sales_evidence_basis",
+      "business_state",
+      "availability_evidence_basis",
+      "official_source_claim",
+      "owner_policy_provenance",
+      "policy_id",
+      "policy_effective_date",
+      "source",
+      "owner_policy_authority",
+      "upstream_eid_coverage_row_sha256",
+      "upstream_eid_registry_row_sha256",
+      "upstream_missing_reason",
+      "source_required",
+      "business_field_covered"
+    ],
+    "authoritative_value": "normalized_output JSON; original 690 EID strings preserved",
+    "value_column": "DIRECT only: original official enum or Owner YES; empty for other groups",
+    "provenance_column": "JSON official EID proofs; [] for Owner policy cells",
+    "source_id_null_encoding_in_csv": "NOT_APPLICABLE",
+    "eid_fund_id_on_policy_rows": "IDENTITY_JOIN_ONLY_NOT_FIELD_SOURCE_OR_FIELD_LOCATOR",
+    "basis_namespace": "evidence_basis is cell-level; direct_sales_evidence_basis is DIRECT-only; availability_evidence_basis is immutable freeze evidence_basis",
+    "owner_authority_column": "JSON real Owner instruction artifact/hash; no official URL or document locator",
+    "status_column": "FORMAL_V1 for original EID facts; OWNER_POLICY_DEFAULT_POSITIVE for defaults"
+  }
+}

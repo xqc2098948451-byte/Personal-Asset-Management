@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "algorithm": "SHA256",
+  "artifacts": [
+    {
+      "path": "docs/work-units/SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv",
+      "sha256": "057f5f206dcfdeec9759c0329043771a0c926474d8024e3a2ed04cdaa3391a3c",
+      "bytes": 6018141
+    },
+    {
+      "path": "docs/work-units/SOURCE02-FINAL-SOURCE-POLICY-COVERAGE-20261019.json",
+      "sha256": "1c14fc9fe2da8903f3b48c15e6a0fffdda0aa4a9ed74359b7a589c4f4c26ab71",
+      "bytes": 33383
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CELLS-20261019.csv",
+      "sha256": "5b3cb9fd398456d6c850c32117f5720d70763b71c95fd81f975a0fb09ce8aae9",
+      "bytes": 23596
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-build.py",
+      "sha256": "12d0225005a1a2097391fe8641492376308dab9a018e0ecc42e238366bc19791",
+      "bytes": 21084
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+      "sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+      "bytes": 20644
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-review-inputs.json",
+      "sha256": "0925091c97021b3b0e759e5850856c6915cce7314a294090957e72e70c10b685",
+      "bytes": 66276
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-seal.py",
+      "sha256": "5fda301434b809fff340188894f8fa516c76dcfdac38049d222f497404335e4b",
+      "bytes": 5060
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-source-inputs.json",
+      "sha256": "8c7ec37d2fa7c8aa7380ca02362ca6f266db6d0436f31fe2df78832660180172",
+      "bytes": 64341
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-verification.json",
+      "sha256": "c13c3e0178b1cd5041caa12cc37103c57be1fe1e1eb8f9131b7798cc96bdc2ba",
+      "bytes": 2627
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-verify.py",
+      "sha256": "cbe9eecb7f4b8e69ca03e7c2c9d7aac66c372e2573b09bdff68e76d72872b873",
+      "bytes": 19062
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019.json",
+      "sha256": "cab9e25788cec276fca8db08965014259cf6c5af28bcd0e74d9c579d1b8123fe",
+      "bytes": 4797
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019.md",
+      "sha256": "0d577c9b94b57b73faff3e5ff14cae2daaeecb65e57af0656d38dd59b610eee9",
+      "bytes": 3434
+    }
+  ],
+  "self_hash": "EXCLUDED_TO_AVOID_RECURSION",
+  "immutable_review_input_manifest_sha256": "0925091c97021b3b0e759e5850856c6915cce7314a294090957e72e70c10b685",
+  "upstream_eid_raw_evidence": "Unchanged; transitively sealed via source-inputs and review-inputs."
+}

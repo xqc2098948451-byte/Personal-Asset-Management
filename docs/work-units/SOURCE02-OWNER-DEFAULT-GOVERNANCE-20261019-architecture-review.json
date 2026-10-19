@@ -1,0 +1,1053 @@
+{
+  "schema_version": 1,
+  "result": "PASS",
+  "status": "PASS",
+  "review_type": "Fresh independent Architecture/security/maintainability governance review",
+  "reviewer": {
+    "identity": "/root/architecture_review",
+    "independent_from_author": true,
+    "author_verifier_executed_or_imported": false,
+    "network_requests": 0
+  },
+  "reviewed_at": "2026-10-19T01:10:53.733000+00:00",
+  "repository": "xqc2098948451-byte/Personal-Asset-Management",
+  "repository_id": "1403500640",
+  "reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "exact_reviewed_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "base_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "parent_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+  "candidate_inventory_sha256": "61f98b1b75c3ef54c8b716cec7a967fe47aa2f4abae54f5a4a9a5af564d61007",
+  "owner_instruction_sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+  "material_findings": [],
+  "material_findings_count": 0,
+  "scope": "ArchitectureV17 governance contract, frozen V4 base map and prospective WU014 exact-runtime actual overlay protocol; no closure/runtime admission approval",
+  "candidate_manifest": {
+    "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+    "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-candidate-manifest.json",
+    "blob_sha": "2e69355d532e775f435ae2e6633cf423474c6236",
+    "sha256_of_git_bytes": "9ce10ace20e6a0c1a7d7b3e7365b79540f6d34286185359a2e172a818db50b5e"
+  },
+  "architecture_candidate": {
+    "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+    "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-GOVERNANCE-20261019-architecture-candidate.md",
+    "blob_sha": "2f3ad6a55659f73b06410870b4918d433dab3ebd"
+  },
+  "bound_frozen_body_inventory": [
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/PROJECT_GOVERNANCE.md",
+      "prior_blob_sha": "272f4c2e7b8580e0ccf86be2ac4468a174a3cb77",
+      "candidate_blob_sha": "272f4c2e7b8580e0ccf86be2ac4468a174a3cb77",
+      "canonical_content_sha256": "02d71f3eb3f96529a8f931aef79448a61a7d1a3f197b89efd0827581470bfefa",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/BUSINESS_BASELINE.md",
+      "prior_blob_sha": "392a6e50f51811c13a73599d4ae595cf21ac4649",
+      "candidate_blob_sha": "69290e131afeb24848f5fe35b397d3de9bb1001b",
+      "canonical_content_sha256": "785b17cd08557721eeb6a41e1af5c60500009ebf34bff403db610b015a0a0211",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/PRODUCT_BOUNDARIES.md",
+      "prior_blob_sha": "c65f86852351d52d8499aa7293891709e53aa47c",
+      "candidate_blob_sha": "c65f86852351d52d8499aa7293891709e53aa47c",
+      "canonical_content_sha256": "9499f184e9e3504fe7ca004bf3c26372f8bf707046302d7f9b4f5d93aae36f36",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/FRONTEND_BASELINE.md",
+      "prior_blob_sha": "e6b4ea661c6f45e20ad2402f18c773d8cd1fc67d",
+      "candidate_blob_sha": "e6b4ea661c6f45e20ad2402f18c773d8cd1fc67d",
+      "canonical_content_sha256": "584c796aad918d84d203e3f0fc1c1eb52e410b2a47f5bbb058eb8a2734aa990e",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/REQUIREMENTS_TRACEABILITY.md",
+      "prior_blob_sha": "af373e4b7778a07d43baa7c615184c4ba387d52d",
+      "candidate_blob_sha": "53a79bccfb97c4b98da8a0501c4ed555c2f33287",
+      "canonical_content_sha256": "6249a6829c7f99a50d60fb3c376fec3f0757d87b7012e927ac836ab1373d1520",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/changes/BCR-001-direct-sales-fund-universe.md",
+      "prior_blob_sha": "0cc36d89467821bee24487f62f678600c1ff0864",
+      "candidate_blob_sha": "0cc36d89467821bee24487f62f678600c1ff0864",
+      "canonical_content_sha256": "2761cd1ae959566e31e7b6e3a9edfc63fd1bb1bf3aa001b3dea9b0b9eaaf3abf",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/changes/BCR-002-official-snapshot-availability-evidence.md",
+      "prior_blob_sha": "5c623f9ca6d3431469a824647618af1e70edf93e",
+      "candidate_blob_sha": "5c623f9ca6d3431469a824647618af1e70edf93e",
+      "canonical_content_sha256": "6b099613af7dc1610a2aaeabe3aa196a663e110c5e61ca362800cb4f8fe1d4bd",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/changes/BCR-003-current-use-refresh-maintenance.md",
+      "prior_blob_sha": "d2be87ee05a008b29a9de023a02bcc533fd4adf6",
+      "candidate_blob_sha": "d2be87ee05a008b29a9de023a02bcc533fd4adf6",
+      "canonical_content_sha256": "71184ceb22e65329f6fe3d40b90ef34d4eef18f417f5f51c154e28e21eec0313",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/changes/BCR-004-source02-eid-unified-formal-source.md",
+      "prior_blob_sha": "a2d346a1408549728d6638a5393832a2cc7541f1",
+      "candidate_blob_sha": "a2d346a1408549728d6638a5393832a2cc7541f1",
+      "canonical_content_sha256": "20373d77c02481274433ee186a4b48c42bb56ee82f669beb5ae0f2f363325730",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Product",
+      "baseline": "PRODUCT_BASELINE_V6",
+      "path": "docs/changes/BCR-005-source02-owner-default-direct-sales.md",
+      "prior_blob_sha": null,
+      "candidate_blob_sha": "777ef2f25427235ba2750d0df1ed42c1b6fcdcad",
+      "canonical_content_sha256": "509daab470cde565d819d46c001cf7b7d80572d0f25483b5e575c196c70eb098",
+      "classification": "NEW"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/README.md",
+      "prior_blob_sha": "e479ca65ab34e3e0ee4f593f74e8a591ab1a74d4",
+      "candidate_blob_sha": "e9664e1d4143004bee91a40a5a26eaf38463a4b0",
+      "canonical_content_sha256": "538e5acd3a243c8368a9e62488983bc2446565063ca8f9c80b189516cb30d43d",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/01-system-architecture.md",
+      "prior_blob_sha": "008ba8d70da812f3ca84ddf982347914c887300b",
+      "candidate_blob_sha": "008ba8d70da812f3ca84ddf982347914c887300b",
+      "canonical_content_sha256": "bf4b57d06c451530b7737a4bb315088b8648e010eb269fc0fb9ac1d5ed5ccbe2",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/02-domain-model.md",
+      "prior_blob_sha": "ee8d21730f5ac481cfa7d6e30189bdacdf38f30f",
+      "candidate_blob_sha": "ee8d21730f5ac481cfa7d6e30189bdacdf38f30f",
+      "canonical_content_sha256": "452f576b9cf140352194719b966e84585a1bd5444fc84671b2159c5e332e94c5",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/03-database-design.md",
+      "prior_blob_sha": "2ba919388ced2cdf3d81f83e5422f4bcd9bbc655",
+      "candidate_blob_sha": "2ba919388ced2cdf3d81f83e5422f4bcd9bbc655",
+      "canonical_content_sha256": "0a40c397c07f4407695d529d716b2572c41f491a30cbc91d3d9e0b2f6434ef00",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/04-api-design.md",
+      "prior_blob_sha": "0fa5e9314d9e0f9cdbe9e25448ebaa6206383628",
+      "candidate_blob_sha": "0fa5e9314d9e0f9cdbe9e25448ebaa6206383628",
+      "canonical_content_sha256": "560686ceb250048491720363e009278a925d63fb79a8a9c76d7226e8e7063d89",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/05-market-data-architecture.md",
+      "prior_blob_sha": "055b904d1d9549a6f1a1bce4c91e41de52e70114",
+      "candidate_blob_sha": "1eea6d45c0b5fc7b7903e7e0cd53b73e4aa674dc",
+      "canonical_content_sha256": "57d876d724d9b8e1dfe41e58ee22b6ac40732bfb8e32f68cad3eda7512373192",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/06-risk-calculation-engine.md",
+      "prior_blob_sha": "5478341a50bf6da64e26d13c9d67394c6a9cf1f6",
+      "candidate_blob_sha": "5478341a50bf6da64e26d13c9d67394c6a9cf1f6",
+      "canonical_content_sha256": "1e725ac5e35aefbae512a7cd53b5a486dad4116594378bebb943a8efec575be2",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/07-frontend-architecture.md",
+      "prior_blob_sha": "8dc7f583ae9e76390f8a81901021cf086ebb22ff",
+      "candidate_blob_sha": "8dc7f583ae9e76390f8a81901021cf086ebb22ff",
+      "canonical_content_sha256": "426fbd2f25679e894234f2fff37837ceb047701c70c7e025621c71facafe5367",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/08-background-jobs.md",
+      "prior_blob_sha": "a4a03bbec2ed39a20ee95738d170dc0768696136",
+      "candidate_blob_sha": "a4a03bbec2ed39a20ee95738d170dc0768696136",
+      "canonical_content_sha256": "cb4af1a4f2a36d88925bf763a1669fea41a468f5d74a41dc309ed6bf2e95a6e0",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/09-security.md",
+      "prior_blob_sha": "fa7bf2aa742f490858041df333046c65725486be",
+      "candidate_blob_sha": "fa7bf2aa742f490858041df333046c65725486be",
+      "canonical_content_sha256": "32f55e545e392666d0d013ede9c3b269fb6bcc37628b096f2be90db4d56b1cec",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/10-testing-strategy.md",
+      "prior_blob_sha": "d5a3c6d19af370df7f1557e7d65e3a243afc1a7a",
+      "candidate_blob_sha": "d5a3c6d19af370df7f1557e7d65e3a243afc1a7a",
+      "canonical_content_sha256": "be4c0044e4d1099ca90074ad16014106afce66b091b85ab4420eda390351d9fd",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/11-backup-recovery.md",
+      "prior_blob_sha": "a606077b3a902a784bd29c33e0aed8931fd700c6",
+      "candidate_blob_sha": "a606077b3a902a784bd29c33e0aed8931fd700c6",
+      "canonical_content_sha256": "11ab519dae4d61b1f94bdd60df797cfdb8e52c084bd128621f0167bc063c0417",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/12-deployment-design.md",
+      "prior_blob_sha": "d6cd3370be6c0c62424b44402e41ca0070efc845",
+      "candidate_blob_sha": "d6cd3370be6c0c62424b44402e41ca0070efc845",
+      "canonical_content_sha256": "6d28570efe7e12a50e736c647f426e312f9c029598a00426f60b652ff579a464",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/13-requirements-mapping.md",
+      "prior_blob_sha": "e3a9e25f2ba88d643ab92a18452fed95a86de1d5",
+      "candidate_blob_sha": "e3a9e25f2ba88d643ab92a18452fed95a86de1d5",
+      "canonical_content_sha256": "0330b9d99930e1c30b3d2e063b55f009e35ff4912482eac11a64c2fdb8586ffc",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-001-backend.md",
+      "prior_blob_sha": "d5c8c6192cf3e57b6944f4e4f820240c1dd3924d",
+      "candidate_blob_sha": "d5c8c6192cf3e57b6944f4e4f820240c1dd3924d",
+      "canonical_content_sha256": "7776db7c1a4f510d590216c2b82866c119f0db0db159cefa56731d263b888fb9",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-002-frontend.md",
+      "prior_blob_sha": "4d00dd94e4628dbbe60a2e25e9b8acced3746c0d",
+      "candidate_blob_sha": "4d00dd94e4628dbbe60a2e25e9b8acced3746c0d",
+      "canonical_content_sha256": "eca97e4eec121e42620e6f5a0aa287530a80a580d2f6c7ad2bbdee5494e86cac",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-003-database.md",
+      "prior_blob_sha": "bf281b701309ffef90f9f93fed4899d13518a6a1",
+      "candidate_blob_sha": "bf281b701309ffef90f9f93fed4899d13518a6a1",
+      "canonical_content_sha256": "57396984f25172c1bf088100221505dceb3b98552bcc9182296eb2a9fc01bdf2",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-004-scheduler.md",
+      "prior_blob_sha": "99f411370f60453f15ad9dd7f95bd079bf7fa75f",
+      "candidate_blob_sha": "99f411370f60453f15ad9dd7f95bd079bf7fa75f",
+      "canonical_content_sha256": "d2752b0feba27a3f8de68092600ab8476287ab293b3bb5e6c1762549e953d8bd",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-005-charting.md",
+      "prior_blob_sha": "3791e60d7fc5063ed17e5ee1ade9a355b843a3e2",
+      "candidate_blob_sha": "3791e60d7fc5063ed17e5ee1ade9a355b843a3e2",
+      "canonical_content_sha256": "15ea903a16be10c978ca2bc6e9ee6680b4e5d171b1f2f8eb95e15d024b0cbd14",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-006-native-runtime.md",
+      "prior_blob_sha": "dd36228ac1a1c05e78740b43722943e015a8f953",
+      "candidate_blob_sha": "dd36228ac1a1c05e78740b43722943e015a8f953",
+      "canonical_content_sha256": "dbbda4a16bf59f33803a658fae3b41012d7388fb05005bc94515f0669fdfdddf",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-007-authentication.md",
+      "prior_blob_sha": "be2577e2a3cadcf7a273fce1071a81a2fc0ea699",
+      "candidate_blob_sha": "be2577e2a3cadcf7a273fce1071a81a2fc0ea699",
+      "canonical_content_sha256": "f15a9595c997fe4ef0635ef5509d965d742977f04e41ff36a6ccb18f7d6459a5",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-008-calculation.md",
+      "prior_blob_sha": "a4bd3a0284ac999bb970dfa8c919d6c2c3364a8f",
+      "candidate_blob_sha": "a4bd3a0284ac999bb970dfa8c919d6c2c3364a8f",
+      "canonical_content_sha256": "2b51b8d30d7d3de058b43976aa276ea5b3a28d83a63ee0d32d0043ac067575d4",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/adr/ADR-009-public-data.md",
+      "prior_blob_sha": "8c5a1b3a9b598d73acd2d7a5e797088c3fec05d4",
+      "candidate_blob_sha": "8c5a1b3a9b598d73acd2d7a5e797088c3fec05d4",
+      "canonical_content_sha256": "ee2610e14cd0276c6cdaeca5a7f143e77fda1c424377b335d2e7b3d8f149efb0",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-001-market-data-rolling-retention.md",
+      "prior_blob_sha": "7b8afa7c81063feccf4c9afcc75941f0164d6b7d",
+      "candidate_blob_sha": "7b8afa7c81063feccf4c9afcc75941f0164d6b7d",
+      "canonical_content_sha256": "df6b1ae2841b2c22885ba97dd927d81863c5d851a1b17786ba04c7681b7d87b1",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-002-chinabond-assessment-post.md",
+      "prior_blob_sha": "1bfe8a461287680afb8d89e8a42610e8c7ad490c",
+      "candidate_blob_sha": "1bfe8a461287680afb8d89e8a42610e8c7ad490c",
+      "canonical_content_sha256": "92cbdefdb3f82be690ef672f150a8cb8c8f831964412d9835670348681e5e970",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-003-chinabond-assessment-safe-projection.md",
+      "prior_blob_sha": "ac760e7d1f157e4a1c8a13d40e28fde38918b984",
+      "candidate_blob_sha": "ac760e7d1f157e4a1c8a13d40e28fde38918b984",
+      "canonical_content_sha256": "e840a7a48a235451d962d716cf49377a4ce67866570d4860cbf7f49cb73d61b9",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-004-chinabond-corrected-selector-time.md",
+      "prior_blob_sha": "6c1c37492ae7a75d0516a874e6177efc8043379a",
+      "candidate_blob_sha": "6c1c37492ae7a75d0516a874e6177efc8043379a",
+      "canonical_content_sha256": "8980b9960485134859b847c38259064a3bc7d8e286959f350e3d291ac27598df",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-005-direct-sales-fund-universe.md",
+      "prior_blob_sha": "5a8b16735e501f0d3b1153e3fc8514a9d235cd6b",
+      "candidate_blob_sha": "5a8b16735e501f0d3b1153e3fc8514a9d235cd6b",
+      "canonical_content_sha256": "d25047570c376a539bdecf40b2f03988a81fbabde22a0e54a995683a74609769",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-006-chinabond-abc-source-role.md",
+      "prior_blob_sha": "1997f8a2030b1050fc89a267f891d709dde969f5",
+      "candidate_blob_sha": "1997f8a2030b1050fc89a267f891d709dde969f5",
+      "canonical_content_sha256": "16bc15cf18148353f10f43f74d9dd4d234bcabb82a905a99fe2e7fabcc69fb21",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-007-source05-minimum-production-transport.md",
+      "prior_blob_sha": "61ab4e201ecb7fb1a01df50bbbde549872737a8b",
+      "candidate_blob_sha": "61ab4e201ecb7fb1a01df50bbbde549872737a8b",
+      "canonical_content_sha256": "65d00ae59b34b3ae2ba0e9e69d65185666e65a68a3394223096744a36d2974df",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-008-official-snapshot-availability-evidence.md",
+      "prior_blob_sha": "24bd94922f53112c1d1c6f603b225396f6343715",
+      "candidate_blob_sha": "24bd94922f53112c1d1c6f603b225396f6343715",
+      "canonical_content_sha256": "017918a485e5ff3ed7eee664a07630cf17d0cc7b54ed03587492a4426d2870d9",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-009-source05-one-time-private-quarantine.md",
+      "prior_blob_sha": "570c3359d9f4a134309fa987b9de6fec4c383e1e",
+      "candidate_blob_sha": "570c3359d9f4a134309fa987b9de6fec4c383e1e",
+      "canonical_content_sha256": "6c3a8692702f1a38a29f933b19149ba1b63c15ad40cedcc89d49760413823cc8",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md",
+      "prior_blob_sha": "4bfee9609eccb02b1c37241813c486993014cc90",
+      "candidate_blob_sha": "4bfee9609eccb02b1c37241813c486993014cc90",
+      "canonical_content_sha256": "4de9a617cabff14910c59e5b9f3f5e756eb55e6e111cc6ae5a9308acba37d7e4",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-011-source05-layered-transport-source-budget.md",
+      "prior_blob_sha": "6840df6a353cd3c2643dcd45b1126e26b6cf29ad",
+      "candidate_blob_sha": "6840df6a353cd3c2643dcd45b1126e26b6cf29ad",
+      "canonical_content_sha256": "dbae41b6657163a95f49f36227b46b2f79006185c0f904ffd4bb5cf5547b4b0f",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-012-source05-option-a-reservation-ledger.md",
+      "prior_blob_sha": "e872e7c4e56ab001b2563971ef5cd13b5cad1f90",
+      "candidate_blob_sha": "e872e7c4e56ab001b2563971ef5cd13b5cad1f90",
+      "canonical_content_sha256": "d9652d09aac5af7ea0c4d31cd102de365c1cff5f4ab6d624191a9a44d1d8691a",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-013-current-use-adapters-machine-maintenance.md",
+      "prior_blob_sha": "7de1bb242878b70c62f336ede74a036270743000",
+      "candidate_blob_sha": "7de1bb242878b70c62f336ede74a036270743000",
+      "canonical_content_sha256": "019975620ef827d0f51927ea7e509079b2132bc281065ecd915b00b09950a3ae",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+      "prior_blob_sha": "4b9c8962ec32e4b2405679f75e71d51b845658bd",
+      "candidate_blob_sha": "0199e289cdb5f06f8a233dda3a5836f7982c9c3f",
+      "canonical_content_sha256": "9ad1695f0d267c5f392b5f7bb803845c19a354c35a33eb1a75741210cfb05237",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+      "prior_blob_sha": "fdc3c169b1afa4e2822ed39d00cfe928d843e829",
+      "candidate_blob_sha": "2da5494507a791cf4d6b7bde6a3e661da90d8c40",
+      "canonical_content_sha256": "0684597ccb52ae055345ab4e512315b6ac3e8dc08d3ea15292d682603c3f92bf",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-014-linux-unified-source-infrastructure.md",
+      "prior_blob_sha": "3954af3de423bdf9cb6373bf0887be32f44f76d2",
+      "candidate_blob_sha": "3954af3de423bdf9cb6373bf0887be32f44f76d2",
+      "canonical_content_sha256": "6b1133457e8d4ec92a04c498bbe2c0f94046bd289184e48457dc85b1a7d63161",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-015-source02-eid-unified-formal-source.md",
+      "prior_blob_sha": "dbdbd36b668a7b7177c4c1f0eb447d0e0405a638",
+      "candidate_blob_sha": "dbdbd36b668a7b7177c4c1f0eb447d0e0405a638",
+      "canonical_content_sha256": "d266a5e94030ff26be27547ddc70e62115bb17c15bc2476e5702493792f057a6",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Architecture",
+      "baseline": "ARCHITECTURE_BASELINE_V17",
+      "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+      "prior_blob_sha": null,
+      "candidate_blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+      "canonical_content_sha256": "199d144403cca31e886aebcb65bb75d7238367913ee56d89262e205431477868",
+      "classification": "NEW"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/README.md",
+      "prior_blob_sha": "736f670c726e2e4fcb0da71aa5c87aa6181804a0",
+      "candidate_blob_sha": "ba8444e3301d76cdccbc1d96ce5d1defa644e5ba",
+      "canonical_content_sha256": "d519f66914014312ac75eb86ec20f571c5fd897db4d8922011d5c6b03e6f09fe",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/WORK_UNITS.md",
+      "prior_blob_sha": "da9e7c0986b85518387d21259667ca694a7b3fcd",
+      "candidate_blob_sha": "b70dafdd3a928b3fc3f3f19150748b18c6d2ecde",
+      "canonical_content_sha256": "dada4106aec856fe675f29685f161233e455d3a0c50a2ec66e2f4f349c55e160",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/DEPENDENCY_GRAPH.md",
+      "prior_blob_sha": "e5c3de167fe7dbdbf841269354ae88062251c41f",
+      "candidate_blob_sha": "e5c3de167fe7dbdbf841269354ae88062251c41f",
+      "canonical_content_sha256": "d4168fc449923d8c63c9a309eae0886a8d255852c8493b6948a6d63b2cf388cd",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/REQUIREMENT_MAPPING.md",
+      "prior_blob_sha": "72181557b984a14eaae483935b37c6fc31fbe589",
+      "candidate_blob_sha": "72181557b984a14eaae483935b37c6fc31fbe589",
+      "canonical_content_sha256": "7cf6863ba5d150a6150463537be20d37cf14b6fd4c767d341856eaab6354eb56",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/TEST_GATES.md",
+      "prior_blob_sha": "ee0b275a89317f03d5884fda44832f0cb8daab6e",
+      "candidate_blob_sha": "ee0b275a89317f03d5884fda44832f0cb8daab6e",
+      "canonical_content_sha256": "315ba1afa9475eae3ecc1eaa232d7e8b41773be731cb1df5727ea55661b32e39",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/GIT_WORKFLOW.md",
+      "prior_blob_sha": "e0035adce2d0e60d32fff14ca87d2ae73af65e98",
+      "candidate_blob_sha": "e0035adce2d0e60d32fff14ca87d2ae73af65e98",
+      "canonical_content_sha256": "12055824d8f82f8a44fb775a917d5745a6a74dae5196e04daefbc79de847ff04",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/LOCAL_ACCEPTANCE_PLAN.md",
+      "prior_blob_sha": "2df985dbc820c329f526cb196fb716b64d69c6b7",
+      "candidate_blob_sha": "ca75944d30db87d847e4f9af79dc8a7dadbbcecf",
+      "canonical_content_sha256": "25e3d503c7fdbc1d3610fc8d0a7c479d72a4ba090fcea7cf59652015547801fa",
+      "classification": "CHANGED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/USER_DECISIONS.md",
+      "prior_blob_sha": "e2e57843f38505314a465e822f26dbee71fc6353",
+      "candidate_blob_sha": "e2e57843f38505314a465e822f26dbee71fc6353",
+      "canonical_content_sha256": "94b051292f34a321ac43a38be49b71ed6dfe6392af2c16d10c37aaca8b8119e1",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-001-market-data-rolling-retention.md",
+      "prior_blob_sha": "611731bd0bf11174b3aa12db9410398c2b630c31",
+      "candidate_blob_sha": "611731bd0bf11174b3aa12db9410398c2b630c31",
+      "canonical_content_sha256": "0bcc3c12d5ec74c6bf5f2e38d5a76c0b7c3de213ee9aec0fb0bd616d00850046",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-002-direct-sales-fund-universe.md",
+      "prior_blob_sha": "f185a6698d4cefa45d8dc25cb302bf108dbb664c",
+      "candidate_blob_sha": "f185a6698d4cefa45d8dc25cb302bf108dbb664c",
+      "canonical_content_sha256": "1073ac54f041915005b2f007ebed9734f86d2005597b91cd23039b9a321963d9",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-003-chinabond-abc-source-role.md",
+      "prior_blob_sha": "4b76effb90940dd59dd98a902cf8cc9c20bc19ee",
+      "candidate_blob_sha": "4b76effb90940dd59dd98a902cf8cc9c20bc19ee",
+      "canonical_content_sha256": "c4d13d1d042999b20a331f8bc1883ea9eb0b59c14445e00385d24add628e23f0",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-004-source05-minimum-production-transport.md",
+      "prior_blob_sha": "e9c3dfe3f8bc009dd6cbcbbfd8249dd1e930f2d9",
+      "candidate_blob_sha": "e9c3dfe3f8bc009dd6cbcbbfd8249dd1e930f2d9",
+      "canonical_content_sha256": "d9f46de05b623c13921762dcfebf1cf6191fa426e276e65ad11528eab5530181",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-005-official-snapshot-availability-evidence.md",
+      "prior_blob_sha": "771c94410a90fd84330252a6e8cf0ad9fa10874f",
+      "candidate_blob_sha": "771c94410a90fd84330252a6e8cf0ad9fa10874f",
+      "canonical_content_sha256": "5da8f416a5f2d160962b2f9fcd38e55f8baf06b119df5ed99c9e7d6d6dadd3f9",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-006-source05-one-time-private-quarantine.md",
+      "prior_blob_sha": "1fc99acafd1c6f26a358b3ab86159b3af96a6bcd",
+      "candidate_blob_sha": "1fc99acafd1c6f26a358b3ab86159b3af96a6bcd",
+      "canonical_content_sha256": "c80b7ec9889ff461ef9daa7d858874d3c9d61c8617073843adb48d9b4ee2ecf6",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-007-source05-exact-issueracct-role-risk.md",
+      "prior_blob_sha": "09959bcf8cc4cad6ac69688158a71f490a33de42",
+      "candidate_blob_sha": "09959bcf8cc4cad6ac69688158a71f490a33de42",
+      "canonical_content_sha256": "f0684fcbf5d103595cf13746e9388b0ae2496c593ab1bb41fa0a53803c0f8267",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-008-source05-layered-transport-source-budget.md",
+      "prior_blob_sha": "47cec5be0a69403366cb0cbdb6ff6f3c18d472e1",
+      "candidate_blob_sha": "47cec5be0a69403366cb0cbdb6ff6f3c18d472e1",
+      "canonical_content_sha256": "3b4a989acd4a8920c561ee83ae412b7b2c688dda2b106ec57ff22677f2372f3d",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-009-source05-option-a-reservation-ledger.md",
+      "prior_blob_sha": "29dd701fbf123686a937cf5df7ac686e25ba14c7",
+      "candidate_blob_sha": "29dd701fbf123686a937cf5df7ac686e25ba14c7",
+      "canonical_content_sha256": "f28ebeff2001115d5e983439589db045e0d8f6d00d8d6b12c9ec8c473fbfbdd7",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-010-current-use-refresh-maintenance.md",
+      "prior_blob_sha": "7fe450a929318d06d77e38d3104b3b12abeef053",
+      "candidate_blob_sha": "7fe450a929318d06d77e38d3104b3b12abeef053",
+      "canonical_content_sha256": "e129e6ae8b38183e5c4080b7ed7fbe69c8bceca52c9d6745e2d84838df3d3b3d",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-011-linux-unified-source-infrastructure.md",
+      "prior_blob_sha": "aa45d324b0dedf3767dcbcd1c3c5e781a70d8f8d",
+      "candidate_blob_sha": "aa45d324b0dedf3767dcbcd1c3c5e781a70d8f8d",
+      "canonical_content_sha256": "726252324d31c43d99522b6fedf02a9ff3001ed1b0b616c44cc3be63ba40bcf2",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-012-source02-eid-unified-formal-source.md",
+      "prior_blob_sha": "83847acdddd00355046a213c3d4dacc0e1a5a054",
+      "candidate_blob_sha": "83847acdddd00355046a213c3d4dacc0e1a5a054",
+      "canonical_content_sha256": "87c058cc199c8c04099d261905fe8bd16183169814a8201aa8b6fd38b0795d01",
+      "classification": "INHERITED"
+    },
+    {
+      "scope": "Implementation",
+      "baseline": "IMPLEMENTATION_PLAN_V14",
+      "path": "docs/implementation/changes/IPCR-013-source02-owner-default-direct-sales.md",
+      "prior_blob_sha": null,
+      "candidate_blob_sha": "e1b8ddde8611827aba8e15b3b89f25489599077f",
+      "canonical_content_sha256": "aa94e3cc04d0d406469a7a002bcbbbdb666671a95ee1f6692196e4f9dfe4a5b7",
+      "classification": "NEW"
+    }
+  ],
+  "checks": [
+    {
+      "id": "A01",
+      "name": "精确Owner政策范围",
+      "result": "PASS",
+      "conclusion": "仅BCR005列出的21个exact shares、DIRECT_SALES_ELIGIBILITY一字段允许Owner YES；policy ID/V1/effective date固定，不把请求失败泛化成默认，其他字段/份额不扩展。EID主源、manager非生产保持。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/changes/BCR-005-source02-owner-default-direct-sales.md",
+          "blob_sha": "777ef2f25427235ba2750d0df1ed42c1b6fcdcad",
+          "line": 15
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/changes/BCR-005-source02-owner-default-direct-sales.md",
+          "blob_sha": "777ef2f25427235ba2750d0df1ed42c1b6fcdcad",
+          "line": 17
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "name": "Source与policy provenance分离",
+      "result": "PASS",
+      "conclusion": "Owner格必须保留OWNER_POLICY_DEFAULT、policy id/version/date、owner_policy_provenance=true、official_source_claim=false、source_id=null/NOT_APPLICABLE及N/A source；不得有official URL/document/raw-body locator，另存EID身份URL不能充该字段证据。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "name": "优先级与availability basis",
+      "result": "PASS",
+      "conclusion": "只有exact scope/date/字段语义匹配的当前official证据参与negative>positive>default；direct_sales_evidence_basis与availability原basis独立，暂停售卖不误作渠道反证，default不重分类29/48/2/0或覆盖INELIGIBLE。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 9
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/changes/BCR-005-source02-owner-default-direct-sales.md",
+          "blob_sha": "777ef2f25427235ba2750d0df1ed42c1b6fcdcad",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "name": "官方与业务覆盖诚实",
+      "result": "PASS",
+      "conclusion": "58个EID直销格保留，其他八组632/632仍official-required；690EID+21Owner仅组成711business，不称711official。独立复算base的711格分区和21gap，与Owner清单完全一致。source closure仍需79 mapping、当前用途和fresh独立closure review。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 13
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/changes/BCR-005-source02-owner-default-direct-sales.md",
+          "blob_sha": "777ef2f25427235ba2750d0df1ed42c1b6fcdcad",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "name": "领域与canonical identity",
+      "result": "PASS",
+      "conclusion": "业务只消费normalized contracts；EID HTML/URL/selector/XHR不进入domain。fundId+exact share source identity另存且canonical去rnd，Owner provenance不能在normalization/storage丢失。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 11
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "name": "Snapshot与失败合同",
+      "result": "PASS",
+      "conclusion": "accepted artifacts程序读取，业务代码不手填79行；完整性多维验证，不只数行；事务原子发布，incoming78拒绝替换79；失败保last-valid/原日期，不unknown变available；历史append-only，新official negative用新revision表达，retention/pins/BodyStore继承。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 17
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "name": "安全和生产授权",
+      "result": "PASS",
+      "conclusion": "离线artifact导入不授live HTTP/collector；Linux transport、HTTP production、SSRF/TLS/profile/budget/BodyStore/retention、其他来源均不改。机器安全/预算及fund/bond独立state逐值保留；无scheduler/cleanup/refresh activation。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 29
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+          "blob_sha": "2da5494507a791cf4d6b7bde6a3e661da90d8c40",
+          "line": 8853
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "name": "V4基图actual/planned诚实",
+      "result": "PASS",
+      "conclusion": "此Work实际code map、schema、runtime trees、模型/模块/测试映射未变；future仍PLANNED_NOT_IMPLEMENTED，SOURCE02 closure待独立审查。V4不声称WU014已经实现。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+          "blob_sha": "0199e289cdb5f06f8a233dda3a5836f7982c9c3f",
+          "line": 5
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+          "blob_sha": "2da5494507a791cf4d6b7bde6a3e661da90d8c40",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "name": "Actual overlay绑定协议",
+      "result": "PASS",
+      "conclusion": "当前图为冻结V4基图+固定WU014 JSON/MD actual overlay；只列真实WU014 module/path/interfaces/models/tables/migrations/provenance/tests/dependencies差量。绑定基图blob/Architecture manifest、已存在code commit/backend tree及逐文件blob/hash；无self/future SHA、secret或私有运行路径，不改72正文hash。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 21
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "name": "Overlay审查与失配门槛",
+      "result": "PASS",
+      "conclusion": "code先普通commit后生成overlay，fresh code/security/maintainability review同时审exact code+overlay，最终fresh full同backend tree。缺overlay或基图/tree/file hash失配即MACHINE_MAP_STALE，不得称WU014完整；overlay修订需受影响scope重审，超WU014或部署仍正常新ACR/版本/review/publication。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 23
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "name": "范围与顺序",
+      "result": "PASS",
+      "conclusion": "治理三类review+metadata publication、source closure review、runtime code/overlay review及fresh full是独立门槛；closure PASS后本轮可直接WU014候选，完成后STOP返回Owner，不016/020/其他WU、jobactivation/push/merge。43个其他WU正文、DAG、需求primary mapping继承。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/implementation/changes/IPCR-013-source02-owner-default-direct-sales.md",
+          "blob_sha": "e1b8ddde8611827aba8e15b3b89f25489599077f",
+          "line": 9
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/implementation/changes/IPCR-013-source02-owner-default-direct-sales.md",
+          "blob_sha": "e1b8ddde8611827aba8e15b3b89f25489599077f",
+          "line": 14
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "name": "Frozen inventory与publication",
+      "result": "PASS",
+      "conclusion": "72body=Product10/Architecture41/Plan21，9changed/3new/60inherited；Work/blob/canonical LF hash与Owner指令hash独立重算一致；正式三个manifest尚未变，旧record/artifact未重写。只有相同最终候选的三类fresh PASS/0material才metadata-only发布。",
+      "evidence": [
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/architecture/changes/ACR-016-source02-owner-default-direct-sales.md",
+          "blob_sha": "05fa4cbe777d9a9058fd6d852fb52862b0b6506a",
+          "line": 31
+        },
+        {
+          "repository": "xqc2098948451-byte/Personal-Asset-Management",
+          "commit_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+          "path": "docs/changes/BCR-005-source02-owner-default-direct-sales.md",
+          "blob_sha": "777ef2f25427235ba2750d0df1ed42c1b6fcdcad",
+          "line": 33
+        }
+      ]
+    }
+  ],
+  "independent_verification": {
+    "all_72_frozen_body_git_blobs_match": true,
+    "all_72_canonical_LF_content_sha256_match": true,
+    "all_72_working_contents_match_frozen": true,
+    "inventory_hash_recomputed": true,
+    "owner_attachment_hash_verified": true,
+    "frozen_body_classifications": {
+      "INHERITED": 60,
+      "CHANGED": 9,
+      "NEW": 3
+    },
+    "architecture_body_classifications": {
+      "CHANGED": 4,
+      "INHERITED": 36,
+      "NEW": 1
+    },
+    "runtime_component_trees": {
+      "backend": "ccccfc77c8c7a7dc78e59707830e12bdd15d677d",
+      "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+      "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40"
+    },
+    "runtime_and_gpt_codex_trees_unchanged": true,
+    "actual_code_map_schema_and_paths_symbols_unchanged_and_checked": true,
+    "machine_security_budgets_other_sources_unchanged": true,
+    "prior_EID_partition": {
+      "business_cells": 711,
+      "official_EID_cells": 690,
+      "direct_sales_EID_cells": 58,
+      "other_eight_official_required_cells": 632,
+      "only_missing_field": "DIRECT_SALES_ELIGIBILITY",
+      "missing_exact_codes": [
+        "003718",
+        "003722",
+        "012860",
+        "012861",
+        "012871",
+        "016452",
+        "016453",
+        "017028",
+        "017030",
+        "018966",
+        "018967",
+        "018968",
+        "018969",
+        "019736",
+        "019737",
+        "021000",
+        "021773",
+        "040047",
+        "040048",
+        "160213",
+        "161125"
+      ],
+      "missing_count": 21
+    },
+    "business_freeze": {
+      "parents": 23,
+      "exact_shares": 79,
+      "currently_available": 29,
+      "temporary_current_exclusion": 48,
+      "ineligible": 2,
+      "unresolved": 0,
+      "byte_identical_to_freeze": true
+    },
+    "other_43_WU_sections_unchanged": true,
+    "DAG_and_requirement_mapping_blobs_unchanged": true,
+    "published_manifests_unchanged": [
+      "docs/BASELINE_MANIFEST.md",
+      "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "docs/implementation/IMPLEMENTATION_MANIFEST.md"
+    ],
+    "historical_workunit_evidence_unchanged": true,
+    "only_changed_existing_workunit_metadata": "docs/work-units/.gitattributes",
+    "changed_path_count": 22,
+    "new_broken_local_links": 0,
+    "git_diff_check": "PASS",
+    "backend_full": "NOT_RUN_DOCS_ONLY_WORK"
+  },
+  "overlay_protocol": {
+    "status": "PLANNED_NOT_IMPLEMENTED_AT_GOVERNANCE_AUTHORING",
+    "json_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.json",
+    "human_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.md",
+    "effective_current_map": "FROZEN_V4_BASE_PLUS_EXACT_RUNTIME_REVIEWED_WU014_ACTUAL_OVERLAY",
+    "binding": "Existing runtime code commit/backend tree, base-map Git blob, actual changed paths/models/migrations/interfaces/tests and review/full-test refs; no self/future SHA.",
+    "review": "Fresh exact code/security/maintainability review binds code plus overlay; full backend uses same tree.",
+    "missing_or_mismatch": "MACHINE_MAP_STALE; do not claim current reconciliation or complete WU014 candidate",
+    "scope": "WU014 actual delta only; no job/source/deployment activation; changes beyond this contract need normal governance."
+  },
+  "limitations": [
+    "仅审Work 2b22eec80320b414f384247495aac41a2ec1e00c及冻结inventory；未提交Owner closure artifacts和runtime plan不作为本PASS证据。",
+    "base690/58/632和21gap仅独立核对已受审分区，没有重做原始EID source accuracy或新source closure审查。",
+    "本PASS不代表SOURCE02 closure、runtime code、actual overlay或fresh full已完成；未来code+overlay必须独立exact review，缺失/失配保持MACHINE_MAP_STALE。",
+    "未联网，未执行/导入作者verify，未改受审正文/.gpt-codex，未commit/push/merge。"
+  ],
+  "publication_rule": "Architecture receipt only; Product and Implementation/DAG must independently PASS/0 material on the same final Work/inventory before metadata-only publication; reviewed-body changes invalidate affected scope binding."
+}
