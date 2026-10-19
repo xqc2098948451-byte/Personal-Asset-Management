@@ -3,11 +3,11 @@
 
 ## FRONTEND_BASELINE_V4 候选对齐 — 2026-10-19
 
-[BCR-004](changes/BCR-004-frontend-design-finalization.md) 固化用户已确认的 MagicPath「方案 C · 编辑式极简」正式设计。该候选不新增 Requirement ID、不改变 79 个稳定需求总数、primary owner 或 44-WU / 100-edge DAG；只细化既有前端展示/交互约束及设计前置状态。
+[BCR-006](changes/BCR-006-frontend-design-finalization.md) 固化用户已确认的 MagicPath「方案 C · 编辑式极简」正式设计。该候选不新增 Requirement ID、不改变 79 个稳定需求总数、primary owner 或 44-WU / 100-edge DAG；只细化既有前端展示/交互约束及设计前置状态。
 
 受影响的既有需求主要包括 UI-001..007、PORT-001..004、EQ-001/003/005/008/009、BOND-001/003/004/005/006、GOLD-001..004、CASH-001..004、RISK-001..008、GOAL-002..004、HIST-001..005、OPS-001..006。具体增量包括：全局取消当前范围内搜索控件、客户可见文案简体中文优先、四套状态语义分离、现金三分类、基金直销 provenance 与申购约束分层、策略区间化展示、风险页取消单一评分、历史“总资产变化”命名，以及设置页四区域信息结构。
 
-当前上游已对齐 sanitized main `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`：WU-014 为 `INTEGRATED / COMPLETED / REMOTE_PUBLISHED`，SOURCE02 在批准的 Owner-policy V1 scope 内已 closed；`632/632` source-required、`711/711` 业务字段及 `23/79/29/48/2/0` 业务状态保持不变。直销资格为 `58 official + 21 OWNER_POLICY_DEFAULT`，后者显示“V1规则默认”，不是监管机构、EID 或基金管理人官网当前官方确认，official negative 优先。WU-016 为 `NOT_IMPLEMENTED`。精确 sanitized candidate 及范围见 [BCR-004 §4A](changes/BCR-004-frontend-design-finalization.md#4a-current-upstream-status)。FRONTEND_BASELINE_V4 仍为 `CANDIDATE / NOT PUBLISHED`；`ARCHITECTURE_FE01_ALIGNMENT_REQUIRED=YES`，单独 ACR 须先于 WU-031..038 runtime 实施。
+当前上游已对齐 metadata seal main `8decd251a431db2eb5e15d7a940a9a7624473c55`（WU-014 sanitized runtime publication anchor 为 `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`）：WU-014 为 `INTEGRATED / COMPLETED / REMOTE_PUBLISHED`，SOURCE02 在批准的 Owner-policy V1 scope 内已 closed；`632/632` source-required、`711/711` 业务字段及 `23/79/29/48/2/0` 业务状态保持不变。直销资格为 `58 official + 21 OWNER_POLICY_DEFAULT`，后者显示“V1规则默认”，不是监管机构、EID 或基金管理人官网当前官方确认，official negative 优先。WU-016 为 `NOT_IMPLEMENTED`。精确 sanitized candidate 及范围见 [BCR-006 §4A](changes/BCR-006-frontend-design-finalization.md#4a-current-upstream-status)。FRONTEND_BASELINE_V4 仍为 `CANDIDATE / NOT PUBLISHED`；`ARCHITECTURE_FE01_ALIGNMENT_REQUIRED=YES`，单独 ACR 须先于 WU-031..038 runtime 实施。
 
 本候选满足此前 WU-031..038 的 formal frontend design 前置，但不满足其技术前置、不授权实现；各 WU 仍按 WORK_UNITS / DEPENDENCY_GRAPH 的 predecessor、review、测试与普通集成纪律执行。
 
@@ -47,8 +47,8 @@ ID 在冻结版本内固定，不重新编号，不复用已删除或已废止�
 
 | Requirement ID | Requirement | Authority Source | Baseline Version | Status | Architecture Mapping | Implementation Mapping |
 | --- | --- | --- | --- | --- | --- | --- |
-| UI-001 | Desktop-first，采用“编辑式极简”浅色金融工作台：左侧固定浅色导航、近白暖灰/中性主画布、白色卡片、蓝色主强调、细边框、小圆角、极轻阴影；选中导航用浅蓝状态，不使用整块深色侧栏，不做交易终端、玻璃拟态、霓虹或高密度盘口风格。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FRONTEND_BASELINE_V4候选增量 / §FE-V4-VISUAL / §FE-01；[BCR-004](changes/BCR-004-frontend-design-finalization.md) | FRONTEND_BASELINE_V4 / BCR-004 | CANDIDATE | TBD | TBD |
-| UI-002 | 状态采用克制的颜色 + 中文文字共同表达，重点突出状态、风险、目标、偏离和数据日期；颜色不承担唯一语义。界面不做交易终端、高密度盘口、大面积渐变、玻璃拟态、3D仪表盘或强动效，不突出 Buy / Sell / Trade，无自动交易入口。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-V4-VISUAL / §FE-01；[BCR-004](changes/BCR-004-frontend-design-finalization.md) | FRONTEND_BASELINE_V4 / BCR-004 | CANDIDATE | TBD | TBD |
+| UI-001 | Desktop-first，采用“编辑式极简”浅色金融工作台：左侧固定浅色导航、近白暖灰/中性主画布、白色卡片、蓝色主强调、细边框、小圆角、极轻阴影；选中导航用浅蓝状态，不使用整块深色侧栏，不做交易终端、玻璃拟态、霓虹或高密度盘口风格。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FRONTEND_BASELINE_V4候选增量 / §FE-V4-VISUAL / §FE-01；[BCR-006](changes/BCR-006-frontend-design-finalization.md) | FRONTEND_BASELINE_V4 / BCR-006 | CANDIDATE | TBD | TBD |
+| UI-002 | 状态采用克制的颜色 + 中文文字共同表达，重点突出状态、风险、目标、偏离和数据日期；颜色不承担唯一语义。界面不做交易终端、高密度盘口、大面积渐变、玻璃拟态、3D仪表盘或强动效，不突出 Buy / Sell / Trade，无自动交易入口。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-V4-VISUAL / §FE-01；[BCR-006](changes/BCR-006-frontend-design-finalization.md) | FRONTEND_BASELINE_V4 / BCR-006 | CANDIDATE | TBD | TBD |
 | UI-003 | 导航顺序固定为总览、股票、债券、黄金、现金、策略设置、风险提示、历史报告、系统设置；没有独立“数据记录”页面。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-01；[BUSINESS_BASELINE.md](BUSINESS_BASELINE.md) §14 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | UI-004 | 总览展示当前总资产、数据日期、四大投资资产配置、Investment Risk Status、Data Status、长期目标、待关注事项和总资产月度趋势。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-02 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |
 | UI-005 | 策略设置集中管理顶层配置、权益内部区间、债券久期 / YTM、黄金、投资现金、风险容忍、新鲜度、再平衡、长期目标。 | [FRONTEND_BASELINE.md](FRONTEND_BASELINE.md) §FE-07 | PRODUCT_BASELINE_V1 | FROZEN | TBD | TBD |

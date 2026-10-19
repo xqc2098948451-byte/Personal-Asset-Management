@@ -1,4 +1,4 @@
-# BCR-004 — Frontend Design Finalization
+# BCR-006 — Frontend Design Finalization
 
 Status: `CANDIDATE / NOT PUBLISHED`
 
@@ -73,7 +73,7 @@ FRONTEND_BASELINE_V3 已冻结页面范围和业务语义，但在正式视觉�
 
 ## 4A. Current upstream status
 
-2026-10-19 对齐已发布的 sanitized main；以下是当前上游事实，不是 FRONTEND_BASELINE_V4 publication 或 independent review PASS 声明：
+2026-10-19 普通 merge 已发布的 metadata seal main `8decd251a431db2eb5e15d7a940a9a7624473c55`；WU-014 sanitized runtime publication anchor 仍为 `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`。以下是当前上游事实，不是 FRONTEND_BASELINE_V4 publication 或 independent review PASS 声明：
 
 - `WU-014 = INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；authoritative sanitized candidate 为 `72348814eeb66af88732eeab44007ea7476ef36d`，integrated main 为 `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`。
 - `SOURCE02 = APPROVED_OWNER_POLICY_V1_SCOPE_CLOSED`；CSRC EID 继续为统一正式基金数据主源，8 个 source-required 字段保持 `632/632` 官方覆盖，最终业务字段 `711/711`。

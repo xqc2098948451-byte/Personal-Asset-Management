@@ -11,7 +11,7 @@ Product Baseline: `PRODUCT_BASELINE_V6`
 
 用户已明确确认 MagicPath「方案 C · 编辑式极简」为当前正式前端设计方向。本候选只固化前端展示与交互约束，不实施 WU-031..038、不修改后端/API、不启用 scheduler/cleanup，也不改变既有 DAG 技术前置。
 
-上游状态对齐已远端发布的 sanitized main `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`：WU-014 为 `INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；SOURCE02 在批准的 Owner-policy V1 scope 内完成 closure，CSRC EID 继续作为统一正式基金数据主源。8 个 source-required 字段保持 `632/632` 官方覆盖，业务字段 `711/711`；DIRECT_SALES_ELIGIBILITY 为 `58 official + 21 OWNER_POLICY_DEFAULT`。该前端 V4 仍为 `CANDIDATE / NOT PUBLISHED`，WU-016 仍为 `NOT_IMPLEMENTED`；精确 sanitized candidate 与业务冻结状态见 [BCR-004 §4A](changes/BCR-004-frontend-design-finalization.md#4a-current-upstream-status)。
+上游状态对齐已发布的 metadata seal main `8decd251a431db2eb5e15d7a940a9a7624473c55`（WU-014 sanitized runtime publication anchor 为 `10039d10b0dc11f1b176f1d8b457ae9fe50d7acd`）：WU-014 为 `INTEGRATED / COMPLETED / REMOTE_PUBLISHED`；SOURCE02 在批准的 Owner-policy V1 scope 内完成 closure，CSRC EID 继续作为统一正式基金数据主源。8 个 source-required 字段保持 `632/632` 官方覆盖，业务字段 `711/711`；DIRECT_SALES_ELIGIBILITY 为 `58 official + 21 OWNER_POLICY_DEFAULT`。该前端 V4 仍为 `CANDIDATE / NOT PUBLISHED`，WU-016 仍为 `NOT_IMPLEMENTED`；精确 sanitized candidate 与业务冻结状态见 [BCR-006 §4A](changes/BCR-006-frontend-design-finalization.md#4a-current-upstream-status)。
 
 - 视觉骨架采用 desktop-first 的“编辑式极简”浅色工作台：左侧固定浅色导航、近白暖灰主画布、白色卡片、蓝色主强调、细边框、小圆角、极轻阴影；不转为交易终端或高密度行情界面。该正式设计前瞻替代 V3 旧有“深色 / 深蓝导航区域”视觉描述。
 - 当前 V1 产品范围不需要搜索能力：所有主页面、数据日期区域、表格/卡片区域不设置搜索框、搜索输入或放大镜搜索按钮。
