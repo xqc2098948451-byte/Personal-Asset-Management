@@ -1,0 +1,50 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+..........................................................F............. [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+...............................                                          [100%]
+================================== FAILURES ===================================
+______ test_wrong_identity_evidence_conflict_is_preserved_then_recovers _______
+tests\collector\test_bond_contracts.py:211: in test_wrong_identity_evidence_conflict_is_preserved_then_recovers
+    assert result['status']=='CONFLICT' and result['reason']=='SOURCE_IDENTITY_CONFLICT' and not result['selected']
+E   AssertionError: assert ('PARTIAL_DATED_FACT_REVISION' == 'CONFLICT'
+E     
+E     - CONFLICT
+E     + PARTIAL_DATED_FACT_REVISION)
+============================ slowest 10 durations =============================
+43.27s call     tests/calculation/test_review_correction.py::test_fund_adapter_allocation_scales_to_unique_actual_portfolio_refs[1024]
+15.43s call     tests/collector/test_fund_universe.py::test_current_previous_validation_protect_and_ordinary_history_can_be_pruned
+12.13s call     tests/collector/test_fund_universe.py::test_shared_body_other_owner_still_blocks_after_validation_close
+10.92s call     tests/calculation/test_review_correction.py::test_fund_adapter_allocation_scales_to_unique_actual_portfolio_refs[512]
+9.08s call     tests/collector/test_fund_universe.py::test_failure_during_publication_rolls_back_members_protections_and_pointer[pin]
+8.65s call     tests/collector/test_fund_universe.py::test_immutable_history_and_current_pointer_cannot_select_unpublished_snapshot
+7.85s setup    tests/api/test_confirmation_challenge.py::test_invalid_input_rejected_without_mutation[path11-0.001]
+7.55s call     tests/collector/test_fund_universe.py::test_failure_during_publication_rolls_back_members_protections_and_pointer[member]
+6.79s call     tests/collector/test_fund_universe.py::test_complete_atomic_publication_and_last_valid_source_failure
+6.53s call     tests/integration/test_scheduler_lifecycle.py::test_actual_process_kill_restart_heartbeat_and_exact_resume_results
+=========================== short test summary info ===========================
+FAILED tests/collector/test_bond_contracts.py::test_wrong_identity_evidence_conflict_is_preserved_then_recovers
+1 failed, 1974 passed in 1828.87s (0:30:28)

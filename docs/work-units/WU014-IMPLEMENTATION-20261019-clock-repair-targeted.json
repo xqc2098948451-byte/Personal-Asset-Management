@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "result": "PASS",
+  "passed": 174,
+  "exit_code": 0,
+  "duration_seconds": 117.08,
+  "recorded_at_utc": "2026-10-19T02:42:16.307917+00:00",
+  "working_directory": "backend",
+  "command": [
+    ".venv-current/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/collector/test_fund_universe.py",
+    "tests/collector/test_retention_foundation.py",
+    "tests/collector/test_fund_nav.py",
+    "tests/collector/test_fund_nav_regressions.py",
+    "tests/security/test_session.py::test_sqlite_auth_database_is_a_real_file_in_delete_mode",
+    "tests/collector/test_bond_contracts.py",
+    "-q"
+  ],
+  "stdout_log": "docs/work-units/WU014-IMPLEMENTATION-20261019-clock-repair-green.txt",
+  "stdout_sha256": "0116a329341859e6f780ebded6f0755ee57d5beeb990d31b70ff2147610b80e7",
+  "targeted_scope": "PRIOR_141_SELECTIONS_PLUS_COMPLETE_BOND_CONTRACTS_FILE",
+  "bond_contract_test_count": 33,
+  "root_cause": "The preexisting test queried fixed as_of2026-10-14 while failure/recovery audit rows defaulted to real utc_now2026-10-19. Correct future-audit filtering hid that failure from the historical query. The test fixture mixed clocks; production filtering was not changed.",
+  "red_receipt": {
+    "result": "EXPECTED_RED_REPRODUCED",
+    "failed": 1,
+    "exit_code": 1,
+    "duration_seconds": 3.56,
+    "command": [
+      ".venv-current/Scripts/python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/collector/test_bond_contracts.py::test_wrong_identity_evidence_conflict_is_preserved_then_recovers",
+      "-q"
+    ],
+    "working_directory": "backend",
+    "stdout_log": "docs/work-units/WU014-IMPLEMENTATION-20261019-clock-repair-red.txt",
+    "stdout_sha256": "e32cfef2c93f45ba305c628d74eaaa095b2a16cd05677179cf75c139aa9a7062",
+    "reused_actual_read_only_investigation_stdout": true,
+    "pre_repair_test_blob": "1ec7e094b41685f750c083037950c15eeed96e08"
+  },
+  "single_green_receipt": {
+    "result": "PASS",
+    "passed": 1,
+    "exit_code": 0,
+    "duration_seconds": 5.41,
+    "command": [
+      ".venv-current/Scripts/python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/collector/test_bond_contracts.py::test_wrong_identity_evidence_conflict_is_preserved_then_recovers",
+      "-q"
+    ],
+    "working_directory": "backend",
+    "stdout_log": "docs/work-units/WU014-IMPLEMENTATION-20261019-clock-repair-single-green.txt",
+    "stdout_sha256": "197b02d04de5463d018dac2867a03a20b1c36de3159eabe77a629e61ef29e8c1"
+  },
+  "fix": {
+    "path": "backend/tests/collector/test_bond_contracts.py",
+    "target_function": "test_wrong_identity_evidence_conflict_is_preserved_then_recovers",
+    "before_sha256": "d586d5c6762a07f6ff1af9c27ca44df669e85e8807602ff99398dd97a8387763",
+    "after_sha256": "a32b37a7a0e77df73ed78fd8156f9b067a4fbc2b233bfa6cd651cfb963e8739f",
+    "added_lines": 12,
+    "removed_lines": 2,
+    "only_target_function_changed": true,
+    "original_assertions_preserved": 5,
+    "new_audit_assertions": 3,
+    "original_fixed_as_of_retained": true,
+    "clock_patch_scope": "Only two model recorded_at Field.get_default methods within this monkeypatch-scoped test",
+    "audit_times": {
+      "initial_success": "2026-10-14T00:00:00+00:00",
+      "failure": "2026-10-14T00:00:01+00:00",
+      "recovery": "2026-10-14T00:00:02+00:00"
+    },
+    "strictly_ordered_audit_values_asserted": true
+  },
+  "preexisting_clock_evidence": {
+    "base_sha": "2604d623a891ff062008b7572c6c2a6f05c8cca3",
+    "git_blob_proof": [
+      {
+        "path": "backend/tests/collector/test_bond_contracts.py",
+        "base_blob": "1ec7e094b41685f750c083037950c15eeed96e08",
+        "pre_repair_head_blob": "1ec7e094b41685f750c083037950c15eeed96e08",
+        "working_sha256": "d586d5c6762a07f6ff1af9c27ca44df669e85e8807602ff99398dd97a8387763",
+        "base_and_pre_repair_head_identical": true,
+        "post_repair_working_sha256": "a32b37a7a0e77df73ed78fd8156f9b067a4fbc2b233bfa6cd651cfb963e8739f",
+        "production_adapter_unchanged": false
+      },
+      {
+        "path": "backend/pam/market/adapters/bond_contracts.py",
+        "base_blob": "0e93d35f3dff4c0af5765e4d32985d4867cdc053",
+        "pre_repair_head_blob": "0e93d35f3dff4c0af5765e4d32985d4867cdc053",
+        "working_sha256": "b7088f1361a042cec13d18d88b3cc5ae9997b1ccc1e3148c8fbafca04f0e010d",
+        "base_and_pre_repair_head_identical": true,
+        "post_repair_working_sha256": "b7088f1361a042cec13d18d88b3cc5ae9997b1ccc1e3148c8fbafca04f0e010d",
+        "production_adapter_unchanged": true
+      }
+    ],
+    "source_validation_record_class_ast_unchanged": true,
+    "bond_collection_failure_class_ast_unchanged": true
+  },
+  "original_runtime_files_unchanged": true,
+  "original_runtime_file_count": 9,
+  "runtime_file_hash_proof": [
+    {
+      "path": "backend/pam/market/models.py",
+      "before_sha256": "8d3cba565003e87841c2f821daf51496403b24441dab67926985aef480d06148",
+      "after_sha256": "8d3cba565003e87841c2f821daf51496403b24441dab67926985aef480d06148",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/retention.py",
+      "before_sha256": "c312be02c65b4214867c84829089d0953d847e5e5a8359855fb8e592c68693d8",
+      "after_sha256": "c312be02c65b4214867c84829089d0953d847e5e5a8359855fb8e592c68693d8",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/universe.py",
+      "before_sha256": "42732423be941066f410380b7b338793fab76f0f74c7974517843579a6409411",
+      "after_sha256": "42732423be941066f410380b7b338793fab76f0f74c7974517843579a6409411",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/universe_store.py",
+      "before_sha256": "75171d988a7cd2881ba30ab5b91dbfd9c2bbf7c3f39a0fa58398a072f9f13f4f",
+      "after_sha256": "75171d988a7cd2881ba30ab5b91dbfd9c2bbf7c3f39a0fa58398a072f9f13f4f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/adapters/fund_universe.py",
+      "before_sha256": "62a5018f6e825adfc03cd829a529eb8bc9a69a21552b50d61cf750b8d480859e",
+      "after_sha256": "62a5018f6e825adfc03cd829a529eb8bc9a69a21552b50d61cf750b8d480859e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/data/source02-v1.json",
+      "before_sha256": "d1c8c8f119d3a17254bcc463101cce0f5ad3081545b141dd5266236f88676fff",
+      "after_sha256": "d1c8c8f119d3a17254bcc463101cce0f5ad3081545b141dd5266236f88676fff",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/migrations/0011_fund_universe.py",
+      "before_sha256": "41881dd815cb01909ff59062f610c223f44d8f27f1dd875417b8500535acaf8f",
+      "after_sha256": "41881dd815cb01909ff59062f610c223f44d8f27f1dd875417b8500535acaf8f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/pam/market/migrations/0012_fund_universe_guards.py",
+      "before_sha256": "f25567416198f2760674a4c03e3562fe30fc6605c59794de4ca2035d9c3efd1d",
+      "after_sha256": "f25567416198f2760674a4c03e3562fe30fc6605c59794de4ca2035d9c3efd1d",
+      "unchanged": true
+    },
+    {
+      "path": "backend/tests/collector/test_fund_universe.py",
+      "before_sha256": "97512c0026f41b3fd7b81419a0cc0b796b0e9d97c6dc40ad2b908039a6ea4af9",
+      "after_sha256": "97512c0026f41b3fd7b81419a0cc0b796b0e9d97c6dc40ad2b908039a6ea4af9",
+      "unchanged": true
+    }
+  ],
+  "original_140_and_141_receipts_unchanged": true,
+  "original_receipt_hashes": [
+    {
+      "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-targeted.json",
+      "sha256": "e56644cfa2d6ba8510d0882202fa46b1930384d3c1f4234f207b382ec491c7df"
+    },
+    {
+      "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-targeted.md",
+      "sha256": "40d2cfd6903c07bdb4078de3c0e1388fbd1a04a3640c6ae40e25b40db4124426"
+    },
+    {
+      "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-repair-targeted.json",
+      "sha256": "95aa6ea9a10eb605041d86eef1bd519707de218b97333f62ef77973a2be3d43a"
+    },
+    {
+      "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-repair-targeted.md",
+      "sha256": "c7ff13c39c7ffee1b4c08600065f4d2db5adc14c42c5222166825c96e1a93f24"
+    }
+  ],
+  "full_backend_round2": {
+    "path": "docs/work-units/WU014-IMPLEMENTATION-20261019-full-backend-r2.json",
+    "sha256": "2838ed83a17869aa089fddbfa65558324c8ff7478c61eb1b05e826e5432d1108",
+    "result": "FAIL",
+    "completed": true,
+    "tests": 1975,
+    "passed": 1974,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "exit_code": 1,
+    "failed_test": "tests/collector/test_bond_contracts.py::test_wrong_identity_evidence_conflict_is_preserved_then_recovers",
+    "runner_wall_seconds": 1830.410385,
+    "pytest_summary_seconds": 1828.87,
+    "stdout_log": "docs/work-units/WU014-IMPLEMENTATION-20261019-full-backend-r2.log",
+    "stdout_sha256": "6055509569e4c1721fa8aa06aaa39c5fc927288962c47bad95c3ded7e7851b6f",
+    "junit_path": "docs/work-units/WU014-IMPLEMENTATION-20261019-full-backend-r2.xml",
+    "junit_sha256": "8b955a8234f2e602f35ba0f0387d2df81574963aa378b4841ad8f297a5c6ed96",
+    "original_receipt_modified": false
+  },
+  "baseline_head": "44399a9cea1f7fc744cefccc502d9611e64e8387",
+  "baseline_backend_tree": "f65a2b7dc590cc2405ad97d46cbc9f1d7291256f",
+  "only_modified_backend_file": "backend/tests/collector/test_bond_contracts.py",
+  "production_runtime_modified": false,
+  "source01_modified": false,
+  "bond_adapter_modified": false,
+  "other_work_unit_runtime_reopened": false,
+  "committed_by_implementer": false,
+  "full_backend_run_by_repair_implementer": false,
+  "pending": [
+    "Parent strict11-file code scope and new commit",
+    "New exact-tree machine overlay and R3fresh independent review",
+    "Complete fresh full backendR3 after reviewPASS on that backend tree"
+  ]
+}

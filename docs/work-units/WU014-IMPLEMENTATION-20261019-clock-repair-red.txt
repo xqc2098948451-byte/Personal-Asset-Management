@@ -1,0 +1,25 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_wrong_identity_evidence_conflict_is_preserved_then_recovers _______
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\...m.market.evidence' from 'D:\\Asset Manage\\PAM-wu014-implementation-20261018\\backend\\pam\\market\\evidence.py'>, ...}
+
+    def test_wrong_identity_evidence_conflict_is_preserved_then_recovers(env):
+        from pam.market.http import PublicResponse
+        from pam.market.models import BondCollectionFailure,BondInstrumentRevision
+        adapter,row=publish(env);c=next(iter(DOCUMENTS.values()))
+        class Client:
+            def __init__(self):self.raw=body(c,code='999999')
+            def get(self,*args):return PublicResponse(self.raw,{'content-type':'text/html'},c.url,NOW)
+        client=Client();adapter.client=client
+        result=adapter.collect_code(c.code,as_of=NOW.date())
+>       assert result['status']=='CONFLICT' and result['reason']=='SOURCE_IDENTITY_CONFLICT' and not result['selected']
+E       AssertionError: assert ('PARTIAL_DATED_FACT_REVISION' == 'CONFLICT'
+E         
+E         - CONFLICT
+E         + PARTIAL_DATED_FACT_REVISION)
+
+tests\collector\test_bond_contracts.py:211: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/collector/test_bond_contracts.py::test_wrong_identity_evidence_conflict_is_preserved_then_recovers
+1 failed in 3.56s

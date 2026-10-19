@@ -1,0 +1,1243 @@
+{
+  "schema_version": 1,
+  "overlay_id": "WU014_ACTUAL_RUNTIME_OVERLAY_V1",
+  "authority": "ACR-016 reviewed V4-base-plus-exact-runtime-overlay protocol",
+  "base_governance_work_sha": "2b22eec80320b414f384247495aac41a2ec1e00c",
+  "base_machine_contract": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+  "base_machine_git_blob": "2da5494507a791cf4d6b7bde6a3e661da90d8c40",
+  "base_machine_git_content_sha256": "0684597ccb52ae055345ab4e512315b6ac3e8dc08d3ea15292d682603c3f92bf",
+  "architecture_manifest": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+  "architecture_manifest_git_blob": "b45c2696f994f7683616c2e9f441ed2e39488005",
+  "architecture_manifest_git_content_sha256": "362080aca2011f221397e8eabc84014e24a89f119f53ee7e21417658af4bd7d3",
+  "base_runtime_work_sha": "bcdc7f2f3aa7fd5cbc8082387ef65274f65fba92",
+  "code_work_sha": "944c8b2b812272fcce0092d4f6fc5192521abc75",
+  "backend_tree": "f65a2b7dc590cc2405ad97d46cbc9f1d7291256f",
+  "frontend_tree": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+  "ops_tree": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+  "file_hash_semantics": "Exact Git blobs/canonical Git content; working-tree Git filters must produce the same blob.",
+  "actual_changed_files": [
+    {
+      "path": "backend/pam/market/adapters/fund_universe.py",
+      "role": "runtime",
+      "git_blob_sha": "02e2d14b5e6873ce903d0cccc5813e23ff0b4786",
+      "git_content_sha256": "62a5018f6e825adfc03cd829a529eb8bc9a69a21552b50d61cf750b8d480859e",
+      "git_content_bytes": 9719,
+      "symbols": [
+        {
+          "symbol": "_canonical",
+          "line": 33,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "canonical_eid_identity",
+          "line": 37,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "_build_accepted",
+          "line": 52,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "load_packaged",
+          "line": 148,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "load_accepted",
+          "line": 154,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "backend/pam/market/data/source02-v1.json",
+      "role": "data",
+      "git_blob_sha": "07741cb336b4231a659f02a642a14d360c5be908",
+      "git_content_sha256": "d1c8c8f119d3a17254bcc463101cce0f5ad3081545b141dd5266236f88676fff",
+      "git_content_bytes": 9303954
+    },
+    {
+      "path": "backend/pam/market/migrations/0011_fund_universe.py",
+      "role": "migration",
+      "git_blob_sha": "db4bf0b58ffa4d761011de39437896a3cd8af2cd",
+      "git_content_sha256": "d8ef7a279f46947be934dd2bdae521799c080bb5408d446885ec777341a62956",
+      "git_content_bytes": 6508,
+      "symbols": [
+        {
+          "symbol": "Migration",
+          "line": 10,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "backend/pam/market/migrations/0012_fund_universe_guards.py",
+      "role": "migration",
+      "git_blob_sha": "09f211cd17e7e505b466310e36d53dcb7171d582",
+      "git_content_sha256": "f25567416198f2760674a4c03e3562fe30fc6605c59794de4ca2035d9c3efd1d",
+      "git_content_bytes": 8004,
+      "symbols": [
+        {
+          "symbol": "install",
+          "line": 6,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "Migration",
+          "line": 94,
+          "kind": "ClassDef"
+        }
+      ]
+    },
+    {
+      "path": "backend/pam/market/models.py",
+      "role": "runtime",
+      "git_blob_sha": "d1269fb2f166ae25ea9ad3275837b78921926202",
+      "git_content_sha256": "0c2b75eaa4fe35f012ba9e5a25ddd5a8cd00b03bc6ab9ecf0dfdb8992795bda4",
+      "git_content_bytes": 31101,
+      "symbols": [
+        {
+          "symbol": "MarketSource",
+          "line": 11,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "MarketSource.clean",
+          "line": 22,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionPolicy",
+          "line": 32,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "RetentionPolicy.clean",
+          "line": 38,
+          "kind": "method"
+        },
+        {
+          "symbol": "MarketState",
+          "line": 49,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "RawBody",
+          "line": 64,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "RawMarketEvidence",
+          "line": 80,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "RawMarketEvidence.clean",
+          "line": 92,
+          "kind": "method"
+        },
+        {
+          "symbol": "Observation",
+          "line": 100,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "Observation.clean",
+          "line": 128,
+          "kind": "method"
+        },
+        {
+          "symbol": "EvidenceParse",
+          "line": 146,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "BodyReference",
+          "line": 153,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "ProtectionOwner",
+          "line": 160,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "RetentionPin",
+          "line": 169,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "PinRelease",
+          "line": 191,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "ActiveScope",
+          "line": 198,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "SourceValidationRecord",
+          "line": 206,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "SourceAdmission",
+          "line": 221,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "SourceAdmission.clean",
+          "line": 234,
+          "kind": "method"
+        },
+        {
+          "symbol": "FundMetadataRevision",
+          "line": 249,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "FundMetadataRevision.clean",
+          "line": 268,
+          "kind": "method"
+        },
+        {
+          "symbol": "BondSourceAdmission",
+          "line": 284,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "BondSourceAdmission.clean",
+          "line": 295,
+          "kind": "method"
+        },
+        {
+          "symbol": "BondInstrumentRevision",
+          "line": 307,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "BondInstrumentRevision.clean",
+          "line": 323,
+          "kind": "method"
+        },
+        {
+          "symbol": "BondRevisionEvidence",
+          "line": 351,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "BondRevisionEvidence.clean",
+          "line": 356,
+          "kind": "method"
+        },
+        {
+          "symbol": "BondEnrichmentRequest",
+          "line": 363,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "BondEnrichmentRequest.clean",
+          "line": 375,
+          "kind": "method"
+        },
+        {
+          "symbol": "BondCollectionFailure",
+          "line": 391,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "BondCollectionFailure.clean",
+          "line": 402,
+          "kind": "method"
+        },
+        {
+          "symbol": "FundUniverseSnapshot",
+          "line": 412,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "FundUniverseSnapshot.clean",
+          "line": 428,
+          "kind": "method"
+        },
+        {
+          "symbol": "FundUniverseMember",
+          "line": 445,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "FundUniverseMember.clean",
+          "line": 465,
+          "kind": "method"
+        },
+        {
+          "symbol": "FundUniverseArtifact",
+          "line": 481,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "FundUniverseArtifact.clean",
+          "line": 494,
+          "kind": "method"
+        },
+        {
+          "symbol": "FundUniversePublication",
+          "line": 515,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "FundUniversePublication.clean",
+          "line": 521,
+          "kind": "method"
+        },
+        {
+          "symbol": "FundUniverseCurrent",
+          "line": 529,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "FundUniverseValidationWindow",
+          "line": 538,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "FundUniverseValidationWindow.clean",
+          "line": 543,
+          "kind": "method"
+        },
+        {
+          "symbol": "FundUniverseValidationClosure",
+          "line": 550,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "FundUniverseValidationClosure.clean",
+          "line": 557,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "path": "backend/pam/market/retention.py",
+      "role": "runtime",
+      "git_blob_sha": "7dca7f80d0b725fd924e0ef4b4dcae0e1eb72a8e",
+      "git_content_sha256": "f5b543724265f5a2681c6a315a71c9560d896dda6fdb7e27d29d65e96b03d176",
+      "git_content_bytes": 23976,
+      "symbols": [
+        {
+          "symbol": "Policy",
+          "line": 26,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "Policy.validate",
+          "line": 40,
+          "kind": "method"
+        },
+        {
+          "symbol": "Policy.cutoff",
+          "line": 60,
+          "kind": "method"
+        },
+        {
+          "symbol": "configure_policy",
+          "line": 70,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "universe_eligible",
+          "line": 82,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "OwnerRegistry",
+          "line": 91,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "OwnerRegistry.__init__",
+          "line": 93,
+          "kind": "method"
+        },
+        {
+          "symbol": "OwnerRegistry.register",
+          "line": 96,
+          "kind": "method"
+        },
+        {
+          "symbol": "OwnerRegistry.resolve",
+          "line": 104,
+          "kind": "method"
+        },
+        {
+          "symbol": "activate_scope",
+          "line": 115,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "_pin_rows",
+          "line": 123,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "pin_inputs",
+          "line": 149,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "release_pin_group",
+          "line": 157,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "declare_window",
+          "line": 172,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "read_lease",
+          "line": 190,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "Candidate",
+          "line": 204,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "RetentionService",
+          "line": 216,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "RetentionService.__init__",
+          "line": 217,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionService._base",
+          "line": 220,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionService._deny",
+          "line": 254,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionService._pins",
+          "line": 257,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionService.candidate",
+          "line": 304,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionService.body_candidate",
+          "line": 340,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionService._matches",
+          "line": 410,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionService.delete_observation",
+          "line": 415,
+          "kind": "method"
+        },
+        {
+          "symbol": "RetentionService.prune_body",
+          "line": 435,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "path": "backend/pam/market/universe.py",
+      "role": "runtime",
+      "git_blob_sha": "60e48434922619ab886f1968340b296f4cc98c2c",
+      "git_content_sha256": "42732423be941066f410380b7b338793fab76f0f74c7974517843579a6409411",
+      "git_content_bytes": 11861,
+      "symbols": [
+        {
+          "symbol": "canonical",
+          "line": 16,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "digest",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "UniverseField",
+          "line": 25,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "UniverseField.source_record_json",
+          "line": 37,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseField.payload",
+          "line": 41,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseMember",
+          "line": 46,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "UniverseMember.field",
+          "line": 60,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseMember.direct_sales_evidence_basis",
+          "line": 64,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseMember.payload",
+          "line": 67,
+          "kind": "method"
+        },
+        {
+          "symbol": "ArtifactBinding",
+          "line": 73,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "ArtifactBinding.payload",
+          "line": 81,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseCandidate",
+          "line": 86,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "manifest_payload",
+          "line": 99,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "canonical_manifest",
+          "line": 110,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "_member",
+          "line": 114,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "candidate_from_resource",
+          "line": 134,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "validate_candidate",
+          "line": 147,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "validate_member_payload",
+          "line": 177,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "validate_manifest",
+          "line": 186,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "DirectSalesSignal",
+          "line": 204,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "DirectSalesDecision",
+          "line": 214,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "decide_direct_sales",
+          "line": 227,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "backend/pam/market/universe_store.py",
+      "role": "runtime",
+      "git_blob_sha": "e9acf827839b0ae36b1f759c58819850b9844682",
+      "git_content_sha256": "75171d988a7cd2881ba30ab5b91dbfd9c2bbf7c3f39a0fa58398a072f9f13f4f",
+      "git_content_bytes": 15384,
+      "symbols": [
+        {
+          "symbol": "_official_dates",
+          "line": 20,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "validate_persisted_snapshot",
+          "line": 30,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "UniverseLoadResult",
+          "line": 65,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "UniverseStore",
+          "line": 71,
+          "kind": "ClassDef"
+        },
+        {
+          "symbol": "UniverseStore.__init__",
+          "line": 72,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore._resolve",
+          "line": 78,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore.current",
+          "line": 97,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore._required_files",
+          "line": 103,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore._stage_bodies",
+          "line": 109,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore._register_bodies",
+          "line": 129,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore._pin",
+          "line": 144,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore._retire_previous_groups",
+          "line": 159,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore.publish",
+          "line": 169,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore.load_and_publish",
+          "line": 225,
+          "kind": "method"
+        },
+        {
+          "symbol": "UniverseStore.close_validation_window",
+          "line": 233,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "path": "backend/tests/collector/test_fund_universe.py",
+      "role": "test",
+      "git_blob_sha": "51da1ec6232b713cec48c87a54cd6c636e7943a7",
+      "git_content_sha256": "97512c0026f41b3fd7b81419a0cc0b796b0e9d97c6dc40ad2b908039a6ea4af9",
+      "git_content_bytes": 19671,
+      "symbols": [
+        {
+          "symbol": "api",
+          "line": 23,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "adapter",
+          "line": 29,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "candidate",
+          "line": 35,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "rows",
+          "line": 39,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_all_accepted_fields_and_provenance_survive_without_reclassifying_business",
+          "line": 43,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_complete_counts_cannot_self_certify_wrong_scope_or_fields",
+          "line": 79,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_accepted_bytes_are_bound_and_canonical_identity_excludes_rnd",
+          "line": 107,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_source_version_date_has_explicit_semantics_separate_from_policy_and_creation",
+          "line": 122,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_manifest_has_explicit_complete_coverage_state",
+          "line": 132,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_direct_sales_signal_rejects_mutable_untyped_official_proof",
+          "line": 136,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_direct_sales_A_B_C_D_and_qualified_scope_precedence",
+          "line": 144,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "storage",
+          "line": 170,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "publish",
+          "line": 176,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_complete_atomic_publication_and_last_valid_source_failure",
+          "line": 180,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_invalid_artifact_bytes_and_mutable_lookalike_candidate_fail_before_pointer_change",
+          "line": 200,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_unpublished_staging_never_becomes_current_even_with_forged_complete_label",
+          "line": 211,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_failure_during_publication_rolls_back_members_protections_and_pointer",
+          "line": 234,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_immutable_history_and_current_pointer_cannot_select_unpublished_snapshot",
+          "line": 251,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_current_previous_validation_protect_and_ordinary_history_can_be_pruned",
+          "line": 270,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_shared_body_other_owner_still_blocks_after_validation_close",
+          "line": 299,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_publication_does_not_self_declare_global_protection_and_missing_present_fails",
+          "line": 314,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_policy_effectivity_uses_business_date_without_relabeling_utc_creation",
+          "line": 324,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_initial_loading_failure_preserves_unknown_without_publishing_empty_universe",
+          "line": 333,
+          "kind": "FunctionDef"
+        }
+      ]
+    },
+    {
+      "path": "backend/tests/security/test_session.py",
+      "role": "test",
+      "git_blob_sha": "a3774e0506dc64632b24959a5d909b2268d8e9f8",
+      "git_content_sha256": "03ae5d0ee7ad0bf604abd743e49088d35ee400032c44a13355a8c9215a1ff56e",
+      "git_content_bytes": 7929,
+      "symbols": [
+        {
+          "symbol": "test_login_rotates_existing_session_and_csrf",
+          "line": 10,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_logout_invalidates_replayed_cookie",
+          "line": 25,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_same_owner_relogin_rotates_and_revokes_previous_cookie",
+          "line": 37,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_concurrent_revocation_at_response_save_is_json",
+          "line": 54,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_session_save_write_lock_is_bounded_json_and_recovers",
+          "line": 66,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_idle_expiry_is_checked_on_server",
+          "line": 86,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_activity_extends_idle_but_not_absolute_lifetime",
+          "line": 99,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_missing_timeout_metadata_fails_closed",
+          "line": 114,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_builtin_password_change_invalidates_old_session",
+          "line": 121,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_database_expiry_rejects_replayed_cookie",
+          "line": 127,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_alive_stays_constant_even_with_invalid_or_expired_cookie",
+          "line": 132,
+          "kind": "FunctionDef"
+        },
+        {
+          "symbol": "test_sqlite_auth_database_is_a_real_file_in_delete_mode",
+          "line": 139,
+          "kind": "FunctionDef"
+        }
+      ]
+    }
+  ],
+  "new_market_model_declarations": [
+    {
+      "model": "FundUniverseSnapshot",
+      "table": "market_funduniversesnapshot",
+      "line": 412,
+      "bases": [
+        "ImmutableModel"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "field_type": "models.UUIDField",
+          "line": 414
+        },
+        {
+          "name": "snapshot_version",
+          "field_type": "models.CharField",
+          "line": 415
+        },
+        {
+          "name": "manifest_hash",
+          "field_type": "models.CharField",
+          "line": 416
+        },
+        {
+          "name": "manifest",
+          "field_type": "models.JSONField",
+          "line": 417
+        },
+        {
+          "name": "assessment_cutoff",
+          "field_type": "BusinessDateField",
+          "line": 418
+        },
+        {
+          "name": "publication_version_date",
+          "field_type": "BusinessDateField",
+          "line": 419
+        },
+        {
+          "name": "publication_version_date_semantics",
+          "field_type": "models.CharField",
+          "line": 420
+        },
+        {
+          "name": "source_version",
+          "field_type": "models.CharField",
+          "line": 421
+        },
+        {
+          "name": "acceptance",
+          "field_type": "models.JSONField",
+          "line": 422
+        },
+        {
+          "name": "official_dates",
+          "field_type": "models.JSONField",
+          "line": 423
+        },
+        {
+          "name": "coverage",
+          "field_type": "models.JSONField",
+          "line": 424
+        },
+        {
+          "name": "coverage_state",
+          "field_type": "models.CharField",
+          "line": 425
+        },
+        {
+          "name": "created_at",
+          "field_type": "UTCDateTimeField",
+          "line": 426
+        }
+      ],
+      "table_binding": "Declared Meta.db_table or Django market-app default, cross-checked by migration tests and independent review"
+    },
+    {
+      "model": "FundUniverseMember",
+      "table": "market_funduniversemember",
+      "line": 445,
+      "bases": [
+        "ImmutableModel"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "field_type": "models.UUIDField",
+          "line": 446
+        },
+        {
+          "name": "snapshot",
+          "field_type": "models.ForeignKey",
+          "line": 447,
+          "target": "FundUniverseSnapshot",
+          "on_delete": "models.PROTECT"
+        },
+        {
+          "name": "share_code",
+          "field_type": "models.CharField",
+          "line": 448
+        },
+        {
+          "name": "parent_code",
+          "field_type": "models.CharField",
+          "line": 449
+        },
+        {
+          "name": "share_class",
+          "field_type": "models.CharField",
+          "line": 450
+        },
+        {
+          "name": "currency",
+          "field_type": "models.CharField",
+          "line": 451
+        },
+        {
+          "name": "target_index",
+          "field_type": "models.CharField",
+          "line": 452
+        },
+        {
+          "name": "business_state",
+          "field_type": "models.CharField",
+          "line": 453
+        },
+        {
+          "name": "availability_evidence_basis",
+          "field_type": "models.CharField",
+          "line": 454
+        },
+        {
+          "name": "direct_sales_evidence_basis",
+          "field_type": "models.CharField",
+          "line": 455
+        },
+        {
+          "name": "policy_id",
+          "field_type": "models.CharField",
+          "line": 456
+        },
+        {
+          "name": "policy_version",
+          "field_type": "models.CharField",
+          "line": 457
+        },
+        {
+          "name": "policy_effective_date",
+          "field_type": "BusinessDateField",
+          "line": 458
+        },
+        {
+          "name": "payload",
+          "field_type": "models.JSONField",
+          "line": 459
+        },
+        {
+          "name": "payload_hash",
+          "field_type": "models.CharField",
+          "line": 460
+        }
+      ],
+      "table_binding": "Declared Meta.db_table or Django market-app default, cross-checked by migration tests and independent review"
+    },
+    {
+      "model": "FundUniverseArtifact",
+      "table": "market_funduniverseartifact",
+      "line": 481,
+      "bases": [
+        "ImmutableModel"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "field_type": "models.UUIDField",
+          "line": 483
+        },
+        {
+          "name": "snapshot",
+          "field_type": "models.ForeignKey",
+          "line": 484,
+          "target": "FundUniverseSnapshot",
+          "on_delete": "models.PROTECT"
+        },
+        {
+          "name": "body",
+          "field_type": "models.ForeignKey",
+          "line": 485,
+          "target": "RawBody",
+          "on_delete": "models.PROTECT"
+        },
+        {
+          "name": "path",
+          "field_type": "models.CharField",
+          "line": 486
+        },
+        {
+          "name": "provenance_kind",
+          "field_type": "models.CharField",
+          "line": 487
+        },
+        {
+          "name": "retention_date",
+          "field_type": "BusinessDateField",
+          "line": 488
+        },
+        {
+          "name": "provenance_json",
+          "field_type": "models.TextField",
+          "line": 489
+        }
+      ],
+      "table_binding": "Declared Meta.db_table or Django market-app default, cross-checked by migration tests and independent review"
+    },
+    {
+      "model": "FundUniversePublication",
+      "table": "market_funduniversepublication",
+      "line": 515,
+      "bases": [
+        "ImmutableModel"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "field_type": "models.UUIDField",
+          "line": 516
+        },
+        {
+          "name": "snapshot",
+          "field_type": "models.OneToOneField",
+          "line": 517,
+          "target": "FundUniverseSnapshot",
+          "on_delete": "models.PROTECT"
+        },
+        {
+          "name": "previous_snapshot",
+          "field_type": "models.ForeignKey",
+          "line": 518,
+          "target": "FundUniverseSnapshot",
+          "on_delete": "models.PROTECT"
+        },
+        {
+          "name": "created_at",
+          "field_type": "UTCDateTimeField",
+          "line": 519
+        }
+      ],
+      "table_binding": "Declared Meta.db_table or Django market-app default, cross-checked by migration tests and independent review"
+    },
+    {
+      "model": "FundUniverseCurrent",
+      "table": "market_funduniversecurrent",
+      "line": 529,
+      "bases": [
+        "models.Model"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "field_type": "models.PositiveSmallIntegerField",
+          "line": 530
+        },
+        {
+          "name": "publication",
+          "field_type": "models.ForeignKey",
+          "line": 531,
+          "target": "FundUniversePublication",
+          "on_delete": "models.PROTECT"
+        },
+        {
+          "name": "previous_snapshot",
+          "field_type": "models.ForeignKey",
+          "line": 532,
+          "target": "FundUniverseSnapshot",
+          "on_delete": "models.PROTECT"
+        }
+      ],
+      "table_binding": "Declared Meta.db_table or Django market-app default, cross-checked by migration tests and independent review"
+    },
+    {
+      "model": "FundUniverseValidationWindow",
+      "table": "market_funduniversevalidationwindow",
+      "line": 538,
+      "bases": [
+        "ImmutableModel"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "field_type": "models.UUIDField",
+          "line": 539
+        },
+        {
+          "name": "review_sha256",
+          "field_type": "models.CharField",
+          "line": 540
+        },
+        {
+          "name": "opened_at",
+          "field_type": "UTCDateTimeField",
+          "line": 541
+        }
+      ],
+      "table_binding": "Declared Meta.db_table or Django market-app default, cross-checked by migration tests and independent review"
+    },
+    {
+      "model": "FundUniverseValidationClosure",
+      "table": "market_funduniversevalidationclosure",
+      "line": 550,
+      "bases": [
+        "ImmutableModel"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "field_type": "models.UUIDField",
+          "line": 551
+        },
+        {
+          "name": "window",
+          "field_type": "models.OneToOneField",
+          "line": 552,
+          "target": "FundUniverseValidationWindow",
+          "on_delete": "models.PROTECT"
+        },
+        {
+          "name": "reason",
+          "field_type": "models.CharField",
+          "line": 553
+        },
+        {
+          "name": "authorization_reference",
+          "field_type": "models.CharField",
+          "line": 554
+        },
+        {
+          "name": "closed_at",
+          "field_type": "UTCDateTimeField",
+          "line": 555
+        }
+      ],
+      "table_binding": "Declared Meta.db_table or Django market-app default, cross-checked by migration tests and independent review"
+    }
+  ],
+  "new_models_must_match_migration_and_review": "Review exact model fields/table mappings and guards in these linked code/migration files.",
+  "actual_topology": {
+    "source_adapter": "pam.market.adapters.fund_universe",
+    "domain": "pam.market.universe",
+    "publication_storage": "pam.market.universe_store",
+    "input": "Hash-bound accepted SOURCE02 artifacts; no network collector or refresh activation",
+    "snapshot_contract": "Immutable exact-scope snapshot/member manifest; atomic complete publication and required protections",
+    "policy_contract": "Official current negative > official positive > exact bounded Owner default; availability basis remains separate"
+  },
+  "source_closure": {
+    "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019.json",
+    "git_content_sha256": "938663090093c6e3a54b8e9433306e886d07991173ae83ad2d22771f1898cbf4",
+    "status": "PASS_FOR_WU014_V1_SCOPE",
+    "official_eid_cells": 690,
+    "owner_policy_cells": 21,
+    "required_official_cells": 632,
+    "business_cells": 711,
+    "review_receipt": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-independent-review.json",
+    "review_sha256": "1cfae663956b206d8df405f206c29b7b6beda8f9e00e85c804de15a6a7182c76"
+  },
+  "evidence_refs": {
+    "code_review": "docs/work-units/WU014-IMPLEMENTATION-20261019-code-review.json",
+    "full_backend": "docs/work-units/WU014-IMPLEMENTATION-20261019-full-backend.json",
+    "target_scope": "Exact code and this overlay are reviewed together; final full suite must bind the same backend tree"
+  },
+  "activation_condition": "Current map admission requires matching fresh PASS/0-material code review and full-backend PASS receipts; overlay authoring does not self-grant either gate.",
+  "missing_or_mismatch": "MACHINE_MAP_STALE",
+  "scope": "WU014_IMPLEMENTATION_CANDIDATE_LOCAL_BRANCH_ONLY",
+  "preserved": {
+    "WU016_STARTED": false,
+    "WU020_STARTED": false,
+    "SCHEDULER_ENABLED": false,
+    "CLEANUP_ENABLED": false,
+    "WU013_REOPENED": false,
+    "SOURCE01_MODIFIED": false,
+    "live_source_http_activated": false,
+    "push": false,
+    "merge": false,
+    "deployment_or_linux_topology_admission": false
+  }
+}
