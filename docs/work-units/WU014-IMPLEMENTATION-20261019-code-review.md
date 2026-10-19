@@ -1,22 +1,17 @@
-# WU014 fresh independent code/security/maintainability review
+# WU014 fresh independent code/security/maintainability review — R2
 
-结论：**PASS，0 material findings**。Reviewer：`/root/wu014_code_review`，未参与实现，未修改受审代码或 overlay；未将作者或父端既有 PASS 当作本次结论。
+结论：**PASS，0 material findings**。Reviewer：`/root/wu014_code_review`，未参与实现或修复。R1 review/overlay已按原字节归档，本报告覆盖当前R2 receipt。
 
-受审 Work：`3420287932c8c1df758c67823e6b5e3d576ca7c3`；code Work：`152c84c77ae02aad8b7816d4d288da864537f02f`；backend tree：`b73cd7b05cc2f7976da8f5c1389064df4efe10aa`。machine overlay 原字节 SHA256：`772ed984c9a5bd098e214d79bd1fa763d018ce3eca7c9df8cbd6241888cf98c2`。代码与 overlay 联合审查；当前图准入仍须后续同 tree fresh full backend PASS。
+受审Work：`910d3133ff3191881c7bc3229cba93a64f9cae4d`；codeWork：`944c8b2b812272fcce0092d4f6fc5192521abc75`；backend tree：`f65a2b7dc590cc2405ad97d46cbc9f1d7291256f`；当前machine overlay SHA256：`6f7ddbaeff2f0d5d3f0179a1a25e206996444e996a423f1694f3ed17d686df1e`。
 
-审查覆盖完整 Owner instruction、WU014 plan/冻结 WORK_UNITS、BCR005/ACR016/IPCR013、真实 SOURCE02 closure 独立 PASS，以及9个backend变更、新模型/迁移/SQL guards、已有BodyStore/retention/事务边界。72冻结治理正文blob逐件核对，零差异；overlay 9文件blob/hash/size、138个AST接口及7模型/字段/表/FK和基图绑定均匹配。
+R1到R2的backend差异精确只有`tests/security/test_session.py`增加4行、7个明确表名。原9个已独立审读的runtime/adapter/data/migration/核心测试Git blobs全部逐件核对未变，R1的82项独立定向验证按相同内容复用，本轮未重跑整29核心。72冻结治理正文、7模型声明及其余overlay合同保持；当前10个文件的blob/hash/size与150个AST符号/行号、基图和Architecture manifest绑定独立核验通过。
 
-独立数据复算得到23 parents / 79 shares / 29 available / 48 temporary / 2 ineligible / 0 unresolved，711格全部可无损重组为accepted matrix；690 official与21 Owner分离，八组632/632，direct-sales58official+21Owner。Owner精确21code与原文一致，V1/date/Owner provenance保留，source_id为NOT_APPLICABLE且无官方URL/document/body claim；040047/040048仍INELIGIBLE。144件输入原字节hash与size独立核对，其中136官方raw bodies、8真实本地/Owner artifacts；发布额外产生真实local manifest。
+已完整审读当前security测试。新增7表与migration0011的7个CreateModel及overlay表映射完全一致；移除新增4行后整个文件与R1的Git字节相同。真实磁盘文件、非memory、DELETE模式、foreign_keys=1与完整`set(table_names()) == {...}`断言全部保留。没有subset、动态容纳未知表、skip或安全断言弱化。finalizer只允许10个明确文件；overlay helper只增加该exact security路径；full helper只新增`--durations=10`，无选择过滤。
 
-实现按受审exact per-member/9-field与artifact指纹校验完整性；domain无EID URL/DOM/XHR依赖，canonical fundId+share排除rnd。明确当前official negative优先合同与新revision词汇存在；本V1仍固定accepted事实，没有伪造新official数据。snapshot/member/artifact/protection/publication/current在单根事务发布；78/错误identity/parent/class/currency/target/field/provenance、途中失败、source失败、immutable history与SQL/ORM/REPLACE边界具有实际通过断言。current/previous、durable SOURCE_VALIDATION与其他owner保护保留；显式closure后旧ordinary history可合法PRUNED，逻辑历史不变。无TTL自动结束或global completeness自宣。assessment、source version、official dates、Owner date与UTC created_at分别保存；Shanghai日期边界通过。
+本轮独立运行安全单项：**`1 passed in 2.92s`，exit 0**；使用临时真实磁盘SQLite。backend差异whitespace检查exit 0。作者RED/141项GREEN原始日志hash已核验，但141不计为本reviewer本轮执行数。
 
-独立运行（exit 0，无skip/失败）：
+**R1 full未通过**：该轮发现schema inventory缺7表后停止，未完成，exit4294967295，无JUnit或最终summary；原counts0仅缺少summary的占位，绝不代表0失败。日志存在F，独立单项RED已记录真实1failed；失败原件不改写。
 
-- WU014：`29 passed in 92.30s (0:01:32)`。
-- Retention foundation：`53 passed in 16.18s`。
-- 合计82项定向测试；临时scratch磁盘库的`makemigrations --check --dry-run`：`No changes detected`。
-- backend严格`git diff --check`：exit 0。
+**修复后final full仍PENDING**。父任务应在本R2 PASS后对`f65a2b7dc590cc2405ad97d46cbc9f1d7291256f`从头执行无筛选完整backend suite。当前PASS不等于WU014最终完成或完整backend已通过。
 
-完整backend suite：**PENDING**，本reviewer未执行。Owner要求本次PASS后由父端对最终相同backend tree fresh运行；82项定向通过不替代full门槛。本PASS不表示WU014最终完成、main集成或部署已通过。
-
-未发现material或需另列的nonmaterial问题。未联网、未改生产库、未启动服务/作业、未commit/push/merge；仅写本review JSON/MD。详细检查与实际命令见同名JSON。
+未发现material或需另列的nonmaterial问题。未联网、未改runtime/overlay/生产库、未启动服务/作业、未commit/push/merge；仅覆盖当前review JSON/MD。R1存档不变。详细checks、精确绑定与R1复用边界见JSON。
