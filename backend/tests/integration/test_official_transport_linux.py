@@ -203,6 +203,88 @@ def test_ambient_ca_environment_is_not_an_approved_trust_override(strategy_disk,
         assert not server.requests
 
 
+@pytest.mark.parametrize('locations', ['file', 'directory', 'both'])
+def test_tls_uses_only_fixed_openssl_locations_without_mutating_environment(certificates, monkeypatch, tmp_path, locations):
+    attacker = tmp_path / 'ambient-roots'
+    attacker.mkdir()
+    monkeypatch.setenv('SSL_CERT_FILE', str(certificates['other']))
+    monkeypatch.setenv('SSL_CERT_DIR', str(attacker))
+    monkeypatch.setenv('SSLKEYLOGFILE', str(tmp_path / 'keylog'))
+    environment = dict(os.environ)
+    paths = ssl.get_default_verify_paths()._replace(
+        cafile=str(certificates['other']), capath=str(attacker),
+        openssl_cafile=str(certificates['ca']) if locations != 'directory' else str(tmp_path / 'absent'),
+        openssl_capath=str(certificates['ca'].parent) if locations != 'file' else str(tmp_path / 'absent'))
+    monkeypatch.setattr(ssl, 'get_default_verify_paths', lambda: paths)
+    loads = []
+    original_load = ssl.SSLContext.load_verify_locations
+    def observed_load(self, cafile=None, capath=None, cadata=None):
+        assert dict(os.environ) == environment
+        loads.append((cafile, capath))
+        return original_load(self, cafile=cafile, capath=capath, cadata=cadata)
+    monkeypatch.setattr(ssl.SSLContext, 'load_verify_locations', observed_load)
+    context = network._tls_context()
+    assert loads == [(str(certificates['ca']) if locations != 'directory' else None,
+                      str(certificates['ca'].parent) if locations != 'file' else None)]
+    assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
+    assert context.minimum_version >= ssl.TLSVersion.TLSv1_2
+    assert context.keylog_filename is None
+    assert dict(os.environ) == environment and not (tmp_path / 'keylog').exists()
+
+
+def test_tls_missing_approved_system_roots_fails_closed(certificates, monkeypatch, tmp_path):
+    # Even a valid ambient CA cannot rescue an absent fixed system trust store.
+    paths = ssl.get_default_verify_paths()._replace(
+        cafile=str(certificates['ca']), capath=str(certificates['ca'].parent),
+        openssl_cafile=str(tmp_path / 'absent-file'), openssl_capath=str(tmp_path / 'absent-dir'))
+    monkeypatch.setattr(ssl, 'get_default_verify_paths', lambda: paths)
+    with pytest.raises(network.TransportRejected, match='^TLS_TRUST$'):
+        network._tls_context()
+
+
+@pytest.mark.parametrize('error_type', [ssl.SSLError, OSError])
+def test_tls_system_root_load_errors_are_closed_local_categories(certificates, monkeypatch, error_type):
+    paths = ssl.get_default_verify_paths()._replace(openssl_cafile=str(certificates['ca']))
+    monkeypatch.setattr(ssl, 'get_default_verify_paths', lambda: paths)
+    def broken_load(self, **kwargs):
+        raise error_type('private filesystem path and loader details')
+    monkeypatch.setattr(ssl.SSLContext, 'load_verify_locations', broken_load)
+    with pytest.raises(network.TransportRejected, match='^TLS_TRUST$') as rejected:
+        network._tls_context()
+    assert rejected.value.__suppress_context__ and rejected.value.__cause__ is None
+
+
+@pytest.mark.parametrize('ambient_file', [False, True], ids=['absent-env', 'nonexistent-ambient-file'])
+def test_tls_system_context_is_available_without_valid_ambient_file(monkeypatch, tmp_path, ambient_file):
+    for name in ('SSL_CERT_FILE', 'SSL_CERT_DIR', 'SSLKEYLOGFILE'):
+        monkeypatch.delenv(name, raising=False)
+    if ambient_file:
+        monkeypatch.setenv('SSL_CERT_FILE', str(tmp_path / 'absent.pem'))
+    environment = dict(os.environ)
+    context = network._tls_context()
+    assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
+    assert context.minimum_version >= ssl.TLSVersion.TLSv1_2 and context.keylog_filename is None
+    assert dict(os.environ) == environment
+
+
+def test_ambient_hashed_ca_directory_is_not_approved_trust(strategy_disk, certificates, monkeypatch, tmp_path):
+    attacker = tmp_path / 'attacker-ca-dir'
+    attacker.mkdir()
+    (attacker / 'ca.pem').write_bytes(certificates['ca'].read_bytes())
+    subprocess.run(['openssl', 'rehash', str(attacker)], check=True, capture_output=True)
+    assert list(attacker.glob('*.0'))
+    monkeypatch.setenv('SSL_CERT_FILE', str(tmp_path / 'absent.pem'))
+    monkeypatch.setenv('SSL_CERT_DIR', str(attacker))
+    environment = dict(os.environ)
+    with TLSServer(certificates['cert'], certificates['key']) as server:
+        profile = registration(server, monkeypatch)
+        with pytest.raises(transport.TransportRejected):
+            transport.GenericOfficialSourceTransport(policy.SourceCoordinator(clock=Clock())).request(
+                profile.profile_id, quotation_date='2026-10-19')
+        assert not server.requests
+    assert dict(os.environ) == environment
+
+
 @pytest.mark.parametrize('boundary', ['hour', '19', 'date', 'back_08'])
 def test_tls_setup_delay_crossing_policy_boundary_performs_zero_application_writes(strategy_disk, certificates, monkeypatch, boundary):
     clock = Clock(NOW.replace(hour=1, minute=59, second=59) if boundary == 'hour' else

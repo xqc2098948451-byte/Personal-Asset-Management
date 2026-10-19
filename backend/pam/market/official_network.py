@@ -1,5 +1,6 @@
 """Bounded numeric socket/TLS primitives; no requests, retries or ambient clients."""
 import ipaddress
+from pathlib import Path
 import queue
 import socket
 import ssl
@@ -62,12 +63,21 @@ def _resolve_public(profile, deadline, sample):
 
 def _tls_context():
     # Unlike create_default_context(), constructing this directly does not adopt
-    # SSLKEYLOGFILE. Default/approved system roots are still loaded and verified.
+    # SSLKEYLOGFILE. Only fixed OpenSSL system paths may supply trust roots;
+    # load_default_certs()/resolved cafile/capath accept ambient CA overrides.
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.verify_mode = ssl.CERT_REQUIRED
     context.check_hostname = True
     context.minimum_version = ssl.TLSVersion.TLSv1_2
-    context.load_default_certs(ssl.Purpose.SERVER_AUTH)
+    try:
+        paths = ssl.get_default_verify_paths()
+        cafile = paths.openssl_cafile if paths.openssl_cafile and Path(paths.openssl_cafile).is_file() else None
+        capath = paths.openssl_capath if paths.openssl_capath and Path(paths.openssl_capath).is_dir() else None
+        if cafile is None and capath is None:
+            raise TransportRejected('TLS_TRUST')
+        context.load_verify_locations(cafile=cafile, capath=capath)
+    except (OSError, ValueError):
+        raise TransportRejected('TLS_TRUST') from None
     return context
 
 
