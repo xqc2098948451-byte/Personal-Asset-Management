@@ -1,4 +1,5 @@
 import pytest
+import os
 from tests.collector.test_body_write_intents import api, prepared, wire, context, BODY
 from tests.collector.test_retention_foundation import env, market_template
 
@@ -69,3 +70,24 @@ def test_full_synthetic_strict_row_is_raw_only(env):
     assert evidence.as_of_date is None and evidence.source.validation_status=='NOT_VALIDATED'
     assert env['store'].read(evidence.body_id)==response.body
     assert env['m'].Observation.objects.count()==env['m'].BondSourceAdmission.objects.count()==0
+
+
+@pytest.mark.parametrize('damage',['missing','corrupt'])
+def test_finalizer_rechecks_own_target_after_root_audit_and_persists_hold(env,monkeypatch,damage):
+    mod,_=api();intent=prepared(env);store=env['store'];target=store.path(intent.response_sha256)
+    root_inode=store.root.stat().st_ino;original_listdir=os.listdir;fired=[]
+    def listdir(path):
+        if isinstance(path,int) and os.fstat(path).st_ino==root_inode and not fired:
+            fired.append(True)
+            if damage=='missing':target.unlink()
+            else:target.write_bytes(b'corrupt after durable readback')
+        return original_listdir(path)
+    monkeypatch.setattr(os,'listdir',listdir)
+    try:mod.publish_intent(intent.pk,store,BODY)
+    except ValueError:pass
+    intent.refresh_from_db()
+    assert fired and intent.state=='BLOCKED_INTEGRITY'
+    assert intent.published_evidence_id is None
+    assert env['m'].RawBody.objects.count()==env['m'].RawMarketEvidence.objects.count()==env['m'].RetentionPin.objects.count()==0
+    target.write_bytes(BODY)
+    with pytest.raises(ValueError):mod.publish_intent(intent.pk,store,BODY)
