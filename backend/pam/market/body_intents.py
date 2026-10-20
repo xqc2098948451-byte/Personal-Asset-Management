@@ -24,7 +24,7 @@ def storage_lock():
     """No lock files/PID/TTL. Process death releases flock; durable state fences retries.
 
     All V19 storage and existing physical pruning share the configured SQLite
-    file identity. SQLite transactions remain short and do not contain writes.
+    file identity. SQLite transactions remain short and contain no filesystem writes.
     Non-Linux legacy callers retain their previous coordination behavior.
     """
     if os.name != 'posix':

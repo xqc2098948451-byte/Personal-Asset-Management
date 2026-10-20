@@ -4,6 +4,7 @@ import json
 from pam.core.values import require_utc
 from .official_profiles import registered_profile
 from .official_transport import WireResponse
+from .models import RawMarketEvidence
 from .source05_security import validate_source05_response
 from . import body_intents
 
@@ -19,7 +20,11 @@ def prepare_source05(response, *, quotation_date, request_bytes, request_sha256,
             or request_sha256 != hashlib.sha256(exact).hexdigest()
             or type(response.status) is not int or not 200 <= response.status < 300
             or type(response.body) is not bytes or len(response.body) > profile.max_bytes
-            or response.sha256 != hashlib.sha256(response.body).hexdigest()):
+            or response.sha256 != hashlib.sha256(response.body).hexdigest()
+            # Do not widen legacy evidence metadata or persist an intent that
+            # can never publish. Keep the exact MIME, without truncation.
+            or type(response.mime_type) is not str
+            or len(response.mime_type) > RawMarketEvidence._meta.get_field('mime_type').max_length):
         raise ValueError('SOURCE05_STORAGE_PREWRITE_REJECTED')
     require_utc(response.captured_at)
     verdict = validate_source05_response(response.body,endpoint=f'{profile.scheme}://{profile.host}{profile.path}',

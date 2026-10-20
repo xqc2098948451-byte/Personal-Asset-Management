@@ -153,7 +153,8 @@ class RawBodyWriteIntent(ImmutableModel):
                     or self.request_sha256 != hashlib.sha256(profile.request_body(self.request_context['quotationDate'])).hexdigest()
                     or type(self.expected_size) is not int or not 0 <= self.expected_size <= spec['max_bytes']
                     or type(self.response_sha256) is not str or re.fullmatch('[0-9a-f]{64}',self.response_sha256) is None
-                    or not raw_evidence_json_mime(self.mime_type)):
+                    or not raw_evidence_json_mime(self.mime_type)
+                    or len(self.mime_type) > RawMarketEvidence._meta.get_field('mime_type').max_length):
                 raise ValueError('Invalid write intent provenance.')
             require_utc(self.captured_at)
             require_utc(self.prepared_at)
