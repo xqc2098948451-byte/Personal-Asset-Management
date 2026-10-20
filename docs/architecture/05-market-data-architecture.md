@@ -1,5 +1,7 @@
 # 公开市场数据架构
 
+V19 storage candidate：[ACR-018](changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)，`CANDIDATE / NOT PUBLISHED`，只前瞻修正 WU012 storage lifecycle；Product V7 / Frontend V4 / ACR017 业务 provenance 继承。当前 transport 基础 ADMITTED（production 为 registered-profile infrastructure V1），BodyStore NOT_ADMITTED、SOURCE05 NOT_PASS；以下旧 transport/phase 状态保留历史，不覆盖当前 DEVELOPMENT_STATUS。本波无 runtime/source 请求/调度/清理/发布。
+
 V18 candidate authority：[ACR-017](changes/ACR-017-source05-normalized-quote-semantics.md) / BCR-007 / IPCR-014；CANDIDATE / NOT PUBLISHED。仅MD-05/MD-10相关SOURCE-05语义精确覆盖旧phase；其它source与安全、terms、预算、retention、STOP合同不变。
 
 V17 direct-sales evidence candidate：[ACR-016](changes/ACR-016-source02-owner-default-direct-sales.md) / ProductV6 / PlanV14，仅BCR005精确21code的DIRECT_SALES_ELIGIBILITY允许Owner default，policy OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1 / V1 / effective2026-10-19，当前official negative > positive > default；Owner provenance无official声明/URL。八组632格强制official，690EID+21Owner=711业务格，58direct EID保留，29/48/2/0不变。EID主源/manager非生产、安全/NAV/其他WU不变；fresh source closure PASS后本轮继续WU014候选后STOP，不016/020/activation/push/merge。新合同须三类fresh review及publication，当前NOT PUBLISHED；下述旧phase全EID/STOP仅原时点，按本记录精确覆盖。
@@ -129,6 +131,10 @@ Requirement IDs: EQ-003、EQ-004、EQ-007、EQ-009、BOND-003、BOND-005、BOND-
 ## MD-07 Pin 与原始证据生命周期
 
 Requirement IDs: OPS-001、OPS-002、HIST-003、HIST-004、OPS-DEPLOY-001。
+
+V19 前瞻合同见 [ACR-018 §2–8](changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)：strict validator / sensitive scan / exact profile-request-hash-MIME-size-UTC PASS → DB PREPARED intent commit → 唯一 BodyStore file fsync/atomic replace/readback → 同一 DB transaction 创建/取得 RawBody、自己的 RawMarketEvidence、direct durable SOURCE_VALIDATION body pin、intent linkage 并标 PUBLISHED。无效响应零 intent/文件/metadata/pin，intent commit 失败不得触发 filesystem mutation。
+
+RawBodyWriteIntent 是 WU012 shared planned primitive，不是第二 store。PREPARED+valid file 恢复相同幂等 publication；无file且无RawBody/published evidence并安全协调后 CLOSED_NO_BODY；损坏/link/path/未知 BLOCKED_INTEGRITY（nonterminal hold，不删/覆盖/下载/发布）。root audit 只读受控路径/hash/DB身份，无身份final hash=UNTRACKED_BODY_INTEGRITY_FAILURE并STOP；crash temp单列explicit reconciliation，不自动清理。writer/reconciler/retention须协调并重查state/generations，不按TTL/PID/年龄判断；N intents→1 body→N evidence保留各request/date/capture。direct pin_body 复用 RetentionPin / ProtectionOwner / PIN_CLASSES / generations / release事务，无Observation要求；SOURCE05_SOURCE_VALIDATION resolver True活跃/False明确retired/None未知fail closed，只有False+审计reason+existing事务才release，无自动expiry。现有GC资格仍全部适用，PREPARED/hold及任何有效pin/reference阻止删除。legacy WU012接受不被否定，既有source本波不迁移；scheduler/cleanup DISABLED。
 
 Pin classes 为 CURRENT_CALCULATION、REQUIRED_HISTORY_WINDOW、LATEST_ACCEPTED_FALLBACK、UNRESOLVED_CONFLICT、SOURCE_VALIDATION、EXPLICIT_HISTORICAL_EVIDENCE。target/scope、reason/class、owner/reference、created time、optional expiry、durable/temporary、所需 row/body 依赖都明确；到期不自动释放仍有 owner/引用的保护，不确定 fail closed。本轮不实现模型。完整语义见 [ACR-06](changes/ACR-001-market-data-rolling-retention.md#acr-06-retention-pin-语义)。
 
