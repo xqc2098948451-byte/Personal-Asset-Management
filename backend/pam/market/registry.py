@@ -66,6 +66,40 @@ class SourceRegistry:
         return spec
 
 
+def source05_raw_evidence_spec():
+    """Storage provenance only; no timezone, calendar, licence or admission claim."""
+    from .official_profiles import registered_profile
+    profile = registered_profile('CHINABOND_ABC_0002')
+    if (profile.source_id, profile.version, profile.validator_binding, profile.max_bytes) != (
+            'SOURCE05', '1', 'S05-REAL-OBSERVED-STRICT-v1', 2097152):
+        raise ValueError('Unreviewed raw-evidence profile revision.')
+    return dict(spec_kind='RAW_EVIDENCE_V1', identifier=profile.source_id, version='1',
+        profile_id=profile.profile_id, profile_version=profile.version, validator_binding=profile.validator_binding,
+        scheme=profile.scheme, host=profile.host, port=profile.port, method=profile.method, path=profile.path,
+        max_bytes=profile.max_bytes, mime_types=['application/json'],
+        terms_review='UDR-005_BOUNDED_NONCOMMERCIAL_RESIDUAL_UNCERTAINTY')
+
+
+def validate_market_source_spec(spec):
+    """Keep legacy validation intact; accept only the exact raw-only profile variant."""
+    if type(spec) is not dict:
+        raise ValueError('A source specification must be an object.')
+    if spec.get('spec_kind') != 'RAW_EVIDENCE_V1':
+        return SourceSpec(**spec)
+    expected = source05_raw_evidence_spec()
+    if (spec != expected or set(spec) != set(expected)
+            or any(type(spec[key]) is not type(value) for key, value in expected.items())):
+        raise ValueError('Raw-evidence profile identity mismatch.')
+    return spec
+
+
+def raw_evidence_json_mime(mime):
+    # Identical to the existing strict-v1 validator's JSON MIME contract.
+    return (type(mime) is str and len(mime) <= 128 and re.fullmatch(
+        r'application/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?\s*',
+        mime, re.I | re.ASCII) is not None)
+
+
 def register_source(spec):
     from .models import MarketSource
     payload = asdict(spec)

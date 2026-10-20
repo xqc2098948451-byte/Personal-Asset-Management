@@ -20,9 +20,9 @@ class MarketSource(ImmutableModel):
             models.CheckConstraint(condition=models.Q(validation_status="NOT_VALIDATED"), name="market_fixture_not_validated")]
 
     def clean(self):
-        from .registry import SourceSpec
+        from .registry import validate_market_source_spec
         try:
-            SourceSpec(**self.spec)
+            validate_market_source_spec(self.spec)
             if (self.spec["identifier"], self.spec["version"]) != (self.identifier, self.version):
                 raise ValueError("Source identity mismatch.")
         except (ValueError, TypeError, KeyError) as exc:
@@ -90,8 +90,17 @@ class RawMarketEvidence(ImmutableModel):
     size = models.PositiveIntegerField()
 
     def clean(self):
-        from .registry import SourceSpec
-        spec = SourceSpec(**self.source.spec)
+        from .registry import validate_market_source_spec, raw_evidence_json_mime
+        spec = validate_market_source_spec(self.source.spec)
+        if isinstance(spec, dict):
+            self.source.clean()
+            if (self.as_of_date is not None or self.request_path != spec['path']
+                    or self.parser_version != spec['validator_binding']
+                    or not raw_evidence_json_mime(self.mime_type)
+                    or self.content_hash != self.body_id or self.size != self.body.size
+                    or self.size > spec['max_bytes']):
+                raise ValidationError('Raw evidence provenance mismatch.')
+            return
         if (self.content_hash != self.body_id or self.size != self.body.size or self.size > spec.max_bytes
                 or self.mime_type not in spec.mime_types or self.request_path not in spec.paths or not self.parser_version):
             raise ValidationError("Evidence provenance/body identity mismatch.")
@@ -126,6 +135,8 @@ class Observation(ImmutableModel):
         indexes = [models.Index(fields=("source", "kind", "as_of_date"), name="market_source_date")]
 
     def clean(self):
+        if self.source.spec.get('spec_kind') == 'RAW_EVIDENCE_V1':
+            raise ValidationError('Raw evidence cannot back an Observation.')
         import hashlib
         from .contracts import canonical, from_payload
         try:
