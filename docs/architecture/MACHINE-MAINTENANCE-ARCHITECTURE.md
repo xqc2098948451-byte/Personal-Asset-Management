@@ -1,5 +1,37 @@
 # Machine Maintenance Architecture V4
 
+## 2026-10-20 current implementation reconciliation — generic transport admission
+
+本节与 YAML `current_implementation_reconciliation` 是 Owner 本轮授权的 **transport integration delta + current status**。它覆盖下方历史 V4/V3/V2/V1 相应 planned/not-admitted 描述；旧行号、counts、runtime trees、旧 WU014 overlay 保留原作者/受审时点，不能单独冒充当前完整 topology。不是新 Architecture baseline 或最终部署地图冻结；BCR007/ACR014/ACR017/IPCR011/IPCR014 及 ProductV7/ArchitectureV18/PlanV15 正文不变。依据 ACR014 §7、IPCR011 tasks4/10，实际集成须同步精确代码映射。
+
+BASE_MAIN=`cfaee8a25b32f6b0c461baf954dfc02aab89b12b`；reviewed candidate=`46ae08ebb0b0259c1e9685f27a088e6671a996dd`；ordinary no-ff merge=`a623f3686a46832971b191b7b6aa86b412e12f91`，无 conflict。完整 candidate/merge tree=`c5ca477e5cda630677e89c7b615e3f90b8efba5a`；backend=`4b28a01a53e9445df2506665111cfb75b907ce30`；backend/tests=`49b8c14aec78b61bba4b123d38f60ce7612fccd5`。完整 tree equality PASS；证据继承有效，本轮没有新跑 full backend。此 metadata seal 只有 DEVELOPMENT_STATUS 和两份机器地图；其 exact commit/fresh review/最终 push+fetch 回执保存在 `D:/Asset Manage/source05-transport-integration-20261020/`，不预写自身 SHA 或尚未完成的 review PASS。remote publication 待 exact metadata review PASS/0、race gate、普通 push、fresh equality/clean 核验后才生效。
+
+| 实际路径 | 接口 / 实现责任 |
+| --- | --- |
+| `backend/pam/market/source_policy.py` | `SourceCoordinator.acquire_one_shot`；内部 `_claim_send` / `_authorize` / `_complete`；`configure_policy`。配置应用 SQLite + `run_short_write`，独立 policy/source/shared-host 状态，durable spent slot/send claim，无 refund/TTL recovery。 |
+| `backend/pam/market/official_profiles.py` | `RegisteredProfile` / `registered_profile`；仅登记 CHINABOND_ABC_0002 V1 固定 HTTPS POST/seven strings/strict validator binding；非 source admission。 |
+| `backend/pam/market/official_network.py` | `_resolve_public` / `_connect_tls` / `_tls_context`；public DNS、numeric/actual peer、original hostname、explicit approved system OpenSSL trust、CERT_REQUIRED、ambient CA/keylog isolation。 |
+| `backend/pam/market/official_transport.py` | `GenericOfficialSourceTransport.request` -> ephemeral `WireResponse`；唯一 sendall 前纯条件 final authorization，受限 h11，无 retry/redirect/raw storage/normalized publication。 |
+| `backend/pam/market/models.py` | SourceRefreshPolicy / market_sourcerefreshpolicy；SourceRefreshState / market_sourcerefreshstate；SourceRefreshAttempt / market_sourcerefreshattempt。既有业务模型未改。 |
+| `backend/pam/market/migrations/0015_source_refresh_policy.py` | 接 0014；创建上述三表；seed fund_refresh/bond_refresh，enabled=false；policy/source/host states。不是 job seed。 |
+| `backend/pam/market/migrations/0016_source_refresh_policy_guards.py` | in-flight config/version/bounds guards；不开放 pending recovery。 |
+| `backend/tests/collector/test_source_refresh_policy.py` / `test_official_transport.py` | policy/wire 边界；既有 `test_source05_security.py` 仍在 targeted matrix。 |
+| `backend/tests/integration/test_source_refresh_processes.py` / `test_official_transport_linux.py`；`backend/tests/source_refresh_worker.py` | 跨进程/crash、actual Linux synthetic TLS/peer/timeout/final-write/ambient isolation。 |
+
+上述路径 Git blobs、SHA-256、实际 AST symbol/line 及 methods 均绑定 existing reviewed candidate，详见 YAML 当前 reconciliation。`h11==0.16.0` 在既有锁文件中，pyproject 将其声明为直接依赖；未加 CA package。当前没有既有业务 consumer 接入 generic transport；WU019 fencing 是未来 job-owned publication 边界，transport 自身未调用它。无 active scheduler/cleanup/refresh job、无新 source/network connection。
+
+准入：GenericOfficialSourceTransport=`ADMITTED`；production transport=`ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1`；ChinaBond profile=`REGISTERED_NOT_SOURCE_ADMITTED`；BodyStore=`NOT_ADMITTED`；SOURCE05=`NOT_PASS` / business semantics=`READY_FOR_FRESH_REVIEW`。当前 blocker=`TRANSPORT_ADMITTED_BODY_STORE_NOT_ADMITTED_SOURCE_SPECIFIC_FINAL_CLOSURE_PENDING`。WU017=`NOT_IMPLEMENTED`（SOURCE05/BodyStore/source-specific adapter 阻断），WU020=`NOT_ELIGIBLE`（仍待 WU017），progress=21/44；scheduler/cleanup=DISABLED。
+
+Linux exact evidence：focused TLS24 PASS；targeted355 PASS、0failed/errors/skips；fresh runtime review PASS/0；fresh full2196 collected、2193passed、0failed/errors、3 Windows-entry-specific skips、exit0。三个 skip 仅 default/absolute/relative PowerShell entrypoint，不是 Linux admission gaps。TLS root AMBIENT_CA_TRUST_OVERRIDE CLOSED on failure #1；TLS loader 本轮未改，env 未全局变更。证据继承依据 exact tree equality，不声称 merge 后重跑。
+
+已集成上游能力沿用既有 exact receipts：[WU014 r2 overlay](../work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation-r2.json) 及 [WU016 seal](../work-units/WU-016-integration-20261019.md)。实际 offline 路径为 `universe.py` / `universe_store.py` / `adapters/fund_universe.py`、`purchase_constraints.py` / `purchase_constraint_store.py` / `adapters/purchase_constraints.py` / `execution_constraints.py`（均在 backend/pam/market）。WU014七模型与0011/0012、WU016四模型与0013/0014 已存在，旧基图中相应 planned 语句仅历史。source02/source04 resources 与这些模块 Git blobs 未变：23/79/29/48/2/0、632/632、711/711=690+21、直销58+21；SOURCE04 bounded79/79及3/3QDII不提升scope。StrategyVersion/targets/ranges/DCA不变，无订单。旧 overlay models.py blob 仍属其历史 SHA，本轮新增三模型由当前 candidate 精确绑定。
+
+现有 `evidence.py:BodyStore` 仅 foundation；ChinaBondABCAdapter、SOURCE05-specific storage admission、WU017/WU020、generic fund network adapters/job connection 与最终部署 reconciliation/review/freeze 仍待后续授权。不访问真实 ChinaBond，不部署；本轮完成后返回 Owner。
+
+---
+
+## 历史 V4 基图与治理作者时点记录（当前状态优先读上节及 YAML current reconciliation）
+
 当前有效机器图按ACR016定义为本冻结V4基图加 `docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation.json` / `.md` 的WU014实际overlay（实现后才存在）。overlay须绑定已存在runtime code SHA/backend tree、基图blob及真实模型/模块/migration/tests差量，由fresh code/security/maintainability review同时审查，并与最终fresh full相同backend tree；缺失/失配即MACHINE_MAP_STALE，不能宣称WU014完整候选。禁止事后无审查修改基图或overlay；无新scheduler/source/部署授权。
 
 V4 evidence-policy candidate：[ACR-016](changes/ACR-016-source02-owner-default-direct-sales.md) / ProductV6 / ArchitectureV17 / PlanV14，工作起点2604d623a891ff062008b7572c6c2a6f05c8cca3。仅当前精确21code的直销字段Owner default，八官方必需组632格、58EID直销、21Owner及690/711官方 vs711/711业务分开；official negative>positive>Owner，Owner无official URL/claim。实际code map/runtime trees本治理作者时点未变，SOURCE02仍待closure review、future路径仍PLANNED_NOT_IMPLEMENTED；closure PASS后可本轮实现WU014候选并reconcile实际映射，fresh code review/最终fresh full后STOP，不016/020/activation/push/merge。历史V3/V2/V1仅原时点；三类fresh治理review及manifest publication前NOT PUBLISHED。

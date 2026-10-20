@@ -1,3 +1,57 @@
+## 2026-10-20 最新权威状态 — SOURCE-05 generic official transport 正式集成与基础设施准入
+
+Status: GENERIC_TRANSPORT_INTEGRATED_LOCAL_ADMISSION_SEALED / REMOTE_PUBLICATION_PENDING_EXACT_REVIEW_AND_PUSH。
+
+Owner authority: SOURCE-05 GENERIC OFFICIAL TRANSPORT FINAL INTEGRATION + FORMAL ADMISSION。BASE_MAIN / REMOTE_MAIN_BEFORE=`cfaee8a25b32f6b0c461baf954dfc02aab89b12b`；reviewed candidate / `TRANSPORT_IMPLEMENTATION_CANDIDATE=46ae08ebb0b0259c1e9685f27a088e6671a996dd`；candidate branch `source05-generic-transport-admission-20261019` 已普通推送并 fresh fetch 核验远端 exact candidate。原 starting candidate `98af4bb2a3f6501d7e4da66cb3836ca5abcdea0e`，TLS fix `27ff7fd1ea2d12e38eab3ceef1cfa61626b4271f`。
+
+`TRANSPORT_MERGE_COMMIT=a623f3686a46832971b191b7b6aa86b412e12f91`；普通 `--no-ff --no-edit` merge，两个 parents 依次为上述 BASE_MAIN 和 reviewed candidate，无 conflict。完整 merge tree 与 reviewed candidate 均为 `c5ca477e5cda630677e89c7b615e3f90b8efba5a`；backend 均为 `4b28a01a53e9445df2506665111cfb75b907ce30`；backend/tests 均为 `49b8c14aec78b61bba4b123d38f60ce7612fccd5`。`MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES`；`EXACT_RUNTIME_TREE_EQUIVALENCE=PASS`；`CANDIDATE_TEST_EVIDENCE_RETAINS_VALIDITY=YES`。本 seal 只修改本文件及两份机器地图；backend、测试、TLS loader 和全部 reviewed runtime 原样保留。
+
+准入只覆盖 GenericOfficialSourceTransport registered-profile infrastructure V1。它具备 durable one-shot/持久 send claim、跨进程防重复、crash 语义、final-prewrite、clock/debt/Retry-After、public DNS/numeric/actual peer、TLS/hostname/ambient CA/keylog 隔离、proxy/netrc/auth/cookie 隔离、单次网络尝试、无 redirect、资源边界及 atomic completion 的既有 exact Linux 证据。当前权威状态为：
+
+```text
+GENERIC_OFFICIAL_SOURCE_TRANSPORT=ADMITTED
+GENERIC_OFFICIAL_SOURCE_TRANSPORT_STATUS=ADMITTED
+PRODUCTION_TRANSPORT_STATUS=ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1
+CHINABOND_PROFILE_STATUS=REGISTERED_NOT_SOURCE_ADMITTED
+SOURCE05_BUSINESS_SEMANTICS=READY_FOR_FRESH_REVIEW
+BODYSTORE_STATUS=NOT_ADMITTED
+SOURCE05_STATUS=NOT_PASS
+SOURCE05_CURRENT_BLOCKER=TRANSPORT_ADMITTED_BODY_STORE_NOT_ADMITTED_SOURCE_SPECIFIC_FINAL_CLOSURE_PENDING
+WU017_STATUS=NOT_IMPLEMENTED
+WU017_BLOCKERS=BLOCKED_BY_SOURCE05_NOT_PASS / BODY_STORE_NOT_ADMITTED / SOURCE_SPECIFIC_ADAPTER_NOT_ADMITTED
+WU020_STATUS=NOT_ELIGIBLE
+PROJECT_PROGRESS=21/44
+SCHEDULER=DISABLED
+CLEANUP=DISABLED
+```
+
+CHINABOND_ABC_0002 仅登记固定 wire profile；未实现/准入 ChinaBond business adapter，未接受新报价。WU012 `backend/pam/market/evidence.py:BodyStore` 仍只是 foundation，不由 transport 准入提升。WU020 仍主要等待 WU017 integration，无 scheduler/cleanup 启用权限。
+
+继承测试和审查均绑定 `46ae08ebb0b0259c1e9685f27a088e6671a996dd`，原始目录 `D:/Asset Manage/continuation-evidence/SOURCE05-tls-trust-fix-20261020/`：
+
+| Gate | 实际结果 | 证据 |
+| --- | --- | --- |
+| Focused TLS | 24 passed / 0 failed / 0 errors / 0 skipped / exit0 | `focused/summary.json` + JUnit |
+| Linux admission targeted | 355 passed / 0 failed / 0 errors / 0 skipped / exit0 | `targeted/summary.json` + JUnit |
+| Fresh independent runtime review | PASS / 0 material findings | `independent-review-46ae08e.md`；在 fresh full 前完成 |
+| Fresh complete backend | 2196 collected；2193 passed / 0 failed / 0 errors / 3 skipped / exit0 | `full/summary.json` + `full/full-backend.xml` |
+
+`FULL_BACKEND_SKIP_REASON=WINDOWS_ENTRY_TESTS_NOT_APPLICABLE_ON_LINUX`：三个 skip 全为 `tests.test_dev_entrypoint.test_backend_entrypoint_reaches_waitress_with_each_path_kind[default/absolute/relative]`，原 reason=`Windows PowerShell entrypoint`。不是 admission gaps；targeted 本身 0 skip。完整回归于 `2026-10-20T05:07:19.911126+08:00` 完成，发生在 exact runtime review PASS 后。**本次 merge 后没有新运行 2196 项**；依据完整 tree equality 继承既有结果，`FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE`。摘要、JUnit、命令、环境、runner、最终回执的 SHA-256 重新核验记录在本轮仓库外 `candidate-evidence-check.json`。
+
+TLS root=`AMBIENT_CA_TRUST_OVERRIDE`，`TLS_ROOT_FAILURE_NUMBER=1`，`TLS_ROOT_STATUS=CLOSED`。`TLS_TRUST_ROOT_SOURCE=EXPLICIT_APPROVED_SYSTEM_OPENSSL_DEFAULT_PATHS`；ambient SSL_CERT_FILE / SSL_CERT_DIR ignored=YES；global env mutated=NO；CERT_REQUIRED / hostname verify / SSLKEYLOGFILE isolation=PASS。auth schema stale expectation、test runner DB environment collision、Linux Windows-command fixture 均属独立根/工具问题，不计作 TLS 第2/3次失败；历史 FAIL/STOP/aborted 原样保留。TLS loader 本轮未改。
+
+WU014 只读重算并对照 unchanged Git blobs：23 parents / 79 shares / 29 available / 48 temporary / 2 ineligible / 0 unresolved；632/632 official-required；711/711 business fields=690 EID+21 Owner policy；direct-sales=58 official+21 Owner-default（`official_source_claim=false`）。SOURCE04 resource、offline adapter/store/execution semantics 与已发布 WU016 exact blobs 相同，79/79、3/3 QDII 的 bounded checkpoint 继承；29 LIMITED 的累计已用额度未知边界不被放宽。StrategyVersion、allocation targets/ranges、DCA strategic target/definitions 的 Git trees 未变，无 order generation。未读取私人数据库或用 live 来源重新验证旧 checkpoint。
+
+按 ACR-014 / IPCR-011，对 [machine map](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md) 及 [machine YAML](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml) 作 transport integration delta reconciliation：实际模块/接口、SourceRefresh 三模型/表、0015/0016、disabled seeds、测试、依赖/调用边界及 exact tree/blob 绑定。旧 V4 基图/旧 counts/旧行号和 WU014 overlay 保留各自历史锚点；本轮 current reconciliation 覆盖相应当前实现/准入状态。不是新 Architecture baseline、最终生产部署 topology freeze 或历史 overlay 的重签。
+
+本独立 metadata commit 的自身 SHA 与 **fresh admission metadata review** 将绑定于 `D:/Asset Manage/source05-transport-integration-20261020/` 的真实 Git HEAD/receipt；本文件不自引用未来 SHA，也不提前声称该 fresh review PASS。`ADMISSION_REVIEW=REQUIRED_AT_EXACT_METADATA_HEAD_BEFORE_MAIN_PUSH`。须 review PASS / 0 material findings、fetch race gate 确认 origin/main 仍为 BASE_MAIN、普通 push main、fresh fetch 证实 local main=origin/main=最终 admission HEAD 且 clean 后，本节 remote publication 才收口为 `ADMITTED / REMOTE_PUBLISHED`；未满足前为 local seal / remote pending。最终证据与所有指定返回字段见仓库外 owner-return，保留当时真实 push/fetch 结果。
+
+本轮 `REAL_CHINABOND_REQUEST_PERFORMED=NO`、scheduler/cleanup=DISABLED、deployment=NO。Product V7 / Architecture V18 / Plan V15、BCR007/ACR014/ACR017/IPCR011/IPCR014 正文未改。完成并发布后立即停止，`NEXT_ACTION=RETURN_TO_OWNER_FOR_SOURCE05_BODYSTORE_ADMISSION_DECISION`，不开始下一任务。
+
+以下各节为各自历史时点记录。此前 `TRANSPORT_AND_BODYSTORE_NOT_ADMITTED` 或 transport NOT_ADMITTED 文案不再是当前 blocker；历史事实不重写。
+
+---
+
 ## 2026-10-19 最新权威状态 — SOURCE-05 residual semantics governance 正式发布
 
 Status: SOURCE05_GOVERNANCE_PUBLISHED / REMOTE_PUBLICATION_ON_VERIFIED_MAIN_PUSH
