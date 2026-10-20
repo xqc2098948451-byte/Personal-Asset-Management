@@ -20,9 +20,9 @@ class MarketSource(ImmutableModel):
             models.CheckConstraint(condition=models.Q(validation_status="NOT_VALIDATED"), name="market_fixture_not_validated")]
 
     def clean(self):
-        from .registry import SourceSpec
+        from .registry import validate_market_source_spec
         try:
-            SourceSpec(**self.spec)
+            validate_market_source_spec(self.spec)
             if (self.spec["identifier"], self.spec["version"]) != (self.identifier, self.version):
                 raise ValueError("Source identity mismatch.")
         except (ValueError, TypeError, KeyError) as exc:
@@ -90,11 +90,76 @@ class RawMarketEvidence(ImmutableModel):
     size = models.PositiveIntegerField()
 
     def clean(self):
-        from .registry import SourceSpec
-        spec = SourceSpec(**self.source.spec)
+        from .registry import validate_market_source_spec, raw_evidence_json_mime
+        spec = validate_market_source_spec(self.source.spec)
+        if isinstance(spec, dict):
+            self.source.clean()
+            if (self.as_of_date is not None or self.request_path != spec['path']
+                    or self.parser_version != spec['validator_binding']
+                    or not raw_evidence_json_mime(self.mime_type)
+                    or self.content_hash != self.body_id or self.size != self.body.size
+                    or self.size > spec['max_bytes']):
+                raise ValidationError('Raw evidence provenance mismatch.')
+            return
         if (self.content_hash != self.body_id or self.size != self.body.size or self.size > spec.max_bytes
                 or self.mime_type not in spec.mime_types or self.request_path not in spec.paths or not self.parser_version):
             raise ValidationError("Evidence provenance/body identity mismatch.")
+
+
+class RawBodyWriteIntent(ImmutableModel):
+    """Immutable prewrite provenance; lifecycle updates require the guarded service."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    source = models.ForeignKey(MarketSource, on_delete=models.PROTECT)
+    profile_id = models.CharField(max_length=100)
+    profile_version = models.CharField(max_length=64)
+    validator_binding = models.CharField(max_length=100)
+    http_method = models.CharField(max_length=8)
+    host = models.CharField(max_length=253)
+    path = models.CharField(max_length=512)
+    request_sha256 = models.CharField(max_length=64)
+    request_context = models.JSONField()
+    response_sha256 = models.CharField(max_length=64, db_index=True)
+    expected_size = models.PositiveIntegerField()
+    mime_type = models.CharField(max_length=128)
+    captured_at = UTCDateTimeField()
+    prepared_at = UTCDateTimeField(default=utc_now)
+    state = models.CharField(max_length=17, default='PREPARED')
+    published_evidence = models.OneToOneField(RawMarketEvidence, null=True, blank=True, on_delete=models.PROTECT)
+    reconciliation_reason = models.CharField(max_length=256, blank=True, default='')
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(state__in=('PREPARED','PUBLISHED','CLOSED_NO_BODY','BLOCKED_INTEGRITY')),
+                                   name='market_write_intent_state'),
+            models.CheckConstraint(condition=(models.Q(state='PUBLISHED',published_evidence__isnull=False)
+                | (~models.Q(state='PUBLISHED') & models.Q(published_evidence__isnull=True))), name='market_write_intent_link'),
+            models.CheckConstraint(condition=models.Q(expected_size__lte=2097152),name='market_write_intent_size'),
+        ]
+
+    def clean(self):
+        import hashlib
+        import re
+        from .official_profiles import registered_profile
+        from .registry import validate_market_source_spec, raw_evidence_json_mime
+        from pam.core.values import require_utc
+        try:
+            spec = validate_market_source_spec(self.source.spec)
+            self.source.clean()
+            profile = registered_profile(self.profile_id)
+            if (not isinstance(spec,dict) or self.source.validation_status != 'NOT_VALIDATED'
+                    or (self.profile_id,self.profile_version,self.validator_binding,self.http_method,self.host,self.path) !=
+                       (spec['profile_id'],spec['profile_version'],spec['validator_binding'],spec['method'],spec['host'],spec['path'])
+                    or type(self.request_context) is not dict or set(self.request_context) != {'quotationDate'}
+                    or self.request_sha256 != hashlib.sha256(profile.request_body(self.request_context['quotationDate'])).hexdigest()
+                    or type(self.expected_size) is not int or not 0 <= self.expected_size <= spec['max_bytes']
+                    or type(self.response_sha256) is not str or re.fullmatch('[0-9a-f]{64}',self.response_sha256) is None
+                    or not raw_evidence_json_mime(self.mime_type)
+                    or len(self.mime_type) > RawMarketEvidence._meta.get_field('mime_type').max_length):
+                raise ValueError('Invalid write intent provenance.')
+            require_utc(self.captured_at)
+            require_utc(self.prepared_at)
+        except (ValueError,TypeError,KeyError) as exc:
+            raise ValidationError('Invalid raw body write intent.') from exc
 
 
 class Observation(ImmutableModel):
@@ -126,6 +191,8 @@ class Observation(ImmutableModel):
         indexes = [models.Index(fields=("source", "kind", "as_of_date"), name="market_source_date")]
 
     def clean(self):
+        if self.source.spec.get('spec_kind') == 'RAW_EVIDENCE_V1':
+            raise ValidationError('Raw evidence cannot back an Observation.')
         import hashlib
         from .contracts import canonical, from_payload
         try:

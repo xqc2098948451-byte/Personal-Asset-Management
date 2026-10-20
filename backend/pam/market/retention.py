@@ -154,6 +154,30 @@ def pin_inputs(owner, reference, row_ids, *, pin_class, reason, durable, require
     return run_short_write(save)
 
 
+def _pin_body(owner, reference, identity, *, pin_class, reason, durable, group, scope=None):
+    """Non-committing primitive for atomic raw-evidence publication."""
+    if not connection.in_atomic_block:
+        raise ValueError('Body protection requires the publication transaction.')
+    if pin_class not in PIN_CLASSES or not reference or not reason or type(durable) is not bool:
+        raise ValueError('Complete typed protection metadata is required.')
+    ProtectionOwner.objects.get(pk=owner)
+    state = MarketState.objects.get(pk=1)
+    if not state.policy_id or not RawBody.objects.filter(pk=identity,availability='PRESENT').exists():
+        raise ValueError('Versioned policy and a PRESENT body are required.')
+    return RetentionPin.objects.create(group=group,owner_id=owner,reference=reference,pin_class=pin_class,
+        reason=reason,target_kind='body',target_identity=identity,durable=durable,expires_at=None,
+        policy_version=state.policy.version,protection_version=state.protection_generation,scope=scope or {})
+
+
+def pin_body(owner, reference, identity, *, pin_class, reason, durable):
+    from .body_intents import _durable_write
+    group = uuid4()
+    def save():
+        _pin_body(owner,reference,identity,pin_class=pin_class,reason=reason,durable=durable,group=group)
+        return group
+    return _durable_write(save)
+
+
 def release_pin_group(group, owner, reason, owners):
     if not reason:
         raise ValueError("Explicit audited release reason is required.")
@@ -344,6 +368,9 @@ class RetentionService:
         body = RawBody.objects.filter(pk=identity).first()
         if body is None or body.availability != "PRESENT":
             return self._deny(result, "BODY_NOT_PRESENT")
+        from .models import RawBodyWriteIntent
+        if RawBodyWriteIntent.objects.filter(response_sha256=identity,state__in=('PREPARED','BLOCKED_INTEGRITY')).exists():
+            return self._deny(result, 'WRITE_INTENT_PROTECTION')
         evidence = list(RawMarketEvidence.objects.filter(body=body))
         # Offline accepted artifacts have their own truthful provenance. They
         # are not HTTP responses and never require a fabricated MarketSource.
@@ -442,6 +469,11 @@ class RetentionService:
         return run_short_write(delete)
 
     def prune_body(self, decision):
+        from .body_intents import storage_lock
+        with storage_lock():
+            return self._prune_body_locked(decision)
+
+    def _prune_body_locked(self, decision):
         if not isinstance(decision, Candidate) or decision.category != "body":
             raise ValueError("Only a typed body retention candidate may enter pruning.")
         # Verify before creating an intent: missing/corrupt PRESENT is an integrity error.
