@@ -1,5 +1,9 @@
 # 数据库逻辑设计
 
+V19 planned schema/lifecycle candidate：[ACR-018 §3–7](changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)，`ARCHITECTURE_BASELINE_V19 / CANDIDATE / NOT PUBLISHED`。允许 WU012 shared RawBodyWriteIntent：独立intent_id、source/profile_id/version/validator_binding、method/host/path/request_sha256/explicit context（SOURCE05 quotationDate）、response_sha256/expected size/MIME、captured_at/prepared_at UTC、四态、nullable published evidence identity、适用reason/audit。provenance创建后immutable，response hash不unique，intent publication identity/linkage唯一；四态 PREPARED / PUBLISHED / CLOSED_NO_BODY / BLOCKED_INTEGRITY，最后者为nonterminal保护。完整精确字段/guards以ACR018为准，不存auth/cookies/tokens/issuerAcct business identity/secret。
+
+PREPARED必须在filesystem第一副作用前commit；finalization同一atomic transaction完成RawBody create/get、RawMarketEvidence、复用现有RetentionPin/ProtectionOwner的direct durable SOURCE_VALIDATION body pin、linkage和PUBLISHED。rollback仍PREPARED，不拆成多次commit；N intents共享一RawBody但各有Evidence/provenance/pin。existing data/protection/core generations及guard须纳入intent变化/GC重查，PRUNING不可绕过。未来仅new forward migration（预计0017，依Django实际dependencies），不改0001..0016，本轮不建migration、不变runtime，Product/Frontend及历史WU012接受不变。
+
 ACR-008 / V9 当前补充：FundUniverseSnapshot/manifest 保存 official_source_identity、official_publication_version_date、assessment_cutoff、discovery_method、manifest_version 与 coverage_state；member 保存 exact identity/class/currency/benchmark/target/manager、manager_direct_eligibility、current_availability、evidence_basis、restriction/limit、evidence_date、last_positive_official_evidence_date、current_check_cutoff、checked_sources、explicit_current_positive、absence_rule_used。新 revision 追加，partial refresh 不替换 last accepted complete manifest；current/previous/history/reference/validation/pin 保护不变，无 migration/runtime 在本 ACR 执行。
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）

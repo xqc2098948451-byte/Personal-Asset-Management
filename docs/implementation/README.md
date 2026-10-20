@@ -1,4 +1,8 @@
-# IMPLEMENTATION_PLAN_V15 — Implementation Plan (candidate)
+# IMPLEMENTATION_PLAN_V16 — Implementation Plan (candidate)
+
+## IMPLEMENTATION_PLAN_V16 BodyStore lifecycle candidate
+
+[IPCR-015](changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md) / [ACR-018 / Architecture V19](../architecture/changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)，CANDIDATE / NOT PUBLISHED；已发布predecessor仍Plan V15 / Architecture V18，Product V7 / Frontend V4继承不改。仅WU012 shared storage前瞻correction与WU017 storage gate：strict验证→durable intent→唯一BodyStore→atomic Evidence/direct pin/publication，explicit recover-to-publication，integrity unknown hold，future crash/restart/concurrency矩阵及new forward migration。44WU/100edges/79需求/21完成不变，无新WU/edge。当前generic transport ADMITTED、production ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1，BodyStore NOT_ADMITTED、SOURCE05 NOT_PASS、WU017 NOT_IMPLEMENTED、WU020 NOT_ELIGIBLE；下方旧phase状态仅历史。本轮只docs/三类fresh exact review后STOP待Owner publication，不runtime/migration/真实请求/scheduler/cleanup/manifest/status/main merge/push。
 
 ## IMPLEMENTATION_PLAN_V15 SOURCE-05 semantics candidate
 
