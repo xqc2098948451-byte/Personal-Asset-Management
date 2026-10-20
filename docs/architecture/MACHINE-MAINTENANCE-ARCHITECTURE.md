@@ -1,5 +1,29 @@
 # Machine Maintenance Architecture V4
 
+## 2026-10-20 current implementation reconciliation — ChinaBond adapter admission
+
+本节与 YAML `current_implementation_reconciliation` 为当前 adapter actual-runtime delta/status；覆盖历史 ChinaBond adapter planned/未准入及旧 blocker。旧 BodyStore V19 overlay 完整保留在 YAML `historical_bodystore_v19_implementation_reconciliation`，旧正文/行号/counts/trees 保持历史时点。不是新 Architecture baseline 或最终 deployment topology freeze。
+
+MAIN_BEFORE=`87283c0277d900206ceda8b0af3edce971ecc0f5`；reviewed candidate=`26a61808d08d66aaba52372f8b81df4ed8e8df80`；ordinary no-ff merge=`a994e9ec543662e091d05db6bbafc07a97444ee8`，无 conflict。完整 merge/candidate tree=`5a63b54f5f2743d4aed93811dc96dcfc0e1ea976`、backend=`8957af85c097df74f3ada284da1b39c41b51ebef`、backend/tests=`14adf94904cb27d2f84431ea03620da4261f05c6`，均 exact equality PASS。独立 metadata seal 后 runtime/tests 继续等于 candidate；完整 seal tree 因三份 docs 更新而变化。
+
+| 实际路径 | public symbols / 实际职责与证据 |
+| --- | --- |
+| `backend/pam/market/adapters/chinabond_abc.py` | `ChinaBondQuoteRowCandidate`、`ChinaBondQuoteCandidate`、`ChinaBondAdapterRejected`、`ChinaBondABCAdapter.__init__` / `.fetch`；IMPLEMENTED / ADMITTED。exact blob=`8e794e56e92bda9f0e478c5eb904028a3a03c4aa`。 |
+| `backend/tests/collector/test_chinabond_abc_adapter.py` | 56 collector tests；safe projection/五类 synthetic rows/empty/fail closed/exact provenance/date-time boundary。blob=`3e5b6f79c0a4f2490da19529649e1b887d6cee54`。 |
+| `backend/tests/integration/test_chinabond_abc_adapter_linux.py` | 4 Linux integration tests；真实本地 TLS/coordinator/V19 storage、durable credentials；无外部路由。blob=`e0337606df8266f841ad720056b96c1daef94b3b`。 |
+
+所有实际 AST symbol/method line、DTO fields、文件 SHA-256 和 foundation exact blob 见 YAML。依赖：fixed `registered_profile` → `GenericOfficialSourceTransport.request` → `source05_evidence.store_source05`（strict validator → durable intent → 唯一 WU012 `BodyStore` → atomic raw evidence/pin/PUBLISHED）→ exact evidence/intent provenance → strict JSON parser → safe frozen candidate DTO/tuple。transport、BodyStore、models/migrations/registry/strict validator 原 blob 相对 MAIN_BEFORE 不变；没有新增存储、business publisher 或 job wiring。
+
+fixed profile=`CHINABOND_ABC_0002`，version=`1`，validator=`S05-REAL-OBSERVED-STRICT-v1`；client buy ← sellDirtyPrice、client sell ← buyDirtyPrice。source JSON 不穿过 adapter；issuerAcct 不输出；数值保留源字符串。row quotation date=NULL；request date=REQUEST_CONTEXT_ONLY；raw time=SOURCE_OBSERVED_TIME_STRING_ONLY；captured_at 仅 raw capture time；original tenor 不转 maturity date。没有 quote timestamp/YTM/maturity/business Observation/BondQuoteSnapshot/business quote publication。
+
+准入仅覆盖 fixed-profile adapter、JSON 封装、strict binding、raw linkage、安全投影。adapter/transport/BodyStore=ADMITTED；SOURCE05=NOT_PASS，blocker=`BOUNDED_LIVE_OBSERVATION_AND_FINAL_SOURCE_CLOSURE_PENDING`；WU017=NOT_IMPLEMENTED（BLOCKED_BY_SOURCE05_NOT_PASS / FINAL_SOURCE_CLOSURE_PENDING）；WU020=NOT_ELIGIBLE；21/44、79/44/100、WU014/WU016/strategy invariants 不变；scheduler/cleanup=DISABLED。
+
+证据继承 exact candidate Linux targeted609 pass/0 fail/0 error/0 skip、fresh independent review PASS/0 material、full2384 collected/2381 passed/3 Windows PowerShell entrypoint skips/exit0。本轮未重跑 targeted/full；transport355 包含 security206，分类不能相加替代609 unique tests。原始 JUnit/hash/SHA binding 复核 PASS；详见 DEVELOPMENT_STATUS 和 YAML。
+
+仅本 map、YAML、DEVELOPMENT_STATUS 修改；BCR/ACR/IPCR、Product/Frontend、ArchitectureV19/PlanV16 baseline 与 reviewed runtime 均未改。本 seal 创作时 remote pending；fresh review 必须绑定 actual merge+seal 并 PASS/0 material，再过 fetch race gate、普通 push、fresh fetch/equality/candidate-ref/clean 才 remote published。实际 receipt 位于 `D:/Asset Manage/source05-chinabond-adapter-final-integration-20261020/`，不预写自身 SHA 或未完成 review/push 成功。本轮无 live source request/observation、WU017/WU020、scheduler/cleanup/部署；返回 Owner 决定下一轮 bounded live observation + final source closure。
+
+---
+
 ## 2026-10-20 current implementation reconciliation — BodyStore V19 admission
 
 本节和 YAML `current_implementation_reconciliation` 是当前实际 BodyStore V19 integration/admission delta，覆盖历史 planned/not-admitted 状态。旧 V4 基图、`bodystore_write_intent_planned_contract`、transport 章节及 counts/trees/行号保留各自作者时点。不是新 Architecture baseline 或最终部署地图冻结；ACR018/IPCR015、ArchitectureV19/PlanV16、Product/Frontend 正文不变。

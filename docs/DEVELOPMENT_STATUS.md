@@ -1,3 +1,76 @@
+# 2026-10-20 最新权威状态 — SOURCE-05 ChinaBond adapter 正式集成与准入
+
+Owner 授权 SOURCE-05 CHINABOND ADAPTER FINAL INTEGRATION + FORMAL ADMISSION。MAIN_BEFORE=`87283c0277d900206ceda8b0af3edce971ecc0f5`；reviewed candidate=`26a61808d08d66aaba52372f8b81df4ed8e8df80`，branch=`source05-chinabond-adapter-runtime-20261020`。ordinary `git merge --no-ff --no-edit` merge=`a994e9ec543662e091d05db6bbafc07a97444ee8`，parents 依次为 MAIN_BEFORE 和 exact candidate，无 conflict。完整 merge/candidate tree=`5a63b54f5f2743d4aed93811dc96dcfc0e1ea976`，backend=`8957af85c097df74f3ada284da1b39c41b51ebef`，backend/tests=`14adf94904cb27d2f84431ea03620da4261f05c6`，逐项 exact equality PASS。后续独立 docs/status seal 仅修改本文件和两份 machine map，runtime/tests 保持 reviewed blob。
+
+```text
+SOURCE05_ADAPTER_STATUS=ADMITTED
+SOURCE05_ADAPTER_ADMISSION_STATUS=ADMITTED_FOR_CHINABOND_ABC_0002_V1
+SOURCE05_ADAPTER_IMPLEMENTATION_CANDIDATE=26a61808d08d66aaba52372f8b81df4ed8e8df80
+ADAPTER_MERGE_COMMIT=a994e9ec543662e091d05db6bbafc07a97444ee8
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+EXACT_RUNTIME_TREE_EQUIVALENCE=PASS
+LINUX_TARGETED=609 passed / 0 failed / 0 error / 0 skip
+TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE
+INDEPENDENT_REVIEW=PASS / 0 material findings
+FULL_BACKEND=2384 collected / 2381 passed / 0 failed / 0 error / 3 Windows PowerShell entrypoint skips / exit0
+FULL_BACKEND_SKIP_REASON=WINDOWS_POWERSHELL_ENTRYPOINT_NOT_APPLICABLE_ON_LINUX
+FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE
+TRANSPORT=ADMITTED / unchanged
+GENERIC_OFFICIAL_SOURCE_TRANSPORT_STATUS=ADMITTED
+PRODUCTION_TRANSPORT_STATUS=ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1
+TRANSPORT_RUNTIME_CHANGED=NO
+BODYSTORE=ADMITTED / unchanged
+SOURCE05_BODYSTORE_STATUS=ADMITTED
+BODYSTORE_STATUS=ADMITTED_FOR_SOURCE05_RAW_EVIDENCE_V1
+BODYSTORE_RUNTIME_CHANGED=NO
+SOURCE05=NOT_PASS
+SOURCE05_STATUS=NOT_PASS
+SOURCE05_CURRENT_BLOCKER=BOUNDED_LIVE_OBSERVATION_AND_FINAL_SOURCE_CLOSURE_PENDING
+WU017=NOT_IMPLEMENTED
+WU017_STATUS=NOT_IMPLEMENTED
+WU017_BLOCKERS=BLOCKED_BY_SOURCE05_NOT_PASS / FINAL_SOURCE_CLOSURE_PENDING
+WU020=NOT_ELIGIBLE
+WU020_STATUS=NOT_ELIGIBLE
+PROJECT_PROGRESS=21/44
+BUSINESS_OBSERVATION_CREATED=NO
+BOND_QUOTE_SNAPSHOT_CREATED=NO
+BUSINESS_QUOTE_PUBLISHED=NO
+YTM_CALCULATED=NO
+MATURITY_DATE_CREATED=NO
+QUOTE_TIMESTAMP_CREATED=NO
+WU014_INVARIANTS=PASS
+WU016_INVARIANTS=PASS
+STRATEGY_INVARIANTS=PASS
+REAL_CHINABOND_REQUEST_PERFORMED=NO
+SCHEDULER=DISABLED
+CLEANUP=DISABLED
+ADMISSION_METADATA_REVIEW=REQUIRED_AT_EXACT_METADATA_HEAD_BEFORE_MAIN_PUSH
+REMOTE_STATUS_AT_COMMIT=REMOTE_PUBLICATION_PENDING
+NEXT_ACTION=RETURN_TO_OWNER_FOR_SOURCE05_BOUNDED_LIVE_OBSERVATION_AND_FINAL_CLOSURE_DECISION
+```
+
+准入范围仅为 `backend/pam/market/adapters/chinabond_abc.py` 的 fixed-profile adapter、source JSON encapsulation、strict validator binding、raw evidence linkage 和 safe source projection。`CHINABOND_ABC_0002` / profile version `1` / `S05-REAL-OBSERVED-STRICT-v1` 固定；client buy ← `sellDirtyPrice`，client sell ← `buyDirtyPrice`。`issuerAcct` 不输出；原 source JSON、任意上游 exception/body/fields 不穿过 adapter 边界。返回 frozen/slots candidate DTO 与 tuple，数值保持原始字符串，不补价格单位、不做 financial validity claim。
+
+row source quotation date field 保持 NULL；request quotationDate 只作 REQUEST_CONTEXT_ONLY；raw_quote_time 只作 SOURCE_OBSERVED_TIME_STRING_ONLY；captured_at 是 raw evidence fetched/capture time，不能冒充 quote timestamp。original_tenor 只保留源始发期限字符串，remaining_maturity 保持源字符串；不推算 maturity date、YTM、quote timestamp、side availability，也不创建 business Observation/BondQuoteSnapshot 或发布业务报价。adapter ADMITTED 不表示 SOURCE05 PASS、business quote accepted、bounded live observation completed 或 WU017 authorized。
+
+依赖使用现有 `GenericOfficialSourceTransport.request` → `source05_evidence.store_source05`（strict validation → durable PREPARED intent → 唯一 WU012 BodyStore → atomic raw evidence/pin/PUBLISHED）→ exact published evidence/intent provenance 校验 → strict parser → safe candidate projection。transport、BodyStore、strict validator、models/migrations/config 的所有原 blob 相对 MAIN_BEFORE 未变，没有第二 store 或 scheduler/job 连接。
+
+candidate 证据来自 `D:/Asset Manage/source05-chinabond-adapter-runtime-20261020/r1/`。本轮只读重验 62 项文件 SHA-256、原始 JUnit 唯一用例、summary/request/environment 的 head/tree/backend 绑定、fresh candidate independent review 及 review→full sequence。targeted=609 唯一用例；adapter60、BodyStore181、transport355（包含 security206）是有重叠的分类，不能相加生成 targeted 总数。full=2384 collected / 2381 passed / 0 failed / 0 error / 3 skipped / exit0，三个 skip 仅 default/absolute/relative Windows PowerShell entrypoint，不是 Linux/adapter/storage/security gap。依据 merge 完整树相同继承这些 candidate Linux 结果，**本 integration 没有重跑 targeted 或 full backend**。
+
+WU014、WU016 的 runtime/resources 和 strategy/allocation/DCA 既有事实原样保留；79 requirements / 44 WUs / 100 direct DAG edges 与 21/44 不变，本 adapter admission 不是 WU completion。transport、BodyStore、adapter 已分别准入后，SOURCE05 仍缺 admitted stack 上 bounded live observation、exact response strict validation/storage evidence 及 fresh final source closure review，故仍 NOT_PASS；WU017 未实施，WU020 不 eligible。
+
+actual path、public symbols/DTO fields、tests、dependency、Git blob/SHA-256、merge/candidate trees 见 [machine map](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml) 的 `current_implementation_reconciliation`。既有 BodyStore reconciliation 完整保留为 `historical_bodystore_v19_implementation_reconciliation`，旧 planned/未准入/blocker 仅属历史时点，由本节与 current overlay 覆盖。未修改 BCR/ACR/IPCR 正文、Product/Frontend、ArchitectureV19/PlanV16 baseline，未新增治理。
+
+本独立 seal 创作时为 local admission sealed / remote pending；fresh admission metadata review 仅在实际 merge + metadata HEAD 上执行，要求 PASS/0 material findings，之后 fresh fetch race gate 确认 origin/main 仍 MAIN_BEFORE，普通 push main，再 fresh fetch 验证 local main=origin/main=final admission HEAD、candidate remote ref 不变且工作树 clean，才成立 remote publication。本文件不预写自身未来 SHA 或尚未完成的 review/push 成功；真实 seal SHA、review/race/push/fetch 回执写入仓库外 `D:/Asset Manage/source05-chinabond-adapter-final-integration-20261020/owner-return.json`。
+
+本轮没有真实 ChinaBond request、bounded live observation、WU017/WU020、scheduler/cleanup、部署。下一轮 SOURCE-05 BOUNDED LIVE OBSERVATION + FINAL SOURCE CLOSURE 由 Owner 决定；完成 fresh remote verification 后立即停止返回 Owner。
+
+---
+
+## 历史状态 — 以下保留各自原时点，不覆盖上方最新 adapter admission
+
 # 2026-10-20 最新权威状态 — SOURCE-05 BodyStore V19 正式集成与原始证据准入
 
 Owner 授权 SOURCE-05 BODY STORE V19 FINAL INTEGRATION + FORMAL ADMISSION。MAIN_BEFORE=`8c73b7d8d3f2e38b88f7547f42c22ba72c0c7bc6`；reviewed implementation candidate=`ec989bc499938c95eb0b3412c1a4a9465b74f67e`，branch=`source05-bodystore-durable-intent-runtime-20261020`。普通 `git merge --no-ff --no-edit` merge=`b064d0e6e3fe9ed66208aa1eb569be40701f1bcb`，parents 精确为 MAIN_BEFORE 与 candidate，无 conflict。完整 merge/candidate tree=`3774ad5253819fa2b83922f072e30d2c82e1a171`，backend=`3d9e9963332fb2882b8f90aa50077b59516c5a09`，backend/tests=`5dd97691cc27621595d88f9c44f7e91b5d3fcecb`，逐项 exact equality PASS。
