@@ -73,8 +73,10 @@ def test_full_synthetic_strict_row_is_raw_only(env):
 
 
 @pytest.mark.parametrize('damage',['missing','corrupt'])
-def test_finalizer_rechecks_own_target_after_root_audit_and_persists_hold(env,monkeypatch,damage):
+@pytest.mark.parametrize('entrypoint',['publish','reconcile'])
+def test_finalizer_rechecks_own_target_after_root_audit_and_persists_hold(env,monkeypatch,damage,entrypoint):
     mod,_=api();intent=prepared(env);store=env['store'];target=store.path(intent.response_sha256)
+    if entrypoint=='reconcile':store.write(BODY)
     root_inode=store.root.stat().st_ino;original_listdir=os.listdir;fired=[]
     def listdir(path):
         if isinstance(path,int) and os.fstat(path).st_ino==root_inode and not fired:
@@ -83,7 +85,9 @@ def test_finalizer_rechecks_own_target_after_root_audit_and_persists_hold(env,mo
             else:target.write_bytes(b'corrupt after durable readback')
         return original_listdir(path)
     monkeypatch.setattr(os,'listdir',listdir)
-    try:mod.publish_intent(intent.pk,store,BODY)
+    try:
+        if entrypoint=='publish':mod.publish_intent(intent.pk,store,BODY)
+        else:mod.reconcile_intent(intent.pk,store)
     except ValueError:pass
     intent.refresh_from_db()
     assert fired and intent.state=='BLOCKED_INTEGRITY'
