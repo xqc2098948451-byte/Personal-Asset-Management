@@ -244,6 +244,7 @@ def _audit_locked(store):
                     issue('UNEXPECTED_BODY_PATH');continue
                 directory = os.open(shard,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=root)
                 try:
+                    store._directory_identity(root,directory,shard)
                     for name in os.listdir(directory):
                         if re.fullmatch('[0-9a-f]{64}\\.[0-9a-f]{32}\\.tmp',name):
                             issue('TEMP_ARTIFACT_REQUIRES_EXPLICIT_RECONCILIATION',name[:64]);continue
@@ -257,6 +258,7 @@ def _audit_locked(store):
                                                                        expected_size=len(body)).exists()
                             if not tracked and not pending:issue('UNTRACKED_BODY_INTEGRITY_FAILURE',name)
                         except (ValueError,OSError):issue('BODY_PATH_HASH_INTEGRITY_FAILURE',name)
+                    store._directory_identity(root,directory,shard)
                 finally:os.close(directory)
         for body in RawBody.objects.filter(availability='PRESENT'):
             if store.inspect(body.pk,expected_size=body.size) is None:issue('PRESENT_BODY_MISSING',body.pk)

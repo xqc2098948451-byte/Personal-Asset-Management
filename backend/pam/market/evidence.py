@@ -47,6 +47,12 @@ class BodyStore:
                 os.close(descriptor)
                 descriptor = child
             yield descriptor
+            # An open descriptor survives rename. Even an empty-root audit must
+            # prove it inspected the root still configured at this path.
+            self._check_components(self.root)
+            opened,current=os.fstat(descriptor),os.stat(self.root,follow_symlinks=False)
+            if not stat.S_ISDIR(current.st_mode) or (opened.st_dev,opened.st_ino)!=(current.st_dev,current.st_ino):
+                raise ValueError('Body root identity changed.')
         finally:
             os.close(descriptor)
 
