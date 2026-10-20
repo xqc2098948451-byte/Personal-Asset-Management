@@ -1,0 +1,61 @@
+import pytest
+from tests.collector.test_body_write_intents import api, prepared, wire, context, BODY
+from tests.collector.test_retention_foundation import env, market_template
+
+
+def test_source05_empty_raw_publication_is_atomic_and_idempotent_without_business_facts(env):
+    mod, facade = api()
+    from pam.market.models import RawBodyWriteIntent
+    evidence = facade.store_source05(wire(),store=env['store'],**context())
+    intent = RawBodyWriteIntent.objects.get(published_evidence=evidence)
+    assert intent.state == 'PUBLISHED' and evidence.as_of_date is None
+    assert evidence.source.validation_status == 'NOT_VALIDATED'
+    assert env['store'].read(evidence.body_id) == BODY
+    assert mod.publish_intent(intent.pk,env['store'],BODY).pk == evidence.pk
+    assert mod.reconcile_intent(intent.pk,env['store']).state == 'PUBLISHED'
+    assert RawBodyWriteIntent.objects.count() == env['m'].RawBody.objects.count() == env['m'].RawMarketEvidence.objects.count() == 1
+    pins = env['m'].RetentionPin.objects.all()
+    assert pins.count() == 1 and pins[0].durable and pins[0].expires_at is None
+    assert pins[0].owner_id == 'SOURCE05_SOURCE_VALIDATION' and pins[0].target_kind == 'body'
+    assert pins[0].scope['intent'] == str(intent.pk) and pins[0].scope['evidence'] == str(evidence.pk)
+    assert env['m'].Observation.objects.count() == env['m'].SourceAdmission.objects.count() == 0
+
+
+@pytest.mark.parametrize('stage',['body','evidence','pin','linkage'])
+def test_publication_rollback_leaves_prepared_file_and_reconciles_once(env,monkeypatch,stage):
+    mod, _ = api()
+    from pam.market.models import RawBodyWriteIntent
+    intent = prepared(env)
+    if stage == 'linkage':
+        original = mod._mark_published
+        def fail(*a,**k):
+            original(*a,**k)
+            raise RuntimeError('synthetic rollback')
+        monkeypatch.setattr(mod,'_mark_published',fail)
+    else:
+        manager = {'body':env['m'].RawBody,'evidence':env['m'].RawMarketEvidence,'pin':env['m'].RetentionPin}[stage].objects
+        original = manager.create
+        def fail(*a,**k):
+            original(*a,**k)
+            raise RuntimeError('synthetic rollback')
+        monkeypatch.setattr(manager,'create',fail)
+    with pytest.raises(RuntimeError):
+        mod.publish_intent(intent.pk,env['store'],BODY)
+    intent.refresh_from_db()
+    assert intent.state == 'PREPARED' and intent.published_evidence_id is None
+    assert env['m'].RawBody.objects.count() == env['m'].RawMarketEvidence.objects.count() == env['m'].RetentionPin.objects.count() == 0
+    assert env['store']._read_bytes(intent.response_sha256) == BODY
+    monkeypatch.undo()
+    assert mod.reconcile_intent(intent.pk,env['store']).state == 'PUBLISHED'
+    assert env['m'].RawMarketEvidence.objects.count() == env['m'].RetentionPin.objects.count() == 1
+
+
+def test_same_hash_preserves_distinct_request_provenance_and_publications(env):
+    mod, _ = api()
+    intents = [prepared(env,'2026-10-12'),prepared(env,'2026-10-13')]
+    a = mod.publish_intent(intents[0].pk,env['store'],BODY)
+    b = mod.reconcile_intent(intents[1].pk,env['store']).published_evidence
+    assert a.pk != b.pk and a.body_id == b.body_id
+    assert env['m'].RawBody.objects.count() == 1
+    assert env['m'].RawMarketEvidence.objects.count() == env['m'].RetentionPin.objects.count() == 2
+    assert mod.publish_intent(intents[1].pk,env['store'],BODY).pk == b.pk
