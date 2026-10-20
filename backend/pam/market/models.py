@@ -670,3 +670,53 @@ class PurchaseConstraintValidationClosure(ImmutableModel):
     def clean(self):
         if not self.reason.strip() or not self.authorization_reference.strip():
             raise ValidationError('Explicit Owner authorization and SOURCE04 closure reason required.')
+
+
+class SourceRefreshPolicy(models.Model):
+    """Operational configuration only; never a StrategyVersion or source admission."""
+    policy_id = models.CharField(max_length=80, primary_key=True)
+    version = models.PositiveBigIntegerField(default=1)
+    timezone = models.CharField(max_length=40, default='Asia/Shanghai')
+    active_start = models.CharField(max_length=8, default='08:00:00')
+    active_end = models.CharField(max_length=8, default='19:00:00')
+    min_interval_seconds = models.PositiveIntegerField(default=3600)
+    max_opportunities_per_day = models.PositiveSmallIntegerField(default=12)
+    enabled = models.BooleanField(default=False)
+
+
+class SourceRefreshState(models.Model):
+    """Closed operational metadata for a policy, source or shared host."""
+    key = models.CharField(max_length=200, primary_key=True)
+    scope = models.CharField(max_length=12)
+    identifier = models.CharField(max_length=180)
+    generation = models.PositiveBigIntegerField(default=0)
+    status = models.CharField(max_length=12, default='READY')
+    pending_id = models.UUIDField(null=True)
+    payload = models.JSONField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('scope', 'identifier'), name='source_refresh_scope_identity')]
+
+
+class SourceRefreshAttempt(models.Model):
+    """Spent identity and durable CAS phase, independent of Python object ownership."""
+    opportunity_id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    policy = models.ForeignKey(SourceRefreshPolicy, on_delete=models.PROTECT)
+    policy_version = models.PositiveBigIntegerField()
+    profile_id = models.CharField(max_length=100)
+    profile_version = models.CharField(max_length=40)
+    source_id = models.CharField(max_length=100)
+    host_id = models.CharField(max_length=180)
+    local_date = BusinessDateField()
+    local_hour = models.PositiveSmallIntegerField()
+    reserved_at = UTCDateTimeField()
+    claimed_at = UTCDateTimeField(null=True)
+    completed_at = UTCDateTimeField(null=True)
+    phase = models.CharField(max_length=12, default='RESERVED')
+    outcome = models.CharField(max_length=32, default='')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=('policy', 'local_date', 'local_hour'), name='source_refresh_spent_hour'),
+            models.CheckConstraint(condition=models.Q(local_hour__lte=23), name='source_refresh_valid_hour'),
+        ]

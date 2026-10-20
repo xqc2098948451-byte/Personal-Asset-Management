@@ -274,7 +274,6 @@ def test_hash_paths_reject_traversal_link_reparse_and_hardlink(env, tmp_path):
     outside = tmp_path / "outside"
     outside.write_bytes(b"official-fixture")
     target.unlink()
-    # Windows junction is created with native PowerShell; no elevated symlink privilege needed.
     import os
     os.link(outside, target)
     with pytest.raises(ValueError):
@@ -282,17 +281,25 @@ def test_hash_paths_reject_traversal_link_reparse_and_hardlink(env, tmp_path):
     assert outside.exists() and outside.read_bytes() == b"official-fixture"
     target.unlink()
     shutil.rmtree(target.parent)
-    import subprocess
-    result = subprocess.run(["powershell", "-NoProfile", "-Command",
-        "New-Item -ItemType Junction -Path $env:PAM_TEST_JUNCTION -Target $env:PAM_TEST_TARGET | Out-Null"],
-        env={**os.environ, "PAM_TEST_JUNCTION": str(target.parent), "PAM_TEST_TARGET": str(tmp_path)},
-        capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
+    if os.name == "nt":
+        # Native junctions need no elevated Windows symlink privilege.
+        import subprocess
+        result = subprocess.run(["powershell", "-NoProfile", "-Command",
+            "New-Item -ItemType Junction -Path $env:PAM_TEST_JUNCTION -Target $env:PAM_TEST_TARGET | Out-Null"],
+            env={**os.environ, "PAM_TEST_JUNCTION": str(target.parent), "PAM_TEST_TARGET": str(tmp_path)},
+            capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+    else:
+        target.parent.symlink_to(tmp_path, target_is_directory=True)
+        assert target.parent.is_symlink()
     try:
         with pytest.raises(ValueError):
             env["store"].path(row.evidence.body_id)
     finally:
-        os.rmdir(target.parent)
+        if os.name == "nt":
+            os.rmdir(target.parent)
+        else:
+            target.parent.unlink()
 
 
 def test_ordinary_caller_cannot_remove_controlled_body_or_release_pin(env):
