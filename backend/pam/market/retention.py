@@ -170,11 +170,12 @@ def _pin_body(owner, reference, identity, *, pin_class, reason, durable, group, 
 
 
 def pin_body(owner, reference, identity, *, pin_class, reason, durable):
+    from .body_intents import _durable_write
     group = uuid4()
     def save():
         _pin_body(owner,reference,identity,pin_class=pin_class,reason=reason,durable=durable,group=group)
         return group
-    return run_short_write(save)
+    return _durable_write(save)
 
 
 def release_pin_group(group, owner, reason, owners):

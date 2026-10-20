@@ -23,6 +23,29 @@ NONTERMINAL = ('PREPARED','BLOCKED_INTEGRITY')
 IDENTITY_ERRNOS = frozenset((errno.ENOENT,errno.ENOTDIR,errno.ELOOP,errno.ESTALE,errno.EACCES,errno.EPERM))
 
 
+def _durable_write(callback):
+    """Qualify this connection before the existing outermost DB-only boundary.
+
+    DELETE journal requires EXTRA to sync the journal directory after unlink.
+    Reapply on every entry because reconnecting resets connection-local PRAGMAs.
+    """
+    name = str(connection.settings_dict['NAME'])
+    if (connection.in_atomic_block or connection.vendor != 'sqlite'
+            or name == ':memory:' or 'mode=memory' in name):
+        raise ValueError('DURABLE_BODY_DB_UNPROVEN')
+    with connection.cursor() as cursor:
+        cursor.execute('PRAGMA synchronous=EXTRA')
+        cursor.execute('PRAGMA synchronous')
+        sync = cursor.fetchone()[0]
+        cursor.execute('PRAGMA journal_mode')
+        journal = cursor.fetchone()[0]
+        cursor.execute('PRAGMA foreign_keys')
+        foreign_keys = cursor.fetchone()[0]
+    if sync != 3 or journal.lower() != 'delete' or foreign_keys != 1:
+        raise ValueError('DURABLE_BODY_DB_UNPROVEN')
+    return run_short_write(callback)
+
+
 @contextmanager
 def storage_lock():
     """No lock files/PID/TTL. Process death releases flock; durable state fences retries.
@@ -88,7 +111,7 @@ def _prepare_verified(values, *, intent_id=None):
             return RawBodyWriteIntent.objects.create(id=identity,**expected)
     with storage_lock():
         try:
-            return run_short_write(_save_prepared)
+            return _durable_write(_save_prepared)
         except Exception:
             # A lost acknowledgement must be resolved from a fresh connection.
             # No filesystem authority is returned without matching durable reality.
@@ -107,7 +130,7 @@ def _transition(intent,state,reason):
             cursor.execute('UPDATE market_rawbodywriteintent SET state=%s,reconciliation_reason=%s '
                            'WHERE id=%s AND state=%s',[state,reason,intent.pk.hex,'PREPARED'])
             if cursor.rowcount != 1:raise ValueError('Write-intent transition conflict.')
-    run_short_write(save)
+    _durable_write(save)
     intent.refresh_from_db()
     return intent
 
@@ -186,7 +209,7 @@ def _finalize_locked(intent,store,reason='ACCEPTED_EXACT_BYTES'):
             reason='Explicit source validation evidence',durable=True,group=fresh.pk,scope=_scope(fresh,evidence))
         _mark_published(fresh,evidence,reason)
         return evidence
-    return run_short_write(_save_publication)
+    return _durable_write(_save_publication)
 
 
 def publish_intent(intent_id,store,body):
