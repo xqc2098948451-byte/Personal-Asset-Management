@@ -47,3 +47,28 @@ def test_missing_present_is_integrity_hold_not_no_body_close(env):
     mod,_=api(); row=add(env,body=BODY); intent=prepared(env)
     env['store'].path(row.evidence.body_id).unlink()
     assert mod.reconcile_intent(intent.pk,env['store']).state == 'BLOCKED_INTEGRITY'
+
+
+def test_pruned_body_uses_guarded_rebuild_and_pruning_blocks_prepare(env,monkeypatch):
+    mod,facade=api()
+    from tests.collector.test_body_write_intents import wire,context,assert_zero
+    row=add(env,body=BODY)
+    decision=env['service'].body_candidate(row.evidence.body_id,NOW)
+    assert decision.eligible
+    assert env['service'].prune_body(decision)
+    assert env['m'].RawBody.objects.get().availability=='PRUNED'
+    intent=prepared(env)
+    evidence=mod.publish_intent(intent.pk,env['store'],BODY)
+    assert evidence.body.availability=='PRESENT' and env['m'].RawBody.objects.count()==1
+
+
+def test_pruning_interruption_blocks_new_intent(env,monkeypatch):
+    from tests.collector.test_body_write_intents import wire,context
+    row=add(env,body=BODY)
+    decision=env['service'].body_candidate(row.evidence.body_id,NOW)
+    def interrupted(*args):raise RuntimeError('synthetic prune interruption')
+    monkeypatch.setattr(env['store'],'_remove',interrupted)
+    with pytest.raises(RuntimeError):env['service'].prune_body(decision)
+    assert env['m'].RawBody.objects.get().availability=='PRUNING'
+    with pytest.raises(ValueError):api()[1].prepare_source05(wire(),**context())
+    assert env['m'].RawBodyWriteIntent.objects.count()==0

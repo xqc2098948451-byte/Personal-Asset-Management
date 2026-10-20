@@ -79,6 +79,37 @@ def assert_zero(env):
     assert list(env['store'].root.iterdir()) == []
 
 
+@pytest.mark.parametrize('case', ['missing','type','sensitive_key','sensitive_value',
+    'issuer_path','issuer_shape','depth','nodes','array'])
+def test_strict_row_and_resource_rejection_has_zero_storage_effect(env,monkeypatch,case):
+    from tests.collector.test_source05_security import synthetic
+    from pam.market import source05_security
+    value=synthetic()
+    row=value['cashBondList'][0]
+    if case=='missing':del row['issuerAcct']
+    elif case=='type':row['issuerAcct']=False
+    elif case=='sensitive_key':row['token']='synthetic'
+    elif case=='sensitive_value':row['bondFeatureEn']='Bearer synthetic'
+    elif case=='issuer_path':value['issuerAcct']=row.pop('issuerAcct')
+    elif case=='issuer_shape':row['issuerAcct']='00000000000'
+    elif case=='nodes':monkeypatch.setattr(source05_security,'_MAX_NODES',4)
+    elif case=='array':value['cashBondList']=[{}]*10001
+    body=b'['*40+b']'*40 if case=='depth' else json.dumps(value).encode()
+    with pytest.raises(ValueError):api()[1].store_source05(wire(body),store=env['store'],**context())
+    assert_zero(env)
+
+
+def test_unrepresentable_mime_is_rejected_before_intent_or_file(env):
+    # Strict transport accepts padding up to 128; legacy evidence stores 64.
+    # Storage must fail closed before acquiring any write authority.
+    mime='application/json'+' '*64
+    from pam.market.registry import raw_evidence_json_mime
+    assert raw_evidence_json_mime(mime)
+    with pytest.raises(ValueError):
+        api()[1].store_source05(replace(wire(),mime_type=mime),store=env['store'],**context())
+    assert_zero(env)
+
+
 def test_prepared_is_durable_immutable_provenance_before_any_body_file(env):
     api()
     from pam.market.models import RawBodyWriteIntent, MarketState

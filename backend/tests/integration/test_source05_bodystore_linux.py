@@ -81,6 +81,19 @@ def child(env, *, mode='publish', identity='', stage='', extra=None):
         env=settings,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
 
 
+@pytest.fixture(autouse=True)
+def reap_children(monkeypatch):
+    original=subprocess.Popen
+    children=[]
+    def tracked(*args,**kwargs):
+        process=original(*args,**kwargs);children.append(process);return process
+    monkeypatch.setattr(subprocess,'Popen',tracked)
+    yield
+    for process in children:
+        if process.poll() is None:process.kill()
+        process.communicate(timeout=10)
+
+
 def finish(process, expected=0):
     stdout,stderr=process.communicate(timeout=30)
     assert process.returncode==expected,(stdout,stderr,process.returncode)
@@ -171,3 +184,42 @@ def test_target_replacement_race_does_not_overwrite_unknown_file(env,monkeypatch
     with pytest.raises(ValueError):mod.publish_intent(intent.pk,store,BODY)
     intent.refresh_from_db();assert intent.state=='BLOCKED_INTEGRITY'
     assert target.read_bytes()==b'unknown replacement'
+
+
+@pytest.mark.parametrize('identity',['../escape','f'*63,'F'*64,'/'+'a'*64])
+def test_invalid_hash_and_path_traversal_create_nothing(env,identity):
+    with pytest.raises(ValueError):env['store'].path(identity)
+    assert not list(env['store'].root.iterdir())
+
+
+def test_directory_substitution_is_integrity_hold(env,monkeypatch,tmp_path):
+    mod,_=api();intent=prepared(env);store=env['store'];original=store._rename_noreplace
+    target=store.path(intent.response_sha256);displaced=tmp_path/'displaced-shard'
+    def race(*args):
+        target.parent.rename(displaced)
+        target.parent.mkdir();target.write_bytes(BODY)
+        return original(*args)
+    monkeypatch.setattr(store,'_rename_noreplace',race)
+    with pytest.raises(ValueError):mod.publish_intent(intent.pk,store,BODY)
+    intent.refresh_from_db();assert intent.state=='BLOCKED_INTEGRITY'
+    assert target.read_bytes()==(displaced/intent.response_sha256).read_bytes()==BODY
+    assert env['m'].RawMarketEvidence.objects.count()==0
+
+
+def test_real_different_hash_writers(env):
+    from tests.collector.test_body_write_intents import wire,context
+    from pam.market.source05_evidence import prepare_source05
+    # Distinct valid raw bytes and the same structural meaning stay distinct.
+    bodies=[BODY,BODY+b' ']
+    intents=[prepare_source05(wire(body),**context(f'2026-10-{12+i}')) for i,body in enumerate(bodies)]
+    code=CHILD.replace('m.publish_intent(identity,store,BODY)',
+        "m.publish_intent(identity,store,BODY+(b' ' if os.environ.get('PAD') else b''))")
+    processes=[]
+    for i,intent in enumerate(intents):
+        settings=os.environ.copy();settings.pop('PAM_AUTH_DB_PATH',None)
+        settings.update(PAM_DB_PATH=str(env['db']),PAM_ENVIRONMENT='test',PAD='1' if i else '')
+        processes.append(subprocess.Popen([sys.executable,'-c',code,'publish',str(env['store'].root),str(intent.pk),''],
+            env=settings,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True))
+    for process in processes:finish(process)
+    assert env['m'].RawBody.objects.count()==env['m'].RawMarketEvidence.objects.count()==2
+    assert api()[0].audit_store(env['store'])['ok']

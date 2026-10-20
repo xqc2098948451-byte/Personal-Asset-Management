@@ -59,3 +59,13 @@ def test_same_hash_preserves_distinct_request_provenance_and_publications(env):
     assert env['m'].RawBody.objects.count() == 1
     assert env['m'].RawMarketEvidence.objects.count() == env['m'].RetentionPin.objects.count() == 2
     assert mod.publish_intent(intents[1].pk,env['store'],BODY).pk == b.pk
+
+
+def test_full_synthetic_strict_row_is_raw_only(env):
+    import json
+    from tests.collector.test_source05_security import synthetic
+    response=wire(json.dumps(synthetic()).encode())
+    evidence=api()[1].store_source05(response,store=env['store'],**context())
+    assert evidence.as_of_date is None and evidence.source.validation_status=='NOT_VALIDATED'
+    assert env['store'].read(evidence.body_id)==response.body
+    assert env['m'].Observation.objects.count()==env['m'].BondSourceAdmission.objects.count()==0

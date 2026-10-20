@@ -24,3 +24,13 @@ def test_direct_pin_unknown_or_active_owner_cannot_release(env,resolver):
     with pytest.raises(ValueError):release_pin_group(group,'test-owner','explicit retirement',env['owners'])
     env['owners'].resolvers['test-owner']=lambda reference:False
     assert release_pin_group(group,'test-owner','explicit retirement',env['owners']).group==group
+
+
+def test_new_direct_pin_invalidates_preselected_gc_generation(env):
+    from pam.market.retention import pin_body
+    row=add(env)
+    decision=env['service'].body_candidate(row.evidence.body_id,NOW)
+    assert decision.eligible
+    pin_body('test-owner','new-validation',row.evidence.body_id,pin_class='SOURCE_VALIDATION',reason='test',durable=True)
+    assert not env['service'].prune_body(decision)
+    assert env['store'].read(row.evidence.body_id)==b'official-fixture'
