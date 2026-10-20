@@ -148,7 +148,19 @@ def _mark_published(intent,evidence,reason):
 
 
 def _finalize_locked(intent,store,reason='ACCEPTED_EXACT_BYTES'):
-    if not _audit_locked(store)['ok']:
+    report = _audit_locked(store)
+    # A global audit permits PREPARED intents with no file. Publication cannot:
+    # recheck this required target after the audit, outside the DB transaction.
+    # This gate is shared by normal publication and valid-file reconciliation.
+    try:
+        store.require_private_root()
+        if store.inspect(intent.response_sha256,expected_size=intent.expected_size,durable=True) is None:
+            raise ValueError('Required publication target is missing.')
+    except (ValueError,OSError) as exc:
+        if isinstance(exc,OSError) and exc.errno not in IDENTITY_ERRNOS:raise
+        _transition(intent,'BLOCKED_INTEGRITY','PUBLICATION_TARGET_INTEGRITY_UNKNOWN')
+        raise
+    if not report['ok']:
         raise ValueError('BODY_ROOT_INTEGRITY_STOP')
     def _save_publication():
         fresh = RawBodyWriteIntent.objects.get(pk=intent.pk)
