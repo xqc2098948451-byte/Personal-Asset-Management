@@ -1,5 +1,6 @@
 """WU012 prewrite identity, explicit recovery and shared retention coordination."""
 from contextlib import contextmanager
+import errno
 import hashlib
 import os
 import re
@@ -17,6 +18,9 @@ from .retention import _pin_body
 
 OWNER = 'SOURCE05_SOURCE_VALIDATION'
 NONTERMINAL = ('PREPARED','BLOCKED_INTEGRITY')
+# Path resolution/identity failures require a durable hold. Ordinary write or
+# fsync errors (e.g. ENOSPC/EIO) retain PREPARED for explicit reconciliation.
+IDENTITY_ERRNOS = frozenset((errno.ENOENT,errno.ENOTDIR,errno.ELOOP,errno.ESTALE,errno.EACCES,errno.EPERM))
 
 
 @contextmanager
@@ -192,7 +196,8 @@ def publish_intent(intent_id,store,body):
             store.write(body)
             if store.inspect(intent.response_sha256,expected_size=intent.expected_size,durable=True) != body:
                 raise ValueError('Exact durable readback failed.')
-        except ValueError:
+        except (ValueError,OSError) as exc:
+            if isinstance(exc,OSError) and exc.errno not in IDENTITY_ERRNOS:raise
             _transition(intent,'BLOCKED_INTEGRITY','BODY_INTEGRITY_UNKNOWN')
             raise
         return _finalize_locked(intent,store)
@@ -219,7 +224,8 @@ def reconcile_intent(intent_id,store):
                 raise ValueError('Shared metadata/filesystem contradiction.')
             if body is None and (current or RawMarketEvidence.objects.filter(body_id=intent.response_sha256).exists()):
                 raise ValueError('Missing body with a database identity.')
-        except ValueError:
+        except (ValueError,OSError) as exc:
+            if isinstance(exc,OSError) and exc.errno not in IDENTITY_ERRNOS:raise
             return _transition(intent,'BLOCKED_INTEGRITY','BODY_INTEGRITY_UNKNOWN')
         if body is None:
             report = _audit_locked(store)
