@@ -278,6 +278,9 @@ def audit_store(store):
 
 def register_source05_validation_owner(owners):
     def resolve(reference):
+        # Existing retention asks this before resolving individual references.
+        # Known protocol coverage grants neither retirement nor pin release.
+        if reference == '__protection_scope__':return True
         pin = RetentionPin.objects.filter(owner_id=OWNER,reference=reference).first()
         if pin is None:return None
         intent = RawBodyWriteIntent.objects.filter(pk=pin.group,state='PUBLISHED').first()
