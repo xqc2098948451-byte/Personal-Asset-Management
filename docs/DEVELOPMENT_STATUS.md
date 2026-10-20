@@ -1,3 +1,81 @@
+# 2026-10-20 最新权威状态 — SOURCE-05 BodyStore V19 正式集成与原始证据准入
+
+Owner 授权 SOURCE-05 BODY STORE V19 FINAL INTEGRATION + FORMAL ADMISSION。MAIN_BEFORE=`8c73b7d8d3f2e38b88f7547f42c22ba72c0c7bc6`；reviewed implementation candidate=`ec989bc499938c95eb0b3412c1a4a9465b74f67e`，branch=`source05-bodystore-durable-intent-runtime-20261020`。普通 `git merge --no-ff --no-edit` merge=`b064d0e6e3fe9ed66208aa1eb569be40701f1bcb`，parents 精确为 MAIN_BEFORE 与 candidate，无 conflict。完整 merge/candidate tree=`3774ad5253819fa2b83922f072e30d2c82e1a171`，backend=`3d9e9963332fb2882b8f90aa50077b59516c5a09`，backend/tests=`5dd97691cc27621595d88f9c44f7e91b5d3fcecb`，逐项 exact equality PASS。
+
+```text
+BODY_STORE_V19_RUNTIME=INTEGRATED
+SOURCE05_BODYSTORE_STATUS=ADMITTED
+BODYSTORE_STATUS=ADMITTED_FOR_SOURCE05_RAW_EVIDENCE_V1
+BODY_STORE_IMPLEMENTATION_CANDIDATE=ec989bc499938c95eb0b3412c1a4a9465b74f67e
+BODYSTORE_MERGE_COMMIT=b064d0e6e3fe9ed66208aa1eb569be40701f1bcb
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+EXACT_RUNTIME_TREE_EQUIVALENCE=PASS
+LINUX_TARGETED=549 passed / 0 failed / 0 error / 0 skip
+INDEPENDENT_REVIEW=PASS / 0 material findings
+FULL_BACKEND=2324 collected / 2321 passed / 0 failed / 0 error / 3 Windows PowerShell entrypoint skipped / exit0
+FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE
+TRANSPORT=ADMITTED / unchanged
+TRANSPORT_RUNTIME_CHANGED=NO
+TRANSPORT_REGRESSION=PASS
+GENERIC_OFFICIAL_SOURCE_TRANSPORT_STATUS=ADMITTED
+PRODUCTION_TRANSPORT_STATUS=ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1
+SOURCE05=NOT_PASS
+SOURCE05_STATUS=NOT_PASS
+SOURCE05_CURRENT_BLOCKER=TRANSPORT_AND_BODYSTORE_ADMITTED_SOURCE_SPECIFIC_ADAPTER_AND_FINAL_SOURCE_CLOSURE_PENDING
+WU017=NOT_IMPLEMENTED
+WU017_BLOCKERS=BLOCKED_BY_SOURCE05_NOT_PASS / SOURCE_SPECIFIC_ADAPTER_NOT_ADMITTED / FINAL_SOURCE_CLOSURE_PENDING
+WU020=NOT_ELIGIBLE
+PROJECT_PROGRESS=21/44
+SINGLE_GENERIC_BODY_STORE=YES
+WU012_BODYSTORE_REUSED=YES
+SECOND_GENERIC_STORE=NO
+HISTORICAL_BODYSTORE_DESIGN_GAP_COUNT=1
+V19_RUNTIME_ROOT_FAILURE_COUNT=6
+ROOT_FAILURE_POLICY=PASS_DISTINCT_ROOTS_ALL_CLOSED
+RAW_BODY_WRITE_INTENT_IMPLEMENTED=YES
+DIRECT_BODY_PIN_IMPLEMENTED=YES
+SOURCE_VALIDATION_OWNER_IMPLEMENTED=YES
+ROOT_AUDIT_IMPLEMENTED=YES
+MIGRATION=0017_raw_body_write_intent
+SOURCE_SPEC_CHANGED=NO
+EVIDENCE_SOURCE_SPEC_CREATED=NO
+RAW_EVIDENCE_V1_CAN_BACK_OBSERVATION=NO
+RAW_EVIDENCE_SOURCE_TIMEZONE=NOT_STORED
+ROW_SOURCE_QUOTATION_DATE_FIELD=NULL_UNCHANGED
+BUSINESS_QUOTE_PUBLISHED=NO
+WU014_INVARIANTS=PASS
+WU016_INVARIANTS=PASS
+STRATEGY_INVARIANTS=PASS
+REAL_CHINABOND_REQUEST_PERFORMED=NO
+SCHEDULER=DISABLED
+CLEANUP=DISABLED
+ADMISSION_METADATA_REVIEW=REQUIRED_AT_EXACT_METADATA_HEAD_BEFORE_MAIN_PUSH
+REMOTE_STATUS_AT_COMMIT=REMOTE_PUBLICATION_PENDING
+NEXT_ACTION=RETURN_TO_OWNER_FOR_SOURCE05_SOURCE_SPECIFIC_ADAPTER_AND_FINAL_CLOSURE_DECISION
+```
+
+准入只覆盖 V19 durable-intent lifecycle、唯一现有 WU012 `evidence.py::BodyStore`、SOURCE05 strict pre-write gate、raw evidence provenance、direct SOURCE_VALIDATION body protection、explicit reconciliation/root audit。未来 source 不自动继承 raw storage admission。write order 保持 VALIDATE → DURABLE PREPARED INTENT → BODY WRITE → ATOMIC PUBLICATION；四态为 PREPARED / PUBLISHED / CLOSED_NO_BODY / BLOCKED_INTEGRITY。invalid response 的 intent/filesystem body/RawBody/RawMarketEvidence/pin 均为 0；文件操作必须在 durable intent commit 后，RawBody/Evidence/direct pin/linkage/PUBLISHED 原子发布，PUBLISHED 重试幂等。
+
+recovery 保持：PREPARED 无文件经协调证明后 CLOSED_NO_BODY；valid file 幂等原子发布；corrupt/unsafe 为 BLOCKED_INTEGRITY。untracked final body=INTEGRITY STOP/NO AUTO DELETE；temp artifact=explicit reconciliation required。N intents/request contexts 可共享 1 RawBody/file，但保留 N RawMarketEvidence/request provenance 与 required validation protection。direct SOURCE_VALIDATION pin 为 durable/body-target，owner=`SOURCE05_SOURCE_VALIDATION`；只有 resolver 明确 False、explicit audited reason 与既有 release transaction 可释放；无 expiry、SOURCE05 PASS、PID/restart 自动释放，无 TTL/PID/blind unlink/background cleanup。
+
+证据由仓库外 `D:/Asset Manage/source05-bodystore-v19-runtime-20261020/r1/` 继承；367 项文件 SHA-256、精确 candidate/tree、原始 JUnit 唯一用例和各分类绑定均已复核。549 targeted 与 2321 pass/3 skip 是 candidate Linux 结果，本 integration 未重跑 full backend。3 skips 仅 `test_dev_entrypoint` 的 default/absolute/relative Windows PowerShell entrypoint，不是 BodyStore/Linux storage/crash/security gap。candidate fresh independent runtime review=PASS/0 material。Linux 证据环境为腾讯云 Ubuntu 24.04.4/x86_64/ext4/Python 3.13.16；directory durability、symlink、hardlink、path traversal、concurrent dedup、SIGKILL recovery、writer/reconciler race 均 PASS。未做物理断电实验；fresh candidate review 已认定现有 fsync/directory durability 证据满足 V19 scope，本 integration 不新增门槛。
+
+root ledger 的六项是 distinct diagnosed roots，各 occurrence=1，全部 `CLOSED_FINAL_TARGETED_REVIEW_AND_FULL_VERIFIED`：EVIDENCE_MIME_METADATA_CAPACITY_PREWRITE_GAP；ROOT_AUDIT_OPEN_DIRECTORY_IDENTITY_NOT_RECHECKED；UNSAFE_DESCRIPTOR_OSERROR_NOT_PERSISTED_AS_INTEGRITY_HOLD；VALIDATION_OWNER_SCOPE_SENTINEL_PROTOCOL_MISSING；FINALIZER_REQUIRED_TARGET_AND_PERSISTENT_HOLD_GATE_MISSING；UNVERIFIED_SQLITE_DURABILITY_BEFORE_INTENT_AND_PUBLICATION。它们不是同一 root 连续失败六次，没有同一 root 达到三次；schema test inventory/harness failures 保持原分类。
+
+RawMarketEvidence MIME 保持既有 64-char storage capacity，不能容纳的 exact MIME 在 prewrite 零效应拒绝。SourceSpec class 未变，没有 EvidenceSourceSpec；raw source_timezone 不存，row quotation date 保持 NULL，quotationDate 只留 intent request_context。Owner Asia/Shanghai 仅属于后续 normalized business provenance。无 BondQuoteSnapshot/YTM/maturity enrichment/side availability/business Observation 发布。
+
+transport `official_transport.py` / `official_network.py` / `source_policy.py`（连同 `official_profiles.py`）相对 admitted transport candidate 与 MAIN_BEFORE exact blob 相同，355 transport regression 继承 PASS。WU014、WU016、strategy/allocation/DCA 既有事实保留；79 requirements/44 WUs/100 DAG edges、21/44 均不变。本 admission 不是 WU completion。SOURCE05 仍缺 source-specific business adapter admission、admitted stack 上 bounded production observation 与 final SOURCE05 closure review，所以仍 NOT_PASS；WU017 未开始，WU020 不 eligible。
+
+此独立 admission/status seal 仅修改本状态和两份 machine map；实际模型、0017 migration、runtime/tests paths、AST symbol/line、Git blob/SHA-256 与树绑定见 [machine map](architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml) 的 `current_implementation_reconciliation`。历史 planned contract/旧 counts/旧 blocker 保持历史时点，不覆盖本节。ACR018/IPCR015 正文、Product/Frontend、ArchitectureV19/PlanV16 baseline 正文及 reviewed runtime 均未改，未新增治理；Release/Deployment NOT_PASSED，server NOT_AUTHORIZED。
+
+本 commit 创作时 local admission sealed / remote pending；fresh independent admission metadata review 必须绑定实际 merge + metadata HEAD 并 PASS/0 material，随后 fresh fetch race gate 确认 origin/main 仍 MAIN_BEFORE、普通 push、push 后 fresh fetch/equality/candidate ref/clean 全通过，remote publication 才成立。实际 metadata SHA、review receipt、race/push/fetch 结果统一写入仓库外 `D:/Asset Manage/source05-bodystore-final-integration-20261020/owner-return.json`，不预写未来自身 SHA 或未完成 review/push 成功。
+
+本轮不做真实 ChinaBond I/O、adapter、WU017/WU020、scheduler/cleanup 或服务器部署。完成 fresh remote verification 后立即返回 Owner；下一轮 SOURCE-05 SOURCE-SPECIFIC ADAPTER + BOUNDED LIVE OBSERVATION + FINAL SOURCE CLOSURE 须 Owner 决定。
+
+---
+
+## 历史状态 — 以下保留各自原时点，不覆盖上方最新 BodyStore admission
+
 # 2026-10-20 最新权威状态 — BodyStore durable write-intent lifecycle governance 发布
 
 Owner批准exact reviewed governance Work `490b7436f04b9976f0ad5709e745814a46257b06`；BASE_MAIN=`3b0dfd081811c91ef1e3659966bbbbcb4550039e`；普通no-ff Work merge=`36c812bef2ffa811ab8809ef6fe29336a9128168`，完整merge tree等于reviewed candidate，无conflict。原指令SHA-256=`78951afd38e386a8d01b84bc3693c653142f8ab3f7eafbea13b21116eefc0086`。本独立publication只修改Architecture manifest / Implementation manifest / 本状态三份metadata，reviewed正文/README/machine map/runtime原blob不变。

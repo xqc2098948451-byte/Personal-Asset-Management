@@ -8906,46 +8906,48 @@
     "failure_counter_scope": "AMBIENT_CA_TRUST_OVERRIDE only; CLOSED on failure #1; unrelated roots not accumulated"
   },
   "current_implementation_reconciliation": {
-    "id": "SOURCE05_GENERIC_TRANSPORT_INTEGRATION_20261020",
-    "scope": "TRANSPORT_IMPLEMENTATION_DELTA_AND_CURRENT_STATUS_ONLY_NOT_FINAL_DEPLOYMENT_TOPOLOGY",
+    "id": "SOURCE05_BODYSTORE_V19_INTEGRATION_ADMISSION_20261020",
+    "scope": "BODYSTORE_V19_ACTUAL_RUNTIME_DELTA_AND_CURRENT_STATUS_NOT_FINAL_DEPLOYMENT_TOPOLOGY",
     "authority": [
-      "Owner exact integration/admission authorization",
-      "docs/architecture/changes/ACR-014-linux-unified-source-infrastructure.md",
-      "docs/implementation/changes/IPCR-011-linux-unified-source-infrastructure.md"
+      "Owner exact SOURCE-05 BODY STORE V19 FINAL INTEGRATION + FORMAL ADMISSION authorization",
+      "docs/architecture/changes/ACR-018-bodystore-durable-write-intent-lifecycle.md",
+      "docs/implementation/changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md"
     ],
-    "base_main": "cfaee8a25b32f6b0c461baf954dfc02aab89b12b",
-    "reviewed_candidate": "46ae08ebb0b0259c1e9685f27a088e6671a996dd",
+    "base_main": "8c73b7d8d3f2e38b88f7547f42c22ba72c0c7bc6",
+    "reviewed_candidate": "ec989bc499938c95eb0b3412c1a4a9465b74f67e",
     "transport_merge_commit": "a623f3686a46832971b191b7b6aa86b412e12f91",
-    "merge_tree": "c5ca477e5cda630677e89c7b615e3f90b8efba5a",
-    "reviewed_candidate_tree": "c5ca477e5cda630677e89c7b615e3f90b8efba5a",
+    "merge_tree": "3774ad5253819fa2b83922f072e30d2c82e1a171",
+    "reviewed_candidate_tree": "3774ad5253819fa2b83922f072e30d2c82e1a171",
     "exact_runtime_tree_equivalence": "PASS",
     "runtime_component_trees": {
-      "backend": "4b28a01a53e9445df2506665111cfb75b907ce30",
+      "backend": "3d9e9963332fb2882b8f90aa50077b59516c5a09",
       "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
       "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40"
     },
-    "backend_tests_tree": "49b8c14aec78b61bba4b123d38f60ce7612fccd5",
-    "publication": "LOCAL_SEAL_REMOTE_PENDING_EXACT_REVIEW_RACE_GATE_ORDINARY_PUSH_AND_FETCH",
+    "backend_tests_tree": "5dd97691cc27621595d88f9c44f7e91b5d3fcecb",
+    "publication": "LOCAL_ADMISSION_SEAL_REMOTE_PENDING_EXACT_REVIEW_RACE_GATE_ORDINARY_PUSH_AND_FETCH",
     "admission_review": "REQUIRED_AT_EXACT_METADATA_HEAD_BEFORE_MAIN_PUSH",
-    "final_receipts": "D:/Asset Manage/source05-transport-integration-20261020/",
-    "precedence": "This exact runtime delta and status supersede corresponding planned/not-admitted entries in the frozen historical base inventory and source_infrastructure; unrelated historical inventory is not a newly certified full topology.",
+    "final_receipts": "D:/Asset Manage/source05-bodystore-final-integration-20261020/",
+    "precedence": "This current actual BodyStore V19 delta and status supersede corresponding planned/not-implemented/not-admitted entries in bodystore_write_intent_planned_contract, the historical base inventory, source_infrastructure and previous transport status. Old inventory counts, line references and authoring contracts remain historical; this is no new baseline or final deployment freeze.",
     "historical_base_map_blobs": {
-      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md": "0199e289cdb5f06f8a233dda3a5836f7982c9c3f",
-      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml": "2da5494507a791cf4d6b7bde6a3e661da90d8c40"
+      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md": "f1a1f7d2e73f8a2fd4f8ee3aaf4a93afeda76e16",
+      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml": "470814c1531aac875e223c61e8f1afaba44d78fc"
     },
     "statuses": {
       "generic_official_source_transport": "ADMITTED",
       "production_transport": "ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1",
       "chinabond_profile": "REGISTERED_NOT_SOURCE_ADMITTED",
-      "body_store": "NOT_ADMITTED",
+      "body_store_v19_runtime": "INTEGRATED",
+      "source05_bodystore": "ADMITTED",
+      "body_store": "ADMITTED_FOR_SOURCE05_RAW_EVIDENCE_V1",
       "source05": "NOT_PASS",
       "source05_business_semantics": "READY_FOR_FRESH_REVIEW",
-      "source05_current_blocker": "TRANSPORT_ADMITTED_BODY_STORE_NOT_ADMITTED_SOURCE_SPECIFIC_FINAL_CLOSURE_PENDING",
+      "source05_current_blocker": "TRANSPORT_AND_BODYSTORE_ADMITTED_SOURCE_SPECIFIC_ADAPTER_AND_FINAL_SOURCE_CLOSURE_PENDING",
       "wu017": "NOT_IMPLEMENTED",
       "wu017_blockers": [
         "BLOCKED_BY_SOURCE05_NOT_PASS",
-        "BODY_STORE_NOT_ADMITTED",
-        "SOURCE_SPECIFIC_ADAPTER_NOT_ADMITTED"
+        "SOURCE_SPECIFIC_ADAPTER_NOT_ADMITTED",
+        "FINAL_SOURCE_CLOSURE_PENDING"
       ],
       "wu020": "NOT_ELIGIBLE",
       "project_progress": "21/44",
@@ -8955,73 +8957,885 @@
     },
     "actual_code_bindings": [
       {
+        "path": ".github/workflows/source05-transport-admission.yml",
+        "git_blob": "2ba0812b24c4eed11a5ad07c5a21c1f4093d260b",
+        "sha256": "831978b4eee64d5e31c4ce7a846c363742018f1453772bef9fb7959933b5c8ce"
+      },
+      {
+        "path": "backend/pam/market/body_intents.py",
+        "git_blob": "3329c2c5f59b2d79277393c2fd5a12cd1cb0d8e7",
+        "sha256": "11c7ca40817464d2ce852900efaf9bdb2655b58d841463536fd58a926426bc3a",
+        "symbols": [
+          {
+            "symbol": "_durable_write",
+            "line": 26,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "storage_lock",
+            "line": 50,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_matches_preparation",
+            "line": 85,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_prepare_verified",
+            "line": 89,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_transition",
+            "line": 127,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_scope",
+            "line": 138,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_published",
+            "line": 143,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_mark_published",
+            "line": 165,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_finalize_locked",
+            "line": 173,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "publish_intent",
+            "line": 215,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "reconcile_intent",
+            "line": 241,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_audit_locked",
+            "line": 275,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "audit_store",
+            "line": 310,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "register_source05_validation_owner",
+            "line": 314,
+            "kind": "FunctionDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/evidence.py",
+        "git_blob": "dd2e65da4156f94650266276a5b29e34bc2f283d",
+        "sha256": "a38bfa4696f3b410d508e5c84bdc3b00cde13ecf624e413838b15e5a43d5b624",
+        "symbols": [
+          {
+            "symbol": "BodyStore",
+            "line": 16,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "archive",
+            "line": 227,
+            "kind": "FunctionDef"
+          }
+        ],
+        "methods": [
+          {
+            "symbol": "BodyStore.__init__",
+            "line": 17
+          },
+          {
+            "symbol": "BodyStore._rename_noreplace",
+            "line": 23
+          },
+          {
+            "symbol": "BodyStore.require_private_root",
+            "line": 34
+          },
+          {
+            "symbol": "BodyStore._root_descriptor",
+            "line": 41
+          },
+          {
+            "symbol": "BodyStore._directory_identity",
+            "line": 59
+          },
+          {
+            "symbol": "BodyStore._body_directory",
+            "line": 69
+          },
+          {
+            "symbol": "BodyStore.inspect",
+            "line": 86
+          },
+          {
+            "symbol": "BodyStore._write_linux",
+            "line": 122
+          },
+          {
+            "symbol": "BodyStore._check_components",
+            "line": 156
+          },
+          {
+            "symbol": "BodyStore.path",
+            "line": 166
+          },
+          {
+            "symbol": "BodyStore.read",
+            "line": 175
+          },
+          {
+            "symbol": "BodyStore._read_bytes",
+            "line": 181
+          },
+          {
+            "symbol": "BodyStore.write",
+            "line": 195
+          },
+          {
+            "symbol": "BodyStore._remove",
+            "line": 220
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/migrations/0015_source_refresh_policy.py",
+        "git_blob": "ea4ba3219ec309d0d82e1f1eef12b8deb6803509",
+        "sha256": "23fef55d18a8a1d9d1796c61b2b0fe0d4feb13e0aeeff902638abdd507d7d32a",
+        "symbols": [
+          {
+            "symbol": "seed_disabled_policies",
+            "line": 9,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "Migration",
+            "line": 23,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/migrations/0016_source_refresh_policy_guards.py",
+        "git_blob": "de1948bf94ca8079a4609e962e74423fe4602df4",
+        "sha256": "35038947a74a7d985765bf2b78d5af971624aec2035b49561a95ebb2ae15f1bd",
+        "symbols": [
+          {
+            "symbol": "Migration",
+            "line": 21,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/migrations/0017_raw_body_write_intent.py",
+        "git_blob": "0209abef940a54b2ef0a425f1e186e8273daf34b",
+        "sha256": "e73b8c0bb7de872167a64331cfc0e01c02b880eb5c73105af3829a3012965833",
+        "symbols": [
+          {
+            "symbol": "install",
+            "line": 9,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "Migration",
+            "line": 69,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/models.py",
+        "git_blob": "19018f486658bfe323465721f97c8ee33f4ba677",
+        "sha256": "5679b6177a6c72b8965875d92b17759b166865f300c5f747c6453be039fb9319",
+        "symbols": [
+          {
+            "symbol": "MarketSource",
+            "line": 11,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "RetentionPolicy",
+            "line": 32,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "MarketState",
+            "line": 49,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "RawBody",
+            "line": 64,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "RawMarketEvidence",
+            "line": 80,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "RawBodyWriteIntent",
+            "line": 109,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "Observation",
+            "line": 165,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "EvidenceParse",
+            "line": 213,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "BodyReference",
+            "line": 220,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "ProtectionOwner",
+            "line": 227,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "RetentionPin",
+            "line": 236,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "PinRelease",
+            "line": 258,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "ActiveScope",
+            "line": 265,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "SourceValidationRecord",
+            "line": 273,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "SourceAdmission",
+            "line": 288,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "FundMetadataRevision",
+            "line": 316,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "BondSourceAdmission",
+            "line": 351,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "BondInstrumentRevision",
+            "line": 374,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "BondRevisionEvidence",
+            "line": 418,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "BondEnrichmentRequest",
+            "line": 430,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "BondCollectionFailure",
+            "line": 458,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "FundUniverseSnapshot",
+            "line": 479,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "FundUniverseMember",
+            "line": 512,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "FundUniverseArtifact",
+            "line": 548,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "FundUniversePublication",
+            "line": 582,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "FundUniverseCurrent",
+            "line": 596,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "FundUniverseValidationWindow",
+            "line": 605,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "FundUniverseValidationClosure",
+            "line": 617,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "PurchaseConstraintObservation",
+            "line": 629,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "PurchaseConstraintArtifact",
+            "line": 695,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "PurchaseConstraintValidationWindow",
+            "line": 718,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "PurchaseConstraintValidationClosure",
+            "line": 730,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "SourceRefreshPolicy",
+            "line": 742,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "SourceRefreshState",
+            "line": 754,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "SourceRefreshAttempt",
+            "line": 768,
+            "kind": "ClassDef"
+          }
+        ],
+        "methods": [
+          {
+            "symbol": "MarketSource.clean",
+            "line": 22
+          },
+          {
+            "symbol": "RetentionPolicy.clean",
+            "line": 38
+          },
+          {
+            "symbol": "RawMarketEvidence.clean",
+            "line": 92
+          },
+          {
+            "symbol": "RawBodyWriteIntent.clean",
+            "line": 139
+          },
+          {
+            "symbol": "Observation.clean",
+            "line": 193
+          },
+          {
+            "symbol": "SourceAdmission.clean",
+            "line": 301
+          },
+          {
+            "symbol": "FundMetadataRevision.clean",
+            "line": 335
+          },
+          {
+            "symbol": "BondSourceAdmission.clean",
+            "line": 362
+          },
+          {
+            "symbol": "BondInstrumentRevision.clean",
+            "line": 390
+          },
+          {
+            "symbol": "BondRevisionEvidence.clean",
+            "line": 423
+          },
+          {
+            "symbol": "BondEnrichmentRequest.clean",
+            "line": 442
+          },
+          {
+            "symbol": "BondCollectionFailure.clean",
+            "line": 469
+          },
+          {
+            "symbol": "FundUniverseSnapshot.clean",
+            "line": 495
+          },
+          {
+            "symbol": "FundUniverseMember.clean",
+            "line": 532
+          },
+          {
+            "symbol": "FundUniverseArtifact.clean",
+            "line": 561
+          },
+          {
+            "symbol": "FundUniversePublication.clean",
+            "line": 588
+          },
+          {
+            "symbol": "FundUniverseValidationWindow.clean",
+            "line": 610
+          },
+          {
+            "symbol": "FundUniverseValidationClosure.clean",
+            "line": 624
+          },
+          {
+            "symbol": "PurchaseConstraintObservation.clean",
+            "line": 669
+          },
+          {
+            "symbol": "PurchaseConstraintArtifact.clean",
+            "line": 708
+          },
+          {
+            "symbol": "PurchaseConstraintValidationWindow.clean",
+            "line": 724
+          },
+          {
+            "symbol": "PurchaseConstraintValidationClosure.clean",
+            "line": 737
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/official_network.py",
+        "git_blob": "119f9d764a60f2682e275f7f8c21bf5fadf9f05a",
+        "sha256": "349b63e986f6cc3189cb3e07e51f7b3d5deae53dadacde509c2fc267785804ef",
+        "symbols": [
+          {
+            "symbol": "TransportRejected",
+            "line": 10,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "_public_ip",
+            "line": 17,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_remaining",
+            "line": 30,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_resolve_public",
+            "line": 37,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_tls_context",
+            "line": 64,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_peer",
+            "line": 84,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_connect_tls",
+            "line": 90,
+            "kind": "FunctionDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/official_profiles.py",
+        "git_blob": "47ace0287a721f08242d4ee594b21efcefe0ff0b",
+        "sha256": "995a1aea074abf98f9820eb0a2ab6c5ad3529f372875eec7ea6531396a79a6c9",
+        "symbols": [
+          {
+            "symbol": "RegisteredProfile",
+            "line": 15,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "registered_profile",
+            "line": 96,
+            "kind": "FunctionDef"
+          }
+        ],
+        "methods": [
+          {
+            "symbol": "RegisteredProfile.__post_init__",
+            "line": 39
+          },
+          {
+            "symbol": "RegisteredProfile.request_schema",
+            "line": 71
+          },
+          {
+            "symbol": "RegisteredProfile.host_id",
+            "line": 75
+          },
+          {
+            "symbol": "RegisteredProfile.request_body",
+            "line": 78
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/official_transport.py",
+        "git_blob": "758dbf3da1cdcf229f89be961f609af1d8b6c0f2",
+        "sha256": "8f06d4b4c1bf2bf402cbfbf02e6dbccc0356250fff6f5c00ba8f0d3bba13c1cc",
+        "symbols": [
+          {
+            "symbol": "WireResponse",
+            "line": 17,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "_request",
+            "line": 28,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_receive",
+            "line": 43,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "GenericOfficialSourceTransport",
+            "line": 87,
+            "kind": "ClassDef"
+          }
+        ],
+        "methods": [
+          {
+            "symbol": "GenericOfficialSourceTransport.__init__",
+            "line": 88
+          },
+          {
+            "symbol": "GenericOfficialSourceTransport.request",
+            "line": 91
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/registry.py",
+        "git_blob": "65a5a87a7e48fdef7b329ede28db059215b444ec",
+        "sha256": "5659b9de5a6a2a32630ae6bdca8f1d627c7fed538c1547ae65afe42bbaef74f4",
+        "symbols": [
+          {
+            "symbol": "SourceSpec",
+            "line": 12,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "SourceRegistry",
+            "line": 54,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "source05_raw_evidence_spec",
+            "line": 69,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "validate_market_source_spec",
+            "line": 83,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "raw_evidence_json_mime",
+            "line": 96,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "register_source",
+            "line": 103,
+            "kind": "FunctionDef"
+          }
+        ],
+        "methods": [
+          {
+            "symbol": "SourceSpec.__post_init__",
+            "line": 24
+          },
+          {
+            "symbol": "SourceRegistry.__init__",
+            "line": 55
+          },
+          {
+            "symbol": "SourceRegistry.resolve",
+            "line": 60
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/retention.py",
+        "git_blob": "3fb665cd0e1b0aaaa0e256a1507f91a1304d85d3",
+        "sha256": "6252a27f814f42462426e90089b6621e90095e5b10dadf8920f6861f5755c7f9",
+        "symbols": [
+          {
+            "symbol": "Policy",
+            "line": 26,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "configure_policy",
+            "line": 70,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "universe_eligible",
+            "line": 82,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "OwnerRegistry",
+            "line": 91,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "activate_scope",
+            "line": 115,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_pin_rows",
+            "line": 123,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "pin_inputs",
+            "line": 149,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "_pin_body",
+            "line": 157,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "pin_body",
+            "line": 172,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "release_pin_group",
+            "line": 181,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "declare_window",
+            "line": 196,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "read_lease",
+            "line": 214,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "Candidate",
+            "line": 228,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "RetentionService",
+            "line": 240,
+            "kind": "ClassDef"
+          }
+        ],
+        "methods": [
+          {
+            "symbol": "Policy.validate",
+            "line": 40
+          },
+          {
+            "symbol": "Policy.cutoff",
+            "line": 60
+          },
+          {
+            "symbol": "OwnerRegistry.__init__",
+            "line": 93
+          },
+          {
+            "symbol": "OwnerRegistry.register",
+            "line": 96
+          },
+          {
+            "symbol": "OwnerRegistry.resolve",
+            "line": 104
+          },
+          {
+            "symbol": "RetentionService.__init__",
+            "line": 241
+          },
+          {
+            "symbol": "RetentionService._base",
+            "line": 244
+          },
+          {
+            "symbol": "RetentionService._deny",
+            "line": 278
+          },
+          {
+            "symbol": "RetentionService._pins",
+            "line": 281
+          },
+          {
+            "symbol": "RetentionService.candidate",
+            "line": 328
+          },
+          {
+            "symbol": "RetentionService.body_candidate",
+            "line": 364
+          },
+          {
+            "symbol": "RetentionService._matches",
+            "line": 446
+          },
+          {
+            "symbol": "RetentionService.delete_observation",
+            "line": 451
+          },
+          {
+            "symbol": "RetentionService.prune_body",
+            "line": 471
+          },
+          {
+            "symbol": "RetentionService._prune_body_locked",
+            "line": 476
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/source05_evidence.py",
+        "git_blob": "caf552a24c2768ab0e021472a52172bff68c1e96",
+        "sha256": "c61d524b9848f94c9aa854d91f0aededf466b8aa845362e0ecc68bd45c3ee983",
+        "symbols": [
+          {
+            "symbol": "prepare_source05",
+            "line": 12,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "store_source05",
+            "line": 40,
+            "kind": "FunctionDef"
+          }
+        ]
+      },
+      {
         "path": "backend/pam/market/source_policy.py",
         "git_blob": "0580169987d66957475cec015e9f90e97b774f43",
         "sha256": "c389bcae69cb6fc53df63bd50b12bd6898451d45b2ed9d5c490f941cc3915000",
         "symbols": [
           {
             "symbol": "PolicyRejected",
-            "line": 25
+            "line": 25,
+            "kind": "ClassDef"
           },
           {
             "symbol": "ClockSample",
-            "line": 30
+            "line": 30,
+            "kind": "ClassDef"
           },
           {
             "symbol": "system_clock",
-            "line": 41
+            "line": 41,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_Attempt",
-            "line": 46
+            "line": 46,
+            "kind": "ClassDef"
           },
           {
             "symbol": "_Claim",
-            "line": 51
+            "line": 51,
+            "kind": "ClassDef"
           },
           {
             "symbol": "initial_payload",
-            "line": 63
+            "line": 63,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_dt",
-            "line": 70
+            "line": 70,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_iso",
-            "line": 84
+            "line": 84,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_max_time",
-            "line": 88
+            "line": 88,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_policy",
-            "line": 92
+            "line": 92,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_state",
-            "line": 106
+            "line": 106,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_save",
-            "line": 149
+            "line": 149,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_boundary",
-            "line": 154
+            "line": 154,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "configure_policy",
-            "line": 183
+            "line": 183,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "_retry_after",
-            "line": 206
+            "line": 206,
+            "kind": "FunctionDef"
           },
           {
             "symbol": "SourceCoordinator",
-            "line": 239
+            "line": 239,
+            "kind": "ClassDef"
           }
         ],
         "methods": [
@@ -9068,368 +9882,59 @@
         ]
       },
       {
-        "path": "backend/pam/market/official_profiles.py",
-        "git_blob": "47ace0287a721f08242d4ee594b21efcefe0ff0b",
-        "sha256": "995a1aea074abf98f9820eb0a2ab6c5ad3529f372875eec7ea6531396a79a6c9",
-        "symbols": [
-          {
-            "symbol": "RegisteredProfile",
-            "line": 15
-          },
-          {
-            "symbol": "registered_profile",
-            "line": 96
-          }
-        ],
-        "methods": [
-          {
-            "symbol": "RegisteredProfile.__post_init__",
-            "line": 39
-          },
-          {
-            "symbol": "RegisteredProfile.request_schema",
-            "line": 71
-          },
-          {
-            "symbol": "RegisteredProfile.host_id",
-            "line": 75
-          },
-          {
-            "symbol": "RegisteredProfile.request_body",
-            "line": 78
-          }
-        ]
+        "path": "backend/pyproject.toml",
+        "git_blob": "23a8a8fbdbf5d831550f21b1ac5f83afae1fb001",
+        "sha256": "376be547a6434295191a67026b32a3da18ad3a0177e38516eb988349ecf3e645"
       },
       {
-        "path": "backend/pam/market/official_network.py",
-        "git_blob": "119f9d764a60f2682e275f7f8c21bf5fadf9f05a",
-        "sha256": "349b63e986f6cc3189cb3e07e51f7b3d5deae53dadacde509c2fc267785804ef",
-        "symbols": [
-          {
-            "symbol": "TransportRejected",
-            "line": 10
-          },
-          {
-            "symbol": "_public_ip",
-            "line": 17
-          },
-          {
-            "symbol": "_remaining",
-            "line": 30
-          },
-          {
-            "symbol": "_resolve_public",
-            "line": 37
-          },
-          {
-            "symbol": "_tls_context",
-            "line": 64
-          },
-          {
-            "symbol": "_peer",
-            "line": 84
-          },
-          {
-            "symbol": "_connect_tls",
-            "line": 90
-          }
-        ],
-        "methods": []
+        "path": "backend/requirements-test.lock",
+        "git_blob": "277720f5b262b62cc66f231e41f75c771273a9dd",
+        "sha256": "b3633ee02c76a3fd97d821be594f634e7ec77f7c29738408e5b6c4140e6080af"
       },
       {
-        "path": "backend/pam/market/official_transport.py",
-        "git_blob": "758dbf3da1cdcf229f89be961f609af1d8b6c0f2",
-        "sha256": "8f06d4b4c1bf2bf402cbfbf02e6dbccc0356250fff6f5c00ba8f0d3bba13c1cc",
-        "symbols": [
-          {
-            "symbol": "WireResponse",
-            "line": 17
-          },
-          {
-            "symbol": "_request",
-            "line": 28
-          },
-          {
-            "symbol": "_receive",
-            "line": 43
-          },
-          {
-            "symbol": "GenericOfficialSourceTransport",
-            "line": 87
-          }
-        ],
-        "methods": [
-          {
-            "symbol": "GenericOfficialSourceTransport.__init__",
-            "line": 88
-          },
-          {
-            "symbol": "GenericOfficialSourceTransport.request",
-            "line": 91
-          }
-        ]
+        "path": "backend/requirements.lock",
+        "git_blob": "be11b16ef5d98b3fa6bb2e6927409d3008131e33",
+        "sha256": "1b6e615b4f596eecf1057649b69f8907e607aaa22ffc4bb37393a5e598f4e18b"
       },
       {
-        "path": "backend/pam/market/models.py",
-        "git_blob": "2359ca2d69608a9a45114b7b1cd4a97b339bf765",
-        "sha256": "11ef957a2dc032229dcde685f86ce5ae5bdea6358e8739326e72668de3c321e3",
-        "symbols": [
-          {
-            "symbol": "MarketSource",
-            "line": 11
-          },
-          {
-            "symbol": "RetentionPolicy",
-            "line": 32
-          },
-          {
-            "symbol": "MarketState",
-            "line": 49
-          },
-          {
-            "symbol": "RawBody",
-            "line": 64
-          },
-          {
-            "symbol": "RawMarketEvidence",
-            "line": 80
-          },
-          {
-            "symbol": "Observation",
-            "line": 100
-          },
-          {
-            "symbol": "EvidenceParse",
-            "line": 146
-          },
-          {
-            "symbol": "BodyReference",
-            "line": 153
-          },
-          {
-            "symbol": "ProtectionOwner",
-            "line": 160
-          },
-          {
-            "symbol": "RetentionPin",
-            "line": 169
-          },
-          {
-            "symbol": "PinRelease",
-            "line": 191
-          },
-          {
-            "symbol": "ActiveScope",
-            "line": 198
-          },
-          {
-            "symbol": "SourceValidationRecord",
-            "line": 206
-          },
-          {
-            "symbol": "SourceAdmission",
-            "line": 221
-          },
-          {
-            "symbol": "FundMetadataRevision",
-            "line": 249
-          },
-          {
-            "symbol": "BondSourceAdmission",
-            "line": 284
-          },
-          {
-            "symbol": "BondInstrumentRevision",
-            "line": 307
-          },
-          {
-            "symbol": "BondRevisionEvidence",
-            "line": 351
-          },
-          {
-            "symbol": "BondEnrichmentRequest",
-            "line": 363
-          },
-          {
-            "symbol": "BondCollectionFailure",
-            "line": 391
-          },
-          {
-            "symbol": "FundUniverseSnapshot",
-            "line": 412
-          },
-          {
-            "symbol": "FundUniverseMember",
-            "line": 445
-          },
-          {
-            "symbol": "FundUniverseArtifact",
-            "line": 481
-          },
-          {
-            "symbol": "FundUniversePublication",
-            "line": 515
-          },
-          {
-            "symbol": "FundUniverseCurrent",
-            "line": 529
-          },
-          {
-            "symbol": "FundUniverseValidationWindow",
-            "line": 538
-          },
-          {
-            "symbol": "FundUniverseValidationClosure",
-            "line": 550
-          },
-          {
-            "symbol": "PurchaseConstraintObservation",
-            "line": 562
-          },
-          {
-            "symbol": "PurchaseConstraintArtifact",
-            "line": 628
-          },
-          {
-            "symbol": "PurchaseConstraintValidationWindow",
-            "line": 651
-          },
-          {
-            "symbol": "PurchaseConstraintValidationClosure",
-            "line": 663
-          },
-          {
-            "symbol": "SourceRefreshPolicy",
-            "line": 675
-          },
-          {
-            "symbol": "SourceRefreshState",
-            "line": 687
-          },
-          {
-            "symbol": "SourceRefreshAttempt",
-            "line": 701
-          }
-        ],
-        "methods": [
-          {
-            "symbol": "MarketSource.clean",
-            "line": 22
-          },
-          {
-            "symbol": "RetentionPolicy.clean",
-            "line": 38
-          },
-          {
-            "symbol": "RawMarketEvidence.clean",
-            "line": 92
-          },
-          {
-            "symbol": "Observation.clean",
-            "line": 128
-          },
-          {
-            "symbol": "SourceAdmission.clean",
-            "line": 234
-          },
-          {
-            "symbol": "FundMetadataRevision.clean",
-            "line": 268
-          },
-          {
-            "symbol": "BondSourceAdmission.clean",
-            "line": 295
-          },
-          {
-            "symbol": "BondInstrumentRevision.clean",
-            "line": 323
-          },
-          {
-            "symbol": "BondRevisionEvidence.clean",
-            "line": 356
-          },
-          {
-            "symbol": "BondEnrichmentRequest.clean",
-            "line": 375
-          },
-          {
-            "symbol": "BondCollectionFailure.clean",
-            "line": 402
-          },
-          {
-            "symbol": "FundUniverseSnapshot.clean",
-            "line": 428
-          },
-          {
-            "symbol": "FundUniverseMember.clean",
-            "line": 465
-          },
-          {
-            "symbol": "FundUniverseArtifact.clean",
-            "line": 494
-          },
-          {
-            "symbol": "FundUniversePublication.clean",
-            "line": 521
-          },
-          {
-            "symbol": "FundUniverseValidationWindow.clean",
-            "line": 543
-          },
-          {
-            "symbol": "FundUniverseValidationClosure.clean",
-            "line": 557
-          },
-          {
-            "symbol": "PurchaseConstraintObservation.clean",
-            "line": 602
-          },
-          {
-            "symbol": "PurchaseConstraintArtifact.clean",
-            "line": 641
-          },
-          {
-            "symbol": "PurchaseConstraintValidationWindow.clean",
-            "line": 657
-          },
-          {
-            "symbol": "PurchaseConstraintValidationClosure.clean",
-            "line": 670
-          }
-        ]
+        "path": "backend/tests/collector/test_body_intent_migrations.py",
+        "git_blob": "5fc3004746af520e4f46a8cf52ccb3e50b4abeab",
+        "sha256": "22d53eccfc46884ea272e3b0749f107830c4111136e620c5124e390c53684f41"
       },
       {
-        "path": "backend/pam/market/migrations/0015_source_refresh_policy.py",
-        "git_blob": "ea4ba3219ec309d0d82e1f1eef12b8deb6803509",
-        "sha256": "23fef55d18a8a1d9d1796c61b2b0fe0d4feb13e0aeeff902638abdd507d7d32a",
-        "symbols": [
-          {
-            "symbol": "seed_disabled_policies",
-            "line": 9
-          },
-          {
-            "symbol": "Migration",
-            "line": 23
-          }
-        ],
-        "methods": []
+        "path": "backend/tests/collector/test_body_pins.py",
+        "git_blob": "4252f3ef04421eb159a3e94087c18ccf1a6e7fb4",
+        "sha256": "5f64cb40a0ae0cf8685744d7d7ad84c15d6bfc990786c64f2ea067dd2e2a3457"
       },
       {
-        "path": "backend/pam/market/migrations/0016_source_refresh_policy_guards.py",
-        "git_blob": "de1948bf94ca8079a4609e962e74423fe4602df4",
-        "sha256": "35038947a74a7d985765bf2b78d5af971624aec2035b49561a95ebb2ae15f1bd",
-        "symbols": [
-          {
-            "symbol": "Migration",
-            "line": 21
-          }
-        ],
-        "methods": []
+        "path": "backend/tests/collector/test_body_store_audit.py",
+        "git_blob": "6aeec26e934b68077c111fe33d1d13050e6c3806",
+        "sha256": "3f54046b887c0fe1122923b5708e4bf17361332ee179998c6a67968394492560"
+      },
+      {
+        "path": "backend/tests/collector/test_body_write_intents.py",
+        "git_blob": "721d431a8a54d3de2356759b4db60bfe19b93b4d",
+        "sha256": "aa602a8cfcc11aab1c409a08c885b56eca29a6b7a12608fdc50a49cde4f812bf"
+      },
+      {
+        "path": "backend/tests/collector/test_body_write_publication.py",
+        "git_blob": "31a234c8decbeaa5e388f9d4a5092fc4083b8ac6",
+        "sha256": "5883781465f072b88439f57d9e7a28ac88b2114c3eb21452a6d394ba50779108"
+      },
+      {
+        "path": "backend/tests/collector/test_body_write_recovery.py",
+        "git_blob": "cafa35e5a2901c7062b8fe40b7e0b26076c05151",
+        "sha256": "09701cb4d22a15a02a5b3d57150800431ee1f727536e68d48b43a3590d427a5f"
       },
       {
         "path": "backend/tests/collector/test_official_transport.py",
         "git_blob": "9f5499e69578dbc6c0b909ba5269834ffcc4ef1a",
         "sha256": "5ecba2708ed65275203536c21813e401127bb50afb2fb5b87282722ecb599140"
+      },
+      {
+        "path": "backend/tests/collector/test_raw_evidence_spec.py",
+        "git_blob": "7a1c688510866ff8470d00686df70afb67c8c991",
+        "sha256": "9cce46fbf614f824b6fff052de14529771603aa22d9bc710e2c509d2bc8f5ae6"
       },
       {
         "path": "backend/tests/collector/test_retention_foundation.py",
@@ -9447,39 +9952,24 @@
         "sha256": "04159794563df715fc70200795d6da1f7ff49e2d56eeaad3565b64866b5e7ed9"
       },
       {
+        "path": "backend/tests/integration/test_source05_bodystore_linux.py",
+        "git_blob": "3936fb5d3cfb10946d6e72c345f41509fa2739a7",
+        "sha256": "e7023e7f88996173b75b2d90563e94aa1be2b5c2a7be6c5f6bfef080d82840e6"
+      },
+      {
         "path": "backend/tests/integration/test_source_refresh_processes.py",
         "git_blob": "5b2dad9d39311d32b1d4a2891310ce836d4442eb",
         "sha256": "737f1c6adf96cd3854ebd6eb47fbef79bf19ec45dd3260b9c271935eee5109e7"
       },
       {
         "path": "backend/tests/security/test_session.py",
-        "git_blob": "99b7b05afd14192105c55549bcad26ec25bb1ebc",
-        "sha256": "0deb046daa48eca50a5b397bf54ed1b87f14083252c0240bd2b679f7cd6485f9"
+        "git_blob": "57c3f96239be8b635bae790639834f084c2036ab",
+        "sha256": "ce95422f9ea64f40687805e25b54ce763f94d6bb245d740a1280dfc5cb9316ea"
       },
       {
         "path": "backend/tests/source_refresh_worker.py",
         "git_blob": "e5745fcf03156010877a6823de03eeb4772c5b53",
         "sha256": "f1e7e71d6a690f64d9f22adfac3d0e27167a3b9f7bc54487be28a1b14c37acd9"
-      },
-      {
-        "path": "backend/pyproject.toml",
-        "git_blob": "23a8a8fbdbf5d831550f21b1ac5f83afae1fb001",
-        "sha256": "376be547a6434295191a67026b32a3da18ad3a0177e38516eb988349ecf3e645"
-      },
-      {
-        "path": "backend/requirements.lock",
-        "git_blob": "be11b16ef5d98b3fa6bb2e6927409d3008131e33",
-        "sha256": "1b6e615b4f596eecf1057649b69f8907e607aaa22ffc4bb37393a5e598f4e18b"
-      },
-      {
-        "path": "backend/requirements-test.lock",
-        "git_blob": "277720f5b262b62cc66f231e41f75c771273a9dd",
-        "sha256": "b3633ee02c76a3fd97d821be594f634e7ec77f7c29738408e5b6c4140e6080af"
-      },
-      {
-        "path": ".github/workflows/source05-transport-admission.yml",
-        "git_blob": "2ba0812b24c4eed11a5ad07c5a21c1f4093d260b",
-        "sha256": "831978b4eee64d5e31c4ce7a846c363742018f1453772bef9fb7959933b5c8ce"
       }
     ],
     "tables": [
@@ -9497,9 +9987,238 @@
         "model": "SourceRefreshAttempt",
         "table": "market_sourcerefreshattempt",
         "path": "backend/pam/market/models.py"
+      },
+      {
+        "model": "RawBodyWriteIntent",
+        "table": "market_rawbodywriteintent",
+        "path": "backend/pam/market/models.py"
       }
     ],
-    "migrations": {
+    "retained_actual_upstream": {
+      "wu014": "INTEGRATED_COMPLETED_REMOTE_PUBLISHED",
+      "source02": "CLOSED_FOR_APPROVED_WU014_OWNER_POLICY_V1_SCOPE",
+      "wu014_overlay": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation-r2.json",
+      "wu016": "INTEGRATED_COMPLETED_REMOTE_PUBLISHED",
+      "source04": "PASS_FOR_WU016_V1_SCOPE",
+      "wu016_seal": "docs/work-units/WU-016-integration-20261019.md",
+      "paths": [
+        "backend/pam/market/universe.py",
+        "backend/pam/market/universe_store.py",
+        "backend/pam/market/adapters/fund_universe.py",
+        "backend/pam/market/purchase_constraints.py",
+        "backend/pam/market/purchase_constraint_store.py",
+        "backend/pam/market/adapters/purchase_constraints.py",
+        "backend/pam/market/execution_constraints.py"
+      ],
+      "upstream_model_and_source_blobs": "WU014/WU016 behavior, resources and source facts unchanged. Shared models.py has additive transport and BodyStore intent/raw-only changes; current exact bindings replace historical file blobs/line references."
+    },
+    "remaining_planned": [
+      "ChinaBondABCAdapter",
+      "WU017",
+      "WU020",
+      "generic fund network profiles/adapters and automatic job connection",
+      "final deployment topology reconciliation/review/freeze"
+    ],
+    "bodystore_merge_commit": "b064d0e6e3fe9ed66208aa1eb569be40701f1bcb",
+    "transport_reviewed_candidate": "46ae08ebb0b0259c1e9685f27a088e6671a996dd",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_tree_equals_reviewed_candidate": "YES",
+    "backend_runtime_tree": "aa8ffb636b746b2ac8be3b445dba04170d7cdd51",
+    "historical_transport_reconciliation": {
+      "id": "SOURCE05_GENERIC_TRANSPORT_INTEGRATION_20261020",
+      "base_main": "cfaee8a25b32f6b0c461baf954dfc02aab89b12b",
+      "reviewed_candidate": "46ae08ebb0b0259c1e9685f27a088e6671a996dd",
+      "merge_commit": "a623f3686a46832971b191b7b6aa86b412e12f91",
+      "merge_tree": "c5ca477e5cda630677e89c7b615e3f90b8efba5a",
+      "evidence_root": "D:/Asset Manage/source05-transport-integration-20261020/"
+    },
+    "bodystore_v19_actual": {
+      "single_generic_body_store": true,
+      "wu012_bodystore_reused": true,
+      "second_generic_store": false,
+      "store": "backend/pam/market/evidence.py::BodyStore",
+      "model": "backend/pam/market/models.py::RawBodyWriteIntent",
+      "table": "market_rawbodywriteintent",
+      "migration": "backend/pam/market/migrations/0017_raw_body_write_intent.py",
+      "migration_parent": "0016_source_refresh_policy_guards",
+      "migration_scope": "One new intent table, constraints, lifecycle/provenance/generation triggers; fresh and 0016 upgrade verified; no historic intent backfill or job seed.",
+      "write_order": [
+        "VALIDATE",
+        "DURABLE_PREPARED_INTENT",
+        "BODY_WRITE",
+        "ATOMIC_PUBLICATION"
+      ],
+      "intent_states": [
+        "PREPARED",
+        "PUBLISHED",
+        "CLOSED_NO_BODY",
+        "BLOCKED_INTEGRITY"
+      ],
+      "atomic_publication": [
+        "RawBody create/get",
+        "RawMarketEvidence",
+        "direct durable SOURCE_VALIDATION body pin",
+        "intent evidence linkage",
+        "PUBLISHED"
+      ],
+      "sqlite_durability": "Connection-qualified synchronous=EXTRA, journal_mode=delete, foreign_keys=ON before each new body DB write; existing short-write boundary reused.",
+      "coordination": "body_intents.storage_lock uses existing disk SQLite identity and flock on Linux; shared with writer/reconciler/retention; no PID/TTL lock cleanup.",
+      "invalid_response_effects": {
+        "intent": 0,
+        "filesystem_body": 0,
+        "RawBody": 0,
+        "RawMarketEvidence": 0,
+        "pin": 0
+      },
+      "recovery": {
+        "prepared_no_file": "CLOSED_NO_BODY after coordinated no-writer/no-RawBody/no-published-evidence proof",
+        "prepared_valid_file": "IDEMPOTENT_ATOMIC_PUBLICATION",
+        "prepared_corrupt_or_unsafe": "BLOCKED_INTEGRITY_NO_DELETE",
+        "untracked_final_body": "INTEGRITY_STOP_NO_AUTO_DELETE",
+        "temp_artifact": "EXPLICIT_RECONCILIATION_REQUIRED_NO_AUTO_DELETE"
+      },
+      "shared_hash": "N intents/request contexts -> 1 RawBody/file -> N RawMarketEvidence, provenance and required validation protection. No request-context dedup by body hash.",
+      "direct_body_pin": {
+        "target_kind": "body",
+        "durable": true,
+        "pin_class": "SOURCE_VALIDATION",
+        "owner": "SOURCE05_SOURCE_VALIDATION",
+        "owner_resolver": "True active; False explicitly retired; None fail closed",
+        "release": "Explicit resolver False plus audited reason plus existing release transaction",
+        "automatic_expiry_or_source_pass_or_restart_release": false
+      },
+      "raw_provenance": {
+        "spec_kind": "RAW_EVIDENCE_V1",
+        "source_spec_changed": false,
+        "evidence_source_spec_created": false,
+        "can_back_observation": false,
+        "source_timezone": "NOT_STORED",
+        "row_source_quotation_date_field": "NULL_UNCHANGED",
+        "quotationDate": "Intent request_context only",
+        "owner_Asia_Shanghai": "Future normalized business provenance only",
+        "raw_market_evidence_mime_capacity": 64
+      },
+      "source_specific_business_adapter": "NOT_IMPLEMENTED_NOT_ADMITTED",
+      "business_quote_published": false,
+      "future_sources": "Each future source requires its own raw-storage admission; SOURCE05 admission is not blanket approval."
+    },
+    "bodystore_v19_evidence": {
+      "candidate": "ec989bc499938c95eb0b3412c1a4a9465b74f67e",
+      "root": "D:/Asset Manage/source05-bodystore-v19-runtime-20261020/r1/",
+      "package_sha256": "06f3e92d3263758e5d6fff724947f63ec498aef3d64f363d74944089c6a3f754",
+      "hash_entries_verified": 367,
+      "targeted": {
+        "collected": 549,
+        "passed": 549,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "receipt": "targeted-ec989bc/summary.json"
+      },
+      "independent_runtime_review": {
+        "result": "PASS",
+        "material_findings": 0,
+        "receipt": "independent-review-ec989bc.json"
+      },
+      "full_backend": {
+        "collected": 2324,
+        "passed": 2321,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 3,
+        "exit_code": 0,
+        "skip_reason": "WINDOWS_POWERSHELL_ENTRYPOINT_NOT_APPLICABLE_ON_LINUX",
+        "skip_parameters": [
+          "default",
+          "absolute",
+          "relative"
+        ],
+        "receipt": "full-ec989bc/local-verification.json",
+        "rerun": "NO_EXACT_TREE_EQUIVALENCE"
+      },
+      "inheritance": "Candidate evidence inherited only because merge complete tree equals exact reviewed candidate; no fresh integration backend run is claimed.",
+      "linux_environment": {
+        "distro": "Ubuntu 24.04.4",
+        "architecture": "x86_64",
+        "filesystem": "ext4",
+        "python": "3.13.16",
+        "host": "Existing Tencent Cloud Linux test environment"
+      },
+      "filesystem_checks": {
+        "DIRECTORY_DURABILITY": "PASS",
+        "SYMLINK": "PASS",
+        "HARDLINK": "PASS",
+        "PATH_TRAVERSAL": "PASS",
+        "CONCURRENT_DEDUP": "PASS",
+        "SIGKILL_RECOVERY": "PASS",
+        "WRITER_RECONCILER_RACE": "PASS"
+      },
+      "physical_power_cut_experiment": "NOT_PERFORMED; existing fsync/directory-durability evidence accepted by fresh exact candidate review for V19 scope; no new integration gate.",
+      "historical_bodystore_design_gap_count": 1,
+      "v19_runtime_root_failure_count": 6,
+      "root_failure_policy": "PASS_DISTINCT_ROOTS_ALL_CLOSED",
+      "roots": [
+        {
+          "root": "EVIDENCE_MIME_METADATA_CAPACITY_PREWRITE_GAP",
+          "occurrences": 1,
+          "status": "CLOSED_FINAL_TARGETED_REVIEW_AND_FULL_VERIFIED"
+        },
+        {
+          "root": "ROOT_AUDIT_OPEN_DIRECTORY_IDENTITY_NOT_RECHECKED",
+          "occurrences": 1,
+          "status": "CLOSED_FINAL_TARGETED_REVIEW_AND_FULL_VERIFIED"
+        },
+        {
+          "root": "UNSAFE_DESCRIPTOR_OSERROR_NOT_PERSISTED_AS_INTEGRITY_HOLD",
+          "occurrences": 1,
+          "status": "CLOSED_FINAL_TARGETED_REVIEW_AND_FULL_VERIFIED"
+        },
+        {
+          "root": "VALIDATION_OWNER_SCOPE_SENTINEL_PROTOCOL_MISSING",
+          "occurrences": 1,
+          "status": "CLOSED_FINAL_TARGETED_REVIEW_AND_FULL_VERIFIED"
+        },
+        {
+          "root": "FINALIZER_REQUIRED_TARGET_AND_PERSISTENT_HOLD_GATE_MISSING",
+          "occurrences": 1,
+          "status": "CLOSED_FINAL_TARGETED_REVIEW_AND_FULL_VERIFIED"
+        },
+        {
+          "root": "UNVERIFIED_SQLITE_DURABILITY_BEFORE_INTENT_AND_PUBLICATION",
+          "occurrences": 1,
+          "status": "CLOSED_FINAL_TARGETED_REVIEW_AND_FULL_VERIFIED"
+        }
+      ],
+      "root_count_semantics": "Six distinct diagnosed implementation roots, each occurrence=1 and closed; parameterized red cases are not repeated failed fixes. Test inventory and harness failures remain separately classified.",
+      "transport_runtime_changed": false,
+      "transport_regression": "PASS",
+      "transport_regression_cases": 355,
+      "transport_exact_blobs": [
+        {
+          "path": "backend/pam/market/official_transport.py",
+          "git_blob": "758dbf3da1cdcf229f89be961f609af1d8b6c0f2"
+        },
+        {
+          "path": "backend/pam/market/official_network.py",
+          "git_blob": "119f9d764a60f2682e275f7f8c21bf5fadf9f05a"
+        },
+        {
+          "path": "backend/pam/market/source_policy.py",
+          "git_blob": "0580169987d66957475cec015e9f90e97b774f43"
+        },
+        {
+          "path": "backend/pam/market/official_profiles.py",
+          "git_blob": "47ace0287a721f08242d4ee594b21efcefe0ff0b"
+        }
+      ],
+      "real_chinabond_request_performed": false,
+      "scheduler_enabled": false,
+      "cleanup_enabled": false
+    },
+    "integration_boundaries": "Only DEVELOPMENT_STATUS and two maintenance-map files changed after exact merge. Runtime/tests/transport, Product/Frontend, ACR018/IPCR015 and Architecture/Plan baseline bodies unchanged. No adapter, WU017/WU020 implementation, scheduler, cleanup, live source I/O or server deployment.",
+    "next_action": "RETURN_TO_OWNER_FOR_SOURCE05_SOURCE_SPECIFIC_ADAPTER_AND_FINAL_CLOSURE_DECISION",
+    "transport_migrations": {
       "create_and_disabled_seed": "backend/pam/market/migrations/0015_source_refresh_policy.py",
       "predecessor": "0014_purchase_constraint_guards",
       "configuration_guards": "backend/pam/market/migrations/0016_source_refresh_policy_guards.py",
@@ -9508,7 +10227,7 @@
         "source_refresh_config_version_guard"
       ]
     },
-    "disabled_seed": {
+    "transport_disabled_seed": {
       "policies": [
         "fund_refresh",
         "bond_refresh"
@@ -9521,7 +10240,7 @@
         "host:www.chinabond.com.cn:443"
       ]
     },
-    "data_flow": [
+    "transport_data_flow": [
       "registered_profile -> fixed request bytes",
       "SourceCoordinator.acquire_one_shot -> durable SQLite reservation",
       "_claim_send -> durable CAS before DNS/TLS",
@@ -9529,13 +10248,13 @@
       "fresh pure _authorize adjacent to sole sendall -> bounded h11 response",
       "network close -> atomic _complete debts/status -> ephemeral WireResponse"
     ],
-    "dependencies": [
+    "transport_dependencies": [
       "pam.core.transactions.run_short_write",
       "configured default Django SQLite",
       "h11 0.16.0 already present in frozen locks; now direct pyproject dependency",
       "stdlib socket/ssl with explicit approved OpenSSL system default paths"
     ],
-    "boundary": {
+    "transport_boundary": {
       "no_existing_business_consumer_connected": true,
       "no_raw_storage": true,
       "no_normalized_quote_publication": true,
@@ -9544,7 +10263,7 @@
       "no_live_source_io_in_integration": true,
       "body_store_foundation": "backend/pam/market/evidence.py:BodyStore"
     },
-    "registered_profiles": [
+    "transport_registered_profiles": [
       {
         "id": "CHINABOND_ABC_0002",
         "version": "1",
@@ -9559,7 +10278,7 @@
         "admission": "REGISTERED_NOT_SOURCE_ADMITTED"
       }
     ],
-    "evidence": {
+    "historical_transport_evidence": {
       "candidate": "46ae08ebb0b0259c1e9685f27a088e6671a996dd",
       "focused_tls": 24,
       "targeted": {
@@ -9592,7 +10311,7 @@
         "post-run-verification.json": "6b07438538eddd60716daa3c8d0d493b626a7389daf03d78a6c9941e04e5ae26"
       }
     },
-    "tls": {
+    "transport_tls": {
       "root_id": "AMBIENT_CA_TRUST_OVERRIDE",
       "root_failure_number": 1,
       "status": "CLOSED",
@@ -9604,32 +10323,6 @@
       "cert_required": "PASS",
       "hostname_verify": "PASS",
       "sslkeylogfile_isolation": "PASS"
-    },
-    "retained_actual_upstream": {
-      "wu014": "INTEGRATED_COMPLETED_REMOTE_PUBLISHED",
-      "source02": "CLOSED_FOR_APPROVED_WU014_OWNER_POLICY_V1_SCOPE",
-      "wu014_overlay": "docs/work-units/WU014-IMPLEMENTATION-20261019-machine-reconciliation-r2.json",
-      "wu016": "INTEGRATED_COMPLETED_REMOTE_PUBLISHED",
-      "source04": "PASS_FOR_WU016_V1_SCOPE",
-      "wu016_seal": "docs/work-units/WU-016-integration-20261019.md",
-      "paths": [
-        "backend/pam/market/universe.py",
-        "backend/pam/market/universe_store.py",
-        "backend/pam/market/adapters/fund_universe.py",
-        "backend/pam/market/purchase_constraints.py",
-        "backend/pam/market/purchase_constraint_store.py",
-        "backend/pam/market/adapters/purchase_constraints.py",
-        "backend/pam/market/execution_constraints.py"
-      ],
-      "upstream_model_and_source_blobs": "Retained unchanged except additive SourceRefresh models; old overlay SHA remains historical, not rebound to current models.py."
-    },
-    "remaining_planned": [
-      "ChinaBondABCAdapter",
-      "SOURCE05-specific BodyStore admission",
-      "WU017",
-      "WU020",
-      "generic fund network profiles/adapters and automatic job connection",
-      "final deployment topology reconciliation/review/freeze"
-    ]
+    }
   }
 }

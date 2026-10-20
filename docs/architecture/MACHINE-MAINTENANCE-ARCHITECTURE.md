@@ -1,5 +1,36 @@
 # Machine Maintenance Architecture V4
 
+## 2026-10-20 current implementation reconciliation — BodyStore V19 admission
+
+本节和 YAML `current_implementation_reconciliation` 是当前实际 BodyStore V19 integration/admission delta，覆盖历史 planned/not-admitted 状态。旧 V4 基图、`bodystore_write_intent_planned_contract`、transport 章节及 counts/trees/行号保留各自作者时点。不是新 Architecture baseline 或最终部署地图冻结；ACR018/IPCR015、ArchitectureV19/PlanV16、Product/Frontend 正文不变。
+
+MAIN_BEFORE=`8c73b7d8d3f2e38b88f7547f42c22ba72c0c7bc6`；reviewed candidate=`ec989bc499938c95eb0b3412c1a4a9465b74f67e`；ordinary no-ff merge=`b064d0e6e3fe9ed66208aa1eb569be40701f1bcb`，无 conflict。完整 merge/candidate tree=`3774ad5253819fa2b83922f072e30d2c82e1a171`、backend=`3d9e9963332fb2882b8f90aa50077b59516c5a09`、backend/tests=`5dd97691cc27621595d88f9c44f7e91b5d3fcecb`，均 exact equality。当前 overlay 对全部实际 delta 与继承 transport 路径重新绑定此 candidate 的 Git blob、SHA-256、AST symbol/method 和实际行号；历史 inventory 无新全量认证含义。
+
+| 实际路径 | 接口 / 实际职责 |
+| --- | --- |
+| `backend/pam/market/body_intents.py` | `_durable_write` / `storage_lock` / `publish_intent` / `reconcile_intent` / `audit_store` / `register_source05_validation_owner`；durable PREPARED、协调写入、原子 publication、explicit recovery、只读 root audit 与 owner 三值协议。 |
+| `backend/pam/market/source05_evidence.py` | `prepare_source05` / `store_source05`；exact registered profile/request/strict-v1/hash/MIME/UTC gate 在 intent 前；本模块无 network 或 business normalization。 |
+| `backend/pam/market/evidence.py` | 唯一现有 WU012 `BodyStore`；Linux private root、no-follow/single-link/hash、atomic replace、directory durability；未创建第二 store。 |
+| `backend/pam/market/models.py` | 新 `RawBodyWriteIntent` / `market_rawbodywriteintent`；既有 MarketSource/RawMarketEvidence 接受 exact RAW_EVIDENCE_V1 raw-only provenance；MIME storage capacity 仍 64。 |
+| `backend/pam/market/migrations/0017_raw_body_write_intent.py` | 接 0016；intent table/constraints/guarded lifecycle、raw-only provenance/Observation guard 和 protection generation triggers；无历史 backfill/job seed。 |
+| `backend/pam/market/registry.py` | `source05_raw_evidence_spec` / `validate_market_source_spec` / `raw_evidence_json_mime`；既有 SourceSpec class unchanged，无 EvidenceSourceSpec，raw source timezone 不存。 |
+| `backend/pam/market/retention.py` | `pin_body` / existing release 与 RetentionService；direct durable body pin、PREPARED/BLOCKED protection、同一 storage coordination 和 generation invalidation。 |
+| `backend/tests/collector/test_body_write_intents.py` / `test_body_write_publication.py` / `test_body_write_recovery.py` | durable intent、零效应 prewrite、atomic/idempotent/shared-hash publication、explicit recovery/race。 |
+| `backend/tests/collector/test_body_pins.py` / `test_body_store_audit.py` / `test_body_intent_migrations.py` / `test_raw_evidence_spec.py` | direct pin/owner/audited release、unknown root/temp STOP、fresh/0016 upgrade、raw-only provenance。 |
+| `backend/tests/integration/test_source05_bodystore_linux.py` / `backend/tests/security/test_session.py` | Linux SIGKILL/filesystem/process races；完整 schema inventory 含 0017 intent table。 |
+
+write order=VALIDATE → DURABLE PREPARED INTENT → BODY WRITE → ATOMIC PUBLICATION；states=PREPARED/PUBLISHED/CLOSED_NO_BODY/BLOCKED_INTEGRITY。SQLite 每次新 body DB write 先确认 EXTRA/DELETE/FK，再复用既有 short-write boundary；flock 绑定既有 disk SQLite identity，writer/reconciler/retention 共用。无文件→协调证明后 CLOSED_NO_BODY；valid file→幂等原子 publication；corrupt/unsafe→BLOCKED_INTEGRITY；untracked final body→INTEGRITY STOP/NO AUTO DELETE；temp→explicit reconciliation。N request contexts 保留 N evidence/provenance/protection，仅 body/file 可共享。pin 为 SOURCE_VALIDATION/body/durable，owner=SOURCE05_SOURCE_VALIDATION，只有 resolver=False+audited reason+existing transaction 可释放，无 TTL/PID/restart/SOURCE05 PASS 自动释放。
+
+当前：BodyStore V19=`INTEGRATED`；SOURCE05_BODYSTORE=`ADMITTED`；BODYSTORE=`ADMITTED_FOR_SOURCE05_RAW_EVIDENCE_V1`；single generic store/WU012 reused=YES，second store=NO。未来 source 仍各自需要 raw-storage admission。generic transport=`ADMITTED` / production=`ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1`，transport 三个指定文件及 official_profiles exact blobs unchanged，355 regression PASS。SOURCE05=`NOT_PASS`；blocker=`TRANSPORT_AND_BODYSTORE_ADMITTED_SOURCE_SPECIFIC_ADAPTER_AND_FINAL_SOURCE_CLOSURE_PENDING`；WU017=`NOT_IMPLEMENTED`（SOURCE05_NOT_PASS/source-specific adapter/final closure pending），WU020=`NOT_ELIGIBLE`，progress=21/44；scheduler/cleanup=DISABLED，deployment=NOT_AUTHORIZED。
+
+candidate Linux evidence：549 targeted passed/0 failed/error/skip；fresh runtime independent review PASS/0 material；2324 full collected/2321 passed/0 failed/errors/3 Windows PowerShell entrypoint skips/exit0。只通过 exact merge tree equality 继承，`FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE`。Ubuntu24.04.4/x86_64/ext4/Python3.13.16；fsync/directory durability/symlink/hardlink/path traversal/dedup/SIGKILL/writer-reconciler PASS。未做物理断电实验，candidate review 已接受 V19 证据范围；未新增门槛。设计 gap 历史1；runtime 六项 distinct diagnosed roots 各 occurrence1、全部 closed，ROOT_FAILURE_POLICY=PASS_DISTINCT_ROOTS_ALL_CLOSED；详见 YAML roots 与原 failure-root-ledger。
+
+raw timezone=NOT_STORED，row quotation date=NULL_UNCHANGED，quotationDate 仅 intent context；Owner Asia/Shanghai 留给后续 normalized business provenance。无 BondQuoteSnapshot/YTM/maturity/side availability/business Observation。WU014/WU016/strategy 不变；无 live ChinaBond 请求、adapter、WU017/WU020、scheduler/cleanup 或服务器部署。
+
+此 seal 仅三份获准文档；fresh independent admission review 绑定实际 merge+metadata HEAD，PASS/0 后才执行 race gate/普通 push/fresh fetch。metadata commit、review、remote exact equality/clean 回执保存在 `D:/Asset Manage/source05-bodystore-final-integration-20261020/`；当前创作时 remote pending，不自引用未来 SHA。完成后返回 Owner，下一轮 adapter+bounded observation+final closure 由 Owner 决定。
+
+---
+
 ## 2026-10-20 current implementation reconciliation — generic transport admission
 
 本节与 YAML `current_implementation_reconciliation` 是 Owner 本轮授权的 **transport integration delta + current status**。它覆盖下方历史 V4/V3/V2/V1 相应 planned/not-admitted 描述；旧行号、counts、runtime trees、旧 WU014 overlay 保留原作者/受审时点，不能单独冒充当前完整 topology。不是新 Architecture baseline 或最终部署地图冻结；BCR007/ACR014/ACR017/IPCR011/IPCR014 及 ProductV7/ArchitectureV18/PlanV15 正文不变。依据 ACR014 §7、IPCR011 tasks4/10，实际集成须同步精确代码映射。
