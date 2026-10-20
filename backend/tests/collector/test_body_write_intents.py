@@ -152,3 +152,37 @@ def test_prepare_failed_commit_cannot_write_and_ambiguous_commit_resolves_identi
     assert same.pk == intent.pk
     with pytest.raises(ValueError):
         facade.prepare_source05(wire(),intent_id=identity,**context('2026-10-13'))
+
+
+def test_prepare_establishes_extra_durability_before_granting_write_authority(env):
+    with connection.cursor() as cursor:cursor.execute('PRAGMA synchronous=OFF')
+    intent=prepared(env)
+    with connection.cursor() as cursor:
+        cursor.execute('PRAGMA synchronous');assert cursor.fetchone()[0]==3
+    assert intent.state=='PREPARED' and not list(env['store'].root.iterdir())
+
+
+@pytest.mark.parametrize('setting',['journal','foreign_keys','ignored_extra'])
+def test_unprovable_db_durability_rejects_before_intent_and_files(env,setting):
+    with connection.cursor() as cursor:
+        if setting=='journal':cursor.execute('PRAGMA journal_mode=MEMORY')
+        elif setting=='foreign_keys':cursor.execute('PRAGMA foreign_keys=OFF')
+        else:cursor.execute('PRAGMA synchronous=OFF')
+    def ignored_extra(execute,sql,params,many,context):
+        if setting=='ignored_extra' and sql.strip().upper()=='PRAGMA SYNCHRONOUS=EXTRA':return None
+        return execute(sql,params,many,context)
+    with connection.execute_wrapper(ignored_extra),pytest.raises(ValueError):
+        api()[1].store_source05(wire(),store=env['store'],**context())
+    assert_zero(env)
+
+
+def test_publication_reestablishes_durability_on_fresh_connection(env,monkeypatch):
+    mod,_=api();intent=prepared(env);connection.close();original=mod.run_short_write;seen=[]
+    def checked(callback,**kwargs):
+        with connection.cursor() as cursor:
+            cursor.execute('PRAGMA synchronous');seen.append(cursor.fetchone()[0])
+        assert seen[-1]==3
+        return original(callback,**kwargs)
+    monkeypatch.setattr(mod,'run_short_write',checked)
+    mod.publish_intent(intent.pk,env['store'],BODY)
+    assert seen
