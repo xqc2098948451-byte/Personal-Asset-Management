@@ -223,3 +223,22 @@ def test_real_different_hash_writers(env):
     for process in processes:finish(process)
     assert env['m'].RawBody.objects.count()==env['m'].RawMarketEvidence.objects.count()==2
     assert api()[0].audit_store(env['store'])['ok']
+
+
+def test_no_follow_open_race_blocks_intent_and_forbids_retry(env,tmp_path,monkeypatch):
+    mod,_=api();intent=prepared(env);store=env['store'];target=store.path(intent.response_sha256)
+    target.parent.mkdir();outside=tmp_path/'outside';outside.mkdir()
+    original_open=os.open;opens=[]
+    def raced_open(path,flags,*args,**kwargs):
+        if path==intent.response_sha256[:2] and kwargs.get('dir_fd') is not None:
+            opens.append(path)
+            if len(opens)==2:
+                target.parent.rmdir();target.parent.symlink_to(outside,target_is_directory=True)
+        return original_open(path,flags,*args,**kwargs)
+    monkeypatch.setattr(os,'open',raced_open)
+    with pytest.raises((ValueError,OSError)):mod.publish_intent(intent.pk,store,BODY)
+    assert len(opens)==2
+    intent.refresh_from_db();assert intent.state=='BLOCKED_INTEGRITY'
+    target.parent.unlink();target.parent.mkdir()
+    with pytest.raises(ValueError):mod.publish_intent(intent.pk,store,BODY)
+    assert not target.exists() and env['m'].RawMarketEvidence.objects.count()==0

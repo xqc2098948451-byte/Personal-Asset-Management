@@ -34,3 +34,16 @@ def test_new_direct_pin_invalidates_preselected_gc_generation(env):
     pin_body('test-owner','new-validation',row.evidence.body_id,pin_class='SOURCE_VALIDATION',reason='test',durable=True)
     assert not env['service'].prune_body(decision)
     assert env['store'].read(row.evidence.body_id)==b'official-fixture'
+
+
+def test_source05_owner_supports_existing_scope_protocol_and_legacy_gc(env):
+    from tests.collector.test_body_write_intents import api,wire,context
+    mod,facade=api();legacy=add(env)
+    facade.store_source05(wire(),store=env['store'],**context())
+    assert not env['service'].body_candidate(legacy.evidence.body_id,NOW).eligible
+    mod.register_source05_validation_owner(env['owners'])
+    assert env['owners'].resolve(mod.OWNER,'__protection_scope__') is True
+    assert env['owners'].resolve(mod.OWNER,'unknown-reference') is None
+    assert env['service'].body_candidate(legacy.evidence.body_id,NOW).eligible
+    pin=env['m'].RetentionPin.objects.get(owner_id=mod.OWNER)
+    assert env['owners'].resolve(mod.OWNER,pin.reference) is True
