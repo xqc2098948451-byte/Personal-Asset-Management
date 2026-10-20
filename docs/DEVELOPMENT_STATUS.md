@@ -1,3 +1,49 @@
+# 2026-10-20 最新权威状态 — BodyStore durable write-intent lifecycle governance 发布
+
+Owner批准exact reviewed governance Work `490b7436f04b9976f0ad5709e745814a46257b06`；BASE_MAIN=`3b0dfd081811c91ef1e3659966bbbbcb4550039e`；普通no-ff Work merge=`36c812bef2ffa811ab8809ef6fe29336a9128168`，完整merge tree等于reviewed candidate，无conflict。原指令SHA-256=`78951afd38e386a8d01b84bc3693c653142f8ab3f7eafbea13b21116eefc0086`。本独立publication只修改Architecture manifest / Implementation manifest / 本状态三份metadata，reviewed正文/README/machine map/runtime原blob不变。
+
+```text
+BODYSTORE_ORPHAN_LIFECYCLE_GOVERNANCE=PUBLISHED
+ARCHITECTURE_BASELINE_V19=FROZEN / PUBLISHED
+IMPLEMENTATION_PLAN_V16=FROZEN / PUBLISHED
+ACR018=REVIEWED / PUBLISHED
+IPCR015=REVIEWED / PUBLISHED
+PRODUCT_BASELINE_V7=UNCHANGED
+FRONTEND_BASELINE_V4=UNCHANGED
+GENERIC_OFFICIAL_SOURCE_TRANSPORT_STATUS=ADMITTED
+PRODUCTION_TRANSPORT_STATUS=ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1
+BODYSTORE_STATUS=NOT_ADMITTED
+SOURCE05_BODYSTORE_STATUS=NOT_IMPLEMENTED_PENDING_PUBLISHED_LIFECYCLE_RUNTIME
+SOURCE05_STATUS=NOT_PASS
+SOURCE05_CURRENT_BLOCKER=BODYSTORE_LIFECYCLE_GOVERNANCE_PUBLISHED_RUNTIME_NOT_IMPLEMENTED_SOURCE_SPECIFIC_FINAL_CLOSURE_PENDING
+WU017_STATUS=NOT_IMPLEMENTED
+WU020_STATUS=NOT_ELIGIBLE
+REQUIREMENT_ID_COUNT=79
+WU_COUNT=44
+DAG_EDGE_COUNT=100
+PROJECT_PROGRESS=21/44
+SCHEDULER=DISABLED
+CLEANUP=DISABLED
+FULL_BACKEND_RERUN=NO_DOCS_ONLY_IDENTICAL_RUNTIME_TREE
+PUBLICATION_METADATA_REVIEW=REQUIRED_AT_EXACT_PUBLICATION_HEAD_BEFORE_MAIN_PUSH
+REMOTE_STATUS_AT_COMMIT=REMOTE_PUBLICATION_PENDING
+NEXT_ACTION=RETURN_TO_OWNER_FOR_BODYSTORE_DURABLE_INTENT_RUNTIME_IMPLEMENTATION_DECISION
+```
+
+旧STOP_BODYSTORE_ORPHAN_LIFECYCLE_DESIGN_GAP已由ACR018/IPCR015治理闭合；仍被新lifecycle runtime未实现阻断，不能称BodyStore ADMITTED或SOURCE05 PASS。正式设计是strict prewrite validation→durable PREPARED intent commit→唯一BodyStore→atomic Evidence/direct SOURCE_VALIDATION pin/publication；四态与recovery-to-publication/fail-closed integrity hold、shared-hash独立provenance、只读root audit/unknown STOP、explicit owner/release及temp边界完整按exact reviewed正文发布。TTL/PID/blind delete/第二store/后台cleanup均不允许。
+
+V19/V16逐份正文actual Git blob、CHANGED/NEW/INHERITED及source content commit见[Architecture manifest](architecture/ARCHITECTURE_MANIFEST.md)与[Implementation manifest](implementation/IMPLEMENTATION_MANIFEST.md)。三类original fresh review均PASS / 0 material findings、绑定exact Work；receipt实际SHA-256和11份changed/new blob已核验，见仓库外`D:/Asset Manage/bodystore-intent-governance-publication-20261020/candidate-evidence-check.json`。本publication自身SHA不自引用未来值，由Git history和仓库外owner-return绑定；fresh independent metadata review在actual exact publication HEAD执行。
+
+本commit创作时local发布/remote pending。只有fresh metadata review PASS/0 material、push前fresh fetch确认origin/main仍BASE_MAIN、普通push main成功、push后fresh fetch确认local main=origin/main=final publication HEAD，candidate remote仍exact Work且clean，V19/V16 remote状态才为FROZEN / PUBLISHED / REMOTE_PUBLISHED，ACR018/IPCR015为REVIEWED_PUBLISHED。真实push/fetch/equality/clean及review receipt记入仓库外`D:/Asset Manage/bodystore-intent-governance-publication-20261020/owner-return.json`，不把未完成动作提前写为成功。
+
+本publication不是WU，79/44/100及21/44不变；SOURCE02/04、WU014/016既有有效事实保留。runtime backend/frontend/ops trees与BASE_MAIN完全相同；existing runtime evidence仅在exact tree相同条件下继承，2193 passed / 3 skipped不是本轮新运行结果。本轮不跑full backend、不访问真实ChinaBond/私人body、不实现RawBodyWriteIntent/direct pin/audit/reconciliation、不建migration，不启动WU017/WU020、scheduler或cleanup。Release/Deployment NOT_PASSED、Gate8/9 UNCLAIMED、server NOT_AUTHORIZED。fresh remote verification后立即停止返回Owner，下一runtime candidate需Owner另行决定。
+
+---
+
+## 历史状态 — 以下完整保留各自原时点
+
+此前transport NOT_ADMITTED、旧orphan设计gap或旧blocker文字仅保留历史，不覆盖上方最新权威状态。
+
 ## 2026-10-20 最新权威状态 — SOURCE-05 generic official transport 正式集成与基础设施准入
 
 Status: GENERIC_TRANSPORT_INTEGRATED_LOCAL_ADMISSION_SEALED / REMOTE_PUBLICATION_PENDING_EXACT_REVIEW_AND_PUSH。

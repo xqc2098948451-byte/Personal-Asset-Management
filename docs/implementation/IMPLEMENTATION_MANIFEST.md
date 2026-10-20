@@ -1,3 +1,83 @@
+# IMPLEMENTATION_PLAN_V16 冻结清单
+
+## 2026-10-20 最新权威状态 — BodyStore durable write-intent lifecycle 正式治理发布
+
+Local publication: `IMPLEMENTATION_PLAN_V16 = FROZEN / PUBLISHED`；本 publication commit 创作时点：`IMPLEMENTATION_PLAN_V16 = FROZEN / PUBLISHED / REMOTE_PUBLICATION_PENDING`。fresh remote equality 成立后按下述条件收口为 `IMPLEMENTATION_PLAN_V16 = FROZEN / PUBLISHED / REMOTE_PUBLISHED`。
+
+Change record: `IPCR-015 = REVIEWED / PUBLISHED`。reviewed body 的 CANDIDATE / NOT PUBLISHED 与“本轮不publication”保留候选创作时点；本次 Owner 明确 publication 授权后，当前生效状态由本节表达，不改 reviewed 正文。published predecessor `IMPLEMENTATION_PLAN_V15` 的全文及历史表在下方原样保留。
+
+Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`；Governance: `MANUAL_GIT_GOVERNANCE`。Owner authority: BODY STORE DURABLE WRITE-INTENT LIFECYCLE FORMAL GOVERNANCE PUBLICATION / APPROVE PUBLICATION OF EXACT REVIEWED GOVERNANCE CANDIDATE；原指令 SHA-256 `78951afd38e386a8d01b84bc3693c653142f8ab3f7eafbea13b21116eefc0086`。
+
+BASE_MAIN=`3b0dfd081811c91ef1e3659966bbbbcb4550039e`；exact reviewed Work=`490b7436f04b9976f0ad5709e745814a46257b06`；candidate branch=`governance/bodystore-intent-lifecycle-20261020`。Work branch普通push及其后fresh fetch已确认remote candidate等于exact Work。Ordinary Work merge commit=`36c812bef2ffa811ab8809ef6fe29336a9128168`，parents依次为BASE_MAIN和exact Work；ORDINARY_NO_FF_MERGE / conflicts NONE / MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES。禁止squash/rebase/cherry-pick replacement/amend/force，11份reviewed changed/new bodies均保留actual blob。
+
+本独立metadata-only publication commit仅修改两份Architecture/Implementation manifests和DEVELOPMENT_STATUS共三份文件；不改Product manifest、Frontend、README、architecture/implementation正文或machine map。自身publication SHA不写入正文，由真实Git parent/history与仓库外`D:/Asset Manage/bodystore-intent-governance-publication-20261020/owner-return.json`绑定；fresh independent publication review须绑定实际存在的exact publication HEAD，PASS / 0 material findings后并通过fetch race gate才可普通push main。
+
+Remote状态：本commit创作时为REMOTE_PUBLICATION_PENDING；只有普通push成功且其后fresh fetch证明local main=origin/main=actual final publication HEAD、remote candidate仍为exact Work且working tree clean，当前权威状态才为REMOTE_PUBLISHED。push/fetch/equality/clean实证写入上述仓库外owner-return，不为未来自身SHA额外改写正文。未满足前不声称remote已完成。
+
+Aligned baselines：PRODUCT_BASELINE_V7 / FRONTEND_BASELINE_V4（已发布、UNCHANGED），ARCHITECTURE_BASELINE_V19 / IMPLEMENTATION_PLAN_V16（本次治理发布）。Product manifest不改，不新增BCR，不重开Frontend。
+
+### Original fresh governance review evidence
+
+三类review均绑定同一exact Work；原receipt实际字节SHA-256及candidate manifest/blob map已重新核验，证据检查位于`D:/Asset Manage/bodystore-intent-governance-publication-20261020/candidate-evidence-check.json`。本publication review不代替原正文review，也不预先声称自身已通过新review。
+
+| Scope | Review exact HEAD | Original external receipt | SHA-256 | Result |
+| --- | --- | --- | --- | --- |
+| product | `490b7436f04b9976f0ad5709e745814a46257b06` | `D:/Asset Manage/bodystore-intent-governance-20261020/product-review-490b743.json` | `697d1687a7b2b4cc51ab0eede07fa0d4b3df4e5602705365e5ec1393f3ddeeed` | PASS / 0 material findings |
+| architecture | `490b7436f04b9976f0ad5709e745814a46257b06` | `D:/Asset Manage/bodystore-intent-governance-20261020/architecture-review-490b743.json` | `c0afb512e0e8c3243839dbd96b008326b0c6b140bc2d9b92b32ecc2aa8a01cb2` | PASS / 0 material findings |
+| implementation | `490b7436f04b9976f0ad5709e745814a46257b06` | `D:/Asset Manage/bodystore-intent-governance-20261020/implementation-review-490b743.json` | `e1b588cf3f81887aae720acdb8b5de13153a30744ac251f4e6ffdfb6855f3a85` | PASS / 0 material findings |
+
+### Exact frozen body inventory
+
+下表逐项使用actual reviewed Work的Git blob SHA。CHANGED/NEW相对BASE_MAIN；INHERITED与BASE_MAIN同路径实际blob一致。Source content commit是可复取该exact内容的immutable locator，不冒充原始创作commit。全部正文冻结于exact Work，publication不修改；旧manifest lineage保留于`3b0dfd081811c91ef1e3659966bbbbcb4550039e:docs/implementation/IMPLEMENTATION_MANIFEST.md`及下方完整历史。
+
+| Path | Git blob SHA | Classification | Source content commit |
+| --- | --- | --- | --- |
+| [docs/implementation/DEPENDENCY_GRAPH.md](DEPENDENCY_GRAPH.md) | `e5c3de167fe7dbdbf841269354ae88062251c41f` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/GIT_WORKFLOW.md](GIT_WORKFLOW.md) | `e0035adce2d0e60d32fff14ca87d2ae73af65e98` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/LOCAL_ACCEPTANCE_PLAN.md](LOCAL_ACCEPTANCE_PLAN.md) | `ca75944d30db87d847e4f9af79dc8a7dadbbcecf` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/README.md](README.md) | `24cd4772a577a43eedb3434c399107459bf85ce1` | CHANGED | `490b7436f04b9976f0ad5709e745814a46257b06` |
+| [docs/implementation/REQUIREMENT_MAPPING.md](REQUIREMENT_MAPPING.md) | `72181557b984a14eaae483935b37c6fc31fbe589` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/TEST_GATES.md](TEST_GATES.md) | `48eafa087a7547c1c26e3a52b827f56fa687c0ca` | CHANGED | `490b7436f04b9976f0ad5709e745814a46257b06` |
+| [docs/implementation/USER_DECISIONS.md](USER_DECISIONS.md) | `e2e57843f38505314a465e822f26dbee71fc6353` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/WORK_UNITS.md](WORK_UNITS.md) | `bf3f59b6999c07e2dd6b4ea46fa6fea27396ad19` | CHANGED | `490b7436f04b9976f0ad5709e745814a46257b06` |
+| [docs/implementation/changes/IPCR-001-market-data-rolling-retention.md](changes/IPCR-001-market-data-rolling-retention.md) | `611731bd0bf11174b3aa12db9410398c2b630c31` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-002-direct-sales-fund-universe.md](changes/IPCR-002-direct-sales-fund-universe.md) | `f185a6698d4cefa45d8dc25cb302bf108dbb664c` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-003-chinabond-abc-source-role.md](changes/IPCR-003-chinabond-abc-source-role.md) | `4b76effb90940dd59dd98a902cf8cc9c20bc19ee` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-004-source05-minimum-production-transport.md](changes/IPCR-004-source05-minimum-production-transport.md) | `e9c3dfe3f8bc009dd6cbcbbfd8249dd1e930f2d9` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-005-official-snapshot-availability-evidence.md](changes/IPCR-005-official-snapshot-availability-evidence.md) | `771c94410a90fd84330252a6e8cf0ad9fa10874f` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-006-source05-one-time-private-quarantine.md](changes/IPCR-006-source05-one-time-private-quarantine.md) | `1fc99acafd1c6f26a358b3ab86159b3af96a6bcd` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-007-source05-exact-issueracct-role-risk.md](changes/IPCR-007-source05-exact-issueracct-role-risk.md) | `09959bcf8cc4cad6ac69688158a71f490a33de42` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-008-source05-layered-transport-source-budget.md](changes/IPCR-008-source05-layered-transport-source-budget.md) | `47cec5be0a69403366cb0cbdb6ff6f3c18d472e1` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-009-source05-option-a-reservation-ledger.md](changes/IPCR-009-source05-option-a-reservation-ledger.md) | `29dd701fbf123686a937cf5df7ac686e25ba14c7` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-010-current-use-refresh-maintenance.md](changes/IPCR-010-current-use-refresh-maintenance.md) | `7fe450a929318d06d77e38d3104b3b12abeef053` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-011-linux-unified-source-infrastructure.md](changes/IPCR-011-linux-unified-source-infrastructure.md) | `aa45d324b0dedf3767dcbcd1c3c5e781a70d8f8d` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-012-source02-eid-unified-formal-source.md](changes/IPCR-012-source02-eid-unified-formal-source.md) | `83847acdddd00355046a213c3d4dacc0e1a5a054` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-013-source02-owner-default-direct-sales.md](changes/IPCR-013-source02-owner-default-direct-sales.md) | `e1b8ddde8611827aba8e15b3b89f25489599077f` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-014-source05-normalized-quote-semantics.md](changes/IPCR-014-source05-normalized-quote-semantics.md) | `79272ba8aa4bb536a9f9da52999bbad8e39d6315` | INHERITED | `3b0dfd081811c91ef1e3659966bbbbcb4550039e` |
+| [docs/implementation/changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md](changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md) | `f75b57495c414a55fd11961e2f36400e89241929` | NEW | `490b7436f04b9976f0ad5709e745814a46257b06` |
+
+本scope 23 正文：3 CHANGED / 1 NEW / 19 INHERITED。
+
+### Published contract and unchanged boundaries
+
+本次只发布已审 storage lifecycle architecture 与实施顺序；Product V7 / Frontend V4 原 blob、BOND-005 / SOURCE05 field provenance / UI / 策略不变，NO_PRODUCT_SEMANTICS_CHANGE / NO_BCR_REQUIRED，无 BCR-008。既有 WU012 tests/acceptance 保留历史，forward correction 不静默迁移已准入 source。
+
+正式合同：ORPHAN_ROOT_CAUSE=FILESYSTEM_BODY_CAN_BECOME_DURABLE_BEFORE_ANY_DURABLE_GOVERNANCE_IDENTITY；WRITE_ORDER=VALIDATE_THEN_DURABLE_INTENT_THEN_BODY_THEN_ATOMIC_PUBLICATION；DURABLE_INTENT_MODEL=RAW_BODY_WRITE_INTENT；四态 PREPARED / PUBLISHED / CLOSED_NO_BODY / BLOCKED_INTEGRITY；RECOVERY_STRATEGY=RECOVERY_TO_PUBLICATION_FAIL_CLOSED_ON_INTEGRITY。strict schema/security/sensitive scan 和 exact transport/profile/request/hash/MIME/size/UTC PASS 后才 durable PREPARED commit，然后唯一 BodyStore write/fsync/replace/readback，再同一 DB transaction 完成 RawBody/Evidence/direct validation pin/linkage/PUBLISHED。无效 response 零 intent/filesystem/RawBody/Evidence/pin，intent commit 未确认成功不得写 filesystem。
+
+PREPARED+no file 只在已审安全协调及无 RawBody/published evidence 条件下 CLOSED_NO_BODY；exact valid file 用同一 idempotent atomic finalizer publication；corrupt/mismatched/unsafe/unknown → BLOCKED_INTEGRITY_NO_DELETE（nonterminal hold）；untracked final hash → UNTRACKED_BODY_INTEGRITY_FAILURE / INTEGRITY_STOP_NO_AUTO_DELETE；PUBLISHED → IDEMPOTENT_NO_OP。N request contexts/intents → one content-addressed RawBody → N independent RawMarketEvidence/provenance/pins，一个失败 writer 不删其他 writer 所需 shared body。writer/reconciler/retention 协调及 generation recheck 合同完整保留。
+
+direct body pin 仅正式允许未来实现，复用 RetentionPin / ProtectionOwner / PIN_CLASSES / existing generations/release transaction；SOURCE_VALIDATION durable / explicit owner / explicit release audit，resolver True活跃、False明确retired、None未知fail closed，无TTL/PID/process-exit自动release。SINGLE_GENERIC_BODY_STORE=YES / WU012_BODYSTORE_REUSED=YES / SECOND_GENERIC_STORE=PROHIBITED。root audit 未来只读受控路径/hash/DB/nonterminal identity，未知文件不删；active operation 自己 private temp 可best-effort cleanup，crash stale temp 仍 TEMP_ARTIFACT_REQUIRES_EXPLICIT_RECONCILIATION，本V1无自动destructive cleanup。无 blind/TTL delete、PID recovery、第二store/retention或后台scheduler。
+
+79 Requirement IDs / 44 WU / 100 direct DAG edges / PROJECT_PROGRESS=21/44 不变；WU017 predecessor仍仅WU012。GENERIC_OFFICIAL_SOURCE_TRANSPORT_STATUS=ADMITTED；PRODUCTION_TRANSPORT_STATUS=ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1；BODYSTORE_STATUS=NOT_ADMITTED；SOURCE05_BODYSTORE_STATUS=NOT_IMPLEMENTED_PENDING_PUBLISHED_LIFECYCLE_RUNTIME；SOURCE05_STATUS=NOT_PASS；WU017_STATUS=NOT_IMPLEMENTED；WU020_STATUS=NOT_ELIGIBLE。scheduler/cleanup DISABLED，Release/Deployment NOT_PASSED、Gate8/Gate9 UNCLAIMED、server NOT_AUTHORIZED，SOURCE02/04与WU014/016既有状态继承。
+
+已闭合的是 orphan lifecycle 设计治理，runtime 未实现：SOURCE05_CURRENT_BLOCKER=BODYSTORE_LIFECYCLE_GOVERNANCE_PUBLISHED_RUNTIME_NOT_IMPLEMENTED_SOURCE_SPECIFIC_FINAL_CLOSURE_PENDING。machine map 保持 exact reviewed PLANNED_NOT_IMPLEMENTED body，不改成IMPLEMENTED。backend/frontend/ops runtime trees 与BASE_MAIN相同；FULL_BACKEND_RERUN=NO_DOCS_ONLY_IDENTICAL_RUNTIME_TREE。既有runtime证据只在exact tree相同时继承，不把2193 passed / 3 skipped描述为本轮新运行。无真实ChinaBond请求、migration、BodyStore runtime、WU017/WU020启动或scheduler/cleanup启用；发布及fresh remote核验后停止。NEXT_ACTION=RETURN_TO_OWNER_FOR_BODYSTORE_DURABLE_INTENT_RUNTIME_IMPLEMENTATION_DECISION。
+
+---
+
+## 历史 publication metadata — 下列全部原样保留原时点
+
+下方旧V18/V15及更早标题、candidate/pending/remote/phase状态与blob表属于各自历史。当前版本和source/WU状态由上方最新权威节及DEVELOPMENT_STATUS决定；历史transport NOT_ADMITTED等表述不覆盖当前已准入transport基础。
+
 # IMPLEMENTATION_PLAN_V15 冻结清单
 
 ## 2026-10-19 当前权威状态 — SOURCE-05 residual business semantics 正式发布
