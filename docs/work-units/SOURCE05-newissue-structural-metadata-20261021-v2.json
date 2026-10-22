@@ -1,0 +1,1215 @@
+{
+  "observation_date": "2026-10-22",
+  "request_quotation_date": "2026-10-21",
+  "response_sha256": "5e7a793fc2fc597e9159f1cf803eb05d1e7f84c782906b1d3b445b673bce3b9b",
+  "newissue_object_row_count": 2,
+  "exact_field_path_count": 55,
+  "records": [
+    {
+      "JSON_PATH": "$.newIssueBondList[]",
+      "FIELD_NAME": null,
+      "JSON_TYPE": "OBJECT",
+      "IS_NULL": false,
+      "LENGTH": 55,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bizNo",
+      "FIELD_NAME": "bizNo",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bizType",
+      "FIELD_NAME": "bizType",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondCode",
+      "FIELD_NAME": "bondCode",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 6,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondFeature",
+      "FIELD_NAME": "bondFeature",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 5,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondFeatureCode",
+      "FIELD_NAME": "bondFeatureCode",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondFeatureEn",
+      "FIELD_NAME": "bondFeatureEn",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 24,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturity",
+      "FIELD_NAME": "bondMaturity",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 2,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturity",
+      "FIELD_NAME": "bondMaturity",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 3,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturityStr",
+      "FIELD_NAME": "bondMaturityStr",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 3,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturityStr",
+      "FIELD_NAME": "bondMaturityStr",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 4,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturityStrEn",
+      "FIELD_NAME": "bondMaturityStrEn",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 3,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturityStrEn",
+      "FIELD_NAME": "bondMaturityStrEn",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 4,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondNameAbbr",
+      "FIELD_NAME": "bondNameAbbr",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 8,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].buyBestTraderName",
+      "FIELD_NAME": "buyBestTraderName",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].buyBestTraderNameEn",
+      "FIELD_NAME": "buyBestTraderNameEn",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].buyDirtyPrice",
+      "FIELD_NAME": "buyDirtyPrice",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].couponIntrstRate",
+      "FIELD_NAME": "couponIntrstRate",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 6,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].curTime",
+      "FIELD_NAME": "curTime",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].curTimeStr",
+      "FIELD_NAME": "curTimeStr",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 8,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].distEndDate",
+      "FIELD_NAME": "distEndDate",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].distEndDateStr",
+      "FIELD_NAME": "distEndDateStr",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 10,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].distStartDate",
+      "FIELD_NAME": "distStartDate",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].distStartDateStr",
+      "FIELD_NAME": "distStartDateStr",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 10,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueDate",
+      "FIELD_NAME": "issueDate",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueDateStr",
+      "FIELD_NAME": "issueDateStr",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueInfoStr",
+      "FIELD_NAME": "issueInfoStr",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 2,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueInfoStrEn",
+      "FIELD_NAME": "issueInfoStrEn",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 9,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueNo",
+      "FIELD_NAME": "issueNo",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 1,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issuePrice",
+      "FIELD_NAME": "issuePrice",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 6,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issuerAcct",
+      "FIELD_NAME": "issuerAcct",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 11,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].maturityUnitCode",
+      "FIELD_NAME": "maturityUnitCode",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 1,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].optimalQuotationInst",
+      "FIELD_NAME": "optimalQuotationInst",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].optimalRepoIntrstRate",
+      "FIELD_NAME": "optimalRepoIntrstRate",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationDate",
+      "FIELD_NAME": "quotationDate",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationDateStr",
+      "FIELD_NAME": "quotationDateStr",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationInst",
+      "FIELD_NAME": "quotationInst",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationTime",
+      "FIELD_NAME": "quotationTime",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationTimeStr",
+      "FIELD_NAME": "quotationTimeStr",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].remTerm",
+      "FIELD_NAME": "remTerm",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 3,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].remTerm",
+      "FIELD_NAME": "remTerm",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 4,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].remTermByDay",
+      "FIELD_NAME": "remTermByDay",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].remTermEn",
+      "FIELD_NAME": "remTermEn",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 3,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].remTermEn",
+      "FIELD_NAME": "remTermEn",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 4,
+      "OCCURRENCE_COUNT": 1
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoCode",
+      "FIELD_NAME": "repoCode",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoDirection",
+      "FIELD_NAME": "repoDirection",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoIntrstRate",
+      "FIELD_NAME": "repoIntrstRate",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoNameAbbr",
+      "FIELD_NAME": "repoNameAbbr",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTerm",
+      "FIELD_NAME": "repoTerm",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermByDay",
+      "FIELD_NAME": "repoTermByDay",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermCode",
+      "FIELD_NAME": "repoTermCode",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermDay",
+      "FIELD_NAME": "repoTermDay",
+      "JSON_TYPE": "INTEGER",
+      "IS_NULL": false,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermEn",
+      "FIELD_NAME": "repoTermEn",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermYear",
+      "FIELD_NAME": "repoTermYear",
+      "JSON_TYPE": "INTEGER",
+      "IS_NULL": false,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].sellBestTraderName",
+      "FIELD_NAME": "sellBestTraderName",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].sellBestTraderNameEn",
+      "FIELD_NAME": "sellBestTraderNameEn",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].sellDirtyPrice",
+      "FIELD_NAME": "sellDirtyPrice",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].termUnitCode",
+      "FIELD_NAME": "termUnitCode",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].traderCode",
+      "FIELD_NAME": "traderCode",
+      "JSON_TYPE": "NULL",
+      "IS_NULL": true,
+      "LENGTH": null,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].traderNameAbbr",
+      "FIELD_NAME": "traderNameAbbr",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 4,
+      "OCCURRENCE_COUNT": 2
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].traderNameAbbrEn",
+      "FIELD_NAME": "traderNameAbbrEn",
+      "JSON_TYPE": "STRING",
+      "IS_NULL": false,
+      "LENGTH": 3,
+      "OCCURRENCE_COUNT": 2
+    }
+  ],
+  "field_summary": [
+    {
+      "JSON_PATH": "$.newIssueBondList[].bizNo",
+      "FIELD_NAME": "bizNo",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bizType",
+      "FIELD_NAME": "bizType",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondCode",
+      "FIELD_NAME": "bondCode",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 6,
+      "STRING_LENGTH_MAX": 6,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondFeature",
+      "FIELD_NAME": "bondFeature",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 5,
+      "STRING_LENGTH_MAX": 5,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondFeatureCode",
+      "FIELD_NAME": "bondFeatureCode",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondFeatureEn",
+      "FIELD_NAME": "bondFeatureEn",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 24,
+      "STRING_LENGTH_MAX": 24,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturity",
+      "FIELD_NAME": "bondMaturity",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 2,
+      "STRING_LENGTH_MAX": 3,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturityStr",
+      "FIELD_NAME": "bondMaturityStr",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 3,
+      "STRING_LENGTH_MAX": 4,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondMaturityStrEn",
+      "FIELD_NAME": "bondMaturityStrEn",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 3,
+      "STRING_LENGTH_MAX": 4,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].bondNameAbbr",
+      "FIELD_NAME": "bondNameAbbr",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 8,
+      "STRING_LENGTH_MAX": 8,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].buyBestTraderName",
+      "FIELD_NAME": "buyBestTraderName",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].buyBestTraderNameEn",
+      "FIELD_NAME": "buyBestTraderNameEn",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].buyDirtyPrice",
+      "FIELD_NAME": "buyDirtyPrice",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].couponIntrstRate",
+      "FIELD_NAME": "couponIntrstRate",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 6,
+      "STRING_LENGTH_MAX": 6,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].curTime",
+      "FIELD_NAME": "curTime",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].curTimeStr",
+      "FIELD_NAME": "curTimeStr",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 8,
+      "STRING_LENGTH_MAX": 8,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].distEndDate",
+      "FIELD_NAME": "distEndDate",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].distEndDateStr",
+      "FIELD_NAME": "distEndDateStr",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 10,
+      "STRING_LENGTH_MAX": 10,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].distStartDate",
+      "FIELD_NAME": "distStartDate",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].distStartDateStr",
+      "FIELD_NAME": "distStartDateStr",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 10,
+      "STRING_LENGTH_MAX": 10,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueDate",
+      "FIELD_NAME": "issueDate",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueDateStr",
+      "FIELD_NAME": "issueDateStr",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueInfoStr",
+      "FIELD_NAME": "issueInfoStr",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 2,
+      "STRING_LENGTH_MAX": 2,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueInfoStrEn",
+      "FIELD_NAME": "issueInfoStrEn",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 9,
+      "STRING_LENGTH_MAX": 9,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issueNo",
+      "FIELD_NAME": "issueNo",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 1,
+      "STRING_LENGTH_MAX": 1,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issuePrice",
+      "FIELD_NAME": "issuePrice",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 6,
+      "STRING_LENGTH_MAX": 6,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].issuerAcct",
+      "FIELD_NAME": "issuerAcct",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 11,
+      "STRING_LENGTH_MAX": 11,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].maturityUnitCode",
+      "FIELD_NAME": "maturityUnitCode",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 1,
+      "STRING_LENGTH_MAX": 1,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].optimalQuotationInst",
+      "FIELD_NAME": "optimalQuotationInst",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].optimalRepoIntrstRate",
+      "FIELD_NAME": "optimalRepoIntrstRate",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationDate",
+      "FIELD_NAME": "quotationDate",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationDateStr",
+      "FIELD_NAME": "quotationDateStr",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationInst",
+      "FIELD_NAME": "quotationInst",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationTime",
+      "FIELD_NAME": "quotationTime",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].quotationTimeStr",
+      "FIELD_NAME": "quotationTimeStr",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].remTerm",
+      "FIELD_NAME": "remTerm",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 3,
+      "STRING_LENGTH_MAX": 4,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].remTermByDay",
+      "FIELD_NAME": "remTermByDay",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].remTermEn",
+      "FIELD_NAME": "remTermEn",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 3,
+      "STRING_LENGTH_MAX": 4,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoCode",
+      "FIELD_NAME": "repoCode",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoDirection",
+      "FIELD_NAME": "repoDirection",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoIntrstRate",
+      "FIELD_NAME": "repoIntrstRate",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoNameAbbr",
+      "FIELD_NAME": "repoNameAbbr",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTerm",
+      "FIELD_NAME": "repoTerm",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermByDay",
+      "FIELD_NAME": "repoTermByDay",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermCode",
+      "FIELD_NAME": "repoTermCode",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermDay",
+      "FIELD_NAME": "repoTermDay",
+      "OBSERVED_TYPES": [
+        "INTEGER"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermEn",
+      "FIELD_NAME": "repoTermEn",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].repoTermYear",
+      "FIELD_NAME": "repoTermYear",
+      "OBSERVED_TYPES": [
+        "INTEGER"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].sellBestTraderName",
+      "FIELD_NAME": "sellBestTraderName",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].sellBestTraderNameEn",
+      "FIELD_NAME": "sellBestTraderNameEn",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].sellDirtyPrice",
+      "FIELD_NAME": "sellDirtyPrice",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].termUnitCode",
+      "FIELD_NAME": "termUnitCode",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].traderCode",
+      "FIELD_NAME": "traderCode",
+      "OBSERVED_TYPES": [
+        "NULL"
+      ],
+      "NULL_COUNT": 2,
+      "NON_NULL_COUNT": 0,
+      "STRING_LENGTH_MIN": null,
+      "STRING_LENGTH_MAX": null,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": true
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].traderNameAbbr",
+      "FIELD_NAME": "traderNameAbbr",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 4,
+      "STRING_LENGTH_MAX": 4,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    },
+    {
+      "JSON_PATH": "$.newIssueBondList[].traderNameAbbrEn",
+      "FIELD_NAME": "traderNameAbbrEn",
+      "OBSERVED_TYPES": [
+        "STRING"
+      ],
+      "NULL_COUNT": 0,
+      "NON_NULL_COUNT": 2,
+      "STRING_LENGTH_MIN": 3,
+      "STRING_LENGTH_MAX": 3,
+      "OCCURRENCE_COUNT": 2,
+      "NULLABLE_OBSERVED": false
+    }
+  ],
+  "source_values_persisted": false
+}

@@ -64,7 +64,7 @@ class RegisteredProfile:
         if self.profile_id == 'CHINABOND_ABC_0002' and (
                 self.source_id, self.policy_id, self.host, self.port, self.method, self.path, self.validator_binding) != (
                 'SOURCE05', 'bond_refresh', 'www.chinabond.com.cn', 443, 'POST',
-                '/dbiw/getCashAndNewIssueBondQuotation', 'S05-REAL-OBSERVED-STRICT-v1'):
+                '/dbiw/getCashAndNewIssueBondQuotation', 'S05-REAL-OBSERVED-STRICT-v2'):
             raise ValueError('ChinaBond exact profile cannot be widened.')
 
     @property
@@ -89,7 +89,7 @@ class RegisteredProfile:
 
 
 CHINABOND_ABC_0002 = RegisteredProfile('CHINABOND_ABC_0002', '1', 'SOURCE05', 'bond_refresh',
-    'www.chinabond.com.cn', '/dbiw/getCashAndNewIssueBondQuotation', 'POST', 'S05-REAL-OBSERVED-STRICT-v1')
+    'www.chinabond.com.cn', '/dbiw/getCashAndNewIssueBondQuotation', 'POST', 'S05-REAL-OBSERVED-STRICT-v2')
 _PROFILES = MappingProxyType({CHINABOND_ABC_0002.profile_id: CHINABOND_ABC_0002})
 
 

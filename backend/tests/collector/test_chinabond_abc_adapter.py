@@ -16,7 +16,7 @@ from tests.collector.test_source05_security import synthetic
 
 DAY = '2026-10-12'
 PROFILE = 'CHINABOND_ABC_0002'
-VERSION = 'S05-REAL-OBSERVED-STRICT-v1'
+VERSION = 'S05-REAL-OBSERVED-STRICT-v2'
 CATEGORIES = ('记账式国债', '地方政府债', '国开债', '农发债', '进出口债')
 
 

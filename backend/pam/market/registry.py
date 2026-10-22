@@ -71,9 +71,9 @@ def source05_raw_evidence_spec():
     from .official_profiles import registered_profile
     profile = registered_profile('CHINABOND_ABC_0002')
     if (profile.source_id, profile.version, profile.validator_binding, profile.max_bytes) != (
-            'SOURCE05', '1', 'S05-REAL-OBSERVED-STRICT-v1', 2097152):
+            'SOURCE05', '1', 'S05-REAL-OBSERVED-STRICT-v2', 2097152):
         raise ValueError('Unreviewed raw-evidence profile revision.')
-    return dict(spec_kind='RAW_EVIDENCE_V1', identifier=profile.source_id, version='1',
+    return dict(spec_kind='RAW_EVIDENCE_V1', identifier=profile.source_id, version='2',
         profile_id=profile.profile_id, profile_version=profile.version, validator_binding=profile.validator_binding,
         scheme=profile.scheme, host=profile.host, port=profile.port, method=profile.method, path=profile.path,
         max_bytes=profile.max_bytes, mime_types=['application/json'],
@@ -81,13 +81,14 @@ def source05_raw_evidence_spec():
 
 
 def validate_market_source_spec(spec):
-    """Keep legacy validation intact; accept only the exact raw-only profile variant."""
+    """Accept exact historical v1 and current v2 raw provenance without rewriting."""
     if type(spec) is not dict:
         raise ValueError('A source specification must be an object.')
     if spec.get('spec_kind') != 'RAW_EVIDENCE_V1':
         return SourceSpec(**spec)
     expected = source05_raw_evidence_spec()
-    if (spec != expected or set(spec) != set(expected)
+    historical = {**expected, 'version': '1', 'validator_binding': 'S05-REAL-OBSERVED-STRICT-v1'}
+    if (spec not in (historical, expected) or set(spec) != set(expected)
             or any(type(spec[key]) is not type(value) for key, value in expected.items())):
         raise ValueError('Raw-evidence profile identity mismatch.')
     return spec

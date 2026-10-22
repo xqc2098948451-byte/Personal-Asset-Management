@@ -21,7 +21,7 @@ def test_fresh_and_0016_upgrade_graph_constraints_and_no_backfill(env,tmp_path,u
         assert models.RawBodyWriteIntent.objects.count()==0
         if upgrade:assert models.MarketSource.objects.get(pk=identity).spec==payload
         loader=MigrationLoader(connection)
-        assert loader.graph.leaf_nodes('market')==[('market','0017_raw_body_write_intent')]
+        assert loader.graph.leaf_nodes('market')==[('market','0018_source05_strict_v2_binding')]
         call_command('makemigrations','market',check=True,dry_run=True,verbosity=0)
         with connection.cursor() as cursor:
             cursor.execute('PRAGMA foreign_key_check');assert cursor.fetchall()==[]

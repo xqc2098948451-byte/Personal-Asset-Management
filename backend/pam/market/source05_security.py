@@ -1,4 +1,4 @@
-"""ACR-010 exact schema/security gate; no transport, storage or business admission.
+"""ACR-010/v1 and ACR-019/v2 exact gates; no business or source admission.
 
 The ignored issuerAcct field has user-accepted residual role risk, not a proven
 public/account/authentication role. This module returns no upstream data.
@@ -14,15 +14,19 @@ import re
 
 _ENDPOINT = "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation"
 _VERSION = "S05-REAL-OBSERVED-STRICT-v1"
+_VERSION_V2 = "S05-REAL-OBSERVED-STRICT-v2"
 _RISK = "USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK"
 _REQUEST_KEYS = frozenset({"quotationDate", "traderCode", "bondFeature", "bondNameAbbr", "remTerm", "sortInfoForFirstTab", "sortInfoForSecondTab"})
 _PROFILE_PATH = Path(__file__).with_name("data") / "source05-shape-v1.json"
 _PROFILE_SHA256 = "8d5bdc64575db67d1ce8eeb9afa613bea3221c5f4fe09fe582f10bf99edfd54a"
+_PROFILE_V2_PATH = Path(__file__).with_name("data") / "source05-shape-v2.json"
+_PROFILE_V2_SHA256 = "0d4caafcbe3faa5ec5fb94126eaf29158a0e947d4689c376ecefb7bb7f3826bf"
 _LIMIT = 2 * 1024 * 1024
 _MAX_DEPTH = 32
 _MAX_ARRAY = 10000
 _MAX_NODES = 200000
 _ISSUER_PATH = "$.cashBondList[].issuerAcct"
+_NEWISSUE_ISSUER_PATH = "$.newIssueBondList[].issuerAcct"
 _ISSUER_PATTERN = re.compile(r"[A-Za-z][0-9]{10}", re.ASCII)
 # Keep the established K01..K19 and V01..V06 semantics. Only K02 at the
 # complete, validated exact issuer path is excepted; legacy detectors are intact.
@@ -50,7 +54,7 @@ class _Reject(Exception):
 def _context(endpoint, method, request, mime, schema_version):
     if (type(endpoint) is not str or endpoint != _ENDPOINT
             or type(method) is not str or method != "POST"
-            or type(schema_version) is not str or schema_version != _VERSION
+            or type(schema_version) is not str or schema_version not in (_VERSION, _VERSION_V2)
             or type(request) is not dict
             or any(type(key) is not str or type(value) is not str for key, value in request.items())
             or set(request) != _REQUEST_KEYS
@@ -113,15 +117,21 @@ def _parse_json(body):
         raise _Reject("JSON_REJECTED") from None
 
 
-def _profile():
+def _profile(schema_version=_VERSION):
     try:
-        raw = _PROFILE_PATH.read_bytes()
+        if schema_version == _VERSION:
+            path, digest = _PROFILE_PATH, _PROFILE_SHA256
+        elif schema_version == _VERSION_V2:
+            path, digest = _PROFILE_V2_PATH, _PROFILE_V2_SHA256
+        else:
+            raise ValueError()
+        raw = path.read_bytes()
         if len(raw) > 65536:
             raise ValueError()
         profile = _parse_json(raw)
         canonical = json.dumps(profile, ensure_ascii=True, sort_keys=True,
                                separators=(",", ":"), allow_nan=False).encode("ascii")
-        if hashlib.sha256(canonical).hexdigest() != _PROFILE_SHA256:
+        if hashlib.sha256(canonical).hexdigest() != digest:
             raise ValueError()
         return profile
     except (OSError, ValueError, TypeError, _Reject):
@@ -171,7 +181,8 @@ def _shape(value, profile):
         raise _Reject("PROFILE_REJECTED")
 
 
-def _sensitive(value):
+def _sensitive(value, schema_version=_VERSION):
+    issuer_paths = (_ISSUER_PATH, _NEWISSUE_ISSUER_PATH) if schema_version == _VERSION_V2 else (_ISSUER_PATH,)
     pending = [(value, "$")]
     key_hit = value_hit = issuer_invalid = role_used = False
     while pending:
@@ -181,7 +192,7 @@ def _sensitive(value):
                 child_path = path + "." + key
                 for index, word in enumerate(_KEY_WORDS, 1):
                     if word in key.lower():
-                        exact_exception = (index == 2 and child_path == _ISSUER_PATH
+                        exact_exception = (index == 2 and child_path in issuer_paths
                             and type(child) is str and _ISSUER_PATTERN.fullmatch(child) is not None)
                         if exact_exception:
                             role_used = True
@@ -195,7 +206,7 @@ def _sensitive(value):
             # explicitly; a long unscanned subject can never pass this gate.
             if len(item) > 2048:
                 raise _Reject("BUDGET_REJECTED")
-            if path == _ISSUER_PATH and _ISSUER_PATTERN.fullmatch(item) is None:
+            if path in issuer_paths and _ISSUER_PATTERN.fullmatch(item) is None:
                 issuer_invalid = True
             for pattern in _VALUE_PATTERNS:
                 if pattern.search(item):
@@ -213,7 +224,7 @@ def _sensitive(value):
 
 def validate_source05_response(body: bytes, *, endpoint: str, method: str,
         request: dict, mime: str, schema_version: str) -> SecurityResult:
-    """Validate the exact reviewed v1 gate, ignoring issuerAcct for all business use.
+    """Validate a fixed versioned gate, ignoring issuerAcct for all business use.
 
     No caller-supplied schema, allowlist or admission boolean is accepted. A
     positive result does not admit a transport, body, collector, quote or source.
@@ -222,8 +233,8 @@ def validate_source05_response(body: bytes, *, endpoint: str, method: str,
     try:
         _context(endpoint, method, request, mime, schema_version)
         value = _parse_json(body)
-        _shape(value, _profile())
-        role_used = _sensitive(value)
+        _shape(value, _profile(schema_version))
+        role_used = _sensitive(value, schema_version)
         return SecurityResult(True, "EXACT_SCHEMA_SECURITY_GATE_PASSED", _RISK if role_used else None)
     except _Reject as exc:
         return SecurityResult(False, str(exc))

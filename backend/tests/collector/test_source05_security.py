@@ -143,7 +143,7 @@ def test_all_value_rules_block_even_after_valid_issuer_in_later_rows(sensitive):
     assert sensitive not in repr(result)
 
 
-@pytest.mark.parametrize("changes", [{"endpoint": QUOTE + "?x=1"}, {"endpoint": QUOTE.replace("www.", "")}, {"endpoint": "https://example.invalid/"}, {"method": "GET"}, {"method": "post"}, {"schema_version": "S05-REAL-OBSERVED-STRICT-v2"}, {"schema_version": ANCHOR["schema_version"]}, {"mime": "text/plain"}, {"mime": "application/json; charset=gbk"}, {"mime": "application/json; unknown=x"}])
+@pytest.mark.parametrize("changes", [{"endpoint": QUOTE + "?x=1"}, {"endpoint": QUOTE.replace("www.", "")}, {"endpoint": "https://example.invalid/"}, {"method": "GET"}, {"method": "post"}, {"schema_version": "S05-REAL-OBSERVED-STRICT-v3"}, {"schema_version": ANCHOR["schema_version"]}, {"mime": "text/plain"}, {"mime": "application/json; charset=gbk"}, {"mime": "application/json; unknown=x"}])
 def test_exact_context_and_schema_version_fail_closed(changes):
     assert not check(**changes).accepted
 
