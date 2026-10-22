@@ -1,5 +1,6 @@
 """Offline atomic immutable WU017 publication over existing V19 storage/pins."""
 from dataclasses import asdict, dataclass
+from copy import deepcopy
 from datetime import date, datetime
 from hashlib import sha256
 from uuid import UUID, uuid4
@@ -10,7 +11,7 @@ from .adapters.chinabond_abc import verify_stored_candidate
 from .body_intents import _durable_write, storage_lock
 from .bond_quotes import (BEIJING, SOURCE_BINDING, PRODUCER, DateBindingEvidence, OwnerTimezonePolicy,
     normalize, exact_number, CATEGORIES)
-from .bond_conventions import ADMITTED_ABC_QUOTE_SOURCES, calculation_readiness, select_facts
+from .bond_conventions import ADMITTED_ABC_QUOTE_SOURCES
 from .contracts import canonical
 from .freshness import evaluate
 from .guards import _permit
@@ -139,22 +140,42 @@ def accepted_quote(identity):
         raise ValueError('UNKNOWN_ACCEPTED_WU017_QUOTE') from exc
 
 
-def maturity_for(side, quote_date):
-    rows = list(BondInstrumentRevision.objects.filter(code=side.instrument_code,document_date__lte=quote_date))
-    for row in rows:
-        row.clean()
-        if row.payload['category'] != side.category:
-            raise ValueError('WRONG_INSTRUMENT_MATURITY_REVISION')
-    readiness = calculation_readiness([r.payload for r in rows],quote_date)
-    if readiness['input'] is not None or readiness['status'] != 'NOT_EVALUATED':
-        raise ValueError('UNREVIEWED_CURRENT_CONVENTIONS_ROLE')
-    selected = select_facts([r.payload for r in rows],quote_date)
-    matches = [r for r in rows if r.payload['revision_id'] in selected.get('selected',())]
-    if len(matches) != 1:
-        return None, None, None
-    revision = matches[0]
-    field = revision.payload['fields']['兑付日']
-    return date.fromisoformat(field['value']), revision, dict(field)
+def maturity_for(side, quote_date, *, store, owners, require_body=True):
+    """Use WU018's accepted selection, including its as-of identity conflicts.
+
+    Enrichment is optional. Unreliable or conflicting contracts never discard
+    independently accepted SOURCE05 prices. No collection/network is invoked.
+    """
+    if not BondInstrumentRevision.objects.filter(code=side.instrument_code,document_date__lte=quote_date).exists():
+        return None, None, None, 'NO_ACCEPTED_MATURITY_REVISION'
+    try:
+        from .adapters.bond_contracts import BondContractAdapter
+        selector = BondContractAdapter(store,owners)
+        selected = selector.select(side.instrument_code,quote_date)
+        readiness = selector.readiness(side.instrument_code,quote_date)
+        if readiness['input'] is not None or readiness['status'] != 'NOT_EVALUATED':
+            return None, None, None, 'UNREVIEWED_CURRENT_CONVENTIONS_ROLE'
+        if selected['reason'] == 'SOURCE_IDENTITY_CONFLICT':
+            return None, None, None, 'SOURCE_IDENTITY_CONFLICT'
+        if selected['status'] == 'CONFLICT':
+            return None, None, None, 'MATURITY_REVISION_CONFLICT'
+        refs = selected.get('revision_refs',())
+        if len(refs) != 1:
+            return None, None, None, 'NO_UNIQUE_ACCEPTED_MATURITY_REVISION'
+        revision = BondInstrumentRevision.objects.get(pk=refs[0],code=side.instrument_code,document_date__lte=quote_date)
+        revision.clean()
+        if revision.payload['category'] != side.category:
+            return None, None, None, 'MATURITY_INSTRUMENT_CATEGORY_CONFLICT'
+        field = dict(revision.payload['fields']['兑付日'])
+        maturity = date.fromisoformat(field['value'])
+        if require_body:
+            try:
+                store.read(revision.evidence.body_id)
+            except (ValueError,OSError):
+                return None, None, None, 'MATURITY_BODY_UNAVAILABLE'
+        return maturity, revision, field, ''
+    except (ValueError,ValidationError,KeyError,TypeError,AttributeError,BondInstrumentRevision.DoesNotExist):
+        return None, None, None, 'MATURITY_REVISION_NOT_RELIABLE'
 
 
 @dataclass(frozen=True, slots=True)
@@ -214,15 +235,14 @@ class BondQuoteStore:
                 return _durable_write(no_new_quote)
             payloads = []
             for side in normalized.sides:
-                maturity, revision, field = maturity_for(side,normalized.quote_date)
+                maturity, revision, field, reason = maturity_for(side,normalized.quote_date,store=self.store,owners=self.owners)
                 payload = side.payload()
                 payload.update(maturity_date=maturity.isoformat() if maturity else None,
                     maturity_revision_id=str(revision.pk) if revision else None)
                 payload['provenance']['maturity'] = dict(origin='WU018_SOURCE06_ENRICHED',
                     revision_id=str(revision.pk),field=field) if revision else None
+                payload['provenance'].update(maturity_status='ENRICHED' if revision else 'NOT_EVALUATED',maturity_reason=reason)
                 payloads.append(payload)
-                if revision:
-                    self.store.read(revision.evidence.body_id)
             policy = asdict(timezone_policy) if type(timezone_policy) is OwnerTimezonePolicy else None
             if policy:
                 policy = {k:v.isoformat() if type(v) is date else v for k,v in policy.items()}
@@ -230,15 +250,27 @@ class BondQuoteStore:
                 raw_sha256=evidence.content_hash,date_binding=date_binding.payload(),
                 quote_date=normalized.quote_date.isoformat(),timezone_policy=policy,sides=payloads,
                 exclusions=[list(e) for e in normalized.exclusions])
-            snapshot_hash = digest(manifest)
-
             def save():
                 fresh = RawMarketEvidence.objects.select_related('source','body').get(pk=evidence.pk)
                 validate_evidence(fresh,normalized.quote_date)
                 # No file writes inside this short transaction; the storage lock
                 # fences physical GC and the body pin/availability recheck fences metadata.
                 self.owners.register(OWNER,self.resolve)
-                old = BondQuoteSnapshot.objects.filter(snapshot_hash=snapshot_hash).first()
+                publication_payloads = deepcopy(payloads)
+                for side, payload in zip(normalized.sides,publication_payloads,strict=True):
+                    if payload['maturity_revision_id'] is None:
+                        continue
+                    maturity, revision, field, reason = maturity_for(side,normalized.quote_date,
+                        store=self.store,owners=self.owners,require_body=False)
+                    if (revision is None or str(revision.pk) != payload['maturity_revision_id']
+                            or maturity.isoformat() != payload['maturity_date']
+                            or field != payload['provenance']['maturity']['field']):
+                        payload.update(maturity_date=None,maturity_revision_id=None)
+                        payload['provenance'].update(maturity=None,maturity_status='NOT_EVALUATED',
+                            maturity_reason=reason or 'MATURITY_SELECTION_CHANGED_DURING_PUBLICATION')
+                publication_manifest = {**manifest,'sides':publication_payloads}
+                publication_hash = digest(publication_manifest)
+                old = BondQuoteSnapshot.objects.filter(snapshot_hash=publication_hash).first()
                 if old:
                     validate_complete(old)
                     if BondQuoteCurrent.objects.filter(quote__snapshot=old).count() != old.sides.count():
@@ -247,14 +279,14 @@ class BondQuoteStore:
                 if BondQuoteSnapshot.objects.filter(date_binding__query_identity=date_binding.query_identity).exclude(
                         raw_evidence_id=fresh.pk).exists():
                     raise ValueError('QUERY_IDENTITY_ALREADY_BOUND_TO_OTHER_RESPONSE')
-                with _permit(('bond-quote-stage',snapshot_hash)):
+                with _permit(('bond-quote-stage',publication_hash)):
                     snapshot = BondQuoteSnapshot.objects.create(source=fresh.source,raw_evidence=fresh,
                         validator_binding=SOURCE_BINDING[2],request_context_date=date_binding.request_context_date,
-                        quote_date=normalized.quote_date,date_binding=date_binding.payload(),manifest=manifest,
-                        snapshot_hash=snapshot_hash,created_at=created_at)
+                        quote_date=normalized.quote_date,date_binding=date_binding.payload(),manifest=publication_manifest,
+                        snapshot_hash=publication_hash,created_at=created_at)
                 rows = []
                 with _permit(('bond-quote-side',snapshot.pk.hex)):
-                    for payload in payloads:
+                    for payload in publication_payloads:
                         fields = dict(payload)
                         fields['field_provenance'] = fields.pop('provenance')
                         fields['maturity_date'] = date.fromisoformat(fields['maturity_date']) if fields['maturity_date'] else None
@@ -307,5 +339,6 @@ class BondQuoteStore:
             result[side] = dict(availability='FALLBACK' if fallback else 'CURRENT',price=row.price,
                 quote_date=row.snapshot.quote_date,source=SOURCE_BINDING[:2],side=row.side,
                 freshness=freshness,ytm_status=row.ytm_status,ytm_value=row.ytm_value,
-                fallback_reason=refresh.outcome if fallback else None,suspension='UNKNOWN_UNLESS_SOURCE_EXPLICIT')
+                fallback_reason=(refresh.outcome if refresh.snapshot is None else 'NO_CURRENT_NEW_QUOTE_FOR_SIDE')
+                    if fallback else None,suspension='UNKNOWN_UNLESS_SOURCE_EXPLICIT')
         return result

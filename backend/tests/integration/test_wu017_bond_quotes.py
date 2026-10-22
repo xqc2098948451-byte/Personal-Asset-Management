@@ -86,6 +86,7 @@ def test_new_current_empty_failure_and_one_side_preserve_original_fallback(env):
     assert rows['CLIENT_BUY']['price'] == '102' and rows['CLIENT_BUY']['quote_date'] == date(2026,10,13)
     assert rows['CLIENT_SELL']['price'] == '99.125' and rows['CLIENT_SELL']['quote_date'] == DAY
     assert rows['CLIENT_SELL']['availability'] == 'FALLBACK'
+    assert rows['CLIENT_SELL']['fallback_reason'] == 'NO_CURRENT_NEW_QUOTE_FOR_SIDE'
     empty = publish(env, day=date(2026,10,14), count=0)
     assert empty.outcome == 'NO_NEW_QUOTE_FOR_QUERY_CONTEXT' and empty.snapshot is None
     old = store.view('999000', now=datetime(2026,10,14,tzinfo=timezone.utc), refresh=empty)
@@ -415,3 +416,68 @@ def test_idempotence_and_old_publication_never_rewinds_current(env):
     assert store.publish(c,date_binding=b,created_at=NOW).snapshot.pk == first.snapshot.pk
     publish(env,day=date(2026,10,13),buy='103')
     with pytest.raises(ValueError): store.publish(c,date_binding=b,created_at=NOW)
+
+
+def source06_revision_at_quote_day(env,monkeypatch):
+    from tests.collector.test_bond_contracts import body
+    from pam.market.bond_conventions import DOCUMENTS
+    from pam.market.adapters.bond_contracts import BondContractAdapter
+    from pam.market.models import SourceValidationRecord, BondCollectionFailure
+    for model in (SourceValidationRecord,BondCollectionFailure):
+        monkeypatch.setattr(model._meta.get_field('recorded_at'),'get_default',lambda:NOW)
+    contract = next(c for c in DOCUMENTS.values() if c.category=='TREASURY')
+    adapter = BondContractAdapter(env['store'],env['owners'])
+    revision = adapter.publish(contract,body(contract,day='2026-10-11'),fetched_at=NOW)
+    return adapter,contract,revision
+
+
+def test_unresolved_source06_identity_conflict_never_supplies_maturity(env,monkeypatch):
+    from pam.market.models import BondCollectionFailure, SourceValidationRecord
+    adapter,contract,revision = source06_revision_at_quote_day(env,monkeypatch)
+    BondCollectionFailure.objects.create(source=revision.source,code=revision.code,
+        reason='SOURCE_IDENTITY_CONFLICT',recorded_at=NOW+timedelta(seconds=1))
+    # A recovery on the next day must not clear the quoted day's conflict.
+    SourceValidationRecord.objects.create(source=revision.source,evidence=revision.evidence,access_success=True,
+        parse_success=True,new_data_date=revision.document_date,recorded_at=NOW+timedelta(days=1))
+    assert adapter.select(contract.code,DAY)['status'] == 'CONFLICT'
+    c,b = admitted(env,code=contract.code)
+    result = feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=NOW+timedelta(seconds=2))
+    assert all(r.maturity_date is None and r.maturity_revision_id is None for r in result.snapshot.sides.all())
+    assert {r.price for r in result.snapshot.sides.all()} == {'101.25','99.125'}
+
+
+def test_wrong_category_optional_maturity_preserves_valid_price(env,monkeypatch):
+    _,contract,_ = source06_revision_at_quote_day(env,monkeypatch)
+    c,b = admitted(env,code=contract.code,category='国开债')
+    result = feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=NOW)
+    assert result.outcome == 'PUBLISHED' and result.snapshot.sides.count() == 2
+    assert all(r.maturity_date is None and r.maturity_revision_id is None for r in result.snapshot.sides.all())
+
+
+def test_source06_conflict_between_selection_and_publication_drops_only_enrichment(env,monkeypatch):
+    from pam.market.models import BondCollectionFailure
+    _,contract,revision = source06_revision_at_quote_day(env,monkeypatch)
+    mod = feature()
+    original = mod._durable_write
+    def interleaved(callback):
+        BondCollectionFailure.objects.create(source=revision.source,code=revision.code,
+            reason='SOURCE_IDENTITY_CONFLICT',recorded_at=NOW+timedelta(seconds=1))
+        return original(callback)
+    monkeypatch.setattr(mod,'_durable_write',interleaved)
+    c,b = admitted(env,code=contract.code)
+    result = mod.BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=NOW+timedelta(seconds=2))
+    assert result.snapshot.sides.count() == 2
+    assert all(r.maturity_date is None and r.maturity_revision_id is None for r in result.snapshot.sides.all())
+
+
+def test_unavailable_optional_maturity_body_preserves_source05_prices(env,monkeypatch):
+    _,contract,revision = source06_revision_at_quote_day(env,monkeypatch)
+    original = env['store'].read
+    def unavailable(identity):
+        if identity == revision.evidence.body_id: raise OSError('synthetic optional original unavailable')
+        return original(identity)
+    monkeypatch.setattr(env['store'],'read',unavailable)
+    c,b = admitted(env,code=contract.code)
+    result = feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=NOW)
+    assert result.snapshot.sides.count() == 2
+    assert all(r.maturity_date is None for r in result.snapshot.sides.all())
