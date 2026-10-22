@@ -1,3 +1,25 @@
+# 2026-10-23 current implementation reconciliation — WU017 integrated complete
+
+本节与 YAML `current_wu017_integration_reconciliation` 为最新 WU017 actual-runtime/completion、WU020 eligibility 和项目进度 overlay；下方 SOURCE05 closure/admission、原 V4 inventory/counts/tree 与旧 WU 状态均保留其历史时点。SOURCE05_STATUS 继续为 PASS_FOR_WU017_V1_SCOPE，source closure 内容与证据不改。
+
+BASE_MAIN=`625f0e210769318659b233217b48758c1857b676`；exact reviewed candidate=`1735266a6a8b01cd269206f021e3e7b7cecc3f62`；ordinary no-ff merge=`03ab3840a1a85b89aadd1224dc02bcb0a9e26bea`，无 conflict。merge 完整 tree=`0fd822a2dba8d56fea63b95e1d2ecccde3f98b3f` 与 candidate 相等；backend=`eb75ba2ba7db7c7df9a6ac43204afcf28905fc2e`、tests=`7deee6911ad063de6d9b8f03953936ddc1f6307d` 亦 exact equal。状态提交只改三份文档；runtime/tests 和 reviewed migrations 不改、不重跑测试。
+
+WU017_STATUS=INTEGRATED_COMPLETE；WU017_COMPLETION=PASS；WU017_IMPLEMENTED=YES；PROJECT_PROGRESS=22/44。新增实际表/模型为 BondQuoteSnapshot、BondQuoteSide、BondQuotePublication、BondQuoteCurrent、BondQuoteRefreshState；前向 migrations 0019_bond_quotes（blob `81b920eebb572a9b9b85060df494330c2a8d4fa4`）与 0020_bond_quote_guards（blob `50b295f19cecc62e78cb71fb4f7fa63b534f721f`）均 exact reviewed，0001–0018 不变，未执行 migration。
+
+`bond_quotes.py::normalize` 形成 typed 业务报价，`bond_quote_store.py::BondQuoteStore` 原子发布 snapshot/sides/completion、独立 semantic-side current pointers、refresh state 与 durable body pins。SOURCE05 只接受 exact v2 / strict-v2 / accepted evidence / PUBLISHED intent，JSON 仍在 adapter 内；不伪造 Observation。WU018 bridge 只消费 exact accepted WU017 side identity，同券 accepted SOURCE06 revision 可选补 maturity；原始期限不转到期日，conventions 不全则保留价格、YTM NOT_EVALUATED。
+
+Provenance=7 source-observed + 1 maturity-enriched + 2 system-calculated YTM + 1 normalized-context date；buy←sellDirtyPrice、sell←buyDirtyPrice。日期五条件 AND 与 response/query/raw hash binding 保持，raw row quotation date=NULL，不自动提升 request date；Asia/Shanghai 依据 OWNER_CONFIRMED_BEIJING_TIME_V1，official_source_timezone_claim=false。五类覆盖、无六券白名单、newIssue/issuerAcct 无业务输出。fallback 保留原 accepted price/date，body protection/retention、WU014/WU016/strategy invariants PASS；无默认 conventions、无 source/runtime 语义变化。
+
+既有 exact candidate evidence：164 targeted PASS、66 supplemental PASS、独立审查 PASS/0 material、2710 collected/2707 passed/0 failed/0 errors/3 既有 Windows PowerShell entrypoint skips/exit0。原始报告哈希/JUnit/source bundle 已核验；三类测试不重跑，独立 code review 不重跑。首次 full 的 HARNESS_ERROR_125_TRUNCATED_LOG_EMPTY_JUNIT 原样保留为历史无效 harness run，不计最终 runtime failure。具体代码/tests blobs、SHA256、runtime 符号位置、树和既有报告 binding 见 YAML。
+
+WU013/WU014/WU015/WU016/WU017/WU018/WU019 全部已集成；Git anchors 及 completion evidence 见 YAML 与 DEVELOPMENT_STATUS 最新段。WU020_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；WU020_IMPLEMENTED=NO；scheduler/cleanup DISABLED。79 requirements/44 WU/100 edges、ProductV7/FrontendV4/ArchitectureV20/PlanV17 与冻结正文保持。完成数仅因 WU017 从 21 增至 22，不修改原历史 counts。
+
+实际 status HEAD 的一次轻量 integration/status review、race gate、ordinary push 与 fresh remote equality 以 `D:/Asset Manage/wu017-final-integration-20261023/owner-return.json` 为准；创作时 REMOTE_PUBLICATION_PENDING，不预写自身 SHA 或未完成的 review/push 成功。无 live request、测试重跑、migration 执行、WU020/job/scheduler/cleanup 启动。NEXT_ACTION=RETURN_TO_OWNER_FOR_WU020_IMPLEMENTATION_DECISION。
+
+---
+
+## 历史 SOURCE05 final closure checkpoint — 以下保留原时点
+
 # 2026-10-22 current source checkpoint — SOURCE05 final closure
 
 本节与 YAML `current_source05_final_closure_checkpoint` 是最新 SOURCE05 来源门槛状态，覆盖下方旧 checkpoint 的 NOT_PASS / FINAL_SOURCE_CLOSURE_PENDING / WU017 NOT_IMPLEMENTED；既有 `current_implementation_reconciliation` 的 strict-v2 actual code、admissions、blob 与 baseline bindings 保留为准入时点证据，不改运行时或架构基线。

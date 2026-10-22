@@ -11380,5 +11380,763 @@
       "completion_condition": "PASS status review; fresh origin/main still base; ordinary main push; fresh fetch local main=origin/main=actual status HEAD; clean",
       "actual_receipts": "D:/Asset Manage/source05-final-closure-status-publication-20261022/owner-return.json"
     }
+  },
+  "current_wu017_integration_reconciliation": {
+    "id": "WU017_FINAL_INTEGRATION_RECONCILIATION_20261023",
+    "authority": "OWNER_WU017_FINAL_INTEGRATION_AND_FORMAL_COMPLETION",
+    "precedence": "Current WU017 runtime/completion, WU020 eligibility and project progress overlay. Existing source closure/admission checkpoints and original inventories retain their historical authoring scope; SOURCE05 source gate remains PASS_FOR_WU017_V1_SCOPE.",
+    "base_main": "625f0e210769318659b233217b48758c1857b676",
+    "reviewed_candidate": "1735266a6a8b01cd269206f021e3e7b7cecc3f62",
+    "candidate_branch": "wu017-abc-bond-market-quotes-20261022",
+    "wu017_merge_commit": "03ab3840a1a85b89aadd1224dc02bcb0a9e26bea",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_complete_tree": "0fd822a2dba8d56fea63b95e1d2ecccde3f98b3f",
+    "reviewed_candidate_complete_tree": "0fd822a2dba8d56fea63b95e1d2ecccde3f98b3f",
+    "backend_runtime_tree": "eb75ba2ba7db7c7df9a6ac43204afcf28905fc2e",
+    "backend_tests_tree": "7deee6911ad063de6d9b8f03953936ddc1f6307d",
+    "merge_tree_equals_reviewed_candidate": true,
+    "exact_runtime_tree_equivalence": "PASS",
+    "statuses": {
+      "WU017_STATUS": "INTEGRATED_COMPLETE",
+      "WU017_COMPLETION": "PASS",
+      "WU017_IMPLEMENTED": "YES",
+      "SOURCE05_STATUS": "PASS_FOR_WU017_V1_SCOPE",
+      "WU020_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU020_IMPLEMENTED": "NO",
+      "PROJECT_PROGRESS": "22/44",
+      "SCHEDULER": "DISABLED",
+      "CLEANUP": "DISABLED"
+    },
+    "business_models": [
+      "BondQuoteSnapshot",
+      "BondQuoteSide",
+      "BondQuotePublication",
+      "BondQuoteCurrent",
+      "BondQuoteRefreshState"
+    ],
+    "migrations": [
+      {
+        "path": "backend/pam/market/migrations/0019_bond_quotes.py",
+        "git_blob": "81b920eebb572a9b9b85060df494330c2a8d4fa4",
+        "sha256": "deaf1a0a57cafbca96e6b074c9f0016133dcd5499b405876cd59ce25d2dc617f",
+        "symbols": [
+          {
+            "name": "Migration",
+            "line": 10,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/migrations/0020_bond_quote_guards.py",
+        "git_blob": "50b295f19cecc62e78cb71fb4f7fa63b534f721f",
+        "sha256": "3e5fc1d7ccd659543bdecf48f2d54d1c54cd28d72489b8788965473892effe57",
+        "symbols": [
+          {
+            "name": "install",
+            "line": 6,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "Migration",
+            "line": 161,
+            "kind": "ClassDef"
+          }
+        ]
+      }
+    ],
+    "actual_code_bindings": [
+      {
+        "path": "backend/pam/market/adapters/bond_contracts.py",
+        "git_blob": "ad4cab83796ed1305552a474d0388bb493915a63",
+        "sha256": "26a8c5b093804e8bd0a8fafee41acf073449eafc70a87d5dc6ed4cd3c7b542b7",
+        "symbols": [
+          {
+            "name": "_client",
+            "line": 21,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "register_bond_owners",
+            "line": 26,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "BondContractAdapter",
+            "line": 47,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/adapters/chinabond_abc.py",
+        "git_blob": "aea9639d6458d726178bf64ad01203e816df8f39",
+        "sha256": "19a9ac9d1758722b0cade4bdb7c275f23fd502204ae885e02777924c8667c5d1",
+        "symbols": [
+          {
+            "name": "ChinaBondQuoteRowCandidate",
+            "line": 21,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "ChinaBondQuoteCandidate",
+            "line": 35,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "ChinaBondAdapterRejected",
+            "line": 47,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "_project_rows",
+            "line": 51,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "verify_stored_candidate",
+            "line": 60,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "ChinaBondABCAdapter",
+            "line": 92,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/bond_conventions.py",
+        "git_blob": "2c5857b74b2eac9164bcbd30dc81e83cb5b72b6a",
+        "sha256": "206ed0eebc9553f2844ca13b694ba290ae20cccd98f91d3aeaef25353819f649",
+        "symbols": [
+          {
+            "name": "DocumentContract",
+            "line": 30,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "IdentityMismatch",
+            "line": 57,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "require_contract",
+            "line": 60,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "validate_code",
+            "line": 65,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "category",
+            "line": 70,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "Cells",
+            "line": 76,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "parse_listing",
+            "line": 88,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "select_facts",
+            "line": 131,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "calculation_readiness",
+            "line": 145,
+            "kind": "FunctionDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/bond_quote_store.py",
+        "git_blob": "be3ce2bb44860ce7c0533f661a51dd0666264288",
+        "sha256": "77504b149052b0121e983becd7e30ee5095c44d36a50575c23fffbf807a61f6b",
+        "symbols": [
+          {
+            "name": "digest",
+            "line": 26,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "validate_evidence",
+            "line": 30,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "validate_snapshot",
+            "line": 48,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "_side_payload",
+            "line": 72,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "validate_side",
+            "line": 82,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "protected_bodies",
+            "line": 106,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "validate_complete",
+            "line": 112,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "accepted_quote",
+            "line": 129,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "maturity_for",
+            "line": 143,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "PublicationResult",
+            "line": 182,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "BondQuoteStore",
+            "line": 188,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/bond_quotes.py",
+        "git_blob": "22f9eae784989047ca66cdea3791b9f6bd9d7293",
+        "sha256": "bbe9a04fd725d31de43babc935f8a4f80c198ab09fe810158a39574a1a45f7a5",
+        "symbols": [
+          {
+            "name": "DateBindingEvidence",
+            "line": 28,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "OwnerTimezonePolicy",
+            "line": 60,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "exact_number",
+            "line": 72,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "NormalizedSide",
+            "line": 82,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "NormalizedQuotes",
+            "line": 111,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "normalize",
+            "line": 117,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "ExactCalculationContract",
+            "line": 186,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "evaluate_ytm",
+            "line": 197,
+            "kind": "FunctionDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/migrations/0019_bond_quotes.py",
+        "git_blob": "81b920eebb572a9b9b85060df494330c2a8d4fa4",
+        "sha256": "deaf1a0a57cafbca96e6b074c9f0016133dcd5499b405876cd59ce25d2dc617f",
+        "symbols": [
+          {
+            "name": "Migration",
+            "line": 10,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/migrations/0020_bond_quote_guards.py",
+        "git_blob": "50b295f19cecc62e78cb71fb4f7fa63b534f721f",
+        "sha256": "3e5fc1d7ccd659543bdecf48f2d54d1c54cd28d72489b8788965473892effe57",
+        "symbols": [
+          {
+            "name": "install",
+            "line": 6,
+            "kind": "FunctionDef"
+          },
+          {
+            "name": "Migration",
+            "line": 161,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/models.py",
+        "git_blob": "f8d8003bc6434f0b7cd0c34af012e259894e4d91",
+        "sha256": "75de279d4e54a7467ba2856a144b3ddfe494760f2fd7c4919ef72ed3fad45c8f",
+        "symbols": [
+          {
+            "name": "BondQuoteSnapshot",
+            "line": 741,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "BondQuoteSide",
+            "line": 762,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "BondQuotePublication",
+            "line": 812,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "BondQuoteCurrent",
+            "line": 825,
+            "kind": "ClassDef"
+          },
+          {
+            "name": "BondQuoteRefreshState",
+            "line": 841,
+            "kind": "ClassDef"
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/collector/test_body_intent_migrations.py",
+        "git_blob": "7fa76d387f4d022bbb675fc8f39256a65eabe0ec",
+        "sha256": "219e2515ab7a6a1f13ff92eeacdc8d7874ec570420f4c01d2d8e5183ea26ae78"
+      },
+      {
+        "path": "backend/tests/collector/test_bond_quotes.py",
+        "git_blob": "6d6a7f12b68b7aaef5fa857fe50d2a88e1924620",
+        "sha256": "be7e9d14475b23bdfbfd48b836968083dd67392ffd7108473bf68cae07143eb3"
+      },
+      {
+        "path": "backend/tests/collector/test_source05_v2_binding_migration.py",
+        "git_blob": "d4902bda56f3680fbe8e90b0ceefb2e989abe68d",
+        "sha256": "f138fa084756980e77e6fc7815ea55bdcdfd282cd91e245bcc2cb3f06920a333"
+      },
+      {
+        "path": "backend/tests/database/test_account_invariants.py",
+        "git_blob": "c8c4271bbf3bc68da7a3e462b9ebdb3560d858c8",
+        "sha256": "661e1a11c76331e3af017aa1f83d33c35e4b008c67f3138e79c35cef41917269"
+      },
+      {
+        "path": "backend/tests/integration/test_wu017_bond_quotes.py",
+        "git_blob": "cc489d0fddfc2958dd8228c59716dcc12eb90194",
+        "sha256": "7f8f9ebe3c07673478511b4db10e9fd9bd1b486827d0ccea5e99e9c21355b636"
+      },
+      {
+        "path": "backend/tests/security/test_session.py",
+        "git_blob": "3210a10b8100162236f37e2f8d3e93ebc6c4fc6b",
+        "sha256": "15806c74972f63b35fa1362fec5459c908f6cd4095867bb7dee949ad86c7aff0"
+      }
+    ],
+    "unchanged_foundation_bindings": [
+      {
+        "path": "backend/pam/market/body_intents.py",
+        "git_blob": "3329c2c5f59b2d79277393c2fd5a12cd1cb0d8e7"
+      },
+      {
+        "path": "backend/pam/market/data/source05-shape-v1.json",
+        "git_blob": "fb636f565074d68e69ce89d1ca5d97f6c071c80b"
+      },
+      {
+        "path": "backend/pam/market/evidence.py",
+        "git_blob": "dd2e65da4156f94650266276a5b29e34bc2f283d"
+      },
+      {
+        "path": "backend/pam/market/guards.py",
+        "git_blob": "1ca689d17548532243d18e60cdfad47e78ec2324"
+      },
+      {
+        "path": "backend/pam/market/migrations/0001_initial.py",
+        "git_blob": "baa4fb358896590ffbee62cdfb5af76b0d9bad3c"
+      },
+      {
+        "path": "backend/pam/market/migrations/0002_market_guards.py",
+        "git_blob": "be4be20e2692533db3cdc14e531460396f2c8961"
+      },
+      {
+        "path": "backend/pam/market/migrations/0003_undeclared_protection.py",
+        "git_blob": "1f65f1ff5a43cbd2f92b51039e48d3987ba79fec"
+      },
+      {
+        "path": "backend/pam/market/migrations/0004_sourceadmission_fundmetadatarevision_and_more.py",
+        "git_blob": "f3ba4ba81d6e0c4c9113fedd91f037c3a4dd01f3"
+      },
+      {
+        "path": "backend/pam/market/migrations/0005_fund_nav_guards.py",
+        "git_blob": "80daf631b513922dee31080923db673fafed3648"
+      },
+      {
+        "path": "backend/pam/market/migrations/0006_remove_observation_market_observation_identity_and_more.py",
+        "git_blob": "3fa715b7553c87542c0bc5a1b7e8906d1002fe33"
+      },
+      {
+        "path": "backend/pam/market/migrations/0007_bondenrichmentrequest_bondinstrumentrevision_and_more.py",
+        "git_blob": "653ea1adcaaf7118167e5a7151001ece6fd40752"
+      },
+      {
+        "path": "backend/pam/market/migrations/0008_bond_fact_guards.py",
+        "git_blob": "0c75c05309a7623a20400b48591f2f84ed52c9af"
+      },
+      {
+        "path": "backend/pam/market/migrations/0009_bondcollectionfailure.py",
+        "git_blob": "911a043af482b8dbf83d169e1eb0708800ef51af"
+      },
+      {
+        "path": "backend/pam/market/migrations/0010_bond_failure_guards.py",
+        "git_blob": "7ed6f740cc606ae8950c345759f1eb98049b98bd"
+      },
+      {
+        "path": "backend/pam/market/migrations/0011_fund_universe.py",
+        "git_blob": "db4bf0b58ffa4d761011de39437896a3cd8af2cd"
+      },
+      {
+        "path": "backend/pam/market/migrations/0012_fund_universe_guards.py",
+        "git_blob": "09f211cd17e7e505b466310e36d53dcb7171d582"
+      },
+      {
+        "path": "backend/pam/market/migrations/0013_purchase_constraints.py",
+        "git_blob": "0a4cd07ff5a2aca9b9dd3ed69a644cb759e91916"
+      },
+      {
+        "path": "backend/pam/market/migrations/0014_purchase_constraint_guards.py",
+        "git_blob": "64b96d72ea83e8da1027634d5a87d7c1bf3546f3"
+      },
+      {
+        "path": "backend/pam/market/migrations/0015_source_refresh_policy.py",
+        "git_blob": "ea4ba3219ec309d0d82e1f1eef12b8deb6803509"
+      },
+      {
+        "path": "backend/pam/market/migrations/0016_source_refresh_policy_guards.py",
+        "git_blob": "de1948bf94ca8079a4609e962e74423fe4602df4"
+      },
+      {
+        "path": "backend/pam/market/migrations/0017_raw_body_write_intent.py",
+        "git_blob": "0209abef940a54b2ef0a425f1e186e8273daf34b"
+      },
+      {
+        "path": "backend/pam/market/migrations/__init__.py",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "backend/pam/market/official_network.py",
+        "git_blob": "119f9d764a60f2682e275f7f8c21bf5fadf9f05a"
+      },
+      {
+        "path": "backend/pam/market/official_transport.py",
+        "git_blob": "758dbf3da1cdcf229f89be961f609af1d8b6c0f2"
+      },
+      {
+        "path": "backend/pam/market/retention.py",
+        "git_blob": "3fb665cd0e1b0aaaa0e256a1507f91a1304d85d3"
+      },
+      {
+        "path": "backend/pam/market/source05_evidence.py",
+        "git_blob": "caf552a24c2768ab0e021472a52172bff68c1e96"
+      },
+      {
+        "path": "docs/BASELINE_MANIFEST.md",
+        "git_blob": "33ff62ffc9ff87c21fef86f2bfa6f4673e89ac90"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md",
+        "git_blob": "4bfee9609eccb02b1c37241813c486993014cc90"
+      },
+      {
+        "path": "docs/work-units/SOURCE05-real-strict-schema-20261014-v1.json",
+        "git_blob": "0aae0311b7a7ff1320f32e9758de3e6425e8afb6"
+      },
+      {
+        "path": "backend/pam/market/source_policy.py",
+        "git_blob": "0580169987d66957475cec015e9f90e97b774f43"
+      }
+    ],
+    "existing_shared_model_classes_unchanged": [
+      "MarketSource",
+      "RetentionPolicy",
+      "MarketState",
+      "RawBody",
+      "RawMarketEvidence",
+      "RawBodyWriteIntent",
+      "Observation",
+      "EvidenceParse",
+      "BodyReference",
+      "ProtectionOwner",
+      "RetentionPin",
+      "PinRelease",
+      "ActiveScope",
+      "SourceValidationRecord",
+      "SourceAdmission",
+      "FundMetadataRevision",
+      "BondSourceAdmission",
+      "BondInstrumentRevision",
+      "BondRevisionEvidence",
+      "BondCollectionFailure",
+      "FundUniverseSnapshot",
+      "FundUniverseMember",
+      "FundUniverseArtifact",
+      "FundUniversePublication",
+      "FundUniverseCurrent",
+      "FundUniverseValidationWindow",
+      "FundUniverseValidationClosure",
+      "PurchaseConstraintObservation",
+      "PurchaseConstraintArtifact",
+      "PurchaseConstraintValidationWindow",
+      "PurchaseConstraintValidationClosure",
+      "SourceRefreshPolicy",
+      "SourceRefreshState",
+      "SourceRefreshAttempt"
+    ],
+    "reviewed_changed_existing_shared_model_class": "BondEnrichmentRequest: exact accepted WU017 side identity bridge",
+    "runtime_contract": {
+      "SOURCE05_EVIDENCE_BINDING": "PASS_EXACT_SOURCE05_V2_STRICT_V2_PUBLISHED_INTENT",
+      "RAW_JSON_OUTSIDE_ADAPTER": "NO",
+      "GENERIC_OBSERVATION_FAKED": "NO",
+      "SOURCE_OBSERVED_FIELD_COUNT": 7,
+      "MATURITY_ENRICHED_FIELD_COUNT": 1,
+      "SYSTEM_CALCULATED_YTM_FIELD_COUNT": 2,
+      "NORMALIZED_CONTEXT_DATE_FIELD_COUNT": 1,
+      "CLIENT_BUY_PRICE_MAPPING": "ADAPTER_CLIENT_BUY_FULL_PRICE_FROM_SELLDIRTYPRICE",
+      "CLIENT_SELL_PRICE_MAPPING": "ADAPTER_CLIENT_SELL_FULL_PRICE_FROM_BUYDIRTYPRICE",
+      "FIVE_CATEGORY_COVERAGE": "5/5_PASS",
+      "SIX_CODE_WHITELIST_USED": "NO",
+      "REQUEST_DATE_AUTO_PROMOTED": "NO",
+      "DATE_FIVE_CONDITION_GATE": "PASS",
+      "ROW_SOURCE_QUOTATION_DATE": "NULL",
+      "QUOTE_TIMEZONE": "Asia/Shanghai",
+      "TIMEZONE_BASIS": "OWNER_CONFIRMED_BEIJING_TIME_V1",
+      "OFFICIAL_SOURCE_TIMEZONE_CLAIM": "NO",
+      "MATURITY_SOURCE": "WU018_SOURCE06_ACCEPTED_REVISION_ONLY",
+      "ORIGINAL_TENOR_ROLE": "SOURCE_OBSERVED_ORIGINAL_TENOR_ONLY",
+      "CLIENT_BUY_YTM_ORIGIN": "SYSTEM_CALCULATED_OR_NOT_EVALUATED",
+      "CLIENT_SELL_YTM_ORIGIN": "SYSTEM_CALCULATED_OR_NOT_EVALUATED",
+      "MISSING_CONVENTION_BEHAVIOR": "KEEP_PRICE_AND_RETURN_YTM_NOT_EVALUATED",
+      "CURRENT_REAL_YTM_EXPECTATION": "NOT_EVALUATED_WHERE_COMPLETE_CURRENT_CONVENTIONS_ARE_UNPROVEN",
+      "NEWISSUE_BUSINESS_OUTPUT": "NO",
+      "ISSUERACCT_BUSINESS_OUTPUT": "NO",
+      "ATOMIC_PUBLICATION": "PASS",
+      "CURRENT_POINTER": "INDEPENDENT_SEMANTIC_SIDE_GUARDED_POINTERS",
+      "FALLBACK_BEHAVIOR": "KEEP_LAST_ACCEPTED_ORIGINAL_PRICE_AND_DATE",
+      "BUSINESS_BODY_PROTECTION": "PASS",
+      "RETENTION_REGRESSION": "PASS",
+      "BOND_ENRICHMENT_BRIDGE": "EXACT_ACCEPTED_WU017_SIDE_IDENTITY_ONLY",
+      "ADMITTED_ABC_QUOTE_SOURCE_BINDING": "SOURCE05_V2_STRICT_V2_WU017_PRODUCER_ONLY",
+      "WU014_INVARIANTS": "PASS",
+      "WU016_INVARIANTS": "PASS",
+      "STRATEGY_INVARIANTS": "PASS"
+    },
+    "topology": {
+      "normalizer": "backend/pam/market/bond_quotes.py::normalize",
+      "publisher": "backend/pam/market/bond_quote_store.py::BondQuoteStore",
+      "source05_binding": "Exact SOURCE05 v2 / S05-REAL-OBSERVED-STRICT-v2 / accepted raw evidence / PUBLISHED write intent; cash projection only",
+      "wu018_bridge": "Exact accepted WU017 side identity only; optional same-instrument SOURCE06 accepted maturity revision",
+      "retention": "Existing durable SOURCE05 and maturity body pins, owner resolution, audited release/generation fences; no scheduler or cleanup activation"
+    },
+    "candidate_evidence": {
+      "evidence_root": "D:/Asset Manage/wu017-bond-quotes-evidence-20261022",
+      "final_candidate_head": "1735266a6a8b01cd269206f021e3e7b7cecc3f62",
+      "runs": {
+        "final_targeted": {
+          "run": "spec-20261022t130417065-1735266a6a8b-5ed175b7",
+          "head": "1735266a6a8b01cd269206f021e3e7b7cecc3f62",
+          "tree": "0fd822a2dba8d56fea63b95e1d2ecccde3f98b3f",
+          "backend_tree": "eb75ba2ba7db7c7df9a6ac43204afcf28905fc2e",
+          "collected": 164,
+          "passed": 164,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "exit": 0,
+          "summary_sha256": "2f5dd1b07f350c56a07ef3f4b32fe3df113f2929efaf032d4af2e55a70517d67",
+          "junit_sha256": "b237cc72784ab1119f34e8d834e14d820a6e13d3c960921e44a0b7893a672208",
+          "source_bundle_sha256": "51bcdac8fb3aa5b54afac899622111a7c049cad0ba8bb4aaa2cb5f284ba4a399",
+          "artifacts_verified": 14
+        },
+        "supplemental_regression": {
+          "run": "spec-20261022t132543295-1735266a6a8b-e70e185f",
+          "head": "1735266a6a8b01cd269206f021e3e7b7cecc3f62",
+          "tree": "0fd822a2dba8d56fea63b95e1d2ecccde3f98b3f",
+          "backend_tree": "eb75ba2ba7db7c7df9a6ac43204afcf28905fc2e",
+          "collected": 66,
+          "passed": 66,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "exit": 0,
+          "summary_sha256": "9a77831ebbec4152c9a8717e602b87e27dfc46be7f63431d5435d537fc8202a9",
+          "junit_sha256": "67e6933cefc58d15c9be87d1037da2b72c8e6fb3aa0908e6956ac7463ea054b0",
+          "source_bundle_sha256": "8b70f382c85f6873c84cdf868afb6d5aa68f7956408a94a969779a782b8b8c7c",
+          "artifacts_verified": 14
+        },
+        "full_backend": {
+          "run": "full-20261022t133327677-1735266a6a8b-7f3e5362",
+          "head": "1735266a6a8b01cd269206f021e3e7b7cecc3f62",
+          "tree": "0fd822a2dba8d56fea63b95e1d2ecccde3f98b3f",
+          "backend_tree": "eb75ba2ba7db7c7df9a6ac43204afcf28905fc2e",
+          "collected": 2710,
+          "passed": 2707,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 3,
+          "exit": 0,
+          "summary_sha256": "d4da03bbda6d7fd79d37951c8b5bcb150b4b32d1e2f2e69f619a88cccb9c842c",
+          "junit_sha256": "2e07204fec672cd34ffd940a6192c18e315fc97fbbc33a88bfc3aefc0c29985a",
+          "source_bundle_sha256": "8b70f382c85f6873c84cdf868afb6d5aa68f7956408a94a969779a782b8b8c7c",
+          "artifacts_verified": 14
+        }
+      },
+      "independent_review": {
+        "result": "PASS_0_MATERIAL_FINDINGS",
+        "path": "independent-review-1735266.md",
+        "sha256": "e90fb7127a3beb6e36c72b314d0c63aaea1c2ab207aac4474296fe09dde08c96"
+      },
+      "full_backend_runs_started": 2,
+      "invalid_full_run": {
+        "count": 1,
+        "reason": "HARNESS_ERROR_125_TRUNCATED_LOG_EMPTY_JUNIT",
+        "evidence_sha256": "e66a957a1b2aa2bc61016e9e50a89e72b884f91c6ac0e8886ffb4339866069a4",
+        "preserved": true,
+        "final_runtime_failure": false
+      },
+      "targeted_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "supplemental_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "full_backend_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "independent_code_review_rerun": "NO_RUNTIME_CHANGE"
+    },
+    "wu020_predecessors": {
+      "WU013": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "8b157d9ab31af2b873a32ce25a3b86c105f0a425",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/work-units/WU-013-integration-20261014.md",
+        "evidence_blob": "3e432ad2fdaf5190d70d1297e3de9781d3f95df3"
+      },
+      "WU014": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "10039d10b0dc11f1b176f1d8b457ae9fe50d7acd",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md",
+        "evidence_blob": "3ec00a57cca3f30df5cec8f671e73595bffa19d7"
+      },
+      "WU015": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "30121e903ed1fafca813fe189600617ab74eca28",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/work-units/WU-015-integration-20261014.md",
+        "evidence_blob": "9978f126bb11122e06c7aede876ca5e2f1cefb44"
+      },
+      "WU016": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "d4e23ea7c965e5b5e10b643b3fa8bce271242d2f",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/work-units/WU-016-integration-20261019.md",
+        "evidence_blob": "7689f6d1b9054342cdd26027078749126c83bc1b"
+      },
+      "WU017": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "03ab3840a1a85b89aadd1224dc02bcb0a9e26bea",
+        "reviewed_candidate": "1735266a6a8b01cd269206f021e3e7b7cecc3f62",
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md"
+      },
+      "WU018": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "f6ef1ee9373dba8d420062d500958461b8c7090a",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/work-units/WU-018-integration-20261014.md",
+        "evidence_blob": "bda4aacf74dffa627f3a6a882174731cecdcf0e2"
+      },
+      "WU019": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "10edcbf7b84306e14c8b170fa8d31796e292813c",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md",
+        "evidence_blob": "3ec00a57cca3f30df5cec8f671e73595bffa19d7"
+      }
+    },
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": 22,
+      "remaining_work_units": 22
+    },
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU028",
+      "WU029",
+      "WU030"
+    ],
+    "publication": {
+      "status_at_commit": "REMOTE_PUBLICATION_PENDING",
+      "integration_review": "REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH",
+      "completion_condition": "PASS_0_MATERIAL_FINDINGS; fresh origin/main still base; ordinary push main; fresh fetch local main=origin/main=actual status HEAD and candidate branch unchanged; clean",
+      "actual_receipts": "D:/Asset Manage/wu017-final-integration-20261023/owner-return.json"
+    },
+    "boundaries": {
+      "status_commit_runtime_change": false,
+      "status_commit_tests_change": false,
+      "runtime_tests_rerun": false,
+      "real_chinabond_requests": 0,
+      "migrations_executed": false,
+      "wu020_started": false,
+      "scheduler_enabled": false,
+      "cleanup_enabled": false,
+      "product_baseline": "V7_UNCHANGED",
+      "frontend_baseline": "V4_UNCHANGED",
+      "architecture_baseline": "V20_UNCHANGED",
+      "implementation_plan": "V17_UNCHANGED",
+      "release_deployment": "NOT_PASSED",
+      "gate8": "UNCLAIMED",
+      "gate9": "UNCLAIMED"
+    },
+    "next_action": "RETURN_TO_OWNER_FOR_WU020_IMPLEMENTATION_DECISION"
   }
 }
