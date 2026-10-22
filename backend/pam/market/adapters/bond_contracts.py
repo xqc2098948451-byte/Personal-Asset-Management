@@ -9,12 +9,12 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 from pam.market import evidence,registry
 from pam.market.bond_conventions import (DOCUMENTS,SOURCE_REVIEW,SOURCE_CANDIDATE,PARSER_VERSION,
- ADMITTED_ABC_QUOTE_SOURCES,IdentityMismatch,require_contract,validate_code,parse_listing,select_facts,calculation_readiness)
-from pam.market.contracts import canonical,from_payload
+ IdentityMismatch,require_contract,validate_code,parse_listing,select_facts,calculation_readiness)
+from pam.market.contracts import canonical
 from pam.market.http import PublicHTTP
 from pam.market.guards import _permit
 from pam.market.models import (BondSourceAdmission,BondInstrumentRevision,BondRevisionEvidence,BondEnrichmentRequest,
- MarketState,Observation,RetentionPin,PinRelease,SourceValidationRecord,BondCollectionFailure)
+ MarketState,RetentionPin,PinRelease,SourceValidationRecord,BondCollectionFailure)
 
 _CLIENT=None
 
@@ -205,13 +205,10 @@ class BondContractAdapter:
             raise ValueError('Bounded accepted quote snapshot identities/as-of required.')
         bycode={}
         for identity in identities:
-            try:row=Observation.objects.get(pk=identity);row.clean()
-            except (Observation.DoesNotExist,ValueError,ValidationError) as exc:raise ValueError('Unknown accepted ABC quote.') from exc
-            if row.kind!='quote' or (row.source.identifier,row.source.version) not in ADMITTED_ABC_QUOTE_SOURCES:
-                raise ValueError('SOURCE05/WU017 producer is not independently admitted.')
-            typed=from_payload(row.kind,row.payload)
-            if typed.as_of_date>as_of:raise ValueError('Future quote is not an accepted snapshot input.')
-            bycode.setdefault(validate_code(typed.instrument),[]).append(row.pk)
+            from pam.market.bond_quote_store import accepted_quote
+            row=accepted_quote(identity)
+            if row.snapshot.quote_date>as_of:raise ValueError('Future quote is not an accepted snapshot input.')
+            bycode.setdefault(validate_code(row.instrument_code),[]).append(row.pk)
         protected=self._codes(protected_codes)
         for code,ids in bycode.items():self._queue([code],'ABC_QUOTE',reference,ids)
         self._queue(protected,'PROTECTED',reference)

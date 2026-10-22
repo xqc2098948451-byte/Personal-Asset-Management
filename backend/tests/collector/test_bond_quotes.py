@@ -47,6 +47,12 @@ def test_exact_direction_and_observed_provenance():
     assert result.sides[0].original_tenor == '10年'
 
 
+def test_normalized_nested_provenance_is_immutable():
+    side = normalize().sides[0]
+    with pytest.raises(TypeError):
+        side.provenance['price'] = 'FORGED'
+
+
 @pytest.mark.parametrize('source,category', [('记账式国债','TREASURY'), ('地方政府债','LOCAL_GOVERNMENT'),
     ('国开债','CDB'), ('农发债','ADBC'), ('进出口债','EXIMBANK')])
 def test_five_categories_allow_new_code(source, category):
@@ -157,3 +163,11 @@ def test_wrong_instrument_contract_rejected_and_solver_failure_closed(monkeypatc
     monkeypatch.setattr(feature(),'solve_ytm',fail)
     result = feature().evaluate_ytm(side,DAY,complete_contract(),calculated_at=NOW)
     assert result['value'] is None and result['reason'] == 'SOLVER_FAILED'
+
+
+def test_inconsistent_explicit_settlement_contract_is_not_evaluated():
+    contract = complete_contract()
+    data = contract.calculation_input
+    data = replace(data,conventions=replace(data.conventions,settlement_days=2))
+    result = feature().evaluate_ytm(normalize().sides[0],DAY,replace(contract,calculation_input=data),calculated_at=NOW)
+    assert result['value'] is None and result['reason'] == 'SETTLEMENT_CONVENTION_MISMATCH'

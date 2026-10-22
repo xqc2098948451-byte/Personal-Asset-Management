@@ -5,11 +5,13 @@ from decimal import Decimal
 from types import MappingProxyType
 from uuid import UUID
 import re
+import json
+import QuantLib as ql
 
 from pam.core.values import require_utc
 from pam.calculation.bonds import BondCalculationInput, BondQuote, PriceBasis, QuoteSide, PRICE_UNIT_PER_100
 from pam.calculation.bonds.contracts import MAX_PRICE_PER_100
-from pam.calculation.bonds.quantlib_adapter import solve_ytm
+from pam.calculation.bonds.quantlib_adapter import solve_ytm, _calendar, _business_day, _ql_date, _py_date
 from .adapters.chinabond_abc import ChinaBondQuoteCandidate, ChinaBondQuoteRowCandidate
 from .bond_conventions import validate_code
 from .contracts import decimal_text
@@ -89,14 +91,20 @@ class NormalizedSide:
     original_tenor: str
     raw_quote_time: str
     quote_timestamp: str | None
-    provenance: dict
+    provenance_json: str
     ytm_value: str | None = None
     ytm_status: str = 'NOT_EVALUATED'
     ytm_reason: str = 'CURRENT_CONVENTIONS_UNPROVEN'
     ytm_origin: str = 'SYSTEM_CALCULATED'
 
+    @property
+    def provenance(self):
+        return MappingProxyType(json.loads(self.provenance_json))
+
     def payload(self):
-        return asdict(self)
+        payload = asdict(self)
+        payload['provenance'] = json.loads(payload.pop('provenance_json'))
+        return payload
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,7 +168,8 @@ def normalize(candidate, *, date_binding, observed_on, timezone_policy=None):
                 official_source_timezone_claim=False, ytm_origin='SYSTEM_CALCULATED',
                 suspension_semantics='UNKNOWN_UNLESS_SOURCE_EXPLICIT')
             sides.append(NormalizedSide(row.bond_code, row.bond_name, row.bond_type, category, side, price,
-                coupon, row.remaining_maturity, row.original_tenor, row.raw_quote_time, stamp, provenance))
+                coupon, row.remaining_maturity, row.original_tenor, row.raw_quote_time, stamp,
+                json.dumps(provenance,sort_keys=True,separators=(',',':'))))
     return NormalizedQuotes(day, tuple(sides), tuple(exclusions))
 
 
@@ -194,6 +203,9 @@ def evaluate_ytm(side, quote_date, contract, *, calculated_at):
         return result
     if type(contract) is not ExactCalculationContract or contract.instrument_code != side.instrument_code:
         raise ValueError('WRONG_INSTRUMENT_CALCULATION_CONTRACT')
+    if type(contract.accepted_fields) is not frozenset or contract.accepted_fields-set(MANDATORY_INPUTS):
+        result['reason'] = 'INCOMPLETE_OR_UNSUPPORTED_CONTRACT'
+        return result
     for field in MANDATORY_INPUTS:
         if field not in contract.accepted_fields:
             result['reason'] = 'MISSING_' + field.upper()
@@ -209,6 +221,12 @@ def evaluate_ytm(side, quote_date, contract, *, calculated_at):
         result['reason'] = 'INCOMPLETE_OR_UNSUPPORTED_CONTRACT'
         return result
     try:
+        expected_settlement = _py_date(_calendar(template.conventions.payment_calendar).advance(
+            _ql_date(quote_date),template.conventions.settlement_days,ql.Days,
+            _business_day(template.conventions.business_day_convention)))
+        if template.settlement_date != expected_settlement:
+            result['reason'] = 'SETTLEMENT_CONVENTION_MISMATCH'
+            return result
         value_input = BondCalculationInput(template.face_amount, template.terms, template.conventions,
             BondQuote(QuoteSide(side.side), PriceBasis.DIRTY, Decimal(side.price), PRICE_UNIT_PER_100, None, quote_date),
             template.settlement_date, quote_date, template.conventions_revision_ref)

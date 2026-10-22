@@ -34,12 +34,15 @@ def feature():
     return bond_quote_store
 
 
-def admitted(env, *, day=DAY, buy='101.25', sell='99.125', count=1, code='999000', category='记账式国债'):
+def admitted(env, *, day=DAY, buy='101.25', sell='99.125', count=1, code='999000', category='记账式国债', newissue=False):
     from pam.market.source05_evidence import store_source05
     from pam.market.official_profiles import registered_profile
     from pam.market.adapters.chinabond_abc import ChinaBondQuoteCandidate, ChinaBondQuoteRowCandidate
     from pam.market.bond_quotes import DateBindingEvidence
     value = payload(count, category)
+    if newissue:
+        from tests.collector.test_source05_strict_v2 import synthetic_v2
+        value['newIssueBondList'] = synthetic_v2()['newIssueBondList']
     for i, row in enumerate(value['cashBondList']):
         row.update(bondCode=str(int(code)+i), sellDirtyPrice=buy, buyDirtyPrice=sell)
     profile = registered_profile('CHINABOND_ABC_0002')
@@ -87,17 +90,28 @@ def test_new_current_empty_failure_and_one_side_preserve_original_fallback(env):
     assert empty.outcome == 'NO_NEW_QUOTE_FOR_QUERY_CONTEXT' and empty.snapshot is None
     old = store.view('999000', now=datetime(2026,10,14,tzinfo=timezone.utc), refresh=empty)
     assert old['CLIENT_BUY']['price'] == '102' and old['CLIENT_BUY']['availability'] == 'FALLBACK'
+    assert store.view('999000',now=datetime(2026,10,14,tzinfo=timezone.utc))['CLIENT_BUY']['availability'] == 'FALLBACK'
     failed = store.failed_refresh()
     assert store.view('999000', now=NOW, refresh=failed)['CLIENT_SELL']['quote_date'] == DAY
     assert store.view('888888', now=NOW, refresh=failed)['CLIENT_BUY']['availability'] == 'MISSING'
 
 
-@pytest.mark.parametrize('stage', ['side','pin','publication','pointer'])
+def test_fetch_failure_provenance_survives_new_reader(env):
+    publish(env)
+    feature().BondQuoteStore(env['store'],env['owners']).failed_refresh()
+    another = feature().BondQuoteStore(env['store'],env['owners'])
+    view = another.view('999000',now=NOW)
+    assert view['CLIENT_BUY']['availability'] == 'FALLBACK'
+    assert view['CLIENT_BUY']['fallback_reason'] == 'FETCH_FAILED_NO_NEW_QUOTE'
+
+
+@pytest.mark.parametrize('stage', ['side','pin','publication','pointer','refresh'])
 def test_partial_failure_rolls_back_business_only(env, monkeypatch, stage):
     first = publish(env)
     from pam.market import models as m
     c, binding = admitted(env, day=date(2026,10,13), buy='102')
-    model = dict(side=m.BondQuoteSide,pin=m.RetentionPin,publication=m.BondQuotePublication,pointer=m.BondQuoteCurrent)[stage]
+    model = dict(side=m.BondQuoteSide,pin=m.RetentionPin,publication=m.BondQuotePublication,
+        pointer=m.BondQuoteCurrent,refresh=m.BondQuoteRefreshState)[stage]
     original = model.save
     def fail(self,*args,**kwargs):
         original(self,*args,**kwargs)
@@ -107,6 +121,7 @@ def test_partial_failure_rolls_back_business_only(env, monkeypatch, stage):
         feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=binding,created_at=c.captured_at)
     assert m.BondQuoteSnapshot.objects.count() == m.BondQuotePublication.objects.count() == 1
     assert m.BondQuoteCurrent.objects.filter(quote__snapshot=first.snapshot).count() == 2
+    assert m.BondQuoteRefreshState.objects.get().snapshot_id == first.snapshot.pk
     assert m.RawMarketEvidence.objects.filter(pk=c.raw_evidence_id).exists()
 
 
@@ -146,3 +161,238 @@ def test_enrichment_bridge_accepts_only_published_wu017_identity(env):
     assert BondEnrichmentRequest.objects.get(origin='ABC_QUOTE').quote_identities == [str(identity)]
     with pytest.raises(ValueError):
         adapter.enrich_quote_snapshot([uuid4()],protected_codes=[],reference='bad',as_of=DAY,collect=False)
+
+
+def test_business_pin_is_effective_after_independent_source_validation_release(env):
+    first = publish(env)
+    from pam.market.retention import release_pin_group
+    from pam.market.models import RetentionPin
+    store = feature().BondQuoteStore(env['store'],env['owners'])
+    assert store.resolve('__protection_scope__') is True
+    # Synthetic explicit owner closure, through the existing audited path.
+    env['owners'].register('SOURCE05_SOURCE_VALIDATION',lambda reference: False)
+    for group in RetentionPin.objects.filter(owner_id='SOURCE05_SOURCE_VALIDATION').values_list('group',flat=True):
+        release_pin_group(group,'SOURCE05_SOURCE_VALIDATION','synthetic completed source validation',env['owners'])
+    decision = env['service'].body_candidate(first.snapshot.raw_evidence.body_id,datetime(2030,1,1,tzinfo=timezone.utc))
+    assert not decision.eligible and decision.reason == 'LATEST_ACCEPTED_FALLBACK'
+
+
+def test_ui_query_identity_cannot_be_reused_for_another_response(env):
+    publish(env)
+    from pam.market.models import BondQuoteSnapshot
+    original = BondQuoteSnapshot.objects.get().date_binding['query_identity']
+    c, b = admitted(env,day=date(2026,10,13),buy='102')
+    b = replace(b,query_identity=original,ui_query_identity=original,response_query_identity=original)
+    with pytest.raises(ValueError):
+        feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=c.captured_at)
+
+
+@pytest.mark.parametrize('source,category', [('记账式国债','TREASURY'),('地方政府债','LOCAL_GOVERNMENT'),
+    ('国开债','CDB'),('农发债','ADBC'),('进出口债','EXIMBANK')])
+def test_five_categories_persist_new_codes(env,source,category):
+    from pam.market.models import BondQuoteSide
+    publish(env,category=source,code='777777')
+    assert list(BondQuoteSide.objects.values_list('category',flat=True)) == [category,category]
+
+
+@pytest.mark.parametrize('count', [0,1])
+def test_non_cash_fields_never_become_business_identity_or_output(env,count):
+    result = publish(env,newissue=True,count=count)
+    from pam.market.models import BondQuoteSide, BondQuoteSnapshot, Observation, BondEnrichmentRequest
+    assert BondQuoteSide.objects.count() == 2*count
+    assert Observation.objects.count() == BondEnrichmentRequest.objects.count() == 0
+    if count:
+        manifest = str(result.snapshot.manifest)
+        assert 'issuerAcct' not in manifest and 'newIssueBondList' not in manifest and 'b0000000000' not in manifest
+    else:
+        assert result.snapshot is None and BondQuoteSnapshot.objects.count() == 0
+
+
+def test_maturity_from_exact_accepted_dated_source06_not_original_tenor(env,monkeypatch):
+    from tests.collector.test_bond_contracts import body
+    from pam.market.bond_conventions import DOCUMENTS
+    from pam.market.adapters.bond_contracts import BondContractAdapter
+    from pam.market.models import BondQuoteSide
+    contract = next(c for c in DOCUMENTS.values() if c.category=='TREASURY')
+    revision = BondContractAdapter(env['store'],env['owners']).publish(contract,body(contract,day='2026-10-11'),fetched_at=NOW)
+    def forbidden(*args): raise AssertionError('Dated listings must not call the solver')
+    monkeypatch.setattr('pam.market.bond_quotes.solve_ytm',forbidden)
+    result = publish(env,code=contract.code)
+    for row in BondQuoteSide.objects.filter(snapshot=result.snapshot):
+        assert row.maturity_date == date(2029,1,2) and row.maturity_revision_id == revision.pk
+        assert row.original_tenor == '10年'
+        assert row.ytm_value is None and row.ytm_reason == 'CURRENT_CONVENTIONS_UNPROVEN'
+        assert row.field_provenance['maturity']['field']['provider'] == 'CFETS'
+    from pam.market.models import RetentionPin
+    assert RetentionPin.objects.filter(owner_id='WU017_BOND_QUOTE',reference=str(result.snapshot.pk),
+        target_identity=revision.evidence.body_id,pin_class='LATEST_ACCEPTED_FALLBACK').exists()
+
+
+def test_other_instrument_revision_is_not_used(env):
+    from tests.collector.test_bond_contracts import body
+    from pam.market.bond_conventions import DOCUMENTS
+    from pam.market.adapters.bond_contracts import BondContractAdapter
+    from pam.market.models import BondQuoteSide
+    contract = next(iter(DOCUMENTS.values()))
+    BondContractAdapter(env['store'],env['owners']).publish(contract,body(contract,day='2026-10-11'),fetched_at=NOW)
+    publish(env,code='777777')
+    assert all(r.maturity_revision_id is None and r.maturity_date is None for r in BondQuoteSide.objects.all())
+
+
+def test_side_freshness_uses_explicit_calendar_and_original_dates(env):
+    from datetime import time
+    from pam.market.freshness import Calendar
+    publish(env)
+    new = publish(env,day=date(2026,10,13),buy='102',sell='')
+    calendar = Calendar('synthetic-source05-calendar','v1','Asia/Shanghai',
+        frozenset({DAY,date(2026,10,13)}),DAY,date(2026,10,18),time(0))
+    view = feature().BondQuoteStore(env['store'],env['owners']).view('999000',now=datetime(2026,10,13,9,tzinfo=timezone.utc),
+        refresh=new,calendar=calendar,max_trading_age=0)
+    assert view['CLIENT_BUY']['freshness'] == 'FRESH' and view['CLIENT_SELL']['freshness'] == 'STALE'
+    assert view['CLIENT_SELL']['quote_date'] == DAY
+
+
+def test_timestamp_round_trip_keeps_owner_basis_and_original_raw_time(env):
+    from pam.market.bond_quotes import OwnerTimezonePolicy, BEIJING
+    from pam.market.models import BondQuoteSide
+    c, b = admitted(env)
+    result = feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,
+        timezone_policy=OwnerTimezonePolicy(DAY,None),created_at=NOW)
+    row = BondQuoteSide.objects.filter(snapshot=result.snapshot).first()
+    assert row.quote_timestamp.astimezone(BEIJING).isoformat() == '2026-10-12T15:04:05+08:00'
+    assert row.field_provenance['official_source_timezone_claim'] is False
+
+
+def test_quote_protection_and_audited_release_both_fence_unrelated_old_gc_decision(env):
+    from tests.collector.test_retention_foundation import add
+    from pam.market.body_intents import register_source05_validation_owner
+    from pam.market.retention import pin_body, release_pin_group
+    from pam.market.models import MarketState
+    old = add(env)
+    before_publication = env['service'].body_candidate(old.evidence.body_id,NOW)
+    assert before_publication.eligible
+    publish(env)
+    register_source05_validation_owner(env['owners'])
+    assert env['service'].body_candidate(old.evidence.body_id,NOW).eligible
+    assert not env['service'].prune_body(before_publication)
+    group = pin_body('test-owner','unrelated-pin',old.evidence.body_id,
+        pin_class='SOURCE_VALIDATION',reason='synthetic generation fence',durable=True)
+    before_release = env['service'].body_candidate(old.evidence.body_id,NOW)
+    generation = MarketState.objects.get(pk=1).protection_generation
+    release_pin_group(group,'test-owner','synthetic audited retirement',env['owners'])
+    assert MarketState.objects.get(pk=1).protection_generation > generation
+    assert env['service'].body_candidate(old.evidence.body_id,NOW).eligible
+    assert not env['service'].prune_body(before_release)
+
+
+def clone_sql(row, overrides, capability):
+    from pam.market.guards import _permit
+    table = row._meta.db_table
+    columns = [f.column for f in row._meta.concrete_fields]
+    overrides = {'id':uuid4().hex, **overrides}
+    expressions, params = [], []
+    for col in columns:
+        if col in overrides:
+            expressions.append('%s'); params.append(overrides[col])
+        else: expressions.append('"'+col+'"')
+    params.append(row.pk.hex)
+    with _permit(*capability), connection.cursor() as cursor:
+        cursor.execute('INSERT INTO '+table+' ('+','.join('"'+c+'"' for c in columns)+') SELECT '+
+            ','.join(expressions)+' FROM '+table+' WHERE id=%s',params)
+
+
+def stage_copy(snapshot):
+    from pam.market.bond_quote_store import digest
+    from pam.market.models import BondQuoteSnapshot
+    from pam.market.guards import _permit
+    binding = dict(snapshot.date_binding)
+    query = str(uuid4())
+    binding.update(query_identity=query,ui_query_identity=query,response_query_identity=query)
+    manifest = {**snapshot.manifest,'date_binding':binding}
+    identity = digest(manifest)
+    with _permit(('bond-quote-stage',identity)):
+        return BondQuoteSnapshot.objects.create(source=snapshot.source,raw_evidence=snapshot.raw_evidence,
+            validator_binding=snapshot.validator_binding,request_context_date=snapshot.request_context_date,
+            quote_date=snapshot.quote_date,date_binding=binding,manifest=manifest,snapshot_hash=identity,created_at=NOW)
+
+
+@pytest.mark.parametrize('changes', [dict(side='OTHER'),dict(price_basis='CLEAN'),dict(currency='USD'),dict(face_unit=1),
+    dict(category='CORPORATE'),dict(price='0'),dict(ytm_origin='OFFICIAL'),dict(ytm_status='CALCULATED',ytm_value='0.1'),
+    dict(instrument_code='111111')])
+def test_sql_side_guards_reject_wrong_contract_even_with_service_capability(env,changes):
+    snapshot = publish(env).snapshot
+    row = snapshot.sides.first()
+    staged = stage_copy(snapshot)
+    with pytest.raises(IntegrityError): clone_sql(row,{'snapshot_id':staged.pk.hex,**changes},[('bond-quote-side',staged.pk.hex)])
+
+
+def test_duplicate_semantic_identity_and_unprotected_incomplete_publication_rejected(env):
+    from pam.market.guards import _permit
+    from pam.market.models import BondQuotePublication
+    snapshot = publish(env).snapshot
+    staged = stage_copy(snapshot)
+    row = snapshot.sides.first()
+    clone_sql(row,dict(snapshot_id=staged.pk.hex),[('bond-quote-side',staged.pk.hex)])
+    with pytest.raises(IntegrityError): clone_sql(row,dict(snapshot_id=staged.pk.hex),[('bond-quote-side',staged.pk.hex)])
+    with _permit(('bond-quote-publish',staged.pk.hex)), pytest.raises(IntegrityError):
+        with connection.cursor() as cursor:
+            cursor.execute('INSERT INTO market_bondquotepublication (id,snapshot_id,created_at) VALUES (%s,%s,%s)',
+                [uuid4().hex,staged.pk.hex,NOW.isoformat()])
+    assert not BondQuotePublication.objects.filter(snapshot=staged).exists()
+
+
+@pytest.mark.parametrize('historical', [False,True])
+def test_raw_without_exact_published_v2_intent_is_rejected(env,historical):
+    from pam.market.models import RawMarketEvidence, MarketSource
+    from pam.market.registry import source05_raw_evidence_spec
+    c, b = admitted(env)
+    original = RawMarketEvidence.objects.get(pk=c.raw_evidence_id)
+    source = original.source
+    if historical:
+        source = MarketSource.objects.create(identifier='SOURCE05',version='1',
+            spec={**source05_raw_evidence_spec(),'version':'1','validator_binding':'S05-REAL-OBSERVED-STRICT-v1'})
+    evidence = RawMarketEvidence.objects.create(source=source,body=original.body,content_hash=original.content_hash,
+        request_path=original.request_path,fetched_at=original.fetched_at,parser_version=source.spec['validator_binding'],
+        mime_type=original.mime_type,size=original.size)
+    c = replace(c,raw_evidence_id=evidence.pk)
+    b = replace(b,raw_evidence_id=evidence.pk)
+    with pytest.raises(ValueError): feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=NOW)
+
+
+@pytest.mark.parametrize('changes', ['source','evidence','validator','future'])
+def test_sql_snapshot_guards_reject_wrong_evidence_source_and_future(env,changes):
+    snapshot = publish(env).snapshot
+    overrides = dict(snapshot_hash='b'*64)
+    overrides.update(dict(source=dict(source_id=env['source'].pk.hex),evidence=dict(raw_evidence_id=uuid4().hex),
+        validator=dict(validator_binding='S05-REAL-OBSERVED-STRICT-v1'),future=dict(quote_date='2099-01-01'))[changes])
+    with pytest.raises(IntegrityError): clone_sql(snapshot,overrides,[('bond-quote-stage','b'*64)])
+
+
+def test_current_pointer_cannot_be_modified_or_deleted_outside_publication(env):
+    publish(env)
+    with pytest.raises(IntegrityError):
+        with connection.cursor() as cursor: cursor.execute('DELETE FROM market_bondquotecurrent')
+    with pytest.raises(IntegrityError):
+        with connection.cursor() as cursor: cursor.execute("UPDATE market_bondquotecurrent SET currency='USD'")
+
+
+def test_publication_and_pin_generations_invalidate_old_gc_candidate(env):
+    from pam.market.body_intents import register_source05_validation_owner
+    from pam.market.models import MarketState
+    c, b = admitted(env)
+    register_source05_validation_owner(env['owners'])
+    old = env['service'].body_candidate(c.raw_sha256,datetime(2030,1,1,tzinfo=timezone.utc))
+    before = MarketState.objects.get(pk=1).protection_generation
+    feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=c.captured_at)
+    assert MarketState.objects.get(pk=1).protection_generation > before
+    assert not env['service'].prune_body(old)
+    assert env['store'].read(c.raw_sha256)
+
+
+def test_idempotence_and_old_publication_never_rewinds_current(env):
+    c, b = admitted(env)
+    store = feature().BondQuoteStore(env['store'],env['owners'])
+    first = store.publish(c,date_binding=b,created_at=NOW)
+    assert store.publish(c,date_binding=b,created_at=NOW).snapshot.pk == first.snapshot.pk
+    publish(env,day=date(2026,10,13),buy='103')
+    with pytest.raises(ValueError): store.publish(c,date_binding=b,created_at=NOW)

@@ -1,0 +1,311 @@
+"""Offline atomic immutable WU017 publication over existing V19 storage/pins."""
+from dataclasses import asdict, dataclass
+from datetime import date, datetime
+from hashlib import sha256
+from uuid import UUID, uuid4
+
+from django.core.exceptions import ValidationError
+from pam.core.values import require_utc, utc_now
+from .adapters.chinabond_abc import verify_stored_candidate
+from .body_intents import _durable_write, storage_lock
+from .bond_quotes import (BEIJING, SOURCE_BINDING, PRODUCER, DateBindingEvidence, OwnerTimezonePolicy,
+    normalize, exact_number, CATEGORIES)
+from .bond_conventions import ADMITTED_ABC_QUOTE_SOURCES, calculation_readiness, select_facts
+from .contracts import canonical
+from .freshness import evaluate
+from .guards import _permit
+from .models import (BondQuoteSnapshot, BondQuoteSide, BondQuotePublication, BondQuoteCurrent,
+    BondQuoteRefreshState, MarketSource, BondInstrumentRevision, RawMarketEvidence, RawBodyWriteIntent, RawBody, RetentionPin, PinRelease)
+from .official_profiles import registered_profile
+from .retention import _pin_body
+
+OWNER = 'WU017_BOND_QUOTE'
+
+
+def digest(value):
+    return sha256(canonical(value).encode()).hexdigest()
+
+
+def validate_evidence(evidence, request_day):
+    evidence.clean()
+    source = evidence.source
+    intent = RawBodyWriteIntent.objects.filter(published_evidence=evidence,state='PUBLISHED').first()
+    if intent is None:
+        raise ValueError('PUBLISHED_RAW_INTENT_REQUIRED')
+    intent.clean()
+    if ((source.identifier, source.version, evidence.parser_version) != SOURCE_BINDING
+            or source.spec.get('spec_kind') != 'RAW_EVIDENCE_V1'
+            or source.spec.get('validator_binding') != SOURCE_BINDING[2]
+            or evidence.as_of_date is not None or evidence.body.availability != 'PRESENT'
+            or intent.source_id != source.pk or intent.response_sha256 != evidence.content_hash
+            or intent.captured_at != evidence.fetched_at
+            or intent.request_sha256 != sha256(registered_profile('CHINABOND_ABC_0002').request_body(request_day.isoformat())).hexdigest()):
+        raise ValueError('EXACT_SOURCE05_V2_EVIDENCE_REQUIRED')
+    return intent
+
+
+def validate_snapshot(snapshot):
+    from types import SimpleNamespace
+    validate_evidence(snapshot.raw_evidence, snapshot.request_context_date)
+    m = snapshot.manifest
+    b = dict(snapshot.date_binding)
+    for field in ('request_context_date','ui_title_date'):
+        b[field] = date.fromisoformat(b[field])
+    b['raw_evidence_id'] = UUID(b['raw_evidence_id'])
+    bound = DateBindingEvidence(**b)
+    if BondQuoteSnapshot.objects.filter(date_binding__query_identity=bound.query_identity).exclude(
+            raw_evidence_id=snapshot.raw_evidence_id).exists():
+        raise ValueError('QUERY_IDENTITY_ALREADY_BOUND_TO_OTHER_RESPONSE')
+    candidate = SimpleNamespace(raw_evidence_id=snapshot.raw_evidence_id,
+        raw_sha256=snapshot.raw_evidence.content_hash, request_context_date=snapshot.request_context_date.isoformat())
+    day = bound.validate(candidate, snapshot.created_at.astimezone(BEIJING).date())
+    if (snapshot.source_id != snapshot.raw_evidence.source_id or snapshot.validator_binding != SOURCE_BINDING[2]
+            or snapshot.quote_date != day or day > snapshot.raw_evidence.fetched_at.astimezone(BEIJING).date()
+            or digest(m) != snapshot.snapshot_hash or m['producer'] != PRODUCER
+            or m['raw_evidence_id'] != str(snapshot.raw_evidence_id) or m['raw_sha256'] != snapshot.raw_evidence.content_hash
+            or m['date_binding'] != snapshot.date_binding or m['quote_date'] != day.isoformat()
+            or m['source_binding'] != list(SOURCE_BINDING) or not m['sides']):
+        raise ValueError('INVALID_BUSINESS_SNAPSHOT_BINDING')
+
+
+def _side_payload(row):
+    fields = ('instrument_code','bond_name','source_bond_type','category','side','price','coupon','remaining_maturity',
+        'original_tenor','raw_quote_time','ytm_value','ytm_status','ytm_reason','ytm_origin')
+    return {**{k:getattr(row,k) for k in fields},
+        'quote_timestamp':row.quote_timestamp.astimezone(BEIJING).isoformat() if row.quote_timestamp else None,
+        'maturity_date':row.maturity_date.isoformat() if row.maturity_date else None,
+        'maturity_revision_id':str(row.maturity_revision_id) if row.maturity_revision_id else None,
+        'provenance':row.field_provenance}
+
+
+def validate_side(row):
+    validate_snapshot(row.snapshot)
+    if (row.price_basis,row.currency,row.face_unit) != ('DIRTY','CNY',100):
+        raise ValueError('INVALID_BUSINESS_PRICE_UNITS')
+    if (row.side not in ('CLIENT_BUY','CLIENT_SELL') or CATEGORIES.get(row.source_bond_type) != row.category
+            or exact_number(row.price,positive=True) != row.price or exact_number(row.coupon) != row.coupon):
+        raise ValueError('INVALID_BUSINESS_SIDE')
+    matches = [s for s in row.snapshot.manifest['sides']
+        if (s['instrument_code'],s['side']) == (row.instrument_code,row.side)]
+    if matches != [_side_payload(row)]:
+        raise ValueError('SIDE_NOT_IN_EXACT_SNAPSHOT')
+    if row.maturity_revision_id:
+        revision = row.maturity_revision
+        revision.clean()
+        if (revision.code != row.instrument_code or revision.document_date > row.snapshot.quote_date
+                or revision.payload['category'] != row.category
+                or revision.payload['fields']['兑付日']['value'] != row.maturity_date.isoformat()):
+            raise ValueError('WRONG_INSTRUMENT_MATURITY_REVISION')
+    # Current WU018 schema admits dated facts only, never full current contracts.
+    if (row.ytm_origin,row.ytm_status,row.ytm_value,row.ytm_reason) != (
+            'SYSTEM_CALCULATED','NOT_EVALUATED',None,'CURRENT_CONVENTIONS_UNPROVEN'):
+        raise ValueError('CURRENT_CONVENTIONS_UNPROVEN')
+
+
+def protected_bodies(snapshot):
+    bodies = {snapshot.raw_evidence.body_id}
+    bodies.update(snapshot.sides.exclude(maturity_revision=None).values_list('maturity_revision__evidence__body_id',flat=True))
+    return bodies
+
+
+def validate_complete(snapshot):
+    validate_snapshot(snapshot)
+    rows = list(snapshot.sides.order_by('instrument_code','side'))
+    expected = sorted(snapshot.manifest['sides'],key=lambda s:(s['instrument_code'],s['side']))
+    if [_side_payload(row) for row in rows] != expected:
+        raise ValueError('INCOMPLETE_QUOTE_PUBLICATION')
+    for row in rows:
+        validate_side(row)
+    released = PinRelease.objects.values_list('group',flat=True)
+    for body in protected_bodies(snapshot):
+        if (not RawBody.objects.filter(pk=body,availability='PRESENT').exists()
+                or not RetentionPin.objects.filter(owner_id=OWNER,reference=str(snapshot.pk),target_kind='body',
+                    target_identity=body,pin_class='LATEST_ACCEPTED_FALLBACK',durable=True
+                    ).exclude(group__in=released).exists()):
+            raise ValueError('BUSINESS_BODY_PROTECTION_REQUIRED')
+
+
+def accepted_quote(identity):
+    try:
+        row = BondQuoteSide.objects.select_related('snapshot__source','snapshot__raw_evidence__body').get(pk=identity)
+        snapshot = row.snapshot
+        binding = (snapshot.source.identifier,snapshot.source.version,snapshot.validator_binding,snapshot.manifest['producer'])
+        if binding not in ADMITTED_ABC_QUOTE_SOURCES or not BondQuotePublication.objects.filter(snapshot=snapshot).exists():
+            raise ValueError('UNPUBLISHED_BUSINESS_QUOTE')
+        row.clean()
+        validate_complete(snapshot)
+        return row
+    except (BondQuoteSide.DoesNotExist,ValidationError,TypeError,KeyError) as exc:
+        raise ValueError('UNKNOWN_ACCEPTED_WU017_QUOTE') from exc
+
+
+def maturity_for(side, quote_date):
+    rows = list(BondInstrumentRevision.objects.filter(code=side.instrument_code,document_date__lte=quote_date))
+    for row in rows:
+        row.clean()
+        if row.payload['category'] != side.category:
+            raise ValueError('WRONG_INSTRUMENT_MATURITY_REVISION')
+    readiness = calculation_readiness([r.payload for r in rows],quote_date)
+    if readiness['input'] is not None or readiness['status'] != 'NOT_EVALUATED':
+        raise ValueError('UNREVIEWED_CURRENT_CONVENTIONS_ROLE')
+    selected = select_facts([r.payload for r in rows],quote_date)
+    matches = [r for r in rows if r.payload['revision_id'] in selected.get('selected',())]
+    if len(matches) != 1:
+        return None, None, None
+    revision = matches[0]
+    field = revision.payload['fields']['兑付日']
+    return date.fromisoformat(field['value']), revision, dict(field)
+
+
+@dataclass(frozen=True, slots=True)
+class PublicationResult:
+    snapshot: BondQuoteSnapshot | None
+    outcome: str
+    exclusions: tuple = ()
+
+
+class BondQuoteStore:
+    def __init__(self, store, owners):
+        self.store, self.owners = store, owners
+
+    @staticmethod
+    def resolve(reference):
+        if reference == '__protection_scope__':
+            return True
+        try:
+            identity = UUID(reference)
+        except (ValueError,TypeError):
+            return None
+        # Published history remains required until an explicit audited Owner
+        # lifecycle decides otherwise. Advancing a pointer does not release it.
+        return True if BondQuotePublication.objects.filter(snapshot_id=identity).exists() else None
+
+    def _record_refresh(self, source, result, attempted_at, *, evidence=None, request_day=None):
+        previous = BondQuoteRefreshState.objects.filter(source=source).first()
+        if previous and attempted_at < previous.attempted_at:
+            raise ValueError('QUOTE_REFRESH_CANNOT_REWIND')
+        with _permit(('bond-quote-refresh',source.pk.hex)):
+            BondQuoteRefreshState.objects.update_or_create(source=source,defaults=dict(snapshot=result.snapshot,
+                raw_evidence=evidence,request_context_date=request_day,outcome=result.outcome,attempted_at=attempted_at))
+
+    def failed_refresh(self, *, attempted_at=None):
+        attempted_at = attempted_at or utc_now()
+        require_utc(attempted_at)
+        source = MarketSource.objects.filter(identifier=SOURCE_BINDING[0],version=SOURCE_BINDING[1]).first()
+        if source:
+            _durable_write(lambda:self._record_refresh(source,PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE'),attempted_at))
+        return PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE')
+
+    def publish(self, candidate, *, date_binding, timezone_policy=None, created_at=None):
+        created_at = created_at or utc_now()
+        require_utc(created_at)
+        if candidate.captured_at > created_at:
+            raise ValueError('FUTURE_CAPTURE')
+        with storage_lock():
+            evidence = verify_stored_candidate(candidate,self.store)
+            normalized = normalize(candidate,date_binding=date_binding,
+                observed_on=created_at.astimezone(BEIJING).date(),timezone_policy=timezone_policy)
+            if not normalized.sides:
+                result = PublicationResult(None,'NO_NEW_QUOTE_FOR_QUERY_CONTEXT',normalized.exclusions)
+                def no_new_quote():
+                    validate_evidence(RawMarketEvidence.objects.get(pk=evidence.pk),normalized.quote_date)
+                    self._record_refresh(evidence.source,result,created_at,evidence=evidence,request_day=normalized.quote_date)
+                    return result
+                return _durable_write(no_new_quote)
+            payloads = []
+            for side in normalized.sides:
+                maturity, revision, field = maturity_for(side,normalized.quote_date)
+                payload = side.payload()
+                payload.update(maturity_date=maturity.isoformat() if maturity else None,
+                    maturity_revision_id=str(revision.pk) if revision else None)
+                payload['provenance']['maturity'] = dict(origin='WU018_SOURCE06_ENRICHED',
+                    revision_id=str(revision.pk),field=field) if revision else None
+                payloads.append(payload)
+                if revision:
+                    self.store.read(revision.evidence.body_id)
+            policy = asdict(timezone_policy) if type(timezone_policy) is OwnerTimezonePolicy else None
+            if policy:
+                policy = {k:v.isoformat() if type(v) is date else v for k,v in policy.items()}
+            manifest = dict(producer=PRODUCER,source_binding=list(SOURCE_BINDING),raw_evidence_id=str(evidence.pk),
+                raw_sha256=evidence.content_hash,date_binding=date_binding.payload(),
+                quote_date=normalized.quote_date.isoformat(),timezone_policy=policy,sides=payloads,
+                exclusions=[list(e) for e in normalized.exclusions])
+            snapshot_hash = digest(manifest)
+
+            def save():
+                fresh = RawMarketEvidence.objects.select_related('source','body').get(pk=evidence.pk)
+                validate_evidence(fresh,normalized.quote_date)
+                # No file writes inside this short transaction; the storage lock
+                # fences physical GC and the body pin/availability recheck fences metadata.
+                self.owners.register(OWNER,self.resolve)
+                old = BondQuoteSnapshot.objects.filter(snapshot_hash=snapshot_hash).first()
+                if old:
+                    validate_complete(old)
+                    if BondQuoteCurrent.objects.filter(quote__snapshot=old).count() != old.sides.count():
+                        raise ValueError('SNAPSHOT_CANNOT_REWIND_CURRENT')
+                    return PublicationResult(old,'PUBLISHED',normalized.exclusions)
+                if BondQuoteSnapshot.objects.filter(date_binding__query_identity=date_binding.query_identity).exclude(
+                        raw_evidence_id=fresh.pk).exists():
+                    raise ValueError('QUERY_IDENTITY_ALREADY_BOUND_TO_OTHER_RESPONSE')
+                with _permit(('bond-quote-stage',snapshot_hash)):
+                    snapshot = BondQuoteSnapshot.objects.create(source=fresh.source,raw_evidence=fresh,
+                        validator_binding=SOURCE_BINDING[2],request_context_date=date_binding.request_context_date,
+                        quote_date=normalized.quote_date,date_binding=date_binding.payload(),manifest=manifest,
+                        snapshot_hash=snapshot_hash,created_at=created_at)
+                rows = []
+                with _permit(('bond-quote-side',snapshot.pk.hex)):
+                    for payload in payloads:
+                        fields = dict(payload)
+                        fields['field_provenance'] = fields.pop('provenance')
+                        fields['maturity_date'] = date.fromisoformat(fields['maturity_date']) if fields['maturity_date'] else None
+                        fields['quote_timestamp'] = datetime.fromisoformat(fields['quote_timestamp']) if fields['quote_timestamp'] else None
+                        rows.append(BondQuoteSide.objects.create(snapshot=snapshot,**fields))
+                group = uuid4()
+                for body in protected_bodies(snapshot):
+                    _pin_body(OWNER,str(snapshot.pk),body,pin_class='LATEST_ACCEPTED_FALLBACK',
+                        reason='WU017 accepted current/fallback and immutable history evidence',durable=True,group=group)
+                with _permit(('bond-quote-publish',snapshot.pk.hex)):
+                    BondQuotePublication.objects.create(snapshot=snapshot,created_at=created_at)
+                    for row in rows:
+                        key = dict(source=fresh.source,instrument_code=row.instrument_code,side=row.side,
+                            price_basis=row.price_basis,currency=row.currency,face_unit=row.face_unit)
+                        previous = BondQuoteCurrent.objects.select_related('quote__snapshot__raw_evidence').filter(**key).first()
+                        if previous and (previous.quote.snapshot.quote_date,previous.quote.snapshot.raw_evidence.fetched_at) > (
+                                snapshot.quote_date,fresh.fetched_at):
+                            raise ValueError('QUOTE_CURRENT_CANNOT_REWIND')
+                        BondQuoteCurrent.objects.update_or_create(**key,defaults=dict(quote=row,
+                            previous_quote=previous.quote if previous else None))
+                result = PublicationResult(snapshot,'PUBLISHED',normalized.exclusions)
+                self._record_refresh(fresh.source,result,created_at,evidence=fresh,request_day=normalized.quote_date)
+                return result
+            return _durable_write(save)
+
+    def view(self, instrument_code, *, now, refresh=None, calendar=None, max_trading_age=None):
+        require_utc(now)
+        if refresh is None:
+            state = BondQuoteRefreshState.objects.select_related('snapshot').filter(
+                source__identifier=SOURCE_BINDING[0],source__version=SOURCE_BINDING[1]).first()
+            if state:
+                refresh = PublicationResult(state.snapshot,state.outcome)
+        result = {}
+        for side in ('CLIENT_BUY','CLIENT_SELL'):
+            pointer = BondQuoteCurrent.objects.filter(instrument_code=instrument_code,side=side,
+                source__identifier='SOURCE05',source__version='2',price_basis='DIRTY',currency='CNY',face_unit=100).first()
+            if pointer is None:
+                result[side] = dict(availability='MISSING',price=None,quote_date=None,source=None,side=side,
+                    freshness='MISSING',suspension='UNKNOWN_UNLESS_SOURCE_EXPLICIT')
+                continue
+            row = accepted_quote(pointer.quote_id)
+            for body in protected_bodies(row.snapshot):
+                self.store.read(body)
+            fallback = refresh is not None and (refresh.snapshot is None or refresh.snapshot.pk != row.snapshot_id)
+            freshness = 'NOT_EVALUATED'
+            if calendar is not None and max_trading_age is not None:
+                evaluated = evaluate(row.snapshot.quote_date,now,calendar,max_trading_age)
+                if evaluated.reason != 'CALENDAR_UNKNOWN':
+                    freshness = evaluated.status
+            result[side] = dict(availability='FALLBACK' if fallback else 'CURRENT',price=row.price,
+                quote_date=row.snapshot.quote_date,source=SOURCE_BINDING[:2],side=row.side,
+                freshness=freshness,ytm_status=row.ytm_status,ytm_value=row.ytm_value,
+                fallback_reason=refresh.outcome if fallback else None,suspension='UNKNOWN_UNLESS_SOURCE_EXPLICIT')
+        return result

@@ -56,3 +56,7 @@ Consumes Task 1; produces immutable accepted business identities, protected curr
 - Owner supplied frozen design and explicit implementation authorization; no redundant design approval stage.
 - Persist exact numbers as canonical decimal text, avoiding SQLite NUMERIC affinity precision loss.
 - WU010 calculate_single_bond deliberately only evaluates CLIENT_SELL. Both sides therefore call its existing side-neutral QuantLib solve_ytm boundary with the correct typed side, without relabeling buy as sell or duplicating an algorithm.
+- Ruling: persist a minimal guarded BondQuoteRefreshState so empty/failure fallback provenance survives a new reader/process; it carries query context and attempt time only, never a fabricated business quote/date.
+- Ruling: pin both the SOURCE05 quote body and any accepted SOURCE06 maturity input body under the existing owner protocol. Preserve all accepted history conservatively; no automatic release path.
+- Task 1: complete. Initial normalizer RED observed; 46 first cases GREEN; complete-contract RED (wrong RevisionRef attribute) corrected and both-side analytic zero-coupon vector GREEN; immutable nested provenance and inconsistent settlement RED/GREEN.
+- Task 2: implemented. Linux publisher missing capability RED observed. Atomic publication, injected rollback stages, one-sided fallback, bridge, owner-scope and query reuse tested with minimal selections. Refresh durability and maturity-input pin gaps reproduced and corrected. Full matrix/review/full backend receipts will be retained outside the frozen candidate.
