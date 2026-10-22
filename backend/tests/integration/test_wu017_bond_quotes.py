@@ -481,3 +481,29 @@ def test_unavailable_optional_maturity_body_preserves_source05_prices(env,monkey
     result = feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=NOW)
     assert result.snapshot.sides.count() == 2
     assert all(r.maturity_date is None for r in result.snapshot.sides.all())
+
+
+@pytest.mark.parametrize('intervening', ['failure','empty'])
+def test_idempotent_retry_restores_persisted_success_without_rewriting_quotes(env,intervening):
+    from pam.market.models import BondQuoteSnapshot, BondQuoteSide, BondQuoteRefreshState, RetentionPin
+    store = feature().BondQuoteStore(env['store'],env['owners'])
+    c,b = admitted(env)
+    first = store.publish(c,date_binding=b,created_at=NOW)
+    pins = set(RetentionPin.objects.filter(owner_id='WU017_BOND_QUOTE').values_list('pk',flat=True))
+    if intervening == 'failure':
+        store.failed_refresh(attempted_at=NOW+timedelta(seconds=1))
+    else:
+        empty,eb = admitted(env,count=0)
+        store.publish(empty,date_binding=eb,created_at=NOW+timedelta(seconds=1))
+    assert store.view('999000',now=NOW)['CLIENT_BUY']['availability'] == 'FALLBACK'
+    again = store.publish(c,date_binding=b,created_at=NOW+timedelta(seconds=2))
+    assert again.outcome == 'PUBLISHED' and again.snapshot.pk == first.snapshot.pk
+    state = BondQuoteRefreshState.objects.get()
+    assert state.outcome == 'PUBLISHED' and state.attempted_at == NOW+timedelta(seconds=2)
+    assert state.snapshot_id == first.snapshot.pk
+    view = store.view('999000',now=NOW)
+    assert view['CLIENT_BUY']['availability'] == view['CLIENT_SELL']['availability'] == 'CURRENT'
+    assert view['CLIENT_BUY']['price'] == '101.25' and view['CLIENT_SELL']['price'] == '99.125'
+    assert view['CLIENT_BUY']['quote_date'] == view['CLIENT_SELL']['quote_date'] == DAY
+    assert BondQuoteSnapshot.objects.count() == 1 and BondQuoteSide.objects.count() == 2
+    assert set(RetentionPin.objects.filter(owner_id='WU017_BOND_QUOTE').values_list('pk',flat=True)) == pins

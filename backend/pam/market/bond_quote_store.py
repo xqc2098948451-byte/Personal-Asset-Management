@@ -275,7 +275,9 @@ class BondQuoteStore:
                     validate_complete(old)
                     if BondQuoteCurrent.objects.filter(quote__snapshot=old).count() != old.sides.count():
                         raise ValueError('SNAPSHOT_CANNOT_REWIND_CURRENT')
-                    return PublicationResult(old,'PUBLISHED',normalized.exclusions)
+                    result = PublicationResult(old,'PUBLISHED',normalized.exclusions)
+                    self._record_refresh(fresh.source,result,created_at,evidence=fresh,request_day=normalized.quote_date)
+                    return result
                 if BondQuoteSnapshot.objects.filter(date_binding__query_identity=date_binding.query_identity).exclude(
                         raw_evidence_id=fresh.pk).exists():
                     raise ValueError('QUERY_IDENTITY_ALREADY_BOUND_TO_OTHER_RESPONSE')
