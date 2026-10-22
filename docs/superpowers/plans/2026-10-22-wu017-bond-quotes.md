@@ -1,0 +1,58 @@
+# WU017 Bond Quotes Implementation Plan
+
+> **For agentic workers:** Use superpowers:executing-plans inline, then one fresh independent whole-branch review.
+
+**Goal:** Produce the Owner-authorized reviewed WU017 implementation candidate, without integrating main.
+
+**Architecture:** Consume only the admitted immutable ChinaBondQuoteCandidate. Publish dedicated immutable snapshot/side records, a completion marker and independent side pointers in the same transaction as existing direct body pins. Date binding is explicit; optional SOURCE06 dated facts supply maturity only. Complete synthetic calculation contracts exercise the existing solver; current production revisions retain NOT_EVALUATED.
+
+**Tech Stack:** Existing Python 3.13, Django, SQLite, pytest, QuantLib; no dependency changes.
+
+**Spec:** Owner execution instruction (attachment a1d85c6f-ceaf-4cde-998d-12eb0b0138b8), published BCR-007, ACR-017/018/019, IPCR-014/015/016 and WORK_UNITS.md#wu-017.
+
+## Global constraints
+
+- BASE=625f0e210769318659b233217b48758c1857b676; branch wu017-abc-bond-market-quotes-20261022.
+- No live ChinaBond request, wire schema/transport/BodyStore lifecycle/admission changes, scheduler, cleanup, WU020, merge or main push.
+- No fake Observation, guessed units/conventions/maturity/date, six-code whitelist or business use of non-cash fields.
+- Project remains 21/44; candidate is not integration/completion.
+- Development runs minimal targeted tests. Final matrix → independent review → one fresh complete backend.
+
+## Review focus
+
+Exact evidence/intent and candidate projection binding; date/UI/query/hash correlation; strict time and Owner policy; two price directions; exact decimal storage; independently retained sides; all-or-nothing pointers/pins; raw JSON confined to adapter; current dated facts cannot become complete conventions.
+
+## Task 1: Normalization and calculation boundary
+
+Files: market/bond_quotes.py, market/adapters/chinabond_abc.py (offline candidate verification only), tests/collector/test_bond_quotes.py.
+Consumes ChinaBondQuoteCandidate; produces DateBindingEvidence, OwnerTimezonePolicy, normalized sides and closed YTM results.
+
+- [ ] Write failing direction/date/time/category/number/side tests; observe minimal RED.
+- [ ] Implement exact normalization, five-condition gate and optional exact calculation-input solver boundary; observe GREEN.
+- [ ] Cover every mandatory-contract omission and solver failure; no defaults.
+
+## Task 2: Atomic persistence, protection and enrichment bridge
+
+Files: market/models.py, market/bond_quote_store.py, market/bond_conventions.py, market/adapters/bond_contracts.py, migrations/0019+ and tests/integration/test_wu017_bond_quotes.py.
+Consumes Task 1; produces immutable accepted business identities, protected current/fallback and WU018 queue bindings.
+
+- [ ] Write failing disk-SQLite publication/rollback/evidence/guard/fallback/pin/enrichment tests; observe minimal RED.
+- [ ] Add forward-only schema and SQLite service-capability/immutability/identity/provenance guards.
+- [ ] Publish snapshot, rows, direct body pin, marker and pointers atomically. Preserve previous accepted side/date and pins.
+- [ ] Bind ABC_QUOTE only to accepted WU017 SOURCE05 v2/strict-v2 identities; no generic Observation.
+- [ ] Verify targeted failures only during development; normal implementation commit.
+
+## Task 3: Frozen candidate verification
+
+- [ ] One complete WU017 matrix plus affected retention/calculation/producer regressions.
+- [ ] Fresh independent code/business/security whole-branch review; resolve material findings by ordinary commits.
+- [ ] On exact final reviewed candidate run one complete backend regression; retain actual counts/skips/exit.
+- [ ] Ordinary branch push, verify clean branch and remote SHA; return required Owner key/value receipt and stop.
+
+## Execution rulings / progress
+
+- Native worktree creation returned Not a git repository because the chat root is the parent directory. Used ordinary git worktree at the actual repository with the exact requested branch and base.
+- Existing governance is MANUAL_GIT_GOVERNANCE; archived .gpt-codex state is not an execution gate.
+- Owner supplied frozen design and explicit implementation authorization; no redundant design approval stage.
+- Persist exact numbers as canonical decimal text, avoiding SQLite NUMERIC affinity precision loss.
+- WU010 calculate_single_bond deliberately only evaluates CLIENT_SELL. Both sides therefore call its existing side-neutral QuantLib solve_ytm boundary with the correct typed side, without relabeling buy as sell or duplicating an algorithm.
