@@ -60,7 +60,7 @@ class ChinaBondABCAdapter:
                     profile.method, profile.host, profile.path, profile.validator_binding) != (
                     'CHINABOND_ABC_0002', '1', 'SOURCE05', 'https', 443, 'POST',
                     'www.chinabond.com.cn', '/dbiw/getCashAndNewIssueBondQuotation',
-                    'S05-REAL-OBSERVED-STRICT-v1'):
+                    'S05-REAL-OBSERVED-STRICT-v2'):
                 raise ValueError()
             request = profile.request_body(quotation_date)
             request_sha256 = hashlib.sha256(request).hexdigest()
@@ -78,7 +78,7 @@ class ChinaBondABCAdapter:
                     evidence.source.spec.get('spec_kind'), evidence.source.validation_status,
                     evidence.content_hash, evidence.body_id, evidence.size, evidence.fetched_at,
                     evidence.mime_type, evidence.parser_version, evidence.request_path, evidence.as_of_date) != (
-                    profile.source_id, profile.version, 'RAW_EVIDENCE_V1', 'NOT_VALIDATED',
+                    profile.source_id, '2', 'RAW_EVIDENCE_V1', 'NOT_VALIDATED',
                     response.sha256, response.sha256, len(response.body), response.captured_at,
                     response.mime_type, profile.validator_binding, profile.path, None):
                 raise ValueError()

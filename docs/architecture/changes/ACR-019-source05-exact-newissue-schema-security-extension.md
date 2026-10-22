@@ -20,9 +20,11 @@ GLOBAL_K02_POLICY_CHANGED=NO；OTHER_K02_ALLOWED=NO。全部 cash/newIssue key/v
 
 ## 最小绑定与不可变历史
 
-CHINABOND_ABC_0002 的 wire profile version 保持 1；唯一 validator binding 由 v1 前瞻切为 v2。已有 SOURCE05 raw MarketSource version 1 / validator v1 的不可变 spec 继续精确可验证。新 v2 使用 raw provenance source version 2，spec_kind 仍 RAW_EVIDENCE_V1；这是 validator binding 的必要身份版本化，不是 schema migration 或 lifecycle 变化。不重写任何旧 source/evidence/intent；不得接受交叉拼接的 version/binding 或任意 source spec。adapter 只同步校验该精确 provenance 版本。
+CHINABOND_ABC_0002 的 wire profile version 保持 1；唯一 validator binding 由 v1 前瞻切为 v2。已有 SOURCE05 raw MarketSource version 1 / validator v1 的不可变 spec 继续精确可验证。新 v2 使用 raw provenance source version 2，spec_kind 仍 RAW_EVIDENCE_V1；这是 validator binding 的必要身份版本化，不改变 model/table schema 或 lifecycle。不重写任何旧 source/evidence/intent；不得接受交叉拼接的 version/binding 或任意 source spec。adapter 只同步校验该精确 provenance 版本。
 
-GenericOfficialSourceTransport、network implementation、SourceCoordinator、BodyStore、RawBodyWriteIntent lifecycle、retention/pins、models/migrations 不变。无 live 请求、原 validation DB 不参与测试。私有原始 evidence 的存储权限仍受现有独立 admission/生命周期约束；本轮不存真实响应。
+现有 migration 0017 的 insert guard 将 raw source version 写死为 1；不修改 0017，新增前向 `0018_source05_strict_v2_binding`，仅替换该 guard 的 source-version/validator predicate，精确允许 1/v1 与 2/v2。其余 trigger SQL、write authority、PREPARED/PUBLISHED/hold/close 转换、publication/pin 检查与所有既有记录保持原样；无 backfill。此项属于必要 validator binding 同步，不改变 intent lifecycle。迁移是 forward-only；本轮仅隔离 synthetic DB 应用，不部署到原 validation DB。
+
+GenericOfficialSourceTransport、network implementation、SourceCoordinator、BodyStore、RawBodyWriteIntent lifecycle、retention/pins、models 与历史 migrations 不变。无 live 请求、原 validation DB 不参与测试。私有原始 evidence 的存储权限仍受现有独立 admission/生命周期约束；本轮不存真实响应。
 
 ## 业务隔离与退出门槛
 

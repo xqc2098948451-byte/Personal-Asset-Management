@@ -22,7 +22,7 @@ def api():
 
 def wire(body=BODY):
     from pam.market.official_transport import WireResponse
-    return WireResponse('CHINABOND_ABC_0002','1','S05-REAL-OBSERVED-STRICT-v1',200,
+    return WireResponse('CHINABOND_ABC_0002','1','S05-REAL-OBSERVED-STRICT-v2',200,
                         body,'application/json',hashlib.sha256(body).hexdigest(),NOW)
 
 
