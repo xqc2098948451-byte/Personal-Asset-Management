@@ -20,6 +20,11 @@ def install(apps, editor):
           OR NOT json_valid(NEW.manifest) OR NOT json_valid(NEW.date_binding)
           OR (SELECT count(*) FROM json_each(NEW.manifest))!=9
           OR json_extract(NEW.manifest,'$.producer') IS NOT 'WU017_SOURCE05_V2'
+          OR json_type(NEW.manifest,'$.source_binding') IS NOT 'array'
+          OR json_array_length(NEW.manifest,'$.source_binding') IS NOT 3
+          OR json_extract(NEW.manifest,'$.source_binding[0]') IS NOT 'SOURCE05'
+          OR json_extract(NEW.manifest,'$.source_binding[1]') IS NOT '2'
+          OR json_extract(NEW.manifest,'$.source_binding[2]') IS NOT NEW.validator_binding
           OR json_extract(NEW.manifest,'$.quote_date') IS NOT NEW.quote_date
           OR json_extract(NEW.manifest,'$.raw_evidence_id') IS NOT
              substr(NEW.raw_evidence_id,1,8)||'-'||substr(NEW.raw_evidence_id,9,4)||'-'||substr(NEW.raw_evidence_id,13,4)||'-'||substr(NEW.raw_evidence_id,17,4)||'-'||substr(NEW.raw_evidence_id,21)
@@ -30,7 +35,8 @@ def install(apps, editor):
           OR json_type(NEW.date_binding,'$.validation_pass') IS NOT 'true'
           OR json_extract(NEW.date_binding,'$.date_conflict_status') IS NOT 'CONFLICT_FREE'
           OR json_extract(NEW.date_binding,'$.validator_binding') IS NOT NEW.validator_binding
-          OR length(json_extract(NEW.date_binding,'$.query_identity')) NOT BETWEEN 1 AND 128
+          OR json_type(NEW.date_binding,'$.query_identity') IS NOT 'text'
+          OR coalesce(length(json_extract(NEW.date_binding,'$.query_identity')),0) NOT BETWEEN 1 AND 128
           OR json_extract(NEW.date_binding,'$.ui_query_identity') IS NOT json_extract(NEW.date_binding,'$.query_identity')
           OR json_extract(NEW.date_binding,'$.response_query_identity') IS NOT json_extract(NEW.date_binding,'$.query_identity')
           OR json_array_length(NEW.manifest,'$.sides')<1

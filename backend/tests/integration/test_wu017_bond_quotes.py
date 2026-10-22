@@ -368,6 +368,25 @@ def test_sql_snapshot_guards_reject_wrong_evidence_source_and_future(env,changes
     with pytest.raises(IntegrityError): clone_sql(snapshot,overrides,[('bond-quote-stage','b'*64)])
 
 
+@pytest.mark.parametrize('mutation', ['missing_query','wrong_manifest_source'])
+def test_sql_date_binding_and_manifest_source_are_fail_closed(env,mutation):
+    from copy import deepcopy
+    from pam.market.bond_quote_store import digest
+    from pam.market.contracts import canonical
+    snapshot = publish(env).snapshot
+    manifest = deepcopy(snapshot.manifest)
+    binding = dict(snapshot.date_binding)
+    if mutation == 'missing_query':
+        binding.update(query_identity=None,ui_query_identity=None,response_query_identity=None)
+        manifest['date_binding'] = binding
+    else:
+        manifest['source_binding'] = ['SOURCE05','1','S05-REAL-OBSERVED-STRICT-v1']
+    identity = digest(manifest)
+    with pytest.raises(IntegrityError):
+        clone_sql(snapshot,dict(snapshot_hash=identity,manifest=canonical(manifest),date_binding=canonical(binding)),
+            [('bond-quote-stage',identity)])
+
+
 def test_current_pointer_cannot_be_modified_or_deleted_outside_publication(env):
     publish(env)
     with pytest.raises(IntegrityError):
