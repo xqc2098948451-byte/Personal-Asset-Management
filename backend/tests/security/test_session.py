@@ -168,6 +168,8 @@ def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
         "market_bondsourceadmission", "market_bondinstrumentrevision",
         "market_bondrevisionevidence", "market_bondenrichmentrequest",
         "market_bondcollectionfailure",
+        "market_bondquotesnapshot", "market_bondquoteside", "market_bondquotepublication",
+        "market_bondquotecurrent", "market_bondquoterefreshstate",
         "market_funduniversesnapshot", "market_funduniversemember",
         "market_funduniverseartifact", "market_funduniversepublication",
         "market_funduniversecurrent", "market_funduniversevalidationwindow",

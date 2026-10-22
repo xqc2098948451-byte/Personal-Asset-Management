@@ -440,19 +440,18 @@ class BondEnrichmentRequest(ImmutableModel):
           models.CheckConstraint(condition=models.Q(origin__in=('PROTECTED','VALIDATION','ABC_QUOTE')),name='market_bond_queue_origin')]
 
     def clean(self):
-        from .bond_conventions import validate_code,ADMITTED_ABC_QUOTE_SOURCES
-        from .contracts import from_payload
+        from .bond_conventions import validate_code
         try:
             validate_code(self.code)
             if not self.reference or self.origin not in ('PROTECTED','VALIDATION','ABC_QUOTE'):raise ValueError('Unknown work origin.')
             if self.origin=='ABC_QUOTE':
                 if not isinstance(self.quote_identities,list) or not self.quote_identities:raise ValueError('Accepted quote references required.')
                 for identity in self.quote_identities:
-                    row=Observation.objects.get(pk=identity);row.clean()
-                    if (row.kind!='quote' or (row.source.identifier,row.source.version) not in ADMITTED_ABC_QUOTE_SOURCES
-                            or from_payload(row.kind,row.payload).instrument!=self.code):raise ValueError('Unadmitted ABC quote.')
+                    from .bond_quote_store import accepted_quote
+                    row=accepted_quote(identity)
+                    if row.instrument_code!=self.code:raise ValueError('Unadmitted ABC quote.')
             elif self.quote_identities:raise ValueError('Protected/validation is not accepted ABC data.')
-        except (ValueError,TypeError,Observation.DoesNotExist) as exc:raise ValidationError('Invalid enrichment origin/code.') from exc
+        except (ValueError,TypeError) as exc:raise ValidationError('Invalid enrichment origin/code.') from exc
 
 
 class BondCollectionFailure(ImmutableModel):
@@ -737,6 +736,116 @@ class PurchaseConstraintValidationClosure(ImmutableModel):
     def clean(self):
         if not self.reason.strip() or not self.authorization_reference.strip():
             raise ValidationError('Explicit Owner authorization and SOURCE04 closure reason required.')
+
+
+class BondQuoteSnapshot(ImmutableModel):
+    """Dedicated WU017 business publication; raw sources never back Observation."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    source = models.ForeignKey(MarketSource, on_delete=models.PROTECT)
+    raw_evidence = models.ForeignKey(RawMarketEvidence, on_delete=models.PROTECT)
+    validator_binding = models.CharField(max_length=64)
+    request_context_date = BusinessDateField()
+    quote_date = BusinessDateField()
+    date_binding = models.JSONField()
+    manifest = models.JSONField()
+    snapshot_hash = models.CharField(max_length=64, unique=True)
+    created_at = UTCDateTimeField(default=utc_now)
+
+    def clean(self):
+        from .bond_quote_store import validate_snapshot
+        try:
+            validate_snapshot(self)
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            raise ValidationError('Invalid WU017 snapshot.') from exc
+
+
+class BondQuoteSide(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    snapshot = models.ForeignKey(BondQuoteSnapshot, related_name='sides', on_delete=models.PROTECT)
+    instrument_code = models.CharField(max_length=16)
+    bond_name = models.CharField(max_length=256)
+    source_bond_type = models.CharField(max_length=256)
+    category = models.CharField(max_length=24)
+    side = models.CharField(max_length=16)
+    price_basis = models.CharField(max_length=8, default='DIRTY')
+    currency = models.CharField(max_length=3, default='CNY')
+    face_unit = models.PositiveSmallIntegerField(default=100)
+    # SQLite decimal NUMERIC affinity loses precision; canonical exact text is intentional.
+    price = models.CharField(max_length=128)
+    coupon = models.CharField(max_length=128)
+    remaining_maturity = models.CharField(max_length=256, blank=True)
+    original_tenor = models.CharField(max_length=256, blank=True)
+    raw_quote_time = models.CharField(max_length=256, blank=True)
+    quote_timestamp = models.DateTimeField(null=True, blank=True)
+    maturity_date = BusinessDateField(null=True, blank=True)
+    maturity_revision = models.ForeignKey(BondInstrumentRevision, null=True, blank=True, on_delete=models.PROTECT)
+    ytm_value = models.CharField(max_length=128, null=True, blank=True)
+    ytm_origin = models.CharField(max_length=24, default='SYSTEM_CALCULATED')
+    ytm_status = models.CharField(max_length=24, default='NOT_EVALUATED')
+    ytm_reason = models.CharField(max_length=64, default='CURRENT_CONVENTIONS_UNPROVEN')
+    field_provenance = models.JSONField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=('snapshot','instrument_code','side','price_basis','currency','face_unit'),
+                name='market_bond_quote_semantic_version'),
+            models.CheckConstraint(condition=models.Q(side__in=('CLIENT_BUY','CLIENT_SELL')), name='market_bond_quote_side'),
+            models.CheckConstraint(condition=models.Q(price_basis='DIRTY',currency='CNY',face_unit=100), name='market_bond_quote_units'),
+            models.CheckConstraint(condition=models.Q(category__in=('TREASURY','LOCAL_GOVERNMENT','CDB','ADBC','EXIMBANK')),
+                name='market_bond_quote_category'),
+            models.CheckConstraint(condition=models.Q(ytm_origin='SYSTEM_CALCULATED') & (
+                models.Q(ytm_status='NOT_EVALUATED',ytm_value__isnull=True) & ~models.Q(ytm_reason='') |
+                models.Q(ytm_status='CALCULATED',ytm_value__isnull=False,ytm_reason='',maturity_revision__isnull=False)),
+                name='market_bond_quote_ytm'),
+            models.CheckConstraint(condition=(models.Q(maturity_date__isnull=True,maturity_revision__isnull=True) |
+                models.Q(maturity_date__isnull=False,maturity_revision__isnull=False)), name='market_bond_quote_maturity'),
+        ]
+
+    def clean(self):
+        from .bond_quote_store import validate_side
+        try:
+            validate_side(self)
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            raise ValidationError('Invalid WU017 quote side.') from exc
+
+
+class BondQuotePublication(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    snapshot = models.OneToOneField(BondQuoteSnapshot, on_delete=models.PROTECT)
+    created_at = UTCDateTimeField(default=utc_now)
+
+    def clean(self):
+        from .bond_quote_store import validate_complete
+        try:
+            validate_complete(self.snapshot)
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ValidationError('Incomplete WU017 publication.') from exc
+
+
+class BondQuoteCurrent(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    source = models.ForeignKey(MarketSource, on_delete=models.PROTECT)
+    instrument_code = models.CharField(max_length=16)
+    side = models.CharField(max_length=16)
+    price_basis = models.CharField(max_length=8, default='DIRTY')
+    currency = models.CharField(max_length=3, default='CNY')
+    face_unit = models.PositiveSmallIntegerField(default=100)
+    quote = models.ForeignKey(BondQuoteSide, on_delete=models.PROTECT)
+    previous_quote = models.ForeignKey(BondQuoteSide, null=True, blank=True, on_delete=models.PROTECT, related_name='+')
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('source','instrument_code','side','price_basis','currency','face_unit'),
+            name='market_bond_quote_current_identity')]
+
+
+class BondQuoteRefreshState(models.Model):
+    """Latest attempt provenance, independent of immutable accepted quote dates."""
+    source = models.OneToOneField(MarketSource, primary_key=True, on_delete=models.PROTECT)
+    snapshot = models.ForeignKey(BondQuoteSnapshot, null=True, blank=True, on_delete=models.PROTECT)
+    raw_evidence = models.ForeignKey(RawMarketEvidence, null=True, blank=True, on_delete=models.PROTECT)
+    request_context_date = BusinessDateField(null=True, blank=True)
+    outcome = models.CharField(max_length=40)
+    attempted_at = UTCDateTimeField()
 
 
 class SourceRefreshPolicy(models.Model):

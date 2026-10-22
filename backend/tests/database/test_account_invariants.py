@@ -127,8 +127,11 @@ def test_dca_revision_and_confirmation_audit_never_change_strategy(strategy_brow
         "accounts_holdingrevision", "accounts_dcaplan", "accounts_dcaplanrevision", "accounts_accountconfirmation",
         "accounts_bondinstrument", "accounts_bondholding", "accounts_bondholdingrevision",
         "accounts_cashposition", "accounts_cashpositionrevision"}
+    quote_tables = {"market_bondquotesnapshot", "market_bondquoteside", "market_bondquotepublication",
+        "market_bondquotecurrent", "market_bondquoterefreshstate"}
+    assert {t for t in tables if t.startswith("market_bondquote")} == quote_tables
     assert not any(any(word in table.lower() for word in ("order", "fill", "transaction", "navobservation",
-        "bondquote", "marketobservation", "cashflow", "calculator")) for table in tables)
+        "bondquote", "marketobservation", "cashflow", "calculator")) for table in tables - quote_tables)
 
 
 def test_dca_linear_chain_and_raw_integer_guards(strategy_browser):

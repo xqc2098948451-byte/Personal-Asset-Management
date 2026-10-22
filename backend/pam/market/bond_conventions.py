@@ -50,9 +50,9 @@ for item in _data['documents']:
     contract=DocumentContract(**item,spec=spec);_documents[spec.identifier]=contract
 DOCUMENTS=MappingProxyType(_documents)
 _DIGESTS=MappingProxyType({key:c.digest for key,c in DOCUMENTS.items()})
-# SOURCE05/WU017 must supply a freshly reviewed producer binding before this is
-# populated. Quote-shaped fixture observations never become admitted ABC data.
-ADMITTED_ABC_QUOTE_SOURCES=frozenset()
+# Only dedicated, completely published WU017 identities qualify. A tuple alone
+# never admits a generic Observation or upgrades a SOURCE06 financial contract.
+ADMITTED_ABC_QUOTE_SOURCES=frozenset({('SOURCE05','2','S05-REAL-OBSERVED-STRICT-v2','WU017_SOURCE05_V2')})
 
 class IdentityMismatch(ValueError):
     """An official response contradicts the admitted exact instrument."""
