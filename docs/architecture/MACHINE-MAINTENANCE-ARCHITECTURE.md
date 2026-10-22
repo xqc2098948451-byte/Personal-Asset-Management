@@ -1,3 +1,32 @@
+# 2026-10-22 current implementation reconciliation — SOURCE05 strict-v2 admission
+
+本节及YAML current_implementation_reconciliation为当前strict-v2 actual-runtime/status overlay；旧adapter-v1 overlay完整保留为historical_adapter_v1_implementation_reconciliation，BodyStore历史overlay保持。下方旧current/v1 binding/blob/counts均属原作者时点，不覆盖本节。新Architecture V20/PlanV17治理增量仅是exact candidate ACR019/IPCR016；map仅对齐实际实现与准入状态，不增加治理规则。
+
+Repository: xqc2098948451-byte/Personal-Asset-Management / ID 1403500640；MANUAL_GIT_GOVERNANCE。Owner本轮明确授权SOURCE05 STRICT-V2 FINAL INTEGRATION + FORMAL ADMISSION；规范化授权scope见 D:/Asset Manage/source05-strict-v2-final-admission-20261022/owner-authorization-scope.json。封存Framework不作为当前执行门禁。
+
+BASE_MAIN=afb0bd238e14b01ad6617cad643a9aa201e4bab2；exact reviewed candidate=946ce70af61ed08a2cf678ebe79bb77099588dbe；branch=source05-strict-v2-newissue-candidate-20261022。Ordinary no-ff merge=2a226cb5e62dcbac716c03afe0646a6d52ac6e9d，parents依次为BASE/candidate，无conflict。merge完整树=b7f4eff19241b8d4b3c7ce9b38c83afe9f7f9426与candidate完全相等；backend=7766eb02cc65122755e7c8acfc9194d2d544f915、tests=b89d6bfb576836eb4990328260a5bd0351da11f6亦exact equal。
+
+本独立publication/admission metadata commit只改Architecture manifest、Implementation manifest、DEVELOPMENT_STATUS及两份machine map共五份文件；reviewed ACR019/IPCR016/结构metadata、全部runtime/tests、其他治理正文不改。publication自身SHA由实际Git历史和 D:/Asset Manage/source05-strict-v2-final-admission-20261022/owner-return.json 绑定，不预写未来自身SHA或fresh review/push成功。
+
+原fresh independent security review覆盖全部15个candidate文件（含ACR/IPCR/结构metadata），PASS/0 material，report SHA256=34b01051f54b2fe6e86f36334a23379ad30f41ddaa006eb8f1c2993c60c9d6d8。Targeted670/670 PASS及full2584 collected/2581 passed/0 failed/0 errors/3既有Windows PowerShell entrypoint skips/exit0均来自同一candidate，原始回执哈希已复核。本轮TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE；FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE；SECURITY_REVIEW_RERUN=NO_RUNTIME_CHANGE。前次invalid full=1/MISSING_GIT_CONTEXT历史及全部旧FAIL/STOP证据保留，不计valid gate、不覆盖删除。
+
+创作时REMOTE_PUBLICATION_PENDING。只有actual metadata HEAD的fresh admission/status review PASS/0 material、fresh fetch确认origin/main仍BASE、普通push main成功，其后fresh fetch证明local main=origin/main=actual metadata HEAD、remote candidate仍exact candidate且clean，当前权威remote状态才为REMOTE_PUBLISHED。真实head/review/race/push/fetch回执写入仓库外owner-return；不为未来自身SHA再改写已审正文。
+
+Aligned: PRODUCT_BASELINE_V7 / FRONTEND_BASELINE_V4均UNCHANGED；ARCHITECTURE_BASELINE_V20 / IMPLEMENTATION_PLAN_V17本轮发布。无BCR/Product semantics/Frontend/WU DAG变更；79 requirements/44 WU/100 direct edges/21 completed保持。strict-v2独立准入不等于newIssue business admission、整体SOURCE05 PASS、WU017、live或部署授权。
+
+
+STRICT_VALIDATOR_STATUS=ADMITTED；STRICT_VALIDATOR_BINDING=S05-REAL-OBSERVED-STRICT-v2。cash/v1合同不变；v2只新增已观察newIssue的55 required fields及唯一精确newIssue K02 path。两条issuerAcct例外仅STRING/ASCII fullmatch ^[A-Za-z][0-9]{10}$，无trim/normalization/secondary decode；其他unknown field/K02 fail closed，所有key/value及sensitive-value detectors保持活动。newIssue issuerAcct role仍UNKNOWN，Owner仅接受exact field residual role risk；不证明issuer/account/commercial/legal role，不输出值、不用于join/business identity/WU017。
+
+wire profile仍CHINABOND_ABC_0002/version1；current raw source2/v2与historical source1/v1精确并存，spec_kind=RAW_EVIDENCE_V1。0018仅前向替换source-version/validator insert predicate，其他trigger/lifecycle/retention/pin不变；本轮不执行migration或部署到原validation DB。实际15个candidate文件blob/SHA256、runtime AST位置及31份受保护foundation见YAML。没有raw response或sensitive field value写入map。
+
+adapter只投影cashBondList；newIssue/issuerAcct均无business output。buy←sellDirtyPrice/sell←buyDirtyPrice；raw row date=NULL、request date=REQUEST_CONTEXT_ONLY、raw time=SOURCE_OBSERVED_TIME_STRING_ONLY，无quote timestamp/maturity/YTM/business Observation/BondQuoteSnapshot新输出。
+
+transport/BodyStore/adapter仍ADMITTED且business mapping/lifecycle/network不变。SOURCE05=NOT_PASS / FINAL_SOURCE_CLOSURE_PENDING；WU017=NOT_IMPLEMENTED；WU020=NOT_ELIGIBLE；21/44，scheduler/cleanup DISABLED、Release/Deployment NOT_PASSED、Gate8/Gate9 UNCLAIMED。本轮无live/WU017/scheduler/cleanup。NEXT_ACTION=RETURN_TO_OWNER_FOR_SOURCE05_FINAL_SOURCE_CLOSURE_DECISION。
+
+---
+
+## 历史 adapter-v1 map — 以下全部保留原时点
+
 # Machine Maintenance Architecture V4
 
 ## 2026-10-20 current implementation reconciliation — ChinaBond adapter admission

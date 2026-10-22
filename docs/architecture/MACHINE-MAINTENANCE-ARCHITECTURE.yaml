@@ -10325,7 +10325,7 @@
       "sslkeylogfile_isolation": "PASS"
     }
   },
-    "current_implementation_reconciliation": {
+    "historical_adapter_v1_implementation_reconciliation": {
       "id": "SOURCE05_CHINABOND_ADAPTER_INTEGRATION_ADMISSION_20261020",
       "scope": "ACTUAL_FIXED_PROFILE_ADAPTER_DELTA_AND_ADMISSION_STATUS",
       "authority": [
@@ -10762,5 +10762,487 @@
       ],
       "integration_boundaries": "Only three authorized docs after exact reviewed merge; no runtime/tests/baseline/governance change, real ChinaBond I/O, scheduler, cleanup, WU017/WU020 or deployment.",
       "next_action": "RETURN_TO_OWNER_FOR_SOURCE05_BOUNDED_LIVE_OBSERVATION_AND_FINAL_CLOSURE_DECISION"
-    }
+    },
+  "current_implementation_reconciliation": {
+    "id": "SOURCE05_STRICT_V2_ADMISSION_METADATA_OVERLAY_V1",
+    "scope": "EXACT_REVIEWED_STRICT_V2_VALIDATOR_AND_RAW_BINDING_ONLY",
+    "authority": "OWNER_SOURCE05_STRICT_V2_FINAL_INTEGRATION_AND_FORMAL_ADMISSION",
+    "base_main": "afb0bd238e14b01ad6617cad643a9aa201e4bab2",
+    "reviewed_candidate": "946ce70af61ed08a2cf678ebe79bb77099588dbe",
+    "candidate_branch": "source05-strict-v2-newissue-candidate-20261022",
+    "strict_v2_merge_commit": "2a226cb5e62dcbac716c03afe0646a6d52ac6e9d",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_tree": "b7f4eff19241b8d4b3c7ce9b38c83afe9f7f9426",
+    "reviewed_candidate_tree": "b7f4eff19241b8d4b3c7ce9b38c83afe9f7f9426",
+    "merge_tree_equals_reviewed_candidate": true,
+    "exact_runtime_tree_equivalence": "PASS",
+    "backend_runtime_tree": "7766eb02cc65122755e7c8acfc9194d2d544f915",
+    "backend_tests_tree": "b89d6bfb576836eb4990328260a5bd0351da11f6",
+    "historical_adapter_v1_reconciliation": "historical_adapter_v1_implementation_reconciliation",
+    "historical_bodystore_reconciliation": "historical_bodystore_v19_implementation_reconciliation",
+    "statuses": {
+      "STRICT_VALIDATOR_STATUS": "ADMITTED",
+      "STRICT_VALIDATOR_BINDING": "S05-REAL-OBSERVED-STRICT-v2",
+      "STRICT_V2_IMPLEMENTED": "YES",
+      "ACR019": "REVIEWED_PUBLISHED",
+      "IPCR016": "REVIEWED_PUBLISHED",
+      "ARCHITECTURE_BASELINE": "ARCHITECTURE_BASELINE_V20",
+      "IMPLEMENTATION_PLAN": "IMPLEMENTATION_PLAN_V17",
+      "GENERIC_OFFICIAL_SOURCE_TRANSPORT_STATUS": "ADMITTED",
+      "PRODUCTION_TRANSPORT_STATUS": "ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1",
+      "SOURCE05_BODYSTORE_STATUS": "ADMITTED",
+      "BODYSTORE_STATUS": "ADMITTED_FOR_SOURCE05_RAW_EVIDENCE_V1",
+      "SOURCE05_ADAPTER_STATUS": "ADMITTED",
+      "SOURCE05_ADAPTER_ADMISSION_STATUS": "ADMITTED_FOR_CHINABOND_ABC_0002_V1",
+      "CASH_SCHEMA_CHANGED": "NO",
+      "NEWISSUE_K02_PATH": "$.newIssueBondList[].issuerAcct",
+      "NEWISSUE_K02_TYPE": "STRING",
+      "NEWISSUE_K02_LENGTH": 11,
+      "NEWISSUE_K02_ROLE": "UNKNOWN_USER_ACCEPTED_RESIDUAL_RISK",
+      "GLOBAL_K02_POLICY_CHANGED": "NO",
+      "OTHER_K02_ALLOWED": "NO",
+      "UNKNOWN_FIELD_POLICY": "REJECT",
+      "NEWISSUE_BUSINESS_OUTPUT": "NO",
+      "ISSUERACCT_BUSINESS_OUTPUT": "NO",
+      "ADAPTER_BUSINESS_MAPPING_CHANGED": "NO",
+      "TRANSPORT_RUNTIME_CHANGED": "NO",
+      "BODYSTORE_RUNTIME_CHANGED": "NO",
+      "SOURCE05_STATUS": "NOT_PASS",
+      "SOURCE05_CURRENT_BLOCKER": "FINAL_SOURCE_CLOSURE_PENDING",
+      "WU017_STATUS": "NOT_IMPLEMENTED",
+      "WU020_STATUS": "NOT_ELIGIBLE",
+      "PROJECT_PROGRESS": "21/44",
+      "SCHEDULER": "DISABLED",
+      "CLEANUP": "DISABLED",
+      "RELEASE_DEPLOYMENT": "NOT_PASSED",
+      "GATE8": "UNCLAIMED",
+      "GATE9": "UNCLAIMED",
+      "REAL_CHINABOND_REQUEST_PERFORMED": "NO",
+      "NEXT_ACTION": "RETURN_TO_OWNER_FOR_SOURCE05_FINAL_SOURCE_CLOSURE_DECISION"
+    },
+    "actual_code_bindings": [
+      {
+        "path": "backend/pam/market/adapters/chinabond_abc.py",
+        "git_blob": "35a746bf6c3e175df47313d661f31382969d1c5f",
+        "sha256": "8571d06cbf765a42bf6c14b0192c7770b0238a473c67c4753b6ecdf09abb07b6",
+        "symbols": [
+          {
+            "name": "ChinaBondQuoteRowCandidate",
+            "line": 20
+          },
+          {
+            "name": "ChinaBondQuoteCandidate",
+            "line": 34
+          },
+          {
+            "name": "ChinaBondAdapterRejected",
+            "line": 46
+          },
+          {
+            "name": "ChinaBondABCAdapter",
+            "line": 50
+          }
+        ],
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/pam/market/data/source05-shape-v2.json",
+        "git_blob": "080ab38a70d445235221061dd5953b8aef6eff3a",
+        "sha256": "9ba158b042102a58d0e5ae10f3893f9e11d286561433f2255d76e8bd7e1e157e",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/pam/market/migrations/0018_source05_strict_v2_binding.py",
+        "git_blob": "08f6f729f90c7172cb3ad334250fe1bf093c510d",
+        "sha256": "a52bb19d77861f1a982e709989bc6572f7f44452cecc8b661ab781e939c2579a",
+        "symbols": [
+          {
+            "name": "install",
+            "line": 11
+          },
+          {
+            "name": "Migration",
+            "line": 24
+          }
+        ],
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/pam/market/official_profiles.py",
+        "git_blob": "7a900c0183663f3219844db9a27a90190e857ee1",
+        "sha256": "d5793309111d5de8185a6948aaa0f679c36b945a9256ac41d65181d527dbd695",
+        "symbols": [
+          {
+            "name": "RegisteredProfile",
+            "line": 15
+          },
+          {
+            "name": "registered_profile",
+            "line": 96
+          }
+        ],
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/pam/market/registry.py",
+        "git_blob": "54ee26cb15fcc53546d30c18bf788daf57ffb119",
+        "sha256": "86804877c7d46de2aceab4597cc6953b335b11911b864ddb267b40aa4b48a22a",
+        "symbols": [
+          {
+            "name": "SourceSpec",
+            "line": 12
+          },
+          {
+            "name": "SourceRegistry",
+            "line": 54
+          },
+          {
+            "name": "source05_raw_evidence_spec",
+            "line": 69
+          },
+          {
+            "name": "validate_market_source_spec",
+            "line": 83
+          },
+          {
+            "name": "raw_evidence_json_mime",
+            "line": 97
+          },
+          {
+            "name": "register_source",
+            "line": 104
+          }
+        ],
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/pam/market/source05_security.py",
+        "git_blob": "f9732fe564484408a72bef2c98e5b921b59237e9",
+        "sha256": "abb05c5fd1532d04ca437acbee0b3671f596dbe1d5ae4d45dade193935863106",
+        "symbols": [
+          {
+            "name": "SecurityResult",
+            "line": 43
+          },
+          {
+            "name": "_Reject",
+            "line": 50
+          },
+          {
+            "name": "_context",
+            "line": 54
+          },
+          {
+            "name": "_parse_json",
+            "line": 77
+          },
+          {
+            "name": "_profile",
+            "line": 120
+          },
+          {
+            "name": "_kind",
+            "line": 141
+          },
+          {
+            "name": "_shape",
+            "line": 146
+          },
+          {
+            "name": "_sensitive",
+            "line": 184
+          },
+          {
+            "name": "validate_source05_response",
+            "line": 225
+          }
+        ],
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/tests/collector/test_body_intent_migrations.py",
+        "git_blob": "32cce223c845c22c01c4f891fa78908adcefc941",
+        "sha256": "0992124c843f14f527588539728d283708852f80979e26b0081fc03f054dce33",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/tests/collector/test_body_write_intents.py",
+        "git_blob": "b2f89adcc2b97a34c18add3d452207cf2bc6a133",
+        "sha256": "2426b18a5da37842ffb0ad25db8c0b0a9a2558ff1aebeedcdf2ce4dc0423f7b0",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/tests/collector/test_chinabond_abc_adapter.py",
+        "git_blob": "8888021b2da2695577ee18526dd74f1f017a4069",
+        "sha256": "f9e84f1ef22d1bf8e6d4009a0badb19dabd7af867be2a1d385fcfc53f1ec8e16",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/tests/collector/test_source05_security.py",
+        "git_blob": "5be66661b69d7c8061146b07d4bdc282b82cb560",
+        "sha256": "01e4ab9e9b92673eb23ff6de190d231f1b8d4ebfe22053d0434ab7dc120c35da",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/tests/collector/test_source05_strict_v2.py",
+        "git_blob": "c58af1db6294c020bfc6d03fe6baad6c8745c599",
+        "sha256": "f3dc9b54873e14ad217e8b60818e58c8c7e5b5131228e35757fef040df94b479",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "backend/tests/collector/test_source05_v2_binding_migration.py",
+        "git_blob": "779dd4de7f87b6f6e5977d4fc2a8fdc7f2ff3d3c",
+        "sha256": "751a91122f2f9f5cc864812c17b224cdf848d28f5e5b9bf81fc26cb03ae002ee",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-019-source05-exact-newissue-schema-security-extension.md",
+        "git_blob": "e9970536bcc8cca314717b46906cc30ecfc21d16",
+        "sha256": "2756a7d4f7e14e7d05470d88fd31edc9aad42bb0245cc5f79bb2355693a323b7",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "docs/implementation/changes/IPCR-016-source05-strict-v2-minimal-candidate.md",
+        "git_blob": "ab460df0355926fa28eab55c4ecb0fe1e4ca5f84",
+        "sha256": "9520a3c26622462080dcb0f0c2291770e408913a62a2549258129823e93b657f",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      },
+      {
+        "path": "docs/work-units/SOURCE05-newissue-structural-metadata-20261021-v2.json",
+        "git_blob": "1a0628a061deadfe7cb46b6b0514310645ecd231",
+        "sha256": "00f8644b6f076e8c2fe923eac04e1dffa3162dcc0b49b0dcaced552a432eacba",
+        "sha256_basis": "EXACT_REVIEWED_GIT_BLOB_BYTES"
+      }
+    ],
+    "unchanged_foundation_bindings": [
+      {
+        "path": "backend/pam/market/body_intents.py",
+        "git_blob": "3329c2c5f59b2d79277393c2fd5a12cd1cb0d8e7"
+      },
+      {
+        "path": "backend/pam/market/data/source05-shape-v1.json",
+        "git_blob": "fb636f565074d68e69ce89d1ca5d97f6c071c80b"
+      },
+      {
+        "path": "backend/pam/market/evidence.py",
+        "git_blob": "dd2e65da4156f94650266276a5b29e34bc2f283d"
+      },
+      {
+        "path": "backend/pam/market/guards.py",
+        "git_blob": "1ca689d17548532243d18e60cdfad47e78ec2324"
+      },
+      {
+        "path": "backend/pam/market/migrations/0001_initial.py",
+        "git_blob": "baa4fb358896590ffbee62cdfb5af76b0d9bad3c"
+      },
+      {
+        "path": "backend/pam/market/migrations/0002_market_guards.py",
+        "git_blob": "be4be20e2692533db3cdc14e531460396f2c8961"
+      },
+      {
+        "path": "backend/pam/market/migrations/0003_undeclared_protection.py",
+        "git_blob": "1f65f1ff5a43cbd2f92b51039e48d3987ba79fec"
+      },
+      {
+        "path": "backend/pam/market/migrations/0004_sourceadmission_fundmetadatarevision_and_more.py",
+        "git_blob": "f3ba4ba81d6e0c4c9113fedd91f037c3a4dd01f3"
+      },
+      {
+        "path": "backend/pam/market/migrations/0005_fund_nav_guards.py",
+        "git_blob": "80daf631b513922dee31080923db673fafed3648"
+      },
+      {
+        "path": "backend/pam/market/migrations/0006_remove_observation_market_observation_identity_and_more.py",
+        "git_blob": "3fa715b7553c87542c0bc5a1b7e8906d1002fe33"
+      },
+      {
+        "path": "backend/pam/market/migrations/0007_bondenrichmentrequest_bondinstrumentrevision_and_more.py",
+        "git_blob": "653ea1adcaaf7118167e5a7151001ece6fd40752"
+      },
+      {
+        "path": "backend/pam/market/migrations/0008_bond_fact_guards.py",
+        "git_blob": "0c75c05309a7623a20400b48591f2f84ed52c9af"
+      },
+      {
+        "path": "backend/pam/market/migrations/0009_bondcollectionfailure.py",
+        "git_blob": "911a043af482b8dbf83d169e1eb0708800ef51af"
+      },
+      {
+        "path": "backend/pam/market/migrations/0010_bond_failure_guards.py",
+        "git_blob": "7ed6f740cc606ae8950c345759f1eb98049b98bd"
+      },
+      {
+        "path": "backend/pam/market/migrations/0011_fund_universe.py",
+        "git_blob": "db4bf0b58ffa4d761011de39437896a3cd8af2cd"
+      },
+      {
+        "path": "backend/pam/market/migrations/0012_fund_universe_guards.py",
+        "git_blob": "09f211cd17e7e505b466310e36d53dcb7171d582"
+      },
+      {
+        "path": "backend/pam/market/migrations/0013_purchase_constraints.py",
+        "git_blob": "0a4cd07ff5a2aca9b9dd3ed69a644cb759e91916"
+      },
+      {
+        "path": "backend/pam/market/migrations/0014_purchase_constraint_guards.py",
+        "git_blob": "64b96d72ea83e8da1027634d5a87d7c1bf3546f3"
+      },
+      {
+        "path": "backend/pam/market/migrations/0015_source_refresh_policy.py",
+        "git_blob": "ea4ba3219ec309d0d82e1f1eef12b8deb6803509"
+      },
+      {
+        "path": "backend/pam/market/migrations/0016_source_refresh_policy_guards.py",
+        "git_blob": "de1948bf94ca8079a4609e962e74423fe4602df4"
+      },
+      {
+        "path": "backend/pam/market/migrations/0017_raw_body_write_intent.py",
+        "git_blob": "0209abef940a54b2ef0a425f1e186e8273daf34b"
+      },
+      {
+        "path": "backend/pam/market/migrations/__init__.py",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "backend/pam/market/models.py",
+        "git_blob": "19018f486658bfe323465721f97c8ee33f4ba677"
+      },
+      {
+        "path": "backend/pam/market/official_network.py",
+        "git_blob": "119f9d764a60f2682e275f7f8c21bf5fadf9f05a"
+      },
+      {
+        "path": "backend/pam/market/official_transport.py",
+        "git_blob": "758dbf3da1cdcf229f89be961f609af1d8b6c0f2"
+      },
+      {
+        "path": "backend/pam/market/retention.py",
+        "git_blob": "3fb665cd0e1b0aaaa0e256a1507f91a1304d85d3"
+      },
+      {
+        "path": "backend/pam/market/source05_evidence.py",
+        "git_blob": "caf552a24c2768ab0e021472a52172bff68c1e96"
+      },
+      {
+        "path": "docs/BASELINE_MANIFEST.md",
+        "git_blob": "33ff62ffc9ff87c21fef86f2bfa6f4673e89ac90"
+      },
+      {
+        "path": "docs/architecture/changes/ACR-010-source05-exact-issueracct-role-risk.md",
+        "git_blob": "4bfee9609eccb02b1c37241813c486993014cc90"
+      },
+      {
+        "path": "docs/work-units/SOURCE05-real-strict-schema-20261014-v1.json",
+        "git_blob": "0aae0311b7a7ff1320f32e9758de3e6425e8afb6"
+      },
+      {
+        "path": "backend/pam/market/source_policy.py",
+        "git_blob": "0580169987d66957475cec015e9f90e97b774f43"
+      }
+    ],
+    "raw_provenance": {
+      "current_source_version": 2,
+      "current_validator": "S05-REAL-OBSERVED-STRICT-v2",
+      "historical_source_version": 1,
+      "historical_validator": "S05-REAL-OBSERVED-STRICT-v1",
+      "spec_kind": "RAW_EVIDENCE_V1",
+      "wire_profile": "CHINABOND_ABC_0002",
+      "wire_profile_version": 1,
+      "migration": "0018_source05_strict_v2_binding",
+      "migration_scope": "EXACT_SOURCE_VERSION_VALIDATOR_INSERT_PREDICATE_ONLY",
+      "lifecycle_changes": false,
+      "live_validation_db_migrated": false
+    },
+    "validator_contract": {
+      "newissue_object_count_observed": 2,
+      "field_paths": 55,
+      "field_occurrences": 110,
+      "schema_metadata_sha256": "00f8644b6f076e8c2fe923eac04e1dffa3162dcc0b49b0dcaced552a432eacba",
+      "unknown_field_policy": "REJECT",
+      "cash_contract_unchanged": true,
+      "k02_exact_paths": [
+        "$.cashBondList[].issuerAcct",
+        "$.newIssueBondList[].issuerAcct"
+      ],
+      "k02_type": "STRING",
+      "k02_ascii_fullmatch": "^[A-Za-z][0-9]{10}$",
+      "normalization_or_secondary_decode": false,
+      "issueracct_role": "UNKNOWN",
+      "residual_role_risk": "USER_ACCEPTED_EXACT_FIELD_RESIDUAL_ROLE_RISK",
+      "full_key_and_value_scan_active": true,
+      "sensitive_field_values_stored_or_output": false
+    },
+    "adapter_contract": {
+      "projected_branch": "cashBondList",
+      "newissue_business_output": false,
+      "issueracct_business_output": false,
+      "client_buy_full_price": "sellDirtyPrice",
+      "client_sell_full_price": "buyDirtyPrice",
+      "raw_row_quote_date": null,
+      "request_quotation_date": "REQUEST_CONTEXT_ONLY",
+      "raw_quote_time": "SOURCE_OBSERVED_TIME_STRING_ONLY",
+      "quote_timestamp_created": false,
+      "maturity_date_created": false,
+      "ytm_created": false
+    },
+    "candidate_evidence": {
+      "targeted": {
+        "count": 670,
+        "passed": 670,
+        "result": "PASS_EXIT_0",
+        "head": "946ce70af61ed08a2cf678ebe79bb77099588dbe",
+        "receipt": "D:\\Asset Manage\\source05-strict-v2-newissue-20261022\\matrix\\receipt.json",
+        "sha256": "1a67e6f4e364bb0e7f35fd1c7199b555fb2d7177cd0e07433b5b3abdac246cca"
+      },
+      "independent_security_review": {
+        "result": "PASS_0_MATERIAL_FINDINGS",
+        "material_findings": 0,
+        "head": "946ce70af61ed08a2cf678ebe79bb77099588dbe",
+        "receipt": "D:\\Asset Manage\\source05-strict-v2-newissue-20261022\\independent-security-review.json",
+        "report_sha256": "34b01051f54b2fe6e86f36334a23379ad30f41ddaa006eb8f1c2993c60c9d6d8"
+      },
+      "full_backend": {
+        "collected": 2584,
+        "passed": 2581,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 3,
+        "result": "PASS_EXIT_0",
+        "head": "946ce70af61ed08a2cf678ebe79bb77099588dbe",
+        "skip_scope": "EXISTING_WINDOWS_POWERSHELL_ENTRYPOINT_ONLY",
+        "receipt": "D:\\Asset Manage\\source05-strict-v2-newissue-20261022\\full-git-context\\receipt.json",
+        "sha256": "b1aed4e8f99eeea11c6ebb539b367716bac0181867af9de93c8b0d2e79301c5c"
+      },
+      "invalid_full_history": {
+        "count": 1,
+        "reason": "MISSING_GIT_CONTEXT",
+        "valid_full_gate_attempt": false,
+        "preserved": true,
+        "receipt": "D:\\Asset Manage\\source05-strict-v2-newissue-20261022\\full\\receipt.json"
+      },
+      "targeted_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "full_backend_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "security_review_rerun": "NO_RUNTIME_CHANGE"
+    },
+    "unchanged_invariants": {
+      "product": "V7",
+      "frontend": "V4",
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": 21
+    },
+    "publication": {
+      "status_at_creation": "LOCAL_PUBLISHED_REMOTE_PUBLICATION_PENDING",
+      "remote_completion_condition": "Ordinary main push then fresh fetch: local main=origin/main=actual admission metadata HEAD, remote candidate unchanged, clean",
+      "actual_head_review_and_push_receipts": "D:\\Asset Manage\\source05-strict-v2-final-admission-20261022\\owner-return.json"
+    },
+    "admission_review": {
+      "status": "REQUIRED_AT_EXACT_METADATA_HEAD_BEFORE_MAIN_PUSH",
+      "scope": "PUBLICATION_ADMISSION_STATUS_ONLY",
+      "no_runtime_security_rerun": true
+    },
+    "next_action": "RETURN_TO_OWNER_FOR_SOURCE05_FINAL_SOURCE_CLOSURE_DECISION"
+  }
 }

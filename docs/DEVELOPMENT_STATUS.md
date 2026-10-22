@@ -1,3 +1,94 @@
+# 2026-10-22 最新权威状态 — SOURCE05 strict-v2 final integration + formal validator admission
+
+Repository: xqc2098948451-byte/Personal-Asset-Management / ID 1403500640；MANUAL_GIT_GOVERNANCE。Owner本轮明确授权SOURCE05 STRICT-V2 FINAL INTEGRATION + FORMAL ADMISSION；规范化授权scope见 D:/Asset Manage/source05-strict-v2-final-admission-20261022/owner-authorization-scope.json。封存Framework不作为当前执行门禁。
+
+BASE_MAIN=afb0bd238e14b01ad6617cad643a9aa201e4bab2；exact reviewed candidate=946ce70af61ed08a2cf678ebe79bb77099588dbe；branch=source05-strict-v2-newissue-candidate-20261022。Ordinary no-ff merge=2a226cb5e62dcbac716c03afe0646a6d52ac6e9d，parents依次为BASE/candidate，无conflict。merge完整树=b7f4eff19241b8d4b3c7ce9b38c83afe9f7f9426与candidate完全相等；backend=7766eb02cc65122755e7c8acfc9194d2d544f915、tests=b89d6bfb576836eb4990328260a5bd0351da11f6亦exact equal。
+
+本独立publication/admission metadata commit只改Architecture manifest、Implementation manifest、DEVELOPMENT_STATUS及两份machine map共五份文件；reviewed ACR019/IPCR016/结构metadata、全部runtime/tests、其他治理正文不改。publication自身SHA由实际Git历史和 D:/Asset Manage/source05-strict-v2-final-admission-20261022/owner-return.json 绑定，不预写未来自身SHA或fresh review/push成功。
+
+原fresh independent security review覆盖全部15个candidate文件（含ACR/IPCR/结构metadata），PASS/0 material，report SHA256=34b01051f54b2fe6e86f36334a23379ad30f41ddaa006eb8f1c2993c60c9d6d8。Targeted670/670 PASS及full2584 collected/2581 passed/0 failed/0 errors/3既有Windows PowerShell entrypoint skips/exit0均来自同一candidate，原始回执哈希已复核。本轮TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE；FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE；SECURITY_REVIEW_RERUN=NO_RUNTIME_CHANGE。前次invalid full=1/MISSING_GIT_CONTEXT历史及全部旧FAIL/STOP证据保留，不计valid gate、不覆盖删除。
+
+创作时REMOTE_PUBLICATION_PENDING。只有actual metadata HEAD的fresh admission/status review PASS/0 material、fresh fetch确认origin/main仍BASE、普通push main成功，其后fresh fetch证明local main=origin/main=actual metadata HEAD、remote candidate仍exact candidate且clean，当前权威remote状态才为REMOTE_PUBLISHED。真实head/review/race/push/fetch回执写入仓库外owner-return；不为未来自身SHA再改写已审正文。
+
+Aligned: PRODUCT_BASELINE_V7 / FRONTEND_BASELINE_V4均UNCHANGED；ARCHITECTURE_BASELINE_V20 / IMPLEMENTATION_PLAN_V17本轮发布。无BCR/Product semantics/Frontend/WU DAG变更；79 requirements/44 WU/100 direct edges/21 completed保持。strict-v2独立准入不等于newIssue business admission、整体SOURCE05 PASS、WU017、live或部署授权。
+
+
+```text
+STRICT_V2_MERGE_COMMIT=2a226cb5e62dcbac716c03afe0646a6d52ac6e9d
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+EXACT_RUNTIME_TREE_EQUIVALENCE=PASS
+TARGETED_TEST_COUNT=670
+TARGETED_RESULT=PASS_EXIT_0
+TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE
+INDEPENDENT_SECURITY_REVIEW=PASS_0_MATERIAL_FINDINGS
+SECURITY_REVIEW_RERUN=NO_RUNTIME_CHANGE
+FULL_BACKEND_COLLECTED=2584
+FULL_BACKEND_PASSED=2581
+FULL_BACKEND_FAILED=0
+FULL_BACKEND_ERRORS=0
+FULL_BACKEND_SKIPPED=3
+FULL_BACKEND_RESULT=PASS_EXIT_0
+FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE
+INVALID_FULL_RUN_COUNT=1
+INVALID_FULL_RUN_REASON=MISSING_GIT_CONTEXT
+ADMISSION_METADATA_REVIEW=REQUIRED_AT_EXACT_METADATA_HEAD_BEFORE_MAIN_PUSH
+REMOTE_STATUS_AT_COMMIT=REMOTE_PUBLICATION_PENDING
+STRICT_VALIDATOR_STATUS=ADMITTED
+STRICT_VALIDATOR_BINDING=S05-REAL-OBSERVED-STRICT-v2
+STRICT_V2_IMPLEMENTED=YES
+ACR019=REVIEWED_PUBLISHED
+IPCR016=REVIEWED_PUBLISHED
+ARCHITECTURE_BASELINE=ARCHITECTURE_BASELINE_V20
+IMPLEMENTATION_PLAN=IMPLEMENTATION_PLAN_V17
+GENERIC_OFFICIAL_SOURCE_TRANSPORT_STATUS=ADMITTED
+PRODUCTION_TRANSPORT_STATUS=ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1
+SOURCE05_BODYSTORE_STATUS=ADMITTED
+BODYSTORE_STATUS=ADMITTED_FOR_SOURCE05_RAW_EVIDENCE_V1
+SOURCE05_ADAPTER_STATUS=ADMITTED
+SOURCE05_ADAPTER_ADMISSION_STATUS=ADMITTED_FOR_CHINABOND_ABC_0002_V1
+CASH_SCHEMA_CHANGED=NO
+NEWISSUE_K02_PATH=$.newIssueBondList[].issuerAcct
+NEWISSUE_K02_TYPE=STRING
+NEWISSUE_K02_LENGTH=11
+NEWISSUE_K02_ROLE=UNKNOWN_USER_ACCEPTED_RESIDUAL_RISK
+GLOBAL_K02_POLICY_CHANGED=NO
+OTHER_K02_ALLOWED=NO
+UNKNOWN_FIELD_POLICY=REJECT
+NEWISSUE_BUSINESS_OUTPUT=NO
+ISSUERACCT_BUSINESS_OUTPUT=NO
+ADAPTER_BUSINESS_MAPPING_CHANGED=NO
+TRANSPORT_RUNTIME_CHANGED=NO
+BODYSTORE_RUNTIME_CHANGED=NO
+SOURCE05_STATUS=NOT_PASS
+SOURCE05_CURRENT_BLOCKER=FINAL_SOURCE_CLOSURE_PENDING
+WU017_STATUS=NOT_IMPLEMENTED
+WU020_STATUS=NOT_ELIGIBLE
+PROJECT_PROGRESS=21/44
+SCHEDULER=DISABLED
+CLEANUP=DISABLED
+RELEASE_DEPLOYMENT=NOT_PASSED
+GATE8=UNCLAIMED
+GATE9=UNCLAIMED
+REAL_CHINABOND_REQUEST_PERFORMED=NO
+NEXT_ACTION=RETURN_TO_OWNER_FOR_SOURCE05_FINAL_SOURCE_CLOSURE_DECISION
+```
+
+准入scope仅v1 cash原合同+exact observed newIssue OBJECT schema+精确$.newIssueBondList[].issuerAcct例外。UNKNOWN_FIELD_POLICY=REJECT，其他K02 fail closed，全key/value及sensitive-value detectors保持活动。两条issuerAcct仅STRING、ASCII fullmatch ^[A-Za-z][0-9]{10}$，无trim/normalization/secondary decode。role仍UNKNOWN，Owner仅接受exact residual role risk，不证明issuer/account/commercial/legal role；禁止字段值输出、join/business identity/WU017。NEWISSUE_BUSINESS_OUTPUT=NO，ISSUERACCT_BUSINESS_OUTPUT=NO。
+
+只继承已有结构证据：response SHA256=5e7a793fc2fc597e9159f1cf803eb05d1e7f84c782906b1d3b445b673bce3b9b，两个独立response identical；cash230 rows无结构差异；newIssue2 OBJECT/55 paths/110 occurrences，issuerAcct STRING/non-null/11/11、值未保存或输出。本轮没有live response或strict-v2 live validation声明。
+
+raw provenance当前source2/v2、历史source1/v1精确并存，wire profile仍version1。0018仅既有insert guard的精确source-version/validator predicate，不改变其他trigger、表、数据、intent/BodyStore lifecycle、retention/pins；本轮仅合并已审migration文件，不在原validation DB执行。adapter仍只投影cash；buy←sellDirtyPrice/sell←buyDirtyPrice，raw row quote date=NULL、request quotationDate=REQUEST_CONTEXT_ONLY、raw time=SOURCE_OBSERVED_TIME_STRING_ONLY；无quote timestamp/maturity/YTM/business Observation/BondQuoteSnapshot新业务输出。
+
+两份machine map新增最小strict-v2 current状态映射，旧adapter-v1/BodyStore overlays完整保留为历史；实际15个candidate文件及31个受保护foundation的blob/hash、runtime AST位置、树及原始证据绑定见YAML。本seal完整树因五份docs变化而不同于candidate；backend/tests等runtime树必须始终精确相同。原始evidence位于 D:/Asset Manage/source05-strict-v2-newissue-20261022/，本轮实际回执位于 D:/Asset Manage/source05-strict-v2-final-admission-20261022/。
+
+严格validator admission只解决schema/validator准入前提，不作SOURCE05 final closure/PASS，不开始WU017/WU020。下一步返回Owner决定SOURCE05 final source closure。现有transport/BodyStore/adapter admission、ProductV7/FrontendV4、WU014/WU016/strategy invariants及DAG不变，无scheduler/cleanup/部署/新live授权。
+
+---
+
+## 历史 adapter / BodyStore 状态 — 以下全部保留原时点
+
 # 2026-10-20 最新权威状态 — SOURCE-05 ChinaBond adapter 正式集成与准入
 
 Owner 授权 SOURCE-05 CHINABOND ADAPTER FINAL INTEGRATION + FORMAL ADMISSION。MAIN_BEFORE=`87283c0277d900206ceda8b0af3edce971ecc0f5`；reviewed candidate=`26a61808d08d66aaba52372f8b81df4ed8e8df80`，branch=`source05-chinabond-adapter-runtime-20261020`。ordinary `git merge --no-ff --no-edit` merge=`a994e9ec543662e091d05db6bbafc07a97444ee8`，parents 依次为 MAIN_BEFORE 和 exact candidate，无 conflict。完整 merge/candidate tree=`5a63b54f5f2743d4aed93811dc96dcfc0e1ea976`，backend=`8957af85c097df74f3ada284da1b39c41b51ebef`，backend/tests=`14adf94904cb27d2f84431ea03620da4261f05c6`，逐项 exact equality PASS。后续独立 docs/status seal 仅修改本文件和两份 machine map，runtime/tests 保持 reviewed blob。
