@@ -1,3 +1,19 @@
+# 2026-10-22 current source checkpoint — SOURCE05 final closure
+
+本节与 YAML `current_source05_final_closure_checkpoint` 是最新 SOURCE05 来源门槛状态，覆盖下方旧 checkpoint 的 NOT_PASS / FINAL_SOURCE_CLOSURE_PENDING / WU017 NOT_IMPLEMENTED；既有 `current_implementation_reconciliation` 的 strict-v2 actual code、admissions、blob 与 baseline bindings 保留为准入时点证据，不改运行时或架构基线。
+
+SOURCE05_FINAL_CLOSURE=PASS；SOURCE05_STATUS=PASS_FOR_WU017_V1_SCOPE；SOURCE05_CURRENT_BLOCKER=NONE_FOR_WU017_V1_SOURCE_GATE。strict-v2 / generic transport / BodyStore / adapter 继续 ADMITTED；validator binding=`S05-REAL-OBSERVED-STRICT-v2`。本 PASS 仅是既定 WU017 V1 scope 的真实 production response bounded end-to-end source proof，不是业务 quote/date publication、永久稳定性、所有未来日期可用性或 commercial licence。
+
+既有唯一 live request：quotationDate=2026-10-21（REQUEST_CONTEXT_ONLY），actual captured_at=`2026-10-22T10:52:45.972589Z`（CAPTURE_DATE=2026-10-22），HTTP200、cash230/newIssue2，strict-v2/BodyStore/adapter PASS，PUBLISHED intent 与 durable SOURCE_VALIDATION pin PRESENT。RawMarketEvidence.as_of_date=NULL、所有 raw row quotationDate=NULL，ROW_SOURCE_DATE 不从请求或采集日期推导；TODAY_2026_10_22_QUOTE_CLAIM=NO。
+
+NEWISSUE_SECURITY_VALIDATION=PASS；NEWISSUE_BUSINESS_OUTPUT=NO；ISSUERACCT_BUSINESS_OUTPUT=NO，role 保持 UNKNOWN accepted residual risk。完整 raw 私有存储、不导出字段值；NORMALIZED_QUOTE_DATE_PUBLICATION=NOT_PERFORMED_IN_SOURCE_CLOSURE；BUSINESS_QUOTE_PUBLISHED=NO。无 business Observation / BondQuoteSnapshot / YTM / maturity date。SOURCE05_FINAL_REVIEW=PASS_0_MATERIAL_FINDINGS，report SHA256=`05ebe231aa83617db32e939b6f7eac3bc60168814322d29bf3c20c2f2d555e7d`；exact live/storage/provenance hashes 见 YAML 与 `D:/Asset Manage/source05-final-closure-status-publication-20261022/evidence-binding.json`，原 closure evidence root=`D:/Asset Manage/source05-final-bounded-prior-business-day-20261022/`。
+
+WU017_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；WU020_STATUS=NOT_ELIGIBLE；PROJECT_PROGRESS=21/44。SOURCE05 closure 不是 WU completion。runtime/tests/schema/transport/BodyStore/adapter 不变，不运行 backend tests；scheduler/cleanup DISABLED；Product/Frontend、Architecture/Plan、ACR019/IPCR016 与 WU DAG 不变。状态提交的轻量独立 review 与 ordinary push/fresh remote equality 以本轮仓库外回执为准；不预写未来自身 SHA 或未完成的 publication。NEXT_ACTION=RETURN_TO_OWNER_FOR_WU017_IMPLEMENTATION，随后停止，不开始 WU017。
+
+---
+
+## 历史 strict-v2 implementation/admission map — 以下保留原时点
+
 # 2026-10-22 current implementation reconciliation — SOURCE05 strict-v2 admission
 
 本节及YAML current_implementation_reconciliation为当前strict-v2 actual-runtime/status overlay；旧adapter-v1 overlay完整保留为historical_adapter_v1_implementation_reconciliation，BodyStore历史overlay保持。下方旧current/v1 binding/blob/counts均属原作者时点，不覆盖本节。新Architecture V20/PlanV17治理增量仅是exact candidate ACR019/IPCR016；map仅对齐实际实现与准入状态，不增加治理规则。

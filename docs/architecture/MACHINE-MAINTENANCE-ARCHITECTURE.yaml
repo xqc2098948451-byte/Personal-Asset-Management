@@ -11244,5 +11244,141 @@
       "no_runtime_security_rerun": true
     },
     "next_action": "RETURN_TO_OWNER_FOR_SOURCE05_FINAL_SOURCE_CLOSURE_DECISION"
+  },
+  "current_source05_final_closure_checkpoint": {
+    "id": "SOURCE05_FINAL_BOUNDED_CLOSURE_STATUS_CHECKPOINT_20261022",
+    "authority": "OWNER_SOURCE05_FINAL_CLOSURE_STATUS_SEAL_AND_REMOTE_PUBLICATION",
+    "base_main": "b01b52c801716da5f74c5f80ec4eba24fb2ffe36",
+    "precedence": "Latest SOURCE05 source-gate/WU eligibility checkpoint; supersedes historical source NOT_PASS/blockers only. Existing implementation/code and baseline bindings retain their admission-time scope.",
+    "statuses": {
+      "SOURCE05_FINAL_CLOSURE": "PASS",
+      "SOURCE05_STATUS": "PASS_FOR_WU017_V1_SCOPE",
+      "SOURCE05_CURRENT_BLOCKER": "NONE_FOR_WU017_V1_SOURCE_GATE",
+      "STRICT_VALIDATOR_STATUS": "ADMITTED",
+      "STRICT_VALIDATOR_BINDING": "S05-REAL-OBSERVED-STRICT-v2",
+      "GENERIC_OFFICIAL_SOURCE_TRANSPORT_STATUS": "ADMITTED",
+      "PRODUCTION_TRANSPORT_STATUS": "ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1",
+      "SOURCE05_BODYSTORE_STATUS": "ADMITTED",
+      "SOURCE05_ADAPTER_STATUS": "ADMITTED",
+      "REQUEST_QUOTATION_DATE": "2026-10-21",
+      "CAPTURE_DATE": "2026-10-22",
+      "LIVE_CAPTURED_AT_UTC": "2026-10-22T10:52:45.972589Z",
+      "LIVE_REQUEST_COUNT": 1,
+      "LIVE_HTTP_STATUS": 200,
+      "LIVE_CASH_ROW_COUNT": 230,
+      "LIVE_NEWISSUE_OBJECT_COUNT": 2,
+      "LIVE_STRICT_V2_STATUS": "PASS",
+      "LIVE_BODYSTORE_STATUS": "PASS",
+      "LIVE_ADAPTER_STATUS": "PASS",
+      "LIVE_INTENT_STATE": "PUBLISHED",
+      "LIVE_SOURCE_VALIDATION_PIN": "PRESENT",
+      "RAW_MARKET_EVIDENCE_AS_OF_DATE": null,
+      "RAW_ROW_QUOTATION_DATE": null,
+      "NEWISSUE_SECURITY_VALIDATION": "PASS",
+      "NEWISSUE_BUSINESS_OUTPUT": "NO",
+      "ISSUERACCT_BUSINESS_OUTPUT": "NO",
+      "NORMALIZED_QUOTE_DATE_PUBLICATION": "NOT_PERFORMED_IN_SOURCE_CLOSURE",
+      "BUSINESS_QUOTE_PUBLISHED": "NO",
+      "TODAY_2026_10_22_QUOTE_CLAIM": "NO",
+      "BUSINESS_OBSERVATION_CREATED": "NO",
+      "BOND_QUOTE_SNAPSHOT_CREATED": "NO",
+      "YTM_CALCULATED": "NO",
+      "MATURITY_DATE_CREATED": "NO",
+      "SOURCE05_FINAL_REVIEW": "PASS_0_MATERIAL_FINDINGS",
+      "WU017_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU020_STATUS": "NOT_ELIGIBLE",
+      "PROJECT_PROGRESS": "21/44",
+      "RUNTIME_CHANGED": "NO",
+      "TESTS_CHANGED": "NO",
+      "SCHEMA_CHANGED": "NO",
+      "TRANSPORT_CHANGED": "NO",
+      "BODYSTORE_CHANGED": "NO",
+      "ADAPTER_CHANGED": "NO",
+      "TARGETED_RERUN": "NO",
+      "FULL_BACKEND_RERUN": "NO",
+      "SECURITY_TEST_RERUN": "NO",
+      "SCHEDULER": "DISABLED",
+      "CLEANUP": "DISABLED",
+      "NEXT_ACTION": "RETURN_TO_OWNER_FOR_WU017_IMPLEMENTATION"
+    },
+    "scope": "Bounded production endpoint + transport + exact validator-v2 + private BodyStore + cash-only adapter proof for WU017 V1; no business date/quote publication, perpetual guarantee or commercial licence.",
+    "date_roles": {
+      "request_context_date": "2026-10-21",
+      "capture_date": "2026-10-22",
+      "captured_at_utc": "2026-10-22T10:52:45.972589Z",
+      "row_source_date": null,
+      "request_date_is_row_source_date": false,
+      "capture_time_is_quote_date": false
+    },
+    "storage": {
+      "raw_body_persisted": "YES_PRIVATE_ADMITTED_BODYSTORE",
+      "raw_body_exported": false,
+      "issueracct_field_values_exported": false,
+      "issueracct_role": "UNKNOWN_USER_ACCEPTED_EXACT_RESIDUAL_ROLE_RISK",
+      "intent_state": "PUBLISHED",
+      "source_validation_pin": "PRESENT_DURABLE_NO_EXPIRY",
+      "raw_sha256": "5e7a793fc2fc597e9159f1cf803eb05d1e7f84c782906b1d3b445b673bce3b9b"
+    },
+    "evidence_root": "D:/Asset Manage/source05-final-bounded-prior-business-day-20261022",
+    "evidence_bindings": {
+      "RESULT.txt": {
+        "sha256": "61e948d439a7bbd7c9a64cc68ad9add71210d914a1bc638dcbd780c0676966c9",
+        "size": 2769
+      },
+      "owner-return.json": {
+        "sha256": "7b3378d6c06803a40d7d1a5c5736a73a6565847dad0b1953b3e91dc356363284",
+        "size": 3328
+      },
+      "source05-final-closure-review.json": {
+        "sha256": "05ebe231aa83617db32e939b6f7eac3bc60168814322d29bf3c20c2f2d555e7d",
+        "size": 12819
+      },
+      "live-request-receipt.json": {
+        "sha256": "8ac27d1b457767d1586d28f1e962def77aa35fe883771dbd9bcc881b0337eaad",
+        "size": 1464
+      },
+      "live-storage-provenance.json": {
+        "sha256": "0c29e245cd370727d9fe812842870245b98e128c7a3f1587028e5db52ff78191",
+        "size": 976
+      },
+      "live-adapter-summary.json": {
+        "sha256": "e37b3e3e6e0379f5d751b5899df7cc688ac94cc1717fd79cbda8bcf1bcb1b0d8",
+        "size": 1183
+      },
+      "live-security-v2-summary.json": {
+        "sha256": "8fb03679aa3fda25f9095c53d9f090bd93a21eb83c4920e543dbc3cf513d5bb4",
+        "size": 1011
+      },
+      "postflight-verification.json": {
+        "sha256": "fd3a83de066640f9c42c18cc5a6ba155e41ebdb1a7a36cf5fef11b44c98a6a9e",
+        "size": 4081
+      },
+      "evidence-boundary-clarification.json": {
+        "sha256": "260b3df7ba9b679b29361a23f2fdbf7d6d1abed82c0ce6c18254859b1b79662b",
+        "size": 1467
+      }
+    },
+    "unchanged": {
+      "runtime": true,
+      "tests": true,
+      "schema": true,
+      "transport": true,
+      "bodystore": true,
+      "adapter": true,
+      "architecture_baseline": "V20",
+      "implementation_plan": "V17",
+      "product": "V7",
+      "frontend": "V4",
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": 21
+    },
+    "publication": {
+      "status_at_creation": "REMOTE_PUBLICATION_PENDING",
+      "status_review": "REQUIRED_AT_EXACT_STATUS_COMMIT_BEFORE_PUSH",
+      "completion_condition": "PASS status review; fresh origin/main still base; ordinary main push; fresh fetch local main=origin/main=actual status HEAD; clean",
+      "actual_receipts": "D:/Asset Manage/source05-final-closure-status-publication-20261022/owner-return.json"
+    }
   }
 }
