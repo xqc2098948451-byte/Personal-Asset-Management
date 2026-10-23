@@ -191,6 +191,7 @@ def test_retention_job_deletes_old_unprotected_and_records_actual_summary(env):
     assert run.checkpoint['run_started_at'] == NOW.isoformat()
     assert run.checkpoint['policy_version'] == 'UDR004-v1'
     assert run.checkpoint['phase'] == 'complete'
+    assert run.checkpoint['last_prune_intent'] == str(env['m'].RawBody.objects.get(pk=row.evidence.body_id).prune_intent)
 
 
 def test_retention_job_resumes_own_pending_body_and_does_not_repeat_counts(env, monkeypatch):
@@ -351,3 +352,18 @@ print('ARCHIVE_COMPLETE',flush=True)
         if child is not None and child.poll() is None:
             child.terminate()
             child.communicate(timeout=10)
+
+
+def test_repeated_handler_call_uses_committed_checkpoint_not_stale_context_snapshot(env):
+    from pam.jobs.market_retention import MarketDataRetentionJob
+    from pam.jobs.models import JobRun, JobBatch
+    add(env)
+    context = job_context({'cleanup_enabled': True})
+    handler = MarketDataRetentionJob(env['service'], clock=lambda: NOW)
+    assert handler(context).complete
+    first = JobRun.objects.get(pk=context.ref.run_id)
+    counts, batches, checkpoint = dict(first.result), JobBatch.objects.count(), dict(first.checkpoint)
+    assert context.checkpoint == {}  # The WU019 context is an immutable begin-run snapshot.
+    assert handler(context).complete
+    first.refresh_from_db()
+    assert first.result == counts and first.checkpoint == checkpoint and JobBatch.objects.count() == batches

@@ -123,7 +123,7 @@ class MarketDataRetentionJob:
         return query.order_by('effective_date', 'pk').first()
 
     def __call__(self, context):
-        run_short_write(lambda: _checked(context))
+        active_run = run_short_write(lambda: _checked(context))
         enabled = context.config.get('cleanup_enabled', False)
         if type(enabled) is not bool:
             raise RetentionUnavailable('INVALID_CLEANUP_CONFIGURATION')
@@ -142,7 +142,7 @@ class MarketDataRetentionJob:
         started = self.monotonic()
         initial = JobBatch.objects.filter(run_id=context.ref.run_id, batch_key='retention-start').first()
         if initial:
-            checkpoint = dict(context.checkpoint)
+            checkpoint = dict(active_run.checkpoint)
             fixed = initial.checkpoint
             if fixed['policy_id'] != str(state.policy_id):
                 raise VersionChanged('Retention retry cannot change policy.')
@@ -170,6 +170,7 @@ class MarketDataRetentionJob:
                         check_context=lambda: _checked(context)) as receipt:
                     if receipt is None:
                         raise VersionChanged('Selected body no longer eligible.')
+                    finished['last_prune_intent'] = str(receipt.prune_intent)
                     def finalize():
                         size = self.service._finalize_body_prune_in_transaction(receipt)
                         return BatchResult(accepted=1, pruned_bodies=1, pruned_bytes=size)
