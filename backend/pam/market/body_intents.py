@@ -1,5 +1,6 @@
 """WU012 prewrite identity, explicit recovery and shared retention coordination."""
 from contextlib import contextmanager
+from functools import wraps
 import errno
 import hashlib
 import os
@@ -43,6 +44,7 @@ def _durable_write(callback, *, _commit=None):
         foreign_keys = cursor.fetchone()[0]
     if sync != 3 or journal.lower() != 'delete' or foreign_keys != 1:
         raise ValueError('DURABLE_BODY_DB_UNPROVEN')
+    @wraps(callback)
     def checked():
         if not connection.in_atomic_block:
             raise ValueError('Durable publication requires the publishing transaction.')
