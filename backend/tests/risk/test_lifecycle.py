@@ -34,6 +34,11 @@ def test_resolution_reason_and_idempotency_and_current_exclusion(publication_env
     run_short_write(lambda: append_resolutions(previous, new))
     publish(result, owners=e['owners'])
     assert events.count() == count
+    from django.db import connection, IntegrityError
+    with connection.cursor() as cursor:
+        for sql in ('UPDATE calculation_resolvedriskevent SET id=id', 'DELETE FROM calculation_resolvedriskevent'):
+            with pytest.raises(IntegrityError, match='IMMUTABLE_RECORD'):
+                cursor.execute(sql)
     assert old_findings == list(Finding.objects.filter(assessment_id=first.assessment_id).values())
     view = CurrentAssessmentView(e['owner'].pk).get()
     assert view['risk_evaluation']['investment_risk_status'] == 'GREEN'

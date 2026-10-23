@@ -12,8 +12,8 @@ from pam.market.bond_conventions import calculation_readiness
 from pam.risk.aggregate import RiskEvaluation, aggregate_risk
 from pam.risk.rules import (Applicability, DataEvaluation, DataStatus, DependencyInput, ExecutionInput,
     ExecutionPolicy, ExecutionRule, ExecutionState, FindingLifecycle, IntervalRule, IntervalTarget,
-    RiskDomain, RiskLevel, RuleDefinition, RuleEvaluation, YTMMode, evaluate_interval, evaluate_execution)
-from .allocation import AllocationInput, AllocationStrategy, ValuedPosition, calculate_allocation
+    RiskDomain, RiskLevel, RuleDefinition, RuleEvaluation, YTMMode, evaluate_interval, evaluate_execution, aggregate_data_status)
+from .allocation import AllocationInput, AllocationStrategy, ValuedPosition, calculate_allocation, distance_to_interval
 from .bonds.price import dirty_market_value
 from .context import (CalculationContext, CalculatedMetric, InputDate, Reason, arithmetic,
     canonical_json, digest, make_metric)
@@ -106,7 +106,7 @@ def calculate(capture):
                     f = matches[0]; v = f['data']['payload']
                     fx = FXReference(v['base'], v['counter'], Decimal(v['rate']), Decimal(v['quoted_unit']),
                         'COUNTER_PER_BASE_UNITS', date.fromisoformat(f['data']['as_of_date']), observation_ref(f), source_ref(f),
-                        status not in (DataStatus.MISSING, DataStatus.CONFLICT))
+                        not f['conflicted'])
             pending = None
             if data['pending_kind'] != 'NONE':
                 pending = InTransitInput(revision, day, data['pending_kind'],
@@ -119,7 +119,7 @@ def calculate(capture):
                 Decimal(payload['unit_nav']) if nav else None, payload.get('currency', 'CNY'),
                 date.fromisoformat(nav['data']['as_of_date']) if nav else None,
                 observation_ref(nav) if nav else None, source_ref(nav) if nav else None,
-                nav is not None and status not in (DataStatus.MISSING, DataStatus.CONFLICT), fx, pending)
+                nav is not None and not nav['conflicted'], fx, pending)
             try:
                 valued = value_fund(ctx, inputs)
                 for f in fields(valued):
@@ -142,14 +142,15 @@ def calculate(capture):
             qdates = (*dates, InputDate('quote', qref, date.fromisoformat(quote['business_date']))) if quote else dates
             key = 'bond.' + str(revision.id)
             value, reason = None, Reason.INPUT_MISSING
-            if quote and quote['data']['price_basis'] == 'DIRTY' and status not in (DataStatus.MISSING, DataStatus.CONFLICT):
+            if quote and quote['data']['price_basis'] == 'DIRTY':
                 try:
                     value = dirty_market_value(decimal_scaled(data['face_amount_minor'], 2), Decimal(quote['data']['price']))
                     reason = None
                 except (DecimalException, ValueError):
                     reason = Reason.NUMERIC_RANGE
             metrics[key + '.price'] = make_metric(ctx, Decimal(quote['data']['price']) if quote else None,
-                'CNY_PER_100_FACE', qdates, refs, inputs={'quote': quote['identity'] if quote else None},
+                'CNY_PER_100_FACE', (qdates[-1],) if quote else (), (qref, *sources) if quote else (),
+                inputs={'quote': quote['identity'] if quote else None},
                 reason=None if quote else Reason.INPUT_MISSING)
             metrics[key + '.market_value'] = make_metric(ctx, value, 'CNY', qdates, refs,
                 inputs={'quote': quote['identity'] if quote else None, 'face_amount_minor': data['face_amount_minor']}, reason=reason)
@@ -187,7 +188,7 @@ def calculate(capture):
             else 'INVESTMENT_INDEX', tuple(SeriesPoint(date.fromisoformat(l['data']['as_of_date']),
                 Decimal(l['data']['payload'].get('unit_nav', l['data']['payload'].get('value')))) for l in selected),
             date.fromisoformat(w['start']), date.fromisoformat(w['end']), w['adjustment_basis'], w['return_basis'],
-            w['history_complete'], status not in (DataStatus.MISSING, DataStatus.CONFLICT),
+            w['history_complete'], all(not l['conflicted'] for l in selected),
             bool(selected) and selected[0]['data']['as_of_date'] == w['start'] and selected[-1]['data']['as_of_date'] == w['end'],
             (SourceRef('market_source', UUID(w['source_id']), 1),))
         metrics['drawdown.' + w['series_id']] = maximum_drawdown(ctx, series).loss_magnitude_fraction
@@ -203,7 +204,7 @@ def calculate(capture):
         dep_status = status if metric.value is not None else DataStatus.MISSING
         result = evaluate_interval(rule, strategy_version_ref=ctx.strategy_version_ref,
             dependencies=(DependencyInput('current', metric, dep_status,
-                dep_status not in (DataStatus.MISSING, DataStatus.CONFLICT), None, (), ()),), ytm_mode=mode)
+                metric.value is not None, None, (), ()),), ytm_mode=mode)
         rules.append(result)
         return result
     for name, metric in (*allocation.top_level_weights, *allocation.equity_bucket_weights):
@@ -212,6 +213,8 @@ def calculate(capture):
         active = name not in ('sp500', 'nasdaq100', 'china_low_vol_dividend') or allocation.equity.value != 0
         result = interval_rule('allocation_' + name, RiskDomain.ALLOCATION, metric, prefix, name, active=active)
         deviations.append(dict(scope=name, current=packed(metric.value), target=packed(result.target),
+            deviation=packed(distance_to_interval(metric.value, result.target.lower, result.target.upper))
+                if metric.value is not None and result.target.lower is not None and result.target.upper is not None else None,
             status=result.status, reason=result.reason))
     bond_refs = tuple(ref(a['reference']) for a in p['accounts'] if a['reference']['entity_type'] == 'bond_holding_revision')
     for name, unit, domain, prefix in (('duration', 'years', RiskDomain.BOND_DURATION, 'bond.duration'),
@@ -242,13 +245,18 @@ def calculate(capture):
         if fact_dates and fact_dates[0].as_of_date > ctx.valuation_date:
             state = None
         dep = ExecutionInput('current', state, status if state is not None else DataStatus.MISSING,
-            state is not None and status not in (DataStatus.MISSING, DataStatus.CONFLICT),
+            state is not None,
             None if state else 'PURCHASE_CONSTRAINT_MISSING', fact_dates,
             (ctx.strategy_version_ref, fact_ref) if fact_ref else (ctx.strategy_version_ref,))
         rules.append(evaluate_execution(rule, strategy_version_ref=ctx.strategy_version_ref, dependencies=(dep,)))
         constraints.append(dict(code=code, state=state, reason=rules[-1].reason,
-            identity=fact['identity'] if fact else None))
-    data = DataEvaluation(status if allocation.coverage_complete else DataStatus.MISSING, ())
+            identity=fact['identity'] if fact else None,
+            constraint_scope=fact['data']['constraint_scope'] if fact else None,
+            channel=fact['data']['channel'] if fact else None,
+            limit_text=fact['data']['limit_text'] if fact else None,
+            limit_unit=fact['data']['limit_unit'] if fact else None))
+    data = DataEvaluation(aggregate_data_status((status,
+        DataStatus.FRESH if allocation.coverage_complete else DataStatus.MISSING)), ())
     risk = aggregate_risk(tuple(rules), strategy_version_ref=ctx.strategy_version_ref, data_evaluation=data)
     rebalance = json_text(dict(strategy_version_id=str(ctx.strategy_version_ref.id), context_hash=ctx.input_hash,
         deviations=deviations, execution_constraints=constraints, major_risks=[packed(r.definition.key)

@@ -182,6 +182,7 @@ def test_history_update_delete_and_replace_are_db_guarded(publication_env, model
     model = getattr(models, model_name)
     row = model.objects.first()
     with connection.cursor() as cursor:
-        for sql in (f'UPDATE {model._meta.db_table} SET id=id', f'DELETE FROM {model._meta.db_table}'):
+        for sql in (f'UPDATE {model._meta.db_table} SET id=id', f'DELETE FROM {model._meta.db_table}',
+                    f'INSERT OR REPLACE INTO {model._meta.db_table} SELECT * FROM {model._meta.db_table}'):
             with pytest.raises(IntegrityError, match='IMMUTABLE_RECORD'):
                 cursor.execute(sql)

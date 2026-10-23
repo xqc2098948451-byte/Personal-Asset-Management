@@ -99,6 +99,85 @@ def test_other_owner_still_protects_after_wu021_release(publication_env):
     assert e['service'].candidate(row.pk, NOW).eligible
 
 
+@pytest.mark.parametrize('calendar_known', [True, False])
+def test_history_calculation_requires_actual_calendar_completeness(publication_env, calendar_known):
+    from pam.calculation.inputs import HistoryWindow
+    from pam.calculation.publication import calculate
+    e = publication_env
+    fund(e)
+    first = add(e, date(2020, 1, 1), '100')
+    last = add(e, date(2020, 1, 2), '90')
+    window = HistoryWindow(first.source_id, first.semantic_key, first.as_of_date, last.as_of_date,
+        first.calendar_id, (first.pk, last.pk), adjustment_basis='SPLIT_DIVIDEND_ADJUSTED', return_basis='ADJUSTED_LEVEL',
+        calendar_version='synthetic-calendar-v1' if calendar_known else None,
+        calendar_dates=(first.as_of_date, last.as_of_date) if calendar_known else ())
+    captured = capture(e, observation_ids=(last.pk,), windows=(window,))
+    result = calculate(captured)
+    metrics = dict(result.metrics)
+    assert metrics['allocation.personal_total'].value == Decimal('10000')
+    drawdown = next(m for name, m in result.metrics if name.startswith('drawdown.'))
+    if calendar_known:
+        assert drawdown.value == Decimal('0.1')
+    else:
+        assert drawdown.value is None and drawdown.not_evaluated_reason == 'HISTORY_INCOMPLETE'
+
+
+def test_freshness_and_policy_configuration_are_context_bound(publication_env):
+    e = publication_env
+    fresh = capture(e)
+    stale = capture(e, data_status='STALE')
+    policy = capture(e, execution_policy=(('NORMAL', 'GREEN'), ('CONSTRAINED', 'YELLOW')))
+    assert len({fresh.context_hash, stale.context_hash, policy.context_hash}) == 3
+
+
+def test_fact_generation_changes_inside_calculation_discards_publication(publication_env, monkeypatch):
+    import pam.calculation.assessment as assessment
+    from pam.calculation.publication import publish, StaleGenerationRetryable
+    from pam.calculation.models import ValuationRun
+    from pam.core.transactions import bump_generation
+    e = publication_env
+    fund(e)
+    nav = add(e, date(2020, 1, 1), '10')
+    captured = capture(e, observation_ids=(nav.pk,))
+    original = assessment.value_fund
+    called = []
+    def racing_calculation(*args, **kwargs):
+        assert not connection.in_atomic_block
+        result = original(*args, **kwargs)
+        bump_generation()
+        called.append(True)
+        return result
+    monkeypatch.setattr(assessment, 'value_fund', racing_calculation)
+    result = assessment.calculate(captured)
+    with pytest.raises(StaleGenerationRetryable):
+        publish(result, owners=e['owners'])
+    assert called and not ValuationRun.objects.exists()
+
+
+def test_capture_invalidates_previously_eligible_gc_decision(publication_env):
+    from pam.market.models import Observation
+    e = publication_env
+    row = add(e)
+    decision = e['service'].candidate(row.pk, NOW)
+    assert decision.eligible
+    capture(e, observation_ids=(row.pk,))
+    assert not e['service'].delete_observation(decision)
+    assert Observation.objects.filter(pk=row.pk).exists()
+
+
+def test_conflicting_observation_cannot_be_promoted_by_explicit_fresh_status(publication_env):
+    from pam.calculation.publication import calculate
+    e = publication_env
+    e['strategy'] = controlled_strategy(e)
+    fund(e)
+    first = add(e, date(2020, 1, 1), '10')
+    add(e, date(2020, 1, 1), '100')
+    result = calculate(capture(e, observation_ids=(first.pk,), data_status='FRESH'))
+    assert result.risk.data_evaluation.data_status == 'CONFLICT'
+    assert dict(result.metrics)['allocation.personal_total'].value is None
+    assert result.risk.investment_risk_status == 'NOT_EVALUATED'
+
+
 def test_exact_replay_cannot_be_created_after_gc(publication_env):
     from pam.core.transactions import bump_generation
     from pam.calculation.inputs import pin_exact_replay, exact_replay_available

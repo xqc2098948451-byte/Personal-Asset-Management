@@ -11,7 +11,7 @@ from pam.risk.lifecycle import append_findings, append_resolutions
 from .assessment import AssessmentCalculation, calculate, packed
 from .context import CalculatedMetric as DomainMetric, canonical_json, digest
 from .inputs import (capture_inputs, context_from, register_owners, release_superseded,
-    release_capture, account_inputs, exact_replay_available, pin_exact_replay)
+    release_capture, account_inputs, confirmation_inputs, exact_replay_available, pin_exact_replay)
 from .models import (InputCapture, CaptureClosure, ValuationRun, CalculatedMetric, RiskAssessment,
     CurrentAssessment, json_text)
 
@@ -78,6 +78,8 @@ def publish(calculation, *, owners, job_context=None):
             raise StaleGenerationRetryable() from None
         if account_inputs(capture.owner_id) != json.loads(capture.manifest)['accounts']:
             raise ValueError('ACCOUNT_REVISION_MISMATCH')
+        if confirmation_inputs(capture.owner_id) != json.loads(capture.manifest)['confirmations']:
+            raise ValueError('ACCOUNT_CONFIRMATION_MISMATCH')
         if CaptureClosure.objects.filter(capture=capture).exists():
             raise ValueError('CAPTURE_ALREADY_CLOSED')
         pointer = CurrentAssessment.objects.select_related('assessment__run').filter(owner_id=capture.owner_id).first()
@@ -102,8 +104,14 @@ def publish(calculation, *, owners, job_context=None):
         compact = json_text(dict(version='wu021-compact-v1', run_id=str(identity),
             strategy_version_id=str(capture.strategy_version_id), valuation_date=capture.valuation_date.isoformat(),
             calculator=dict(name=calculation.context.calculator_name, version=calculation.context.calculator_version),
+            component_versions={'pure_calculation': 'wu-008.v1', 'risk_evaluator': 'wu-009.v2',
+                'bond_dirty_price': 'wu010-dirty-price-v1', 'publication': 'wu021.v1'},
             rule_versions=sorted({r.rule_version for r in calculation.rules}),
             leaves=[dict(model=l['model'], identity=l['identity'], digest=l['leaf_hash'],
+                source_identity=l.get('source_identity') or dict(id=l.get('source_id', l['data'].get('source_id'))),
+                semantic_key=l['data'].get('semantic_key', [l['data'].get(k) for k in
+                    ('instrument_code', 'side', 'price_basis', 'currency', 'face_unit')]),
+                payload_hash=l['data'].get('payload_hash'), version=l['data'].get('schema_version', 1),
                 business_date=l.get('business_date', l['data'].get('as_of_date', l['data'].get('document_date'))))
                 for l in manifest['market']], accounts=[dict(reference=a['reference'], digest=digest(json_text(a)))
                 for a in manifest['accounts']],
@@ -128,7 +136,12 @@ def publish(calculation, *, owners, job_context=None):
                 context_hash=metric.context.input_hash, calculator_version=metric.context.calculator_version)
         assessment = RiskAssessment.objects.create(run=run, strategy_version_id=capture.strategy_version_id,
             investment_risk_status=risk.investment_risk_status, data_status=risk.data_evaluation.data_status,
-            worst_known_risk=risk.worst_known_risk, coverage=packed(risk.evaluation_coverage),
+            worst_known_risk=risk.worst_known_risk, coverage=packed(risk.evaluation_coverage) | {
+                'complete': risk.evaluation_coverage.complete,
+                'total_current_rules': risk.evaluation_coverage.total_current_rules,
+                'applicable_rules': risk.evaluation_coverage.applicable_rules,
+                'evaluable_applicable_rules': risk.evaluation_coverage.evaluable_applicable_rules,
+                'critical_unknown_rules': risk.evaluation_coverage.critical_unknown_rules},
             data_evaluation=packed(risk.data_evaluation), known_findings=packed(risk.known_findings),
             unknown_rules=packed(risk.unknown_rules), not_applicable_rules=packed(risk.not_applicable_rules),
             info_items=packed(risk.info_items), rebalance=json.loads(calculation.rebalance_manifest),

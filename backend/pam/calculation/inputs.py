@@ -45,7 +45,7 @@ def account_inputs(owner_id):
     specs = ((Holding.objects.filter(owner_id=owner_id, archived_at=None), HoldingRevision, 'holding'),
         (BondHolding.objects.filter(owner_id=owner_id), BondHoldingRevision, 'holding'),
         (CashPosition.objects.filter(owner_id=owner_id), CashPositionRevision, 'position'),
-        (DCAPlan.objects.filter(holding__owner_id=owner_id), DCAPlanRevision, 'plan'))
+        (DCAPlan.objects.filter(holding__owner_id=owner_id, holding__archived_at=None), DCAPlanRevision, 'plan'))
     for identities, model, field in specs:
         for identity in identities.order_by('pk'):
             revision = current_revision(identity.pk, model, field)
@@ -61,6 +61,16 @@ def account_inputs(owner_id):
                 entity['bond_code'] = identity.instrument.bond_code
             rows.append({'reference': revision.reference.to_dict(), 'data': row_data(revision), 'entity': entity})
     return sorted(rows, key=lambda x: json_text(x['reference']))
+
+
+def confirmation_inputs(owner_id):
+    result = []
+    for module in ('bond', 'cash', 'equity', 'gold'):
+        row = AccountConfirmation.objects.filter(owner_id=owner_id, module=module).order_by('-published_generation').first()
+        if row:
+            result.append(dict(id=str(row.pk), module=module, as_of_date=row.as_of_date.isoformat(),
+                content_hash=row.content_hash, generation=row.published_generation))
+    return result
 
 
 def resolve_owner(reference):
@@ -111,7 +121,16 @@ class HistoryWindow:
 
 def _leaf(row, kind):
     data = row_data(row)
-    return dict(model=kind, identity=str(row.pk), data=data, leaf_hash=digest(json_text(data)))
+    source = getattr(row, 'source', None)
+    source_identity = dict(id=str(source.pk), identifier=source.identifier, version=source.version) if source else None
+    conflicted = False
+    if kind == 'observation':
+        siblings = list(Observation.objects.filter(source_id=row.source_id, semantic_key=row.semantic_key,
+            as_of_date=row.as_of_date).values('id', 'previous_identity', 'payload_hash'))
+        superseded = {r['previous_identity'] for r in siblings if r['previous_identity']}
+        conflicted = len({r['payload_hash'] for r in siblings if r['id'] not in superseded}) > 1
+    return dict(model=kind, identity=str(row.pk), data=data, leaf_hash=digest(json_text(data)),
+        source_identity=source_identity, conflicted=conflicted)
 
 
 def context_from(capture):
@@ -136,7 +155,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
     require_utc(valuation_at)
     if type(valuation_date) is not date or data_status not in ('FRESH', 'STALE', 'MISSING', 'CONFLICT'):
         raise ValueError('Explicit valuation date and data classification required.')
-    if not isinstance(windows, tuple) or any(not isinstance(w, HistoryWindow) for w in windows):
+    if not isinstance(windows, tuple) or len(windows) > 32 or any(not isinstance(w, HistoryWindow) for w in windows):
         raise ValueError('Typed immutable windows required.')
     for values in (observation_ids, bond_quote_ids, bond_revision_ids, constraint_ids):
         if not isinstance(values, tuple) or len(values) > 1024 or len(set(values)) != len(values):
@@ -148,7 +167,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
         accounts = account_inputs(owner_id)
-        confirmations = list(AccountConfirmation.objects.filter(owner_id=owner_id).order_by('published_generation'))
+        confirmations = confirmation_inputs(owner_id)
         leaves, refs, rows_by_id = [], [], {}
         for ids, model, kind in ((observation_ids, Observation, 'observation'),
                 (bond_quote_ids, BondQuoteSide, 'bond_quote_side'),
@@ -180,7 +199,9 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             if not window.boundary_ids or window.calculator != 'maximum_drawdown' or window.end > valuation_date:
                 raise ValueError('Explicit actual calculator/window boundaries required.')
             selected = list(Observation.objects.filter(source_id=window.source_id, semantic_key=window.semantic_key,
-                as_of_date__gte=window.start, as_of_date__lte=window.end).order_by('as_of_date', 'pk'))
+                as_of_date__gte=window.start, as_of_date__lte=window.end).order_by('as_of_date', 'pk')[:1025])
+            if len(selected) > 1024 or len(rows_by_id) + len(selected) > 2048:
+                raise ValueError('HISTORY_INPUT_BOUND_EXCEEDED')
             boundary = list(Observation.objects.filter(pk__in=window.boundary_ids))
             if len(boundary) != len(set(window.boundary_ids)) or any(
                     r.source_id != window.source_id or r.semantic_key != window.semantic_key for r in boundary):
@@ -217,17 +238,17 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         # vector. The separate manifest preserves their true market classification.
         revisions += tuple(RevisionRef('bond_instrument_revision', UUID(l['identity']), 1)
             for l in leaves if l['model'] == 'bond_instrument_revision')
-        profile = digest(json_text(dict(data_status=data_status, execution_policy=sorted([list(p) for p in execution_policy]),
+        captured_status = 'CONFLICT' if any(l['conflicted'] for l in leaves) else data_status
+        profile = digest(json_text(dict(data_status=captured_status, execution_policy=sorted([list(p) for p in execution_policy]),
             windows=window_payloads, selected_observation_ids=sorted(str(i) for i in observation_ids))))
         context = CalculationContext(strategy.reference, revisions, tuple(refs), TechnicalConventions(),
             valuation_date, valuation_at, CALCULATOR, VERSION + '.' + profile)
         manifest = json_text(dict(owner_id=owner_id, strategy_id=str(strategy.pk), strategy_hash=strategy.content_hash,
             strategy_configuration=config, generation=generation, context_hash=context.input_hash,
-            accounts=accounts, confirmations=[dict(id=str(c.pk), module=c.module, as_of_date=c.as_of_date.isoformat(),
-                content_hash=c.content_hash, generation=c.published_generation) for c in confirmations],
+            accounts=accounts, confirmations=confirmations,
             market=sorted(leaves, key=lambda l: (l['model'], l['identity'])), windows=window_payloads,
             selected_observation_ids=sorted(str(i) for i in observation_ids),
-            data_status=data_status, execution_policy=sorted([list(p) for p in execution_policy])))
+            data_status=captured_status, execution_policy=sorted([list(p) for p in execution_policy])))
         return InputCapture.objects.create(id=identity, owner_id=owner_id, strategy_version=strategy,
             generation=generation, valuation_date=valuation_date, valuation_at=valuation_at,
             context_manifest=context.canonical_manifest, context_hash=context.input_hash,

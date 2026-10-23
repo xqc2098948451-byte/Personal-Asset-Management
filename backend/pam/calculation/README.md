@@ -1,9 +1,28 @@
-# WU-008 pure calculation contracts
+# WU-008 pure calculation contracts and WU021 publication
 
 Callers provide immutable, explicitly dated inputs and the exact strategy version.
-The package imports only Python stdlib and `pam.core.values` / `pam.core.references`.
-It does not load account models, query persistence, fetch prices, access environment
-configuration or sample a clock. No run or result is persisted here.
+The WU008 modules (`context`, `valuation`, `allocation`, `goals`, `drawdown`) import
+only Python stdlib and `pam.core.values` / `pam.core.references`. They do not load
+account models, query persistence, fetch prices, access configuration or sample a clock.
+
+WU021 adds a separate Django publication boundary in `inputs`, `assessment`,
+`publication` and `models`. `capture_inputs` requires explicit market identities,
+valuation time, strategy and data classification; it captures and pins inputs in
+one short transaction. `calculate` runs outside transactions; `publish` compares
+the captured generation and optional JobContext authority before atomically appending
+the complete assessment and moving its current pointer. Publication does not bump
+the core facts generation. Released old inputs have logical provenance, without
+permanent Observation FKs. History windows also require explicit versioned calendar
+dates before the calculator can assert complete history.
+
+`register_owners` registers the current/in-flight and explicitly requested replay
+resolvers on a retention OwnerRegistry. A restart does not expire captures. Failed
+callers must explicitly `release_capture`; successful supersession releases through
+`release_pin_group` after publication commits. Release failures retain protection.
+`pin_exact_replay` is a separate explicit request and refuses missing originals.
+`CurrentAssessmentView(owner_id).get()` is an internal future-consumer read service.
+`pam.jobs.valuation_refresh` provides disabled registration and a JobRun handler;
+neither imports nor registration starts a scheduler or source request.
 
 ## Interfaces
 
