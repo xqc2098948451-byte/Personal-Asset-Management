@@ -209,12 +209,13 @@ class BondQuoteStore:
             BondQuoteRefreshState.objects.update_or_create(source=source,defaults=dict(snapshot=result.snapshot,
                 raw_evidence=evidence,request_context_date=request_day,outcome=result.outcome,attempted_at=attempted_at))
 
-    def failed_refresh(self, *, attempted_at=None):
+    def failed_refresh(self, *, attempted_at=None, _commit=None):
         attempted_at = attempted_at or utc_now()
         require_utc(attempted_at)
         source = MarketSource.objects.filter(identifier=SOURCE_BINDING[0],version=SOURCE_BINDING[1]).first()
         if source:
-            _durable_write(lambda:self._record_refresh(source,PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE'),attempted_at))
+            _durable_write(lambda:self._record_refresh(source,PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE'),attempted_at),
+                _commit=_commit)
         return PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE')
 
     def publish(self, candidate, *, date_binding, timezone_policy=None, created_at=None, _commit=None):

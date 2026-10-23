@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
+from django.db import connection
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
@@ -176,6 +177,8 @@ class UniverseStore:
         self._required_files()
         staged = self._stage_bodies(candidate, reader, created_at)
         def save():
+            if not connection.in_atomic_block:
+                raise ValueError('Universe publication requires the publishing transaction.')
             validate_candidate(candidate)  # Caller may not swap nested content after adapter validation.
             if _commit is None:
                 self._required_files()

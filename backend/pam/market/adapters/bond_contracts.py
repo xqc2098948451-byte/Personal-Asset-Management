@@ -4,6 +4,7 @@ from hashlib import sha256
 from uuid import UUID,uuid4
 from zoneinfo import ZoneInfo
 import httpx
+from django.db import connection
 from django.core.exceptions import ValidationError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
@@ -96,6 +97,7 @@ class BondContractAdapter:
           as_of_date=date.fromisoformat(parsed['document_date']))
         digest=sha256(canonical(parsed).encode()).hexdigest()
         def save():
+            if not connection.in_atomic_block:raise ValueError('Contract publication requires the publishing transaction.')
             admission=BondSourceAdmission.objects.filter(source=source).first()
             if admission is None:admission=BondSourceAdmission.objects.create(source=source,contract_hash=contract.digest,
               review_sha256=SOURCE_REVIEW,reviewed_candidate=SOURCE_CANDIDATE)

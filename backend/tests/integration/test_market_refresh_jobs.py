@@ -73,6 +73,19 @@ def test_registration_is_disabled_idempotent_and_mismatch_fails_closed(env):
     assert JobDefinition.objects.get(pk=definitions['fund-nav-refresh'].pk).config_version == 2
 
 
+def test_registration_and_handler_construction_cannot_start_scheduler_or_thread(env, monkeypatch):
+    import threading
+    from pam.jobs.scheduler import SchedulerRuntime
+    from apscheduler.schedulers.blocking import BlockingScheduler
+    def forbidden(*args, **kwargs):
+        pytest.fail('Registration/handler construction activated background execution')
+    monkeypatch.setattr(threading.Thread, 'start', forbidden)
+    monkeypatch.setattr(SchedulerRuntime, 'run', forbidden)
+    monkeypatch.setattr(BlockingScheduler, 'start', forbidden)
+    jobs, definitions = api(env)
+    assert len(jobs.handlers()) == len(definitions) == 8
+
+
 def test_nav_fetch_is_outside_transaction_same_date_is_preserved_and_calendar_unknown(env):
     from pam.jobs.models import JobRun
     class CheckedClient(Client):
@@ -173,7 +186,10 @@ def test_quote_job_uses_exact_adapter_publisher_mapping_and_failed_refresh_keeps
     assert all(p.quote.ytm_status == 'NOT_EVALUATED' for p in current)
     before = [(p.pk, p.quote_id, p.quote.price, p.quote.snapshot.quote_date) for p in current]
     # Same invocation/checkpoint must not re-fetch or re-publish.
-    assert jobs.bond_quotes(context).complete and len(calls) == 1
+    from pam.jobs.scheduler import RunUnavailable
+    with pytest.raises(RunUnavailable):
+        jobs.bond_quotes(context)
+    assert len(calls) == 1
     release(context.token)
     def fail(**kwargs):
         raise ChinaBondAdapterRejected('SOURCE05_ADAPTER_FAILED')
@@ -265,3 +281,75 @@ def test_partial_nav_retry_skips_already_committed_independent_batch(env):
         assert run.result['accepted'] == 1 and run.last_success_data_date is None
         assert len(client.calls) == expected_calls
     assert env['m'].Observation.objects.filter(kind='nav').count() == 1
+
+
+def test_job_publication_callback_cannot_execute_without_root_transaction(env):
+    from pam.market.adapters.fund_nav import FundNAVAdapter
+    adapter = FundNAVAdapter(env['store'], env['owners'], client=Client())
+    with pytest.raises(ValueError, match='transaction'):
+        adapter.refresh('000307', now=NOW, _commit=lambda operation, **kwargs: operation())
+    assert not env['m'].Observation.objects.exists()
+
+
+def test_quote_adapter_failure_records_fenced_refresh_failure_category(env, monkeypatch):
+    from pam.market.registry import source05_raw_evidence_spec
+    from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter, ChinaBondAdapterRejected
+    from pam.market.official_transport import GenericOfficialSourceTransport
+    from pam.jobs.market_refresh import MarketJobFailure
+    from pam.jobs.models import JobRun
+    spec = source05_raw_evidence_spec()
+    env['m'].MarketSource.objects.create(identifier=spec['identifier'], version=spec['version'], spec=spec)
+    adapter = ChinaBondABCAdapter(GenericOfficialSourceTransport(object()), env['store'])
+    def fail(**kwargs):
+        raise ChinaBondAdapterRejected('SOURCE05_ADAPTER_FAILED')
+    monkeypatch.setattr(adapter, 'fetch', fail)
+    jobs, definitions = api(env, quote_adapter=adapter, date_binding_provider=lambda c: None)
+    with pytest.raises(MarketJobFailure):
+        execute(jobs, definitions, 'bond-quote-refresh', config={'quotation_date':'2026-10-12'})
+    assert env['m'].BondQuoteRefreshState.objects.get().outcome == 'FETCH_FAILED_NO_NEW_QUOTE'
+    run = JobRun.objects.get()
+    assert run.status == 'FAILED' and run.error_category == 'SOURCE_ADAPTER_REJECTED'
+    assert run.result['accepted'] == 0 and run.result['rejected'] == 1
+    assert not env['m'].BondQuoteCurrent.objects.exists()
+
+
+def test_conflicted_nav_run_and_retry_never_claim_success(env):
+    from pam.jobs.lease import release
+    from pam.jobs.models import JobRun
+    client = Client()
+    jobs, definitions = api(env, nav_client=client)
+    first, _ = execute(jobs, definitions, 'fund-nav-refresh', config={'codes':['000307']})
+    release(first.token)
+    client.body = html(unit='1.3')
+    slot = NOW+timedelta(hours=1)
+    for attempt in (1, 2):
+        with pytest.raises(Exception):
+            execute(jobs, definitions, 'fund-nav-refresh', slot=slot)
+        run = JobRun.objects.get(scheduled_slot=slot)
+        assert run.status == 'FAILED' and run.error_category == 'SOURCE_CONFLICT'
+        assert run.attempt == attempt
+    assert len(client.calls) == 2  # A retry only rechecks the committed conflict.
+
+
+def test_incomplete_offline_candidates_preserve_both_complete_publications(env, monkeypatch):
+    from pam.jobs import market_refresh
+    from pam.jobs.lease import release
+    from pam.jobs.models import SchedulerLease
+    jobs, definitions = api(env)
+    jobs.clock = lambda: NOW+timedelta(days=7)
+    context, _ = execute(jobs, definitions, 'fund-universe-refresh')
+    release(context.token)
+    context, _ = execute(jobs, definitions, 'purchase-constraint-refresh')
+    release(context.token)
+    snapshot = jobs.universe.current()
+    constraints = jobs.constraints.current()
+    complete_u = market_refresh.universe_candidate()
+    complete_c = market_refresh.constraint_candidate()
+    monkeypatch.setattr(market_refresh, 'universe_candidate', lambda: replace(complete_u, members=complete_u.members[:-1]))
+    monkeypatch.setattr(market_refresh, 'constraint_candidate', lambda: replace(complete_c, facts=complete_c.facts[:-1]))
+    for key in ('fund-universe-refresh', 'purchase-constraint-refresh'):
+        with pytest.raises(ValueError):
+            execute(jobs, definitions, key, slot=NOW+timedelta(hours=1))
+    assert jobs.universe.current().pk == snapshot.pk
+    assert jobs.constraints.current().manifest_hash == constraints.manifest_hash
+    assert env['m'].PurchaseConstraintObservation.objects.count() == 79

@@ -43,7 +43,11 @@ def _durable_write(callback, *, _commit=None):
         foreign_keys = cursor.fetchone()[0]
     if sync != 3 or journal.lower() != 'delete' or foreign_keys != 1:
         raise ValueError('DURABLE_BODY_DB_UNPROVEN')
-    return _commit(callback) if _commit is not None else run_short_write(callback)
+    def checked():
+        if not connection.in_atomic_block:
+            raise ValueError('Durable publication requires the publishing transaction.')
+        return callback()
+    return _commit(checked) if _commit is not None else run_short_write(checked)
 
 
 @contextmanager

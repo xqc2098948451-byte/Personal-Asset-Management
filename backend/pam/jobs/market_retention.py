@@ -65,7 +65,7 @@ class MarketDataRetentionJob:
             raise RetentionUnavailable('INVALID_RETENTION_POLICY') from None
         return state, policy
 
-    def _protection(self, now):
+    def _protection(self, now, pending=None):
         decision, _ = self.service._base('', 'observation', now)
         if not decision.eligible:
             raise RetentionUnavailable(decision.reason)
@@ -75,6 +75,11 @@ class MarketDataRetentionJob:
             raise RetentionUnavailable('UNKNOWN_RETENTION_PROTECTION') from None
         if Observation.objects.exclude(kind__in=KINDS).exists():
             raise RetentionUnavailable('UNKNOWN_RETENTION_CATEGORY')
+        unfinished = RawBody.objects.filter(availability='PRUNING')
+        if pending:
+            unfinished = unfinished.exclude(pk=pending['identity'])
+        if unfinished.exists():
+            raise RetentionUnavailable('RETENTION_PENDING_PRUNE')
 
     def _fresh(self, decision):
         selector = self.service.candidate if decision.category == 'observation' else self.service.body_candidate
@@ -150,10 +155,11 @@ class MarketDataRetentionJob:
                 phase='observation', cursor=None, reasons={})
             self._protection(now)
             self._publish(context, 'retention-start', checkpoint, lambda: BatchResult())
-        self._protection(now)
+        self._protection(now, checkpoint.get('pending_body'))
         # Each destructive transaction contains at most one candidate, bounded by
         # every valid batch-size budget, and releases the SQLite writer afterward.
         while self.monotonic() - started < budget:
+            self._protection(now, checkpoint.get('pending_body'))
             if checkpoint['phase'] == 'complete':
                 return JobOutcome(True)
             if checkpoint.get('pending_body'):
@@ -188,6 +194,9 @@ class MarketDataRetentionJob:
                 cursor = [row.effective_date.isoformat(), row.pk]
             next_checkpoint = dict(checkpoint, cursor=cursor)
             if not decision.eligible:
+                if decision.reason in {'INTEGRITY_UNKNOWN', 'UNKNOWN_REFERENCE', 'UNKNOWN_OWNER',
+                        'UNKNOWN_GENERATION', 'INVALID_POLICY', 'INCOMPLETE_PROTECTION_OR_INTEGRITY'}:
+                    raise RetentionUnavailable(decision.reason)
                 reasons = dict(checkpoint['reasons'])
                 reasons[decision.reason] = reasons.get(decision.reason, 0) + 1
                 next_checkpoint['reasons'] = reasons

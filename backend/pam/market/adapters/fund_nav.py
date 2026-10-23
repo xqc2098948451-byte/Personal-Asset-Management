@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 
 import httpx
 import xlrd
+from django.db import connection
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
@@ -300,6 +301,8 @@ class FundNAVAdapter:
             parser_version=PARSER_VERSION,as_of_date=parsed.nav.as_of_date)
         digest = sha256(canonical(parsed.nav.payload()).encode()).hexdigest()
         def publish():
+            if not connection.in_atomic_block:
+                raise ValueError('NAV publication requires the publishing transaction.')
             source.refresh_from_db()
             SourceAdmission.objects.get(source=source).clean()
             ev.body.refresh_from_db()

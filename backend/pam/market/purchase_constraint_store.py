@@ -169,6 +169,8 @@ class PurchaseConstraintStore:
         staged = self._stage(candidate, reader)
 
         def save():
+            if not connection.in_atomic_block:
+                raise ValueError('Constraint publication requires the publishing transaction.')
             # BEGIN IMMEDIATE serializes the DB-only metadata publication. All
             # bytes are already durable; changed state requires a new preflight.
             if self._publication_fence() != fence:

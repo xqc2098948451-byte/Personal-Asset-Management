@@ -154,6 +154,9 @@ def test_body_interruption_preserves_intent_and_generation_change_refuses_recove
                 pytest.fail('No receipt after incomplete physical stage')
     body = env['m'].RawBody.objects.get(pk=row.evidence.body_id)
     assert body.availability == 'PRUNING'
+    assert env['store'].path(body.pk).exists() == (stage == 'before_remove')
+    if stage == 'before_remove':
+        assert env['store']._read_bytes(body.pk) == b'official-fixture'
     bump_generation()
     with pytest.raises(ValueError, match='generation'):
         with env['service']._prepared_body_prune(decision):
@@ -287,3 +290,64 @@ def test_retention_budget_releases_writer_and_retry_keeps_fixed_cutoffs(env):
     run.refresh_from_db()
     assert run.checkpoint['cutoffs'] == cutoffs and run.checkpoint['run_started_at'] == NOW.isoformat()
     assert run.result['deleted_observations'] == 2 and run.result['pruned_bodies'] == 1
+
+
+def test_new_retention_run_refuses_an_unowned_unfinished_prune(env, monkeypatch):
+    from pam.jobs.market_retention import MarketDataRetentionJob, RetentionUnavailable
+    row = add(env)
+    decision = env['service'].body_candidate(row.evidence.body_id, NOW)
+    def deny(identity):
+        raise PermissionError('synthetic unlink refusal')
+    with monkeypatch.context() as fail:
+        fail.setattr(env['store'], '_remove', deny)
+        with pytest.raises(PermissionError):
+            env['service'].prune_body(decision)
+    context = job_context({'cleanup_enabled': True})
+    with pytest.raises(RetentionUnavailable):
+        MarketDataRetentionJob(env['service'], clock=lambda: NOW)(context)
+    assert env['m'].Observation.objects.filter(pk=row.pk).exists()
+    assert env['store']._read_bytes(row.evidence.body_id) == b'official-fixture'
+
+
+def test_same_hash_legacy_collector_waits_until_finalization_releases_storage_lock(env):
+    import os
+    import subprocess
+    import sys
+    import time
+    if os.name != 'posix':
+        pytest.skip('Cross-process flock coordination requires the Linux test harness.')
+    from pam.core.transactions import run_short_write
+    row = add(env)
+    decision = env['service'].body_candidate(row.evidence.body_id, NOW)
+    code = '''
+import django,sys
+from datetime import date,datetime,timezone
+django.setup()
+from pam.market.models import MarketSource
+from pam.market.evidence import archive,BodyStore
+source=MarketSource.objects.get(pk=sys.argv[2])
+print('ARCHIVE_READY',flush=True)
+archive(source,BodyStore(sys.argv[1]),b'official-fixture',fetched_at=datetime(2026,10,12,tzinfo=timezone.utc),
+    mime_type='text/xml',request_path='/fixture',parser_version='fixture-v1',as_of_date=date(2020,1,2))
+print('ARCHIVE_COMPLETE',flush=True)
+'''
+    child = None
+    try:
+        with env['service']._prepared_body_prune(decision) as receipt:
+            child = subprocess.Popen([sys.executable, '-c', code, str(env['store'].root), str(row.source_id)],
+                env={**os.environ, 'PAM_DB_PATH':str(env['db']), 'PAM_AUTH_DB_PATH':str(env['db']),
+                    'DJANGO_SETTINGS_MODULE':'pam.config.settings'},
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            assert child.stdout.readline().strip() == 'ARCHIVE_READY'
+            time.sleep(0.3)
+            assert child.poll() is None, 'Collector bypassed storage coordination'
+            assert not env['store'].path(receipt.body_hash).exists()
+            assert run_short_write(lambda: env['service']._finalize_body_prune_in_transaction(receipt)) == len(b'official-fixture')
+        output, error = child.communicate(timeout=15)
+        assert child.returncode == 0 and 'ARCHIVE_COMPLETE' in output, error
+        assert env['m'].RawBody.objects.get(pk=row.evidence.body_id).availability == 'PRESENT'
+        assert env['store'].read(row.evidence.body_id) == b'official-fixture'
+    finally:
+        if child is not None and child.poll() is None:
+            child.terminate()
+            child.communicate(timeout=10)

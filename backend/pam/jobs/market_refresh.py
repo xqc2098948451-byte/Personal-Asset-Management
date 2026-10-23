@@ -1,5 +1,4 @@
 """Admitted-source job capabilities; registration and imports never execute jobs."""
-from datetime import datetime, time, timezone
 from pathlib import Path
 
 import httpx
@@ -11,11 +10,12 @@ from pam.market.adapters.fund_nav import FundNAVAdapter
 from pam.market.adapters.fund_universe import load_packaged as universe_candidate
 from pam.market.adapters.purchase_constraints import load_packaged as constraint_candidate
 from pam.market.adapters.bond_contracts import BondContractAdapter
-from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter
+from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter, ChinaBondAdapterRejected
 from pam.market.body_intents import storage_lock
 from pam.market.bond_quote_store import BondQuoteStore
 from pam.market.funds import NAV_CONTRACTS
-from pam.market.models import BondEnrichmentRequest, Observation, PurchaseConstraintObservation
+from pam.market.models import BondEnrichmentRequest, MarketSource, Observation
+from pam.market.observations import select_latest
 from pam.market.purchase_constraint_store import PurchaseConstraintStore
 from pam.market.universe_store import UniverseStore
 from pam.market.retention import RetentionService
@@ -39,7 +39,9 @@ class MarketJobFailure(JobFailure):
 def _source_error(error):
     if isinstance(error, MarketJobFailure):
         raise error
-    if isinstance(error, httpx.TimeoutException):
+    if isinstance(error, ChinaBondAdapterRejected):
+        category = 'SOURCE_ADAPTER_REJECTED'
+    elif isinstance(error, httpx.TimeoutException):
         category = 'SOURCE_TIMEOUT'
     elif isinstance(error, httpx.HTTPStatusError):
         category = 'SOURCE_HTTP_429' if error.response.status_code == 429 else 'SOURCE_HTTP'
@@ -123,7 +125,8 @@ class MarketRefreshJobs:
         dates = [date.fromisoformat(b['data_date']) for b in JobBatch.objects.filter(
             run_id=context.ref.run_id).values_list('checkpoint', flat=True) if b.get('data_date')]
         day = max(dates) if dates else None
-        return JobOutcome(True, datetime.combine(day, time.min, timezone.utc) if day else None, day)
+        # Accepted business dates do not establish an observed source timestamp.
+        return JobOutcome(True, last_success_data_date=day)
 
     def _writer(self, context, key, kind):
         def write(operation, *, data_date=None):
@@ -133,6 +136,8 @@ class MarketRefreshJobs:
                 _checked(context)
                 value = operation()
                 published.append(value)
+                if kind == 'quote-failure':
+                    return BatchResult(candidates=1, rejected=1)
                 if kind == 'universe':
                     count = value.members.count()
                 elif kind == 'constraints':
@@ -165,6 +170,10 @@ class MarketRefreshJobs:
         for code in sorted(codes):
             key = 'nav:'+code
             if self._done(context, key):
+                contract = NAV_CONTRACTS[code]
+                source = MarketSource.objects.get(identifier=contract.spec.identifier, version=contract.spec.version)
+                if select_latest(source.pk, contract.key).status == 'CONFLICT':
+                    failures.append(MarketJobFailure('SOURCE_CONFLICT'))
                 continue
             self._start(context)
             try:
@@ -172,6 +181,8 @@ class MarketRefreshJobs:
                     _on_error=_source_error)
                 if result.reason == 'REFRESH_FAILED':
                     raise MarketJobFailure('SOURCE_FAILED')
+                if result.status == 'CONFLICT':
+                    raise MarketJobFailure('SOURCE_CONFLICT')
             except (MarketJobFailure, httpx.HTTPError, ValueError, PermissionError) as error:
                 failures.append(error)
         if failures:
@@ -199,7 +210,12 @@ class MarketRefreshJobs:
                 if not self._done(context, key):
                     # The existing store explicitly returns its exact immutable
                     # already-current version without publishing again.
-                    self._writer(context, key, 'constraints')(lambda: rows)
+                    def existing():
+                        self.constraints._upstream(candidate, self.universe.current(), validate_payloads=False)
+                        if self.constraints._versions()[0][0] != candidate.snapshot_version:
+                            raise MarketJobFailure('SOURCE_VERSION_CHANGED')
+                        return rows
+                    self._writer(context, key, 'constraints')(existing)
         return self._outcome(context)
 
     def bond_quotes(self, context):
@@ -221,6 +237,8 @@ class MarketRefreshJobs:
             self.quotes.publish(candidate, date_binding=binding, created_at=self.clock(),
                 _commit=self._writer(context, key, 'quotes'))
         except (ValueError, httpx.HTTPError, PermissionError) as error:
+            self.quotes.failed_refresh(attempted_at=self.clock(), _commit=self._writer(context,
+                'quote-failed:'+str(context.ref.attempt), 'quote-failure'))
             _source_error(error)
         return self._outcome(context)
 
@@ -237,6 +255,8 @@ class MarketRefreshJobs:
         for code in codes:
             contracts = [c for c in DOCUMENTS.values() if c.code == code]
             if not contracts:
+                commit_batch(context, 'unavailable:'+code, {'code':code, 'reason':'SKIPPED_SOURCE_NOT_ADMITTED'},
+                    lambda: BatchResult(skipped=1))
                 continue
             def skipped(contract):
                 return self._done(context, 'contract:'+contract.spec.identifier)
