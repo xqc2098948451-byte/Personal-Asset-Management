@@ -13,7 +13,7 @@ from pam.core.references import EntityRef, RevisionRef
 from pam.core.transactions import read_generation, run_short_write
 from pam.core.values import require_utc
 from pam.market.models import (Observation, BondQuoteSide, BondInstrumentRevision,
-    PurchaseConstraintObservation, RetentionPin, PinRelease)
+    PurchaseConstraintObservation, RetentionPin, PinRelease, MarketState)
 from pam.market.retention import pin_inputs, declare_window, release_pin_group
 from pam.strategy.models import StrategyVersion
 from pam.strategy.service import configuration
@@ -164,6 +164,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
     def capture():
         register_owners(owners)
         generation = read_generation()
+        market_generation = MarketState.objects.values_list('data_generation', flat=True).get(pk=1)
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
         accounts = account_inputs(owner_id)
@@ -239,12 +240,14 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         revisions += tuple(RevisionRef('bond_instrument_revision', UUID(l['identity']), 1)
             for l in leaves if l['model'] == 'bond_instrument_revision')
         captured_status = 'CONFLICT' if any(l['conflicted'] for l in leaves) else data_status
-        profile = digest(json_text(dict(data_status=captured_status, execution_policy=sorted([list(p) for p in execution_policy]),
+        profile = digest(json_text(dict(market_generation=market_generation,
+            data_status=captured_status, execution_policy=sorted([list(p) for p in execution_policy]),
             windows=window_payloads, selected_observation_ids=sorted(str(i) for i in observation_ids))))
         context = CalculationContext(strategy.reference, revisions, tuple(refs), TechnicalConventions(),
             valuation_date, valuation_at, CALCULATOR, VERSION + '.' + profile)
         manifest = json_text(dict(owner_id=owner_id, strategy_id=str(strategy.pk), strategy_hash=strategy.content_hash,
-            strategy_configuration=config, generation=generation, context_hash=context.input_hash,
+            strategy_configuration=config, generation=generation, market_generation=market_generation,
+            context_hash=context.input_hash,
             accounts=accounts, confirmations=confirmations,
             market=sorted(leaves, key=lambda l: (l['model'], l['identity'])), windows=window_payloads,
             selected_observation_ids=sorted(str(i) for i in observation_ids),

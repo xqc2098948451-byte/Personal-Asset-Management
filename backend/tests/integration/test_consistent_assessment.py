@@ -130,6 +130,22 @@ def test_freshness_and_policy_configuration_are_context_bound(publication_env):
     assert len({fresh.context_hash, stale.context_hash, policy.context_hash}) == 3
 
 
+def test_market_generation_is_bound_to_context_and_publication_identity(publication_env):
+    from pam.calculation.models import ValuationRun
+    from pam.calculation.publication import calculate, publish
+    e = publication_env
+    first = capture(e)
+    initial = publish(calculate(first), owners=e['owners'])
+    add(e)
+    second = capture(e)
+    assert first.generation == second.generation
+    assert first.context_hash != second.context_hash
+    final = publish(calculate(second), owners=e['owners'])
+    assert initial.run_id != final.run_id and ValuationRun.objects.count() == 2
+    assert json.loads(ValuationRun.objects.get(pk=final.run_id).compact_manifest)['market_generation'] == \
+        json.loads(second.manifest)['market_generation']
+
+
 def test_fact_generation_changes_inside_calculation_discards_publication(publication_env, monkeypatch):
     import pam.calculation.assessment as assessment
     from pam.calculation.publication import publish, StaleGenerationRetryable
@@ -176,6 +192,54 @@ def test_conflicting_observation_cannot_be_promoted_by_explicit_fresh_status(pub
     assert result.risk.data_evaluation.data_status == 'CONFLICT'
     assert dict(result.metrics)['allocation.personal_total'].value is None
     assert result.risk.investment_risk_status == 'NOT_EVALUATED'
+
+
+@pytest.mark.parametrize('forgery', ['dependency_value', 'rule_target', 'published_metric'])
+def test_same_context_forged_result_cannot_override_captured_inputs(publication_env, forgery):
+    from pam.calculation.publication import calculate, publish
+    from pam.calculation.models import ValuationRun
+    from pam.risk.rules import evaluate_interval, IntervalTarget
+    from pam.risk.aggregate import aggregate_risk
+    e = publication_env
+    e['strategy'] = controlled_strategy(e)
+    fund(e)
+    nav = add(e, date(2020, 1, 1), '100')
+    result = calculate(capture(e, observation_ids=(nav.pk,)))
+    original = next(r for r in result.rules if r.rule_id == 'allocation_equity')
+    assert original.status == 'RED'
+    source, dependencies = original.source_rule, original.dependencies
+    metric = replace(dependencies[0].metric, value=Decimal('0.5'))
+    changed_metrics = result.metrics
+    if forgery == 'rule_target':
+        source = replace(source, target=IntervalTarget(Decimal('0'), Decimal('1'), Decimal('0'), Decimal('0'), 'fraction'))
+    else:
+        dependencies = (replace(dependencies[0], metric=metric),)
+        if forgery == 'published_metric':
+            changed_metrics = tuple((k, metric if k == 'weight.equity' else m) for k, m in result.metrics)
+    changed_rule = evaluate_interval(source, strategy_version_ref=result.context.strategy_version_ref, dependencies=dependencies)
+    assert changed_rule.status == 'GREEN'
+    rules = tuple(changed_rule if r == original else r for r in result.rules)
+    risk = aggregate_risk(rules, strategy_version_ref=result.context.strategy_version_ref,
+        data_evaluation=result.risk.data_evaluation)
+    forged = replace(result, metrics=changed_metrics, rules=rules, risk=risk)
+    with pytest.raises(ValueError, match='INTEGRITY|CONTEXT'):
+        publish(forged, owners=e['owners'])
+    assert not ValuationRun.objects.exists()
+
+
+def test_market_fact_generation_change_discards_captured_calculation(publication_env):
+    from pam.calculation.publication import calculate, publish, StaleGenerationRetryable
+    from pam.calculation.models import ValuationRun
+    from pam.core.transactions import read_generation
+    e = publication_env
+    row = add(e, date(2020, 1, 1), '10')
+    result = calculate(capture(e, observation_ids=(row.pk,)))
+    core = read_generation()
+    add(e, date(2020, 1, 2), '11')
+    assert read_generation() == core  # Market facts have an independent counter.
+    with pytest.raises(StaleGenerationRetryable):
+        publish(result, owners=e['owners'])
+    assert not ValuationRun.objects.exists()
 
 
 def test_exact_replay_cannot_be_created_after_gc(publication_env):

@@ -6,6 +6,7 @@ from uuid import uuid4
 from pam.core.transactions import compare_generation, run_short_write
 from pam.core.errors import StaleGeneration
 from pam.jobs.scheduler import BatchResult, _check_context, commit_batch
+from pam.market.models import MarketState
 from pam.risk.aggregate import aggregate_risk
 from pam.risk.lifecycle import append_findings, append_resolutions
 from .assessment import AssessmentCalculation, calculate, packed
@@ -60,7 +61,21 @@ def _validate(calculation):
             or rebalance['funding_order'] != ['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS']
             or rebalance['assessment_only'] is not True):
         raise ValueError('REBALANCE_CONTEXT_MISMATCH')
+    # Input hashes identify dependencies, not their calculated values or the
+    # caller's rule configuration. Reconstruct the complete trusted result from
+    # the immutable capture outside the writer transaction before accepting it.
+    if calculation != calculate(capture):
+        raise ValueError('CALCULATION_INTEGRITY_MISMATCH')
     return capture
+
+
+def _check_generations(capture, manifest):
+    try:
+        compare_generation(capture.generation)
+    except StaleGeneration:
+        raise StaleGenerationRetryable() from None
+    if MarketState.objects.values_list('data_generation', flat=True).get(pk=1) != manifest['market_generation']:
+        raise StaleGenerationRetryable()
 
 
 def _prepare(calculation, capture):
@@ -87,7 +102,8 @@ def _prepare(calculation, capture):
                 aggregate_reason=risk.reason,
                 aggregate_hash=risk.input_hash, metrics={name:dict(value=packed(m.value), state=m.state,
                     reason=m.not_evaluated_reason, unit=m.unit, input_hash=m.input_hash) for name, m in calculation.metrics}),
-            context_hash=capture.context_hash, input_hash=capture.input_hash, windows=manifest['windows']))
+            context_hash=capture.context_hash, input_hash=capture.input_hash,
+            market_generation=manifest['market_generation'], windows=manifest['windows']))
     metric_rows = [dict(metric_key=name, value=None if metric.value is None else
         json.loads(canonical_json(metric.value))['$decimal'], unit=metric.unit, state=metric.state,
         not_evaluated_reason=metric.not_evaluated_reason, as_of_date=metric.as_of_date,
@@ -120,10 +136,7 @@ def publish(calculation, *, owners, job_context=None):
         nonlocal previous_capture, published, replayed
         if job_context is not None:
             _check_context(job_context)
-        try:
-            compare_generation(capture.generation)
-        except StaleGeneration:
-            raise StaleGenerationRetryable() from None
+        _check_generations(capture, manifest)
         if account_inputs(capture.owner_id) != manifest['accounts']:
             raise ValueError('ACCOUNT_REVISION_MISMATCH')
         if confirmation_inputs(capture.owner_id) != manifest['confirmations']:
@@ -161,7 +174,7 @@ def publish(calculation, *, owners, job_context=None):
         CurrentAssessment.objects.update_or_create(owner_id=capture.owner_id, defaults={'assessment': assessment})
         if job_context is not None:
             _check_context(job_context)
-        compare_generation(capture.generation)
+        _check_generations(capture, manifest)
         previous_capture = previous.run.capture_id if previous else None
         published = run
         return BatchResult(accepted=1)
