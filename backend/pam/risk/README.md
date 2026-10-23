@@ -4,6 +4,10 @@
 `aggregate_risk` combines current results and returns `RiskEvaluation`.
 No infrastructure services or runtime state are consulted.
 
+WU021 adds `lifecycle.py` as a separate persistence adapter. It appends immutable
+Finding and ResolvedRiskEvent rows; it does not change pure evaluator/aggregation
+semantics. Current consumers read only the current assessment's CURRENT findings.
+
 ## Status and identity contracts
 
 - `RiskLevel`: GREEN, YELLOW, RED only. Known severity is RED > YELLOW > GREEN.

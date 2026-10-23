@@ -69,6 +69,8 @@ def test_same_inputs_context_hash_and_atomic_idempotent_publication(publication_
     assert CalculatedMetric.objects.count() == len(computed.metrics)
     view = CurrentAssessmentView(e['owner'].pk).get()
     assert view['run_id'] == str(result.run_id)
+    assert view['risk_evaluation']['input_hash'] == computed.risk.input_hash
+    assert view['risk_evaluation']['reason'] == computed.risk.reason
     assert view['rebalance_assessment']['funding_order'] == ['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS']
     metrics = {m['metric_key']: m for m in view['metrics']}
     assert metrics['allocation.pending_cash']['value'] == '1000'

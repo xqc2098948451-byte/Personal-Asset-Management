@@ -16,10 +16,11 @@ def resolution_reason(previous_run, new_run):
     return 'MARKET_RECOVERED'
 
 
-def append_findings(assessment, evaluations):
+def append_findings(assessment, evaluations, *, payloads=None):
+    payloads = payloads if payloads is not None else tuple(packed(r) for r in evaluations)
     return tuple(Finding.objects.create(assessment=assessment, rule_id=r.rule_id, rule_version=r.rule_version,
-        module=r.module, scope=r.scope, lifecycle=r.lifecycle, status=r.status, payload=packed(r), input_hash=r.input_hash)
-        for r in evaluations)
+        module=r.module, scope=r.scope, lifecycle=r.lifecycle, status=r.status, payload=payload, input_hash=r.input_hash)
+        for r, payload in zip(evaluations, payloads, strict=True))
 
 
 def append_resolutions(previous, assessment):

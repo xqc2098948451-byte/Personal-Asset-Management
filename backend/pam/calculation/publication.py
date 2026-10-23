@@ -63,8 +63,56 @@ def _validate(calculation):
     return capture
 
 
+def _prepare(calculation, capture):
+    """Serialization/hash preparation is outside the SQLite writer boundary."""
+    identity = uuid4()
+    manifest = json.loads(capture.manifest)
+    risk = calculation.risk
+    compact = json_text(dict(version='wu021-compact-v1', run_id=str(identity),
+            strategy_version_id=str(capture.strategy_version_id), valuation_date=capture.valuation_date.isoformat(),
+            calculator=dict(name=calculation.context.calculator_name, version=calculation.context.calculator_version),
+            component_versions={'pure_calculation': 'wu-008.v1', 'risk_evaluator': 'wu-009.v2',
+                'bond_dirty_price': 'wu010-dirty-price-v1', 'publication': 'wu021.v1'},
+            rule_versions=sorted({r.rule_version for r in calculation.rules}),
+            leaves=[dict(model=l['model'], identity=l['identity'], digest=l['leaf_hash'],
+                source_identity=l.get('source_identity') or dict(id=l.get('source_id', l['data'].get('source_id'))),
+                semantic_key=l['data'].get('semantic_key', [l['data'].get(k) for k in
+                    ('instrument_code', 'side', 'price_basis', 'currency', 'face_unit')]),
+                payload_hash=l['data'].get('payload_hash'), version=l['data'].get('schema_version', 1),
+                business_date=l.get('business_date', l['data'].get('as_of_date', l['data'].get('document_date'))))
+                for l in manifest['market']], accounts=[dict(reference=a['reference'], digest=digest(json_text(a)))
+                for a in manifest['accounts']],
+            date_vector=packed(tuple(d for _, m in calculation.metrics for d in m.input_dates)),
+            summary=dict(investment_risk_status=risk.investment_risk_status, data_status=risk.data_evaluation.data_status,
+                aggregate_reason=risk.reason,
+                aggregate_hash=risk.input_hash, metrics={name:dict(value=packed(m.value), state=m.state,
+                    reason=m.not_evaluated_reason, unit=m.unit, input_hash=m.input_hash) for name, m in calculation.metrics}),
+            context_hash=capture.context_hash, input_hash=capture.input_hash, windows=manifest['windows']))
+    metric_rows = [dict(metric_key=name, value=None if metric.value is None else
+        json.loads(canonical_json(metric.value))['$decimal'], unit=metric.unit, state=metric.state,
+        not_evaluated_reason=metric.not_evaluated_reason, as_of_date=metric.as_of_date,
+        input_dates=packed(metric.input_dates), provenance=packed(metric.provenance),
+        input_manifest=metric.input_manifest, input_hash=metric.input_hash,
+        context_hash=metric.context.input_hash, calculator_version=metric.context.calculator_version)
+        for name, metric in calculation.metrics]
+    assessment_row = dict(strategy_version_id=capture.strategy_version_id,
+        investment_risk_status=risk.investment_risk_status, data_status=risk.data_evaluation.data_status,
+        worst_known_risk=risk.worst_known_risk, coverage=packed(risk.evaluation_coverage) | {
+            'complete': risk.evaluation_coverage.complete,
+            'total_current_rules': risk.evaluation_coverage.total_current_rules,
+            'applicable_rules': risk.evaluation_coverage.applicable_rules,
+            'evaluable_applicable_rules': risk.evaluation_coverage.evaluable_applicable_rules,
+            'critical_unknown_rules': risk.evaluation_coverage.critical_unknown_rules},
+        data_evaluation=packed(risk.data_evaluation), known_findings=packed(risk.known_findings),
+        unknown_rules=packed(risk.unknown_rules), not_applicable_rules=packed(risk.not_applicable_rules),
+        info_items=packed(risk.info_items), rebalance=json.loads(calculation.rebalance_manifest),
+        aggregate_manifest=risk.canonical_manifest, aggregate_hash=risk.input_hash)
+    return identity, manifest, compact, digest(compact), metric_rows, assessment_row, tuple(packed(r) for r in calculation.rules)
+
+
 def publish(calculation, *, owners, job_context=None):
     capture = _validate(calculation)
+    identity, manifest, compact, compact_hash, metric_rows, assessment_row, finding_payloads = _prepare(calculation, capture)
     previous_capture = None
     published = None
     replayed = False
@@ -76,9 +124,9 @@ def publish(calculation, *, owners, job_context=None):
             compare_generation(capture.generation)
         except StaleGeneration:
             raise StaleGenerationRetryable() from None
-        if account_inputs(capture.owner_id) != json.loads(capture.manifest)['accounts']:
+        if account_inputs(capture.owner_id) != manifest['accounts']:
             raise ValueError('ACCOUNT_REVISION_MISMATCH')
-        if confirmation_inputs(capture.owner_id) != json.loads(capture.manifest)['confirmations']:
+        if confirmation_inputs(capture.owner_id) != manifest['confirmations']:
             raise ValueError('ACCOUNT_CONFIRMATION_MISMATCH')
         if CaptureClosure.objects.filter(capture=capture).exists():
             raise ValueError('CAPTURE_ALREADY_CLOSED')
@@ -98,55 +146,17 @@ def publish(calculation, *, owners, job_context=None):
             return BatchResult(skipped=1)
         if previous and previous.run.valuation_at > capture.valuation_at:
             raise ValueError('NEWER_CURRENT_ASSESSMENT_EXISTS')
-        identity = uuid4()
-        manifest = json.loads(capture.manifest)
-        risk = calculation.risk
-        compact = json_text(dict(version='wu021-compact-v1', run_id=str(identity),
-            strategy_version_id=str(capture.strategy_version_id), valuation_date=capture.valuation_date.isoformat(),
-            calculator=dict(name=calculation.context.calculator_name, version=calculation.context.calculator_version),
-            component_versions={'pure_calculation': 'wu-008.v1', 'risk_evaluator': 'wu-009.v2',
-                'bond_dirty_price': 'wu010-dirty-price-v1', 'publication': 'wu021.v1'},
-            rule_versions=sorted({r.rule_version for r in calculation.rules}),
-            leaves=[dict(model=l['model'], identity=l['identity'], digest=l['leaf_hash'],
-                source_identity=l.get('source_identity') or dict(id=l.get('source_id', l['data'].get('source_id'))),
-                semantic_key=l['data'].get('semantic_key', [l['data'].get(k) for k in
-                    ('instrument_code', 'side', 'price_basis', 'currency', 'face_unit')]),
-                payload_hash=l['data'].get('payload_hash'), version=l['data'].get('schema_version', 1),
-                business_date=l.get('business_date', l['data'].get('as_of_date', l['data'].get('document_date'))))
-                for l in manifest['market']], accounts=[dict(reference=a['reference'], digest=digest(json_text(a)))
-                for a in manifest['accounts']],
-            date_vector=packed(tuple(d for _, m in calculation.metrics for d in m.input_dates)),
-            summary=dict(investment_risk_status=risk.investment_risk_status, data_status=risk.data_evaluation.data_status,
-                aggregate_hash=risk.input_hash, metrics={name:dict(value=packed(m.value), state=m.state,
-                    reason=m.not_evaluated_reason, unit=m.unit, input_hash=m.input_hash) for name, m in calculation.metrics}),
-            context_hash=capture.context_hash, input_hash=capture.input_hash, windows=manifest['windows']))
         run = ValuationRun.objects.create(id=identity, owner_id=capture.owner_id,
             strategy_version_id=capture.strategy_version_id, capture=capture, valuation_date=capture.valuation_date,
             valuation_at=capture.valuation_at, data_generation=capture.generation,
             calculator_name=calculation.context.calculator_name, calculator_version=calculation.context.calculator_version,
             context_manifest=capture.context_manifest, context_hash=capture.context_hash,
             input_manifest=capture.manifest, input_hash=capture.input_hash,
-            compact_manifest=compact, compact_hash=digest(compact))
-        for name, metric in calculation.metrics:
-            CalculatedMetric.objects.create(run=run, metric_key=name, value=None if metric.value is None else
-                json.loads(canonical_json(metric.value))['$decimal'], unit=metric.unit, state=metric.state,
-                not_evaluated_reason=metric.not_evaluated_reason, as_of_date=metric.as_of_date,
-                input_dates=packed(metric.input_dates), provenance=packed(metric.provenance),
-                input_manifest=metric.input_manifest, input_hash=metric.input_hash,
-                context_hash=metric.context.input_hash, calculator_version=metric.context.calculator_version)
-        assessment = RiskAssessment.objects.create(run=run, strategy_version_id=capture.strategy_version_id,
-            investment_risk_status=risk.investment_risk_status, data_status=risk.data_evaluation.data_status,
-            worst_known_risk=risk.worst_known_risk, coverage=packed(risk.evaluation_coverage) | {
-                'complete': risk.evaluation_coverage.complete,
-                'total_current_rules': risk.evaluation_coverage.total_current_rules,
-                'applicable_rules': risk.evaluation_coverage.applicable_rules,
-                'evaluable_applicable_rules': risk.evaluation_coverage.evaluable_applicable_rules,
-                'critical_unknown_rules': risk.evaluation_coverage.critical_unknown_rules},
-            data_evaluation=packed(risk.data_evaluation), known_findings=packed(risk.known_findings),
-            unknown_rules=packed(risk.unknown_rules), not_applicable_rules=packed(risk.not_applicable_rules),
-            info_items=packed(risk.info_items), rebalance=json.loads(calculation.rebalance_manifest),
-            aggregate_manifest=risk.canonical_manifest, aggregate_hash=risk.input_hash)
-        append_findings(assessment, calculation.rules)
+            compact_manifest=compact, compact_hash=compact_hash)
+        for payload in metric_rows:
+            CalculatedMetric.objects.create(run=run, **payload)
+        assessment = RiskAssessment.objects.create(run=run, **assessment_row)
+        append_findings(assessment, calculation.rules, payloads=finding_payloads)
         append_resolutions(previous, assessment)
         CurrentAssessment.objects.update_or_create(owner_id=capture.owner_id, defaults={'assessment': assessment})
         if job_context is not None:
@@ -188,12 +198,17 @@ class CurrentAssessmentView:
         if pointer is None:
             return None
         a, run = pointer.assessment, pointer.assessment.run
+        compact = json.loads(run.compact_manifest)
         current = list(a.findings.filter(lifecycle='CURRENT').values('rule_id', 'rule_version', 'module', 'scope', 'status', 'payload'))
         return dict(run_id=str(run.pk), strategy_version_id=str(run.strategy_version_id),
-            valuation_date=run.valuation_date.isoformat(), valuation_date_vector=json.loads(run.compact_manifest)['date_vector'],
+            valuation_date=run.valuation_date.isoformat(), valuation_date_vector=compact['date_vector'],
             metrics=list(run.metrics.values('metric_key', 'value', 'unit', 'state', 'not_evaluated_reason', 'as_of_date',
                 'input_dates', 'provenance', 'input_hash', 'context_hash', 'calculator_version')),
             risk_evaluation=dict(investment_risk_status=a.investment_risk_status, worst_known_risk=a.worst_known_risk,
+                strategy_version_ref=json.loads(run.context_manifest)['strategy_version_ref'],
+                data_evaluation=a.data_evaluation, evaluation_coverage=a.coverage,
+                reason=compact['summary']['aggregate_reason'], canonical_manifest=a.aggregate_manifest,
+                input_hash=a.aggregate_hash,
                 known_findings=a.known_findings, unknown_rules=a.unknown_rules,
                 not_applicable_rules=a.not_applicable_rules, info_items=a.info_items, current_findings=current),
             data_evaluation=a.data_evaluation, coverage=a.coverage, rebalance_assessment=a.rebalance)
