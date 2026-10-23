@@ -554,7 +554,10 @@ class RetentionService:
                 check_context()
             body = RawBody.objects.get(pk=decision.identity)
             if body.availability == "PRUNING":
-                return self._check_prune_snapshot(body, decision)
+                prepared = self._check_prune_snapshot(body, decision)
+                if check_context is not None:
+                    check_context()
+                return prepared
             fresh = self.body_candidate(decision.identity, decision.run_started_at)
             if not self._matches(decision, fresh):
                 return None
@@ -564,8 +567,12 @@ class RetentionService:
                     intent_protection_generation=decision.protection_generation, intent_core_generation=decision.core_generation,
                     intent_started_at=decision.run_started_at)
             body.refresh_from_db()
-            return self._receipt(body)
-        receipt = run_short_write(begin)
+            prepared = self._receipt(body)
+            if check_context is not None:
+                check_context()
+            return prepared
+        from .body_intents import _durable_write
+        receipt = _durable_write(begin)
         if receipt is None:
             yield None
             return
@@ -593,6 +600,10 @@ class RetentionService:
             raise ValueError("Body finalization requires the publishing transaction.")
         if not isinstance(receipt, PreparedBodyPrune) or self._active_prunes.get(id(receipt)) is not receipt:
             raise ValueError("An active service-issued prune receipt is required.")
+        with connection.cursor() as cursor:
+            cursor.execute('PRAGMA synchronous')
+            if cursor.fetchone()[0] != 3:
+                raise ValueError('Durable body finalization requires synchronous EXTRA.')
         body = RawBody.objects.get(pk=receipt.body_hash)
         if self._receipt(body) != receipt or body.availability != "PRUNING":
             raise ValueError("Body intent fencing mismatch.")

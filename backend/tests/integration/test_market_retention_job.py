@@ -85,6 +85,9 @@ def test_body_finalization_and_actual_bytes_commit_with_checkpoint_without_file_
     remove = env['store']._remove
     def remove_outside_transaction(identity):
         assert not connection.in_atomic_block
+        with connection.cursor() as cursor:
+            cursor.execute('PRAGMA synchronous')
+            assert cursor.fetchone()[0] == 3, 'PRUNING intent must be durably qualified before physical removal'
         remove(identity)
     monkeypatch.setattr(env['store'], '_remove', remove_outside_transaction)
     with service._prepared_body_prune(decision) as receipt:
@@ -367,3 +370,25 @@ def test_repeated_handler_call_uses_committed_checkpoint_not_stale_context_snaps
     assert handler(context).complete
     first.refresh_from_db()
     assert first.result == counts and first.checkpoint == checkpoint and JobBatch.objects.count() == batches
+
+
+def test_fence_loss_during_prepare_rolls_back_intent_before_file_removal(env, monkeypatch):
+    from datetime import timedelta
+    from pam.jobs.lease import FenceLost
+    from pam.jobs.models import SchedulerLease
+    from pam.jobs.market_retention import _checked
+    row = add(env)
+    decision = env['service'].body_candidate(row.evidence.body_id, NOW)
+    context = job_context({'cleanup_enabled': True})
+    original = env['service']._receipt
+    def expire_after_mutation(body):
+        receipt = original(body)
+        SchedulerLease.objects.update(expires_at=timezone.now()-timedelta(seconds=1))
+        return receipt
+    monkeypatch.setattr(env['service'], '_receipt', expire_after_mutation)
+    with pytest.raises(FenceLost):
+        with env['service']._prepared_body_prune(decision, check_context=lambda: _checked(context)):
+            pytest.fail('Expired fence issued a physical removal receipt')
+    body = env['m'].RawBody.objects.get(pk=row.evidence.body_id)
+    assert body.availability == 'PRESENT' and body.prune_intent is None
+    assert env['store'].read(body.pk) == b'official-fixture'
