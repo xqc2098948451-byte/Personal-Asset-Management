@@ -1,7 +1,7 @@
 # WU022 monthly snapshot / cutoff candidate
 
 BASE_MAIN=`f6816b77b16fb7d8dfa440479bfe55d5a35c87d2`; branch `wu022-monthly-snapshot-cutoff-20261023`.
-Implementation commit `6ddceffcc5b97dd68922a0e77af39aa93fdf5b54` adds localized history schema, compact capture/integrity and a disabled monthly job. Candidate verification and review are in progress; this record does not claim completion or integration. Project progress stays **24/44**.
+Implementation commit `6ddceffcc5b97dd68922a0e77af39aa93fdf5b54` adds localized history schema, compact capture/integrity and a disabled monthly job. The reviewed correction is `b974d1b46c91168f2f8d043204d930b3f73ce2bd`. WU022_STATUS=IMPLEMENTATION_COMPLETE_CANDIDATE; WU022_ADMISSION_STATUS=CANDIDATE_NOT_INTEGRATED. Project progress stays **24/44**.
 
 ## Contract and publication
 
@@ -36,6 +36,10 @@ The existing WU019 commit_batch is unchanged. Candidate UUID/hash/checkpoint pre
 - FULL_BACKEND_REQUIRED=NO_DEFERRED_TO_WU022_WU023_STAGE_GATE; FULL_BACKEND_RUN=NO.
 - No real source request, production migration, scheduler startup/enablement, WU023/WU024 implementation, main merge or main push.
 
-Fresh independent review and final candidate receipt will bind the actual final commit. Original exploratory/TDD failures and platform-limited native output remain evidence; they are not counted as final passing acceptance runs.
+Fresh independent review/re-review: **PASS_0_MATERIAL_FINDINGS** at `b974d1b46c91168f2f8d043204d930b3f73ce2bd`. The final candidate receipt binds the actual final documentation-seal commit and remote equality. Its runtime/test/migration trees must equal the reviewed correction. Original exploratory/TDD failures and platform-limited native output remain evidence; they are not counted as final passing acceptance runs.
 
-The first independent review found two P2 archive adaptation issues, both reproduced before correction: ignoring accepted archive confirmations and retaining a retired holding's DCA in required valuation inputs. The history selector now accepts both confirmation purposes and uses the cutoff's selected holding revision to retire its DCA, never the current archived_at flag. Tests also prove that an archive after cutoff cannot remove the earlier holding/DCA. The correction's 69-test targeted matrix is green; independent re-review is pending. The additional Linux targeted launch's resource-preflight error was preserved and the retry passed after cleaning only this task's collected reproducible checkouts/bundles.
+The first independent review found two P2 archive adaptation issues, both reproduced before correction: ignoring accepted archive confirmations and retaining a retired holding's DCA in required valuation inputs. The history selector now accepts both confirmation purposes and uses the cutoff's selected holding revision to retire its DCA, never the current archived_at flag. Tests also prove that an archive after cutoff cannot remove the earlier holding/DCA. The correction's 69-test targeted matrix is green; independent re-review verified the original probes **2 passed**, new regressions **3 passed**, and **0 remaining material findings**. The additional Linux targeted launch's resource-preflight error was preserved and the retry passed after cleaning only this task's collected reproducible checkouts/bundles.
+
+No repeated whole dependency cone was needed after the local archive correction: only `history/provenance.py` and its new archive tests changed under backend from the exact Linux-tested implementation; the unchanged 165-test cone does not call the corrected history selector. All affected history/job/migration tests were rerun as the full 69-test WU022 matrix, followed by independent re-review. Full backend remains deferred to the combined WU022/WU023 stage gate.
+
+WU023_STATUS=NOT_ELIGIBLE_UNTIL_WU022_INTEGRATED; WU024_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER. NEXT_ACTION=RETURN_TO_OWNER_FOR_WU022_INTEGRATION_DECISION. Candidate push and final clean/remote equality are recorded only after they actually occur in the task-external `owner-return.json`; no future main integration is asserted.

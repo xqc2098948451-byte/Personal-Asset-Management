@@ -1,4 +1,48 @@
-# 2026-10-23 最新权威状态 — WU021 final integration + formal completion
+# 2026-10-23 WU022 implementation candidate — not integrated
+
+Owner 授权 WU022 implementation candidate，基线 `f6816b77b16fb7d8dfa440479bfe55d5a35c87d2`，分支 `wu022-monthly-snapshot-cutoff-20261023`。实现 `6ddceffcc5b97dd68922a0e77af39aa93fdf5b54`；独立受审修复 `b974d1b46c91168f2f8d043204d930b3f73ce2bd`。本节仅记录候选能力与证据，不改变下方正式 WU021 integration 或项目完成数。
+
+```text
+RESULT=WU022_IMPLEMENTATION_COMPLETE_CANDIDATE
+WU022_IMPLEMENTED=YES
+WU022_STATUS=IMPLEMENTATION_COMPLETE_CANDIDATE
+WU022_ADMISSION_STATUS=CANDIDATE_NOT_INTEGRATED
+PROJECT_PROGRESS=24/44
+HISTORY_APP_CREATED=YES
+MIGRATIONS=history.0001_initial;history.0002_immutable_guards
+NEW_DATABASE_SCHEMA_REQUIRED=YES
+MONTHLY_SNAPSHOT_IMPLEMENTED=YES
+MONTHLY_SNAPSHOT_ITEM_IMPLEMENTED=YES
+SNAPSHOT_INTEGRITY_VALIDATOR_IMPLEMENTED=YES
+MONTHLY_SNAPSHOT_JOB_DEFAULT_DISABLED=YES
+TARGETED_FINAL=69 passed / 0 failed / 0 errors / 0 skipped
+DEPENDENCY_CONE=165 passed / 0 failed / 0 errors / 0 skipped
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+MATERIAL_FINDINGS=0
+MIGRATION_FRESH_DB=PASS
+MIGRATION_UPGRADE_FROM_MAIN=PASS
+FULL_BACKEND_REQUIRED=NO_DEFERRED_TO_WU022_WU023_STAGE_GATE
+FULL_BACKEND_RUN=NO
+FULL_BACKEND_RESULT=NOT_RUN_BY_TIERED_TEST_POLICY
+SCHEDULER_STARTED=NO
+REAL_SOURCE_REQUEST_PERFORMED=NO
+PRODUCTION_MIGRATION_EXECUTED=NO
+MAIN_MERGED=NO
+MAIN_PUSHED=NO
+WU023_STATUS=NOT_ELIGIBLE_UNTIL_WU022_INTEGRATED
+WU024_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER
+NEXT_ACTION=RETURN_TO_OWNER_FOR_WU022_INTEGRATION_DECISION
+```
+
+详细实现、cutoff/account/archive/strategy/run/compact/GC/job 合同与验证归属见 [WU-022 implementation](work-units/WU-022-implementation-20261023.md)。WU021/WU019/WU020、账户/策略与既有迁移未改；snapshot 无 live market FK，不复制完整 series/raw body，不要求永久市场 pin。只消费 immutable WU021 publication；缺合格历史 run 则保存 INCOMPLETE，晚到更正保留给 WU023。
+
+69 定向结果绑定受审修复的内容；Linux 165 dependency cone 和额外 66 WU022 tests 绑定 `6ddceff`。后续仅 history 归档适配及3项对应回归变化，完整69定向与独立复审已覆盖，cone 所涉原代码/测试/迁移与 settings 不变。首次 native cone 的 Linux-only physical storage failure / flock skip，以及 Linux extra targeted 的磁盘 preflight 拒绝均保留原证据，随后 Linux 验证通过。不存在未处理的代码失败。
+
+本次最终文档 seal 与受审修复的 backend/runtime/tests/migrations 必须精确相等。最终 commit、普通 candidate push、remote equality、clean Git 及完整必返字段在 `D:/Asset Manage/wu022-contract-gate-20261023/owner-return.json` 事后记录；此处不预写未来 push 成功或自身 SHA。正式进度仍 24/44，未开始 WU023/WU024，未 merge/push main。
+
+---
+
+# 2026-10-23 最新集成权威状态 — WU021 final integration + formal completion
 
 Owner 授权 exact reviewed candidate `f32f527c6609ec352275ef09aa4e2febfd2df544` 的普通 no-ff merge 与独立最小 status seal。实际 merge=`1aa678cd5f84fe4b230180ce1ff8e9d83472c6a5`；parents 依次为 MAIN_BEFORE / reviewed candidate。本节前瞻覆盖下方历史 candidate/completion/progress/eligibility 时点，不改写原证据。
 
