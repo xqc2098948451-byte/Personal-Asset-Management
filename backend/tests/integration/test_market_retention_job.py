@@ -392,3 +392,26 @@ def test_fence_loss_during_prepare_rolls_back_intent_before_file_removal(env, mo
     body = env['m'].RawBody.objects.get(pk=row.evidence.body_id)
     assert body.availability == 'PRESENT' and body.prune_intent is None
     assert env['store'].read(body.pk) == b'official-fixture'
+
+
+def test_same_hash_pruned_body_rebuild_reads_only_outside_write_transaction(env, monkeypatch):
+    from django.db import connection
+    from pam.market.evidence import archive
+    row = add(env)
+    identity = row.evidence.body_id
+    assert env['service'].prune_body(env['service'].body_candidate(identity, NOW))
+    assert env['m'].RawBody.objects.get(pk=identity).availability == 'PRUNED'
+    reads = []
+    original = env['store']._read_bytes
+    def read_outside_transaction(body_hash):
+        reads.append(connection.in_atomic_block)
+        assert not connection.in_atomic_block, 'Same-hash rebuild file read holds the SQLite writer'
+        return original(body_hash)
+    monkeypatch.setattr(env['store'], '_read_bytes', read_outside_transaction)
+    rebuilt = archive(env['source'], env['store'], b'official-fixture', fetched_at=NOW,
+        mime_type='text/xml', request_path='/fixture', parser_version='fixture-v1',
+        as_of_date=row.as_of_date)
+    assert reads and not any(reads)
+    assert rebuilt.body_id == identity
+    assert env['m'].RawBody.objects.get(pk=identity).availability == 'PRESENT'
+    assert env['store'].read(identity) == b'official-fixture'
