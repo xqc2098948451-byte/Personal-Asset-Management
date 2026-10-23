@@ -40,12 +40,12 @@ def account_at(owner_id, end, captured_at):
     confirmations = []
     for module in MODULES:
         c = AccountConfirmation.objects.filter(owner_id=owner_id, module=module,
-            as_of_date__lte=end, confirmed_at__lte=captured_at, purpose='MANUAL_CONFIRMATION_V1').first()
+            as_of_date__lte=end, confirmed_at__lte=captured_at).first()
         if c:
             confirmations.append(dict(id=str(c.pk), module=module, as_of_date=c.as_of_date.isoformat(),
                 confirmed_at=c.confirmed_at.isoformat(), content_hash=c.content_hash,
                 generation=c.published_generation, source_kind=c.source_kind))
-    accounts = []
+    accounts, archived_holdings = [], set()
     for model, field in ((HoldingRevision, 'holding'), (BondHoldingRevision, 'holding'),
             (CashPositionRevision, 'position'), (DCAPlanRevision, 'plan')):
         rows = model.objects.filter(confirmation__owner_id=owner_id, confirmation__confirmed_at__lte=captured_at,
@@ -62,6 +62,12 @@ def account_at(owner_id, end, captured_at):
             identity_owner = entity.holding.owner_id if field == 'plan' else entity.owner_id
             if identity_owner != owner_id:
                 raise ValueError('HISTORICAL_ACCOUNT_OWNER_MISMATCH')
+            if model is HoldingRevision and row.operation == 'ARCHIVE':
+                archived_holdings.add(entity.pk)
+            if model is DCAPlanRevision and entity.holding_id in archived_holdings:
+                # WU021 excludes a retired holding's DCA. Use the selected
+                # historical revision, never the identity's current archived_at.
+                continue
             accounts.append(dict(reference=row.reference.to_dict(), data=row_data(row),
                 confirmed_at=row.confirmation.confirmed_at.isoformat(), module=row.confirmation.module))
             if len(accounts) > 2048:
