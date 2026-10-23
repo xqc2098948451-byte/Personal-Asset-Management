@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "pam.accounts.apps.AccountsConfig",
     "pam.market.apps.MarketConfig",
     "pam.jobs.apps.JobsConfig",
+    "pam.calculation.apps.CalculationConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

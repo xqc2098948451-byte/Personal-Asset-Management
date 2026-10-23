@@ -1,0 +1,258 @@
+"""Assemble existing pure calculators/rules from one immutable captured manifest."""
+from dataclasses import dataclass, fields
+from datetime import date
+from decimal import Decimal, DecimalException
+import json
+from uuid import UUID
+
+from django.db import connection
+
+from pam.core.references import EntityRef, RevisionRef, SourceRef
+from pam.market.bond_conventions import calculation_readiness
+from pam.risk.aggregate import RiskEvaluation, aggregate_risk
+from pam.risk.rules import (Applicability, DataEvaluation, DataStatus, DependencyInput, ExecutionInput,
+    ExecutionPolicy, ExecutionRule, ExecutionState, FindingLifecycle, IntervalRule, IntervalTarget,
+    RiskDomain, RiskLevel, RuleDefinition, RuleEvaluation, YTMMode, evaluate_interval, evaluate_execution)
+from .allocation import AllocationInput, AllocationStrategy, ValuedPosition, calculate_allocation
+from .bonds.price import dirty_market_value
+from .context import (CalculationContext, CalculatedMetric, InputDate, Reason, arithmetic,
+    canonical_json, digest, make_metric)
+from .drawdown import DrawdownSeries, SeriesPoint, maximum_drawdown
+from .goals import GoalDefinition, assess_goal
+from .inputs import context_from
+from .models import InputCapture, json_text
+from .valuation import FundValuationInput, FXReference, InTransitInput, value_fund
+
+
+def packed(value):
+    if isinstance(value, (tuple, list)):
+        return [packed(v) for v in value]
+    if isinstance(value, RuleEvaluation):
+        return {name: packed(getattr(value, name)) for name in ('definition', 'strategy_version_ref',
+            'lifecycle', 'applicable', 'status', 'current', 'target', 'reason', 'missing_dependency_ids',
+            'input_dates', 'provenance')} | {'input_hash': value.input_hash,
+                'input_manifest': json.loads(value.rule_input_manifest),
+                'context_hashes': sorted({d.metric.context.input_hash for d in value.dependencies
+                    if isinstance(d, DependencyInput) and d.metric is not None})}
+    return json.loads(canonical_json(value))
+
+
+def ref(value):
+    return RevisionRef.from_dict(value)
+
+
+def decimal_scaled(value, scale):
+    with arithmetic():
+        return Decimal(value) / (Decimal(10) ** scale)
+
+
+@dataclass(frozen=True)
+class AssessmentCalculation:
+    capture_id: UUID
+    context: CalculationContext
+    input_hash: str
+    metrics: tuple[tuple[str, CalculatedMetric], ...]
+    rules: tuple[RuleEvaluation, ...]
+    risk: RiskEvaluation
+    rebalance_manifest: str
+
+
+def calculate(capture):
+    if connection.in_atomic_block:
+        raise ValueError('Calculation must run outside a database transaction.')
+    capture = InputCapture.objects.get(pk=capture.pk)
+    ctx = context_from(capture)
+    p = json.loads(capture.manifest)
+    metrics, positions, transit = {}, [], []
+    leaves = p['market']
+    status = DataStatus(p['data_status'])
+    complete = {'equity', 'gold', 'bond', 'cash'} <= {c['module'] for c in p['confirmations']}
+    parameters = p['strategy_configuration']['parameters']
+    def parameter(key):
+        item = parameters.get(key)
+        if item is None or item['value'] is None:
+            return None
+        return Decimal(item['value']) if item['type'] == 'decimal' else item['value']
+    def observation_ref(leaf):
+        return EntityRef(leaf['data']['kind'] + '_observation', UUID(leaf['identity']), leaf['data']['schema_version'])
+    def source_ref(leaf):
+        return SourceRef('market_source', UUID(leaf['data']['source_id']), 1)
+    def unknown(key, unit, reason=Reason.INPUT_MISSING, refs=(), dates=(), details=None):
+        metric = make_metric(ctx, None, unit, dates, refs, inputs={'metric': key, 'details': details}, reason=reason)
+        metrics[key] = metric
+        return metric
+    for item in p['accounts']:
+        revision, data, entity = ref(item['reference']), item['data'], item['entity']
+        day = date.fromisoformat(data['as_of_date'])
+        dates = (InputDate('account', revision, day),)
+        if revision.entity_type == 'cash_position_revision':
+            positions.append(ValuedPosition(revision, 'cash', decimal_scaled(data['amount_minor'], 2), 'CNY', dates,
+                (revision,), True, None, entity['cash_kind'], data['intended_equity_bucket'] or data['intended_asset_class'],
+                calculation_context_hash=ctx.input_hash))
+        elif revision.entity_type == 'holding_revision':
+            matching = [l for l in leaves if l['model'] == 'observation' and l['data']['kind'] == 'nav'
+                and l['identity'] in p['selected_observation_ids']
+                and l['data']['payload']['instrument'] == entity['fund_code']]
+            # Explicit selection may name one NAV per actual holding, never a
+            # silently chosen current row or an ambiguous currency/share/date.
+            nav = matching[0] if len(matching) == 1 else None
+            payload = nav['data']['payload'] if nav else {}
+            fx = None
+            if payload.get('currency', 'CNY') != 'CNY':
+                matches = [l for l in leaves if l['model'] == 'observation' and l['data']['kind'] == 'fx'
+                    and l['identity'] in p['selected_observation_ids']
+                    and (l['data']['payload']['base'], l['data']['payload']['counter']) == (payload['currency'], 'CNY')]
+                if len(matches) == 1:
+                    f = matches[0]; v = f['data']['payload']
+                    fx = FXReference(v['base'], v['counter'], Decimal(v['rate']), Decimal(v['quoted_unit']),
+                        'COUNTER_PER_BASE_UNITS', date.fromisoformat(f['data']['as_of_date']), observation_ref(f), source_ref(f),
+                        status not in (DataStatus.MISSING, DataStatus.CONFLICT))
+            pending = None
+            if data['pending_kind'] != 'NONE':
+                pending = InTransitInput(revision, day, data['pending_kind'],
+                    decimal_scaled(data['pending_amount_minor'] if data['pending_kind'] == 'AMOUNT' else data['pending_units_scaled'],
+                        2 if data['pending_kind'] == 'AMOUNT' else 6), data['attribution'], data['included_in_cash'],
+                    data['included_in_total_cost'], None)
+                transit.append(pending)
+            inputs = FundValuationInput(revision, day, decimal_scaled(data['units_scaled'], 6),
+                decimal_scaled(data['total_cost_minor'], 2), 'CNY', entity['module'], entity['bucket'],
+                Decimal(payload['unit_nav']) if nav else None, payload.get('currency', 'CNY'),
+                date.fromisoformat(nav['data']['as_of_date']) if nav else None,
+                observation_ref(nav) if nav else None, source_ref(nav) if nav else None,
+                nav is not None and status not in (DataStatus.MISSING, DataStatus.CONFLICT), fx, pending)
+            try:
+                valued = value_fund(ctx, inputs)
+                for f in fields(valued):
+                    value = getattr(valued, f.name)
+                    if isinstance(value, CalculatedMetric):
+                        metrics['fund.' + str(revision.id) + '.' + f.name] = value
+                positions.append(ValuedPosition.from_fund(valued))
+            except ArithmeticError:
+                key = 'fund.' + str(revision.id) + '.market_value'
+                unknown(key, 'CNY', Reason.NUMERIC_RANGE, (revision,), dates)
+                positions.append(ValuedPosition(revision, entity['module'], None, 'CNY', dates, (revision,),
+                    False, entity['bucket'], None, None, Reason.NUMERIC_RANGE))
+        elif revision.entity_type == 'bond_holding_revision':
+            quotes = [l for l in leaves if l['model'] == 'bond_quote_side' and
+                l['data']['instrument_code'] == entity['bond_code'] and l['data']['side'] == 'CLIENT_SELL']
+            quote = quotes[0] if len(quotes) == 1 else None
+            qref = EntityRef('bond_quote_observation', UUID(quote['identity']), 1) if quote else None
+            sources = (SourceRef('market_source', UUID(quote['source_id']), 1),) if quote else ()
+            refs = (revision, qref, *sources) if quote else (revision,)
+            qdates = (*dates, InputDate('quote', qref, date.fromisoformat(quote['business_date']))) if quote else dates
+            key = 'bond.' + str(revision.id)
+            value, reason = None, Reason.INPUT_MISSING
+            if quote and quote['data']['price_basis'] == 'DIRTY' and status not in (DataStatus.MISSING, DataStatus.CONFLICT):
+                try:
+                    value = dirty_market_value(decimal_scaled(data['face_amount_minor'], 2), Decimal(quote['data']['price']))
+                    reason = None
+                except (DecimalException, ValueError):
+                    reason = Reason.NUMERIC_RANGE
+            metrics[key + '.price'] = make_metric(ctx, Decimal(quote['data']['price']) if quote else None,
+                'CNY_PER_100_FACE', qdates, refs, inputs={'quote': quote['identity'] if quote else None},
+                reason=None if quote else Reason.INPUT_MISSING)
+            metrics[key + '.market_value'] = make_metric(ctx, value, 'CNY', qdates, refs,
+                inputs={'quote': quote['identity'] if quote else None, 'face_amount_minor': data['face_amount_minor']}, reason=reason)
+            # WU018's admitted role currently cannot certify complete conventions.
+            readiness = calculation_readiness([l['data']['payload'] for l in leaves
+                if l['model'] == 'bond_instrument_revision' and l['data']['code'] == entity['bond_code']], ctx.valuation_date)
+            for metric, unit in (('ytm', 'DECIMAL_RATE'), ('duration', 'YEARS'), ('dv01', 'CNY_PER_1BP')):
+                unknown(key + '.' + metric, unit, refs=refs, dates=qdates,
+                    details={'reason': 'CURRENT_CONVENTIONS_UNPROVEN', 'missing': readiness['missing']})
+            positions.append(ValuedPosition(revision, 'bond', value, 'CNY', qdates, refs, value is not None,
+                None, None, None, reason, calculation_context_hash=ctx.input_hash))
+    allocation = calculate_allocation(ctx, AllocationInput(AllocationStrategy(ctx.strategy_version_ref,
+        parameter('cash.emergency.include_in_strategic_denominator')), tuple(positions), tuple(transit), complete))
+    for f in fields(allocation):
+        value = getattr(allocation, f.name)
+        if isinstance(value, CalculatedMetric):
+            metrics['allocation.' + f.name] = value
+    for name, value in (*allocation.top_level_weights, *allocation.equity_bucket_weights):
+        metrics['weight.' + name] = value
+    goal = dict(p['strategy_configuration']['goal'])
+    for name in ('target_assets', 'monthly_living_expense', 'planning_return', 'annual_contribution'):
+        goal[name] = None if goal[name] is None else Decimal(goal[name])
+    for name in ('target_date', 'age_reference_date'):
+        goal[name] = None if goal[name] is None else date.fromisoformat(goal[name])
+    assessed_goal = assess_goal(ctx, allocation, GoalDefinition(ctx.strategy_version_ref, **goal))
+    for f in fields(assessed_goal):
+        value = getattr(assessed_goal, f.name)
+        if isinstance(value, CalculatedMetric):
+            metrics['goal.' + f.name] = value
+    leaf_by_id = {l['identity']: l for l in leaves}
+    for w in p['windows']:
+        selected = [leaf_by_id[i] for i in w['sample_ids']]
+        series_ref = EntityRef('investment_series', UUID(w['series_id']), 1)
+        series = DrawdownSeries(series_ref, 'INVESTMENT_NAV' if selected and selected[0]['data']['kind'] == 'nav'
+            else 'INVESTMENT_INDEX', tuple(SeriesPoint(date.fromisoformat(l['data']['as_of_date']),
+                Decimal(l['data']['payload'].get('unit_nav', l['data']['payload'].get('value')))) for l in selected),
+            date.fromisoformat(w['start']), date.fromisoformat(w['end']), w['adjustment_basis'], w['return_basis'],
+            w['history_complete'], status not in (DataStatus.MISSING, DataStatus.CONFLICT),
+            bool(selected) and selected[0]['data']['as_of_date'] == w['start'] and selected[-1]['data']['as_of_date'] == w['end'],
+            (SourceRef('market_source', UUID(w['source_id']), 1),))
+        metrics['drawdown.' + w['series_id']] = maximum_drawdown(ctx, series).loss_magnitude_fraction
+    rules = []
+    deviations = []
+    def interval_rule(rule_id, domain, metric, prefix, scope, unit=None, active=True, mode=None):
+        unit = unit or metric.unit
+        target = IntervalTarget(*(parameter(prefix + '.' + suffix) for suffix in
+            ('lower', 'upper', 'lower_tolerance', 'upper_tolerance')), unit)
+        definition = RuleDefinition(rule_id, 'wu021.v1', domain, scope, True, ('current', 'configuration'), unit,
+            Applicability.APPLICABLE if active else Applicability.NO_EXPOSURE, None if active else 'NO_EXPOSURE')
+        rule = IntervalRule(definition, target, 'current', 'configuration')
+        dep_status = status if metric.value is not None else DataStatus.MISSING
+        result = evaluate_interval(rule, strategy_version_ref=ctx.strategy_version_ref,
+            dependencies=(DependencyInput('current', metric, dep_status,
+                dep_status not in (DataStatus.MISSING, DataStatus.CONFLICT), None, (), ()),), ytm_mode=mode)
+        rules.append(result)
+        return result
+    for name, metric in (*allocation.top_level_weights, *allocation.equity_bucket_weights):
+        prefix = ('equity.' if name in ('sp500', 'nasdaq100', 'china_low_vol_dividend') else 'allocation.') + (
+            'investment_cash' if name == 'cash' else name)
+        active = name not in ('sp500', 'nasdaq100', 'china_low_vol_dividend') or allocation.equity.value != 0
+        result = interval_rule('allocation_' + name, RiskDomain.ALLOCATION, metric, prefix, name, active=active)
+        deviations.append(dict(scope=name, current=packed(metric.value), target=packed(result.target),
+            status=result.status, reason=result.reason))
+    bond_refs = tuple(ref(a['reference']) for a in p['accounts'] if a['reference']['entity_type'] == 'bond_holding_revision')
+    for name, unit, domain, prefix in (('duration', 'years', RiskDomain.BOND_DURATION, 'bond.duration'),
+            ('ytm', 'fraction', RiskDomain.BOND_YTM, 'bond.ytm')):
+        metric = unknown('bond_portfolio.' + name, unit, refs=bond_refs,
+            details={'reason': 'CURRENT_CONVENTIONS_UNPROVEN'})
+        mode = parameter('bond.ytm.mode')
+        interval_rule('bond_' + name, domain, metric, prefix, 'bond_portfolio', active=bool(bond_refs),
+            mode=YTMMode(mode) if name == 'ytm' and mode is not None else None)
+    constraints = []
+    for a in p['accounts']:
+        if a['reference']['entity_type'] != 'holding_revision':
+            continue
+        code = a['entity']['fund_code']
+        matches = [l for l in leaves if l['model'] == 'purchase_constraint' and l['data']['share_code'] == code]
+        fact = matches[0] if len(matches) == 1 else None
+        raw = fact['data']['status'] if fact else 'UNKNOWN'
+        state = {'OPEN': ExecutionState.NORMAL, 'LIMITED': ExecutionState.CONSTRAINED,
+            'SUSPENDED': ExecutionState.SUSPENDED}.get(raw)
+        scope = 'holding_' + a['data']['logical_entity_id'].replace('-', '')
+        definition = RuleDefinition('purchase_execution', 'wu021.v1', RiskDomain.EXECUTION, scope,
+            False, ('current', 'configuration'), 'execution_state', Applicability.APPLICABLE, None)
+        policy = ExecutionPolicy(tuple((ExecutionState(k), RiskLevel(v)) for k, v in p['execution_policy'])) if p['execution_policy'] else None
+        rule = ExecutionRule(definition, policy, 'current', 'configuration')
+        fact_ref = EntityRef('purchase_constraint_observation', UUID(fact['identity']), 1) if fact else None
+        fact_day = (fact['data']['effective_date'] or fact['data']['source_date']) if fact else None
+        fact_dates = (InputDate('purchase_constraint', fact_ref, date.fromisoformat(fact_day)),) if fact_day else ()
+        if fact_dates and fact_dates[0].as_of_date > ctx.valuation_date:
+            state = None
+        dep = ExecutionInput('current', state, status if state is not None else DataStatus.MISSING,
+            state is not None and status not in (DataStatus.MISSING, DataStatus.CONFLICT),
+            None if state else 'PURCHASE_CONSTRAINT_MISSING', fact_dates,
+            (ctx.strategy_version_ref, fact_ref) if fact_ref else (ctx.strategy_version_ref,))
+        rules.append(evaluate_execution(rule, strategy_version_ref=ctx.strategy_version_ref, dependencies=(dep,)))
+        constraints.append(dict(code=code, state=state, reason=rules[-1].reason,
+            identity=fact['identity'] if fact else None))
+    data = DataEvaluation(status if allocation.coverage_complete else DataStatus.MISSING, ())
+    risk = aggregate_risk(tuple(rules), strategy_version_ref=ctx.strategy_version_ref, data_evaluation=data)
+    rebalance = json_text(dict(strategy_version_id=str(ctx.strategy_version_ref.id), context_hash=ctx.input_hash,
+        deviations=deviations, execution_constraints=constraints, major_risks=[packed(r.definition.key)
+            for r in risk.known_findings if r.status in ('RED', 'YELLOW')],
+        funding_order=['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS'], assessment_only=True,
+        cashflows_received=False, intended_attributions=packed(allocation.intended_attributions)))
+    return AssessmentCalculation(capture.pk, ctx, capture.input_hash, tuple(sorted(metrics.items())), tuple(rules), risk, rebalance)

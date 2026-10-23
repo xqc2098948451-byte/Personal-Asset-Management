@@ -1,0 +1,287 @@
+"""DB-only capture/protection. No source client or implicit latest market selection."""
+from dataclasses import dataclass
+from datetime import date, datetime
+import json
+from uuid import UUID, uuid4, uuid5, NAMESPACE_URL
+
+from django.db import connection
+
+from pam.accounts.confirmation import current_revision
+from pam.accounts.models import (AccountConfirmation, Holding, HoldingRevision, BondHolding,
+    BondHoldingRevision, CashPosition, CashPositionRevision, DCAPlan, DCAPlanRevision)
+from pam.core.references import EntityRef, RevisionRef
+from pam.core.transactions import read_generation, run_short_write
+from pam.core.values import require_utc
+from pam.market.models import (Observation, BondQuoteSide, BondInstrumentRevision,
+    PurchaseConstraintObservation, RetentionPin, PinRelease)
+from pam.market.retention import pin_inputs, declare_window, release_pin_group
+from pam.strategy.models import StrategyVersion
+from pam.strategy.service import configuration
+from .context import CalculationContext, TechnicalConventions, digest
+from .models import InputCapture, CaptureClosure, CurrentAssessment, ValuationRun, ExactReplayEvidence, json_text
+
+OWNER = 'WU021_VALUATION_CURRENT'
+REPLAY_OWNER = 'WU021_EXACT_REPLAY'
+CALCULATOR = 'valuation-risk-publication'
+VERSION = 'wu021.v1'
+
+
+def row_data(row):
+    result = {}
+    for field in row._meta.concrete_fields:
+        if field.name in ('created_at', 'fetched_at', 'checked_at', 'confirmed_at'):
+            continue
+        value = getattr(row, field.attname)
+        if isinstance(value, UUID):
+            value = str(value)
+        elif isinstance(value, (date, datetime)):
+            value = value.isoformat()
+        result[field.attname] = value
+    return result
+
+
+def account_inputs(owner_id):
+    rows = []
+    specs = ((Holding.objects.filter(owner_id=owner_id, archived_at=None), HoldingRevision, 'holding'),
+        (BondHolding.objects.filter(owner_id=owner_id), BondHoldingRevision, 'holding'),
+        (CashPosition.objects.filter(owner_id=owner_id), CashPositionRevision, 'position'),
+        (DCAPlan.objects.filter(holding__owner_id=owner_id), DCAPlanRevision, 'plan'))
+    for identities, model, field in specs:
+        for identity in identities.order_by('pk'):
+            revision = current_revision(identity.pk, model, field)
+            if revision is None:
+                raise ValueError('ACCOUNT_REVISION_MISSING')
+            if getattr(revision, 'operation', None) == 'ARCHIVE':
+                continue
+            revision.clean()
+            entity = row_data(identity)
+            if isinstance(identity, Holding):
+                entity['fund_code'] = identity.fund.fund_code
+            if isinstance(identity, BondHolding):
+                entity['bond_code'] = identity.instrument.bond_code
+            rows.append({'reference': revision.reference.to_dict(), 'data': row_data(revision), 'entity': entity})
+    return sorted(rows, key=lambda x: json_text(x['reference']))
+
+
+def resolve_owner(reference):
+    if reference == '__protection_scope__':
+        return True
+    try:
+        identity = UUID(reference)
+    except (ValueError, TypeError):
+        return None
+    capture = InputCapture.objects.filter(pk=identity).first()
+    if capture is None:
+        return None
+    run = ValuationRun.objects.filter(capture=capture).first()
+    if run is not None:
+        return CurrentAssessment.objects.filter(assessment__run=run).exists()
+    if CaptureClosure.objects.filter(capture=capture).exists():
+        return False
+    return True
+
+
+def register_owners(owners):
+    owners.register(OWNER, resolve_owner)
+    def replay(reference):
+        if reference == '__protection_scope__':
+            return True
+        try:
+            return True if ExactReplayEvidence.objects.filter(pk=UUID(reference)).exists() else None
+        except (TypeError, ValueError):
+            return None
+    owners.register(REPLAY_OWNER, replay)
+
+
+@dataclass(frozen=True)
+class HistoryWindow:
+    source_id: UUID
+    semantic_key: str
+    start: date
+    end: date
+    calendar: str
+    boundary_ids: tuple[UUID, ...]
+    calculator: str = 'maximum_drawdown'
+    required_complete: bool = True
+    adjustment_basis: str = 'UNKNOWN'
+    return_basis: str = 'UNKNOWN'
+    calendar_version: str | None = None
+    calendar_dates: tuple[date, ...] = ()
+
+
+def _leaf(row, kind):
+    data = row_data(row)
+    return dict(model=kind, identity=str(row.pk), data=data, leaf_hash=digest(json_text(data)))
+
+
+def context_from(capture):
+    p = json.loads(capture.context_manifest)
+    def ref(value, cls=EntityRef):
+        return cls.from_dict(value['$ref'])
+    return CalculationContext(ref(p['strategy_version_ref']),
+        tuple(ref(v, RevisionRef) for v in p['account_revision_refs']),
+        tuple(ref(v) for v in p['market_observation_refs']), TechnicalConventions(**p['conventions']),
+        date.fromisoformat(p['valuation_date']), datetime.fromisoformat(p['valuation_at']['$utc'].replace('Z', '+00:00')),
+        p['calculator_name'], p['calculator_version'])
+
+
+def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_at, owners,
+                   observation_ids=(), bond_quote_ids=(), bond_revision_ids=(), constraint_ids=(),
+                   windows=(), data_status=None, execution_policy=()):
+    """Return an immutable persisted capture only after exact inputs are protected.
+
+    Callers choose explicit market IDs. History queries and their boundary pins
+    occur in this same writer boundary; there is no read-then-pin gap.
+    """
+    require_utc(valuation_at)
+    if type(valuation_date) is not date or data_status not in ('FRESH', 'STALE', 'MISSING', 'CONFLICT'):
+        raise ValueError('Explicit valuation date and data classification required.')
+    if not isinstance(windows, tuple) or any(not isinstance(w, HistoryWindow) for w in windows):
+        raise ValueError('Typed immutable windows required.')
+    for values in (observation_ids, bond_quote_ids, bond_revision_ids, constraint_ids):
+        if not isinstance(values, tuple) or len(values) > 1024 or len(set(values)) != len(values):
+            raise ValueError('Bounded unique exact input identities required.')
+    identity = uuid4()
+    def capture():
+        register_owners(owners)
+        generation = read_generation()
+        strategy = StrategyVersion.objects.get(pk=strategy_version_id)
+        config = configuration(strategy)
+        accounts = account_inputs(owner_id)
+        confirmations = list(AccountConfirmation.objects.filter(owner_id=owner_id).order_by('published_generation'))
+        leaves, refs, rows_by_id = [], [], {}
+        for ids, model, kind in ((observation_ids, Observation, 'observation'),
+                (bond_quote_ids, BondQuoteSide, 'bond_quote_side'),
+                (bond_revision_ids, BondInstrumentRevision, 'bond_instrument_revision'),
+                (constraint_ids, PurchaseConstraintObservation, 'purchase_constraint')):
+            rows = list(model.objects.filter(pk__in=ids).order_by('pk'))
+            if len(rows) != len(ids):
+                raise ValueError('EXACT_MARKET_INPUT_MISSING')
+            for row in rows:
+                row.clean()
+                if kind == 'bond_quote_side':
+                    from pam.market.bond_quote_store import accepted_quote
+                    row = accepted_quote(row.pk)
+                    data = _leaf(row, kind)
+                    data['source_id'] = str(row.snapshot.source_id)
+                    data['source_version'] = row.snapshot.source.version
+                    data['business_date'] = row.snapshot.quote_date.isoformat()
+                    refs.append(EntityRef('bond_quote_observation', row.pk, 1))
+                else:
+                    data = _leaf(row, kind)
+                    if kind == 'observation':
+                        rows_by_id[row.pk] = row
+                        refs.append(EntityRef(row.kind + '_observation', row.pk, row.schema_version))
+                    elif kind == 'purchase_constraint':
+                        refs.append(EntityRef('purchase_constraint_observation', row.pk, 1))
+                leaves.append(data)
+        window_payloads, groups = [], []
+        for window in sorted(windows, key=lambda w: (str(w.source_id), w.semantic_key, w.start, w.end)):
+            if not window.boundary_ids or window.calculator != 'maximum_drawdown' or window.end > valuation_date:
+                raise ValueError('Explicit actual calculator/window boundaries required.')
+            selected = list(Observation.objects.filter(source_id=window.source_id, semantic_key=window.semantic_key,
+                as_of_date__gte=window.start, as_of_date__lte=window.end).order_by('as_of_date', 'pk'))
+            boundary = list(Observation.objects.filter(pk__in=window.boundary_ids))
+            if len(boundary) != len(set(window.boundary_ids)) or any(
+                    r.source_id != window.source_id or r.semantic_key != window.semantic_key for r in boundary):
+                raise ValueError('WINDOW_BOUNDARY_MISMATCH')
+            for row in (*selected, *boundary):
+                row.clean()
+                if row.calendar_id != window.calendar:
+                    raise ValueError('WINDOW_CALENDAR_MISMATCH')
+                if row.pk not in rows_by_id:
+                    leaves.append(_leaf(row, 'observation'))
+                    refs.append(EntityRef(row.kind + '_observation', row.pk, row.schema_version))
+                    rows_by_id[row.pk] = row
+            series_id = uuid5(NAMESPACE_URL, json_text([str(window.source_id), window.semantic_key,
+                window.start.isoformat(), window.end.isoformat()]))
+            refs.append(EntityRef('investment_series', series_id, 1))
+            window_payloads.append(dict(source_id=str(window.source_id), semantic_key=window.semantic_key,
+                start=window.start.isoformat(), end=window.end.isoformat(), calendar=window.calendar,
+                required_complete=window.required_complete, calculator=window.calculator,
+                boundary_ids=sorted(str(x) for x in window.boundary_ids),
+                sample_ids=[str(r.pk) for r in selected], series_id=str(series_id),
+                adjustment_basis=window.adjustment_basis, return_basis=window.return_basis,
+                calendar_version=window.calendar_version,
+                calendar_dates=[d.isoformat() for d in window.calendar_dates],
+                history_complete=bool(window.calendar_version and window.calendar_dates) and
+                    {r.as_of_date for r in selected} == set(window.calendar_dates) and
+                    len(selected) == len(window.calendar_dates)))
+            groups.append(declare_window(OWNER, str(identity), window.source_id, window.semantic_key,
+                window.start, window.end, window.calendar, window.boundary_ids, required_complete=window.required_complete))
+        if rows_by_id:
+            groups.append(pin_inputs(OWNER, str(identity), tuple(rows_by_id), pin_class='CURRENT_CALCULATION',
+                reason='Exact WU021 current/in-flight input', durable=False))
+        revisions = tuple(RevisionRef.from_dict(a['reference']) for a in accounts)
+        # WU011 explicitly includes market convention revisions in the revision
+        # vector. The separate manifest preserves their true market classification.
+        revisions += tuple(RevisionRef('bond_instrument_revision', UUID(l['identity']), 1)
+            for l in leaves if l['model'] == 'bond_instrument_revision')
+        profile = digest(json_text(dict(data_status=data_status, execution_policy=sorted([list(p) for p in execution_policy]),
+            windows=window_payloads, selected_observation_ids=sorted(str(i) for i in observation_ids))))
+        context = CalculationContext(strategy.reference, revisions, tuple(refs), TechnicalConventions(),
+            valuation_date, valuation_at, CALCULATOR, VERSION + '.' + profile)
+        manifest = json_text(dict(owner_id=owner_id, strategy_id=str(strategy.pk), strategy_hash=strategy.content_hash,
+            strategy_configuration=config, generation=generation, context_hash=context.input_hash,
+            accounts=accounts, confirmations=[dict(id=str(c.pk), module=c.module, as_of_date=c.as_of_date.isoformat(),
+                content_hash=c.content_hash, generation=c.published_generation) for c in confirmations],
+            market=sorted(leaves, key=lambda l: (l['model'], l['identity'])), windows=window_payloads,
+            selected_observation_ids=sorted(str(i) for i in observation_ids),
+            data_status=data_status, execution_policy=sorted([list(p) for p in execution_policy])))
+        return InputCapture.objects.create(id=identity, owner_id=owner_id, strategy_version=strategy,
+            generation=generation, valuation_date=valuation_date, valuation_at=valuation_at,
+            context_manifest=context.canonical_manifest, context_hash=context.input_hash,
+            manifest=manifest, input_hash=digest(manifest), pin_groups=[str(g) for g in groups])
+    return run_short_write(capture)
+
+
+def release_capture(capture_id, owners, *, reason):
+    """Explicit abandonment only. Active current publications may never be closed."""
+    def close():
+        capture = InputCapture.objects.get(pk=capture_id)
+        if CurrentAssessment.objects.filter(assessment__run__capture=capture).exists():
+            raise ValueError('CURRENT_CAPTURE_CANNOT_BE_RELEASED')
+        CaptureClosure.objects.get_or_create(capture=capture, defaults={'reason': reason})
+    run_short_write(close)
+    return release_superseded(capture_id, owners)
+
+
+def release_superseded(capture_id, owners):
+    capture = InputCapture.objects.get(pk=capture_id)
+    if resolve_owner(str(capture_id)) is not False:
+        return False
+    for group in capture.pin_groups:
+        release_pin_group(UUID(group), OWNER, 'Superseded or explicitly discarded WU021 capture', owners)
+    return True
+
+
+def exact_replay_available(run_id):
+    run = ValuationRun.objects.get(pk=run_id)
+    evidence = ExactReplayEvidence.objects.filter(run=run)
+    released = set(PinRelease.objects.values_list('group', flat=True))
+    return any(all(UUID(g) not in released for g in e.pin_groups) for e in evidence)
+
+
+def pin_exact_replay(run_id, owners, *, authorization_reference):
+    if not authorization_reference.strip():
+        raise ValueError('Explicit historical evidence reference required.')
+    def save():
+        register_owners(owners)
+        run = ValuationRun.objects.get(pk=run_id)
+        manifest = json.loads(run.input_manifest)
+        identity = uuid4()
+        ids = []
+        for leaf in manifest['market']:
+            if leaf['model'] != 'observation':
+                continue
+            row = Observation.objects.get(pk=leaf['identity'])
+            if digest(json_text(row_data(row))) != leaf['leaf_hash']:
+                raise ValueError('EXACT_REPLAY_INPUT_CHANGED')
+            ids.append(row.pk)
+        groups = []
+        if ids:
+            groups.append(pin_inputs(REPLAY_OWNER, str(identity), tuple(ids), pin_class='EXPLICIT_HISTORICAL_EVIDENCE',
+                reason=authorization_reference, durable=True))
+        return ExactReplayEvidence.objects.create(id=identity, run=run,
+            authorization_reference=authorization_reference, pin_groups=[str(g) for g in groups])
+    return run_short_write(save)
