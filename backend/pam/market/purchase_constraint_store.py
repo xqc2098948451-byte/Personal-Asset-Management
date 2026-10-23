@@ -147,7 +147,15 @@ class PurchaseConstraintStore:
                     PinRelease.objects.create(group=group, owner_id=self.OWNER,
                         reason='Explicit window closure or no longer current/fallback; other owners still rechecked')
 
-    def publish(self, candidate, *, upstream, reader, created_at=None):
+    def publish(self, candidate, *, upstream, reader, created_at=None, _commit=None):
+        from .body_intents import storage_lock
+        if connection.in_atomic_block:
+            raise ValueError('Constraint staging requires execution outside a transaction.')
+        with storage_lock():
+            return self._publish_locked(candidate, upstream=upstream, reader=reader,
+                created_at=created_at, _commit=_commit)
+
+    def _publish_locked(self, candidate, *, upstream, reader, created_at=None, _commit=None):
         if connection.in_atomic_block:
             raise ValueError('Short write requires an outermost transaction boundary.')
         created_at = created_at or utc_now()
@@ -169,6 +177,8 @@ class PurchaseConstraintStore:
         staged = self._stage(candidate, reader)
 
         def save():
+            if not connection.in_atomic_block:
+                raise ValueError('Constraint publication requires the publishing transaction.')
             # BEGIN IMMEDIATE serializes the DB-only metadata publication. All
             # bytes are already durable; changed state requires a new preflight.
             if self._publication_fence() != fence:
@@ -206,7 +216,7 @@ class PurchaseConstraintStore:
                       'Full explicit SOURCE04 validation window; expiry/TTL never releases evidence')
             self._retire()
             return rows
-        return run_short_write(save)
+        return _commit(save) if _commit is not None else run_short_write(save)
 
     def validation_window(self):
         current = self.current()

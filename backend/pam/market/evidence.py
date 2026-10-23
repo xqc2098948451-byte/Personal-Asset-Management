@@ -6,6 +6,7 @@ import re
 import stat
 from contextlib import contextmanager
 from uuid import uuid4
+from django.db import connection
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
@@ -225,6 +226,15 @@ class BodyStore:
 
 
 def archive(source, store, body, *, fetched_at, mime_type, request_path, parser_version, as_of_date=None):
+    from .body_intents import storage_lock
+    if connection.in_atomic_block:
+        raise ValueError('Evidence staging requires execution outside a transaction.')
+    with storage_lock():
+        return _archive_locked(source, store, body, fetched_at=fetched_at, mime_type=mime_type,
+            request_path=request_path, parser_version=parser_version, as_of_date=as_of_date)
+
+
+def _archive_locked(source, store, body, *, fetched_at, mime_type, request_path, parser_version, as_of_date):
     from .guards import _permit
     require_utc(fetched_at)
     spec = source.spec
@@ -238,13 +248,14 @@ def archive(source, store, body, *, fetched_at, mime_type, request_path, parser_
     if current and current.availability == "PRESENT":
         store.read(identity)  # Never silently repair an unexpected PRESENT loss.
     store.write(body)  # Bytes become durable before any evidence FK may refer to them.
+    if store._read_bytes(identity) != body:
+        raise ValueError("Evidence staging readback mismatch.")
 
     def save():
         current = RawBody.objects.filter(pk=identity).first()
         if current and current.availability == "PRUNING":
             raise ValueError("Concurrent prune intent blocks body publication.")
         if current and current.availability == "PRUNED":
-            store._read_bytes(identity)
             with _permit(("body", identity)):
                 RawBody.objects.filter(pk=identity).update(availability="PRESENT", prune_intent=None,
                     intent_policy=None, intent_data_generation=None, intent_protection_generation=None,

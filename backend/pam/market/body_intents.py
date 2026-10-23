@@ -1,5 +1,6 @@
 """WU012 prewrite identity, explicit recovery and shared retention coordination."""
 from contextlib import contextmanager
+from functools import wraps
 import errno
 import hashlib
 import os
@@ -23,7 +24,7 @@ NONTERMINAL = ('PREPARED','BLOCKED_INTEGRITY')
 IDENTITY_ERRNOS = frozenset((errno.ENOENT,errno.ENOTDIR,errno.ELOOP,errno.ESTALE,errno.EACCES,errno.EPERM))
 
 
-def _durable_write(callback):
+def _durable_write(callback, *, _commit=None):
     """Qualify this connection before the existing outermost DB-only boundary.
 
     DELETE journal requires EXTRA to sync the journal directory after unlink.
@@ -43,7 +44,12 @@ def _durable_write(callback):
         foreign_keys = cursor.fetchone()[0]
     if sync != 3 or journal.lower() != 'delete' or foreign_keys != 1:
         raise ValueError('DURABLE_BODY_DB_UNPROVEN')
-    return run_short_write(callback)
+    @wraps(callback)
+    def checked():
+        if not connection.in_atomic_block:
+            raise ValueError('Durable publication requires the publishing transaction.')
+        return callback()
+    return _commit(checked) if _commit is not None else run_short_write(checked)
 
 
 @contextmanager

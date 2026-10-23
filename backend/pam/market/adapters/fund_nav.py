@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 
 import httpx
 import xlrd
+from django.db import connection
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
@@ -273,7 +274,7 @@ class FundNAVAdapter:
             return NAVResult(status,reason,nav,rows,metadata)
         return run_short_write(capture)
 
-    def refresh(self, code, *, now, correction_of=None, calendar=None):
+    def refresh(self, code, *, now, correction_of=None, calendar=None, _commit=None, _on_error=None):
         require_utc(now)
         contract = require_contract(NAV_CONTRACTS[code])
         source = self._source(contract)
@@ -290,6 +291,8 @@ class FundNAVAdapter:
                 response.fetched_at.astimezone(ZoneInfo(contract.spec.timezone)).date()))
         except (ValueError, httpx.HTTPError,KeyError) as exc:
             record_attempt(source,access_success=access)
+            if _on_error is not None:
+                _on_error(exc)
             old = self.current(code,now=now,calendar=calendar)
             return NAVResult('CONFLICT' if old.status == 'CONFLICT' else 'STALE' if old.nav else 'MISSING',
                              'UNRESOLVED_CONFLICT' if old.status == 'CONFLICT' else 'REFRESH_FAILED',old.nav,old.rows,old.metadata)
@@ -298,6 +301,8 @@ class FundNAVAdapter:
             parser_version=PARSER_VERSION,as_of_date=parsed.nav.as_of_date)
         digest = sha256(canonical(parsed.nav.payload()).encode()).hexdigest()
         def publish():
+            if not connection.in_atomic_block:
+                raise ValueError('NAV publication requires the publishing transaction.')
             source.refresh_from_db()
             SourceAdmission.objects.get(source=source).clean()
             ev.body.refresh_from_db()
@@ -343,6 +348,7 @@ class FundNAVAdapter:
             SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
                 new_data_date=row.as_of_date if newest and not conflict else None,validation_status='NOT_VALIDATED')
             return not before.rows or any(r.payload_hash != digest or r.as_of_date != row.as_of_date for r in before.rows)
-        changed = run_short_write(publish)
+        changed = (_commit(publish, data_date=parsed.nav.as_of_date) if _commit is not None
+                   else run_short_write(publish))
         result = self.current(code,now=now,calendar=calendar)
         return NAVResult(result.status,result.reason,result.nav,result.rows,result.metadata,changed)

@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
+from django.db import connection
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
@@ -126,12 +127,13 @@ class UniverseStore:
             staged.append(binding)
         return tuple(staged)
 
-    def _register_bodies(self, staged):
+    def _register_bodies(self, staged, *, files_verified=False):
         for binding in staged:
             current = RawBody.objects.filter(pk=binding.content_hash).first()
             if current and (current.size != binding.size or current.availability == 'PRUNING'):
                 raise ValueError('Body provenance/pruning conflict.')
-            self.body_store._read_bytes(binding.content_hash)
+            if not files_verified:
+                self.body_store._read_bytes(binding.content_hash)
             if current is None:
                 RawBody.objects.create(content_hash=binding.content_hash, size=binding.size)
             elif current.availability == 'PRUNED':
@@ -166,7 +168,14 @@ class UniverseStore:
                     PinRelease.objects.create(group=group, owner_id=OWNER,
                         reason='No longer current or previous; all other owner/validation dependencies remain checked')
 
-    def publish(self, candidate, *, reader, created_at=None):
+    def publish(self, candidate, *, reader, created_at=None, _commit=None):
+        from .body_intents import storage_lock
+        if connection.in_atomic_block:
+            raise ValueError('Universe staging requires execution outside a transaction.')
+        with storage_lock():
+            return self._publish_locked(candidate, reader=reader, created_at=created_at, _commit=_commit)
+
+    def _publish_locked(self, candidate, *, reader, created_at=None, _commit=None):
         created_at = created_at or utc_now()
         require_utc(created_at)
         validate_candidate(candidate)
@@ -175,10 +184,13 @@ class UniverseStore:
         self._required_files()
         staged = self._stage_bodies(candidate, reader, created_at)
         def save():
+            if not connection.in_atomic_block:
+                raise ValueError('Universe publication requires the publishing transaction.')
             validate_candidate(candidate)  # Caller may not swap nested content after adapter validation.
-            self._required_files()
+            if _commit is None:
+                self._required_files()
             self.owners.register(OWNER, self._resolve)
-            self._register_bodies(staged)
+            self._register_bodies(staged, files_verified=_commit is not None)
             pointer = FundUniverseCurrent.objects.select_related('publication').filter(pk=1).first()
             existing = FundUniverseSnapshot.objects.filter(snapshot_version=candidate.snapshot_version).first()
             if existing:
@@ -220,7 +232,7 @@ class UniverseStore:
                 FundUniverseCurrent.objects.update_or_create(pk=1, defaults=dict(publication=publication, previous_snapshot_id=previous_id))
             self._retire_previous_groups()
             return snapshot
-        return run_short_write(save)
+        return _commit(save) if _commit is not None else run_short_write(save)
 
     def load_and_publish(self, loader, *, reader, created_at=None):
         try:
