@@ -150,7 +150,8 @@ class Finding(ImmutableModel):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=('assessment', 'rule_id', 'rule_version', 'module', 'scope'),
-            name='calculation_finding_identity')]
+            name='calculation_finding_identity'), models.UniqueConstraint(fields=('assessment', 'rule_id', 'module', 'scope'),
+            condition=models.Q(lifecycle='CURRENT'), name='calculation_current_rule_scope')]
 
 
 class ResolvedRiskEvent(ImmutableModel):

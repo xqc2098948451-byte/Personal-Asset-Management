@@ -124,6 +124,19 @@ def test_foreign_context_metric_is_rejected(publication_env):
     assert not ValuationRun.objects.exists()
 
 
+def test_db_rejects_two_current_versions_of_one_rule_scope(publication_env):
+    from pam.calculation.models import Finding
+    e = publication_env
+    calculate_publish(e)
+    finding = Finding.objects.filter(lifecycle='CURRENT').first()
+    with connection.cursor() as cursor:
+        with pytest.raises(IntegrityError):
+            cursor.execute('INSERT INTO calculation_finding '
+                '(id,assessment_id,rule_id,rule_version,module,scope,lifecycle,status,payload,input_hash) '
+                'SELECT %s,assessment_id,rule_id,%s,module,scope,lifecycle,status,payload,input_hash '
+                'FROM calculation_finding WHERE id=%s', [uuid4().hex, 'different-version', finding.pk.hex])
+
+
 def test_current_inflight_window_boundary_protection_and_gc(publication_env):
     from pam.calculation.inputs import HistoryWindow, resolve_owner, release_capture, release_superseded
     from pam.calculation.publication import calculate, publish
