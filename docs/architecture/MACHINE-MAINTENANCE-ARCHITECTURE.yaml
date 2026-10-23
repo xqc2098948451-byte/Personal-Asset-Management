@@ -12715,5 +12715,685 @@
       "gate9": "UNCLAIMED"
     },
     "next_action": "RETURN_TO_OWNER_FOR_WU021_IMPLEMENTATION_DECISION"
+  },
+  "current_wu021_integration_reconciliation": {
+    "id": "WU021_FINAL_INTEGRATION_20261023",
+    "authority": "OWNER_EXACT_WU021_FINAL_INTEGRATION_AND_FORMAL_COMPLETION",
+    "precedence": "Latest WU021 capability/completion, downstream eligibility and 24/44 progress overlay. All prior inventories, candidate records and overlays retain their historical scope; source/retention semantics, frozen baselines, WU DAG and governance records are unchanged.",
+    "base_main": "737ad6f362a08520b3258cf8f2462d8e41f30b64",
+    "reviewed_candidate": "f32f527c6609ec352275ef09aa4e2febfd2df544",
+    "candidate_branch": "wu021-valuation-risk-lifecycle-20261023",
+    "validated_runtime_head": "69b70c81abad0dd7686f14b93ca8bc7c25a412e9",
+    "wu021_merge_commit": "1aa678cd5f84fe4b230180ce1ff8e9d83472c6a5",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_complete_tree": "11d39bb37bb2bdfc0e98de3bcd84afa13a9443f0",
+    "reviewed_candidate_complete_tree": "11d39bb37bb2bdfc0e98de3bcd84afa13a9443f0",
+    "backend_runtime_tree": "59bcd3ee7fe44e650e19dabde2f799c322cead1d",
+    "backend_tests_tree": "59275177edb0fd94ec6fd4b66c11b76b5ca2059f",
+    "pam_tree": "128e0d908a9c7a2d5a6af2cf21270f0de55ad883",
+    "merge_tree_equals_reviewed_candidate": true,
+    "exact_runtime_tree_equivalence": "PASS",
+    "exact_test_tree_equivalence": "PASS",
+    "exact_migration_blob_equivalence": "PASS",
+    "statuses": {
+      "WU021_STATUS": "INTEGRATED_COMPLETE",
+      "WU021_COMPLETION": "PASS",
+      "WU021_IMPLEMENTED": "YES",
+      "PROJECT_PROGRESS": "24/44",
+      "NEW_DATABASE_SCHEMA_REQUIRED": "YES",
+      "CALCULATION_APP_CREATED": "YES",
+      "VALUATION_PUBLICATION_CAPABILITY": "INTEGRATED",
+      "RISK_PUBLICATION_CAPABILITY": "INTEGRATED",
+      "RISK_LIFECYCLE_CAPABILITY": "INTEGRATED",
+      "REBALANCE_ASSESSMENT_CAPABILITY": "INTEGRATED",
+      "VALUATION_REFRESH_JOB_CAPABILITY": "INTEGRATED",
+      "VALUATION_JOB_DEFAULT_DISABLED": "YES",
+      "VALUATION_JOB_ENABLED": "NO",
+      "SCHEDULER_ENABLED": "NO",
+      "SCHEDULER_STARTED": "NO",
+      "PRODUCTION_AUTO_REFRESH_ENABLED": "NO",
+      "VALUATION_AUTO_REFRESH_ENABLED": "NO",
+      "MIGRATION_CODE_STATUS": "INTEGRATED_EXACT_REVIEWED",
+      "MIGRATIONS_EXECUTED": "NO",
+      "SOURCE05_STATUS": "PASS_FOR_WU017_V1_SCOPE",
+      "REAL_SOURCE_REQUEST_PERFORMED": "NO",
+      "REBALANCE_IS_ASSESSMENT_ONLY": "YES",
+      "REBALANCE_FUNDING_ORDER": "NEW_CASH_THEN_COUPON_OR_MATURITY_THEN_EXISTING_ASSETS",
+      "WU022_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU023_STATUS": "NOT_ELIGIBLE_UNTIL_WU022_INTEGRATED",
+      "WU024_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU025_STATUS": "NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED",
+      "WU026_STATUS": "NOT_ELIGIBLE_UNTIL_WU023_AND_WU024_INTEGRATED",
+      "WU027_STATUS": "NOT_ELIGIBLE_UNTIL_WU022_AND_WU024_INTEGRATED"
+    },
+    "inherited_reviewed_invariants": {
+      "SAME_CONTEXT_ENFORCEMENT": "PASS",
+      "GENERATION_CAS": "PASS",
+      "FENCING_CHECK": "PASS",
+      "ATOMIC_PUBLICATION": "PASS",
+      "CURRENT_POINTER_ATOMICITY": "PASS",
+      "CURRENT_INPUT_PROTECTION": "PASS",
+      "INFLIGHT_INPUT_PROTECTION": "PASS",
+      "REQUIRED_HISTORY_WINDOW": "PASS",
+      "BOUNDARY_SAMPLE_PROTECTION": "PASS",
+      "TEMP_PROTECTION_RELEASE_AFTER_PUBLICATION": "PASS",
+      "SUPERSEDED_NONHISTORICAL_RELEASE": "PASS",
+      "OTHER_OWNER_PROTECTION_PRESERVED": "PASS",
+      "NO_DANGLING_REQUIRED_MARKET_FK": "PASS",
+      "COMPACT_HISTORY_MANIFEST": "PASS",
+      "HISTORY_HASH_STABILITY_AFTER_GC": "PASS",
+      "EXACT_REPLAY_REQUIRES_EXPLICIT_PIN": "PASS",
+      "RESOLUTION_IDEMPOTENCY": "PASS",
+      "RESOLVED_EXCLUDED_FROM_CURRENT": "PASS",
+      "RESOLUTION_REASONS_DISTINCT": "PASS",
+      "PENDING_ALLOCATION_REMAINS_CASH": "PASS",
+      "EXECUTION_FINDING_INDEPENDENT": "PASS",
+      "WU020_RETENTION_REGRESSION": "PASS",
+      "WU017_INVARIANTS": "PASS",
+      "STRATEGY_INVARIANTS": "PASS"
+    },
+    "history_gc_contract": {
+      "CURRENT_INFLIGHT_INPUTS_STRONGLY_PROTECTED": "YES",
+      "DURABLE_HISTORY_COMPACT_MANIFEST": "YES",
+      "SUPERSEDED_NONHISTORICAL_TEMP_PINS_RELEASEABLE": "YES",
+      "EXACT_REPLAY_REQUIRES_EXPLICIT_PIN": "YES",
+      "OLD_RUN_DOES_NOT_PERMANENTLY_PIN_ALL_MARKET_ROWS": "YES",
+      "NO_DANGLING_REQUIRED_MARKET_FK": "PASS"
+    },
+    "risk_lifecycle_contract": {
+      "FINDINGS_APPEND_ONLY": "YES",
+      "RESOLVED_EVENTS_APPEND_ONLY": "YES",
+      "OLD_FINDING_MUTATED_TO_RESOLVED": "NO",
+      "RESOLVED_EXCLUDED_FROM_CURRENT": "PASS",
+      "RESOLUTION_IDEMPOTENCY": "PASS"
+    },
+    "implemented_models": [
+      "InputCapture",
+      "CaptureClosure",
+      "ValuationRun",
+      "CalculatedMetric",
+      "RiskAssessment",
+      "Finding",
+      "ResolvedRiskEvent",
+      "CurrentAssessment",
+      "ExactReplayEvidence"
+    ],
+    "current_view": "backend/pam/calculation/publication.py::CurrentAssessmentView.get",
+    "job": {
+      "key": "valuation-risk-refresh",
+      "entry": "backend/pam/jobs/valuation_refresh.py::register_valuation_job",
+      "handler": "backend/pam/jobs/valuation_refresh.py::ValuationRefreshJob.__call__",
+      "default_enabled": false,
+      "scheduler_started": false,
+      "valuation_auto_refresh_enabled": false,
+      "production_auto_refresh_enabled": false,
+      "scheduler_contract": "WU019 JobRun/JobContext fencing, config/version and commit_batch; no scheduler activation",
+      "existing_wu020_jobs": "PRESERVED",
+      "triggers": [
+        "MARKET_GENERATION_CHANGED",
+        "STRATEGY_GENERATION_CHANGED",
+        "FRESHNESS_STATUS_CHANGED",
+        "ACCOUNT_CONFIRMATION_CHANGED"
+      ]
+    },
+    "topology": [
+      "Short write capture of exact strategy/account/market identities + core/market generations + current/inflight pins/windows/boundaries",
+      "WU008 calculations and WU009 risk/assessment-only rebalance outside write transaction; durable capture reconstruction before publication",
+      "Generation CAS + WU019 fencing/config/version -> atomic run/metric/assessment/finding/resolution/current pointer publication",
+      "Post-commit existing retention release_pin_group releases superseded nonhistorical temporary protection; other owners remain protected",
+      "Compact immutable manifest/hash survives qualified GC; ordinary history has no required live Observation FK; exact replay needs explicit separate pin",
+      "CurrentAssessmentView reads pointer assessment CURRENT findings; append-only resolution events never mutate old findings"
+    ],
+    "migrations": [
+      {
+        "path": "backend/pam/calculation/migrations/0001_initial.py",
+        "git_blob": "433568daf4ec73b1d09c45700da9a3e86c0ce896",
+        "sha256": "cfb9347d92de83f3cf848d58febc7a377ea1ae071f9b683fdf010c2c0c9b2797",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      },
+      {
+        "path": "backend/pam/calculation/migrations/0002_history_guards.py",
+        "git_blob": "a02c560e7efd3a387892c7ee3e0afac5a211e73c",
+        "sha256": "26500960d8a7c3ff9a720237b456e9410ce52778c0363729cb2e649f360f4857",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      },
+      {
+        "path": "backend/pam/calculation/migrations/0003_finding_calculation_current_rule_scope.py",
+        "git_blob": "d4c3f53b5709d42e82bd001acc14fef7ddc71c6a",
+        "sha256": "98dd5dfa4c467de5f59622b7934d2f6355acdd316aebaf8e5213d5919ad28515",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      },
+      {
+        "path": "backend/pam/calculation/migrations/__init__.py",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      }
+    ],
+    "actual_code_bindings": [
+      {
+        "path": "backend/pam/calculation/apps.py",
+        "git_blob": "59b366b15ee52bd8191f92258a4cb6341adf67d2",
+        "sha256": "c077e66eca75f9bb9e25cb64ba335c8c9b27b221eb586e14e7b822a7a31cf5aa",
+        "symbols": [
+          {
+            "symbol": "CalculationConfig",
+            "line": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/calculation/models.py",
+        "git_blob": "4df0972fd56d102dd721c42baf5031426734ae68",
+        "sha256": "4daea8495f8b44d26e356354bc026b9251c086c58be74ed31926d821862bf88a",
+        "symbols": [
+          {
+            "symbol": "json_text",
+            "line": 14
+          },
+          {
+            "symbol": "checked_manifest",
+            "line": 18
+          },
+          {
+            "symbol": "InputCapture",
+            "line": 23
+          },
+          {
+            "symbol": "InputCapture.clean",
+            "line": 37
+          },
+          {
+            "symbol": "CaptureClosure",
+            "line": 42
+          },
+          {
+            "symbol": "ValuationRun",
+            "line": 49
+          },
+          {
+            "symbol": "ValuationRun.Meta",
+            "line": 67
+          },
+          {
+            "symbol": "ValuationRun.clean",
+            "line": 71
+          },
+          {
+            "symbol": "CalculatedMetric",
+            "line": 82
+          },
+          {
+            "symbol": "CalculatedMetric.Meta",
+            "line": 98
+          },
+          {
+            "symbol": "CalculatedMetric.clean",
+            "line": 104
+          },
+          {
+            "symbol": "RiskAssessment",
+            "line": 110
+          },
+          {
+            "symbol": "RiskAssessment.Meta",
+            "line": 127
+          },
+          {
+            "symbol": "RiskAssessment.clean",
+            "line": 133
+          },
+          {
+            "symbol": "Finding",
+            "line": 139
+          },
+          {
+            "symbol": "Finding.Meta",
+            "line": 151
+          },
+          {
+            "symbol": "ResolvedRiskEvent",
+            "line": 157
+          },
+          {
+            "symbol": "ResolvedRiskEvent.Meta",
+            "line": 164
+          },
+          {
+            "symbol": "CurrentAssessment",
+            "line": 170
+          },
+          {
+            "symbol": "ExactReplayEvidence",
+            "line": 175
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/calculation/inputs.py",
+        "git_blob": "2a9f8d2c1b4b2f833ed09597d58b9525f6af0e9e",
+        "sha256": "01d5315d2ea5f51138826f0ad8a416189ad0f5ffcb2ccb699989ed0f5a6bf0de",
+        "symbols": [
+          {
+            "symbol": "row_data",
+            "line": 29
+          },
+          {
+            "symbol": "account_inputs",
+            "line": 43
+          },
+          {
+            "symbol": "confirmation_inputs",
+            "line": 66
+          },
+          {
+            "symbol": "resolve_owner",
+            "line": 76
+          },
+          {
+            "symbol": "register_owners",
+            "line": 94
+          },
+          {
+            "symbol": "HistoryWindow",
+            "line": 107
+          },
+          {
+            "symbol": "_leaf",
+            "line": 122
+          },
+          {
+            "symbol": "context_from",
+            "line": 136
+          },
+          {
+            "symbol": "capture_inputs",
+            "line": 147
+          },
+          {
+            "symbol": "release_capture",
+            "line": 262
+          },
+          {
+            "symbol": "release_superseded",
+            "line": 273
+          },
+          {
+            "symbol": "exact_replay_available",
+            "line": 282
+          },
+          {
+            "symbol": "pin_exact_replay",
+            "line": 289
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/calculation/assessment.py",
+        "git_blob": "9419563457f6fe99c9ac2b29258bac655f83e0c6",
+        "sha256": "ae40d8a90186e2da429dcbbe489f0d23b99c88a575bb93a7c766466c0408ed32",
+        "symbols": [
+          {
+            "symbol": "packed",
+            "line": 27
+          },
+          {
+            "symbol": "ref",
+            "line": 40
+          },
+          {
+            "symbol": "decimal_scaled",
+            "line": 44
+          },
+          {
+            "symbol": "AssessmentCalculation",
+            "line": 50
+          },
+          {
+            "symbol": "calculate",
+            "line": 60
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/calculation/publication.py",
+        "git_blob": "fe3525f6e9860600f5e662edd7c8dc0bc8fec2f2",
+        "sha256": "6ec391a7792f73f6086389b7b296f8f88ff249cb0072feb7ac133738b3fd983f",
+        "symbols": [
+          {
+            "symbol": "StaleGenerationRetryable",
+            "line": 20
+          },
+          {
+            "symbol": "PublicationResult",
+            "line": 25
+          },
+          {
+            "symbol": "_validate",
+            "line": 32
+          },
+          {
+            "symbol": "_check_generations",
+            "line": 72
+          },
+          {
+            "symbol": "_prepare",
+            "line": 81
+          },
+          {
+            "symbol": "publish",
+            "line": 129
+          },
+          {
+            "symbol": "CurrentAssessmentView",
+            "line": 205
+          },
+          {
+            "symbol": "CurrentAssessmentView.__init__",
+            "line": 206
+          },
+          {
+            "symbol": "CurrentAssessmentView.get",
+            "line": 209
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/risk/lifecycle.py",
+        "git_blob": "5222a687a657f013fdced04e3efa6d8c66372768",
+        "sha256": "676bc9a4a413892481abe9490f6a1b8aa113281e6fe66f69be9575d26b854fe3",
+        "symbols": [
+          {
+            "symbol": "resolution_reason",
+            "line": 10
+          },
+          {
+            "symbol": "append_findings",
+            "line": 19
+          },
+          {
+            "symbol": "append_resolutions",
+            "line": 26
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/jobs/valuation_refresh.py",
+        "git_blob": "35a03fb80a5489ad5e1d50f2b3bb107bc5012798",
+        "sha256": "25ad907ed72a596857134338e306fda35f2a945b6d3fa83e94686816d6b0d5e5",
+        "symbols": [
+          {
+            "symbol": "register_valuation_job",
+            "line": 17
+          },
+          {
+            "symbol": "ValuationRefreshJob",
+            "line": 36
+          },
+          {
+            "symbol": "ValuationRefreshJob.__init__",
+            "line": 37
+          },
+          {
+            "symbol": "ValuationRefreshJob.__call__",
+            "line": 40
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/market/retention.py",
+        "git_blob": "b77aff40c0a6aa797e5ee235b15c9ded47e92a5d",
+        "sha256": "346c2db245bbf14e37fb568fed7a1ec209aa7acc88c2bbab322080d7f6c2e8a8",
+        "symbols": [
+          {
+            "symbol": "release_pin_group",
+            "line": 181
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/config/settings.py",
+        "git_blob": "b8f3674a96d54cbe8cfe9b7283f44ef7ff83212e",
+        "sha256": "b235abf7d04f053b915b1642f1ddc4de053a1a5c88a5a9f0cca9293dd6598a42",
+        "symbols": [],
+        "registration": "INSTALLED_APPS includes pam.calculation.apps.CalculationConfig"
+      },
+      {
+        "path": "backend/pam/calculation/bonds/price.py",
+        "git_blob": "27672e3018f1f25acaaf44f7ca77b7ff5c479b29",
+        "sha256": "a0a3e5d66241ae50e799270505c2ff50563da37c58ff7623ae6ffccc647f4b41",
+        "symbols": [
+          {
+            "symbol": "dirty_market_value",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/calculation/bonds/single.py",
+        "git_blob": "c1b0f1341e8bffbd213f9ff3166835e0ba5d30d4",
+        "sha256": "13d1afbe0d5327c5372f0344af7d1e3486b974ab4b25a3b6ea51a2c0cde18f47",
+        "symbols": [
+          {
+            "symbol": "_known",
+            "line": 24
+          },
+          {
+            "symbol": "_unknown",
+            "line": 29
+          },
+          {
+            "symbol": "_unknown_set",
+            "line": 33
+          },
+          {
+            "symbol": "_official_yield",
+            "line": 53
+          },
+          {
+            "symbol": "calculate_single_bond",
+            "line": 59
+          }
+        ]
+      }
+    ],
+    "actual_changed_test_bindings": [
+      {
+        "path": "backend/tests/assessment_fixtures.py",
+        "git_blob": "9a3d22d022bfa635c2144ae77c952c87e23914d8",
+        "sha256": "3aab2e07c24cc15125872b4dd075879e1fde2ba83a9662c6b6c71e1c017aec34"
+      },
+      {
+        "path": "backend/tests/calculation/test_publication.py",
+        "git_blob": "e1219bf31a7e2cd07af6e5df17e19c02501dc9e8",
+        "sha256": "e94b890817af6b82d02c0143fe0f9ef60923027d74da25befb9812c1662740e7"
+      },
+      {
+        "path": "backend/tests/calculation/test_purity.py",
+        "git_blob": "ad402a51c2a83bee7499cf2d5c2fc7844e562ddb",
+        "sha256": "72f986d1cc39e3dc9418044f80c30fc8a14b72834ec160a054650123d5d5211c"
+      },
+      {
+        "path": "backend/tests/database/test_core_persistence.py",
+        "git_blob": "5459d395aaf6bac56421c81a23f71a75d19891ae",
+        "sha256": "6f5d33b65c7a206fad6fb8a997b1eec89ae6ba53bcfa18b3ce9279e6e1b2b410"
+      },
+      {
+        "path": "backend/tests/integration/test_consistent_assessment.py",
+        "git_blob": "67b90949b2791849f135272b6fab2453f1163b4c",
+        "sha256": "bae0424563a76246984a41e0deda0e3fcad65971798466c7f2ef45e7720e9b0c"
+      },
+      {
+        "path": "backend/tests/jobs/test_valuation_refresh.py",
+        "git_blob": "72b5eaaa8c6b9977e7550422ca79e515c22cae58",
+        "sha256": "155aa0ac12050b17f2d5d228ce3a95bb3b7beac15153096c53a201e4417cd9be"
+      },
+      {
+        "path": "backend/tests/risk/test_lifecycle.py",
+        "git_blob": "0ff01046205406ab2e6839ac8d1ae616356501d9",
+        "sha256": "eaa0b07491b6e85cf832faf2dafbabc37fee4a45e099fc6fd35d47e5e45fbfbb"
+      },
+      {
+        "path": "backend/tests/risk/test_purity.py",
+        "git_blob": "f41a8488c9b594600fec1bfe1280c05dddbc6a3a",
+        "sha256": "89bc6b9a42e71c5740b958480300a729a6df3d572b98f44b640b71bd625b44d9"
+      },
+      {
+        "path": "backend/tests/security/test_session.py",
+        "git_blob": "eff88af5e0abda2d9e185b5593eb08e9969ce4ef",
+        "sha256": "2f54bab99d52986d67a2e3d6acc4abad81b9af208c190841e007c5be19d78d14"
+      }
+    ],
+    "candidate_evidence": {
+      "root": "D:\\Asset Manage\\wu021-contract-gate-20261023",
+      "candidate": "f32f527c6609ec352275ef09aa4e2febfd2df544",
+      "tested_and_reviewed_head": "69b70c81abad0dd7686f14b93ca8bc7c25a412e9",
+      "backend_tree": "59bcd3ee7fe44e650e19dabde2f799c322cead1d",
+      "tests_tree": "59275177edb0fd94ec6fd4b66c11b76b5ca2059f",
+      "targeted": "915 passed / 0 failed / 0 errors / 0 skipped",
+      "independent_review": "PASS_0_MATERIAL_FINDINGS",
+      "full_final": "2810 collected / 2807 passed / 0 failed / 0 errors / 3 existing Windows PowerShell entrypoint skips / exit0",
+      "valid_full_backend_final": "PASS_EXIT_0",
+      "full_backend_retry_reason": "TWO_LEGACY_FIXTURE_ADAPTATION_FAILURES",
+      "full_backend_history": "FIRST_RUN_FAILED_TWO_LEGACY_FIXTURE_ADAPTATIONS_THEN_FIXED_AND_REVIEWED",
+      "initial_full": "2810 collected / 2805 passed / 2 failed / 0 errors / 3 existing skips / exit1; original artifacts preserved",
+      "material_deviations": "ONE_EXTRA_FULL_BACKEND_RUN_AFTER_TWO_LEGACY_FIXTURE_FAILURES",
+      "hashes": {
+        "full-final-pass/summary.json": "40c1b3cbca83316ef163be7340154da5b4b33dd444b76fa21a9a598da3f68af9",
+        "full-final-pass/junit.xml": "fb7a7a2a9f0f2a57f9fb3bdae220a10484a8047fe5f3288dbbe6ca4c800f02ca",
+        "targeted-reconciled.json": "f8dea9f876e67dba54126e6bb86382db48c43853ab28fbb52dbe66d2893e6e29",
+        "independent-review-69b70c8.txt": "3e6b5b9c412bdad157f4b0f497f9587f4ad8b3465289754064887968d71f4265",
+        "full-initial-failed/summary.json": "230ea79d84376ef71c9ba894232e06fd650be5e0d8ad0595121c54a93b4845af"
+      },
+      "artifact_records_verified": 84,
+      "final_candidate_seal_review_sha256": "f9a1a4030293363bfcca5a4bad9c8bdb92bf51b9250381982b892d03e7855313",
+      "test_rerun_at_integration": "NO_EXACT_TREE_EQUIVALENCE",
+      "targeted_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "full_backend_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "independent_code_review_rerun": "NO_RUNTIME_CHANGE",
+      "runtime_tests_rerun": false
+    },
+    "predecessor_reconciliation": {
+      "WU014": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "10039d10b0dc11f1b176f1d8b457ae9fe50d7acd",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md"
+      },
+      "WU017": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "03ab3840a1a85b89aadd1224dc02bcb0a9e26bea",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md"
+      },
+      "WU018": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "f6ef1ee9373dba8d420062d500958461b8c7090a",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/work-units/WU-018-integration-20261014.md"
+      },
+      "WU019": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "10edcbf7b84306e14c8b170fa8d31796e292813c",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md"
+      },
+      "WU021": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "1aa678cd5f84fe4b230180ce1ff8e9d83472c6a5",
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md"
+      }
+    },
+    "downstream_dependencies": {
+      "WU022": [
+        "WU021",
+        "WU019"
+      ],
+      "WU023": [
+        "WU022"
+      ],
+      "WU024": [
+        "WU021",
+        "WU014",
+        "WU017",
+        "WU018"
+      ],
+      "WU025": [
+        "WU021",
+        "WU024"
+      ],
+      "WU026": [
+        "WU023",
+        "WU024"
+      ],
+      "WU027": [
+        "WU019",
+        "WU020",
+        "WU022",
+        "WU024"
+      ]
+    },
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": 24,
+      "remaining_work_units": 20
+    },
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU020",
+      "WU028",
+      "WU029",
+      "WU030",
+      "WU021"
+    ],
+    "publication": {
+      "status_at_commit": "REMOTE_PUBLICATION_PENDING",
+      "integration_review": "REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH",
+      "completion_condition": "PASS_0_MATERIAL_FINDINGS; fresh origin/main still base; ordinary push main; fresh fetch local main=origin/main=actual status HEAD and candidate unchanged; clean",
+      "actual_receipts": "D:\\Asset Manage\\wu021-final-integration-20261023\\owner-return.json"
+    },
+    "boundaries": {
+      "status_seal_allowed_paths": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+        "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
+      ],
+      "runtime_tests_migrations_changed_after_merge": false,
+      "migrations_executed": false,
+      "production_or_personal_db_accessed": false,
+      "scheduler_started": false,
+      "real_source_request_performed": false,
+      "downstream_implementation_started": false,
+      "baselines_and_dag_changed": false,
+      "release_deployment": "NOT_PASSED",
+      "gate8_gate9": "UNCLAIMED"
+    },
+    "next_action": "RETURN_TO_OWNER_FOR_WU022_IMPLEMENTATION_DECISION"
   }
+
 }

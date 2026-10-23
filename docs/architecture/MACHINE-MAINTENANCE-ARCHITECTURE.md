@@ -1,3 +1,23 @@
+# 2026-10-23 current implementation reconciliation — WU021 integrated complete
+
+本节及 YAML `current_wu021_integration_reconciliation` 是当前 WU021 completion/capability、24/44 progress 与 downstream eligibility overlay；下方 WU020/WU017、原 inventory/planned jobs 与 candidate 文档保留各自历史时点。source/retention semantics 与冻结基线/DAG 保持。
+
+BASE_MAIN=`737ad6f362a08520b3258cf8f2462d8e41f30b64`；reviewed candidate=`f32f527c6609ec352275ef09aa4e2febfd2df544`；actual ordinary no-ff merge=`1aa678cd5f84fe4b230180ce1ff8e9d83472c6a5`，无冲突，parents 为 base/candidate。merge complete tree=`11d39bb37bb2bdfc0e98de3bcd84afa13a9443f0` 与 candidate exact equal；backend=`59bcd3ee7fe44e650e19dabde2f799c322cead1d`、tests=`59275177edb0fd94ec6fd4b66c11b76b5ca2059f`、pam=`128e0d908a9c7a2d5a6af2cf21270f0de55ad883` 同样 exact equal。status seal 仅三份授权文档；migration blobs 0001=`433568daf4ec73b1d09c45700da9a3e86c0ce896`、0002=`a02c560e7efd3a387892c7ee3e0afac5a211e73c`、0003=`d4c3f53b5709d42e82bd001acc14fef7ddc71c6a` 精确保留，MIGRATIONS_EXECUTED=NO。
+
+WU021_STATUS=INTEGRATED_COMPLETE；WU021_COMPLETION=PASS；PROJECT_PROGRESS=24/44。Valuation publication / risk publication / risk lifecycle / rebalance assessment / valuation refresh job 五项 capability 均 INTEGRATED。WU022/WU024_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；WU023_STATUS=NOT_ELIGIBLE_UNTIL_WU022_INTEGRATED；WU025/026/027 仍受实际未集成前置约束。前置状态、actual Git anchors、六项下游 dependency 对账见 YAML，未实施下游。
+
+`pam.calculation.apps.CalculationConfig` 已登记。`models.py` 实际有 InputCapture、CaptureClosure、ValuationRun、CalculatedMetric、RiskAssessment、Finding、ResolvedRiskEvent、CurrentAssessment 与 ExactReplayEvidence。`inputs.py::capture_inputs` 同短事务抓取 inputs/generations 并登记 current/inflight pins/windows/boundaries；`assessment.py::calculate` 复用 WU008/WU009；`publication.py::publish` 在事务外重建完整 typed result，检查双 generation CAS 和 WU019 fencing/config/version 后原子写 run/metrics/assessment/findings/resolutions/current pointer；`CurrentAssessmentView.get` 只读 CURRENT findings。
+
+`inputs.py::release_superseded/release_capture/pin_exact_replay` 与既有 retention primitives 对接。current/inflight 强保护，历史 compact manifest/root/hash 无 ordinary Observation required FK；替换发布后释放非历史 temporary groups，其他 owner 保护保留，qualified GC 不损历史 hash。旧 run 不永久 pin 全部 market rows，exact replay 必须显式 pin；无 dangling required market FK。`risk/lifecycle.py::append_findings/append_resolutions` append-only，resolution 理由区分且幂等，旧 finding 不改为 RESOLVED，resolved 不进 current。pending cash、独立 execution finding、assessment-only rebalance 与 new cash→coupon/maturity→existing assets 顺序继承 PASS。
+
+`jobs/valuation_refresh.py::register_valuation_job/ValuationRefreshJob.__call__` 提供 `valuation-risk-refresh`，default enabled=False，复用 WU019 fencing/version/checkpoint。SCHEDULER_ENABLED=NO；VALUATION_JOB_ENABLED=NO；VALUATION_AUTO_REFRESH_ENABLED=NO；PRODUCTION_AUTO_REFRESH_ENABLED=NO；REAL_SOURCE_REQUEST_PERFORMED=NO。八项 WU020 jobs 与其 transaction-aware retention 合同保留；capability integrated 不表示 operational job 已运行。SOURCE05_STATUS=PASS_FOR_WU017_V1_SCOPE；WU020 retention / WU017 / strategy invariants 继承 PASS。
+
+证据继承 exact backend/tests：915 targeted passed / 0 failed/errors/skips；independent review PASS_0_MATERIAL_FINDINGS；final full 2810 collected / 2807 passed / 0 failed/errors / 3 existing Windows PowerShell entrypoint skips / exit0，VALID_FULL_BACKEND_FINAL=PASS_EXIT_0。原首次 full 两处 legacy fixture adaptation failures / exit1 完整保留，修复与独立复审后才 final PASS，FULL_BACKEND_RETRY_REASON=TWO_LEGACY_FIXTURE_ADAPTATION_FAILURES；额外 full 的历史 deviation 仍保留。TEST_RERUN_AT_INTEGRATION=NO_EXACT_TREE_EQUIVALENCE；INDEPENDENT_CODE_REVIEW_RERUN=NO_RUNTIME_CHANGE；RUNTIME_TESTS_RERUN=NO。本轮静态 paths/blobs/AST symbols、migration blobs、changed tests 与 evidence hashes 见 YAML。
+
+status commit 创作时 REMOTE_PUBLICATION_PENDING；actual merge/status commits 的 fresh 轻量 review、race gate、普通 main push 及 fresh remote verification 回执见 `D:/Asset Manage/wu021-final-integration-20261023/owner-return.json`。本轮不修改 Product/Architecture/Frontend/Implementation Plan、WU DAG 或 ACR/BCR/IPCR，不提升 Release/Deployment/Gate 状态；完成后返回 Owner。
+
+---
+
 # 2026-10-23 current implementation reconciliation — WU020 integrated complete
 
 本节与 YAML `current_wu020_integration_reconciliation` 为最新 WU020 capability/completion、WU021 eligibility 和 23/44 progress overlay。下方原 inventory、sources、scheduler planned jobs 和 prior overlays 保留历史范围；source admission 与冻结基线/DAG 不改。
