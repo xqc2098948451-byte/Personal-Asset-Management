@@ -217,7 +217,7 @@ class BondQuoteStore:
             _durable_write(lambda:self._record_refresh(source,PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE'),attempted_at))
         return PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE')
 
-    def publish(self, candidate, *, date_binding, timezone_policy=None, created_at=None):
+    def publish(self, candidate, *, date_binding, timezone_policy=None, created_at=None, _commit=None):
         created_at = created_at or utc_now()
         require_utc(created_at)
         if candidate.captured_at > created_at:
@@ -232,7 +232,7 @@ class BondQuoteStore:
                     validate_evidence(RawMarketEvidence.objects.get(pk=evidence.pk),normalized.quote_date)
                     self._record_refresh(evidence.source,result,created_at,evidence=evidence,request_day=normalized.quote_date)
                     return result
-                return _durable_write(no_new_quote)
+                return _durable_write(no_new_quote, _commit=(lambda save: _commit(save)) if _commit else None)
             payloads = []
             for side in normalized.sides:
                 maturity, revision, field, reason = maturity_for(side,normalized.quote_date,store=self.store,owners=self.owners)
@@ -312,7 +312,8 @@ class BondQuoteStore:
                 result = PublicationResult(snapshot,'PUBLISHED',normalized.exclusions)
                 self._record_refresh(fresh.source,result,created_at,evidence=fresh,request_day=normalized.quote_date)
                 return result
-            return _durable_write(save)
+            return _durable_write(save, _commit=(lambda operation: _commit(operation,
+                data_date=normalized.quote_date)) if _commit else None)
 
     def view(self, instrument_code, *, now, refresh=None, calendar=None, max_trading_age=None):
         require_utc(now)

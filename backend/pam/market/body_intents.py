@@ -23,7 +23,7 @@ NONTERMINAL = ('PREPARED','BLOCKED_INTEGRITY')
 IDENTITY_ERRNOS = frozenset((errno.ENOENT,errno.ENOTDIR,errno.ELOOP,errno.ESTALE,errno.EACCES,errno.EPERM))
 
 
-def _durable_write(callback):
+def _durable_write(callback, *, _commit=None):
     """Qualify this connection before the existing outermost DB-only boundary.
 
     DELETE journal requires EXTRA to sync the journal directory after unlink.
@@ -43,7 +43,7 @@ def _durable_write(callback):
         foreign_keys = cursor.fetchone()[0]
     if sync != 3 or journal.lower() != 'delete' or foreign_keys != 1:
         raise ValueError('DURABLE_BODY_DB_UNPROVEN')
-    return run_short_write(callback)
+    return _commit(callback) if _commit is not None else run_short_write(callback)
 
 
 @contextmanager

@@ -147,7 +147,7 @@ class PurchaseConstraintStore:
                     PinRelease.objects.create(group=group, owner_id=self.OWNER,
                         reason='Explicit window closure or no longer current/fallback; other owners still rechecked')
 
-    def publish(self, candidate, *, upstream, reader, created_at=None):
+    def publish(self, candidate, *, upstream, reader, created_at=None, _commit=None):
         if connection.in_atomic_block:
             raise ValueError('Short write requires an outermost transaction boundary.')
         created_at = created_at or utc_now()
@@ -206,7 +206,7 @@ class PurchaseConstraintStore:
                       'Full explicit SOURCE04 validation window; expiry/TTL never releases evidence')
             self._retire()
             return rows
-        return run_short_write(save)
+        return _commit(save) if _commit is not None else run_short_write(save)
 
     def validation_window(self):
         current = self.current()

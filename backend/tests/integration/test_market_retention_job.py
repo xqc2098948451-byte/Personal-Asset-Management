@@ -5,13 +5,13 @@ from django.utils import timezone
 from tests.collector.test_retention_foundation import env, market_template, add, NOW
 
 
-def job_context():
+def job_context(config=None):
     from pam.jobs.lease import acquire
     from pam.jobs.models import JobDefinition
     from pam.jobs.scheduler import begin_run
     now = timezone.now()
     definition = JobDefinition.objects.create(job_key='fixture-retention', handler_key='fixture-retention',
-        enabled=True, start_at=now, interval_seconds=60)
+        enabled=True, start_at=now, interval_seconds=60, config=config or {})
     return begin_run(definition.pk, now, acquire('fixture-retention', ttl_seconds=300))
 
 
@@ -159,3 +159,131 @@ def test_body_interruption_preserves_intent_and_generation_change_refuses_recove
         with env['service']._prepared_body_prune(decision):
             pytest.fail('Changed generation resumed')
     assert env['m'].RawBody.objects.get(pk=body.pk).availability == 'PRUNING'
+
+
+def test_retention_job_defaults_to_cleanup_disabled(env):
+    from pam.jobs.market_retention import MarketDataRetentionJob
+    from pam.jobs.models import JobRun
+    row = add(env)
+    context = job_context()
+    assert MarketDataRetentionJob(env['service'], clock=lambda: NOW)(context).complete
+    assert env['m'].Observation.objects.filter(pk=row.pk).exists()
+    run = JobRun.objects.get(pk=context.ref.run_id)
+    assert run.result['deleted_observations'] == run.result['pruned_bodies'] == 0
+    assert run.checkpoint['reason'] == 'CLEANUP_DISABLED'
+
+
+def test_retention_job_deletes_old_unprotected_and_records_actual_summary(env):
+    from pam.jobs.market_retention import MarketDataRetentionJob
+    from pam.jobs.models import JobRun
+    row = add(env)
+    context = job_context({'cleanup_enabled': True})
+    outcome = MarketDataRetentionJob(env['service'], clock=lambda: NOW)(context)
+    assert outcome.complete and outcome.last_success_data_date is None
+    assert not env['m'].Observation.objects.filter(pk=row.pk).exists()
+    assert env['m'].RawBody.objects.get(pk=row.evidence.body_id).availability == 'PRUNED'
+    run = JobRun.objects.get(pk=context.ref.run_id)
+    assert run.result['deleted_observations'] == run.result['pruned_bodies'] == 1
+    assert run.result['pruned_bytes'] == len(b'official-fixture')
+    assert run.checkpoint['run_started_at'] == NOW.isoformat()
+    assert run.checkpoint['policy_version'] == 'UDR004-v1'
+    assert run.checkpoint['phase'] == 'complete'
+
+
+def test_retention_job_resumes_own_pending_body_and_does_not_repeat_counts(env, monkeypatch):
+    from pam.jobs.market_retention import MarketDataRetentionJob
+    from pam.jobs.models import JobRun
+    from pam.jobs.scheduler import begin_run, finish_run
+    row = add(env)
+    context = job_context({'cleanup_enabled': True})
+    remove = env['store']._remove
+    def crash(identity):
+        remove(identity)
+        raise OSError('synthetic crash after physical removal')
+    with monkeypatch.context() as fail:
+        fail.setattr(env['store'], '_remove', crash)
+        with pytest.raises(OSError):
+            MarketDataRetentionJob(env['service'], clock=lambda: NOW)(context)
+    run = JobRun.objects.get(pk=context.ref.run_id)
+    assert run.result['deleted_observations'] == 1 and run.result['pruned_bodies'] == 0
+    assert run.checkpoint['pending_body']['identity'] == row.evidence.body_id
+    finish_run(context, succeeded=False, error_category='IO_ERROR')
+    retry = begin_run(run.definition_id, run.scheduled_slot, context.token)
+    service = env['r'].RetentionService(env['store'], env['owners'])
+    assert MarketDataRetentionJob(service, clock=lambda: NOW)(retry).complete
+    run.refresh_from_db()
+    assert run.result['deleted_observations'] == run.result['pruned_bodies'] == 1
+    assert run.result['pruned_bytes'] == len(b'official-fixture')
+    assert run.checkpoint['run_started_at'] == NOW.isoformat()
+
+
+@pytest.mark.parametrize('protection', ['cutoff', 'recent', 'fallback', 'window', 'durable', 'temporary', 'conflict', 'shared'])
+def test_retention_job_protection_overrides_aggressive_policy(env, protection):
+    from datetime import date, timedelta
+    from pam.jobs.market_retention import MarketDataRetentionJob
+    env['r'].configure_policy(env['r'].Policy(version='aggressive-job', observation_days=30, raw_body_days=30))
+    day = NOW.date()-timedelta(days=30 if protection == 'cutoff' else 1 if protection == 'recent' else 500)
+    row = add(env, day)
+    if protection == 'fallback':
+        env['r'].activate_scope('test-owner', row.source_id, row.semantic_key, 'fixture-active-holding')
+    elif protection == 'window':
+        env['r'].declare_window('test-owner', 'fixture-window', row.source_id, row.semantic_key,
+            day, day+timedelta(days=1), 'calendar-v1', [row.pk], required_complete=True)
+    elif protection in ('durable', 'temporary', 'shared'):
+        if protection == 'temporary':
+            env['owners'].register('test-owner', lambda reference: True)
+        env['r'].pin_inputs('test-owner', 'fixture-pin', [row.pk], pin_class='EXPLICIT_HISTORICAL_EVIDENCE',
+            reason='Required exact dependency', durable=protection != 'temporary', require_body=protection == 'shared')
+        if protection == 'shared':
+            other = add(env, day+timedelta(days=1), body_required=True)
+            assert other.evidence.body_id == row.evidence.body_id
+    elif protection == 'conflict':
+        add(env, day, value='2')
+    context = job_context({'cleanup_enabled': True})
+    assert MarketDataRetentionJob(env['service'], clock=lambda: NOW)(context).complete
+    assert env['m'].Observation.objects.filter(pk=row.pk).exists()
+    row.refresh_from_db()
+    assert row.as_of_date == day
+    if protection == 'shared':
+        assert env['m'].RawBody.objects.get(pk=row.evidence.body_id).availability == 'PRESENT'
+
+
+@pytest.mark.parametrize('invalid', ['policy', 'owner', 'coverage'])
+def test_retention_job_unknown_policy_or_protection_fails_closed(env, invalid):
+    from pam.jobs.market_retention import MarketDataRetentionJob, RetentionUnavailable
+    row = add(env)
+    if invalid == 'policy':
+        env['m'].MarketState.objects.filter(pk=1).update(policy=None)
+    elif invalid == 'owner':
+        env['m'].ProtectionOwner.objects.create(name='future-unknown-owner', version='v1')
+    else:
+        env['m'].MarketState.objects.filter(pk=1).update(protection_complete=False)
+    context = job_context({'cleanup_enabled': True})
+    with pytest.raises(RetentionUnavailable):
+        MarketDataRetentionJob(env['service'], clock=lambda: NOW)(context)
+    assert env['m'].Observation.objects.filter(pk=row.pk).exists()
+    assert env['store'].read(row.evidence.body_id) == b'official-fixture'
+
+
+def test_retention_budget_releases_writer_and_retry_keeps_fixed_cutoffs(env):
+    from datetime import date, timedelta
+    from pam.jobs.market_retention import MarketDataRetentionJob
+    from pam.jobs.models import JobRun
+    from pam.jobs.scheduler import begin_run, finish_run
+    first = add(env, date(2020, 1, 1))
+    second = add(env, date(2020, 1, 2))
+    context = job_context({'cleanup_enabled': True, 'batch_size': 1, 'runtime_budget_seconds': 1})
+    ticks = iter([0, 0, 2])
+    outcome = MarketDataRetentionJob(env['service'], clock=lambda: NOW, monotonic=lambda: next(ticks))(context)
+    assert not outcome.complete
+    assert not env['m'].Observation.objects.filter(pk=first.pk).exists()
+    assert env['m'].Observation.objects.filter(pk=second.pk).exists()
+    run = JobRun.objects.get(pk=context.ref.run_id)
+    assert run.result['deleted_observations'] == 1
+    cutoffs = run.checkpoint['cutoffs']
+    finish_run(context, succeeded=False, error_category='INCOMPLETE')
+    retry = begin_run(run.definition_id, run.scheduled_slot, context.token)
+    assert MarketDataRetentionJob(env['service'], clock=lambda: NOW+timedelta(days=10))(retry).complete
+    run.refresh_from_db()
+    assert run.checkpoint['cutoffs'] == cutoffs and run.checkpoint['run_started_at'] == NOW.isoformat()
+    assert run.result['deleted_observations'] == 2 and run.result['pruned_bodies'] == 1

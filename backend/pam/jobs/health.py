@@ -19,12 +19,24 @@ from .lease import FenceLost, identifier
 from .models import JobRun, MaintenanceRecord, SchedulerHeartbeat, SchedulerLease
 
 
+class JobFailure(RuntimeError):
+    """Closed operational category; upstream exception text is never persisted."""
+    def __init__(self, category):
+        identifier(category)
+        if len(category) > 32 or category != category.upper():
+            raise ValueError('Invalid closed job failure category.')
+        self.category = category
+        super().__init__(category)
+
+
 class StorageHealth:
     def __init__(self):
         self.category = "HEALTHY"
         self.last_write_elapsed_ms = None
 
     def classify(self, error):
+        if isinstance(error, JobFailure):
+            return error.category
         if isinstance(error, PersistenceBusy):
             return "DB_LOCKED"
         code = getattr(error.__cause__, "sqlite_errorcode", None)

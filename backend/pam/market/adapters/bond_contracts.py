@@ -84,7 +84,7 @@ class BondContractAdapter:
                     PinRelease.objects.get_or_create(group=pin.group,defaults=dict(owner_id=pin.owner_id,
                       reason='Superseded owned dated-fact current dependency; other owners untouched'))
 
-    def publish(self,contract,body,*,fetched_at):
+    def publish(self,contract,body,*,fetched_at,_commit=None):
         require_utc(fetched_at);require_contract(contract)
         parsed=parse_listing(contract,body,observed_on=fetched_at.astimezone(ZoneInfo(contract.spec.timezone)).date())
         if not MarketState.objects.get(pk=1).policy_id:raise ValueError('Versioned retention policy is not configured.')
@@ -108,7 +108,8 @@ class BondContractAdapter:
             SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
               new_data_date=row.document_date)
             return row
-        return run_short_write(save)
+        return (_commit(save,data_date=date.fromisoformat(parsed['document_date'])) if _commit is not None
+                else run_short_write(save))
 
     def select(self,code,as_of):
         validate_code(code)
@@ -151,16 +152,17 @@ class BondContractAdapter:
             return row,self.store.read(row.evidence.body_id)
         return row
 
-    def collect_code(self,code,*,as_of):
+    def collect_code(self,code,*,as_of,_commit=None,_skip=None,_on_error=None):
         validate_code(code);failures=[]
         for contract in DOCUMENTS.values():
             if contract.code!=code:continue
+            if _skip is not None and _skip(contract):continue
             source=registry.register_source(contract.spec)
             response=None
             try:
                 response=(self.client or _client()).get(contract.spec.identifier,contract.spec.paths[0])
                 if response.url!=contract.url or response.headers.get('content-type')!='text/html':raise ValueError('Response target/MIME mismatch.')
-                self.publish(contract,response.body,fetched_at=response.fetched_at)
+                self.publish(contract,response.body,fetched_at=response.fetched_at,_commit=_commit)
             except (ValueError,RuntimeError,OSError,httpx.HTTPError,ValidationError) as exc:
                 failures.append(type(exc).__name__)
                 ev=None
@@ -174,6 +176,7 @@ class BondContractAdapter:
                     if ev:self._body_pin('bond-contract-validation','SOURCE06_WU018_IMPLEMENTATION_RC_WINDOW',ev,
                       'SOURCE_VALIDATION','Rejected response needed by identity/schema conflict investigation')
                 run_short_write(failure)
+                if _on_error is not None:_on_error(exc)
         result=self.select(code,as_of)
         if failures:result['refresh_result']='REFRESH_FAILED';result['failure_types']=failures
         return result
