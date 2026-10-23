@@ -2,12 +2,15 @@
 
 Base main: `737ad6f362a08520b3258cf8f2462d8e41f30b64`.
 Branch: `wu021-valuation-risk-lifecycle-20261023`.
-Reviewed implementation: `fac45c6dc326f69cb7a0fb91a0a36de09357f871`.
-Backend tree: `0014940da2af8a78276cce14f392586feb1b7126`.
-Tests tree: `7afa2ebb7cc67648a2a99f5e4d1328aff3c3a9dc`.
+Final reviewed/tested implementation: `69b70c81abad0dd7686f14b93ca8bc7c25a412e9`.
+Backend tree: `59bcd3ee7fe44e650e19dabde2f799c322cead1d`.
+Tests tree: `59275177edb0fd94ec6fd4b66c11b76b5ca2059f`.
+Production `backend/pam` tree: `128e0d908a9c7a2d5a6af2cf21270f0de55ad883`;
+unchanged from the fully reviewed fac45c6 runtime.
 
-Final candidate completion remains pending a passing fresh complete backend run. This record
-does not integrate WU021 or make WU022/WU024/WU025 eligible.
+Status: **IMPLEMENTATION_COMPLETE_CANDIDATE / CANDIDATE_NOT_INTEGRATED**.
+This record does not integrate WU021 or make WU022/WU024/WU025 eligible.
+Project progress remains **23/44**. Only integration can raise it to 24/44.
 
 ## Publication and consistency
 
@@ -116,9 +119,35 @@ Evidence root: `D:/Asset Manage/wu021-contract-gate-20261023`.
 - Both failures reproduced locally before their minimal fixture-only changes;
   both then passed. The table assertion remains exact and all upgrade-preservation
   assertions remain intact. No production code or migration changed in this fix.
-- A second final full run is required after independent review of these fixes.
-  This is an explicit deviation from the requested single-full cadence; the first
-  failed full run is not replaced or described as passing.
+- Independent exact 69b70c8 fixture-fix review: PASS / 0 material findings,
+  including two independently passing regressions and 28 evidence-file hashes.
+  Report SHA256:
+  `3e6b5b9c412bdad157f4b0f497f9587f4ad8b3465289754064887968d71f4265`.
+- Final targeted reconciliation: **915 unique passed / 0 failed / 0 errors /
+  0 skips**; Linux fixture-only affected 2/2 passed. Original fac45c6 reconciliation
+  remains in `targeted-reconciled-fac45c6.json`; current reconciliation SHA256:
+  `f8dea9f876e67dba54126e6bb86382db48c43853ab28fbb52dbe66d2893e6e29`.
+- Final fresh complete backend at exact 69b70c8: **2810 collected / 2807 passed /
+  0 failed / 0 errors / 3 skipped / exit 0**. The three skips remain only the
+  default/absolute/relative Windows PowerShell entrypoint cases.
+  Evidence: `full-final-pass`; summary SHA256:
+  `40c1b3cbca83316ef163be7340154da5b4b33dd444b76fa21a9a598da3f68af9`;
+  JUnit SHA256:
+  `fb7a7a2a9f0f2a57f9fb3bdae220a10484a8047fe5f3288dbbe6ca4c800f02ca`.
+- Material cadence deviation: **ONE_EXTRA_FULL_BACKEND_RUN_AFTER_TWO_LEGACY_FIXTURE_FAILURES**.
+  Two complete runs were performed, with a fixture-only correction and independent
+  review between them. The first failed full is preserved and never relabelled.
+
+All final full evidence-file SHA256 values, exact source bindings, 2810 JUnit
+outcomes, expected skip identities and isolation flags were independently checked
+by `seal_verification.py`; its output is `verification-seal.json` in the evidence
+root. No implementation/migration scope deviation occurred.
+
+The exact reviewed/tested 69b70c8 candidate was ordinarily pushed. This final
+documentation-only seal must retain exact backend/tests trees; its ordinary push,
+fresh remote equality, unchanged main and clean-worktree receipt are recorded in
+external `owner-return.json`, avoiding a self-referential commit SHA. Main is
+neither merged nor pushed. Next action is Owner's WU021 integration decision.
 
 The Linux harness uses an exact source bundle, detached isolated checkout,
 synthetic SQLite/body fixtures and a loopback-only network namespace with no
