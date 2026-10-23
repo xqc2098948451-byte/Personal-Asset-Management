@@ -148,6 +148,14 @@ class PurchaseConstraintStore:
                         reason='Explicit window closure or no longer current/fallback; other owners still rechecked')
 
     def publish(self, candidate, *, upstream, reader, created_at=None, _commit=None):
+        from .body_intents import storage_lock
+        if connection.in_atomic_block:
+            raise ValueError('Constraint staging requires execution outside a transaction.')
+        with storage_lock():
+            return self._publish_locked(candidate, upstream=upstream, reader=reader,
+                created_at=created_at, _commit=_commit)
+
+    def _publish_locked(self, candidate, *, upstream, reader, created_at=None, _commit=None):
         if connection.in_atomic_block:
             raise ValueError('Short write requires an outermost transaction boundary.')
         created_at = created_at or utc_now()

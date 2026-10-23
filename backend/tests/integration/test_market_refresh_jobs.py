@@ -184,6 +184,13 @@ def test_quote_job_uses_exact_adapter_publisher_mapping_and_failed_refresh_keeps
     current = list(env['m'].BondQuoteCurrent.objects.select_related('quote__snapshot').order_by('side'))
     assert [(p.side, p.quote.price) for p in current] == [('CLIENT_BUY', '101.25'), ('CLIENT_SELL', '99.125')]
     assert all(p.quote.ytm_status == 'NOT_EVALUATED' for p in current)
+    from pam.market.retention import OwnerRegistry
+    from pam.jobs.market_refresh import MarketRefreshJobs
+    fresh_owners = OwnerRegistry()
+    fresh_owners.register('test-owner', lambda reference: False)
+    restarted = MarketRefreshJobs(env['store'], fresh_owners, clock=lambda: NOW)
+    protected = restarted.retention.service.body_candidate(candidate.raw_sha256, NOW+timedelta(days=2000))
+    assert not protected.eligible and protected.reason != 'UNKNOWN_OWNER'
     before = [(p.pk, p.quote_id, p.quote.price, p.quote.snapshot.quote_date) for p in current]
     # Same invocation/checkpoint must not re-fetch or re-publish.
     from pam.jobs.scheduler import RunUnavailable

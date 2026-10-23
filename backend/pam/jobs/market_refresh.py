@@ -11,8 +11,8 @@ from pam.market.adapters.fund_universe import load_packaged as universe_candidat
 from pam.market.adapters.purchase_constraints import load_packaged as constraint_candidate
 from pam.market.adapters.bond_contracts import BondContractAdapter
 from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter, ChinaBondAdapterRejected
-from pam.market.body_intents import storage_lock
-from pam.market.bond_quote_store import BondQuoteStore
+from pam.market.body_intents import register_source05_validation_owner
+from pam.market.bond_quote_store import BondQuoteStore, OWNER as QUOTE_OWNER
 from pam.market.funds import NAV_CONTRACTS
 from pam.market.models import BondEnrichmentRequest, MarketSource, Observation
 from pam.market.observations import select_latest
@@ -101,6 +101,8 @@ class MarketRefreshJobs:
         self.universe = UniverseStore(store, owners)
         self.constraints = PurchaseConstraintStore(store, owners)
         self.quotes = BondQuoteStore(store, owners)
+        owners.register(QUOTE_OWNER, self.quotes.resolve)
+        register_source05_validation_owner(owners)
         self.contracts = BondContractAdapter(store, owners, client=contract_client)
         self.quote_adapter, self.date_binding_provider = quote_adapter, date_binding_provider
         self.retention = MarketDataRetentionJob(RetentionService(store, owners), clock=clock)
@@ -194,9 +196,8 @@ class MarketRefreshJobs:
         key = 'universe-complete'
         if not self._done(context, key):
             candidate = universe_candidate()
-            with storage_lock():
-                self.universe.publish(candidate, reader=self.reader, created_at=self.clock(),
-                    _commit=self._writer(context, key, 'universe'))
+            self.universe.publish(candidate, reader=self.reader, created_at=self.clock(),
+                _commit=self._writer(context, key, 'universe'))
         return self._outcome(context)
 
     def purchase_constraints(self, context):
@@ -204,18 +205,17 @@ class MarketRefreshJobs:
         key = 'constraints-complete'
         if not self._done(context, key):
             candidate = constraint_candidate()
-            with storage_lock():
-                rows = self.constraints.publish(candidate, upstream=self.universe.current(), reader=self.reader,
-                    created_at=self.clock(), _commit=self._writer(context, key, 'constraints'))
-                if not self._done(context, key):
-                    # The existing store explicitly returns its exact immutable
-                    # already-current version without publishing again.
-                    def existing():
-                        self.constraints._upstream(candidate, self.universe.current(), validate_payloads=False)
-                        if self.constraints._versions()[0][0] != candidate.snapshot_version:
-                            raise MarketJobFailure('SOURCE_VERSION_CHANGED')
-                        return rows
-                    self._writer(context, key, 'constraints')(existing)
+            rows = self.constraints.publish(candidate, upstream=self.universe.current(), reader=self.reader,
+                created_at=self.clock(), _commit=self._writer(context, key, 'constraints'))
+            if not self._done(context, key):
+                # The existing store explicitly returns its exact immutable
+                # already-current version without publishing again.
+                def existing():
+                    self.constraints._upstream(candidate, self.universe.current(), validate_payloads=False)
+                    if self.constraints._versions()[0][0] != candidate.snapshot_version:
+                        raise MarketJobFailure('SOURCE_VERSION_CHANGED')
+                    return rows
+                self._writer(context, key, 'constraints')(existing)
         return self._outcome(context)
 
     def bond_quotes(self, context):

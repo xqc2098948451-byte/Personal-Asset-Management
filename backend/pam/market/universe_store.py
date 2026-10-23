@@ -169,6 +169,13 @@ class UniverseStore:
                         reason='No longer current or previous; all other owner/validation dependencies remain checked')
 
     def publish(self, candidate, *, reader, created_at=None, _commit=None):
+        from .body_intents import storage_lock
+        if connection.in_atomic_block:
+            raise ValueError('Universe staging requires execution outside a transaction.')
+        with storage_lock():
+            return self._publish_locked(candidate, reader=reader, created_at=created_at, _commit=_commit)
+
+    def _publish_locked(self, candidate, *, reader, created_at=None, _commit=None):
         created_at = created_at or utc_now()
         require_utc(created_at)
         validate_candidate(candidate)
