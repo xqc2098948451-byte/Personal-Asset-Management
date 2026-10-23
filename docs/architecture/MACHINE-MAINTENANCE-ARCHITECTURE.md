@@ -1,3 +1,27 @@
+# 2026-10-23 current implementation reconciliation — WU020 integrated complete
+
+本节与 YAML `current_wu020_integration_reconciliation` 为最新 WU020 capability/completion、WU021 eligibility 和 23/44 progress overlay。下方原 inventory、sources、scheduler planned jobs 和 prior overlays 保留历史范围；source admission 与冻结基线/DAG 不改。
+
+BASE_MAIN=`bcd7fd8ab392ddcb483c673473420642ee1cf691`；reviewed candidate=`9ab0ab1d830a02853235ab0e207eaead66b4c059`；ordinary no-ff merge=`16f839a438734b0843621ec3a6fc9d512cf9a787`，无 conflict。merge complete tree=`43e2452aa64921afe161f93c022d1248b47224c9` 与 candidate exact equal；backend=`934fd4eb028c8319a70010e509a8a78d3d4eca8c`、tests=`5c41fd8d1dd10e52f20f12decc1cc02b789b07cb` 亦 exact equal。status seal 仅三份授权文档，runtime/tests 持续与 candidate 相同，不重新运行测试。
+
+WU020_STATUS=INTEGRATED_COMPLETE；WU020_COMPLETION=PASS；MARKET_REFRESH_CAPABILITY=INTEGRATED；MARKET_RETENTION_CAPABILITY=INTEGRATED；PROJECT_PROGRESS=23/44。WU021 七前置的 Git/status 对账通过，仅 WU021_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER，不开始实施。
+
+实际入口为 `backend/pam/jobs/market_refresh.py::register_market_jobs/MarketRefreshJobs.handlers` 与 `backend/pam/jobs/market_retention.py::MarketDataRetentionJob`。八项 job key 与既有 adapter/publisher/retention 依赖、代码/tests Git blobs/SHA256/符号位置见 YAML。所有新 definitions 显式 enabled=False，exact mismatch fail closed，registration/construction 不执行任务。ALL_NEW_JOBS_DEFAULT_DISABLED=YES；SCHEDULER_ENABLED=NO；CLEANUP_ENABLED=NO；PRODUCTION_AUTO_REFRESH_ENABLED=NO。capability ready 不表示 automation activated。
+
+WU020_RUNTIME_ROOT_FAILURE_COUNT=1；TRANSACTION_GAP_STATUS=CLOSED_BY_TRANSACTION_AWARE_RETENTION_PRIMITIVES。`RetentionService._delete_observation_in_transaction` 重验完整资格与 generations，existing guarded DELETE 与 actual counts/checkpoint 进入 unchanged commit_batch root；legacy public delete API 保留。Body existing storage_lock → durable PRUNING PREPARE → file IO outside DB → active service-issued frozen receipt → PRUNED/actual bytes/count/checkpoint in commit_batch → release lock。legacy prune API、run_short_write root rule、commit_batch atomic contract 保持。无新 retention engine/BodyStore/source transport/lease/fencing。
+
+刷新继续使用 admitted WU013/WU014/WU016/WU017/WU018 contracts 和 accepted artifacts，网络/解析/staging 在写事务外；failure 保留 last valid business date/price，JobRun/attempt/fence/version/actual counts/checkpoint 复用 WU019。未 admitted live reference/FX/index 显式 skip；freshness 不造 Observation/date/GREEN；未知 protection fail closed。retention fixed cutoff、deterministic/bounded batches、generation/pins/windows/fallback/FK、PREPARED/BLOCKED_INTEGRITY、shared body、same-hash race、PRUNING recovery 继承 PASS。普通维护失败不变投资风险/数据状态，无自动 source-validation pin release、VACUUM 或任意删除 API。
+
+既有 exact runtime evidence：761 unique targeted passed / 0 failed/errors/skips；fresh independent code review PASS/0 material；唯一 full 2760 collected / 2757 passed / 0 failed/errors / 3 existing Windows PowerShell entrypoint skips / exit0。TEST06 A–K/N、WU014/WU016/WU017/strategy invariants PASS。TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE；FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE；INDEPENDENT_CODE_REVIEW_RERUN=NO_RUNTIME_CHANGE；RUNTIME_TESTS_RERUN=NO。
+
+SOURCE05_STATUS=PASS_FOR_WU017_V1_SCOPE；NEW_DATABASE_SCHEMA_REQUIRED=NO；MIGRATION=NONE；REAL_SOURCE_REQUEST_PERFORMED=NO；AUTO_VACUUM=NO；ARBITRARY_DELETE_API=NO。无 scheduler/cleanup/production refresh 激活、real source I/O、schema/migration、Product/Architecture/Plan/Frontend/BCR/ACR/IPCR 正文或 WU DAG 修改。79 requirements/44 WU/100 edges、Release/Deployment NOT_PASSED、Gate8/9 UNCLAIMED 不变。
+
+创作时 REMOTE_PUBLICATION_PENDING；实际 status HEAD 的轻量 fresh review、race gate、普通 push 与 fresh fetch 以 `D:/Asset Manage/wu020-final-integration-20261023/owner-return.json` 回执为准，不预写未来成功。NEXT_ACTION=RETURN_TO_OWNER_FOR_WU021_IMPLEMENTATION_DECISION。
+
+---
+
+## 历史 WU017 reconciliation — 以下保留原时点
+
 # 2026-10-23 current implementation reconciliation — WU017 integrated complete
 
 本节与 YAML `current_wu017_integration_reconciliation` 为最新 WU017 actual-runtime/completion、WU020 eligibility 和项目进度 overlay；下方 SOURCE05 closure/admission、原 V4 inventory/counts/tree 与旧 WU 状态均保留其历史时点。SOURCE05_STATUS 继续为 PASS_FOR_WU017_V1_SCOPE，source closure 内容与证据不改。

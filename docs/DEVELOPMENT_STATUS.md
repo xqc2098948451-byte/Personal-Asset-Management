@@ -1,3 +1,131 @@
+# 2026-10-23 最新权威状态 — WU020 final integration + formal completion
+
+Owner 授权 exact reviewed candidate `9ab0ab1d830a02853235ab0e207eaead66b4c059` 的普通 no-ff 集成与独立最小 status seal。
+MAIN_BEFORE=`bcd7fd8ab392ddcb483c673473420642ee1cf691`；实际无冲突 merge=`16f839a438734b0843621ec3a6fc9d512cf9a787`，parents 依次为 base/candidate。
+
+```text
+WU020_STATUS=INTEGRATED_COMPLETE
+WU020_COMPLETION=PASS
+WU020_IMPLEMENTED=YES
+WU020_IMPLEMENTATION_CANDIDATE=9ab0ab1d830a02853235ab0e207eaead66b4c059
+WU020_MERGE_COMMIT=16f839a438734b0843621ec3a6fc9d512cf9a787
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+EXACT_RUNTIME_TREE_EQUIVALENCE=PASS
+PROJECT_PROGRESS=23/44
+MARKET_REFRESH_CAPABILITY=INTEGRATED
+MARKET_RETENTION_CAPABILITY=INTEGRATED
+ALL_NEW_JOBS_DEFAULT_DISABLED=YES
+SCHEDULER=DISABLED
+CLEANUP=DISABLED
+PRODUCTION_AUTO_REFRESH=DISABLED
+SCHEDULER_ENABLED=NO
+CLEANUP_ENABLED=NO
+PRODUCTION_AUTO_REFRESH_ENABLED=NO
+NEW_DATABASE_SCHEMA_REQUIRED=NO
+MIGRATION=NONE
+REAL_SOURCE_REQUEST_PERFORMED=NO
+SOURCE05_STATUS=PASS_FOR_WU017_V1_SCOPE
+WU021_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER
+WU021_IMPLEMENTED=NO
+TARGETED=761 passed / 0 failed / 0 errors / 0 skip
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+FULL_BACKEND=2760 collected / 2757 passed / 0 failed / 0 errors / 3 Windows PowerShell entrypoint skips / exit0
+TEST_RERUN_AT_INTEGRATION=NO_EXACT_TREE_EQUIVALENCE
+TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE
+FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE
+INDEPENDENT_CODE_REVIEW_RERUN=NO_RUNTIME_CHANGE
+RUNTIME_TESTS_RERUN=NO
+AUTO_VACUUM=NO
+ARBITRARY_DELETE_API=NO
+REMOTE_STATUS_AT_COMMIT=REMOTE_PUBLICATION_PENDING
+INTEGRATION_REVIEW=REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH
+NEXT_ACTION=RETURN_TO_OWNER_FOR_WU021_IMPLEMENTATION_DECISION
+```
+
+Merge 完整 tree=`43e2452aa64921afe161f93c022d1248b47224c9`、backend tree=`934fd4eb028c8319a70010e509a8a78d3d4eca8c`、backend/tests tree=`5c41fd8d1dd10e52f20f12decc1cc02b789b07cb` 与 reviewed candidate 精确相等。candidate 的最后提交仅更新验收记录，其 backend 与 code review/full 使用的 `2ba110e075710fa8d25fbba929c114cff22d8760` 精确相同。独立 status commit 仅更新本文件及两份 maintenance map，因此 status 完整 tree 因状态文档而不同，runtime/tests tree 持续 exact equal；本轮不执行 backend suite、应用导入、数据库操作、migration 或真实 source request。
+
+八项 integrated capability：market-reference-refresh、fund-nav-refresh、fund-universe-refresh、purchase-constraint-refresh、bond-quote-refresh、bond-contract-refresh、freshness-evaluation、market-data-retention。`register_market_jobs` 明确 enabled=False，重复注册仅接受 exact config/version/binding；不自动执行任务。capability ready 不表示 automation activated。未 admitted live reference/FX/index 显式 skip；缺少 independent quote input 显式 unavailable；freshness 不改事实日期。
+
+Transaction root closure（继承 reviewed runtime，不重新设计）：
+
+```text
+WU020_RUNTIME_ROOT_FAILURE_COUNT=1
+TRANSACTION_GAP_ROOT=RETENTION_ROOT_TRANSACTION_NOT_COMPOSABLE_WITH_JOB_COMMIT_BATCH
+TRANSACTION_GAP_STATUS=CLOSED_BY_TRANSACTION_AWARE_RETENTION_PRIMITIVES
+RUN_SHORT_WRITE_CHANGED=NO
+COMMIT_BATCH_RUNTIME_CHANGED=NO
+TRANSACTION_AWARE_OBSERVATION_DELETE=YES
+LEGACY_DELETE_API_COMPATIBILITY=PASS
+BODY_PRUNE_PREPARE=PASS
+BODY_PRUNE_FILE_IO_OUTSIDE_DB_TX=PASS
+BODY_PRUNE_FINALIZE_IN_COMMIT_BATCH=PASS
+LEGACY_PRUNE_API_COMPATIBILITY=PASS
+OBSERVATION_DELETE_CHECKPOINT_ATOMICITY=PASS
+BODY_PRUNE_FINALIZE_CHECKPOINT_ATOMICITY=PASS
+PRUNING_RECOVERY_NO_FILE=PASS
+PRUNING_RECOVERY_FILE_PRESENT=PASS
+PRUNING_INTENT_IDEMPOTENCY=PASS
+PREMATURE_PRUNE_COUNT=NO
+CHECKPOINT_ON_ROLLBACK=NO
+```
+
+Observation mutation + actual BatchResult + checkpoint 同一 commit_batch root；legacy delete wrapper 保留。Body storage_lock 贯穿 durable PREPARE、事务外 physical remove、service-issued frozen receipt 和 commit_batch DB-only FINALIZE；实际 PRUNED/count/bytes/checkpoint 原子，legacy prune wrapper 保留。run_short_write、commit_batch 与 source policy/endpoint/cadence hard ceiling 无改动。
+
+继承 invariants：
+
+```text
+REFRESH_NETWORK_OUTSIDE_TRANSACTION=PASS
+REFRESH_ATOMIC_PUBLICATION=PASS
+FAILED_REFRESH_PRESERVES_LAST_VALID=PASS
+SOURCE_OPPORTUNITY_LIMITS_PRESERVED=PASS
+JOBRUN_INTEGRATION=PASS
+FENCING_CHECK=PASS
+VERSION_BINDING_CHECK=PASS
+CHECKPOINT_IDEMPOTENCY=PASS
+RETENTION_POLICY_VALIDATION=PASS
+RETENTION_FIXED_RUN_STARTED_AT=PASS
+RETENTION_DETERMINISTIC_ORDER=PASS
+RETENTION_BOUNDED_BATCH=PASS
+RETENTION_GENERATION_RECHECK=PASS
+RETENTION_UNKNOWN_OWNER_FAIL_CLOSED=PASS
+PREPARED_INTENT_PROTECTION=PASS
+BLOCKED_INTEGRITY_PROTECTION=PASS
+SHARED_BODY_PROTECTION=PASS
+PRUNING_RECOVERY=PASS
+GENERATION_INVALIDATION=PASS
+WU014_INVARIANTS=PASS
+WU016_INVARIANTS=PASS
+WU017_INVARIANTS=PASS
+STRATEGY_INVARIANTS=PASS
+TEST06_STATUS=A_B_C_D_E_F_G_H_I_J_K_N_PASS
+```
+
+WU021 前置 Git anchors 均为实际 main 祖先，并由既有 completion/status 证据对账；仅 eligibility 更新，不开始实施：
+
+| 前置 | 正式状态 | Git anchor |
+| --- | --- | --- |
+| WU005 | INTEGRATED_COMPLETE | `0a9b12d60856c5c1ac482657b63ae1bfbb45d2e7` |
+| WU006 | INTEGRATED_COMPLETE | `0326079173774b5f765aeb22087442628d18999e` |
+| WU007 | INTEGRATED_COMPLETE | `c504023cea93169ee32acf197af9e444fe209ab7` |
+| WU008 | INTEGRATED_COMPLETE | `6d761e24041dac9316d5ffb209155480b1e17e06` |
+| WU009 | INTEGRATED_COMPLETE | `234d0888aad8786b2e1f024b87d15e8736566f2c` |
+| WU011 | INTEGRATED_COMPLETE | `72926267994b074c97f8bfbfba52889173263a4c` |
+| WU020 | INTEGRATED_COMPLETE | `16f839a438734b0843621ec3a6fc9d512cf9a787` |
+
+完成数为 WU001–020 加 WU028/029/030，共 23/44。79 requirements / 44 WU / 100 direct DAG edges 不变；WU DAG、ProductV7 / FrontendV4 / ArchitectureV20 / PlanV17、BCR/ACR/IPCR 正文与 Release/Deployment NOT_PASSED、Gate8/9 UNCLAIMED 不变。
+
+既有证据 root=`D:/Asset Manage/wu020-transaction-gate-20261023`：761 unique targeted 的四份原始 JUnit/manifest/hash 与 delta binding、fresh code review、唯一 full 的原始 2760 JUnit/退出码/源码 bundle 已逐项复核；3 skips 仅 tests.test_dev_entrypoint 的 default/absolute/relative Windows PowerShell entrypoint。full summary SHA256=`6532726b22db8358ca2e0e97ed6cdb2bfd3a13d8d085743953a42c2c3b8f9170`；full JUnit SHA256=`01103cb6971a3a69507fb96a7b57470ff73e80249013677074d0a47f8e27dceb`；targeted reconciled SHA256=`6df43067bc922e17c21dc676c0d48f87b8bab6186453a82b14f02a4faf173b59`。开发期原始失败与修正报告保留，不重写为 PASS。本轮全部为继承证据，不重跑代码审查或测试。
+
+最新 WU020 topology、registration、transaction-aware primitives、code/tests blobs/符号、共享依赖及 WU021 eligibility 对账见 YAML `current_wu020_integration_reconciliation`。下方旧状态保留原时点，本节覆盖当前 WU020/completion/progress/WU021 eligibility。
+
+创作时 REMOTE_PUBLICATION_PENDING；实际 status HEAD 的轻量 integration/status review、race gate、普通 push main、fresh remote equality 与 clean 回执写入 `D:/Asset Manage/wu020-final-integration-20261023/owner-return.json`，不预写自身 SHA 或未来成功。本轮完成立即停止，返回 Owner 决定 WU021。
+
+---
+
+## 历史 WU017 integration 状态 — 以下保留原时点
+
 # 2026-10-23 最新权威状态 — WU017 final integration + formal completion
 
 Owner 明确授权 exact reviewed WU017 candidate 的普通 no-ff 集成、正式完成状态、WU020 eligibility 对账及普通 main push。MAIN_BEFORE=`625f0e210769318659b233217b48758c1857b676`；reviewed candidate=`1735266a6a8b01cd269206f021e3e7b7cecc3f62`；实际无冲突 merge=`03ab3840a1a85b89aadd1224dc02bcb0a9e26bea`，parents 依次为 base/candidate。

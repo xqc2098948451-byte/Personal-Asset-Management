@@ -12138,5 +12138,582 @@
       "gate9": "UNCLAIMED"
     },
     "next_action": "RETURN_TO_OWNER_FOR_WU020_IMPLEMENTATION_DECISION"
+  },
+  "current_wu020_integration_reconciliation": {
+    "id": "WU020_FINAL_INTEGRATION_RECONCILIATION_20261023",
+    "authority": "OWNER_WU020_FINAL_INTEGRATION_AND_FORMAL_COMPLETION",
+    "precedence": "Latest WU020 capability/completion, WU021 eligibility and progress overlay. Prior inventories and status overlays retain their historical scope. Source admissions and all frozen baselines/DAG remain unchanged.",
+    "base_main": "bcd7fd8ab392ddcb483c673473420642ee1cf691",
+    "reviewed_candidate": "9ab0ab1d830a02853235ab0e207eaead66b4c059",
+    "candidate_branch": "wu020-public-refresh-retention-20261023",
+    "validated_runtime_head": "2ba110e075710fa8d25fbba929c114cff22d8760",
+    "wu020_merge_commit": "16f839a438734b0843621ec3a6fc9d512cf9a787",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_complete_tree": "43e2452aa64921afe161f93c022d1248b47224c9",
+    "reviewed_candidate_complete_tree": "43e2452aa64921afe161f93c022d1248b47224c9",
+    "backend_runtime_tree": "934fd4eb028c8319a70010e509a8a78d3d4eca8c",
+    "backend_tests_tree": "5c41fd8d1dd10e52f20f12decc1cc02b789b07cb",
+    "merge_tree_equals_reviewed_candidate": true,
+    "exact_runtime_tree_equivalence": "PASS",
+    "statuses": {
+      "WU020_STATUS": "INTEGRATED_COMPLETE",
+      "WU020_COMPLETION": "PASS",
+      "WU020_IMPLEMENTED": "YES",
+      "MARKET_REFRESH_CAPABILITY": "INTEGRATED",
+      "MARKET_RETENTION_CAPABILITY": "INTEGRATED",
+      "ALL_NEW_JOBS_DEFAULT_DISABLED": "YES",
+      "SCHEDULER_ENABLED": "NO",
+      "CLEANUP_ENABLED": "NO",
+      "PRODUCTION_AUTO_REFRESH_ENABLED": "NO",
+      "NEW_DATABASE_SCHEMA_REQUIRED": "NO",
+      "MIGRATION": "NONE",
+      "REAL_SOURCE_REQUEST_PERFORMED": "NO",
+      "AUTO_VACUUM": "NO",
+      "ARBITRARY_DELETE_API": "NO",
+      "SOURCE05_STATUS": "PASS_FOR_WU017_V1_SCOPE",
+      "PROJECT_PROGRESS": "23/44",
+      "WU021_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU021_IMPLEMENTED": "NO"
+    },
+    "transaction_root_closure": {
+      "WU020_RUNTIME_ROOT_FAILURE_COUNT": 1,
+      "TRANSACTION_GAP_ROOT": "RETENTION_ROOT_TRANSACTION_NOT_COMPOSABLE_WITH_JOB_COMMIT_BATCH",
+      "TRANSACTION_GAP_STATUS": "CLOSED_BY_TRANSACTION_AWARE_RETENTION_PRIMITIVES",
+      "RUN_SHORT_WRITE_CHANGED": "NO",
+      "COMMIT_BATCH_RUNTIME_CHANGED": "NO",
+      "TRANSACTION_AWARE_OBSERVATION_DELETE": "YES",
+      "LEGACY_DELETE_API_COMPATIBILITY": "PASS",
+      "BODY_PRUNE_PREPARE": "PASS",
+      "BODY_PRUNE_FILE_IO_OUTSIDE_DB_TX": "PASS",
+      "BODY_PRUNE_FINALIZE_IN_COMMIT_BATCH": "PASS",
+      "LEGACY_PRUNE_API_COMPATIBILITY": "PASS",
+      "OBSERVATION_DELETE_CHECKPOINT_ATOMICITY": "PASS",
+      "BODY_PRUNE_FINALIZE_CHECKPOINT_ATOMICITY": "PASS",
+      "PRUNING_RECOVERY_NO_FILE": "PASS",
+      "PRUNING_RECOVERY_FILE_PRESENT": "PASS",
+      "PRUNING_INTENT_IDEMPOTENCY": "PASS",
+      "PREMATURE_PRUNE_COUNT": "NO",
+      "CHECKPOINT_ON_ROLLBACK": "NO"
+    },
+    "inherited_invariants": {
+      "REFRESH_NETWORK_OUTSIDE_TRANSACTION": "PASS",
+      "REFRESH_ATOMIC_PUBLICATION": "PASS",
+      "FAILED_REFRESH_PRESERVES_LAST_VALID": "PASS",
+      "SOURCE_OPPORTUNITY_LIMITS_PRESERVED": "PASS",
+      "JOBRUN_INTEGRATION": "PASS",
+      "FENCING_CHECK": "PASS",
+      "VERSION_BINDING_CHECK": "PASS",
+      "CHECKPOINT_IDEMPOTENCY": "PASS",
+      "RETENTION_POLICY_VALIDATION": "PASS",
+      "RETENTION_FIXED_RUN_STARTED_AT": "PASS",
+      "RETENTION_DETERMINISTIC_ORDER": "PASS",
+      "RETENTION_BOUNDED_BATCH": "PASS",
+      "RETENTION_GENERATION_RECHECK": "PASS",
+      "RETENTION_UNKNOWN_OWNER_FAIL_CLOSED": "PASS",
+      "PREPARED_INTENT_PROTECTION": "PASS",
+      "BLOCKED_INTEGRITY_PROTECTION": "PASS",
+      "SHARED_BODY_PROTECTION": "PASS",
+      "PRUNING_RECOVERY": "PASS",
+      "GENERATION_INVALIDATION": "PASS",
+      "WU014_INVARIANTS": "PASS",
+      "WU016_INVARIANTS": "PASS",
+      "WU017_INVARIANTS": "PASS",
+      "STRATEGY_INVARIANTS": "PASS"
+    },
+    "test06": {
+      "A": "PASS",
+      "B": "PASS",
+      "C": "PASS",
+      "D": "PASS",
+      "E": "PASS",
+      "F": "PASS",
+      "G": "PASS",
+      "H": "PASS",
+      "I": "PASS",
+      "J": "PASS",
+      "K": "PASS",
+      "N": "PASS"
+    },
+    "registration": {
+      "status": "IMPLEMENTED_INTEGRATED",
+      "entry": "backend/pam/jobs/market_refresh.py::register_market_jobs",
+      "enabled": false,
+      "repeat": "IDEMPOTENT_EXACT_MATCH_OR_FAIL_CLOSED",
+      "execution_on_registration": false,
+      "activation": "CAPABILITY_READY_ONLY; NO_RUNTIME_DEFINITION_OR_DATABASE_MUTATION_IN_INTEGRATION_WAVE"
+    },
+    "job_handlers": {
+      "market-reference-refresh": {
+        "status": "IMPLEMENTED_INTEGRATED",
+        "handler": "MarketRefreshJobs.references",
+        "enabled": false,
+        "predecessor_wus": [
+          "WU015"
+        ],
+        "dependency_paths": [
+          "backend/pam/market/adapters/references.py"
+        ]
+      },
+      "fund-nav-refresh": {
+        "status": "IMPLEMENTED_INTEGRATED",
+        "handler": "MarketRefreshJobs.fund_nav",
+        "enabled": false,
+        "predecessor_wus": [
+          "WU013"
+        ],
+        "dependency_paths": [
+          "backend/pam/market/adapters/fund_nav.py",
+          "backend/pam/market/funds.py"
+        ]
+      },
+      "fund-universe-refresh": {
+        "status": "IMPLEMENTED_INTEGRATED",
+        "handler": "MarketRefreshJobs.fund_universe",
+        "enabled": false,
+        "predecessor_wus": [
+          "WU014"
+        ],
+        "dependency_paths": [
+          "backend/pam/market/adapters/fund_universe.py",
+          "backend/pam/market/universe_store.py"
+        ]
+      },
+      "purchase-constraint-refresh": {
+        "status": "IMPLEMENTED_INTEGRATED",
+        "handler": "MarketRefreshJobs.purchase_constraints",
+        "enabled": false,
+        "predecessor_wus": [
+          "WU014",
+          "WU016"
+        ],
+        "dependency_paths": [
+          "backend/pam/market/adapters/purchase_constraints.py",
+          "backend/pam/market/purchase_constraint_store.py"
+        ]
+      },
+      "bond-quote-refresh": {
+        "status": "IMPLEMENTED_INTEGRATED",
+        "handler": "MarketRefreshJobs.bond_quotes",
+        "enabled": false,
+        "predecessor_wus": [
+          "WU017",
+          "WU018"
+        ],
+        "dependency_paths": [
+          "backend/pam/market/adapters/chinabond_abc.py",
+          "backend/pam/market/bond_quote_store.py",
+          "backend/pam/market/bond_quotes.py"
+        ]
+      },
+      "bond-contract-refresh": {
+        "status": "IMPLEMENTED_INTEGRATED",
+        "handler": "MarketRefreshJobs.bond_contracts",
+        "enabled": false,
+        "predecessor_wus": [
+          "WU018"
+        ],
+        "dependency_paths": [
+          "backend/pam/market/adapters/bond_contracts.py"
+        ]
+      },
+      "freshness-evaluation": {
+        "status": "IMPLEMENTED_INTEGRATED",
+        "handler": "MarketRefreshJobs.freshness",
+        "enabled": false,
+        "predecessor_wus": [
+          "WU013",
+          "WU015",
+          "WU017"
+        ],
+        "dependency_paths": [
+          "backend/pam/market/models.py"
+        ]
+      },
+      "market-data-retention": {
+        "status": "IMPLEMENTED_INTEGRATED",
+        "handler": "MarketDataRetentionJob.__call__",
+        "enabled": false,
+        "predecessor_wus": [
+          "WU012",
+          "WU019",
+          "WU013",
+          "WU014",
+          "WU015",
+          "WU016",
+          "WU017",
+          "WU018"
+        ],
+        "dependency_paths": [
+          "backend/pam/market/retention.py",
+          "backend/pam/market/body_intents.py",
+          "backend/pam/market/evidence.py"
+        ]
+      }
+    },
+    "runtime_topology": [
+      "WU019 begin_run/JobContext -> admitted adapter fetch/parse/stage outside DB -> existing publisher private hook -> unchanged commit_batch root mutation/actual BatchResult/checkpoint -> JobOutcome/finish_run",
+      "MarketDataRetentionJob -> fixed run time/policy/bounded deterministic candidates -> transaction-aware guarded observation delete + actual counts/checkpoint in commit_batch",
+      "existing storage_lock -> durable PRUNING PREPARE root -> BodyStore._remove outside DB -> active typed receipt -> PRUNED/actual bytes/count/checkpoint in commit_batch -> release storage_lock",
+      "No admitted live reference/FX/index input -> explicit skip; quote adapter/date binding unavailable -> explicit unavailable; freshness reads facts and preserves business dates with CALENDAR_UNKNOWN"
+    ],
+    "actual_code_bindings": [
+      {
+        "path": "backend/pam/jobs/market_refresh.py",
+        "git_blob": "6cb15990f04e4e7c2df52b4fe1df3ba05a98d8f8",
+        "sha256": "1b39f880925e7b2e8b77d6e37802320ef167d2639303bce2e274868dc19f2eee",
+        "symbols": {
+          "register_market_jobs": 59,
+          "MarketRefreshJobs": 92,
+          "MarketRefreshJobs.handlers": 110
+        }
+      },
+      {
+        "path": "backend/pam/jobs/market_retention.py",
+        "git_blob": "af3d22c1232270daec31a35844ffd7ceb935ee2a",
+        "sha256": "699eca66bb437f748c87bb4f84f9309c321d7313489e773ee7d32ae259afc55d",
+        "symbols": {
+          "MarketDataRetentionJob": 47,
+          "MarketDataRetentionJob.__call__": 125,
+          "_checked": 30
+        }
+      },
+      {
+        "path": "backend/pam/market/retention.py",
+        "git_blob": "c073733204d5b3cd1d40c27316a319d6e8ff4f09",
+        "sha256": "6cef1f1eeccae609c80b86eb0416dff9de28620f77197114503ca5e69dae1531",
+        "symbols": {
+          "PreparedBodyPrune": 241,
+          "RetentionService._delete_observation_in_transaction": 471,
+          "RetentionService.delete_observation": 468,
+          "RetentionService._prepared_body_prune": 505,
+          "RetentionService._prepared_body_prune_locked": 538,
+          "RetentionService._finalize_body_prune_in_transaction": 592,
+          "RetentionService.prune_body": 492
+        }
+      },
+      {
+        "path": "backend/pam/market/body_intents.py",
+        "git_blob": "0773dddcc4f1d220f0a7b997376eecd358b30768",
+        "sha256": "5bdadb212b403fd6978fb66032587435c9739fbbf77a2a31877c62fab751ca6d",
+        "symbols": {
+          "_durable_write": 27,
+          "storage_lock": 56
+        }
+      },
+      {
+        "path": "backend/pam/market/evidence.py",
+        "git_blob": "1d9c2a73a4ebf144ed0a849f37a605e29161bc18",
+        "sha256": "50cbbe09ca31c24d82a06320480d5b2be9dc7564f3cbedf9b58db27ca9edfb53",
+        "symbols": {
+          "BodyStore": 17,
+          "archive": 228,
+          "_archive_locked": 237
+        }
+      },
+      {
+        "path": "backend/pam/market/adapters/fund_nav.py",
+        "git_blob": "32ceb80b6bc9716cb327ac167083af8b34dc589a",
+        "sha256": "170c3f9db364ea16becdd52be32175f5dfc148f6a3bb318f6774ca1bd28ef708",
+        "symbols": {
+          "FundNAVAdapter.refresh": 277
+        }
+      },
+      {
+        "path": "backend/pam/market/universe_store.py",
+        "git_blob": "04923051b005a2aba02577e8d0ade34d032ba21d",
+        "sha256": "b4f80234709506cc49a889d32fb00b14746762698e8b0ef2882f4c597892e279",
+        "symbols": {
+          "UniverseStore.publish": 171
+        }
+      },
+      {
+        "path": "backend/pam/market/purchase_constraint_store.py",
+        "git_blob": "2e23246d9a46381af119985f1a764c2b59019d89",
+        "sha256": "ad43c4a0fd4a6db203b555efd5ac179b05304b9bf7bb2e1042fc25ff1c8c0781",
+        "symbols": {
+          "PurchaseConstraintStore.publish": 150
+        }
+      },
+      {
+        "path": "backend/pam/market/bond_quote_store.py",
+        "git_blob": "5077a3f55ef2bb28b3507b9dd03e285cfb7702ca",
+        "sha256": "f51bd1d8869f631cc3fb5243d1bbcdb913d8bcd03049513d60e9ef07626b2485",
+        "symbols": {
+          "BondQuoteStore.publish": 224,
+          "BondQuoteStore.failed_refresh": 212
+        }
+      },
+      {
+        "path": "backend/pam/market/adapters/bond_contracts.py",
+        "git_blob": "26cd37fd63e38648023baa1333732aa1c108aabd",
+        "sha256": "6c6f251221680f68f8ec1704687cd64a376723f19c719502fcb739aa01a325f2",
+        "symbols": {
+          "BondContractAdapter.publish": 88,
+          "BondContractAdapter.collect_code": 157
+        }
+      },
+      {
+        "path": "backend/pam/jobs/health.py",
+        "git_blob": "30cfdc26d284e492f21ace25b76fbe7b56cd1c36",
+        "sha256": "7ef8833ad254900bc19af95a3b1dfecc702bcb0c124995b478cd094ea5bdc8fa",
+        "symbols": {
+          "JobFailure": 22,
+          "StorageHealth.classify": 37
+        }
+      },
+      {
+        "path": "backend/tests/integration/test_market_refresh_jobs.py",
+        "git_blob": "098ee70184d6b6c39920e76e9016f63e4273c910",
+        "sha256": "7a5e3a2a1209cc54183e519e7971a5ae8d07affda4b20dced19335e295d2ad8b",
+        "symbols": {}
+      },
+      {
+        "path": "backend/tests/integration/test_market_retention_job.py",
+        "git_blob": "6cbdf66e72a2a8dec32e3ca4f3f3bf5bf81094f0",
+        "sha256": "8ffcc136e2ff26c3e890ad4c6b59091c1b1601633f554f0fd257af17d9025ee3",
+        "symbols": {}
+      }
+    ],
+    "unchanged_shared_contract_blobs": {
+      "backend/pam/core/transactions.py": "d43fa81a3e323507e19382e83ba5ec5c28eec5d2",
+      "backend/pam/jobs/scheduler.py": "f3dcba4adbf249d6e7eb90bc086f78808e5db5ce",
+      "backend/pam/jobs/lease.py": "db619b8d6479cb30fe9f3814f21321f4f416d8aa",
+      "backend/pam/jobs/models.py": "f18246d7f5a7c59ce8b984d93b3c49211746ea39",
+      "backend/pam/market/models.py": "f8d8003bc6434f0b7cd0c34af012e259894e4d91",
+      "backend/pam/market/source_policy.py": "0580169987d66957475cec015e9f90e97b774f43",
+      "backend/pam/market/official_transport.py": "758dbf3da1cdcf229f89be961f609af1d8b6c0f2",
+      "backend/pam/market/official_profiles.py": "7a900c0183663f3219844db9a27a90190e857ee1",
+      "backend/pam/market/registry.py": "54ee26cb15fcc53546d30c18bf788daf57ffb119",
+      "backend/pam/market/adapters/chinabond_abc.py": "aea9639d6458d726178bf64ad01203e816df8f39",
+      "backend/pam/market/bond_quotes.py": "22f9eae784989047ca66cdea3791b9f6bd9d7293",
+      "backend/pam/market/adapters/references.py": "2bcd9c97736cb533bcdc3ea7c8d9fda97ad69d57",
+      "backend/pam/market/adapters/fund_universe.py": "02e2d14b5e6873ce903d0cccc5813e23ff0b4786",
+      "backend/pam/market/adapters/purchase_constraints.py": "ed4b45a5276d2248247ae4cadb65d12baab4938f"
+    },
+    "candidate_evidence": {
+      "targeted": {
+        "tests": 761,
+        "passed": 761,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS_EXIT_0",
+        "reconciled_sha256": "6df43067bc922e17c21dc676c0d48f87b8bab6186453a82b14f02a4faf173b59",
+        "source_reports": [
+          {
+            "run_id": "targeted-20261023t024856855-283dfc6e9124-552e2623",
+            "head": "283dfc6e912451931763bc16ae0ab2139a6e120d",
+            "counts": {
+              "tests": 758,
+              "passed": 756,
+              "failures": 2,
+              "errors": 0,
+              "skipped": 0
+            },
+            "junit_sha256": "58ef4a0bba9987d097f39046ad9eb6ce3ce91a6c1d08ba02c6706186dff208e8"
+          },
+          {
+            "run_id": "targeted-20261023t031704466-ecf56bea2499-e0983fba",
+            "head": "ecf56bea2499aae585ae5ef5005d1b91c0ffff9a",
+            "counts": {
+              "tests": 91,
+              "passed": 91,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "junit_sha256": "6418971b5f2832e4f1f331ccea18c9f68eff663c3a3f05a15ad7a0cd76367082"
+          },
+          {
+            "run_id": "targeted-20261023t035042429-043a25046dc9-ebc7a087",
+            "head": "043a25046dc95900f38cdba1f8de8b5a1feacbc1",
+            "counts": {
+              "tests": 113,
+              "passed": 113,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "junit_sha256": "dba1c996416f8266833657e5183297f7f6068cb857490328a5781517ef7b720f"
+          },
+          {
+            "run_id": "targeted-20261023t051112513-2ba110e07571-1f693338",
+            "head": "2ba110e075710fa8d25fbba929c114cff22d8760",
+            "counts": {
+              "tests": 176,
+              "passed": 176,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "junit_sha256": "f20a89cd002633edd649e4ee6300e3759d3dc9af787d4317a0d193e65e70fbf4"
+          }
+        ]
+      },
+      "independent_review": {
+        "result": "PASS_0_MATERIAL_FINDINGS",
+        "path": "D:\\Asset Manage\\wu020-transaction-gate-20261023\\independent-review-2.md",
+        "sha256": "fb64d5d7a392ac876f07306a368ecb887b844acc6a3874f23ee2fe0923774b25"
+      },
+      "full_backend": {
+        "tests": 2760,
+        "passed": 2757,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 3,
+        "result": "PASS_EXIT_0",
+        "run_id": "full-20261023t053151929-2ba110e07571-5f5e0e98",
+        "summary_sha256": "6532726b22db8358ca2e0e97ed6cdb2bfd3a13d8d085743953a42c2c3b8f9170",
+        "junit_sha256": "01103cb6971a3a69507fb96a7b57470ff73e80249013677074d0a47f8e27dceb",
+        "source_bundle_sha256": "8f4d08887847e0e8642c8a4ed0b1ded4e7f446ad569ea6781a3c1f8cbcd8eb05",
+        "skips_detail": [
+          {
+            "classname": "tests.test_dev_entrypoint",
+            "name": "test_backend_entrypoint_reaches_waitress_with_each_path_kind[default]",
+            "message": "Windows PowerShell entrypoint",
+            "critical": false
+          },
+          {
+            "classname": "tests.test_dev_entrypoint",
+            "name": "test_backend_entrypoint_reaches_waitress_with_each_path_kind[absolute]",
+            "message": "Windows PowerShell entrypoint",
+            "critical": false
+          },
+          {
+            "classname": "tests.test_dev_entrypoint",
+            "name": "test_backend_entrypoint_reaches_waitress_with_each_path_kind[relative]",
+            "message": "Windows PowerShell entrypoint",
+            "critical": false
+          }
+        ]
+      },
+      "evidence_root": "D:\\Asset Manage\\wu020-transaction-gate-20261023",
+      "full_backend_runs_started": 1,
+      "targeted_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "full_backend_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "independent_code_review_rerun": "NO_RUNTIME_CHANGE",
+      "runtime_tests_rerun": false
+    },
+    "wu021_predecessors": {
+      "WU005": {
+        "status": "INTEGRATED_COMPLETE",
+        "git_anchor": "0a9b12d60856c5c1ac482657b63ae1bfbb45d2e7",
+        "ancestor_of_base": true,
+        "implementation_evidence": "docs/work-units/WU-005-implementation.md",
+        "evidence_blob": "b54200c3d8814bf6579468ce74d51e7c2b4bb880",
+        "integrated_status_evidence": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml::current_wu017_integration_reconciliation.completed_work_units",
+        "integrated_status_blob": "d879fafde4750fe264a49c24eccfe0cdb96e29c4"
+      },
+      "WU006": {
+        "status": "INTEGRATED_COMPLETE",
+        "git_anchor": "0326079173774b5f765aeb22087442628d18999e",
+        "ancestor_of_base": true,
+        "implementation_evidence": "docs/work-units/WU-006-implementation.md",
+        "evidence_blob": "5c2a2b772a8d40cfbf6700995d9041aa121c9cf7",
+        "integrated_status_evidence": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml::current_wu017_integration_reconciliation.completed_work_units",
+        "integrated_status_blob": "d879fafde4750fe264a49c24eccfe0cdb96e29c4"
+      },
+      "WU007": {
+        "status": "INTEGRATED_COMPLETE",
+        "git_anchor": "c504023cea93169ee32acf197af9e444fe209ab7",
+        "ancestor_of_base": true,
+        "implementation_evidence": "docs/work-units/WU-007-implementation.md",
+        "evidence_blob": "ab878e1306bef8556a6dae0ec94cf786e23c4f34",
+        "integrated_status_evidence": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml::current_wu017_integration_reconciliation.completed_work_units",
+        "integrated_status_blob": "d879fafde4750fe264a49c24eccfe0cdb96e29c4"
+      },
+      "WU008": {
+        "status": "INTEGRATED_COMPLETE",
+        "git_anchor": "6d761e24041dac9316d5ffb209155480b1e17e06",
+        "ancestor_of_base": true,
+        "implementation_evidence": "docs/work-units/WU-008-implementation.md",
+        "evidence_blob": "274866b0721f8d4d5bb9c637302c7f7197b5e48f",
+        "integrated_status_evidence": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml::current_wu017_integration_reconciliation.completed_work_units",
+        "integrated_status_blob": "d879fafde4750fe264a49c24eccfe0cdb96e29c4"
+      },
+      "WU009": {
+        "status": "INTEGRATED_COMPLETE",
+        "git_anchor": "234d0888aad8786b2e1f024b87d15e8736566f2c",
+        "ancestor_of_base": true,
+        "implementation_evidence": "docs/work-units/WU-009-implementation.md",
+        "evidence_blob": "44a185c2056bc21e0805edd96e1fa82e290f357d",
+        "integrated_status_evidence": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml::current_wu017_integration_reconciliation.completed_work_units",
+        "integrated_status_blob": "d879fafde4750fe264a49c24eccfe0cdb96e29c4"
+      },
+      "WU011": {
+        "status": "INTEGRATED_COMPLETE",
+        "git_anchor": "72926267994b074c97f8bfbfba52889173263a4c",
+        "ancestor_of_base": true,
+        "implementation_evidence": "docs/work-units/WU-011-implementation.md",
+        "evidence_blob": "b6c943dd531dc66ffd4ea879890aad46bc5451b8",
+        "integrated_status_evidence": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml::current_wu017_integration_reconciliation.completed_work_units",
+        "integrated_status_blob": "d879fafde4750fe264a49c24eccfe0cdb96e29c4"
+      },
+      "WU020": {
+        "status": "INTEGRATED_COMPLETE",
+        "git_anchor": "16f839a438734b0843621ec3a6fc9d512cf9a787",
+        "reviewed_candidate": "9ab0ab1d830a02853235ab0e207eaead66b4c059",
+        "ancestor_of_main": true
+      }
+    },
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": 23,
+      "remaining_work_units": 21
+    },
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU020",
+      "WU028",
+      "WU029",
+      "WU030"
+    ],
+    "publication": {
+      "status_at_commit": "REMOTE_PUBLICATION_PENDING",
+      "integration_review": "REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH",
+      "completion_condition": "PASS_0_MATERIAL_FINDINGS; fresh origin/main still base; ordinary push main; fresh fetch local main=origin/main=actual status HEAD and candidate unchanged; clean",
+      "actual_receipts": "D:\\Asset Manage\\wu020-final-integration-20261023\\owner-return.json"
+    },
+    "boundaries": {
+      "status_commit_runtime_change": false,
+      "status_commit_tests_change": false,
+      "runtime_tests_rerun": false,
+      "real_source_requests": 0,
+      "migrations_added": false,
+      "migrations_executed": false,
+      "scheduler_enabled": false,
+      "cleanup_enabled": false,
+      "production_auto_refresh_enabled": false,
+      "wu021_started": false,
+      "product_baseline": "V7_UNCHANGED",
+      "frontend_baseline": "V4_UNCHANGED",
+      "architecture_baseline": "V20_UNCHANGED",
+      "implementation_plan": "V17_UNCHANGED",
+      "release_deployment": "NOT_PASSED",
+      "gate8": "UNCLAIMED",
+      "gate9": "UNCLAIMED"
+    },
+    "next_action": "RETURN_TO_OWNER_FOR_WU021_IMPLEMENTATION_DECISION"
   }
 }
