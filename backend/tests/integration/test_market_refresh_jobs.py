@@ -316,7 +316,9 @@ def test_quote_adapter_failure_records_fenced_refresh_failure_category(env, monk
     assert env['m'].BondQuoteRefreshState.objects.get().outcome == 'FETCH_FAILED_NO_NEW_QUOTE'
     run = JobRun.objects.get()
     assert run.status == 'FAILED' and run.error_category == 'SOURCE_ADAPTER_REJECTED'
-    assert run.result['accepted'] == 0 and run.result['rejected'] == 1
+    # An adapter failure produced no typed candidate. Attempt failure is recorded
+    # by JobAttempt/refresh state, rather than inventing a rejected business row.
+    assert run.result['accepted'] == run.result['rejected'] == run.result['candidates'] == 0
     assert not env['m'].BondQuoteCurrent.objects.exists()
 
 
@@ -360,3 +362,28 @@ def test_incomplete_offline_candidates_preserve_both_complete_publications(env, 
     assert jobs.universe.current().pk == snapshot.pk
     assert jobs.constraints.current().manifest_hash == constraints.manifest_hash
     assert env['m'].PurchaseConstraintObservation.objects.count() == 79
+
+
+def test_quote_failed_attempt_can_retry_successfully_without_recounting_failure_as_data(env, monkeypatch):
+    from tests.integration.test_wu017_bond_quotes import admitted, DAY
+    from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter, ChinaBondAdapterRejected
+    from pam.market.official_transport import GenericOfficialSourceTransport
+    from pam.jobs.models import JobRun
+    from pam.jobs.market_refresh import MarketJobFailure
+    candidate, binding = admitted(env)
+    adapter = ChinaBondABCAdapter(GenericOfficialSourceTransport(object()), env['store'])
+    calls = []
+    def fetch(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise ChinaBondAdapterRejected('SOURCE05_ADAPTER_FAILED')
+        return candidate
+    monkeypatch.setattr(adapter, 'fetch', fetch)
+    jobs, definitions = api(env, quote_adapter=adapter, date_binding_provider=lambda c: binding)
+    with pytest.raises(MarketJobFailure):
+        execute(jobs, definitions, 'bond-quote-refresh', config={'quotation_date':DAY.isoformat()})
+    execute(jobs, definitions, 'bond-quote-refresh')
+    run = JobRun.objects.get()
+    assert run.status == 'SUCCEEDED' and run.attempt == 2
+    assert run.result['accepted'] == 2 and run.result['rejected'] == 0
+    assert run.last_success_data_date == DAY and len(calls) == 2

@@ -139,7 +139,10 @@ class MarketRefreshJobs:
                 value = operation()
                 published.append(value)
                 if kind == 'quote-failure':
-                    return BatchResult(candidates=1, rejected=1)
+                    # The failed adapter produced no typed business candidate.
+                    # Its attempt/refresh state records failure; these are actual
+                    # publication counts and must not poison a successful retry.
+                    return BatchResult()
                 if kind == 'universe':
                     count = value.members.count()
                 elif kind == 'constraints':
