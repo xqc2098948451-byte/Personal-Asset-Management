@@ -237,9 +237,23 @@ class Candidate:
     core_generation: int
 
 
+@dataclass(frozen=True)
+class PreparedBodyPrune:
+    """Exact durable intent snapshot; only an active service stage grants authority."""
+    body_hash: str
+    prune_intent: UUID
+    size: int
+    policy_id: UUID
+    data_generation: int
+    protection_generation: int
+    core_generation: int
+    run_started_at: datetime
+
+
 class RetentionService:
     def __init__(self, store, owners):
         self.store, self.owners = store, owners
+        self._active_prunes = {}
 
     def _base(self, identity, category, now):
         require_utc(now)
@@ -362,11 +376,14 @@ class RetentionService:
         return result
 
     def body_candidate(self, identity, now):
+        return self._body_candidate(identity, now, availability="PRESENT")
+
+    def _body_candidate(self, identity, now, *, availability):
         result, policy = self._base(identity, "body", now)
         if not result.eligible:
             return result
         body = RawBody.objects.filter(pk=identity).first()
-        if body is None or body.availability != "PRESENT":
+        if body is None or body.availability != availability:
             return self._deny(result, "BODY_NOT_PRESENT")
         from .models import RawBodyWriteIntent
         if RawBodyWriteIntent.objects.filter(response_sha256=identity,state__in=('PREPARED','BLOCKED_INTEGRITY')).exists():
@@ -449,24 +466,28 @@ class RetentionService:
                 and old.core_generation == new.core_generation)
 
     def delete_observation(self, decision):
+        return run_short_write(lambda: self._delete_observation_in_transaction(decision))
+
+    def _delete_observation_in_transaction(self, decision):
+        """DB-only deletion; the owner commits its actual result/checkpoint with it."""
+        if not connection.in_atomic_block:
+            raise ValueError("Observation deletion requires the publishing transaction.")
         if not isinstance(decision, Candidate) or decision.category != "observation":
             raise ValueError("Only a typed retention candidate may enter deletion.")
-        def delete():
-            fresh = self.candidate(decision.identity, decision.run_started_at)
-            if not self._matches(decision, fresh):
-                return False
-            identity = UUID(decision.identity).hex
-            references = list(BodyReference.objects.filter(observation_id=decision.identity).values_list("id", flat=True))
-            with _permit(("observation", identity), *(("reference", ref.hex) for ref in references)):
-                with connection.cursor() as cursor:
-                    cursor.execute("DELETE FROM market_bodyreference WHERE observation_id=%s", [identity])
-                    cursor.execute("DELETE FROM market_observation WHERE id=%s", [identity])
-                    deleted = cursor.rowcount == 1
-                    cursor.execute("PRAGMA foreign_key_check")
-                    if cursor.fetchall():
-                        raise ValueError("Retention produced a foreign-key integrity failure.")
-            return deleted
-        return run_short_write(delete)
+        fresh = self.candidate(decision.identity, decision.run_started_at)
+        if not self._matches(decision, fresh):
+            return False
+        identity = UUID(decision.identity).hex
+        references = list(BodyReference.objects.filter(observation_id=decision.identity).values_list("id", flat=True))
+        with _permit(("observation", identity), *(("reference", ref.hex) for ref in references)):
+            with connection.cursor() as cursor:
+                cursor.execute("DELETE FROM market_bodyreference WHERE observation_id=%s", [identity])
+                cursor.execute("DELETE FROM market_observation WHERE id=%s", [identity])
+                deleted = cursor.rowcount == 1
+                cursor.execute("PRAGMA foreign_key_check")
+                if cursor.fetchall():
+                    raise ValueError("Retention produced a foreign-key integrity failure.")
+        return deleted
 
     def prune_body(self, decision):
         from .body_intents import storage_lock
@@ -474,32 +495,113 @@ class RetentionService:
             return self._prune_body_locked(decision)
 
     def _prune_body_locked(self, decision):
+        with self._prepared_body_prune_locked(decision) as receipt:
+            if receipt is None:
+                return False
+            run_short_write(lambda: self._finalize_body_prune_in_transaction(receipt))
+            return True
+
+    @contextmanager
+    def _prepared_body_prune(self, decision, *, check_context=None):
+        """Hold storage coordination through preparation, file removal and final commit."""
+        from .body_intents import storage_lock
+        if connection.in_atomic_block:
+            raise ValueError("Body preparation requires execution outside a transaction.")
+        with storage_lock():
+            with self._prepared_body_prune_locked(decision, check_context=check_context) as receipt:
+                yield receipt
+
+    @staticmethod
+    def _receipt(body):
+        return PreparedBodyPrune(body.pk, body.prune_intent, body.size, body.intent_policy,
+            body.intent_data_generation, body.intent_protection_generation,
+            body.intent_core_generation, body.intent_started_at)
+
+    def _check_prune_snapshot(self, body, decision):
+        receipt = self._receipt(body)
+        if (body.availability != "PRUNING" or receipt.prune_intent is None
+                or (receipt.policy_id, receipt.data_generation, receipt.protection_generation,
+                    receipt.core_generation, receipt.run_started_at) !=
+                   (decision.policy_id, decision.data_generation, decision.protection_generation,
+                    decision.core_generation, decision.run_started_at)):
+            raise ValueError("Body intent snapshot mismatch.")
+        fresh = self._body_candidate(body.pk, receipt.run_started_at, availability="PRUNING")
+        # PRESENT -> PRUNING itself increments market data generation once.
+        if (not fresh.eligible or fresh.policy_id != receipt.policy_id
+                or fresh.data_generation != receipt.data_generation + 1
+                or fresh.protection_generation != receipt.protection_generation
+                or fresh.core_generation != receipt.core_generation):
+            raise ValueError("Body intent generation/protection changed; retain for reconciliation.")
+        return receipt
+
+    @contextmanager
+    def _prepared_body_prune_locked(self, decision, *, check_context=None):
         if not isinstance(decision, Candidate) or decision.category != "body":
             raise ValueError("Only a typed body retention candidate may enter pruning.")
-        # Verify before creating an intent: missing/corrupt PRESENT is an integrity error.
-        self.store.read(decision.identity)
+        if connection.in_atomic_block:
+            raise ValueError("Body preparation requires execution outside a transaction.")
+        previous = RawBody.objects.get(pk=decision.identity)
+        if previous.availability == "PRUNING":
+            # Reconstruct authority only from a validated existing durable intent.
+            # An absent file is expected only for this already prepared state.
+            if self.store.path(decision.identity).exists():
+                self.store._read_bytes(decision.identity)
+        else:
+            self.store.read(decision.identity)
         intent = uuid4()
         def begin():
+            if check_context is not None:
+                check_context()
+            body = RawBody.objects.get(pk=decision.identity)
+            if body.availability == "PRUNING":
+                return self._check_prune_snapshot(body, decision)
             fresh = self.body_candidate(decision.identity, decision.run_started_at)
             if not self._matches(decision, fresh):
-                return False
+                return None
             with _permit(("body", decision.identity)):
                 RawBody.objects.filter(pk=decision.identity).update(availability="PRUNING", prune_intent=intent,
                     intent_policy=decision.policy_id, intent_data_generation=decision.data_generation,
                     intent_protection_generation=decision.protection_generation, intent_core_generation=decision.core_generation,
                     intent_started_at=decision.run_started_at)
-            return True
-        if not run_short_write(begin):
-            return False
-        with _permit(("file", decision.identity)):
-            self.store._remove(decision.identity)
-        def finish():
-            body = RawBody.objects.get(pk=decision.identity)
-            if body.availability != "PRUNING" or body.prune_intent != intent:
-                raise ValueError("Body intent fencing mismatch.")
-            if self.store.path(decision.identity).exists():
-                raise ValueError("Pruned file unexpectedly reappeared.")
-            with _permit(("body", decision.identity)):
-                RawBody.objects.filter(pk=decision.identity).update(availability="PRUNED")
-            return True
-        return run_short_write(finish)
+            body.refresh_from_db()
+            return self._receipt(body)
+        receipt = run_short_write(begin)
+        if receipt is None:
+            yield None
+            return
+        # No filesystem IO occurs within a DB transaction. The storage lock is
+        # retained until the caller's commit_batch finalization has returned.
+        if self.store.path(receipt.body_hash).exists():
+            with _permit(("file", receipt.body_hash)):
+                self.store._remove(receipt.body_hash)
+        if self.store.path(receipt.body_hash).exists():
+            raise ValueError("Pruned file unexpectedly reappeared.")
+        self._active_prunes[id(receipt)] = receipt
+        try:
+            yield receipt
+        finally:
+            self._active_prunes.pop(id(receipt), None)
+
+    def _finalize_body_prune_in_transaction(self, receipt):
+        """DB-only PRUNED transition and actual bytes; caller owns its checkpoint.
+
+        Exact absence was verified immediately before issuing this active receipt,
+        under the still-held storage lock. A constructed/copied/expired receipt
+        cannot authorize this transition. No file access is repeated in the write.
+        """
+        if not connection.in_atomic_block:
+            raise ValueError("Body finalization requires the publishing transaction.")
+        if not isinstance(receipt, PreparedBodyPrune) or self._active_prunes.get(id(receipt)) is not receipt:
+            raise ValueError("An active service-issued prune receipt is required.")
+        body = RawBody.objects.get(pk=receipt.body_hash)
+        if self._receipt(body) != receipt or body.availability != "PRUNING":
+            raise ValueError("Body intent fencing mismatch.")
+        decision = Candidate(receipt.body_hash, "body", receipt.run_started_at, True, "ELIGIBLE",
+            receipt.policy_id, receipt.data_generation, receipt.protection_generation, receipt.core_generation)
+        self._check_prune_snapshot(body, decision)
+        with _permit(("body", receipt.body_hash)):
+            changed = RawBody.objects.filter(pk=receipt.body_hash, availability="PRUNING",
+                prune_intent=receipt.prune_intent).update(availability="PRUNED")
+        if changed != 1:
+            raise ValueError("Body finalization lost its exact intent.")
+        return body.size
