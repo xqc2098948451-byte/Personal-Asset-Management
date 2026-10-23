@@ -16,6 +16,7 @@ from .quantlib_adapter import (
     QuantLibAdapterError, accrued_amount_per_100, calculator_version, modified_duration,
     redemption_payment_date, solve_ytm, symmetric_dv01_prices,
 )
+from .price import dirty_market_value
 
 _CALCULATOR = "quantlib-fixed-rate-bond-adapter"
 
@@ -81,8 +82,7 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
         if quote.basis is PriceBasis.DIRTY:
             clean = _unknown(PRICE_UNIT_PER_100, BondMetricReason.SCHEDULE_MISSING, calculation)
             dirty = _known(quote.price_per_100, PRICE_UNIT_PER_100, calculation)
-            with arithmetic():
-                mv_value = calculation.face_amount * quote.price_per_100 / Decimal("100")
+            mv_value = dirty_market_value(calculation.face_amount, quote.price_per_100)
             market = _known(mv_value, calculation.terms.currency, calculation)
         else:
             clean = _known(quote.price_per_100, PRICE_UNIT_PER_100, calculation)
@@ -103,8 +103,7 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
         accrued_value = accrued_amount_per_100(calculation)
     except QuantLibAdapterError as exc:
         if quote.basis is PriceBasis.DIRTY:
-            with arithmetic():
-                mv_value = calculation.face_amount * quote.price_per_100 / Decimal("100")
+            mv_value = dirty_market_value(calculation.face_amount, quote.price_per_100)
             return SingleBondMetrics(
                 quoted,
                 official,
@@ -139,7 +138,7 @@ def calculate_single_bond(calculation: BondCalculationInput) -> SingleBondMetric
         else:
             dirty_value = quote.price_per_100
             clean_value = dirty_value - accrued_value
-        market_value = calculation.face_amount * dirty_value / Decimal("100")
+        market_value = dirty_market_value(calculation.face_amount, dirty_value)
 
     clean = _known(clean_value, PRICE_UNIT_PER_100, calculation)
     accrued = _known(accrued_value, PRICE_UNIT_PER_100, calculation)

@@ -151,7 +151,7 @@ def pin_inputs(owner, reference, row_ids, *, pin_class, reason, durable, require
     def save():
         _pin_rows(owner, reference, row_ids, pin_class, reason, durable, require_body, expires_at, group)
         return group
-    return run_short_write(save)
+    return save() if connection.in_atomic_block else run_short_write(save)
 
 
 def _pin_body(owner, reference, identity, *, pin_class, reason, durable, group, scope=None):
@@ -207,7 +207,7 @@ def declare_window(owner, reference, source_id, semantic_key, start, end, calend
         _pin_rows(owner, reference, boundary_ids, "REQUIRED_HISTORY_WINDOW", "Explicit window boundary/predecessor",
                   False, False, None, group)
         return group
-    return run_short_write(save)
+    return save() if connection.in_atomic_block else run_short_write(save)
 
 
 @contextmanager

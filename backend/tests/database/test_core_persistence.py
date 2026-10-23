@@ -622,7 +622,7 @@ from django.conf import settings
 settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS
                           if app not in {'pam.core.apps.CoreConfig', 'pam.strategy.apps.StrategyConfig',
                                          'pam.accounts.apps.AccountsConfig', 'pam.market.apps.MarketConfig',
-                                         'pam.jobs.apps.JobsConfig'}]
+                                         'pam.jobs.apps.JobsConfig', 'pam.calculation.apps.CalculationConfig'}]
 django.setup()
 from django.core.management import call_command
 call_command('migrate', interactive=False, verbosity=0)

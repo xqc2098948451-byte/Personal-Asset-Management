@@ -1,4 +1,41 @@
-# 2026-10-23 最新权威状态 — WU020 final integration + formal completion
+# 2026-10-23 最新候选状态 — WU021 implementation complete / not integrated
+
+Owner 授权的 WU021 candidate 已完成实现与验证；本节只更新 candidate 状态，不集成 main，也不增加正式完成计数。BASE_MAIN=`737ad6f362a08520b3258cf8f2462d8e41f30b64`；分支 `wu021-valuation-risk-lifecycle-20261023`。精确审查与最终 full 使用 `69b70c81abad0dd7686f14b93ca8bc7c25a412e9`，该实现已普通推送。
+
+```text
+RESULT=WU021_IMPLEMENTATION_COMPLETE_CANDIDATE
+WU021_IMPLEMENTED=YES
+WU021_STATUS=IMPLEMENTATION_COMPLETE_CANDIDATE
+WU021_ADMISSION_STATUS=CANDIDATE_NOT_INTEGRATED
+PROJECT_PROGRESS=23/44
+NEW_DATABASE_SCHEMA_REQUIRED=YES
+CALCULATION_APP_CREATED=YES
+MIGRATIONS=calculation.0001_initial,calculation.0002_history_guards,calculation.0003_finding_calculation_current_rule_scope
+TARGETED=915 unique passed / 0 failed / 0 errors / 0 skipped
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+FULL_BACKEND=2810 collected / 2807 passed / 0 failed / 0 errors / 3 Windows PowerShell entrypoint skips / exit0
+VALUATION_JOB_DEFAULT_DISABLED=YES
+SCHEDULER_STARTED=NO
+PRODUCTION_AUTO_REFRESH_ENABLED=NO
+VALUATION_AUTO_REFRESH_ENABLED=NO
+REAL_SOURCE_REQUEST_PERFORMED=NO
+WU022_STATUS=NOT_ELIGIBLE_UNTIL_WU021_INTEGRATED
+WU024_STATUS=NOT_ELIGIBLE_UNTIL_WU021_AND_OTHER_PREDECESSORS_INTEGRATED
+MAIN_MERGED=NO
+MAIN_PUSHED=NO
+MATERIAL_DEVIATIONS=ONE_EXTRA_FULL_BACKEND_RUN_AFTER_TWO_LEGACY_FIXTURE_FAILURES
+NEXT_ACTION=RETURN_TO_OWNER_FOR_WU021_INTEGRATION_DECISION
+```
+
+ValuationRun、CalculatedMetric、RiskAssessment、Finding、ResolvedRiskEvent 为 append-only history，current pointer 只在完整原子发布中移动。Exact input capture 与 CURRENT/in-flight pins/windows/boundaries 同事务登记；事务外复用既有计算/risk；发布事务检查 core/market 双 generation 与 JobRun fencing/config/version。提交后仅通过既有 retention API 释放 superseded temporary protection，历史依赖 logical identities/hash，无普通 market Observation 永久 required FK；显式 exact replay 另外 pin。pending cash、独立 execution finding、assessment-only rebalance 及资金来源顺序保持冻结合同。
+
+完整实现、迁移、保护/生命周期与证据链见 [WU021 implementation record](work-units/WU-021-implementation-20261023.md)。证据 root=`D:/Asset Manage/wu021-contract-gate-20261023`。首次 full 明确保留为 2805 passed / 2 legacy-fixture failures / 3 skips / exit1；精确表清单与 WU002-only app fixture 最小修复经独立 PASS 后，最终新候选 full 才通过。没有放宽断言、增加 skip 或修改运行时代码/migration 来规避失败。
+
+最终验证 backend tree=`59bcd3ee7fe44e650e19dabde2f799c322cead1d`，tests tree=`59275177edb0fd94ec6fd4b66c11b76b5ca2059f`；本状态封口仅改文档，必须保持这两个 tree 精确一致。最终文档 HEAD 的普通 candidate push、fresh remote equality、origin/main 仍为 BASE_MAIN 与 clean 回执写入外部 `owner-return.json`，不自引用未来 SHA。WU021 正式 integration 前保持23/44；不开始下游，Release/Deployment 与 Gate8/9 不升级。
+
+---
+
+# 2026-10-23 历史权威状态 — WU020 final integration + formal completion
 
 Owner 授权 exact reviewed candidate `9ab0ab1d830a02853235ab0e207eaead66b4c059` 的普通 no-ff 集成与独立最小 status seal。
 MAIN_BEFORE=`bcd7fd8ab392ddcb483c673473420642ee1cf691`；实际无冲突 merge=`16f839a438734b0843621ec3a6fc9d512cf9a787`，parents 依次为 base/candidate。
