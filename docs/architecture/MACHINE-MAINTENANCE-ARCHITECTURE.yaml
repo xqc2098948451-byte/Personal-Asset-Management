@@ -1,4 +1,66 @@
 {
+  "current_wu026_runtime_candidate": {
+    "overlay_kind": "WU026_RUNTIME_IMPLEMENTATION_CANDIDATE_NOT_INTEGRATED",
+    "base_main": "b585364912775763c48a4e07c42f6486e98a5604",
+    "branch": "wu026-history-read-amendment-runtime-20261025",
+    "admission_status": "CANDIDATE_NOT_INTEGRATED",
+    "project_progress": "28/44",
+    "wu027_status": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+    "architecture_baseline": "ARCHITECTURE_BASELINE_V21",
+    "implementation_plan": "IMPLEMENTATION_PLAN_V18",
+    "core_migration": "core.0002_api_mutation_receipt",
+    "new_core_schema": true,
+    "new_history_schema": false,
+    "schema_version": "history-read-v1",
+    "route_count": 7,
+    "runtime_targets": [
+      {
+        "path": "backend/pam/core/models.py",
+        "symbol": "ApiMutationReceipt",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/core/idempotency.py",
+        "symbol": "execute_idempotent_mutation",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/history/amendments.py",
+        "symbol": "commit_snapshot_amendment_in_transaction",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/history/amendments.py",
+        "symbol": "commit_report_amendment_in_transaction",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/api/history.py",
+        "symbol": "history_list",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/api/history_mutations.py",
+        "symbol": "snapshot_commit",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/api/history_mutations.py",
+        "symbol": "report_commit",
+        "runtime_available": true
+      }
+    ],
+    "receipt_first": true,
+    "standalone_wu023_signatures_preserved": true,
+    "no_nested_root": true,
+    "no_on_commit": true,
+    "request_response_body_or_secret_persisted": false,
+    "runtime_db_migration_executed": false,
+    "main_merged": false,
+    "main_pushed": false,
+    "api_cluster_full_gate": "PENDING_UNTIL_WU027_EXACT_CANDIDATE",
+    "final_validation_authority": "wu026-history-runtime-20261025/owner-return.json exact HEAD/tree and gate evidence; no future PASS assumed"
+  },
   "current_acr020_ipcr017_publication": {
     "overlay_kind": "GOVERNANCE_PUBLICATION_ONLY_NOT_RUNTIME_IMPLEMENTATION",
     "precedence": "Latest for baseline publication, WU026 eligibility and future test policy only; existing WU runtime overlays keep their original capability/evidence authority.",
@@ -181,10 +243,24 @@
     "scope": "Forward WU012 shared foundation correction, first future consumer SOURCE05; no runtime or existing-source behavior migration. Existing inventory/metadata/overlays retain their historical scope; this entry adds no implemented tables/interfaces/counts.",
     "write_order": "VALIDATE_THEN_DURABLE_INTENT_THEN_BODY_THEN_ATOMIC_PUBLICATION",
     "planned_model": "RawBodyWriteIntent",
-    "intent_states": ["PREPARED", "PUBLISHED", "CLOSED_NO_BODY", "BLOCKED_INTEGRITY"],
-    "nonterminal_protection": ["PREPARED", "BLOCKED_INTEGRITY"],
+    "intent_states": [
+      "PREPARED",
+      "PUBLISHED",
+      "CLOSED_NO_BODY",
+      "BLOCKED_INTEGRITY"
+    ],
+    "nonterminal_protection": [
+      "PREPARED",
+      "BLOCKED_INTEGRITY"
+    ],
     "single_physical_store": "backend/pam/market/evidence.py::BodyStore",
-    "atomic_finalization": ["RawBody create/get", "RawMarketEvidence", "direct durable SOURCE_VALIDATION body pin", "intent evidence linkage", "PUBLISHED"],
+    "atomic_finalization": [
+      "RawBody create/get",
+      "RawMarketEvidence",
+      "direct durable SOURCE_VALIDATION body pin",
+      "intent evidence linkage",
+      "PUBLISHED"
+    ],
     "recovery": "RECOVERY_TO_PUBLICATION_FAIL_CLOSED_ON_INTEGRITY",
     "no_file": "CLOSED_NO_BODY only after coordinated no-writer/no-RawBody/no-published-evidence proof",
     "valid_file": "IDEMPOTENT_ATOMIC_PUBLICATION",
@@ -212,7 +288,11 @@
       "wu020": "NOT_ELIGIBLE",
       "progress": "21/44"
     },
-    "counts_unchanged": {"requirements": 79, "work_units": 44, "direct_dag_edges": 100},
+    "counts_unchanged": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100
+    },
     "authority_limit": "Planned contract only. No publication, implementation, source admission, scheduler/cleanup activation or deployment authorization. Owner publication decision is next."
   },
   "metadata": {
@@ -10496,444 +10576,444 @@
       "sslkeylogfile_isolation": "PASS"
     }
   },
-    "historical_adapter_v1_implementation_reconciliation": {
-      "id": "SOURCE05_CHINABOND_ADAPTER_INTEGRATION_ADMISSION_20261020",
-      "scope": "ACTUAL_FIXED_PROFILE_ADAPTER_DELTA_AND_ADMISSION_STATUS",
-      "authority": [
-        "Owner exact SOURCE-05 CHINABOND ADAPTER FINAL INTEGRATION + FORMAL ADMISSION authorization"
+  "historical_adapter_v1_implementation_reconciliation": {
+    "id": "SOURCE05_CHINABOND_ADAPTER_INTEGRATION_ADMISSION_20261020",
+    "scope": "ACTUAL_FIXED_PROFILE_ADAPTER_DELTA_AND_ADMISSION_STATUS",
+    "authority": [
+      "Owner exact SOURCE-05 CHINABOND ADAPTER FINAL INTEGRATION + FORMAL ADMISSION authorization"
+    ],
+    "base_main": "87283c0277d900206ceda8b0af3edce971ecc0f5",
+    "reviewed_candidate": "26a61808d08d66aaba52372f8b81df4ed8e8df80",
+    "candidate_branch": "source05-chinabond-adapter-runtime-20261020",
+    "adapter_merge_commit": "a994e9ec543662e091d05db6bbafc07a97444ee8",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
+    "reviewed_candidate_tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
+    "merge_tree_equals_reviewed_candidate": "YES",
+    "exact_runtime_tree_equivalence": "PASS",
+    "runtime_component_trees": {
+      "backend": "8957af85c097df74f3ada284da1b39c41b51ebef",
+      "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+      "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40"
+    },
+    "backend_runtime_tree": "82b027d6c8b762dc95f72723d4a3ccdcc428f28d",
+    "backend_tests_tree": "14adf94904cb27d2f84431ea03620da4261f05c6",
+    "publication": "LOCAL_ADMISSION_SEAL_REMOTE_PENDING_EXACT_REVIEW_RACE_GATE_ORDINARY_PUSH_AND_FETCH",
+    "admission_review": "REQUIRED_AT_EXACT_METADATA_HEAD_BEFORE_MAIN_PUSH",
+    "final_receipts": "D:/Asset Manage/source05-chinabond-adapter-final-integration-20261020/",
+    "precedence": "Current adapter admission supersedes historical planned/unimplemented adapter and older SOURCE05/WU017 blockers. Historical overlays retain their original time and tree bindings. No new baseline or final deployment freeze.",
+    "inherited_bodystore_reconciliation": "historical_bodystore_v19_implementation_reconciliation",
+    "inherited_bodystore_metadata_commit": "87283c0277d900206ceda8b0af3edce971ecc0f5",
+    "statuses": {
+      "adapter_implementation": "IMPLEMENTED",
+      "source05_adapter": "ADMITTED",
+      "source05_adapter_admission": "ADMITTED_FOR_CHINABOND_ABC_0002_V1",
+      "generic_official_source_transport": "ADMITTED",
+      "production_transport": "ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1",
+      "source05_bodystore": "ADMITTED",
+      "body_store": "ADMITTED_FOR_SOURCE05_RAW_EVIDENCE_V1",
+      "source05": "NOT_PASS",
+      "source05_current_blocker": "BOUNDED_LIVE_OBSERVATION_AND_FINAL_SOURCE_CLOSURE_PENDING",
+      "wu017": "NOT_IMPLEMENTED",
+      "wu017_blockers": [
+        "BLOCKED_BY_SOURCE05_NOT_PASS",
+        "FINAL_SOURCE_CLOSURE_PENDING"
       ],
-      "base_main": "87283c0277d900206ceda8b0af3edce971ecc0f5",
-      "reviewed_candidate": "26a61808d08d66aaba52372f8b81df4ed8e8df80",
-      "candidate_branch": "source05-chinabond-adapter-runtime-20261020",
-      "adapter_merge_commit": "a994e9ec543662e091d05db6bbafc07a97444ee8",
-      "merge_method": "ORDINARY_NO_FF_MERGE",
-      "merge_conflicts": "NONE",
-      "merge_tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
-      "reviewed_candidate_tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
-      "merge_tree_equals_reviewed_candidate": "YES",
-      "exact_runtime_tree_equivalence": "PASS",
-      "runtime_component_trees": {
-        "backend": "8957af85c097df74f3ada284da1b39c41b51ebef",
-        "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
-        "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40"
-      },
-      "backend_runtime_tree": "82b027d6c8b762dc95f72723d4a3ccdcc428f28d",
-      "backend_tests_tree": "14adf94904cb27d2f84431ea03620da4261f05c6",
-      "publication": "LOCAL_ADMISSION_SEAL_REMOTE_PENDING_EXACT_REVIEW_RACE_GATE_ORDINARY_PUSH_AND_FETCH",
-      "admission_review": "REQUIRED_AT_EXACT_METADATA_HEAD_BEFORE_MAIN_PUSH",
-      "final_receipts": "D:/Asset Manage/source05-chinabond-adapter-final-integration-20261020/",
-      "precedence": "Current adapter admission supersedes historical planned/unimplemented adapter and older SOURCE05/WU017 blockers. Historical overlays retain their original time and tree bindings. No new baseline or final deployment freeze.",
-      "inherited_bodystore_reconciliation": "historical_bodystore_v19_implementation_reconciliation",
-      "inherited_bodystore_metadata_commit": "87283c0277d900206ceda8b0af3edce971ecc0f5",
-      "statuses": {
-        "adapter_implementation": "IMPLEMENTED",
-        "source05_adapter": "ADMITTED",
-        "source05_adapter_admission": "ADMITTED_FOR_CHINABOND_ABC_0002_V1",
-        "generic_official_source_transport": "ADMITTED",
-        "production_transport": "ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1",
-        "source05_bodystore": "ADMITTED",
-        "body_store": "ADMITTED_FOR_SOURCE05_RAW_EVIDENCE_V1",
-        "source05": "NOT_PASS",
-        "source05_current_blocker": "BOUNDED_LIVE_OBSERVATION_AND_FINAL_SOURCE_CLOSURE_PENDING",
-        "wu017": "NOT_IMPLEMENTED",
-        "wu017_blockers": [
-          "BLOCKED_BY_SOURCE05_NOT_PASS",
-          "FINAL_SOURCE_CLOSURE_PENDING"
-        ],
-        "wu020": "NOT_ELIGIBLE",
-        "project_progress": "21/44",
-        "scheduler": "DISABLED",
-        "cleanup": "DISABLED",
-        "deployment": "NOT_AUTHORIZED"
-      },
-      "actual_code_bindings": [
-        {
-          "path": "backend/pam/market/adapters/chinabond_abc.py",
-          "git_blob": "8e794e56e92bda9f0e478c5eb904028a3a03c4aa",
-          "sha256": "e693e9369a74c267fc9957393cef6a8dbb2b39e87ec93d3f0781ce6703095022",
-          "status": "IMPLEMENTED / ADMITTED",
-          "symbols": [
-            {
-              "symbol": "ChinaBondQuoteRowCandidate",
-              "line": 20,
-              "kind": "ClassDef"
-            },
-            {
-              "symbol": "ChinaBondQuoteCandidate",
-              "line": 34,
-              "kind": "ClassDef"
-            },
-            {
-              "symbol": "ChinaBondAdapterRejected",
-              "line": 46,
-              "kind": "ClassDef"
-            },
-            {
-              "symbol": "ChinaBondABCAdapter",
-              "line": 50,
-              "kind": "ClassDef"
-            }
-          ],
-          "methods": [
-            {
-              "symbol": "ChinaBondABCAdapter.__init__",
-              "line": 51
-            },
-            {
-              "symbol": "ChinaBondABCAdapter.fetch",
-              "line": 56
-            }
-          ],
-          "public_symbols": [
-            "ChinaBondQuoteRowCandidate",
-            "ChinaBondQuoteCandidate",
-            "ChinaBondAdapterRejected",
-            "ChinaBondABCAdapter"
-          ],
-          "dto_fields": {
-            "ChinaBondQuoteRowCandidate": [
-              "bond_code",
-              "bond_name",
-              "bond_type",
-              "coupon_rate",
-              "remaining_maturity",
-              "client_buy_full_price",
-              "client_sell_full_price",
-              "original_tenor",
-              "raw_quote_time",
-              "raw_row_quote_date"
-            ],
-            "ChinaBondQuoteCandidate": [
-              "source_id",
-              "profile_id",
-              "profile_version",
-              "validator_version",
-              "raw_evidence_id",
-              "raw_sha256",
-              "request_context_date",
-              "captured_at",
-              "rows"
-            ]
-          }
-        },
-        {
-          "path": "backend/tests/collector/test_chinabond_abc_adapter.py",
-          "git_blob": "3e5b6f79c0a4f2490da19529649e1b887d6cee54",
-          "sha256": "a73408ec1b167cb10ecda493308ce05aefdf79932ddf9ce4b99868bdefd3e0db",
-          "status": "IMPLEMENTED / CANDIDATE_TEST_EVIDENCE_INHERITED",
-          "symbols": [
-            {
-              "symbol": "feature",
-              "line": 23,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "payload",
-              "line": 29,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "raw",
-              "line": 42,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "adapter",
-              "line": 46,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "no_network",
-              "line": 57,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_adapter_capability_exists",
-              "line": 64,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_projection_is_immutable_source_strings_with_safe_names_and_direction",
-              "line": 68,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_all_five_categories_and_future_category_preserve_source_fact",
-              "line": 88,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_233_rows_preserve_order_and_codes_without_six_code_whitelist",
-              "line": 93,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_empty_cash_is_empty_success_with_raw_evidence_and_no_fake_row",
-              "line": 102,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_linkage_binds_exact_published_evidence_intent_and_request_context",
-              "line": 110,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_same_body_two_queries_keep_separate_request_provenance",
-              "line": 125,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_invalid_request_date_fails_before_transport_or_storage",
-              "line": 139,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_caller_cannot_override_fixed_wire_contract",
-              "line": 147,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_mismatched_wire_fails_closed_with_zero_raw_effects",
-              "line": 156,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_bad_json_duplicate_unknown_schema_and_new_issues_fail_closed",
-              "line": 165,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_invalid_later_row_rejects_entire_response_without_partial_acceptance",
-              "line": 171,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_source_numeric_strings_are_not_float_decimal_scaled_or_rounded",
-              "line": 179,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_dependency_failure_never_returns_success_or_leaks_exception_text",
-              "line": 188,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_storage_return_provenance_mismatch_never_yields_candidate",
-              "line": 203,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_returned_evidence_from_different_query_context_is_rejected",
-              "line": 213,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_no_old_rows_returned_after_transport_failure",
-              "line": 222,
-              "kind": "FunctionDef"
-            }
-          ],
-          "methods": []
-        },
-        {
-          "path": "backend/tests/integration/test_chinabond_abc_adapter_linux.py",
-          "git_blob": "e0337606df8266f841ad720056b96c1daef94b3b",
-          "sha256": "cf101ccbd9528a09fcf7f8bebb142928ce8ef408bda135799a78eb9f552ccbf9",
-          "status": "IMPLEMENTED / CANDIDATE_TEST_EVIDENCE_INHERITED",
-          "symbols": [
-            {
-              "symbol": "china_certificates",
-              "line": 25,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_exact_profile_through_real_tls_coordinator_and_v19_storage",
-              "line": 37,
-              "kind": "FunctionDef"
-            },
-            {
-              "symbol": "test_fresh_processes_same_body_keep_distinct_durable_request_provenance",
-              "line": 81,
-              "kind": "FunctionDef"
-            }
-          ],
-          "methods": []
-        }
-      ],
-      "unchanged_foundation_bindings": [
-        {
-          "path": "backend/pam/market/official_profiles.py",
-          "git_blob": "47ace0287a721f08242d4ee594b21efcefe0ff0b",
-          "sha256": "995a1aea074abf98f9820eb0a2ab6c5ad3529f372875eec7ea6531396a79a6c9",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/official_transport.py",
-          "git_blob": "758dbf3da1cdcf229f89be961f609af1d8b6c0f2",
-          "sha256": "8f06d4b4c1bf2bf402cbfbf02e6dbccc0356250fff6f5c00ba8f0d3bba13c1cc",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/official_network.py",
-          "git_blob": "119f9d764a60f2682e275f7f8c21bf5fadf9f05a",
-          "sha256": "349b63e986f6cc3189cb3e07e51f7b3d5deae53dadacde509c2fc267785804ef",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/source_policy.py",
-          "git_blob": "0580169987d66957475cec015e9f90e97b774f43",
-          "sha256": "c389bcae69cb6fc53df63bd50b12bd6898451d45b2ed9d5c490f941cc3915000",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/source05_security.py",
-          "git_blob": "389f0e83cfbe4306c051a01bdebaf230482da047",
-          "sha256": "af5746ee4718faf9eb59ed2098c4d5c7e0365919575f9d4d631fb2e44dfcc5c0",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/source05_evidence.py",
-          "git_blob": "caf552a24c2768ab0e021472a52172bff68c1e96",
-          "sha256": "c61d524b9848f94c9aa854d91f0aededf466b8aa845362e0ecc68bd45c3ee983",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/body_intents.py",
-          "git_blob": "3329c2c5f59b2d79277393c2fd5a12cd1cb0d8e7",
-          "sha256": "11c7ca40817464d2ce852900efaf9bdb2655b58d841463536fd58a926426bc3a",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/evidence.py",
-          "git_blob": "dd2e65da4156f94650266276a5b29e34bc2f283d",
-          "sha256": "a38bfa4696f3b410d508e5c84bdc3b00cde13ecf624e413838b15e5a43d5b624",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/retention.py",
-          "git_blob": "3fb665cd0e1b0aaaa0e256a1507f91a1304d85d3",
-          "sha256": "6252a27f814f42462426e90089b6621e90095e5b10dadf8920f6861f5755c7f9",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/models.py",
-          "git_blob": "19018f486658bfe323465721f97c8ee33f4ba677",
-          "sha256": "5679b6177a6c72b8965875d92b17759b166865f300c5f747c6453be039fb9319",
-          "unchanged_from_main_before": true
-        },
-        {
-          "path": "backend/pam/market/registry.py",
-          "git_blob": "65a5a87a7e48fdef7b329ede28db059215b444ec",
-          "sha256": "5659b9de5a6a2a32630ae6bdca8f1d627c7fed538c1547ae65afe42bbaef74f4",
-          "unchanged_from_main_before": true
-        }
-      ],
-      "adapter_contract": {
+      "wu020": "NOT_ELIGIBLE",
+      "project_progress": "21/44",
+      "scheduler": "DISABLED",
+      "cleanup": "DISABLED",
+      "deployment": "NOT_AUTHORIZED"
+    },
+    "actual_code_bindings": [
+      {
         "path": "backend/pam/market/adapters/chinabond_abc.py",
-        "fixed_profile": "CHINABOND_ABC_0002",
-        "profile_version": "1",
-        "validator_binding": "S05-REAL-OBSERVED-STRICT-v1",
-        "client_buy_price_source_field": "sellDirtyPrice",
-        "client_sell_price_source_field": "buyDirtyPrice",
-        "issuerAcct_output": false,
-        "source_json_outside_adapter": false,
-        "row_source_quotation_date_field": null,
-        "request_date_role": "REQUEST_CONTEXT_ONLY",
-        "raw_quote_time_role": "SOURCE_OBSERVED_TIME_STRING_ONLY",
-        "captured_at_role": "RAW_EVIDENCE_CAPTURE_TIME_NOT_QUOTE_TIMESTAMP",
-        "numeric_projection": "EXACT_SOURCE_STRINGS",
-        "original_tenor_role": "SOURCE_OBSERVED_ORIGINAL_TENOR_ONLY",
-        "quote_timestamp_created": false,
-        "maturity_date_created": false,
-        "ytm_calculated": false,
-        "business_observation_created": false,
-        "bond_quote_snapshot_created": false,
-        "business_quote_published": false
+        "git_blob": "8e794e56e92bda9f0e478c5eb904028a3a03c4aa",
+        "sha256": "e693e9369a74c267fc9957393cef6a8dbb2b39e87ec93d3f0781ce6703095022",
+        "status": "IMPLEMENTED / ADMITTED",
+        "symbols": [
+          {
+            "symbol": "ChinaBondQuoteRowCandidate",
+            "line": 20,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "ChinaBondQuoteCandidate",
+            "line": 34,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "ChinaBondAdapterRejected",
+            "line": 46,
+            "kind": "ClassDef"
+          },
+          {
+            "symbol": "ChinaBondABCAdapter",
+            "line": 50,
+            "kind": "ClassDef"
+          }
+        ],
+        "methods": [
+          {
+            "symbol": "ChinaBondABCAdapter.__init__",
+            "line": 51
+          },
+          {
+            "symbol": "ChinaBondABCAdapter.fetch",
+            "line": 56
+          }
+        ],
+        "public_symbols": [
+          "ChinaBondQuoteRowCandidate",
+          "ChinaBondQuoteCandidate",
+          "ChinaBondAdapterRejected",
+          "ChinaBondABCAdapter"
+        ],
+        "dto_fields": {
+          "ChinaBondQuoteRowCandidate": [
+            "bond_code",
+            "bond_name",
+            "bond_type",
+            "coupon_rate",
+            "remaining_maturity",
+            "client_buy_full_price",
+            "client_sell_full_price",
+            "original_tenor",
+            "raw_quote_time",
+            "raw_row_quote_date"
+          ],
+          "ChinaBondQuoteCandidate": [
+            "source_id",
+            "profile_id",
+            "profile_version",
+            "validator_version",
+            "raw_evidence_id",
+            "raw_sha256",
+            "request_context_date",
+            "captured_at",
+            "rows"
+          ]
+        }
       },
-      "adapter_dependencies": [
-        "registered_profile(CHINABOND_ABC_0002) and exact fixed request bytes",
-        "GenericOfficialSourceTransport.request -> ephemeral WireResponse",
-        "source05_evidence.store_source05 -> strict validation -> durable PREPARED -> existing WU012 BodyStore -> atomic raw evidence/pin/PUBLISHED",
-        "exact RawMarketEvidence and PUBLISHED RawBodyWriteIntent request/response provenance verification",
-        "source05_security._parse_json -> frozen candidate DTO and tuple safe projection"
-      ],
-      "source_json_encapsulation": "Raw source JSON is parsed inside the adapter; only typed safe source projection and evidence identifiers cross its boundary.",
-      "admission_scope": [
-        "fixed profile adapter",
-        "source JSON encapsulation",
-        "strict validator binding",
-        "raw evidence linkage",
-        "safe source projection"
-      ],
-      "not_claimed": [
-        "SOURCE05 PASS",
-        "business quote accepted",
-        "bounded live observation completed",
-        "WU017 authorized"
-      ],
-      "candidate_evidence": {
-        "root": "D:/Asset Manage/source05-chinabond-adapter-runtime-20261020/r1/",
+      {
+        "path": "backend/tests/collector/test_chinabond_abc_adapter.py",
+        "git_blob": "3e5b6f79c0a4f2490da19529649e1b887d6cee54",
+        "sha256": "a73408ec1b167cb10ecda493308ce05aefdf79932ddf9ce4b99868bdefd3e0db",
+        "status": "IMPLEMENTED / CANDIDATE_TEST_EVIDENCE_INHERITED",
+        "symbols": [
+          {
+            "symbol": "feature",
+            "line": 23,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "payload",
+            "line": 29,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "raw",
+            "line": 42,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "adapter",
+            "line": 46,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "no_network",
+            "line": 57,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_adapter_capability_exists",
+            "line": 64,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_projection_is_immutable_source_strings_with_safe_names_and_direction",
+            "line": 68,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_all_five_categories_and_future_category_preserve_source_fact",
+            "line": 88,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_233_rows_preserve_order_and_codes_without_six_code_whitelist",
+            "line": 93,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_empty_cash_is_empty_success_with_raw_evidence_and_no_fake_row",
+            "line": 102,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_linkage_binds_exact_published_evidence_intent_and_request_context",
+            "line": 110,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_same_body_two_queries_keep_separate_request_provenance",
+            "line": 125,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_invalid_request_date_fails_before_transport_or_storage",
+            "line": 139,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_caller_cannot_override_fixed_wire_contract",
+            "line": 147,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_mismatched_wire_fails_closed_with_zero_raw_effects",
+            "line": 156,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_bad_json_duplicate_unknown_schema_and_new_issues_fail_closed",
+            "line": 165,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_invalid_later_row_rejects_entire_response_without_partial_acceptance",
+            "line": 171,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_source_numeric_strings_are_not_float_decimal_scaled_or_rounded",
+            "line": 179,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_dependency_failure_never_returns_success_or_leaks_exception_text",
+            "line": 188,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_storage_return_provenance_mismatch_never_yields_candidate",
+            "line": 203,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_returned_evidence_from_different_query_context_is_rejected",
+            "line": 213,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_no_old_rows_returned_after_transport_failure",
+            "line": 222,
+            "kind": "FunctionDef"
+          }
+        ],
+        "methods": []
+      },
+      {
+        "path": "backend/tests/integration/test_chinabond_abc_adapter_linux.py",
+        "git_blob": "e0337606df8266f841ad720056b96c1daef94b3b",
+        "sha256": "cf101ccbd9528a09fcf7f8bebb142928ce8ef408bda135799a78eb9f552ccbf9",
+        "status": "IMPLEMENTED / CANDIDATE_TEST_EVIDENCE_INHERITED",
+        "symbols": [
+          {
+            "symbol": "china_certificates",
+            "line": 25,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_exact_profile_through_real_tls_coordinator_and_v19_storage",
+            "line": 37,
+            "kind": "FunctionDef"
+          },
+          {
+            "symbol": "test_fresh_processes_same_body_keep_distinct_durable_request_provenance",
+            "line": 81,
+            "kind": "FunctionDef"
+          }
+        ],
+        "methods": []
+      }
+    ],
+    "unchanged_foundation_bindings": [
+      {
+        "path": "backend/pam/market/official_profiles.py",
+        "git_blob": "47ace0287a721f08242d4ee594b21efcefe0ff0b",
+        "sha256": "995a1aea074abf98f9820eb0a2ab6c5ad3529f372875eec7ea6531396a79a6c9",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/official_transport.py",
+        "git_blob": "758dbf3da1cdcf229f89be961f609af1d8b6c0f2",
+        "sha256": "8f06d4b4c1bf2bf402cbfbf02e6dbccc0356250fff6f5c00ba8f0d3bba13c1cc",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/official_network.py",
+        "git_blob": "119f9d764a60f2682e275f7f8c21bf5fadf9f05a",
+        "sha256": "349b63e986f6cc3189cb3e07e51f7b3d5deae53dadacde509c2fc267785804ef",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/source_policy.py",
+        "git_blob": "0580169987d66957475cec015e9f90e97b774f43",
+        "sha256": "c389bcae69cb6fc53df63bd50b12bd6898451d45b2ed9d5c490f941cc3915000",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/source05_security.py",
+        "git_blob": "389f0e83cfbe4306c051a01bdebaf230482da047",
+        "sha256": "af5746ee4718faf9eb59ed2098c4d5c7e0365919575f9d4d631fb2e44dfcc5c0",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/source05_evidence.py",
+        "git_blob": "caf552a24c2768ab0e021472a52172bff68c1e96",
+        "sha256": "c61d524b9848f94c9aa854d91f0aededf466b8aa845362e0ecc68bd45c3ee983",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/body_intents.py",
+        "git_blob": "3329c2c5f59b2d79277393c2fd5a12cd1cb0d8e7",
+        "sha256": "11c7ca40817464d2ce852900efaf9bdb2655b58d841463536fd58a926426bc3a",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/evidence.py",
+        "git_blob": "dd2e65da4156f94650266276a5b29e34bc2f283d",
+        "sha256": "a38bfa4696f3b410d508e5c84bdc3b00cde13ecf624e413838b15e5a43d5b624",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/retention.py",
+        "git_blob": "3fb665cd0e1b0aaaa0e256a1507f91a1304d85d3",
+        "sha256": "6252a27f814f42462426e90089b6621e90095e5b10dadf8920f6861f5755c7f9",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/models.py",
+        "git_blob": "19018f486658bfe323465721f97c8ee33f4ba677",
+        "sha256": "5679b6177a6c72b8965875d92b17759b166865f300c5f747c6453be039fb9319",
+        "unchanged_from_main_before": true
+      },
+      {
+        "path": "backend/pam/market/registry.py",
+        "git_blob": "65a5a87a7e48fdef7b329ede28db059215b444ec",
+        "sha256": "5659b9de5a6a2a32630ae6bdca8f1d627c7fed538c1547ae65afe42bbaef74f4",
+        "unchanged_from_main_before": true
+      }
+    ],
+    "adapter_contract": {
+      "path": "backend/pam/market/adapters/chinabond_abc.py",
+      "fixed_profile": "CHINABOND_ABC_0002",
+      "profile_version": "1",
+      "validator_binding": "S05-REAL-OBSERVED-STRICT-v1",
+      "client_buy_price_source_field": "sellDirtyPrice",
+      "client_sell_price_source_field": "buyDirtyPrice",
+      "issuerAcct_output": false,
+      "source_json_outside_adapter": false,
+      "row_source_quotation_date_field": null,
+      "request_date_role": "REQUEST_CONTEXT_ONLY",
+      "raw_quote_time_role": "SOURCE_OBSERVED_TIME_STRING_ONLY",
+      "captured_at_role": "RAW_EVIDENCE_CAPTURE_TIME_NOT_QUOTE_TIMESTAMP",
+      "numeric_projection": "EXACT_SOURCE_STRINGS",
+      "original_tenor_role": "SOURCE_OBSERVED_ORIGINAL_TENOR_ONLY",
+      "quote_timestamp_created": false,
+      "maturity_date_created": false,
+      "ytm_calculated": false,
+      "business_observation_created": false,
+      "bond_quote_snapshot_created": false,
+      "business_quote_published": false
+    },
+    "adapter_dependencies": [
+      "registered_profile(CHINABOND_ABC_0002) and exact fixed request bytes",
+      "GenericOfficialSourceTransport.request -> ephemeral WireResponse",
+      "source05_evidence.store_source05 -> strict validation -> durable PREPARED -> existing WU012 BodyStore -> atomic raw evidence/pin/PUBLISHED",
+      "exact RawMarketEvidence and PUBLISHED RawBodyWriteIntent request/response provenance verification",
+      "source05_security._parse_json -> frozen candidate DTO and tuple safe projection"
+    ],
+    "source_json_encapsulation": "Raw source JSON is parsed inside the adapter; only typed safe source projection and evidence identifiers cross its boundary.",
+    "admission_scope": [
+      "fixed profile adapter",
+      "source JSON encapsulation",
+      "strict validator binding",
+      "raw evidence linkage",
+      "safe source projection"
+    ],
+    "not_claimed": [
+      "SOURCE05 PASS",
+      "business quote accepted",
+      "bounded live observation completed",
+      "WU017 authorized"
+    ],
+    "candidate_evidence": {
+      "root": "D:/Asset Manage/source05-chinabond-adapter-runtime-20261020/r1/",
+      "head": "26a61808d08d66aaba52372f8b81df4ed8e8df80",
+      "tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
+      "backend_tree": "8957af85c097df74f3ada284da1b39c41b51ebef",
+      "verified_file_hashes": 62,
+      "linux_targeted": {
+        "collected": 609,
+        "passed": 609,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
         "head": "26a61808d08d66aaba52372f8b81df4ed8e8df80",
         "tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
         "backend_tree": "8957af85c097df74f3ada284da1b39c41b51ebef",
-        "verified_file_hashes": 62,
-        "linux_targeted": {
-          "collected": 609,
-          "passed": 609,
-          "failed": 0,
-          "errors": 0,
-          "skipped": 0,
-          "head": "26a61808d08d66aaba52372f8b81df4ed8e8df80",
-          "tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
-          "backend_tree": "8957af85c097df74f3ada284da1b39c41b51ebef",
-          "summary_sha256": "b8f293a5f4411271fe6ff8e76099a428590f12be510c77c03659fd452134bd2d",
-          "junit_sha256": "a7ee6e866a7f8283670b6fcd187debec499268ba7e6af54c77011f4a7525a81c",
-          "no_external_routes": true,
-          "no_real_chinabond_requests": true
-        },
-        "independent_review": "PASS_0_MATERIAL_FINDINGS",
-        "review_sha256": "4aa19b2591ebbf1f83bf647904b08ef059334525d4ba4c19efb6dc8e2767bceb",
-        "full_backend": {
-          "collected": 2384,
-          "passed": 2381,
-          "failed": 0,
-          "errors": 0,
-          "skipped": 3,
-          "head": "26a61808d08d66aaba52372f8b81df4ed8e8df80",
-          "tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
-          "backend_tree": "8957af85c097df74f3ada284da1b39c41b51ebef",
-          "summary_sha256": "dbc3dd381b7b8bcaec4f23e7a2167ed69df21dd5ff65055b4f21584db4b94588",
-          "junit_sha256": "d6035ec1118c48b5a3b3d63c3fc74e502262e97f99a7a6548f9f5dd4050763ab",
-          "no_external_routes": true,
-          "no_real_chinabond_requests": true
-        },
-        "full_backend_result": "PASS_EXIT_0",
-        "full_backend_skip_reason": "WINDOWS_POWERSHELL_ENTRYPOINT_NOT_APPLICABLE_ON_LINUX",
-        "targeted_rerun": "NO_EXACT_TREE_EQUIVALENCE",
-        "full_backend_rerun": "NO_EXACT_TREE_EQUIVALENCE",
-        "category_semantics": "transport355 includes security206; unique targeted count609, never sum overlapping groups"
+        "summary_sha256": "b8f293a5f4411271fe6ff8e76099a428590f12be510c77c03659fd452134bd2d",
+        "junit_sha256": "a7ee6e866a7f8283670b6fcd187debec499268ba7e6af54c77011f4a7525a81c",
+        "no_external_routes": true,
+        "no_real_chinabond_requests": true
       },
-      "unchanged_invariants": {
-        "wu014": "PASS",
-        "wu016": "PASS",
-        "strategy": "PASS",
-        "transport_runtime_changed": false,
-        "bodystore_runtime_changed": false,
-        "requirements": 79,
-        "work_units": 44,
-        "direct_dag_edges": 100,
-        "project_progress": "21/44"
+      "independent_review": "PASS_0_MATERIAL_FINDINGS",
+      "review_sha256": "4aa19b2591ebbf1f83bf647904b08ef059334525d4ba4c19efb6dc8e2767bceb",
+      "full_backend": {
+        "collected": 2384,
+        "passed": 2381,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 3,
+        "head": "26a61808d08d66aaba52372f8b81df4ed8e8df80",
+        "tree": "5a63b54f5f2743d4aed93811dc96dcfc0e1ea976",
+        "backend_tree": "8957af85c097df74f3ada284da1b39c41b51ebef",
+        "summary_sha256": "dbc3dd381b7b8bcaec4f23e7a2167ed69df21dd5ff65055b4f21584db4b94588",
+        "junit_sha256": "d6035ec1118c48b5a3b3d63c3fc74e502262e97f99a7a6548f9f5dd4050763ab",
+        "no_external_routes": true,
+        "no_real_chinabond_requests": true
       },
-      "remaining_planned": [
-        "bounded live observation through admitted transport + BodyStore + adapter",
-        "exact response strict validation/storage evidence",
-        "fresh SOURCE05 final closure review",
-        "WU017",
-        "WU020"
-      ],
-      "integration_boundaries": "Only three authorized docs after exact reviewed merge; no runtime/tests/baseline/governance change, real ChinaBond I/O, scheduler, cleanup, WU017/WU020 or deployment.",
-      "next_action": "RETURN_TO_OWNER_FOR_SOURCE05_BOUNDED_LIVE_OBSERVATION_AND_FINAL_CLOSURE_DECISION"
+      "full_backend_result": "PASS_EXIT_0",
+      "full_backend_skip_reason": "WINDOWS_POWERSHELL_ENTRYPOINT_NOT_APPLICABLE_ON_LINUX",
+      "targeted_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "full_backend_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "category_semantics": "transport355 includes security206; unique targeted count609, never sum overlapping groups"
     },
+    "unchanged_invariants": {
+      "wu014": "PASS",
+      "wu016": "PASS",
+      "strategy": "PASS",
+      "transport_runtime_changed": false,
+      "bodystore_runtime_changed": false,
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "project_progress": "21/44"
+    },
+    "remaining_planned": [
+      "bounded live observation through admitted transport + BodyStore + adapter",
+      "exact response strict validation/storage evidence",
+      "fresh SOURCE05 final closure review",
+      "WU017",
+      "WU020"
+    ],
+    "integration_boundaries": "Only three authorized docs after exact reviewed merge; no runtime/tests/baseline/governance change, real ChinaBond I/O, scheduler, cleanup, WU017/WU020 or deployment.",
+    "next_action": "RETURN_TO_OWNER_FOR_SOURCE05_BOUNDED_LIVE_OBSERVATION_AND_FINAL_CLOSURE_DECISION"
+  },
   "current_implementation_reconciliation": {
     "id": "SOURCE05_STRICT_V2_ADMISSION_METADATA_OVERLAY_V1",
     "scope": "EXACT_REVIEWED_STRICT_V2_VALIDATOR_AND_RAW_BINDING_ONLY",

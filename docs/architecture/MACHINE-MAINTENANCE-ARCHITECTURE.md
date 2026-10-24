@@ -1,3 +1,15 @@
+# 2026-10-25 WU026 runtime implementation candidate
+
+本节与 YAML `current_wu026_runtime_candidate` 为本分支最新 WU026 runtime capability overlay；下方治理 publication 的 PLANNED_NOT_IMPLEMENTED 为原时点记录。BASE=`b585364912775763c48a4e07c42f6486e98a5604`，branch=`wu026-history-read-amendment-runtime-20261025`，`CANDIDATE_NOT_INTEGRATED`，正式 progress=`28/44`，WU027 仍等待 Owner。
+
+实际符号：`pam.core.models.ApiMutationReceipt`、`pam.core.idempotency.execute_idempotent_mutation`、WU023 `commit_snapshot_amendment_in_transaction` / `commit_report_amendment_in_transaction`、`pam.api.history` 的 list/detail 及 `pam.api.history_mutations` 的 snapshot/report preview/commit。唯一新增 migration=`core.0002_api_mutation_receipt`，无 history schema；`history-read-v1` 七条路由。原 WU023 public wrappers、WU024 asset-read-v1 与 WU025 risk-goal-read-v1 契约保留。
+
+receipt-first exact replay、单 root atomic commit、typed immutable result verification；原件与 corrected view 分开；无 live-market integrity 依赖或 implicit historical backfill；不能证明 exact evidence 时 UNAVAILABLE，calculation_reproduced=false。当前 auth/session/CSRF/no-store 始终执行；first execution 验证独立 session-bound challenge 与 domain token；成功 replay 不依赖旧 challenge/session。
+
+全部 gate、最终完成状态与精确 Git 绑定见外部 `wu026-history-runtime-20261025/owner-return.json`。本 map 不预写尚未执行的 review/full PASS。WU026 高风险 full required，cluster full gate 仍 PENDING_UNTIL_WU027_EXACT_CANDIDATE；无 actual runtime DB migration、scheduler、real source request 或 main merge/push。
+
+---
+
 # 2026-10-24 ACR-020 / IPCR-017 current governance publication reconciliation
 
 本节与 YAML `current_acr020_ipcr017_publication` 为最新 baseline publication、WU026 eligibility 与 future full-backend policy overlay；现有 WU025/WU024 等actual-runtime overlays仍保留各自能力/证据权威，不新增runtime symbol。下方旧candidate/blocked/full-deferred文字仅保留原时点，不覆盖本节；其他来源/业务状态不变。
