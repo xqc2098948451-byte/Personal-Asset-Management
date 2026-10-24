@@ -37,13 +37,14 @@ def fund_pool(ctx, query):
     snapshot = pointer.publication.snapshot if pointer else None
     data = dict(members=[], coverage=dict(state='NOT_EVALUATED', complete=False,
         reason='ACCEPTED_UNIVERSE_UNAVAILABLE'), snapshot_version=None, manifest_hash=None,
-        official_dates=[], evaluated_at=None, valuation_input_binding='NOT_CAPTURED_AS_UNIVERSE')
+        official_dates=[], evaluated_at=None, evaluated_at_reason='EVALUATION_TIMESTAMP_NOT_PERSISTED',
+        source_snapshot_created_at=None, valuation_input_binding='NOT_CAPTURED_AS_UNIVERSE')
     if snapshot is None:
         return data, page([], query)[1]
     data.update(snapshot_version=snapshot.snapshot_version, manifest_hash=snapshot.manifest_hash,
         source_snapshot_id=str(snapshot.pk), official_dates=snapshot.official_dates,
         publication_version_date=snapshot.publication_version_date,
-        assessment_cutoff=snapshot.assessment_cutoff, evaluated_at=snapshot.created_at)
+        assessment_cutoff=snapshot.assessment_cutoff, source_snapshot_created_at=snapshot.created_at)
     try:
         # Reuse WU014's accepted completeness check; no source or physical file read.
         validate_persisted_snapshot(snapshot, require_present=False)

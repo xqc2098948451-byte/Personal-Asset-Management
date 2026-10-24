@@ -26,6 +26,10 @@ def test_pool_preserves_accepted_coverage_and_owner_evidence(accepted_pool, asse
     assert data['constraint_source']['coverage'] == 'COMPLETE'
     assert data['constraint_source']['coverage_basis'] == 'ACCEPTED_WU016_PAYLOAD_MANIFEST'
     assert data['snapshot_version'] and data['manifest_hash'] and data['official_dates']
+    assert data['evaluated_at'] is None
+    assert data['evaluated_at_reason'] == 'EVALUATION_TIMESTAMP_NOT_PERSISTED'
+    assert data['source_snapshot_created_at'] == '2026-10-19T18:00:00+00:00'
+    assert data['assessment_cutoff'] == data['publication_version_date'] == '2026-10-18'
     assert body['pagination']['count'] == 79
     rows = data['members']
     assert len(rows) == 79
