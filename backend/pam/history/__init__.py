@@ -1,0 +1,1 @@
+"""Immutable compact historical artifacts."""
