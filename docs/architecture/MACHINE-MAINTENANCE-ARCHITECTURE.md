@@ -1,3 +1,25 @@
+# 2026-10-24 current implementation reconciliation — WU022 integrated complete
+
+本节及 YAML `current_wu022_integration_reconciliation` 为当前 WU022 completion/history capabilities、25/44 与 WU023/WU024 eligibility overlay；下方记录保留历史时点。BASE_MAIN=`f6816b77b16fb7d8dfa440479bfe55d5a35c87d2`；reviewed candidate=`47f082225b2feb7c4a444d18615b859384bf7d28`；actual ordinary no-ff merge=`9b87bb194765123c1bdd3464adde21f0fe628bb6`，无冲突。merge complete tree=`41db7b60bd3fdc6c6a4f294d6b976c8bec8869f4`、backend=`6df7702c454f799054a2ada5b83e1bf5739293cb`、tests=`382c83673f534e1e52de37508085eab8ca9d6352` 与 candidate exact equal；history migration blobs 精确保留。status seal 只改三份授权文档，MIGRATIONS_EXECUTED=NO。
+
+WU022_STATUS=INTEGRATED_COMPLETE；WU022_COMPLETION=PASS；PROJECT_PROGRESS=25/44。Monthly snapshot / monthly cutoff / compact history integrity / monthly-snapshot job capability 均 INTEGRATED。WU023 唯一前置 WU022 已集成；WU024 的 WU021/WU014/WU017/WU018 已集成，二者均 ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER，未启动实现。完成集合 WU001–WU022 + WU028/029/030，共25；79 requirements / 44 WUs / 100 direct DAG edges 不变。
+
+- `backend/pam/history/apps.py::HistoryConfig` 经 `backend/pam/config/settings.py` 登记；`models.py::MonthlySnapshot/MonthlySnapshotItem` 使用 immutable history 模型与 SQL guards。
+- `history/provenance.py::strategy_at/account_at/eligible_publication/selection` 实施 cutoff 选择；`snapshots.py::period_bounds` 使用月末自然日与次月6日 Asia/Shanghai earliest capture，确认窗口次月1–5日；实际 captured_at/confirmed_at 保留，不以 capture date 替换 period_end。
+- `snapshots.py::capture_snapshot` 只绑定合格历史 WU021 run，缺失则保存 INCOMPLETE；重复 INITIAL 幂等，原 snapshot 不变。无 current rerun、synthetic run 或 today/late-market/post-cutoff-strategy backfill。
+- `snapshots.py::validate_snapshot_integrity/snapshot_replay_status` 读取 compact history payload/manifest/items/root/hash；不复制 full series/raw body，不持有永久 market pin；GC 不损历史可读性/hash，replay 在 inputs GC 后默认不可用，explicit replay pin 独立。
+- `WU022_SNAPSHOT_CAPTURE` 当前只消费 immutable WU021 compact inputs，不读取 GC-managed live rows，因此无需/不创建 temporary market pin，无 release-before-publication；durable publication、其他 owner 与 retention 保护保持，不扩大永久 retention。
+- `backend/pam/jobs/snapshot.py::register_snapshot_job/MonthlySnapshotJob` 接既有 WU019 fencing/commit_batch/checkpoint，monthly-snapshot 显式 enabled=False，scheduler 未启动/启用；真实 source request=NO。
+- `history.0001_initial` / `history.0002_immutable_guards` code status=INTEGRATED_EXACT_REVIEWED；本轮不执行任何 DB migration。
+
+验证继承：69 targeted / 0 failed / 0 errors + 165 Linux dependency-cone / 0 failed / 0 errors + independent review PASS_0_MATERIAL_FINDINGS。69 绑定 archive correction；165 绑定初始实现且 dependency files 不变；证据 SHA256、14项 Linux artifacts 与 exact tree 已核验，未重跑 runtime/tests/review。WU021/WU020/WU019/strategy invariants 继承 PASS。
+
+FULL_BACKEND_REQUIRED=NO_DEFERRED_TO_WU022_WU023_STAGE_GATE；FULL_BACKEND_RUN=NO；FULL_BACKEND_RESULT=NOT_RUN_BY_TIERED_TEST_POLICY。HISTORY_STAGE_FULL_BACKEND_GATE=AFTER_WU023_CANDIDATE_COMPLETE：届时先 WU023 targeted、WU022/WU021/history cone、migration regression、independent review，再对 combined history-stage exact candidate tree 运行 ONE FRESH COMPLETE BACKEND。本轮不开始 WU023/WU024。
+
+Actual paths/symbols/blobs、migration hashes、cutoff/compact/protection contract、证据和 Git anchors 见 YAML overlay。冻结基线、DAG、source/retention semantics 保持。创作时 remote publication/review 仍待执行；actual merge/status fresh review 与普通 push/fresh fetch 回执写入 `D:\Asset Manage\wu022-final-integration-20261024\owner-return.json`；NEXT_ACTION=RETURN_TO_OWNER_FOR_WU023_IMPLEMENTATION_DECISION。
+
+---
+
 # 2026-10-23 current implementation reconciliation — WU021 integrated complete
 
 本节及 YAML `current_wu021_integration_reconciliation` 是当前 WU021 completion/capability、24/44 progress 与 downstream eligibility overlay；下方 WU020/WU017、原 inventory/planned jobs 与 candidate 文档保留各自历史时点。source/retention semantics 与冻结基线/DAG 保持。

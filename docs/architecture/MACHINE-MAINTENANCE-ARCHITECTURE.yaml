@@ -13394,6 +13394,387 @@
       "gate8_gate9": "UNCLAIMED"
     },
     "next_action": "RETURN_TO_OWNER_FOR_WU022_IMPLEMENTATION_DECISION"
+  },
+  "current_wu022_integration_reconciliation": {
+    "id": "WU022_FINAL_INTEGRATION_20261024",
+    "authority": "OWNER_EXACT_WU022_FINAL_INTEGRATION_AND_FORMAL_COMPLETION",
+    "precedence": "Latest WU022 completion/history capability, 25/44 progress and WU023/WU024 eligibility overlay; prior records retain their historical scope. No baseline or DAG change.",
+    "base_main": "f6816b77b16fb7d8dfa440479bfe55d5a35c87d2",
+    "reviewed_candidate": "47f082225b2feb7c4a444d18615b859384bf7d28",
+    "candidate_branch": "wu022-monthly-snapshot-cutoff-20261023",
+    "reviewed_runtime_head": "b974d1b46c91168f2f8d043204d930b3f73ce2bd",
+    "wu022_merge_commit": "9b87bb194765123c1bdd3464adde21f0fe628bb6",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_complete_tree": "41db7b60bd3fdc6c6a4f294d6b976c8bec8869f4",
+    "reviewed_candidate_complete_tree": "41db7b60bd3fdc6c6a4f294d6b976c8bec8869f4",
+    "backend_runtime_tree": "6df7702c454f799054a2ada5b83e1bf5739293cb",
+    "backend_tests_tree": "382c83673f534e1e52de37508085eab8ca9d6352",
+    "pam_tree": "97d8b9eee663e441523521e15a7f428bca7d6279",
+    "merge_tree_equals_reviewed_candidate": true,
+    "exact_runtime_tree_equivalence": "PASS",
+    "exact_test_tree_equivalence": "PASS",
+    "exact_migration_blob_equivalence": "PASS",
+    "statuses": {
+      "WU022_STATUS": "INTEGRATED_COMPLETE",
+      "WU022_COMPLETION": "PASS",
+      "WU022_IMPLEMENTED": "YES",
+      "PROJECT_PROGRESS": "25/44",
+      "HISTORY_APP_CREATED": "YES",
+      "MONTHLY_SNAPSHOT_IMPLEMENTED": "YES",
+      "MONTHLY_SNAPSHOT_ITEM_IMPLEMENTED": "YES",
+      "SNAPSHOT_INTEGRITY_VALIDATOR_IMPLEMENTED": "YES",
+      "MONTHLY_SNAPSHOT_CAPABILITY": "INTEGRATED",
+      "MONTHLY_CUTOFF_CAPABILITY": "INTEGRATED",
+      "COMPACT_HISTORY_INTEGRITY_CAPABILITY": "INTEGRATED",
+      "MONTHLY_SNAPSHOT_JOB_CAPABILITY": "INTEGRATED",
+      "MIGRATION_CODE_STATUS": "INTEGRATED_EXACT_REVIEWED",
+      "MIGRATIONS": "history.0001_initial;history.0002_immutable_guards",
+      "MIGRATIONS_EXECUTED": "NO",
+      "WU023_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU024_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "MONTHLY_SNAPSHOT_JOB_ENABLED": "NO",
+      "MONTHLY_SNAPSHOT_JOB_DEFAULT_DISABLED": "YES",
+      "SCHEDULER_ENABLED": "NO",
+      "SCHEDULER_STARTED": "NO",
+      "REAL_SOURCE_REQUEST_PERFORMED": "NO"
+    },
+    "inherited_reviewed_contract": {
+      "PERIOD_END_RULE": "TARGET_MONTH_LAST_CALENDAR_DAY_ASIA_SHANGHAI",
+      "CONFIRMATION_WINDOW": "NEXT_MONTH_DAY_1_THROUGH_5",
+      "EARLIEST_CAPTURE_RULE": "NEXT_MONTH_DAY_6_ASIA_SHANGHAI",
+      "ACCOUNT_CUTOFF_SELECTION": "PASS",
+      "MARKET_CUTOFF_SELECTION": "PASS",
+      "STRATEGY_CUTOFF_SELECTION": "PASS",
+      "ACTUAL_CONFIRMED_AT_PRESERVED": "YES",
+      "TODAY_BALANCE_BACKFILL": "NO",
+      "POST_CUTOFF_STRATEGY_APPLIED": "NO",
+      "HISTORICAL_WU021_RUN_BINDING": "PASS",
+      "NEWER_CURRENT_RUN_BACKFILL": "NO",
+      "MISSING_HISTORICAL_RUN_BEHAVIOR": "PERSIST_INCOMPLETE",
+      "INCOMPLETE_SNAPSHOT_PERSISTED": "PASS",
+      "DUPLICATE_INITIAL_IDEMPOTENCY": "PASS",
+      "ORIGINAL_SNAPSHOT_MUTATED": "NO",
+      "SNAPSHOT_CAPTURE_PROTECTION": "PASS",
+      "DURABLE_PUBLICATION_BEFORE_RELEASE": "PASS",
+      "OTHER_OWNER_PROTECTION_PRESERVED": "PASS",
+      "COMPACT_MANIFEST": "PASS",
+      "FULL_MARKET_SERIES_COPIED": "NO",
+      "RAW_BODY_COPIED_TO_SNAPSHOT": "NO",
+      "SNAPSHOT_PERMANENT_MARKET_PIN": "NO",
+      "GC_INDEPENDENT_HISTORY_READ": "PASS",
+      "HISTORY_HASH_STABILITY_AFTER_GC": "PASS",
+      "EXACT_REPLAY_DEFAULT": "UNAVAILABLE_IF_INPUTS_GCED",
+      "EXPLICIT_REPLAY_PIN_SEPARATE": "PASS",
+      "WU021_INVARIANTS": "PASS",
+      "WU020_RETENTION_REGRESSION": "PASS",
+      "WU019_JOB_INVARIANTS": "PASS",
+      "STRATEGY_INVARIANTS": "PASS",
+      "MONTHLY_SNAPSHOT_IMMUTABLE": "YES",
+      "MONTHLY_SNAPSHOT_ITEM_IMMUTABLE": "YES",
+      "PERIOD_END_IS_CAPTURE_DATE": "NO",
+      "POST_CUTOFF_MARKET_BACKFILL": "NO",
+      "CONFIRMED_AT_REWRITTEN_TO_PERIOD_END": "NO"
+    },
+    "app": "pam.history.apps.HistoryConfig",
+    "models": [
+      "MonthlySnapshot",
+      "MonthlySnapshotItem"
+    ],
+    "actual_code_bindings": [
+      {
+        "path": "backend/pam/history/apps.py",
+        "git_blob": "31192be6c057c60a2991f1594e7869f6209898d7",
+        "sha256": "84944689719cc49d827e5d8095e1ed8df586cc123b57b04a2206ba9186fa2dce",
+        "symbols": [
+          "HistoryConfig"
+        ]
+      },
+      {
+        "path": "backend/pam/history/models.py",
+        "git_blob": "f58643c5bc4e12ce21d122429f909dba9b847136",
+        "sha256": "db625160f50385c1019d360d9334542c650cacc0da65e8a0075c0cd754386573",
+        "symbols": [
+          "MonthlySnapshot",
+          "MonthlySnapshotItem"
+        ]
+      },
+      {
+        "path": "backend/pam/history/provenance.py",
+        "git_blob": "c3fcd73e548a1ac273adf384ba0bf9feb10dbca8",
+        "sha256": "49f3bdc2b12afac7a33c719e5e71a481344db5791c1b722d0c953522cc5e0650",
+        "symbols": [
+          "strategy_at",
+          "account_at",
+          "_business_dates",
+          "eligible_publication",
+          "selection"
+        ]
+      },
+      {
+        "path": "backend/pam/history/snapshots.py",
+        "git_blob": "b62c988d137ac449ab4f79eb853cc8ff43255c28",
+        "sha256": "b4ce710bc8ab27692815778189e2056b2325f04b8afafc74691e1486eb72827c",
+        "symbols": [
+          "CaptureNotEligible",
+          "SelectionChanged",
+          "SnapshotResult",
+          "period_bounds",
+          "register_owners",
+          "item_summary",
+          "_item",
+          "_assessment",
+          "_prepare",
+          "_owned",
+          "validate_snapshot_integrity",
+          "snapshot_checkpoint",
+          "capture_snapshot",
+          "snapshot_replay_status"
+        ]
+      },
+      {
+        "path": "backend/pam/jobs/snapshot.py",
+        "git_blob": "3c8d7d0e3c7e28c85c0e878553ff029fdbf09364",
+        "sha256": "44de57dfe451c365cad021cd31848effc8be66d25fd3f86f01b3094f6773d3dd",
+        "symbols": [
+          "_config",
+          "register_snapshot_job",
+          "MonthlySnapshotOutcome",
+          "MonthlySnapshotJob"
+        ]
+      },
+      {
+        "path": "backend/pam/config/settings.py",
+        "git_blob": "cb6891d60f709275c519e0f288c17672c1221ec8",
+        "sha256": "5619c8d001ab71622fca6dee33e824a66b323276294a297de35f812dd3466d12",
+        "symbols": [
+          "positive_security_value"
+        ]
+      }
+    ],
+    "actual_test_bindings": [
+      {
+        "path": "backend/tests/database/test_history_migrations.py",
+        "git_blob": "7a6a37723f76b3b6db07d3e06799a89cfb8b2d66",
+        "sha256": "e7e9bdc63054839d0cbaf96a978f4b5008231c6dbf60c31bb21b7b525e943645"
+      },
+      {
+        "path": "backend/tests/history/__init__.py",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "backend/tests/history/helpers.py",
+        "git_blob": "3bbbe45e51c4e090bcc5e53619d11b87039ad67d",
+        "sha256": "9b2764653fc534826b94ee2eba8869f66d5b2bf3a3a041aad1fbb9dea19b6bb7"
+      },
+      {
+        "path": "backend/tests/history/test_snapshot_archives.py",
+        "git_blob": "5001a540cf4f1d1c43945cf28844a7b7de6b5616",
+        "sha256": "d1306c6854e234726fadc06bb3f7c74078d43f9d56a11f28b4c167b60c786f16"
+      },
+      {
+        "path": "backend/tests/history/test_snapshot_concurrency.py",
+        "git_blob": "e966304a402571c13e2417aad4c5314773f5b328",
+        "sha256": "924ad71f199d1f0d079eb0aff08e1d05070776204c009439fde5806c7e07126d"
+      },
+      {
+        "path": "backend/tests/history/test_snapshot_gc.py",
+        "git_blob": "a85d1252cf1c8dbdfa3bed59a6c62bac210ba6a0",
+        "sha256": "189fe786a5c767656ef2b666947b27303c7a2e0cc46f4d707d9336b07bb242dd"
+      },
+      {
+        "path": "backend/tests/history/test_snapshots.py",
+        "git_blob": "f1ab749c40b3c764993a957c233cdd1dcaa149e7",
+        "sha256": "a6481121ec38024d705670f022cd3f2825bf2409e975ddcce54402b68ae0d6b0"
+      },
+      {
+        "path": "backend/tests/integration/test_monthly_cutoff.py",
+        "git_blob": "ceda7e9b29772c36859cc0e1f1ff2bf335f6e10c",
+        "sha256": "63aa1b20835748008fcc9708c93ab45446a0dd43b1d223b71de60d2c83a4a562"
+      },
+      {
+        "path": "backend/tests/jobs/test_snapshot_job.py",
+        "git_blob": "b880d6bf4d9a91169e05f6093b0199effe7ae4bd",
+        "sha256": "95ffa89540902ad30457b1b56cab959fba8fe083a12ad768503fc6662eb45fad"
+      }
+    ],
+    "migrations": [
+      {
+        "path": "backend/pam/history/migrations/0001_initial.py",
+        "git_blob": "aaeeae9f3f7d19d1082958f72b3f2a5390194a0e",
+        "sha256": "a237efe6ccaf55dda66f33ab9febbf50b02f561ae0c191a91264d6379aea5bc3",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      },
+      {
+        "path": "backend/pam/history/migrations/0002_immutable_guards.py",
+        "git_blob": "c2ef67855f6aea150ff198149f164185988d343d",
+        "sha256": "1119663b23c33d17b482ac24212570058b1753d2feb43b6b1901ea3d576f8787",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      },
+      {
+        "path": "backend/pam/history/migrations/__init__.py",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      }
+    ],
+    "topology": [
+      "period_bounds: month last calendar day; confirmation window next-month days 1-5; earliest capture next-month day 6 Asia/Shanghai; real captured_at/confirmed_at preserved",
+      "provenance.strategy_at/account_at/eligible_publication/selection: cutoff-valid inputs and exact historical WU021 run; absent eligible run persists INCOMPLETE; no current rerun or synthetic backfill",
+      "capture_snapshot: immutable INITIAL snapshot/items, duplicate idempotency; compact WU021 publication copied without full market series or raw bodies",
+      "validate_snapshot_integrity: history-only canonical identity/payload/manifest/item/root/hash checks survive qualified market/body GC; replay availability is separate",
+      "WU022_SNAPSHOT_CAPTURE consumes immutable compact WU021 inputs only: no live GC-managed dependency, temporary market pin or release is needed/created; publication durability and other owners remain protected; no permanent market retention expansion",
+      "MonthlySnapshotJob/register_snapshot_job: existing WU019 JobRun fencing/commit_batch/checkpoint integration, enabled=False; persisted slot determines target; scheduler remains disabled"
+    ],
+    "job": {
+      "key": "monthly-snapshot",
+      "entry": "backend/pam/jobs/snapshot.py::register_snapshot_job",
+      "handler": "backend/pam/jobs/snapshot.py::MonthlySnapshotJob.__call__",
+      "default_enabled": false,
+      "enabled": false,
+      "scheduler_enabled": false,
+      "scheduler_started": false
+    },
+    "candidate_evidence": {
+      "root": "D:\\Asset Manage\\wu022-contract-gate-20261023",
+      "targeted_head": "b974d1b46c91168f2f8d043204d930b3f73ce2bd",
+      "dependency_cone_head": "6ddceffcc5b97dd68922a0e77af39aa93fdf5b54",
+      "dependency_cone_selected_files_unchanged": true,
+      "evidence_sha256": {
+        "targeted-review-fix-junit.xml": "d691b4e8ce810da45e62d45132143f1e0b18b76e6d36891c3f7eb110e6f7f149",
+        "dependency-linux-final\\summary.json": "5efb28a84e13476c104a7cdcd0481062808d4fd9ada7ad74927aaffaa4f17da4",
+        "dependency-linux-final\\junit.xml": "de52e5d5858727320112febd1712f324afcc2e3f69be69bcf858b986499b15d3",
+        "independent-review-final.txt": "ac8b8bd6f5ac40bd8218d62bdcfd2489382f6d9dc693e73e94cb3ee546b41128",
+        "documentation-seal-review.txt": "1e0eff84ba3ddb902e8b8d25b6447ed8c87caf27b355589c5fa4f04078bddf24"
+      },
+      "dependency_artifact_records_verified": 14,
+      "testing": {
+        "TARGETED": "69 passed / 0 failed / 0 errors",
+        "TARGETED_TEST_COUNT": 69,
+        "TARGETED_RERUN": "NO_EXACT_TREE_EQUIVALENCE",
+        "DEPENDENCY_CONE": "165 passed / 0 failed / 0 errors",
+        "DEPENDENCY_CONE_TEST_COUNT": 165,
+        "DEPENDENCY_CONE_RERUN": "NO_EXACT_TREE_EQUIVALENCE",
+        "INDEPENDENT_REVIEW": "PASS_0_MATERIAL_FINDINGS",
+        "INDEPENDENT_CODE_REVIEW_RERUN": "NO_RUNTIME_CHANGE",
+        "FULL_BACKEND": "NOT_RUN_BY_TIERED_TEST_POLICY",
+        "FULL_BACKEND_REQUIRED": "NO_DEFERRED_TO_WU022_WU023_STAGE_GATE",
+        "FULL_BACKEND_RUN": "NO",
+        "FULL_BACKEND_RESULT": "NOT_RUN_BY_TIERED_TEST_POLICY",
+        "FULL_BACKEND_RERUN": "NO_TIERED_TEST_POLICY",
+        "FULL_BACKEND_STAGE_GATE": "DEFERRED_TO_WU022_WU023_HISTORY_STAGE_COMPLETION",
+        "HISTORY_STAGE_FULL_BACKEND_GATE": "AFTER_WU023_CANDIDATE_COMPLETE",
+        "RUNTIME_TESTS_RERUN": "NO"
+      },
+      "inheritance": "69 targeted covers reviewed archive correction; Linux 165 dependency files unchanged. Merge/status runtime/tests/migrations equal exact reviewed candidate. Original failures and reviews preserved."
+    },
+    "testing_policy": {
+      "wu022_standalone_full_backend": false,
+      "full_backend_stage_gate": "AFTER_WU023_CANDIDATE_COMPLETE",
+      "wu023_required": [
+        "WU023 targeted",
+        "WU022/WU021/history dependency-cone",
+        "migration regression",
+        "independent review"
+      ],
+      "history_stage": "ONE FRESH COMPLETE BACKEND on WU022 + WU023 history-stage exact candidate tree after WU023 candidate completion"
+    },
+    "downstream_dependencies": {
+      "WU023": [
+        "WU022"
+      ],
+      "WU024": [
+        "WU021",
+        "WU014",
+        "WU017",
+        "WU018"
+      ]
+    },
+    "integrated_predecessors": {
+      "WU021": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "1aa678cd5f84fe4b230180ce1ff8e9d83472c6a5",
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md"
+      },
+      "WU014": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "10039d10b0dc11f1b176f1d8b457ae9fe50d7acd",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md"
+      },
+      "WU017": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "03ab3840a1a85b89aadd1224dc02bcb0a9e26bea",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/DEVELOPMENT_STATUS.md"
+      },
+      "WU018": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "f6ef1ee9373dba8d420062d500958461b8c7090a",
+        "ancestor_of_base": true,
+        "status_evidence": "docs/work-units/WU-018-integration-20261014.md"
+      },
+      "WU022": {
+        "status": "INTEGRATED_COMPLETE",
+        "integrated_commit": "9b87bb194765123c1bdd3464adde21f0fe628bb6"
+      }
+    },
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU020",
+      "WU021",
+      "WU022",
+      "WU028",
+      "WU029",
+      "WU030"
+    ],
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": 25,
+      "remaining_work_units": 19
+    },
+    "publication": {
+      "status_at_commit": "REMOTE_PUBLICATION_PENDING",
+      "integration_review": "REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH",
+      "actual_receipts": "D:\\Asset Manage\\wu022-final-integration-20261024\\owner-return.json"
+    },
+    "boundaries": {
+      "status_seal_allowed_paths": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+        "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
+      ],
+      "runtime_tests_migrations_changed_after_merge": false,
+      "migrations_executed": false,
+      "scheduler_started": false,
+      "real_source_request_performed": false,
+      "downstream_implementation_started": false,
+      "baselines_and_dag_changed": false
+    },
+    "next_action": "RETURN_TO_OWNER_FOR_WU023_IMPLEMENTATION_DECISION"
   }
-
 }
