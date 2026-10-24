@@ -2,6 +2,7 @@
 
 import sqlite3
 import time
+from contextvars import ContextVar
 
 from django.db import connections, transaction, OperationalError
 from django.db.models import F
@@ -10,6 +11,15 @@ from .errors import GenerationOverflow, PersistenceBusy, PersistenceError, Stale
 from .values import INT64_MAX
 
 MAX_WRITE_ATTEMPTS = 3
+_short_write_root = ContextVar('core_short_write_root', default=None)
+
+
+def require_short_write_transaction(*, using='default'):
+    """Prove the active root belongs to this helper, not an arbitrary atomic block."""
+    conn = _connection(using)
+    if (not conn.in_atomic_block or not conn.atomic_blocks or
+            _short_write_root.get() != (conn, conn.atomic_blocks[0])):
+        raise ValueError('A controlled short write transaction is required.')
 
 
 def _connection(using):
@@ -54,12 +64,15 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
     for attempt in range(max_attempts):
         try:
             with transaction.atomic(using=using, durable=True):
-                result = mutation()
-                if conn.run_on_commit:
-                    # An on_commit exception occurs AFTER commit, so retrying it would
-                    # replay a committed mutation. Reject hooks before committing.
-                    raise ValueError("Short write callbacks must not schedule commit hooks.")
-                return result
+                marker = _short_write_root.set((conn, conn.atomic_blocks[0]))
+                try:
+                    result = mutation()
+                    if conn.run_on_commit:
+                        # Reject before commit: hook exceptions occur after durability.
+                        raise ValueError("Short write callbacks must not schedule commit hooks.")
+                    return result
+                finally:
+                    _short_write_root.reset(marker)
         except OperationalError as exc:
             if not _is_lock_error(exc):
                 raise
