@@ -104,3 +104,13 @@ no second chain query is used for DTO assembly. Real second-thread commit
 regressions cover both snapshot and report reads (two RED cases, then 35 affected
 tests GREEN). Targeted reconciliation now covers 138 unique passing cases. This
 repair requires another fresh whole-candidate review before the full gate.
+
+Fresh review at `23ea88c` passed with zero material findings. The first complete
+history-stage backend run collected 2,947 cases: 2,943 passed, one failed, three
+existing Windows PowerShell cases skipped, zero errors (exit 1). The failure was
+the WU002 upgrade fixture loading history while excluding its dependent apps.
+Its legacy-only app exclusion now includes history; the complete upgrade and all
+owner/session/rate-limit/generation assertions remain unchanged. Runtime and
+migrations are unchanged. Initial failure evidence is retained externally.
+Affected regression and a fresh review must pass before the single permitted
+replacement final full run; this document does not predict their results.
