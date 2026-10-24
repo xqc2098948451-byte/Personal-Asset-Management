@@ -95,3 +95,12 @@ frozen-source case was independently reproduced and corrected. The affected fina
 gate passed 60 tests; the complete targeted reconciliation contains 136 unique
 passing cases, retaining the unchanged WU022/dependency evidence. A new fresh
 review and exact final full gate remain required after this repair.
+
+The second independent review at `7815c33` confirmed those repairs and found a
+read concurrency issue: two separate chain queries could mix an older payload
+with a newer chain in one VALID response. The resolver now passes the same
+validated immutable chain list to HistoryView along with its latest/payload;
+no second chain query is used for DTO assembly. Real second-thread commit
+regressions cover both snapshot and report reads (two RED cases, then 35 affected
+tests GREEN). Targeted reconciliation now covers 138 unique passing cases. This
+repair requires another fresh whole-candidate review before the full gate.

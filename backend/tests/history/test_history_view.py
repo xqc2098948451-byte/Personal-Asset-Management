@@ -66,3 +66,47 @@ def test_same_timestamp_chain_follows_links_instead_of_uuid_order(history_env):
         p = fact_preview(e, s, amount=amount, clock=lambda: at)
         amendments.append(commit_snapshot_amendment(p, owner_id=e['owner'].pk, token=p.token))
     assert [a['id'] for a in HistoryView(owner_id=e['owner'].pk).snapshot(s.pk).amendment_chain] == [str(a.pk) for a in amendments]
+
+
+@pytest.mark.parametrize('kind', ['SNAPSHOT', 'REPORT'])
+def test_concurrent_append_cannot_mix_effective_payload_and_amendment_chain(history_env, monkeypatch, kind):
+    from concurrent.futures import ThreadPoolExecutor
+    from django.db import connections, close_old_connections
+    from pam.calculation.models import json_text
+    from pam.calculation.context import digest
+    import pam.history.views as views
+    from pam.history.amendments import (commit_snapshot_amendment, preview_report_amendment,
+        commit_report_amendment)
+    from tests.history.helpers import snapshot
+    e = history_env
+    if kind == 'SNAPSHOT':
+        original = prepared(e)
+        preview = fact_preview(e, original)
+        commit = commit_snapshot_amendment
+        read_name = 'snapshot'
+    else:
+        original = report(e).report
+        snapshot(e)
+        preview = preview_report_amendment(owner_id=e['owner'].pk, report_id=original.pk, include_new_snapshots=True)
+        commit, read_name = commit_report_amendment, 'report'
+    resolver = views.effective_artifact
+    def writer():
+        close_old_connections()
+        try:
+            return commit(preview, owner_id=e['owner'].pk, token=preview.token)
+        finally:
+            connections.close_all()
+    def interleaved(*args, **kwargs):
+        resolved = resolver(*args, **kwargs)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(writer).result(timeout=20)
+        return resolved
+    monkeypatch.setattr(views, 'effective_artifact', interleaved)
+    result = getattr(views.HistoryView(owner_id=e['owner'].pk), read_name)(original.pk)
+    assert result.integrity_status == 'VALID'
+    assert digest(json_text(result.payload)) == result.effective_hash
+    assert result.effective_hash == (result.amendment_chain[-1]['corrected_payload_hash']
+        if result.amendment_chain else original.payload_hash)
+    monkeypatch.setattr(views, 'effective_artifact', resolver)
+    fresh = getattr(views.HistoryView(owner_id=e['owner'].pk), read_name)(original.pk)
+    assert len(fresh.amendment_chain) == 1 and fresh.effective_hash != original.payload_hash

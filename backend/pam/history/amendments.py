@@ -194,11 +194,13 @@ def validate_amendment_chain(artifact, *, owner_id, artifact_kind):
     return chain
 
 
-def effective_artifact(kind, identity, owner_id):
+def effective_artifact(kind, identity, owner_id, *, include_chain=False):
+    """Resolve one immutable chain observation; optionally return that same list."""
     row = _artifact(kind, identity, owner_id)
     chain = validate_amendment_chain(row, owner_id=owner_id, artifact_kind=kind)
     latest = chain[-1] if chain else None
-    return row, latest, json.loads(latest.corrected_payload if latest else row.payload)
+    result = row, latest, json.loads(latest.corrected_payload if latest else row.payload)
+    return (*result, chain) if include_chain else result
 
 
 def _apply_patches(payload, patches):
