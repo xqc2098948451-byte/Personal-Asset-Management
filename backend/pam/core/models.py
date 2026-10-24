@@ -1,6 +1,7 @@
 """Only system metadata/generation and reference-only audits are concrete core tables."""
 
 import json
+import re
 from datetime import date
 from uuid import UUID, uuid4
 
@@ -165,3 +166,51 @@ class CoreAudit(ImmutableModel):
                 raise ValueError("Audit metadata does not match payload.")
         except (ValueError, TypeError) as exc:
             raise ValidationError("Invalid audit contract.") from exc
+
+
+API_MUTATION_RESULT_KINDS = {
+    'HISTORY_SNAPSHOT_AMENDMENT': 'SNAPSHOT_AMENDMENT',
+    'HISTORY_REPORT_AMENDMENT': 'REPORT_AMENDMENT',
+}
+API_IDEMPOTENCY_KEY = re.compile(r'[A-Za-z0-9._:-]{1,128}')
+API_SHA256 = re.compile(r'[0-9a-f]{64}')
+
+
+class ApiMutationReceipt(ImmutableModel):
+    """Successful atomic mutation proof; no request, response, secret or lifecycle state."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    mutation_kind = models.CharField(max_length=64)
+    idempotency_key = models.CharField(max_length=128)
+    request_hash = models.CharField(max_length=64)
+    result_kind = models.CharField(max_length=32)
+    result_id = models.UUIDField()
+    result_hash = models.CharField(max_length=64)
+    created_at = UTCDateTimeField(default=utc_now, editable=False)
+    schema_version = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=('owner', 'mutation_kind', 'idempotency_key'),
+                name='core_api_mutation_identity'),
+            models.CheckConstraint(condition=models.Q(schema_version=1), name='core_api_receipt_schema_v1'),
+            models.CheckConstraint(condition=(
+                models.Q(mutation_kind='HISTORY_SNAPSHOT_AMENDMENT', result_kind='SNAPSHOT_AMENDMENT') |
+                models.Q(mutation_kind='HISTORY_REPORT_AMENDMENT', result_kind='REPORT_AMENDMENT')),
+                name='core_api_receipt_typed_pair'),
+        ]
+
+    def clean(self):
+        super().clean()
+        try:
+            require_uuid(self.id)
+            require_uuid(self.result_id)
+            require_utc(self.created_at)
+            if (API_MUTATION_RESULT_KINDS.get(self.mutation_kind) != self.result_kind or
+                    type(self.schema_version) is not int or self.schema_version != 1 or
+                    not isinstance(self.idempotency_key, str) or not API_IDEMPOTENCY_KEY.fullmatch(self.idempotency_key) or
+                    any(not isinstance(h, str) or not API_SHA256.fullmatch(h)
+                        for h in (self.request_hash, self.result_hash))):
+                raise ValueError('Invalid receipt binding.')
+        except (ValueError, TypeError) as exc:
+            raise ValidationError('Invalid API mutation receipt contract.') from exc
