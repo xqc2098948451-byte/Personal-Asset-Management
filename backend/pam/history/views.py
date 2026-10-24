@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import json
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
 
 from .amendments import effective_artifact, validate_amendment_chain
 from .models import MonthlySnapshot, HistoricalReport
@@ -44,7 +44,7 @@ class HistoryView:
         try:
             original, latest, payload = effective_artifact(kind, row.pk, self.owner_id)
             chain = validate_amendment_chain(row, owner_id=self.owner_id, artifact_kind=kind)
-        except (ValueError, KeyError, TypeError, ValidationError) as exc:
+        except (ValueError, KeyError, TypeError, ValidationError, ObjectDoesNotExist) as exc:
             return HistoricalView(kind, str(row.pk), mode, row.payload_hash, None, None, [], 'INVALID',
                 'UNAVAILABLE', 'UNAVAILABLE', None, False, str(exc))
         sources = [row] if kind == 'SNAPSHOT' else [v.snapshot for v in row.items.select_related('snapshot')]

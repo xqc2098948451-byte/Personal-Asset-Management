@@ -79,3 +79,19 @@ review report, full JUnit/SHA256 and source-tree manifest bind the eventual resu
 to the exact candidate commit without changing the tree after the full run. All
 development/harness failures remain in that evidence package. No main merge/push
 or downstream implementation follows from a candidate PASS.
+
+The first fresh review at `a2cf501` found two material issues: a caller could create
+a self-hashed false correction through ordinary ORM, and a scalar from changed
+bond/DCA business context could be spliced into old facts. That failed report and
+all three independent reproductions are retained externally. The history-only fix
+reconstructs exact evidence and output in model acceptance and independent reads,
+including corrected strategy bindings; all non-monetary business context must
+match. Invalid evidence inserted by bypassing model validation reads as INVALID.
+Report evidence verification follows only its declared frozen sources, preserving
+the same view when another missing monthly original later arrives. No account,
+valuation/risk, retention, scheduler or existing migration was changed by the fix.
+Ten regression cases cover the repair; nine first failed together, the additional
+frozen-source case was independently reproduced and corrected. The affected final
+gate passed 60 tests; the complete targeted reconciliation contains 136 unique
+passing cases, retaining the unchanged WU022/dependency evidence. A new fresh
+review and exact final full gate remain required after this repair.

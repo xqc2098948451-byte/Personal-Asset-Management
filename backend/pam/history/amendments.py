@@ -112,6 +112,33 @@ def validate_correction_run(run):
             run.replay_mode != 'VERIFIED_CORRECTION' or any(getattr(run, k) != v for k, v in VERSIONS.items()) or
             json.loads(run.input_manifest) != m['evidence']):
         raise ValueError('CORRECTION_RUN_BINDING_MISMATCH')
+    # Acceptance and independent reads must prove the actual correction facts,
+    # not merely hashes of caller-supplied, mutually consistent JSON. Account
+    # evidence is immutable business history and is never managed by market GC.
+    if run.base_amendment_id is None:
+        base_payload, base_hash = json.loads(original.payload), original.payload_hash
+    else:
+        model, field = _chain_model(run.artifact_kind)
+        previous = model.objects.get(**{field: original}, pk=run.base_amendment_id, owner_id=run.owner_id)
+        checked_manifest(previous.corrected_payload, previous.corrected_payload_hash)
+        base_payload, base_hash = json.loads(previous.corrected_payload), previous.corrected_payload_hash
+    evidence = json.loads(run.input_manifest)
+    if run.artifact_kind == 'SNAPSHOT':
+        expected_evidence = _fact_evidence(original, base_payload,
+            tuple(AccountFact(**spec) for spec in evidence['specs']), run.owner_id)
+        corrected = _apply_patches(base_payload, expected_evidence['patches'])
+    else:
+        expected_evidence = _frozen_report_evidence(original, base_payload, evidence, run.owner_id)
+        corrected = _report_from_evidence(original, expected_evidence, run.owner_id)
+    if expected_evidence != evidence:
+        raise ValueError('CORRECTION_EVIDENCE_MISMATCH')
+    if (m['original_effective_view_hash'] != base_hash or corrected == base_payload or
+            digest(json_text(corrected)) != m['corrected_payload_hash']):
+        raise ValueError('CORRECTION_OUTPUT_MISMATCH')
+    corrected_strategies = ({original.period: corrected['strategy']} if run.artifact_kind == 'SNAPSHOT'
+        else corrected['strategy_bindings_by_period'])
+    if m['corrected_strategy_bindings'] != corrected_strategies:
+        raise ValueError('CORRECTION_STRATEGY_MISMATCH')
     return True
 
 
@@ -220,14 +247,20 @@ def _fact_evidence(original, payload, facts, owner_id):
             raise ValueError('CORRECTION_ACCOUNT_IDENTITY_MISMATCH')
         i, account = matches[0]
         # New dated/account/denomination context is not a scalar correction.
-        if (account['data']['as_of_date'] != data['as_of_date'] or
-                any(account['data'].get(k) != data.get(k) for k in ('currency', 'quantity_basis'))):
+        # Revision/audit identities may change; business context may not. In
+        # particular, a face amount from different bond units, or a weekly DCA
+        # amount effective in the future, is not evidence for the old scalar.
+        audit_fields = {'revision_id', 'previous_revision_id', 'confirmation_id', 'operation',
+            'source_reference', 'evidence_reference'}
+        context_fields = (set(account['data']) | set(data)) - _FACT_FIELDS - audit_fields
+        if any(account['data'].get(k) != data.get(k) for k in context_fields):
             raise ValueError('CORRECTION_ACCOUNT_CONTEXT_MISMATCH')
         patches.append(dict(path=['accounts', i, 'data', fact.field], value=data[fact.field],
             original_hash=digest(json_text(account['data'][fact.field])),
             provenance=dict(reference=revision.reference.to_dict(), revision_hash=digest(json_text(data)),
                 confirmation_id=str(revision.confirmation_id), confirmation_hash=revision.confirmation.content_hash,
                 source_kind=revision.confirmation.source_kind, source_version=revision.confirmation.schema_version,
+                source_reference=data.get('source_reference'), evidence_reference=data.get('evidence_reference'),
                 business_date=revision.as_of_date.isoformat(), semantic_identity=fact.entity_type + ':' + fact.field,
                 unit='CNY_MINOR' if fact.field.endswith('_minor') else 'SCALED_UNITS',
                 basis='ACCEPTED_HISTORICAL_ACCOUNT_FACT')))
@@ -290,6 +323,22 @@ def _report_evidence(original, payload, amendment_ids, include_new, owner_id):
         sources[s.period] = _report_source(summary)
     return dict(kind='FROZEN_MONTHLY_VIEWS', sources=[sources[p] for p in sorted(sources)],
         requested_amendments=[str(v) for v in amendment_ids], include_new_snapshots=include_new)
+
+
+def _frozen_report_evidence(original, base_payload, evidence, owner_id):
+    """Verify the declared source set; never rediscover later monthly originals."""
+    if type(evidence['include_new_snapshots']) is not bool or type(evidence['requested_amendments']) is not list:
+        raise ValueError('CORRECTION_EVIDENCE_MISMATCH')
+    expected = _report_evidence(original, base_payload, tuple(evidence['requested_amendments']), False, owner_id)
+    sources = {_artifact('SNAPSHOT', s['snapshot_id'], owner_id).period: s for s in expected['sources']}
+    for source in evidence['sources']:
+        snapshot = _artifact('SNAPSHOT', source['snapshot_id'], owner_id)
+        if snapshot.period not in sources:
+            if not evidence['include_new_snapshots'] or source['amendment_id'] is not None:
+                raise ValueError('CORRECTION_EVIDENCE_MISMATCH')
+            sources[snapshot.period] = _report_source(monthly_content(snapshot, owner_id=owner_id))
+    return expected | dict(sources=[sources[p] for p in sorted(sources)],
+        include_new_snapshots=evidence['include_new_snapshots'])
 
 
 def _preview_hash(values):
