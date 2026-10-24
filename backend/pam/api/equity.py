@@ -1,0 +1,99 @@
+"""Equity run facts and independent accepted fund pool source state."""
+import json
+
+from django.core.exceptions import ValidationError
+from pam.market.models import FundUniverseCurrent, PurchaseConstraintObservation
+from pam.market.universe_store import validate_persisted_snapshot
+from .common import asset_get, page
+from .holdings import account_facts, dca_facts
+from .metrics import metric, unavailable
+from .overview import BUCKETS, assessment_summary
+
+
+@asset_get()
+def equity(ctx, query):
+    holdings = account_facts(ctx, 'equity')
+    summary = assessment_summary(ctx)
+    return dict(market_value=metric(ctx, 'allocation.equity'),
+        total_cost=metric(ctx, 'equity.total_cost'), unrealized_pl=metric(ctx, 'equity.unrealized_pl'),
+        unrealized_return=metric(ctx, 'equity.unrealized_return', 'fraction'),
+        current_weight=metric(ctx, 'weight.equity', 'fraction'),
+        bucket_weights={k: metric(ctx, 'weight.' + k, 'fraction') for k in BUCKETS},
+        target_ranges={k: ctx.target('equity.' + k) for k in BUCKETS},
+        target_range=ctx.target('allocation.equity'),
+        deviations=[d for d in summary['rebalance_assessment']['deviations'] if d['scope'] in ('equity', *BUCKETS)],
+        holdings=holdings, dca_plans=dca_facts(ctx, 'equity'),
+        pending_allocation=[r for r in account_facts(ctx, 'cash') if r['classification'] == 'PENDING_ALLOCATION'],
+        execution_constraints=summary['rebalance_assessment']['execution_constraints'],
+        nav=[dict(holding_id=h['holding_id'], **h['nav']) for h in holdings],
+        index_data=unavailable('INDEX_DISPLAY_OUTPUT_NOT_PERSISTED_IN_RUN'),
+        **summary), None
+
+
+@asset_get(selectors=('bucket',), paginated=True)
+def fund_pool(ctx, query):
+    pointer = FundUniverseCurrent.objects.select_related('publication__snapshot').filter(pk=1).first()
+    snapshot = pointer.publication.snapshot if pointer else None
+    data = dict(members=[], coverage=dict(state='NOT_EVALUATED', complete=False,
+        reason='ACCEPTED_UNIVERSE_UNAVAILABLE'), snapshot_version=None, manifest_hash=None,
+        official_dates=[], evaluated_at=None, valuation_input_binding='NOT_CAPTURED_AS_UNIVERSE')
+    if snapshot is None:
+        return data, page([], query)[1]
+    data.update(snapshot_version=snapshot.snapshot_version, manifest_hash=snapshot.manifest_hash,
+        source_snapshot_id=str(snapshot.pk), official_dates=snapshot.official_dates,
+        publication_version_date=snapshot.publication_version_date,
+        assessment_cutoff=snapshot.assessment_cutoff, evaluated_at=snapshot.created_at)
+    try:
+        # Reuse WU014's accepted completeness check; no source or physical file read.
+        validate_persisted_snapshot(snapshot, require_present=False)
+    except (ValidationError, ValueError, KeyError, TypeError):
+        data['coverage'] = dict(state='NOT_EVALUATED', complete=False,
+            reason='ACCEPTED_UNIVERSE_COVERAGE_UNVERIFIED')
+        return data, page([], query)[1]
+    data['coverage'] = dict(state=snapshot.coverage_state, complete=snapshot.coverage_state == 'COMPLETE',
+        evidence=snapshot.coverage, scope='ACCEPTED_OFFICIAL_SNAPSHOT')
+    # WU016 has append-only versioned observations rather than a current pointer.
+    # Its publication contract orders complete batches by created_at/version.
+    latest = PurchaseConstraintObservation.objects.filter(upstream_snapshot=snapshot,
+        validation_status='ACCEPTED').order_by('-created_at', 'snapshot_version').first()
+    constraints = list(PurchaseConstraintObservation.objects.filter(snapshot_version=latest.snapshot_version,
+        upstream_snapshot=snapshot).order_by('share_code')) if latest else []
+    by_code = {r.share_code: r for r in constraints}
+    data['constraint_source'] = dict(snapshot_version=latest.snapshot_version if latest else None,
+        manifest_hash=latest.manifest_hash if latest else None,
+        coverage='COMPLETE' if len(constraints) == len(snapshot.manifest['members']) else 'PARTIAL_OR_UNAVAILABLE')
+    rows = []
+    for member in snapshot.members.order_by('share_code'):
+        bucket = {'SP500': 'sp500', 'NASDAQ100': 'nasdaq100'}[member.target_index]
+        if query.get('bucket') and query['bucket'] != bucket:
+            continue
+        groups = {f['group']: f for f in member.payload['fields']}
+        direct = groups['DIRECT_SALES_ELIGIBILITY']
+        direct_value = json.loads(direct['value_json'])
+        fact = by_code.get(member.share_code)
+        used = bool(fact and ctx.used('purchase_constraint', fact.pk))
+        row = dict(share_code=member.share_code, parent_code=member.parent_code,
+            share_class=member.share_class, currency=member.currency, target_index=bucket,
+            manager_name=member.payload['manager_name'], business_state=member.business_state,
+            direct_sales_eligibility=direct_value['direct_sales_eligibility'],
+            direct_sales_evidence_basis=member.direct_sales_evidence_basis,
+            availability_evidence_basis=member.availability_evidence_basis,
+            policy_id=member.policy_id, policy_version=member.policy_version,
+            policy_effective_date=member.policy_effective_date,
+            official_source_claim=direct['official_source_claim'],
+            provenance_category=member.direct_sales_evidence_basis,
+            source_member_id=str(member.pk), source_snapshot_id=str(snapshot.pk),
+            purchase_status=fact.status if fact else None, limit_text=fact.limit_text if fact else None,
+            limit_unit=fact.limit_unit if fact else None, effective_date=fact.effective_date if fact else None,
+            source_date=fact.source_date if fact else None, checked_at=fact.checked_at if fact else None,
+            fetched_at=fact.fetched_at if fact else None,
+            constraint_revision=fact.revision if fact else None,
+            constraint_observation_id=str(fact.pk) if fact else None,
+            purchase_status_reason=None if fact else 'ACCEPTED_PURCHASE_CONSTRAINT_UNAVAILABLE',
+            used_in_current_run=False,
+            valuation_input_binding=dict(universe_member='NOT_CAPTURED_AS_UNIVERSE',
+                purchase_constraint_used_in_current_run=used,
+                purchase_constraint_identity=str(fact.pk) if used else None))
+        rows.append(row)
+    data['members'], pagination = page(rows, query)
+    return data, pagination
