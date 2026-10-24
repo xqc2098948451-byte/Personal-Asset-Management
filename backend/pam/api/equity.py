@@ -2,6 +2,7 @@
 import json
 
 from django.core.exceptions import ValidationError
+from pam.market.adapters.purchase_constraints import load_packaged as accepted_constraints
 from pam.market.models import FundUniverseCurrent, PurchaseConstraintObservation
 from pam.market.universe_store import validate_persisted_snapshot
 from .common import asset_get, page
@@ -59,9 +60,20 @@ def fund_pool(ctx, query):
     constraints = list(PurchaseConstraintObservation.objects.filter(snapshot_version=latest.snapshot_version,
         upstream_snapshot=snapshot).order_by('share_code')) if latest else []
     by_code = {r.share_code: r for r in constraints}
+    constraints_complete = False
+    if latest:
+        try:
+            accepted = accepted_constraints(snapshot_version=latest.snapshot_version)
+            constraints_complete = (accepted.upstream_manifest_hash == snapshot.manifest_hash
+                and accepted.upstream_snapshot_version == snapshot.snapshot_version
+                and all(r.manifest_hash == accepted.manifest_hash for r in constraints)
+                and tuple(r.payload for r in constraints) == tuple(f.payload() for f in accepted.facts))
+        except (ValueError, TypeError, KeyError):
+            pass
     data['constraint_source'] = dict(snapshot_version=latest.snapshot_version if latest else None,
         manifest_hash=latest.manifest_hash if latest else None,
-        coverage='COMPLETE' if len(constraints) == len(snapshot.manifest['members']) else 'PARTIAL_OR_UNAVAILABLE')
+        coverage='COMPLETE' if constraints_complete else 'PARTIAL_OR_UNAVAILABLE',
+        coverage_basis='ACCEPTED_WU016_PAYLOAD_MANIFEST' if constraints_complete else None)
     rows = []
     for member in snapshot.members.order_by('share_code'):
         bucket = {'SP500': 'sp500', 'NASDAQ100': 'nasdaq100'}[member.target_index]

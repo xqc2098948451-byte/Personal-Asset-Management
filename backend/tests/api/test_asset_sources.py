@@ -23,6 +23,8 @@ def test_pool_preserves_accepted_coverage_and_owner_evidence(accepted_pool, asse
         ('INSERT ', 'UPDATE ', 'DELETE ', 'REPLACE ')))
     data = body['data']
     assert data['coverage']['complete'] is True and data['coverage']['state'] == 'COMPLETE'
+    assert data['constraint_source']['coverage'] == 'COMPLETE'
+    assert data['constraint_source']['coverage_basis'] == 'ACCEPTED_WU016_PAYLOAD_MANIFEST'
     assert data['snapshot_version'] and data['manifest_hash'] and data['official_dates']
     assert body['pagination']['count'] == 79
     rows = data['members']
@@ -70,6 +72,22 @@ def test_partial_pool_never_claims_complete(accepted_pool, asset_browser, monkey
     response = asset_browser.get(url('equity/fund-pool'))
     assert response.status_code == 200
     assert response.json()['data']['coverage']['complete'] is False
+
+
+def test_constraint_count_alone_cannot_certify_checkpoint_coverage(accepted_pool, asset_browser, monkeypatch):
+    from pam.market.models import PurchaseConstraintObservation
+    original = PurchaseConstraintObservation.from_db.__func__
+    def altered(cls, db, field_names, values):
+        row = original(cls, db, field_names, values)
+        if 'payload' in row.__dict__:
+            row.payload = row.payload | {'revision': 'f' * 64}
+        return row
+    monkeypatch.setattr(PurchaseConstraintObservation, 'from_db', classmethod(altered))
+    response = asset_browser.get(url('equity/fund-pool') + '?limit=100')
+    assert response.status_code == 200
+    data = response.json()['data']
+    assert len(data['members']) == 79
+    assert data['constraint_source']['coverage'] == 'PARTIAL_OR_UNAVAILABLE'
 
 
 def test_quotes_keep_sides_ytm_and_exact_identity_binding(asset_publication, asset_browser):

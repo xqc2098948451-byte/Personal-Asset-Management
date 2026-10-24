@@ -87,7 +87,10 @@ def test_csrf_owner_only_methods_and_closed_routes(strategy_browser, strategy_ow
         assert Client().get(path).status_code == 403
     assert strategy_browser.post(paths[1], {}, content_type="application/json").status_code == 403
     assert strategy_browser.get(paths[1]).status_code == 405
-    assert strategy_browser.get("/api/v1/holdings/").status_code == 404
+    # WU024 now exposes the read route; this fixture has no published assessment.
+    holdings = strategy_browser.get("/api/v1/holdings/")
+    assert holdings.status_code == 503
+    assert holdings.json()["code"] == "CURRENT_ASSESSMENT_UNAVAILABLE"
     for method in ("put", "patch", "delete"):
         assert getattr(strategy_browser, method)("/api/v1/holdings/00000000-0000-0000-0000-000000000001/",
             {}, content_type="application/json", HTTP_X_CSRFTOKEN=strategy_browser.cookies["csrftoken"].value).status_code == 404
