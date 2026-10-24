@@ -1,3 +1,23 @@
+# 2026-10-24 current implementation reconciliation — WU025 integrated complete
+
+本节与 YAML `current_wu025_integration_reconciliation` 是最新 WU025 completion/capabilities、28/44 与 WU026/WU027 eligibility overlay；旧 inventory/overlays 仅保留原时点，不改 frozen baseline 或 DAG。MAIN_BEFORE=`0ab923e599b8de116fe15c50b30898d573d1711d`，reviewed candidate=`4f070ca1e17a73119d05a4f93c501eb5d29a1372`，actual ordinary no-ff merge=`0757df60ddf471e6edfc83cb17cff8c966a77aa0`，parents 为 base/candidate，无冲突。
+
+Merge complete tree=`f73a53e8788a595f5097f496ef3c38b71d86cea0`、backend=`7ef6e553cc252231af9b1bc9c67c3caaf7bb35bf`、runtime=`d9b8401216908c10855da8be352c2a09df94465d`、tests=`288bd2856a96d1fb1d65c4ddfb976734f0cb737a`、API=`7d90821f88f784edca48581973208f4e3f48c752` 与 candidate exact equal；51项 migration blobs 不变。status seal 仅三份授权文档；runtime/tests/API 必须在实际 status HEAD 继续精确相等，未执行 migration。
+
+WU025_STATUS=INTEGRATED_COMPLETE；WU025_COMPLETION=PASS；PROJECT_PROGRESS=28/44。RISK_READ_API_CAPABILITY、GOAL_READ_API_CAPABILITY、RISK_DTO_CAPABILITY、GOAL_DTO_CAPABILITY、RC02_API_CONTRACT_CAPABILITY、GOAL_PATH_READ_CAPABILITY 均 INTEGRATED；schema=`risk-goal-read-v1`。实际 source paths/AST symbols/Git blobs、继承测试与来源版本在 YAML。
+
+- `pam.api.risk.risk` 发布 persisted RiskAssessment/CurrentAssessment 与 Finding，current/resolved 分离；overall无重聚合，RC-02 RED+unknown、NOT_EVALUATED+known YELLOW、coverage、Data Status、INFO、six display fields/provenance 保持。resolved 两端 owner scope、resolution reasons、created_at/id 稳定分页不影响 current。
+- `pam.api.goals.goals` 默认 current run strategy 与 overview 一致，历史 exact immutable strategy/hash/假设 + latest matching published owner/version run，排序 valuation_at/created_at/id DESC；无 current strategy/account/market 回填。无 matching run 为200 explicit NOT_EVALUATED。六项已有 goal metrics 用共享 MetricDTO，RC06既有 assess_goal 仅提供未持久化 path/status/basis，无重复公式；BEHIND 不改风险，规划不是保证收益。
+- `common.py` 共享 owner/auth/error/no-store/query/transaction 边界；WU024 CurrentAssetReadContext 与 MetricDTO、九条 asset routes 语义保持。decimal string/null、原 dates/provenance/reasons 不变。GET业务零写，无独立goal写/交易/通知接口；overview原 placeholder 保持，standalone goals已集成。
+
+证据继承：67 targeted PASS、510 unique cone PASS=509 native+1 Linux、145 auth/security PASS、independent code review PASS_0_MATERIAL_FINDINGS；77项 evidence hashes和38项 Linux artifacts已核验，原 native平台失败与两次precheck/所有历史记录保留，不声称首轮全绿。计划哈希 minor 已最终刷新核验。runtime/tests/API 未变，本轮无 backend tests、安全suite或代码审查重跑，仅对 actual merge/status 做 fresh 轻量 metadata review。
+
+API_CLUSTER=WU024_WU025_WU026_WU027；FULL_BACKEND_REQUIRED=NO_DEFERRED_TO_API_CLUSTER_GATE；FULL_BACKEND_RUN=NO；FULL_BACKEND_RERUN=NO_API_CLUSTER_POLICY；API_CLUSTER_FULL_GATE=PENDING_UNTIL_WU027_EXACT_CANDIDATE。完成集合 WU001–WU025+WU028/029/030=28/44，79 requirements/44 WUs/100 direct edges不变。WU026(WU023/WU024)、WU027(WU019/WU020/WU022/WU024)前置均已集成，均 ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；无 downstream implementation。
+
+Scheduler enabled/started=NO；真实source请求=NO；schema/migration=NONE，未执行migration。WU009/WU008-goal/WU021/WU024/strategy invariants按不变runtime继承PASS。status创作时review/push pending；actual status SHA、fresh integration review、race gate、ordinary main push与fresh remote verification事后回执见 `D:/Asset Manage/wu025-final-integration-20261024/owner-return.json`。下一主线WU026，随后WU027 exact candidate完成再运行一次API-cluster full；本轮停止返回Owner。
+
+---
+
 # 2026-10-24 current implementation reconciliation — WU024 integrated complete
 
 本节与 YAML `current_wu024_integration_reconciliation` 为最新 WU024 completion/capabilities、27/44、WU025/WU026/WU027 eligibility overlay；原 inventory、baseline 与历史 overlays 保留原时点和范围。MAIN_BEFORE=`bffdc08648e20c942a5267af0ce8adf3c2cef8f5`；reviewed candidate=`4dc444d7f7ca9b725c5d4af9ac16dd9b260931b7`；actual ordinary no-ff merge=`5ac3758e61f59bc7a02b0153c58b611615e85644`，parents 为 base/candidate，无冲突。

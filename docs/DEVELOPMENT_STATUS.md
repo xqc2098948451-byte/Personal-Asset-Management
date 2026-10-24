@@ -1,3 +1,82 @@
+# 2026-10-24 最新集成权威状态 — WU025 final integration + formal completion
+
+Owner 授权 exact reviewed candidate `4f070ca1e17a73119d05a4f93c501eb5d29a1372` 普通 no-ff merge；actual merge=`0757df60ddf471e6edfc83cb17cff8c966a77aa0`，parents 为 MAIN_BEFORE / candidate，无冲突。本节与机器地图 `current_wu025_integration_reconciliation` 是 WU025 completion/capabilities、28/44 和 WU026/WU027 eligibility 的最新权威 overlay；下方旧阶段和全部原始证据保留。
+
+```text
+WU025_STATUS=INTEGRATED_COMPLETE
+WU025_COMPLETION=PASS
+WU025_IMPLEMENTED=YES
+WU025_IMPLEMENTATION_CANDIDATE=4f070ca1e17a73119d05a4f93c501eb5d29a1372
+WU025_MERGE_COMMIT=0757df60ddf471e6edfc83cb17cff8c966a77aa0
+MAIN_BEFORE=0ab923e599b8de116fe15c50b30898d573d1711d
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+CANDIDATE_EVIDENCE_CHECK=PASS
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+EXACT_RUNTIME_TREE_EQUIVALENCE=PASS
+EXACT_TEST_TREE_EQUIVALENCE=PASS
+EXACT_API_TREE_EQUIVALENCE=PASS
+PROJECT_PROGRESS=28/44
+RISK_READ_API_CAPABILITY=INTEGRATED
+GOAL_READ_API_CAPABILITY=INTEGRATED
+RISK_DTO_CAPABILITY=INTEGRATED
+GOAL_DTO_CAPABILITY=INTEGRATED
+RC02_API_CONTRACT_CAPABILITY=INTEGRATED
+GOAL_PATH_READ_CAPABILITY=INTEGRATED
+RISK_GOAL_READ_SCHEMA_VERSION=risk-goal-read-v1
+TARGETED=67 passed / 0 failed / 0 errors
+DEPENDENCY_CONE=510 passed / 0 failed / 0 errors
+DEPENDENCY_CONE_COMPOSITION=509_NATIVE_PLUS_1_LINUX
+DEPENDENCY_CONE_NATIVE_COUNT=509
+DEPENDENCY_CONE_LINUX_ADDITIONAL_COUNT=1
+ORIGINAL_PLATFORM_FAILURE_EVIDENCE_PRESERVED=YES
+SECURITY_REGRESSION=PASS
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE
+DEPENDENCY_CONE_RERUN=NO_EXACT_TREE_EQUIVALENCE
+SECURITY_REGRESSION_RERUN=NO_EXACT_TREE_EQUIVALENCE
+INDEPENDENT_CODE_REVIEW_RERUN=NO_RUNTIME_CHANGE
+RUNTIME_TESTS_RERUN=NO
+FULL_BACKEND=NOT_RUN_BY_API_CLUSTER_TIERED_POLICY
+FULL_BACKEND_REQUIRED=NO_DEFERRED_TO_API_CLUSTER_GATE
+FULL_BACKEND_RUN=NO
+FULL_BACKEND_RERUN=NO_API_CLUSTER_POLICY
+API_CLUSTER=WU024_WU025_WU026_WU027
+API_CLUSTER_FULL_GATE=PENDING_UNTIL_WU027_EXACT_CANDIDATE
+NEW_DATABASE_SCHEMA_REQUIRED=NO
+MIGRATION=NONE
+MIGRATION_TREE_CHANGE=NONE
+MIGRATIONS_EXECUTED=NO
+WU009_INVARIANTS=PASS
+WU008_GOAL_INVARIANTS=PASS
+WU021_INVARIANTS=PASS
+WU024_INVARIANTS=PASS
+STRATEGY_INVARIANTS=PASS
+WU026_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER
+WU027_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER
+SCHEDULER_ENABLED=NO
+REAL_SOURCE_REQUEST_PERFORMED=NO
+REMOTE_STATUS_AT_COMMIT=REMOTE_PUBLICATION_PENDING
+INTEGRATION_REVIEW=REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH
+NEXT_ACTION=RETURN_TO_OWNER_FOR_WU026_IMPLEMENTATION_DECISION
+```
+
+Merge complete tree 与 reviewed candidate 精确相等；backend/runtime/tests/API 及51项 migration blobs 全部相等。独立 status seal 仅修改三份授权状态文档，其完整 tree 因文档变化而不同，runtime/tests/API 必须继续等于 candidate。无 schema/migration 变更，未执行 migration。
+
+`pam.api.risk` 的 current/resolved 读取与 RiskDTO 已集成：overall 直接取 persisted RiskAssessment，RC-02 决策不在 API 重算；RED+critical unknown 保留 RED 与 unknown，YELLOW+critical unknown 保留 overall NOT_EVALUATED 与 known YELLOW。Data Status、coverage、unknown/known findings、INFO 和 resolved history 独立，六字段、逻辑 provenance、resolution reasons 与稳定分页保持。resolved 不进入 current aggregation。
+
+`pam.api.goals` 的 GoalDTO 与 goal path read 已集成：默认绑定 current run strategy，与 overview 同 run；明确历史版本绑定 owner-scoped immutable strategy/hash/原假设及 latest matching published run，不混入 current account/market。无 matching run 返回200与显式不可评估。六项已持久化目标指标复用 WU024 MetricDTO；未持久化 path/status 复用 `pam.calculation.goals`，无新增 completion/future-value/remaining-time/path 公式。GOAL_DISABLED、TARGET_MISSING、TIME_CONFLICT 与 YEAR_END_CONTINUOUS_PLANNING_APPROXIMATION 保持；BEHIND 不改变 Investment Risk，无风险提升/交易建议。
+
+67 targeted、510 unique dependency-cone（509 native +1 Linux）及145 auth/security 按 exact tree 继承，均无最终 failed/errors/skips；独立代码审查 PASS_0_MATERIAL_FINDINGS。原 native run 是509 PASS/1 Linux-only physical-storage rejection/exit1，Linux 同一测试 identity 在相同 backend tree 下 PASS；两次 harness precheck（磁盘门槛、旧 harness metadata KeyError，均未执行测试）保留，不声称所有平台首轮全绿。候选证据77项哈希、Linux38项 artifacts 及计划哈希 minor 修复已只读核验。本轮未重跑 backend tests/security/code review；fresh integration/status review 仅检查元数据、Git与证据绑定。
+
+完成集合 WU001–WU025 + WU028/WU029/WU030=28/44；79 requirements /44 WUs /100 direct DAG edges 不变。WU026 依赖 WU023/WU024，WU027 依赖 WU019/WU020/WU022/WU024，均已 integrated，二者继续 ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER，未实施。下一主线 WU026，之后 WU027 exact candidate 再执行一次 API cluster full backend gate；当前该 gate 仍 pending。
+
+GET_ONLY/OWNER_ONLY/no-store、GET_BUSINESS_WRITES=0、decimal string/null 与日期/provenance/reason 不变，无 null-to-zero、float、新 goal write/trade/notification endpoint。WU024 overview 原 placeholder 语义不改，standalone /goals 已集成。未改 reviewed runtime/tests、冻结基线、Implementation Plan、WU DAG、ACR/BCR/IPCR 或 frontend；未启 scheduler、未执行真实 source request。
+
+创作时 actual status review 与 remote publication 待执行；actual status SHA、fresh merge/status review、push race gate、普通 main push 与 fresh remote equality/clean 回执事后写入 `D:/Asset Manage/wu025-final-integration-20261024/owner-return.json`，不预写自身SHA或未来成功。候选原证据根 `D:/Asset Manage/wu025-risk-goal-read-api-20261024/` 只读保留，详细 source/AST/blob/证据和 Git anchors 见机器地图。完成后停止，返回 Owner 决定 WU026。
+
+---
+
 # 2026-10-24 最新集成权威状态 — WU024 final integration + formal completion
 
 Owner 授权 exact reviewed candidate `4dc444d7f7ca9b725c5d4af9ac16dd9b260931b7` 普通 no-ff merge；actual merge=`5ac3758e61f59bc7a02b0153c58b611615e85644`，parents 依次为 MAIN_BEFORE / candidate。本节及机器地图 `current_wu024_integration_reconciliation` 覆盖旧 candidate、26/44 和 downstream eligibility 时点；原始证据与历史记录全部保留。
