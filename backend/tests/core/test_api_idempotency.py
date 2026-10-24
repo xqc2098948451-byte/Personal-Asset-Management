@@ -92,3 +92,17 @@ def test_exact_key_bounds_and_db_immutability(history_env, key):
     row.refresh_from_db()
     assert row.result_hash == 'b'*64
 
+
+def test_canonical_request_hash_is_order_independent_ascii_and_explicit_null():
+    from hashlib import sha256
+    from pam.core.idempotency import canonical_request_hash
+    expected = b'{"artifact_id":null,"mutation_kind":"HISTORY_REPORT_AMENDMENT","owner_id":1,"reason":"\\u4fee\\u6b63","schema":"api-mutation-request-v1"}'
+    binding = dict(schema='api-mutation-request-v1', owner_id=1, mutation_kind='HISTORY_REPORT_AMENDMENT',
+        reason='修正', artifact_id=None)
+    assert canonical_request_hash(binding) == sha256(expected).hexdigest()
+    assert canonical_request_hash(dict(reversed(list(binding.items())))) == sha256(expected).hexdigest()
+    assert canonical_request_hash({k: v for k, v in binding.items() if k != 'artifact_id'}) != sha256(expected).hexdigest()
+    for invalid in (float('nan'), float('inf')):
+        with pytest.raises(ValueError):
+            canonical_request_hash(binding | dict(reason=invalid))
+

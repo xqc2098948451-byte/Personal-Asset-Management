@@ -84,6 +84,103 @@ def test_actual_transaction_faults_rollback_all_rows(history_env, monkeypatch, s
     assert counts() == (0, 0, 0)
 
 
+def process_command(e, p, key='same-key', request_hash='a'*64):
+    from dataclasses import asdict
+    import json
+    import os
+    import subprocess
+    import sys
+    from django.conf import settings
+    environment = dict(os.environ, PAM_DB_PATH=str(e['db']), PAM_SECRET_KEY=settings.SECRET_KEY,
+        DJANGO_SETTINGS_MODULE='pam.config.settings')
+    environment.pop('PAM_AUTH_DB_PATH', None)
+    result = subprocess.run([sys.executable, '-m', 'tests.integration.history_mutation_worker'],
+        input=json.dumps(dict(preview=asdict(p), key=key, request_hash=request_hash)),
+        text=True, capture_output=True, env=environment, timeout=45)
+    assert result.returncode == 0, 'Independent mutation process failed'
+    return json.loads(result.stdout)
+
+
+def test_restart_reopens_same_disk_database_and_recovers_lost_response(history_env):
+    from django.db import connections
+    e = history_env
+    p = fact_preview(e, prepared(e))
+    a, _ = command(e, p)
+    connections.close_all()
+    result = process_command(e, p)
+    assert result == dict(id=str(a.pk), manifest_hash=a.manifest_hash, replayed=True, counts=[1, 1, 1])
+    assert counts() == (1, 1, 1)
+
+
+@pytest.mark.parametrize('case', ['same_request', 'different_request', 'different_keys'])
+def test_independent_process_concurrency_serializes_receipt_and_chain(history_env, case):
+    from concurrent.futures import ThreadPoolExecutor
+    from django.db import connections
+    e = history_env
+    s = prepared(e)
+    first = fact_preview(e, s)
+    second = first if case == 'same_request' else fact_preview(e, s, amount=140000)
+    key2 = 'other-key' if case == 'different_keys' else 'same-key'
+    hash2 = 'a'*64 if case == 'same_request' else 'b'*64
+    connections.close_all()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        left = pool.submit(process_command, e, first)
+        right = pool.submit(process_command, e, second, key2, hash2)
+        results = [left.result(), right.result()]
+    assert counts() == (1, 1, 1)
+    if case == 'same_request':
+        assert sorted(r['replayed'] for r in results) == [False, True]
+        assert results[0]['id'] == results[1]['id']
+    else:
+        code = 'IDEMPOTENCY_CONFLICT' if case == 'different_request' else 'AMENDMENT_CHAIN_CONFLICT'
+        assert sum(r.get('error') == code for r in results) == 1
+        assert sum(r.get('replayed') is False for r in results) == 1
+
+
+def test_busy_exhaustion_then_retry_is_safe(history_env):
+    import sqlite3
+    from django.db import connection, connections
+    from pam.core.errors import PersistenceBusy
+    e = history_env
+    p = fact_preview(e, prepared(e))
+    connections.close_all()
+    with connection.cursor() as cursor:
+        cursor.execute('PRAGMA busy_timeout=1')
+    blocker = sqlite3.connect(e['db'], timeout=0.001)
+    try:
+        blocker.execute('BEGIN IMMEDIATE')
+        with pytest.raises(PersistenceBusy):
+            command(e, p)
+    finally:
+        blocker.rollback()
+        blocker.close()
+    assert counts() == (0, 0, 0)
+    assert command(e, p)[1] is False and counts() == (1, 1, 1)
+
+
+@pytest.mark.parametrize('field,value', [('result_hash', 'c'*64), ('result_id', '0'*31+'1'),
+    ('result_kind', 'REPORT_AMENDMENT')])
+def test_corrupted_receipt_fails_closed_without_repair(history_env, field, value):
+    from django.db import connection
+    from pam.core.models import ApiMutationReceipt
+    mod = service()
+    e = history_env
+    p = fact_preview(e, prepared(e))
+    command(e, p)
+    # Corruption fixture deliberately bypasses DB guards; ordinary SQL tampering
+    # is independently rejected by the receipt schema tests.
+    with connection.cursor() as cursor:
+        cursor.execute('DROP TRIGGER core_api_receipt_no_update')
+        cursor.execute('PRAGMA ignore_check_constraints=ON')
+        try:
+            cursor.execute(f'UPDATE core_apimutationreceipt SET {field}=%s', [value])
+        finally:
+            cursor.execute('PRAGMA ignore_check_constraints=OFF')
+    with pytest.raises(mod.IntegrityFailure):
+        command(e, p)
+    assert counts() == (1, 1, 1)
+
+
 def primitive():
     from pam.history import amendments
     assert hasattr(amendments, 'commit_snapshot_amendment_in_transaction'), 'Transaction primitive is missing'

@@ -1,4 +1,4 @@
-"""Only system metadata/generation and reference-only audits are concrete core tables."""
+"""Shared system state, reference-only audits and successful mutation receipts."""
 
 import json
 import re

@@ -16,11 +16,11 @@ def history_api(history_env, settings):
 
 def browser_for(e):
     browser = Client(enforce_csrf_checks=True)
+    browser.get('/auth/csrf/')
     browser.force_login(e['owner'])
     session = browser.session
     session['_pam_started_at'] = session['_pam_last_seen'] = time()
     session.save()
-    browser.get('/auth/csrf/')
     return browser
 
 
