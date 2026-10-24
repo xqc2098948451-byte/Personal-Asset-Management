@@ -14100,5 +14100,831 @@
       "actual_receipts": "D:/Asset Manage/wu023-final-integration-20261024/owner-return.json"
     },
     "next_action": "RETURN_TO_OWNER_FOR_WU024_IMPLEMENTATION_DECISION"
+  },
+  "current_wu024_integration_reconciliation": {
+    "id": "WU024_FINAL_INTEGRATION_20261024",
+    "authority": "Owner exact WU024 final integration + formal completion order",
+    "precedence": "Latest WU024 capability/completion, 27/44 progress and WU025/WU026/WU027 eligibility overlay; earlier records retain their historical time and scope. No baseline or DAG change.",
+    "base_main": "bffdc08648e20c942a5267af0ce8adf3c2cef8f5",
+    "reviewed_candidate": "4dc444d7f7ca9b725c5d4af9ac16dd9b260931b7",
+    "candidate_branch": "wu024-current-asset-read-apis-20261024",
+    "reviewed_runtime_head": "8a9ebc828f457db194b3beec93e905d809ca18c3",
+    "wu024_merge_commit": "5ac3758e61f59bc7a02b0153c58b611615e85644",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_parents": [
+      "bffdc08648e20c942a5267af0ce8adf3c2cef8f5",
+      "4dc444d7f7ca9b725c5d4af9ac16dd9b260931b7"
+    ],
+    "merge_conflicts": "NONE",
+    "exact_trees": {
+      "complete": "7b9cd809d34e48efaeb508eba484fe5430daf468",
+      "backend": "197f8bcb121fddd9bd7aa2e6eab2c1d57d26c8f8",
+      "backend/pam": "720b9a3273e09c8dafb924d2b53fa77fb9eb106b",
+      "backend/tests": "3fd3799a6ddf38363627479139ccf6ede267f4ae",
+      "backend/pam/api": "0b102a2f82f8c80e59cbae6050a9e6c4e112c504"
+    },
+    "merge_tree_equals_reviewed_candidate": true,
+    "runtime_tests_api_exact_equivalence": "PASS_AT_MERGE_AND_REQUIRED_AT_STATUS_HEAD",
+    "statuses": {
+      "WU024_IMPLEMENTED": "YES",
+      "WU024_STATUS": "INTEGRATED_COMPLETE",
+      "PROJECT_PROGRESS": "27/44",
+      "API_PACKAGE_CREATED": "YES",
+      "ASSET_READ_SCHEMA_VERSION": "asset-read-v1",
+      "OVERVIEW_API_IMPLEMENTED": "YES",
+      "HOLDINGS_API_IMPLEMENTED": "YES",
+      "EQUITY_API_IMPLEMENTED": "YES",
+      "FUND_POOL_API_IMPLEMENTED": "YES",
+      "BONDS_API_IMPLEMENTED": "YES",
+      "BOND_QUOTES_API_IMPLEMENTED": "YES",
+      "BOND_CASHFLOWS_API_IMPLEMENTED": "YES",
+      "GOLD_API_IMPLEMENTED": "YES",
+      "CASH_API_IMPLEMENTED": "YES",
+      "NEW_DATABASE_SCHEMA_REQUIRED": "NO",
+      "MIGRATION": "NONE",
+      "GET_ONLY": "YES",
+      "OWNER_ONLY": "YES",
+      "CACHE_CONTROL_NO_STORE": "YES",
+      "SAME_RUN_ASSET_DTO": "PASS",
+      "CURRENT_RUN_CAPTURE_BOUND": "YES",
+      "CURRENT_ACCOUNT_ORM_MIXING": "NO",
+      "METRIC_DTO_IMPLEMENTED": "YES",
+      "NULL_TO_ZERO": "NO",
+      "DECIMAL_JSON_FLOAT_USED": "NO",
+      "FIELD_LEVEL_DATA_STATUS_FABRICATED": "NO",
+      "OVERVIEW_GOAL_RESOURCE_IMPLEMENTED": "NO",
+      "OVERVIEW_HISTORY_RESOURCE_IMPLEMENTED": "NO",
+      "FUND_POOL_COVERAGE": "PASS_EXACT_ACCEPTED_MANIFEST",
+      "FUND_POOL_LOW_VOL_MODE": "REJECTED_400_FUND_POOL_NOT_APPLICABLE",
+      "OWNER_POLICY_DEFAULT_PRESERVED": "YES",
+      "PURCHASE_LIMITED_SEMANTICS": "UNCHANGED_NOT_AUTOMATIC_INELIGIBILITY",
+      "CLIENT_BUY_DIRECTION": "adapter.client_buy_full_price=source.sellDirtyPrice",
+      "CLIENT_SELL_DIRECTION": "adapter.client_sell_full_price=source.buyDirtyPrice",
+      "BOND_YTM_ORIGIN_PRESERVED": "YES_SYSTEM_CALCULATED",
+      "ISSUERACCT_BUSINESS_OUTPUT": "NO",
+      "QUOTE_RUN_BINDING_EXPLICIT": "YES_EXACT_QUOTE_IDENTITY",
+      "BOND_CASHFLOW_NEW_ALGORITHM": "NO",
+      "PENDING_ALLOCATION_REMAINS_CASH": "YES",
+      "EMERGENCY_CASH_DENOMINATOR_PRESERVED": "YES",
+      "STABLE_PAGINATION": "PASS",
+      "ERROR_400_ENVELOPE": "PASS",
+      "ERROR_403_ENVELOPE": "PASS",
+      "ERROR_404_ENVELOPE": "PASS",
+      "ERROR_405_ENVELOPE": "PASS",
+      "ERROR_503_ENVELOPE": "PASS",
+      "PARTIAL_DATA_HTTP_BEHAVIOR": "200_NULL_NOT_EVALUATED_EXACT_REASON",
+      "NO_CURRENT_ASSESSMENT_BEHAVIOR": "503_CURRENT_ASSESSMENT_UNAVAILABLE",
+      "FINANCIAL_RECALCULATION_IN_API": "NO",
+      "TRADE_ENDPOINT_CREATED": "NO",
+      "XIRR_ENDPOINT_CREATED": "NO",
+      "TAX_ENDPOINT_CREATED": "NO",
+      "GET_BUSINESS_WRITES": 0,
+      "REAL_SOURCE_REQUEST_PERFORMED": "NO",
+      "SCHEDULER_STARTED": "NO",
+      "FROZEN_FIELD_MATRIX": "PASS",
+      "FE03_FIELD_COVERAGE": "PASS_PRESENT_OR_EXPLICIT_NULL_REASON",
+      "FE04_FIELD_COVERAGE": "PASS_PRESENT_OR_EXPLICIT_NULL_REASON",
+      "FE05_FIELD_COVERAGE": "PASS_PRESENT_OR_EXPLICIT_NULL_REASON",
+      "FE06_FIELD_COVERAGE": "PASS_PRESENT_OR_EXPLICIT_NULL_REASON",
+      "TARGETED_TEST_COUNT": 157,
+      "TARGETED_FAILED": 0,
+      "TARGETED_ERRORS": 0,
+      "TARGETED_SKIPPED": 0,
+      "TARGETED_RESULT": "PASS",
+      "DEPENDENCY_CONE_TEST_COUNT": 504,
+      "DEPENDENCY_CONE_FAILED": 0,
+      "DEPENDENCY_CONE_ERRORS": 0,
+      "DEPENDENCY_CONE_SKIPPED": 0,
+      "DEPENDENCY_CONE_RESULT": "PASS",
+      "SECURITY_REGRESSION": "PASS",
+      "INDEPENDENT_REVIEW": "PASS_0_MATERIAL_FINDINGS",
+      "MATERIAL_FINDINGS": 0,
+      "FULL_BACKEND_REQUIRED": "NO_DEFERRED_TO_API_CLUSTER_GATE",
+      "FULL_BACKEND_RUN": "NO",
+      "API_CLUSTER_FULL_GATE": "PENDING_UNTIL_WU027_EXACT_CANDIDATE",
+      "WU021_INVARIANTS": "PASS",
+      "WU014_INVARIANTS": "PASS",
+      "WU016_INVARIANTS": "PASS",
+      "WU017_INVARIANTS": "PASS",
+      "WU018_INVARIANTS": "PASS",
+      "WU020_INVARIANTS": "UNCHANGED_RUNTIME_TREE",
+      "WU025_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU026_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU027_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "MAIN_BEFORE": "bffdc08648e20c942a5267af0ce8adf3c2cef8f5",
+      "REVIEWED_CANDIDATE": "4dc444d7f7ca9b725c5d4af9ac16dd9b260931b7",
+      "WU024_IMPLEMENTATION_CANDIDATE": "4dc444d7f7ca9b725c5d4af9ac16dd9b260931b7",
+      "WU024_MERGE_COMMIT": "5ac3758e61f59bc7a02b0153c58b611615e85644",
+      "MERGE_METHOD": "ORDINARY_NO_FF_MERGE",
+      "MERGE_CONFLICTS": "NONE",
+      "CANDIDATE_EVIDENCE_CHECK": "PASS",
+      "MERGE_TREE_EQUALS_REVIEWED_CANDIDATE": "YES",
+      "EXACT_RUNTIME_TREE_EQUIVALENCE": "PASS",
+      "EXACT_TEST_TREE_EQUIVALENCE": "PASS",
+      "EXACT_API_TREE_EQUIVALENCE": "PASS",
+      "WU024_COMPLETION": "PASS",
+      "TARGETED": "157 passed / 0 failed / 0 errors / 0 skip",
+      "DEPENDENCY_CONE": "504 passed / 0 failed / 0 errors / 0 skip",
+      "TARGETED_RERUN": "NO_EXACT_TREE_EQUIVALENCE",
+      "DEPENDENCY_CONE_RERUN": "NO_EXACT_TREE_EQUIVALENCE",
+      "SECURITY_REGRESSION_RERUN": "NO_EXACT_TREE_EQUIVALENCE",
+      "INDEPENDENT_CODE_REVIEW_RERUN": "NO_RUNTIME_CHANGE",
+      "FULL_BACKEND": "NOT_RUN_BY_API_CLUSTER_TIERED_POLICY",
+      "FULL_BACKEND_RERUN": "NO_API_CLUSTER_POLICY",
+      "API_CLUSTER": "WU024_WU025_WU026_WU027",
+      "API_CLUSTER_FULL_GATE_DEFERRAL": "DEFERRED_TO_WU027_EXACT_CANDIDATE",
+      "MIGRATION_TREE_CHANGE": "NONE",
+      "MIGRATIONS_EXECUTED": "NO",
+      "AUTOMATIC_APPROVAL_DELETE_PROBE": "POLICY_BLOCKED",
+      "RECURSIVE_DELETE_EXECUTED": "NO",
+      "SCRATCH_STATE": "MOVED_TO_SEPARATE_REVERSIBLE_LOCATION",
+      "REPOSITORY_IMPACT": "NONE",
+      "RUNTIME_IMPACT": "NONE",
+      "RUNTIME_TESTS_RERUN": "NO",
+      "SCHEDULER_ENABLED": "NO",
+      "REMOTE_STATUS_AT_COMMIT": "REMOTE_PUBLICATION_PENDING",
+      "INTEGRATION_REVIEW": "REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH",
+      "NEXT_ACTION": "RETURN_TO_OWNER_FOR_WU025_IMPLEMENTATION_DECISION",
+      "CURRENT_ASSET_READ_API_CAPABILITY": "INTEGRATED",
+      "OVERVIEW_READ_API_CAPABILITY": "INTEGRATED",
+      "HOLDINGS_READ_API_CAPABILITY": "INTEGRATED",
+      "EQUITY_READ_API_CAPABILITY": "INTEGRATED",
+      "FUND_POOL_READ_API_CAPABILITY": "INTEGRATED",
+      "BOND_READ_API_CAPABILITY": "INTEGRATED",
+      "BOND_QUOTE_READ_API_CAPABILITY": "INTEGRATED",
+      "BOND_CASHFLOW_READ_API_CAPABILITY": "INTEGRATED",
+      "GOLD_READ_API_CAPABILITY": "INTEGRATED",
+      "CASH_READ_API_CAPABILITY": "INTEGRATED",
+      "METRIC_DTO_CAPABILITY": "INTEGRATED"
+    },
+    "actual_code_bindings": [
+      {
+        "path": "backend/pam/api/__init__.py",
+        "git_blob": "6a3b5ddcd4ed789af4b154dce9ad0674c11989e2",
+        "symbols": []
+      },
+      {
+        "path": "backend/pam/api/bonds.py",
+        "git_blob": "e56ce7fcd4faacfa5ffedddce6e572887077e232",
+        "symbols": [
+          {
+            "name": "bonds",
+            "line": 10
+          },
+          {
+            "name": "quotes",
+            "line": 28
+          },
+          {
+            "name": "cashflows",
+            "line": 83
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/api/cash.py",
+        "git_blob": "a25684606f9621ba93cad6f526cd3f771153f40f",
+        "symbols": [
+          {
+            "name": "cash",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/api/common.py",
+        "git_blob": "92a4149e9f335283d37b149e473c5866ff4fa4e5",
+        "symbols": [
+          {
+            "name": "AssetReadError",
+            "line": 20
+          },
+          {
+            "name": "CurrentAssetReadContext",
+            "line": 26
+          },
+          {
+            "name": "page",
+            "line": 96
+          },
+          {
+            "name": "validated_query",
+            "line": 101
+          },
+          {
+            "name": "asset_get",
+            "line": 126
+          },
+          {
+            "name": "__init__",
+            "line": 21
+          },
+          {
+            "name": "load",
+            "line": 39
+          },
+          {
+            "name": "envelope",
+            "line": 78
+          },
+          {
+            "name": "used",
+            "line": 84
+          },
+          {
+            "name": "target",
+            "line": 87
+          },
+          {
+            "name": "confirmation",
+            "line": 92
+          },
+          {
+            "name": "decorate",
+            "line": 128
+          },
+          {
+            "name": "view",
+            "line": 130
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/api/equity.py",
+        "git_blob": "dd4d59cb575e0d2ce1e412dbdedc047fd86d1b6b",
+        "symbols": [
+          {
+            "name": "equity",
+            "line": 15
+          },
+          {
+            "name": "fund_pool",
+            "line": 35
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/api/gold.py",
+        "git_blob": "f6943e2696d3217b3a65f1e8bc0f761ff91f1d2a",
+        "symbols": [
+          {
+            "name": "gold",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/api/holdings.py",
+        "git_blob": "30ee89fdccfe3ba2c038b937d0ad556839a19007",
+        "symbols": [
+          {
+            "name": "nav_for",
+            "line": 6
+          },
+          {
+            "name": "dca_facts",
+            "line": 20
+          },
+          {
+            "name": "account_facts",
+            "line": 38
+          },
+          {
+            "name": "holdings",
+            "line": 80
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/api/metrics.py",
+        "git_blob": "7c0bf5ec700e3bbd6c0789ae76535c3dedfd3615",
+        "symbols": [
+          {
+            "name": "decimal_string",
+            "line": 8
+          },
+          {
+            "name": "scaled_fact",
+            "line": 22
+          },
+          {
+            "name": "public_value",
+            "line": 33
+          },
+          {
+            "name": "metric_dto",
+            "line": 52
+          },
+          {
+            "name": "metric",
+            "line": 65
+          },
+          {
+            "name": "unavailable",
+            "line": 69
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/api/overview.py",
+        "git_blob": "28ef24977a37f1012f13640e5767d1fcacf34f28",
+        "symbols": [
+          {
+            "name": "assessment_summary",
+            "line": 8
+          },
+          {
+            "name": "overview",
+            "line": 22
+          },
+          {
+            "name": "summaries",
+            "line": 10
+          }
+        ]
+      },
+      {
+        "path": "backend/pam/api/urls.py",
+        "git_blob": "e9ab47c9ec58985f17b937b84e743e08d67190cf",
+        "symbols": []
+      },
+      {
+        "path": "backend/pam/config/urls.py",
+        "git_blob": "d541892d08bf0af259c59b31082bf64739e64ac0",
+        "symbols": [
+          {
+            "name": "alive",
+            "line": 13
+          }
+        ]
+      }
+    ],
+    "changed_test_bindings": [
+      {
+        "path": "backend/tests/api/__init__.py",
+        "git_blob": "5213eba60531fdec3276d3d8dac6b56fca625dd2"
+      },
+      {
+        "path": "backend/tests/api/conftest.py",
+        "git_blob": "d6ce3e1a8522333ebd35535e519d56b5b8a4e019"
+      },
+      {
+        "path": "backend/tests/api/test_asset_auth_errors.py",
+        "git_blob": "5a1ffa68116ac078d6145cf71995aa67636e247c"
+      },
+      {
+        "path": "backend/tests/api/test_asset_contracts.py",
+        "git_blob": "73e4fb0ce4148f5094474140d744d3ce95608c2b"
+      },
+      {
+        "path": "backend/tests/api/test_asset_run_consistency.py",
+        "git_blob": "feae35bb6875fb01e327bae64fc58f374aaf8b36"
+      },
+      {
+        "path": "backend/tests/api/test_asset_sources.py",
+        "git_blob": "ea3c10efc0506925269e116244420b5e2bde9110"
+      },
+      {
+        "path": "backend/tests/api/test_confirmation_challenge.py",
+        "git_blob": "ae7c76157b3c7179470019f579a86453177d94b0"
+      },
+      {
+        "path": "backend/tests/api/test_strategy_versions.py",
+        "git_blob": "69941755eb279f9ecf4c24c9e73b13b0c3feb833"
+      }
+    ],
+    "routes": {
+      "schema_version": "asset-read-v1",
+      "routes": [
+        {
+          "path": "/api/v1/overview/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        },
+        {
+          "path": "/api/v1/holdings/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        },
+        {
+          "path": "/api/v1/equity/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        },
+        {
+          "path": "/api/v1/equity/fund-pool/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        },
+        {
+          "path": "/api/v1/bonds/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        },
+        {
+          "path": "/api/v1/bonds/quotes/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        },
+        {
+          "path": "/api/v1/bonds/cashflows/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        },
+        {
+          "path": "/api/v1/gold/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        },
+        {
+          "path": "/api/v1/cash/",
+          "methods": [
+            "GET"
+          ],
+          "owner_only": true,
+          "no_store": true
+        }
+      ],
+      "pagination": {
+        "default_limit": 50,
+        "max_limit": 100,
+        "min_limit": 1,
+        "min_offset": 0,
+        "duplicate_params": "INVALID_REQUEST"
+      },
+      "existing_routes": "unchanged"
+    },
+    "field_matrix": {
+      "schema_version": "asset-read-v1",
+      "authority": [
+        "API-01",
+        "API-02",
+        "API-05",
+        "FE-02",
+        "FE-03",
+        "FE-04",
+        "FE-05",
+        "FE-06"
+      ],
+      "frozen_fields": {
+        "overview": [
+          "personal_total",
+          "strategic_base",
+          "equity",
+          "bond",
+          "gold",
+          "cash_total",
+          "emergency_cash",
+          "investment_cash",
+          "pending_allocation_cash",
+          "top_level_weights",
+          "equity_bucket_weights",
+          "valuation_date_vector",
+          "investment_risk_status",
+          "data_status",
+          "evaluation_coverage",
+          "unknown_rules",
+          "known_findings",
+          "rebalance_assessment",
+          "goal_summary",
+          "goal_summary_reason",
+          "monthly_trend",
+          "monthly_trend_reason"
+        ],
+        "equity": [
+          "market_value",
+          "total_cost",
+          "unrealized_pl",
+          "unrealized_return",
+          "current_weight",
+          "bucket_weights",
+          "target_ranges",
+          "deviations",
+          "holdings",
+          "dca_plans",
+          "pending_allocation",
+          "execution_constraints",
+          "nav",
+          "data_status",
+          "index_data",
+          "investment_risk_status",
+          "evaluation_coverage"
+        ],
+        "bonds": [
+          "holdings",
+          "face_amount",
+          "total_cost",
+          "market_value",
+          "portfolio_ytm",
+          "modified_duration",
+          "dv01",
+          "maturity_structure",
+          "duration_contribution",
+          "dv01_contribution",
+          "liquidity_status",
+          "data_date",
+          "coverage",
+          "rebalance_assessment",
+          "target_parameters",
+          "cashflows"
+        ],
+        "gold": [
+          "funds",
+          "units",
+          "total_cost",
+          "market_value",
+          "unrealized_pl",
+          "unrealized_return",
+          "current_weight",
+          "target_range",
+          "dca_plans",
+          "nav",
+          "nav_date",
+          "data_status",
+          "last_confirmation",
+          "pending_fields"
+        ],
+        "cash": [
+          "total_cash",
+          "emergency_cash",
+          "investment_cash",
+          "pending_allocation_cash",
+          "categories",
+          "intended_asset",
+          "living_expense_coverage",
+          "confirmation_date",
+          "data_status",
+          "monthly_history",
+          "monthly_history_reason"
+        ]
+      },
+      "null_policy": "present with explicit null/reason when no persisted exact metric",
+      "cash_total": "METRIC_NOT_PERSISTED_IN_RUN in WU021 v1; no API aggregate",
+      "cashflows": "CASHFLOW_INPUT_UNAVAILABLE; no API financial algorithm",
+      "field_data_status": "null/FIELD_LEVEL_STATUS_NOT_AVAILABLE when no per-field evidence",
+      "history": "HISTORY_RESOURCE_PENDING_WU026",
+      "goal": "GOAL_RESOURCE_PENDING_WU025",
+      "list_item_fields": {
+        "bond_quotes": [
+          "instrument_code",
+          "name",
+          "type",
+          "coupon",
+          "maturity",
+          "remaining_maturity",
+          "client_buy_price",
+          "client_buy_ytm",
+          "client_sell_price",
+          "client_sell_ytm",
+          "quote_date",
+          "coverage",
+          "used_in_current_run"
+        ],
+        "fund_pool": [
+          "share_code",
+          "parent_code",
+          "share_class",
+          "currency",
+          "target_index",
+          "business_state",
+          "direct_sales_eligibility",
+          "direct_sales_evidence_basis",
+          "availability_evidence_basis",
+          "purchase_status",
+          "limit_text",
+          "limit_unit",
+          "effective_date",
+          "source_date",
+          "checked_at",
+          "fetched_at",
+          "policy_id",
+          "policy_version",
+          "provenance_category",
+          "valuation_input_binding"
+        ],
+        "bond_cashflows": [
+          "instrument_code",
+          "cashflow_date",
+          "type",
+          "amount",
+          "unit",
+          "contract_revision_id",
+          "coverage",
+          "valuation_binding"
+        ],
+        "holdings": [
+          "module",
+          "asset_id",
+          "asset_code",
+          "holding_id",
+          "position_id",
+          "revision_id",
+          "confirmation_id",
+          "confirmation",
+          "as_of_date",
+          "units",
+          "face_amount",
+          "amount",
+          "total_cost",
+          "pending_fields",
+          "classification",
+          "archived",
+          "valuation_binding"
+        ]
+      },
+      "cashflow_item_policy": "No exact persisted output in WU021 v1: empty list, NOT_EVALUATED, CASHFLOW_INPUT_UNAVAILABLE, exact captured contract references only; no fabricated items"
+    },
+    "auth_security_envelope": {
+      "safe_errors": "test_persistence_failure_is_sanitized;test_second_owner_check_database_failure_is_sanitized;test_invalid_persisted_decimal_is_sanitized",
+      "no_store": "test_nine_get_contracts_no_store_same_envelope;assert_error",
+      "no_business_writes": "test_get_does_not_issue_any_business_write;test_pool_preserves_accepted_coverage_and_owner_evidence;test_quotes_keep_sides_ytm_and_exact_identity_binding",
+      "secret_raw_body": "test_pool_preserves_accepted_coverage_and_owner_evidence;test_quotes_keep_sides_ytm_and_exact_identity_binding;test_overview_exports_finding_summary_without_internal_manifests",
+      "query": "test_invalid_queries;test_low_vol_pool_and_explicit_missing_scope",
+      "proof_status": "PASS_RECONCILED_JUNIT",
+      "get_only": "test_get_only",
+      "owner_isolation": "No unscoped account ORM; explicit cashflow selector filtered to captured owner holdings; foreign/unknown scope returns404",
+      "owner_only": "test_anonymous_boundary;test_wrong_owner;test_expired_session"
+    },
+    "same_run_read_context": "CurrentAssetReadContext.load/envelope; one captured owner/run/strategy/manifest/assessment and exact confirmation IDs; no latest account ORM mixing or financial recalculation.",
+    "metric_dto": "metrics.py::metric_dto/metric/public_value/decimal_string; asset-read-v1; canonical decimal strings or explicit null/reason; no JSON float or fabricated field-level status.",
+    "preserved_boundaries": "WU014 exact accepted manifest and OWNER_POLICY_DEFAULT; WU016 LIMITED is not automatic ineligibility; WU017 buy=sellDirtyPrice/sell=buyDirtyPrice and SYSTEM_CALCULATED YTM; cash remains cash and emergency denominator inherited; no new WU018 cashflow algorithm.",
+    "capability_limits": {
+      "unpersisted_aggregates": "EXPLICIT_NULL_METRIC_NOT_PERSISTED_IN_RUN",
+      "cashflows": "NOT_EVALUATED_CASHFLOW_INPUT_UNAVAILABLE",
+      "goal_resource": "PENDING_WU025_NOT_IMPLEMENTED",
+      "history_resource": "PENDING_WU026_NOT_IMPLEMENTED",
+      "performance_capacity": "NOT_VERIFIED"
+    },
+    "schema": {
+      "new_database_schema_required": false,
+      "migration": "NONE",
+      "migration_tree_change": "NONE",
+      "migrations_executed": false
+    },
+    "evidence": {
+      "root": "D:/Asset Manage/wu024-current-asset-read-api-20261024",
+      "candidate_head": "4dc444d7f7ca9b725c5d4af9ac16dd9b260931b7",
+      "hashes": {
+        "owner-return.json": "260612a138e0997238bacd333f2df6e8a02d058bf4d2ccb1a38b7d4fe80ac630",
+        "candidate-source-tree-binding.json": "b58fd2b2122b526f8179645cb4b4899a8f5f9ff38ca4337fde0e365c3953cb58",
+        "targeted-junit.xml": "a83a6aff2aab56e76400125f134b9d7846b9614dfe283052e30e8cd955e28df8",
+        "dependency-cone-junit.xml": "ea806dc46aeb771b5fa6f0af181a29a90dc1b05c7633187779b86ca8f6eab37a",
+        "test-reconciliation.json": "e2e5b3f5dba4bc50201aafb676e8b74441bcd7bb29e6c5fb470b29390c706492",
+        "review-verdict.json": "9a632b833f4c4b4b9804c3405958b8392eb30fba618bbbe30dcff5a5f8648678",
+        "independent-review.txt": "70df13d6cca5f441e50ebe8d9fd472b21448280ad6834eca235bbe3bd0fec1c5",
+        "independent-status-seal-review.txt": "574469858835aa189de4f3104cbe552fd2cd806de54c12b81ea191355d1f05bb",
+        "evidence-package-index.json": "502eea7b26f9c4526a7de5071a688c2c15c467d650c494828ee2f58a000f55bf",
+        "field-contract-matrix.json": "e56a0f8730d223e3121d99e08ffbad430b2f470484d0cc2e584227bdf07dda8c",
+        "route-contracts.json": "4c8332e7750a1b15185c44d111a5d5281912ed50a0e6f65f9cd90449b02891dd",
+        "auth-security-matrix.json": "03fb4ad3cd42b855e20a6676c81f925847696ea7414b5b40c002845bc0423055",
+        "cleanup-policy-receipt.json": "e7286202cec40fa49eac282b5a1242b956000c528c86ff91089fb42733e6ee9f"
+      },
+      "targeted": "157 passed / 0 failed / 0 errors / 0 skip",
+      "dependency_cone": "504 passed / 0 failed / 0 errors / 0 skip",
+      "security_regression": "PASS",
+      "independent_review": "PASS_0_MATERIAL_FINDINGS",
+      "inheritance": "Exact candidate complete tree at merge; unchanged backend/runtime/tests/API after status seal. JUnit testcase identity reconciliation and source binding verified read-only; no tests rerun.",
+      "artifacts_verified": 194,
+      "source_hashes_verified": 22,
+      "foundation_bindings_verified": 10,
+      "original_linux_gate": "659 collected / 658 passed / 1 obsolete route assertion failed / 0 errors / 0 skipped",
+      "replacement_evidence": "final source projection 6 PASS + legacy account route 2 PASS; exact source bridge; effective unique union 157+504",
+      "previous_attempts": "901 selection interrupted counted PASS=0; 158 selection disk preflight failed before tests; independent probe setup/fixture failures retained; final probe 3 PASS",
+      "historical_failures_preserved": true,
+      "all_development_runs_first_pass_green": false,
+      "runtime_tests_rerun": false
+    },
+    "testing_policy": {
+      "api_cluster": [
+        "WU024",
+        "WU025",
+        "WU026",
+        "WU027"
+      ],
+      "full_backend_required": "NO_DEFERRED_TO_API_CLUSTER_GATE",
+      "full_backend_run": false,
+      "full_backend_rerun": "NO_API_CLUSTER_POLICY",
+      "api_cluster_full_gate": "PENDING_UNTIL_WU027_EXACT_CANDIDATE",
+      "full_gate_deferral": "DEFERRED_TO_WU027_EXACT_CANDIDATE"
+    },
+    "downstream_dependencies": {
+      "WU025": [
+        "WU021",
+        "WU024"
+      ],
+      "WU026": [
+        "WU023",
+        "WU024"
+      ],
+      "WU027": [
+        "WU019",
+        "WU020",
+        "WU022",
+        "WU024"
+      ]
+    },
+    "integrated_predecessor_git_anchors": {
+      "WU021": "1aa678cd5f84fe4b230180ce1ff8e9d83472c6a5",
+      "WU014": "10039d10b0dc11f1b176f1d8b457ae9fe50d7acd",
+      "WU017": "03ab3840a1a85b89aadd1224dc02bcb0a9e26bea",
+      "WU018": "f6ef1ee9373dba8d420062d500958461b8c7090a",
+      "WU022": "9b87bb194765123c1bdd3464adde21f0fe628bb6",
+      "WU023": "7f1ddad6cb407c6152947c9efaa8938b83f9f10b",
+      "WU020": "16f839a438734b0843621ec3a6fc9d512cf9a787",
+      "WU019": "57b593bc7069266486f8da1b9edbe6ea619900ec",
+      "WU024": "5ac3758e61f59bc7a02b0153c58b611615e85644"
+    },
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU020",
+      "WU021",
+      "WU022",
+      "WU023",
+      "WU024",
+      "WU028",
+      "WU029",
+      "WU030"
+    ],
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": 27,
+      "remaining_work_units": 17
+    },
+    "operational_delete_probe": {
+      "automatic_approval_delete_probe": "POLICY_BLOCKED",
+      "recursive_delete_executed": false,
+      "scratch_state": "MOVED_TO_SEPARATE_REVERSIBLE_LOCATION",
+      "repository_impact": "NONE",
+      "runtime_impact": "NONE",
+      "classification": "Operational history only; no runtime finding, test failure or material deviation"
+    },
+    "boundaries": {
+      "status_seal_allowed_paths": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+        "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
+      ],
+      "runtime_tests_changed_after_merge": false,
+      "scheduler_enabled": false,
+      "scheduler_started": false,
+      "real_source_request_performed": false,
+      "downstream_implementation_started": false,
+      "baseline_dag_or_change_request_body_changed": false
+    },
+    "publication": {
+      "status_at_commit": "REMOTE_PUBLICATION_PENDING",
+      "integration_review": "REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH",
+      "actual_receipts": "D:/Asset Manage/wu024-final-integration-20261024/owner-return.json"
+    },
+    "recommended_next_order": [
+      "WU025 implement then integrate",
+      "WU026 implement then integrate",
+      "WU027 exact candidate then API cluster full backend gate then integrate"
+    ],
+    "next_action": "RETURN_TO_OWNER_FOR_WU025_IMPLEMENTATION_DECISION"
   }
 }

@@ -1,3 +1,24 @@
+# 2026-10-24 current implementation reconciliation — WU024 integrated complete
+
+本节与 YAML `current_wu024_integration_reconciliation` 为最新 WU024 completion/capabilities、27/44、WU025/WU026/WU027 eligibility overlay；原 inventory、baseline 与历史 overlays 保留原时点和范围。MAIN_BEFORE=`bffdc08648e20c942a5267af0ce8adf3c2cef8f5`；reviewed candidate=`4dc444d7f7ca9b725c5d4af9ac16dd9b260931b7`；actual ordinary no-ff merge=`5ac3758e61f59bc7a02b0153c58b611615e85644`，parents 为 base/candidate，无冲突。
+
+Merge complete tree=`7b9cd809d34e48efaeb508eba484fe5430daf468`、backend=`197f8bcb121fddd9bd7aa2e6eab2c1d57d26c8f8`、runtime=`720b9a3273e09c8dafb924d2b53fa77fb9eb106b`、tests=`3fd3799a6ddf38363627479139ccf6ede267f4ae`、API=`0b102a2f82f8c80e59cbae6050a9e6c4e112c504` 与 candidate exact equal；status seal 仅三份授权文档，runtime/tests/API/migration blobs 继续精确相等。WU024_STATUS=INTEGRATED_COMPLETE；WU024_COMPLETION=PASS；PROJECT_PROGRESS=27/44。全部九个 read API capability 与 MetricDTO capability=INTEGRATED，NEW_DATABASE_SCHEMA_REQUIRED=NO，MIGRATION=NONE；未执行 migration。
+
+- `backend/pam/api/urls.py` 在既有 `/api/v1/` 注册 overview、holdings、equity、equity/fund-pool、bonds、bonds/quotes、bonds/cashflows、gold、cash 九条 GET。config 只加 include；既有 accounts/strategy/auth handlers 保留。统一 owner-only、no-store、safe error envelope、稳定分页 default50/max100，拒绝未知/重复 query。
+- `common.py::CurrentAssetReadContext.load/envelope` 在短事务固定 CurrentAssessmentView/run/capture/strategy/metrics 和 exact confirmation IDs；无 current account ORM 混用。`metrics.py::metric_dto` 提供 asset-read-v1 MetricDTO，decimal string/null、原 NOT_EVALUATED reason、provenance/input dates 保留；无 null-to-zero、JSON float 或字段级状态伪造，无金融重算。
+- `overview.py` 读取持久化 assessment 摘要；goal/history resource 未实现。`holdings.py/equity.py/gold.py/cash.py` 消费 run-bound facts，pending allocation 保持 cash、intended asset 只是用途、emergency 分母不变；未持久化聚合指标明确 null/METRIC_NOT_PERSISTED_IN_RUN。
+- `equity.py::fund_pool` 保留 WU014 exact accepted manifest、OWNER_POLICY_DEFAULT 和 WU016 LIMITED 非自动不合格语义；low-vol 返回 400/FUND_POOL_NOT_APPLICABLE。来源 snapshot/evaluation/formal dates 分开，无事实则明确 null/reason。
+- `bonds.py::quotes` 保留 CLIENT_BUY=sellDirtyPrice / CLIENT_SELL=buyDirtyPrice、SYSTEM_CALCULATED YTM、exact quote identity/run binding，无 issuerAcct/raw body 输出。`cashflows` 无新算法，输入不足保持 200/NOT_EVALUATED/CASHFLOW_INPUT_UNAVAILABLE。缺单项数据不变整页503；缺 current assessment 才返回503/CURRENT_ASSESSMENT_UNAVAILABLE。
+- FE03–FE06 frozen field coverage=PASS_PRESENT_OR_EXPLICIT_NULL_REASON；完整 field matrix、九个 routes、auth/security、分页、actual source/test paths、AST symbols 与 Git blobs 见 YAML overlay。未创建 trade/XIRR/tax endpoint，GET_BUSINESS_WRITES=0；WU021/WU014/WU016/WU017/WU018 invariants 继承 PASS。
+
+证据根 `D:/Asset Manage/wu024-current-asset-read-api-20261024`：194 evidence hashes、22 source/docs hashes、10 foundation bindings 与精确 testcase reconciliation 只读通过。157 targeted / 504 dependency-cone 均0 failed/errors/skips；security PASS；independent review PASS_0_MATERIAL_FINDINGS。原 Linux659=658PASS/1旧路由断言FAIL、native source6/account2 replacement、901中断计0PASS、158预检未执行、独立探针配置/fixture失败与最终3PASS全部保留。这里按 exact tree 继承，不声称首轮全绿，也未重跑 runtime tests/security/code review。性能容量未验证。
+
+API_CLUSTER=WU024_WU025_WU026_WU027；FULL_BACKEND_REQUIRED=NO_DEFERRED_TO_API_CLUSTER_GATE；FULL_BACKEND_RUN=NO；FULL_BACKEND_RERUN=NO_API_CLUSTER_POLICY；API_CLUSTER_FULL_GATE=PENDING_UNTIL_WU027_EXACT_CANDIDATE。完整 backend gate 延后到 WU027 exact candidate，未提前通过。完成集合 WU001–WU024+WU028/029/030=27/44，79 requirements/44 WUs/100 DAG edges 不变。WU025(WU021/WU024)、WU026(WU023/WU024)、WU027(WU019/WU020/WU022/WU024) 前置均已 integrated，三者均 ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；本轮未开始。后续推荐 WU025 integrate → WU026 integrate → WU027 candidate/full cluster gate/integrate，保持单 WU。
+
+历史 delete-probe=POLICY_BLOCKED，recursive delete=NO，scratch 已移至独立可逆位置，repository/runtime impact=NONE；属于操作记录，无 runtime finding/test failure/material deviation。scheduler enabled/started=NO；real source request=NO。创作时 actual status review/push pending；事后回执 `D:/Asset Manage/wu024-final-integration-20261024/owner-return.json` 记录 actual status SHA、fresh merge/status review、race gate、ordinary push、fresh remote equality/clean，不预写未来成功。冻结基线/DAG/ACR/BCR/IPCR 正文不改。NEXT_ACTION=RETURN_TO_OWNER_FOR_WU025_IMPLEMENTATION_DECISION。
+
+---
+
 # 2026-10-24 current implementation reconciliation — WU023 integrated; history stage PASS
 
 本节及 YAML `current_wu023_integration_reconciliation` 为最新 completion/capabilities、26/44、WU022+WU023 history-stage gate 与 downstream eligibility 权威 overlay；旧 inventory/overlays 保留历史时点。MAIN_BEFORE=`47e496c7470b1f514145b71952a27d87209ed5a8`；reviewed candidate=`2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c`；actual ordinary no-ff merge=`7f1ddad6cb407c6152947c9efaa8938b83f9f10b`，parents 为 base/candidate，无冲突。
