@@ -14,6 +14,7 @@ from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.calculation.models import ValuationRun
 from pam.calculation.publication import CurrentAssessmentView
+from pam.core.errors import PersistenceError
 from .metrics import ASSET_READ_SCHEMA_VERSION, public_value
 
 
@@ -98,6 +99,16 @@ def page(items, query):
     return items[offset:offset + limit], dict(limit=limit, offset=offset, count=len(items))
 
 
+def pagination_query(query):
+    query = dict(query)
+    for key, default, minimum, maximum in (('limit', 50, 1, 100), ('offset', 0, 0, 2**63 - 1)):
+        value = query.get(key, str(default))
+        if not re.fullmatch(r'[0-9]{1,19}', value) or not minimum <= int(value) <= maximum:
+            raise AssetReadError('INVALID_REQUEST')
+        query[key] = int(value)
+    return query
+
+
 def validated_query(request, allowed, paginated):
     query = {}
     for key in request.GET:
@@ -106,11 +117,7 @@ def validated_query(request, allowed, paginated):
             raise AssetReadError('INVALID_REQUEST')
         query[key] = values[0]
     if paginated:
-        for key, default, minimum, maximum in (('limit', 50, 1, 100), ('offset', 0, 0, 2**63 - 1)):
-            value = query.get(key, str(default))
-            if not re.fullmatch(r'[0-9]{1,19}', value) or not minimum <= int(value) <= maximum:
-                raise AssetReadError('INVALID_REQUEST')
-            query[key] = int(value)
+        query = pagination_query(query)
     if 'archived' in query and query['archived'] not in ('true', 'false'):
         raise AssetReadError('INVALID_REQUEST')
     if 'bucket' in query:
@@ -123,10 +130,10 @@ def validated_query(request, allowed, paginated):
     return query
 
 
-def asset_get(*, selectors=(), paginated=False):
+def owner_get(*, selectors=(), paginated=False):
     """Reuse the existing session/owner/error boundary, including direct calls."""
-    def decorate(serializer):
-        @wraps(serializer)
+    def decorate(reader):
+        @wraps(reader)
         def view(request):
             if not request.user.is_authenticated:
                 return error(request, 'AUTH_REQUIRED', 'Authentication required.', 403)
@@ -145,18 +152,31 @@ def asset_get(*, selectors=(), paginated=False):
                 # SQLite's existing transaction policy is retained. All reads,
                 # including public current-source pointers, finish in this snapshot.
                 with transaction.atomic():
-                    ctx = CurrentAssetReadContext.load(request.user.pk)
-                    data, pagination = serializer(ctx, query)
-                    body = ctx.envelope(data)
-                    if pagination is not None:
-                        body['pagination'] = pagination
+                    body = reader(request.user.pk, query)
                 body['request_id'] = request.request_id
                 response = JsonResponse(body)
                 response['Cache-Control'] = 'no-store'
                 return response
             except AssetReadError as exc:
                 return error(request, exc.code, 'Asset request rejected.', exc.status)
-            except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError, KeyError, DecimalException):
+            except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError, KeyError, DecimalException, PersistenceError):
                 return error(request, 'CURRENT_ASSESSMENT_UNAVAILABLE', 'Current assessment unavailable.', 503)
+        return view
+    return decorate
+
+
+def asset_get(*, selectors=(), paginated=False):
+    """Retain WU024's mandatory single-current-context semantics unchanged."""
+    def decorate(serializer):
+        @wraps(serializer)
+        def reader(owner_id, query):
+            ctx = CurrentAssetReadContext.load(owner_id)
+            data, pagination = serializer(ctx, query)
+            body = ctx.envelope(data)
+            if pagination is not None:
+                body['pagination'] = pagination
+            return body
+        view = owner_get(selectors=selectors, paginated=paginated)(reader)
+        view.__wrapped__ = serializer
         return view
     return decorate

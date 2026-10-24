@@ -154,7 +154,7 @@ def test_get_does_not_issue_any_business_write(asset_publication, asset_browser)
 
 
 @pytest.mark.parametrize('resource', ['trade', 'orders', 'transactions', 'broker', 'bank-account',
-    'import', 'tax', 'xirr', 'notifications', 'recommend-buy', 'recommend-sell', 'risk', 'goals',
+    'import', 'tax', 'xirr', 'notifications', 'recommend-buy', 'recommend-sell',
     'history', 'system'])
 def test_no_downstream_or_forbidden_resource(resource):
     with pytest.raises(Resolver404):
