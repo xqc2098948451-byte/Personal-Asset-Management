@@ -1,6 +1,6 @@
-"""WU024 adds exactly nine GET resources, using the existing v1 prefix."""
+"""WU024 asset and WU025 risk/goal GET resources under the existing v1 prefix."""
 from django.urls import path
-from . import overview, holdings, equity, bonds, gold, cash
+from . import overview, holdings, equity, bonds, gold, cash, risk, goals
 
 app_name = 'asset_read'
 urlpatterns = [
@@ -13,4 +13,6 @@ urlpatterns = [
     path('bonds/cashflows/', bonds.cashflows, name='bond-cashflows'),
     path('gold/', gold.gold, name='gold'),
     path('cash/', cash.cash, name='cash'),
+    path('risk/', risk.risk, name='risk'),
+    path('goals/', goals.goals, name='goals'),
 ]

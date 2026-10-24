@@ -148,10 +148,10 @@ def test_no_version_update_routes(strategy_browser, method, route):
     assert response.json()["code"] == "METHOD_NOT_ALLOWED"
 
 
-def test_no_independent_goal_account_or_trade_route(strategy_browser):
-    # WU024 now owns holdings/cash GET routes; independent goal/trade/DCA
-    # resources remain outside the authorized strategy resource.
-    for route in ("/api/v1/goals/", "/api/v1/trades/", "/api/v1/orders/", "/api/v1/dca/"):
+def test_no_independent_goal_write_or_trade_route(strategy_browser):
+    # WU024/WU025 own asset/goal GETs. Goal writes remain strategy versions.
+    assert post(strategy_browser, '/api/v1/goals/', {}).status_code == 405
+    for route in ("/api/v1/trades/", "/api/v1/orders/", "/api/v1/dca/"):
         with pytest.raises(Resolver404):
             resolve(route)
     response = strategy_browser.get(f"/api/v1/strategies/{uuid4()}/")
