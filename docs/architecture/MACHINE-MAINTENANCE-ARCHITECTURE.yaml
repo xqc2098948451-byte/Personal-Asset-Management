@@ -1,4 +1,175 @@
 {
+  "current_acr020_ipcr017_publication": {
+    "overlay_kind": "GOVERNANCE_PUBLICATION_ONLY_NOT_RUNTIME_IMPLEMENTATION",
+    "precedence": "Latest for baseline publication, WU026 eligibility and future test policy only; existing WU runtime overlays keep their original capability/evidence authority.",
+    "base_main": "d6d4928aeea4a765a50d7df062258f4ac5c65f56",
+    "reviewed_candidate": "81143fe23360e89b6214adc5991167f446e47213",
+    "governance_merge_commit": "d1b40105894a96d4d79b32751a966ac63204cb5c",
+    "candidate_branch": "governance-wu026-durable-idempotency-20261024",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_tree_equals_reviewed_candidate": true,
+    "merge_tree": "a3af0641363ea875982ed52c761cf9a3e0c32305",
+    "architecture_baseline": "ARCHITECTURE_BASELINE_V21",
+    "architecture_status": "FROZEN_PUBLISHED",
+    "implementation_plan": "IMPLEMENTATION_PLAN_V18",
+    "implementation_status": "FROZEN_PUBLISHED",
+    "acr020_status": "REVIEWED_PUBLISHED",
+    "ipcr017_status": "REVIEWED_PUBLISHED",
+    "product_baseline": "PRODUCT_BASELINE_V7",
+    "frontend_baseline": "FRONTEND_BASELINE_V4",
+    "product_frontend_unchanged": true,
+    "no_bcr_required": true,
+    "original_stop": "STOP_WU026_DURABLE_IDEMPOTENCY_GAP",
+    "root_stop_status": "CLOSED_BY_PUBLISHED_DURABLE_IDEMPOTENCY_ARCHITECTURE",
+    "root_stop_closure": "CLOSED_BY_PUBLISHED_ACR020_IPCR017",
+    "wu026_status": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+    "wu027_status": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+    "project_progress": "28/44",
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100
+    },
+    "wu026_predecessors": [
+      "WU023",
+      "WU024"
+    ],
+    "mainline_order": [
+      "WU026",
+      "WU027"
+    ],
+    "durable_idempotency_decision": "DURABLE_SHARED_API_MUTATION_RECEIPT",
+    "shared_receipt_location": "CORE",
+    "receipt_model": "ApiMutationReceipt",
+    "receipt_model_status": "PLANNED_NOT_IMPLEMENTED",
+    "receipt_uniqueness": "OWNER_MUTATION_KIND_IDEMPOTENCY_KEY",
+    "request_hash": "CANONICAL_SEMANTIC_REQUEST_SHA256",
+    "result_binding": "TYPED_RESULT_ID_PLUS_IMMUTABLE_RESULT_HASH",
+    "receipt_immutable": true,
+    "new_history_schema": false,
+    "future_new_core_schema": true,
+    "future_core_migration_required": true,
+    "transaction_aware_amendment_primitive": "REQUIRED_PLANNED_NOT_IMPLEMENTED",
+    "wu023_public_domain_contract_changed": false,
+    "nested_root_transaction_allowed": false,
+    "same_key_same_request": "EXACT_REPLAY",
+    "same_key_different_request": "409_IDEMPOTENCY_CONFLICT",
+    "crash_before_commit": "NO_RECEIPT_NO_AMENDMENT",
+    "crash_after_commit_before_response": "RETRY_FROM_DURABLE_RECEIPT",
+    "restart_safe": "FUTURE_REQUIRED_CONTRACT_NOT_RUNTIME_VERIFIED",
+    "concurrent_same_key": "SERIALIZED_PLUS_DB_UNIQUE_GUARD",
+    "prohibited_substitutes": [
+      "SESSION_CACHE_MEMORY",
+      "SIGNED_TOKEN_ONLY",
+      "CORE_AUDIT",
+      "ACCOUNT_CONFIRMATION",
+      "STRATEGY_VERSION",
+      "JOB_LEDGER"
+    ],
+    "request_body_persisted": false,
+    "response_body_persisted": false,
+    "secret_persisted": false,
+    "future_targets": [
+      {
+        "path": "backend/pam/core/models.py",
+        "symbol": "ApiMutationReceipt",
+        "status": "PLANNED_NOT_IMPLEMENTED",
+        "runtime_available": false
+      },
+      {
+        "path": "backend/pam/core/migrations/<next>_api_mutation_receipt.py",
+        "symbol": "FORWARD_CORE_MIGRATION_NUMBER_FROM_FUTURE_GRAPH",
+        "status": "PLANNED_NOT_IMPLEMENTED",
+        "runtime_available": false
+      },
+      {
+        "path": "backend/pam/core/idempotency.py",
+        "symbol": "SHARED_RECEIPT_FIRST_SERVICE_OR_EQUIVALENT_MODULE",
+        "status": "PLANNED_NOT_IMPLEMENTED",
+        "runtime_available": false
+      },
+      {
+        "path": "backend/pam/history/amendments.py",
+        "symbol": "_commit_in_transaction / snapshot-report in-transaction adapters",
+        "status": "PLANNED_NOT_IMPLEMENTED",
+        "runtime_available": false
+      },
+      {
+        "path": "backend/pam/api/history.py",
+        "symbol": "WU026_HISTORY_READ_AND_AMENDMENT_APIS",
+        "status": "PLANNED_NOT_IMPLEMENTED",
+        "runtime_available": false
+      }
+    ],
+    "api_mutation_receipt_runtime_implemented": false,
+    "core_migration_created": false,
+    "migrations_executed": false,
+    "backend_runtime_modified": false,
+    "backend_tests_rerun": "NO_DOCS_ONLY_PUBLICATION",
+    "full_backend_run": false,
+    "migration_tests_run": false,
+    "api_cluster_full_gate": "PENDING_UNTIL_WU027_EXACT_CANDIDATE",
+    "wu026_runtime_risk": "HIGH_RISK",
+    "wu026_runtime_full_backend_required": "YES_DUE_TO_CORE_SCHEMA_AND_TRANSACTION_CHANGE",
+    "future_test_order": [
+      "WU026_TARGETED",
+      "DEPENDENCY_CONE",
+      "CRASH_IDEMPOTENCY_CONCURRENCY",
+      "FRESH_INDEPENDENT_REVIEW",
+      "ONE_FRESH_FULL_BACKEND_AT_EXACT_RUNTIME_CANDIDATE"
+    ],
+    "testing_policy_supersedes": "IPCR-017 section 8 and older WU026 standalone-full deferred overlays; reviewed body stays byte-identical.",
+    "wu027_full_repeat_decision": "REASSESS_USING_WU026_EXACT_FULL_EVIDENCE_AND_WU027_SCOPE",
+    "scheduler_started": false,
+    "real_source_request_performed": false,
+    "wu026_runtime_started": false,
+    "wu027_started": false,
+    "exact_reviewed_body_blobs": {
+      "docs/architecture/03-database-design.md": "b243b80fe5e85592bb74cdd0a5819beaede30b78",
+      "docs/architecture/04-api-design.md": "741092ddabbf359b8bf825fcbfb8198bb9b1f65e",
+      "docs/architecture/changes/ACR-020-durable-api-mutation-idempotency.md": "e0f30f0fcb17960acd3dfcf4b24d6772aea0b457",
+      "docs/implementation/WORK_UNITS.md": "471bf3e6127166d7379f11740154a4cff5664714",
+      "docs/implementation/changes/IPCR-017-durable-api-mutation-idempotency.md": "8726c1051fa16ddb1059d4ff9408a76ffee3809f"
+    },
+    "unchanged_runtime_trees": {
+      "backend": "7ef6e553cc252231af9b1bc9c67c3caaf7bb35bf",
+      "backend/pam": "d9b8401216908c10855da8be352c2a09df94465d",
+      "backend/tests": "288bd2856a96d1fb1d65c4ddfb976734f0cb737a",
+      "backend/pam/api": "7d90821f88f784edca48581973208f4e3f48c752",
+      "backend/pam/core/migrations": "0c1820cbfa73320e5b04626d65cdedaf09ba234f",
+      "backend/pam/history/migrations": "68b07d5a24f19254ec90ad44601a67a8224df1b0",
+      "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+      "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+      ".gpt-codex": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+    },
+    "original_candidate_reviews": {
+      "architecture": {
+        "path": "D:\\Asset Manage\\wu026-idempotency-governance-20261024\\architecture-review.txt",
+        "sha256": "042febfb34b1ff5a5e8c599d62d0594d5e2102f2ee9a55d93eebbeb8152e1b7f",
+        "reviewed_head": "81143fe23360e89b6214adc5991167f446e47213",
+        "result": "PASS_0_MATERIAL_FINDINGS"
+      },
+      "security": {
+        "path": "D:\\Asset Manage\\wu026-idempotency-governance-20261024\\security-review.txt",
+        "sha256": "6ac7657a0a0aaa9ae852c6bc9b588972a3413802450e92546d72850ec2342368",
+        "reviewed_head": "81143fe23360e89b6214adc5991167f446e47213",
+        "result": "PASS_0_MATERIAL_FINDINGS"
+      },
+      "implementation": {
+        "path": "D:\\Asset Manage\\wu026-idempotency-governance-20261024\\implementation-review.txt",
+        "sha256": "6e591c87c3789269a11a41d1cf690391e5bc70dae69aa1569d328f06752c4bd5",
+        "reviewed_head": "81143fe23360e89b6214adc5991167f446e47213",
+        "result": "PASS_0_MATERIAL_FINDINGS"
+      }
+    },
+    "original_candidate_evidence_check": "D:/Asset Manage/acr020-ipcr017-publication-20261024/candidate-evidence-check.json",
+    "publication_review": "REQUIRED_AT_ACTUAL_MERGE_AND_METADATA_HEAD_NOT_PRECLAIMED",
+    "remote_status_at_authoring": "REMOTE_PUBLICATION_PENDING",
+    "remote_publication_rule": "Only after fresh exact publication review PASS, race gate origin/main=BASE, ordinary main push, fresh local/origin/remote status equality and exact remote candidate plus clean Git.",
+    "actual_status_review_push_receipt": "D:/Asset Manage/acr020-ipcr017-publication-20261024/owner-return.json",
+    "next_action": "RETURN_TO_OWNER_FOR_WU026_RUNTIME_IMPLEMENTATION_DECISION"
+  },
   "bodystore_write_intent_planned_contract": {
     "status": "PLANNED_NOT_IMPLEMENTED",
     "publication_status": "CANDIDATE_NOT_PUBLISHED",

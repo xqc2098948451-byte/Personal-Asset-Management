@@ -1,3 +1,82 @@
+# 2026-10-24 ACR-020 / IPCR-017 最新权威状态 — durable idempotency治理正式发布
+
+本 overlay 仅更新 published baseline / WU026 architecture unblock / future testing policy；WU025及更早runtime能力、测试证据和完成集合保持下方原记录。本次不增加已完成WU。
+
+```text
+BASE_MAIN=d6d4928aeea4a765a50d7df062258f4ac5c65f56
+REVIEWED_GOVERNANCE_CANDIDATE=81143fe23360e89b6214adc5991167f446e47213
+GOVERNANCE_MERGE_COMMIT=d1b40105894a96d4d79b32751a966ac63204cb5c
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+GOVERNANCE_SCOPE_EXACT=PASS
+ACR020_STATUS=REVIEWED_PUBLISHED
+IPCR017_STATUS=REVIEWED_PUBLISHED
+ARCHITECTURE_BASELINE=ARCHITECTURE_BASELINE_V21
+ARCHITECTURE_BASELINE_STATUS=FROZEN_PUBLISHED
+IMPLEMENTATION_PLAN=IMPLEMENTATION_PLAN_V18
+IMPLEMENTATION_PLAN_STATUS=FROZEN_PUBLISHED
+PRODUCT_BASELINE=PRODUCT_BASELINE_V7
+FRONTEND_BASELINE=FRONTEND_BASELINE_V4
+ROOT_STOP=CLOSED_BY_PUBLISHED_DURABLE_IDEMPOTENCY_ARCHITECTURE
+ROOT_STOP_EVIDENCE=STOP_WU026_DURABLE_IDEMPOTENCY_GAP
+ROOT_STOP_CLOSURE=CLOSED_BY_PUBLISHED_ACR020_IPCR017
+WU026_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER
+WU027_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER
+PROJECT_PROGRESS=28/44
+REQUIREMENT_COUNT=79
+WU_COUNT=44
+DIRECT_DAG_EDGES=100
+DURABLE_IDEMPOTENCY_DECISION=DURABLE_SHARED_API_MUTATION_RECEIPT
+SHARED_RECEIPT_LOCATION=CORE
+RECEIPT_MODEL=ApiMutationReceipt
+NEW_HISTORY_SCHEMA=NO
+NEW_CORE_SCHEMA=YES
+FUTURE_CORE_MIGRATION_REQUIRED=YES
+TRANSACTION_AWARE_AMENDMENT_PRIMITIVE=REQUIRED
+WU023_PUBLIC_DOMAIN_CONTRACT_CHANGED=NO
+NESTED_ROOT_TRANSACTION_ALLOWED=NO
+API_MUTATION_RECEIPT_RUNTIME_IMPLEMENTED=NO
+CORE_MIGRATION_CREATED=NO
+MIGRATIONS_EXECUTED=NO
+BACKEND_RUNTIME_MODIFIED=NO
+BACKEND_TESTS_RERUN=NO_DOCS_ONLY_PUBLICATION
+FULL_BACKEND_RUN=NO
+MIGRATION_TESTS_RUN=NO
+API_CLUSTER_FULL_GATE=PENDING_UNTIL_WU027_EXACT_CANDIDATE
+WU026_RUNTIME_FULL_BACKEND_REQUIRED=YES_DUE_TO_CORE_SCHEMA_AND_TRANSACTION_CHANGE
+SCHEDULER_STARTED=NO
+REAL_SOURCE_REQUEST_PERFORMED=NO
+REMOTE_STATUS_AT_COMMIT=REMOTE_PUBLICATION_PENDING
+NEXT_ACTION=RETURN_TO_OWNER_FOR_WU026_RUNTIME_IMPLEMENTATION_DECISION
+```
+
+Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`；`MANUAL_GIT_GOVERNANCE`。Owner 明确授权本次 FINAL GOVERNANCE PUBLICATION + FORMAL INTEGRATION；授权 scope 与原指令 SHA256 见 `D:/Asset Manage/acr020-ipcr017-publication-20261024/owner-authorization-scope.json`。封存 `.gpt-codex` 不改。
+
+`BASE_MAIN=d6d4928aeea4a765a50d7df062258f4ac5c65f56`；`REVIEWED_GOVERNANCE_CANDIDATE=81143fe23360e89b6214adc5991167f446e47213`；candidate branch=`governance-wu026-durable-idempotency-20261024`；actual `GOVERNANCE_MERGE_COMMIT=d1b40105894a96d4d79b32751a966ac63204cb5c`，parents 顺序为 BASE_MAIN / reviewed candidate，普通 no-ff、无冲突。merge complete tree=`a3af0641363ea875982ed52c761cf9a3e0c32305` 与 candidate 完全相等；5份受审正文 blobs 均精确相等。
+
+本独立 publication/status commit 仅修改 Architecture manifest、Implementation manifest、DEVELOPMENT_STATUS 及 MD/YAML 两份 machine map；不改 ACR020/IPCR017/DB/API/WU026 的受审正文。正文中的 CANDIDATE / NOT PUBLISHED、BLOCKED 与旧测试策略保留作者时点；当前发布状态、eligibility 与本轮明确的高风险测试例外由本最新 overlay 前瞻生效。旧 FAIL/STOP 和全部原证据不删除、不改写。
+
+创作时 `REMOTE_PUBLICATION_PENDING`，不预写自身 status SHA、fresh publication review 或 push 成功。actual status commit 须经 fresh review（同时核对 actual merge）PASS / 0 material findings，再 fresh fetch 确认 origin/main 仍 BASE_MAIN，才普通 push main；其后 fresh fetch 与直接 remote refs 确认 local main=origin/main=actual status HEAD、remote governance branch 仍 exact candidate、Git clean，方为 REMOTE_PUBLISHED。实际 SHA/review/push/remote 回执事后写 `D:/Asset Manage/acr020-ipcr017-publication-20261024/owner-return.json`，不为未来自身 SHA 重写已审 metadata。
+
+正式架构为 `DURABLE_SHARED_API_MUTATION_RECEIPT + TRANSACTION_AWARE_DOMAIN_MUTATION_PRIMITIVE`：CORE-owned `ApiMutationReceipt`，immutable、成功结果唯一 `(owner, mutation_kind, idempotency_key)`，canonical semantic request SHA256、typed exact result UUID + immutable amendment manifest_hash。future single outer run_short_write 内完成 receipt lookup → amendment in-transaction primitive → receipt creation，同一 BEGIN IMMEDIATE commit/rollback；旧 WU023 standalone wrappers 行为不变，禁止 nested root / on_commit / 跨事务补写。
+
+same key/same semantic request exact replay，different request409；root commit前无本次receipt/amendment，commit后response丢失/重启从durable receipt replay。replay仍当前owner auth/session/CSRF，首次写入仍独立验证base/domain token/preview/session-bound challenge，不能以receipt/key替代；成功retry先识别receipt，不因旧base/challenge过期抹除成功证明。session/cache/memory、signed-token-only、CoreAudit及账户/策略/job私有ledger替代均禁止。receipt不保存request/response body、cookie/session/CSRF/challenge secret、金融敏感payload或任意metadata JSON。
+
+`NEW_HISTORY_SCHEMA=NO`；`NEW_CORE_SCHEMA=YES`、`FUTURE_CORE_MIGRATION_REQUIRED=YES`仅为未来实施合同。本轮 `API_MUTATION_RECEIPT_RUNTIME_IMPLEMENTED=NO`、`CORE_MIGRATION_CREATED=NO`、`MIGRATIONS_EXECUTED=NO`；不把 planned model/primitive/API 标为现存runtime。WU023_PUBLIC_DOMAIN_CONTRACT_CHANGED=NO，NESTED_ROOT_TRANSACTION_ALLOWED=NO。
+
+本轮仅 docs/governance publication：`BACKEND_TESTS_RERUN=NO_DOCS_ONLY_PUBLICATION`、`FULL_BACKEND_RUN=NO`、`MIGRATION_TESTS_RUN=NO`；未创建/执行 migration，未启 scheduler，未执行 real source request，未开始 WU026/WU027 runtime。
+
+**Owner 本次明确 supersede 旧 WU026 standalone-full 延后策略：** `WU026_RUNTIME_FULL_BACKEND_REQUIRED=YES_DUE_TO_CORE_SCHEMA_AND_TRANSACTION_CHANGE`。未来 WU026 因 core schema / transaction composition / high-impact write primitive 属 HIGH_RISK；完成 targeted + dependency cone + crash/idempotency/concurrency + fresh independent review 后，在 exact runtime candidate 运行一次 fresh full backend；本轮不运行。`API_CLUSTER_FULL_GATE=PENDING_UNTIL_WU027_EXACT_CANDIDATE` 继续保留；到 WU027 时是否重复 complete backend，依据 WU026 exact full evidence 与 WU027 实际 scope 再判断，不预先豁免也不无条件重复。这是高风险例外，不恢复每 WU full。受审 IPCR017 §8 和旧 overlays 中的 standalone-full deferred 文字仅其原时点，由本发布决定覆盖，不修改原 blob。
+
+Product=`PRODUCT_BASELINE_V7`、Frontend=`FRONTEND_BASELINE_V4` 均 UNCHANGED；NO_PRODUCT_SEMANTICS_CHANGE=YES、NO_FRONTEND_CHANGE=YES、NO_BCR_REQUIRED=YES。重新机器核对 79 requirements / 44 WUs / 100 direct DAG edges，WU026 predecessors 仍 WU023/WU024，无新增ID、WU或edge；PROJECT_PROGRESS=28/44，不因治理发布增加 completed WU。
+
+ACR020/IPCR017 已发布，架构阻塞正式关闭：原 `STOP_WU026_DURABLE_IDEMPOTENCY_GAP` 的证据保留，`ROOT_STOP_CLOSURE=CLOSED_BY_PUBLISHED_ACR020_IPCR017`；这仅关闭 architecture blocker，runtime 缺口尚未实施。WU026_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；WU027_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER。主线仍 WU026 → WU027，publication 不授权 runtime；完成后 STOP，NEXT_ACTION=RETURN_TO_OWNER_FOR_WU026_RUNTIME_IMPLEMENTATION_DECISION。
+
+原候选12项证据、三审PASS/0 material已核验；本轮只验证refs、文档引用、counts、manifest/status一致性、five-body blob与完整runtime树不变。future runtime/crash/security outcomes均未测试。actual status SHA、fresh publication review、race gate、ordinary main push和fresh remote verification事后见 `D:/Asset Manage/acr020-ipcr017-publication-20261024/owner-return.json`。
+
+---
+
 # 2026-10-24 最新集成权威状态 — WU025 final integration + formal completion
 
 Owner 授权 exact reviewed candidate `4f070ca1e17a73119d05a4f93c501eb5d29a1372` 普通 no-ff merge；actual merge=`0757df60ddf471e6edfc83cb17cff8c966a77aa0`，parents 为 MAIN_BEFORE / candidate，无冲突。本节与机器地图 `current_wu025_integration_reconciliation` 是 WU025 completion/capabilities、28/44 和 WU026/WU027 eligibility 的最新权威 overlay；下方旧阶段和全部原始证据保留。

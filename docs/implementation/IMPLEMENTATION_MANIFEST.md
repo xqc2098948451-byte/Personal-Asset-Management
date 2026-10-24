@@ -1,3 +1,59 @@
+# IMPLEMENTATION_PLAN_V18 冻结清单
+
+## 2026-10-24 ACR-020 / IPCR-017 最新权威发布 — Durable API Mutation Idempotency
+
+`IMPLEMENTATION_PLAN_V18=FROZEN/PUBLISHED`；`IPCR017_STATUS=REVIEWED_PUBLISHED`。Architecture V21 / ACR020 同步 FROZEN/PUBLISHED / REVIEWED_PUBLISHED。predecessor V17 完整保留于下方及 `d6d4928aeea4a765a50d7df062258f4ac5c65f56:docs/implementation/IMPLEMENTATION_MANIFEST.md` 的 immutable Git 引用。
+
+Repository: `xqc2098948451-byte/Personal-Asset-Management` / ID `1403500640`；`MANUAL_GIT_GOVERNANCE`。Owner 明确授权本次 FINAL GOVERNANCE PUBLICATION + FORMAL INTEGRATION；授权 scope 与原指令 SHA256 见 `D:/Asset Manage/acr020-ipcr017-publication-20261024/owner-authorization-scope.json`。封存 `.gpt-codex` 不改。
+
+`BASE_MAIN=d6d4928aeea4a765a50d7df062258f4ac5c65f56`；`REVIEWED_GOVERNANCE_CANDIDATE=81143fe23360e89b6214adc5991167f446e47213`；candidate branch=`governance-wu026-durable-idempotency-20261024`；actual `GOVERNANCE_MERGE_COMMIT=d1b40105894a96d4d79b32751a966ac63204cb5c`，parents 顺序为 BASE_MAIN / reviewed candidate，普通 no-ff、无冲突。merge complete tree=`a3af0641363ea875982ed52c761cf9a3e0c32305` 与 candidate 完全相等；5份受审正文 blobs 均精确相等。
+
+本独立 publication/status commit 仅修改 Architecture manifest、Implementation manifest、DEVELOPMENT_STATUS 及 MD/YAML 两份 machine map；不改 ACR020/IPCR017/DB/API/WU026 的受审正文。正文中的 CANDIDATE / NOT PUBLISHED、BLOCKED 与旧测试策略保留作者时点；当前发布状态、eligibility 与本轮明确的高风险测试例外由本最新 overlay 前瞻生效。旧 FAIL/STOP 和全部原证据不删除、不改写。
+
+创作时 `REMOTE_PUBLICATION_PENDING`，不预写自身 status SHA、fresh publication review 或 push 成功。actual status commit 须经 fresh review（同时核对 actual merge）PASS / 0 material findings，再 fresh fetch 确认 origin/main 仍 BASE_MAIN，才普通 push main；其后 fresh fetch 与直接 remote refs 确认 local main=origin/main=actual status HEAD、remote governance branch 仍 exact candidate、Git clean，方为 REMOTE_PUBLISHED。实际 SHA/review/push/remote 回执事后写 `D:/Asset Manage/acr020-ipcr017-publication-20261024/owner-return.json`，不为未来自身 SHA 重写已审 metadata。
+
+### Exact frozen body delta
+
+| Frozen body | Candidate Git blob | Source content commit |
+| --- | --- | --- |
+| [docs/implementation/WORK_UNITS.md](WORK_UNITS.md) | `471bf3e6127166d7379f11740154a4cff5664714` | `81143fe23360e89b6214adc5991167f446e47213` |
+| [docs/implementation/changes/IPCR-017-durable-api-mutation-idempotency.md](changes/IPCR-017-durable-api-mutation-idempotency.md) | `8726c1051fa16ddb1059d4ff9408a76ffee3809f` | `81143fe23360e89b6214adc5991167f446e47213` |
+
+其余 Plan frozen bodies 和 immutable source commit/blob 继承 predecessor V17 完整 inventory；不改 DEPENDENCY_GRAPH、REQUIREMENT_MAPPING 或 TEST_GATES。受审 WORK_UNITS 的 candidate/blocked行保持 exact blob，由本最新发布状态及DEVELOPMENT_STATUS前瞻覆盖；其余43个WU正文不改，WU026前置不变。
+
+### Future implementation order — 全部 PLANNED_NOT_IMPLEMENTED
+
+1. shared core ApiMutationReceipt model。
+2. 一个 forward core migration（编号依未来 graph），无 history key/hash字段。
+3. shared idempotency service。
+4. WU023 transaction-aware amendment primitive，保留 existing standalone run_short_write wrapper。
+5. 先证明 standalone WU023 wrapper / 原 domain 行为完全回归，再进入 history API。
+6. WU026 history read / amendment APIs，复用既有 HistoryView/preview/chain/evidence规则。
+7. crash/concurrency/idempotency/restart 与 WU026 targeted/dependency/security tests。
+8. fresh independent whole-runtime-candidate review；其后执行下述一次 high-risk full backend。
+9. exact runtime implementation candidate 回执。
+10. Owner另行决定普通integration；本publication不提前实施或集成runtime。
+
+正式架构为 `DURABLE_SHARED_API_MUTATION_RECEIPT + TRANSACTION_AWARE_DOMAIN_MUTATION_PRIMITIVE`：CORE-owned `ApiMutationReceipt`，immutable、成功结果唯一 `(owner, mutation_kind, idempotency_key)`，canonical semantic request SHA256、typed exact result UUID + immutable amendment manifest_hash。future single outer run_short_write 内完成 receipt lookup → amendment in-transaction primitive → receipt creation，同一 BEGIN IMMEDIATE commit/rollback；旧 WU023 standalone wrappers 行为不变，禁止 nested root / on_commit / 跨事务补写。
+
+same key/same semantic request exact replay，different request409；root commit前无本次receipt/amendment，commit后response丢失/重启从durable receipt replay。replay仍当前owner auth/session/CSRF，首次写入仍独立验证base/domain token/preview/session-bound challenge，不能以receipt/key替代；成功retry先识别receipt，不因旧base/challenge过期抹除成功证明。session/cache/memory、signed-token-only、CoreAudit及账户/策略/job私有ledger替代均禁止。receipt不保存request/response body、cookie/session/CSRF/challenge secret、金融敏感payload或任意metadata JSON。
+
+`NEW_HISTORY_SCHEMA=NO`；`NEW_CORE_SCHEMA=YES`、`FUTURE_CORE_MIGRATION_REQUIRED=YES`仅为未来实施合同。本轮 `API_MUTATION_RECEIPT_RUNTIME_IMPLEMENTED=NO`、`CORE_MIGRATION_CREATED=NO`、`MIGRATIONS_EXECUTED=NO`；不把 planned model/primitive/API 标为现存runtime。WU023_PUBLIC_DOMAIN_CONTRACT_CHANGED=NO，NESTED_ROOT_TRANSACTION_ALLOWED=NO。
+
+本轮仅 docs/governance publication：`BACKEND_TESTS_RERUN=NO_DOCS_ONLY_PUBLICATION`、`FULL_BACKEND_RUN=NO`、`MIGRATION_TESTS_RUN=NO`；未创建/执行 migration，未启 scheduler，未执行 real source request，未开始 WU026/WU027 runtime。
+
+**Owner 本次明确 supersede 旧 WU026 standalone-full 延后策略：** `WU026_RUNTIME_FULL_BACKEND_REQUIRED=YES_DUE_TO_CORE_SCHEMA_AND_TRANSACTION_CHANGE`。未来 WU026 因 core schema / transaction composition / high-impact write primitive 属 HIGH_RISK；完成 targeted + dependency cone + crash/idempotency/concurrency + fresh independent review 后，在 exact runtime candidate 运行一次 fresh full backend；本轮不运行。`API_CLUSTER_FULL_GATE=PENDING_UNTIL_WU027_EXACT_CANDIDATE` 继续保留；到 WU027 时是否重复 complete backend，依据 WU026 exact full evidence 与 WU027 实际 scope 再判断，不预先豁免也不无条件重复。这是高风险例外，不恢复每 WU full。受审 IPCR017 §8 和旧 overlays 中的 standalone-full deferred 文字仅其原时点，由本发布决定覆盖，不修改原 blob。
+
+Product=`PRODUCT_BASELINE_V7`、Frontend=`FRONTEND_BASELINE_V4` 均 UNCHANGED；NO_PRODUCT_SEMANTICS_CHANGE=YES、NO_FRONTEND_CHANGE=YES、NO_BCR_REQUIRED=YES。重新机器核对 79 requirements / 44 WUs / 100 direct DAG edges，WU026 predecessors 仍 WU023/WU024，无新增ID、WU或edge；PROJECT_PROGRESS=28/44，不因治理发布增加 completed WU。
+
+ACR020/IPCR017 已发布，架构阻塞正式关闭：原 `STOP_WU026_DURABLE_IDEMPOTENCY_GAP` 的证据保留，`ROOT_STOP_CLOSURE=CLOSED_BY_PUBLISHED_ACR020_IPCR017`；这仅关闭 architecture blocker，runtime 缺口尚未实施。WU026_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；WU027_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER。主线仍 WU026 → WU027，publication 不授权 runtime；完成后 STOP，NEXT_ACTION=RETURN_TO_OWNER_FOR_WU026_RUNTIME_IMPLEMENTATION_DECISION。
+
+原三审均为 `81143fe23360e89b6214adc5991167f446e47213` / PASS_0_MATERIAL_FINDINGS；原报告SHA与实际证据核验见 Architecture manifest 和仓库外candidate-evidence-check.json。本轮actual merge/status须另做fresh publication review，不继承原代码/文档审查来预称publication review已PASS。
+
+---
+
+## 历史 published predecessor — 以下保留 V17 及更早原始正文
+
 # IMPLEMENTATION_PLAN_V17 冻结清单
 
 ## 2026-10-22 最新权威状态 — SOURCE05 exact newIssue strict-v2治理发布与validator准入
