@@ -13776,5 +13776,329 @@
       "baselines_and_dag_changed": false
     },
     "next_action": "RETURN_TO_OWNER_FOR_WU023_IMPLEMENTATION_DECISION"
+  },
+  "current_wu023_integration_reconciliation": {
+    "id": "WU023_FINAL_INTEGRATION_20261024",
+    "authority": "Owner WU023 final integration + formal completion",
+    "precedence": "Latest WU023/history-stage completion, capabilities, 26/44 and downstream eligibility overlay; previous overlays/inventories retain historical scope.",
+    "base_main": "47e496c7470b1f514145b71952a27d87209ed5a8",
+    "reviewed_candidate": "2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c",
+    "candidate_branch": "wu023-historical-reports-amendments-20261024",
+    "wu023_merge_commit": "7f1ddad6cb407c6152947c9efaa8938b83f9f10b",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_parents": [
+      "47e496c7470b1f514145b71952a27d87209ed5a8",
+      "2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c"
+    ],
+    "merge_conflicts": "NONE",
+    "exact_trees": {
+      "complete": "9c5754462e93476b895b8dd83b441382adebed27",
+      "backend": "0dc6e8e9a4eb592b3d6f317125e2477340815d9d",
+      "backend/pam": "51c3fa7647bc922a37e74f39000129f17e0777d5",
+      "backend/tests": "caf4dba34d1f6d9f756fd9edb2f706af1150a55b",
+      "backend/pam/history": "30790c1aeef86ae9b7c50a6a9818921508181221"
+    },
+    "merge_tree_equals_reviewed_candidate": true,
+    "runtime_tests_history_migration_exact_equivalence": "PASS_AT_MERGE_AND_REQUIRED_AT_STATUS_HEAD",
+    "statuses": {
+      "WU023_STATUS": "INTEGRATED_COMPLETE",
+      "WU023_COMPLETION": "PASS",
+      "PROJECT_PROGRESS": "26/44",
+      "MIGRATION_CODE_STATUS": "INTEGRATED_EXACT_REVIEWED",
+      "MONTHLY_SNAPSHOT_CAPABILITY": "INTEGRATED",
+      "HISTORICAL_REPORT_CAPABILITY": "INTEGRATED",
+      "SEMIANNUAL_REPORT_CAPABILITY": "INTEGRATED",
+      "ANNUAL_REPORT_CAPABILITY": "INTEGRATED",
+      "SNAPSHOT_AMENDMENT_CAPABILITY": "INTEGRATED",
+      "REPORT_AMENDMENT_CAPABILITY": "INTEGRATED",
+      "CORRECTION_RUN_CAPABILITY": "INTEGRATED",
+      "HISTORY_VIEW_CAPABILITY": "INTEGRATED",
+      "COMPACT_HISTORY_INTEGRITY_CAPABILITY": "INTEGRATED",
+      "WU024_STATUS": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+      "WU025_STATUS": "NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED",
+      "WU026_STATUS": "NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED",
+      "WU027_STATUS": "NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED",
+      "WU039_STATUS": "NOT_ELIGIBLE_UNTIL_WU027_INTEGRATED"
+    },
+    "actual_code_bindings": [
+      {
+        "path": "backend/pam/history/models.py",
+        "git_blob": "1354e6a71ac30fc3a8ce1d15c6a782a9d7702cbe",
+        "symbols": [
+          "HistoricalReport",
+          "HistoricalReportItem",
+          "SnapshotAmendment",
+          "ReportAmendment",
+          "HistoryCorrectionRun",
+          "HistoricalReplayEvidence",
+          "HistoricalEvidenceRelease"
+        ]
+      },
+      {
+        "path": "backend/pam/history/reports.py",
+        "git_blob": "85294847837c0b76c2bde43c3b3e76c8f4ca393f",
+        "symbols": [
+          "expected_periods",
+          "publish_report",
+          "validate_report_integrity"
+        ]
+      },
+      {
+        "path": "backend/pam/history/amendments.py",
+        "git_blob": "c309bdab74eedcd44b54a9bab98517712cc7522e",
+        "symbols": [
+          "validate_correction_run",
+          "validate_amendment_chain",
+          "preview_snapshot_amendment",
+          "commit_snapshot_amendment",
+          "preview_report_amendment",
+          "commit_report_amendment",
+          "effective_artifact"
+        ]
+      },
+      {
+        "path": "backend/pam/history/replay.py",
+        "git_blob": "f7ae33d7aa1d1d4e8ab817be5b5c107b6ae8db93",
+        "symbols": [
+          "register_owners",
+          "snapshot_replay_availability",
+          "pin_historical_replay",
+          "release_historical_evidence"
+        ]
+      },
+      {
+        "path": "backend/pam/history/views.py",
+        "git_blob": "a4c3c99f6ccde427cf82af6c7a450ab337b1c5bc",
+        "symbols": [
+          "HistoricalView",
+          "HistoryView"
+        ]
+      }
+    ],
+    "migrations": [
+      {
+        "path": "backend/pam/history/migrations/0003_reports.py",
+        "git_blob": "a2ab7dae8c0a1a1457c1687c0eb7c990f9725a07",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      },
+      {
+        "path": "backend/pam/history/migrations/0004_amendments.py",
+        "git_blob": "b6301f07aced5e457643eb303b10a4c6c58a62f7",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      },
+      {
+        "path": "backend/pam/history/migrations/0005_replay_evidence.py",
+        "git_blob": "32b6bc3d972234e41e0dc29721da35bf633dd7d9",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      },
+      {
+        "path": "backend/pam/history/migrations/0006_history_guards.py",
+        "git_blob": "88d0f8b169bfdea7d1669d5b904a124215eec398",
+        "code_status": "INTEGRATED_EXACT_REVIEWED",
+        "executed": false
+      }
+    ],
+    "reviewed_history_contract": {
+      "REPORT_IMMUTABLE": "PASS",
+      "SNAPSHOT_ORIGINAL_IMMUTABLE": "PASS",
+      "AMENDMENT_APPEND_ONLY": "PASS",
+      "SEMIANNUAL_EXPECTED_MONTHS": 6,
+      "ANNUAL_EXPECTED_MONTHS": 12,
+      "MISSING_MONTH_COVERAGE": "PASS",
+      "INCOMPLETE_SNAPSHOT_DISTINCT_FROM_MISSING": "PASS",
+      "MULTI_STRATEGY_HISTORY_SUPPORTED": "YES",
+      "CURRENT_STRATEGY_HISTORY_REWRITE": "NO",
+      "CURRENT_MARKET_HISTORY_BACKFILL": "NO",
+      "CURRENT_ACCOUNT_HISTORY_BACKFILL": "NO",
+      "ZERO_DEFAULT_HISTORY_BACKFILL": "NO",
+      "CORRECTION_USES_ORIGINAL_STRATEGY": "YES",
+      "RECOMPUTE_UNAVAILABLE_BEHAVIOR": "EXPLICIT_NO_SILENT_REPLACEMENT",
+      "NARROW_VERIFIED_CORRECTION_SUPPORTED": "YES",
+      "SNAPSHOT_AMENDMENT_CHAIN": "PASS",
+      "REPORT_AMENDMENT_CHAIN": "PASS",
+      "AMENDMENT_CHAIN_CONCURRENCY": "PASS",
+      "STALE_PREVIEW_REJECTED": "PASS",
+      "DERIVED_REPORT_AUTO_UPDATED": "NO",
+      "REPORT_AMENDMENT_REQUIRED_AFTER_SNAPSHOT_CORRECTION": "YES",
+      "GC_INDEPENDENT_HISTORY_READ": "PASS",
+      "HISTORY_HASH_STABILITY_AFTER_GC": "PASS",
+      "NORMAL_HISTORY_ARTIFACT_PERMANENT_MARKET_PIN": "NO",
+      "FULL_MARKET_SERIES_COPIED": "NO",
+      "RAW_BODY_COPIED_TO_REPORT": "NO",
+      "RAW_BODY_COPIED_TO_AMENDMENT": "NO",
+      "EXACT_REPLAY_COMPLETENESS_CHECK": "PASS",
+      "SINGLE_HASH_REPLAY_CLAIM": "REJECTED",
+      "SINGLE_ROW_REPLAY_CLAIM": "REJECTED",
+      "EXPLICIT_HISTORICAL_EVIDENCE": "PASS_WHEN_COMPLETE_EXPLICIT_PIN_SET_PRESENT",
+      "REPLAY_UNAVAILABLE_HISTORY_INTEGRITY": "STILL_VALID",
+      "OTHER_OWNER_PROTECTION_PRESERVED": "PASS",
+      "NO_INVESTMENT_RETURN_ATTRIBUTION": "YES",
+      "WU022_INVARIANTS": "PASS",
+      "WU021_INVARIANTS": "PASS",
+      "WU020_HISTORY_RETENTION_REGRESSION": "PASS"
+    },
+    "immutable_state": {
+      "original_snapshot_mutated": false,
+      "original_report_mutated": false,
+      "original_and_corrected_views_separate": true,
+      "derived_report_auto_updated": false,
+      "explicit_report_amendment_required": true
+    },
+    "integrity_vs_replay": {
+      "historical_artifact_integrity": "Self-contained immutable history and compact manifests; remains valid after qualified GC",
+      "exact_replay_availability": "Separate completeness proof for original inputs/versions/normalized evidence/necessary bodies and complete explicit durable pin set; not an executed full replay"
+    },
+    "inherited_wu022": "Period cutoff, confirmation window, actual confirmed_at, no today balance backfill, INCOMPLETE, compact manifest, GC independence and immutable guards PASS; old snapshot/provenance/migrations unchanged",
+    "evidence": {
+      "root": "D:\\Asset Manage\\wu023-history-stage-20261024",
+      "candidate_head": "2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c",
+      "hashes": {
+        "owner-return.json": "01d3075a51e78966c5970bf6390f9b19569b8fc8870b263c36d14fa06ffb50fb",
+        "history-stage-full-summary.json": "b5d29f5f79521ceb6b1d021550692201b497788e8abc40ea51d99e6075a9d01f",
+        "targeted-reconciliation.json": "a3384cc8cfe982d0c56938251239888a2748765dfa06c67176f22c957b04fdf5",
+        "dependency-cone-reconciliation.json": "4bb5d386a25ed6f653fc8427bfe7b1e729cbf8e48453778b16dcc9db1373a84f",
+        "independent-review-final.json": "fe407395036bdc6e25464749c4285edc7a6116cf21b045689e4af2191b7a3348",
+        "source-tree-manifest.json": "95199e5027ddebefb5b283b9dd4eb2360ffb23f42a4f8fbc35ad60978d700076"
+      },
+      "targeted": "138 passed / 0 failed / 0 errors / 0 skip",
+      "dependency_cone": "166 passed / 0 failed / 0 errors / 0 skip",
+      "independent_review": "PASS_0_MATERIAL_FINDINGS",
+      "history_stage": "WU022_WU023",
+      "history_stage_gate": "PASS",
+      "full_backend_required": true,
+      "full_run_count": 2,
+      "final_counts": {
+        "tests": 2947,
+        "passed": 2944,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 3
+      },
+      "full_result": "PASS_EXIT_0",
+      "first_full": "FAILED_LEGACY_UPGRADE_FIXTURE_ADAPTATION",
+      "full_history": "FIRST_RUN_FOUND_LEGACY_UPGRADE_FIXTURE_ADAPTATION_THEN_FIXED_REVIEWED_REPLACEMENT_PASS",
+      "repair_sequence": [
+        "minimal fixture correction",
+        "affected regression PASS",
+        "fresh independent review PASS",
+        "exactly one replacement full PASS"
+      ],
+      "final_run_id": "full-20261024t043109090-2353fd6e0251-7e8b9484",
+      "full_junit_sha256": "72b0d8d69c10d4b4524b0e09497305d5525a7a8ebab7b253628d54b7133ec3e5",
+      "full_runs_summary_sha256": "eebf5d00ded5edf3095c592f81dfdecf5b3ca5bb9368d8c0d896029fc1a79a7f",
+      "tests_rerun_at_integration": false,
+      "inheritance": "Exact reviewed candidate trees and migration blobs; no runtime change or backend suite rerun"
+    },
+    "downstream_dependencies": {
+      "WU024": [
+        "WU021",
+        "WU014",
+        "WU017",
+        "WU018"
+      ],
+      "WU025": [
+        "WU021",
+        "WU024"
+      ],
+      "WU026": [
+        "WU023",
+        "WU024"
+      ],
+      "WU027": [
+        "WU019",
+        "WU020",
+        "WU022",
+        "WU024"
+      ],
+      "WU039": [
+        "WU023",
+        "WU027"
+      ]
+    },
+    "integrated_predecessor_git_anchors": {
+      "WU021": "1aa678cd5f84fe4b230180ce1ff8e9d83472c6a5",
+      "WU014": "10039d10b0dc11f1b176f1d8b457ae9fe50d7acd",
+      "WU017": "03ab3840a1a85b89aadd1224dc02bcb0a9e26bea",
+      "WU018": "f6ef1ee9373dba8d420062d500958461b8c7090a",
+      "WU022": "9b87bb194765123c1bdd3464adde21f0fe628bb6",
+      "WU023": "7f1ddad6cb407c6152947c9efaa8938b83f9f10b"
+    },
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU020",
+      "WU021",
+      "WU022",
+      "WU023",
+      "WU028",
+      "WU029",
+      "WU030"
+    ],
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": 26,
+      "remaining_work_units": 18
+    },
+    "testing_policy": {
+      "wu024_default": [
+        "targeted",
+        "API/auth/security regression",
+        "direct dependency-cone"
+      ],
+      "wu024_standalone_full_backend_required": false,
+      "full_reconsider_if_changed": [
+        "foundation",
+        "transaction",
+        "migration-global contract",
+        "security-global middleware"
+      ],
+      "next_full_milestones": [
+        "API cluster",
+        "release"
+      ]
+    },
+    "boundaries": {
+      "status_seal_allowed_paths": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md",
+        "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
+      ],
+      "runtime_tests_migrations_changed_after_merge": false,
+      "migrations_executed": false,
+      "scheduler_enabled": false,
+      "scheduler_started": false,
+      "automatic_history_tasks_started": false,
+      "real_source_request_performed": false,
+      "downstream_implementation_started": false,
+      "baseline_dag_or_change_request_body_changed": false
+    },
+    "publication": {
+      "status_at_commit": "REMOTE_PUBLICATION_PENDING",
+      "integration_review": "REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH",
+      "actual_receipts": "D:/Asset Manage/wu023-final-integration-20261024/owner-return.json"
+    },
+    "next_action": "RETURN_TO_OWNER_FOR_WU024_IMPLEMENTATION_DECISION"
   }
 }

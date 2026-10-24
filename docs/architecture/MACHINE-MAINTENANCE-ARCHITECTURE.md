@@ -1,3 +1,24 @@
+# 2026-10-24 current implementation reconciliation — WU023 integrated; history stage PASS
+
+本节及 YAML `current_wu023_integration_reconciliation` 为最新 completion/capabilities、26/44、WU022+WU023 history-stage gate 与 downstream eligibility 权威 overlay；旧 inventory/overlays 保留历史时点。MAIN_BEFORE=`47e496c7470b1f514145b71952a27d87209ed5a8`；reviewed candidate=`2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c`；actual ordinary no-ff merge=`7f1ddad6cb407c6152947c9efaa8938b83f9f10b`，parents 为 base/candidate，无冲突。
+
+Merge complete tree=`9c5754462e93476b895b8dd83b441382adebed27`、backend=`0dc6e8e9a4eb592b3d6f317125e2477340815d9d`、tests=`caf4dba34d1f6d9f756fd9edb2f706af1150a55b`、history=`30790c1aeef86ae9b7c50a6a9818921508181221` 与 candidate exact equal，全部 history migration blobs 相等。status seal 仅三份授权文档；runtime/tests/history/migrations 持续精确相等。WU023_STATUS=INTEGRATED_COMPLETE；WU023_COMPLETION=PASS；PROJECT_PROGRESS=26/44。
+
+- `history/models.py` 的 HistoricalReport、HistoricalReportItem、SnapshotAmendment、ReportAmendment、HistoryCorrectionRun 与 replay evidence/release metadata 已集成；HistoryView 位于 `history/views.py`。精确 paths、AST symbols、Git blobs 见 YAML。
+- `reports.py` 连续6/12月报告冻结原 snapshot/strategy/date/provenance/compact manifest，missing month 与 INCOMPLETE 分开；明确 NO_INVESTMENT_RETURN_ATTRIBUTION，不表述为完整收益归因、交易流水或投资绩效归因引擎。
+- `amendments.py` signed preview/commit、独立证据重建、append-only chain、stale preview rejection 与 concurrency 单一赢家保持 PASS；snapshot correction 不自动更新 derived report，必须显式 report amendment。v1 verified narrow correction 使用原策略，full recompute 缺历史输入返回 RECOMPUTE_UNAVAILABLE；无 current data/strategy/zero default 补齐或虚构 full replay。
+- `replay.py` 独立验证原 WU021 输入与版本、完整 observation/window/boundary、必要 body 和 complete explicit pin set；单 hash/row 不足，unsupported adapter fail closed。HISTORICAL_ARTIFACT_INTEGRITY 与 EXACT_REPLAY_AVAILABILITY 分开，replay 不可用时完整历史仍可 VALID；availability 不等于执行 full replay。
+- compact history/GC independence/hash stability PASS；正常 artifacts 不永久 pin market，不复制 full series/raw body，其他 owner 保护及既有 retention/pin lifecycle 不变。WU022 cutoff/confirmation/actual confirmed_at/no today balance/INCOMPLETE/guards、WU021 valuation/risk、WU020 history-retention invariants 均继承 PASS。
+- `history.0003_reports`、`0004_amendments`、`0005_replay_evidence`、`0006_history_guards` code status=INTEGRATED_EXACT_REVIEWED；MIGRATIONS_EXECUTED=NO。scheduler、monthly snapshot 和自动历史任务未启用/启动；real source request=NO。
+
+证据只读核验：138 targeted / 166 dependency-cone 全部通过、fresh independent review PASS_0_MATERIAL_FINDINGS；20 项 evidence index、15 项 replacement full artifacts 与3698 source hashes 匹配。HISTORY_STAGE=WU022_WU023；HISTORY_STAGE_GATE=PASS。full 共2次：首次2947/2943 passed/1 failed/0 errors/3既有 Windows PowerShell skips/exit1，原因 legacy upgrade fixture adaptation；minimal fixture correction → affected regression PASS → fresh independent review PASS → exactly one replacement full PASS（2947 collected /2944 passed /0 failed /0 errors /3同类 skips /exit0）。首次失败保留。combined full 已覆盖 WU022+WU023+全 backend regression；本轮按 exact tree 继承，没有重跑 backend tests/runtime code review。
+
+完成集合 WU001–WU023 + WU028/029/030，共26/44；79 requirements/100 DAG edges 不变。WU024 前置 WU021/WU014/WU017/WU018 均已集成，状态 ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；WU025/WU026/WU027=NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED，WU039=NOT_ELIGIBLE_UNTIL_WU027_INTEGRATED。无 downstream implementation。
+
+后续 WU024 默认 targeted + API/auth/security regression + direct dependency-cone；standalone FULL_BACKEND_REQUIRED=NO，实际修改 foundation/transaction/migration-global contract/security-global middleware 时重新判断；下次阶段 full 在 API cluster/release milestone。创作时 remote publication/review pending，actual status SHA 与 fresh actual merge/status lightweight review、race gate、普通 push/fresh fetch 回执见 `D:/Asset Manage/wu023-final-integration-20261024/owner-return.json`。NEXT_ACTION=RETURN_TO_OWNER_FOR_WU024_IMPLEMENTATION_DECISION；本轮不开始 WU024。
+
+---
+
 # 2026-10-24 current implementation reconciliation — WU022 integrated complete
 
 本节及 YAML `current_wu022_integration_reconciliation` 为当前 WU022 completion/history capabilities、25/44 与 WU023/WU024 eligibility overlay；下方记录保留历史时点。BASE_MAIN=`f6816b77b16fb7d8dfa440479bfe55d5a35c87d2`；reviewed candidate=`47f082225b2feb7c4a444d18615b859384bf7d28`；actual ordinary no-ff merge=`9b87bb194765123c1bdd3464adde21f0fe628bb6`，无冲突。merge complete tree=`41db7b60bd3fdc6c6a4f294d6b976c8bec8869f4`、backend=`6df7702c454f799054a2ada5b83e1bf5739293cb`、tests=`382c83673f534e1e52de37508085eab8ca9d6352` 与 candidate exact equal；history migration blobs 精确保留。status seal 只改三份授权文档，MIGRATIONS_EXECUTED=NO。

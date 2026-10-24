@@ -1,3 +1,127 @@
+# 2026-10-24 最新集成权威状态 — WU023 final integration + history stage formal completion
+
+Owner 授权 exact reviewed candidate `2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c` 普通 no-ff merge；actual merge=`7f1ddad6cb407c6152947c9efaa8938b83f9f10b`，parents 依次为 MAIN_BEFORE / candidate。本节及机器地图 `current_wu023_integration_reconciliation` 覆盖旧 candidate、25/44、history-stage deferred gate 与 downstream eligibility 时点；原始证据和历史状态保留。
+
+```text
+WU023_STATUS=INTEGRATED_COMPLETE
+WU023_COMPLETION=PASS
+WU023_IMPLEMENTED=YES
+WU023_IMPLEMENTATION_CANDIDATE=2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c
+WU023_MERGE_COMMIT=7f1ddad6cb407c6152947c9efaa8938b83f9f10b
+MAIN_BEFORE=47e496c7470b1f514145b71952a27d87209ed5a8
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+CANDIDATE_EVIDENCE_CHECK=PASS
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+EXACT_RUNTIME_TREE_EQUIVALENCE=PASS
+EXACT_TEST_TREE_EQUIVALENCE=PASS
+EXACT_HISTORY_TREE_EQUIVALENCE=PASS
+EXACT_MIGRATION_BLOB_EQUIVALENCE=PASS
+PROJECT_PROGRESS=26/44
+TARGETED=138 passed / 0 failed / 0 errors / 0 skip
+TARGETED_TEST_COUNT=138
+TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE
+DEPENDENCY_CONE=166 passed / 0 failed / 0 errors / 0 skip
+DEPENDENCY_CONE_TEST_COUNT=166
+DEPENDENCY_CONE_RERUN=NO_EXACT_TREE_EQUIVALENCE
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+MATERIAL_FINDINGS=0
+INDEPENDENT_CODE_REVIEW_RERUN=NO_RUNTIME_CHANGE
+HISTORY_STAGE=WU022_WU023
+HISTORY_STAGE_GATE=PASS
+HISTORY_STAGE_FULL_BACKEND_REQUIRED=YES
+HISTORY_STAGE_FULL_BACKEND=2947 collected / 2944 passed / 0 failed / 0 errors / 3 existing Windows PowerShell skips / exit0
+HISTORY_STAGE_FULL_BACKEND_RESULT=PASS_EXIT_0
+HISTORY_STAGE_FULL_BACKEND_COLLECTED=2947
+HISTORY_STAGE_FULL_BACKEND_PASSED=2944
+HISTORY_STAGE_FULL_BACKEND_SKIPPED=3
+HISTORY_STAGE_FULL_RUN_COUNT=2
+HISTORY_STAGE_FULL_BACKEND_RUN_COUNT=2
+FIRST_HISTORY_STAGE_FULL=FAILED_LEGACY_UPGRADE_FIXTURE_ADAPTATION
+HISTORY_STAGE_FULL_HISTORY=FIRST_RUN_FOUND_LEGACY_UPGRADE_FIXTURE_ADAPTATION_THEN_FIXED_REVIEWED_REPLACEMENT_PASS
+FULL_BACKEND_RERUN=NO_HISTORY_STAGE_EXACT_TREE_EQUIVALENCE
+TEST_RERUN_AT_INTEGRATION=NO_EXACT_TREE_EQUIVALENCE
+RUNTIME_TESTS_RERUN=NO
+MIGRATION_CODE_STATUS=INTEGRATED_EXACT_REVIEWED
+MIGRATIONS=history.0003_reports;history.0004_amendments;history.0005_replay_evidence;history.0006_history_guards
+MIGRATIONS_EXECUTED=NO
+MONTHLY_SNAPSHOT_CAPABILITY=INTEGRATED
+HISTORICAL_REPORT_CAPABILITY=INTEGRATED
+SEMIANNUAL_REPORT_CAPABILITY=INTEGRATED
+ANNUAL_REPORT_CAPABILITY=INTEGRATED
+SNAPSHOT_AMENDMENT_CAPABILITY=INTEGRATED
+REPORT_AMENDMENT_CAPABILITY=INTEGRATED
+CORRECTION_RUN_CAPABILITY=INTEGRATED
+HISTORY_VIEW_CAPABILITY=INTEGRATED
+COMPACT_HISTORY_INTEGRITY_CAPABILITY=INTEGRATED
+REPORT_IMMUTABLE=PASS
+SNAPSHOT_ORIGINAL_IMMUTABLE=PASS
+AMENDMENT_APPEND_ONLY=PASS
+SEMIANNUAL_EXPECTED_MONTHS=6
+ANNUAL_EXPECTED_MONTHS=12
+MISSING_MONTH_COVERAGE=PASS
+INCOMPLETE_SNAPSHOT_DISTINCT_FROM_MISSING=PASS
+MULTI_STRATEGY_HISTORY_SUPPORTED=YES
+CURRENT_STRATEGY_HISTORY_REWRITE=NO
+CURRENT_MARKET_HISTORY_BACKFILL=NO
+CURRENT_ACCOUNT_HISTORY_BACKFILL=NO
+ZERO_DEFAULT_HISTORY_BACKFILL=NO
+CORRECTION_USES_ORIGINAL_STRATEGY=YES
+RECOMPUTE_UNAVAILABLE_BEHAVIOR=EXPLICIT_NO_SILENT_REPLACEMENT
+NARROW_VERIFIED_CORRECTION_SUPPORTED=YES
+SNAPSHOT_AMENDMENT_CHAIN=PASS
+REPORT_AMENDMENT_CHAIN=PASS
+AMENDMENT_CHAIN_CONCURRENCY=PASS
+STALE_PREVIEW_REJECTED=PASS
+DERIVED_REPORT_AUTO_UPDATED=NO
+REPORT_AMENDMENT_REQUIRED_AFTER_SNAPSHOT_CORRECTION=YES
+GC_INDEPENDENT_HISTORY_READ=PASS
+HISTORY_HASH_STABILITY_AFTER_GC=PASS
+NORMAL_HISTORY_ARTIFACT_PERMANENT_MARKET_PIN=NO
+FULL_MARKET_SERIES_COPIED=NO
+RAW_BODY_COPIED_TO_REPORT=NO
+RAW_BODY_COPIED_TO_AMENDMENT=NO
+EXACT_REPLAY_COMPLETENESS_CHECK=PASS
+SINGLE_HASH_REPLAY_CLAIM=REJECTED
+SINGLE_ROW_REPLAY_CLAIM=REJECTED
+EXPLICIT_HISTORICAL_EVIDENCE=PASS_WHEN_COMPLETE_EXPLICIT_PIN_SET_PRESENT
+REPLAY_UNAVAILABLE_HISTORY_INTEGRITY=STILL_VALID
+OTHER_OWNER_PROTECTION_PRESERVED=PASS
+NO_INVESTMENT_RETURN_ATTRIBUTION=YES
+WU022_INVARIANTS=PASS
+WU021_INVARIANTS=PASS
+WU020_HISTORY_RETENTION_REGRESSION=PASS
+ORIGINAL_SNAPSHOT_MUTATED=NO
+ORIGINAL_REPORT_MUTATED=NO
+WU024_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER
+WU025_STATUS=NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED
+WU026_STATUS=NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED
+WU027_STATUS=NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED
+WU039_STATUS=NOT_ELIGIBLE_UNTIL_WU027_INTEGRATED
+SCHEDULER_ENABLED=NO
+SCHEDULER_STARTED=NO
+REAL_SOURCE_REQUEST_PERFORMED=NO
+REMOTE_STATUS_AT_COMMIT=REMOTE_PUBLICATION_PENDING
+INTEGRATION_REVIEW=REQUIRED_AT_EXACT_STATUS_HEAD_BEFORE_PUSH
+NEXT_ACTION=RETURN_TO_OWNER_FOR_WU024_IMPLEMENTATION_DECISION
+```
+
+Merge complete tree=`9c5754462e93476b895b8dd83b441382adebed27`、backend=`0dc6e8e9a4eb592b3d6f317125e2477340815d9d`、tests=`caf4dba34d1f6d9f756fd9edb2f706af1150a55b`、history=`30790c1aeef86ae9b7c50a6a9818921508181221` 均与 reviewed candidate exact equal；全部 history migration blobs 相同，精确值见机器地图。status seal 只更新三份授权状态文档，完整 status tree 因文档不同于 candidate，runtime/tests/history/migrations 持续精确相等。迁移代码已集成；本轮不对 production、personal 或 shared runtime DB 执行 migrate。
+
+证据 root=`D:/Asset Manage/wu023-history-stage-20261024`。只读核验 138 unique targeted、166 unique dependency-cone、fresh independent review PASS/0 material findings、3698 source hashes、20 项 evidence index 和 15 项 replacement full artifacts。历史阶段 full 共两次：首次在 `23ea88c` 为 2947 collected / 2943 passed / 1 failed / 0 errors / 3 existing skips / exit1，失败为 legacy WU002 upgrade fixture 未排除依赖 core 的 history app；随后 minimal fixture correction → affected regression PASS → fresh whole-candidate independent review PASS → exactly one replacement full PASS。replacement exact HEAD 为 `2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c`，JUnit SHA256=`72b0d8d69c10d4b4524b0e09497305d5525a7a8ebab7b253628d54b7133ec3e5`。没有声称首轮通过；138/166/独立审查及 WU022+WU023+全 backend regression 结论按 exact tree 继承，本轮未重跑任何 backend suite。
+
+HistoricalReport/Item 支持连续6/12月，missing month 与 present INCOMPLETE 分开，逐月冻结原 strategy、date/provenance 和 compact manifest。snapshot/report 原件与修订链 append-only，stale preview 拒绝、并发单一赢家；snapshot correction 不自动更新 derived report，必须显式 report amendment。v1 只提供 verified narrow correction，保留原策略与冻结 valuation/risk；需要完整历史重算但原输入不足时继续 RECOMPUTE_UNAVAILABLE，无 current strategy/market/account/零值历史补齐。
+
+HISTORICAL_ARTIFACT_INTEGRITY 与 EXACT_REPLAY_AVAILABILITY 正式分开：正常历史可在合格 GC 后继续校验，缺 replay inputs 不使历史失效；单 hash/单 row 不足，只有完整 explicit historical evidence/pin set 才支持 availability 证明，不代表已经执行 full replay。正常 snapshot/report/amendment 无永久 market pin，不复制 full series/raw body，不扩大 retention。HistoricalReport 不属于完整收益归因、交易流水或投资绩效归因引擎。
+
+WU022 period cutoff、确认窗口、actual confirmed_at、no today balance backfill、incomplete snapshot、compact manifest、GC independence 与 immutable guards 继承 PASS；WU021 valuation/risk publication、WU020 retention eligibility/pin lifecycle 保持不变。完成集合 WU001–WU023 + WU028/WU029/WU030 = 26/44；79 requirements / 44 WUs / 100 direct DAG edges 不变。WU024 的 WU021/WU014/WU017/WU018 均已集成；WU025/WU026/WU027 尚缺 WU024，WU039 尚缺 WU027，本轮均未开始。
+
+后续测试策略：WU024 默认 targeted + API/auth/security regression + direct dependency-cone，standalone FULL_BACKEND_REQUIRED=NO；只有实际修改 foundation、transaction、migration-global contract 或 security-global middleware 才重新判断 full。后续阶段 full 在 API cluster milestone 或 release milestone 执行。此处仅记录策略，不开始 WU024。
+
+创作时 review/remote publication 仍待执行；actual status SHA、actual merge/status fresh lightweight review、push race gate、普通 push 与 fresh fetch/clean 回执事后写入 `D:/Asset Manage/wu023-final-integration-20261024/owner-return.json`。不预写自身 SHA 或未来成功。冻结 Product/Architecture/Implementation Plan/Frontend baseline、WU DAG、ACR/BCR/IPCR 正文不改。完成后停止并返回 Owner。
+
+---
+
 # 2026-10-24 最新集成权威状态 — WU022 final integration + formal completion
 
 Owner 授权 exact reviewed candidate `47f082225b2feb7c4a444d18615b859384bf7d28` 普通 no-ff merge 与独立最小 status seal。actual merge=`9b87bb194765123c1bdd3464adde21f0fe628bb6`，parents 依次为 MAIN_BEFORE / reviewed candidate。本节及机器地图 `current_wu022_integration_reconciliation` 前瞻覆盖旧 candidate、24/44 与 eligibility 状态；原受审 acceptance evidence 保留原时点。
