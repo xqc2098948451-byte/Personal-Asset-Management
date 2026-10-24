@@ -1,5 +1,7 @@
 # 数据库逻辑设计
 
+V21 candidate 增量：[ACR-020](changes/ACR-020-durable-api-mutation-idempotency.md) / [IPCR-017](../implementation/changes/IPCR-017-durable-api-mutation-idempotency.md)，`CANDIDATE / NOT PUBLISHED`，仅下述 DB-01/DB-03 标记内容。当前 published Architecture V20 / Plan V17 不变；ApiMutationReceipt 是 future core schema，尚未创建model/migration，下面历史版本/阶段说明保留。
+
 V19 planned schema/lifecycle candidate：[ACR-018 §3–7](changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)，`ARCHITECTURE_BASELINE_V19 / CANDIDATE / NOT PUBLISHED`。允许 WU012 shared RawBodyWriteIntent：独立intent_id、source/profile_id/version/validator_binding、method/host/path/request_sha256/explicit context（SOURCE05 quotationDate）、response_sha256/expected size/MIME、captured_at/prepared_at UTC、四态、nullable published evidence identity、适用reason/audit。provenance创建后immutable，response hash不unique，intent publication identity/linkage唯一；四态 PREPARED / PUBLISHED / CLOSED_NO_BODY / BLOCKED_INTEGRITY，最后者为nonterminal保护。完整精确字段/guards以ACR018为准，不存auth/cookies/tokens/issuerAcct business identity/secret。
 
 PREPARED必须在filesystem第一副作用前commit；finalization同一atomic transaction完成RawBody create/get、RawMarketEvidence、复用现有RetentionPin/ProtectionOwner的direct durable SOURCE_VALIDATION body pin、linkage和PUBLISHED。rollback仍PREPARED，不拆成多次commit；N intents共享一RawBody但各有Evidence/provenance/pin。existing data/protection/core generations及guard须纳入intent变化/GC重查，PRUNING不可绕过。未来仅new forward migration（预计0017，依Django实际dependencies），不改0001..0016，本轮不建migration、不变runtime，Product/Frontend及历史WU012接受不变。
@@ -26,6 +28,8 @@ Requirement IDs: SYS-008、SYS-009、SYS-010、HIST-003、OPS-001、OPS-007。
 逻辑 ID 使用 UUID，金额按币种 minor unit 存整数，份额/NAV/利率/权重按 schema 指定 scale 存整数或规范十进制字符串。进入 Python 后用 Decimal，禁止 SQLite REAL 对金额做可信金融运算；聚合和比较在域层计算。率的内部单位为 fraction，API 明确 unit，界面百分比不反向写浮点。展示舍入与计算精度分离，overflow/非有限数拒绝。
 
 timestamp UTC 保存；as_of_date 保留业务日期、source_timezone / calendar_id。数据状态采用显式四态和 reason；不可评估数值允许 null。主要 facts 分表，审计与快照 JSON 都有版本化 schema，不建万能无来源 facts 表或 transaction ledger。
+
+**ACR-020 / DB-01 candidate durability：** 高影响 API mutation 的 request dedup 必须具有 durable DB identity、canonical semantic request hash 与 immutable result binding，并与 mutation 同一可靠 commit boundary。process memory、session、cache、signed token/challenge alone 不能提供 crash-safe consumed-key 证明；重启或session过期不能丢失已消费key。receipt不存request/response body、secret、raw financial values或任意metadata JSON；它是shared persistence infrastructure，不是金融交易ledger或arbitrary audit payload。现有账户/策略私有幂等合同保留。
 
 <a id="db-02"></a>
 ## DB-02 实体与关系
@@ -78,6 +82,10 @@ Requirement IDs: SYS-010、UI-006、HIST-003、HIST-004、RISK-007、OPS-003。
 确认事务保存确认记录、revision、old/new audit 和 generation；策略事务保存新版本/参数/goal 和激活事件；snapshot 事务写冻结 run 引用与 payload/hash。独立读取输入后计算，写入时进行 generation/lease fencing 校验，不依赖 SQLite 不支持的行级 select_for_update。
 
 唯一键：source/instrument/as_of/payload_hash；strategy_version/key；confirmation request idempotency key；job_key/scheduled_slot；snapshot period/initial kind。源更正作为 revision 追加而不是覆盖；当前源解析器按证据选择有效 revision。索引覆盖 instrument/as_of、module/confirmation date、period、job/status、risk scope和 version。
+
+**ACR-020 / DB-03 candidate ApiMutationReceipt：** future `core.ApiMutationReceipt` 仅含 id(UUID)、owner(PROTECT)、mutation_kind、bounded idempotency_key、request_hash、result_kind、result_id(UUID)、result_hash、created_at(UTC)、schema_version。唯一性为 `(owner, mutation_kind, idempotency_key)`，artifact identity属于semantic hash；request/result hash为64位lowercase SHA-256。V1 typed kinds及配对、key的1..128 ASCII fullmatch、schema、UUID/UTC、hash格式和receipt不可更新/删除/替换均须ORM与DB guards；无PENDING/CLAIMED/FAILED或expiry/key recycling。完整字段/closed kinds以ACR-020 §2/7为准。
+
+result_hash固定为exact amendment manifest_hash，result_id不建generic polymorphic FK，服务必须校验exact result的owner/kind/artifact/id/hash。receipt success与一个correction run+一个amendment同outermost BEGIN IMMEDIATE提交；无receipt先执行业务后补写、无on_commit或nested root。same-request replay先读receipt，不因历史base已前进而重做mutation；typed result缺失或损坏fail closed。core forward migration只新增shared receipt，actual number按未来graph确定；五类history artifact不加key/hash，CoreAudit固定schema不改。本轮不创建或执行migration。
 
 所有金额/比例校验在服务层及 DB 可表达约束两层执行。foreign_keys 每连接启用。大池更新分小批事务，最终用一个 universe manifest 指针发布；失败批次不能宣称完整基金池成功。
 
