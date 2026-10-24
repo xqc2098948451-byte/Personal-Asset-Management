@@ -47,7 +47,9 @@ def quotes(ctx, query):
             maturity_contract_revision_id=str(primary.maturity_revision_id) if primary.maturity_revision_id else None,
             remaining_maturity=primary.remaining_maturity or None,
             remaining_maturity_reason=None if primary.remaining_maturity else 'SOURCE_FIELD_UNAVAILABLE',
-            quote_date={}, used_in_current_run=bool(sides) and all(ctx.used('bond_quote_side', r.pk) for r in sides.values()),
+            quote_date={}, coverage=dict(scope='ADMITTED_CURRENT_QUOTE_SIDES',
+                available_sides=sorted(sides), full_market_coverage='NOT_ASSERTED'),
+            used_in_current_run=bool(sides) and all(ctx.used('bond_quote_side', r.pk) for r in sides.values()),
             data_status=None, data_status_reason='FIELD_LEVEL_STATUS_NOT_AVAILABLE')
         for side, label in (('CLIENT_BUY', 'client_buy'), ('CLIENT_SELL', 'client_sell')):
             row = sides.get(side)

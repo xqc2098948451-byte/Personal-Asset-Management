@@ -125,6 +125,14 @@ def test_equity_pending_context_contains_only_pending_cash(asset_publication, as
     assert rows and all(r['classification'] == 'PENDING_ALLOCATION' for r in rows)
 
 
+def test_overview_exports_finding_summary_without_internal_manifests(asset_publication, asset_browser):
+    data = asset_browser.get(url('overview')).json()['data']
+    assert data['unknown_rules']
+    for finding in data['unknown_rules'] + data['known_findings']:
+        assert {'definition', 'status', 'current', 'target', 'reason', 'input_dates', 'provenance'} <= finding.keys()
+        assert 'input_manifest' not in finding and 'canonical_manifest' not in finding
+
+
 def test_stable_bounded_holdings_pages(asset_publication, asset_browser):
     first = asset_browser.get(url('holdings') + '?limit=2').json()
     second = asset_browser.get(url('holdings') + '?limit=2&offset=2').json()

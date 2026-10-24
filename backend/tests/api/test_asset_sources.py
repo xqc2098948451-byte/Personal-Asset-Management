@@ -3,6 +3,8 @@ import json
 from datetime import date
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from tests.collector.test_purchase_constraints import publish as publish_constraints
 from tests.integration.test_wu017_bond_quotes import publish as publish_quotes
@@ -15,7 +17,10 @@ def accepted_pool(asset_publication):
 
 
 def test_pool_preserves_accepted_coverage_and_owner_evidence(accepted_pool, asset_browser):
-    body = asset_browser.get(url('equity/fund-pool') + '?limit=100').json()
+    with CaptureQueriesContext(connection) as queries:
+        body = asset_browser.get(url('equity/fund-pool') + '?limit=100').json()
+    assert all('django_session' in q['sql'] for q in queries if q['sql'].lstrip().upper().startswith(
+        ('INSERT ', 'UPDATE ', 'DELETE ', 'REPLACE ')))
     data = body['data']
     assert data['coverage']['complete'] is True and data['coverage']['state'] == 'COMPLETE'
     assert data['snapshot_version'] and data['manifest_hash'] and data['official_dates']
@@ -70,10 +75,15 @@ def test_partial_pool_never_claims_complete(accepted_pool, asset_browser, monkey
 def test_quotes_keep_sides_ytm_and_exact_identity_binding(asset_publication, asset_browser):
     e = asset_publication
     first = publish_quotes(e, buy='101.25', sell='99.125')
-    response = asset_browser.get(url('bonds/quotes'))
+    with CaptureQueriesContext(connection) as queries:
+        response = asset_browser.get(url('bonds/quotes'))
+    assert all('django_session' in q['sql'] for q in queries if q['sql'].lstrip().upper().startswith(
+        ('INSERT ', 'UPDATE ', 'DELETE ', 'REPLACE ')))
     assert response.status_code == 200
     row = response.json()['data'][0]
     assert row['instrument_code'] == '999000'
+    assert row['coverage'] == {'scope': 'ADMITTED_CURRENT_QUOTE_SIDES',
+        'available_sides': ['CLIENT_BUY', 'CLIENT_SELL'], 'full_market_coverage': 'NOT_ASSERTED'}
     assert row['client_buy_price']['value'] == '101.25'
     assert row['client_sell_price']['value'] == '99.125'
     for side in ('client_buy', 'client_sell'):

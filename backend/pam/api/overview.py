@@ -7,10 +7,14 @@ BUCKETS = ('sp500', 'nasdaq100', 'china_low_vol_dividend')
 
 def assessment_summary(ctx):
     risk = ctx.assessment['risk_evaluation']
+    def summaries(rows):
+        fields = ('definition', 'strategy_version_ref', 'lifecycle', 'applicable', 'status', 'current',
+            'target', 'reason', 'missing_dependency_ids', 'input_dates', 'provenance', 'input_hash')
+        return [{key: row[key] for key in fields if key in row} for row in rows]
     return dict(investment_risk_status=risk['investment_risk_status'],
         data_status=ctx.assessment['data_evaluation']['data_status'],
-        evaluation_coverage=ctx.assessment['coverage'], unknown_rules=risk['unknown_rules'],
-        known_findings=risk['known_findings'], worst_known_risk=risk['worst_known_risk'],
+        evaluation_coverage=ctx.assessment['coverage'], unknown_rules=summaries(risk['unknown_rules']),
+        known_findings=summaries(risk['known_findings']), worst_known_risk=risk['worst_known_risk'],
         rebalance_assessment=ctx.assessment['rebalance_assessment'])
 
 
