@@ -1,5 +1,7 @@
 # 逻辑 API 契约
 
+V21 candidate 增量：[ACR-020](changes/ACR-020-durable-api-mutation-idempotency.md) / [IPCR-017](../implementation/changes/IPCR-017-durable-api-mutation-idempotency.md)，`CANDIDATE / NOT PUBLISHED`，仅下述 API-01/API-04 标记内容。当前已发布 Architecture V20 / Plan V17 不变；新 shared receipt 尚未实现，须单独 publication 及未来 WU026 runtime 授权。下方既有 baseline/status 文字保留原阶段记录。
+
 ACR-008 / V9 当前补充：fund-pool 只读 DTO 必须同时公开 eligibility/current_availability 和 evidence_basis、官方快照/版本/发布日/评估截止/coverage及逐份额证据日期和限制。两种 CURRENTLY_AVAILABLE 不得合并为无差别当前准确确认；无证、检查失败、冲突为 UNRESOLVED。客户可读标签按 FE-03，不显示内部 SOURCE ID。
 
 Baseline: `ARCHITECTURE_BASELINE_V1`
@@ -20,6 +22,10 @@ Requirement IDs: SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、RISK-001、RI
 所有返回 overall Investment Risk 的资源共用 [RC-02 聚合契约](06-risk-calculation-engine.md#rc-02)：可靠 RED 优先；否则适用关键规则未知为 NOT_EVALUATED；否则有 YELLOW 为 YELLOW；否则 GREEN。NOT_EVALUATED 不是严重度，不能覆盖可靠 RED。响应同时分别包含 data_status、evaluation_coverage、unknown_rules、known_findings；worst_known_risk 是补充信息，不替代总体状态，不能只返回它而隐藏未知关键规则。总体 RED 也须保留部分覆盖及具体未知原因。
 
 写请求包含 base_revision/data_generation、Idempotency-Key，策略或高影响操作包含 preview_id/content_hash/challenge。分页使用稳定 id/date 排序；列表响应不能隐含官方直销当前可申购份额池的 coverage 已完成。
+
+**ACR-020 / API-01 candidate durable idempotency：** Idempotency-Key 不仅是客户端 header。WU026 的高影响 mutation 未来使用 shared core ApiMutationReceipt，持久化 canonical semantic request SHA-256 和 typed immutable result binding，与 owning mutation 在同一个 outermost BEGIN IMMEDIATE 内原子提交。唯一键为 `(owner, mutation_kind, idempotency_key)`；same key/same semantic request exact replay，same key/different semantic request 返回409 `IDEMPOTENCY_CONFLICT`。不能用 process memory/session/cache、signed token alone、CoreAudit 或其他业务私有幂等表替代。receipt 不保存请求/响应 body、金融原值、secret 或任意 metadata JSON；不强行改造已实现 account/strategy endpoints。
+
+所有首次请求与 replay 均须当前 owner authentication/session、normal authorization、CSRF。根事务先查 receipt；匹配成功结果时验证 exact owner/kind/result identity/manifest hash 后 replay，不重复 mutation，也不先因旧 preview base已前进或旧challenge过期拒绝已成功的网络重试。无 receipt 才验证 latest base、domain token、preview/content hash 和 session-bound challenge。crash-before-commit 为无本次 amendment/receipt；commit 后 response 丢失或重启仍可从 durable receipt replay。结果绑定损坏 fail closed，不补建第二结果；具体 hash/安全/事务顺序以 ACR-020 §3–7 为准。
 
 错误 envelope 为 code/message/field_errors/request_id，无账户余额/秘密日志。400 输入非法，403 未登录或权限/CSRF失败（使用可区分机器 code，客户端不无限登录跳转），404 不存在，409 revision/version/内容冲突，429 限速，503 系统暂不可用。个别数据缺失通常返回 200 + MISSING/NOT_EVALUATED，不把正常降级变成全页崩溃。
 
@@ -72,6 +78,10 @@ Requirement IDs: UI-005、UI-006、GOAL-001、HIST-003、HIST-004。
 POST /strategies/preview 输入完整候选参数及 base_version，返回单位/区间/可行性校验、旧新差异和 change summary。POST /strategies 创建新 immutable version 与 activation；没有更新旧版本正文的 PUT/PATCH/DELETE。goal/freshness/rebalance 的修改都是策略版本的一部分，/goals 不独立覆盖当前定义。
 
 POST /history/snapshots/{id}/amendments/preview 与 /commit（报告同理）绑定原件和最新 amendment revision，返回 original/corrected/corrected_at/optional reason 及原历史 strategy_version_id。不可直接 PUT 原 snapshot/report。修正要保留旧数据，并明确派生报告是否另需新 amendment；不得自动用当前策略回写。
+
+**ACR-020 / API-04 candidate amendment commit：** snapshot/report commit 分别使用 `HISTORY_SNAPSHOT_AMENDMENT` / `HISTORY_REPORT_AMENDMENT` 的 shared durable receipt；receipt、一个 HistoryCorrectionRun、一个对应 Amendment 同 root transaction commit/rollback。根命令调用 WU023 transaction-aware primitive，原 standalone root wrapper 保留，不允许 nested run_short_write 或 API 直接创建 amendment。receipt 不进入 history payload，不改变 original hash/strategy/date/source、correction/evidence/recompute/chain规则。
+
+Idempotency-Key 不能替代 challenge、domain preview token/hash、content binding 或首次执行的 explicit latest base；preview/GET不写receipt。成功 exact retry 返回同一 amendment id/manifest_hash 与 `replayed=true`，不重做preview或取当前latest结果；跨session同owner重试仍要求当前有效auth/CSRF，不要求旧challenge重新有效。receipt result缺失或绑定不一致返回503 `INTEGRITY_FAILURE`，不再次执行；无receipt的 stale-first request仍返回409 chain conflict。此增量仅为候选，原 account/strategy endpoint behavior 不变。
 
 系统管理仅可修改运维允许项（调度/保留参数等版本化配置），不能任意提供 URL、上传 PDF/CSV、覆盖数据库、设置金融凭证或绕过 source 验证。Restore 是离线运维过程，不设浏览器备份文件导入接口。
 

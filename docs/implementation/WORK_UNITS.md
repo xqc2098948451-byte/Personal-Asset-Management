@@ -73,7 +73,7 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | [WU-023](WORK_UNITS.md#wu-023) | Historical Reports & Amendments | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-024](WORK_UNITS.md#wu-024) | Current Asset Read APIs | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-025](WORK_UNITS.md#wu-025) | Risk & Goal Read APIs | PLANNED / NOT AUTHORIZED / NOT STARTED |
-| [WU-026](WORK_UNITS.md#wu-026) | History Read / Amendment APIs | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| [WU-026](WORK_UNITS.md#wu-026) | History Read / Amendment APIs | BLOCKED_PENDING_ACR020_IPCR017_PUBLICATION（candidate；未实施） |
 | [WU-027](WORK_UNITS.md#wu-027) | System Health / Settings APIs | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-028](WORK_UNITS.md#wu-028) | Frontend Shell、Login & Common Components | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-029](WORK_UNITS.md#wu-029) | Frontend Strategy Settings | PLANNED / NOT AUTHORIZED / NOT STARTED |
@@ -798,23 +798,23 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | Name | History Read / Amendment APIs |
 | Objective | 提供历史查询、原件/更正链与严格的更正命令。 |
 | Frozen Requirement IDs | SYS-010、RISK-007、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001；另受README全局约束 |
-| Architecture sections | [API-02](../architecture/04-api-design.md#api-02)；[API-04](../architecture/04-api-design.md#api-04)；[API-05](../architecture/04-api-design.md#api-05)；[FE-05](../architecture/07-frontend-architecture.md#fe-05) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) |
+| Architecture sections | [API-02](../architecture/04-api-design.md#api-02)；[API-04](../architecture/04-api-design.md#api-04)；[API-05](../architecture/04-api-design.md#api-05)；[FE-05](../architecture/07-frontend-architecture.md#fe-05) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md)；候选 [API-01](../architecture/04-api-design.md#api-01)、[DB-01](../architecture/03-database-design.md#db-01)、[DB-03](../architecture/03-database-design.md#db-03)、[ACR-020](../architecture/changes/ACR-020-durable-api-mutation-idempotency.md) / [IPCR-017](changes/IPCR-017-durable-api-mutation-idempotency.md)（V21/V18 CANDIDATE / NOT PUBLISHED） |
 | Dependencies / predecessor WUs | [WU-023](WORK_UNITS.md#wu-023)、[WU-024](WORK_UNITS.md#wu-024) |
-| In scope | history/snapshot/report GET、snapshot/report amendment preview/commit、base revision/idempotency/challenge；原策略/算法/日期。 HistoryDTO / AmendmentDTO 只读 WU-022/023 自足历史 artifact，正常读取/验证不 live join 已 GC market observation/raw body；replay/evidence unavailable 诚实表达，不新增 API resource。 |
+| In scope | history/snapshot/report GET、snapshot/report amendment preview/commit、base revision/idempotency/challenge；原策略/算法/日期。候选补充 durable shared API idempotency receipt consumption，与WU023 transaction-aware amendment primitive同root组合。 HistoryDTO / AmendmentDTO 只读 WU-022/023 自足历史 artifact，正常读取/验证不 live join 已 GC market observation/raw body；replay/evidence unavailable 诚实表达，不新增 API resource。 |
 | Explicit out of scope | PUT/PATCH/DELETE原件、以新策略替历史、浏览器restore上传。 |
-| Files/directories expected | backend/pam/api/history.py；backend/tests/api/test_history_contracts.py |
-| Database changes | 仅既有amendment事务，无新历史schema。 |
+| Files/directories expected | future backend/pam/core/models.py、core/migrations/\<next\>_api_mutation_receipt.py、core/idempotency.py；backend/pam/history/amendments.py兼容提取；backend/pam/api/history.py、api/urls.py；backend/tests/core/test_api_idempotency.py、integration/test_history_amendment_idempotency.py、api/test_history_contracts.py、test_history_amendments.py、test_history_security.py；本候选均未实施。 |
+| Database changes | 无新history schema；候选允许按ACR-020/IPCR-017使用一个shared core ApiMutationReceipt forward migration（实际编号按未来graph），receipt与existing WU023 correction run/amendment必须同root transaction，禁止nested root/on_commit/跨事务补写。本docs wave不创建migration。 |
 | API changes | 完整API-02/04 history contracts，DTO保留original/corrected/corrected_at/optional reason。 |
 | Frontend changes | 无前端代码变更 |
-| Tests required | 旧策略refs不改；原件hash不变；过期preview/异内容same key409；权限/CSRF；报告更正不自动覆盖；chain分页顺序稳定。 L/Q/R：eligible market GC 后 GET 内容/原 hash/原策略/date/source 不变；合法 PRUNED body 预期缺席不破坏正常 history；replay unavailable 可识别；需 unavailable 原输入的 amendment 不静默用当前/新行情。 |
+| Tests required | 旧策略refs不改；原件hash不变；首次过期preview/异内容same owner-kind-key409；权限/CSRF；报告更正不自动覆盖；chain分页顺序稳定。候选增加IPCR-017 A–L crash/restart/concurrency/typed-result/standalone-wrapper矩阵、唯一性/不可变性/forward migration与secret/body不持久化；成功后stale-base或旧challenge过期的exact retry仍replay。 L/Q/R：eligible market GC 后 GET 内容/原 hash/原策略/date/source 不变；合法 PRUNED body 预期缺席不破坏正常 history；replay unavailable 可识别；需 unavailable 原输入的 amendment 不静默用当前/新行情。 |
 | Manual validation | 从详情查看原件与更正，再提交新更正，截图/响应对照。 |
-| Security checks | 高影响内容hash绑定，禁止任意路径/文件上传，不暴露备份secret。 |
-| Acceptance criteria | history与amendment只追加，与WU-023域服务一致。 历史读取完全依赖自足 artifact；原输入缺席不能冒充 full re-execution。 |
-| Rollback strategy | R0/R1：回退API代码，错误更正用新amendment，不删除已接受链。 |
+| Security checks | 高影响内容hash绑定，禁止任意路径/文件上传，不暴露备份secret；候选receipt不绕过当前owner/auth/session/CSRF，首次执行仍验证preview/domain token/base/session-bound challenge，receipt不存request/response body、raw financial values、secret或任意JSON，不借用CoreAudit/account/strategy/job表。 |
+| Acceptance criteria | history与amendment只追加，与WU-023域服务一致。候选要求same owner/kind/key+same semantic request exact result replay、different request409；receipt与一个correction run+一个amendment同commit/rollback；旧WU023 public domain behavior不变。 历史读取完全依赖自足 artifact；原输入缺席不能冒充 full re-execution。 |
+| Rollback strategy | R0/R1：回退API代码，错误更正用新amendment，不删除已接受链；候选shared receipt不得删除或回收key，schema/data仅后续受审forward修正，不用drop表撤销幂等证明。 |
 | Evidence to return to GPT | E0 + API/DB原件不可变、幂等/冲突及原策略响应。 |
 | Whether user decision is required | 无需新增用户决策 |
 | Interfaces / consumes / produces | 产出HistoryDTO/AmendmentDTO，明确原件视图，供WU-037。 |
-| Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| Current execution status | BLOCKED_PENDING_ACR020_IPCR017_PUBLICATION；本WU026行的V21/V18增量为CANDIDATE / NOT PUBLISHED，无runtime/model/migration实施授权；PROJECT_PROGRESS=28/44。 |
 
 <a id="wu-027"></a>
 ## WU-027 — System Health / Settings APIs
