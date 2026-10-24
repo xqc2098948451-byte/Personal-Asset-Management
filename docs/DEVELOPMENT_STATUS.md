@@ -1,3 +1,26 @@
+# 2026-10-24 WU024 implementation candidate — 未集成
+
+Owner 授权的资产只读 API 已完成候选实现及独立审查；本节只覆盖 WU024 candidate 状态，不增加已集成完成数。受审 runtime/tests HEAD=`8a9ebc828f457db194b3beec93e905d809ca18c3`。
+
+```text
+WU024_STATUS=IMPLEMENTATION_COMPLETE_CANDIDATE
+WU024_ADMISSION_STATUS=CANDIDATE_NOT_INTEGRATED
+PROJECT_PROGRESS=26/44
+TARGETED=157 unique PASS / 0 failed / 0 errors / 0 skipped
+DEPENDENCY_CONE=504 unique PASS / 0 failed / 0 errors / 0 skipped
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+MIGRATION=NONE
+FULL_BACKEND_RUN=NO
+API_CLUSTER_FULL_GATE=DEFERRED_TO_WU027_EXACT_CANDIDATE
+WU025_STATUS=NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED
+WU026_STATUS=NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED
+WU027_STATUS=NOT_ELIGIBLE_UNTIL_WU024_INTEGRATED
+```
+
+范围、明确不可用字段及测试桥接见 [WU024 implementation](work-units/WU-024-implementation-20261024.md)。157/504 是 Linux gate 与最终小范围复测按精确源码/节点合并后的有效结果；不声称原始 Linux 659 项首轮全绿，原 658 PASS / 1 旧路由断言 FAIL 及其他中断/预检失败证据均保留。未改公式、publication、market/account/strategy/auth/core/history/job runtime、schema/migration 或 frontend，未运行 full backend、未启用 scheduler 或真实来源请求。普通 candidate push 与最终 clean/remote equality 实际回执写入 `D:/Asset Manage/wu024-current-asset-read-api-20261024/owner-return.json`，此处不预写未来 push 成功。正式集成须另获 Owner 授权；下方历史集成记录保留。
+
+---
+
 # 2026-10-24 最新集成权威状态 — WU023 final integration + history stage formal completion
 
 Owner 授权 exact reviewed candidate `2353fd6e0251398a4d75a65edc0c53e7ab3a1a3c` 普通 no-ff merge；actual merge=`7f1ddad6cb407c6152947c9efaa8938b83f9f10b`，parents 依次为 MAIN_BEFORE / candidate。本节及机器地图 `current_wu023_integration_reconciliation` 覆盖旧 candidate、25/44、history-stage deferred gate 与 downstream eligibility 时点；原始证据和历史状态保留。

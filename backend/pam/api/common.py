@@ -1,0 +1,162 @@
+"""One transaction and one captured valuation authority per asset request."""
+from dataclasses import dataclass
+from decimal import DecimalException
+from functools import wraps
+import json
+import re
+
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.db import DatabaseError, transaction
+from django.http import JsonResponse
+
+from pam.accounts.models import AccountConfirmation
+from pam.authentication.errors import error
+from pam.authentication.owner import is_owner
+from pam.calculation.models import ValuationRun
+from pam.calculation.publication import CurrentAssessmentView
+from .metrics import ASSET_READ_SCHEMA_VERSION, public_value
+
+
+class AssetReadError(Exception):
+    def __init__(self, code, status=400):
+        self.code, self.status = code, status
+
+
+@dataclass(frozen=True)
+class CurrentAssetReadContext:
+    run_id: str
+    strategy_version_id: str
+    data_generation: int
+    calculated_at: str
+    valuation_date: str
+    input_dates: list
+    manifest: dict
+    metrics: dict
+    assessment: dict
+    confirmations: dict
+
+    @classmethod
+    def load(cls, owner_id):
+        """Caller holds transaction.atomic through all materialization/serialization."""
+        view = CurrentAssessmentView(owner_id).get()
+        if view is None:
+            raise AssetReadError('CURRENT_ASSESSMENT_UNAVAILABLE', 503)
+        run = ValuationRun.objects.select_related('capture', 'assessment', 'strategy_version').get(
+            pk=view['run_id'], owner_id=owner_id)
+        run.clean()
+        run.capture.clean()
+        assessment = run.assessment
+        if (assessment.strategy_version_id != run.strategy_version_id
+                or view['strategy_version_id'] != str(run.strategy_version_id)
+                or run.capture.manifest != run.input_manifest):
+            raise ValueError('Inconsistent publication.')
+        manifest = json.loads(run.input_manifest)
+        if (manifest['owner_id'] != owner_id or manifest['strategy_id'] != str(run.strategy_version_id)
+                or manifest['strategy_hash'] != run.strategy_version.content_hash):
+            raise ValueError('Inconsistent captured owner or strategy.')
+        rows = view['metrics']
+        if len({r['metric_key'] for r in rows}) != len(rows) or any(
+                r['context_hash'] != run.context_hash or r['calculator_version'] != run.calculator_version
+                for r in rows):
+            raise ValueError('Inconsistent metric context.')
+        # Only immutable exact confirmation IDs from this capture, never latest.
+        identities = {a['data']['confirmation_id'] for a in manifest['accounts']}
+        identities.update(c['id'] for c in manifest['confirmations'])
+        confirmations = {str(c.pk): dict(id=str(c.pk), module=c.module,
+            as_of_date=c.as_of_date.isoformat(), confirmed_at=c.confirmed_at.isoformat())
+            for c in AccountConfirmation.objects.filter(owner_id=owner_id, pk__in=identities)}
+        if identities != set(confirmations):
+            raise ValueError('Inconsistent confirmation ownership.')
+        for item in manifest['accounts']:
+            if item['entity'].get('owner_id', owner_id) != owner_id:
+                raise ValueError('Inconsistent captured owner.')
+        return cls(str(run.pk), str(run.strategy_version_id), run.data_generation,
+            run.created_at.isoformat(), run.valuation_date.isoformat(),
+            public_value(view['valuation_date_vector']), manifest,
+            {r['metric_key']: r for r in rows}, view, confirmations)
+
+    def envelope(self, data):
+        return dict(data=public_value(data), schema_version=ASSET_READ_SCHEMA_VERSION,
+            run_id=self.run_id, strategy_version_id=self.strategy_version_id,
+            data_generation=self.data_generation, calculated_at=self.calculated_at,
+            valuation_date=self.valuation_date, input_dates=self.input_dates)
+
+    def used(self, model, identity):
+        return any(l['model'] == model and l['identity'] == str(identity) for l in self.manifest['market'])
+
+    def target(self, prefix):
+        parameters = self.manifest['strategy_configuration']['parameters']
+        return {key: public_value(parameters.get(prefix + '.' + key, {}).get('value'))
+            for key in ('lower', 'upper', 'lower_tolerance', 'upper_tolerance')}
+
+    def confirmation(self, module):
+        return [self.confirmations[c['id']] for c in self.manifest['confirmations'] if c['module'] == module]
+
+
+def page(items, query):
+    limit, offset = query['limit'], query['offset']
+    return items[offset:offset + limit], dict(limit=limit, offset=offset, count=len(items))
+
+
+def validated_query(request, allowed, paginated):
+    query = {}
+    for key in request.GET:
+        values = request.GET.getlist(key)
+        if key not in allowed or len(values) != 1:
+            raise AssetReadError('INVALID_REQUEST')
+        query[key] = values[0]
+    if paginated:
+        for key, default, minimum, maximum in (('limit', 50, 1, 100), ('offset', 0, 0, 2**63 - 1)):
+            value = query.get(key, str(default))
+            if not re.fullmatch(r'[0-9]{1,19}', value) or not minimum <= int(value) <= maximum:
+                raise AssetReadError('INVALID_REQUEST')
+            query[key] = int(value)
+    if 'archived' in query and query['archived'] not in ('true', 'false'):
+        raise AssetReadError('INVALID_REQUEST')
+    if 'bucket' in query:
+        if query['bucket'] == 'china_low_vol_dividend':
+            raise AssetReadError('FUND_POOL_NOT_APPLICABLE')
+        if query['bucket'] not in ('sp500', 'nasdaq100'):
+            raise AssetReadError('INVALID_REQUEST')
+    if 'instrument_code' in query and not re.fullmatch(r'[A-Za-z0-9_-]{1,32}', query['instrument_code']):
+        raise AssetReadError('INVALID_REQUEST')
+    return query
+
+
+def asset_get(*, selectors=(), paginated=False):
+    """Reuse the existing session/owner/error boundary, including direct calls."""
+    def decorate(serializer):
+        @wraps(serializer)
+        def view(request):
+            if not request.user.is_authenticated:
+                return error(request, 'AUTH_REQUIRED', 'Authentication required.', 403)
+            try:
+                if not is_owner(request.user):
+                    return error(request, 'OWNER_REQUIRED', 'Owner access required.', 403)
+            except DatabaseError:
+                return error(request, 'CURRENT_ASSESSMENT_UNAVAILABLE', 'Current assessment unavailable.', 503)
+            if request.method != 'GET':
+                response = error(request, 'METHOD_NOT_ALLOWED', 'Method not allowed.', 405)
+                response['Allow'] = 'GET'
+                return response
+            try:
+                allowed = set(selectors) | ({'limit', 'offset'} if paginated else set())
+                query = validated_query(request, allowed, paginated)
+                # SQLite's existing transaction policy is retained. All reads,
+                # including public current-source pointers, finish in this snapshot.
+                with transaction.atomic():
+                    ctx = CurrentAssetReadContext.load(request.user.pk)
+                    data, pagination = serializer(ctx, query)
+                    body = ctx.envelope(data)
+                    if pagination is not None:
+                        body['pagination'] = pagination
+                body['request_id'] = request.request_id
+                response = JsonResponse(body)
+                response['Cache-Control'] = 'no-store'
+                return response
+            except AssetReadError as exc:
+                return error(request, exc.code, 'Asset request rejected.', exc.status)
+            except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError, KeyError, DecimalException):
+                return error(request, 'CURRENT_ASSESSMENT_UNAVAILABLE', 'Current assessment unavailable.', 503)
+        return view
+    return decorate

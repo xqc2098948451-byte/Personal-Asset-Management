@@ -1,0 +1,97 @@
+"""Bond portfolio/quotes/cashflows; never solve bond metrics in the API."""
+from pam.market.bond_quote_store import accepted_quote
+from pam.market.models import BondQuoteCurrent, BondQuoteRefreshState
+from .common import AssetReadError, asset_get, page
+from .holdings import account_facts
+from .metrics import decimal_string, metric, unavailable
+
+
+@asset_get()
+def bonds(ctx, query):
+    return dict(holdings=account_facts(ctx, 'bond'), face_amount=metric(ctx, 'bond_portfolio.face_amount'),
+        total_cost=metric(ctx, 'bond_portfolio.total_cost'), market_value=metric(ctx, 'allocation.bond'),
+        portfolio_ytm=metric(ctx, 'bond_portfolio.ytm', 'fraction'),
+        modified_duration=metric(ctx, 'bond_portfolio.duration', 'years'),
+        dv01=metric(ctx, 'bond_portfolio.dv01', 'CNY_PER_1BP'),
+        maturity_structure=unavailable('MATURITY_STRUCTURE_NOT_PERSISTED_IN_RUN'),
+        duration_contribution=unavailable('DURATION_CONTRIBUTION_NOT_PERSISTED_IN_RUN'),
+        dv01_contribution=unavailable('DV01_CONTRIBUTION_NOT_PERSISTED_IN_RUN'),
+        liquidity_status=unavailable('LIQUIDITY_ASSESSMENT_NOT_PERSISTED_IN_RUN'),
+        data_date=ctx.input_dates, coverage=ctx.assessment['coverage'],
+        rebalance_assessment=ctx.assessment['rebalance_assessment'],
+        target_parameters={k: v for k, v in ctx.manifest['strategy_configuration']['parameters'].items()
+            if k.startswith(('bond.', 'rebalance.'))},
+        cashflows=unavailable('CASHFLOW_INPUT_UNAVAILABLE')), None
+
+
+@asset_get(paginated=True)
+def quotes(ctx, query):
+    pointers = list(BondQuoteCurrent.objects.filter(source__identifier='SOURCE05', source__version='2',
+        price_basis='DIRTY', currency='CNY', face_unit=100).order_by('instrument_code', 'side'))
+    refresh = BondQuoteRefreshState.objects.select_related('snapshot').filter(
+        source__identifier='SOURCE05', source__version='2').first()
+    grouped = {}
+    for pointer in pointers:
+        # WU017 validates the admitted publication, exact side and provenance.
+        row = accepted_quote(pointer.quote_id)
+        if row.side != pointer.side or row.instrument_code != pointer.instrument_code:
+            raise ValueError('Inconsistent current quote pointer.')
+        grouped.setdefault(row.instrument_code, {})[row.side] = row
+    output = []
+    for code, sides in sorted(grouped.items()):
+        primary = sides.get('CLIENT_BUY') or sides['CLIENT_SELL']
+        item = dict(instrument_code=code, name=primary.bond_name, type=primary.category,
+            coupon=decimal_string(primary.coupon), coupon_unit='PERCENT',
+            maturity=primary.maturity_date,
+            maturity_reason=None if primary.maturity_date else 'ACCEPTED_MATURITY_INPUT_UNAVAILABLE',
+            maturity_contract_revision_id=str(primary.maturity_revision_id) if primary.maturity_revision_id else None,
+            remaining_maturity=primary.remaining_maturity or None,
+            remaining_maturity_reason=None if primary.remaining_maturity else 'SOURCE_FIELD_UNAVAILABLE',
+            quote_date={}, coverage=dict(scope='ADMITTED_CURRENT_QUOTE_SIDES',
+                available_sides=sorted(sides), full_market_coverage='NOT_ASSERTED'),
+            used_in_current_run=bool(sides) and all(ctx.used('bond_quote_side', r.pk) for r in sides.values()),
+            data_status=None, data_status_reason='FIELD_LEVEL_STATUS_NOT_AVAILABLE')
+        for side, label in (('CLIENT_BUY', 'client_buy'), ('CLIENT_SELL', 'client_sell')):
+            row = sides.get(side)
+            used = bool(row and ctx.used('bond_quote_side', row.pk))
+            fallback = bool(row and refresh and row.snapshot_id != refresh.snapshot_id)
+            price = dict(value=decimal_string(row.price) if row else None, unit='CNY_PER_100_FACE',
+                side=side, price_basis='DIRTY', currency='CNY',
+                quote_id=str(row.pk) if row else None, snapshot_id=str(row.snapshot_id) if row else None,
+                quote_date=row.snapshot.quote_date if row else None,
+                availability=('FALLBACK' if fallback else 'CURRENT') if row else 'MISSING',
+                fallback_reason=(refresh.outcome if refresh.snapshot_id is None else 'NO_CURRENT_NEW_QUOTE_FOR_SIDE')
+                    if fallback else None, used_in_current_run=used,
+                valuation_input_binding='IN_CURRENT_RUN' if used else 'NOT_IN_CURRENT_RUN',
+                source_refs=[dict(id=str(row.snapshot.source_id), identifier=row.snapshot.source.identifier,
+                    version=row.snapshot.source.version)] if row else [],
+                fetched_at=row.snapshot.raw_evidence.fetched_at if row else None,
+                not_evaluated_reason=None if row else 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE')
+            item[label + '_price'] = price
+            item[label + '_ytm'] = dict(value=decimal_string(row.ytm_value) if row else None,
+                unit='DECIMAL_RATE', origin=row.ytm_origin if row else 'SYSTEM_CALCULATED',
+                status=row.ytm_status if row else 'NOT_EVALUATED',
+                reason=row.ytm_reason if row else 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE',
+                quote_id=str(row.pk) if row else None, quote_date=price['quote_date'],
+                source_refs=price['source_refs'], used_in_current_run=used)
+            item['quote_date'][label] = price['quote_date']
+        output.append(item)
+    return page(output, query)
+
+
+@asset_get(selectors=('instrument_code',), paginated=True)
+def cashflows(ctx, query):
+    # WU021 v1 has no persisted cashflow output or complete exact convention
+    # inputs. A newer current contract is never substituted into this run.
+    holdings = account_facts(ctx, 'bond')
+    code = query.get('instrument_code')
+    if code is not None and code not in {h['asset_code'] for h in holdings}:
+        raise AssetReadError('NOT_FOUND', 404)
+    rows, pagination = page([], query)
+    contracts = [dict(instrument_code=l['data']['code'], contract_revision_id=l['identity'])
+        for l in ctx.manifest['market'] if l['model'] == 'bond_instrument_revision'
+        and l['data']['code'] in {h['asset_code'] for h in holdings}
+        and (code is None or code == l['data']['code'])]
+    return dict(cashflows=rows, coverage='NOT_EVALUATED', status='NOT_EVALUATED',
+        reason='CASHFLOW_INPUT_UNAVAILABLE', contract_revisions=contracts,
+        run_id=ctx.run_id, valuation_binding='IN_CURRENT_RUN', unit='CNY'), pagination
