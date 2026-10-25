@@ -2,7 +2,6 @@
 from dataclasses import replace
 from datetime import datetime, timedelta
 import json
-import math
 from uuid import UUID
 
 from django.core import signing
@@ -38,22 +37,15 @@ def _unique(pairs):
     return result
 
 
-def _nonfinite(value):
+def _reject_float(value):
     raise ValueError()
-
-
-def _finite_float(value):
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError()
-    return result
 
 
 def body(request):
     try:
         if request.content_type != 'application/json' or len(request.body) > MAX_BODY:
             raise ValueError()
-        value = json.loads(request.body, object_pairs_hook=_unique, parse_constant=_nonfinite, parse_float=_finite_float)
+        value = json.loads(request.body, object_pairs_hook=_unique, parse_constant=_reject_float, parse_float=_reject_float)
         if type(value) is not dict:
             raise ValueError()
         return value

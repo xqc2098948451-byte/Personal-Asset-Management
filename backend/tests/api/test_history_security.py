@@ -103,6 +103,17 @@ def test_nonfinite_nested_commit_semantics_is_invalid_request(history_api, histo
     assert result.status_code == 400 and result.json()['code'] == 'INVALID_REQUEST'
 
 
+@pytest.mark.parametrize('number', ['1.5', '1e2', '-0.0'])
+def test_finite_float_semantics_are_rejected_before_mutation(history_api, history_browser, number):
+    s = prepared(history_api)
+    body = preview(history_browser, 'SNAPSHOT', s.pk, correction_request(history_api, s))
+    body['preview']['original_strategy_bindings'] = dict(invalid='FLOAT_MARKER')
+    raw = json.dumps(body).replace('"FLOAT_MARKER"', number)
+    result = commit(history_browser, 'SNAPSHOT', s.pk, raw)
+    assert result.status_code == 400 and result.json()['code'] == 'INVALID_REQUEST'
+    assert counts() == (0, 0, 0)
+
+
 def test_route_request_mismatch_and_no_generic_input(history_api, history_browser):
     e, browser = history_api, history_browser
     s = prepared(e)

@@ -25,6 +25,18 @@ def validate_idempotency_key(value):
     return value
 
 
+def _reject_floating_point(value):
+    if isinstance(value, float):
+        raise ValueError('Floating point semantic values are prohibited.')
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _reject_floating_point(key)
+            _reject_floating_point(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _reject_floating_point(item)
+
+
 def canonical_request_hash(binding):
     """Callers supply the complete typed semantic envelope, including explicit nulls."""
     if (type(binding) is not dict or binding.get('schema') != REQUEST_SCHEMA or
@@ -32,6 +44,8 @@ def canonical_request_hash(binding):
             type(binding.get('owner_id')) is not int or binding['owner_id'] < 1):
         raise ValueError('INVALID_MUTATION_BINDING')
     encoded = json.dumps(binding, sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False)
+    # Serialize first so unsupported/cyclic structures fail before traversal.
+    _reject_floating_point(binding)
     return sha256(encoded.encode('ascii')).hexdigest()
 
 

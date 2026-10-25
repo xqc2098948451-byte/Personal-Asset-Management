@@ -106,3 +106,12 @@ def test_canonical_request_hash_is_order_independent_ascii_and_explicit_null():
         with pytest.raises(ValueError):
             canonical_request_hash(binding | dict(reason=invalid))
 
+
+@pytest.mark.parametrize('value', [1.5, -0.0, {'nested': [1.5]}, [1, {'value': 2.0}], {1.5: 'value'}],
+    ids=['finite', 'negative-zero', 'nested-list', 'nested-dict', 'float-key'])
+def test_canonical_request_rejects_all_floating_point_semantics(value):
+    from pam.core.idempotency import canonical_request_hash
+    binding = dict(schema='api-mutation-request-v1', owner_id=1, mutation_kind='HISTORY_REPORT_AMENDMENT',
+        semantic=value)
+    with pytest.raises(ValueError):
+        canonical_request_hash(binding)
