@@ -216,3 +216,56 @@ def test_quote_publication_business_date_and_retained_storage(system_env, system
     assert source['last_success_data_date'] == DAY.isoformat()
     assert result['storage']['oldest_retained_dates']['quote']['oldest_retained_date'] == DAY.isoformat()
     assert published.snapshot.quote_date == DAY
+
+
+@pytest.mark.parametrize('bad_uuid', [23, {}, []], ids=['integer', 'mapping', 'list'])
+@pytest.mark.parametrize('location', ['run', 'start-batch'])
+def test_malformed_checkpoint_uuid_has_safe_503(system_env, system_browser, bad_uuid, location):
+    record = run(job('market-data-retention'), status='FAILED',
+        checkpoint={'policy_id': bad_uuid} if location == 'run' else {})
+    if location == 'start-batch':
+        JobBatch.objects.create(run=record, batch_key='retention-start', checkpoint={'policy_id': bad_uuid},
+            result={}, committed_at=timezone.now())
+    system_browser.raise_request_exception = False
+    assert_error(system_browser.get(url('health')), 503, 'SYSTEM_HEALTH_UNAVAILABLE')
+
+
+@pytest.mark.parametrize('access,parsed,status,reason', [
+    (False, False, 'DEGRADED', 'ACCESS_FAILED'),
+    (True, False, 'DEGRADED', 'PARSE_FAILED'),
+    (True, True, 'PARTIAL', 'PARSED_NO_NEW_DATA_DATE')])
+def test_source_validation_attempt_ledger_is_truthful(system_env, system_browser, access, parsed, status, reason):
+    from pam.market.models import SourceValidationRecord
+    record = SourceValidationRecord.objects.create(source=system_env['source'], access_success=access, parse_success=parsed)
+    source = data(system_browser)['collectors']['sources'][0]
+    assert source['last_attempt_at'] == record.recorded_at.isoformat()
+    assert (source['status'], source['reason']) == (status, reason)
+    assert source['error_category'] is None  # this ledger stores flags, not an HTTP category
+    assert source['schema_validation_status'] == 'NOT_VALIDATED'
+    assert source['evidence_scope'] == 'MARKET_SOURCE_REVISION'
+    assert source['validation_record']['record_id'] == str(record.pk)
+
+
+def test_validation_business_date_survives_without_retained_observations(system_env, system_browser):
+    from pam.market.models import SourceValidationRecord
+    record = SourceValidationRecord.objects.create(source=system_env['source'], access_success=True,
+        parse_success=True, new_data_date=date(2026, 9, 15))
+    result = data(system_browser)
+    source = result['collectors']['sources'][0]
+    assert source['status'] == 'HEALTHY'
+    assert source['last_attempt_at'] == record.recorded_at.isoformat()
+    assert source['last_success_data_date'] == '2026-09-15'
+    assert result['market_refresh']['last_success_data_date'] == '2026-09-15'
+
+
+def test_parse_failure_wins_transport_success_at_same_recorded_time(system_env, system_browser):
+    from pam.market.models import SourceValidationRecord
+    record = SourceValidationRecord.objects.create(source=system_env['source'], access_success=True, parse_success=False)
+    policy = SourceRefreshPolicy.objects.get(pk='fund_refresh')
+    SourceRefreshAttempt.objects.create(policy=policy, policy_version=1,
+        profile_id='synthetic-v1', profile_version='v1', source_id=system_env['source'].identifier,
+        host_id='PRIVATE_HOST', local_date=record.recorded_at.date(), local_hour=9,
+        reserved_at=record.recorded_at, claimed_at=record.recorded_at, phase='COMPLETED', outcome='OK')
+    source = data(system_browser)['collectors']['sources'][0]
+    assert source['status'] == 'DEGRADED' and source['reason'] == 'PARSE_FAILED'
+    assert source['evidence_kind'] == 'SourceValidationRecord'

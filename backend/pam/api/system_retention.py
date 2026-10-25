@@ -44,6 +44,8 @@ def _summary(checkpoint):
         raise ValueError('Invalid retention checkpoint.')
     output = {key: None for key in ('policy_id', 'policy_version', 'run_started_at', 'phase')}
     if checkpoint.get('policy_id') is not None:
+        if type(checkpoint['policy_id']) is not str:
+            raise ValueError('Invalid persisted retention policy identity.')
         output['policy_id'] = str(UUID(checkpoint['policy_id']))
     version = checkpoint.get('policy_version')
     if version is not None:

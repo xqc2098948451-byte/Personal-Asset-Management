@@ -12,7 +12,8 @@ from pam.history.models import MonthlySnapshot
 from pam.jobs import health as job_health
 from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat
 from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshState,
-    BondQuoteRefreshState, BondQuoteSnapshot, MarketState)
+    BondQuoteRefreshState, BondQuoteSnapshot, MarketState, SourceValidationRecord)
+from pam.market.observations import last_success_data_date as recorded_business_date
 from .system_retention import retention_health, storage_health
 
 
@@ -99,17 +100,21 @@ def _sources():
         attempt = SourceRefreshAttempt.objects.filter(source_id=source.identifier).order_by('-reserved_at', '-opportunity_id').first()
         quote = BondQuoteRefreshState.objects.filter(source=source).first()
         refresh = SourceRefreshState.objects.filter(scope='source', identifier=source.identifier).first()
+        validation = SourceValidationRecord.objects.filter(source=source).only('id', 'recorded_at',
+            'access_success', 'parse_success', 'new_data_date', 'validation_status').order_by('-recorded_at', '-id').first()
         day = Observation.objects.filter(source=source).aggregate(day=Max('as_of_date'))['day']
         quote_day = BondQuoteSnapshot.objects.filter(source=source, bondquotepublication__isnull=False).aggregate(day=Max('quote_date'))['day']
-        day = max((d for d in (day, quote_day) if d is not None), default=None)
+        # Historical successful business-date evidence is independent of current
+        # conflict/freshness and survives legal observation/body retention.
+        day = max((d for d in (day, quote_day, recorded_business_date(source.pk)) if d is not None), default=None)
         # Each ledger has its own evidence. A new reservation supersedes an older
         # completed transport outcome; HTTP success does not imply a publication.
         events = []
         if attempt:
             events.append((attempt.claimed_at or attempt.reserved_at, attempt.outcome or attempt.phase,
-                attempt.phase == 'COMPLETED' and attempt.outcome == 'OK'))
+                attempt.phase == 'COMPLETED' and attempt.outcome == 'OK', 'SourceRefreshAttempt'))
         if quote:
-            events.append((quote.attempted_at, quote.outcome, quote.outcome == 'PUBLISHED'))
+            events.append((quote.attempted_at, quote.outcome, quote.outcome == 'PUBLISHED', 'BondQuoteRefreshState'))
         if refresh:
             payload = refresh.payload
             if type(payload) is not dict:
@@ -120,11 +125,26 @@ def _sources():
                 if timezone.is_naive(when):
                     raise ValueError('Invalid refresh timestamp.')
                 outcome = payload.get('error') or refresh.status
-                events.append((when, outcome, refresh.status == 'READY' and outcome == 'OK'))
-        when, outcome, ok = max(events, key=lambda e: e[0]) if events else (None, None, False)
+                events.append((when, outcome, refresh.status == 'READY' and outcome == 'OK', 'SourceRefreshState'))
+        if validation:
+            outcome = ('ACCESS_FAILED' if not validation.access_success else
+                'PARSE_FAILED' if not validation.parse_success else 'PARSED')
+            events.append((validation.recorded_at, outcome,
+                validation.access_success and validation.parse_success, 'SourceValidationRecord'))
+        # At equal timestamps, parsing/publication evidence is more conclusive
+        # than transport completion; HTTP OK cannot hide a parse failure.
+        priority = {'SourceRefreshState': 0, 'SourceRefreshAttempt': 1,
+            'BondQuoteRefreshState': 2, 'SourceValidationRecord': 3}
+        when, outcome, ok, kind = max(events, key=lambda e: (e[0], priority[e[3]])) if events else (None, None, False, None)
         outcome = category(outcome)
         status = 'HEALTHY' if ok else ('UNKNOWN' if not events else
             'PARTIAL' if outcome in {'RESERVED', 'CLAIMED', 'PENDING'} else 'DEGRADED')
+        reason = 'NEVER_RUN' if not events else None
+        if kind == 'SourceValidationRecord':
+            if not ok:
+                reason = outcome
+            elif validation.new_data_date is None:
+                status, reason = 'PARTIAL', 'PARSED_NO_NEW_DATA_DATE'
         policies = list(SourceRefreshAttempt.objects.filter(source_id=source.identifier).values_list('policy_id', flat=True).distinct())
         from pam.market.official_profiles import registered_profile
         profile = registered_profile('CHINABOND_ABC_0002')
@@ -133,11 +153,18 @@ def _sources():
         from pam.market.models import SourceRefreshPolicy
         enabled = (any(SourceRefreshPolicy.objects.filter(pk__in=policies).values_list('enabled', flat=True))
             if policies else None)
-        result.append(state(status, 'NEVER_RUN' if not events else None,
+        result.append(state(status, reason,
             source_id=str(source.pk), identifier=identity(source.identifier), version=identity(source.version),
             enabled=enabled, enabled_reason=None if enabled is not None else 'NO_BOUND_POLICY',
             last_attempt_at=when, last_outcome=outcome,
-            error_category=outcome if events and not ok and outcome not in {'RESERVED', 'CLAIMED', 'PENDING'} else None,
+            evidence_kind=kind, evidence_scope=(None if kind is None else 'SOURCE_IDENTIFIER'
+                if kind in {'SourceRefreshAttempt', 'SourceRefreshState'} else 'MARKET_SOURCE_REVISION'),
+            error_category=outcome if events and not ok and kind != 'SourceValidationRecord'
+                and outcome not in {'RESERVED', 'CLAIMED', 'PENDING'} else None,
+            validation_record=(dict(record_id=str(validation.pk), recorded_at=validation.recorded_at,
+                access_success=validation.access_success, parse_success=validation.parse_success,
+                validation_status=category(validation.validation_status), new_data_date=validation.new_data_date)
+                if validation else None),
             schema_validation_status=category(source.validation_status), last_success_data_date=day))
     return result
 
