@@ -16,7 +16,7 @@ from pam.accounts.models import HoldingRevision, BondHoldingRevision, CashPositi
 from pam.calculation.context import digest
 from pam.calculation.inputs import row_data
 from pam.calculation.models import checked_manifest, json_text
-from pam.core.transactions import run_short_write
+from pam.core.transactions import run_short_write, require_short_write_transaction
 from pam.core.values import require_utc, utc_now
 
 from .models import MonthlySnapshot, HistoricalReport, SnapshotAmendment, ReportAmendment, HistoryCorrectionRun
@@ -400,7 +400,8 @@ def preview_report_amendment(*, owner_id, report_id, snapshot_amendment_ids=(), 
         include_new=include_new_snapshots, reason=reason, requires_recompute=requires_recompute, corrected_at=clock())
 
 
-def _commit(preview, owner_id, token, kind):
+def _commit_in_transaction(preview, owner_id, token, kind):
+    require_short_write_transaction()
     if type(preview) is not AmendmentPreview or owner_id != preview.owner_id:
         raise ValueError('PREVIEW_OWNER_MISMATCH')
     values = asdict(preview)
@@ -412,40 +413,46 @@ def _commit(preview, owner_id, token, kind):
         raise ValueError('PREVIEW_BINDING_MISMATCH')
     if preview.status != 'READY':
         raise ValueError('RECOMPUTE_UNAVAILABLE')
-    def write():
-        row, latest, _ = effective_artifact(kind, preview.original_artifact_id, owner_id)
-        if (str(latest.pk) if latest else None) != preview.base_latest_amendment_id:
-            raise AmendmentConflict('AMENDMENT_CHAIN_CONFLICT')
-        evidence = json.loads(preview.correction_input_manifest)
-        from datetime import datetime
-        rebuilt = _preview(kind, row.pk, owner_id, reason=preview.reason,
-            corrected_at=datetime.fromisoformat(preview.corrected_at),
-            facts=tuple(AccountFact(**f) for f in evidence.get('specs', ())),
-            amendment_ids=tuple(evidence.get('requested_amendments', ())), include_new=evidence.get('include_new_snapshots', False))
-        if rebuilt.preview_hash != preview.preview_hash:
-            raise ValueError('CORRECTION_EVIDENCE_CHANGED')
-        m = json.loads(preview.proposed_correction_manifest)
-        run = HistoryCorrectionRun.objects.create(owner_id=owner_id, artifact_kind=kind, artifact_id=row.pk,
-            original_strategy_bindings=preview.original_strategy_bindings, original_artifact_hash=row.payload_hash,
-            base_amendment_id=preview.base_latest_amendment_id, input_manifest=preview.correction_input_manifest,
-            input_hash=preview.correction_input_hash, calculator_versions=m['calculator_versions'],
-            rule_versions=m['rule_versions'], output_manifest=preview.proposed_correction_manifest,
-            output_hash=preview.manifest_hash, replay_mode='VERIFIED_CORRECTION')
-        model, field = _chain_model(kind)
-        amendment = model.objects.create(**{field: row}, owner_id=owner_id, correction_run=run,
-            previous_amendment_id=preview.base_latest_amendment_id, corrected_at=rebuilt.corrected_at,
-            reason=preview.reason, original_value_hash=preview.original_effective_view_hash,
-            corrected_payload=preview.proposed_corrected_payload, corrected_payload_hash=m['corrected_payload_hash'],
-            correction_manifest=preview.proposed_correction_manifest, manifest_hash=preview.manifest_hash,
-            original_strategy_bindings=preview.original_strategy_bindings)
-        validate_amendment_chain(row, owner_id=owner_id, artifact_kind=kind)
-        return amendment
-    return run_short_write(write)
+    row, latest, _ = effective_artifact(kind, preview.original_artifact_id, owner_id)
+    if (str(latest.pk) if latest else None) != preview.base_latest_amendment_id:
+        raise AmendmentConflict('AMENDMENT_CHAIN_CONFLICT')
+    evidence = json.loads(preview.correction_input_manifest)
+    from datetime import datetime
+    rebuilt = _preview(kind, row.pk, owner_id, reason=preview.reason,
+        corrected_at=datetime.fromisoformat(preview.corrected_at),
+        facts=tuple(AccountFact(**f) for f in evidence.get('specs', ())),
+        amendment_ids=tuple(evidence.get('requested_amendments', ())), include_new=evidence.get('include_new_snapshots', False))
+    if rebuilt.preview_hash != preview.preview_hash:
+        raise ValueError('CORRECTION_EVIDENCE_CHANGED')
+    m = json.loads(preview.proposed_correction_manifest)
+    run = HistoryCorrectionRun.objects.create(owner_id=owner_id, artifact_kind=kind, artifact_id=row.pk,
+        original_strategy_bindings=preview.original_strategy_bindings, original_artifact_hash=row.payload_hash,
+        base_amendment_id=preview.base_latest_amendment_id, input_manifest=preview.correction_input_manifest,
+        input_hash=preview.correction_input_hash, calculator_versions=m['calculator_versions'],
+        rule_versions=m['rule_versions'], output_manifest=preview.proposed_correction_manifest,
+        output_hash=preview.manifest_hash, replay_mode='VERIFIED_CORRECTION')
+    model, field = _chain_model(kind)
+    amendment = model.objects.create(**{field: row}, owner_id=owner_id, correction_run=run,
+        previous_amendment_id=preview.base_latest_amendment_id, corrected_at=rebuilt.corrected_at,
+        reason=preview.reason, original_value_hash=preview.original_effective_view_hash,
+        corrected_payload=preview.proposed_corrected_payload, corrected_payload_hash=m['corrected_payload_hash'],
+        correction_manifest=preview.proposed_correction_manifest, manifest_hash=preview.manifest_hash,
+        original_strategy_bindings=preview.original_strategy_bindings)
+    validate_amendment_chain(row, owner_id=owner_id, artifact_kind=kind)
+    return amendment
 
 
 def commit_snapshot_amendment(preview, *, owner_id, token):
-    return _commit(preview, owner_id, token, 'SNAPSHOT')
+    return run_short_write(lambda: commit_snapshot_amendment_in_transaction(preview, owner_id=owner_id, token=token))
 
 
 def commit_report_amendment(preview, *, owner_id, token):
-    return _commit(preview, owner_id, token, 'REPORT')
+    return run_short_write(lambda: commit_report_amendment_in_transaction(preview, owner_id=owner_id, token=token))
+
+
+def commit_snapshot_amendment_in_transaction(preview, *, owner_id, token):
+    return _commit_in_transaction(preview, owner_id, token, 'SNAPSHOT')
+
+
+def commit_report_amendment_in_transaction(preview, *, owner_id, token):
+    return _commit_in_transaction(preview, owner_id, token, 'REPORT')

@@ -1,3 +1,19 @@
+# 2026-10-25 WU026 runtime candidate — History Read / Amendment APIs
+
+本分支提供 WU026 runtime implementation candidate，`WU026_ADMISSION_STATUS=CANDIDATE_NOT_INTEGRATED`。`BASE_MAIN=b585364912775763c48a4e07c42f6486e98a5604`，branch=`wu026-history-read-amendment-runtime-20261025`。正式进度仍 `28/44`，WU027 保持 `ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER`；本轮不集成、不修改 main。
+
+Architecture V21 / Plan V18 与 ACR020/IPCR017 的 published authority 不变。新增唯一 `core.0002_api_mutation_receipt`；所有旧 migration blob 和 history schema 不变。成功 receipt 只保存 owner/kind/key、canonical semantic request SHA256 与 typed result UUID/manifest hash；无 request/response body、secret 或 pending/expiry 状态。
+
+`pam.core.idempotency.execute_idempotent_mutation` 拥有唯一 root `run_short_write`，receipt lookup 在 latest base、domain token 与 challenge expiry/session 校验之前。首次执行在同一个 BEGIN IMMEDIATE 中提交一个 correction run、一个 amendment 和一个 receipt；异常全部 rollback。WU023 standalone signatures 保留，同一 authoritative mutation body 由受控 transaction-aware primitives 复用，任意 `atomic()` 不取得 root provenance。
+
+新增七条 `/api/v1/history/` GET/preview/commit routes，schema=`history-read-v1`；current owner/session、CSRF、no-store、bounded exact typed JSON 与 session-bound challenge。GET 直接使用 HistoryView，original/corrected 分开；legal GC/PRUNED 不使 artifact integrity 失效，无法证明精确 body availability 时返回 UNAVAILABLE，不声明已执行 full replay。无原件写入、restore/upload、pin/release 或 WU027 API。
+
+本记录写入时，WU026 targeted 为 101 passed / 0 failures / 0 errors / 0 skipped；fresh/upgrade、crash/restart/process-concurrency/security 最小回归已运行。依赖门禁、fresh whole-candidate independent review 与 full backend 的最终结果不预写；最终完成状态、精确 HEAD/tree、actual counts、review 与 push 以仓库外 `wu026-history-runtime-20261025/owner-return.json` 及同目录证据为准。只有绑定本 candidate 的全部 required gates PASS，才成立 `WU026_STATUS=IMPLEMENTATION_COMPLETE_CANDIDATE`。API cluster full gate 仍 `PENDING_UNTIL_WU027_EXACT_CANDIDATE`。
+
+本轮只在 synthetic isolated test DB 执行 migration；未迁移 personal/runtime/shared DB，未启动 operational scheduler、未执行 real source request。下方 publication/integration/STOP 历史记录保留原时点，不覆盖本轮 runtime candidate。
+
+---
+
 # 2026-10-24 ACR-020 / IPCR-017 最新权威状态 — durable idempotency治理正式发布
 
 本 overlay 仅更新 published baseline / WU026 architecture unblock / future testing policy；WU025及更早runtime能力、测试证据和完成集合保持下方原记录。本次不增加已完成WU。

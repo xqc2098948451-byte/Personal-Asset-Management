@@ -1,4 +1,66 @@
 {
+  "current_wu026_runtime_candidate": {
+    "overlay_kind": "WU026_RUNTIME_IMPLEMENTATION_CANDIDATE_NOT_INTEGRATED",
+    "base_main": "b585364912775763c48a4e07c42f6486e98a5604",
+    "branch": "wu026-history-read-amendment-runtime-20261025",
+    "admission_status": "CANDIDATE_NOT_INTEGRATED",
+    "project_progress": "28/44",
+    "wu027_status": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+    "architecture_baseline": "ARCHITECTURE_BASELINE_V21",
+    "implementation_plan": "IMPLEMENTATION_PLAN_V18",
+    "core_migration": "core.0002_api_mutation_receipt",
+    "new_core_schema": true,
+    "new_history_schema": false,
+    "schema_version": "history-read-v1",
+    "route_count": 7,
+    "runtime_targets": [
+      {
+        "path": "backend/pam/core/models.py",
+        "symbol": "ApiMutationReceipt",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/core/idempotency.py",
+        "symbol": "execute_idempotent_mutation",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/history/amendments.py",
+        "symbol": "commit_snapshot_amendment_in_transaction",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/history/amendments.py",
+        "symbol": "commit_report_amendment_in_transaction",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/api/history.py",
+        "symbol": "history_list",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/api/history_mutations.py",
+        "symbol": "snapshot_commit",
+        "runtime_available": true
+      },
+      {
+        "path": "backend/pam/api/history_mutations.py",
+        "symbol": "report_commit",
+        "runtime_available": true
+      }
+    ],
+    "receipt_first": true,
+    "standalone_wu023_signatures_preserved": true,
+    "no_nested_root": true,
+    "no_on_commit": true,
+    "request_response_body_or_secret_persisted": false,
+    "runtime_db_migration_executed": false,
+    "main_merged": false,
+    "main_pushed": false,
+    "api_cluster_full_gate": "PENDING_UNTIL_WU027_EXACT_CANDIDATE",
+    "final_validation_authority": "wu026-history-runtime-20261025/owner-return.json exact HEAD/tree and gate evidence; no future PASS assumed"
+  },
   "current_acr020_ipcr017_publication": {
     "overlay_kind": "GOVERNANCE_PUBLICATION_ONLY_NOT_RUNTIME_IMPLEMENTATION",
     "precedence": "Latest for baseline publication, WU026 eligibility and future test policy only; existing WU runtime overlays keep their original capability/evidence authority.",

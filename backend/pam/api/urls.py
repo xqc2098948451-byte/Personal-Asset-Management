@@ -1,9 +1,17 @@
 """WU024 asset and WU025 risk/goal GET resources under the existing v1 prefix."""
 from django.urls import path
-from . import overview, holdings, equity, bonds, gold, cash, risk, goals
+from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
+from . import history_mutations
 
 app_name = 'asset_read'
 urlpatterns = [
+    path('history/', history.history_list, name='history-list'),
+    path('history/snapshots/<uuid:id>/', history.snapshot_detail, name='history-snapshot'),
+    path('history/reports/<uuid:id>/', history.report_detail, name='history-report'),
+    path('history/snapshots/<uuid:id>/amendments/preview/', history_mutations.snapshot_preview, name='history-snapshot-preview'),
+    path('history/snapshots/<uuid:id>/amendments/commit/', history_mutations.snapshot_commit, name='history-snapshot-commit'),
+    path('history/reports/<uuid:id>/amendments/preview/', history_mutations.report_preview, name='history-report-preview'),
+    path('history/reports/<uuid:id>/amendments/commit/', history_mutations.report_commit, name='history-report-commit'),
     path('overview/', overview.overview, name='overview'),
     path('holdings/', holdings.holdings, name='holdings'),
     path('equity/', equity.equity, name='equity'),

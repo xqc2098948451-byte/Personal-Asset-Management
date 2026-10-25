@@ -110,7 +110,8 @@ def test_disk_migrations_and_connection_baseline(disk_database):
         connection.close()
     tables = set(connection.introspection.table_names())
     assert {"core_systemstate", "core_coreaudit", "auth_user", "django_session", "authentication_loginattempt"} <= tables
-    assert {t for t in tables if t.startswith("core_")} == {"core_systemstate", "core_coreaudit"}
+    assert {t for t in tables if t.startswith("core_")} == {
+        "core_systemstate", "core_coreaudit", "core_apimutationreceipt"}
     call_command("makemigrations", check=True, dry_run=True, verbosity=0)
 
 
