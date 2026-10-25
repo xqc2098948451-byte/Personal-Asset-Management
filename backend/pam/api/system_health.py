@@ -124,6 +124,10 @@ def _sources():
         status = 'HEALTHY' if ok else ('UNKNOWN' if not events else
             'PARTIAL' if outcome in {'RESERVED', 'CLAIMED', 'PENDING'} else 'DEGRADED')
         policies = list(SourceRefreshAttempt.objects.filter(source_id=source.identifier).values_list('policy_id', flat=True).distinct())
+        from pam.market.official_profiles import registered_profile
+        profile = registered_profile('CHINABOND_ABC_0002')
+        if source.identifier == profile.source_id:
+            policies.append(profile.policy_id)
         from pam.market.models import SourceRefreshPolicy
         enabled = (any(SourceRefreshPolicy.objects.filter(pk__in=policies).values_list('enabled', flat=True))
             if policies else None)
@@ -164,6 +168,8 @@ def maintenance(*, releases_only=False):
     if releases_only:
         rows = rows.filter(event='RELEASE')
     row = rows.order_by('-occurred_at', '-id').first()
+    if row and row.event not in {'MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY'}:
+        raise ValueError('Invalid explicit maintenance event.')
     return state('HEALTHY' if row else 'UNKNOWN', None if row else
         'NO_RELEASE_RECORD' if releases_only else 'NO_MAINTENANCE_RECORD',
         event=category(row.event) if row else None, release_ref=identity(row.release_ref, 80) if row else None,

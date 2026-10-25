@@ -185,6 +185,14 @@ def test_bond_failed_refresh_uses_existing_persisted_ledger(system_env, system_b
     assert result['last_success_data_date'] is None
 
 
+def test_known_source_policy_enabled_without_attempt(system_env, system_browser):
+    from pam.market.registry import source05_raw_evidence_spec
+    spec = source05_raw_evidence_spec()
+    MarketSource.objects.create(identifier=spec['identifier'], version=spec['version'], spec=spec)
+    source = next(s for s in data(system_browser)['collectors']['sources'] if s['identifier'] == 'SOURCE05')
+    assert source['enabled'] is False and source['status'] == 'UNKNOWN'
+
+
 def test_retention_start_checkpoint_binding_mismatch_is_safe_failure(system_env, system_browser):
     definition = job('market-data-retention')
     initial = checkpoint(system_env['policy'])

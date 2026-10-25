@@ -248,3 +248,8 @@ def test_view_owner_database_failure_is_sanitized(system_env, system_browser, mo
     response = system_browser.get(url(route))
     assert_error(response, 503, 'SYSTEM_' + route.upper() + '_UNAVAILABLE')
     assert b'SENSITIVE' not in response.content
+
+
+def test_invalid_maintenance_event_is_not_claimed_healthy(system_env, system_browser):
+    MaintenanceRecord.objects.create(event='FAILED', release_ref='synthetic-failure', occurred_at=timezone.now())
+    assert_error(system_browser.get(url('health')), 503, 'SYSTEM_HEALTH_UNAVAILABLE')
