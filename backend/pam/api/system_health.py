@@ -75,7 +75,9 @@ def _scheduler(summary):
 def _jobs():
     result = []
     for definition in JobDefinition.objects.order_by('job_key'):
-        latest = JobRun.objects.filter(definition=definition).order_by('-scheduled_slot', '-id').first()
+        # A newly queued logical slot is not a new execution attempt. Preserve
+        # the latest actual start/outcome until that slot really starts.
+        latest = JobRun.objects.filter(definition=definition).order_by('-started_at', '-scheduled_slot', '-id').first()
         accepted_date = JobRun.objects.filter(definition=definition, status='SUCCEEDED').aggregate(
             day=Max('last_success_data_date'))['day']
         accepted_date = max((d for d in (definition.last_success_data_date, accepted_date) if d), default=None)

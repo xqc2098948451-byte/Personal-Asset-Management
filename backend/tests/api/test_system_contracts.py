@@ -253,3 +253,13 @@ def test_view_owner_database_failure_is_sanitized(system_env, system_browser, mo
 def test_invalid_maintenance_event_is_not_claimed_healthy(system_env, system_browser):
     MaintenanceRecord.objects.create(event='FAILED', release_ref='synthetic-failure', occurred_at=timezone.now())
     assert_error(system_browser.get(url('health')), 503, 'SYSTEM_HEALTH_UNAVAILABLE')
+
+
+def test_queued_slot_does_not_hide_latest_actual_collector_attempt(system_env, system_browser):
+    definition = job()
+    attempted = timezone.now() - timedelta(days=1)
+    run(definition, status='FAILED', started_at=attempted, error_category='SOURCE_TIMEOUT')
+    run(definition, status='QUEUED')
+    result = data(system_browser)['collectors']['jobs'][0]
+    assert result['last_attempt_at'] == attempted.isoformat()
+    assert result['last_outcome'] == 'FAILED' and result['error_category'] == 'SOURCE_TIMEOUT'
