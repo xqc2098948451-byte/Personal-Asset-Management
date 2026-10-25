@@ -136,9 +136,12 @@ def public_preview(preview, original):
 
 
 def semantic_hash(owner_id, kind, identity, req, public):
-    return canonical_request_hash(dict(schema=REQUEST_SCHEMA, owner_id=owner_id,
-        mutation_kind='HISTORY_' + kind + '_AMENDMENT', artifact_kind=kind, artifact_id=str(identity),
-        correction_request=req, preview=public))
+    try:
+        return canonical_request_hash(dict(schema=REQUEST_SCHEMA, owner_id=owner_id,
+            mutation_kind='HISTORY_' + kind + '_AMENDMENT', artifact_kind=kind, artifact_id=str(identity),
+            correction_request=req, preview=public))
+    except (ValueError, TypeError, RecursionError):
+        raise HistoryAPIError() from None
 
 
 def _fingerprint(request):

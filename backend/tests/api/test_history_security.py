@@ -114,6 +114,21 @@ def test_finite_float_semantics_are_rejected_before_mutation(history_api, histor
     assert counts() == (0, 0, 0)
 
 
+def test_size_bounded_deep_preview_returns_safe_json_error(history_api, history_browser):
+    s = prepared(history_api)
+    payload = preview(history_browser, 'SNAPSHOT', s.pk, correction_request(history_api, s))
+    payload['preview']['original_strategy_bindings'] = 'DEPTH_MARKER'
+    template = json.dumps(payload)
+    history_browser.raise_request_exception = False
+    for depth in (64, 800, 900, 920, 940, 960, 970, 980, 990, 1000):
+        nested = '{"x":' * depth + '0' + '}' * depth
+        raw = template.replace('"DEPTH_MARKER"', nested)
+        result = commit(history_browser, 'SNAPSHOT', s.pk, raw)
+        assert result.status_code in (400, 409), (depth, result.status_code)
+        assert result.json()['code'] in ('INVALID_REQUEST', 'INVALID_PREVIEW')
+    assert counts() == (0, 0, 0)
+
+
 def test_route_request_mismatch_and_no_generic_input(history_api, history_browser):
     e, browser = history_api, history_browser
     s = prepared(e)

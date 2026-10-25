@@ -26,15 +26,16 @@ def validate_idempotency_key(value):
 
 
 def _reject_floating_point(value):
-    if isinstance(value, float):
-        raise ValueError('Floating point semantic values are prohibited.')
-    if isinstance(value, dict):
-        for key, item in value.items():
-            _reject_floating_point(key)
-            _reject_floating_point(item)
-    elif isinstance(value, (list, tuple)):
-        for item in value:
-            _reject_floating_point(item)
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, float):
+            raise ValueError('Floating point semantic values are prohibited.')
+        if isinstance(item, dict):
+            pending.extend(item.keys())
+            pending.extend(item.values())
+        elif isinstance(item, (list, tuple)):
+            pending.extend(item)
 
 
 def canonical_request_hash(binding):
