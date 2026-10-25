@@ -227,3 +227,24 @@ def test_system_state_never_changes_financial_publication(asset_publication, ass
         occurred_at=timezone.now())
     data(asset_browser)
     assert (list(ValuationRun.objects.values()), list(RiskAssessment.objects.values())) == before
+
+
+def test_database_schema_migration_summary_is_safe(system_env, system_browser):
+    from pam.market.models import MarketState
+    result = data(system_browser)['database']
+    assert result['schema']['status'] == 'HEALTHY'
+    assert result['schema']['application_schema_version'] == 1
+    MarketState.objects.filter(pk=1).update(migration_complete=False)
+    result = data(system_browser)['database']
+    assert result['schema']['status'] == 'DEGRADED'
+    assert result['schema']['reason'] == 'MARKET_MIGRATION_INCOMPLETE'
+
+
+@pytest.mark.parametrize('route', ROUTES)
+def test_view_owner_database_failure_is_sanitized(system_env, system_browser, monkeypatch, route):
+    def fail(*a, **k):
+        raise OperationalError('SENSITIVE_DATABASE_DIAGNOSTICS')
+    monkeypatch.setattr('pam.api.system.is_owner', fail)
+    response = system_browser.get(url(route))
+    assert_error(response, 503, 'SYSTEM_' + route.upper() + '_UNAVAILABLE')
+    assert b'SENSITIVE' not in response.content

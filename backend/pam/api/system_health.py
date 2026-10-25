@@ -7,11 +7,12 @@ from django.db.models import Max
 from django.utils import timezone
 
 from pam.accounts.models import AccountConfirmation
+from pam.core.models import SystemState
 from pam.history.models import MonthlySnapshot
 from pam.jobs import health as job_health
 from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat
 from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshState,
-    BondQuoteRefreshState, BondQuoteSnapshot)
+    BondQuoteRefreshState, BondQuoteSnapshot, MarketState)
 from .system_retention import retention_health, storage_health
 
 
@@ -81,6 +82,7 @@ def _jobs():
         result.append(state(latest.status if latest else 'UNKNOWN', None if latest else 'NEVER_RUN',
             job_id=str(definition.pk), job_key=identity(definition.job_key), enabled=definition.enabled,
             last_attempt_at=(latest.started_at if latest else None),
+            last_success_at=definition.last_success_at,
             scheduled_slot=latest.scheduled_slot if latest else None,
             last_outcome=latest.status if latest else None,
             error_category=category(latest.error_category) if latest else None,
@@ -96,7 +98,7 @@ def _sources():
         quote = BondQuoteRefreshState.objects.filter(source=source).first()
         refresh = SourceRefreshState.objects.filter(scope='source', identifier=source.identifier).first()
         day = Observation.objects.filter(source=source).aggregate(day=Max('as_of_date'))['day']
-        quote_day = BondQuoteSnapshot.objects.filter(source=source).aggregate(day=Max('quote_date'))['day']
+        quote_day = BondQuoteSnapshot.objects.filter(source=source, bondquotepublication__isnull=False).aggregate(day=Max('quote_date'))['day']
         day = max((d for d in (day, quote_day) if d is not None), default=None)
         # Each ledger has its own evidence. A new reservation supersedes an older
         # completed transport outcome; HTTP success does not imply a publication.
@@ -179,8 +181,16 @@ def read_system_health(owner_id) -> SystemHealthDTO:
     evidence = sources + [item for item in jobs if item['job_key'] in market_jobs]
     dates = [item['last_success_data_date'] for item in evidence if item['last_success_data_date']]
     day = max(dates, default=None)
+    core = SystemState.objects.first()
+    market = MarketState.objects.filter(pk=1).first()
+    schema = state('UNKNOWN', 'NO_SCHEMA_EVIDENCE', application_schema_version=core.schema_version if core else None,
+        market_migration_complete=market.migration_complete if market else None)
+    if core and market:
+        reason = 'MARKET_MIGRATION_INCOMPLETE' if not market.migration_complete else (
+            'MARKET_INTEGRITY_UNHEALTHY' if not market.integrity_ok else None)
+        schema.update(status='DEGRADED' if reason else 'HEALTHY', reason=reason)
     return SystemHealthDTO(database=state(summary.database, database_bytes=summary.database_bytes,
-        write_elapsed_ms=summary.write_elapsed_ms), scheduler=_scheduler(summary),
+        write_elapsed_ms=summary.write_elapsed_ms, schema=schema), scheduler=_scheduler(summary),
         collectors=dict(jobs=jobs, sources=sources),
         market_refresh=state('HEALTHY' if day else 'UNKNOWN', None if day else 'NO_ACCEPTED_MARKET_DATA',
             last_success_data_date=day), account_confirmations=_confirmations(owner_id), snapshot=_snapshot(owner_id),

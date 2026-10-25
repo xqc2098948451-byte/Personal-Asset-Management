@@ -6,7 +6,7 @@ from uuid import UUID
 from django.db.models import Count, Min, Sum
 
 from pam.jobs.models import JobDefinition, JobRun, JobBatch
-from pam.market.models import MarketState, Observation, RawBody
+from pam.market.models import MarketState, Observation, RawBody, BondQuoteSnapshot
 from pam.market.retention import Policy
 
 COUNTS = ('candidates', 'deleted_observations', 'pruned_bodies', 'pruned_bytes', 'protected', 'skipped')
@@ -114,6 +114,8 @@ def storage_health(database_bytes):
     managed_count = sum(groups.get(key, {}).get('count', 0) for key in ('PRESENT', 'PRUNING'))
     managed_bytes = sum(groups.get(key, {}).get('recorded_bytes', 0) for key in ('PRESENT', 'PRUNING'))
     minima = {row['kind']: row['oldest'] for row in Observation.objects.values('kind').annotate(oldest=Min('as_of_date'))}
+    quote_date = BondQuoteSnapshot.objects.filter(bondquotepublication__isnull=False).aggregate(oldest=Min('quote_date'))['oldest']
+    minima['quote'] = min((day for day in (minima.get('quote'), quote_date) if day is not None), default=None)
     oldest = {kind: dict(status='HEALTHY' if minima.get(kind) else 'UNKNOWN',
         reason=None if minima.get(kind) else 'CATEGORY_NOT_SUPPORTED' if kind == 'metadata_status' else 'NO_RETAINED_ROWS',
         oldest_retained_date=minima.get(kind)) for kind in KINDS}
