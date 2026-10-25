@@ -1,0 +1,55 @@
+"""Owner-only WU027 reads. No command, source client or scheduler is constructed."""
+from functools import wraps
+
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.db import DatabaseError, transaction
+from django.http import JsonResponse
+
+from pam.authentication.errors import error
+from pam.authentication.owner import is_owner
+from pam.core.errors import PersistenceError
+from .common import AssetReadError, validated_query
+from .metrics import public_value
+from .system_health import read_system_health as read_health
+from .system_settings import read_settings
+
+SYSTEM_READ_SCHEMA_VERSION = 'system-read-v1'
+
+
+def system_get(reader, component):
+    @wraps(reader)
+    def view(request):
+        try:
+            if not request.user.is_authenticated:
+                return error(request, 'AUTH_REQUIRED', 'Authentication required.', 403)
+            if not is_owner(request.user):
+                return error(request, 'OWNER_REQUIRED', 'Owner access required.', 403)
+            if request.method != 'GET':
+                response = error(request, 'METHOD_NOT_ALLOWED', 'Method not allowed.', 405)
+                response['Allow'] = 'GET'
+                return response
+            validated_query(request, set(), False)
+            with transaction.atomic():
+                body = public_value(reader(request.user.pk))
+            response = JsonResponse(dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION,
+                request_id=request.request_id))
+            response['Cache-Control'] = 'no-store'
+            return response
+        except AssetReadError:
+            return error(request, 'INVALID_REQUEST', 'System request rejected.', 400)
+        except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError,
+                KeyError, PersistenceError):
+            return error(request, 'SYSTEM_' + component + '_UNAVAILABLE', 'System information unavailable.', 503)
+    return view
+
+
+def _health(owner_id):
+    return read_health(owner_id)
+
+
+def _settings(owner_id):
+    return read_settings(owner_id)
+
+
+health = system_get(_health, 'HEALTH')
+settings = system_get(_settings, 'SETTINGS')
