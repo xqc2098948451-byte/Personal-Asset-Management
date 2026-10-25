@@ -1,4 +1,264 @@
 {
+  "current_wu026_integration_reconciliation": {
+    "overlay_kind": "ACTUAL_WU026_INTEGRATED_RUNTIME_STATUS",
+    "precedence": "Latest authority for WU026 completion, capabilities, 29/44 and downstream state; older candidate/planned overlays remain historical snapshots.",
+    "main_before": "b585364912775763c48a4e07c42f6486e98a5604",
+    "reviewed_candidate": "bc0e49d60228a1ec119a219405e9e8c7191fa219",
+    "candidate_branch": "wu026-history-read-amendment-runtime-20261025",
+    "wu026_merge_commit": "7e69ff842eb8609f225e800318d47341429af14c",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_tree_equals_reviewed_candidate": true,
+    "merge_complete_tree": "e3e87c47e63e80888bd8fb3c48cf332dfe332d92",
+    "exact_runtime_bindings": {
+      "backend": "e549b12d1c1cd957c392d1c5306832985488ad3b",
+      "runtime": "60bfaa171db039a995b23732597673c0b588b02c",
+      "tests": "db7874d7df5dea6e3e808a9182b41b56fa669d53",
+      "api": "9cc695f29e707128a2e0c363bd4ef31e1d5e99ac",
+      "core": "68de11bb79e7332a3c972fb444d5740459d61ef7",
+      "core_0002_migration": "8114a0314d57dc5d9c337c13c14951fcd3336d2a"
+    },
+    "architecture_baseline": "ARCHITECTURE_BASELINE_V21",
+    "implementation_plan": "IMPLEMENTATION_PLAN_V18",
+    "product_baseline": "PRODUCT_BASELINE_V7",
+    "frontend_baseline": "FRONTEND_BASELINE_V4",
+    "wu026_status": "INTEGRATED_COMPLETE",
+    "wu026_completion": "PASS",
+    "wu026_implemented": true,
+    "project_progress": "29/44",
+    "project_progress_percent": "65.91%",
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU020",
+      "WU021",
+      "WU022",
+      "WU023",
+      "WU024",
+      "WU025",
+      "WU026",
+      "WU028",
+      "WU029",
+      "WU030"
+    ],
+    "requirement_count": 79,
+    "work_unit_count": 44,
+    "direct_dag_edges": 100,
+    "capabilities": {
+      "API_MUTATION_RECEIPT_CAPABILITY": "INTEGRATED",
+      "DURABLE_API_IDEMPOTENCY_CAPABILITY": "INTEGRATED",
+      "TRANSACTION_AWARE_HISTORY_AMENDMENT_CAPABILITY": "INTEGRATED",
+      "HISTORY_READ_API_CAPABILITY": "INTEGRATED",
+      "HISTORY_AMENDMENT_API_CAPABILITY": "INTEGRATED",
+      "HISTORY_DTO_CAPABILITY": "INTEGRATED",
+      "AMENDMENT_DTO_CAPABILITY": "INTEGRATED",
+      "CRASH_SAFE_HISTORY_MUTATION_CAPABILITY": "INTEGRATED"
+    },
+    "runtime_targets": {
+      "backend/pam/core/models.py": {
+        "symbols": [
+          "ApiMutationReceipt"
+        ],
+        "git_blob": "ccad192e1fa3d1e9c86092f6d8b502509c6cb9d1",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/core/migrations/0002_api_mutation_receipt.py": {
+        "symbols": [
+          "Migration"
+        ],
+        "git_blob": "8114a0314d57dc5d9c337c13c14951fcd3336d2a",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/core/idempotency.py": {
+        "symbols": [
+          "canonical_request_hash",
+          "execute_idempotent_mutation"
+        ],
+        "git_blob": "38f34840c2716d85da34feb19b4a517d8a150290",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/core/transactions.py": {
+        "symbols": [
+          "run_short_write",
+          "require_short_write_transaction"
+        ],
+        "git_blob": "602f89a842c54b1c17ccfac6c687d84b963c7243",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/history/amendments.py": {
+        "symbols": [
+          "commit_snapshot_amendment",
+          "commit_report_amendment",
+          "commit_snapshot_amendment_in_transaction",
+          "commit_report_amendment_in_transaction"
+        ],
+        "git_blob": "0c0863a22058abd8904775cb9da867b1b40a3675",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/api/history.py": {
+        "symbols": [
+          "history_list",
+          "snapshot_detail",
+          "report_detail"
+        ],
+        "git_blob": "ea52b383aac88587821fd7bdd013725c06f1e0ad",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/api/history_mutations.py": {
+        "symbols": [
+          "snapshot_preview",
+          "snapshot_commit",
+          "report_preview",
+          "report_commit",
+          "amendment_dto"
+        ],
+        "git_blob": "b7f4d9536100df1e53ea8f2de77625b79cb4c91b",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/api/urls.py": {
+        "symbols": [
+          "urlpatterns"
+        ],
+        "git_blob": "5ea994906359f52f3aac8ce91fb16be7a2bcea55",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      }
+    },
+    "history_read_schema_version": "history-read-v1",
+    "history_api_route_count": 7,
+    "receipt_model": "ApiMutationReceipt",
+    "receipt_uniqueness": "OWNER_MUTATION_KIND_IDEMPOTENCY_KEY",
+    "receipt_immutable": true,
+    "receipt_db_guards": "PASS",
+    "request_body_persisted": false,
+    "response_body_persisted": false,
+    "secret_persisted": false,
+    "canonical_request_schema": "api-mutation-request-v1",
+    "canonical_request_hash": "SHA256_SORTED_ASCII_JSON_V1",
+    "idempotency_key_pattern": "[A-Za-z0-9._:-]{1,128}",
+    "wu023_public_wrappers_preserved": true,
+    "nested_root_transaction": false,
+    "on_commit_used": false,
+    "core_migration": "core.0002_api_mutation_receipt",
+    "migration_code_status": "INTEGRATED_EXACT_REVIEWED",
+    "new_core_schema": true,
+    "new_history_schema": false,
+    "old_migration_count": 51,
+    "old_migration_blobs_changed": false,
+    "migrations_executed": false,
+    "runtime_db_migration_executed": false,
+    "inherited_evidence": {
+      "candidate_evidence_root": "wu026-history-runtime-20261025",
+      "candidate_owner_return": "wu026-history-runtime-20261025/owner-return.json",
+      "candidate_evidence_index_sha256": "44b05ffa130b5122eb09c7cec60382666a270b796ae6dd482ff5cd83d1d0e4e6",
+      "targeted": {
+        "collected": 110,
+        "passed": 110,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS_EXIT_0",
+        "rerun": "NO_EXACT_TREE_EQUIVALENCE"
+      },
+      "dependency_cone": {
+        "collected": 1477,
+        "passed": 1477,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS_EXIT_0",
+        "rerun": "NO_EXACT_TREE_EQUIVALENCE",
+        "verification": "Exact current-node reconciliation; initial failures/interruptions/platform supplements/prechecks retained"
+      },
+      "security_crash_regression": "PASS",
+      "security_crash_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "independent_review": "PASS_0_MATERIAL_FINDINGS",
+      "independent_review_sha256": "d4d50f00aa040f40b188ed0c4fa60c0f912dbf4a24bfcce3d791638f35395a0f",
+      "independent_code_review_rerun": "NO_RUNTIME_CHANGE",
+      "full_backend": {
+        "required": "YES_DUE_TO_CORE_SCHEMA_AND_TRANSACTION_CHANGE",
+        "run": true,
+        "run_count": 1,
+        "collected": 3278,
+        "passed": 3275,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 3,
+        "skips": "existing Windows PowerShell entrypoint only",
+        "exit_code": 0,
+        "first_full_result": "PASS_EXIT_0",
+        "final_full_result": "PASS_EXIT_0",
+        "rerun": "NO_EXACT_TREE_EQUIVALENCE",
+        "source_head": "bc0e49d60228a1ec119a219405e9e8c7191fa219",
+        "source_tree": "e3e87c47e63e80888bd8fb3c48cf332dfe332d92",
+        "backend_tree": "e549b12d1c1cd957c392d1c5306832985488ad3b"
+      },
+      "original_failure_interrupt_precheck_evidence_preserved": true
+    },
+    "inherited_wu_invariants": {
+      "WU023": "PASS",
+      "WU022": "PASS",
+      "WU021": "PASS",
+      "WU020_HISTORY_RETENTION": "PASS",
+      "WU024": "PASS",
+      "WU025": "PASS",
+      "CORE_TRANSACTION": "PASS",
+      "ACCOUNT_IDEMPOTENCY": "PASS",
+      "STRATEGY_IDEMPOTENCY": "PASS"
+    },
+    "root_stop": "STOP_WU026_DURABLE_IDEMPOTENCY_GAP",
+    "root_stop_closure": "CLOSED_BY_PUBLISHED_ACR020_IPCR017",
+    "wu026_runtime_gap": "CLOSED_BY_INTEGRATED_WU026_IMPLEMENTATION",
+    "automatic_temp_directory_cleanup": "POLICY_BLOCKED",
+    "temp_directory_delete_executed": false,
+    "repository_impact": "NONE",
+    "runtime_impact": "NONE",
+    "blocked_directory_cleanup_attempted_in_this_integration": false,
+    "wu027_status": "ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER",
+    "wu039_status": "NOT_ELIGIBLE_UNTIL_WU027_INTEGRATED",
+    "api_cluster": "WU024_WU025_WU026_WU027",
+    "api_cluster_members": {
+      "WU024": "INTEGRATED_COMPLETE",
+      "WU025": "INTEGRATED_COMPLETE",
+      "WU026": "INTEGRATED_COMPLETE",
+      "WU027": "NOT_IMPLEMENTED"
+    },
+    "high_risk_wu026_full_gate": "PASS",
+    "api_cluster_full_gate": "PENDING_UNTIL_WU027_EXACT_CANDIDATE",
+    "runtime_tests_rerun": false,
+    "scheduler_enabled": false,
+    "real_source_request_performed": false,
+    "wu027_implemented": false,
+    "system_apis_implemented": false,
+    "integration_status_review_at_authoring": "PENDING_FRESH_METADATA_REVIEW",
+    "remote_publication_at_authoring": "PENDING_REVIEW_AND_ORDINARY_MAIN_PUSH",
+    "actual_status_review_push_evidence_ref": "wu026-final-integration-20261025/owner-return.json",
+    "next_action": "RETURN_TO_OWNER_FOR_WU027_IMPLEMENTATION_DECISION"
+  },
   "current_wu026_runtime_candidate": {
     "overlay_kind": "WU026_RUNTIME_IMPLEMENTATION_CANDIDATE_NOT_INTEGRATED",
     "base_main": "b585364912775763c48a4e07c42f6486e98a5604",

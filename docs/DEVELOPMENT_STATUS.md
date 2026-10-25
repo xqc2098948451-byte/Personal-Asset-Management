@@ -1,3 +1,83 @@
+# 2026-10-25 WU026 final integration — INTEGRATED_COMPLETE
+
+本节为最新 authoritative integration/status overlay；下方 WU026 candidate、治理发布和更早状态保留原时点，不覆盖本节。当前完成集合为 WU001–WU026 + WU028/WU029/WU030，共 29/44（65.91%）；79 requirements / 44 WUs / 100 direct DAG edges 不变。
+
+```text
+MAIN_BEFORE=b585364912775763c48a4e07c42f6486e98a5604
+WU026_IMPLEMENTATION_CANDIDATE=bc0e49d60228a1ec119a219405e9e8c7191fa219
+WU026_MERGE_COMMIT=7e69ff842eb8609f225e800318d47341429af14c
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+WU026_STATUS=INTEGRATED_COMPLETE
+WU026_COMPLETION=PASS
+WU026_IMPLEMENTED=YES
+PROJECT_PROGRESS=29/44
+PROJECT_PROGRESS_PERCENT=65.91%
+COMPLETED_WORK_UNITS=WU001-WU026 + WU028/WU029/WU030
+ARCHITECTURE_BASELINE=ARCHITECTURE_BASELINE_V21
+IMPLEMENTATION_PLAN=IMPLEMENTATION_PLAN_V18
+API_MUTATION_RECEIPT_CAPABILITY=INTEGRATED
+DURABLE_API_IDEMPOTENCY_CAPABILITY=INTEGRATED
+TRANSACTION_AWARE_HISTORY_AMENDMENT_CAPABILITY=INTEGRATED
+HISTORY_READ_API_CAPABILITY=INTEGRATED
+HISTORY_AMENDMENT_API_CAPABILITY=INTEGRATED
+HISTORY_DTO_CAPABILITY=INTEGRATED
+AMENDMENT_DTO_CAPABILITY=INTEGRATED
+CRASH_SAFE_HISTORY_MUTATION_CAPABILITY=INTEGRATED
+RECEIPT_MODEL=ApiMutationReceipt
+CORE_MIGRATION=core.0002_api_mutation_receipt
+MIGRATION_CODE_STATUS=INTEGRATED_EXACT_REVIEWED
+NEW_CORE_SCHEMA=YES
+NEW_HISTORY_SCHEMA=NO
+OLD_MIGRATION_BLOBS_CHANGED=NO
+MIGRATIONS_EXECUTED=NO
+RUNTIME_DB_MIGRATION_EXECUTED=NO
+TARGETED=110 passed / 0 failed / 0 errors / 0 skip
+TARGETED_RERUN=NO_EXACT_TREE_EQUIVALENCE
+DEPENDENCY_CONE=1477 passed / 0 failed / 0 errors / 0 skip
+DEPENDENCY_CONE_RERUN=NO_EXACT_TREE_EQUIVALENCE
+SECURITY_CRASH_REGRESSION=PASS
+SECURITY_CRASH_RERUN=NO_EXACT_TREE_EQUIVALENCE
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+INDEPENDENT_CODE_REVIEW_RERUN=NO_RUNTIME_CHANGE
+FULL_BACKEND=3278 collected / 3275 passed / 0 failed / 0 errors / 3 existing Windows PowerShell skips / exit0
+FULL_BACKEND_REQUIRED=YES_DUE_TO_CORE_SCHEMA_AND_TRANSACTION_CHANGE
+FULL_BACKEND_RUN_COUNT=1
+FIRST_FULL_RESULT=PASS_EXIT_0
+FINAL_FULL_RESULT=PASS_EXIT_0
+FULL_BACKEND_RERUN=NO_EXACT_TREE_EQUIVALENCE
+ORIGINAL_FAILURE_INTERRUPT_PRECHECK_EVIDENCE_PRESERVED=YES
+HIGH_RISK_WU026_FULL_GATE=PASS
+API_CLUSTER=WU024_WU025_WU026_WU027
+API_CLUSTER_FULL_GATE=PENDING_UNTIL_WU027_EXACT_CANDIDATE
+ROOT_STOP=STOP_WU026_DURABLE_IDEMPOTENCY_GAP
+ROOT_STOP_CLOSURE=CLOSED_BY_PUBLISHED_ACR020_IPCR017
+WU026_RUNTIME_GAP=CLOSED_BY_INTEGRATED_WU026_IMPLEMENTATION
+AUTOMATIC_TEMP_DIRECTORY_CLEANUP=POLICY_BLOCKED
+TEMP_DIRECTORY_DELETE_EXECUTED=NO
+REPOSITORY_IMPACT=NONE
+RUNTIME_IMPACT=NONE
+WU027_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER
+WU039_STATUS=NOT_ELIGIBLE_UNTIL_WU027_INTEGRATED
+RUNTIME_TESTS_RERUN=NO
+SCHEDULER_ENABLED=NO
+REAL_SOURCE_REQUEST_PERFORMED=NO
+NEXT_ACTION=RETURN_TO_OWNER_FOR_WU027_IMPLEMENTATION_DECISION
+```
+
+ordinary no-ff merge 的完整 tree 与受审候选完全相同；backend/runtime/tests/API/core 子树和 core.0002 blob 精确相同，51 份旧 migration blob 保持。精确 source bindings 见 machine map 最新 overlay 与外部 `wu026-final-integration-20261025/merge-exact-equivalence.json`。该独立 status commit 仅封口本文件及 MD/YAML 两份 machine map，不修改 runtime、tests、migration、ACR020/IPCR017、已冻结正文、Product/Frontend baseline 或 DAG。
+
+继承证据源为 `wu026-history-runtime-20261025/owner-return.json`、原始 JUnit / dependency reconciliation / security-crash matrices / fresh independent review / exact-tree full summary。110 targeted、1477 dependency 与 3278/3275/3 的唯一 full 均不重跑；没有新增 backend test、Django check、migration execution 或代码审查重跑。完整原失败、中断、平台补测及 precheck 证据只读保留。本轮只对 actual merge/status 进行 fresh lightweight metadata review。
+
+成功 receipt-first、单 outermost BEGIN IMMEDIATE、typed immutable result replay、WU023 standalone wrappers、history original hash/strategy/date/source、GC/PRUNED integrity 与 replay availability 分离等语义由精确 runtime/core blob 继承；无 request/response body 或 secret persistence、无历史 current-data/zero 回填、无 full replay 冒称。八项 capability 正式 INTEGRATED；没有执行个人/shared/runtime/production DB migrate。
+
+审查临时目录此前自动清理受策略阻断；本轮不重试、不绕过、不提权、不删除，repository/runtime impact 均 NONE。WU027 dependencies 已满足但仍等待 Owner；WU039 在 WU027 integrated 前仍不可实施。WU026 high-risk full PASS 不代表包含尚未实施 WU027 的 API cluster full gate PASS。
+
+创作时 actual status SHA、fresh integration/status review 与 ordinary main push 尚未发生，不预写未来成功。最终实际 commit/review/push/remote binding 事后封存在 `wu026-final-integration-20261025/owner-return.json`；只有 fresh metadata review PASS / 0 material 且 push race gate 仍满足 MAIN_BEFORE，才普通 push main。完成后返回 Owner，不开始 WU027。
+
+---
+
 # 2026-10-25 WU026 runtime candidate — History Read / Amendment APIs
 
 本分支提供 WU026 runtime implementation candidate，`WU026_ADMISSION_STATUS=CANDIDATE_NOT_INTEGRATED`。`BASE_MAIN=b585364912775763c48a4e07c42f6486e98a5604`，branch=`wu026-history-read-amendment-runtime-20261025`。正式进度仍 `28/44`，WU027 保持 `ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER`；本轮不集成、不修改 main。

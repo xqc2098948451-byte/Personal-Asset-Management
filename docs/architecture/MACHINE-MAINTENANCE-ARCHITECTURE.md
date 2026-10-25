@@ -1,3 +1,32 @@
+# 2026-10-25 WU026 actual integrated runtime reconciliation
+
+本节与 YAML `current_wu026_integration_reconciliation` 为最新 WU026 completion/capability/progress authority；下方 candidate/planned overlays 为历史记录。MAIN_BEFORE=`b585364912775763c48a4e07c42f6486e98a5604`，reviewed candidate=`bc0e49d60228a1ec119a219405e9e8c7191fa219`，actual ordinary no-ff merge=`7e69ff842eb8609f225e800318d47341429af14c`；parents 为 base/candidate，无冲突，complete tree=`e3e87c47e63e80888bd8fb3c48cf332dfe332d92` 与 candidate exact equal。
+
+WU026_STATUS=INTEGRATED_COMPLETE；WU026_COMPLETION=PASS；PROJECT_PROGRESS=29/44（65.91%）。API_MUTATION_RECEIPT、DURABLE_API_IDEMPOTENCY、TRANSACTION_AWARE_HISTORY_AMENDMENT、HISTORY_READ_API、HISTORY_AMENDMENT_API、HISTORY_DTO、AMENDMENT_DTO、CRASH_SAFE_HISTORY_MUTATION 八项 capability 均 INTEGRATED。Architecture V21 / Plan V18、Product V7 / Frontend V4 保持。
+
+| Actual integrated runtime | Exact source binding / boundary |
+| --- | --- |
+| `core.models.ApiMutationReceipt` | success-only immutable receipt；unique owner/mutation_kind/key；无 body/secret/state/expiry |
+| `core.0002_api_mutation_receipt` | INTEGRATED_EXACT_REVIEWED；blob `8114a0314d57dc5d9c337c13c14951fcd3336d2a`；new core schema YES / new history schema NO |
+| `core.idempotency` / controlled transaction root | canonical request + receipt-first exact replay；单 outermost BEGIN IMMEDIATE；no nested root/on_commit |
+| `history.amendments` | transaction-aware primitives 与原 public wrappers 共用唯一 mutation body，签名及 domain 行为保持 |
+| `api.history` / `api.history_mutations` / `api.urls` | history-read-v1 七条 list/detail/snapshot/report preview/commit routes；current owner/session/CSRF/no-store |
+| immutable HistoryDTO / AmendmentDTO | original/corrected 分开；original hash/strategy/date/source 保持；GC/PRUNED 仍 VALID；availability unavailable 不等于 integrity failure，无 replay overclaim |
+
+backend/runtime/tests/API/core trees 与 candidate 精确相同（完整 blob/symbol bindings 在 YAML）；51 份旧 migration blobs 保持，唯一新增 migration 仍 core.0002。MIGRATION_CODE_STATUS=INTEGRATED_EXACT_REVIEWED；MIGRATIONS_EXECUTED=NO；RUNTIME_DB_MIGRATION_EXECUTED=NO。没有 integration edit、额外 migration 或实际 DB migrate。
+
+证据继承：targeted110 PASS、dependency1477 PASS（exact current node reconciliation）、security/crash PASS、independent review PASS/0 material；full3278 collected / 3275 passed / failed0 / errors0 / 3 existing Windows PowerShell entrypoint skips / exit0，FULL_BACKEND_RUN_COUNT=1，FIRST_FULL_RESULT=FINAL_FULL_RESULT=PASS_EXIT_0。TARGETED/DEPENDENCY/SECURITY_CRASH/FULL RERUN 均 NO_EXACT_TREE_EQUIVALENCE；INDEPENDENT_CODE_REVIEW_RERUN=NO_RUNTIME_CHANGE。原 failure/interruption/platform supplemental/precheck 证据继续保留，不声称开发期首轮全绿。
+
+ROOT_STOP=STOP_WU026_DURABLE_IDEMPOTENCY_GAP；治理关闭 CLOSED_BY_PUBLISHED_ACR020_IPCR017 保持；WU026_RUNTIME_GAP=CLOSED_BY_INTEGRATED_WU026_IMPLEMENTATION。继承 WU023/022/021、WU020 retention、WU024/025、core transaction、account/strategy idempotency invariants PASS。
+
+API_CLUSTER=WU024_WU025_WU026_WU027；WU024/025/026 integrated，WU027 NOT_IMPLEMENTED。HIGH_RISK_WU026_FULL_GATE=PASS；API_CLUSTER_FULL_GATE=PENDING_UNTIL_WU027_EXACT_CANDIDATE。WU027_STATUS=ELIGIBLE_NOT_IMPLEMENTED_WAITING_OWNER；WU039_STATUS=NOT_ELIGIBLE_UNTIL_WU027_INTEGRATED。
+
+自动审查临时目录清理此前 POLICY_BLOCKED，TEMP_DIRECTORY_DELETE_EXECUTED=NO，REPOSITORY_IMPACT=RUNTIME_IMPACT=NONE；本轮未尝试或绕过。RUNTIME_TESTS_RERUN=NO，scheduler enabled=NO，real source request=NO，system APIs/WU027 implemented=NO。
+
+本独立 status seal 仅三份 metadata；actual merge/status 的 fresh lightweight review 和 remote publication 以外部 `wu026-final-integration-20261025/owner-return.json` 为事后精确证据，创作时不预写未来自身 SHA/review/push 成功。NEXT_ACTION=RETURN_TO_OWNER_FOR_WU027_IMPLEMENTATION_DECISION。
+
+---
+
 # 2026-10-25 WU026 runtime implementation candidate
 
 本节与 YAML `current_wu026_runtime_candidate` 为本分支最新 WU026 runtime capability overlay；下方治理 publication 的 PLANNED_NOT_IMPLEMENTED 为原时点记录。BASE=`b585364912775763c48a4e07c42f6486e98a5604`，branch=`wu026-history-read-amendment-runtime-20261025`，`CANDIDATE_NOT_INTEGRATED`，正式 progress=`28/44`，WU027 仍等待 Owner。
