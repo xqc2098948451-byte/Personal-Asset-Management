@@ -78,23 +78,27 @@ Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELI
 
 WU-041 必须覆盖全部 A–T 核心用例，不删断言/skip 求绿；真实 Gate3 source validation pins、Gate4 O/P/FK、Gate5 M/S/T、Gate7 J/K/N 与未知保护必须由 WU-042 另取实际证据。
 
-## 完整release candidate九级Gate
+## 完整 release candidate 九级 Gate
+
+2026-10-26 IPCR-018 候选：Gate1 仍为完整自动化测试；Gate2–7 的真实执行地点改为隔离 Linux 测试环境，Gate8 用户亲自使用同一 Linux RC，Gate9 仅为正式生产部署授权。LOCAL 机器名保留兼容旧证据，不代表 Windows 本地发布前置；没有任何新 Linux Gate PASS。
 
 完整RC由source commit、application/platform dependency锁/hash、frontend dist hash、schema/calculator/rule/adapter、config与source registry版本明确绑定。普通WU-A至E PASS绝不等于部署Gate1。Gate1仅在所有冻结功能和测试已闭合的完整RC，由WU-041统一执行；不能用某个模块pytest结果代替。
 
 | Gate | Frozen name | 责任WU / 证据 | 当前状态 |
 | --- | --- | --- | --- |
-| 1 | AUTOMATED_TESTS_PASS | WU-041：完整适用金字塔、73需求与TEST-06 A–T/并发恢复回归、核心retention不得skip、版本绑定 | NOT RUN |
-| 2 | LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | WU-042：静态production build+Caddy/HTTPS+Waitress/Django+真SQLite+独立scheduler/collectors；retention-capable单scheduler实际安全运行；关闭Codex仍独立运行 | NOT RUN |
+| 1 | AUTOMATED_TESTS_PASS | WU-041：完整适用金字塔、79需求与TEST-06 A–T/并发恢复回归、核心retention不得skip、版本绑定；服务器启动不能替代 | NOT RUN |
+| 2 | LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | WU-042：隔离 Linux 静态 production build+Caddy/HTTPS+Waitress/Django+专用SQLite+systemd web/独立scheduler；retention-capable单scheduler经单独授权实际安全运行；关闭Codex仍独立运行 | NOT RUN |
 | 3 | REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | WU-042：实际T1/条件T1、多个正常披露周期、两个官方直销当前可申购场外份额池、官网核对与许可、来源/evidence/date/unit/coverage与有效窗口内SOURCE_VALIDATION保护 | NOT RUN |
-| 4 | LOCAL_DATABASE_PERSISTENCE_PASS | WU-042：实际账户/策略/audit/history保存、进程重启仍保留、外键/immutable/protection/run lifecycle约束，safe GC后无dangling FK | NOT RUN |
+| 4 | LOCAL_DATABASE_PERSISTENCE_PASS | WU-042：隔离 Linux 专用 SQLite 中实际账户/策略/audit/history保存、进程重启仍保留、外键/immutable/protection/run lifecycle约束，safe GC后无dangling FK | NOT RUN |
 | 5 | BACKUP_RESTORE_PASS | WU-042：真实加密副本→新隔离目录恢复、hash/FK/counts/历史/策略/retained-required证据/policy/pins/lifecycle/配置与业务/UI重现；合法PRUNED允许、required/PRESENT意外缺失拒绝 | NOT RUN |
 | 6 | FULL_UI_WORKFLOW_ACCEPTANCE_PASS | WU-042：九页、共享确认/摘要/二次确认/归档/历史更正/健康完整流程，retention health/config准确；技术人工记录加E2E辅助 | NOT RUN |
 | 7 | FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS | WU-042：断网/429/parse/partial/conflict/stale/DB/job/backup故障，retention contention/PRUNING/unknown owner/aggressive window/IO故障；普通cleanup失败只维护警告，integrity损害单独停受影响GC/发布；日期真实/单项NE/有序总体风险/coverage可见 | NOT RUN |
-| 8 | USER_ACCEPTANCE_PASS | WU-043：用户本人实际使用对应本地RC后明确确认；Codex/GPT/自动测试不能代签 | NOT RUN / USER ONLY |
-| 9 | EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION | WU-044执行授权前，用户针对release/host/入口/费用/范围独立明确批准 | NOT AUTHORIZED |
+| 8 | USER_ACCEPTANCE_PASS | WU-043：用户本人经受控 HTTPS 入口实际使用同一 Linux 测试 RC 后明确确认；Codex/GPT/自动测试不能代签 | NOT RUN / USER ONLY |
+| 9 | EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION | WU-044执行授权前，用户针对正式生产 release/host/入口/费用/范围独立明确批准；测试发布记录不等于 Gate9 | NOT AUTHORIZED |
 
 顺序必须Gate1→2→3→4→5→6→7→8→9，任一失败停在该Gate。单source早期checkpoint通过不是Gate3；backup单模块测试通过不是Gate5；自动E2E不是Gate6人工结论或Gate8用户结论。
+
+隔离 Linux 测试部署须有独立 Owner host/entry/资源费用/期限/非生产数据授权；真实来源请求、scheduler 激活、backup/restore、破坏性故障演练分别另需精确操作授权。公网默认关闭，HTTPS/最小权限/独立 DB 与密钥必须可验证。测试部署许可不替代上述操作许可，也不代替 Gate9。
 
 Automated tests alone must never authorize server deployment.
 

@@ -230,6 +230,8 @@ flowchart TD
 
 WU-020等待全部source adapters及019；WU-021等待人工facts、计算/风险/债券与市场刷新；WU-040汇合全部页面/API/备份。WU-041→042→043→044必须串行。WU-042内部Gate2→3→4→5→6→7不能并行签PASS，Gate8和Gate9分别由用户给出。
 
+IPCR-018 候选 Linux-first 映射：WU039 保留独立备份/恢复并增 Linux 兼容性；WU040 是隔离 Linux 测试 runtime；WU041 独立完整 RC 自动化；WU042 在隔离 Linux 顺序执行 Gate2–7；WU043 由用户经受控 HTTPS 入口实际使用并签 Gate8；WU044 仅正式生产 Gate9 后部署。原 44 节点、100 直接边及上述 WU040→041→042→043→044 串行关系不变；测试部署许可与真实来源、scheduler、备份恢复、破坏性演练分别是授权门槛，不添加伪依赖节点或反向边。
+
 ## 用户建议22阶段到最终WU
 
 | 原建议阶段 | 最终WU |
@@ -251,9 +253,9 @@ WU-020等待全部source adapters及019；WU-021等待人工facts、计算/风�
 | 015 Frontend Shell | [WU-028](WORK_UNITS.md#wu-028) |
 | 016 Frontend Business Pages | [WU-029](WORK_UNITS.md#wu-029)、[WU-030](WORK_UNITS.md#wu-030)、[WU-031](WORK_UNITS.md#wu-031)、[WU-032](WORK_UNITS.md#wu-032)、[WU-033](WORK_UNITS.md#wu-033)、[WU-034](WORK_UNITS.md#wu-034)、[WU-035](WORK_UNITS.md#wu-035)、[WU-036](WORK_UNITS.md#wu-036)、[WU-037](WORK_UNITS.md#wu-037)、[WU-038](WORK_UNITS.md#wu-038) |
 | 017 Backup / Restore | [WU-039](WORK_UNITS.md#wu-039) |
-| 018 Local Production-like Runtime | [WU-040](WORK_UNITS.md#wu-040) |
+| 018 Isolated Linux Test Runtime | [WU-040](WORK_UNITS.md#wu-040) |
 | 019 Automated Release Test Suite | [WU-041](WORK_UNITS.md#wu-041) |
-| 020 Local Real Environment Acceptance | [WU-042](WORK_UNITS.md#wu-042) |
+| 020 Isolated Linux Real Environment Acceptance | [WU-042](WORK_UNITS.md#wu-042) |
 | 021 User Acceptance | [WU-043](WORK_UNITS.md#wu-043) |
 | 022 Server Deployment | [WU-044](WORK_UNITS.md#wu-044) |
 

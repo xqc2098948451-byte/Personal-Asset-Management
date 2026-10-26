@@ -1,4 +1,6 @@
-# 测试与本地验收设计
+# 测试与 Linux 验收设计
+
+2026-10-26 prospective V22 candidate: [ACR-021](changes/ACR-021-linux-server-first-testing.md) / [BCR-008](../changes/BCR-008-linux-server-first-acceptance.md) 将真实 Gate2–7 从 Windows 本地迁至隔离 Linux 测试环境，Gate8 用户本人在该环境实际使用；Gate1 自动化、全部业务/安全验收及独立生产 Gate9 保留。下方旧本地措辞仅在候选发布后按此解释，当前没有新的 Linux PASS。
 
 V19 future storage matrix：[ACR-018](changes/ACR-018-bodystore-durable-write-intent-lifecycle.md) / [IPCR-015 §3](../implementation/changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md#3-future-test-first-matrix)，CANDIDATE / NOT PUBLISHED。未来test-first覆盖intent commit前失败零filesystem、commit后/open前、during write、fsync后/replace前、replace后/finalization前、finalization每个DB效果回滚、commit后/return前、SIGKILL equivalent/restart recovery；PREPARED无file安全关闭/valid或shared body各自publication/corrupt或unsafe path integrity hold；untracked STOP和temp独立处理；同hash N intents→1 body→N evidence/pins、一方crash另一方publish、writer/reconciler/GC竞态/generation、direct pin/三值owner/explicit release。全部可synthetic，无真实ChinaBond请求要求；不得TTL/PID/scan delete。本轮仅docs validation和三类exact review，无runtime测试/migration/full backend或BodyStore/SOURCE PASS声明。
 
@@ -84,16 +86,18 @@ Gate顺序不可跳过，任何失败停在该Gate，改变release/关键配置�
 | Gate | 最小实际证据 |
 | --- | --- |
 | 1 AUTOMATED_TESTS_PASS | 全金字塔适用自动测试报告，明确release/dependency/schema/rule versions |
-| 2 LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | 原生完整Frontend/Backend/DB/scheduler/collectors启动，进程重启、Codex关闭独立运行，production settings |
+| 2 LOCAL_PRODUCTION_LIKE_ENVIRONMENT_PASS | 隔离 Linux：静态 Frontend/Caddy HTTPS/Waitress-Django/独立 SQLite/systemd web 与单 scheduler；受控入口、非生产数据/独立密钥、持久目录/日志/健康、重启与 Codex 关闭独立运行；scheduler 实际安全运行另需操作授权。旧 LOCAL 名称保留。 |
 | 3 REAL_PUBLIC_DATA_COLLECTION_VALIDATION_PASS | T1实际公开来源、多个披露周期、两个管理人官方直销当前可申购场外份额池、NAV/QDII/ABC/合同，官网人工核对/来源使用许可与真实失败数据 |
-| 4 LOCAL_DATABASE_PERSISTENCE_PASS | 保存后重启，账户/策略/审计/历史保持，外键与immutable约束有效 |
+| 4 LOCAL_DATABASE_PERSISTENCE_PASS | 隔离 Linux 专用 SQLite 保存后重启，账户/策略/审计/历史保持，外键与 immutable 约束有效；旧 LOCAL 名称保留。 |
 | 5 BACKUP_RESTORE_PASS | GC 后 retained/pinned/current 状态的新目录真实 restore；历史 hash/策略/amendment 可校验，必要证据与配置；合法过期缺席允许，required/PRESENT 缺失拒绝；损坏/缺密钥失败测试 |
 | 6 FULL_UI_WORKFLOW_ACCEPTANCE_PASS | 冻结九页及共享确认、策略摘要、归档、高影响、历史更正、健康全流程记录 |
 | 7 FAILURE_AND_DEGRADED_DATA_BEHAVIOR_PASS | 离线/429/parse/partial/conflict/stale/DB/job故障，日期不伪造；单项关键缺失不可评估，总体遵循 RC-02，可靠 RED 优先且未知/coverage 继续披露 |
-| 8 USER_ACCEPTANCE_PASS | 用户本人实际使用本地系统后明确确认，记录release和用户结论 |
-| 9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION | 用户针对该release、主机/入口/费用/部署范围独立明确授权 |
+| 8 USER_ACCEPTANCE_PASS | 用户本人经受控 HTTPS 入口实际使用同一 Linux 测试 RC 后明确确认，记录 release 和用户结论 |
+| 9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION | 用户针对正式生产 release、生产主机/入口/费用/部署范围独立明确授权；测试部署记录不得复用 |
 
 Automated tests alone must never authorize server deployment.
+
+测试部署须先有独立 Owner 授权，限定 host/provider、入口、资源费用、期限、数据和回退。真实来源请求、scheduler 激活、backup/restore、破坏性故障演练分别需要额外操作授权；仅部署或启动服务器不能使 Gate1、Gate2 或这些操作通过。每项 Gate 按真实 RC 证据签署，不从旧本地 PASS 推导 Linux PASS。
 
 FULL_UI_WORKFLOW_ACCEPTANCE_PASS 可以由技术验收与自动E2E辅助，但不能替代第8项用户实际使用。Codex/GPT/自动测试不能签USER_ACCEPTANCE_PASS，也不能把架构review当作部署授权。
 
@@ -117,7 +121,7 @@ restore使用真实用户形状的脱敏/私有数据包、隔离运行，核对
 
 Requirement IDs: OPS-007、OPS-DEPLOY-001。
 
-性能目标先在本地实际用户规模测量：页面时延、基金池增量/全量、SQLite lock wait、原始证据/备份增长、scheduler资源和restore耗时；不在设计阶段宣称容量达标。安全/功能/可靠性先于展示数量。
+性能目标在隔离 Linux 测试环境按实际用户规模测量：页面时延、基金池增量/全量、SQLite lock wait、原始证据/备份增长、scheduler 资源和 restore 耗时，并核对批准的资源与费用上限；不在设计阶段宣称容量达标。安全/功能/可靠性先于展示数量。
 
 本轮架构freeze work只做文档链接、Requirement IDs、覆盖、来源/公式/单位、Git scope和冻结blob检查。真实test scripts、collector fixtures、运行配置、service definitions和实施计划均等待后续独立review及明确授权。
 

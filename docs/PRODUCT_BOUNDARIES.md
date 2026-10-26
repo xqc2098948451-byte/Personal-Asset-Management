@@ -1,5 +1,7 @@
 # 产品硬边界
 
+2026-10-26 prospective candidate: [BCR-008](changes/BCR-008-linux-server-first-acceptance.md) / Product V8, NOT PUBLISHED. Owner 已决定将发布前真实环境验收迁至隔离 Linux 测试环境；下方九个 Gate 的编号与机器标识保留，LOCAL 为历史命名，不再要求 Windows 本地生产式运行。WU043 用户本人通过受控 HTTPS 入口实际使用同一 RC 并明确签署 Gate8；WU044 正式生产部署仍须单独 Gate9。候选未经独立审查、Owner publication 与普通集成前，已发布 V7 仍是当前权威；旧证据和 STOP 不改。
+
 项目：Personal-Asset-Management
 
 Current candidate: `PRODUCT_BASELINE_V4 / NOT PUBLISHED`；[BCR-003](changes/BCR-003-current-use-refresh-maintenance.md)。下述原十三边界及九级 Gate 继续继承；V4 新要求须精确独立审查、冻结与 publication 后生效，不授权本波实施或部署。
@@ -39,9 +41,9 @@ Current candidate: `PRODUCT_BASELINE_V4 / NOT PUBLISHED`；[BCR-003](changes/BCR
 
 Automated tests alone must never authorize server deployment.
 
-本地真实环境测试是服务器部署硬门槛，包括生产相近运行环境、真实公开数据采集、数据库持久化、备份恢复、完整 UI 流程及失败 / 降级数据行为验收。每个 PASS 必须有实际验证证据，不能用自动测试通过替代其余门槛。
+本候选生效后，隔离 Linux 测试环境的真实验收是正式生产部署硬门槛，包括生产相近运行环境、真实公开数据采集、数据库持久化、备份恢复、完整 UI 流程及失败 / 降级数据行为验收。Windows 本地生产式运行与本地真实环境验收不再是发布前置。每个 PASS 必须有实际验证证据，不能用自动测试或仅启动服务器替代其余门槛。
 
-`USER_ACCEPTANCE_PASS` 只能由用户本人实际使用本地系统后确认。Codex、GPT 和自动测试不能代替用户验收，也不能代替独立的明确服务器部署授权。
+`USER_ACCEPTANCE_PASS` 只能由用户本人实际使用受控 Linux 测试环境中的同一 RC 后确认。Codex、GPT 和自动测试不能代替用户验收，也不能代替独立的明确生产部署授权。隔离测试部署须另获限定 host/入口/费用/数据/期限的授权，且不推导真实来源请求、scheduler、备份恢复或破坏性故障演练权限；测试部署记录不等于 Gate9。
 
 未来 Architecture / Deployment Baseline 必须固化上述顺序与全部门槛，不能降低或绕过。本次只冻结边界，未执行或宣称上述验收通过；服务器部署仍为 `NOT AUTHORIZED`。
 

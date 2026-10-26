@@ -1,5 +1,7 @@
 # ADR-006 Native runtime / packaging
 
+2026-10-26 prospective ACR-021 / BCR-008 replacement: Linux 隔离测试与未来正式运行采用原生 Python/SQLite/Waitress/Caddy、独立 systemd scheduler；Windows 仅开发可选，Windows production-like 与 local Gate2–7 不再是正式发布前置。旧 Choice/Why/Trade-offs 为历史设计语境；九 Gate 的实际地点和双重部署授权以 ACR-021 为准。候选未经发布，未授权服务器动作。
+
 V15 platform alignment: [ACR-014](../changes/ACR-014-linux-unified-source-infrastructure.md) fixes PRODUCTION_PLATFORM=LINUX, DEVELOPMENT_PLATFORM=Windows allowed. Native Python/SQLite/Waitress/Caddy and separate scheduler remain. Windows local tooling is development evidence; real Linux production integration is required. No mandatory OS installation/container/WSL and no server deployment authorization are introduced. Older local-production-like requirements are satisfied in the appropriate Linux production-compatible environment; Windows-only primitives cannot independently block it.
 
 Baseline: `ARCHITECTURE_BASELINE_V1`

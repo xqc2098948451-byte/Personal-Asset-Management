@@ -1,5 +1,7 @@
 # Compatibility、Source Checkpoints & Local Acceptance
 
+2026-10-26 prospective IPCR-018: 文件名与标题保留历史兼容；正式 Gate2–7 的真实执行地点改为隔离 Linux 测试环境，Gate8 用户本人使用该 RC，Gate9 仍为独立正式生产授权。本候选未发布，未执行任何 Linux Gate。
+
 V14 evidence-policy candidate：[IPCR-013](changes/IPCR-013-source02-owner-default-direct-sales.md) / [BCR-005](../changes/BCR-005-source02-owner-default-direct-sales.md) / [ACR-016](../architecture/changes/ACR-016-source02-owner-default-direct-sales.md)，仅精确21code的DIRECT_SALES_ELIGIBILITY允许Owner default（OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1 / V1 / effective2026-10-19），negative>positive>default，Owner不冒充official。其他八组632/632 official，58direct EID+21Owner，690EID+21Owner=711业务格，29/48/2/0不变。三类fresh治理review/metadata publication→fresh SOURCE02 closure review PASS→本轮直接WU014候选→targeted/fresh code review/最终fresh full→STOP，不016/020/下一WU、不activation/push/merge。旧source后STOP/711全EID及自动前进016仅保留原phase，当前本记录精确覆盖。44WU/100边/79需求primary保持；候选NOT PUBLISHED。
 
 V13 SOURCE02 source-role candidate：[IPCR-012](changes/IPCR-012-source02-eid-unified-formal-source.md) / [BCR-004](../changes/BCR-004-source02-eid-unified-formal-source.md) / [ACR-015](../architecture/changes/ACR-015-source02-eid-unified-formal-source.md)：正式生产入口CSRC_EID，manager网站不再是强制生产依赖；管理人依法披露在EID的exact-share字段须语义/时点/scope可验。先三类fresh独立治理review全PASS并metadata-only publication，再EID-only 79×9=711核验及fresh source review。旧manager历史不补覆盖。Owner本轮明确STOP于来源结论：无WU014 runtime，不开始WU016/WU020，不启scheduler/cleanup，不push/merge；覆盖旧IPCR011的本轮自动继续runtime措辞。44 WU/100边/79需求primary及79行业务29/48/2/0不变；下述旧phase记录保留原时点，当前NOT PUBLISHED。
@@ -53,9 +55,9 @@ Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELI
 
 所有checkpoint目前NOT RUN / NOT VALIDATED。逐source WU未来在实际source checkpoint失败时停止受影响提交/依赖，不以fixtures绿宣称真实能力完成；不受影响的已授权WU可独立进行。保存请求信息/公开响应hash/date、parser/adapter版本、访问许可与人工官网核对。某Tier1不稳定先报告GPT；不得静默换未知scraping/金融账户/付费源。改变产品能力走BCR；同等合法可靠technical source替换也须Architecture Change review/ACR，现有冻结输入不顺手修改。
 
-## 本地真实验收顺序
+## 隔离 Linux 真实验收顺序（保留历史文件名）
 
-前置：WU-040完整原生RC、WU-041统一Gate1证据有效；UDR-001/002/004已作相关决定，retention policy/version绑定有效；来源检查点可审阅；用户通过已实现UI人工输入实际或获准私有形状数据，测试故障/restore在隔离目录。每条Gate证据绑定同RC、锁、schema/rule/adapter/config、retention policy/protection版本与source/date/hash；SOURCE_VALIDATION owner明确验证窗口并pin所需证据，expiry不自动解除仍活跃owner。
+前置：WU-040 完整隔离 Linux 原生 RC、WU-041 统一 Gate1 自动化证据有效；UDR-001/002/004 已作相关决定，retention policy/version 绑定有效；来源检查点可审阅。测试部署须有独立 Owner 授权，限定 host/入口/资源费用/期限/非生产数据/回退；默认关闭公网，受控 HTTPS、独立 DB/密钥、最小权限。用户通过已实现 UI 人工输入获准非生产或脱敏数据，故障/restore 在另一隔离目录。Gate2 scheduler 运行、Gate3 真实来源请求、Gate5 backup/restore、Gate7 破坏性故障各需单独操作授权，不能从测试部署许可推导。每条 Gate 证据绑定同 RC、锁、schema/rule/adapter/config、retention policy/protection 版本与 source/date/hash；SOURCE_VALIDATION owner 明确验证窗口并 pin 所需证据，expiry 不自动解除仍活跃 owner。
 
 | 顺序 | 操作 | 要保存的实际证据 / PASS条件 |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELI
 
 任何失败停在该Gate并回报实际缺口，修复回所属WU后发布新RC，按TEST_GATES重验受影响证据。源窗口可能跨多个交易/披露日，不能以一次请求或自行假定观察时间结束。不能用备用非可靠来源/缩范围/绕用户决策求PASS。
 
-Gate2–7通过后仅进入WU-043材料与用户本人实际验收；Gate8后仍server NOT AUTHORIZED。WU-044只在同RC Gate1–8有效且独立Gate9明确授权后可签发执行授权。
+Gate2–7 通过后仅进入 WU-043 材料与用户本人在受控 Linux HTTPS 入口实际验收；Gate8 后正式生产仍 NOT AUTHORIZED。WU-044 只在同 RC Gate1–8 有效、MMA-PREDEPLOY 有效且独立正式生产 Gate9 明确授权后可签发执行授权。历史 Windows 本地 Gate2–7 证据不冒充 Linux PASS。
 
 ## V11 source checkpoint governing clarification
 

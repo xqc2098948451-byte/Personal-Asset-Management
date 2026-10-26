@@ -1,5 +1,7 @@
 # User Decision Points
 
+2026-10-26 prospective IPCR-018 / BCR-008: UDR-001 改用于隔离 Linux 测试 HTTPS 信任/受控入口；UDR-003 仍是未来正式生产 host/入口/费用决定。测试部署需要独立限定 RC/host/provider/入口/资源费用/期限/数据/回退的 Owner 授权，不能推导真实来源请求、scheduler、backup/restore、破坏性故障演练；各项另行授权。测试部署及 Gate8 均不是 Gate9。本候选不请求任何实际授权。
+
 V12 governing candidate: [IPCR-011](changes/IPCR-011-linux-unified-source-infrastructure.md) / [ACR-014](../architecture/changes/ACR-014-linux-unified-source-infrastructure.md) prospectively define Linux production, shared generic source transport, and one refresh-policy schema with equal initial defaults and independent fund/bond state. After exact governance review/publication/integration, the current user authorizes automatic continuation through eligible predecessors; older NO_RUNTIME_AUTHORIZATION_THIS_WAVE / return-and-STOP notes below retain their original phase only. SOURCE02 PASS ->014 integrated ->016; SOURCE05 PASS ->017; all013..019 integrated ->020. No source/WU/admission is earned by this plan. Scheduler/cleanup stay DISABLED, server/deployment/Gate8/9 not authorized. 79 requirements /44 WUs /100 edges unchanged; ProductV4/FrontendV3 unchanged. Windows-only failures cannot independently reject Linux admission; platform-neutral defects remain production relevant.
 
 V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
@@ -18,9 +20,9 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 
 | ID | 当前状态 | 需要的决定 / 用户影响 | 询问时机 | 未满足时 |
 | --- | --- | --- | --- | --- |
-| UDR-001 | USER_DECISION_REQUIRED | local-production-like HTTPS：当前用户/独立测试profile的受限CA信任，或已有可信TLS方案；不自动导入系统全局CA | WU-040即将开始TLS/local真实场景前；WU-001只binary/loopback HTTP烟雾无需先问trust | 仅loopback HTTP debug，不宣称HTTPS/Gate2安全场景PASS；拒绝trust时需review可验证替代 |
+| UDR-001 | USER_DECISION_REQUIRED | 隔离 Linux 测试 HTTPS：受控入口、当前用户/独立测试 profile 的可信 TLS 方案；不自动导入系统全局 CA | WU-040 任何实际测试部署/TLS 场景前；开发 loopback 烟雾无需先问 trust | 仅开发 debug，不宣称 HTTPS/Gate2 安全场景 PASS；拒绝 trust 时需 review 可验证替代 |
 | UDR-002 | USER_DECISION_REQUIRED | 独立备份介质/容量、密钥保管人与恢复操作、候选daily7/weekly4/monthly12、RPO≤24h/RTO≤4h；真实演练后才承诺 | WU-039即将实施介质/加密/restore前，不能等Gate5才发现无key | 可继续规划；不得采购/连接介质/云或承诺目标，不把同盘备份当独立抗磁盘故障 |
-| UDR-003 | USER_DECISION_REQUIRED | 未来Linux主机/provider、public/private入口、域名/网络/证书/费用和范围 | WU-044执行授权准备前，且Gate1–8已有效；不得因此提前访问server | 无server access/购买/DNS/服务部署；server NOT AUTHORIZED |
+| UDR-003 | USER_DECISION_REQUIRED | 未来正式生产 Linux 主机/provider、public/private 入口、域名/网络/证书/费用和范围；不由测试主机决定代替 | WU-044 执行授权准备前，且 Gate1–8 已有效；不得因此提前访问生产 server | 无生产 server access/购买/DNS/服务部署；正式生产 NOT AUTHORIZED |
 | UDR-004 | USER_DECISION_REQUIRED / UNRESOLVED | 公开市场普通 observation horizon、raw evidence body horizon、旧 universe version policy、哪些类别需 explicit long-term replay pins；如有实质影响，确认高层 cleanup cadence 偏好。不预设任意天数 | WU-012 执行前必须解决；见下方定义 | 未决不授权 WU-012 启用 destructive retention；无效/未配置 policy 禁删 |
 | COND-001 | CONDITIONAL / NOT TRIGGERED | 仅关键公开数据确需付费时的费用、许可、外部依赖和范围 | 相关SOURCE checkpoint证实可靠匿名官方方案不足且提出可review方案后 | 不默默订阅、不绕认证/反爬；先GPT评估，产品能力BCR、技术源ACR/review |
 
@@ -28,8 +30,8 @@ Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1` / `ARCHITECTURE_BASELI
 
 ## 两个独立用户结论
 
-- Gate8 USER_ACCEPTANCE_PASS：WU-043只准备RC、本地启动程序与checklist，用户本人实际使用后明确作出结论；未回复不是PASS，Codex/GPT/E2E不能代签。
-- Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION：Gate1–8有效之后用户独立批准具体release、host、入口、费用、deploy范围；它与UDR-003基础选择、Gate8使用验收都不同。没有Gate9不得创建WU-044执行授权。
+- Gate8 USER_ACCEPTANCE_PASS：WU-043 只准备同 RC、受控 Linux HTTPS 测试入口与 checklist，用户本人实际使用后明确作出结论；未回复不是 PASS，Codex/GPT/E2E 不能代签。
+- Gate9 EXPLICIT_SERVER_DEPLOYMENT_AUTHORIZATION：Gate1–8 有效之后用户独立批准具体正式生产 release、host、入口、费用、deploy 范围；它与测试部署授权、UDR-003 基础选择、Gate8 使用验收均不同。没有 Gate9 不得创建 WU-044 执行授权。
 
 所有决策记录最小必要内容、时间与适用release/config；不能将旧决策自动扩大到新费用/主机/信任范围。本轮只做冻结工作，Next action为Return Plan V2 freeze work to GPT for verification；不发布manifest、不合并main、不开始WU-010。
 
