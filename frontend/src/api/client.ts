@@ -10,6 +10,8 @@ export class ApiError extends Error {
 
 /** Drafts live only in this tab's memory; expiry must not discard unsaved work. */
 export const draftMemory = new Map<string, unknown>()
+/** A sent financial mutation with an unknown result must retain its exact retry request. */
+export const unresolvedMutations = reactive(new Set<string>())
 const expiredCodes = new Set(['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED'])
 type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }
 function record(value: unknown): Record<string, unknown> {
@@ -90,6 +92,7 @@ export class ApiClient {
   }
 
   async logout(): Promise<void> {
+    if (unresolvedMutations.size) throw new ApiError(409, 'UNRESOLVED_MUTATION')
     const result = record(await this.request('/auth/logout/', { method: 'POST' }))
     if (result.authenticated !== false) throw new ApiError(0, 'INVALID_RESPONSE')
     this.state.sessionEpoch += 1

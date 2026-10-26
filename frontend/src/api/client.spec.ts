@@ -1,11 +1,23 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ApiClient, ApiError, draftMemory } from './client'
+import * as lifecycle from './client'
 
 function response(value: unknown, status = 200) { return new Response(JSON.stringify(value), {
   status, headers: { 'Content-Type': 'application/json' },
 }) }
 
 describe('same-origin authentication and recoverable memory', () => {
+  it('keeps an unresolved history mutation recoverable before allowing explicit logout', async () => {
+    const pending = (lifecycle as unknown as { unresolvedMutations?: Set<string> }).unresolvedMutations
+    const fetcher = vi.fn().mockResolvedValueOnce(response({ csrfToken: 'test-token' })).mockResolvedValueOnce(response({ authenticated: false }))
+    const client = new ApiClient(fetcher)
+    pending?.add('history-unresolved-correction-v1'); draftMemory.set('pending-fixture', { key: 'same-key' })
+    try {
+      await expect(client.logout()).rejects.toMatchObject({ code: 'UNRESOLVED_MUTATION' })
+      expect(fetcher).not.toHaveBeenCalled(); expect(draftMemory.get('pending-fixture')).toEqual({ key: 'same-key' })
+    } finally { pending?.clear(); draftMemory.clear() }
+    await client.logout(); expect(client.state.authenticated).toBe(false)
+  })
   it('allows only a validated idempotency key on explicit writes', async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(response({ csrfToken: 'test-token' }))
       .mockResolvedValueOnce(response({ data: 'saved' }))

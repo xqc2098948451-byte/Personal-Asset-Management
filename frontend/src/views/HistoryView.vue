@@ -1,5 +1,164 @@
 <script setup lang="ts">
-import PagePlaceholder from '../components/PagePlaceholder.vue'
-</script>
+import { computed, inject, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { onBeforeRouteLeave, routerKey } from 'vue-router'
+import { api, ApiError, draftMemory, unresolvedMutations } from '../api/client'
+import ChartPanel from '../components/ChartPanel.vue'
+import ResourceFeedback from '../features/read/ResourceFeedback.vue'
+import { problem, useResource } from '../features/read/resource'
+import type { ReadTransport } from '../features/read/resource'
+import { label, reason } from '../features/read/format'
+import HistorySnapshot from '../features/history/HistorySnapshot.vue'
+import { readCommit, readDetail, readIndex, readPreview, validId } from '../features/history/contracts'
+import type { Correction, CorrectionRequest, HistoryItem, Mode, Preview } from '../features/history/contracts'
+import { itemTitle, months, reportOf, trend } from '../features/history/presentation'
 
-<template><PagePlaceholder title="历史报告" description="历史资产记录与报告" /></template>
+const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
+const category = ref('MONTHLY'), offset = ref(0), chainOffset = ref(0), selected = shallowRef<HistoryItem | null>(null), mode = ref<Mode>('ORIGINAL')
+const catalog = useResource(async () => readIndex(await client.request(`/api/v1/history/?limit=50&offset=${offset.value}`)))
+const route = (item: HistoryItem) => `/api/v1/history/${item.artifact_kind === 'SNAPSHOT' ? 'snapshots' : 'reports'}/${item.artifact_id}/`
+const detail = useResource(async () => {
+  const item = selected.value, viewMode = mode.value, ownOffset = chainOffset.value
+  if (!item) return null
+  return readDetail(await client.request(`${route(item)}?mode=${viewMode}&amendment_limit=50&amendment_offset=${ownOffset}`), item, viewMode, ownOffset)
+})
+const data = computed(() => { const value = detail.value.value; return value && selected.value?.artifact_id === value.artifact_id && value.mode === mode.value && value.amendment_pagination.offset === chainOffset.value ? value : null })
+const items = computed(() => catalog.value.value?.data.filter(item => category.value === 'MONTHLY' ? item.artifact_kind === 'SNAPSHOT' : item.report_kind === category.value) ?? [])
+const report = computed(() => reportOf(data.value)), snapshots = computed(() => data.value ? months(data.value) : [])
+const correctionRows = reactive<Correction[]>([{ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }])
+const amendmentIds = ref(['']), correctionReason = ref(''), requiresRecompute = ref(false), includeNew = ref(false), confirmed = ref(false)
+const preview = shallowRef<Preview | null>(null), previewRequest = shallowRef<CorrectionRequest | null>(null), mutationBusy = ref(false), mutationError = ref(''), message = ref('')
+type Pending = { selected: HistoryItem; path: string; key: string; body: { correction_request: CorrectionRequest; preview: Preview }; uncertain: boolean }
+const memoryKey = 'history-unresolved-correction-v1'
+const pending = shallowRef<Pending | null>((draftMemory.get(memoryKey) as Pending | undefined) ?? null)
+if (pending.value) unresolvedMutations.add(memoryKey)
+const locked = computed(() => mutationBusy.value || pending.value !== null)
+const formLocked = computed(() => locked.value || preview.value !== null)
+const requestValid = computed(() => !!data.value && data.value.integrity_status === 'VALID' && (selected.value?.artifact_kind === 'SNAPSHOT'
+  ? correctionRows.length > 0 && correctionRows.every(row => validId(row.revision_id))
+  : (includeNew.value || amendmentIds.value.some(id => id !== '')) && amendmentIds.value.filter(Boolean).every(validId) && new Set(amendmentIds.value.filter(Boolean)).size === amendmentIds.value.filter(Boolean).length))
+function clearForm() { preview.value = null; previewRequest.value = null; confirmed.value = false; mutationError.value = ''; message.value = ''; correctionRows.splice(0, correctionRows.length, { entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }); amendmentIds.value = ['']; correctionReason.value = ''; requiresRecompute.value = false; includeNew.value = false }
+function selectCategory(next: string) { if (locked.value || category.value === next) return; category.value = next; selected.value = null; clearForm() }
+async function select(item: HistoryItem) { if (locked.value) return; selected.value = item; mode.value = 'ORIGINAL'; chainOffset.value = 0; clearForm(); await detail.refresh() }
+async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; mode.value = next; chainOffset.value = 0; clearForm(); await detail.refresh() }
+async function page(next: number) { if (locked.value) return; offset.value = next; selected.value = null; clearForm(); await catalog.refresh() }
+async function chainPage(next: number) { if (locked.value) return; chainOffset.value = next; await detail.refresh() }
+async function refresh() { if (locked.value) return; clearForm(); await catalog.refresh(); if (selected.value) await detail.refresh() }
+function mutationProblem(error: unknown) {
+  if (error instanceof ApiError) {
+    const explanations: Record<string, string> = { PREVIEW_EXPIRED: '预览已过期，请重新读取并预览。', AMENDMENT_CHAIN_CONFLICT: '更正链已变化，请重新读取最新历史后预览。', IDEMPOTENCY_CONFLICT: '幂等请求冲突，服务端未接受本次不同内容。', RECOMPUTE_UNAVAILABLE: '当前无法重算历史，不能提交。', INVALID_PREVIEW: '预览校验未通过，请重新预览。', INVALID_REQUEST: '更正来源未被接受，请检查来源修订、日期与字段。' }
+    return `${explanations[error.code] ?? problem(error)}（${error.code}）`
+  }
+  return problem(error)
+}
+async function makePreview() {
+  if (!selected.value || !data.value || !requestValid.value || locked.value) return
+  const item = selected.value, session = api.state.sessionEpoch
+  mutationBusy.value = true; mutationError.value = ''; message.value = ''
+  try {
+    let base = data.value
+    const total = base.amendment_pagination.count
+    if (total > 50 || base.amendment_pagination.offset !== 0) base = readDetail(await client.request(`${route(item)}?mode=CURRENT_CORRECTED_VIEW&amendment_limit=50&amendment_offset=${Math.max(0, total - 50)}`), item, 'CURRENT_CORRECTED_VIEW', Math.max(0, total - 50))
+    const latest = base.amendment_chain.at(-1)
+    const shared = { base_latest_amendment_id: latest?.id ?? null, reason: correctionReason.value, requires_recompute: requiresRecompute.value }
+    const request: CorrectionRequest = item.artifact_kind === 'SNAPSHOT' ? { ...shared, corrections: correctionRows.map(row => ({ ...row })) } : { ...shared, snapshot_amendment_ids: amendmentIds.value.filter(Boolean), include_new_snapshots: includeNew.value }
+    const result = readPreview(await client.request(`${route(item)}amendments/preview/`, { method: 'POST', body: request }), item, request, latest?.corrected_payload_hash ?? base.original_hash)
+    if (session !== api.state.sessionEpoch) return
+    previewRequest.value = request; preview.value = result; confirmed.value = false
+  } catch (cause) { if (session === api.state.sessionEpoch) mutationError.value = mutationProblem(cause) }
+  finally { mutationBusy.value = false }
+}
+async function submit(exactRetry = false) {
+  if (mutationBusy.value || api.state.authenticated === false) return
+  if (!exactRetry) {
+    if (!confirmed.value || preview.value?.status !== 'READY' || !previewRequest.value || !selected.value || pending.value) return
+    pending.value = { selected: selected.value, path: `${route(selected.value)}amendments/commit/`, key: `history-${crypto.randomUUID()}`, body: { correction_request: previewRequest.value, preview: preview.value }, uncertain: false }
+    draftMemory.set(memoryKey, pending.value)
+    unresolvedMutations.add(memoryKey)
+  }
+  const operation = pending.value
+  if (!operation) return
+  const session = api.state.sessionEpoch
+  mutationBusy.value = true; mutationError.value = ''; message.value = ''
+  try {
+    const result = readCommit(await client.request(operation.path, { method: 'POST', body: operation.body, idempotencyKey: operation.key }), operation.selected, operation.body.preview)
+    pending.value = null; draftMemory.delete(memoryKey); unresolvedMutations.delete(memoryKey); preview.value = null; previewRequest.value = null; confirmed.value = false
+    if (session !== api.state.sessionEpoch) return
+    message.value = result.replayed ? '已恢复原成功回执；更正已保存。' : '更正已保存；原件保持不变。'
+    selected.value = operation.selected; mode.value = 'CURRENT_CORRECTED_VIEW'; chainOffset.value = 0
+    await detail.refresh()
+  } catch (cause) {
+    const rejected = cause instanceof ApiError && [400, 401, 403, 404, 409].includes(cause.status) && ['INVALID_REQUEST', 'INVALID_IDEMPOTENCY_KEY', 'AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED', 'CSRF_FAILED', 'NOT_FOUND', 'PREVIEW_EXPIRED', 'AMENDMENT_CHAIN_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'RECOMPUTE_UNAVAILABLE', 'INVALID_PREVIEW'].includes(cause.code)
+    if (!rejected || operation.uncertain) {
+      pending.value = { ...operation, uncertain: true }; draftMemory.set(memoryKey, pending.value)
+      mutationError.value = `提交结果尚未确认。保留原请求与幂等标识，请使用原请求重试。${mutationProblem(cause)}`
+    } else {
+      pending.value = null; draftMemory.delete(memoryKey); unresolvedMutations.delete(memoryKey); preview.value = null; previewRequest.value = null; confirmed.value = false
+      mutationError.value = `服务端已拒绝提交。${mutationProblem(cause)}`
+    }
+  } finally { mutationBusy.value = false }
+}
+function editPreview() { if (locked.value) return; preview.value = null; previewRequest.value = null; confirmed.value = false; mutationError.value = '' }
+function unload(event: BeforeUnloadEvent) { if (pending.value) { event.preventDefault(); event.returnValue = '' } }
+const hasRouter = inject(routerKey, null)
+if (hasRouter) onBeforeRouteLeave(to => { if (pending.value && to.name !== 'login') { mutationError.value = '提交结果尚未确认，请先使用原请求重试，避免丢失未决操作。'; return false } })
+watch(() => api.state.sessionEpoch, () => { selected.value = null; preview.value = null; previewRequest.value = null; confirmed.value = false; mutationError.value = pending.value ? '登录状态已变化；未决请求保留在当前标签页内存，重新登录后可按原请求重试。' : '' }, { flush: 'sync' })
+onMounted(() => window.addEventListener('beforeunload', unload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
+</script>
+<template>
+  <div class="read-page history-page">
+    <header class="read-page-header"><div><p class="eyebrow">历史与报告</p><h1>历史报告</h1><p>查看冻结的月度事实、半年再平衡与年度报告，追溯原件和更正来源。</p></div><button type="button" :disabled="locked || catalog.busy.value || detail.busy.value" @click="refresh">重新读取</button></header>
+    <p class="read-note">各月始终保留当时策略、数据日期和风险判断。总资产变化不作为精确投资收益。</p>
+    <div v-if="pending" class="read-notice" role="status"><strong>提交结果尚未确认</strong><p>目标：{{ itemTitle(pending.selected) }}。原请求与幂等标识仅保留在当前标签页内存；在结果明确前暂停编辑、切换与刷新。请保持当前标签页。</p><button type="button" data-exact-retry :disabled="mutationBusy || api.state.authenticated === false" @click="submit(true)">使用原请求重试</button></div>
+    <p v-if="message" role="status" class="read-notice">{{ message }}</p><p v-if="mutationError" role="alert" class="error-message">{{ mutationError }}</p>
+    <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度快照' }, { key: 'SEMIANNUAL', title: '半年再平衡报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>
+    <ResourceFeedback :busy="catalog.busy.value" :error="catalog.error.value" :has-value="!!catalog.value.value" :received-at="catalog.receivedAt.value" @retry="refresh" />
+    <section v-if="catalog.value.value" class="common-card"><h2>历史索引</h2><p class="read-note">类别筛选用于当前索引页，翻页可继续查看全部历史。原件不会被更正覆盖。</p>
+      <div v-if="items.length" class="table-scroll" tabindex="0" aria-label="历史索引"><table><thead><tr><th>历史记录</th><th>创建 / 捕获时间</th><th>覆盖与更正</th><th>查看</th></tr></thead><tbody><tr v-for="item in items" :key="item.artifact_id"><th scope="row">{{ itemTitle(item) }}<small>原件完整性 {{ item.integrity_status === 'VALID' ? '有效' : '异常' }}</small></th><td>{{ item.captured_at ?? item.created_at }}</td><td>{{ item.coverage_status === 'COMPLETE' ? '完整' : '部分覆盖' }} · {{ item.has_corrections ? `已有 ${item.amendment_count} 次更正` : '原始记录' }}</td><td><button type="button" :data-artifact="item.artifact_id" :disabled="locked || detail.busy.value" :aria-pressed="selected?.artifact_id === item.artifact_id" @click="select(item)">查看{{ itemTitle(item) }}</button></td></tr></tbody></table></div>
+      <p v-else class="read-empty">{{ catalog.value.value.pagination.count ? '当前索引页暂无此类记录，可翻页查看。' : '暂无历史记录。' }}</p>
+      <div class="history-controls"><button type="button" aria-label="上一页历史索引" :disabled="locked || catalog.busy.value || offset === 0" @click="page(Math.max(0, offset - 50))">上一页</button><span>共 {{ catalog.value.value.pagination.count }} 份 · 当前偏移 {{ offset }}</span><button type="button" aria-label="下一页历史索引" :disabled="locked || catalog.busy.value || offset + 50 >= catalog.value.value.pagination.count" @click="page(offset + 50)">下一页</button></div>
+    </section>
+    <template v-if="selected"><div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
+      <ResourceFeedback :busy="detail.busy.value" :error="detail.error.value" :has-value="!!data" :received-at="detail.receivedAt.value" @retry="refresh" />
+      <template v-if="data"><section class="common-card"><h2>{{ itemTitle(selected) }} · {{ mode === 'ORIGINAL' ? '原件' : '已更正视图' }}</h2>
+        <dl class="fact-list"><dt>原件哈希</dt><dd>{{ data.original_hash }}</dd><dt>当前视图哈希</dt><dd data-effective-hash>{{ data.effective_hash ?? '不可用' }}</dd><dt>原件完整性</dt><dd>{{ data.integrity_status === 'VALID' ? '有效' : `异常：${data.integrity_reason}` }}</dd><dt>精确重放</dt><dd>{{ label(data.replay_availability) }}</dd><dt>证据文件</dt><dd>{{ data.evidence_availability === 'NOT_REQUIRED' ? '无需原始证据文件' : label(data.evidence_availability) }}</dd></dl>
+        <p class="read-note">完整性、精确重放和证据文件可用性分别报告；证据不可用不等于历史原件失效。</p><p v-if="data.correction_scope" class="read-notice">已应用明确可验证来源的更正。原估值结果未重算；更正不代表完整计算重现。</p>
+        <details><summary>原始历史策略绑定</summary><dl v-for="(binding, period) in data.strategy_bindings" :key="period" class="fact-list"><dt>{{ period }} 历史策略</dt><dd>{{ binding?.id ?? '未绑定' }}<small>{{ binding?.content_hash }}</small><small>创建 {{ binding?.created_at ?? '未提供' }} · 生效 {{ binding?.effective_at ?? '未提供' }} · 激活 {{ binding?.activated_at ?? '未提供' }}</small></dd></dl></details>
+      </section>
+      <section v-if="data.integrity_status !== 'VALID'" class="common-card"><h2>历史内容不可用</h2><p role="alert">原件或更正链未通过完整性验证，无法作为可靠历史金融资料展示。</p></section>
+      <template v-else><section v-if="report" class="common-card"><h2>报告覆盖与月度来源</h2><p>应有 {{ report.expected_snapshot_count }} 月，已保存 {{ report.present_snapshot_count }} 月。{{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</p><p>缺月：{{ report.missing_periods.join('、') || '无' }}</p><p>历史覆盖不足月份：{{ report.incomplete_snapshot_periods.join('、') || '无' }}</p><p>{{ report.reasons.map(reason).join('；') }}</p>
+        <div class="table-scroll" tabindex="0" aria-label="月度原件来源"><table><caption>月度原件来源与明确更正</caption><thead><tr><th>月份</th><th>原快照 / 原哈希</th><th>采用的更正</th></tr></thead><tbody><tr v-for="month in report.expected_periods" :key="month"><th scope="row">{{ month }}</th><td>{{ report.periods[month]?.snapshot_id ?? '缺月' }}<small>{{ report.periods[month]?.snapshot_payload_hash }}</small></td><td>{{ report.periods[month]?.snapshot_amendment_id ?? '未采用更正' }}<small>{{ report.periods[month]?.snapshot_amendment_hash }}</small></td></tr></tbody></table></div></section>
+        <ChartPanel :chart="trend(data)" />
+        <section class="common-card"><h2>历史金融数据与风险</h2><template v-for="row in snapshots" :key="row.period"><HistorySnapshot v-if="row.snapshot" :snapshot="row.snapshot" /><p v-else class="read-notice">{{ row.period }}：缺月，无历史快照；图表保留空段。</p></template></section>
+      </template>
+      <section class="common-card"><h2>更正链</h2><p class="read-note">按链顺序保留更正时间、原因、前后哈希及更正运行来源。查看原件仍可追溯更正链。当前读取合同提供更正运行与来源清单哈希，未提供逐项更正输入的修订 ID；本次创建的来源可在确认前的预览中核对。</p><ol v-if="data.amendment_chain.length" :start="data.amendment_pagination.offset + 1"><li v-for="entry in data.amendment_chain" :key="entry.id"><strong>{{ entry.corrected_at }}</strong> · {{ entry.reason || '未填写原因' }}<dl class="fact-list"><dt>更正 ID</dt><dd>{{ entry.id }}</dd><dt>上次更正</dt><dd>{{ entry.previous_amendment_id ?? '从原件开始' }}</dd><dt>更正运行来源</dt><dd>{{ entry.correction_run_id }}</dd><dt>前值哈希</dt><dd>{{ entry.original_value_hash }}</dd><dt>更正值哈希</dt><dd>{{ entry.corrected_payload_hash }}</dd><dt>来源清单哈希</dt><dd>{{ entry.manifest_hash }}</dd></dl></li></ol><p v-else class="read-empty">当前链页暂无更正。</p>
+        <div class="history-controls"><button type="button" aria-label="上一页更正链" :disabled="locked || detail.busy.value || chainOffset === 0" @click="chainPage(Math.max(0, chainOffset - 50))">上一页</button><span>共 {{ data.amendment_pagination.count }} 次 · 当前偏移 {{ chainOffset }}</span><button type="button" aria-label="下一页更正链" :disabled="locked || detail.busy.value || chainOffset + 50 >= data.amendment_pagination.count" @click="chainPage(chainOffset + 50)">下一页</button></div>
+      </section>
+      <section v-if="data.integrity_status === 'VALID'" class="common-card"><h2>创建历史更正</h2><p class="read-note">先选择可验证来源并预览，再明确确认；保存创建新的更正记录。不会删除原件或使用当前策略重判。</p>
+        <form @submit.prevent="makePreview"><fieldset :disabled="formLocked"><legend>{{ selected.artifact_kind === 'SNAPSHOT' ? '已接受的历史账户事实修订' : '已保存的月度快照更正' }}</legend>
+          <template v-if="selected.artifact_kind === 'SNAPSHOT'"><p>输入已通过人工确认的修订 ID；修订必须属于相同账户、历史日期与业务上下文。服务端验证来源，无直接金额写入。</p><div v-for="(row, index) in correctionRows" :key="index" class="correction-row"><label>来源类型<select v-model="row.entity_type" :name="`entity-${index}`"><option value="cash_position">现金账户事实</option><option value="holding">基金持仓事实</option><option value="bond_holding">债券持仓事实</option><option value="dca_plan">定投计划事实</option></select></label><label>已接受修订 ID<input v-model="row.revision_id" :name="`revision-${index}`" maxlength="36" autocomplete="off" spellcheck="false" required /></label><label>更正字段<select v-model="row.field" :name="`field-${index}`"><option value="amount_minor">金额</option><option value="units_scaled">份额</option><option value="total_cost_minor">总成本</option><option value="face_amount_minor">债券面额</option></select></label><button type="button" :disabled="correctionRows.length === 1" @click="correctionRows.splice(index, 1)">移除来源 {{ index + 1 }}</button></div><button type="button" :disabled="correctionRows.length >= 32" @click="correctionRows.push({ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' })">添加修订来源</button></template>
+          <template v-else><p>仅引用已保存的月度快照更正 ID（最多十二份、同月一份）；这不会自动采用随后产生的其他更正。</p><label v-for="(_, index) in amendmentIds" :key="index">月度快照更正 ID {{ index + 1 }}<input v-model="amendmentIds[index]" :name="`snapshot-amendment-${index}`" maxlength="36" autocomplete="off" spellcheck="false" /></label><button type="button" :disabled="amendmentIds.length >= 12" @click="amendmentIds.push('')">添加月度更正来源</button><label><input v-model="includeNew" type="checkbox" name="include-new-snapshots" />明确纳入报告缺月中新到达的原始快照</label></template>
+          <label>更正原因（选填，最多 512 字）<textarea v-model="correctionReason" name="correction-reason" maxlength="512" rows="2" /></label><label><input v-model="requiresRecompute" type="checkbox" name="requires-recompute" />此更正需要完整历史重算（当前能力不可用）</label>
+        </fieldset><button type="submit" data-preview :disabled="formLocked || !requestValid || detail.busy.value">{{ mutationBusy ? '正在处理…' : '预览更正' }}</button></form>
+        <div v-if="preview" class="correction-preview"><h3>更正预览 · {{ preview.status === 'READY' ? '待明确确认' : '无法重算' }}</h3><p v-if="preview.status === 'RECOMPUTE_UNAVAILABLE'" role="alert">服务端无法重算历史，本预览不可提交。</p><p>更正范围：明确可验证来源；原估值结果未重算。原件及历史策略绑定保持保留。</p><dl class="fact-list"><dt>更正时间</dt><dd>{{ preview.corrected_at }}</dd><dt>来源</dt><dd v-if="previewRequest && 'corrections' in previewRequest"><span v-for="(row, index) in previewRequest.corrections" :key="index">已接受修订 {{ row.revision_id }} · {{ row.entity_type }} / {{ row.field }}</span></dd><dd v-else-if="previewRequest && 'snapshot_amendment_ids' in previewRequest">月度更正 {{ previewRequest.snapshot_amendment_ids.join('、') || '无' }} · 纳入缺月新原件：{{ previewRequest.include_new_snapshots ? '是' : '否' }}</dd><dt>原因</dt><dd>{{ preview.reason || '未填写' }}</dd><dt>基准更正</dt><dd>{{ preview.base_latest_amendment_id ?? '原件' }}</dd><dt>基准视图哈希</dt><dd>{{ preview.original_effective_view_hash }}</dd><dt>更正后哈希</dt><dd>{{ preview.corrected_payload_hash }}</dd><dt>预览有效至</dt><dd>{{ preview.challenge_expires_at }}</dd></dl>
+          <details><summary>预览来源与历史版本依据</summary><p>预览哈希 {{ preview.preview_hash }}</p><p>来源清单哈希 {{ preview.manifest_hash }}</p><p>更正输入哈希 {{ preview.correction_input_hash }}</p><p>更正合同 {{ preview.correction_version }} / {{ preview.original_schema_version }}</p><p>原历史策略版本仍绑定于上方历史策略清单。</p></details>
+          <label><input v-model="confirmed" type="checkbox" name="confirm-correction" :disabled="locked || preview.status !== 'READY'" />我已核对上述来源和影响，明确确认创建新更正记录</label><div class="history-controls"><button type="button" data-commit :disabled="locked || !confirmed || preview.status !== 'READY'" @click="submit(false)">确认保存更正</button><button type="button" :disabled="locked" @click="editPreview">返回编辑</button></div>
+        </div>
+      </section></template>
+    </template>
+  </div>
+</template>
+<style scoped>
+.history-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-block: 12px; }
+[aria-pressed="true"] { background: #eaf0f7; color: #315d8c; border-color: #7896bc; }
+.history-page dd, .history-page p, .history-page li, small { overflow-wrap: anywhere; }
+small, dd span { display: block; }
+fieldset { border: 1px solid #dfe3e7; border-radius: 6px; padding: 16px; margin-bottom: 14px; min-width: 0; }
+legend { font-weight: 600; }
+label { display: block; margin-block: 12px; }
+input:not([type="checkbox"]), select, textarea { display: block; width: 100%; max-width: 640px; box-sizing: border-box; padding: 9px; border: 1px solid #bec8d1; border-radius: 4px; background: white; color: #263443; font: inherit; }
+input[type="checkbox"] { margin-right: 6px; }
+.correction-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(180px, 2fr) minmax(120px, 1fr) auto; align-items: center; gap: 12px; }
+.correction-preview { margin-top: 18px; padding: 18px; border: 1px solid #a5b9cf; background: #f8fafc; border-radius: 6px; }
+@media (max-width: 900px) { .correction-row { grid-template-columns: 1fr; gap: 0; } }
+</style>

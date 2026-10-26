@@ -1,0 +1,175 @@
+import { mount, flushPromises } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import HistoryView from '../../views/HistoryView.vue'
+import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
+import { clone, wire } from '../../../tests/fixtures/read'
+import { readIndex, validId } from './contracts'
+
+type Call = { path: string; options?: { method?: string; body?: unknown; idempotencyKey?: string } }
+function transport(overrides: Record<string, unknown> = {}) {
+  const calls: Call[] = []
+  return { calls, async request<T = unknown>(path: string, options?: Call['options']): Promise<T> {
+    calls.push({ path, options })
+    let value: unknown
+    if (path in overrides) value = overrides[path]
+    else if (path.startsWith('/api/v1/history/?')) value = wire.history.list
+    else if (path.endsWith('/preview/')) value = path.includes('/snapshots/') ? wire.history.snapshot_preview : wire.history.report_preview
+    else if (path.endsWith('/commit/')) value = path.includes('/snapshots/') ? wire.history.snapshot_commit : wire.history.report_commit
+    else if (path.includes('/snapshots/')) value = path.includes('mode=ORIGINAL') ? wire.history.snapshot_original : wire.history.snapshot_corrected
+    else if (path.includes(wire.history.annual_original.data.artifact_id)) value = wire.history.annual_original
+    else value = path.includes('mode=ORIGINAL') ? wire.history.report_original : wire.history.report_corrected
+    if (typeof value === 'function') value = await value()
+    if (value instanceof Error) throw value
+    return clone(value) as T
+  } }
+}
+function mountPage(client = transport()) { return mount(HistoryView, { props: { transport: client }, global: { stubs: { ChartPanel: true } } }) }
+async function monthly(w: ReturnType<typeof mountPage>) { await flushPromises(); await w.get('[data-history-kind="MONTHLY"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises() }
+async function fillSnapshot(w: ReturnType<typeof mountPage>) {
+  await w.get('[name="revision-0"]').setValue(wire.history.snapshot_request.corrections[0]!.revision_id)
+  await w.get('[name="correction-reason"]').setValue(wire.history.snapshot_request.reason)
+}
+afterEach(() => { draftMemory.clear(); unresolvedMutations.clear(); api.state.authenticated = null })
+describe('WU037 immutable history and explicit correction workflow', () => {
+  it('accepts every canonical nonzero UUID permitted by the actual backend contract', () => {
+    const id = '00000000-0000-0000-0000-000000000001', index = clone(wire.history.list)
+    expect(validId(id)).toBe(true); index.data[0]!.artifact_id = id
+    expect(readIndex(index).data[0]!.artifact_id).toBe(id)
+    expect(readIndex(index).data[0]!.original_hash).toBe(wire.history.list.data[0]!.original_hash)
+  })
+  it('rejects zero and noncanonical UUID input', () => {
+    for (const id of ['00000000-0000-0000-0000-000000000000', 'ABCDEF01-2345-6789-abcd-123456789abc', 'not-a-uuid']) expect(validId(id)).toBe(false)
+  })
+  it('renders all three history classes, frozen metrics, unavailable fields and original strategy', async () => {
+    const w = mountPage(); await monthly(w)
+    for (const text of ['月度快照', '半年再平衡报告', '年度报告', '总资产', '债券 YTM', 'DV01', '权益内部比例', '长期目标', '原件完整性', '精确重放', '证据文件', '历史策略', '2026-10-31']) expect(w.text()).toContain(text)
+    expect(w.text()).toContain(wire.history.snapshot_original.data.original_hash)
+    expect(w.text()).toContain('历史未保存该指标')
+    expect(w.text()).not.toContain('功能尚未开放'); w.unmount()
+  })
+  it('switches corrected and original views without replacing immutable hash or historical statuses', async () => {
+    const w = mountPage(); await monthly(w)
+    await w.get('[data-view-mode="CURRENT_CORRECTED_VIEW"]').trigger('click'); await flushPromises()
+    expect(w.text()).toContain(wire.history.snapshot_corrected.data.effective_hash)
+    expect(w.text()).toContain('原估值结果未重算')
+    await w.get('[data-view-mode="ORIGINAL"]').trigger('click'); await flushPromises()
+    expect(w.get('[data-effective-hash]').text()).toContain(wire.history.snapshot_original.data.original_hash)
+    expect(w.text()).toContain('数据缺失'); w.unmount()
+  })
+  it('preserves report missing months as null trend gaps and shows monthly source chain', async () => {
+    const w = mountPage(); await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises()
+    const chart = w.getComponent({ name: 'ChartPanel' }).props('chart')
+    expect(chart.series[0].values).toEqual([null, null, null, null, null, '1000'])
+    expect(w.text()).toContain('2026-05'); expect(w.text()).toContain('缺月'); expect(w.text()).toContain('月度原件来源'); w.unmount()
+  })
+  it('previews snapshot accepted revision references then commits exact two-key body once explicitly confirmed', async () => {
+    const client = transport(), w = mountPage(client); await monthly(w); await fillSnapshot(w)
+    await w.get('form').trigger('submit'); await flushPromises()
+    expect(client.calls.filter(c => c.path.endsWith('/commit/'))).toHaveLength(0)
+    expect(client.calls.find(c => c.path.endsWith('/preview/'))?.options?.body).toEqual(wire.history.snapshot_request)
+    await w.get('[name="confirm-correction"]').setValue(true); await w.get('[data-commit]').trigger('click'); await flushPromises()
+    const write = client.calls.find(c => c.path.endsWith('/commit/'))!
+    expect(Object.keys(write.options!.body as object).sort()).toEqual(['correction_request', 'preview'])
+    expect(write.options?.idempotencyKey).toMatch(/^history-/)
+    expect(w.text()).toContain('更正已保存'); w.unmount()
+  })
+  it('previews report amendment IDs with explicit source and confirms separately', async () => {
+    const client = transport(), w = mountPage(client); await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises()
+    await w.get('[name="snapshot-amendment-0"]').setValue(wire.history.report_request.snapshot_amendment_ids[0])
+    await w.get('[name="correction-reason"]').setValue(wire.history.report_request.reason)
+    await w.get('form').trigger('submit'); await flushPromises()
+    expect(client.calls.find(c => c.path.endsWith('/preview/'))?.options?.body).toEqual(wire.history.report_request)
+    await w.get('[name="confirm-correction"]').setValue(true); await w.get('[data-commit]').trigger('click'); await flushPromises()
+    expect(w.text()).toContain('更正已保存'); w.unmount()
+  })
+  it('retains exact unresolved body and idempotency key for recovery, including old challenges', async () => {
+    let attempts = 0
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/amendments/commit/`
+    const client = transport({ [path]: () => ++attempts === 1 ? new ApiError(503, 'PERSISTENCE_BUSY') : { ...wire.history.snapshot_commit, replayed: true } })
+    const w = mountPage(client); await monthly(w); await fillSnapshot(w); await w.get('form').trigger('submit'); await flushPromises()
+    await w.get('[name="confirm-correction"]').setValue(true); await w.get('[data-commit]').trigger('click'); await flushPromises()
+    expect(w.text()).toContain('提交结果尚未确认'); expect(w.get('[data-history-kind="ANNUAL"]').attributes('disabled')).toBeDefined(); expect(unresolvedMutations.has('history-unresolved-correction-v1')).toBe(true)
+    await w.get('[data-exact-retry]').trigger('click'); await flushPromises()
+    const writes = client.calls.filter(c => c.path === path)
+    expect(writes).toHaveLength(2); expect(writes[1]?.options).toEqual(writes[0]?.options)
+    expect(w.text()).toContain('已恢复原成功回执'); expect(unresolvedMutations.size).toBe(0); w.unmount()
+  })
+  it.each(['PREVIEW_EXPIRED', 'AMENDMENT_CHAIN_CONFLICT'])('reports %s without creating a replacement correction', async code => {
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/amendments/commit/`
+    const client = transport({ [path]: new ApiError(409, code) }), w = mountPage(client); await monthly(w); await fillSnapshot(w)
+    await w.get('form').trigger('submit'); await flushPromises(); await w.get('[name="confirm-correction"]').setValue(true)
+    await w.get('[data-commit]').trigger('click'); await flushPromises(); expect(w.text()).toContain(code)
+    expect(client.calls.filter(c => c.path.endsWith('/commit/'))).toHaveLength(1); w.unmount()
+  })
+  it('blocks recomputation-unavailable preview and labels the limitation', async () => {
+    const p = clone(wire.history.snapshot_preview); p.data.status = 'RECOMPUTE_UNAVAILABLE'
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/amendments/preview/`
+    const client = transport({ [path]: p }), w = mountPage(client); await monthly(w); await fillSnapshot(w)
+    await w.get('form').trigger('submit'); await flushPromises(); expect(w.text()).toContain('无法重算')
+    expect(w.get('[data-commit]').attributes('disabled')).toBeDefined(); w.unmount()
+  })
+  it.each([403, 503])('shows honest history read HTTP %s failure', async status => {
+    const client = transport({ '/api/v1/history/?limit=50&offset=0': new ApiError(status, status === 403 ? 'OWNER_REQUIRED' : 'HISTORY_UNAVAILABLE') })
+    const w = mountPage(client); await flushPromises(); expect(w.find('[role="alert"]').exists()).toBe(true); expect(w.find('[data-artifact]').exists()).toBe(false); w.unmount()
+  })
+  it('shows loading and empty list without manufacturing historical facts', async () => {
+    let finish!: (value: unknown) => void
+    const client = transport({ '/api/v1/history/?limit=50&offset=0': () => new Promise(resolve => { finish = resolve }) }), w = mountPage(client)
+    await flushPromises(); expect(w.text()).toContain('正在读取'); finish({ ...wire.history.list, data: [], pagination: { limit: 50, offset: 0, count: 0 } }); await flushPromises()
+    expect(w.text()).toContain('暂无历史记录'); w.unmount()
+  })
+  it('invalidates in-flight detail after logout and does not persist financial data', async () => {
+    let finish!: (value: unknown) => void
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const w = mountPage(transport({ [path]: () => new Promise(resolve => { finish = resolve }) })); await monthly(w)
+    api.state.sessionEpoch++; api.state.authenticated = false; finish(wire.history.snapshot_original); await flushPromises()
+    expect(w.find('[data-effective-hash]').exists()).toBe(false); expect(localStorage.length + sessionStorage.length).toBe(0); w.unmount()
+  })
+  it('paginates the actual correction chain and does not infer an empty history', async () => {
+    const first = clone(wire.history.snapshot_corrected), second = clone(first)
+    first.data.mode = 'ORIGINAL'; first.data.effective_hash = first.data.original_hash; first.data.effective = clone(wire.history.snapshot_original.data.effective)
+    first.data.amendment_pagination = { limit: 50, offset: 0, count: 51 }
+    second.data.mode = 'ORIGINAL'; second.data.effective_hash = second.data.original_hash; second.data.effective = clone(wire.history.snapshot_original.data.effective)
+    second.data.amendment_pagination = { limit: 50, offset: 50, count: 51 }; second.data.amendment_chain[0]!.reason = '第五十一条明确来源'
+    const base = `/api/v1/history/snapshots/${first.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=`
+    const client = transport({ [base + '0']: first, [base + '50']: second }), w = mountPage(client); await monthly(w)
+    await w.get('[aria-label="下一页更正链"]').trigger('click'); await flushPromises()
+    expect(w.text()).toContain('第五十一条明确来源'); expect(w.text()).toContain('当前偏移 50')
+    expect(client.calls.some(c => c.path === base + '50')).toBe(true); w.unmount()
+  })
+  it('paginates all history classes and reads the annual original', async () => {
+    const first = clone(wire.history.list), next = clone(first); first.pagination.count = 51; next.pagination = { limit: 50, offset: 50, count: 51 }
+    const client = transport({ '/api/v1/history/?limit=50&offset=0': first, '/api/v1/history/?limit=50&offset=50': next }), w = mountPage(client); await flushPromises()
+    await w.get('[aria-label="下一页历史索引"]').trigger('click'); await flushPromises(); await w.get('[data-history-kind="ANNUAL"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises()
+    expect(w.text()).toContain('应有 12 月'); expect(w.text()).toContain(wire.history.annual_original.data.original_hash); w.unmount()
+  })
+  it.each(['STALE', 'CONFLICT'])('retains historical %s with RED plus unknown, independent of today', async status => {
+    const saved = clone(wire.history.snapshot_original)
+    saved.data.effective.data_status = status; saved.data.original.payload.data_status = status
+    saved.data.effective.investment_risk_status = 'RED'; saved.data.original.payload.investment_risk_status = 'RED'
+    const base = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const w = mountPage(transport({ [base]: saved })); await monthly(w)
+    expect(w.text()).toContain(status === 'STALE' ? '数据陈旧' : '数据冲突'); expect(w.text()).toContain('需人工检查'); expect(w.text()).toContain('历史未知与不可评估'); expect(w.text()).toContain('2026-10-31'); w.unmount()
+  })
+  it.each(['hash', 'metric'])('rejects malformed %s before displaying financial data', async scenario => {
+    const saved = clone(wire.history.snapshot_original)
+    if (scenario === 'hash') saved.data.original_hash = 'a'.repeat(64)
+    else saved.data.effective.publication!.metrics[0]!.value = 'NaN'
+    const path = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const w = mountPage(transport({ [path]: saved })); await monthly(w)
+    expect(w.text()).toContain('返回数据不符合已发布合同'); expect(w.find('[data-effective-hash]').exists()).toBe(false); w.unmount()
+  })
+  it('keeps the ambiguous correction recoverable after unmount and remount', async () => {
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/amendments/commit/`
+    const client = transport({ [path]: new ApiError(503, 'HISTORY_UNAVAILABLE') }), first = mountPage(client); await monthly(first); await fillSnapshot(first)
+    await first.get('form').trigger('submit'); await flushPromises(); await first.get('[name="confirm-correction"]').setValue(true); await first.get('[data-commit]').trigger('click'); await flushPromises(); first.unmount()
+    const recovery = mountPage(transport({ [path]: { ...wire.history.snapshot_commit, replayed: true } })); await flushPromises()
+    expect(recovery.text()).toContain('提交结果尚未确认'); await recovery.get('[data-exact-retry]').trigger('click'); await flushPromises()
+    expect(recovery.text()).toContain('已恢复原成功回执'); expect(draftMemory.size).toBe(0); recovery.unmount()
+  })
+  it('shows the frozen rebalance assessment fields and funding order rather than a generic object label', async () => {
+    const w = mountPage(); await monthly(w)
+    for (const text of ['历史配置偏离', '新增资金', '票息或自然到期资金', '已有资产', '尚未纳入现金流', '只作评估']) expect(w.text()).toContain(text)
+    expect(w.text()).not.toContain('历史再平衡：见具体说明'); w.unmount()
+  })
+})
