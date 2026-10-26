@@ -110,7 +110,7 @@ for (const module of ['equity', 'gold', 'bond', 'cash'] as const) test(`${module
   const original = await accept(request, seed(module))
   const other = module === 'gold' ? 'equity' : 'gold'
   const untouched = await accept(request, seed(other))
-  const initial = await context(request, module)
+  await context(request, module)
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
   await open(page, module)

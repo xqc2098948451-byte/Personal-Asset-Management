@@ -9,7 +9,7 @@ defineProps<{ rows: readonly Finding[]; title: string }>()
       <tbody><tr v-for="row in rows" :key="`${row.definition.rule_id}:${row.definition.module}:${row.definition.scope}`">
         <td><span class="status-badge" :data-state="row.status">{{ label(row.status) }}</span></td><th scope="row">{{ label(row.definition.module) }} · {{ label(row.definition.scope) }}<small>{{ row.definition.rule_id }} / {{ row.definition.rule_version }}</small></th>
         <td>{{ explain(row.current, row.definition.unit) }}</td><td>{{ explain(row.target, row.definition.unit) }}</td>
-        <td>{{ reason(row.reason) }}<small v-if="row.missing_dependency_ids.length">缺少：{{ row.missing_dependency_ids.join('、') }}</small></td>
+        <td>{{ reason(row.reason) }}<details><summary>技术依据</summary><p>{{ row.reason ?? '原因未提供' }}</p><p v-if="row.missing_dependency_ids.length">缺少依赖：{{ row.missing_dependency_ids.join('、') }}</p></details></td>
         <td>{{ [...new Set(row.input_dates.map(item => item.as_of_date))].join('、') || '未提供' }}</td>
       </tr></tbody>
     </table>

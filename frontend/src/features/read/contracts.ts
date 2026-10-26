@@ -34,8 +34,7 @@ export function readEnvelope<T>(value: unknown, schema: string, decode: Decoder<
   if (body.schema_version !== schema || !body.run_id || !body.strategy_version_id) throw new ApiError(0, 'INVALID_RESPONSE')
   return body
 }
-export type Envelope<T> = Decoded<ReturnType<typeof envelopeDecoder<T>>>
-function envelopeDecoder<T>(data: Decoder<T>) { return shape({ ...envelopeFields, data }) }
+export type Envelope<T> = { [K in keyof typeof envelopeFields]: Decoded<(typeof envelopeFields)[K]> } & { data: T }
 export function sameRun(a: Pick<Envelope<unknown>, 'run_id' | 'strategy_version_id' | 'data_generation'>,
   b: Pick<Envelope<unknown>, 'run_id' | 'strategy_version_id' | 'data_generation'>): void {
   if (a.run_id !== b.run_id || a.strategy_version_id !== b.strategy_version_id || a.data_generation !== b.data_generation) throw new ApiError(0, 'INCONSISTENT_RUN')

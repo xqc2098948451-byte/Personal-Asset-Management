@@ -1,8 +1,12 @@
 import type { Page } from '@playwright/test'
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { clone, wire } from './fixtures/read'
 
 export async function installReads(page: Page, overrides: Record<string, unknown> = {}) {
+  await test.info().attach('visual-environment', { contentType: 'application/json', body: JSON.stringify({
+    browser: page.context().browser()?.version(), node: process.version, platform: process.platform,
+    fixture_mode: 'isolated authorized synthetic backend DTO fixtures', initial_viewport: page.viewportSize(),
+  }) })
   await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true } }))
   await page.route('**/auth/csrf/', route => route.fulfill({ json: { csrfToken: 'synthetic-read-tests' } }))
   await page.route('**/api/v1/**', async route => {
@@ -28,6 +32,14 @@ export async function installReads(page: Page, overrides: Record<string, unknown
 }
 export async function assertViewport(page: Page, width: number, height = 950) {
   await page.setViewportSize({ width, height })
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  try {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  } catch {
+    const layout = await page.evaluate(() => [...document.querySelectorAll('body,.workspace,#main-content,.read-page,.read-page>section,.read-page>details,.read-page p,.read-actions')]
+      .map(el => ({ element: `${el.tagName}.${el.className}`, right: Math.round(el.getBoundingClientRect().right), width: el.clientWidth, scroll: el.scrollWidth }))
+      .filter(row => row.right > innerWidth || row.scroll > row.width + 2).slice(0, 16))
+    throw new Error(`Page overflow at ${width}px: ${JSON.stringify(layout)}`)
+  }
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
+  await page.screenshot({ path: test.info().outputPath(`viewport-${width}.png`), animations: 'disabled' })
 }

@@ -1,4 +1,4 @@
-.read-page { display: grid; gap: 22px; min-width: 0; }
+.read-page { display: grid; gap: 22px; min-width: 0; overflow-wrap: anywhere; }
 .read-page > * { min-width: 0; }
 .read-page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .read-page-header p { margin: 0; color: #6c7984; font-size: 13px; }
@@ -7,6 +7,7 @@
 .read-page h3 { font-size: 14px; margin: 20px 0 10px; }
 .read-page .common-card .common-card { border: 0; box-shadow: none; padding: 20px 0 0; }
 .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.metric-grid.summary-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .metric-grid.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 20px; }
 .allocation-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .metric-value { min-width: 0; }
@@ -48,6 +49,6 @@
 .read-page button { font-size: 12px; }
 .read-page summary { overflow-wrap: anywhere; }
 .read-page .error-message { margin: 0; overflow-wrap: anywhere; }
-@media (max-width: 1100px) { .allocation-grid, .metric-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metric-grid { gap: 12px; } }
-@media (max-width: 760px) { .workspace { margin-left: 174px; } .metric-grid { grid-template-columns: 1fr; } .dual-status { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .allocation-grid, .metric-grid.compact, .metric-grid.summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metric-grid { gap: 12px; } }
+@media (max-width: 760px) { .workspace { margin-left: 174px; } .metric-grid, .metric-grid.summary-metrics { grid-template-columns: 1fr; } .dual-status { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .app-shell { display: block; } .sidebar { position: static; width: 100%; padding: 16px; } .sidebar .brand { margin-bottom: 16px; } .sidebar nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; } .sidebar nav a { padding: 8px; font-size: 12px; gap: 5px; } .sidebar-note { display: none; } .workspace { margin-left: 0; } #main-content { padding: 24px 14px; } .read-page-header { flex-wrap: wrap; } .common-card { padding: 18px; } .allocation-grid, .metric-grid.compact { grid-template-columns: 1fr; } }

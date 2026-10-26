@@ -10,7 +10,7 @@ export interface EvaluationCoverage {
   complete: boolean
   evaluable: number
   applicable: number
-  unknown_rules: readonly { rule_id: string; reason: string; critical: boolean }[]
+  unknown_rules: readonly { rule_id: string; label?: string; reason: string; critical: boolean }[]
 }
 export interface MetricDTO {
   value: string | null

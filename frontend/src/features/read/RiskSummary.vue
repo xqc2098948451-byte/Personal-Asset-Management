@@ -3,11 +3,11 @@ import { computed } from 'vue'
 import InvestmentRiskBadge from '../../components/InvestmentRiskBadge.vue'
 import DataStatusBadge from '../../components/DataStatusBadge.vue'
 import type { Summary } from './contracts'
-import { label } from './format'
+import { label, reason } from './format'
 const props = defineProps<{ summary: Pick<Summary, 'investment_risk_status' | 'data_status' | 'evaluation_coverage' | 'unknown_rules' | 'worst_known_risk'>; date: string }>()
 const coverage = computed(() => ({ complete: props.summary.evaluation_coverage.complete,
   evaluable: props.summary.evaluation_coverage.evaluable_applicable_rules, applicable: props.summary.evaluation_coverage.applicable_rules,
-  unknown_rules: props.summary.unknown_rules.map(row => ({ rule_id: row.definition.rule_id, reason: row.reason ?? '原因未提供', critical: row.definition.critical })) }))
+  unknown_rules: props.summary.unknown_rules.map(row => ({ rule_id: row.definition.rule_id, label: `${label(row.definition.module)} · ${label(row.definition.scope)}`, reason: reason(row.reason), critical: row.definition.critical })) }))
 </script>
 <template><div class="dual-status">
   <div><InvestmentRiskBadge :status="summary.investment_risk_status" :coverage="coverage" />

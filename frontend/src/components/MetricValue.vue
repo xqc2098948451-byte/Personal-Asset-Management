@@ -15,6 +15,6 @@ function source(value: ProvenanceDTO | DisplayReference): ProvenanceDTO {
     <p><strong data-metric-value>{{ metric.value === null ? '—' : ['fraction', 'DECIMAL_RATE'].includes(metric.unit) ? percent(metric.value) : metric.value }}</strong> <span>{{ unitLabel(metric.unit) }}</span></p>
     <p v-if="metric.value === null" class="status-explanation">无法可靠评估：{{ reason(metric.not_evaluated_reason) }}</p>
     <DataStatusBadge :status="metric.data_status" :as-of-date="metric.as_of_date" />
-    <details><summary>数据依据</summary><ul v-if="metric.provenance.length"><li v-for="(item, index) in metric.provenance.map(source)" :key="index">{{ item.source_kind }} · {{ item.reference.entity_type }} · {{ item.reference.entity_type === 'market_source' ? '市场来源' : item.reference.id }} · 版本 {{ item.reference.version ?? '未提供' }}</li></ul><p v-else>暂无来源记录</p></details>
+    <details><summary>数据依据</summary><p v-if="metric.not_evaluated_reason">技术原因：{{ metric.not_evaluated_reason }}</p><ul v-if="metric.provenance.length"><li v-for="(item, index) in metric.provenance.map(source)" :key="index">{{ item.source_kind }} · {{ item.reference.entity_type }} · {{ item.reference.entity_type === 'market_source' ? '市场来源' : item.reference.id }} · 版本 {{ item.reference.version ?? '未提供' }}</li></ul><p v-else>暂无来源记录</p></details>
   </div>
 </template>
