@@ -1,5 +1,7 @@
 # Dependency DAG
 
+2026-10-26 **IPCR-019 阶段准入候选（未发布）**：44 节点/100 直接边不变，WU039→WU040→WU041→WU042→WU043→WU044 正式完成依赖仍按完整交付判定。仅在 WU039 Phase 1 代码受审集成及独立授权后，WU040 可在 `LIMITED_PHASE1_TEST_PREPARATION` 下开展非生产观察所需准备；不得将其视为 WU039/WU040 完成或向 WU041 正式放行。Gate5 继续要求 Phase 2 独立副本与真实取回，见 [IPCR-019](changes/IPCR-019-phased-local-backup-admission.md)。下方原 DAG 和旧时点说明保留。
+
 V11 governing candidate：[IPCR-010](changes/IPCR-010-current-use-refresh-maintenance.md)对齐ProductV4/BCR003、ArchitectureV14/ACR013，FrontendV3不改。79需求/primary（旧73+6新ID）、44WU/100直接边；维护部署前门槛纳入既有WU044，不加节点/边、不跳Gate1..9。当前SOURCE02/05 NOT_PASS，transport/BodyStoreNOT_ADMITTED、014/016/017/020 NOT_IMPLEMENTED、020 NOT_ELIGIBLE；013/015/018/019/030既有集成保留。三个STOP根永久封存，本波不设计新根、不实现runtime/前端、不探源、不启scheduler/cleanup、不部署、不重跑backend full。新合同只在fresh exact独立review零实质+metadata publication+普通main集成后生效；旧版本/阶段/73映射/未开始文字保留历史时点，不替代当前manifest与DEVELOPMENT_STATUS。发布后返回A–M并STOP，下一波需用户继续开发。
 
 Plan: `IMPLEMENTATION_PLAN_V2`

@@ -1,5 +1,21 @@
 # ARCHITECTURE_BASELINE_V22 冻结清单
 
+## 2026-10-26 ACR-022 / Architecture V23 分阶段本地备份治理候选
+
+`ARCHITECTURE_BASELINE_V23=CANDIDATE_NOT_PUBLISHED`；published predecessor `ARCHITECTURE_BASELINE_V22=FROZEN/PUBLISHED`。Exact base main `7cc68ebd11e8628ad3fbd975e15a2f6835f31d83`；候选分支 `governance/udr002-phased-local-backup-20261026`。配套 Product V9/BCR-009、Plan V20/IPCR-019、UDR-002；当前 Linux-first V22 及旧历史清单保留。实际 WU039 backup/restore、主机目录/权限、独立副本与 Gate 均未实施/通过。
+
+| 候选正文 | Git blob SHA |
+| --- | --- |
+| [09-security.md](09-security.md) | `7ac9921ea6afd1a706a2b75473817b7acf268dc4` |
+| [10-testing-strategy.md](10-testing-strategy.md) | `829c41c3039ba4b7be3c44cf01b3173184458496` |
+| [11-backup-recovery.md](11-backup-recovery.md) | `2cb316b30da39312661608b018b90dea3a07cabf` |
+| [12-deployment-design.md](12-deployment-design.md) | `f997de373e47b5170f0f058dc74e98048bd70eed` |
+| [MACHINE-MAINTENANCE-ARCHITECTURE.md](MACHINE-MAINTENANCE-ARCHITECTURE.md) | `14e366296531169c7055ce73f6b62809f5da27e6` |
+| [MACHINE-MAINTENANCE-ARCHITECTURE.yaml](MACHINE-MAINTENANCE-ARCHITECTURE.yaml) | `208d85da66aa2eda32ab7aec625e65260b1b25e7` |
+| [ACR-022](changes/ACR-022-phased-local-backup-recovery.md) | `aae80bcaf9097a26b0aba9aeed12fd05dceec62f` |
+
+本表只绑定候选正文，不自引用 manifest。V22 冻结完整独立加密副本与真实恢复合同在 Phase 2 保留，Phase 1 仅受限非生产本地检查，未获完整 WU039/Gate5；未来 MMA-PREDEPLOY 必须重新绑定届时 exact main/实际拓扑，不以本候选图替代。
+
 ## 2026-10-26 ACR-021 / Architecture V22 正式治理发布
 
 `ARCHITECTURE_BASELINE_V22=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；`ACR021_STATUS=REVIEWED_PUBLISHED`。Product V8/BCR008、Plan V19/IPCR018 同步发布；Frontend V4 不变。下方 Architecture V22 candidate inventory 所列 10 份正文 blob/source 绑定在本次发布中生效；V21 与旧 STOP 历史完整保留。Linux 测试拓扑仍为 PLANNED，须待 WU040/041 实际 reconciliation。

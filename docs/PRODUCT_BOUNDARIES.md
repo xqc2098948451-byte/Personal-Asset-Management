@@ -1,5 +1,7 @@
 # 产品硬边界
 
+2026-10-26 **BCR-009 / Product V9 治理候选（未发布）**：Owner 决定 `tencent-pam` 两个月本地备份过渡，见 [UDR-002](decisions/UDR-002-phased-local-backup.md) 与 [BCR-009](changes/BCR-009-phased-local-backup-transition.md)。本地包不是独立故障域备份，不使 Gate5 `BACKUP_RESTORE_PASS`、Gate8/9 或正式生产部署通过。仅可在另获测试部署及实际操作授权后作明确标记的非生产受限观察；两个月从真实 `ACTUAL_OPERATIONAL_START` 起算而非候选提交日。正式产品权威仍为已发布 V8，待本候选独立审查和 Owner 最终集成；以下 V8/旧候选及历史 Gate 文本保留原时点语义。
+
 2026-10-26 prospective candidate: [BCR-008](changes/BCR-008-linux-server-first-acceptance.md) / Product V8, NOT PUBLISHED. Owner 已决定将发布前真实环境验收迁至隔离 Linux 测试环境；下方九个 Gate 的编号与机器标识保留，LOCAL 为历史命名，不再要求 Windows 本地生产式运行。WU043 用户本人通过受控 HTTPS 入口实际使用同一 RC 并明确签署 Gate8；WU044 正式生产部署仍须单独 Gate9。候选未经独立审查、Owner publication 与普通集成前，已发布 V7 仍是当前权威；旧证据和 STOP 不改。
 
 项目：Personal-Asset-Management

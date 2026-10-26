@@ -1,5 +1,7 @@
 # 测试与 Linux 验收设计
 
+2026-10-26 **ACR-022 / IPCR-019 Gate 候选（未发布）**：Phase 1 的本地包与新目录恢复可单独验证并记录 `LOCAL_RESTORE_CHECK`，但未有独立介质密文副本及实际取回时，Gate5=`BLOCKED_INDEPENDENT_COPY`，TEST-06 M/S/T 的完整真实验收不能删减。Gate1 完整自动化、同 RC Linux Gate2–7 顺序、Owner Gate8 与独立 Gate9 保留；受限观察不授正式 Gate PASS。见 [UDR-002](../decisions/UDR-002-phased-local-backup.md) 与 [ACR-022](changes/ACR-022-phased-local-backup-recovery.md)。下方 V22/旧阶段证据保留。
+
 2026-10-26 prospective V22 candidate: [ACR-021](changes/ACR-021-linux-server-first-testing.md) / [BCR-008](../changes/BCR-008-linux-server-first-acceptance.md) 将真实 Gate2–7 从 Windows 本地迁至隔离 Linux 测试环境，Gate8 用户本人在该环境实际使用；Gate1 自动化、全部业务/安全验收及独立生产 Gate9 保留。下方旧本地措辞仅在候选发布后按此解释，当前没有新的 Linux PASS。
 
 V19 future storage matrix：[ACR-018](changes/ACR-018-bodystore-durable-write-intent-lifecycle.md) / [IPCR-015 §3](../implementation/changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md#3-future-test-first-matrix)，CANDIDATE / NOT PUBLISHED。未来test-first覆盖intent commit前失败零filesystem、commit后/open前、during write、fsync后/replace前、replace后/finalization前、finalization每个DB效果回滚、commit后/return前、SIGKILL equivalent/restart recovery；PREPARED无file安全关闭/valid或shared body各自publication/corrupt或unsafe path integrity hold；untracked STOP和temp独立处理；同hash N intents→1 body→N evidence/pins、一方crash另一方publish、writer/reconciler/GC竞态/generation、direct pin/三值owner/explicit release。全部可synthetic，无真实ChinaBond请求要求；不得TTL/PID/scan delete。本轮仅docs validation和三类exact review，无runtime测试/migration/full backend或BodyStore/SOURCE PASS声明。

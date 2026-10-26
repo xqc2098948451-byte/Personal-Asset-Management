@@ -1,3 +1,18 @@
+# 2026-10-26 UDR-002 分阶段本地备份候选机器映射
+
+状态 `CANDIDATE_NOT_PUBLISHED`；当前发布权威仍为 Product V8 / Architecture V22 / Plan V19，精确 base main `7cc68ebd11e8628ad3fbd975e15a2f6835f31d83`。本节与 YAML 顶层 `udr002_phased_local_backup_candidate` 对应；旧 Linux-first publication 与所有历史 map 原样留在下方。候选 UDR-002 / BCR-009 / ACR-022 / IPCR-019 不等于 runtime、主机拓扑或 Gate 已实施。
+
+| 绑定 | 阶段候选状态 | 不得推导 |
+| --- | --- | --- |
+| 主机/路径 | `tencent-pam` 的 PAM 专用 DB/evidence/backup-staging/restore/log/config 根仅为 PLANNED；Bond 清理回执的 47G 为历史空间观察 | 已创建目录/账号、当前容量足够、独立故障域 |
+| WU039 Phase 1 | 未来 Online Backup + lease/GC/PRUNING + manifest/hash + age 能力 + 本地新目录恢复；`PHASE1_NOT_IMPLEMENTED` | `INTEGRATED_COMPLETE` 或 independent copy VERIFIED |
+| WU039 Phase 2 | off-host/独立故障域密文副本及真实取回恢复；`PENDING_OWNER_LONG_TERM_DECISION` | 两个月到期自动采购/迁移/删除 |
+| WU040 | 仅 Phase 1 代码受审集成且另获授权后 `LIMITED_PHASE1_TEST_PREPARATION` | 正式完成或向 WU041 自动传递依赖 |
+| Gate5 | 本地恢复仅 `LOCAL_RESTORE_CHECK`，缺独立副本则 `BLOCKED_INDEPENDENT_COPY` | BACKUP_RESTORE_PASS、Gate6–9 PASS |
+| 观察期 | `ACTUAL_OPERATIONAL_START=UNRECORDED`，由后续获批非生产真实运行及 Owner 确认 | 从候选提交日期起算 |
+
+服务账号、密钥保管、日志/权限、Caddy/HTTPS、对象介质、费用、包实测尺寸及恢复目标仍须未来 WU040/041 真实 reconcile。正式生产前的 MMA-PREDEPLOY 必须绑定最终 integrated main/拓扑、fresh 审查和 Gate1–9；本候选图不得充作部署前完成证据。79 requirements /44 WUs /100 直接边/38 已完成保持。
+
 # 2026-10-26 Linux-first governance publication status
 
 Status: BCR-008 / ACR-021 / IPCR-018 reviewed and locally published as Product V8 / Architecture V22 / Plan V19. This is a governance status overlay; the candidate planned topology below remains historical and WU039–WU044 runtime remains NOT IMPLEMENTED. The exact reviewed candidate `e29855bc2029b0da28bffb6700773d49d88643d5` and ordinary no-ff merge `b574e8b0ee04a738052ad6695a315aa85bb0e469` have equal complete tree `092c5d1ac878787e2388a2def2ee3e7b8d3a4b89`. Original independent review session logs and separate supplemental reviews are bound in `D:/Asset Manage/linux-first-governance-recovery-20261026/evidence-recovery.json`; the previous STOP record remains at `D:/Asset Manage/linux-first-governance-final-integration-20261026/owner-return.json`. Remote publication is pending independent status review, race gate, ordinary push and fresh verification.

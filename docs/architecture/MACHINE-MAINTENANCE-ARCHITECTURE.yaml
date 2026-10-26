@@ -1,4 +1,19 @@
 {
+  "udr002_phased_local_backup_candidate": {
+    "overlay_kind": "GOVERNANCE_CANDIDATE_NOT_PUBLISHED",
+    "precedence": "Prospective UDR-002/BCR-009/ACR-022/IPCR-019 only; published Product V8/Architecture V22/Plan V19 and all historical overlays remain unchanged until Owner integration",
+    "base_main": "7cc68ebd11e8628ad3fbd975e15a2f6835f31d83",
+    "target_baselines": ["PRODUCT_BASELINE_V9", "ARCHITECTURE_BASELINE_V23", "IMPLEMENTATION_PLAN_V20"],
+    "counts": {"requirements": 79, "work_units": 44, "direct_dag_edges": 100, "completed_work_units": "WU001-WU038", "project_progress": "38/44"},
+    "phase1": {"host": "tencent-pam", "medium": "PAM_DEDICATED_LOCAL_DIRECTORY_SAME_HOST", "failure_domain": "LOCAL_ONLY_NOT_INDEPENDENT", "database": "SQLITE_ONLINE_BACKUP_PLANNED", "package_manifest": "PLANNED", "age_encryption_capability": "PLANNED_FORMAL_KEY_CUSTODY_PENDING", "isolated_restore": "PLANNED_NEW_EMPTY_DIRECTORY", "WU039": "NOT_IMPLEMENTED_PHASE1_MAY_BE_REVIEWED_WITHOUT_FULL_COMPLETION"},
+    "phase2": {"independent_encrypted_copy": "PENDING_OWNER_LONG_TERM_DECISION", "retention_capacity_cost": "PENDING_OWNER_DECISION", "remote_retrieval_restore": "NOT_IMPLEMENTED", "automatic_deletion": "NOT_AUTHORIZED"},
+    "operational_start": {"ACTUAL_OPERATIONAL_START": null, "basis": "future explicitly authorized nonproduction operation record with Owner confirmation", "two_calendar_month_review": "NOT_STARTED_NO_AUTOMATIC_ACTION"},
+    "WU040_limited_admission": "ONLY_AFTER_REVIEWED_INTEGRATED_WU039_PHASE1_AND_SEPARATE_AUTHORIZATION_NO_FORMAL_COMPLETION",
+    "gate5": "BLOCKED_INDEPENDENT_COPY_LOCAL_RESTORE_CHECK_IS_NOT_PASS",
+    "gate1_to_9": "UNCHANGED_NOT_PASSED_BY_CANDIDATE",
+    "runtime_and_server_changes": "NONE_THIS_GOVERNANCE_CANDIDATE",
+    "future_predeploy_reconciliation": "REQUIRED_ON_EXACT_FINAL_MAIN_AND_ACTUAL_TOPOLOGY"
+  },
   "linux_first_server_testing_publication": {
     "overlay_kind": "GOVERNANCE_PUBLICATION_STATUS",
     "precedence": "Latest Linux-first governance publication status; candidate and all earlier records retain their historical authoring-time scope",
@@ -9775,6 +9790,7 @@
       "source_infrastructure"
     ],
     "allowed_top_level_keys": [
+      "udr002_phased_local_backup_candidate",
       "authority",
       "change_workflow",
       "code_file_map",
