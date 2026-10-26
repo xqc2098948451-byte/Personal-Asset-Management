@@ -1,5 +1,7 @@
 # 本地优先运行与未来部署
 
+2026-10-26 prospective V22 candidate: [ACR-021](changes/ACR-021-linux-server-first-testing.md) / [BCR-008](../changes/BCR-008-linux-server-first-acceptance.md) 将下述旧本地拓扑和 Gate2–7 执行地点前瞻改为隔离 Linux 测试环境；Windows 仅开发可选。九 Gate 标识与顺序不变，LOCAL 是历史机器名。隔离测试部署授权、真实来源、scheduler、备份恢复、破坏性故障操作授权和正式生产 Gate9 各自独立；本候选未发布、未部署、无 Gate PASS。
+
 V15 governing candidate: [ACR-014](changes/ACR-014-linux-unified-source-infrastructure.md) fixes Linux production, Windows development-only, a shared GenericOfficialSourceTransport and equal-default/independent FundRefreshPolicy/BondRefreshPolicy. It prospectively supersedes Windows-only production mechanisms in ACR-011/012; platform-neutral network/time/persistence/schema safeguards continue under the exact replacement contract. Historical phase notes below retain their original time/scope. Only exact review + manifest publication + ordinary integration makes V15 effective. ProductV4/FrontendV3 remain unchanged; four old STOP roots remain immutable. New implementation is authorized only after that governance gate, with scheduler/cleanup disabled and deployment/Gates unclaimed.
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）
@@ -13,20 +15,20 @@ Status: `FROZEN / READY FOR PUBLICATION`
 Authority: `PRODUCT_BASELINE_V1` / `FRONTEND_BASELINE_V1`，产品发布 commit `15f1875d262234c2c550d40d114c54c40b546dd8`。
 
 <a id="deploy-01"></a>
-## DEPLOY-01 用户选择与本地拓扑
+## DEPLOY-01 用户选择与 Linux 测试拓扑
 
 Requirement IDs: OPS-007、OPS-DEPLOY-001、SYS-007、UI-007。
 
-本轮用户已明确选择原生Python/Node、本地密码及未来Linux服务。选择不要求Docker Desktop/Compose/WSL2/Redis，当前不安装任何软件或创建服务。Native packaging见 [ADR-006](adr/ADR-006-native-runtime.md)。
+Owner 当前决定以 Linux 服务作为主要运行、集成测试与用户验收环境，原生 Python/Node、本地密码继续；Windows 本地生产式运行不再作为发布前置。不要求 Docker Desktop/Compose/WSL2/Redis，本候选不安装软件、购买资源或创建服务。Native packaging见 [ADR-006](adr/ADR-006-native-runtime.md)。
 
-| 本地完整组件 | 未来运行形态 | production-like验证 |
+| 隔离 Linux 测试组件 | 运行形态 | Gate2 真实验证 |
 | --- | --- | --- |
 | Frontend | Node24 LTS构建Vue静态产物，由Caddy2 serve | 使用build产物，非Vite dev/mocks |
 | Backend/API | Python3.13 venv，Django5.2 LTS / 维护中且兼容 Django5.2 与 Python3.13 的 DRF3.x / Waitress3，loopback | DEBUG=False、登录/CSRF、实际API |
-| Database | 本地SQLite文件、rollback DELETE、相同schema | 真磁盘、重启保存、完整性/权限 |
+| Database | 专用 Linux SQLite 文件、rollback DELETE、相同 schema，独立于生产库 | 真磁盘、重启保存、完整性/权限 |
 | Scheduler | 同venv独立APScheduler单实例 | 实际job/lease/heartbeat/恢复 |
 | Collectors | 同scheduler/域适配器访问批准匿名公开sources | 真实NAV/QDII/ABC/contract，不把fixtures当live |
-| Reverse proxy/TLS | 原生Caddy；推荐https localhost:8443、后端127.0.0.1 | user-approved本地CA/可信certificate、安全场景 |
+| Reverse proxy/TLS | 原生 Caddy；受控 HTTPS 入口、后端 127.0.0.1 | Owner 批准入口与可信 TLS、安全场景；公网默认关闭 |
 | Backup/restore | Online Backup + evidence/config + age独立副本 | 新目录真实restore |
 
 后端依赖采用 [ADR-001](adr/ADR-001-backend.md) 的维护与兼容策略，本地和未来 Linux 使用相同已验证 lock，不把 DRF 评审参考版本当作永久唯一选择：
@@ -42,33 +44,33 @@ Exact dependency versions / hashes are locked at implementation start
 after compatibility/security verification.
 ```
 
-Node只参与build，运行时前端静态服务与Python独立，不需要Node守护进程。Python/DRF/Node/Caddy/age精确版本及文件hash在实施开始、兼容/安全核验后锁定，Win/Linux使用相同应用依赖/算法/产物协议，平台binary分别验证；不要误称不同OS的binary hash相同。
+Node 只参与 build，运行时前端静态服务与 Python 独立，不需要 Node 守护进程。Python/DRF/Node/Caddy/age 精确版本及文件 hash 在实施开始、兼容/安全核验后锁定；开发与 Linux 测试使用相同应用依赖/算法/产物协议，平台 binary 分别验证，不误称不同 OS 的 binary hash 相同。
 
-本地启动/停止/状态管理是未来原生operator入口：一次启动backend、scheduler与Caddy，日志各自保存，失败明确返回；Windows可使用用户批准的Task Scheduler/原生服务管理常驻与restart。未来Linux采用systemd。运行与服务进程都不能依赖Codex Desktop是否打开，不把Codex终端生命期当守护服务。
+Linux 测试启动/停止/状态管理是未来原生 operator 入口：web、scheduler 与 Caddy 分别受 systemd 管理，scheduler 默认禁用，只有单独授权才运行作业；日志各自受限保存，失败明确返回。运行与服务进程都不能依赖 Codex Desktop 是否打开，不把 Codex 终端生命期当守护服务。Windows 开发脚本不作为发布门槛。
 
 <a id="deploy-02"></a>
 ## DEPLOY-02 配置一致性与持久数据
 
 Requirement IDs: OPS-007、OPS-001、HIST-003、OPS-DEPLOY-001。
 
-三类环境共享同模块/DB逻辑/params schema/来源适配/算法：development仅用于迭代；local-production-like用真实完整系统；future-server用相同build与生产应用设置。差异只限host/path、TLS trust、secret、service manager、网络资源；所有差异进入config manifest并测试。
+环境共享同模块/DB逻辑/params schema/来源适配/算法：Windows 或其他开发环境仅用于迭代与隔离自动测试；isolated-linux-test 用完整真实系统完成 Gate2–8；production-linux 在独立 Gate9 后使用已核准 release 与生产配置。差异只限 host/path、TLS trust、独立 secret、service manager、网络资源；所有差异进入 config manifest 并测试，测试 DB/密钥/非生产数据与生产隔离。
 
 未来release package含source commit、dependency locks/hashes、frontend dist hash、calculator/schema/source-adapter版本、配置schema与手动部署记录。用户账户DB、retained市场证据metadata/body、pins/lifecycle、retention配置、backup、日志和secret放独立data根，禁止覆盖代码release时删除data。retention是版本化运维配置，不是投资策略；分别配置observation/body/universe期限、batch size/cadence/预算与可选维护阈值，本ACR不确定最终天数。路径来源受限，不接受浏览器任意文件路径。
 
 生产启动不得自动执行未授权migration/改写DB；后续schema变更在独立review、备份、restore与明确维护授权后执行。当前阶段没有schema或migration文件。
 
-未获本地CA信任决定时loopback HTTP仅用于debug，不把它等同HTTPS安全验收；这不阻止本轮设计冻结，但阻止未来相应Gate声称通过。
+未获受控 Linux 测试 TLS 信任决定时 loopback HTTP 仅用于开发 debug，不把它等同 HTTPS 安全验收；这不阻止本轮设计候选，但阻止未来相应 Gate 声称通过。
 
 <a id="deploy-03"></a>
-## DEPLOY-03 未来Linux服务与发布
+## DEPLOY-03 Linux 测试服务与未来正式发布
 
 Requirement IDs: SYS-006、SYS-007、OPS-007、OPS-DEPLOY-001。
 
-未来部署候选为单台用户授权Linux主机：Caddy2静态/HTTPS入口；Waitress Web和APScheduler独立systemd units；同一专用service owner使用本地SQLite/evidence目录；age备份按批准路径输出。DB/scheduler/backend不得直接公网监听；无容器平台、DB开放端口、交易/账户连接/Push服务。
+隔离 Linux 测试候选与未来生产候选均为 Owner 明确授权的主机范围：Caddy2 静态/HTTPS 受控入口；Waitress Web 与 APScheduler 独立 systemd units，scheduler 默认关闭；专用非 root 身份使用各环境独立 SQLite/evidence 目录；age 备份按批准路径输出。测试独立数据库、独立密钥、非生产数据、最小权限、默认关闭公网，并设置资源/费用/期限上限。DB/scheduler/backend 不直接公网监听；无容器平台、DB开放端口、交易/账户连接/Push服务。测试部署不产生生产主机或服务授权。
 
 Choice适合单用户小规模，代价是手动维护OS/runtime和服务定义；以后若容量/多用户需要其他DB或queue，应先技术架构review并验证迁移。主机规格、provider、public/private入口、域名/证书和费用尚未由用户授权，不承诺“零服务器成本”，本轮无server access。
 
-未来手动发布操作顺序：锁定release与配置→完成九Gate→取得该release/主机范围明确授权→维护窗口与pre-release backup→stage release→经批准schema维护（若有）→切换web/scheduler→health/安全/来源date/关键UI核对→记录release/last maintenance。发生异常优先代码/配置回退；若schema已变，按获批restore/forward修复方案处理，不直接降级库导致数据损坏。
+未来正式手动发布操作顺序：锁定 release 与配置→完成 Gate1–8、MMA-PREDEPLOY→取得该生产 release/主机/入口/费用/范围的独立 Gate9→维护窗口与 pre-release backup→stage release→经批准 schema 维护（若有）→切换 web/scheduler→health/安全/来源 date/关键 UI 核对→记录 release/last maintenance。测试部署许可和日志不可充作 Gate9。发生异常优先代码/配置回退；若 schema 已变，按获批 restore/forward 修复方案处理，不直接降级库导致数据损坏。
 
 本设计不设push-to-main自动部署、未经人确认的CI/CD发布或“tests绿即上线”流程。部署前任一Gate/用户决策未满足，或release/关键配置/依赖变更使证据失效，必须重新验证受影响Gate，不能复用不对应的PASS。
 
@@ -91,7 +93,9 @@ Requirement IDs: OPS-DEPLOY-001。
 
 Automated tests alone must never authorize server deployment.
 
-第8项只能由用户本人实际使用本地系统后确认，Codex/GPT/E2E不能代替；第9项是针对服务器部署的独立明确授权，不能从架构review或用户选择原生环境推导。门槛证据规格见 [TEST-03](10-testing-strategy.md#test-03)，冻结authority见 [Product Boundaries](../PRODUCT_BOUNDARIES.md#server-deployment-hard-gate)。
+V22 candidate effective interpretation: Gate1 是完整自动化测试；Gate2–7 在隔离 Linux 测试环境对同一 RC 真实执行；Gate8 由用户本人经受控 HTTPS 入口操作并签署；Gate9 只批准正式生产部署。上述 LOCAL 标识为保留的历史机器名称。测试部署须先有单独 Owner 授权，且不授真实来源请求、scheduler 激活、GC/retention cleanup、backup/restore 或破坏性故障演练权限；各操作还须分别满足 ACR-021 §3 的审批与安全门槛。
+
+第8项只能由用户本人实际使用隔离 Linux 测试系统后确认，Codex/GPT/E2E不能代替；第9项是针对正式生产部署的独立明确授权，不能从测试部署、架构review或用户选择原生环境推导。门槛证据规格见 [TEST-03](10-testing-strategy.md#test-03)，冻结authority见 [Product Boundaries](../PRODUCT_BOUNDARIES.md#server-deployment-hard-gate)。
 
 当前所有部署Gate为NOT RUN / NOT AUTHORIZED，本轮只完成架构文档；没有启动Frontend/Backend/Database/Scheduler/Collector，也没有访问服务器。
 
@@ -100,7 +104,7 @@ Automated tests alone must never authorize server deployment.
 
 Requirement IDs: SYS-001、SYS-004、OPS-DEPLOY-001。
 
-需要用户决定的内容见 [架构索引](README.md#arch-user-decisions)：本机TLS trust、backup key/介质和恢复目标、未来host/入口/费用，必要付费data source仅条件事项。框架/library/数据库等由Codex/GPT技术判断，不将普通技术选项转给用户。
+需要用户决定的内容见 [架构索引](README.md#arch-user-decisions)：隔离 Linux 测试 TLS/受控入口与 host/资源费用边界、backup key/介质和恢复目标、未来正式生产 host/入口/费用，必要付费 data source 仅条件事项。测试部署授权与正式生产 Gate9 分开。框架/library/数据库等由Codex/GPT技术判断，不将普通技术选项转给用户。
 
 本次Architecture V2 freeze work提交仅推送feature branch后停止，返回GPT验证冻结提交；不发布manifest，不合并main，不开始WU-010。架构评审通过及正文冻结不自动授予实现或server access；后续publication/Implementation Plan amendment/Work Unit均需另行授权。
 
@@ -109,7 +113,7 @@ Requirement IDs: SYS-001、SYS-004、OPS-DEPLOY-001。
 
 Requirement IDs: UI-007、OPS-001、OPS-007、HIST-003、HIST-004、OPS-DEPLOY-001。
 
-Win/local与future Linux共享policy/schema和GC保护语义，路径/权限/磁盘测量按平台验证。未配置或冲突不删保护数据，System Health记录maintenance warning；retention schedule依附单scheduler，无新守护依赖或部署权限。backup/restore携带policy/pins/lifecycle，代码发布和日志轮转不能替代retention删除边界。
+开发环境、隔离 Linux 测试与未来正式 Linux 共享 policy/schema 和 GC 保护语义，路径/权限/磁盘测量按平台验证。未配置或冲突不删保护数据，System Health 记录 maintenance warning；retention schedule 依附单 scheduler，激活需独立操作授权，无新守护依赖或部署权限。backup/restore 携带 policy/pins/lifecycle，代码发布和日志轮转不能替代 retention 删除边界。
 
 SQLite row delete释放可重用页，不保证文件立即缩小。可选VACUUM/物理压缩独立于每轮GC，只有明确健康/磁盘阈值、可恢复backup与integrity前置条件、维护窗口/写入协调、足够临时磁盘和失败回退时才可执行；不改DELETE journal/WAL/DB线，不自动执行压缩或migration。见 [DB-05](03-database-design.md#db-05)、[ACR-09](changes/ACR-001-market-data-rolling-retention.md#acr-09-sqlite迁移备份与回退)。本轮仅文档，无维护命令、配置文件或service实现。
 

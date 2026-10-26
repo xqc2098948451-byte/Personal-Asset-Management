@@ -49,11 +49,11 @@ server permissions覆盖所有详细health/history/assets/config API；公开liv
 
 Requirement IDs: OPS-007、OPS-DEPLOY-001。
 
-本地production-like推荐Caddy的localhost HTTPS、Waitress只绑定127.0.0.1，scheduler无监听端口，SQLite本地文件。其本地CA的信任须用户明确决定，不自动写入系统全局root trust。可使用隔离测试profile/当前用户专用信任方式；用户未接受证书信任前仅允许loopback HTTP调试，不能据此宣称HTTPS安全场景已PASS。
+ACR-021 / BCR-008 候选生效后，发布前真实安全验收地点为隔离 Linux 测试环境：Caddy 受控 HTTPS 入口、Waitress 只绑定 127.0.0.1、scheduler 无监听端口且默认禁用、独立 SQLite/密钥/非生产数据、专用非 root 身份和最小权限。公网默认关闭；入口和 TLS 信任须在独立测试部署授权中明确，不自动写入系统全局 root trust。未获信任前 loopback HTTP 仅用于开发调试，不能宣称 Gate2 或 HTTPS 安全场景 PASS。旧本地 production-like 表述在 immutable 旧基线保留。
 
 未来Linux采用Caddy公网/用户授权私有入口HTTPS，后端loopback，DB与raw/backup不在web根目录；systemd非root专用service owner，Caddy只给必要bind权限，指定ALLOWED_HOSTS/CSRF origins和可信proxy header来源，拒绝直接访问backend和伪造转发头。[Caddy HTTPS说明](https://caddyserver.com/docs/automatic-https)是配置方向；实际DNS/主机/证书验证在未来授权阶段完成。
 
-公网访问需要独立服务器入口授权与必要网络限制，登录保护不等于任意开放主机权限。TLS/会话/CSRF、本机端口及备份权限在local acceptance测试，不以安装Caddy本身宣称通过。
+任何公网测试入口与未来正式生产入口分别需要独立 Owner 授权与必要网络限制，登录保护不等于任意开放主机权限。TLS/会话/CSRF、loopback 绑定及备份权限在隔离 Linux Gate2–7 中实际验证；真实来源、scheduler、GC/retention cleanup、backup/restore 与破坏性故障各需额外操作授权，不以安装 Caddy 本身宣称通过，也不从测试部署推导正式生产 Gate9。
 
 <a id="sec-04"></a>
 ## SEC-04 Configuration / Secrets 与采集安全

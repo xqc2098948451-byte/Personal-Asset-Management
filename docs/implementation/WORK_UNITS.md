@@ -1,5 +1,7 @@
 # Work Units
 
+2026-10-26 prospective V19 candidate: [IPCR-018](changes/IPCR-018-linux-server-first-testing.md) / [ACR-021](../architecture/changes/ACR-021-linux-server-first-testing.md) / [BCR-008](../changes/BCR-008-linux-server-first-acceptance.md). WU039–WU044 下列修订尚未发布或实施；当前已发布 Plan V18、Architecture V21、Product V7 及 main 已集成 WU001–WU038 的事实不变。44 WU / 100 边不变；旧本地阶段和 STOP 证据为历史，不作为 Linux Gate PASS。
+
 V16 storage lifecycle candidate：[IPCR-015](changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md) / [ACR-018](../architecture/changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)，CANDIDATE / NOT PUBLISHED。仅WU012/WU017以下前瞻行更新，其余42个section和DAG/primary mapping不变；79需求/44WU/100直接边/21完成不变，不否定既有WU012接受、不静默迁移已准入source。当前transport基础ADMITTED，BodyStore NOT_ADMITTED、SOURCE05 NOT_PASS、WU017 NOT_IMPLEMENTED、WU020 NOT_ELIGIBLE。旧phase文字保留历史，当前状态以DEVELOPMENT_STATUS为准。本波review后STOP，不publication/runtime/调度/清理。
 
 V15 SOURCE-05 candidate：[IPCR-014](changes/IPCR-014-source05-normalized-quote-semantics.md) / BCR007 / ACR017，CANDIDATE/NOT PUBLISHED。仅WU017 section合同增量；其他43节原文和44WU/100edges/79需求primary不变。旧phase状态保留历史，当前DEVELOPMENT_STATUS最新段为准：21/44、WU016已集成。WU017 predecessor仍仅WU012，消费WU018数据不加DAG边；SOURCE05 PASS仍是实现gate。三类fresh review后返回Owner决定publication，本轮无runtime/网络/发布，transport/BodyStore NOT_ADMITTED、WU020 NOT_ELIGIBLE、scheduler/cleanup DISABLED。
@@ -87,9 +89,9 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | [WU-037](WORK_UNITS.md#wu-037) | Frontend History | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-038](WORK_UNITS.md#wu-038) | Frontend System Settings & Health | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-039](WORK_UNITS.md#wu-039) | Backup / Restore & Encrypted Independent Copy | PLANNED / NOT AUTHORIZED / NOT STARTED |
-| [WU-040](WORK_UNITS.md#wu-040) | Local Production-like Native Runtime | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| [WU-040](WORK_UNITS.md#wu-040) | Isolated Linux Test Native Runtime | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-041](WORK_UNITS.md#wu-041) | Full Release Automated Test Suite | PLANNED / NOT AUTHORIZED / NOT STARTED |
-| [WU-042](WORK_UNITS.md#wu-042) | Local Real Environment Acceptance | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| [WU-042](WORK_UNITS.md#wu-042) | Isolated Linux Real Environment Acceptance | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-043](WORK_UNITS.md#wu-043) | User Acceptance | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-044](WORK_UNITS.md#wu-044) | Server Deployment — Conditional / NOT AUTHORIZED | PLANNED / NOT AUTHORIZED / NOT STARTED |
 
@@ -1153,13 +1155,13 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | Dependencies / predecessor WUs | [WU-023](WORK_UNITS.md#wu-023)、[WU-027](WORK_UNITS.md#wu-027) |
 | In scope | Online Backup副本、raw/config引用manifest/hash、backup lease/证据保留、age集成/独立介质、完整restore/corruption/key/schema失败、BackupRecord/RestoreTestRecord；backup与隔离restore jobs。 保存 permanent business/history、current retained market inputs、pinned/required evidence、包要求的 PRESENT bodies、reference/source/calendar versions、retention policy、pins/protection/body lifecycle metadata。backup lease 先阻止相关 PRUNING/body删除/引用转换，再 Online Backup DB snapshot，从副本解析 PRESENT/required body 集合并保护到复制/hash验证完成；未协调 PRUNING 不发布 READY 包。包完成后不受 live GC 影响，不要求恢复备份前合法 GC 的全量原证据。 |
 | Explicit out of scope | live主DB直接copy、只backup不restore、运行库覆盖切换、私钥同介质、账户上传restore。 |
-| Files/directories expected | backend/pam/backup/{package,restore,encryption,models}.py；backend/pam/backup/migrations/；backend/pam/jobs/backup.py；backend/tests/integration/test_backup_restore.py；ops/local/restore.ps1 |
+| Files/directories expected | backend/pam/backup/{package,restore,encryption,models}.py；backend/pam/backup/migrations/；backend/pam/jobs/backup.py；backend/tests/integration/test_backup_restore.py；未来 ops/server/restore-isolated.*；原 ops/local/restore.ps1 仅保留开发工具历史，不是发布前置。 |
 | Database changes | BackupRecord/RestoreTestRecord；只恢复到新隔离目录，当前运行库不覆盖。 |
 | API changes | 无浏览器restore接口；system health读取真实backup/restore记录，保留既有DTO。 |
 | Frontend changes | 仅核对现有系统设置字段接入，不新增业务页 |
 | Tests required | backup期间live变化不进入包；required/pinned/PRESENT证据意外缺失、磁盘满/权限/损坏/无密钥/版本不支持拒绝；hash/FK/row counts/strategy/snapshot/amendment一致；紧凑历史可读可校验，完整原输入仍保留/显式pin时同算法精确重现；清session；恢复实例禁止collector/scheduler外网。 M/S/T：真实 post-GC encrypted package/new-directory restore；backup/GC 竞态与 PRUNING/共享 body lease 协调；合法 pre-backup GC/PRUNED 预期缺席允许，required/pinned/PRESENT 意外缺失必须 FAIL，不能重标 PRUNED；latest stale fallback/window/compact history 与 policy/pins/lifecycle/FK 恢复；exact replay 仅完整显式证据保留时验证。 |
 | Manual validation | 按用户批准介质/密钥方案真实解密到新目录、重启查询/UI核对，量测RPO/RTO；不只检测file exists。 |
-| Security checks | 密钥独立保管、受限权限、日志不泄私钥/secret、数据在web外；restore不自动升级schema。 |
+| Security checks | 密钥独立保管、Linux 非 root 最小权限与受限 umask/ACL、日志不泄私钥/secret、数据在 webroot 外；独立恢复根/密钥/进程/网络，不挂生产数据；restore 不自动升级 schema。 |
 | Acceptance criteria | backup 与 restore 独立状态/记录；包内 permanent business/history、retained/current/window/fallback、required/pinned/PRESENT evidence、config/policy/pins/lifecycle 完整可恢复；合法 pre-backup GC/PRUNED 缺席允许，unexpected required/PRESENT 缺失拒绝。默认不要求全部历史公开输入精确 replay；完整显式 retained evidence 才验证 replay。Gate5 留待 WU-042 同 RC 真实复核。 |
 | Rollback strategy | R1：不碰运行库；包失败保持FAILED，旧可恢复包保留；真实切换恢复另需明确授权。 |
 | Evidence to return to GPT | E0 + package/文件hash、row counts、原件/amendment/risk重现、加密recipient指纹、耗时和失败矩阵。 M/S/T 与 GC/lease 并发、expected-vs-unexpected absence、fallback/window/紧凑 artifact 恢复证据；replay 可用范围。 |
@@ -1167,31 +1169,33 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | Interfaces / consumes / produces | 产出BackupPackageManifest、BackupRecord/RestoreTestRecord并接入SystemHealthDTO。 |
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
 
+V19 Linux compatibility addendum for WU039: 原备份、加密独立副本、GC/lease、expected-vs-unexpected absence、可恢复历史与真实新目录恢复能力全部保留。未来实施必须额外证明 Linux 文件权限、属主、umask、systemd 写入协调与隔离 restore 目标；WU039 隔离自动测试不等于 WU042 Gate5，真实 backup/restore 各需单独操作授权。
+
 <a id="wu-040"></a>
-## WU-040 — Local Production-like Native Runtime
+## WU-040 — Isolated Linux Test Native Runtime
 
 | Field | Definition |
 | --- | --- |
 | WU ID | WU-040 |
-| Name | Local Production-like Native Runtime |
-| Objective | 组装脱离Codex Desktop的完整Windows本地运行入口。 |
+| Name | Isolated Linux Test Native Runtime |
+| Objective | 组装脱离 Codex Desktop 的完整隔离 Linux 测试运行入口，供同 RC Gate2–7 和用户验收；Windows 仅为开发工具环境。 |
 | Frozen Requirement IDs | SYS-007、UI-001、UI-007、OPS-001、OPS-007、OPS-DEPLOY-001、OPS-009、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [DEPLOY-01](../architecture/12-deployment-design.md#deploy-01)；[DEPLOY-02](../architecture/12-deployment-design.md#deploy-02)；[SEC-03](../architecture/09-security.md#sec-03)；[ADR-006](../architecture/adr/ADR-006-native-runtime.md#choice) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) |
 | Dependencies / predecessor WUs | [WU-024](WORK_UNITS.md#wu-024)、[WU-025](WORK_UNITS.md#wu-025)、[WU-026](WORK_UNITS.md#wu-026)、[WU-027](WORK_UNITS.md#wu-027)、[WU-029](WORK_UNITS.md#wu-029)、[WU-030](WORK_UNITS.md#wu-030)、[WU-031](WORK_UNITS.md#wu-031)、[WU-032](WORK_UNITS.md#wu-032)、[WU-033](WORK_UNITS.md#wu-033)、[WU-034](WORK_UNITS.md#wu-034)、[WU-035](WORK_UNITS.md#wu-035)、[WU-036](WORK_UNITS.md#wu-036)、[WU-037](WORK_UNITS.md#wu-037)、[WU-038](WORK_UNITS.md#wu-038)、[WU-039](WORK_UNITS.md#wu-039) |
-| In scope | frontend生产build、Caddy2同源HTTPS、Waitress/Django DEBUG=False、本机SQLite DELETE、独立scheduler/真实collectors、age备份；start/stop/status、持久目录、release/config manifest、受批准native监督。 持久保存 retention policy/config、pins/protection/lifecycle metadata、raw evidence body area、checkpoint/prune intent 与 PRUNING recovery；retention-capable 单 scheduler 的 start/stop/status。release upgrade 不擦除独立 data/body/config roots，shutdown/restart 保留安全恢复状态。 |
-| Explicit out of scope | server access/Linux部署、Docker/WSL/Redis、自动migration、dev mocks代完整运行。 自动 VACUUM、自动 migration、未经 retention eligibility 的 destructive cleanup。 |
-| Files/directories expected | ops/local/{start,stop,status}.ps1；ops/local/Caddyfile；ops/config/local-production.example；backend/pam/config/production.py；docs/implementation/runtime-procedure.md；backend/tests/integration/test_local_runtime.py |
-| Database changes | 不新增业务schema；启动验证schema版本，不自动迁移；真实disk数据根独立release。 |
+| In scope | 锁定 Python/Django/DRF/Waitress 与前端静态生产 build；Caddy2 受控 HTTPS 同源入口、loopback 后端；独立 Linux SQLite DELETE/FK/锁；systemd web 与独立 scheduler unit（默认禁用）；start/stop/status、最小权限身份、独立 DB/evidence-body/config/secret/backup/log 持久目录、日志轮转、健康检查及 release/config/topology manifest。保留 retention policy/config、pins/protection/lifecycle、raw body、checkpoint/prune intent 和 PRUNING 恢复；升级不擦数据，关闭/重启不丢状态。 |
+| Explicit out of scope | 未授权主机访问、资源购买、未经测试部署授权的真实服务创建、生产部署、自动 migration/VACUUM、自动来源请求、scheduler 激活、未经 retention eligibility 和独立操作授权的破坏性清理；Docker/WSL/Redis 不成为强制前置，Windows 本地生产式验收取消。 |
+| Files/directories expected | 未来 ops/server/{start,stop,status}、Caddyfile、systemd web/scheduler 模板与受限 config 示例；backend/pam/config/production.py；docs/implementation/runtime-procedure.md；backend/tests/integration/test_linux_runtime.py。本轮不创建 runtime 文件。 |
+| Database changes | 不新增业务 schema；测试 DB 与生产 DB/密钥严格分离，启动验证 schema 版本，不自动迁移；真实 Linux 磁盘数据根独立于 release。 |
 | API changes | 同源静态/API、loopback后端，scheduler无监听端口。 |
 | Frontend changes | 现有生产静态产物，不开发新业务页面 |
-| Tests required | 生产build/真实HTTP/session/CSRF/CSP/Secure cookie；进程启动失败清理、重启lease恢复；带空格路径；scheduler单实例；代码更新不删data。 retention/pin/lifecycle/body/checkpoint 跨 shutdown/restart/upgrade 保留；PRUNING 安全协调恢复；单 scheduler retention-capable status；启动/升级无自动 migration/VACUUM/破坏性清理。 |
-| Manual validation | 使用用户批准原生监督，在Codex关闭后浏览器重新登录并确认后台继续；各组件status/date/健康与源验证状态核对。 |
-| Security checks | UDR-001先满足，不能自动导入全局CA；ALLOWED_HOSTS/proxy/CSRF来源受控，DB/raw/backup不在webroot。 |
-| Acceptance criteria | 完整原生本地RC可运行，有实际组件/version/config差异记录；本WU调试成功不等于Gate2已签。 |
+| Tests required | 生产 build/HTTPS/HTTP/session/CSRF/CSP/Secure cookie；systemd 启停失败清理、最小权限/目录隔离、SQLite FK/锁、单 scheduler 实例且默认禁用、健康/日志；retention/pin/lifecycle/body/checkpoint 跨 shutdown/restart/upgrade 保留；PRUNING 安全恢复；启动/升级无自动 migration/VACUUM/来源请求/破坏性清理。 |
+| Manual validation | 仅在明确测试部署授权后，受控入口实测 Codex 关闭后的重新登录、组件 status/date/健康和源验证状态；Gate2 的 scheduler 实际安全运行另需操作授权。 |
+| Security checks | UDR-001 的 HTTPS 信任方案先满足；公网默认关闭，受控入口、ALLOWED_HOSTS/proxy/CSRF、最小权限、独立 DB/密钥/非生产数据/费用上限，DB/raw/backup 不在 webroot。测试部署授权不能推导来源、scheduler、备份恢复或故障演练权限。 |
+| Acceptance criteria | 未来完整隔离 Linux RC 可运行并记录组件/version/config/topology；本 WU 构建或启动成功不等于 Gate1 或 Gate2 PASS。 |
 | Rollback strategy | R0/R1：停进程回退release/config，保留数据；schema不一致STOP，禁止自动降级库。 |
-| Evidence to return to GPT | E0 + build/dist/hash、进程监督/启动停止重启、Codex关闭独立运行、TLS/安全/目录记录。 |
-| Whether user decision is required | UDR-001即将执行前确认局部trust或既有可信TLS；需要系统服务/Task Scheduler时另明确常驻方式，不默认安装。 |
-| Interfaces / consumes / produces | 产生ReleaseCandidateManifest与NativeRuntimeStatus，供统一Gate1及本地验收。 |
+| Evidence to return to GPT | E0 + build/dist/hash、systemd 启停/重启、Codex 关闭独立运行、TLS/入口/隔离/权限/目录/日志/健康、授权和费用边界记录。 |
+| Whether user decision is required | UDR-001 HTTPS 方案及独立测试部署授权须在任何真实主机/资源/服务动作前明确；具体 scheduler/source 等操作另行授权。 |
+| Interfaces / consumes / produces | 产生 ReleaseCandidateManifest 与 LinuxTestRuntimeStatus，供 Gate1 自动化和后续 Linux Gate2–7。 |
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
 
 V11维护职责：未来组装真实runtime时生成/reconcile Machine Maintenance Architecture人读/机器两件，实际module/publicinterface/source/adapter/job/config/storage/backup/health/path与拓扑分implemented/planned；登记exact integrated main/trees，不把当前TBD变成部署事实。为OPS-DEPLOY002提供输入，不宣称未来部署gate已通过。
@@ -1204,21 +1208,21 @@ V11维护职责：未来组装真实runtime时生成/reconcile Machine Maintenan
 | WU ID | WU-041 |
 | Name | Full Release Automated Test Suite |
 | Objective | 只整合完整RC的自动测试与冻结需求回归，不把测试留到最后才写。 |
-| Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、UI-001、UI-002、UI-003、UI-004、UI-005、UI-006、UI-007、PORT-001、PORT-002、PORT-003、PORT-004、PORT-005、PORT-006、EQ-001、EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-007、EQ-008、EQ-009、BOND-001、BOND-002、BOND-003、BOND-004、BOND-005、BOND-006、BOND-007、BOND-008、GOLD-001、GOLD-002、GOLD-003、GOLD-004、CASH-001、CASH-002、CASH-003、CASH-004、RISK-001、RISK-002、RISK-003、RISK-004、RISK-005、RISK-006、RISK-007、RISK-008、GOAL-001、GOAL-002、GOAL-003、GOAL-004、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、OPS-001、OPS-002、OPS-003、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001、SYS-011、OPS-009、OPS-010、EQ-010、OPS-DEPLOY-002；另受README全局约束 |
+| Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、SYS-006、SYS-007、SYS-008、SYS-009、SYS-010、UI-001、UI-002、UI-003、UI-004、UI-005、UI-006、UI-007、PORT-001、PORT-002、PORT-003、PORT-004、PORT-005、PORT-006、EQ-001、EQ-002、EQ-003、EQ-004、EQ-005、EQ-006、EQ-007、EQ-008、EQ-009、BOND-001、BOND-002、BOND-003、BOND-004、BOND-005、BOND-006、BOND-007、BOND-008、GOLD-001、GOLD-002、GOLD-003、GOLD-004、CASH-001、CASH-002、CASH-003、CASH-004、RISK-001、RISK-002、RISK-003、RISK-004、RISK-005、RISK-006、RISK-007、RISK-008、GOAL-001、GOAL-002、GOAL-003、GOAL-004、HIST-001、HIST-002、HIST-003、HIST-004、HIST-005、OPS-001、OPS-002、OPS-003、OPS-004、OPS-005、OPS-006、OPS-007、OPS-008、OPS-DEPLOY-001、SYS-011、OPS-009、OPS-010、EQ-010、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [TEST-01](../architecture/10-testing-strategy.md#test-01)；[TEST-02](../architecture/10-testing-strategy.md#test-02)；[TEST-03](../architecture/10-testing-strategy.md#test-03)；[TEST-04](../architecture/10-testing-strategy.md#test-04)；[TEST-05](../architecture/10-testing-strategy.md#test-05) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[TEST-06](../architecture/10-testing-strategy.md#test-06) |
 | Dependencies / predecessor WUs | [WU-040](WORK_UNITS.md#wu-040) |
 | In scope | 汇总每WU已有unit/calculation/database/API/collector contract/integration/frontend/E2E；统一RC/lock/schema/rule/adapter/config版本；缺项拒绝Gate1。 Gate1 完整整合 TEST-06 A–T 和补充并发/恢复回归，逐 owner 已在所属 WU 编写测试，不能全部推迟到本 WU。 |
 | Explicit out of scope | 替代真实sources/backup/Gate2–9、替用户签验收、一次补写全部模块测试。 |
-| Files/directories expected | backend/tests/release/test_frozen_requirements.py；frontend/tests/release.spec.ts；ops/local/test-release.ps1；docs/implementation/evidence/WU-041/ |
+| Files/directories expected | backend/tests/release/test_frozen_requirements.py；frontend/tests/release.spec.ts；未来 ops/server/test-release.* 或平台中立入口；docs/implementation/evidence/WU-041/ |
 | Database changes | 隔离测试磁盘库，不修改实际运行账户数据。 |
 | API changes | 使用完整实际HTTP contracts，无新业务endpoint。 |
 | Frontend changes | 无前端代码变更 |
-| Tests required | 73条需求的正反例都有所属测试；RC-02跨domain/API/component/E2E七矩阵；禁用能力negative checks；empty/partial/conflict/null、幂等、历史/backup、lock/恢复、可访问性。 A–T：protected deletion、current/in-flight O、superseded non-pin/no dangling FK P、compact history Q、complete replay pin R、GC/backup concurrency M、body prune crash J、restore expected S/unexpected T、maintenance/status independence K、policy-vs-window N；unknown owner/cutoff/new generation/path/shared-body/FX floor/current universe。 |
+| Tests required | 现行79条需求的正反例都有所属测试；RC-02跨domain/API/component/E2E七矩阵；禁用能力negative checks；empty/partial/conflict/null、幂等、历史/backup、lock/恢复、可访问性。 A–T：protected deletion、current/in-flight O、superseded non-pin/no dangling FK P、compact history Q、complete replay pin R、GC/backup concurrency M、body prune crash J、restore expected S/unexpected T、maintenance/status independence K、policy-vs-window N；unknown owner/cutoff/new generation/path/shared-body/FX floor/current universe。Linux 启动不能替代自动套件 PASS。 |
 | Manual validation | 核对测试与release/依赖lock完全一致，审阅skip/xfail与未覆盖ID，不接受只打印总数。 |
 | Security checks | 测试证据无账户值/secret；依赖安全与权限回归；private数据不得入Git。 |
 | Acceptance criteria | 完整RC统一自动报告可形成Gate1 AUTOMATED_TESTS_PASS证据；普通WU小范围PASS从不等于Gate1。 A–T 核心 retention 全部有有效 RC 绑定与预期断言，不得 skip/删除断言求绿；自动通过不代替 Gate2–9。 |
 | Rollback strategy | R0：失败回到所属WU修复，在新RC全量重跑；不删断言/skip核心需求求绿。 |
-| Evidence to return to GPT | E0 + 全金字塔报告、73条测试映射、commands/exit codes/skips、release bindings与scope/frozen blobs。 |
+| Evidence to return to GPT | E0 + 全金字塔报告、79条测试映射、commands/exit codes/skips、release bindings与scope/frozen blobs。 |
 | Whether user decision is required | 无需新增用户决策 |
 | Interfaces / consumes / produces | 产生Gate1Evidence候选及ReviewPackage，不授予部署。 |
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
@@ -1226,30 +1230,30 @@ V11维护职责：未来组装真实runtime时生成/reconcile Machine Maintenan
 V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测试；核验机器YAML schema、路径/AST symbols、source-adapter registry、scheduler/config、部署拓扑及md一致性。历史73测试清单不代表新要求可漏；exact-main mismatch/materially stale/关键TBD应拒maintenance gate。运行完整backend义务用于未来runtime RC，本次docs无fresh full。
 
 <a id="wu-042"></a>
-## WU-042 — Local Real Environment Acceptance
+## WU-042 — Isolated Linux Real Environment Acceptance
 
 | Field | Definition |
 | --- | --- |
 | WU ID | WU-042 |
-| Name | Local Real Environment Acceptance |
-| Objective | 针对同一RC依序取得Gate2–7真实本地证据。 |
+| Name | Isolated Linux Real Environment Acceptance |
+| Objective | 针对同一 RC 在隔离 Linux 测试环境依序取得 Gate2–7 真实证据。 |
 | Frozen Requirement IDs | SYS-001、SYS-004、SYS-007、SYS-008、UI-004、UI-005、UI-006、EQ-003、EQ-006、EQ-007、EQ-009、BOND-002、BOND-003、BOND-004、BOND-005、BOND-008、GOLD-003、GOLD-004、CASH-001、RISK-001、RISK-002、RISK-003、HIST-001、HIST-002、HIST-003、HIST-004、OPS-001、OPS-002、OPS-003、OPS-004、OPS-005、OPS-006、OPS-007、OPS-DEPLOY-001、OPS-008、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [TEST-03](../architecture/10-testing-strategy.md#test-03)；[TEST-04](../architecture/10-testing-strategy.md#test-04)；[DEPLOY-04](../architecture/12-deployment-design.md#deploy-04)；[MD-05](../architecture/05-market-data-architecture.md#md-05)；[BR-04](../architecture/11-backup-recovery.md#br-04) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) ；[TEST-06](../architecture/10-testing-strategy.md#test-06) |
 | Dependencies / predecessor WUs | [WU-041](WORK_UNITS.md#wu-041) |
 | In scope | 完整独立启动、真实匿名T1多个披露周期、真磁盘保存/重启、真实新目录backup restore、九页UI流程、真实故障/降级矩阵。 Gate2 retention-capable single scheduler 实际安全运行；Gate3 SOURCE_VALIDATION evidence 在有效窗口受保护；Gate4 真 SQLite/FK/protection/current-inflight/superseded run lifecycle，GC 后无 dangling references；Gate5 post-GC encrypted backup/restore，legal PRUNED allowed、required/PRESENT missing rejected；Gate6 系统设置准确显示 retention health/config；Gate7 lock/contention、interrupted PRUNING、unknown owner fail closed、aggressive policy vs active window、cleanup IO/disk failure。 |
-| Explicit out of scope | 新业务实现、fixture代live、跳Gate、访问server；测试失败修复须回所属WU并新RC。 |
-| Files/directories expected | docs/implementation/evidence/WU-042/；受限本地evidence/data目录（不将私有账户/raw secret提交Git） |
-| Database changes | 真实本地DB验证并隔离故障演练，不通过重建库掩盖持久化失败。 |
+| Explicit out of scope | 新业务实现、fixture 代 live、跳 Gate、未经授权访问测试或生产服务器；测试失败修复须回所属 WU 并新 RC。 |
+| Files/directories expected | docs/implementation/evidence/WU-042/；未来受限 Linux 测试 evidence/data/restore 目录（不将私有账户/raw secret 提交 Git） |
+| Database changes | 独立 Linux 测试 DB 验证并隔离故障演练，不通过重建库掩盖持久化失败；禁止生产 DB/密钥挂载。 |
 | API changes | 完整真实HTTP运行，不创建endpoint。 |
 | Frontend changes | 无前端代码变更 |
 | Tests required | 运行已review相关自动回归；Gate2–7均另有实际证据；network/429/parse/partial/conflict/stale/DB lock/disk/job/restart/snapshot/restore损坏，不造date/覆盖历史。 普通 cleanup 失败只维护警告，不直接改 Investment Risk/Data Status/valuation；真实 integrity 损害单独报告并停止受影响 publication/cleanup。Gate2–7 仍按顺序且同 RC，不改 Gate8/9 用户权威。 |
-| Manual validation | 严格按LOCAL_ACCEPTANCE_PLAN：Gate2→3→4→5→6→7，人工官网/持久化/UI/restore核对且绑定RC。 |
-| Security checks | 原系统与故障/恢复试验隔离；source权限/匿名、TLS/secret/文件权限/CSRF检查。 |
+| Manual validation | 严格按 Linux 验收计划：Gate2→3→4→5→6→7，人工官网/持久化/UI/restore 核对且绑定同 RC。Gate2 scheduler、Gate3 real source、Gate4 GC/retention cleanup（先核准范围及恢复点）、Gate5 backup/restore、Gate7 破坏性故障各需独立操作授权；测试部署许可不推导这些权限。 |
+| Security checks | 测试与生产 DB/密钥/数据/网络及故障恢复试验隔离；非生产数据、受控 HTTPS、默认关闭公网、最小权限、来源匿名许可/预算、文件权限/CSRF/日志检查。 |
 | Acceptance criteria | 每Gate逐项PASS证据有效，任一失败STOP受影响序列；T1覆盖不全不能靠可降级页面绕过Gate3。 |
-| Rollback strategy | R4：结束演练并恢复批准本地状态，保留失败证据；修复后更新RC并重验受影响Gate。 |
+| Rollback strategy | R4：停止测试服务与入口，在获批隔离目录恢复测试状态，保留失败证据；生产不受影响，修复后更新 RC 并重验受影响 Gate。 |
 | Evidence to return to GPT | E0 + Gate2–7实际记录、source/date/hash/coverage、多周期观察、restart/restore/UI/失败证据。 |
-| Whether user decision is required | UDR-001/002必须已满足；真实账户由用户人工输入；不现在统一索取决策。 UDR-004 policy 决议/config binding 必须有效。 |
-| Interfaces / consumes / produces | 产出LocalAcceptanceEvidence，状态与每Gate真实性不由脚本代签。 |
+| Whether user decision is required | UDR-001/002/004 必须已满足；测试环境部署与每类高影响真实操作另行精确授权；用户只在获准非生产测试场景人工输入资料，本轮不索取。 |
+| Interfaces / consumes / produces | 产出 LinuxTestAcceptanceEvidence，状态与每 Gate 真实性不由脚本代签。 |
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
 
 <a id="wu-043"></a>
@@ -1263,15 +1267,15 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 | Frozen Requirement IDs | SYS-001、OPS-007、OPS-DEPLOY-001、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [TEST-03](../architecture/10-testing-strategy.md#test-03)；[DEPLOY-04](../architecture/12-deployment-design.md#deploy-04) |
 | Dependencies / predecessor WUs | [WU-042](WORK_UNITS.md#wu-042) |
-| In scope | RC、本地启动说明、九页/确认/策略/历史/故障验收checklist与已完成Gate1–7 evidence。 |
+| In scope | 同一 RC、受控 Linux HTTPS 测试入口与使用说明、九页/确认/策略/历史/故障验收 checklist 与已完成 Gate1–7 evidence。 |
 | Explicit out of scope | Codex/GPT/自动测试代签USER_ACCEPTANCE_PASS、由未回复推定通过、部署。 |
 | Files/directories expected | docs/implementation/evidence/WU-043/；docs/implementation/user-acceptance-checklist.md |
 | Database changes | 无schema变更；用户实际保存行为沿已reviewAPI进行。 |
 | API changes | 无新API。 |
 | Frontend changes | 无前端代码变更 |
 | Tests required | 核验同一RC的Gate1–7证据有效；用户checklist不能用E2E替代。 |
-| Manual validation | 用户本人实际操作完整本地系统，并针对RC明确给出PASS或问题。 |
-| Security checks | 只提供私有本地访问；不把账户资料上传公共证据。 |
+| Manual validation | 用户本人实际操作隔离 Linux 测试环境的完整系统，并针对同一 RC 明确给出 PASS 或问题。 |
+| Security checks | 只提供受控 HTTPS 私有入口与非生产数据；不把账户资料上传公共证据。 |
 | Acceptance criteria | 仅用户明确结论才有Gate8 USER_ACCEPTANCE_PASS；有问题回所属WU，新RC失效受影响旧证据。 |
 | Rollback strategy | R4：保留用户结论/问题记录；修复/回退不删除失败记录。 |
 | Evidence to return to GPT | E0 + 用户实际使用与明确原话/日期/RC引用，记录内容最小化，不抄私人聊天。 |
@@ -1290,7 +1294,7 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 | Frozen Requirement IDs | SYS-001、SYS-002、SYS-003、SYS-004、OPS-007、OPS-DEPLOY-001、SYS-011、OPS-DEPLOY-002；另受README全局约束 |
 | Architecture sections | [DEPLOY-03](../architecture/12-deployment-design.md#deploy-03)；[DEPLOY-04](../architecture/12-deployment-design.md#deploy-04)；[SEC-03](../architecture/09-security.md#sec-03)；[BR-04](../architecture/11-backup-recovery.md#br-04) |
 | Dependencies / predecessor WUs | [WU-043](WORK_UNITS.md#wu-043) |
-| In scope | 仅Gate1–8同RC有效、独立明确Gate9与下述MMA-PREDEPLOY全部通过后，才可签发本WU执行授权；随后在批准scope内准备Linux原生服务/TLS/持久目录/备份/发布回退。 |
+| In scope | 仅 Gate1–8 对同 RC 有效、独立明确的正式生产 Gate9 与下述 MMA-PREDEPLOY 全部通过后，才可签发本 WU 执行授权；随后在批准 scope 内准备正式 Linux 服务/TLS/持久目录/备份/发布回退。隔离 Linux 测试部署不是本 WU 的正式上线。 |
 | Explicit out of scope | 当前任何server access、服务文件创建、资源购买、DNS变更、部署或自动CI/CD。 |
 | Files/directories expected | 未来授权后ops/server/与release/deployment证据目录；本轮只在planning文档记录，不创建这些目录或文件。 |
 | Database changes | 未来仅明确维护授权的schema操作，先backup/restore计划；服务启动不得自动migration。 |
@@ -1299,11 +1303,11 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 | Tests required | 执行前核验Gate1..9绑定及MMA-PREDEPLOY：exact integrated main/实际拓扑reconcile、code/path/publicinterface/source-adapter registry/scheduler/config/storage/backup/health核对，fresh独立architecture/security/maintainability review零实质及freeze/publication。runtime变更后对应回归及fresh full，授权后才Linux真实安全/恢复验证。 |
 | Manual validation | 未来授权范围内维护窗口、pre-release backup、stage、批准迁移、切换、健康/安全/来源日期/关键UI、maintenance记录。 |
 | Security checks | 专用非root服务身份、secret与local分离、受授权入口/费用/network；无金融账户/交易/通知。 |
-| Acceptance criteria | 本计划中的状态固定PLANNED / NOT AUTHORIZED；Gate9必须明确release/host/entry/cost/scope，不能由main push/架构review/用户验收推导。 |
+| Acceptance criteria | 本计划中的状态固定 PLANNED / NOT AUTHORIZED；正式生产 Gate9 必须明确 release/生产 host/entry/cost/scope，不能由测试部署许可、测试发布记录、main push、架构 review 或用户 Gate8 推导。 |
 | Rollback strategy | R4/R1：未来经批准代码/config回退；schema变动按明确forward/restore方案，禁止破坏性降级。 |
 | Evidence to return to GPT | E0 + 当前仅授权前置清单；未来回传Gate9原始授权绑定与真实部署/维护/回退记录。 |
 | Whether user decision is required | UDR-003与独立Gate9都必须在未来执行前明确；本轮不询问、不创建授权对象。 |
-| Interfaces / consumes / produces | 消费Gate1–8 evidence + 独立ExplicitDeploymentAuthorization + 有效MMA-PREDEPLOY exact-main核对/review/freeze证据；缺任一项不创建执行授权。 |
+| Interfaces / consumes / produces | 消费 Gate1–8 evidence + 独立 ExplicitProductionDeploymentAuthorization + 有效 MMA-PREDEPLOY exact-main 核对/review/freeze证据；缺任一项不创建正式执行授权。 |
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED / MMA_PREDEPLOY_NOT_PASSED |
 
 <a id="mma-predeploy"></a>

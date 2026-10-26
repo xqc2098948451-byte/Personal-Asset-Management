@@ -59,11 +59,11 @@ Requirement IDs: HIST-002、HIST-003、HIST-004、RISK-007、OPS-DEPLOY-001。
 恢复试验在副本上进行，当前架构阶段不能触碰真实数据库、执行restore或访问服务器。
 
 <a id="br-04"></a>
-## BR-04 本地、服务器与验收
+## BR-04 Linux 测试、生产与验收
 
 Requirement IDs: OPS-DEPLOY-001、OPS-007。
 
-local Gate5必须真实从备份恢复到新目录并验证UI与业务历史，不能仅检测file exists；server未来部署前也必须有可恢复的local证据和已批准的server备份路径。server运行后周期演练与维护前备份继续使用同协议，失败只显示健康问题，不主动通知。
+V22 候选生效后，Gate5 必须在隔离 Linux 测试环境真实从加密备份恢复到独立新目录并验证 UI 与业务历史，不能仅检测 file exists；Windows 本地恢复不再是发布前置。恢复目标与运行测试 DB、生产 DB/密钥/网络分离，使用非生产数据、专用非 root 身份、受限 umask/权限，scheduler 和 collectors 保持关闭。测试部署授权不包含 backup/restore 操作；UDR-002 与精确操作授权先满足。正式生产部署还需获批生产备份路径及独立 Gate9，后续周期演练与维护前备份继续使用同协议，失败只显示健康问题，不主动通知。
 
 备份成功和恢复成功独立状态；metadata明确last_backup、last_restore_test、key availability review以及副本位置类别，不公开私有路径/secret。备份包保留策略只处理已批准过期包，不清理live市场数据或历史；live市场GC只能走retention service。READY包独立immutable文件不随live GC变化。
 

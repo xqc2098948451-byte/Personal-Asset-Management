@@ -1,3 +1,21 @@
+# 2026-10-26 ACR-021 / IPCR-018 Linux-first governance candidate
+
+Status: CANDIDATE / NOT PUBLISHED. This is planned topology only; it does not change the actual WU001–WU038 integrated inventory or mark WU039–WU044 implemented. Published Product V7 / Architecture V21 / Plan V18 remain authoritative pending Owner publication. Exact base main: dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a. Companion machine overlay: `linux_first_server_testing_candidate` in YAML. Historical STOP/FAIL and all lower overlays remain.
+
+| Component / boundary | Isolated Linux test target | Current state |
+| --- | --- | --- |
+| Entry | Caddy static Vue build + same-origin HTTPS API proxy; controlled authenticated ingress; public ingress closed by default | PLANNED; host/TLS/entry TBD |
+| Web | Python/Django/DRF/Waitress bound to loopback, DEBUG=False; dedicated non-root systemd unit | PLANNED; unit/path/version TBD |
+| Worker | Separate non-root systemd scheduler unit, disabled by default; single lease owner and bounded jobs | PLANNED; activation requires separate authorization |
+| Persistence | Dedicated test SQLite DELETE/FK database, evidence/body and config roots, independent secrets/keys, no production mounts | PLANNED; exact paths/permissions TBD |
+| Recovery | Encrypted independent backup and separately isolated restore root/identity/key/network | PLANNED WU039/042; operation authorization required |
+| Observability | Restricted logs, rotation, service/DB/source health, failure and last maintenance state | PLANNED; retention/path/health probes TBD |
+| Resource boundary | Owner approved provider/host, size, cost cap, duration, shutdown/cleanup plan, nonproduction data | UNDECIDED; no purchase or access |
+
+WU040 must reconcile actual code paths, public interfaces, source registry, scheduler/config/safety, storage/backup/health and service topology against the exact future RC. WU041 validates map schema/paths/symbols and Gate1 automation; WU042 records Gate2–7 only after exact test and operation authorizations; WU043 user signs Gate8; WU044 rechecks final integrated main and final production topology with fresh independent architecture/security/maintainability review before production Gate9. Test topology approval, service startup and test release log cannot satisfy MMA-PREDEPLOY or Gate9. Any unresolved critical host, network, key, storage, backup, health or cost binding blocks actual deployment readiness. Rollback stops test services/ingress and preserves evidence; production remains untouched.
+
+本候选将 YAML `contract_schema.allowed_top_level_keys` 精确列入 17 个既有历史 overlay 与本次候选 overlay，保持 `required_top_level_keys` 原基础结构及 `additional_top_level_keys_allowed=false`。未来 WU041 对完整 machine map 验证 required subset、exact allowed superset、唯一键与类型；新增 overlay 必须显式改 allowlist 并受审，不因历史 overlay 而默认允许任意顶层键。实际 GC/retention cleanup 演练也在 machine map 的独立授权清单中，Gate4 前须有范围与恢复点。
+
 # 2026-10-26 WU031–WU038 actual integrated frontend reconciliation
 
 本节与 YAML `current_frontend_wu031_038_integration_reconciliation` 为最新前端实现/状态 overlay；下方所有 overlays 保留原文与原时点。

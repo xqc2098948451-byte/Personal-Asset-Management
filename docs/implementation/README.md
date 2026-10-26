@@ -1,5 +1,7 @@
 # IMPLEMENTATION_PLAN_V16 — Implementation Plan (candidate)
 
+2026-10-26 prospective Plan V19 / [IPCR-018](changes/IPCR-018-linux-server-first-testing.md) / [ACR-021](../architecture/changes/ACR-021-linux-server-first-testing.md): WU040/042 改为隔离 Linux 测试 runtime 与 Gate2–7 真实验收，WU041 自动化、WU043 用户本人签署、WU044 独立正式生产 Gate9 保留。已发布 V18 与下方旧 local 索引仍属历史时点；候选未发布、未启动 WU039–WU044。
+
 ## IMPLEMENTATION_PLAN_V16 BodyStore lifecycle candidate
 
 [IPCR-015](changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md) / [ACR-018 / Architecture V19](../architecture/changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)，CANDIDATE / NOT PUBLISHED；已发布predecessor仍Plan V15 / Architecture V18，Product V7 / Frontend V4继承不改。仅WU012 shared storage前瞻correction与WU017 storage gate：strict验证→durable intent→唯一BodyStore→atomic Evidence/direct pin/publication，explicit recover-to-publication，integrity unknown hold，future crash/restart/concurrency矩阵及new forward migration。44WU/100edges/79需求/21完成不变，无新WU/edge。当前generic transport ADMITTED、production ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1，BodyStore NOT_ADMITTED、SOURCE05 NOT_PASS、WU017 NOT_IMPLEMENTED、WU020 NOT_ELIGIBLE；下方旧phase状态仅历史。本轮只docs/三类fresh exact review后STOP待Owner publication，不runtime/migration/真实请求/scheduler/cleanup/manifest/status/main merge/push。
@@ -71,7 +73,7 @@ Retention/GC 尚未实现。ACR-001 架构纳入不增加产品能力、不弱�
 | [REQUIREMENT_MAPPING](REQUIREMENT_MAPPING.md) | 73/73计划映射、唯一primary和supporting WUs |
 | [TEST_GATES](TEST_GATES.md) | 每WU测试门槛与完整RC九级Gate的区别 |
 | [GIT_WORKFLOW](GIT_WORKFLOW.md) | 每WU独立branch/worktree、测试、GPT review、merge |
-| [LOCAL_ACCEPTANCE_PLAN](LOCAL_ACCEPTANCE_PLAN.md) | 早期兼容、逐source checkpoint、本地Gate2–7真实顺序 |
+| [LOCAL_ACCEPTANCE_PLAN](LOCAL_ACCEPTANCE_PLAN.md) | 保留历史文件名；早期兼容、逐 source checkpoint、隔离 Linux Gate2–7 真实顺序 |
 | [USER_DECISIONS](USER_DECISIONS.md) | UDR-001..004 与条件决策的时机；用户验收和部署授权隔离 |
 | [IPCR-001](changes/IPCR-001-market-data-rolling-retention.md) | ACR-001 责任分配、未变 WU、DAG/测试/验收/回退与冻结工作/后续发布边界 |
 

@@ -1,5 +1,26 @@
 # ARCHITECTURE_BASELINE_V21 冻结清单
 
+## 2026-10-26 Architecture V22 / ACR-021 Linux-first 候选（未发布）
+
+`ARCHITECTURE_BASELINE_V22=CANDIDATE_NOT_PUBLISHED`；`ACR021_STATUS=PENDING_INDEPENDENT_REVIEW_AND_OWNER_PUBLICATION`。已发布权威仍为 Architecture V21；下方 V21 和旧版本/STOP 记录完整保留。配套 Product V8/BCR008 与 Plan V19/IPCR018 同为候选，Frontend V4 不变。Owner 本轮只授权治理候选及分支普通推送，不授权 main 合并、服务器或生产发布。
+
+Base `origin/main=dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a`；精确初始正文 Work Commit `494bb0c7d0491a3015d2bb28c5a23a673313fc75`；审查修复 Work Commit `80243150563735173691743ba0b76022719ccebd`；需求与索引对齐 Work Commit `9a15625c7adc77fff8d96b2229b152ae0866a2b0`。候选不声称 WU039–WU044 实现或任何 Linux Gate PASS；WU001–WU038 已集成，79 requirements / 44 WUs / 100 edges 保持。
+
+| Candidate Architecture body | Git blob | Source commit |
+| --- | --- | --- |
+| [README.md](README.md) | `2956846941f997e4033e839acf82d983518566ed` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
+| [09-security.md](09-security.md) | `3ad9997eb42517f85a42b71ba858005961d9d407` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
+| [10-testing-strategy.md](10-testing-strategy.md) | `8d579058b1285f2373144b8430a2ec29d3765ed1` | `80243150563735173691743ba0b76022719ccebd` |
+| [11-backup-recovery.md](11-backup-recovery.md) | `625effba0c564d4e2889ec996c62cff402677934` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [12-deployment-design.md](12-deployment-design.md) | `aabc0dfe912f5197bae0196199ce926c4f2c359f` | `80243150563735173691743ba0b76022719ccebd` |
+| [13-requirements-mapping.md](13-requirements-mapping.md) | `cf0408cde29ff3744012d1a268e17dba4270bbfc` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
+| [ADR-006-native-runtime.md](adr/ADR-006-native-runtime.md) | `f780d9622bef95fa250e5cb75e458bcaac97a105` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [MACHINE-MAINTENANCE-ARCHITECTURE.md](MACHINE-MAINTENANCE-ARCHITECTURE.md) | `63af47989a168127c3073659e2f7cb4037a3c5ab` | `80243150563735173691743ba0b76022719ccebd` |
+| [MACHINE-MAINTENANCE-ARCHITECTURE.yaml](MACHINE-MAINTENANCE-ARCHITECTURE.yaml) | `08d07573cef64f7906fc7f57aa98178bb4bf5c59` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
+| [ACR-021](changes/ACR-021-linux-server-first-testing.md) | `642c21cb965a4b7fc65d33d67d4c5b27cb3d0afc` | `80243150563735173691743ba0b76022719ccebd` |
+
+本表是 candidate delta inventory，旧 V21 frozen inventory 继续由下方及 immutable Git 引用保存。未来真实 Linux 拓扑需按 WU040/041/044 重新 reconcile；本候选的 PLANNED/TBD 图不满足部署前 machine gate。
+
 ## 2026-10-24 ACR-020 / IPCR-017 最新权威发布 — Durable API Mutation Idempotency
 
 `ARCHITECTURE_BASELINE_V21=FROZEN/PUBLISHED`；`ACR020_STATUS=REVIEWED_PUBLISHED`。配套 `IMPLEMENTATION_PLAN_V18=FROZEN/PUBLISHED`、`IPCR017_STATUS=REVIEWED_PUBLISHED`。predecessor V20 完整保留于下方及 `d6d4928aeea4a765a50d7df062258f4ac5c65f56:docs/architecture/ARCHITECTURE_MANIFEST.md` 的 immutable Git 引用。
