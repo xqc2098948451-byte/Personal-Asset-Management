@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ChartPanel from '../components/ChartPanel.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
+import DataStatusBadge from '../components/DataStatusBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import RiskSummary from '../features/read/RiskSummary.vue'
 import FindingsTable from '../features/read/FindingsTable.vue'
@@ -11,7 +12,7 @@ import RunContext from '../features/read/RunContext.vue'
 import { goalData, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Goal } from '../features/read/contracts'
 import { bool, shape } from '../features/read/decode'
-import { amount, reason } from '../features/read/format'
+import { amount, label, reason } from '../features/read/format'
 import { loadMonthly, monthlyChart } from '../features/read/monthly'
 import type { MonthlyPoint } from '../features/read/monthly'
 import { problem, useResource } from '../features/read/resource'
@@ -85,9 +86,9 @@ const path = computed(() => {
       <section class="common-card"><h2>当前待关注事项</h2><FindingsTable :rows="data.known_findings.filter(row => row.status !== 'GREEN')" title="已知风险事项" />
         <FindingsTable :rows="data.unknown_rules" title="未知与不可评估事项" /></section>
       <section v-if="!state.monthly.points.length || state.historyProblem" class="common-card"><h2>总资产月度变化</h2><p :role="state.historyProblem ? 'alert' : undefined">{{ state.historyProblem || '尚无月度原始快照，资产变化不可用。' }}</p></section>
-      <template v-else><ChartPanel :chart="trend" /><p v-if="state.monthly.partial" role="status" class="read-notice">历史部分可用，失败月份保留空段；当前最多读取最近一百份历史索引。</p>
-        <details><summary>逐月策略与原件依据</summary><div class="table-scroll" tabindex="0" aria-label="逐月依据"><table><thead><tr><th>月份</th><th>数据日期</th><th>历史策略</th><th>状态 / 原件</th></tr></thead><tbody>
-          <tr v-for="row in state.monthly.points" :key="row.period"><th scope="row">{{ row.period }}</th><td>{{ row.dataDate ?? '未提供' }}</td><td>{{ row.strategyId ?? '未提供' }}</td><td>{{ row.problem ?? '原件可读' }}<small>{{ row.originalHash }}</small></td></tr>
+      <template v-else><ChartPanel :chart="trend" /><p v-if="state.monthly.partial" role="status" class="read-notice">历史部分可用：含缺月、历史数据问题或覆盖不足；不可用数值保留空段。当前最多读取最近一百份历史索引。</p>
+        <details open><summary>逐月策略、历史状态与原件依据</summary><div class="table-scroll" tabindex="0" aria-label="逐月依据"><table><thead><tr><th>月份</th><th>数据日期</th><th>历史策略</th><th>当时数据与风险</th><th>覆盖 / 原件</th></tr></thead><tbody>
+          <tr v-for="row in state.monthly.points" :key="row.period"><th scope="row">{{ row.period }}</th><td>{{ row.dataDate ?? '未提供' }}</td><td>{{ row.strategyId ?? '未提供' }}</td><td><DataStatusBadge :status="row.dataStatus" /><small>当时投资风险：{{ label(row.riskStatus) }}</small></td><td>{{ row.problem ?? '原件可读' }} · {{ row.coverageStatus === 'COMPLETE' ? '当时覆盖完整' : '当时覆盖不足或未知' }}<small>{{ row.missingReasons.join('；') }}</small><small>{{ row.originalHash }}</small></td></tr>
         </tbody></table></div></details></template>
     </template>
   </div>

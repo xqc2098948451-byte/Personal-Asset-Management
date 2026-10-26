@@ -53,4 +53,13 @@ describe('shared immutable read lifecycle and DTO boundary', () => {
     expect(result.points[11]!.dataDate).toBe('2026-10-31')
     expect(result.points[11]!.strategyId).toBe('ec2e96e1-4503-5e47-b6db-b3f43e40df28')
   })
+  it('preserves historical stale/conflict/coverage evidence even when publication exists', async () => {
+    const detail = clone(wire.history.snapshot_original)
+    detail.data.effective.data_status = 'CONFLICT'; detail.data.effective.coverage_status = 'INCOMPLETE'
+    detail.data.effective.missing_reasons = ['HISTORICAL_ASSESSMENT_INCOMPLETE']
+    const transport = fixtureTransport({ [`/api/v1/history/snapshots/${detail.data.artifact_id}/?mode=ORIGINAL`]: detail })
+    const result = await loadMonthly(transport)
+    expect(result.partial).toBe(true)
+    expect(result.points.at(-1)).toMatchObject({ dataStatus: 'CONFLICT', coverageStatus: 'INCOMPLETE', missingReasons: ['HISTORICAL_ASSESSMENT_INCOMPLETE'] })
+  })
 })

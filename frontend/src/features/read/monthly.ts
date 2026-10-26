@@ -1,4 +1,4 @@
-import type { ChartData } from '../../api/types'
+import type { ChartData, DataStatus, InvestmentRiskStatus } from '../../api/types'
 import { ApiError } from '../../api/client'
 import { bool, day, decimal, json, list, nullable, oneOf, period, record, shape, text } from './decode'
 import { dataStatus, pagination, riskStatus } from './contracts'
@@ -14,7 +14,8 @@ export const snapshotPayload = shape({ period, period_end: day, captured_at: tex
   coverage_status: text, missing_reasons: list(text), data_status: dataStatus, investment_risk_status: riskStatus,
   publication: nullable(shape({ run_id: text, valuation_date: day, metrics: list(historicMetric) })) })
 export type MonthlyPoint = { period: string; snapshotId: string | null; strategyId: string | null;
-  originalHash: string | null; dataDate: string | null; values: Record<string, string | null>; problem: string | null }
+  originalHash: string | null; dataDate: string | null; values: Record<string, string | null>; problem: string | null;
+  dataStatus: DataStatus | null; riskStatus: InvestmentRiskStatus | null; coverageStatus: string | null; missingReasons: string[] }
 
 export async function loadMonthly(transport: ReadTransport): Promise<{ points: MonthlyPoint[]; partial: boolean }> {
   const raw = await transport.request('/api/v1/history/?limit=100&offset=0')
@@ -32,8 +33,9 @@ export async function loadMonthly(transport: ReadTransport): Promise<{ points: M
     const n = end - 11 + index, current = `${Math.floor(n / 12)}-${String(n % 12 + 1).padStart(2, '0')}`
     const row = items.find(item => item.period === current)
     const result: MonthlyPoint = { period: current, snapshotId: row?.artifact_id ?? null, strategyId: null,
-      originalHash: row?.original_hash ?? null, dataDate: null, values: {}, problem: null }
-    if (!row) return { ...result, problem: '尚无该月原始快照' }
+      originalHash: row?.original_hash ?? null, dataDate: null, values: {}, problem: null,
+      dataStatus: null, riskStatus: null, coverageStatus: null, missingReasons: [] }
+    if (!row) { partial = true; return { ...result, problem: '尚无该月原始快照' } }
     try {
       const response = shape({ schema_version: text, data: shape({ artifact_id: text, mode: oneOf('ORIGINAL'),
         integrity_status: oneOf('VALID'), original_hash: text, effective_hash: text, effective: snapshotPayload }) })(
@@ -44,6 +46,9 @@ export async function loadMonthly(transport: ReadTransport): Promise<{ points: M
       const strategy = payload.strategy === null ? null : record(payload.strategy)
       result.strategyId = strategy === null ? null : text(strategy.id)
       result.dataDate = payload.publication?.valuation_date ?? null
+      result.dataStatus = payload.data_status; result.riskStatus = payload.investment_risk_status
+      result.coverageStatus = payload.coverage_status; result.missingReasons = payload.missing_reasons
+      if (payload.data_status !== 'FRESH' || payload.coverage_status !== 'COMPLETE') partial = true
       for (const metric of payload.publication?.metrics ?? []) result.values[metric.metric_key] = metric.value
       result.problem = payload.publication ? null : '历史估值不可用'
       return result
