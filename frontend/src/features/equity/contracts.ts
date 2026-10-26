@@ -30,6 +30,11 @@ export function eligibility(row: ReturnType<typeof poolMember>) {
 }
 export function availability(row: ReturnType<typeof poolMember>) {
   const labels: Record<string, string> = { OFFICIAL_CURRENT_POSITIVE: '可申购 · 官网当前已确认',
-    NO_CURRENT_RESTRICTION_PUBLISHED: '可申购 · 官网未见限购/暂停公告', OFFICIAL_CURRENT_SUSPENSION: '官网当前暂停 · 临时排除' }
+    NO_CURRENT_RESTRICTION_PUBLISHED: '可申购 · 官网未见限购/暂停公告', OFFICIAL_CURRENT_SUSPENSION: '官网当前暂停 · 临时排除',
+    OFFICIAL_PERSONAL_MANAGER_DIRECT_QUALIFICATION_EXCLUSION: '不合格 · 官方个人投资者直销资格排除' }
   return labels[row.availability_evidence_basis] ?? '当前可申购证据未决'
+}
+export function businessState(value: string) {
+  const labels: Record<string, string> = { CURRENTLY_AVAILABLE: '当前可购', TEMPORARY_CURRENT_EXCLUSION: '临时排除', INELIGIBLE: '不合格' }
+  return labels[value] ?? '未决'
 }

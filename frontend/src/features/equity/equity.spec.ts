@@ -5,6 +5,17 @@ import { ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 describe('WU032 six-section equity contract', () => {
+  it.each(['040047', '040048'])('keeps the known official exclusion for real share %s independent of the V1 direct-sales default', async code => {
+    const pool = clone(wire.assets.pool); pool.data.members = pool.data.members.filter(row => ['040047', '040048'].includes(row.share_code)); pool.pagination.count = 2
+    const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=nasdaq100&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises(); await w.get('select[aria-label="基金池指数范围"]').setValue('nasdaq100'); await flushPromises()
+    const row = w.findAll('tr').find(item => item.find('th').text().startsWith(code))!
+    expect(row.text()).toContain('不合格')
+    expect(row.text()).toContain('官方个人投资者直销资格排除')
+    expect(row.text()).toContain('V1 规则默认 · 非官网当前确认')
+    expect(row.text()).not.toContain('当前可申购证据未决')
+    w.unmount()
+  })
   it('renders holdings, plans, pool evidence levels and independent strategy/execution states', async () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
