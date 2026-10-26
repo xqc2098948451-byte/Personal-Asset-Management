@@ -1,5 +1,84 @@
 <script setup lang="ts">
-import PagePlaceholder from '../components/PagePlaceholder.vue'
+import { computed } from 'vue'
+import { api } from '../api/client'
+import ResourceFeedback from '../features/read/ResourceFeedback.vue'
+import { label } from '../features/read/format'
+import { useResource } from '../features/read/resource'
+import type { ReadTransport } from '../features/read/resource'
+import OperationalState from '../features/settings/OperationalState.vue'
+import PolicyFacts from '../features/settings/PolicyFacts.vue'
+import { healthData, settingsData, readSystem } from '../features/settings/contracts'
+import { present, yes, when, kind, operationalLabel, operationalReason } from '../features/settings/format'
+const props = defineProps<{ transport?: ReadTransport }>()
+const client = props.transport ?? api
+const health = useResource(async () => readSystem(await client.request('/api/v1/system/health/'), healthData))
+const settings = useResource(async () => readSystem(await client.request('/api/v1/system/settings/'), settingsData))
+const h = computed(() => health.value.value), s = computed(() => settings.value.value)
+const run = computed(() => h.value?.retention_maintenance.last_run)
+const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, { key: 'deleted_observations', name: '已提交删除观测', unit: '条' },
+  { key: 'pruned_bodies', name: '已提交清理原文', unit: '份' }, { key: 'pruned_bytes', name: '已提交清理原文大小', unit: '字节' },
+  { key: 'protected', name: '受保护记录', unit: '条' }, { key: 'skipped', name: '跳过记录', unit: '条' }] as const
+const modules = ['equity', 'bond', 'gold', 'cash'] as const
+async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh()]) }
 </script>
-
-<template><PagePlaceholder title="系统设置" description="系统运行与维护记录" /></template>
+<template>
+  <div class="read-page settings-page">
+    <header class="read-page-header"><div><p class="eyebrow">运行与维护证据</p><h1>系统设置与健康</h1><p>查看系统状态、来源证据和允许展示的运行配置。</p></div>
+      <button type="button" :disabled="health.busy.value || settings.busy.value" @click="refresh">重新读取</button></header>
+    <div aria-label="系统健康读取反馈"><ResourceFeedback :busy="health.busy.value" :error="health.error.value" :has-value="!!h" :received-at="health.receivedAt.value" @retry="health.refresh" /></div>
+    <div aria-label="允许设置读取反馈"><ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
+    <section class="common-card"><h2>系统健康</h2><p class="read-note">运维状态独立于投资风险与金融数据状态，各项日期沿用对应业务证据。</p>
+      <template v-if="h"><div class="health-grid"><article data-system="database"><h3>数据库</h3><OperationalState :status="h.database.status" :reason="h.database.reason" />
+        <dl class="fact-list"><dt>数据库大小</dt><dd>{{ present(h.database.database_bytes, '字节') }}</dd><dt>写入探测耗时</dt><dd>{{ present(h.database.write_elapsed_ms, '毫秒') }}</dd></dl>
+        <h4>结构与迁移</h4><OperationalState :status="h.database.schema.status" :reason="h.database.schema.reason" /><dl class="fact-list"><dt>应用结构版本</dt><dd>{{ present(h.database.schema.application_schema_version) }}</dd><dt>市场迁移完成</dt><dd>{{ yes(h.database.schema.market_migration_complete) }}</dd></dl></article>
+        <article data-system="scheduler"><h3>调度器</h3><OperationalState :status="h.scheduler.status" :reason="h.scheduler.reason" /><dl class="fact-list"><dt>租约代次</dt><dd>{{ present(h.scheduler.generation) }}</dd><dt>租约到期</dt><dd>{{ when(h.scheduler.lease_expires_at) }}</dd><dt>租约心跳</dt><dd>{{ when(h.scheduler.heartbeat_at) }}</dd><dt>已观察心跳</dt><dd>{{ when(h.scheduler.observed_at) }}</dd><dt>心跳时限</dt><dd>{{ h.scheduler.heartbeat_deadline_seconds }} 秒</dd></dl></article>
+      </div><h3>采集作业</h3><div v-if="h.collectors.jobs.length" class="table-scroll" tabindex="0" aria-label="采集作业"><table><caption>实际执行记录与成功业务日期</caption><thead><tr><th>作业 / 启用</th><th>状态 / 结果</th><th>尝试 / 成功时间</th><th>计划槽位</th><th>成功业务日期</th><th>结构验证 / 错误</th></tr></thead><tbody><tr v-for="job in h.collectors.jobs" :key="job.job_id"><th scope="row">{{ job.job_key }}<small>启用：{{ yes(job.enabled) }}</small></th><td><OperationalState :status="job.status" :reason="job.reason" /><small>最近结果：{{ label(job.last_outcome) }}</small></td><td>{{ when(job.last_attempt_at) }}<small>最近成功：{{ when(job.last_success_at) }}</small></td><td>{{ when(job.scheduled_slot) }}</td><td>{{ present(job.last_success_data_date) }}</td><td>{{ operationalLabel(job.schema_validation_status) }}<small>{{ job.error_category ? operationalReason(job.error_category) : '无错误记录' }}</small></td></tr></tbody></table></div><p v-else class="read-empty">尚无采集作业记录。</p></template>
+      <p v-else-if="!health.busy.value" class="read-empty">系统健康资料不可用。</p>
+    </section>
+    <section class="common-card"><h2>数据源状态</h2>
+      <template v-if="h"><h3>行情刷新</h3><OperationalState :status="h.market_refresh.status" :reason="h.market_refresh.reason" /><p>最后成功业务日期：{{ present(h.market_refresh.last_success_data_date) }}</p>
+        <p class="read-note">业务日期表示已接纳数据；传输、解析与访问时间分别保留，不据此改写行情日期。来源验证状态与许可证明分别判断，当前接口未提供许可证明。</p>
+        <article v-for="source in h.collectors.sources" :key="source.source_id" class="source-entry"><h3>{{ source.identifier }} · {{ source.version }}</h3><OperationalState :status="source.status" :reason="source.reason" />
+          <dl class="fact-list"><dt>来源标识</dt><dd>{{ source.source_id }}</dd><dt>启用</dt><dd>{{ yes(source.enabled) }}<small v-if="source.enabled_reason">{{ operationalReason(source.enabled_reason) }}</small></dd>
+            <dt>最近尝试时间</dt><dd>{{ when(source.last_attempt_at) }}</dd><dt>最近结果 / 错误</dt><dd>{{ operationalLabel(source.last_outcome) }} / {{ source.error_category ? operationalReason(source.error_category) : '无错误记录' }}</dd>
+            <dt>证据类型 / 范围</dt><dd>{{ present(source.evidence_kind) }} / {{ operationalLabel(source.evidence_scope) }}</dd><dt>结构验证状态</dt><dd>{{ operationalLabel(source.schema_validation_status) }}</dd><dt>最后成功业务日期</dt><dd>{{ present(source.last_success_data_date) }}</dd></dl>
+          <details><summary>来源验证记录</summary><dl v-if="source.validation_record" class="fact-list"><dt>记录标识 / 时间</dt><dd>{{ source.validation_record.record_id }} / {{ when(source.validation_record.recorded_at) }}</dd><dt>访问成功 / 解析成功</dt><dd>{{ yes(source.validation_record.access_success) }} / {{ yes(source.validation_record.parse_success) }}</dd><dt>验证状态 / 新业务日期</dt><dd>{{ operationalLabel(source.validation_record.validation_status) }} / {{ present(source.validation_record.new_data_date) }}</dd></dl><p v-else>尚无来源验证记录。</p></details>
+        </article><p v-if="!h.collectors.sources.length" class="read-empty">尚无数据源记录。</p>
+      </template>
+      <template v-if="s"><details><summary>来源刷新策略与版本化验证</summary><div v-if="s.source_refresh_policies.length" class="table-scroll" tabindex="0" aria-label="来源刷新策略"><table><thead><tr><th>策略 / 版本</th><th>启用</th><th>时间窗口 / 时区</th><th>最小间隔</th><th>每日机会上限</th></tr></thead><tbody><tr v-for="policy in s.source_refresh_policies" :key="policy.policy_id"><th scope="row">{{ policy.policy_id }} · {{ policy.version }}</th><td>{{ yes(policy.enabled) }}</td><td>{{ policy.active_start }} ～ {{ policy.active_end }}<small>{{ policy.timezone }}</small></td><td>{{ policy.min_interval_seconds }} 秒</td><td>{{ policy.max_opportunities_per_day }} 次</td></tr></tbody></table></div><p v-else>尚无来源刷新策略。</p>
+        <ul v-if="s.source_validation.length"><li v-for="source in s.source_validation" :key="source.source_id">{{ source.identifier }} · {{ source.version }}：{{ operationalLabel(source.validation_status) }}</li></ul><p v-else>尚无版本化验证状态。</p></details></template>
+    </section>
+    <section class="common-card"><h2>人工确认状态</h2><template v-if="h"><div class="table-scroll" tabindex="0" aria-label="各模块人工确认"><table><caption>每个模块的独立月度确认事实</caption><thead><tr><th>模块</th><th>状态</th><th>月份 / 业务日期</th><th>确认时间</th><th>来源</th></tr></thead><tbody><tr v-for="module in modules" :key="module"><th scope="row">{{ module === 'cash' ? '现金' : label(module) }}</th><td><OperationalState :status="h.account_confirmations[module].status" :reason="h.account_confirmations[module].reason" /></td><td>{{ present(h.account_confirmations[module].period) }} / {{ present(h.account_confirmations[module].as_of_date) }}</td><td>{{ when(h.account_confirmations[module].confirmed_at) }}</td><td>{{ operationalLabel(h.account_confirmations[module].source_kind) }}<small>{{ present(h.account_confirmations[module].confirmation_id) }}</small></td></tr></tbody></table></div>
+      <h3>月度快照</h3><OperationalState :status="h.snapshot.status" :reason="h.snapshot.reason" /><dl class="fact-list"><dt>月份 / 期末</dt><dd>{{ present(h.snapshot.period) }} / {{ present(h.snapshot.period_end) }}</dd><dt>捕获时间</dt><dd>{{ when(h.snapshot.captured_at) }}</dd><dt>覆盖 / 快照标识</dt><dd>{{ operationalLabel(h.snapshot.coverage_status) }} / {{ present(h.snapshot.snapshot_id) }}</dd><dt>历史策略 / 估值批次</dt><dd>{{ present(h.snapshot.strategy_version_id) }} / {{ present(h.snapshot.valuation_run_id) }}</dd></dl></template></section>
+    <section class="common-card"><h2>维护与备份</h2>
+      <template v-if="h"><div class="health-grid"><article><h3>最近明确维护记录</h3><OperationalState :status="h.maintenance.status" :reason="h.maintenance.reason" /><dl class="fact-list"><dt>事件</dt><dd>{{ operationalLabel(h.maintenance.event) }}</dd><dt>发生时间</dt><dd>{{ when(h.maintenance.occurred_at) }}</dd><dt>发布引用</dt><dd>{{ present(h.maintenance.release_ref) }}</dd></dl></article>
+        <article><h3>备份与恢复状态</h3><OperationalState :status="h.backup_restore.provider_status" :reason="h.backup_restore.provider_reason" /><dl class="fact-list"><dt>最近备份</dt><dd>{{ h.backup_restore.last_backup === null ? '未提供（null）' : '未提供' }}</dd><dt>恢复验证</dt><dd>{{ h.backup_restore.restore_test === null ? '未提供（null）' : '未提供' }}</dd></dl><p class="read-note">备份记录和恢复验证分别保留，当前提供方尚未实现。</p></article></div>
+        <h3>数据留存运行</h3><OperationalState :status="h.retention_maintenance.status" :reason="h.retention_maintenance.reason" /><p class="read-note">以下仅显示运行已实际提交的计数；未提供的计数保留未知。</p>
+        <dl class="fact-list"><template v-for="field in countFields" :key="field.key"><dt>{{ field.name }}</dt><dd :data-retention-count="field.key">{{ present(h.retention_maintenance.counts[field.key], field.unit) }}</dd></template></dl>
+        <template v-if="run"><h4>最近运行及冻结策略</h4><OperationalState :status="run.status" :reason="run.error_category" /><dl class="fact-list"><dt>运行标识 / 计划槽位</dt><dd>{{ run.run_id }} / {{ when(run.scheduled_slot) }}</dd><dt>实际开始 / 完成时间</dt><dd>{{ when(run.started_at) }} / {{ when(run.finished_at) }}</dd><dt>冻结策略标识 / 版本</dt><dd>{{ present(run.policy_id) }} / {{ present(run.policy_version) }}</dd><dt>冻结运行起点</dt><dd>{{ when(run.run_started_at) }}</dd><dt>失败原因</dt><dd>{{ run.failure_reason ? operationalReason(run.failure_reason) : '无失败原因记录' }}</dd><dt>运行启用证据</dt><dd>{{ yes(run.enabled) }}</dd></dl>
+          <h4>冻结截止日期</h4><dl v-if="run.cutoffs && Object.keys(run.cutoffs).length" class="fact-list"><template v-for="(date, category) in run.cutoffs" :key="category"><dt>{{ kind(category) }}</dt><dd>{{ date }}</dd></template></dl><p v-else>截止日期未提供。</p>
+          <h4>检查点</h4><dl class="fact-list"><dt>阶段 / 待处理原文</dt><dd>{{ run.checkpoint_summary.phase === 'observation' ? '观测' : run.checkpoint_summary.phase === 'body' ? '原文' : run.checkpoint_summary.phase === 'complete' ? '完成' : '未提供' }} / {{ yes(run.checkpoint_summary.pending_body) }}</dd><dt>检查点原因</dt><dd>{{ operationalReason(run.checkpoint_summary.reason) }}</dd></dl>
+          <h4>受保护与跳过原因</h4><dl v-if="run.protected_skipped_reasons && Object.keys(run.protected_skipped_reasons).length" class="fact-list"><template v-for="(count, code) in run.protected_skipped_reasons" :key="code"><dt>{{ operationalReason(code) }}</dt><dd>{{ present(count, '条') }}</dd></template></dl><p v-else>原因计数未提供。</p></template><p v-else class="read-empty">尚无留存运行记录；实际删除和检查点均未知。</p>
+        <PolicyFacts :policy="h.retention_maintenance.current_policy" title="健康读取时的当前留存策略" />
+        <h3>存储与最早保留日期</h3><OperationalState :status="h.storage.database_status" /><dl class="fact-list"><dt>数据库大小</dt><dd>{{ present(h.storage.database_bytes, '字节') }}</dd><dt>受管原文数量 / 大小</dt><dd>{{ h.storage.managed_body_count }} 份 / {{ h.storage.managed_body_bytes }} 字节</dd><dt>大小口径</dt><dd>已记录的 PRESENT 与 PRUNING 原文大小，不代表磁盘实时扫描。</dd></dl>
+        <div class="table-scroll" tabindex="0" aria-label="原文存储状态"><table><thead><tr><th>原文状态</th><th>数量</th><th>记录大小</th></tr></thead><tbody><tr v-for="(state, code) in h.storage.body_states" :key="code"><th scope="row">{{ code }}</th><td>{{ state?.count }} 份</td><td>{{ present(state?.recorded_bytes, '字节') }}</td></tr></tbody></table></div>
+        <div class="table-scroll" tabindex="0" aria-label="各类最早保留日期"><table><thead><tr><th>类别</th><th>状态 / 原因</th><th>最早保留日期</th></tr></thead><tbody><tr v-for="(entry, category) in h.storage.oldest_retained_dates" :key="category"><th scope="row">{{ kind(category) }}</th><td><OperationalState v-if="entry" :status="entry.status" :reason="entry.reason" /></td><td>{{ present(entry?.oldest_retained_date) }}</td></tr></tbody></table></div>
+      </template>
+      <template v-if="s"><h3>允许展示的系统配置</h3><PolicyFacts :policy="s.retention_policy" title="设置读取时的当前留存策略" /><p class="read-note">当前配置与历史运行冻结配置分别展示；设置页仅提供读取。</p>
+        <h4>留存作业配置</h4><OperationalState :status="s.retention_job.status" :reason="s.retention_job.reason" /><dl class="fact-list"><dt>作业启用 / 配置版本</dt><dd>{{ yes(s.retention_job.enabled) }} / {{ present(s.retention_job.config_version) }}</dd><dt>间隔 / 错过槽位策略</dt><dd>{{ present(s.retention_job.interval_seconds, '秒') }} / {{ operationalLabel(s.retention_job.missed_policy) }}</dd><dt>宽限 / 最大尝试</dt><dd>{{ present(s.retention_job.misfire_grace_seconds, '秒') }} / {{ present(s.retention_job.max_attempts, '次') }}</dd><dt>清理启用</dt><dd>{{ yes(s.retention_job.config?.cleanup_enabled) }}</dd><dt>批量上限 / 运行预算</dt><dd>{{ present(s.retention_job.config?.batch_size, '条') }} / {{ present(s.retention_job.config?.runtime_budget_seconds, '秒') }}</dd></dl>
+        <h4>软件发布</h4><OperationalState :status="s.software_release.status" :reason="s.software_release.reason" /><dl class="fact-list"><dt>明确发布事件 / 引用</dt><dd>{{ operationalLabel(s.software_release.event) }} / {{ present(s.software_release.release_ref) }}</dd><dt>发布时间</dt><dd>{{ when(s.software_release.occurred_at) }}</dd></dl>
+        <details><summary>数据版本、作业版本与 API 合同</summary><dl class="fact-list"><dt>系统 / 市场 / 保护代次</dt><dd>{{ present(s.data_versions.system_data_generation) }} / {{ present(s.data_versions.market_data_generation) }} / {{ present(s.data_versions.market_protection_generation) }}</dd><dt>留存策略版本</dt><dd>{{ present(s.data_versions.retention_policy_version) }}</dd><dt>API 合同</dt><dd>{{ s.api_schemas.join('、') || '未提供' }}</dd></dl><ul><li v-for="job in s.data_versions.job_config_versions" :key="job.job_key">{{ job.job_key }}：配置版本 {{ job.version }}</li></ul><dl class="fact-list"><template v-for="(version, app) in s.data_versions.applied_migrations" :key="app"><dt>{{ app }}</dt><dd>{{ version }}</dd></template></dl></details>
+      </template>
+    </section>
+  </div>
+</template>
+<style scoped>
+.health-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+.source-entry { padding: 14px 0; border-top: 1px solid #e1e5e8; }
+.settings-page small { display: block; overflow-wrap: anywhere; }
+.settings-page dd { overflow-wrap: anywhere; }
+.settings-page h3 { font-size: 15px; color: #30435b; margin-top: 24px; }
+.settings-page h4 { font-size: 13px; color: #526c8c; }
+.settings-page table { min-width: 540px; }
+@media (max-width: 900px) { .health-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+</style>
