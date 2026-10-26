@@ -15,7 +15,7 @@ const label = computed(() => labels[props.status] ?? '状态不可用')
     <div v-if="coverage" class="coverage">
       <p>可评估规则 {{ coverage.evaluable }} / {{ coverage.applicable }} · {{ coverage.complete ? '全部可评估' : '部分覆盖' }}</p>
       <ul v-if="coverage.unknown_rules.length" aria-label="未知规则">
-        <li v-for="rule in coverage.unknown_rules" :key="rule.rule_id">{{ rule.critical ? '关键规则' : '规则' }} {{ rule.rule_id }}：{{ rule.reason }}</li>
+        <li v-for="rule in coverage.unknown_rules" :key="rule.rule_id">{{ rule.critical ? '关键规则' : '规则' }} {{ rule.label ?? rule.rule_id }}：{{ rule.reason }}</li>
       </ul>
     </div>
   </div>

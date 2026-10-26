@@ -1,0 +1,86 @@
+import { ApiError } from '../../api/client'
+import { bool, day, integer, invalid, list, nullable, oneOf, period, record, shape, text } from '../read/decode'
+import type { Decoder, Decoded } from '../read/decode'
+
+// Only named operational fields are admitted. No raw configuration object reaches a template.
+const identity: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(value) ? value : invalid()
+const category: Decoder<string> = value => typeof value === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(value) ? value : invalid()
+const timestamp: Decoder<string> = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value)) ? value : invalid()
+const timezone: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z_+-]+(?:\/[A-Za-z_+-]+){0,2}$/.test(value) ? value : invalid()
+const time: Decoder<string> = value => typeof value === 'string' && /^\d{2}:\d{2}:\d{2}$/.test(value) ? value : invalid()
+const optional = <T>(decode: Decoder<T>): Decoder<T | null> => value => value === undefined || value === null ? null : decode(value)
+function namedMap<const K extends string, T>(keys: readonly K[], decode: Decoder<T>): Decoder<Partial<Record<K, T>>> {
+  return value => { const row = record(value), result: Partial<Record<K, T>> = {}
+    for (const key of keys) if (Object.hasOwn(row, key)) result[key] = decode(row[key])
+    return result }
+}
+export const kinds = ['nav', 'fx', 'index', 'gold', 'quote', 'constraint', 'metadata_status'] as const
+const statuses = oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED', 'PARTIAL', 'RUNNING', 'SUCCEEDED', 'FAILED', 'SKIPPED', 'QUEUED', 'NOT_AVAILABLE')
+const stateFields = { status: statuses, reason: nullable(category) }
+const policyConfig = shape({ version: identity, observation_days: integer, raw_body_days: integer, superseded_universe_days: integer,
+  timezone, calendar: oneOf('GREGORIAN_CALENDAR_DAYS'), date_basis: oneOf('as_of_date'), cadence: oneOf('DAILY', 'WEEKLY', 'MONTHLY'),
+  batch_size: nullable(integer), runtime_budget_seconds: nullable(integer), maintenance_threshold_bytes: nullable(integer),
+  observation_overrides: nullable(namedMap(kinds, integer)) })
+const policy = shape({ ...stateFields, policy_id: nullable(identity), config: nullable(policyConfig) })
+const counts = { candidates: nullable(integer), deleted_observations: nullable(integer), pruned_bodies: nullable(integer),
+  pruned_bytes: nullable(integer), protected: nullable(integer), skipped: nullable(integer) }
+const categories: Decoder<Record<string, number | null>> = value => Object.fromEntries(Object.entries(record(value)).map(([key, item]) => [category(key), nullable(integer)(item)]))
+const checkpointFields = { policy_id: nullable(identity), policy_version: nullable(identity), run_started_at: nullable(timestamp),
+  phase: nullable(oneOf('observation', 'body', 'complete')), cutoffs: nullable(namedMap([...kinds, 'body'], day)),
+  protected_skipped_reasons: nullable(categories), reason: nullable(category), pending_body: bool }
+const checkpoint = shape(checkpointFields)
+const retention = shape({ ...stateFields, counts: shape(counts), current_policy: policy,
+  last_run: nullable(shape({ run_id: identity, status: statuses, scheduled_slot: timestamp, started_at: nullable(timestamp),
+    finished_at: nullable(timestamp), error_category: nullable(category), ...checkpointFields, ...counts,
+    checkpoint_summary: checkpoint, failure_reason: nullable(category), enabled: nullable(bool) })) })
+const sourceValidation = shape({ record_id: identity, recorded_at: timestamp, access_success: bool, parse_success: bool,
+  validation_status: category, new_data_date: nullable(day) })
+const confirmation = shape({ ...stateFields, confirmation_id: nullable(identity), period: nullable(period),
+  as_of_date: nullable(day), confirmed_at: nullable(timestamp), source_kind: nullable(category) })
+const maintenance = shape({ ...stateFields, event: nullable(oneOf('MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY')),
+  release_ref: nullable(identity), occurred_at: nullable(timestamp) })
+export const healthData = shape({
+  database: shape({ ...stateFields, database_bytes: nullable(integer), write_elapsed_ms: nullable(value => typeof value === 'number' && value >= 0 && Number.isFinite(value) ? value : invalid()),
+    schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) }),
+  scheduler: shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
+    observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer }),
+  collectors: shape({ jobs: list(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
+    last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
+    error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })),
+    sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),
+      last_attempt_at: nullable(timestamp), last_outcome: nullable(category), evidence_kind: nullable(identity),
+      evidence_scope: nullable(oneOf('SOURCE_IDENTIFIER', 'MARKET_SOURCE_REVISION')), error_category: nullable(category),
+      validation_record: nullable(sourceValidation), schema_validation_status: category, last_success_data_date: nullable(day) })) }),
+  market_refresh: shape({ ...stateFields, last_success_data_date: nullable(day) }),
+  account_confirmations: shape({ equity: confirmation, bond: confirmation, gold: confirmation, cash: confirmation }),
+  snapshot: shape({ ...stateFields, snapshot_id: nullable(identity), period: nullable(period), period_end: nullable(day), captured_at: nullable(timestamp),
+    coverage_status: nullable(category), strategy_version_id: nullable(identity), valuation_run_id: nullable(identity) }),
+  backup_restore: shape({ provider_status: statuses, provider_reason: nullable(category),
+    last_backup: oneOfNull, restore_test: oneOfNull }),
+  maintenance, retention_maintenance: retention,
+  storage: shape({ database_bytes: nullable(integer), database_status: statuses, managed_body_count: integer, managed_body_bytes: integer,
+    body_usage_basis: oneOf('PERSISTED_PRESENT_AND_PRUNING_RECORDED_BYTES'),
+    body_states: namedMap(['PRESENT', 'PRUNING', 'PRUNED', 'MISSING'], shape({ count: integer, recorded_bytes: nullable(integer) })),
+    oldest_retained_dates: namedMap(kinds, shape({ ...stateFields, oldest_retained_date: nullable(day) })) }),
+})
+function oneOfNull(value: unknown): null { return value === null ? null : invalid() }
+const retentionJob = shape({ ...stateFields, config: nullable(shape({ cleanup_enabled: nullable(bool), batch_size: nullable(integer), runtime_budget_seconds: nullable(integer) })),
+  enabled: optional(bool), config_version: optional(integer), interval_seconds: optional(integer), missed_policy: optional(oneOf('LATEST', 'SKIP')),
+  misfire_grace_seconds: optional(integer), max_attempts: optional(integer) })
+export const settingsData = shape({ retention_policy: policy, retention_job: retentionJob,
+  source_refresh_policies: list(shape({ policy_id: identity, version: integer, timezone, active_start: time, active_end: time,
+    min_interval_seconds: integer, max_opportunities_per_day: integer, enabled: bool })),
+  source_validation: list(shape({ source_id: identity, identifier: identity, version: identity, validation_status: category })),
+  software_release: maintenance, data_versions: shape({ system_data_generation: nullable(integer), market_data_generation: nullable(integer),
+    market_protection_generation: nullable(integer), retention_policy_version: nullable(identity),
+    job_config_versions: list(shape({ job_key: identity, version: integer })),
+    applied_migrations: namedMap(['accounts', 'calculation', 'core', 'history', 'jobs', 'market', 'strategy'], identity) }),
+  api_schemas: list(oneOf('asset-read-v1', 'risk-goal-read-v1', 'history-read-v1', 'system-read-v1')) })
+export type Health = Decoded<typeof healthData>
+export type Settings = Decoded<typeof settingsData>
+export type RetentionPolicy = Decoded<typeof policy>
+export function readSystem<T>(value: unknown, decode: Decoder<T>): T {
+  const body = shape({ schema_version: text, data: decode })(value)
+  if (body.schema_version !== 'system-read-v1') throw new ApiError(0, 'INVALID_RESPONSE')
+  return body.data
+}

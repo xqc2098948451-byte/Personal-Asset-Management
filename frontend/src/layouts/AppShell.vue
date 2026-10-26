@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import { navigation } from '../router/index'
 const signingOut = ref(false)
 const error = ref('')
 async function logout() {
   signingOut.value = true; error.value = ''
-  try { await api.logout() } catch { error.value = '退出未成功，请重试。' }
+  try { await api.logout() } catch (cause) {
+    error.value = cause instanceof ApiError && cause.code === 'UNRESOLVED_MUTATION'
+      ? '历史更正结果尚待核实。请返回历史页面使用原请求重试，确认结果后再退出。' : '退出未成功，请重试。'
+  }
   finally { signingOut.value = false }
 }
 </script>

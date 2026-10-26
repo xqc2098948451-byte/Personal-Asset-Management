@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
+import { assertViewport, installReads } from './read-support'
 
 const labels = ['总览', '股票', '债券', '黄金', '现金', '策略设置', '风险提示', '历史报告', '系统设置']
 
-test('login, fixed nine-route placeholders, keyboard navigation and explicit logout', async ({ page }, testInfo) => {
+test('login, fixed nine business routes, keyboard navigation and explicit logout', async ({ page }, testInfo) => {
+  await installReads(page)
   let authenticated = false
   const requests: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -44,7 +46,7 @@ test('login, fixed nine-route placeholders, keyboard navigation and explicit log
       await expect(page.locator('[data-strategy-field]')).toHaveCount(75)
       await expect(page.getByRole('button', { name: '预览变更', exact: true })).toBeVisible()
       await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
-    } else await expect(page.getByRole('heading', { name: '功能尚未开放' })).toBeVisible()
+    } else await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
   }
   await nav.getByRole('link', { name: '总览' }).focus()
   await page.keyboard.press('Enter')
@@ -53,7 +55,7 @@ test('login, fixed nine-route placeholders, keyboard navigation and explicit log
   await page.setViewportSize({ width: 1440, height: 950 })
   await page.screenshot({ path: testInfo.outputPath('shell-desktop.png'), fullPage: true })
   await page.setViewportSize({ width: 620, height: 850 })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await assertViewport(page, 620, 850)
   await page.screenshot({ path: testInfo.outputPath('shell-narrow.png'), fullPage: true })
   await page.getByRole('button', { name: '退出登录' }).click()
   await expect(page).toHaveURL(/\/auth\/login/)

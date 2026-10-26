@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { DataStatus } from '../api/types'
-const props = defineProps<{ status: DataStatus; asOfDate?: string | null; reason?: string }>()
+const props = defineProps<{ status: DataStatus | null; asOfDate?: string | null; reason?: string }>()
 const labels: Record<DataStatus, string> = { FRESH: '数据有效', STALE: '数据陈旧', MISSING: '数据缺失', CONFLICT: '数据冲突' }
-const label = computed(() => labels[props.status] ?? '状态不可用')
+const label = computed(() => props.status === null ? '字段状态未提供' : labels[props.status] ?? '状态不可用')
 </script>
 
 <template>
