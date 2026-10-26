@@ -1,4 +1,10 @@
-# ARCHITECTURE_BASELINE_V22 冻结清单
+# ARCHITECTURE_BASELINE_V23 冻结清单
+
+## 2026-10-26 ACR-022 / Architecture V23 正式治理发布
+
+`ARCHITECTURE_BASELINE_V23=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；`ACR022_STATUS=REVIEWED_PUBLISHED`；配套 Product V9/BCR-009、Plan V20/IPCR-019 与 UDR-002 Phase 1 政策同步生效。Owner 授权 exact candidate `869b36def6c047ed7cbc97da78c996a53be2730e`；ordinary no-ff merge `6feb0d3ede055c79159ea6b84c2004a062c62d8b` 的 parents 为 `7cc68ebd11e8628ad3fbd975e15a2f6835f31d83` / exact candidate，完整 tree `ed272887068a1f900d3e0b2ba039a2d3caedcf91` 相等。下方 V23 候选 blob 表成为本次正式正文绑定；V22 与全部历史保留。
+
+架构政策只允许 `tencent-pam` 的 PAM 专用同机本地备份目标；一致性、age 加密能力、公私钥分离、新空目录恢复及隔离要求仍为未来 WU039 实施合同。实际密钥保管人、恢复操作人和授权、独立故障域介质尚未决定或交付；同机本地包不满足完整 Gate5。`ACTUAL_OPERATIONAL_START` 未建立，未来 MMA-PREDEPLOY 仍须按真实拓扑重核。当前远端状态仅 `REMOTE_PUBLICATION_PENDING`，实际远端完成证明保存在仓库外最终集成回执。
 
 ## 2026-10-26 ACR-022 / Architecture V23 分阶段本地备份治理候选
 

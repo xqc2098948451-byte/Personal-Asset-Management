@@ -1,3 +1,18 @@
+# 2026-10-26 UDR-002 Phase 1 正式治理发布机器映射
+
+本节对应 YAML 顶层 `udr002_phased_local_backup_publication`，优先于下方候选与历史状态 overlay。Product V9/BCR-009、Architecture V23/ACR-022、Plan V20/IPCR-019 已本地正式治理发布；`tencent-pam` 的 PAM 专用同机备份仅为获批**过渡政策**，实际目录、账号、服务、密钥、备份及恢复均未实施。exact reviewed candidate `869b36def6c047ed7cbc97da78c996a53be2730e` 经 no-ff merge `6feb0d3ede055c79159ea6b84c2004a062c62d8b` 集成，完整 tree `ed272887068a1f900d3e0b2ba039a2d3caedcf91` 等价。远端发布在本状态创作时待独立审查与普通推送。
+
+| 当前治理状态 | 精确含义 |
+| --- | --- |
+| Phase 1 | `LOCAL_TRANSITIONAL_BACKUP_POLICY_APPROVED`；无独立故障域，实际 WU039 未开始 |
+| Phase 2 | `OWNER_REVIEW_PENDING`；独立介质、正式密钥/恢复责任、保留/容量/费用/RPO/RTO/自动删除未批准 |
+| 起算 | `ACTUAL_OPERATIONAL_START=NOT_ESTABLISHED`；两个月观察尚未开始 |
+| WU039/WU040 | 均 `NOT_STARTED`；未来 Phase 1 受审集成后才可能单独授权 WU040 有界非生产准备 |
+| Gate5/生产 | `BLOCKED_INDEPENDENT_COPY`；Gate1–9 未因治理发布 PASS，Gate9 仍独立授权 |
+| 计数 | 79 requirements、44 WUs、100 direct edges、WU001–WU038 完成、38/44 |
+
+本发布 overlay 不证明实际 Linux 拓扑、容量、备份/恢复或 MMA-PREDEPLOY 已验收。下方候选和历史映射保留创建时点；远端最终状态以仓库外 `D:/Asset Manage/udr002-phased-local-backup-final-integration-20261026/owner-return.json` 的 fresh 验证为准。
+
 # 2026-10-26 UDR-002 分阶段本地备份候选机器映射
 
 状态 `CANDIDATE_NOT_PUBLISHED`；当前发布权威仍为 Product V8 / Architecture V22 / Plan V19，精确 base main `7cc68ebd11e8628ad3fbd975e15a2f6835f31d83`。本节与 YAML 顶层 `udr002_phased_local_backup_candidate` 对应；旧 Linux-first publication 与所有历史 map 原样留在下方。候选 UDR-002 / BCR-009 / ACR-022 / IPCR-019 不等于 runtime、主机拓扑或 Gate 已实施。

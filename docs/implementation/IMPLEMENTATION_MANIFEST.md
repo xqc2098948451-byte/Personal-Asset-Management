@@ -1,4 +1,12 @@
-# IMPLEMENTATION_PLAN_V19 冻结清单
+# IMPLEMENTATION_PLAN_V20 冻结清单
+
+## 2026-10-26 IPCR-019 / Plan V20 正式治理发布
+
+`IMPLEMENTATION_PLAN_V20=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；`IPCR019_STATUS=REVIEWED_PUBLISHED`。配套 Product V9/BCR-009、Architecture V23/ACR-022、UDR-002 Phase 1 本地过渡政策生效；下方 V20 候选 blob 表成为正式正文绑定，V19、旧 STOP 和历史时点文字保留。Owner 授权 exact candidate `869b36def6c047ed7cbc97da78c996a53be2730e`；ordinary no-ff merge `6feb0d3ede055c79159ea6b84c2004a062c62d8b` parents 为 `7cc68ebd11e8628ad3fbd975e15a2f6835f31d83` / exact candidate，完整 tree `ed272887068a1f900d3e0b2ba039a2d3caedcf91` 相等。
+
+WU039 Phase 1 代码尚未实施；未来须另获实施授权、通过定向测试/独立审查且正式集成后，才可记 `PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY`，仍不计 `INTEGRATED_COMPLETE`。独立加密副本与从独立介质取回恢复仍属 Phase 2 完整义务。WU040 仍未实施，受限非生产准入须 Phase 1 受审集成并另获 WU040/测试部署/具体操作授权；原 WU039→WU040 直接依赖保留。Gate5 仍 `BLOCKED_INDEPENDENT_COPY`，Gate6–9 不能正式 PASS，WU044 无生产授权。79 requirements /44 WUs /100 direct edges /完成 WU001–WU038 /进度 38/44 不变。
+
+本 commit 创作时 `REMOTE_PUBLICATION_PENDING`；fresh publication review、远端竞争检查、普通 main push 与 fresh 验证未在本文预报，实际证明写于仓库外 `D:/Asset Manage/udr002-phased-local-backup-final-integration-20261026/owner-return.json`。
 
 ## 2026-10-26 IPCR-019 / Plan V20 分阶段准入治理候选
 

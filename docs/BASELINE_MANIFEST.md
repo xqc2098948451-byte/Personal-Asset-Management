@@ -1,4 +1,12 @@
-# PRODUCT_BASELINE_V8 冻结清单
+# PRODUCT_BASELINE_V9 冻结清单
+
+## 2026-10-26 BCR-009 / Product V9 正式治理发布
+
+`PRODUCT_BASELINE_V9=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；`BCR009_STATUS=REVIEWED_PUBLISHED`；`UDR002_PHASED_LOCAL_BACKUP_POLICY=PHASE1_LOCAL_TRANSITIONAL_BACKUP_POLICY_APPROVED`。配套 Architecture V23/ACR-022 与 Plan V20/IPCR-019 同步发布，Frontend V4 不变。Owner 授权将 exact candidate `869b36def6c047ed7cbc97da78c996a53be2730e` 集成；ordinary no-ff merge `6feb0d3ede055c79159ea6b84c2004a062c62d8b` 的 parents 依次为 `7cc68ebd11e8628ad3fbd975e15a2f6835f31d83` / exact candidate，完整 merge tree `ed272887068a1f900d3e0b2ba039a2d3caedcf91` 与候选相同。下方 Product V9 候选正文 blob 表在本次发布中生效；其候选时点文字及 V8/旧 STOP 历史保留。
+
+本次只批准 `tencent-pam` 的 PAM 专用同机本地备份过渡政策，不批准已实施备份或独立故障域副本。Phase 2 独立介质、正式密钥保管/恢复操作人、长期保留、容量费用、RPO/RTO 与自动删除仍待 Owner 另议；`ACTUAL_OPERATIONAL_START` 未建立，两个月观察期未开始。WU039/WU040 均未实施，项目 38/44，Gate5 `BLOCKED_INDEPENDENT_COPY`，Gate1–9 未因治理发布而 PASS，生产 Gate9 仍须单独授权。
+
+本 publication commit 创作时远端仍待 fresh 独立状态审查、竞争检查、普通 main push 与远端核验。只有全部通过后，才依据仓库外 `D:/Asset Manage/udr002-phased-local-backup-final-integration-20261026/owner-return.json` 宣称 REMOTE_PUBLISHED；不预报本 commit 的 SHA 或未来审查结果。
 
 ## 2026-10-26 BCR-009 / Product V9 分阶段本地备份治理候选
 

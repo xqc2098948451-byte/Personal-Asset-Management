@@ -1,4 +1,26 @@
 {
+  "udr002_phased_local_backup_publication": {
+    "overlay_kind": "GOVERNANCE_PUBLICATION_STATUS",
+    "precedence": "Latest UDR-002 Phase 1 policy publication; candidate and older overlays remain historical authoring-time records",
+    "status_at_authoring": "LOCAL_PUBLISHED_REMOTE_PENDING",
+    "policy": "UDR002_PHASED_LOCAL_BACKUP_POLICY",
+    "base_main": "7cc68ebd11e8628ad3fbd975e15a2f6835f31d83",
+    "reviewed_candidate": "869b36def6c047ed7cbc97da78c996a53be2730e",
+    "reviewed_candidate_tree": "ed272887068a1f900d3e0b2ba039a2d3caedcf91",
+    "ordinary_no_ff_merge_commit": "6feb0d3ede055c79159ea6b84c2004a062c62d8b",
+    "merge_parents": ["7cc68ebd11e8628ad3fbd975e15a2f6835f31d83", "869b36def6c047ed7cbc97da78c996a53be2730e"],
+    "merge_tree_equals_reviewed_candidate": true,
+    "change_records": {"UDR-002": "PHASE1_POLICY_APPROVED_PHASE2_PENDING", "BCR-009": "REVIEWED_PUBLISHED", "ACR-022": "REVIEWED_PUBLISHED", "IPCR-019": "REVIEWED_PUBLISHED"},
+    "published_baselines": {"product": "PRODUCT_BASELINE_V9", "architecture": "ARCHITECTURE_BASELINE_V23", "implementation": "IMPLEMENTATION_PLAN_V20", "frontend": "FRONTEND_BASELINE_V4_UNCHANGED"},
+    "phase1": {"host": "tencent-pam", "medium": "PAM_DEDICATED_LOCAL_DIRECTORY_SAME_HOST_POLICY_ONLY", "failure_domain": "LOCAL_ONLY_NOT_INDEPENDENT", "policy_status": "LOCAL_TRANSITIONAL_BACKUP_POLICY_APPROVED", "runtime_status": "NOT_IMPLEMENTED", "formal_key_custody": "OWNER_DECISION_PENDING", "restore_operator_authorization": "OWNER_DECISION_PENDING"},
+    "phase2": {"status": "OWNER_REVIEW_PENDING", "independent_backup_copy": "NOT_DELIVERED", "long_term_medium_retention_capacity_cost": "OWNER_DECISION_PENDING", "rpo_rto": "OWNER_DECISION_PENDING", "automatic_deletion": "NOT_AUTHORIZED"},
+    "operational_start": {"ACTUAL_OPERATIONAL_START": null, "two_calendar_month_review": "NOT_STARTED_NO_AUTOMATIC_ACTION"},
+    "runtime_status": {"WU039": "NOT_STARTED", "WU040": "NOT_STARTED", "WU039_phase1_implementation": "NOT_IMPLEMENTED", "linux_server_changes": "NONE_THIS_PUBLICATION"},
+    "gate_status": {"Gate1_to_Gate9": "NOT_PASSED_BY_GOVERNANCE_PUBLICATION", "Gate5": "BLOCKED_INDEPENDENT_COPY", "Gate9": "NOT_AUTHORIZED"},
+    "counts": {"requirements": 79, "work_units": 44, "direct_dag_edges": 100, "completed_work_units": "WU001-WU038", "project_progress": "38/44"},
+    "future_predeploy_reconciliation": "REQUIRED_ON_EXACT_FINAL_MAIN_AND_ACTUAL_TOPOLOGY",
+    "external_remote_publication_receipt": "D:/Asset Manage/udr002-phased-local-backup-final-integration-20261026/owner-return.json"
+  },
   "udr002_phased_local_backup_candidate": {
     "overlay_kind": "GOVERNANCE_CANDIDATE_NOT_PUBLISHED",
     "precedence": "Prospective UDR-002/BCR-009/ACR-022/IPCR-019 only; published Product V8/Architecture V22/Plan V19 and all historical overlays remain unchanged until Owner integration",
@@ -9790,6 +9812,7 @@
       "source_infrastructure"
     ],
     "allowed_top_level_keys": [
+      "udr002_phased_local_backup_publication",
       "udr002_phased_local_backup_candidate",
       "authority",
       "change_workflow",
