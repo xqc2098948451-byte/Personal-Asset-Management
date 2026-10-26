@@ -1,0 +1,38 @@
+import { mount, flushPromises } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import BondsView from '../../views/BondsView.vue'
+import { fixtureTransport } from '../../../tests/fixtures/read'
+import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
+import { ApiError } from '../../api/client'
+describe('WU033 seven sections and independent customer quote directions', () => {
+  it('renders all sections and keeps the eleven quotation fields and units', async () => {
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    expect(w.findAll('h2').map(node => node.text())).toEqual(['总览', '持仓债券', '农行债市宝行情', '期限结构', '现金流', '风险分析', '再平衡检查'])
+    const table = w.find('[aria-label="债市宝公开报价"]')
+    for (const value of ['客户买入价格', '客户卖出价格', '客户买入 YTM', '客户卖出 YTM', '101.25', '99.125', '3.1', '2034-08-15', '7年10个月', '报价日期']) expect(table.text()).toContain(value)
+    expect(w.text()).toContain('元 / 1bp'); expect(w.text()).toContain('不代表已收款')
+    expect(w.text()).toContain('当前估值批次未保存久期贡献')
+    w.unmount()
+  })
+  it('keeps a missing side unknown and never copies the available price', async () => {
+    const quote = quotedBonds(); quote.data[0]!.client_sell_price.value = null
+    quote.data[0]!.client_sell_price.availability = 'MISSING'; quote.data[0]!.client_sell_price.not_evaluated_reason = 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE'
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    const row = w.find('[aria-label="债市宝公开报价"] tbody tr')
+    expect(row.findAll('[data-price-side="CLIENT_BUY"]')[0]!.text()).toContain('101.25')
+    expect(row.findAll('[data-price-side="CLIENT_SELL"]')[0]!.text()).toContain('未提供')
+    expect(row.findAll('[data-price-side="CLIENT_SELL"]')[0]!.text()).not.toContain('101.25')
+    w.unmount()
+  })
+  it('rejects quote sides mislabeled by the payload and retains the holdings', async () => {
+    const quote = quotedBonds(); quote.data[0]!.client_buy_price.side = 'CLIENT_SELL'
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises(); expect(w.text()).toContain('999000'); expect(w.find('[role="alert"]').exists()).toBe(true); w.unmount()
+  })
+  it('shows API-known unavailable cashflows and source errors without inventing prices', async () => {
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': new ApiError(503, 'UNAVAILABLE') }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises(); expect(w.text()).toContain('现金流输入不足'); expect(w.text()).toContain('UNAVAILABLE'); w.unmount()
+  })
+})

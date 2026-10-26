@@ -1,0 +1,25 @@
+import { bool, day, decimal, dictionary, json, list, nullable, oneOf, shape, text } from '../read/decode'
+import { coverage, dataStatus, finding, metric, rebalance, riskStatus, unavailable } from '../read/contracts'
+import { holdings } from '../read/assets'
+export const bondsData = shape({ holdings, face_amount: metric, total_cost: metric, market_value: metric,
+  portfolio_ytm: metric, modified_duration: metric, dv01: metric, maturity_structure: unavailable,
+  duration_contribution: unavailable, dv01_contribution: unavailable, liquidity_status: unavailable,
+  coverage, rebalance_assessment: rebalance, target_parameters: dictionary(shape({ type: text, unit: text, value: json })), cashflows: unavailable })
+function priceSide(side: 'CLIENT_BUY' | 'CLIENT_SELL') {
+  return shape({ value: nullable(decimal), unit: oneOf('CNY_PER_100_FACE'), side: oneOf(side), price_basis: oneOf('DIRTY'),
+    currency: oneOf('CNY'), quote_id: nullable(text), snapshot_id: nullable(text), quote_date: nullable(day),
+    availability: oneOf('CURRENT', 'FALLBACK', 'MISSING'), fallback_reason: nullable(text), used_in_current_run: bool,
+    valuation_input_binding: oneOf('IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN'), fetched_at: nullable(text), not_evaluated_reason: nullable(text) })
+}
+const ytm = shape({ value: nullable(decimal), unit: oneOf('DECIMAL_RATE'), origin: oneOf('SYSTEM_CALCULATED'),
+  status: oneOf('EVALUATED', 'NOT_EVALUATED'), reason: nullable(text), quote_id: nullable(text), quote_date: nullable(day), used_in_current_run: bool })
+export const quoteRow = shape({ instrument_code: text, name: text, type: text, coupon: nullable(decimal), coupon_unit: oneOf('PERCENT'),
+  maturity: nullable(day), maturity_reason: nullable(text), maturity_contract_revision_id: nullable(text),
+  remaining_maturity: nullable(text), remaining_maturity_reason: nullable(text),
+  client_buy_price: priceSide('CLIENT_BUY'), client_sell_price: priceSide('CLIENT_SELL'), client_buy_ytm: ytm, client_sell_ytm: ytm,
+  coverage: shape({ scope: text, available_sides: list(oneOf('CLIENT_BUY', 'CLIENT_SELL')), full_market_coverage: text }),
+  data_status: nullable(dataStatus), data_status_reason: nullable(text), used_in_current_run: bool })
+export const cashflowsData = shape({ cashflows: list(json), coverage: text, status: text, reason: text,
+  contract_revisions: list(shape({ instrument_code: text, contract_revision_id: text })), run_id: text, valuation_binding: text, unit: text })
+export const bondRiskData = shape({ investment_risk_status: riskStatus, data_status: dataStatus, evaluation_coverage: coverage,
+  unknown_rules: list(finding), known_findings: list(finding), worst_known_risk: nullable(oneOf('GREEN', 'YELLOW', 'RED')) })
