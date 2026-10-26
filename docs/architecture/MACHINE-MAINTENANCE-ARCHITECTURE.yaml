@@ -1,4 +1,264 @@
 {
+  "current_frontend_wu031_038_integration_reconciliation": {
+    "overlay_kind": "ACTUAL_FRONTEND_BATCH_INTEGRATED_IMPLEMENTATION_STATUS",
+    "precedence": "Latest WU031-WU038 implementation/status and project progress overlay. All prior keys and frozen contract_schema are historical byte-preserved records; this overlay does not redefine the frozen base-map schema.",
+    "statuses": {
+      "WU031_STATUS": "INTEGRATED_COMPLETE",
+      "WU032_STATUS": "INTEGRATED_COMPLETE",
+      "WU033_STATUS": "INTEGRATED_COMPLETE",
+      "WU034_STATUS": "INTEGRATED_COMPLETE",
+      "WU035_STATUS": "INTEGRATED_COMPLETE",
+      "WU036_STATUS": "INTEGRATED_COMPLETE",
+      "WU037_STATUS": "INTEGRATED_COMPLETE",
+      "WU038_STATUS": "INTEGRATED_COMPLETE",
+      "FRONTEND_BATCH_STATUS": "INTEGRATED_COMPLETE",
+      "PROJECT_PROGRESS": "38/44",
+      "PROJECT_PROGRESS_PERCENT": "86.36%",
+      "COMPLETED_WORK_UNITS": "WU001-WU038",
+      "REQUIREMENT_COUNT": 79,
+      "WU_COUNT": 44,
+      "DIRECT_DAG_EDGES": 100,
+      "MAIN_BEFORE": "25fb69f18f00a4b14f12f1bca8eebf8b6cf9ec63",
+      "REVIEWED_CANDIDATE": "a2eb71278acab5c31a37241ea2a12898697488e5",
+      "CANDIDATE_BRANCH": "frontend-wu031-038-complete-20261026",
+      "FRONTEND_BATCH_MERGE_COMMIT": "f64994935726949d20c0a6045eb681ac80838fce",
+      "MERGE_PARENT_1": "25fb69f18f00a4b14f12f1bca8eebf8b6cf9ec63",
+      "MERGE_PARENT_2": "a2eb71278acab5c31a37241ea2a12898697488e5",
+      "MERGE_METHOD": "ORDINARY_NO_FF_MERGE",
+      "MERGE_CONFLICTS": "NONE",
+      "MERGE_TREE_EQUALS_REVIEWED_CANDIDATE": "YES",
+      "FRONTEND_TREE_EQUIVALENCE": "PASS",
+      "TEST_TREE_EQUIVALENCE": "PASS",
+      "REVIEWED_BLOBS_EQUIVALENCE": "PASS_77_FILES",
+      "BACKEND_UNCHANGED": "YES",
+      "SCHEMA_UNCHANGED": "YES",
+      "MIGRATION_BLOBS_UNCHANGED": "YES_52_FILES",
+      "FRONTEND_BASELINE": "FRONTEND_BASELINE_V4",
+      "PRODUCT_BASELINE": "PRODUCT_BASELINE_V7",
+      "ARCHITECTURE_BASELINE": "ARCHITECTURE_BASELINE_V21",
+      "IMPLEMENTATION_PLAN": "IMPLEMENTATION_PLAN_V18",
+      "INTEGRATION_REVIEW": "PASS_0_MATERIAL_FINDINGS",
+      "WU027_STATUS": "INTEGRATED_COMPLETE",
+      "API_CLUSTER_FULL_GATE": "PASS",
+      "WU039_STATUS": "TECHNICAL_PREDECESSORS_SATISFIED_WAITING_OWNER_AND_UDR002",
+      "WU039_IMPLEMENTED": "NO",
+      "WU039_MODULE_STATE": "PLANNED_NOT_IMPLEMENTED",
+      "WU040_STATUS": "NOT_ELIGIBLE_UNTIL_WU039_INTEGRATED",
+      "WU040_IMPLEMENTED": "NO",
+      "WU040_MODULE_STATE": "PLANNED_NOT_IMPLEMENTED",
+      "RUNTIME_TESTS_RERUN": "NO_INHERITED_EXACT_CANDIDATE_EVIDENCE",
+      "STATUS_REVIEW_AT_AUTHORING": "PENDING_FRESH_INDEPENDENT_REVIEW",
+      "REMOTE_STATUS_AT_AUTHORING": "PENDING_STATUS_REVIEW_AND_ORDINARY_MAIN_PUSH",
+      "NEXT_ACTION": "RETURN_TO_OWNER_FOR_WU039_IMPLEMENTATION_DECISION"
+    },
+    "main_before": "25fb69f18f00a4b14f12f1bca8eebf8b6cf9ec63",
+    "reviewed_candidate": "a2eb71278acab5c31a37241ea2a12898697488e5",
+    "candidate_branch": "frontend-wu031-038-complete-20261026",
+    "merge_commit": "f64994935726949d20c0a6045eb681ac80838fce",
+    "merge_parents": [
+      "25fb69f18f00a4b14f12f1bca8eebf8b6cf9ec63",
+      "a2eb71278acab5c31a37241ea2a12898697488e5"
+    ],
+    "merge_tree": "2b02f7775cd808b937b32f8b30f58e5d003ecff4",
+    "exact_tree_blob_equivalence": {
+      "whole_tree_equals_candidate": true,
+      "all_subtrees_equal": true,
+      "all_reviewed_changed_blobs_equal": true,
+      "related_api_contract_test_blobs_equal": true,
+      "backend_unchanged_from_base": true,
+      "all_migration_python_blobs_unchanged": true
+    },
+    "exact_subtrees": {
+      "frontend": {
+        "candidate": "39fde642ad326f4d8ff0d2cc508bc42c9f99d3f4",
+        "integrated": "39fde642ad326f4d8ff0d2cc508bc42c9f99d3f4"
+      },
+      "frontend/src": {
+        "candidate": "4e02e203ae39027d819a491260de9d6e3f13c1d4",
+        "integrated": "4e02e203ae39027d819a491260de9d6e3f13c1d4"
+      },
+      "frontend/tests": {
+        "candidate": "85d1f80c20a29359ea947f1668e1f7d68a2bc648",
+        "integrated": "85d1f80c20a29359ea947f1668e1f7d68a2bc648"
+      },
+      "backend": {
+        "candidate": "69745be748499a424547b4c6fbd5e55b9cfb5b41",
+        "integrated": "69745be748499a424547b4c6fbd5e55b9cfb5b41"
+      },
+      "backend/pam": {
+        "candidate": "4340ffbd21642c0fda181ab4129102fcc6a1e553",
+        "integrated": "4340ffbd21642c0fda181ab4129102fcc6a1e553"
+      },
+      "backend/pam/api": {
+        "candidate": "5cee28f75df04ac3ab973c3223df26012fcf1a09",
+        "integrated": "5cee28f75df04ac3ab973c3223df26012fcf1a09"
+      },
+      "backend/tests": {
+        "candidate": "12c3c9e8727a4792b3ab349d408a94957e045d06",
+        "integrated": "12c3c9e8727a4792b3ab349d408a94957e045d06"
+      },
+      ".gpt-codex": {
+        "candidate": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092",
+        "integrated": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+      },
+      "ops": {
+        "candidate": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+        "integrated": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40"
+      }
+    },
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU020",
+      "WU021",
+      "WU022",
+      "WU023",
+      "WU024",
+      "WU025",
+      "WU026",
+      "WU027",
+      "WU028",
+      "WU029",
+      "WU030",
+      "WU031",
+      "WU032",
+      "WU033",
+      "WU034",
+      "WU035",
+      "WU036",
+      "WU037",
+      "WU038"
+    ],
+    "project_progress": "38/44",
+    "project_progress_percent": "86.36%",
+    "requirement_count": 79,
+    "work_unit_count": 44,
+    "direct_dag_edges": 100,
+    "work_units": {
+      "WU031": {
+        "status": "INTEGRATED_COMPLETE",
+        "module_state": "IMPLEMENTED",
+        "runtime_available": true,
+        "completion_evidence": "D:\\Asset Manage\\frontend-wu031-038-20261026\\WU031\\candidate-evidence-index.json"
+      },
+      "WU032": {
+        "status": "INTEGRATED_COMPLETE",
+        "module_state": "IMPLEMENTED",
+        "runtime_available": true,
+        "completion_evidence": "D:\\Asset Manage\\frontend-wu031-038-20261026\\WU032\\candidate-evidence-index.json"
+      },
+      "WU033": {
+        "status": "INTEGRATED_COMPLETE",
+        "module_state": "IMPLEMENTED",
+        "runtime_available": true,
+        "completion_evidence": "D:\\Asset Manage\\frontend-wu031-038-20261026\\WU033\\candidate-evidence-index.json"
+      },
+      "WU034": {
+        "status": "INTEGRATED_COMPLETE",
+        "module_state": "IMPLEMENTED",
+        "runtime_available": true,
+        "completion_evidence": "D:\\Asset Manage\\frontend-wu031-038-20261026\\WU034\\candidate-evidence-index.json"
+      },
+      "WU035": {
+        "status": "INTEGRATED_COMPLETE",
+        "module_state": "IMPLEMENTED",
+        "runtime_available": true,
+        "completion_evidence": "D:\\Asset Manage\\frontend-wu031-038-20261026\\WU035\\candidate-evidence-index.json"
+      },
+      "WU036": {
+        "status": "INTEGRATED_COMPLETE",
+        "module_state": "IMPLEMENTED",
+        "runtime_available": true,
+        "completion_evidence": "D:\\Asset Manage\\frontend-wu031-038-20261026\\WU036\\candidate-evidence-index.json"
+      },
+      "WU037": {
+        "status": "INTEGRATED_COMPLETE",
+        "module_state": "IMPLEMENTED",
+        "runtime_available": true,
+        "completion_evidence": "D:\\Asset Manage\\frontend-wu031-038-20261026\\WU037\\candidate-evidence-index.json"
+      },
+      "WU038": {
+        "status": "INTEGRATED_COMPLETE",
+        "module_state": "IMPLEMENTED",
+        "runtime_available": true,
+        "completion_evidence": "D:\\Asset Manage\\frontend-wu031-038-20261026\\WU038\\candidate-evidence-index.json"
+      }
+    },
+    "test_evidence": {
+      "execution": "INHERITED_EXACT_CANDIDATE_EVIDENCE_NO_RERUN",
+      "unit_component": 310,
+      "e2e": 55,
+      "visual_supplement": 8,
+      "png": 208,
+      "related_api": 710,
+      "full_backend_suite_run_this_batch": false,
+      "related_api_execution_head": "18fbd0c16fe601ae76940018e0488e92829ff446",
+      "binding": "IDENTICAL_BACKEND_SUBTREE_17_TEST_BLOBS_3_DEPENDENCY_GIT_CONTENTS",
+      "gate_binding_sha256": "c31c0447492ecb4429a648f5ea22bb8d70aebd8eff701386582244e35d4740d0"
+    },
+    "wu039_admission": {
+      "status": "TECHNICAL_PREDECESSORS_SATISFIED_WAITING_OWNER_AND_UDR002",
+      "module_state": "PLANNED_NOT_IMPLEMENTED",
+      "direct_predecessors": [
+        "WU023",
+        "WU027"
+      ],
+      "technical_predecessors": "SATISFIED",
+      "remaining_decision": "UDR-002_USER_DECISION_REQUIRED",
+      "independent_implementation_authorization": "NOT_GRANTED_THIS_WAVE",
+      "backup_restore_provider": "NOT_IMPLEMENTED",
+      "gate5": "NOT_PASSED"
+    },
+    "wu040_admission": {
+      "status": "NOT_ELIGIBLE_UNTIL_WU039_INTEGRATED",
+      "module_state": "PLANNED_NOT_IMPLEMENTED",
+      "missing_direct_technical_predecessors": [
+        "WU039"
+      ],
+      "implementation_started": false,
+      "user_decision": "UDR-001_REMAINS_SEPARATE"
+    },
+    "evidence_root": "D:/Asset Manage/frontend-wu031-038-final-integration-20261026",
+    "candidate_evidence_root": "D:/Asset Manage/frontend-wu031-038-20261026",
+    "fresh_integration_review": {
+      "result": "PASS_0_MATERIAL_FINDINGS",
+      "sha256": "3125c50b4584ccf219b7294ad3b8d4c63a0206e05139649130d78bf4cddb4f29"
+    },
+    "publication_at_authoring": {
+      "status_review": "PENDING_FRESH_INDEPENDENT_REVIEW",
+      "remote": "PENDING_STATUS_REVIEW_AND_ORDINARY_MAIN_PUSH",
+      "actual_receipt": "owner-return.json"
+    },
+    "preserved": {
+      "wu027_status": "INTEGRATED_COMPLETE",
+      "api_cluster_full_gate": "PASS",
+      "backend": "69745be748499a424547b4c6fbd5e55b9cfb5b41",
+      "migrations": 52,
+      "product": "PRODUCT_BASELINE_V7",
+      "frontend": "FRONTEND_BASELINE_V4",
+      "architecture": "ARCHITECTURE_BASELINE_V21",
+      "implementation_plan": "IMPLEMENTATION_PLAN_V18",
+      "historical_evidence_and_stop_records": true
+    },
+    "next_action": "RETURN_TO_OWNER_FOR_WU039_IMPLEMENTATION_DECISION"
+  },
   "current_wu027_integration_reconciliation": {
     "overlay_kind": "ACTUAL_WU027_INTEGRATED_RUNTIME_STATUS",
     "precedence": "Latest authority for WU027 completion, system APIs, API cluster full gate, 30/44 and WU039 admission; all older overlays remain historical snapshots.",
