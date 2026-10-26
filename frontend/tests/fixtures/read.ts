@@ -10,7 +10,6 @@ export function fixtureTransport(overrides: Record<string, unknown> = {}) {
     '/api/v1/gold/': assets.gold, '/api/v1/cash/': assets.cash, '/api/v1/bonds/': assets.bonds,
     '/api/v1/bonds/quotes/?limit=50&offset=0': assets.quotes,
     '/api/v1/bonds/cashflows/?limit=50&offset=0': assets.cashflows,
-    '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': assets.pool,
     '/api/v1/risk/': assets.risk, '/api/v1/goals/': assets.goals,
     '/api/v1/risk/?current_or_resolved=resolved&limit=50&offset=0': assets.resolved,
     '/api/v1/system/health/': assets.health, '/api/v1/system/settings/': assets.settings,
@@ -24,6 +23,13 @@ export function fixtureTransport(overrides: Record<string, unknown> = {}) {
       const value = routes[path]
       if (value instanceof Error) throw value
       return clone(value) as T
+    }
+    if (path.startsWith('/api/v1/equity/fund-pool/')) {
+      const url = new URL(path, 'http://synthetic.invalid'), pool = clone(wire.assets.pool)
+      const members = pool.data.members.filter(row => row.target_index === url.searchParams.get('bucket'))
+      const limit = Number(url.searchParams.get('limit')), offset = Number(url.searchParams.get('offset'))
+      pool.data.members = members.slice(offset, offset + limit); pool.pagination = { limit, offset, count: members.length }
+      return pool as T
     }
     const snapshot = wire.history.snapshot_original.data.artifact_id
     if (path.startsWith(`/api/v1/history/snapshots/${snapshot}/`)) return clone(wire.history.snapshot_original) as T

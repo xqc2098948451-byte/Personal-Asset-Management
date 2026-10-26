@@ -1,4 +1,5 @@
 .read-page { display: grid; gap: 22px; min-width: 0; }
+.read-page > * { min-width: 0; }
 .read-page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .read-page-header p { margin: 0; color: #6c7984; font-size: 13px; }
 .read-page-header h1 { margin-bottom: 9px; }
@@ -23,6 +24,11 @@
 .read-page th { font-weight: 500; color: #506170; }
 .read-page thead th { background: #f6f8f9; white-space: nowrap; }
 .read-page .findings-table { min-width: 1080px; }
+.read-page .holdings-table { min-width: 1600px; }
+.read-page .pool-table { min-width: 1500px; }
+.read-page .quotes-table { min-width: 1750px; }
+.holdings-table th:first-child, .pool-table th:first-child { min-width: 120px; }
+.holdings-table td { min-width: 120px; }
 .findings-table th:nth-child(2) { min-width: 180px; }
 .findings-table td:nth-child(5) { min-width: 260px; }
 .read-page td { vertical-align: top; max-width: 330px; overflow-wrap: anywhere; }

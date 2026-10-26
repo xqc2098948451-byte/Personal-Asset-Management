@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import type { Dca, Holding } from './assets'
+import { amount, label } from './format'
+defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[] }>()
+</script>
+<template><p class="read-note">当前定投计划不代表实际成交；计划与战略目标分别记录。</p>
+  <p v-if="!rows.length" class="read-empty">暂无当前定投计划。</p>
+  <div v-else class="table-scroll" tabindex="0" aria-label="当前定投计划"><table><thead><tr><th>基金</th><th>计划金额</th><th>频率</th><th>计划状态</th><th>生效日期</th><th>事实日期</th></tr></thead><tbody>
+    <tr v-for="row in rows" :key="row.plan_id"><th scope="row">{{ holdings.find(holding => holding.holding_id === row.holding_id)?.asset_code ?? row.holding_id }}</th>
+      <td class="numeric">{{ amount(row.amount, row.unit) }}</td><td>{{ label(row.frequency_kind) }}</td><td>{{ row.active ? '计划启用' : '计划停用' }}</td><td>{{ row.effective_date }}</td><td>{{ row.as_of_date }}</td></tr>
+  </tbody></table></div>
+</template>

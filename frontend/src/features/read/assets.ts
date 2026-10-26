@@ -1,0 +1,27 @@
+import { bool, day, decimal, list, nullable, oneOf, record, shape, text } from './decode'
+import { metric, reference } from './contracts'
+export const confirmation = shape({ id: text, module: text, as_of_date: day, confirmed_at: text })
+export const nav = shape({ value: nullable(decimal), unit: text, as_of_date: nullable(day), reason: nullable(text),
+  valuation_binding: oneOf('IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN') })
+const holdingBase = shape({ module: oneOf('equity', 'gold', 'bond', 'cash'), asset_id: text, asset_code: nullable(text), holding_id: text,
+  position_id: nullable(text), revision_id: text, revision_reference: reference, confirmation_id: text, confirmation,
+  as_of_date: day, units: nullable(decimal), face_amount: nullable(decimal), amount: nullable(decimal), total_cost: nullable(decimal),
+  unit: text, classification: text, intended_asset: nullable(text), archived: bool, valuation_binding: oneOf('IN_CURRENT_RUN'),
+  pending_fields: shape({ kind: nullable(text), amount: nullable(decimal), units: nullable(decimal), attribution: nullable(text),
+    included_in_cash: nullable(text), included_in_total_cost: nullable(text) }) })
+export function holding(value: unknown) {
+  const base = holdingBase(value), input = record(value)
+  return { ...base, market_value: base.module === 'cash' ? null : metric(input.market_value),
+    unrealized_pl: base.module === 'cash' ? null : metric(input.unrealized_pl),
+    unrealized_return: base.module === 'cash' ? null : metric(input.unrealized_return),
+    nav: ['gold', 'equity'].includes(base.module) ? nav(input.nav) : null,
+    ytm: base.module === 'bond' ? metric(input.ytm) : null,
+    modified_duration: base.module === 'bond' ? metric(input.modified_duration) : null,
+    dv01: base.module === 'bond' ? metric(input.dv01) : null }
+}
+export type Holding = ReturnType<typeof holding>
+export const dca = shape({ holding_id: text, plan_id: text, revision_id: text, amount: decimal, unit: text,
+  frequency_kind: oneOf('DAILY', 'WEEKLY', 'MONTHLY'), active: bool, effective_date: day, as_of_date: day,
+  confirmation, valuation_binding: oneOf('IN_CURRENT_RUN') })
+export type Dca = ReturnType<typeof dca>
+export const holdings = list(holding)
