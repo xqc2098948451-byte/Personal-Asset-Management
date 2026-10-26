@@ -66,7 +66,7 @@ test('WU038 loading health does not hide independently available allowed setting
   let release!: () => void
   const pending = new Promise<void>(resolve => { release = resolve })
   await page.route('**/api/v1/system/health/', async route => { await pending; await route.fulfill({ json: wire.assets.health }) })
-  await page.goto('/settings'); await expect(page.getByText('正在读取资料…', { exact: true })).toBeVisible()
+  await page.goto('/settings'); await expect(page.getByLabel('系统健康读取反馈').getByText('正在读取资料…', { exact: true })).toBeVisible()
   await expect(page.getByText(/730 天/).first()).toBeVisible()
   await page.screenshot({ path: info.outputPath('settings-loading.png'), fullPage: true })
   release(); await expect(page.locator('[data-system="database"]')).toContainText('正常')
