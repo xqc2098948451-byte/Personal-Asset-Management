@@ -21,7 +21,7 @@ Owner 届时另行决定独立介质与故障域、密钥保管、保留周期�
 
 ## 完成状态与发布门禁
 
-WU039 Phase 1 可在单独 WU 授权、合成/隔离测试和独立审查后记录 `PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY`；必要时其代码可按常规流程合入 main，但 WU039 **不**计为 `INTEGRATED_COMPLETE`，项目仍为 38/44。WU039 Phase 2 须交付独立加密副本及从该介质取回的真实新目录恢复，才可审查完整完成。WU040 仅可在 Phase 1 代码受审并实际集成、且另获限范围授权后开展受限测试运行准备；此为明确的阶段准入例外，不消除 WU040→WU039 的直接 DAG 边，WU040 完整完成仍须 WU039 全部完成。
+WU039 Phase 1 可在单独 WU 授权、合成/隔离测试和独立审查后记录 `PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY`；必要时其代码可按常规流程合入 main，但 WU039 **不**计为 `INTEGRATED_COMPLETE`，项目仍为 38/44。WU039 Phase 2 须交付独立加密副本及从该介质取回的真实新目录恢复，才可审查完整完成。WU040 仅可在 Phase 1 代码受审并实际集成、且另获限范围授权后开展受限测试运行准备；此为明确的阶段准入例外，不消除 WU039→WU040 的直接 DAG 边，WU040 完整完成仍须 WU039 全部完成。
 
 Phase 1 本地恢复可记 `LOCAL_RESTORE_CHECK`，绝非 `BACKUP_RESTORE_PASS`。同一 Linux RC 的 Gate1–9 顺序、Gate8 用户本人签署及 Gate9 独立正式生产授权保持；Gate5 缺独立副本时 `BLOCKED_INDEPENDENT_COPY`，不能正式推进后续 Gate6–9。受限非生产观察可在独立测试部署及相关操作授权下进行，但不产生发布 Gate PASS，也不构成正式生产上线。
 

@@ -8,7 +8,7 @@
 | --- | --- |
 | [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) | `36f36728b0d64f9b3d373764a7a439a94350fd02` |
 | [BCR-009](changes/BCR-009-phased-local-backup-transition.md) | `2f0dc34ff14b1a932fd65c6470b049f5750e04aa` |
-| [UDR-002](decisions/UDR-002-phased-local-backup.md) | `41c9d03312375be280784c8abdbc35dfb54c30cb` |
+| [UDR-002](decisions/UDR-002-phased-local-backup.md) | `5b986d8e31abb82a2c981d9c0034250b90ec8487` |
 
 本表为候选正文精确字节清单，不含本 manifest 自身以免自引用。已发布 V8 冻结正文、旧候选与历史 STOP 全部保留。79 requirements /44 WUs /100 direct edges /38 completed 不变。Phase 1 本地包不是独立故障域，Gate5/正式生产仍被独立副本要求阻断。
 
