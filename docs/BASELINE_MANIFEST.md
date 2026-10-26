@@ -1,4 +1,14 @@
-# PRODUCT_BASELINE_V7 冻结清单
+# PRODUCT_BASELINE_V8 冻结清单
+
+## 2026-10-26 BCR-008 / Product V8 正式治理发布
+
+`PRODUCT_BASELINE_V8=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；`BCR008_STATUS=REVIEWED_PUBLISHED`。Architecture V22/ACR021 与 Plan V19/IPCR018 同步发布；Frontend V4 不变。下方 Product V8 candidate inventory 所列 3 份正文 blob/source 绑定在本次发布中生效；V7 冻结历史完整保留。
+
+Owner 已授权对 exact reviewed candidate `e29855bc2029b0da28bffb6700773d49d88643d5` 正式集成与治理发布；ordinary no-ff merge `b574e8b0ee04a738052ad6695a315aa85bb0e469` 的 parents 依次为 `dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a` / `e29855bc2029b0da28bffb6700773d49d88643d5`，merge tree `092c5d1ac878787e2388a2def2ee3e7b8d3a4b89` 与 reviewed candidate 完全相同。26 个受审变更文件及 21 份 candidate body blob 在 merge 中完全等价；正文不因 publication 改写。
+
+原候选外部目录只有汇总 owner-return；前次证据缺口及 STOP 保留于 `D:/Asset Manage/linux-first-governance-final-integration-20261026/owner-return.json`。本轮从 Codex 完成的独立审查会话日志恢复三类原始回执，并完成三份独立补充审查，原始/新证据路径与 SHA-256 见 `D:/Asset Manage/linux-first-governance-recovery-20261026/evidence-recovery.json`。`CURRENT_INTEGRATION_REVIEW_GATE=PASS`；这不追认缺失的原始外部回执文件，也不删除前次 STOP。
+
+本 publication commit 创作时仅为本地正式治理发布，`REMOTE_PUBLICATION_PENDING`；fresh 独立状态审查、推送前远端竞争检查、普通 main push 和远端核验完成后，才依据仓库外 owner-return 宣称 REMOTE_PUBLISHED。候选段和更早历史段保留其创作时点语义，不覆盖本最新发布状态。治理发布不表示 Linux 测试环境已建设、Gate1–9 已通过、WU039–WU044 已实施或生产部署已获授权。
 
 ## 2026-10-26 Product V8 / BCR-008 Linux-first 候选（未发布）
 

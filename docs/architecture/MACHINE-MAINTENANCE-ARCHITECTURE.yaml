@@ -1,4 +1,66 @@
 {
+  "linux_first_server_testing_publication": {
+    "overlay_kind": "GOVERNANCE_PUBLICATION_STATUS",
+    "precedence": "Latest Linux-first governance publication status; candidate and all earlier records retain their historical authoring-time scope",
+    "status_at_authoring": "LOCAL_PUBLISHED_REMOTE_PENDING",
+    "base_main": "dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a",
+    "reviewed_candidate": "e29855bc2029b0da28bffb6700773d49d88643d5",
+    "reviewed_candidate_tree": "092c5d1ac878787e2388a2def2ee3e7b8d3a4b89",
+    "ordinary_no_ff_merge_commit": "b574e8b0ee04a738052ad6695a315aa85bb0e469",
+    "merge_parents": [
+      "dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a",
+      "e29855bc2029b0da28bffb6700773d49d88643d5"
+    ],
+    "merge_tree_equals_reviewed_candidate": true,
+    "change_records": {
+      "BCR-008": "REVIEWED_PUBLISHED",
+      "ACR-021": "REVIEWED_PUBLISHED",
+      "IPCR-018": "REVIEWED_PUBLISHED"
+    },
+    "published_baselines": {
+      "product": "PRODUCT_BASELINE_V8",
+      "architecture": "ARCHITECTURE_BASELINE_V22",
+      "implementation": "IMPLEMENTATION_PLAN_V19",
+      "frontend": "FRONTEND_BASELINE_V4_UNCHANGED"
+    },
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": "WU001-WU038",
+      "progress": "38/44",
+      "progress_percent": "86.36%"
+    },
+    "runtime_status": {
+      "WU039": "NOT_STARTED_WAITING_OWNER_AND_UDR002",
+      "WU040": "NOT_STARTED",
+      "WU041": "NOT_STARTED",
+      "WU042": "NOT_STARTED",
+      "WU043": "NOT_STARTED",
+      "WU044": "NOT_AUTHORIZED_NOT_STARTED",
+      "linux_server_test_runtime": "NOT_IMPLEMENTED"
+    },
+    "gates": {
+      "Gate1_to_Gate9": "NOT_PASSED_BY_GOVERNANCE_PUBLICATION",
+      "Gate2_to_Gate7": "NOT_RUN",
+      "Gate8": "UNCLAIMED",
+      "Gate9": "NOT_AUTHORIZED"
+    },
+    "authorization_boundaries": {
+      "test_deployment": "NOT_GRANTED",
+      "real_source_requests": "SEPARATE_AUTHORIZATION_REQUIRED",
+      "scheduler": "SEPARATE_AUTHORIZATION_REQUIRED_DISABLED",
+      "gc_retention_cleanup": "SEPARATE_AUTHORIZATION_REQUIRED",
+      "backup_restore": "SEPARATE_AUTHORIZATION_REQUIRED",
+      "destructive_drills": "SEPARATE_AUTHORIZATION_REQUIRED",
+      "production_migration": "NOT_AUTHORIZED",
+      "production_deployment": "GATE9_AND_WU044_REQUIRED"
+    },
+    "evidence_recovery": "D:/Asset Manage/linux-first-governance-recovery-20261026/evidence-recovery.json",
+    "prior_stop_preserved": "D:/Asset Manage/linux-first-governance-final-integration-20261026/owner-return.json",
+    "server_operations": "NONE_THIS_PUBLICATION",
+    "actual_linux_topology": "TBD_REQUIRES_SEPARATE_AUTHORIZATION_AND_WU040_041_RECONCILIATION"
+  },
   "linux_first_server_testing_candidate": {
     "status": "CANDIDATE_NOT_PUBLISHED",
     "base_main": "dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a",
@@ -9753,7 +9815,8 @@
       "current_wu027_integration_reconciliation",
       "historical_adapter_v1_implementation_reconciliation",
       "historical_bodystore_v19_implementation_reconciliation",
-      "linux_first_server_testing_candidate"
+      "linux_first_server_testing_candidate",
+      "linux_first_server_testing_publication"
     ],
     "additional_top_level_keys_allowed": false,
     "authority_category_enum": [
