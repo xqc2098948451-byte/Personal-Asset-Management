@@ -7,7 +7,7 @@ export function chartOptions(chart: ChartData) {
       (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) || !Number.isFinite(Number(value)))))) {
     throw new TypeError('Bounded aligned decimal/null chart data required.')
   }
-  return { animation: false, aria: { enabled: true, description: chart.description, decal: { show: true } },
+  return { animation: false, aria: { enabled: true, description: `${chart.title}：${chart.description}；单位 ${chart.unit}`, decal: { show: true } },
     tooltip: { trigger: 'axis' as const, renderMode: 'richText' as const },
     legend: { data: chart.series.map(series => series.name), bottom: 0 },
     grid: { left: 60, right: 28, top: 24, bottom: 64 },

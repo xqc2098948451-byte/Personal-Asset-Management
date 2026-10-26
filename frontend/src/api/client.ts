@@ -18,8 +18,9 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 export class ApiClient {
-  readonly state = reactive<{ authenticated: boolean | null; expired: boolean }>({ authenticated: null, expired: false })
+  readonly state = reactive({ authenticated: null as boolean | null, expired: false, sessionEpoch: 0 })
   private csrfToken: string | null = null
+  private lastUsername: string | null = null
 
   constructor(private readonly fetcher: typeof fetch = (...args) => fetch(...args),
     private readonly expired: () => void = () => {}) {}
@@ -57,6 +58,7 @@ export class ApiClient {
       const code = typeof details.code === 'string' && details.code.length <= 128 ? details.code : 'REQUEST_REJECTED'
       if (response.status === 403 && code === 'CSRF_FAILED') this.csrfToken = null
       if (response.status === 403 && expiredCodes.has(code)) {
+        this.state.sessionEpoch += 1
         this.state.authenticated = false; this.state.expired = code === 'SESSION_EXPIRED'
         this.csrfToken = null; this.expired()
       }
@@ -81,12 +83,16 @@ export class ApiClient {
     const result = record(await this.request('/auth/login/', { method: 'POST', body: { username, password } }))
     this.csrfToken = null // Django rotates the secret on successful login.
     if (result.authenticated !== true) throw new ApiError(0, 'INVALID_RESPONSE')
+    if (this.lastUsername !== null && this.lastUsername !== username) draftMemory.clear()
+    this.lastUsername = username
+    this.state.sessionEpoch += 1
     this.state.authenticated = true; this.state.expired = false
   }
 
   async logout(): Promise<void> {
     const result = record(await this.request('/auth/logout/', { method: 'POST' }))
     if (result.authenticated !== false) throw new ApiError(0, 'INVALID_RESPONSE')
+    this.state.sessionEpoch += 1
     this.state.authenticated = false; this.state.expired = false
     this.csrfToken = null; draftMemory.clear()
   }

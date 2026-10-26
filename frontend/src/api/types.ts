@@ -16,9 +16,9 @@ export interface MetricDTO {
   value: string | null
   unit: string
   as_of_date: string | null
-  data_status: DataStatus
+  data_status: DataStatus | null
   not_evaluated_reason: string | null
-  provenance: readonly ProvenanceDTO[]
+  provenance: readonly (ProvenanceDTO | DisplayReference)[]
 }
 export interface ChartData {
   title: string
