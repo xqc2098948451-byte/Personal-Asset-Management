@@ -32,6 +32,8 @@ describe('WU036 persisted risk display', () => {
     expect(w.get('[data-count="RED"]').text()).toContain('1')
     expect(w.get('[data-count="YELLOW"]').text()).toContain('1')
     expect(w.get('[data-count="INFO"]').text()).toContain('1')
+    const information = w.findAll('section').find(section => section.find('h2').text() === '信息事项')!
+    expect(information.get('p').text()).not.toContain('INFO')
     w.unmount()
   })
   it('paginates resolved evidence without leaking it into current risk', async () => {
@@ -51,6 +53,8 @@ describe('WU036 persisted risk display', () => {
     expect(w.text()).not.toContain('STRATEGY_SUPERSEDED')
     await w.get('button[data-mode="resolved"]').trigger('click'); await flushPromises()
     expect(w.text()).toContain('策略版本替代'); expect(w.text()).toContain('old-strategy'); expect(w.text()).toContain('2026-10-13')
+    expect(w.get('.resolved-event h3').text()).toBe('策略版本替代')
+    expect(w.get('.resolved-event details').text()).toContain('STRATEGY_SUPERSEDED')
     expect(w.find('[data-count="RED"]').exists()).toBe(false)
     await w.get('button[aria-label="下一页已解除事项"]').trigger('click'); await flushPromises()
     expect(w.text()).toContain('暂无记录')

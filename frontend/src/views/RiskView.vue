@@ -46,9 +46,9 @@ async function page(offset: number) { requestedOffset.value = offset; await reso
       </section>
       <section class="common-card"><h2>当前红色事项</h2><FindingsTable :rows="red" title="当前红色事项明细" /></section>
       <section class="common-card"><h2>当前黄色事项</h2><FindingsTable :rows="yellow" title="当前黄色事项明细" /></section>
-      <section class="common-card"><h2>信息事项</h2><p class="read-note">INFO 为解释信息，投资风险总状态沿用服务端结论。</p>
+      <section class="common-card"><h2>信息事项</h2><p class="read-note">信息事项提供独立解释，投资风险总状态沿用服务端结论。</p>
         <ul v-if="data.info_items.length"><li v-for="(item, index) in data.info_items" :key="`${item.item_id}:${index}`"><strong>{{ item.item_id === 'goal_path' ? '目标路径' : item.item_id }}</strong>：{{ reason(item.reason) }}
-          <small>数据日期：{{ [...new Set(item.input_dates.map(row => row.as_of_date))].join('、') || '未提供' }}</small></li></ul><p v-else class="read-empty">信息事项：暂无记录。</p>
+          <small>数据日期：{{ [...new Set(item.input_dates.map(row => row.as_of_date))].join('、') || '未提供' }}</small><details><summary>信息技术依据</summary>{{ item.item_id }} · {{ item.reason }}</details></li></ul><p v-else class="read-empty">信息事项：暂无记录。</p>
       </section>
       <section class="common-card"><h2>未知与不可评估</h2><p class="read-note">当前规则 {{ data.evaluation_coverage.total_current_rules }} 项；适用 {{ data.evaluation_coverage.applicable_rules }} 项；可评估 {{ data.evaluation_coverage.evaluable_applicable_rules }} 项；关键未知 {{ data.evaluation_coverage.critical_unknown_rules }} 项。</p>
         <FindingsTable :rows="data.unknown_rules" title="未知规则与缺失原因" /></section>
@@ -59,9 +59,10 @@ async function page(offset: number) { requestedOffset.value = offset; await reso
       <section class="common-card"><h2>规则与输入依据</h2><FindingsEvidence :rows="[...data.known_findings, ...data.unknown_rules, ...notApplicable]" /><details><summary>区间内与不适用规则</summary><FindingsTable :rows="green" title="区间内规则" /><FindingsTable :rows="notApplicable" title="不适用规则与原因" /></details></section>
     </template>
     <section v-if="mode === 'resolved' && resolved.value.value" class="common-card"><h2>已解除事项</h2><p class="read-note">历史解除记录保留原策略与输入日期，独立于当前风险评估。</p>
-      <article v-for="event in resolved.value.value.data.resolved_findings" :key="event.id" class="resolved-event"><h3>{{ label(event.resolution_reason) }}（{{ event.resolution_reason }}）</h3>
+      <article v-for="event in resolved.value.value.data.resolved_findings" :key="event.id" class="resolved-event"><h3>{{ label(event.resolution_reason) }}</h3>
         <dl class="fact-list"><dt>解除时间</dt><dd>{{ event.resolved_at }}</dd><dt>原策略 / 原批次</dt><dd>{{ event.previous_strategy_version_id }} / {{ event.previous_run_id }}</dd>
           <dt>新策略 / 新批次</dt><dd>{{ event.new_strategy_version_id }} / {{ event.new_run_id }}</dd><dt>新评估数据日期</dt><dd>{{ event.valuation_date }}</dd></dl>
+        <details><summary>解除技术依据</summary><dl class="fact-list"><dt>解除原因标识</dt><dd>{{ event.resolution_reason }}</dd><dt>解除事件 / 新评估</dt><dd>{{ event.id }} / {{ event.new_assessment_id }}</dd></dl></details>
         <FindingsTable :rows="[event.finding]" title="原风险事项与数据日期" /><FindingsEvidence :rows="[event.finding]" /></article>
       <p v-if="!resolved.value.value.data.resolved_findings.length" class="read-empty">已解除事项：暂无记录。</p>
       <div class="read-pagination"><button type="button" aria-label="上一页已解除事项" :disabled="resolved.busy.value || resolved.value.value.pagination.offset === 0" @click="page(Math.max(0, resolved.value.value!.pagination.offset - 50))">上一页</button>

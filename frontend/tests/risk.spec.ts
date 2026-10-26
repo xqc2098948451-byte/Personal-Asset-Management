@@ -4,7 +4,8 @@ import { clone, wire } from './fixtures/read'
 
 test('WU036 current risk, responsive tables, keyboard selection and resolved isolation', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
-  await installReads(page, { '/api/v1/risk/': wire.risk_cases[0] }); await page.goto('/risk')
+  await installReads(page, { '/api/v1/risk/': wire.risk_cases[0],
+    '/api/v1/risk/?current_or_resolved=resolved&limit=50&offset=0': wire.assets.resolved }); await page.goto('/risk')
   await expect(page.getByRole('status', { name: '投资风险：需人工检查', exact: true })).toBeVisible()
   await expect(page.getByText(/部分覆盖/)).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) {
