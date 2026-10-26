@@ -24,22 +24,55 @@ test('WU035 history failure retains current monthly cash facts and provides a re
   await page.screenshot({ path: info.outputPath('cash-history-error.png'), fullPage: true })
 })
 
-test('WU035 loading, forbidden and empty cash states never invent a balance', async ({ page }, info) => {
+test('WU035 loading, ordinary permission denial and empty cash states preserve page recovery', async ({ page }, info) => {
   let empty = false
   await installReads(page)
   await page.route('**/api/v1/cash/', async route => {
-    if (!empty) { await new Promise(resolve => setTimeout(resolve, 300)); await route.fulfill({ status: 403, json: { code: 'OWNER_REQUIRED' } }); return }
+    if (!empty) { await new Promise(resolve => setTimeout(resolve, 300)); await route.fulfill({ status: 403, json: { code: 'PERMISSION_DENIED' } }); return }
     const cash = clone(wire.assets.cash); cash.data.categories = []; cash.data.confirmation_date = []
     await route.fulfill({ json: cash })
   })
   await page.goto('/cash'); await expect(page.getByText('正在读取资料…', { exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('cash-loading.png'), fullPage: true })
-  await expect(page.getByRole('alert')).toBeVisible(); expect(await page.locator('[data-metric-value]').count()).toBe(0)
+  await expect(page.getByRole('alert')).toContainText('PERMISSION_DENIED')
+  expect(new URL(page.url()).pathname).toBe('/cash')
+  await expect(page.locator('[data-metric-value]')).toHaveCount(0)
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
   await page.screenshot({ path: info.outputPath('cash-forbidden.png'), fullPage: true })
   empty = true; await page.getByRole('button', { name: '重试读取', exact: true }).click()
   await expect(page.getByText('暂无已确认现金明细。', { exact: true })).toBeVisible()
+  expect(new URL(page.url()).pathname).toBe('/cash')
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
   await page.screenshot({ path: info.outputPath('cash-empty.png'), fullPage: true })
 })
+
+for (const code of ['OWNER_REQUIRED', 'SESSION_EXPIRED'] as const) {
+  test(`WU035 ${code} redirects an existing cash view to login and clears financial fields`, async ({ page }) => {
+    let denied = false
+    await installReads(page)
+    await page.route('**/api/v1/cash/', route => denied
+      ? route.fulfill({ status: 403, json: { code } })
+      : route.fulfill({ json: wire.assets.cash }))
+    await page.goto('/cash')
+    await expect(page.getByRole('heading', { name: '账户 / 存放明细', exact: true })).toBeVisible()
+    await expect(page.getByText('3000', { exact: true }).first()).toBeVisible()
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
+
+    denied = true
+    await page.getByRole('button', { name: '重新读取', exact: true }).click()
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/auth/login')
+    expect(new URL(page.url()).searchParams.get('next')).toBe('/cash')
+    await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible()
+    await expect(page.locator('[data-metric-value]')).toHaveCount(0)
+    await expect(page.getByLabel('现金分类与存放明细', { exact: true })).toHaveCount(0)
+    await expect(page.getByLabel('现金逐月原件与策略', { exact: true })).toHaveCount(0)
+    await expect(page.getByRole('img', { name: /现金月度历史/ })).toHaveCount(0)
+    await expect(page.getByText('3000', { exact: true })).toHaveCount(0)
+    await expect(page.getByText(wire.assets.cash.data.categories[0]!.position_id, { exact: true })).toHaveCount(0)
+    if (code === 'SESSION_EXPIRED') await expect(page.getByRole('status')).toContainText('登录已过期')
+    expect(await page.evaluate(() => ({ local: Object.entries(localStorage), session: Object.entries(sessionStorage) }))).toEqual({ local: [], session: [] })
+  })
+}
 
 test('WU035 real drawer previews cash old/new and requires high-impact confirmation without changing history', async ({ page }) => {
   const row = wire.assets.cash.data.categories[1]!, id = row.position_id
