@@ -12,6 +12,8 @@ describe('WU031 overview frozen business contract', () => {
     await flushPromises()
     for (const text of ['总资产', '投资资产', '应急现金', '投资现金', '待分配现金', '战略配置', '目标已关闭', '2026-10-12']) expect(w.text()).toContain(text)
     expect(w.getComponent({ name: 'ChartPanel' }).props('chart').title).toBe('总资产月度变化')
+    expect(w.find('.summary-metrics').findAll('section')).toHaveLength(4)
+    expect(w.find('.summary-metrics').text()).toContain('长期目标完成度')
     expect(w.text()).not.toContain('功能尚未开放')
     expect(w.text()).toContain('INPUT_MISSING')
     expect(transport.calls.every(c => c.options === undefined)).toBe(true)

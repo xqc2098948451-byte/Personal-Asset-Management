@@ -21,7 +21,7 @@ const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
 const page = useResource(async () => {
   const overview = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1', overviewData)
-  let goal: Envelope<Goal> | null = null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = ''
+  let goal: Envelope<Goal> | null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = ''
   let monthly: { points: MonthlyPoint[]; partial: boolean } = { points: [], partial: false }, historyProblem = ''
   const results = await Promise.allSettled([client.request('/api/v1/goals/'), client.request('/api/v1/cash/'), loadMonthly(client)])
   try { if (results[0].status === 'rejected') throw results[0].reason
@@ -59,9 +59,10 @@ const path = computed(() => {
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <template v-if="state && data">
       <RunContext :context="state.overview" />
-      <div class="metric-grid"><section class="common-card"><MetricValue label="总资产" :metric="data.personal_total" /></section>
+      <div class="metric-grid summary-metrics"><section class="common-card"><MetricValue label="总资产" :metric="data.personal_total" /></section>
         <section class="common-card"><MetricValue label="投资资产" :metric="data.strategic_base" /><p class="read-note">战略配置比例分母，按生效策略计算。</p></section>
-        <section class="common-card"><MetricValue label="现金合计" :metric="data.cash_total" /></section></div>
+        <section class="common-card"><MetricValue label="现金合计" :metric="data.cash_total" /></section>
+        <section class="common-card"><MetricValue v-if="state.goal" label="长期目标完成度" :metric="state.goal.data.completion" /><template v-else><span class="metric-label">长期目标完成度</span><p>—</p><p class="read-note">目标资料暂不可用。</p></template></section></div>
       <section class="common-card"><h2>战略配置</h2><div class="allocation-grid"><div v-for="item in allocations" :key="item.key">
         <MetricValue :label="item.name" :metric="item.value" /><p>配置比例：{{ amount(item.weight.value, item.weight.unit) }}</p>
         <p class="read-note">数据日期 {{ item.weight.as_of_date ?? '未提供' }}；{{ item.weight.value === null ? reason(item.weight.not_evaluated_reason) : '比例由服务端计算' }}</p>
