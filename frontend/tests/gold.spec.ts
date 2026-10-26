@@ -9,7 +9,7 @@ test('WU034 gold fields, NAV unavailable states, focus and responsive tables', a
   await installReads(page); await page.goto('/gold')
   await expect(page.getByRole('heading', { name: '当前黄金基金', exact: true })).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).first()).toBeVisible()
-  await expect(page.getByText(/EXACT_NAV_INPUT_UNAVAILABLE/)).toBeVisible()
+  await expect(page.getByText(/该基金对应的净值输入不可用/)).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`gold-${width}.png`), fullPage: true })
   }

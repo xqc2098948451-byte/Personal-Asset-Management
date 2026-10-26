@@ -20,7 +20,7 @@ const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ req
   expect(occupied, 'Test port 8000 must be free.').toBe(false)
   const directory = path.join(root, 'ops/local/.artifacts', `wu-030-manual-${randomUUID()}`)
   mkdirSync(directory, { recursive: true })
-  const python = path.join(root, 'backend/.venv-current', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
+  const python = process.env.PAM_TEST_PYTHON ?? path.join(root, 'backend/.venv-current', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
   const env = { ...process.env, DJANGO_SETTINGS_MODULE: 'pam.config.settings', PAM_ENVIRONMENT: 'test',
     PAM_DB_PATH: path.join(directory, 'manual.scratch.sqlite3'), PAM_AUTH_DB_PATH: '',
     PAM_SECRET_KEY: randomBytes(48).toString('hex'), PAM_TRANSPORT_MODE: 'loopback_http' }

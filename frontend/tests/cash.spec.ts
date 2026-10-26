@@ -9,7 +9,7 @@ test('WU035 monthly facts, three-category history, keyboard focus and responsive
   await installReads(page); await page.goto('/cash')
   await expect(page.getByRole('heading', { name: '账户 / 存放明细', exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: /现金月度历史/ })).toBeVisible()
-  await expect(page.getByText(/EXPENSE_MISSING/)).toBeVisible()
+  await expect(page.getByText(/月度生活费假设缺失/)).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`cash-${width}.png`), fullPage: true })
   }
