@@ -1,5 +1,7 @@
 # 本地优先运行与未来部署
 
+2026-10-26 **ACR-022 / BCR-009 分阶段候选（未发布）**：`tencent-pam` 可在后续单独授权下承载 PAM 的**非生产受限观察**与本地过渡备份，不能由本候选推导正式服务部署。WU039 Phase 1 本地恢复不满足独立副本或 Gate5；Gate5 继续阻断后续正式 Gate6–9，WU044 正式生产仍须完整独立副本、同 RC Gate1–8、MMA-PREDEPLOY 与独立 Gate9。`ACTUAL_OPERATIONAL_START` 必须由后续真实运行记录与 Owner 确认，两个月期满仅触发决策复审，不自动购买、清理、迁移。见 [UDR-002](../decisions/UDR-002-phased-local-backup.md)、[ACR-022](changes/ACR-022-phased-local-backup-recovery.md)。下方已发布 V22 合同保留至正式集成。
+
 2026-10-26 prospective V22 candidate: [ACR-021](changes/ACR-021-linux-server-first-testing.md) / [BCR-008](../changes/BCR-008-linux-server-first-acceptance.md) 将下述旧本地拓扑和 Gate2–7 执行地点前瞻改为隔离 Linux 测试环境；Windows 仅开发可选。九 Gate 标识与顺序不变，LOCAL 是历史机器名。隔离测试部署授权、真实来源、scheduler、备份恢复、破坏性故障操作授权和正式生产 Gate9 各自独立；本候选未发布、未部署、无 Gate PASS。
 
 V15 governing candidate: [ACR-014](changes/ACR-014-linux-unified-source-infrastructure.md) fixes Linux production, Windows development-only, a shared GenericOfficialSourceTransport and equal-default/independent FundRefreshPolicy/BondRefreshPolicy. It prospectively supersedes Windows-only production mechanisms in ACR-011/012; platform-neutral network/time/persistence/schema safeguards continue under the exact replacement contract. Historical phase notes below retain their original time/scope. Only exact review + manifest publication + ordinary integration makes V15 effective. ProductV4/FrontendV3 remain unchanged; four old STOP roots remain immutable. New implementation is authorized only after that governance gate, with scheduler/cleanup disabled and deployment/Gates unclaimed.

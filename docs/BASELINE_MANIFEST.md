@@ -1,5 +1,17 @@
 # PRODUCT_BASELINE_V8 冻结清单
 
+## 2026-10-26 BCR-009 / Product V9 分阶段本地备份治理候选
+
+`PRODUCT_BASELINE_V9=CANDIDATE_NOT_PUBLISHED`；published predecessor `PRODUCT_BASELINE_V8=FROZEN/PUBLISHED`。Exact base main `7cc68ebd11e8628ad3fbd975e15a2f6835f31d83`；候选分支 `governance/udr002-phased-local-backup-20261026`。配套 Architecture V23/ACR-022、Plan V20/IPCR-019、[UDR-002](decisions/UDR-002-phased-local-backup.md)；Frontend V4 不变。只有 fresh exact 独立审查和 Owner 另行正式集成后才可发布 V9；本候选不改现有 V8 完成状态、Gate 或 runtime。
+
+| 候选正文 | Git blob SHA |
+| --- | --- |
+| [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) | `36f36728b0d64f9b3d373764a7a439a94350fd02` |
+| [BCR-009](changes/BCR-009-phased-local-backup-transition.md) | `2f0dc34ff14b1a932fd65c6470b049f5750e04aa` |
+| [UDR-002](decisions/UDR-002-phased-local-backup.md) | `41c9d03312375be280784c8abdbc35dfb54c30cb` |
+
+本表为候选正文精确字节清单，不含本 manifest 自身以免自引用。已发布 V8 冻结正文、旧候选与历史 STOP 全部保留。79 requirements /44 WUs /100 direct edges /38 completed 不变。Phase 1 本地包不是独立故障域，Gate5/正式生产仍被独立副本要求阻断。
+
 ## 2026-10-26 BCR-008 / Product V8 正式治理发布
 
 `PRODUCT_BASELINE_V8=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；`BCR008_STATUS=REVIEWED_PUBLISHED`。Architecture V22/ACR021 与 Plan V19/IPCR018 同步发布；Frontend V4 不变。下方 Product V8 candidate inventory 所列 3 份正文 blob/source 绑定在本次发布中生效；V7 冻结历史完整保留。

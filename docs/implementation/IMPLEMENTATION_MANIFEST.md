@@ -1,5 +1,19 @@
 # IMPLEMENTATION_PLAN_V19 冻结清单
 
+## 2026-10-26 IPCR-019 / Plan V20 分阶段准入治理候选
+
+`IMPLEMENTATION_PLAN_V20=CANDIDATE_NOT_PUBLISHED`；published predecessor `IMPLEMENTATION_PLAN_V19=FROZEN/PUBLISHED`。Exact base main `7cc68ebd11e8628ad3fbd975e15a2f6835f31d83`；候选分支 `governance/udr002-phased-local-backup-20261026`。配套 Product V9/BCR-009、Architecture V23/ACR-022、UDR-002；当前已发布 V19 和旧清单保留。WU001–WU038 仍为唯一已完成集合，79 requirements /44 WUs /100 direct DAG edges 不变。
+
+| 候选正文 | Git blob SHA |
+| --- | --- |
+| [USER_DECISIONS.md](USER_DECISIONS.md) | `2cb6a93cfa013c598883479ed2cad6a7d34f7a1f` |
+| [WORK_UNITS.md](WORK_UNITS.md) | `deca921b210adaca7fa15a66fec05dbeeb4ec4f4` |
+| [TEST_GATES.md](TEST_GATES.md) | `7736604d363c7465bebbf5f41aaa9d820dd281e7` |
+| [DEPENDENCY_GRAPH.md](DEPENDENCY_GRAPH.md) | `c7e2b189f2bf9984469790d393ff14e6350a8d4a` |
+| [IPCR-019](changes/IPCR-019-phased-local-backup-admission.md) | `fee0d4a7d9fdadfc9a771a95a2687c95f050f0af` |
+
+本表不自引用 manifest。Phase 1 本地包可成为受审阶段成果但不增加 38/44；WU039 完整义务、WU039→WU040 正式依赖与 Gate1–9 不被阶段例外消除。尚无 WU039 runtime 授权或 Linux Gate PASS；本候选需 fresh exact 独立审查和 Owner 正式集成。
+
 ## 2026-10-26 IPCR-018 / Plan V19 正式治理发布
 
 `IMPLEMENTATION_PLAN_V19=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；`IPCR018_STATUS=REVIEWED_PUBLISHED`。Product V8/BCR008、Architecture V22/ACR021 同步发布；Frontend V4 不变。下方 Plan V19 candidate inventory 所列 8 份正文 blob/source 绑定在本次发布中生效；V18 和旧 STOP 历史完整保留。WU001–WU038 仍为已集成集合，79 requirements / 44 WUs / 100 direct DAG edges 不变。

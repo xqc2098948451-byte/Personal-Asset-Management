@@ -1,3 +1,7 @@
+# 2026-10-26 UDR-002 phased local backup governance candidate — NOT PUBLISHED
+
+Owner 本轮决定在 `tencent-pam` 先用两个月本地过渡备份，独立介质和长期策略届时另议；候选为 UDR-002 / BCR-009 / ACR-022 / IPCR-019，目标 Product V9 / Architecture V23 / Plan V20。此决定不授权 WU039 runtime、服务器操作或正式生产。`ACTUAL_OPERATIONAL_START` 尚未产生，观察期未开始。Phase 1 仍未实现；独立副本缺席时 WU039 不完整、Gate5 `BLOCKED_INDEPENDENT_COPY`，WU040 仅未来在 Phase 1 受审集成和独立授权后可有界准备非生产测试。当前完成集合 WU001–WU038，`PROJECT_PROGRESS=38/44`，79 requirements / 44 WUs / 100 direct DAG edges；WU039–044 未实施/验收。Linux-first 正式 Product V8 / Architecture V22 / Plan V19 继续是已发布权威；本候选不 merge main。前次 STOP、完整发布证据及以下历史状态保留。远端 V8/V22/V19 发布的事后核验见 `D:/Asset Manage/linux-first-governance-recovery-20261026/owner-return.json`。
+
 # 2026-10-26 Linux-first governance formal publication — LOCAL PUBLISHED / REMOTE PENDING
 
 Owner 已授权 BCR-008 / ACR-021 / IPCR-018 的正式治理发布。下方 candidate 与历史 STOP 段保留原时点，本节为最新权威状态。原始独立审查会话日志已恢复并核 SHA-256；原候选外部目录未曾包含单独审查文件。前次 STOP 保留，新三类补充独立审查与集成审查继承均见 `D:/Asset Manage/linux-first-governance-recovery-20261026/evidence-recovery.json`。正式远端发布须通过独立 status review、race gate、普通 push 及 fresh remote verification；本 commit 不预报结果或自身 SHA。

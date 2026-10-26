@@ -1,5 +1,7 @@
 # 备份与恢复设计
 
+2026-10-26 **ACR-022 / Architecture V23 治理候选（未发布）**：Owner 决定 Phase 1 在 `tencent-pam` 使用 PAM 专用本地包，两个月实际运行后再决定独立介质，见 [UDR-002](../decisions/UDR-002-phased-local-backup.md)。本地包仍执行下方 BR-02/03 的 Online Backup、lease/PRUNING、manifest/hash、age 能力与新目录真实恢复；但 `LOCAL_ONLY` 绝不是下方 BR-01/04 所要求的独立故障域加密副本。Phase 1 可记阶段实现和本地恢复检查，不能记 WU039 完成或 Gate5 PASS；独立副本及其真实取回恢复完整义务保留在 Phase 2，正式生产前仍须满足。实际密钥责任、真实备份/恢复、自动删除和服务器部署另获授权。下方原冻结完整合同仍为已发布 V22 权威，直到 ACR-022 经审查及 Owner 正式集成。
+
 ACR-009 / V10 排除：一次SOURCE-05未知raw quarantine必须位于应用DB/BodyStore/备份/云同步/仓库之外，绝不加入任何本项目backup package或restore集合。执行前核对隔离位置及已配置本地同步/备份范围；仅非敏感capture metadata/hash/size/结构摘要可进入评估记录，不备份raw。
 
 Published baseline: `ARCHITECTURE_BASELINE_V1`（原 manifest / Git 引用不变）

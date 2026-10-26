@@ -1,5 +1,7 @@
 # Work Units
 
+2026-10-26 **IPCR-019 / Plan V20 治理候选（未发布）**：见 [UDR-002](../decisions/UDR-002-phased-local-backup.md) 与 [IPCR-019](changes/IPCR-019-phased-local-backup-admission.md)。WU039 Phase 1 本地一致性备份/加密能力/新目录恢复可形成受审阶段成果，但 WU039 仍非 `INTEGRATED_COMPLETE`；独立副本与从独立介质真实恢复留在 Phase 2。WU040 仅在 Phase 1 代码已受审集成且另获授权后可有限开展非生产测试准备，不取得完整 WU040/Gate PASS；WU041–044 原正式门禁保持。44 WU、100 直接边、完成 WU001–038=38/44 不变。下方 V19/历史段保留原冻结时点语义，当前发布权威仍是 Plan V19。
+
 2026-10-26 prospective V19 candidate: [IPCR-018](changes/IPCR-018-linux-server-first-testing.md) / [ACR-021](../architecture/changes/ACR-021-linux-server-first-testing.md) / [BCR-008](../changes/BCR-008-linux-server-first-acceptance.md). WU039–WU044 下列修订尚未发布或实施；当前已发布 Plan V18、Architecture V21、Product V7 及 main 已集成 WU001–WU038 的事实不变。44 WU / 100 边不变；旧本地阶段和 STOP 证据为历史，不作为 Linux Gate PASS。
 
 V16 storage lifecycle candidate：[IPCR-015](changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md) / [ACR-018](../architecture/changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)，CANDIDATE / NOT PUBLISHED。仅WU012/WU017以下前瞻行更新，其余42个section和DAG/primary mapping不变；79需求/44WU/100直接边/21完成不变，不否定既有WU012接受、不静默迁移已准入source。当前transport基础ADMITTED，BodyStore NOT_ADMITTED、SOURCE05 NOT_PASS、WU017 NOT_IMPLEMENTED、WU020 NOT_ELIGIBLE。旧phase文字保留历史，当前状态以DEVELOPMENT_STATUS为准。本波review后STOP，不publication/runtime/调度/清理。
@@ -1145,6 +1147,8 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 <a id="wu-039"></a>
 ## WU-039 — Backup / Restore & Encrypted Independent Copy
 
+**IPCR-019 前瞻阶段验收附录（候选，未发布）：**Phase 1 只交付本地受限完整包、BackupPackageManifest、BackupRecord/RestoreTestRecord、age 能力与新空目录真实恢复，以及原有 GC/lease、历史/证据、安全负例；通过受审集成后状态为 `PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY`，独立副本仍 `NOT_AVAILABLE`，不计 WU039 完成或项目进度。Phase 2 保留本表全部加密独立介质副本、长期保留策略与远端取回恢复；仅全部通过才可 `INTEGRATED_COMPLETE`。同机加密文件不符合本表的 independent copy。实际介质、正式密钥、真实备份/恢复仍需单独决定/授权。旧表为 V19 冻结完整交付合同，本附录不删其任何验收项。
+
 | Field | Definition |
 | --- | --- |
 | WU ID | WU-039 |
@@ -1173,6 +1177,8 @@ V19 Linux compatibility addendum for WU039: 原备份、加密独立副本、GC/
 
 <a id="wu-040"></a>
 ## WU-040 — Isolated Linux Test Native Runtime
+
+**IPCR-019 前瞻受限准入（候选）：**WU039 Phase 1 代码已受审集成且有 WU040 有界实施授权时，可为两个月非生产观察准备 Linux 测试 runtime；真实主机动作还需独立测试部署与每类操作授权。此状态记 `LIMITED_PHASE1_TEST_PREPARATION`，不等于本 WU 正式集成完成，不向 WU041 自动传递完成条件。WU039 完整完成仍是本表直接依赖的正式要求，DAG 边不变。
 
 | Field | Definition |
 | --- | --- |
@@ -1232,6 +1238,8 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 <a id="wu-042"></a>
 ## WU-042 — Isolated Linux Real Environment Acceptance
 
+**IPCR-019 前瞻 Gate5 解释（候选）：**Phase 1 的本地新目录恢复仅记 `LOCAL_RESTORE_CHECK`。缺独立加密副本及从独立介质取回验证时，Gate5=`BLOCKED_INDEPENDENT_COPY`；同 RC Gate2–7 顺序不变，Gate5 未 PASS 时 Gate6/7 不可正式 PASS，试运行诊断不得代替 Gate 证据。
+
 | Field | Definition |
 | --- | --- |
 | WU ID | WU-042 |
@@ -1259,6 +1267,8 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 <a id="wu-043"></a>
 ## WU-043 — User Acceptance
 
+**IPCR-019 前瞻风险披露（候选）：**非生产受限观察可向 Owner 明示 `LOCAL_ONLY / NO_INDEPENDENT_FAILURE_DOMAIN`；知悉风险不是 Gate8 用户验收。只有 Gate1–7 全部有效且同 RC 后，Owner 本人实际使用并明确签署，方可 Gate8 PASS。
+
 | Field | Definition |
 | --- | --- |
 | WU ID | WU-043 |
@@ -1285,6 +1295,8 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 
 <a id="wu-044"></a>
 ## WU-044 — Server Deployment — Conditional / NOT AUTHORIZED
+
+**IPCR-019 前瞻生产阻断（候选）：**Phase 1 本地包及两个月观察不解除本 WU；独立故障域副本、完整 WU039、Gate5、Gate1–8、MMA-PREDEPLOY 和独立 Gate9 仍为正式生产必要条件。缺任一项为 BLOCKED，不得把受限测试部署转成生产发布。
 
 | Field | Definition |
 | --- | --- |
