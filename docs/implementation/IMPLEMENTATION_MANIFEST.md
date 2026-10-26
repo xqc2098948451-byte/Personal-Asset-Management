@@ -4,16 +4,18 @@
 
 `IMPLEMENTATION_PLAN_V19=CANDIDATE_NOT_PUBLISHED`；`IPCR018_STATUS=PENDING_INDEPENDENT_REVIEW_AND_OWNER_PUBLICATION`。已发布权威仍为 Plan V18；下方 V18/历史记录、失败和 STOP 完整保留。配套 Product V8/BCR008、Architecture V22/ACR021 同为候选，Frontend V4 不变。Owner 本轮仅授权治理候选和分支普通推送，不授权 WU039–WU044 runtime 或正式 production release。
 
-Base `origin/main=dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a`；精确初始正文 Work Commit `494bb0c7d0491a3015d2bb28c5a23a673313fc75`；审查修复 Work Commit `80243150563735173691743ba0b76022719ccebd`。WU001–WU038 已集成，WU039–WU044 尚未实施/验收，Gate1–9 未因候选而 PASS。79 requirements / 44 WUs / 100 direct edges 保持。
+Base `origin/main=dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a`；精确初始正文 Work Commit `494bb0c7d0491a3015d2bb28c5a23a673313fc75`；审查修复 Work Commit `80243150563735173691743ba0b76022719ccebd`；需求与索引对齐 Work Commit `9a15625c7adc77fff8d96b2229b152ae0866a2b0`。WU001–WU038 已集成，WU039–WU044 尚未实施/验收，Gate1–9 未因候选而 PASS。79 requirements / 44 WUs / 100 direct edges 保持。
 
 | Candidate Implementation body | Git blob | Source commit |
 | --- | --- | --- |
-| [WORK_UNITS.md](WORK_UNITS.md) | `e2b889222663bded5aa497ccebfbfef0276ac0d5` | `80243150563735173691743ba0b76022719ccebd` |
+| [README.md](README.md) | `3da70748e25220cdf9b59ae20dd6a92c77d4b9bc` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
+| [WORK_UNITS.md](WORK_UNITS.md) | `6292495bbaed4c7f65d494893dc27b58768f3d76` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
+| [REQUIREMENT_MAPPING.md](REQUIREMENT_MAPPING.md) | `b0ea8d837bef6fb4f20e18019b63e287ea6cb500` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
 | [TEST_GATES.md](TEST_GATES.md) | `fef6153e53b00d205980445b6e62d10b8d5fce04` | `80243150563735173691743ba0b76022719ccebd` |
 | [LOCAL_ACCEPTANCE_PLAN.md](LOCAL_ACCEPTANCE_PLAN.md) | `ebd1db78850d3e56dcf8d3e94845518c90a859f4` | `80243150563735173691743ba0b76022719ccebd` |
 | [USER_DECISIONS.md](USER_DECISIONS.md) | `35ce026e4bfbfbc31e507a56d18c01f06891e541` | `80243150563735173691743ba0b76022719ccebd` |
 | [DEPENDENCY_GRAPH.md](DEPENDENCY_GRAPH.md) | `e754e10c8384e183a473cc348e3d80acb13a5ae6` | `80243150563735173691743ba0b76022719ccebd` |
-| [IPCR-018](changes/IPCR-018-linux-server-first-testing.md) | `db7bb55a444bd95490f51515bda0f5edd0d67ab6` | `80243150563735173691743ba0b76022719ccebd` |
+| [IPCR-018](changes/IPCR-018-linux-server-first-testing.md) | `974d73da0154c391d65a99a2b7a9b792a486a5a4` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
 
 本表是候选 delta inventory；旧 Plan V18 frozen inventory 和 immutable Git 引用继续保留。WU039–044 的 future sequence、Gate1 独立自动化、Gate2–7 Linux 实测、Gate8 用户签署和 Gate9 正式生产许可见 IPCR018；不新增 WU 或边。
 

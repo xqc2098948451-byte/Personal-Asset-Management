@@ -4,12 +4,15 @@
 
 `PRODUCT_BASELINE_V8=CANDIDATE_NOT_PUBLISHED`；`BCR008_STATUS=PENDING_INDEPENDENT_REVIEW_AND_OWNER_PUBLICATION`。已发布权威仍为 Product V7；下方 V7 manifest 与所有旧记录保留。Owner 本轮仅授权设计、治理修改、独立审查、候选分支普通推送，未授权正式 publication/main 集成或 runtime/服务器操作。Architecture V22/ACR021 与 Plan V19/IPCR018 同为候选，Frontend V4 不变。
 
-Base `origin/main=dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a`；初始正文 Work Commit `494bb0c7d0491a3015d2bb28c5a23a673313fc75`；审查修复 Work Commit `80243150563735173691743ba0b76022719ccebd`。本候选仅前瞻替换本地真实验收地点与测试/生产授权边界，九 Gate 顺序、79 需求、44 WU、100 直接边、业务与前端语义不变。
+Base `origin/main=dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a`；初始正文 Work Commit `494bb0c7d0491a3015d2bb28c5a23a673313fc75`；审查修复 Work Commit `80243150563735173691743ba0b76022719ccebd`；需求与索引对齐 Work Commit `9a15625c7adc77fff8d96b2229b152ae0866a2b0`。本候选仅前瞻替换本地真实验收地点与测试/生产授权边界，九 Gate 顺序、79 需求、44 WU、100 直接边、业务与前端语义不变。
 
-| Candidate body | Git blob | Source commit |
+| Candidate Product body | Git blob | Source commit |
 | --- | --- | --- |
 | [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) | `2477208d4275c009bd56ba45b7ddd870707cc532` | `80243150563735173691743ba0b76022719ccebd` |
-| [BCR-008](changes/BCR-008-linux-server-first-acceptance.md) | `43be1542549aae323e55e9b18e61d0044adcd4e4` | `80243150563735173691743ba0b76022719ccebd` |
+| [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) | `d27f159001789cfc5ebf6daef962c9299c48f579` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
+| [BCR-008](changes/BCR-008-linux-server-first-acceptance.md) | `69d3e3b25423ac8291a29f428e544072b63a00ea` | `9a15625c7adc77fff8d96b2229b152ae0866a2b0` |
+
+根 README 导航文字为候选配套状态文件，blob `1883b34cfa9e2da0641400154147e3feabae24aa`，source `9a15625c7adc77fff8d96b2229b152ae0866a2b0`，不计作产品冻结正文。
 
 这是候选 inventory，不修改既有 V7 冻结正文的 immutable 绑定，也不把 Linux Gate 或生产授权写成 PASS。独立 review 必须绑定最终候选 HEAD；之后待 Owner 单独决定正式变更发布。
 

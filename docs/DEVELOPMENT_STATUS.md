@@ -6,6 +6,7 @@ Owner 决定取消 Windows 本地生产式运行及本地真实环境验收的�
 BASE_ORIGIN_MAIN=dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a
 GOVERNANCE_WORK_COMMIT=494bb0c7d0491a3015d2bb28c5a23a673313fc75
 GOVERNANCE_REVIEW_FIX_WORK_COMMIT=80243150563735173691743ba0b76022719ccebd
+GOVERNANCE_REQUIREMENT_ALIGNMENT_WORK_COMMIT=9a15625c7adc77fff8d96b2229b152ae0866a2b0
 GOVERNANCE_BRANCH=governance/linux-first-server-testing-20261026
 BCR008_STATUS=CANDIDATE_NOT_PUBLISHED
 ACR021_STATUS=CANDIDATE_NOT_PUBLISHED
@@ -36,7 +37,7 @@ MAIN_INTEGRATION=NOT_AUTHORIZED_THIS_WAVE
 NEXT_ACTION=STOP_RETURN_TO_OWNER_FOR_FORMAL_CHANGE_AND_PUBLICATION_REVIEW
 ```
 
-候选主体 exact Work Commit 的 blob 绑定见三份 manifest。当前状态只是文档治理候选；没有运行 Linux 测试、安装 service、读取生产数据、执行迁移或改变历史 STOP。下面 2026-10-26 WU031–WU038 最终集成段仍是最新已发布实施进度权威，旧段均保留时点意义。
+候选正文三个 Work Commit 的逐文件 blob 绑定见三份 manifest。当前状态只是文档治理候选；没有运行 Linux 测试、安装 service、读取生产数据、执行迁移或改变历史 STOP。下面 2026-10-26 WU031–WU038 最终集成段仍是最新已发布实施进度权威，旧段均保留时点意义。
 
 # 2026-10-26 WU031–WU038 final integration — INTEGRATED_COMPLETE
 
