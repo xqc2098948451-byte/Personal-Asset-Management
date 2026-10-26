@@ -1,3 +1,60 @@
+# 2026-10-26 WU027 actual integrated runtime reconciliation
+
+本节与 YAML `current_wu027_integration_reconciliation` 为最新 WU027 completion、system read API、API cluster、30/44 及 WU039 admission 状态权威。下方全部 historical candidate/planned/review/STOP overlays 保留原文和原时点。
+
+```text
+WU027_STATUS=INTEGRATED_COMPLETE
+WU027_COMPLETION=PASS
+PROJECT_PROGRESS=30/44
+PROJECT_PROGRESS_PERCENT=68.18%
+COMPLETED_WORK_UNITS=WU001-WU030
+REQUIREMENT_COUNT=79
+WU_COUNT=44
+DIRECT_DAG_EDGES=100
+MAIN_BEFORE=c94111b4566384a098142543e07ba5e8685956b1
+REVIEWED_CANDIDATE=10807c018d3d6c9d8e4ad3cf95152832f1e2a88a
+WU027_MERGE_COMMIT=f45e1f6f0d6003be63b8c5599a8b4e0c2ef68a02
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+SYSTEM_HEALTH_API_IMPLEMENTED=YES
+SYSTEM_SETTINGS_API_IMPLEMENTED=YES
+SYSTEM_READ_SCHEMA_VERSION=system-read-v1
+SYSTEM_SETTINGS_WRITE_HTTP_API=NO_NOT_FROZEN
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+TARGETED=116 passed / 0 failed / 0 errors / 0 skip
+DEPENDENCY_CONE=1702 passed / 0 failed / 0 errors / 0 skip
+FULL_BACKEND=3394 collected / 3391 passed / 0 failed / 0 errors / 3 existing skips / exit0
+FULL_BACKEND_RUN_COUNT=1
+FIRST_FULL_RESULT=PASS_EXIT_0
+FINAL_FULL_RESULT=PASS_EXIT_0
+RUNTIME_TESTS_RERUN=NO_EXACT_TREE_EQUIVALENCE
+API_CLUSTER_FULL_GATE=PASS
+HIGH_RISK_WU026_FULL_GATE=PASS
+NEW_DATABASE_SCHEMA_REQUIRED=NO
+MIGRATION=NONE
+OLD_MIGRATION_BLOBS_CHANGED=NO
+RUNTIME_DB_MIGRATION_EXECUTED=NO
+SCHEDULER_STARTED=NO
+RETENTION_CLEANUP_EXECUTED=NO
+REAL_SOURCE_REQUEST_PERFORMED=NO
+WU039_STATUS=TECHNICAL_PREDECESSORS_SATISFIED_WAITING_OWNER_AND_UDR002
+WU039_IMPLEMENTED=NO
+STATUS_REVIEW_AT_AUTHORING=PENDING_FRESH_LIGHTWEIGHT_INDEPENDENT_REVIEW
+REMOTE_STATUS_AT_AUTHORING=PENDING_STATUS_REVIEW_AND_ORDINARY_MAIN_PUSH
+NEXT_ACTION=RETURN_TO_OWNER_AND_STOP_NO_AUTOMATIC_WU039
+```
+
+ordinary merge complete tree=`544de48b7eb9c2b5211faef0adce6a0ce1bc34cf`；父序 BASE / reviewed candidate、无冲突、9 个 reviewed changed-file blobs 和 backend/runtime/API/tests 树精确相等。实际符号为 `api.system.health/settings`、`SystemHealthDTO/read_system_health`、`AllowedSettingsDTO/read_settings`、`system_retention.retention_health/storage_health`，完整 Git blob bindings 在 YAML。两个 GET routes 使用 system-read-v1，owner/session/no-store/strict query/method/typed allowlist；无 secret/path/raw payload、generic settings dump 或业务写入。
+
+scheduler 独立 lease/heartbeat/generation；source validation / transport / accepted business date 分离，逻辑 source 与 revision scope 明确；retention 当前策略与历史 run/start checkpoint、实际 committed progress 分开；backup/restore 在 WU039 前 UNKNOWN/null，maintenance/release 只来自显式 MaintenanceRecord。现有 52 份 migration Python blobs 保持，无新增 schema、runtime DB migration、scheduler/source/cleanup 执行或 frontend 修改。
+
+116 targeted / 1702 dependency / 3391 full passed + 3 existing skipped / exit0 由 exact reviewed tree、原始 JUnit/node、退出码和 SHA 继承；唯一 full run，API cluster full gate PASS，历史 WU026 high-risk gate 独立保留 PASS。fresh integration review PASS/0 material；本 status 创作时独立 status review 与 remote push pending，不预写自身 SHA 或发布成功；实际绑定见 `wu027-final-integration-20261026/owner-return.json`。
+
+已逐项证明 WU028/029/030 正式集成，完成集合 WU001–WU030=30/44（68.18%），79 requirements / 44 WUs / 100 direct DAG edges 保持。WU039 全部传递技术前置满足，但 UDR-002 与独立实施授权仍 pending；未开始其他 WU、backup/restore、介质连接或部署。Architecture V21 / Plan V18 / Product V7 / Frontend V4 不变。完成后 STOP。
+
+---
+
 # 2026-10-25 WU026 actual integrated runtime reconciliation
 
 本节与 YAML `current_wu026_integration_reconciliation` 为最新 WU026 completion/capability/progress authority；下方 candidate/planned overlays 为历史记录。MAIN_BEFORE=`b585364912775763c48a4e07c42f6486e98a5604`，reviewed candidate=`bc0e49d60228a1ec119a219405e9e8c7191fa219`，actual ordinary no-ff merge=`7e69ff842eb8609f225e800318d47341429af14c`；parents 为 base/candidate，无冲突，complete tree=`e3e87c47e63e80888bd8fb3c48cf332dfe332d92` 与 candidate exact equal。

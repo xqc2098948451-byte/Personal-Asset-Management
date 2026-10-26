@@ -1,3 +1,62 @@
+# 2026-10-26 WU027 final integration — INTEGRATED_COMPLETE
+
+本节为最新 authoritative integration/status overlay；下方 WU026、candidate、STOP 和 review 记录保留原时点。完成集合为 WU001–WU030，共 30/44（68.18%）；79 requirements / 44 WUs / 100 direct DAG edges 不变。
+
+```text
+WU027_STATUS=INTEGRATED_COMPLETE
+WU027_COMPLETION=PASS
+PROJECT_PROGRESS=30/44
+PROJECT_PROGRESS_PERCENT=68.18%
+COMPLETED_WORK_UNITS=WU001-WU030
+REQUIREMENT_COUNT=79
+WU_COUNT=44
+DIRECT_DAG_EDGES=100
+MAIN_BEFORE=c94111b4566384a098142543e07ba5e8685956b1
+REVIEWED_CANDIDATE=10807c018d3d6c9d8e4ad3cf95152832f1e2a88a
+WU027_MERGE_COMMIT=f45e1f6f0d6003be63b8c5599a8b4e0c2ef68a02
+MERGE_METHOD=ORDINARY_NO_FF_MERGE
+MERGE_CONFLICTS=NONE
+MERGE_TREE_EQUALS_REVIEWED_CANDIDATE=YES
+SYSTEM_HEALTH_API_IMPLEMENTED=YES
+SYSTEM_SETTINGS_API_IMPLEMENTED=YES
+SYSTEM_READ_SCHEMA_VERSION=system-read-v1
+SYSTEM_SETTINGS_WRITE_HTTP_API=NO_NOT_FROZEN
+INDEPENDENT_REVIEW=PASS_0_MATERIAL_FINDINGS
+TARGETED=116 passed / 0 failed / 0 errors / 0 skip
+DEPENDENCY_CONE=1702 passed / 0 failed / 0 errors / 0 skip
+FULL_BACKEND=3394 collected / 3391 passed / 0 failed / 0 errors / 3 existing skips / exit0
+FULL_BACKEND_RUN_COUNT=1
+FIRST_FULL_RESULT=PASS_EXIT_0
+FINAL_FULL_RESULT=PASS_EXIT_0
+RUNTIME_TESTS_RERUN=NO_EXACT_TREE_EQUIVALENCE
+API_CLUSTER_FULL_GATE=PASS
+HIGH_RISK_WU026_FULL_GATE=PASS
+NEW_DATABASE_SCHEMA_REQUIRED=NO
+MIGRATION=NONE
+OLD_MIGRATION_BLOBS_CHANGED=NO
+RUNTIME_DB_MIGRATION_EXECUTED=NO
+SCHEDULER_STARTED=NO
+RETENTION_CLEANUP_EXECUTED=NO
+REAL_SOURCE_REQUEST_PERFORMED=NO
+WU039_STATUS=TECHNICAL_PREDECESSORS_SATISFIED_WAITING_OWNER_AND_UDR002
+WU039_IMPLEMENTED=NO
+STATUS_REVIEW_AT_AUTHORING=PENDING_FRESH_LIGHTWEIGHT_INDEPENDENT_REVIEW
+REMOTE_STATUS_AT_AUTHORING=PENDING_STATUS_REVIEW_AND_ORDINARY_MAIN_PUSH
+NEXT_ACTION=RETURN_TO_OWNER_AND_STOP_NO_AUTOMATIC_WU039
+```
+
+actual ordinary no-ff merge 的第一 parent 为 BASE_MAIN，第二 parent 为 exact reviewed candidate；complete tree `544de48b7eb9c2b5211faef0adce6a0ce1bc34cf` 与候选完全相同，backend/runtime/API/tests 子树及全部 9 个 changed-file blobs 精确一致。所有 52 份现有 migration Python blobs（含包初始化文件）保持，core.0002 blob 仍为 `8114a0314d57dc5d9c337c13c14951fcd3336d2a`。本独立 status commit 仅更新本文件及既有 MD/YAML machine map 的新 overlay；Architecture V21 / Plan V18、Product V7 / Frontend V4 和冻结正文保持。
+
+两个 owner/session GET API `/api/v1/system/health/`、`/api/v1/system/settings/` 已集成，schema=`system-read-v1`，严格请求方法/参数验证、no-store、typed allowlist 及安全 503。collector 真实请求/解析结果与业务日期分离，SourceValidationRecord 与 source/revision evidence scope 明确；scheduler heartbeat/lease/generation 独立判定。retention 当前策略与历史冻结 checkpoint、实际 committed progress 分开；维护/发布只读显式 MaintenanceRecord。WU039 前 backup/restore 均显式 UNKNOWN/null。不存在 settings write API、新 schema 或 migration。
+
+原证据 `wu027-system-health-settings-20261025/owner-return.json` 及 359 份原始文件经大小/SHA256 核验；111 个必需回执字段完整。116 targeted、1702 dependency 的原始 node/JUnit 与 exact-candidate full 逐项匹配。唯一 full 3391 passed / 3 existing Windows PowerShell skips / 0 failed / 0 errors / exit0；skip 文件与 BASE blob 相同。原始失败、审查修复和平台补测历史均保留。exact tree/lockfiles/test environment 证据允许继承，不机械重跑完整后端。fresh integration independent review 已 PASS / 0 material；actual merge/status 的独立轻量审查仍待执行。
+
+WU028/WU029/WU030 已按既有受审候选、actual merge parents、main ancestry、frontend tree 和正式记录核实；并非根据编号推定完成。完整 DAG 表与 Mermaid 的 44 nodes / 100 direct edges 相同且无环，requirement primary mapping 为 79。WU039 的 direct predecessors 为 WU023/WU027，全部传递技术前置现已满足；UDR-002 的独立介质/容量、密钥保管/恢复操作、保留策略、RPO/RTO 决策及独立实施授权仍未完成。本轮不启动 WU039，不把技术前置满足写成全面准入，不宣称 backup/restore 或 Gate5 已通过。
+
+创作时 actual status SHA、fresh status review 与 ordinary main push 尚未发生，不预写未来成功。仅在 status review 零实质、fresh fetch race gate 确认 origin/main 仍 BASE_MAIN 后普通 push；最终实际 SHA/review/push/remote verification 事后封存至 `wu027-final-integration-20261026/owner-return.json`。完成后返回 Owner 并 STOP。
+
+---
+
 # 2026-10-25 WU026 final integration — INTEGRATED_COMPLETE
 
 本节为最新 authoritative integration/status overlay；下方 WU026 candidate、治理发布和更早状态保留原时点，不覆盖本节。当前完成集合为 WU001–WU026 + WU028/WU029/WU030，共 29/44（65.91%）；79 requirements / 44 WUs / 100 direct DAG edges 不变。

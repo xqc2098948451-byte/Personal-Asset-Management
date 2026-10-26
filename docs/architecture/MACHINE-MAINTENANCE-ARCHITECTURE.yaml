@@ -1,4 +1,287 @@
 {
+  "current_wu027_integration_reconciliation": {
+    "overlay_kind": "ACTUAL_WU027_INTEGRATED_RUNTIME_STATUS",
+    "precedence": "Latest authority for WU027 completion, system APIs, API cluster full gate, 30/44 and WU039 admission; all older overlays remain historical snapshots.",
+    "main_before": "c94111b4566384a098142543e07ba5e8685956b1",
+    "reviewed_candidate": "10807c018d3d6c9d8e4ad3cf95152832f1e2a88a",
+    "candidate_branch": "wu027-system-health-settings-apis-20261025",
+    "wu027_merge_commit": "f45e1f6f0d6003be63b8c5599a8b4e0c2ef68a02",
+    "merge_method": "ORDINARY_NO_FF_MERGE",
+    "merge_conflicts": "NONE",
+    "merge_tree_equals_reviewed_candidate": true,
+    "merge_complete_tree": "544de48b7eb9c2b5211faef0adce6a0ce1bc34cf",
+    "exact_runtime_bindings": {
+      "backend": "69745be748499a424547b4c6fbd5e55b9cfb5b41",
+      "runtime": "4340ffbd21642c0fda181ab4129102fcc6a1e553",
+      "tests": "12c3c9e8727a4792b3ab349d408a94957e045d06",
+      "api": "5cee28f75df04ac3ab973c3223df26012fcf1a09",
+      "core": "68de11bb79e7332a3c972fb444d5740459d61ef7",
+      "frontend": "e847ae2331797cda47ae039ae92bc2d36e0947c8",
+      "ops": "15900aa9ffabaea9c6c09b1eab5a5162bd459e40",
+      "archived_governance": "023d3b86a81f9ed80dcbd05f3ecd18e5d81fe092"
+    },
+    "changed_file_blobs": {
+      "backend/pam/api/system.py": "6641872f1cd268fc321c7bd56c144a503b80175f",
+      "backend/pam/api/system_health.py": "4fb06223aea776f9f0c3a749e6f619f0aff2206b",
+      "backend/pam/api/system_retention.py": "f0039b5009b35278bbc25afbea367e50529c9fcc",
+      "backend/pam/api/system_settings.py": "00eacdb12a6f74a25db165cbe380b77adb86ac62",
+      "backend/pam/api/urls.py": "47c83e8d99d4b014a0109ca252f53453653d7a5e",
+      "backend/tests/api/test_system_contracts.py": "30412675a4a608789868f4939612adb7b922a0ee",
+      "backend/tests/api/test_system_retention_settings.py": "b0be6552bc66ea088ff7ca72a29efef1adac092a",
+      "backend/tests/api/test_system_route_matrix.py": "fc8b20c6cd71e78fc0b2ca676278611389e5fb93",
+      "docs/superpowers/plans/2026-10-25-wu027-system-read.md": "ba2cddb8b54b390d8a6d201a98acd19b4024b564"
+    },
+    "architecture_baseline": "ARCHITECTURE_BASELINE_V21",
+    "implementation_plan": "IMPLEMENTATION_PLAN_V18",
+    "product_baseline": "PRODUCT_BASELINE_V7",
+    "frontend_baseline": "FRONTEND_BASELINE_V4",
+    "wu027_status": "INTEGRATED_COMPLETE",
+    "wu027_completion": "PASS",
+    "wu027_implemented": true,
+    "project_progress": "30/44",
+    "project_progress_percent": "68.18%",
+    "completed_work_units": [
+      "WU001",
+      "WU002",
+      "WU003",
+      "WU004",
+      "WU005",
+      "WU006",
+      "WU007",
+      "WU008",
+      "WU009",
+      "WU010",
+      "WU011",
+      "WU012",
+      "WU013",
+      "WU014",
+      "WU015",
+      "WU016",
+      "WU017",
+      "WU018",
+      "WU019",
+      "WU020",
+      "WU021",
+      "WU022",
+      "WU023",
+      "WU024",
+      "WU025",
+      "WU026",
+      "WU027",
+      "WU028",
+      "WU029",
+      "WU030"
+    ],
+    "requirement_count": 79,
+    "work_unit_count": 44,
+    "direct_dag_edges": 100,
+    "capabilities": {
+      "SYSTEM_HEALTH_READ_API_CAPABILITY": "INTEGRATED",
+      "SYSTEM_SETTINGS_READ_API_CAPABILITY": "INTEGRATED",
+      "SYSTEM_HEALTH_DTO_CAPABILITY": "INTEGRATED",
+      "ALLOWED_SETTINGS_DTO_CAPABILITY": "INTEGRATED"
+    },
+    "runtime_targets": {
+      "backend/pam/api/system.py": {
+        "symbols": [
+          "health",
+          "settings",
+          "system_get",
+          "SYSTEM_READ_SCHEMA_VERSION"
+        ],
+        "git_blob": "6641872f1cd268fc321c7bd56c144a503b80175f",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/api/system_health.py": {
+        "symbols": [
+          "SystemHealthDTO",
+          "read_system_health"
+        ],
+        "git_blob": "4fb06223aea776f9f0c3a749e6f619f0aff2206b",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/api/system_retention.py": {
+        "symbols": [
+          "retention_health",
+          "storage_health",
+          "retention_policy"
+        ],
+        "git_blob": "f0039b5009b35278bbc25afbea367e50529c9fcc",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/api/system_settings.py": {
+        "symbols": [
+          "AllowedSettingsDTO",
+          "read_settings"
+        ],
+        "git_blob": "00eacdb12a6f74a25db165cbe380b77adb86ac62",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      },
+      "backend/pam/api/urls.py": {
+        "symbols": [
+          "urlpatterns"
+        ],
+        "git_blob": "47c83e8d99d4b014a0109ca252f53453653d7a5e",
+        "state": "INTEGRATED",
+        "runtime_available": true
+      }
+    },
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/v1/system/health/",
+        "schema": "system-read-v1"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/system/settings/",
+        "schema": "system-read-v1"
+      }
+    ],
+    "system_read_schema_version": "system-read-v1",
+    "system_settings_write_http_api": "NO_NOT_FROZEN",
+    "owner_only": true,
+    "cache_control": "no-store",
+    "get_business_writes": 0,
+    "public_alive_unchanged": true,
+    "status_semantics": {
+      "scheduler": "independent heartbeat/lease/generation evidence; UNKNOWN or DEGRADED when absent or inconsistent",
+      "collector": "real attempts and SourceValidationRecord; business data date separate from transport/parse outcome; logical-source and revision scope explicit",
+      "retention": "current policy separate from historical frozen run/start checkpoint; actual committed progress retained on failure; unknown counts null",
+      "maintenance": "explicit MaintenanceRecord only; no Git/mtime/Codex time inference",
+      "backup_provider": "UNKNOWN_WU039_NOT_IMPLEMENTED",
+      "last_backup": null,
+      "last_restore_test": null
+    },
+    "new_database_schema_required": false,
+    "migration": "NONE",
+    "old_migration_python_blob_count": 52,
+    "old_migration_blobs_changed": false,
+    "migrations_executed_this_integration": false,
+    "runtime_db_migration_executed": false,
+    "core_0002_migration_blob": "8114a0314d57dc5d9c337c13c14951fcd3336d2a",
+    "inherited_evidence": {
+      "candidate_owner_return": "wu027-system-health-settings-20261025/owner-return.json",
+      "candidate_owner_return_sha256": "e03dc045893c08a1d96e0504ad028c15371f4e93307b9db14252a04228a72a05",
+      "candidate_evidence_index_sha256": "d4f514a4ead522187c8ecb181264785bf00c80d584237e5c017eaac5912f8ddd",
+      "original_indexed_files_verified": 359,
+      "targeted": {
+        "passed": 116,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      "dependency": {
+        "passed": 1702,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "binding": "1702 underlying raw pass nodes reconciled; all also pass full exact candidate"
+      },
+      "full_backend": {
+        "collected": 3394,
+        "passed": 3391,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 3,
+        "skip_kind": "existing unchanged Windows PowerShell entrypoint tests",
+        "exit_code": 0,
+        "run_count": 1,
+        "first_full_result": "PASS_EXIT_0",
+        "final_full_result": "PASS_EXIT_0",
+        "source_head": "10807c018d3d6c9d8e4ad3cf95152832f1e2a88a",
+        "source_tree": "544de48b7eb9c2b5211faef0adce6a0ce1bc34cf",
+        "backend_tree": "69745be748499a424547b4c6fbd5e55b9cfb5b41",
+        "run_id": "full-20261025t121031738-10807c018d3d-208258c7",
+        "junit_sha256": "d8152b35ee3da957c3f95da082b6383e41b4c8ec8fb34a658f8a53c4e2b50f7b"
+      },
+      "security_regression": "PASS",
+      "historical_independent_review": "PASS_0_MATERIAL_FINDINGS",
+      "historical_review_sha256": "01ff62e6498125d5e959e2379f69397e2899484d16b7cde17853e5dcf0e2b5a2",
+      "test_rerun": "NO_EXACT_TREE_EQUIVALENCE",
+      "original_failures_and_stop_records_preserved": true
+    },
+    "fresh_integration_review": "PASS_0_MATERIAL_FINDINGS",
+    "fresh_integration_review_evidence": "wu027-final-integration-20261026/integration-review/",
+    "api_cluster": "WU024_WU025_WU026_WU027",
+    "api_cluster_members": {
+      "WU024": "INTEGRATED_COMPLETE",
+      "WU025": "INTEGRATED_COMPLETE",
+      "WU026": "INTEGRATED_COMPLETE",
+      "WU027": "INTEGRATED_COMPLETE"
+    },
+    "api_cluster_full_gate": "PASS",
+    "high_risk_wu026_full_gate": "PASS",
+    "wu039_status": "TECHNICAL_PREDECESSORS_SATISFIED_WAITING_OWNER_AND_UDR002",
+    "wu039_admission": {
+      "direct_predecessors": [
+        "WU023",
+        "WU027"
+      ],
+      "transitive_predecessors": [
+        "WU001",
+        "WU002",
+        "WU003",
+        "WU004",
+        "WU005",
+        "WU006",
+        "WU007",
+        "WU008",
+        "WU009",
+        "WU010",
+        "WU011",
+        "WU012",
+        "WU013",
+        "WU014",
+        "WU015",
+        "WU016",
+        "WU017",
+        "WU018",
+        "WU019",
+        "WU020",
+        "WU021",
+        "WU022",
+        "WU023",
+        "WU024",
+        "WU027"
+      ],
+      "technical_predecessors_after_wu027": "SATISFIED",
+      "remaining_decision": "UDR-002_USER_DECISION_REQUIRED",
+      "decision_scope": "independent medium/capacity; key custodian and restore operation; retention policy; RPO/RTO; real drill before promises",
+      "explicit_implementation_authorization": "NOT_GRANTED_THIS_WAVE",
+      "status": "TECHNICAL_PREDECESSORS_SATISFIED_WAITING_OWNER_AND_UDR002",
+      "production_backup_restore_capability": "NOT_IMPLEMENTED",
+      "gate5": "NOT_PASSED_REQUIRES_WU042_SAME_RC_REAL_RESTORE",
+      "source_governance": "No new feed/source admission inferred; retained/current/pinned data and post-GC package/restore contract remains required",
+      "runtime_switch_or_deployment_authorization": "NOT_GRANTED",
+      "authority_records": [
+        "docs/implementation/DEPENDENCY_GRAPH.md",
+        "docs/implementation/WORK_UNITS.md#wu-039",
+        "docs/implementation/USER_DECISIONS.md#udr-002",
+        "docs/architecture/11-backup-recovery.md",
+        "docs/architecture/09-security.md",
+        "docs/architecture/changes/ACR-001-market-data-rolling-retention.md"
+      ],
+      "udr002_original_row": "| UDR-002 | USER_DECISION_REQUIRED | 独立备份介质/容量、密钥保管人与恢复操作、候选daily7/weekly4/monthly12、RPO≤24h/RTO≤4h；真实演练后才承诺 | WU-039即将实施介质/加密/restore前，不能等Gate5才发现无key | 可继续规划；不得采购/连接介质/云或承诺目标，不把同盘备份当独立抗磁盘故障 |"
+    },
+    "scheduler_started": false,
+    "scheduler_enabled": false,
+    "operational_retention_cleanup_executed": false,
+    "real_source_request_performed": false,
+    "wu039_implemented": false,
+    "other_wu_started": false,
+    "frontend_changed_this_integration": false,
+    "status_review_at_authoring": "PENDING_FRESH_LIGHTWEIGHT_INDEPENDENT_REVIEW",
+    "remote_publication_at_authoring": "PENDING_STATUS_REVIEW_AND_ORDINARY_MAIN_PUSH",
+    "actual_status_review_push_evidence_ref": "wu027-final-integration-20261026/owner-return.json",
+    "next_action": "RETURN_TO_OWNER_AND_STOP_NO_AUTOMATIC_WU039"
+  },
   "current_wu026_integration_reconciliation": {
     "overlay_kind": "ACTUAL_WU026_INTEGRATED_RUNTIME_STATUS",
     "precedence": "Latest authority for WU026 completion, capabilities, 29/44 and downstream state; older candidate/planned overlays remain historical snapshots.",
