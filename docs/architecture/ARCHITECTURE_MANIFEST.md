@@ -1,5 +1,23 @@
 # ARCHITECTURE_BASELINE_V21 冻结清单
 
+## 2026-10-26 Architecture V22 / ACR-021 Linux-first 候选（未发布）
+
+`ARCHITECTURE_BASELINE_V22=CANDIDATE_NOT_PUBLISHED`；`ACR021_STATUS=PENDING_INDEPENDENT_REVIEW_AND_OWNER_PUBLICATION`。已发布权威仍为 Architecture V21；下方 V21 和旧版本/STOP 记录完整保留。配套 Product V8/BCR008 与 Plan V19/IPCR018 同为候选，Frontend V4 不变。Owner 本轮只授权治理候选及分支普通推送，不授权 main 合并、服务器或生产发布。
+
+Base `origin/main=dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a`；精确正文 Work Commit `494bb0c7d0491a3015d2bb28c5a23a673313fc75`。候选不声称 WU039–WU044 实现或任何 Linux Gate PASS；WU001–WU038 已集成，79 requirements / 44 WUs / 100 edges 保持。
+
+| Candidate Architecture body | Git blob | Source commit |
+| --- | --- | --- |
+| [10-testing-strategy.md](10-testing-strategy.md) | `7a41901d3f2686747a2b86bd36c0f083487acf55` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [11-backup-recovery.md](11-backup-recovery.md) | `625effba0c564d4e2889ec996c62cff402677934` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [12-deployment-design.md](12-deployment-design.md) | `e2c240f0afc4c8bbbae3ffd12aa5298f0ebde811` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [ADR-006](adr/ADR-006-native-runtime.md) | `f780d9622bef95fa250e5cb75e458bcaac97a105` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [Machine Maintenance MD](MACHINE-MAINTENANCE-ARCHITECTURE.md) | `d5afa98a1dc9041d5faff1fd84fb53c118e1b833` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [Machine Maintenance YAML](MACHINE-MAINTENANCE-ARCHITECTURE.yaml) | `3ab192d122957dd051746475921ee3958972292f` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [ACR-021](changes/ACR-021-linux-server-first-testing.md) | `423d4415bd8fd29c3123b10263de458952c27544` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+
+本表是 candidate delta inventory，旧 V21 frozen inventory 继续由下方及 immutable Git 引用保存。未来真实 Linux 拓扑需按 WU040/041/044 重新 reconcile；本候选的 PLANNED/TBD 图不满足部署前 machine gate。
+
 ## 2026-10-24 ACR-020 / IPCR-017 最新权威发布 — Durable API Mutation Idempotency
 
 `ARCHITECTURE_BASELINE_V21=FROZEN/PUBLISHED`；`ACR020_STATUS=REVIEWED_PUBLISHED`。配套 `IMPLEMENTATION_PLAN_V18=FROZEN/PUBLISHED`、`IPCR017_STATUS=REVIEWED_PUBLISHED`。predecessor V20 完整保留于下方及 `d6d4928aeea4a765a50d7df062258f4ac5c65f56:docs/architecture/ARCHITECTURE_MANIFEST.md` 的 immutable Git 引用。

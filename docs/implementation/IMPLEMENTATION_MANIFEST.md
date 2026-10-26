@@ -1,5 +1,22 @@
 # IMPLEMENTATION_PLAN_V18 冻结清单
 
+## 2026-10-26 Plan V19 / IPCR-018 Linux-first 候选（未发布）
+
+`IMPLEMENTATION_PLAN_V19=CANDIDATE_NOT_PUBLISHED`；`IPCR018_STATUS=PENDING_INDEPENDENT_REVIEW_AND_OWNER_PUBLICATION`。已发布权威仍为 Plan V18；下方 V18/历史记录、失败和 STOP 完整保留。配套 Product V8/BCR008、Architecture V22/ACR021 同为候选，Frontend V4 不变。Owner 本轮仅授权治理候选和分支普通推送，不授权 WU039–WU044 runtime 或正式 production release。
+
+Base `origin/main=dc8b364d9e1c26e509b84c3c4b1ca6c429584a6a`；精确正文 Work Commit `494bb0c7d0491a3015d2bb28c5a23a673313fc75`。WU001–WU038 已集成，WU039–WU044 尚未实施/验收，Gate1–9 未因候选而 PASS。79 requirements / 44 WUs / 100 direct edges 保持。
+
+| Candidate Implementation body | Git blob | Source commit |
+| --- | --- | --- |
+| [WORK_UNITS.md](WORK_UNITS.md) | `c033a6858fa1b31795e3f50041220c13e8289129` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [TEST_GATES.md](TEST_GATES.md) | `2468918614fdf50f0744c0aef19e88513652e80b` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [LOCAL_ACCEPTANCE_PLAN.md](LOCAL_ACCEPTANCE_PLAN.md) | `64a873317f4d2f3fb3f7761a0ea4d6bf48193210` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [USER_DECISIONS.md](USER_DECISIONS.md) | `8bc4e6203b5ed01e50d2466caf67d818967e6710` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [DEPENDENCY_GRAPH.md](DEPENDENCY_GRAPH.md) | `1ddb4a0dd6e58029f6f904801c54c78cd5535635` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+| [IPCR-018](changes/IPCR-018-linux-server-first-testing.md) | `ac6e67f8a8439db563f188317732c22fe0b2b9a0` | `494bb0c7d0491a3015d2bb28c5a23a673313fc75` |
+
+本表是候选 delta inventory；旧 Plan V18 frozen inventory 和 immutable Git 引用继续保留。WU039–044 的 future sequence、Gate1 独立自动化、Gate2–7 Linux 实测、Gate8 用户签署和 Gate9 正式生产许可见 IPCR018；不新增 WU 或边。
+
 ## 2026-10-24 ACR-020 / IPCR-017 最新权威发布 — Durable API Mutation Idempotency
 
 `IMPLEMENTATION_PLAN_V18=FROZEN/PUBLISHED`；`IPCR017_STATUS=REVIEWED_PUBLISHED`。Architecture V21 / ACR020 同步 FROZEN/PUBLISHED / REVIEWED_PUBLISHED。predecessor V17 完整保留于下方及 `d6d4928aeea4a765a50d7df062258f4ac5c65f56:docs/implementation/IMPLEMENTATION_MANIFEST.md` 的 immutable Git 引用。
