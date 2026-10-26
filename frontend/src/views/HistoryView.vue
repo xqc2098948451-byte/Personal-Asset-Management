@@ -31,18 +31,51 @@ type Pending = { selected: HistoryItem; path: string; key: string; body: { corre
 const memoryKey = 'history-unresolved-correction-v1'
 const pending = shallowRef<Pending | null>((draftMemory.get(memoryKey) as Pending | undefined) ?? null)
 if (pending.value) unresolvedMutations.add(memoryKey)
+type EditDraft = { selected: HistoryItem; mode: Mode; correctionRows: Correction[]; amendmentIds: string[]; reason: string; requiresRecompute: boolean; includeNew: boolean }
+const editMemoryKey = 'history-edit-draft-v1', hasEditDraft = ref(draftMemory.has(editMemoryKey)), restoredTarget = shallowRef<HistoryItem | null>(null)
+let suppressDraftSave = false
+function saveEditDraft() {
+  if (suppressDraftSave || !selected.value || pending.value) return
+  const hasChanges = correctionReason.value !== '' || requiresRecompute.value || includeNew.value || amendmentIds.value.some(Boolean)
+    || correctionRows.length > 1 || correctionRows.some(row => row.revision_id !== '' || row.entity_type !== 'cash_position' || row.field !== 'amount_minor')
+  if (!hasChanges) { draftMemory.delete(editMemoryKey); hasEditDraft.value = false; return }
+  const draft: EditDraft = { selected: selected.value, mode: mode.value, correctionRows: correctionRows.map(row => ({ ...row })), amendmentIds: [...amendmentIds.value], reason: correctionReason.value, requiresRecompute: requiresRecompute.value, includeNew: includeNew.value }
+  draftMemory.set(editMemoryKey, draft); hasEditDraft.value = true
+}
+function forgetEditDraft() { draftMemory.delete(editMemoryKey); hasEditDraft.value = false; restoredTarget.value = null }
+function retainRejectedDraft(operation: Pending) {
+  const request = operation.body.correction_request
+  const draft: EditDraft = { selected: operation.selected, mode: 'ORIGINAL', reason: request.reason, requiresRecompute: request.requires_recompute,
+    correctionRows: 'corrections' in request ? request.corrections.map(row => ({ ...row })) : [{ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }],
+    amendmentIds: 'snapshot_amendment_ids' in request ? [...request.snapshot_amendment_ids] : [''], includeNew: 'include_new_snapshots' in request && request.include_new_snapshots }
+  draftMemory.set(editMemoryKey, draft); hasEditDraft.value = true
+}
+function restoreEditDraft() {
+  const draft = draftMemory.get(editMemoryKey) as EditDraft | undefined
+  if (pending.value || selected.value || !draft || api.state.authenticated === false) return
+  suppressDraftSave = true
+  selected.value = draft.selected; restoredTarget.value = draft.selected; mode.value = draft.mode; chainOffset.value = 0
+  category.value = draft.selected.artifact_kind === 'SNAPSHOT' ? 'MONTHLY' : draft.selected.report_kind!
+  correctionRows.splice(0, correctionRows.length, ...draft.correctionRows.map(row => ({ ...row }))); amendmentIds.value = [...draft.amendmentIds]
+  correctionReason.value = draft.reason; requiresRecompute.value = draft.requiresRecompute; includeNew.value = draft.includeNew
+  preview.value = null; previewRequest.value = null; confirmed.value = false
+  suppressDraftSave = false
+  void detail.refresh()
+}
+watch([correctionRows, amendmentIds, correctionReason, requiresRecompute, includeNew], saveEditDraft, { deep: true, flush: 'sync' })
 const locked = computed(() => mutationBusy.value || pending.value !== null)
 const formLocked = computed(() => locked.value || preview.value !== null)
 const requestValid = computed(() => !!data.value && data.value.integrity_status === 'VALID' && (selected.value?.artifact_kind === 'SNAPSHOT'
   ? correctionRows.length > 0 && correctionRows.every(row => validId(row.revision_id))
   : (includeNew.value || amendmentIds.value.some(id => id !== '')) && amendmentIds.value.filter(Boolean).every(validId) && new Set(amendmentIds.value.filter(Boolean)).size === amendmentIds.value.filter(Boolean).length))
-function clearForm() { preview.value = null; previewRequest.value = null; confirmed.value = false; mutationError.value = ''; message.value = ''; correctionRows.splice(0, correctionRows.length, { entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }); amendmentIds.value = ['']; correctionReason.value = ''; requiresRecompute.value = false; includeNew.value = false }
-function selectCategory(next: string) { if (locked.value || category.value === next) return; category.value = next; selected.value = null; clearForm() }
+function clearForm() { suppressDraftSave = true; preview.value = null; previewRequest.value = null; confirmed.value = false; mutationError.value = ''; message.value = ''; correctionRows.splice(0, correctionRows.length, { entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }); amendmentIds.value = ['']; correctionReason.value = ''; requiresRecompute.value = false; includeNew.value = false; forgetEditDraft(); suppressDraftSave = false }
+function discardEditDraft() { if (locked.value) return; clearForm(); message.value = '已明确放弃未提交更正草稿。' }
+function selectCategory(next: string) { if (locked.value || category.value === next) return; category.value = next; selected.value = null; editPreview() }
 async function select(item: HistoryItem) { if (locked.value) return; selected.value = item; mode.value = 'ORIGINAL'; chainOffset.value = 0; clearForm(); await detail.refresh() }
-async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; mode.value = next; chainOffset.value = 0; clearForm(); await detail.refresh() }
-async function page(next: number) { if (locked.value) return; offset.value = next; selected.value = null; clearForm(); await catalog.refresh() }
+async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; mode.value = next; chainOffset.value = 0; editPreview(); saveEditDraft(); await detail.refresh() }
+async function page(next: number) { if (locked.value) return; offset.value = next; selected.value = null; editPreview(); await catalog.refresh() }
 async function chainPage(next: number) { if (locked.value) return; chainOffset.value = next; await detail.refresh() }
-async function refresh() { if (locked.value) return; clearForm(); await catalog.refresh(); if (selected.value) await detail.refresh() }
+async function refresh() { if (locked.value) return; editPreview(); await catalog.refresh(); if (selected.value) await detail.refresh() }
 function mutationProblem(error: unknown) {
   if (error instanceof ApiError) {
     const explanations: Record<string, string> = { PREVIEW_EXPIRED: '预览已过期，请重新读取并预览。', AMENDMENT_CHAIN_CONFLICT: '更正链已变化，请重新读取最新历史后预览。', IDEMPOTENCY_CONFLICT: '幂等请求冲突，服务端未接受本次不同内容。', RECOMPUTE_UNAVAILABLE: '当前无法重算历史，不能提交。', INVALID_PREVIEW: '预览校验未通过，请重新预览。', INVALID_REQUEST: '更正来源未被接受，请检查来源修订、日期与字段。' }
@@ -74,6 +107,7 @@ async function submit(exactRetry = false) {
     pending.value = { selected: selected.value, path: `${route(selected.value)}amendments/commit/`, key: `history-${crypto.randomUUID()}`, body: { correction_request: previewRequest.value, preview: preview.value }, uncertain: false }
     draftMemory.set(memoryKey, pending.value)
     unresolvedMutations.add(memoryKey)
+    forgetEditDraft()
   }
   const operation = pending.value
   if (!operation) return
@@ -81,7 +115,7 @@ async function submit(exactRetry = false) {
   mutationBusy.value = true; mutationError.value = ''; message.value = ''
   try {
     const result = readCommit(await client.request(operation.path, { method: 'POST', body: operation.body, idempotencyKey: operation.key }), operation.selected, operation.body.preview)
-    pending.value = null; draftMemory.delete(memoryKey); unresolvedMutations.delete(memoryKey); preview.value = null; previewRequest.value = null; confirmed.value = false
+    pending.value = null; draftMemory.delete(memoryKey); unresolvedMutations.delete(memoryKey); forgetEditDraft(); preview.value = null; previewRequest.value = null; confirmed.value = false
     if (session !== api.state.sessionEpoch) return
     message.value = result.replayed ? '已恢复原成功回执；更正已保存。' : '更正已保存；原件保持不变。'
     selected.value = operation.selected; mode.value = 'CURRENT_CORRECTED_VIEW'; chainOffset.value = 0
@@ -94,6 +128,7 @@ async function submit(exactRetry = false) {
     } else {
       pending.value = null; draftMemory.delete(memoryKey); unresolvedMutations.delete(memoryKey); preview.value = null; previewRequest.value = null; confirmed.value = false
       mutationError.value = `服务端已拒绝提交。${mutationProblem(cause)}`
+      retainRejectedDraft(operation)
     }
   } finally { mutationBusy.value = false }
 }
@@ -101,14 +136,15 @@ function editPreview() { if (locked.value) return; preview.value = null; preview
 function unload(event: BeforeUnloadEvent) { if (pending.value) { event.preventDefault(); event.returnValue = '' } }
 const hasRouter = inject(routerKey, null)
 if (hasRouter) onBeforeRouteLeave(to => { if (pending.value && to.name !== 'login') { mutationError.value = '提交结果尚未确认，请先使用原请求重试，避免丢失未决操作。'; return false } })
-watch(() => api.state.sessionEpoch, () => { selected.value = null; preview.value = null; previewRequest.value = null; confirmed.value = false; mutationError.value = pending.value ? '登录状态已变化；未决请求保留在当前标签页内存，重新登录后可按原请求重试。' : '' }, { flush: 'sync' })
-onMounted(() => window.addEventListener('beforeunload', unload))
+watch(() => api.state.sessionEpoch, () => { saveEditDraft(); selected.value = null; preview.value = null; previewRequest.value = null; confirmed.value = false; mutationError.value = pending.value ? '登录状态已变化；未决请求保留在当前标签页内存，重新登录后可按原请求重试。' : '' }, { flush: 'sync' })
+onMounted(() => { window.addEventListener('beforeunload', unload); restoreEditDraft() })
 onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
 </script>
 <template>
   <div class="read-page history-page">
     <header class="read-page-header"><div><p class="eyebrow">历史与报告</p><h1>历史报告</h1><p>查看冻结的月度事实、半年再平衡与年度报告，追溯原件和更正来源。</p></div><button type="button" :disabled="locked || catalog.busy.value || detail.busy.value" @click="refresh">重新读取</button></header>
     <p class="read-note">各月始终保留当时策略、数据日期和风险判断。总资产变化不作为精确投资收益。</p>
+    <div v-if="hasEditDraft && !pending" class="read-notice" role="status"><p v-if="restoredTarget">已恢复未提交更正草稿：{{ itemTitle(restoredTarget) }}。{{ data ? '已重新核对相同原件、类型及历史策略；请重新预览后确认。' : '正在重新核对原件、类型及历史策略；核对成功前不能预览或提交。' }}</p><p v-else>未提交更正草稿仅保存在当前标签页内存，离开页面或会话失效后可恢复。预览与确认信息不会随草稿保存。</p><button type="button" data-discard-draft :disabled="locked" @click="discardEditDraft">放弃更正草稿</button></div>
     <div v-if="pending" class="read-notice" role="status"><strong>提交结果尚未确认</strong><p>目标：{{ itemTitle(pending.selected) }}。原请求与幂等标识仅保留在当前标签页内存；在结果明确前暂停编辑、切换与刷新。请保持当前标签页。</p><button type="button" data-exact-retry :disabled="mutationBusy || api.state.authenticated === false" @click="submit(true)">使用原请求重试</button></div>
     <p v-if="message" role="status" class="read-notice">{{ message }}</p><p v-if="mutationError" role="alert" class="error-message">{{ mutationError }}</p>
     <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度快照' }, { key: 'SEMIANNUAL', title: '半年再平衡报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>

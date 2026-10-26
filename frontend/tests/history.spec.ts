@@ -117,3 +117,33 @@ test('WU037 correction chain uses its own pagination and keyboard controls', asy
   await expect(page.getByText('更正链第二页来源', { exact: false })).toBeVisible()
   await expect(page.getByRole('button', { name: '上一页更正链', exact: true })).toBeEnabled()
 })
+
+test('WU037 expired session preserves editing sources and requires a fresh validated preview after login', async ({ page }, info) => {
+  await historyRoutes(page)
+  let previews = 0, detailReads = 0
+  page.on('request', request => { if (request.method() === 'GET' && request.url().includes('/history/snapshots/')) detailReads++ })
+  await page.route('**/api/v1/history/snapshots/*/amendments/preview/', async route => {
+    previews++
+    if (previews === 1) await route.fulfill({ status: 403, json: { code: 'SESSION_EXPIRED' } })
+    else await route.fulfill({ json: wire.history.snapshot_preview })
+  })
+  await page.route('**/auth/login/', route => route.fulfill({ json: { authenticated: true } }))
+  await page.goto('/history'); await selectMonthly(page)
+  await page.locator('[name="revision-0"]').fill(wire.history.snapshot_request.corrections[0]!.revision_id)
+  await page.locator('[name="correction-reason"]').fill(wire.history.snapshot_request.reason)
+  await page.getByRole('button', { name: '预览更正', exact: true }).click()
+  await expect(page).toHaveURL(/\/auth\/login/)
+  await page.getByLabel('用户名', { exact: true }).fill('owner')
+  await page.getByLabel('密码', { exact: true }).fill('synthetic-history-only')
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page).toHaveURL(/\/history$/)
+  await expect(page.locator('[name="revision-0"]')).toHaveValue(wire.history.snapshot_request.corrections[0]!.revision_id)
+  await expect(page.locator('[name="correction-reason"]')).toHaveValue(wire.history.snapshot_request.reason)
+  await expect(page.getByText(/已恢复未提交更正草稿/)).toBeVisible()
+  await expect(page.locator('[data-commit]')).toHaveCount(0)
+  expect(previews).toBe(1); expect(detailReads).toBeGreaterThanOrEqual(2)
+  await page.screenshot({ path: info.outputPath('history-edit-draft-restored.png'), fullPage: true })
+  await page.getByRole('button', { name: '预览更正', exact: true }).click()
+  await expect(page.getByRole('heading', { name: /更正预览/ })).toBeVisible(); expect(previews).toBe(2)
+  await assertViewport(page, 390)
+})

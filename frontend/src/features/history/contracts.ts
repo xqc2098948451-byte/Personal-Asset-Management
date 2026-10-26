@@ -52,6 +52,7 @@ export function readDetail(value: unknown, expected: HistoryItem, mode: Mode, of
     correction_scope: nullable(oneOf('EXPLICIT_VERIFIABLE_CORRECTION_INPUT')), calculation_reproduced: bool, amendment_chain: list(amendment), amendment_pagination: pagination })(raw)
   const orig = record(raw.original)
   if (body.artifact_id !== expected.artifact_id || body.artifact_kind !== expected.artifact_kind || body.mode !== mode || body.original_hash !== expected.original_hash
+    || JSON.stringify(body.strategy_bindings) !== JSON.stringify(expected.strategy_bindings)
     || orig.original_hash !== body.original_hash || orig.artifact_id !== body.artifact_id || orig.artifact_kind !== body.artifact_kind || body.amendment_pagination.offset !== offset
     || (mode === 'ORIGINAL' && body.effective_hash !== null && body.effective_hash !== body.original_hash)) throw new ApiError(0, 'INVALID_RESPONSE')
   const decode = body.artifact_kind === 'SNAPSHOT' ? snapshot : report

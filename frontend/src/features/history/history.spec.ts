@@ -172,4 +172,72 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     for (const text of ['历史配置偏离', '新增资金', '票息或自然到期资金', '已有资产', '尚未纳入现金流', '只作评估']) expect(w.text()).toContain(text)
     expect(w.text()).not.toContain('历史再平衡：见具体说明'); w.unmount()
   })
+  it('restores edited snapshot sources and reason after session expiry, revalidates the original, and obtains a new preview', async () => {
+    const firstClient = transport(), first = mountPage(firstClient); await monthly(first); await fillSnapshot(first)
+    await first.get('form').trigger('submit'); await flushPromises(); expect(first.find('[data-commit]').exists()).toBe(true)
+    api.state.sessionEpoch++; api.state.authenticated = false; first.unmount()
+    api.state.authenticated = true
+    let finish!: (value: unknown) => void
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const client = transport({ [path]: () => new Promise(resolve => { finish = resolve }) }), restored = mountPage(client); await flushPromises()
+    expect(restored.text()).toContain('已恢复未提交更正草稿'); expect(restored.find('[data-commit]').exists()).toBe(false)
+    expect(client.calls.filter(c => c.path.endsWith('/preview/'))).toHaveLength(0)
+    finish(wire.history.snapshot_original); await flushPromises()
+    expect((restored.get('[name="revision-0"]').element as HTMLInputElement).value).toBe(wire.history.snapshot_request.corrections[0]!.revision_id)
+    expect((restored.get('[name="correction-reason"]').element as HTMLTextAreaElement).value).toBe(wire.history.snapshot_request.reason)
+    await restored.get('form').trigger('submit'); await flushPromises()
+    expect(client.calls.filter(c => c.path.endsWith('/preview/'))).toHaveLength(1)
+    expect(client.calls.filter(c => c.path.endsWith('/commit/'))).toHaveLength(0)
+    expect(localStorage.length + sessionStorage.length).toBe(0); restored.unmount()
+  })
+  it('restores report amendment IDs, include-new choice and reason after leaving the page', async () => {
+    const first = mountPage(); await flushPromises(); await first.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await first.get('[data-artifact]').trigger('click'); await flushPromises()
+    await first.get('[name="snapshot-amendment-0"]').setValue(wire.history.report_request.snapshot_amendment_ids[0])
+    await first.get('[name="include-new-snapshots"]').setValue(true); await first.get('[name="correction-reason"]').setValue('恢复报告更正草稿'); first.unmount()
+    const restored = mountPage(); await flushPromises()
+    expect(restored.text()).toContain('已恢复未提交更正草稿')
+    expect((restored.get('[name="snapshot-amendment-0"]').element as HTMLInputElement).value).toBe(wire.history.report_request.snapshot_amendment_ids[0])
+    expect((restored.get('[name="include-new-snapshots"]').element as HTMLInputElement).checked).toBe(true)
+    expect((restored.get('[name="correction-reason"]').element as HTMLTextAreaElement).value).toBe('恢复报告更正草稿'); restored.unmount()
+  })
+  it.each(['hash', 'strategy', 'kind'])('blocks a restored correction when original %s changed', async scenario => {
+    const first = mountPage(); await monthly(first); await fillSnapshot(first); first.unmount()
+    const changed = clone(wire.history.snapshot_original)
+    if (scenario === 'hash') changed.data.original_hash = 'a'.repeat(64)
+    else if (scenario === 'kind') changed.data.artifact_kind = 'REPORT'
+    else {
+      const bindings = changed.data.strategy_bindings as Record<string, { id: string }>
+      bindings['2026-10']!.id = '00000000-0000-0000-0000-000000000001'
+      changed.data.effective.strategy!.id = bindings['2026-10']!.id; changed.data.original.payload.strategy!.id = bindings['2026-10']!.id
+    }
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const client = transport({ [path]: changed }), restored = mountPage(client); await flushPromises()
+    expect(restored.text()).toContain('已恢复未提交更正草稿'); expect(restored.find('[data-preview]').exists()).toBe(false)
+    expect(client.calls.some(c => c.options?.method === 'POST')).toBe(false)
+    expect(restored.text()).toContain('返回数据不符合已发布合同'); restored.unmount()
+  })
+  it('clears the old edit draft when the user chooses a new target or explicitly abandons it', async () => {
+    const first = mountPage(); await monthly(first); await fillSnapshot(first)
+    await first.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await first.get('[data-artifact]').trigger('click'); await flushPromises()
+    expect((first.get('[name="correction-reason"]').element as HTMLTextAreaElement).value).toBe('')
+    await first.get('[name="correction-reason"]').setValue('明确放弃此草稿'); await first.get('[data-discard-draft]').trigger('click'); first.unmount()
+    const restored = mountPage(); await flushPromises(); expect(restored.text()).not.toContain('已恢复未提交更正草稿'); expect(restored.find('[name="correction-reason"]').exists()).toBe(false); restored.unmount()
+  })
+  it('does not recreate an explicitly logged-out edit draft during unmount', async () => {
+    const first = mountPage(); await monthly(first); await fillSnapshot(first)
+    api.state.sessionEpoch++; api.state.authenticated = false; draftMemory.clear(); first.unmount()
+    api.state.authenticated = true
+    const restored = mountPage(); await flushPromises(); expect(restored.find('[name="revision-0"]').exists()).toBe(false); expect(draftMemory.size).toBe(0); restored.unmount()
+  })
+  it('retains editable sources after a known commit session rejection without retaining its old preview', async () => {
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/amendments/commit/`
+    const client = transport({ [path]: () => { api.state.sessionEpoch++; api.state.authenticated = false; return new ApiError(403, 'SESSION_EXPIRED') } })
+    const first = mountPage(client); await monthly(first); await fillSnapshot(first); await first.get('form').trigger('submit'); await flushPromises()
+    await first.get('[name="confirm-correction"]').setValue(true); await first.get('[data-commit]').trigger('click'); await flushPromises(); first.unmount()
+    api.state.authenticated = true
+    const restored = mountPage(); await flushPromises()
+    expect((restored.get('[name="revision-0"]').element as HTMLInputElement).value).toBe(wire.history.snapshot_request.corrections[0]!.revision_id)
+    expect((restored.get('[name="correction-reason"]').element as HTMLTextAreaElement).value).toBe(wire.history.snapshot_request.reason)
+    expect(restored.find('[data-commit]').exists()).toBe(false); expect(unresolvedMutations.size).toBe(0); restored.unmount()
+  })
 })
