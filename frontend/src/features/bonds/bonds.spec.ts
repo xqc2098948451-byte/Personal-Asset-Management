@@ -5,6 +5,19 @@ import { fixtureTransport } from '../../../tests/fixtures/read'
 import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
 import { ApiError } from '../../api/client'
 describe('WU033 seven sections and independent customer quote directions', () => {
+  it.each([true, false])('states each direction binding when sell side is missing=%s', async missing => {
+    const quote = quotedBonds(), row = quote.data[0]!
+    row.client_buy_price.used_in_current_run = true; row.client_buy_price.valuation_input_binding = 'IN_CURRENT_RUN'
+    row.used_in_current_run = missing
+    if (missing) { row.client_sell_price.value = null; row.client_sell_price.availability = 'MISSING'; row.coverage.available_sides = ['CLIENT_BUY'] }
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    const rendered = w.get('[aria-label="债市宝公开报价"] tbody tr')
+    expect(rendered.text()).toContain('客户买入方向：已用于当前估值')
+    expect(rendered.text()).toContain(`客户卖出方向：${missing ? '报价缺失' : '未用于当前估值'}`)
+    expect(rendered.text()).not.toContain('两侧均已用于当前估值')
+    w.unmount()
+  })
   it('renders all sections and keeps the eleven quotation fields and units', async () => {
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
