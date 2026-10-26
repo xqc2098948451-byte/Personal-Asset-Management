@@ -90,7 +90,7 @@ Requirement IDs: SYS-001、SYS-002、SYS-003、SYS-004、SYS-005、SYS-006、SYS
 | OPS-004 | Calendar / Disclosure-aware Freshness | [05-market-data-architecture.md / md-04](05-market-data-architecture.md#md-04) | TBD |
 | OPS-005 | Calendar / Disclosure-aware Freshness | [05-market-data-architecture.md / md-04](05-market-data-architecture.md#md-04) | TBD |
 | OPS-006 | Official public-source adapters / Coverage | [05-market-data-architecture.md / md-02](05-market-data-architecture.md#md-02) | TBD |
-| OPS-007 | Native local runtime / Linux services | [12-deployment-design.md / deploy-01](12-deployment-design.md#deploy-01) | TBD |
+| OPS-007 | Isolated Linux test runtime / future production services; Windows development optional | [12-deployment-design.md / deploy-01](12-deployment-design.md#deploy-01) | TBD |
 | OPS-DEPLOY-001 | Server deployment authorization gates | [12-deployment-design.md / deploy-04](12-deployment-design.md#deploy-04) | TBD |
 
 <a id="map-02"></a>

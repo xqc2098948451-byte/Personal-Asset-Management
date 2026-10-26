@@ -25,7 +25,7 @@
     },
     "authorization_separation": ["test_deployment", "real_source_requests", "scheduler_activation", "backup_restore", "gc_retention_cleanup_exercise", "destructive_fault_drills", "production_gate9"],
     "future_reconciliation": "WU040 actual map; WU041 deterministic validation; WU044 exact final-main fresh review and freeze before production",
-    "blocked_actions": ["server_access", "resource_purchase", "service_creation", "scheduler_start", "gc_retention_cleanup_exercise", "production_migration"]
+    "blocked_actions": ["server_access", "resource_purchase", "service_creation", "scheduler_start", "real_source_requests", "gc_retention_cleanup_exercise", "backup_restore_exercise", "destructive_fault_drills", "production_migration"]
   },
   "current_frontend_wu031_038_integration_reconciliation": {
     "overlay_kind": "ACTUAL_FRONTEND_BATCH_INTEGRATED_IMPLEMENTATION_STATUS",

@@ -1,5 +1,7 @@
 # 架构索引
 
+2026-10-26 prospective Architecture V22 / [ACR-021](changes/ACR-021-linux-server-first-testing.md) / [BCR-008](../changes/BCR-008-linux-server-first-acceptance.md): 隔离 Linux 测试环境承接真实 Gate2–7、用户在受控 HTTPS 入口完成 Gate8；Windows 仅开发可选，Gate9 仍为正式生产部署独立授权。已发布 V21 及下列早期 local 设计说明保留历史意义，候选未发布也未形成 Linux PASS。
+
 V19 BodyStore lifecycle candidate：`ARCHITECTURE_BASELINE_V19 / CANDIDATE / NOT PUBLISHED`，[ACR-018](changes/ACR-018-bodystore-durable-write-intent-lifecycle.md) / [IPCR-015 / Plan V16](../implementation/changes/IPCR-015-bodystore-durable-write-intent-lifecycle.md)。WU012 shared foundation 前瞻新增 durable PREPARED write intent、direct body pin、atomic publication 与 explicit recovery-to-publication；integrity unknown fail-closed hold，唯一 BodyStore/retention 复用，无 TTL/PID/delete scheduler。Product V7 / Frontend V4、ACR017/IPCR014 历史原文不改，79需求/44WU/100边/21完成不变。当前 generic transport ADMITTED、production ADMITTED_FOR_REGISTERED_PROFILE_INFRASTRUCTURE_V1；BodyStore NOT_ADMITTED、SOURCE05 NOT_PASS、WU017 NOT_IMPLEMENTED、WU020 NOT_ELIGIBLE。以下旧 candidate/status 仅保留原时点，以已发布 manifests / DEVELOPMENT_STATUS 为准。本轮三类 exact review 后 STOP 待 Owner publication，不实现 runtime、不发布/合并/push main。
 
 V18 SOURCE-05 semantics candidate：`ARCHITECTURE_BASELINE_V18 / CANDIDATE / NOT PUBLISHED`，[ACR-017](changes/ACR-017-source05-normalized-quote-semantics.md)，配套ProductV7/BCR007、PlanV15/IPCR014。仅覆盖MD-05/MD-10的SOURCE-05剩余语义、RC-03派生YTM及TEST-04合同；FrontendV4继承。旧YTM必须source-provided、必须row-date scalar、TIME_ONLY_UNZONED、真实单侧/无限holiday和10项/正常cycles0等解释被精确前瞻替代，transport/BodyStore/terms/安全门槛不变。SOURCE05不是PASS；只形成reviewed candidate，publication另由Owner决定。其下旧版本/phase状态保留历史；当前WU016已集成、21/44，以DEVELOPMENT_STATUS最新段为准。
@@ -105,9 +107,9 @@ after compatibility/security verification.
 | [07-frontend-architecture](07-frontend-architecture.md) | 九路由、shell/cards/status/charts/forms/history |
 | [08-background-jobs](08-background-jobs.md) | 单实例、幂等、cadence、snapshot cutoffs、全部health |
 | [09-security](09-security.md) | 密码/session/CSRF/HTTPS、secret；SEC-04/05私有证据safe-path/唯一GC、PRUNED与必要缺席restore（V2冻结正文） |
-| [10-testing-strategy](10-testing-strategy.md) | 完整金字塔/本地九Gate、retention未来A～T与run/compact/restore回归（V2冻结正文） |
+| [10-testing-strategy](10-testing-strategy.md) | 完整金字塔、隔离 Linux 真实 Gate2–7、九 Gate 次序及 retention A～T 回归；旧 V2 本地表述为历史 |
 | [11-backup-recovery](11-backup-recovery.md) | consistent package、密钥/副本、真实restore流程 |
-| [12-deployment-design](12-deployment-design.md) | 原生local、future Linux、配置差异、手动发布九Gate |
+| [12-deployment-design](12-deployment-design.md) | 隔离 Linux 测试与未来正式生产拓扑、双重部署授权、配置差异及手动发布九 Gate |
 | [13-requirements-mapping](13-requirements-mapping.md) | 73/73稳定需求到component/具体section，Implementation=TBD |
 | [ACR-001 Rolling retention](changes/ACR-001-market-data-rolling-retention.md) | ACCEPTED / INCORPORATED；FROZEN / READY FOR PUBLICATION；资格/pins/fallback/window、历史独立、body GC、backup/test/plan影响 |
 
@@ -135,7 +137,7 @@ ARCHITECTURE_BASELINE_V2 冻结正文集共24个文件：README、13份编号架
 | --- | --- | --- |
 | PREF-001 CONFIRMED | 用户已选择本机Python/Node、未来Linux服务；不要求Docker/WSL | 已在本轮明确答复，无需重复确认 |
 | PREF-002 CONFIRMED | 用户已选择本地密码，无第三方账户依赖 | 已在本轮明确答复 |
-| UDR-001 USER_DECISION_REQUIRED | 本地production-like HTTPS需要接受受限本地CA信任（当前用户/独立测试profile），或指定自己已有可信TLS路径；不会自动导入系统全局CA | TLS/local真实验收前；拒绝时须明确可验证HTTPS替代设计 |
+| UDR-001 USER_DECISION_REQUIRED | 隔离 Linux 测试受控 HTTPS 入口须有可信 TLS 方案；不自动导入全局 CA | 实际测试部署/TLS 验收前；无决定不得称 Gate2 PASS |
 | UDR-002 USER_DECISION_REQUIRED | 备份独立介质/密钥保管、候选daily7/weekly4/monthly12、RPO24h/RTO4h；可能需要已有外置盘/存储容量 | backup/restore实施与承诺恢复目标前 |
 | UDR-003 USER_DECISION_REQUIRED | 未来Linux主机/public-private入口/域名/网络及潜在运行费用；未选provider或购买资源 | 未来部署前，且独立第9级明确授权不可替代 |
 | COND-001 CONDITIONAL | 仅当关键public source确需第三方付费数据：费用、许可、外部依赖须独立用户决策；当前没有选付费源 | source验证遇此条件时；不得默默订购 |
