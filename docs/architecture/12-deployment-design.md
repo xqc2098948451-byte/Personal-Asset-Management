@@ -93,7 +93,7 @@ Requirement IDs: OPS-DEPLOY-001。
 
 Automated tests alone must never authorize server deployment.
 
-V22 candidate effective interpretation: Gate1 是完整自动化测试；Gate2–7 在隔离 Linux 测试环境对同一 RC 真实执行；Gate8 由用户本人经受控 HTTPS 入口操作并签署；Gate9 只批准正式生产部署。上述 LOCAL 标识为保留的历史机器名称。测试部署须先有单独 Owner 授权，且不授真实来源请求、scheduler 激活、backup/restore 或破坏性故障演练权限；各操作还须分别满足 ACR-021 §3 的审批与安全门槛。
+V22 candidate effective interpretation: Gate1 是完整自动化测试；Gate2–7 在隔离 Linux 测试环境对同一 RC 真实执行；Gate8 由用户本人经受控 HTTPS 入口操作并签署；Gate9 只批准正式生产部署。上述 LOCAL 标识为保留的历史机器名称。测试部署须先有单独 Owner 授权，且不授真实来源请求、scheduler 激活、GC/retention cleanup、backup/restore 或破坏性故障演练权限；各操作还须分别满足 ACR-021 §3 的审批与安全门槛。
 
 第8项只能由用户本人实际使用隔离 Linux 测试系统后确认，Codex/GPT/E2E不能代替；第9项是针对正式生产部署的独立明确授权，不能从测试部署、架构review或用户选择原生环境推导。门槛证据规格见 [TEST-03](10-testing-strategy.md#test-03)，冻结authority见 [Product Boundaries](../PRODUCT_BOUNDARIES.md#server-deployment-hard-gate)。
 

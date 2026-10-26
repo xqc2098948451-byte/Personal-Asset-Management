@@ -1,6 +1,6 @@
 # User Decision Points
 
-2026-10-26 prospective IPCR-018 / BCR-008: UDR-001 改用于隔离 Linux 测试 HTTPS 信任/受控入口；UDR-003 仍是未来正式生产 host/入口/费用决定。测试部署需要独立限定 RC/host/provider/入口/资源费用/期限/数据/回退的 Owner 授权，不能推导真实来源请求、scheduler、backup/restore、破坏性故障演练；各项另行授权。测试部署及 Gate8 均不是 Gate9。本候选不请求任何实际授权。
+2026-10-26 prospective IPCR-018 / BCR-008: UDR-001 改用于隔离 Linux 测试 HTTPS 信任/受控入口；UDR-003 仍是未来正式生产 host/入口/费用决定。测试部署需要独立限定 RC/host/provider/入口/资源费用/期限/数据/回退的 Owner 授权，不能推导真实来源请求、scheduler、GC/retention cleanup、backup/restore、破坏性故障演练；各项另行授权。测试部署及 Gate8 均不是 Gate9。本候选不请求任何实际授权。
 
 V12 governing candidate: [IPCR-011](changes/IPCR-011-linux-unified-source-infrastructure.md) / [ACR-014](../architecture/changes/ACR-014-linux-unified-source-infrastructure.md) prospectively define Linux production, shared generic source transport, and one refresh-policy schema with equal initial defaults and independent fund/bond state. After exact governance review/publication/integration, the current user authorizes automatic continuation through eligible predecessors; older NO_RUNTIME_AUTHORIZATION_THIS_WAVE / return-and-STOP notes below retain their original phase only. SOURCE02 PASS ->014 integrated ->016; SOURCE05 PASS ->017; all013..019 integrated ->020. No source/WU/admission is earned by this plan. Scheduler/cleanup stay DISABLED, server/deployment/Gate8/9 not authorized. 79 requirements /44 WUs /100 edges unchanged; ProductV4/FrontendV3 unchanged. Windows-only failures cannot independently reject Linux admission; platform-neutral defects remain production relevant.
 

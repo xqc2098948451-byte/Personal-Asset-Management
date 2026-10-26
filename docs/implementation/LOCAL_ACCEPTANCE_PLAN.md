@@ -57,7 +57,7 @@ Authority: `PRODUCT_BASELINE_V3` / `FRONTEND_BASELINE_V3` / `ARCHITECTURE_BASELI
 
 ## 隔离 Linux 真实验收顺序（保留历史文件名）
 
-前置：WU-040 完整隔离 Linux 原生 RC、WU-041 统一 Gate1 自动化证据有效；UDR-001/002/004 已作相关决定，retention policy/version 绑定有效；来源检查点可审阅。测试部署须有独立 Owner 授权，限定 host/入口/资源费用/期限/非生产数据/回退；默认关闭公网，受控 HTTPS、独立 DB/密钥、最小权限。用户通过已实现 UI 人工输入获准非生产或脱敏数据，故障/restore 在另一隔离目录。Gate2 scheduler 运行、Gate3 真实来源请求、Gate5 backup/restore、Gate7 破坏性故障各需单独操作授权，不能从测试部署许可推导。每条 Gate 证据绑定同 RC、锁、schema/rule/adapter/config、retention policy/protection 版本与 source/date/hash；SOURCE_VALIDATION owner 明确验证窗口并 pin 所需证据，expiry 不自动解除仍活跃 owner。
+前置：WU-040 完整隔离 Linux 原生 RC、WU-041 统一 Gate1 自动化证据有效；UDR-001/002/004 已作相关决定，retention policy/version 绑定有效；来源检查点可审阅。测试部署须有独立 Owner 授权，限定 host/入口/资源费用/期限/非生产数据/回退；默认关闭公网，受控 HTTPS、独立 DB/密钥、最小权限。用户通过已实现 UI 人工输入获准非生产或脱敏数据，故障/restore 在另一隔离目录。Gate2 scheduler 运行、Gate3 真实来源请求、Gate4 GC/retention cleanup 演练、Gate5 backup/restore、Gate7 破坏性故障各需单独操作授权，不能从测试部署许可推导；Gate4 前须核准删除范围、保护集合和恢复点。每条 Gate 证据绑定同 RC、锁、schema/rule/adapter/config、retention policy/protection 版本与 source/date/hash；SOURCE_VALIDATION owner 明确验证窗口并 pin 所需证据，expiry 不自动解除仍活跃 owner。
 
 | 顺序 | 操作 | 要保存的实际证据 / PASS条件 |
 | --- | --- | --- |

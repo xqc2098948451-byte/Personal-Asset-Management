@@ -98,7 +98,7 @@ WU-041 必须覆盖全部 A–T 核心用例，不删断言/skip 求绿；真实
 
 顺序必须Gate1→2→3→4→5→6→7→8→9，任一失败停在该Gate。单source早期checkpoint通过不是Gate3；backup单模块测试通过不是Gate5；自动E2E不是Gate6人工结论或Gate8用户结论。
 
-隔离 Linux 测试部署须有独立 Owner host/entry/资源费用/期限/非生产数据授权；真实来源请求、scheduler 激活、backup/restore、破坏性故障演练分别另需精确操作授权。公网默认关闭，HTTPS/最小权限/独立 DB 与密钥必须可验证。测试部署许可不替代上述操作许可，也不代替 Gate9。
+隔离 Linux 测试部署须有独立 Owner host/entry/资源费用/期限/非生产数据授权；真实来源请求、scheduler 激活、Gate4 前的 GC/retention cleanup 演练（限定删除范围、保护集合、恢复点）、backup/restore、破坏性故障演练分别另需精确操作授权。公网默认关闭，HTTPS/最小权限/独立 DB 与密钥必须可验证。测试部署许可不替代上述操作许可，也不代替 Gate9。
 
 Automated tests alone must never authorize server deployment.
 

@@ -89,9 +89,9 @@ R0 = 普通代码/配置回退提交，不改已接受事实；R1 = persistence�
 | [WU-037](WORK_UNITS.md#wu-037) | Frontend History | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-038](WORK_UNITS.md#wu-038) | Frontend System Settings & Health | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-039](WORK_UNITS.md#wu-039) | Backup / Restore & Encrypted Independent Copy | PLANNED / NOT AUTHORIZED / NOT STARTED |
-| [WU-040](WORK_UNITS.md#wu-040) | Local Production-like Native Runtime | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| [WU-040](WORK_UNITS.md#wu-040) | Isolated Linux Test Native Runtime | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-041](WORK_UNITS.md#wu-041) | Full Release Automated Test Suite | PLANNED / NOT AUTHORIZED / NOT STARTED |
-| [WU-042](WORK_UNITS.md#wu-042) | Local Real Environment Acceptance | PLANNED / NOT AUTHORIZED / NOT STARTED |
+| [WU-042](WORK_UNITS.md#wu-042) | Isolated Linux Real Environment Acceptance | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-043](WORK_UNITS.md#wu-043) | User Acceptance | PLANNED / NOT AUTHORIZED / NOT STARTED |
 | [WU-044](WORK_UNITS.md#wu-044) | Server Deployment — Conditional / NOT AUTHORIZED | PLANNED / NOT AUTHORIZED / NOT STARTED |
 
@@ -1169,9 +1169,9 @@ V11：运维cadence非永久策略常量；记录last attempt/success/data date/
 | Interfaces / consumes / produces | 产出BackupPackageManifest、BackupRecord/RestoreTestRecord并接入SystemHealthDTO。 |
 | Current execution status | PLANNED / NOT AUTHORIZED / NOT STARTED |
 
-<a id="wu-040"></a>
 V19 Linux compatibility addendum for WU039: 原备份、加密独立副本、GC/lease、expected-vs-unexpected absence、可恢复历史与真实新目录恢复能力全部保留。未来实施必须额外证明 Linux 文件权限、属主、umask、systemd 写入协调与隔离 restore 目标；WU039 隔离自动测试不等于 WU042 Gate5，真实 backup/restore 各需单独操作授权。
 
+<a id="wu-040"></a>
 ## WU-040 — Isolated Linux Test Native Runtime
 
 | Field | Definition |
@@ -1183,7 +1183,7 @@ V19 Linux compatibility addendum for WU039: 原备份、加密独立副本、GC/
 | Architecture sections | [DEPLOY-01](../architecture/12-deployment-design.md#deploy-01)；[DEPLOY-02](../architecture/12-deployment-design.md#deploy-02)；[SEC-03](../architecture/09-security.md#sec-03)；[ADR-006](../architecture/adr/ADR-006-native-runtime.md#choice) ；[ACR-001](../architecture/changes/ACR-001-market-data-rolling-retention.md) |
 | Dependencies / predecessor WUs | [WU-024](WORK_UNITS.md#wu-024)、[WU-025](WORK_UNITS.md#wu-025)、[WU-026](WORK_UNITS.md#wu-026)、[WU-027](WORK_UNITS.md#wu-027)、[WU-029](WORK_UNITS.md#wu-029)、[WU-030](WORK_UNITS.md#wu-030)、[WU-031](WORK_UNITS.md#wu-031)、[WU-032](WORK_UNITS.md#wu-032)、[WU-033](WORK_UNITS.md#wu-033)、[WU-034](WORK_UNITS.md#wu-034)、[WU-035](WORK_UNITS.md#wu-035)、[WU-036](WORK_UNITS.md#wu-036)、[WU-037](WORK_UNITS.md#wu-037)、[WU-038](WORK_UNITS.md#wu-038)、[WU-039](WORK_UNITS.md#wu-039) |
 | In scope | 锁定 Python/Django/DRF/Waitress 与前端静态生产 build；Caddy2 受控 HTTPS 同源入口、loopback 后端；独立 Linux SQLite DELETE/FK/锁；systemd web 与独立 scheduler unit（默认禁用）；start/stop/status、最小权限身份、独立 DB/evidence-body/config/secret/backup/log 持久目录、日志轮转、健康检查及 release/config/topology manifest。保留 retention policy/config、pins/protection/lifecycle、raw body、checkpoint/prune intent 和 PRUNING 恢复；升级不擦数据，关闭/重启不丢状态。 |
-| Explicit out of scope | 未授权主机访问、资源购买、真实服务创建、生产部署、自动 migration/VACUUM、自动来源请求、scheduler 激活、未经 retention eligibility 的破坏性清理；Docker/WSL/Redis 不成为强制前置，Windows 本地生产式验收取消。 |
+| Explicit out of scope | 未授权主机访问、资源购买、未经测试部署授权的真实服务创建、生产部署、自动 migration/VACUUM、自动来源请求、scheduler 激活、未经 retention eligibility 和独立操作授权的破坏性清理；Docker/WSL/Redis 不成为强制前置，Windows 本地生产式验收取消。 |
 | Files/directories expected | 未来 ops/server/{start,stop,status}、Caddyfile、systemd web/scheduler 模板与受限 config 示例；backend/pam/config/production.py；docs/implementation/runtime-procedure.md；backend/tests/integration/test_linux_runtime.py。本轮不创建 runtime 文件。 |
 | Database changes | 不新增业务 schema；测试 DB 与生产 DB/密钥严格分离，启动验证 schema 版本，不自动迁移；真实 Linux 磁盘数据根独立于 release。 |
 | API changes | 同源静态/API、loopback后端，scheduler无监听端口。 |
@@ -1247,7 +1247,7 @@ V11增量：最终完整RC覆盖79需求（旧73+6新增）的正反例/owner测
 | API changes | 完整真实HTTP运行，不创建endpoint。 |
 | Frontend changes | 无前端代码变更 |
 | Tests required | 运行已review相关自动回归；Gate2–7均另有实际证据；network/429/parse/partial/conflict/stale/DB lock/disk/job/restart/snapshot/restore损坏，不造date/覆盖历史。 普通 cleanup 失败只维护警告，不直接改 Investment Risk/Data Status/valuation；真实 integrity 损害单独报告并停止受影响 publication/cleanup。Gate2–7 仍按顺序且同 RC，不改 Gate8/9 用户权威。 |
-| Manual validation | 严格按 Linux 验收计划：Gate2→3→4→5→6→7，人工官网/持久化/UI/restore 核对且绑定同 RC。Gate2 scheduler、Gate3 real source、Gate5 backup/restore、Gate7 破坏性故障各需独立操作授权；测试部署许可不推导这些权限。 |
+| Manual validation | 严格按 Linux 验收计划：Gate2→3→4→5→6→7，人工官网/持久化/UI/restore 核对且绑定同 RC。Gate2 scheduler、Gate3 real source、Gate4 GC/retention cleanup（先核准范围及恢复点）、Gate5 backup/restore、Gate7 破坏性故障各需独立操作授权；测试部署许可不推导这些权限。 |
 | Security checks | 测试与生产 DB/密钥/数据/网络及故障恢复试验隔离；非生产数据、受控 HTTPS、默认关闭公网、最小权限、来源匿名许可/预算、文件权限/CSRF/日志检查。 |
 | Acceptance criteria | 每Gate逐项PASS证据有效，任一失败STOP受影响序列；T1覆盖不全不能靠可降级页面绕过Gate3。 |
 | Rollback strategy | R4：停止测试服务与入口，在获批隔离目录恢复测试状态，保留失败证据；生产不受影响，修复后更新 RC 并重验受影响 Gate。 |

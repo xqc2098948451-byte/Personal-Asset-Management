@@ -23,9 +23,9 @@
       "health": "web, database, scheduler, source and backup status",
       "host_paths_versions_tlscert_cost": "TBD_REQUIRES_OWNER_AND_ACTUAL_RUNTIME_RECONCILIATION"
     },
-    "authorization_separation": ["test_deployment", "real_source_requests", "scheduler_activation", "backup_restore", "destructive_fault_drills", "production_gate9"],
+    "authorization_separation": ["test_deployment", "real_source_requests", "scheduler_activation", "backup_restore", "gc_retention_cleanup_exercise", "destructive_fault_drills", "production_gate9"],
     "future_reconciliation": "WU040 actual map; WU041 deterministic validation; WU044 exact final-main fresh review and freeze before production",
-    "blocked_actions": ["server_access", "resource_purchase", "service_creation", "scheduler_start", "production_migration"]
+    "blocked_actions": ["server_access", "resource_purchase", "service_creation", "scheduler_start", "gc_retention_cleanup_exercise", "production_migration"]
   },
   "current_frontend_wu031_038_integration_reconciliation": {
     "overlay_kind": "ACTUAL_FRONTEND_BATCH_INTEGRATED_IMPLEMENTATION_STATUS",
@@ -9735,7 +9735,25 @@
       "storage",
       "test_matrix",
       "uncertainties_and_reconciliation_limits",
-      "source_infrastructure"
+      "source_infrastructure",
+      "bodystore_write_intent_planned_contract",
+      "current_acr020_ipcr017_publication",
+      "current_frontend_wu031_038_integration_reconciliation",
+      "current_implementation_reconciliation",
+      "current_source05_final_closure_checkpoint",
+      "current_wu017_integration_reconciliation",
+      "current_wu020_integration_reconciliation",
+      "current_wu021_integration_reconciliation",
+      "current_wu022_integration_reconciliation",
+      "current_wu023_integration_reconciliation",
+      "current_wu024_integration_reconciliation",
+      "current_wu025_integration_reconciliation",
+      "current_wu026_integration_reconciliation",
+      "current_wu026_runtime_candidate",
+      "current_wu027_integration_reconciliation",
+      "historical_adapter_v1_implementation_reconciliation",
+      "historical_bodystore_v19_implementation_reconciliation",
+      "linux_first_server_testing_candidate"
     ],
     "additional_top_level_keys_allowed": false,
     "authority_category_enum": [

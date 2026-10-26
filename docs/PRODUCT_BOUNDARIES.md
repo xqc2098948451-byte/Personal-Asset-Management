@@ -43,7 +43,7 @@ Automated tests alone must never authorize server deployment.
 
 本候选生效后，隔离 Linux 测试环境的真实验收是正式生产部署硬门槛，包括生产相近运行环境、真实公开数据采集、数据库持久化、备份恢复、完整 UI 流程及失败 / 降级数据行为验收。Windows 本地生产式运行与本地真实环境验收不再是发布前置。每个 PASS 必须有实际验证证据，不能用自动测试或仅启动服务器替代其余门槛。
 
-`USER_ACCEPTANCE_PASS` 只能由用户本人实际使用受控 Linux 测试环境中的同一 RC 后确认。Codex、GPT 和自动测试不能代替用户验收，也不能代替独立的明确生产部署授权。隔离测试部署须另获限定 host/入口/费用/数据/期限的授权，且不推导真实来源请求、scheduler、备份恢复或破坏性故障演练权限；测试部署记录不等于 Gate9。
+`USER_ACCEPTANCE_PASS` 只能由用户本人实际使用受控 Linux 测试环境中的同一 RC 后确认。Codex、GPT 和自动测试不能代替用户验收，也不能代替独立的明确生产部署授权。隔离测试部署须另获限定 host/入口/费用/数据/期限的授权，且不推导真实来源请求、scheduler、备份恢复、GC/retention cleanup 或破坏性故障演练权限；测试部署记录不等于 Gate9。
 
 未来 Architecture / Deployment Baseline 必须固化上述顺序与全部门槛，不能降低或绕过。本次只冻结边界，未执行或宣称上述验收通过；服务器部署仍为 `NOT AUTHORIZED`。
 

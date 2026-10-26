@@ -59,9 +59,9 @@ Authority: `PRODUCT_BASELINE_V2` / `FRONTEND_BASELINE_V2` / `ARCHITECTURE_BASELI
 | [WU-037](WORK_UNITS.md#wu-037) | Frontend History | [WU-028](WORK_UNITS.md#wu-028)、[WU-026](WORK_UNITS.md#wu-026) |
 | [WU-038](WORK_UNITS.md#wu-038) | Frontend System Settings & Health | [WU-028](WORK_UNITS.md#wu-028)、[WU-027](WORK_UNITS.md#wu-027) |
 | [WU-039](WORK_UNITS.md#wu-039) | Backup / Restore & Encrypted Independent Copy | [WU-023](WORK_UNITS.md#wu-023)、[WU-027](WORK_UNITS.md#wu-027) |
-| [WU-040](WORK_UNITS.md#wu-040) | Local Production-like Native Runtime | [WU-024](WORK_UNITS.md#wu-024)、[WU-025](WORK_UNITS.md#wu-025)、[WU-026](WORK_UNITS.md#wu-026)、[WU-027](WORK_UNITS.md#wu-027)、[WU-029](WORK_UNITS.md#wu-029)、[WU-030](WORK_UNITS.md#wu-030)、[WU-031](WORK_UNITS.md#wu-031)、[WU-032](WORK_UNITS.md#wu-032)、[WU-033](WORK_UNITS.md#wu-033)、[WU-034](WORK_UNITS.md#wu-034)、[WU-035](WORK_UNITS.md#wu-035)、[WU-036](WORK_UNITS.md#wu-036)、[WU-037](WORK_UNITS.md#wu-037)、[WU-038](WORK_UNITS.md#wu-038)、[WU-039](WORK_UNITS.md#wu-039) |
+| [WU-040](WORK_UNITS.md#wu-040) | Isolated Linux Test Native Runtime | [WU-024](WORK_UNITS.md#wu-024)、[WU-025](WORK_UNITS.md#wu-025)、[WU-026](WORK_UNITS.md#wu-026)、[WU-027](WORK_UNITS.md#wu-027)、[WU-029](WORK_UNITS.md#wu-029)、[WU-030](WORK_UNITS.md#wu-030)、[WU-031](WORK_UNITS.md#wu-031)、[WU-032](WORK_UNITS.md#wu-032)、[WU-033](WORK_UNITS.md#wu-033)、[WU-034](WORK_UNITS.md#wu-034)、[WU-035](WORK_UNITS.md#wu-035)、[WU-036](WORK_UNITS.md#wu-036)、[WU-037](WORK_UNITS.md#wu-037)、[WU-038](WORK_UNITS.md#wu-038)、[WU-039](WORK_UNITS.md#wu-039) |
 | [WU-041](WORK_UNITS.md#wu-041) | Full Release Automated Test Suite | [WU-040](WORK_UNITS.md#wu-040) |
-| [WU-042](WORK_UNITS.md#wu-042) | Local Real Environment Acceptance | [WU-041](WORK_UNITS.md#wu-041) |
+| [WU-042](WORK_UNITS.md#wu-042) | Isolated Linux Real Environment Acceptance | [WU-041](WORK_UNITS.md#wu-041) |
 | [WU-043](WORK_UNITS.md#wu-043) | User Acceptance | [WU-042](WORK_UNITS.md#wu-042) |
 | [WU-044](WORK_UNITS.md#wu-044) | Server Deployment — Conditional / NOT AUTHORIZED | [WU-043](WORK_UNITS.md#wu-043) |
 

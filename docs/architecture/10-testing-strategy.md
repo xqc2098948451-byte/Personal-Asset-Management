@@ -97,7 +97,7 @@ Gate顺序不可跳过，任何失败停在该Gate，改变release/关键配置�
 
 Automated tests alone must never authorize server deployment.
 
-测试部署须先有独立 Owner 授权，限定 host/provider、入口、资源费用、期限、数据和回退。真实来源请求、scheduler 激活、backup/restore、破坏性故障演练分别需要额外操作授权；仅部署或启动服务器不能使 Gate1、Gate2 或这些操作通过。每项 Gate 按真实 RC 证据签署，不从旧本地 PASS 推导 Linux PASS。
+测试部署须先有独立 Owner 授权，限定 host/provider、入口、资源费用、期限、数据和回退。真实来源请求、scheduler 激活、Gate4 前的 GC/retention cleanup 演练（范围/保护/恢复点）、backup/restore、破坏性故障演练分别需要额外操作授权；仅部署或启动服务器不能使 Gate1、Gate2 或这些操作通过。每项 Gate 按真实 RC 证据签署，不从旧本地 PASS 推导 Linux PASS。
 
 FULL_UI_WORKFLOW_ACCEPTANCE_PASS 可以由技术验收与自动E2E辅助，但不能替代第8项用户实际使用。Codex/GPT/自动测试不能签USER_ACCEPTANCE_PASS，也不能把架构review当作部署授权。
 

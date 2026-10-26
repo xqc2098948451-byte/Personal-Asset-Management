@@ -14,6 +14,8 @@ Status: CANDIDATE / NOT PUBLISHED. This is planned topology only; it does not ch
 
 WU040 must reconcile actual code paths, public interfaces, source registry, scheduler/config/safety, storage/backup/health and service topology against the exact future RC. WU041 validates map schema/paths/symbols and Gate1 automation; WU042 records Gate2–7 only after exact test and operation authorizations; WU043 user signs Gate8; WU044 rechecks final integrated main and final production topology with fresh independent architecture/security/maintainability review before production Gate9. Test topology approval, service startup and test release log cannot satisfy MMA-PREDEPLOY or Gate9. Any unresolved critical host, network, key, storage, backup, health or cost binding blocks actual deployment readiness. Rollback stops test services/ingress and preserves evidence; production remains untouched.
 
+本候选将 YAML `contract_schema.allowed_top_level_keys` 精确列入 17 个既有历史 overlay 与本次候选 overlay，保持 `required_top_level_keys` 原基础结构及 `additional_top_level_keys_allowed=false`。未来 WU041 对完整 machine map 验证 required subset、exact allowed superset、唯一键与类型；新增 overlay 必须显式改 allowlist 并受审，不因历史 overlay 而默认允许任意顶层键。实际 GC/retention cleanup 演练也在 machine map 的独立授权清单中，Gate4 前须有范围与恢复点。
+
 # 2026-10-26 WU031–WU038 actual integrated frontend reconciliation
 
 本节与 YAML `current_frontend_wu031_038_integration_reconciliation` 为最新前端实现/状态 overlay；下方所有 overlays 保留原文与原时点。
