@@ -58,15 +58,44 @@ def storage_lock():
 
     All V19 storage and existing physical pruning share the configured SQLite
     file identity. SQLite transactions remain short and contain no filesystem writes.
-    Non-Linux legacy callers retain their previous coordination behavior.
+    Windows development uses one durable sidecar byte lock for the same
+    configured database. All callers of this primitive share the boundary.
     """
-    if os.name != 'posix':
-        yield
-        return
-    import fcntl
     name = str(connection.settings_dict['NAME'])
     if connection.in_atomic_block or name == ':memory:' or 'mode=memory' in name:
         raise ValueError('Body coordination requires configured disk SQLite outside a transaction.')
+    if os.name == 'nt':
+        import msvcrt
+        from pathlib import Path
+        database = Path(name).resolve(strict=True)
+        lock_path = database.with_name(database.name + '.body.lock')
+        if lock_path.is_symlink():
+            raise ValueError('Body coordination lock path is unsafe.')
+        descriptor = os.open(lock_path, os.O_RDWR | os.O_CREAT | os.O_BINARY, 0o600)
+        try:
+            if os.fstat(descriptor).st_nlink != 1:
+                raise ValueError('Body coordination lock identity is unsafe.')
+            if os.fstat(descriptor).st_size == 0:
+                os.write(descriptor, b'\0')
+            deadline = time.monotonic() + 5
+            while True:
+                try:
+                    os.lseek(descriptor, 0, os.SEEK_SET)
+                    msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise ValueError('BODY_COORDINATION_BUSY') from None
+                    time.sleep(.01)
+            try:
+                yield
+            finally:
+                os.lseek(descriptor, 0, os.SEEK_SET)
+                msvcrt.locking(descriptor, msvcrt.LK_UNLCK, 1)
+        finally:
+            os.close(descriptor)
+        return
+    import fcntl
     descriptor = os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
     try:
         info = os.fstat(descriptor)

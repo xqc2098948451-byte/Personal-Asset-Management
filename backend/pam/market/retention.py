@@ -257,6 +257,11 @@ class RetentionService:
 
     def _base(self, identity, category, now):
         require_utc(now)
+        from pam.backup.models import BackupLease
+
+        if BackupLease.objects.filter(pk=1, active=True).exists():
+            return Candidate(str(identity), category, now, False, "BACKUP_LEASE_ACTIVE",
+                None, -1, -1, -1), None
         state = MarketState.objects.filter(pk=1).first()
         try:
             core_generation = read_generation()

@@ -7,6 +7,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from pam.accounts.models import AccountConfirmation
+from pam.backup.health import backup_health
 from pam.core.models import SystemState
 from pam.history.models import MonthlySnapshot
 from pam.jobs import health as job_health
@@ -229,6 +230,5 @@ def read_system_health(owner_id) -> SystemHealthDTO:
         collectors=dict(jobs=jobs, sources=sources),
         market_refresh=state('HEALTHY' if day else 'UNKNOWN', None if day else 'NO_ACCEPTED_MARKET_DATA',
             last_success_data_date=day), account_confirmations=_confirmations(owner_id), snapshot=_snapshot(owner_id),
-        backup_restore=dict(provider_status='UNKNOWN', provider_reason='BACKUP_PROVIDER_NOT_IMPLEMENTED_WU039',
-            last_backup=None, restore_test=None), maintenance=maintenance(), retention_maintenance=retention_health(),
+        backup_restore=backup_health(owner_id), maintenance=maintenance(), retention_maintenance=retention_health(),
         storage=storage_health(summary.database_bytes))

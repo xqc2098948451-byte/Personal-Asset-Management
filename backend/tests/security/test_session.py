@@ -186,4 +186,5 @@ def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
         "market_sourcerefreshpolicy", "market_sourcerefreshstate", "market_sourcerefreshattempt",
         "jobs_jobdefinition", "jobs_jobrun", "jobs_jobattempt", "jobs_jobbatch",
         "jobs_schedulerlease", "jobs_schedulerheartbeat", "jobs_maintenancerecord", "jobs_systemsetting",
+            "backup_backuprecord", "backup_backuplease", "backup_restoretestrecord",
     }

@@ -111,10 +111,32 @@ def test_missing_evidence_and_backup_provider(system_env, system_browser):
     assert body['snapshot']['reason'] == 'NO_SNAPSHOT_RECORD'
     assert body['maintenance']['reason'] == 'NO_MAINTENANCE_RECORD'
     assert body['backup_restore'] == dict(provider_status='UNKNOWN',
-        provider_reason='BACKUP_PROVIDER_NOT_IMPLEMENTED_WU039', last_backup=None, restore_test=None)
+        provider_reason='NO_BACKUP_RECORD', last_backup=None, restore_test=None)
     assert all(row['status'] == 'UNKNOWN' and row['confirmation_id'] is None
         for row in body['account_confirmations'].values())
     assert body['market_refresh']['last_success_data_date'] is None
+
+
+def test_backup_health_uses_real_owner_records_without_claiming_independent_copy(system_env, system_browser):
+    from pam.backup.models import BackupRecord, RestoreTestRecord
+
+    owner = system_env['owner']
+    backup = BackupRecord.objects.create(owner=owner, status='READY', copy_scope='LOCAL_ONLY',
+        package_name='not-exposed', manifest_sha256='a' * 64, finished_at=timezone.now())
+    RestoreTestRecord.objects.create(backup=backup, owner=owner, status='PASS',
+        finished_at=timezone.now())
+    result = data(system_browser)['backup_restore']
+    assert result['provider_status'] == 'PARTIAL'
+    assert result['provider_reason'] == 'INDEPENDENT_COPY_NOT_DELIVERED'
+    assert result['last_backup']['status'] == 'READY'
+    assert result['restore_test']['status'] == 'PASS'
+    assert result['last_backup']['copy_scope'] == 'LOCAL_ONLY'
+    assert 'not-exposed' not in str(result)
+    other = get_user_model().objects.create(username='other')
+    BackupRecord.objects.create(owner=other, status='FAILED', error_category='PRIVATE_FAILURE')
+    from pam.backup.health import backup_health
+    result = backup_health(owner.pk)
+    assert 'PRIVATE_FAILURE' not in str(result)
 
 
 @pytest.mark.parametrize('kind,status,reason', [
