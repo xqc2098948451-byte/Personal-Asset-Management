@@ -1,3 +1,18 @@
+# 2026-10-28 WU039 Phase 1 代码集成状态机器映射
+
+本节对应 YAML 顶层 `current_wu039_phase1_integration_publication`，优先于下方治理政策及历史实现映射。受审候选 `f6571b1dc97e520e1fb8435514810a91d3efa6cc` 经普通 no-ff merge `bee6bebda6fbb7f3aaf5d677b8fb852c3f9e43e8` 集成；parents 为 `c7d4e2d359219d7b2e14669ce3c43bc41d253114` / `f6571b1dc97e520e1fb8435514810a91d3efa6cc`，完整 tree `5c7ece31ed5526de6e23e52b77edf4892760efae` 与候选一致，23 个变更 blob 相同。状态创建时独立 publication review 与远端推送仍待完成。
+
+| 状态 | 精确含义 |
+| --- | --- |
+| Phase 1 | `PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY`；代码能力集成，原始 Linux 合成材料全量门禁通过 |
+| WU039 整体 | `WU039_INTEGRATED_COMPLETE=NO`；Phase 2 独立副本及真实取回未交付 |
+| Gate5 | `BLOCKED_INDEPENDENT_COPY`，`BACKUP_RESTORE_PASS=NOT_PASSED` |
+| WU040 | `NOT_STARTED`；只有另获授权才可做有界非生产测试准备 |
+| 观察期 | `ACTUAL_OPERATIONAL_START=NOT_ESTABLISHED`，`TWO_MONTH_REVIEW=NOT_STARTED` |
+| 计数 | 79 requirements、44 WUs、100 direct edges、完成 WU001–WU038、38/44（86.36%） |
+
+本映射不表示实际服务器运行、备份、恢复、正式密钥、生产迁移或部署。Product V9 / Architecture V23 / Plan V20 / Frontend V4 治理权威及全部旧映射保持；远端最终结论以 `D:/Asset Manage/wu039-phase1-final-integration-20261028/owner-return.json` 的事后核验为准。
+
 # 2026-10-26 UDR-002 Phase 1 正式治理发布机器映射
 
 本节对应 YAML 顶层 `udr002_phased_local_backup_publication`，优先于下方候选与历史状态 overlay。Product V9/BCR-009、Architecture V23/ACR-022、Plan V20/IPCR-019 已本地正式治理发布；`tencent-pam` 的 PAM 专用同机备份仅为获批**过渡政策**，实际目录、账号、服务、密钥、备份及恢复均未实施。exact reviewed candidate `869b36def6c047ed7cbc97da78c996a53be2730e` 经 no-ff merge `6feb0d3ede055c79159ea6b84c2004a062c62d8b` 集成，完整 tree `ed272887068a1f900d3e0b2ba039a2d3caedcf91` 等价。远端发布在本状态创作时待独立审查与普通推送。

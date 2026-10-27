@@ -1,4 +1,77 @@
 {
+  "current_wu039_phase1_integration_publication": {
+    "overlay_kind": "PHASE1_IMPLEMENTATION_STATUS_PUBLICATION",
+    "precedence": "Latest WU039 Phase 1 code integration; UDR-002 policy and older overlays retain historical authoring-time meaning",
+    "status_at_authoring": "LOCAL_PUBLISHED_REMOTE_PENDING",
+    "base_main": "c7d4e2d359219d7b2e14669ce3c43bc41d253114",
+    "reviewed_candidate": "f6571b1dc97e520e1fb8435514810a91d3efa6cc",
+    "reviewed_candidate_tree": "5c7ece31ed5526de6e23e52b77edf4892760efae",
+    "ordinary_no_ff_merge_commit": "bee6bebda6fbb7f3aaf5d677b8fb852c3f9e43e8",
+    "merge_parents": [
+      "c7d4e2d359219d7b2e14669ce3c43bc41d253114",
+      "f6571b1dc97e520e1fb8435514810a91d3efa6cc"
+    ],
+    "merge_tree_equals_reviewed_candidate": true,
+    "reviewed_changed_file_count": 23,
+    "reviewed_changed_blobs_equal": true,
+    "integration_review": "PASS_0_MATERIAL_FINDINGS",
+    "published_baselines": {
+      "product": "PRODUCT_BASELINE_V9",
+      "architecture": "ARCHITECTURE_BASELINE_V23",
+      "implementation": "IMPLEMENTATION_PLAN_V20",
+      "frontend": "FRONTEND_BASELINE_V4_UNCHANGED"
+    },
+    "phase1": {
+      "WU039_PHASE1_STATUS": "PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY",
+      "WU039_PHASE1_INTEGRATED": true,
+      "WU039_INTEGRATED_COMPLETE": false,
+      "code_capability": "REVIEWED_INTEGRATED_LOCAL_ONLY",
+      "linux_synthetic_full_backend": {
+        "collected": 3450,
+        "passed": 3447,
+        "skipped": 3,
+        "failed": 0,
+        "errors": 0
+      }
+    },
+    "phase2": {
+      "independent_backup_copy": "NOT_DELIVERED",
+      "independent_medium_retrieval_restore": "NOT_DELIVERED",
+      "formal_key_custody": "OWNER_DECISION_PENDING"
+    },
+    "gates": {
+      "Gate5": "BLOCKED_INDEPENDENT_COPY",
+      "BACKUP_RESTORE_PASS": "NOT_PASSED",
+      "production_gate9": "NOT_AUTHORIZED"
+    },
+    "downstream": {
+      "WU040_STATUS": "NOT_STARTED",
+      "WU040_limited_admission": "ONLY_AFTER_REVIEWED_INTEGRATED_WU039_PHASE1_AND_SEPARATE_AUTHORIZATION_NO_FORMAL_COMPLETION",
+      "remaining_gate": "SEPARATE_OWNER_AUTHORIZATION_REQUIRED"
+    },
+    "operational_start": {
+      "ACTUAL_OPERATIONAL_START": null,
+      "two_month_review": "NOT_STARTED"
+    },
+    "counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_dag_edges": 100,
+      "completed_work_units": "WU001-WU038",
+      "project_progress": "38/44",
+      "project_progress_percent": "86.36%"
+    },
+    "boundaries": {
+      "linux_server_deployment": false,
+      "real_backup_or_restore": false,
+      "formal_key_operation": false,
+      "production_migration": false,
+      "scheduler_start": false,
+      "WU040_started": false
+    },
+    "remote_status_at_authoring": "PENDING_PUBLICATION_REVIEW_AND_ORDINARY_MAIN_PUSH",
+    "external_final_receipt": "D:/Asset Manage/wu039-phase1-final-integration-20261028/owner-return.json"
+  },
   "udr002_phased_local_backup_publication": {
     "overlay_kind": "GOVERNANCE_PUBLICATION_STATUS",
     "precedence": "Latest UDR-002 Phase 1 policy publication; candidate and older overlays remain historical authoring-time records",
@@ -9812,6 +9885,7 @@
       "source_infrastructure"
     ],
     "allowed_top_level_keys": [
+      "current_wu039_phase1_integration_publication",
       "udr002_phased_local_backup_publication",
       "udr002_phased_local_backup_candidate",
       "authority",
