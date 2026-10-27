@@ -16,6 +16,16 @@ describe('WU038 typed system health/settings', () => {
     expect(transport.calls.every(row => row.options === undefined)).toBe(true)
     w.unmount()
   })
+  it('renders owner backup and restore records as local only without exposing paths', async () => {
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.backup_restore, { provider_status: 'PARTIAL', provider_reason: 'INDEPENDENT_COPY_NOT_DELIVERED',
+      last_backup: { backup_id: 'backup-1', status: 'READY', started_at: '2026-10-26T08:00:00+08:00', finished_at: '2026-10-26T08:01:00+08:00', copy_scope: 'LOCAL_ONLY', independent_copy: 'NOT_DELIVERED', encrypted: true, error_category: null },
+      restore_test: { test_id: 'restore-1', backup_id: 'backup-1', status: 'PASS', started_at: '2026-10-26T08:02:00+08:00', finished_at: '2026-10-26T08:03:00+08:00', error_category: null } })
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
+    for (const value of ['backup-1', 'restore-1', '本地', '独立副本尚未交付']) expect(w.text()).toContain(value)
+    expect(w.text()).not.toContain('C:/private')
+    w.unmount()
+  })
   it('keeps scheduler degradation independent of database and source validation/transport/business dates', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.scheduler, { status: 'DEGRADED', reason: 'LEASE_EXPIRED', generation: 4, observed_at: '2026-10-26T09:00:00+08:00' })

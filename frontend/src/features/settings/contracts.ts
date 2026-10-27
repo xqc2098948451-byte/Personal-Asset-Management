@@ -56,14 +56,17 @@ export const healthData = shape({
   snapshot: shape({ ...stateFields, snapshot_id: nullable(identity), period: nullable(period), period_end: nullable(day), captured_at: nullable(timestamp),
     coverage_status: nullable(category), strategy_version_id: nullable(identity), valuation_run_id: nullable(identity) }),
   backup_restore: shape({ provider_status: statuses, provider_reason: nullable(category),
-    last_backup: oneOfNull, restore_test: oneOfNull }),
+    last_backup: nullable(shape({ backup_id: identity, status: oneOf('RUNNING', 'READY', 'FAILED'),
+      started_at: timestamp, finished_at: nullable(timestamp), copy_scope: oneOf('LOCAL_ONLY'),
+      independent_copy: oneOf('NOT_DELIVERED'), encrypted: bool, error_category: nullable(category) })),
+    restore_test: nullable(shape({ test_id: identity, backup_id: identity, status: oneOf('RUNNING', 'PASS', 'FAILED'),
+      started_at: timestamp, finished_at: nullable(timestamp), error_category: nullable(category) })) }),
   maintenance, retention_maintenance: retention,
   storage: shape({ database_bytes: nullable(integer), database_status: statuses, managed_body_count: integer, managed_body_bytes: integer,
     body_usage_basis: oneOf('PERSISTED_PRESENT_AND_PRUNING_RECORDED_BYTES'),
     body_states: namedMap(['PRESENT', 'PRUNING', 'PRUNED', 'MISSING'], shape({ count: integer, recorded_bytes: nullable(integer) })),
     oldest_retained_dates: namedMap(kinds, shape({ ...stateFields, oldest_retained_date: nullable(day) })) }),
 })
-function oneOfNull(value: unknown): null { return value === null ? null : invalid() }
 const retentionJob = shape({ ...stateFields, config: nullable(shape({ cleanup_enabled: nullable(bool), batch_size: nullable(integer), runtime_budget_seconds: nullable(integer) })),
   enabled: optional(bool), config_version: optional(integer), interval_seconds: optional(integer), missed_policy: optional(oneOf('LATEST', 'SKIP')),
   misfire_grace_seconds: optional(integer), max_attempts: optional(integer) })

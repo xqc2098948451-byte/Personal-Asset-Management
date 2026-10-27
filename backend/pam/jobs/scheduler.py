@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from pam.core.transactions import run_short_write
 from pam.core.values import INT64_MAX
-from .lease import FencingToken, ProcessLock, acquire, assert_fence, heartbeat, identifier, release
+from .lease import FencingToken, LeaseUnavailable, ProcessLock, acquire, assert_fence, heartbeat, identifier, release
 from .models import JobAttempt, JobBatch, JobDefinition, JobRun, SystemSetting
 
 
@@ -340,7 +340,10 @@ class SchedulerRuntime:
 
     def prepare(self):
         from .health import log_event
+        from pathlib import Path
         database = connections["default"].settings_dict["NAME"]
+        if (Path(database).absolute().parent / "RESTORE_DISABLED.json").exists():
+            raise LeaseUnavailable("An isolated restore cannot run scheduled jobs.")
         # DB must exist and migrations must have been explicitly applied by the
         # operator; startup never creates/migrates a database.
         self._lock = ProcessLock.for_database(database)
