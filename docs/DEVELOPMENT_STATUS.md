@@ -1,3 +1,15 @@
+# 2026-10-28 当前工作：WU041/WU042 非生产trial验收与一个月观察
+
+Owner已明确选择非生产试运行口径。治理Work `95e0a7df6afb9e43e369148a2933e96b120bf5c0` 经普通merge `a4bd6570cb8947c357a5220934315f0dd5c0a9d5` 集成，三类独立审查PASS/0，ProductV11/ArchitectureV25/PlanV22发布，FrontendV4保持。**当前仍39/44（WU001–038,WU040），WU041/WU042工程与实际trial验收未完成，一个月尚未起算。**
+
+先补齐release覆盖/runner、真实dispatcher与日期输入、完整停止链、日历月兼容及资源内monitor，再对最终RC执行完整适用自动测试和真实trial验收；成功受审集成后才分别记40/44、41/44且明确TRIAL_PROFILE。正式Gate5仍为BLOCKED_INDEPENDENT_COPY，Gate8用户本人、Gate9生产及MMA-PREDEPLOY原门槛不变。月末无问题不自动完成039/043/044。
+
+一个月从Owner本次预授权的真实验收后准入事件S起算，E=S当地时刻加一日历月；旧WU040截止仍是2026-11-04 09:10:56（北京时间），新profile未部署。现IP/ACL、合成资产、已有准入公开来源、1008MiB/单CPU100%、500GB月套餐/no新增付费保持。每小时线程跟进已建立（pam），准备期只跟进进展，不等同主机monitor已上线。
+
+本publication不预报自身SHA、下一独立publication审查与远端结果，事后回执：`D:/Asset Manage/wu041-wu042-trial-20261028/governance-publication-return.json`。下方旧状态保留其原时点。
+
+---
+
 # 2026-10-28 当前进度：WU040 完成，39/44（88.64%）
 
 Owner 在本对话按既定手工步骤反馈“验证完毕”：关闭 Codex Desktop 后，通过独立浏览器重新登录并读取总览、系统设置。该结果按 **Owner 实测确认**记录；不伪称由 Codex 执行了关闭客户端动作。工程代码已在 main `d62c151a146e9e8e443712721761e299c573c2c2` 集成并远端核验，独立工程/集成审查及本轮只读配置、运行状态核对均通过，WU040 最后一项手工验收现已闭合。

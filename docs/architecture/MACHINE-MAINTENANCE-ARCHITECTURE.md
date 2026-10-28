@@ -1,3 +1,11 @@
+# 2026-10-28 当前trial准入政策发布 — 工程与观察未开始
+
+对应顶层YAML `wu041_wu042_one_month_trial_policy_publication`，以受审Work `95e0a7df6afb9e43e369148a2933e96b120bf5c0` 与普通merge `a4bd6570cb8947c357a5220934315f0dd5c0a9d5` 发布V11/V25/V22，当前仍39/44；041/042只有实际trial验收/审查/集成后才按profile完成。正式Gate5/8/9及生产保留，S/E尚为空。此层是政策状态而非新dispatcher/monitor已部署；实际运行层仍以旧已验证040为准。root实施裁定要求最终trial签验G6 UI先于G7故障，中央stdlib配置loader及紧急停止预算隔离；实施前澄清draft，不改变原正式Gate。
+
+后续publication review/普通main push/fresh验证结果不预报；下层候选及历史原件保留。实际新runtime reconciliation待工程与现场证据完成后生成。
+
+---
+
 # 2026-10-28 一个月trial政策候选
 
 对应新顶层 `wu041_wu042_one_month_trial_policy_candidate`。这是未发布政策层，非实际dispatcher/monitor/一月运行完成声明；当前39/44，WU040实际映射及原对象保留。批准trial口径与formal Gate严格分离，必须补工程/真实证据后才可完成041/042并开始月计时；formal Gate5/8/9、MMA-PREDEPLOY不自动通过。新schema仅显式加入本轮policy/publication/runtime/completion四个允许键，additional_top_level_keys_allowed保持false。

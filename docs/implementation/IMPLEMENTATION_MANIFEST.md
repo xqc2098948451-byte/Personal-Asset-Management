@@ -1,3 +1,28 @@
+# IMPLEMENTATION_PLAN_V22 冻结清单
+
+## 2026-10-28 WU041/WU042 非生产trial与一个日历月观察治理发布
+
+`IMPLEMENTATION_PLAN_V22=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；前版IMPLEMENTATION_PLAN_V21及历史规范继承。配套ProductV11/BCR011、ArchitectureV25/ACR024、PlanV22/IPCR021、UDR011，FrontendV4不变。Owner已明确选择trial-profile收口041/042、月末再逐项独立备份/用户验收/生产授权。
+
+受审Work `95e0a7df6afb9e43e369148a2933e96b120bf5c0` / tree `d45f843255a28dab567503d77a2d999e07762663` 经普通no-ff merge `a4bd6570cb8947c357a5220934315f0dd5c0a9d5` 集成本地main，parents为 `99e07c967917b9f6571ea59852955caa0729b9da` / Work，完整tree相同；三类独立治理审查PASS/0。当前仍39/44，工程与trial验收尚待完成，一个月未起算。真实trial验收/审查/集成后分别按profile计40/41of44，不表示formalGate1–9通过。正式Gate5仍BLOCKED_INDEPENDENT_COPY，WU039/043/044及生产/MMA-PREDEPLOY不因政策发布而完成。
+
+真实S在两个trial验收完成后按Owner本次预授权记录，E=S在Asia/Shanghai加一个日历月；当前S/E为空，不从治理/自动化时间起算。旧7日profile兼容、资源/来源/隐私与操作范围约束、所有实际工程和多周期/故障/恢复证据要求见受审正文。79/primary、44WU、100边、FrontendV4与业务规则不变。
+
+本表仅新规范delta，不自引用manifest；未变规范按前版及 `99e07c967917b9f6571ea59852955caa0729b9da:docs/implementation/IMPLEMENTATION_MANIFEST.md` 继承。spec/三实施计划为受审执行设计，计划澄清不默改冻结合同。MMA以后仅允许明确publication/reconciliation事实层，不用旧map假称实际新部署。
+
+| Frozen delta body | Git blob | Source Work |
+| --- | --- | --- |
+| `docs/implementation/WORK_UNITS.md` | `92b56a6d748a95caf57164f26668a8df95415591` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/implementation/DEPENDENCY_GRAPH.md` | `ef1ef5a25746e855b8511ad549633d901681c04c` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/implementation/TEST_GATES.md` | `0cd816a3bb6e7b3b50cc5b530c3c57f787805897` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/implementation/USER_DECISIONS.md` | `09f131aefa61c09db7db7cd45e6e6ded29c4e0c9` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/implementation/REQUIREMENT_MAPPING.md` | `e22e239f0ed30426ed3933025001285d9379aa60` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/implementation/changes/IPCR-021-one-month-nonproduction-trial.md` | `1aac26379707b7b3bffb25b71ecb6d4063cc0d30` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+
+本publication不预报自身SHA、后续独立审查和push结果；实际后续回执见 `D:/Asset Manage/wu041-wu042-trial-20261028/governance-publication-return.json`。
+
+---
+
 # IMPLEMENTATION_PLAN_V21 冻结清单
 
 ## 2026-10-28 WU040 Phase1完成准入正式治理发布（本地，远端待核验）
