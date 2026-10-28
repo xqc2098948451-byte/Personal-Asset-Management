@@ -183,8 +183,8 @@ expiry原Persistent=yes保留，UTC OnCalendar严格等于E。新dispatcher预�
 4. `exercise --exercise-case live-source`：确认来源准入、literal目标/预算、无auth/cookie/proxy/redirect；SOURCE01每日≤2次、单请求max_attempts1，各host节流；SOURCE05若启必须真实matched receipt。记录两个实际披露业务周期及官网核对；日历跨日等待照实保留PENDING，重复fetch不算新周期。新trial明文若允许某非required能力缺失，需在capability报告显式披露；required缺失阻断accept。
 5. `exercise --exercise-case persistence-gc`：限定合成演练库创建current/inflight/superseded/protected/合法可prune样本，真实保存重启/FK/hash核对，再受控GC；active trial库不清理，不解除SOURCE_VALIDATION仅为求删除计数。
 6. `exercise --exercise-case local-restore`：验证恢复峰值预算含raw包/tar/cipher/decrypt/restore；scheduler互斥停止，使用测试recipient/key真实age、本地新目录恢复；恢复实例用专用已具隔离能力/无默认路由和临时loopback端口读取UI/历史。当前production preflight的root/data结构限制需专用受审restore-check设置或现测试隔离harness处理，不删RESTORE_DISABLED、不挂生产secrets；无法建立隔离时不执行、记录精确管理员依赖。
-7. `exercise --exercise-case faults`：坏包/缺key/DB lock/PRUNING中断/unknown owner/aggressive-policy/IO failure只作用演练root；429/parse/离线用本地受控故障源，不向官方制造错误；验证last-good日期、维护与投资风险分层。guard假故障真实触发统一stop后worker和入口inactive，恢复无残留override。
-8. 九页technical workflow/CSRF/login/策略preview/共享确认/归档/amendment/retention-health在同RC真实HTTPS读取；不是Owner Gate8代签。`accept`仅在所有required trial条目和真实receipt完整时写PASS；LOCAL_ONLY与formal阻断并列。
+7. 九页technical workflow/CSRF/login/策略preview/共享确认/归档/amendment/retention-health在同RC真实HTTPS读取；不是Owner Gate8代签。 此步只生成TRIAL_G6_UI证据，尚不签整个验收。
+8. `exercise --exercise-case faults`：坏包/缺key/DB lock/PRUNING中断/unknown owner/aggressive-policy/IO failure只作用演练root；429/parse/离线用本地受控故障源，不向官方制造错误；验证last-good日期、维护与投资风险分层。guard假故障真实触发统一stop后worker和入口inactive，恢复无残留override。 此步形成TRIAL_G7故障/降级证据，恢复后再执行`accept`仅在所有required trial条目和真实receipt完整时写PASS；LOCAL_ONLY与formal阻断并列。
 9. `start`：消费已通过WU041/WU042-trial receipt，真实记录S/E和Owner预授权引用，一次性render/校验expiry后启精确jobs/monitor；无需重复确认。检查真实systemd/cgroup、活跃lease、首个有限job、停止链与独立于Codex运行后记录RUNNING。若启用失败保留S与失败/可用时段，不偷偷重置S延长观察；若尚未真正进入运行，按state记录START_FAILED而不宣称观察已开始。
 10. 运行期间按日采集与报告，实际证书续期/重启/延迟/空洞才记已观察；无来源新日期不能造FRESH。到E统一stop全部业务，保留日志/DB/好包，输出月末总结与039/043/044待办；无生产、扩期、采购或自动删除。
 
