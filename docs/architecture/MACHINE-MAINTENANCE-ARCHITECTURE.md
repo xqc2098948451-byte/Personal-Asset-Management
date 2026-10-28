@@ -1,3 +1,9 @@
+# 2026-10-28 一个月trial政策候选
+
+对应新顶层 `wu041_wu042_one_month_trial_policy_candidate`。这是未发布政策层，非实际dispatcher/monitor/一月运行完成声明；当前39/44，WU040实际映射及原对象保留。批准trial口径与formal Gate严格分离，必须补工程/真实证据后才可完成041/042并开始月计时；formal Gate5/8/9、MMA-PREDEPLOY不自动通过。新schema仅显式加入本轮policy/publication/runtime/completion四个允许键，additional_top_level_keys_allowed保持false。
+
+---
+
 # 2026-10-28 当前运行验收：WU040 完成，39/44
 
 YAML `wu040_completion_publication` 的当前状态已更新为 `WU040_FORMAL_COMPLETION_OWNER_MANUAL_ACCEPTANCE_CLOSED`：Owner 在此前约定的客户端关闭/独立浏览器重新登录/总览与系统设置读取上下文中反馈“验证完毕”。人工结果来源为 Owner 报告，未伪称由 Codex 执行或提供精确操作时间。

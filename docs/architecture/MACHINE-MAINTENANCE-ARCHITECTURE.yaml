@@ -1,4 +1,55 @@
 {
+  "wu041_wu042_one_month_trial_policy_candidate": {
+    "kind": "GOVERNANCE_CANDIDATE_NOT_PUBLISHED",
+    "authority": "UDR-011/BCR-011/ACR-024/IPCR-021",
+    "base_main": "99e07c967917b9f6571ea59852955caa0729b9da",
+    "target_baselines": {
+      "product": 11,
+      "architecture": 25,
+      "plan": 22,
+      "frontend": 4
+    },
+    "trial_profile": "NON_PRODUCTION_ONE_MONTH_TRIAL_V1",
+    "trial_completion": "INTEGRATED_COMPLETE_TRIAL_PROFILE",
+    "current_progress": "39/44",
+    "prospective_completed_set": "WU001-WU038,WU040-WU042",
+    "prospective_progress": "41/44_ONLY_AFTER_ACTUAL_TRIAL_ACCEPTANCE_REVIEW_INTEGRATION",
+    "formal_gates": {
+      "Gate1": "NOT_AUTOMATICALLY_CLAIMED",
+      "Gate5": "BLOCKED_INDEPENDENT_COPY",
+      "Gate6_7": "NOT_FORMALLY_PASSED",
+      "Gate8": "OWNER_ONLY_UNCLAIMED",
+      "Gate9": "PRODUCTION_NOT_AUTHORIZED"
+    },
+    "trial_gates": [
+      "TRIAL_G1",
+      "TRIAL_G2",
+      "TRIAL_G3",
+      "TRIAL_G4",
+      "TRIAL_G5_LOCAL",
+      "TRIAL_G6",
+      "TRIAL_G7"
+    ],
+    "trial_start": "ACTUAL_ACCEPTANCE_EVENT_PREAUTHORIZED_BY_OWNER_NOT_STARTED",
+    "duration": "ONE_CALENDAR_MONTH_ASIA_SHANGHAI",
+    "runtime_budget": {
+      "all_active_mib": 1008,
+      "all_active_cpu_percent": 100,
+      "code_gib": 4,
+      "private_gib": 2,
+      "min_free_gib": 10
+    },
+    "data": "SYNTHETIC_ONLY",
+    "sources": "EXISTING_ADMITTED_LITERALS_ONLY",
+    "operation_scope": "EXACT_RC_REVIEWED_TRIAL_ALLOWLIST_REQUIRED",
+    "month_end": "REPORT_THEN_INDIVIDUAL_039_043_044_REQUIREMENTS_NOT_AUTO_PASS",
+    "runtime_actions": "NONE_BY_GOVERNANCE_PUBLICATION",
+    "unchanged_counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_edges": 100
+    }
+  },
   "wu040_completion_publication": {
     "scope": "WU040_FORMAL_COMPLETION_OWNER_MANUAL_ACCEPTANCE_CLOSED",
     "formal_progress": "39/44",
@@ -10282,6 +10333,11 @@
       "source_infrastructure"
     ],
     "allowed_top_level_keys": [
+      "wu041_wu042_one_month_trial_policy_candidate",
+      "wu041_wu042_one_month_trial_policy_publication",
+      "wu041_wu042_trial_runtime_reconciliation",
+      "wu041_wu042_trial_completion_publication",
+
       "wu040_phase1_completion_policy_candidate",
       "wu040_phase1_completion_policy_publication",
       "wu040_runtime_completion_reconciliation",
