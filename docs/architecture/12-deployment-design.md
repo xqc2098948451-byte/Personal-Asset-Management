@@ -1,3 +1,9 @@
+## 2026-10-28 WU040 Phase1完成准入候选 — 未发布
+
+[UDR-010](../decisions/UDR-010-wu040-phase1-completion.md) / [BCR-010](../changes/BCR-010-wu040-phase1-completion.md) / [ACR-023](changes/ACR-023-wu040-phase1-completion.md) / [IPCR-020](../implementation/changes/IPCR-020-wu040-phase1-completion.md)仅前瞻修订WU039→WU040边：WU039 Phase1代码已受审并集成main，可以满足WU040前置；WU040自身完整验收、审查和普通集成仍必须完成。治理发布不计完成，正式完成后集合只能为WU001–038加WU040，39/44；WU039整体仍未完成。
+
+WU041完整RC/完整冻结功能与前置、79需求/A–T及原Gate条件不变，不自动开始或通过WU041。Gate5仍阻断、独立副本和真实取回未交付，Gate8/9及生产/MMA-PREDEPLOY原门槛不变；无来源、scheduler、业务清理、真实备份恢复、额外费用或期限扩展授权。79需求、primary归属、44WU、100直接边保持。以下旧正文均保留原出版时点，只有新manifest发布后本候选生效。
+
 # 本地优先运行与未来部署
 
 2026-10-26 **ACR-022 / BCR-009 分阶段候选（未发布）**：`tencent-pam` 可在后续单独授权下承载 PAM 的**非生产受限观察**与本地过渡备份，不能由本候选推导正式服务部署。WU039 Phase 1 本地恢复不满足独立副本或 Gate5；Gate5 继续阻断后续正式 Gate6–9，WU044 正式生产仍须完整独立副本、同 RC Gate1–8、MMA-PREDEPLOY 与独立 Gate9。`ACTUAL_OPERATIONAL_START` 必须由后续真实运行记录与 Owner 确认，两个月期满仅触发决策复审，不自动购买、清理、迁移。见 [UDR-002](../decisions/UDR-002-phased-local-backup.md)、[ACR-022](changes/ACR-022-phased-local-backup-recovery.md)。下方已发布 V22 合同保留至正式集成。

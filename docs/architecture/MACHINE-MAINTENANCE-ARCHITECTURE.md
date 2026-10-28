@@ -1,3 +1,7 @@
+# 2026-10-28 WU040完成准入候选机器映射
+
+本节对应YAML `wu040_phase1_completion_policy_candidate`，政策目标V10/V24/V21；只调整WU039→WU040的Phase1验收条件，治理发布不计完成。未来WU040工程验收及集成通过后才为39/44，WU039整体与Gate5仍阻断。最新实际runtime映射将在WU040收口时另行记录，不把本政策层当实际部署或MMA-PREDEPLOY通过。旧层原字节/对象保留历史语义。
+
 # 2026-10-28 WU039 Phase 1 代码集成状态机器映射
 
 本节对应 YAML 顶层 `current_wu039_phase1_integration_publication`，优先于下方治理政策及历史实现映射。受审候选 `f6571b1dc97e520e1fb8435514810a91d3efa6cc` 经普通 no-ff merge `bee6bebda6fbb7f3aaf5d677b8fb852c3f9e43e8` 集成；parents 为 `c7d4e2d359219d7b2e14669ce3c43bc41d253114` / `f6571b1dc97e520e1fb8435514810a91d3efa6cc`，完整 tree `5c7ece31ed5526de6e23e52b77edf4892760efae` 与候选一致，23 个变更 blob 相同。状态创建时独立 publication review 与远端推送仍待完成。
