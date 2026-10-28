@@ -4,7 +4,7 @@ This is a non-production candidate. WU039 Phase 2, the independent copy and Gate
 
 ## Owner-approved profile
 
-Use the existing tencent-pam host, its public IPv4 on TCP 443, a free publicly trusted IP certificate and automatic renewal. No domain is required. The cloud firewall permits TCP 443 for ACME TLS-ALPN validation; Caddy restricts application HTTP requests to the approved current owner address and loopback. Waitress listens only on 127.0.0.1:18000. No HTTP redirect listener or HTTP/3 UDP listener is created. Actual addresses and the seven-day expiry are recorded in the private deployment manifest.
+Use the existing tencent-pam host, its public IPv4 on TCP 443, a free publicly trusted IP certificate and automatic renewal. No domain is required. The cloud firewall permits TCP 443 for ACME TLS-ALPN validation; Caddy restricts application HTTP requests to the approved current owner address and loopback. Bind Caddy only to the verified local IPv4 carrying the cloud NAT mapping and 127.0.0.1, not a wildcard/IPv6 listener. Waitress listens only on 127.0.0.1:18000. No HTTP redirect listener or HTTP/3 UDP listener is created. Actual addresses and the seven-day expiry are recorded in the private deployment manifest.
 
 Use pamtest and /home/pamtest/pam-wu040. The browser receives a public certificate, without private CA installation or certificate-warning bypass. Caddy uses the explicit ACME shortlived profile with only tls-alpn-01. Verify issuance, chain, IP SAN, validity and renewal configuration before handing over the URL. The monthly traffic allowance is 500 GB as reported by Owner. No new cloud instance, disk, domain or paid subscription is authorized. Preserve the existing nginx service and unrelated configuration.
 

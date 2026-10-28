@@ -24,7 +24,10 @@ def validate_lifetime(config_root, test_root, now=None):
     if os.name == 'posix' and (path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o077):
         raise ValueError('Test lifetime owner/mode rejected.')
     record = json.loads(path.read_text(encoding='utf-8'))
-    if set(record) != {'test_root', 'starts_at', 'expires_at'} or Path(record['test_root']).resolve() != Path(test_root).resolve():
+    if (type(record) is not dict or set(record) != {'test_root', 'starts_at', 'expires_at'}
+            or any(type(value) is not str for value in record.values())
+            or not Path(record['test_root']).is_absolute()
+            or Path(record['test_root']).resolve() != Path(test_root).resolve()):
         raise ValueError('Test lifetime root binding rejected.')
     check_window(datetime.fromisoformat(record['starts_at']), datetime.fromisoformat(record['expires_at']),
                  now or datetime.now(timezone.utc))

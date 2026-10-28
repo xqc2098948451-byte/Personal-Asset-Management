@@ -49,7 +49,7 @@ def main():
         free = shutil.disk_usage(root).free
         allowed = budget_allowed(code, private, free)
         report = dict(code_bytes=code, private_bytes=private, free_bytes=free, allowed=allowed)
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError, KeyError):
         allowed = False
         report = dict(allowed=False, reason="MEASUREMENT_UNAVAILABLE")
     print(json.dumps(report, separators=(",", ":")))
