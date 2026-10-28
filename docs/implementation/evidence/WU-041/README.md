@@ -1,0 +1,59 @@
+# WU041 trial 自动化合同
+
+此目录保存测试输入、独立 oracle 和静态追踪合同，不保存最终测试 PASS。只有一次新的、同一 execution/source 的 Linux 完整 backend、typecheck、lint、build、完整 Vitest 与 Playwright 都通过，原生节点集合闭合、79 正反例/A–T/RC02 校验无缺项，runner 才输出 `TRIAL_AUTOMATED_TESTS_PASS`。`formal_gate1=NOT_CLAIMED`、`gate5=BLOCKED_INDEPENDENT_COPY`、`production_authorized=false` 始终保留；自动化不替代正式 Gate5/8/9 或人类独立复核。
+
+- `requirements-test-map.json`：保留冻结 79 ID、唯一 primary 和全部 supporting。每个 polarity 引用实际 native node、独立预期、源 symbol/assertion span/SHA256 与 fixture 来源。参数 case 还保存原测试的独立 literal vector declaration 和 native parameter ID；源指纹覆盖该 declaration 和 assertion。手算例保留具体数值。
+- `retention-test-map.json`：A–T 恰好 20 项，另列 11 个 supplement。`required_results` 是需要复核的具体断言；core/supplemental case 引用共同支持这些结果。P 明列 superseded 不永久 pin、无 dangling FK 和 manifest 不变，R 明列完整与不完整 replay 区别，T 包括 database/manifest 同时重绑的反例。
+- `rc02-cases.json`：七个手工核对向量和 domain/API/component/e2e 四层实际 case 引用。固定区间 `[0.2,0.4]`、容忍带 `0.05/0.1`；业务日期为 `2026-10-12`，不是执行日期。预期不读取被测函数的输出。
+- `coverage-map.schema.json`：closed JSON 结构。stdlib validator 另检查冻结责任、精确集合、真实收集 node、源 fingerprint、oracle 引用与 polarity，结构通过仍须审查断言语义。
+- `frozen-governance.json`：已发布 governance commit `1caee7a1b9aa6d425953d7907eb2bc6d7886c3bd` 的 31 份历史 authority/封存 `.gpt-codex` 文件集，逐项从合法 Git object 读取并核 hash。当前规范正文和 `.gpt-codex` 文件/集合仍严格保留；当前三份 manifest 与 MMA MD/JSON 可在保留原历史内容/对象的前提下追加两种已批准的 trial publication/reconciliation metadata。逻辑文本 SHA 只统一 CRLF/LF，不写回源；RC/source/tool/artifact 则绑定实际 raw bytes。该检查不证明后续人类批准或 formal gate 已通过。
+
+SYS001–005、SYS011 和部署/禁止能力要求按 `static`/invariant、无路由与 fail-closed 反例分层。它们不被冒充成 API/browser 证明。UI001 使用当前 FrontendV4 已批准的浅色编辑式工作台 authority 与布局/viewport 断言；冻结责任表中的旧深色导航摘要没有触发样式回退。所有映射均需 exact-tree 独立 review；文件名、计数或 source fingerprint 本身不授予语义覆盖。
+
+MMA 的 `.yaml` 文件实际采用 JSON，stdlib 解析拒绝重复 key。已发布 `contract_schema`、required/allowed 顶层集合及既有历史对象不能改写；只允许新增 `wu041_wu042_trial_runtime_reconciliation` / `wu041_wu042_trial_completion_publication`。新层计数只能 39→40→41/44，40/44 明列 WU041 `INTEGRATED_COMPLETE_TRIAL_PROFILE`，41/44 再要求 WU042 同值；版本仍 11/25/22/4。manifest/MD 可以在首尾追加与该 structured MMA 对应的 trial metadata，不能修改已有规范正文、提升版本或伪造 formal Gate/生产授权。合法 40/44、41/44 publication 有独立正例；unknown/duplicate key、schema/规范篡改、错误版本、嵌套 formal 误 PASS 及虚假完成计数有反例。新 metadata 的事实仍由主任务独立 review/publication 负责。
+
+## 真实 HTTP/磁盘 fixture
+
+完整 backend 的 `tests/release/test_browser_fixtures.py` 在现有 migrated synthetic fixture 的正常 test body 内导出七份 SQLite backup。只接受 `.scratch.sqlite3`、单一合成 owner、fixture source 和零 enabled jobs，重开导出库检查 integrity/FK/持久结果。没有 pytest observer、progress hook 或跨测试 current pointer。
+
+`PAM_RELEASE_FIXTURE_ROOT` 必须为新的绝对 scratch 目录。fixture 密码只进入各 case 的 `private-fixture.json`（POSIX 0600），不进本目录或最终 report。`frontend/tests/release.spec.ts` 复制不可变导出 DB 到该 test 自己的 outputPath，启动自己拥有的 Waitress 127.0.0.1:8000，真实登录/CSRF 并捕获浏览器实际 GET `/api/v1/risk/` 的 response。没有 API/auth route interception/fulfill。它核对七 oracle 的 risk/DataStatus、known/unknown ID、level、coverage、原因、真实日期和 UI，并附脱敏 DTO、源/运行 DB hash、PID/port/namespace；只停止自己的 PID。
+
+K 的新用例通过真实 SchedulerRuntime 处理注入的 Permission/IO 异常，核对留存和独立 maintenance 故障。M 用独立实际进程与 native lock syscall 的 contention 回执协调 backup lease/GC/同 hash collector，不用 sleep 猜竞态；快照含 current/window/predecessor/fallback/pin/config，恢复后逐表比较不可变业务数据。N 保留窗口、边界、required calculator 和策略。T 区分 missing/PRESENT/合法 PRUNED，并在独立可损坏 package 上重绑 file set、manifest hash 和 database hash，确认不能消除 required/pinned 保护；正常 PRUNED 正例复用既有 S 测试。
+
+## 最终 runner
+
+```text
+python ops/server/test_release.py --profile trial --repo ABS_GIT_REPO --scratch ABS_NEW_SCRATCH --manifest ABS_RC_MANIFEST --host-attestation ABS_ROOT_ATTESTATION
+```
+
+`--validate-only` 仍要求相同隔离 preflight 与 fresh native collection，但不执行 tests，只能报告 `NOT_RUN`，退出 2。只有最终 trial PASS 退出 0；其他情况非零。非法/旧/symlink scratch 不写入任何报告，不覆盖旧证据。
+
+主任务负责提供 Linux 非 root、无默认 IPv4/IPv6 路由的 namespace 和有界 cgroup、合法 clean Git checkout、已有工具及新的 scratch。runner 不创建网络/namespace、不提权、不装依赖、不控制现场服务，也不读取 live DB/web.env。`host_attestation` 是 closed 对象：
+
+```json
+{
+  "execution_id": "root-issued-unique-id",
+  "linux_namespace_id": 4026532223,
+  "default_route": false,
+  "uid": 1006,
+  "resource_limits": {"memory_max_bytes": 671088640, "cpu_quota_percent": 100, "tasks_max": 128},
+  "tool_versions": {},
+  "scratch_root": "/absolute/new/scratch",
+  "source_commit": "40-hex-exact-commit",
+  "recorded_at": "root-recorded-zoned-timestamp"
+}
+```
+
+实际 namespace、路由、UID、`/proc/self/cgroup` 所属 cgroup 的 memory.max/cpu.max/pids.max 都重新读取并与 root 值比较；不会只信 JSON 的 false。`tool_versions` 必须由同一环境的 `current_tool_versions()` 返回值填入，不能使用上面的空示意值。source 和工具在执行前后重新绑定，dist 在 fresh build 后与 RC 比较。
+
+仅允许必要的工具环境：`PAM_TEST_NODE` 指定 Node24.21.0；`PAM_TEST_NPM_CLI` 可指定 npm11.19.0 的 npm-cli.js；Node bin 需在 PATH。`PAM_TEST_AGE_BIN`/`PAM_TEST_AGE_KEYGEN` 仅接受绝对 regular executable，identity/secret 环境不继承。`PLAYWRIGHT_BROWSERS_PATH` 固定 `/home/pamtest/pam-wu040/runtime/trial-ci-20261028/browsers`；实际 revision1248 headless shell 和 ffmpeg1013 执行 version probe，binary/raw resources hash 入 binding。`LD_LIBRARY_PATH` 可选，但每个非空、唯一、canonical 目录都必须处于固定 `.../trial-ci-20261028/libsysroot`；实际文件/target raw hash 入前后工具 binding，越界及 LD_PRELOAD 不准入。
+
+`source_bindings(repo)` 提供现有 `ReleaseCandidateManifest` schema 的 source 对象；migration、calculator/risk、market adapters、ops/server 均按完整集合哈希。另绑完整 tracked tree/test files、两份 backend lock、frontend lock、实际 Python distribution 与平台适用 JS package inventory、工具 binary、完整 supplied RC canonical SHA、治理 authority 及实际 test profile/config。使用 base test settings 和唯一 scratch DB；实际合成配置与 supplied deployment RC 分开记录，测试环境不会推导生产/HTTPS runtime PASS。该 manifest 的 runtime version/Caddy binary SHA 仍须与实际工具一致。
+
+pytest 使用 `--collect-only -q`；Vitest5 使用 native `list --staticParse=false --json=...`（不是静态推断）；Playwright1.64 使用 `test --list --reporter=json`。Vitest 的 list/full run 都固定 `--maxWorkers=1 --no-file-parallelism` 以保持 640MiB/100% CI 预算，仍在单条完整命令中执行全部 node，不 filter 或分段。三者单独生成精确 inventory，再运行完整套件和原生 JUnit。Playwright JUnit 打开 project name，关联键保留 file/project/full title。重复、丢失、额外、歧义、截断 XML、exit 冲突、超时、signal、xfail/xpass、core skip 都 FAIL。仅 Linux 上既有三条 Windows PowerShell entrypoint node 有固定精确豁免；无法临时增加豁免或隐藏失败。
+
+原生 stdout/stderr 在启动前打开，命令保留原 exit/signal/timeout 与 hash；Linux timeout 结束该命令拥有的 process group。报告输出 `report.json`、`bindings.json`、`inventory/`、`junit/`、`logs/`、`fixtures/` 和 `artifact-index.json`。索引只有 path/hash/size/type，不收录私有 fixture manifest；未通过时保留失败证据。WU042 必须消费最终 fresh report 的 status/execution/bindings/artifact-index，而非本说明中的文字或开发 targeted 回执。
+
+## 本轮开发验证边界
+
+开发 RED/GREEN、native collection、381 case 结构校验、targeted component 和真实 A–G browser 回执保存在主任务指定的外部 `release-coverage/`。它们用于审查实现，不累计为新的完整 backend/frontend PASS。本目录没有 `report.json` 或声称完整 Linux RC 已通过的历史继承文件；最终 exact-tree review 与 fresh 全套由主任务在所有 area 冻结后执行。

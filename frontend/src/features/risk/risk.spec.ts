@@ -4,9 +4,43 @@ import { nextTick } from 'vue'
 import RiskView from '../../views/RiskView.vue'
 import { api, ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
+import rc02 from '../../../../docs/implementation/evidence/WU-041/rc02-cases.json'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU036 persisted risk display', () => {
+  it.each(rc02.cases)('preserves independent release RC02 $case_id with exact rules, coverage and real dates', async vector => {
+    const dto = clone(wire.risk_cases[0]!)
+    const known = dto.data.known_findings[0]!, unknown = dto.data.unknown_rules[0]!
+    dto.data.known_findings = vector.expected.known_ids.map((id, index) => {
+      const row = clone(known)
+      Object.assign(row, { rule_id: id, status: vector.expected.levels[index], level: vector.expected.levels[index],
+        current: vector.values[Number(id.split('_')[1])], reason: vector.expected.rule_reasons[Number(id.split('_')[1])] })
+      row.definition.rule_id = id
+      return row
+    })
+    dto.data.unknown_rules = vector.expected.unknown_ids.map(id => {
+      const row = clone(unknown); row.rule_id = id; row.definition.rule_id = id
+      return row
+    })
+    Object.assign(dto.data, { investment_risk_status: vector.expected.risk, worst_known_risk: vector.expected.worst,
+      data_status: vector.data_status, reason: vector.expected.reason, data_issues: [] })
+    Object.assign(dto.data.evaluation_coverage, vector.expected.coverage)
+    const w = mount(RiskView, { props: { transport: fixtureTransport({ '/api/v1/risk/': dto }) } })
+    await flushPromises()
+    const labels: Record<string, string> = { RED: '需人工检查', YELLOW: '需关注', GREEN: '区间内', NOT_EVALUATED: '无法可靠评估' }
+    expect(w.get('[aria-label^="投资风险："]').attributes('aria-label')).toBe(`投资风险：${labels[vector.expected.risk]}`)
+    expect(w.getComponent({ name: 'RiskSummary' }).props('summary').data_status).toBe(vector.data_status)
+    expect(w.text()).toContain(vector.expected.coverage.complete ? '全部可评估' : '部分覆盖')
+    const evidence = w.getComponent({ name: 'FindingsEvidence' }).props('rows')
+    expect(evidence.map((row: typeof known) => row.definition.rule_id)).toEqual([...vector.expected.known_ids, ...vector.expected.unknown_ids])
+    expect(evidence.flatMap((row: typeof known) => row.input_dates.map(day => day.as_of_date))).toEqual(
+      Array(vector.values.length).fill('2026-10-12'))
+    expect(w.text()).toContain(`当前规则 ${vector.expected.coverage.total_current_rules} 项`)
+    expect(w.text()).toContain(`可评估 ${vector.expected.coverage.evaluable_applicable_rules} 项`)
+    expect(w.text()).toContain(`关键未知 ${vector.expected.coverage.critical_unknown_rules} 项`)
+    expect(w.find('[role="alert"]').exists()).toBe(false)
+    w.unmount()
+  })
   it.each([
     [0, '需人工检查', 'RED', false], [1, '无法可靠评估', 'YELLOW', false],
     [2, '区间内', 'GREEN', true], [3, '需关注', 'YELLOW', true],

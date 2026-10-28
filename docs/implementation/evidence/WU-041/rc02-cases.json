@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "kind": "IndependentRC02Vectors",
+  "reference": "docs/architecture/06-risk-calculation-engine.md#rc-02",
+  "explanation": "Hand-checked interval [0.2,0.4], tolerances 0.05/0.1. RED dominates; otherwise critical unknown blocks known YELLOW/GREEN. DataStatus is independent. No expected value is calculated from domain/API output.",
+  "valuation_date": "2026-10-12",
+  "cases": [
+    {
+      "case_id": "A",
+      "values": [
+        "0.6",
+        null
+      ],
+      "data_status": "MISSING",
+      "expected": {
+        "risk": "RED",
+        "worst": "RED",
+        "known_ids": [
+          "rule_0"
+        ],
+        "unknown_ids": [
+          "rule_1"
+        ],
+        "levels": [
+          "RED"
+        ],
+        "rule_reasons": [
+          "MANUAL_REVIEW_DEVIATION",
+          "metric:INPUT_MISSING"
+        ],
+        "reason": "RELIABLE_RED",
+        "coverage": {
+          "total_current_rules": 2,
+          "applicable_rules": 2,
+          "evaluable_applicable_rules": 1,
+          "critical_unknown_rules": 1,
+          "complete": false
+        }
+      }
+    },
+    {
+      "case_id": "B",
+      "values": [
+        "0.45",
+        null
+      ],
+      "data_status": "MISSING",
+      "expected": {
+        "risk": "NOT_EVALUATED",
+        "worst": "YELLOW",
+        "known_ids": [
+          "rule_0"
+        ],
+        "unknown_ids": [
+          "rule_1"
+        ],
+        "levels": [
+          "YELLOW"
+        ],
+        "rule_reasons": [
+          "MANUAL_REVIEW_DEVIATION",
+          "metric:INPUT_MISSING"
+        ],
+        "reason": "CRITICAL_RULE_UNKNOWN",
+        "coverage": {
+          "total_current_rules": 2,
+          "applicable_rules": 2,
+          "evaluable_applicable_rules": 1,
+          "critical_unknown_rules": 1,
+          "complete": false
+        }
+      }
+    },
+    {
+      "case_id": "C",
+      "values": [
+        "0.45",
+        "0.3"
+      ],
+      "data_status": "FRESH",
+      "expected": {
+        "risk": "YELLOW",
+        "worst": "YELLOW",
+        "known_ids": [
+          "rule_0",
+          "rule_1"
+        ],
+        "unknown_ids": [],
+        "levels": [
+          "YELLOW",
+          "GREEN"
+        ],
+        "rule_reasons": [
+          "MANUAL_REVIEW_DEVIATION",
+          "WITHIN_TARGET"
+        ],
+        "reason": "RELIABLE_YELLOW",
+        "coverage": {
+          "total_current_rules": 2,
+          "applicable_rules": 2,
+          "evaluable_applicable_rules": 2,
+          "critical_unknown_rules": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "case_id": "D",
+      "values": [
+        "0.3",
+        "0.3"
+      ],
+      "data_status": "FRESH",
+      "expected": {
+        "risk": "GREEN",
+        "worst": "GREEN",
+        "known_ids": [
+          "rule_0",
+          "rule_1"
+        ],
+        "unknown_ids": [],
+        "levels": [
+          "GREEN",
+          "GREEN"
+        ],
+        "rule_reasons": [
+          "WITHIN_TARGET",
+          "WITHIN_TARGET"
+        ],
+        "reason": "RELIABLE_GREEN",
+        "coverage": {
+          "total_current_rules": 2,
+          "applicable_rules": 2,
+          "evaluable_applicable_rules": 2,
+          "critical_unknown_rules": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "case_id": "E",
+      "values": [
+        null
+      ],
+      "data_status": "MISSING",
+      "expected": {
+        "risk": "NOT_EVALUATED",
+        "worst": null,
+        "known_ids": [],
+        "unknown_ids": [
+          "rule_0"
+        ],
+        "levels": [],
+        "rule_reasons": [
+          "metric:INPUT_MISSING"
+        ],
+        "reason": "CRITICAL_RULE_UNKNOWN",
+        "coverage": {
+          "total_current_rules": 1,
+          "applicable_rules": 1,
+          "evaluable_applicable_rules": 0,
+          "critical_unknown_rules": 1,
+          "complete": false
+        }
+      }
+    },
+    {
+      "case_id": "F",
+      "values": [
+        "0.6",
+        "0.45"
+      ],
+      "data_status": "FRESH",
+      "expected": {
+        "risk": "RED",
+        "worst": "RED",
+        "known_ids": [
+          "rule_0",
+          "rule_1"
+        ],
+        "unknown_ids": [],
+        "levels": [
+          "RED",
+          "YELLOW"
+        ],
+        "rule_reasons": [
+          "MANUAL_REVIEW_DEVIATION",
+          "MANUAL_REVIEW_DEVIATION"
+        ],
+        "reason": "RELIABLE_RED",
+        "coverage": {
+          "total_current_rules": 2,
+          "applicable_rules": 2,
+          "evaluable_applicable_rules": 2,
+          "critical_unknown_rules": 0,
+          "complete": true
+        }
+      }
+    },
+    {
+      "case_id": "G",
+      "values": [
+        "0.3"
+      ],
+      "data_status": "STALE",
+      "expected": {
+        "risk": "GREEN",
+        "worst": "GREEN",
+        "known_ids": [
+          "rule_0"
+        ],
+        "unknown_ids": [],
+        "levels": [
+          "GREEN"
+        ],
+        "rule_reasons": [
+          "WITHIN_TARGET"
+        ],
+        "reason": "RELIABLE_GREEN",
+        "coverage": {
+          "total_current_rules": 1,
+          "applicable_rules": 1,
+          "evaluable_applicable_rules": 1,
+          "critical_unknown_rules": 0,
+          "complete": true
+        }
+      }
+    }
+  ],
+  "test_bindings": [
+    {
+      "case_id": "A",
+      "layers": {
+        "domain": "RC02-A-domain-001",
+        "api": "RC02-A-api-001",
+        "component": "RC02-A-component-001",
+        "e2e": "RC02-A-e2e-001"
+      }
+    },
+    {
+      "case_id": "B",
+      "layers": {
+        "domain": "RC02-B-domain-001",
+        "api": "RC02-B-api-001",
+        "component": "RC02-B-component-001",
+        "e2e": "RC02-B-e2e-001"
+      }
+    },
+    {
+      "case_id": "C",
+      "layers": {
+        "domain": "RC02-C-domain-001",
+        "api": "RC02-C-api-001",
+        "component": "RC02-C-component-001",
+        "e2e": "RC02-C-e2e-001"
+      }
+    },
+    {
+      "case_id": "D",
+      "layers": {
+        "domain": "RC02-D-domain-001",
+        "api": "RC02-D-api-001",
+        "component": "RC02-D-component-001",
+        "e2e": "RC02-D-e2e-001"
+      }
+    },
+    {
+      "case_id": "E",
+      "layers": {
+        "domain": "RC02-E-domain-001",
+        "api": "RC02-E-api-001",
+        "component": "RC02-E-component-001",
+        "e2e": "RC02-E-e2e-001"
+      }
+    },
+    {
+      "case_id": "F",
+      "layers": {
+        "domain": "RC02-F-domain-001",
+        "api": "RC02-F-api-001",
+        "component": "RC02-F-component-001",
+        "e2e": "RC02-F-e2e-001"
+      }
+    },
+    {
+      "case_id": "G",
+      "layers": {
+        "domain": "RC02-G-domain-001",
+        "api": "RC02-G-api-001",
+        "component": "RC02-G-component-001",
+        "e2e": "RC02-G-e2e-001"
+      }
+    }
+  ]
+}

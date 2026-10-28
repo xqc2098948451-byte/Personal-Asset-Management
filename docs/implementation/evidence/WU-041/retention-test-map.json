@@ -1,0 +1,529 @@
+{
+  "schema_version": 1,
+  "profile": "trial",
+  "retention": [
+    {
+      "case": "A",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-A-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "gc_is_only_deletion_boundary",
+        "unreferenced_old_deleted",
+        "metadata_preserved"
+      ]
+    },
+    {
+      "case": "B",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-B-001",
+        "AT-B-002",
+        "AT-B-003"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "business_date_cutoff",
+        "exact_cutoff_retained"
+      ]
+    },
+    {
+      "case": "C",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-C-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "old_500_day_fallback_retained",
+        "source_key_date_preserved",
+        "stale_not_missing"
+      ]
+    },
+    {
+      "case": "D",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-D-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "active_window_retained",
+        "immediate_predecessor_retained",
+        "variant_preserved"
+      ]
+    },
+    {
+      "case": "E",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-E-001",
+        "AT-E-002",
+        "AT-E-003",
+        "AT-E-004",
+        "AT-E-005",
+        "AT-E-006"
+      ],
+      "supplemental_case_ids": [
+        "AT-E-supplement-0-001"
+      ],
+      "required_results": [
+        "all_pin_classes_retained",
+        "expiry_does_not_bypass_owner"
+      ]
+    },
+    {
+      "case": "F",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-F-001"
+      ],
+      "supplemental_case_ids": [
+        "AT-F-supplement-0-001"
+      ],
+      "required_results": [
+        "conflict_and_revision_retained",
+        "durable_body_pins"
+      ]
+    },
+    {
+      "case": "G",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-G-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "body_legally_pruned",
+        "immutable_metadata_preserved",
+        "normalized_observation_preserved"
+      ]
+    },
+    {
+      "case": "H",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-H-001",
+        "AT-H-002",
+        "AT-H-003",
+        "AT-H-004"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "any_shared_reference_blocks_prune",
+        "unparsed_or_recent_evidence_blocks_prune"
+      ]
+    },
+    {
+      "case": "I",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-I-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "own_pending_prune_resumed",
+        "counts_not_repeated",
+        "fixed_run_started_at"
+      ]
+    },
+    {
+      "case": "J",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-J-001",
+        "AT-J-002"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "durable_intent_preserved",
+        "before_after_remove_states_known",
+        "generation_change_refuses_recovery"
+      ]
+    },
+    {
+      "case": "K",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-K-001",
+        "AT-K-002"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "permission_and_io_rows_body_retained",
+        "maintenance_failure_only",
+        "valuation_risk_datastatus_unchanged"
+      ]
+    },
+    {
+      "case": "L",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-L-001"
+      ],
+      "supplemental_case_ids": [
+        "AT-L-supplement-0-001"
+      ],
+      "required_results": [
+        "history_hashes_immutable",
+        "original_strategy_immutable",
+        "gc_does_not_require_live_inputs"
+      ]
+    },
+    {
+      "case": "M",
+      "owner_wus": [
+        "WU-012",
+        "WU-020",
+        "WU-039"
+      ],
+      "core_case_ids": [
+        "AT-M-001"
+      ],
+      "supplemental_case_ids": [
+        "AT-M-supplement-0-001"
+      ],
+      "required_results": [
+        "backup_lease_blocks_gc",
+        "same_hash_collector_native_lock_contended",
+        "snapshot_body_set_coherent",
+        "restore_in_fresh_directory"
+      ]
+    },
+    {
+      "case": "N",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-N-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "protected_window_and_boundary_retained",
+        "window_not_shortened",
+        "rule_not_disabled",
+        "strategy_unchanged"
+      ]
+    },
+    {
+      "case": "O",
+      "owner_wus": [
+        "WU-012",
+        "WU-020",
+        "WU-021"
+      ],
+      "core_case_ids": [
+        "AT-O-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "current_and_inflight_pinned",
+        "window_and_predecessor_pinned",
+        "early_release_refused"
+      ]
+    },
+    {
+      "case": "P",
+      "owner_wus": [
+        "WU-012",
+        "WU-020",
+        "WU-021"
+      ],
+      "core_case_ids": [
+        "AT-P-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "superseded_not_pinned",
+        "no_dangling_fk",
+        "manifest_immutable"
+      ]
+    },
+    {
+      "case": "Q",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-Q-001"
+      ],
+      "supplemental_case_ids": [
+        "AT-L-001"
+      ],
+      "required_results": [
+        "compact_digests_not_full_series",
+        "history_self_contained_after_gc"
+      ]
+    },
+    {
+      "case": "R",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "AT-R-001"
+      ],
+      "supplemental_case_ids": [
+        "AT-R-supplement-0-001",
+        "AT-R-supplement-1-001"
+      ],
+      "required_results": [
+        "complete_explicit_evidence_retained",
+        "single_pin_not_complete_replay",
+        "other_owner_protection"
+      ]
+    },
+    {
+      "case": "S",
+      "owner_wus": [
+        "WU-012",
+        "WU-020",
+        "WU-039"
+      ],
+      "core_case_ids": [
+        "AT-S-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "legal_pruned_restore_pass",
+        "pruned_body_expected_absent"
+      ]
+    },
+    {
+      "case": "T",
+      "owner_wus": [
+        "WU-012",
+        "WU-020",
+        "WU-039"
+      ],
+      "core_case_ids": [
+        "AT-T-001",
+        "AT-T-002",
+        "AT-T-003",
+        "AT-T-004",
+        "AT-T-005",
+        "AT-T-006",
+        "AT-T-007",
+        "AT-T-008",
+        "AT-T-009"
+      ],
+      "supplemental_case_ids": [
+        "AT-T-supplement-0-001",
+        "AT-T-supplement-0-002"
+      ],
+      "required_results": [
+        "required_pinned_present_missing_restore_fail",
+        "hash_rebound_not_escape",
+        "no_relabel_pruned"
+      ]
+    }
+  ],
+  "supplements": [
+    {
+      "case": "unknown_owner",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-unknown_owner-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "Unknown/active/second owner preserves protection"
+      ]
+    },
+    {
+      "case": "unknown_policy",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-unknown_policy-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "Unknown policy/integrity/owner fails closed"
+      ]
+    },
+    {
+      "case": "cutoff",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-cutoff-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "Body exact cutoff retained independently of observation"
+      ]
+    },
+    {
+      "case": "generation",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-generation-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "Changed generation refuses stale deletion decision"
+      ]
+    },
+    {
+      "case": "unsafe_path",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-unsafe_path-001",
+        "SUP-unsafe_path-002",
+        "SUP-unsafe_path-003",
+        "SUP-unsafe_path-004",
+        "SUP-unsafe_path-005"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "Unknown filesystem content reported without delete/import"
+      ]
+    },
+    {
+      "case": "shared_body",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-shared_body-001",
+        "SUP-shared_body-002",
+        "SUP-shared_body-003",
+        "SUP-shared_body-004"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "Shared body retains all effective references"
+      ]
+    },
+    {
+      "case": "fx_floor",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-fx_floor-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "FX as-of floor rejects future/date/unit/reference/pair mixing"
+      ]
+    },
+    {
+      "case": "current_universe",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-current_universe-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "Current/previous validation retained; unneeded ordinary historical universe eligible"
+      ]
+    },
+    {
+      "case": "long_term_contract",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-long_term_contract-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "Historical required contract evidence retained after current/validation retirement"
+      ]
+    },
+    {
+      "case": "source_validation_pin",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-source_validation_pin-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "SOURCE_VALIDATION pin survives shorter bodyTTL"
+      ]
+    },
+    {
+      "case": "backup_collector_concurrency",
+      "owner_wus": [
+        "WU-012",
+        "WU-020"
+      ],
+      "core_case_ids": [
+        "SUP-backup_collector_concurrency-001"
+      ],
+      "supplemental_case_ids": [],
+      "required_results": [
+        "backup_lease_blocks_gc",
+        "same_hash_collector_native_lock_contended",
+        "snapshot_body_set_coherent",
+        "restore_in_fresh_directory"
+      ]
+    }
+  ]
+}
