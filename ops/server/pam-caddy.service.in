@@ -1,0 +1,24 @@
+[Unit]
+Description=PAM isolated non-production test HTTPS entry
+After=pam-web.service
+Requires=pam-web.service
+ConditionPathExists=@CONFIG_ROOT@/Caddyfile
+
+[Service]
+Type=simple
+WorkingDirectory=@RELEASE_ROOT@
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+MemoryMax=192M
+CPUQuota=50%
+TasksMax=32
+ExecStartPre=@CADDY_BIN@ validate --config @CONFIG_ROOT@/Caddyfile --adapter caddyfile
+ExecStart=@CADDY_BIN@ run --config @CONFIG_ROOT@/Caddyfile --adapter caddyfile
+ExecReload=@CADDY_BIN@ reload --config @CONFIG_ROOT@/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=default.target

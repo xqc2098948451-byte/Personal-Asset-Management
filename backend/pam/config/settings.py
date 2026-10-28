@@ -1,4 +1,4 @@
-"""Development/test bootstrap. Production configuration is not authorized."""
+"""Development/test base settings; limited Linux overrides live in production.py."""
 
 import os
 from pathlib import Path
@@ -7,8 +7,10 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
 ENVIRONMENT = os.environ.get("PAM_ENVIRONMENT", "development")
-if ENVIRONMENT not in {"development", "test"}:
-    raise ImproperlyConfigured("WU-001 supports development/test only.")
+if ENVIRONMENT not in {"development", "test", "isolated_linux_test"}:
+    raise ImproperlyConfigured("Unsupported PAM environment.")
+if ENVIRONMENT == "isolated_linux_test" and os.environ.get("DJANGO_SETTINGS_MODULE") != "pam.config.production":
+    raise ImproperlyConfigured("Isolated Linux test requires pam.config.production settings.")
 
 PAM_AUTH_KEY_CONFIGURED = bool(os.environ.get("PAM_SECRET_KEY"))
 SECRET_KEY = os.environ.get("PAM_SECRET_KEY") or get_random_secret_key()
