@@ -1,0 +1,265 @@
+{
+  "generated": "2026-10-28T03:18:00.529Z",
+  "repo": "D:/Asset Manage/PAM-wu040-limited-linux-runtime-20261028",
+  "testedHead": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
+  "finalHead": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
+  "environment": {
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "PLAYWRIGHT_BROWSERS_PATH": "C:\\Users\\xqc\\AppData\\Local\\ms-playwright",
+    "PAM_TEST_PYTHON": "D:/Asset Manage/Personal-Asset-Management/backend/.venv-current/Scripts/python.exe"
+  },
+  "commands": [
+    {
+      "label": "typecheck",
+      "command": [
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node.exe",
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "D:\\Asset Manage\\PAM-wu040-limited-linux-runtime-20261028\\frontend",
+      "started": "2026-10-28T03:14:28.309Z",
+      "log": "D:\\Asset Manage\\overall-tests-status-20261028\\frontend\\typecheck.log",
+      "exitCode": 0,
+      "signal": null,
+      "finished": "2026-10-28T03:14:32.137Z",
+      "durationMs": 3828
+    },
+    {
+      "label": "lint",
+      "command": [
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node.exe",
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "lint"
+      ],
+      "cwd": "D:\\Asset Manage\\PAM-wu040-limited-linux-runtime-20261028\\frontend",
+      "started": "2026-10-28T03:14:32.137Z",
+      "log": "D:\\Asset Manage\\overall-tests-status-20261028\\frontend\\lint.log",
+      "exitCode": 0,
+      "signal": null,
+      "finished": "2026-10-28T03:14:34.249Z",
+      "durationMs": 2112
+    },
+    {
+      "label": "build",
+      "command": [
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node.exe",
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\Asset Manage\\PAM-wu040-limited-linux-runtime-20261028\\frontend",
+      "started": "2026-10-28T03:14:34.250Z",
+      "log": "D:\\Asset Manage\\overall-tests-status-20261028\\frontend\\build.log",
+      "exitCode": 0,
+      "signal": null,
+      "finished": "2026-10-28T03:14:39.251Z",
+      "durationMs": 5001
+    },
+    {
+      "label": "vitest",
+      "command": [
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node.exe",
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "test",
+        "--",
+        "--run",
+        "--reporter=default",
+        "--reporter=junit",
+        "--reporter=json",
+        "--outputFile.junit=D:\\Asset Manage\\overall-tests-status-20261028\\frontend\\vitest-junit.xml",
+        "--outputFile.json=D:\\Asset Manage\\overall-tests-status-20261028\\frontend\\vitest-results.json"
+      ],
+      "cwd": "D:\\Asset Manage\\PAM-wu040-limited-linux-runtime-20261028\\frontend",
+      "started": "2026-10-28T03:14:39.251Z",
+      "log": "D:\\Asset Manage\\overall-tests-status-20261028\\frontend\\vitest.log",
+      "exitCode": 0,
+      "signal": null,
+      "finished": "2026-10-28T03:14:46.736Z",
+      "durationMs": 7485
+    },
+    {
+      "label": "playwright",
+      "command": [
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node.exe",
+        "D:\\Asset Manage\\wu040-limited-linux-runtime-20261028\\tools\\node-v24.21.0-win-x64\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "test:e2e",
+        "--",
+        "--reporter=list,junit,json",
+        "--output=D:\\Asset Manage\\overall-tests-status-20261028\\frontend\\playwright-artifacts"
+      ],
+      "cwd": "D:\\Asset Manage\\PAM-wu040-limited-linux-runtime-20261028\\frontend",
+      "started": "2026-10-28T03:14:53.041Z",
+      "log": "D:\\Asset Manage\\overall-tests-status-20261028\\frontend\\playwright.log",
+      "exitCode": 0,
+      "signal": null,
+      "finished": "2026-10-28T03:17:02.387Z",
+      "durationMs": 129346
+    }
+  ],
+  "vitest": {
+    "success": true,
+    "files": 19,
+    "tests": 311,
+    "passed": 311,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "failures": []
+  },
+  "playwright": {
+    "stats": {
+      "startTime": "2026-10-28T03:14:53.549Z",
+      "duration": 128810.042,
+      "expected": 59,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "errors": [],
+    "count": 59,
+    "byProject": {
+      "app": {
+        "tests": 51,
+        "statuses": {
+          "expected": 51
+        }
+      },
+      "manual": {
+        "tests": 8,
+        "statuses": {
+          "expected": 8
+        }
+      }
+    },
+    "byFile": {
+      "app/auth-real.spec.ts": {
+        "tests": 1,
+        "statuses": {
+          "expected": 1
+        }
+      },
+      "app/batch-visual.spec.ts": {
+        "tests": 9,
+        "statuses": {
+          "expected": 9
+        }
+      },
+      "app/bonds.spec.ts": {
+        "tests": 2,
+        "statuses": {
+          "expected": 2
+        }
+      },
+      "app/cash.spec.ts": {
+        "tests": 6,
+        "statuses": {
+          "expected": 6
+        }
+      },
+      "app/compact-sections.spec.ts": {
+        "tests": 4,
+        "statuses": {
+          "expected": 4
+        }
+      },
+      "app/equity.spec.ts": {
+        "tests": 1,
+        "statuses": {
+          "expected": 1
+        }
+      },
+      "app/gold.spec.ts": {
+        "tests": 4,
+        "statuses": {
+          "expected": 4
+        }
+      },
+      "app/history.spec.ts": {
+        "tests": 6,
+        "statuses": {
+          "expected": 6
+        }
+      },
+      "app/overview.spec.ts": {
+        "tests": 2,
+        "statuses": {
+          "expected": 2
+        }
+      },
+      "app/risk.spec.ts": {
+        "tests": 5,
+        "statuses": {
+          "expected": 5
+        }
+      },
+      "app/settings.spec.ts": {
+        "tests": 5,
+        "statuses": {
+          "expected": 5
+        }
+      },
+      "app/shell.spec.ts": {
+        "tests": 2,
+        "statuses": {
+          "expected": 2
+        }
+      },
+      "app/smoke.spec.ts": {
+        "tests": 1,
+        "statuses": {
+          "expected": 1
+        }
+      },
+      "app/strategy.spec.ts": {
+        "tests": 3,
+        "statuses": {
+          "expected": 3
+        }
+      },
+      "manual/manual-confirmation.spec.ts": {
+        "tests": 8,
+        "statuses": {
+          "expected": 8
+        }
+      }
+    },
+    "failuresOrSkips": []
+  },
+  "loopbackPortsFreeBefore": {
+    "4173": true,
+    "4174": true,
+    "8000": true
+  },
+  "loopbackPortsFreeAfter": {
+    "4173": true,
+    "4174": true,
+    "8000": true
+  },
+  "warnings": [
+    "Production build: main JS 2374.84 kB / gzip 772.38 kB exceeds the existing 500 kB chunk-size warning threshold.",
+    "Vitest/jsdom logs missing HTMLCanvasElement.getContext support and an ECharts zero-size DOM notice; all 311 assertions pass and the separate Chromium suite passes.",
+    "Playwright tooling emits NO_COLOR/FORCE_COLOR precedence notices; test assertions are unaffected."
+  ],
+  "boundaries": [
+    "Tests run locally on Windows with Node 24.21.0, npm 11.19.0, Chromium 156.0.8078.4 (Playwright revision 1248) and Python 3.13.16.",
+    "Real Django/Waitress and session/CSRF persistence is exercised by auth-real, strategy and manual-confirmation tests using test-created synthetic SQLite databases.",
+    "history.spec.ts browser scenarios use reviewed read-contract fixtures and route.fulfill; they do not establish full real-backend history UI integration.",
+    "No actual Linux server, Caddy, production database, source providers or scheduler were accessed or enabled by this agent.",
+    "No source file, branch or commit was modified by this agent; build/test-generated files are ignored repository artifacts."
+  ],
+  "hashes": {
+    "static-commands.json": "2ae9886166cdf6bccb1c4dce47784718841e55fdc0acf70c70a28af40e7f0082",
+    "playwright-commands.json": "d5c53f3080884c382ef2bdadf48b375b695ae9b7d17978cf1ea7e06ef5a09805",
+    "vitest-results.json": "6fbcad1ad410ba7627cbcac285a5c8358f4f76fdbd00ba0883a32dd86dd66ec5",
+    "vitest-junit.xml": "2d2c6161c21edf51bd2c0e1900e0cb033e70cb807e6aacf6b60a63fd1573e481",
+    "playwright-results.json": "f188e34c74195dafd6dc2bba8df76e7feaa103905a2bcdc3f03bc4674d1fc0ac",
+    "playwright-junit.xml": "aeac2535f1a13cec64cd19de0f126728e88b3879bb28232871cbc6d283482bed",
+    "python-lock-check.json": "903d975de257582c8af1c7774ad3c3d3d388a4f14885c35a66ec2d94f9c94e65",
+    "python-pip-check.log": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+  }
+}

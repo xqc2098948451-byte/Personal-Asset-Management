@@ -1,0 +1,667 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="311" failures="0" errors="0" time="7.1078405">
+    <testsuite name="src/api/client.spec.ts" timestamp="2026-10-28T03:14:46.629Z" hostname="DESKTOP-6379Q0G" tests="5" failures="0" errors="0" skipped="0" time="0.0132464">
+        <testcase classname="src/api/client.spec.ts" name="same-origin authentication and recoverable memory &gt; keeps an unresolved history mutation recoverable before allowing explicit logout" time="0.0079714">
+        </testcase>
+        <testcase classname="src/api/client.spec.ts" name="same-origin authentication and recoverable memory &gt; allows only a validated idempotency key on explicit writes" time="0.000981">
+        </testcase>
+        <testcase classname="src/api/client.spec.ts" name="same-origin authentication and recoverable memory &gt; bootstraps CSRF, rotates it after login and never replays rejected writes" time="0.0007835">
+        </testcase>
+        <testcase classname="src/api/client.spec.ts" name="same-origin authentication and recoverable memory &gt; retains current in-memory drafts on session expiry; ordinary 403 is not expiry" time="0.0008601">
+        </testcase>
+        <testcase classname="src/api/client.spec.ts" name="same-origin authentication and recoverable memory &gt; rejects external URLs and malformed auth responses without accepting a session" time="0.000934">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/status.spec.ts" timestamp="2026-10-28T03:14:46.631Z" hostname="DESKTOP-6379Q0G" tests="6" failures="0" errors="0" skipped="0" time="0.3240963">
+        <testcase classname="src/components/status.spec.ts" name="independent status and exact metric display &gt; keeps reliable RED alongside incomplete coverage and unknown reasons" time="0.031322">
+        </testcase>
+        <testcase classname="src/components/status.spec.ts" name="independent status and exact metric display &gt; does not turn unknown into GREEN or mix status types at runtime" time="0.0106942">
+        </testcase>
+        <testcase classname="src/components/status.spec.ts" name="independent status and exact metric display &gt; preserves decimal text, original date and provenance; null is never zero" time="0.0213947">
+        </testcase>
+        <testcase classname="src/components/status.spec.ts" name="independent status and exact metric display &gt; escapes source/reason text and keeps an explicitly supplied zero visible" time="0.006598">
+        </testcase>
+        <testcase classname="src/components/status.spec.ts" name="chart mapping and lifecycle &gt; keeps null gaps and accessible text/table alternatives without financial calculation" time="0.2449739">
+            <system-err>
+[ECharts] Can&apos;t get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload.
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/components/status.spec.ts" name="chart mapping and lifecycle &gt; resizes and disposes its own ECharts instance and observer" time="0.0070791">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/bonds/bonds.spec.ts" timestamp="2026-10-28T03:14:46.632Z" hostname="DESKTOP-6379Q0G" tests="6" failures="0" errors="0" skipped="0" time="0.2241755">
+        <testcase classname="src/features/bonds/bonds.spec.ts" name="WU033 seven sections and independent customer quote directions &gt; states each direction binding when sell side is missing=true" time="0.1025682">
+        </testcase>
+        <testcase classname="src/features/bonds/bonds.spec.ts" name="WU033 seven sections and independent customer quote directions &gt; states each direction binding when sell side is missing=false" time="0.0300052">
+        </testcase>
+        <testcase classname="src/features/bonds/bonds.spec.ts" name="WU033 seven sections and independent customer quote directions &gt; renders all sections and keeps the eleven quotation fields and units" time="0.0277934">
+        </testcase>
+        <testcase classname="src/features/bonds/bonds.spec.ts" name="WU033 seven sections and independent customer quote directions &gt; keeps a missing side unknown and never copies the available price" time="0.0249842">
+        </testcase>
+        <testcase classname="src/features/bonds/bonds.spec.ts" name="WU033 seven sections and independent customer quote directions &gt; rejects quote sides mislabeled by the payload and retains the holdings" time="0.0213741">
+        </testcase>
+        <testcase classname="src/features/bonds/bonds.spec.ts" name="WU033 seven sections and independent customer quote directions &gt; shows API-known unavailable cashflows and source errors without inventing prices" time="0.0154406">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/cash/cash.spec.ts" timestamp="2026-10-28T03:14:46.633Z" hostname="DESKTOP-6379Q0G" tests="18" failures="0" errors="0" skipped="0" time="0.322549">
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; shows the three frozen categories, monthly dates, purpose and missing expense coverage" time="0.0757544">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; uses the server denominator setting instead of a hardcoded emergency exclusion" time="0.0168007">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; renders absent intended use without turning pending cash into another asset" time="0.0306829">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; keeps independent FRESH data state without inventing investment risk" time="0.0198177">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; keeps independent STALE data state without inventing investment risk" time="0.0159631">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; keeps independent MISSING data state without inventing investment risk" time="0.0157442">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; keeps independent CONFLICT data state without inventing investment risk" time="0.0150474">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; reads immutable original snapshots and preserves null gaps, original strategy and dates" time="0.0152972">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; keeps current facts when historical read fails and exposes partial availability" time="0.0083539">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; preserves original historical data/risk/coverage and missing reasons independently of current facts" time="0.015691">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; keeps a null monthly point when original integrity fails" time="0.0160453">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; shows empty cash facts, confirmations and history without fabricating accounts" time="0.0173082">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; renders HTTP 403 without fabricated balances" time="0.0025987">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; renders HTTP 503 without fabricated balances" time="0.0018336">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; rejects invalid decimal types and does not expose arbitrary unknown response keys" time="0.0053796">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; shows loading and never lets an old session populate monthly financial facts" time="0.0068829">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; keeps a failed refresh tied to the last successful business date" time="0.0216093">
+        </testcase>
+        <testcase classname="src/features/cash/cash.spec.ts" name="WU035 monthly cash facts &gt; passes month/day controls to cash confirmation and refreshes after saved" time="0.0200948">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/equity/equity.spec.ts" timestamp="2026-10-28T03:14:46.635Z" hostname="DESKTOP-6379Q0G" tests="5" failures="0" errors="0" skipped="0" time="0.2895406">
+        <testcase classname="src/features/equity/equity.spec.ts" name="WU032 six-section equity contract &gt; keeps the known official exclusion for real share 040047 independent of the V1 direct-sales default" time="0.1402531">
+        </testcase>
+        <testcase classname="src/features/equity/equity.spec.ts" name="WU032 six-section equity contract &gt; keeps the known official exclusion for real share 040048 independent of the V1 direct-sales default" time="0.0524487">
+        </testcase>
+        <testcase classname="src/features/equity/equity.spec.ts" name="WU032 six-section equity contract &gt; renders holdings, plans, pool evidence levels and independent strategy/execution states" time="0.0326218">
+        </testcase>
+        <testcase classname="src/features/equity/equity.spec.ts" name="WU032 six-section equity contract &gt; preserves holdings when source pool is unavailable and provides a scoped retry" time="0.0235978">
+        </testcase>
+        <testcase classname="src/features/equity/equity.spec.ts" name="WU032 six-section equity contract &gt; shows empty holdings and DCA as empty evidence rather than an executed plan" time="0.0386865">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/gold/gold.spec.ts" timestamp="2026-10-28T03:14:46.636Z" hostname="DESKTOP-6379Q0G" tests="22" failures="0" errors="0" skipped="0" time="0.4374649">
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; renders every frozen gold field and unavailable NAV without inventing aggregate values" time="0.0911439">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; keeps original NAV and confirmation dates, zero-cost null return and pending attribution" time="0.0303105">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; renders actual plan frequency and dates without implying execution" time="0.0209173">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; renders evaluated high-precision monetary text without numeric conversion or invented fund identity" time="0.0173393">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; preserves module FRESH independently of server portfolio risk" time="0.0208216">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; preserves module STALE independently of server portfolio risk" time="0.016683">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; preserves module MISSING independently of server portfolio risk" time="0.0158189">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; preserves module CONFLICT independently of server portfolio risk" time="0.0166661">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; rejects wire numeric amounts rather than silently changing the decimal contract" time="0.0065434">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; does not admit another asset module as a current gold fund" time="0.0051979">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; filters gold findings while retaining independent server aggregate and unknown coverage" time="0.0142275">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; keeps actual RED/YELLOW-with-unknown server case 0 without recomputing the aggregate from gold rows" time="0.0261216">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; keeps actual RED/YELLOW-with-unknown server case 1 without recomputing the aggregate from gold rows" time="0.0157487">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; rejects risk run_id mismatch while preserving gold facts" time="0.0123251">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; rejects risk strategy_version_id mismatch while preserving gold facts" time="0.0113636">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; rejects risk data_generation mismatch while preserving gold facts" time="0.0178486">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; keeps holdings when risk service fails and exposes retry" time="0.0181678">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; renders empty funds, plans and confirmations explicitly" time="0.0191223">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; renders HTTP 403 without fabricated valuation" time="0.0090572">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; renders HTTP 503 without fabricated valuation" time="0.005897">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; shows loading and discards data when session changes" time="0.007394">
+        </testcase>
+        <testcase classname="src/features/gold/gold.spec.ts" name="WU034 current gold fund facts &gt; uses gold manual controls and refreshes captured facts after saved" time="0.0365732">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/history/history.spec.ts" timestamp="2026-10-28T03:14:46.638Z" hostname="DESKTOP-6379Q0G" tests="31" failures="0" errors="0" skipped="0" time="1.8874992">
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; accepts every canonical nonzero UUID permitted by the actual backend contract" time="0.00615">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; rejects zero and noncanonical UUID input" time="0.000435">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; renders all three history classes, frozen metrics, unavailable fields and original strategy" time="0.1212547">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; switches corrected and original views without replacing immutable hash or historical statuses" time="0.1479679">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; preserves report missing months as null trend gaps and shows monthly source chain" time="0.0761899">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; previews snapshot accepted revision references then commits exact two-key body once explicitly confirmed" time="0.1274891">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; previews report amendment IDs with explicit source and confirms separately" time="0.1059221">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; retains exact unresolved body and idempotency key for recovery, including old challenges" time="0.10632">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; reports PREVIEW_EXPIRED without creating a replacement correction" time="0.0606124">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; reports AMENDMENT_CHAIN_CONFLICT without creating a replacement correction" time="0.0531289">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; blocks recomputation-unavailable preview and labels the limitation" time="0.0655742">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; shows honest history read HTTP 403 failure" time="0.0046169">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; shows honest history read HTTP 503 failure" time="0.0036294">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; shows loading and empty list without manufacturing historical facts" time="0.004004">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; invalidates in-flight detail after logout and does not persist financial data" time="0.0442744">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; paginates the actual correction chain and does not infer an empty history" time="0.1442549">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; paginates all history classes and reads the annual original" time="0.0710973">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; retains historical STALE with RED plus unknown, independent of today" time="0.0320288">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; retains historical CONFLICT with RED plus unknown, independent of today" time="0.0370825">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; rejects malformed hash before displaying financial data" time="0.0134799">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; rejects malformed metric before displaying financial data" time="0.0246065">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; keeps the ambiguous correction recoverable after unmount and remount" time="0.0808237">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; shows the frozen rebalance assessment fields and funding order rather than a generic object label" time="0.0343667">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; restores edited snapshot sources and reason after session expiry, revalidates the original, and obtains a new preview" time="0.0846273">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; restores report amendment IDs, include-new choice and reason after leaving the page" time="0.1256501">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; blocks a restored correction when original hash changed" time="0.0504186">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; blocks a restored correction when original strategy changed" time="0.051888">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; blocks a restored correction when original kind changed" time="0.03817">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; clears the old edit draft when the user chooses a new target or explicitly abandons it" time="0.0736292">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; does not recreate an explicitly logged-out edit draft during unmount" time="0.0319223">
+        </testcase>
+        <testcase classname="src/features/history/history.spec.ts" name="WU037 immutable history and explicit correction workflow &gt; retains editable sources after a known commit session rejection without retaining its old preview" time="0.0631733">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/manual/manual-components.spec.ts" timestamp="2026-10-28T03:14:46.641Z" hostname="DESKTOP-6379Q0G" tests="6" failures="0" errors="0" skipped="0" time="0.8551273">
+        <testcase classname="src/features/manual/manual-components.spec.ts" name="shared manual drawer interactions &gt; shows independent dates and copies carry only into an unsaved draft" time="0.2161766">
+        </testcase>
+        <testcase classname="src/features/manual/manual-components.spec.ts" name="shared manual drawer interactions &gt; shows full old/new before a separate high-impact dialog, with no first-click commit" time="0.207749">
+        </testcase>
+        <testcase classname="src/features/manual/manual-components.spec.ts" name="shared manual drawer interactions &gt; never infers a bond CNY100 face unit or offers bond DCA" time="0.0475172">
+        </testcase>
+        <testcase classname="src/features/manual/manual-components.spec.ts" name="shared manual drawer interactions &gt; keeps Pending physically cash with explicit purpose and no archive/DCA action" time="0.0663028">
+        </testcase>
+        <testcase classname="src/features/manual/manual-components.spec.ts" name="shared manual drawer interactions &gt; compares a DCA-only conflict against latest plan while preserving the typed draft" time="0.2289825">
+        </testcase>
+        <testcase classname="src/features/manual/manual-components.spec.ts" name="shared manual drawer interactions &gt; identifies the holding for each selected DCA plan and its old/new summary" time="0.086401">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/manual/manual.spec.ts" timestamp="2026-10-28T03:14:46.643Z" hostname="DESKTOP-6379Q0G" tests="65" failures="0" errors="0" skipped="0" time="0.1088577">
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; loads equity dates and carry into a draft without creating confirmation" time="0.0089099">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; loads gold dates and carry into a draft without creating confirmation" time="0.0018181">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; loads bond dates and carry into a draft without creating confirmation" time="0.001428">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; loads cash dates and carry into a draft without creating confirmation" time="0.0014924">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; requires preview then a separate high-impact action and sends opaque challenge, not a boolean" time="0.0059554">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; invalidates a preview when facts change and refuses expired second confirmation" time="0.0032049">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; preserves the exact memory draft on 409 and only rebases after an explicit decision" time="0.0045982">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; keeps the original conflict baseline across drawer close/reopen until explicit rebase" time="0.0036925">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; queries an uncertain offline save before retrying the exact body with the same key" time="0.0025387">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; resolves an accepted save with a lost response by a read and does not write it again" time="0.0022686">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; keeps exact bond units and Pending purpose separate, and only funds accept DCA" time="0.0019885">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; binds archive endpoints and still requires a separate challenge, without deleting history" time="0.0014753">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects cross-module preview responses and never reports failed saves as success" time="0.00095">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; does not report a matching preview hash as accepted without complete confirmation metadata" time="0.0017059">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an unsupported or mismatched preview schema before any write" time="0.0011121">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an unsupported or mismatched preview bases before any write" time="0.0012943">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an unsupported or mismatched preview summary before any write" time="0.0013979">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits only the complete typed summary of this draft: missing-fields" time="0.0016892">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits only the complete typed summary of this draft: missing-entry" time="0.0011877">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits only the complete typed summary of this draft: changed-intent" time="0.0011867">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits only the complete typed summary of this draft: unknown-intent" time="0.000832">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; preserves int64-bound exact text above JavaScript safe integer precision" time="0.0018771">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; accepts server decimal spelling normalization while preserving the selected economic intent" time="0.0017503">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits legitimate JSON property order changes without changing the confirmed intent" time="0.0021371">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; restores an uncertain operation in memory and queries its original key/hash before any further write" time="0.0022965">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; does not present unsupported context unit as editable known facts" time="0.0007547">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; does not present unsupported context intent as editable known facts" time="0.0004157">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; retries a failed 409 comparison read without silently rebasing even when only the preview expired" time="0.0033506">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an impossible or non-UTC last confirmation time: 2026-02-30T12:00:00Z" time="0.0004206">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an impossible or non-UTC last confirmation time: 2026-10-12T12:00:00+08:00" time="0.0002735">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an impossible or non-UTC last confirmation time: 2026-10-12T24:00:00Z" time="0.0002435">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an impossible or non-UTC last confirmation time: 0000-01-01T12:00:00Z" time="0.0003047">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; does not report a commit accepted with an impossible or non-UTC timestamp: 2026-02-30T12:00:00Z" time="0.0015376">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; does not report a commit accepted with an impossible or non-UTC timestamp: 2026-10-12T12:00:00+08:00" time="0.0014664">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; does not report a commit accepted with an impossible or non-UTC timestamp: 2026-10-12T24:00:00Z" time="0.0015301">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; does not report a commit accepted with an impossible or non-UTC timestamp: 0000-01-01T12:00:00Z" time="0.0010383">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; preserves a real UTC microsecond timestamp without converting the source: 2026-10-12T12:00:00Z" time="0.0014731">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; preserves a real UTC microsecond timestamp without converting the source: 2026-10-12T12:00:00.123456Z" time="0.0018223">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; preserves a real UTC microsecond timestamp without converting the source: 2024-02-29T12:00:00.000001Z" time="0.0014071">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses non-renderable or non-positive preview expiry: 9007199254740991" time="0.0012413">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses non-renderable or non-positive preview expiry: 253402300800" time="0.0014724">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses non-renderable or non-positive preview expiry: 0" time="0.0010084">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses non-renderable or non-positive preview expiry: -1" time="0.0009168">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses non-renderable or non-positive preview expiry: 1.5" time="0.0011323">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits the last second of the existing four-digit UTC year range" time="0.0012177">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects business-date year zero in both facts and confirmation metadata" time="0.000774">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses missing known required high-impact reason: archive" time="0.0013157">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses missing known required high-impact reason: fund-zero" time="0.001525">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses missing known required high-impact reason: bond-zero" time="0.0016004">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses missing known required high-impact reason: carry-zero" time="0.0010865">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; keeps an expired unknown operation and its exact body/key locked after an inconclusive read" time="0.0041364">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits the bound required zero reason but still waits for a separate confirmation: fund-zero" time="0.0025332">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits the bound required zero reason but still waits for a separate confirmation: bond-zero" time="0.0034521">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; admits the bound required zero reason but still waits for a separate confirmation: carry-zero" time="0.0015998">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects the original year-zero last-confirmation period counterexample before editing" time="0.0006077">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an invalid actual caller period: 0000-10" time="0.0006036">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an invalid actual caller period: 10000-10" time="0.0003311">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an invalid actual caller period: 2026-00" time="0.0002286">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an invalid actual caller period: 2026-13" time="0.0003978">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an impossible caller as-of: 0000-01-01" time="0.0005567">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; rejects an impossible caller as-of: 2026-02-30" time="0.0004914">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; checks the actual current context period even at the direct DTO admission boundary" time="0.0002459">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; refuses a year-zero candidate period without creating a confirmation" time="0.0011935">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; preserves a legal boundary period and the derived first-year previous sentinel: 0001-01" time="0.0005103">
+        </testcase>
+        <testcase classname="src/features/manual/manual.spec.ts" name="shared manual confirmation protocol &gt; preserves a legal boundary period and the derived first-year previous sentinel: 9999-12" time="0.0003477">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/overview/overview.spec.ts" timestamp="2026-10-28T03:14:46.649Z" hostname="DESKTOP-6379Q0G" tests="5" failures="0" errors="0" skipped="0" time="0.2003097">
+        <testcase classname="src/features/overview/overview.spec.ts" name="WU031 overview frozen business contract &gt; shows three cash facts, four allocations, original dates, disabled goal and history" time="0.0900171">
+        </testcase>
+        <testcase classname="src/features/overview/overview.spec.ts" name="WU031 overview frozen business contract &gt; retains reliable RED and unknown reasons without inventing complete coverage" time="0.0538919">
+        </testcase>
+        <testcase classname="src/features/overview/overview.spec.ts" name="WU031 overview frozen business contract &gt; rejects a goal from another run rather than combining values" time="0.0356091">
+        </testcase>
+        <testcase classname="src/features/overview/overview.spec.ts" name="WU031 overview frozen business contract &gt; handles HTTP 403 without fabricated balances" time="0.0103264">
+        </testcase>
+        <testcase classname="src/features/overview/overview.spec.ts" name="WU031 overview frozen business contract &gt; handles HTTP 503 without fabricated balances" time="0.0085768">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/read/display.spec.ts" timestamp="2026-10-28T03:14:46.650Z" hostname="DESKTOP-6379Q0G" tests="1" failures="0" errors="0" skipped="0" time="0.033643">
+        <testcase classname="src/features/read/display.spec.ts" name="integrated MetricDTO display boundary &gt; accepts direct reference provenance and honest unavailable field status" time="0.0323657">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/read/pages.spec.ts" timestamp="2026-10-28T03:14:46.650Z" hostname="DESKTOP-6379Q0G" tests="53" failures="0" errors="0" skipped="0" time="0.7651443">
+        <testcase classname="src/features/read/pages.spec.ts" name="WU031 common acceptance matrix &gt; retains server data status FRESH and Chinese meaning 数据有效" time="0.0844605">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU031 common acceptance matrix &gt; retains server data status STALE and Chinese meaning 数据陈旧" time="0.0421802">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU031 common acceptance matrix &gt; retains server data status MISSING and Chinese meaning 数据缺失" time="0.0290531">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU031 common acceptance matrix &gt; retains server data status CONFLICT and Chinese meaning 数据冲突" time="0.0265961">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU031 common acceptance matrix &gt; does not expose fabricated values after AUTH_REQUIRED" time="0.0035391">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU031 common acceptance matrix &gt; does not expose fabricated values after OWNER_REQUIRED" time="0.0020903">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU031 common acceptance matrix &gt; does not expose fabricated values after CURRENT_ASSESSMENT_UNAVAILABLE" time="0.001772">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU031 common acceptance matrix &gt; shows explicit loading before any response" time="0.0016387">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU032 common acceptance matrix &gt; retains server data status FRESH and Chinese meaning 数据有效" time="0.0601398">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU032 common acceptance matrix &gt; retains server data status STALE and Chinese meaning 数据陈旧" time="0.0435209">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU032 common acceptance matrix &gt; retains server data status MISSING and Chinese meaning 数据缺失" time="0.0308934">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU032 common acceptance matrix &gt; retains server data status CONFLICT and Chinese meaning 数据冲突" time="0.0275528">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU032 common acceptance matrix &gt; does not expose fabricated values after AUTH_REQUIRED" time="0.0079363">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU032 common acceptance matrix &gt; does not expose fabricated values after OWNER_REQUIRED" time="0.005359">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU032 common acceptance matrix &gt; does not expose fabricated values after CURRENT_ASSESSMENT_UNAVAILABLE" time="0.0091074">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU032 common acceptance matrix &gt; shows explicit loading before any response" time="0.0062675">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU033 common acceptance matrix &gt; retains server data status FRESH and Chinese meaning 数据有效" time="0.0161748">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU033 common acceptance matrix &gt; retains server data status STALE and Chinese meaning 数据陈旧" time="0.0140669">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU033 common acceptance matrix &gt; retains server data status MISSING and Chinese meaning 数据缺失" time="0.0223382">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU033 common acceptance matrix &gt; retains server data status CONFLICT and Chinese meaning 数据冲突" time="0.015969">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU033 common acceptance matrix &gt; does not expose fabricated values after AUTH_REQUIRED" time="0.0048433">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU033 common acceptance matrix &gt; does not expose fabricated values after OWNER_REQUIRED" time="0.0041724">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU033 common acceptance matrix &gt; does not expose fabricated values after CURRENT_ASSESSMENT_UNAVAILABLE" time="0.0040224">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU033 common acceptance matrix &gt; shows explicit loading before any response" time="0.003567">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU034 common acceptance matrix &gt; retains server data status FRESH and Chinese meaning 数据有效" time="0.0121832">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU034 common acceptance matrix &gt; retains server data status STALE and Chinese meaning 数据陈旧" time="0.0117673">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU034 common acceptance matrix &gt; retains server data status MISSING and Chinese meaning 数据缺失" time="0.0115075">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU034 common acceptance matrix &gt; retains server data status CONFLICT and Chinese meaning 数据冲突" time="0.0112434">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU034 common acceptance matrix &gt; does not expose fabricated values after AUTH_REQUIRED" time="0.0033741">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU034 common acceptance matrix &gt; does not expose fabricated values after OWNER_REQUIRED" time="0.0030645">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU034 common acceptance matrix &gt; does not expose fabricated values after CURRENT_ASSESSMENT_UNAVAILABLE" time="0.0030913">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU034 common acceptance matrix &gt; shows explicit loading before any response" time="0.0028056">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU035 common acceptance matrix &gt; retains server data status FRESH and Chinese meaning 数据有效" time="0.0155285">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU035 common acceptance matrix &gt; retains server data status STALE and Chinese meaning 数据陈旧" time="0.0122491">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU035 common acceptance matrix &gt; retains server data status MISSING and Chinese meaning 数据缺失" time="0.0209774">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU035 common acceptance matrix &gt; retains server data status CONFLICT and Chinese meaning 数据冲突" time="0.0173164">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU035 common acceptance matrix &gt; does not expose fabricated values after AUTH_REQUIRED" time="0.0053021">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU035 common acceptance matrix &gt; does not expose fabricated values after OWNER_REQUIRED" time="0.0026093">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU035 common acceptance matrix &gt; does not expose fabricated values after CURRENT_ASSESSMENT_UNAVAILABLE" time="0.0020162">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU035 common acceptance matrix &gt; shows explicit loading before any response" time="0.0018548">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU036 common acceptance matrix &gt; retains server data status FRESH and Chinese meaning 数据有效" time="0.01881">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU036 common acceptance matrix &gt; retains server data status STALE and Chinese meaning 数据陈旧" time="0.0165898">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU036 common acceptance matrix &gt; retains server data status MISSING and Chinese meaning 数据缺失" time="0.0173048">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU036 common acceptance matrix &gt; retains server data status CONFLICT and Chinese meaning 数据冲突" time="0.0169789">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU036 common acceptance matrix &gt; does not expose fabricated values after AUTH_REQUIRED" time="0.0018773">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU036 common acceptance matrix &gt; does not expose fabricated values after OWNER_REQUIRED" time="0.0015034">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU036 common acceptance matrix &gt; does not expose fabricated values after CURRENT_ASSESSMENT_UNAVAILABLE" time="0.0014501">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="WU036 common acceptance matrix &gt; shows explicit loading before any response" time="0.0011564">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="cross-WU publication binding &gt; rejects secondary resource from another strategy on /api/v1/equity/fund-pool/?bucket=sp500&amp;…" time="0.0268423">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="cross-WU publication binding &gt; rejects secondary resource from another strategy on /api/v1/bonds/quotes/?limit=50&amp;offset=0" time="0.0088562">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="cross-WU publication binding &gt; rejects secondary resource from another strategy on /api/v1/risk/" time="0.0089557">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="cross-WU publication binding &gt; preserves an enabled goal with missing assumptions as not evaluated" time="0.0196343">
+        </testcase>
+        <testcase classname="src/features/read/pages.spec.ts" name="cross-WU publication binding &gt; keeps server unknown aggregate with a known yellow finding" time="0.0186141">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/read/resource.spec.ts" timestamp="2026-10-28T03:14:46.656Z" hostname="DESKTOP-6379Q0G" tests="6" failures="0" errors="0" skipped="0" time="0.112016">
+        <testcase classname="src/features/read/resource.spec.ts" name="shared immutable read lifecycle and DTO boundary &gt; retains a successful view after failed refresh without altering its receive time" time="0.0384811">
+        </testcase>
+        <testcase classname="src/features/read/resource.spec.ts" name="shared immutable read lifecycle and DTO boundary &gt; ignores older responses and all data from a previous login epoch" time="0.0061961">
+        </testcase>
+        <testcase classname="src/features/read/resource.spec.ts" name="shared immutable read lifecycle and DTO boundary &gt; rejects numeric/NaN/empty decimals and invalid dates rather than defaulting them" time="0.0020055">
+        </testcase>
+        <testcase classname="src/features/read/resource.spec.ts" name="shared immutable read lifecycle and DTO boundary &gt; rejects incomplete metrics and mismatched publication generations" time="0.0037963">
+        </testcase>
+        <testcase classname="src/features/read/resource.spec.ts" name="shared immutable read lifecycle and DTO boundary &gt; preserves historical null gaps and original source/strategy/date bindings" time="0.0132316">
+        </testcase>
+        <testcase classname="src/features/read/resource.spec.ts" name="shared immutable read lifecycle and DTO boundary &gt; preserves historical stale/conflict/coverage evidence even when publication exists" time="0.0250414">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/risk/risk.spec.ts" timestamp="2026-10-28T03:14:46.657Z" hostname="DESKTOP-6379Q0G" tests="15" failures="0" errors="0" skipped="0" time="0.4512604">
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; preserves server aggregate case 0, known risk and coverage" time="0.112036">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; preserves server aggregate case 1, known risk and coverage" time="0.0542316">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; preserves server aggregate case 2, known risk and coverage" time="0.0264726">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; preserves server aggregate case 3, known risk and coverage" time="0.0273632">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; keeps red/yellow/info order, six finding fields, true dates and independent data issues" time="0.0452942">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; paginates resolved evidence without leaking it into current risk" time="0.0670913">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; shows HTTP 403 without a normal risk state" time="0.004374">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; shows HTTP 503 without a normal risk state" time="0.0030158">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; shows loading, rejects malformed evidence and preserves old view on failed refresh" time="0.0220776">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; preserves additional RC-02 matrix all-critical-unknown without client aggregation" time="0.0143878">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; preserves additional RC-02 matrix green-with-noncritical-unknown without client aggregation" time="0.0152513">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; preserves additional RC-02 matrix yellow-with-noncritical-unknown without client aggregation" time="0.0187327">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; accepts explicitly not-applicable null status and preserves its reason" time="0.0224957">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; rejects invalid current finding lifecycle rather than hiding it from current lists" time="0.0061228">
+        </testcase>
+        <testcase classname="src/features/risk/risk.spec.ts" name="WU036 persisted risk display &gt; rejects invalid current finding status rather than hiding it from current lists" time="0.0073505">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/settings/settings.spec.ts" timestamp="2026-10-28T03:14:46.659Z" hostname="DESKTOP-6379Q0G" tests="11" failures="0" errors="0" skipped="0" time="0.5386433">
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; renders four frozen sections and independently dated evidence with no backup provider" time="0.1781302">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; renders owner backup and restore records as local only without exposing paths" time="0.0504127">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; keeps scheduler degradation independent of database and source validation/transport/business dates" time="0.051989">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; shows run-bound partial retention, actual counts, cutoff/checkpoint/failure and current policy separately" time="0.0292756">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; preserves skipped versus unknown and never renders unknown settings keys, secret values or paths" time="0.0197308">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; keeps settings readable if health returns HTTP 403" time="0.01016">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; keeps settings readable if health returns HTTP 503" time="0.00996">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; rejects a mistyped allowed setting instead of displaying a fabricated policy" time="0.0226171">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; shows loading and retains dated health on a failed refresh" time="0.0351574">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; renders persisted collector execution, incomplete snapshot, no-confirmation and enabled nonsecret budgets" time="0.0447625">
+        </testcase>
+        <testcase classname="src/features/settings/settings.spec.ts" name="WU038 typed system health/settings &gt; rejects a filesystem path in an allowed identity field while ignoring unknown fields" time="0.0838979">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/strategy/review.spec.ts" timestamp="2026-10-28T03:14:46.660Z" hostname="DESKTOP-6379Q0G" tests="42" failures="0" errors="0" skipped="0" time="0.2216139">
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects invalid calendar" time="0.0037892">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects zero year" time="0.0008961">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects invalid UTC date" time="0.0004286">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects invalid UTC time" time="0.0003805">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects non UTC" time="0.0003421">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects noncanonical negative zero" time="0.0005606">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects scaled int64 overflow" time="0.000506">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects fraction bounds" time="0.0004185">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects negative duration" time="0.0007227">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects integer bounds" time="0.0007361">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects integer list bounds" time="0.0005706">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; rejects identifier syntax" time="0.0004294">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1: existing scalar value contract &gt; accepts real leap day, valid UTC micros, int64 money maximum and permitted negative yield" time="0.0005929">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects candidate differs from summary with no confirmable preview and no version POST" time="0.0107483">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects old differs from base with no confirmable preview and no version POST" time="0.0060464">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects missing changed field with no confirmable preview and no version POST" time="0.0058505">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects missing goal change with no confirmable preview and no version POST" time="0.0051792">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects duplicate path with no confirmable preview and no version POST" time="0.0051915">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects unknown path with no confirmable preview and no version POST" time="0.003545">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects unchanged extra path with no confirmable preview and no version POST" time="0.004303">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; accepts authoritative canonical list ordering with complete visible changes" time="0.0047004">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects a self-consistent summary with changed requested value" time="0.0034176">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; rejects a self-consistent summary with added unrequested goal value" time="0.0044076">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F2: complete base/candidate/summary consistency &gt; accepts integer list sorting while preserving the captured requested values" time="0.0103417">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; rejects expiry 0 before preview assignment or version POST" time="0.0036411">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; rejects expiry -1 before preview assignment or version POST" time="0.0029694">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; rejects expiry 1.5 before preview assignment or version POST" time="0.0036456">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; rejects expiry 9007199254740991 before preview assignment or version POST" time="0.0024207">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; rejects expiry 253402300800 before preview assignment or version POST" time="0.003199">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; rejects expiry 8640000000001 before preview assignment or version POST" time="0.002425">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; accepts renderable epoch 1 without changing expiry business checks" time="0.004853">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; accepts renderable epoch 2000000000 without changing expiry business checks" time="0.0052242">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F1 expiry metadata: positive renderable UTC epoch &gt; accepts renderable epoch 253402300799 without changing expiry business checks" time="0.0049835">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; compares complete typed content independently of JSON object property order" time="0.0081017">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; retains only the original intent in tab memory across model recreation and requires a new query" time="0.0126008">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; preserves network outcome and exact original request" time="0.0156647">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; preserves 503 outcome and exact original request" time="0.01224">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; preserves invalid outcome and exact original request" time="0.0264128">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; does not allow blind replay after failed query and preserves the original draft" time="0.0080228">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; keeps the original confirmed operation when the queried current version has since changed" time="0.012792">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; known 409 rejection requires a new preview and preserves draft" time="0.0073362">
+        </testcase>
+        <testcase classname="src/features/strategy/review.spec.ts" name="review F3: resolve original unknown intent with query then explicit same-key replay &gt; known 403 rejection requires a new preview and preserves draft" time="0.0074139">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/strategy/strategy.spec.ts" timestamp="2026-10-28T03:14:46.664Z" hostname="DESKTOP-6379Q0G" tests="10" failures="0" errors="0" skipped="0" time="0.2637238">
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="complete immutable strategy DTO and exact units &gt; matches every frozen backend parameter/goal type, unit, nullable and choices" time="0.0093998">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="complete immutable strategy DTO and exact units &gt; uses exact fraction and percentage-point display without changing DTO decimals" time="0.0011962">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="complete immutable strategy DTO and exact units &gt; rejects unknown, missing, wrong-unit and floating-decimal DTOs" time="0.0031247">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="preview and explicit append-only publication &gt; retains the successful view and its read time when refresh fails, without inventing freshness" time="0.0085993">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="preview and explicit append-only publication &gt; never posts before a valid summary and independent confirmation; binds exact hash/challenge/key" time="0.0087211">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="preview and explicit append-only publication &gt; invalidates confirmation when any goal or parameter changes after preview" time="0.0054767">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="preview and explicit append-only publication &gt; keeps drafts, rejects expired previews and 409 without success or automatic write retry" time="0.0121777">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="preview and explicit append-only publication &gt; shows server feasibility rejection and retains a draft with no publish path" time="0.0040676">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="preview and explicit append-only publication &gt; does not announce success on unavailable storage and never updates old version fields" time="0.0078049">
+        </testcase>
+        <testcase classname="src/features/strategy/strategy.spec.ts" name="preview and explicit append-only publication &gt; renders all 75 editable fields, explicit unconfigured tolerance and read-only history" time="0.2015842">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/router/router.spec.ts" timestamp="2026-10-28T03:14:46.665Z" hostname="DESKTOP-6379Q0G" tests="2" failures="0" errors="0" skipped="0" time="0.0156609">
+        <testcase classname="src/router/router.spec.ts" name="frozen navigation and server session boundary &gt; has exactly the frozen nine routes in order, without a data/goal navigation item" time="0.0017822">
+        </testcase>
+        <testcase classname="src/router/router.spec.ts" name="frozen navigation and server session boundary &gt; redirects expired sessions to login preserving only a valid route, and checks again on navigation" time="0.0128313">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/runtime.spec.ts" timestamp="2026-10-28T03:14:46.666Z" hostname="DESKTOP-6379Q0G" tests="2" failures="0" errors="0" skipped="0" time="0.0432683">
+        <testcase classname="src/runtime.spec.ts" name="WU-001 runtime smoke &gt; mounts the router host with an empty runtime fixture without business controls" time="0.0242983">
+        </testcase>
+        <testcase classname="src/runtime.spec.ts" name="WU-001 runtime smoke &gt; initializes and disposes the locked ECharts SVG runtime" time="0.0180182">
+        </testcase>
+    </testsuite>
+</testsuites>

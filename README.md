@@ -1,16 +1,14 @@
 # Personal-Asset-Management
 
-2026-10-26 Linux-first 治理合同已完成本地正式发布：Product V8 / Architecture V22 / Implementation Plan V19 生效，进度仍为 WU001–WU038 集成（38/44）。[BCR-008](docs/changes/BCR-008-linux-server-first-acceptance.md)、[ACR-021](docs/architecture/changes/ACR-021-linux-server-first-testing.md)、[IPCR-018](docs/implementation/changes/IPCR-018-linux-server-first-testing.md) 要求在隔离 Linux 测试环境完成 Gate2–7 真实验收，Gate1 自动化、Gate8 用户本人使用和 Gate9 单独生产授权均保留。本 publication commit 创作时远端发布待独立审查与普通 main 推送；未运行 Linux Gate、未访问或部署服务器。下方旧版本/状态行属历史时点，最新事实见 [开发状态](docs/DEVELOPMENT_STATUS.md)。
+个人资产状态看板、风险诊断和再平衡检查系统。当前正式完成 **WU001–WU038，38/44（86.36%）**；Product V9 / Architecture V23 / Implementation Plan V20 / Frontend V4 为已发布基线。
 
-这是个人资产状态看板、风险诊断和再平衡检查系统。
-
-- `PRODUCT_BASELINE_V3` 已冻结发布（前端 `FRONTEND_BASELINE_V3`）；EQ-003 的官方快照与申购 evidence_basis 规则见 [冻结文件与 blob 清单](./docs/BASELINE_MANIFEST.md)及 BCR-002。
-- governance = `MANUAL_GIT_GOVERNANCE`，规则见 [PROJECT_GOVERNANCE.md](./docs/PROJECT_GOVERNANCE.md)。
-- `.gpt-codex/**` 保留为 bootstrap audit evidence（`ARCHIVED_BOOTSTRAP_GOVERNANCE_EVIDENCE`）；Framework integration 暂停，不作为当前执行门禁。
-- `ARCHITECTURE_BASELINE_V10` 与 `IMPLEMENTATION_PLAN_V7` 已冻结发布；已集成 WU 与各项后继门槛见 [当前开发状态](./docs/DEVELOPMENT_STATUS.md)。开发按冻结 DAG 及逐 WU 的来源、测试、独立审查和集成门槛执行。
-- SOURCE02 [v10新规则评估候选](./docs/work-units/SOURCE02-user-alignment-assessment-20261014.md)仍 NOT_PASS：82已评估精确行，22当前正面/0无限制依据/22临时排除/18不合资格/20未决，另5missing；全目标关系映射及recurring-use未齐。该revision不是生产manifest，fresh独立审查pending；WU014/016/020未实施。
-- 生产系统未来部署到 Linux 服务器；本治理合同要求在隔离 Linux 测试环境完成 [全部部署硬门槛](./docs/PRODUCT_BOUNDARIES.md#server-deployment-hard-gate) 的真实 Gate2–7、用户本人 Gate8，以及独立正式生产 Gate9。测试部署许可不等于 Gate9，Windows 本地生产式验收不再是前置。
-- Codex Desktop 未来用于每周远程维护。
+- 已集成能力：登录与安全、资产事实/版本/审计、策略配置、估值与风险/目标/再平衡、基金与债券数据适配、调度与保留机制、历史快照/报告/更正，以及总览、股票、债券、黄金、现金、策略、风险、历史、设置九个页面。代码能力已实现不表示当前试用环境已启用真实来源或调度。
+- WU039 Phase 1 本地备份/隔离恢复代码已集成 main 并远端发布；独立副本未交付，WU039 整体与 Gate5 尚未完成。
+- [受限浏览器测试版](https://110.42.240.113)已运行，后端 `f52c8b7`、前端 `520dd56`；候选尚未集成 main。页面风格与 17 个折叠分组已更新，信息和策略字段保留。
+- 本轮前端 **311 项 Vitest + 59 项 Playwright** 全部通过，类型检查/lint/build 通过；Linux 后端完整现有套件正在运行。正式 Gate1–9 尚未由本轮申报通过，生产未授权。
+- 测试环境使用合成数据，限制来源 IP，scheduler 和真实采集未启用；自动到期为 **2026-11-04 09:10:56（北京时间）**。
+- 最新 WU039–044 状态和剩余工作见 [开发状态](docs/DEVELOPMENT_STATUS.md)，完整结果与覆盖边界见 [本轮整体测试报告](docs/work-units/OVERALL-TESTS-STATUS-20261028.md)。
+- 治理方式为 [MANUAL_GIT_GOVERNANCE](docs/PROJECT_GOVERNANCE.md)；`.gpt-codex/**` 仅保留为归档审计证据。冻结文件清单见 [Product](docs/BASELINE_MANIFEST.md)、[Architecture](docs/architecture/ARCHITECTURE_MANIFEST.md)、[Implementation](docs/implementation/IMPLEMENTATION_MANIFEST.md)。
 
 ## 投资研究知识库
 

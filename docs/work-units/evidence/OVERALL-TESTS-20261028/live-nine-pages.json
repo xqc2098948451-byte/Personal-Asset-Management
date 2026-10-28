@@ -1,0 +1,166 @@
+{
+  "checkedAt": "2026-10-28T03:29:25.091Z",
+  "pages": [
+    {
+      "fields": 0,
+      "folds": [],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "总览 · 个人资产管理",
+      "url": "https://110.42.240.113/overview",
+      "name": "总览"
+    },
+    {
+      "fields": 3,
+      "folds": [],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "股票 · 个人资产管理",
+      "url": "https://110.42.240.113/equity",
+      "name": "股票"
+    },
+    {
+      "fields": 2,
+      "folds": [],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "债券 · 个人资产管理",
+      "url": "https://110.42.240.113/bonds",
+      "name": "债券"
+    },
+    {
+      "fields": 2,
+      "folds": [],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "黄金 · 个人资产管理",
+      "url": "https://110.42.240.113/gold",
+      "name": "黄金"
+    },
+    {
+      "fields": 2,
+      "folds": [],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "现金 · 个人资产管理",
+      "url": "https://110.42.240.113/cash",
+      "name": "现金"
+    },
+    {
+      "fields": 75,
+      "folds": [
+        {
+          "open": false,
+          "title": "顶层配置区间"
+        },
+        {
+          "open": false,
+          "title": "股票子类区间"
+        },
+        {
+          "open": false,
+          "title": "债券控制"
+        },
+        {
+          "open": false,
+          "title": "现金口径"
+        },
+        {
+          "open": false,
+          "title": "数据新鲜度"
+        },
+        {
+          "open": false,
+          "title": "再平衡"
+        },
+        {
+          "open": false,
+          "title": "目标与规划假设"
+        }
+      ],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "策略设置 · 个人资产管理",
+      "url": "https://110.42.240.113/strategy",
+      "name": "策略设置"
+    },
+    {
+      "fields": 0,
+      "folds": [
+        {
+          "open": false,
+          "title": "投资风险与数据状态"
+        },
+        {
+          "open": false,
+          "title": "当前红色事项"
+        },
+        {
+          "open": false,
+          "title": "当前黄色事项"
+        },
+        {
+          "open": false,
+          "title": "信息事项"
+        },
+        {
+          "open": false,
+          "title": "未知与不可评估"
+        },
+        {
+          "open": false,
+          "title": "数据问题"
+        }
+      ],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "风险提示 · 个人资产管理",
+      "url": "https://110.42.240.113/risk",
+      "name": "风险提示"
+    },
+    {
+      "fields": 0,
+      "folds": [],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "历史报告 · 个人资产管理",
+      "url": "https://110.42.240.113/history",
+      "name": "历史报告"
+    },
+    {
+      "fields": 0,
+      "folds": [
+        {
+          "open": false,
+          "title": "系统健康"
+        },
+        {
+          "open": false,
+          "title": "数据源状态"
+        },
+        {
+          "open": false,
+          "title": "人工确认状态"
+        },
+        {
+          "open": false,
+          "title": "维护与备份"
+        }
+      ],
+      "h1": 0,
+      "loading": false,
+      "navLinks": 9,
+      "title": "系统设置 · 个人资产管理",
+      "url": "https://110.42.240.113/settings",
+      "name": "系统设置"
+    }
+  ]
+}

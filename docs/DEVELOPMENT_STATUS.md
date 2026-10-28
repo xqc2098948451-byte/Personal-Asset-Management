@@ -1,3 +1,48 @@
+# 2026-10-28 整体现有套件回归与受限试运行状态
+
+本节是当前实施事实入口；下方旧段落保留原出版时点。正式基线为 Product V9 / Architecture V23 / Implementation Plan V20 / Frontend V4。2026-10-28 fresh 远端核验 main 为 `4b2f02acedfb298d8fd0c3c2654a6f71823df41f`，WU039 Phase 1 已正式集成并远端发布；其状态名 `PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY` 中的 LOCAL 指本地备份阶段能力，不表示 Git 尚未推送。
+
+Owner 已另行授权受限 Linux 测试环境和通过服务器公网 IP 使用 HTTPS。当前 [测试入口](https://110.42.240.113) 已运行：后端部署 `f52c8b789f7026713a3a74a127835d07b1eb3cad`，前端静态产物部署 `520dd56bef85cd7be11b1c1db61d1a3e194efc80`；这些候选尚未集成 main。九页风格更新、页首装饰标题移除和设置/风险/策略共 17 个折叠分组已在测试环境可用，原信息和 75 个策略字段保留。
+
+| 工作单元 | 当前事实 | 剩余工作 |
+| --- | --- | --- |
+| WU039 | Phase 1 代码已集成 main、远端发布；整体未完成 | 独立故障域密文副本、真实取回和适用恢复验收；真实运行备份/恢复仍未执行 |
+| WU040 | `LIMITED_PHASE1_TEST_PREPARATION / ADMITTED_NON_PRODUCTION_ONLY`，受限试运行已建立；完整 WU 未完成 | 候选正式集成、完整部署/维护机器映射核对和前置依赖闭合；受限准入不传递整体完成 |
+| WU041 | 本轮准备性全量现有套件回归进行中；正式 WU/Gate1 未申报 | 完整 RC 与前置闭合、79 需求正反例及 TEST-06 A–T 统一映射/报告 |
+| WU042 | 已有受限 HTTPS/API/合成持久化/九页准备证据；正式验收未完成 | 经各自操作授权，在同 RC 按序完成 Gate2–7；Gate5 仍阻断 |
+| WU043 | 用户可浏览试用；`GATE8_UNCLAIMED / USER_ONLY` | 前置 Gate1–7 有效后由用户本人明确验收 |
+| WU044 | `BLOCKED / PRODUCTION_NOT_AUTHORIZED` | 独立副本、Gate1–8、MMA-PREDEPLOY 和独立 Gate9 生产授权 |
+
+```text
+PROJECT_PROGRESS=38/44
+PROJECT_PROGRESS_PERCENT=86.36%
+COMPLETED_WORK_UNITS=WU001-WU038
+REQUIREMENT_COUNT=79
+WU_COUNT=44
+DIRECT_DAG_EDGES=100
+WU039_PHASE1_INTEGRATED_REMOTE_PUBLISHED=YES
+WU039_INTEGRATED_COMPLETE=NO
+WU040_LIMITED_RUNTIME=RUNNING_NON_PRODUCTION
+WU040_INTEGRATED_COMPLETE=NO
+BACKEND_FULL_STATUS=RUNNING_AFTER_TEST_ENVIRONMENT_REPAIR
+FRONTEND_FULL_VITEST=PASS_311_OF_311
+FRONTEND_FULL_PLAYWRIGHT=PASS_59_OF_59
+WINDOWS_ENTRYPOINT_SUPPLEMENT=PASS_3_OF_3
+FORMAL_GATE1=NOT_CLAIMED
+GATE5=BLOCKED_INDEPENDENT_COPY
+GATE8=NOT_SIGNED_BY_OWNER
+GATE9=NOT_AUTHORIZED
+ACTUAL_OPERATIONAL_START=NOT_ESTABLISHED_BY_OWNER
+TWO_MONTH_REVIEW=NOT_STARTED
+MAIN_PUSH_OR_MERGE_THIS_WAVE=NOT_PERFORMED
+```
+
+当前测试环境只使用合成数据；scheduler 未安装/未运行（页面诚实显示 UNKNOWN/NO_LEASE），真实来源请求和作业执行均为 0。Web/Caddy、存储守卫和到期定时器正常。入口限既定来源 IP；免费 IP 证书已受信任，已配置自动续期，实际后续续期尚未发生。测试自动到期为 **2026-11-04 09:10:56（北京时间）**；本轮不延长期限、不新增域名或付费资源，继续使用现有每月 500GB 流量套餐。Web/Caddy 尚未设置开机启动。
+
+本轮全量现有套件是 Phase 1 准备性回归，不能替代正式 Gate1，见 [IPCR-019](implementation/changes/IPCR-019-phased-local-backup-admission.md)。完整命令、候选绑定、覆盖边界、测试修复和证据见 [本轮测试报告](work-units/OVERALL-TESTS-STATUS-20261028.md)。状态更新仅在候选分支交付，未预报本状态提交自身 SHA、推送或未来全量结果；未改变冻结清单、WU 完成集合或 Gate 合同。
+
+---
+
 # 2026-10-28 WU039 Phase 1 implementation integration — LOCAL PUBLISHED / REMOTE PENDING
 
 Owner 授权将受审候选 `f6571b1dc97e520e1fb8435514810a91d3efa6cc` 的 WU039 Phase 1 代码能力经普通 no-ff merge `bee6bebda6fbb7f3aaf5d677b8fb852c3f9e43e8` 集成到本地 main；parents 依次为 `c7d4e2d359219d7b2e14669ce3c43bc41d253114` / `f6571b1dc97e520e1fb8435514810a91d3efa6cc`，完整 merge tree `5c7ece31ed5526de6e23e52b77edf4892760efae` 与候选一致，23 个变更文件 blob 精确相同。原始 Linux 全量测试 3447 通过、3 项既定跳过、0 失败、0 错误；fresh 独立集成审查 16/16 项通过、0 实质发现。证据位于 `D:/Asset Manage/wu039-phase1-final-integration-20261028/`，原始门禁位于 `D:/Asset Manage/wu039-phase1-fullgate-recovery-20261027/`。
