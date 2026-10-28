@@ -8,7 +8,7 @@ Owner 已另行授权受限 Linux 测试环境和通过服务器公网 IP 使用
 | --- | --- | --- |
 | WU039 | Phase 1 代码已集成 main、远端发布；整体未完成 | 独立故障域密文副本、真实取回和适用恢复验收；真实运行备份/恢复仍未执行 |
 | WU040 | `LIMITED_PHASE1_TEST_PREPARATION / ADMITTED_NON_PRODUCTION_ONLY`，受限试运行已建立；完整 WU 未完成 | 候选正式集成、完整部署/维护机器映射核对和前置依赖闭合；受限准入不传递整体完成 |
-| WU041 | 本轮准备性全量现有套件回归进行中；正式 WU/Gate1 未申报 | 完整 RC 与前置闭合、79 需求正反例及 TEST-06 A–T 统一映射/报告 |
+| WU041 | 本轮准备性全现有套件分段回归进行中；正式 WU/Gate1 未申报 | 完整 RC 与前置闭合、79 需求正反例及 TEST-06 A–T 统一映射/报告 |
 | WU042 | 已有受限 HTTPS/API/合成持久化/九页准备证据；正式验收未完成 | 经各自操作授权，在同 RC 按序完成 Gate2–7；Gate5 仍阻断 |
 | WU043 | 用户可浏览试用；`GATE8_UNCLAIMED / USER_ONLY` | 前置 Gate1–7 有效后由用户本人明确验收 |
 | WU044 | `BLOCKED / PRODUCTION_NOT_AUTHORIZED` | 独立副本、Gate1–8、MMA-PREDEPLOY 和独立 Gate9 生产授权 |
@@ -24,7 +24,7 @@ WU039_PHASE1_INTEGRATED_REMOTE_PUBLISHED=YES
 WU039_INTEGRATED_COMPLETE=NO
 WU040_LIMITED_RUNTIME=RUNNING_NON_PRODUCTION
 WU040_INTEGRATED_COMPLETE=NO
-BACKEND_FULL_STATUS=RUNNING_AFTER_TEST_ENVIRONMENT_REPAIR
+BACKEND_FULL_STATUS=SEGMENTED_COVERAGE_RUNNING_AFTER_OBSERVER_INTERNAL_ERROR
 FRONTEND_FULL_VITEST=PASS_311_OF_311
 FRONTEND_FULL_PLAYWRIGHT=PASS_59_OF_59
 WINDOWS_ENTRYPOINT_SUPPLEMENT=PASS_3_OF_3
@@ -39,7 +39,7 @@ MAIN_PUSH_OR_MERGE_THIS_WAVE=NOT_PERFORMED
 
 当前测试环境只使用合成数据；scheduler 未安装/未运行（页面诚实显示 UNKNOWN/NO_LEASE），真实来源请求和作业执行均为 0。Web/Caddy、存储守卫和到期定时器正常。入口限既定来源 IP；免费 IP 证书已受信任，已配置自动续期，实际后续续期尚未发生。测试自动到期为 **2026-11-04 09:10:56（北京时间）**；本轮不延长期限、不新增域名或付费资源，继续使用现有每月 500GB 流量套餐。Web/Caddy 尚未设置开机启动。
 
-本轮全量现有套件是 Phase 1 准备性回归，不能替代正式 Gate1，见 [IPCR-019](implementation/changes/IPCR-019-phased-local-backup-admission.md)。完整命令、候选绑定、覆盖边界、测试修复和证据见 [本轮测试报告](work-units/OVERALL-TESTS-STATUS-20261028.md)。状态更新仅在候选分支交付，未预报本状态提交自身 SHA、推送或未来全量结果；未改变冻结清单、WU 完成集合或 Gate 合同。
+原后端完整进程在1930项call通过后被新增观察工具与安全fixture的写入禁令冲突中断（exit3/1 internal error），不是产品断言失败；保留原始失败记录，仅接受前1929项已完整闭合结果，从边界开始重跑1544项，续段运行中。最终按原3473-node清单逐项核对，不能声称单进程完整exit0或跨段会话顺序已验证。该全现有套件分段回归是 Phase 1 准备性回归，不能替代正式 Gate1，见 [IPCR-019](implementation/changes/IPCR-019-phased-local-backup-admission.md)。完整命令、候选绑定、覆盖边界、测试修复和证据见 [本轮测试报告](work-units/OVERALL-TESTS-STATUS-20261028.md)。状态更新仅在候选分支交付，未预报本状态提交自身 SHA、推送或未来全量结果；未改变冻结清单、WU 完成集合或 Gate 合同。
 
 ---
 

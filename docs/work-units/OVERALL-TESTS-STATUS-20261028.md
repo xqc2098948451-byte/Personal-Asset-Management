@@ -2,7 +2,7 @@
 
 ## 范围与结论状态
 
-Owner 指令：“开始整体测试，并更新一下仓库中的项目状态”。本轮执行完整现有自动套件与线上只读检查；后端完整运行尚未结束，本报告暂记 RUNNING。未把准备性测试升级为 WU041/Gate1 正式通过，未合并或推送 main。
+Owner 指令：“开始整体测试，并更新一下仓库中的项目状态”。本轮执行完整现有自动套件与线上只读检查；后端完整进程因新增观察工具冲突中断；现按同一候选分段覆盖全部现有用例，续段仍RUNNING。未把准备性测试升级为 WU041/Gate1 正式通过，未合并或推送 main。
 
 | 项目 | 本轮结果 |
 | --- | --- |
@@ -11,7 +11,7 @@ Owner 指令：“开始整体测试，并更新一下仓库中的项目状态�
 | Playwright | 15 spec，59 passed（app 51 / manual 8），0 failed / skipped / flaky |
 | Windows 开发入口补测 | 3 passed，分别验证默认/绝对/相对 Python 路径到达真实 Waitress bind |
 | 登录限流定向回归 | 原缺陷用例 RED；修复后 11 passed，原 403/429/503 断言保留 |
-| Linux 后端完整现有套件 | 修复后 fresh RUNNING；3473 项已收集，最终统计待原始 JUnit |
+| Linux 后端完整现有套件 | 原完整进程exit3/1930 call-pass/1 internal error；接受1929个完整结束node，续段1544项RUNNING，3473项覆盖待最终JUnit集合核验 |
 | 线上只读检查 | 14 GET API 正常；89 业务表及原始证据文件与基线一致；SQLite integrity=ok、外键违规 0、迁移 60 |
 | 线上页面检查 | 九页可达、九页首装饰标题 0；设置4/风险6/策略7分组默认折叠，75 策略字段仍存在 |
 
@@ -28,7 +28,7 @@ Owner 指令：“开始整体测试，并更新一下仓库中的项目状态�
 
 初次 Linux 全量在第101项登录限流跨进程测试出现失败，按收集顺序定位后在 Windows 独立复现。测试继承父 `PAM_DB_PATH`，却只将 legacy `PAM_AUTH_DB_PATH` 改到 pytest 数据库，触发应用本来就应保留的数据库冲突拒绝。初次运行在确认根因后主动停止（exit=-15，576.682秒），不能作为完整套件结果。
 
-修复提交 `1cbf992` 仅将该测试子环境绑定到当前 fixture 的 canonical 路径并移除 legacy 变量；未修改应用配置或认证代码，没有 mock、skip、删断言或放宽预期。11项登录限流回归通过，独立审查0项实质发现。修复后重新导出559文件精确快照并重新运行全部现有后端套件。测试报告观察插件只记录 node/outcome/耗时/失败信息，不改变 fixture、marker、断言或结果。
+修复提交 `1cbf992` 仅将该测试子环境绑定到当前 fixture 的 canonical 路径并移除 legacy 变量；未修改应用配置或认证代码，没有 mock、skip、删断言或放宽预期。11项登录限流回归通过，独立审查0项实质发现。修复后重新导出559文件精确快照并启动全部现有后端套件。主代理额外添加的观察插件没有改动fixture/marker/断言，但它在pytest call-report期间写进度文件，与SOURCE05安全fixture禁止`Path.write_text`的约束冲突，触发INTERNALERROR；因此该次完整进程不得登记PASS。
 
 Windows 入口补测第一次复用外部环境的目录 junction，默认/绝对两项通过，relative 因 `.resolve()` 后路径在工作树之外而失败；这是运行环境前置不满足。随后使用工作树内独立 Python launcher、只读复用已核对依赖，三项全部通过，无源码修改。
 
@@ -43,4 +43,13 @@ Windows 入口补测第一次复用外部环境的目录 junction，默认/绝�
 
 ## 证据
 
-仓库内 [证据目录](evidence/OVERALL-TESTS-20261028/) 提供逐测试JUnit、精确前端命令/环境、线上检查和失败/修复记录。原始完整日志、159张Playwright截图、7个JSON artifact、合成测试数据库及源码压缩包留在仓库外 `D:/Asset Manage/overall-tests-status-20261028/`；数据库、凭据、临时TLS/age私钥不提交Git。最终证据索引和结果在完整运行结束后补齐，不预写PASS或未来提交/推送结果。
+仓库内 [证据目录](evidence/OVERALL-TESTS-20261028/) 提供逐测试JUnit、精确前端命令/环境、线上检查和失败/修复记录。原始完整日志、159张Playwright截图、7个JSON artifact、合成测试数据库及源码压缩包留在仓库外 `D:/Asset Manage/overall-tests-status-20261028/`；数据库、凭据、临时TLS/age私钥不提交Git。最终证据索引、分段集合核验和结果在续段结束后补齐，不预写PASS或未来提交/推送结果。
+
+
+## 观察工具中断与分段恢复
+
+- 原完整进程：`1cbf992`，4307.906秒，exit3；JUnit1931条记录包括1930个普通call-pass和1个`pytest/internal`错误，0产品断言failure。原始工具/日志/XML/result全部保留，不能改称PASS。
+- 中断发生在 `tests/collector/test_source05_security.py::test_reviewed_structural_shape_passes_only_exact_field_role_gate` 的报告期间；该node正常teardown尚不可确认，因此只接受此前1929个完整结束node。
+- 恢复选择清单包含原3473个精确参数化node、前缀1929项与续段1544项；从该模块首项重跑。新run使用同一559文件manifest、锁与Python，独立scratch/basetemp，移除`-p observer`，只使用pytest原生`-vv`写预先打开的stdout，不改动安全fixture。
+- 续段必须exit0，最终核对所有原node均覆盖、无额外项/缺漏/错误；边界旧call-pass不重复计数。三项Windows入口在Linux仍按原标记skip，并以Windows实测3/3补充。
+- 独立审查认可其作为准备性“全现有套件分段覆盖”的证据；这不等同单进程完整运行exit0，也不验证跨段session fixture/顺序/状态泄漏。正式WU041/Gate1仍未申报。
