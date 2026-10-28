@@ -42,7 +42,7 @@ const rebalance = computed(() => props.snapshot.publication?.rebalance_assessmen
   </article>
 </template>
 <style scoped>
-.history-snapshot { padding-block: 12px; border-top: 1px solid #e2e5e8; }
+.history-snapshot { padding-block: 12px; border-top: 1px solid var(--pam-border-soft); }
 .history-status { display: flex; gap: 16px; flex-wrap: wrap; }
 small, td span { display: block; overflow-wrap: anywhere; }
 dd, li { overflow-wrap: anywhere; }

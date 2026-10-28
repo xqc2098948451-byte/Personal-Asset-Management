@@ -74,11 +74,11 @@ async function refresh() { await Promise.allSettled([health.refresh(), settings.
 </template>
 <style scoped>
 .health-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
-.source-entry { padding: 14px 0; border-top: 1px solid #e1e5e8; }
+.source-entry { padding: 14px 0; border-top: 1px solid var(--pam-border); }
 .settings-page small { display: block; overflow-wrap: anywhere; }
 .settings-page dd { overflow-wrap: anywhere; }
-.settings-page h3 { font-size: 15px; color: #30435b; margin-top: 24px; }
-.settings-page h4 { font-size: 13px; color: #526c8c; }
+.settings-page h3 { font-size: 15px; color: var(--pam-ink); margin-top: 24px; }
+.settings-page h4 { font-size: 13px; color: var(--pam-muted); }
 .settings-page table { min-width: 540px; }
 @media (max-width: 900px) { .health-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 </style>

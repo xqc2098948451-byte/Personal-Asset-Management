@@ -73,7 +73,7 @@ async function page(offset: number) { requestedOffset.value = offset; await reso
 </template>
 <style scoped>
 .risk-modes, .read-pagination { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.risk-modes [aria-pressed="true"] { background: #eaf0f7; color: #315d8c; border-color: #7896bc; }
-.resolved-event { padding: 14px 0; border-bottom: 1px solid #e1e5e8; }
+.risk-modes [aria-pressed="true"] { background: var(--pam-accent-soft); color: var(--pam-link); border-color: var(--pam-accent-border); }
+.resolved-event { padding: 14px 0; border-bottom: 1px solid var(--pam-border); }
 small { display: block; overflow-wrap: anywhere; }
 </style>
