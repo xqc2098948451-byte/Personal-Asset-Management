@@ -35,6 +35,8 @@ Linux 候选 `9a44603a72e280d7f75d8899d3fd1b41577c4245` 的 390 个包内文件�
 
 MMA 人读/机器件新增 `wu040_runtime_completion_reconciliation` 实际运行层，区分代码能力、部署事实、未激活 scheduler/source/backup 和生产计划。候选/source 与未来集成 main 的绑定必须靠实际 merge/tree/blob 结果，不能预报自身 SHA，也不替代 WU044 的 MMA-PREDEPLOY。
 
+包清单记录实际导出/部署字节，并非统一宣称与 Git canonical blob 逐字节相同：390 项中 34 项原字节一致、356 项仅 LF→CRLF 表示差异，归一化后全部绑定同一源码；`ops/server` 明确保留 LF。原 `contracts-validation.json` 的 schema 哈希来自 Windows 工作区 CRLF，原件保留；新增 `contracts-validation-final.json` 绑定 Git/实际部署的 LF schema 字节，并与 RC 内模板哈希一致。两份验证的 schema 语义相同，见 `source-normalization-seal.json`，不将行尾差异当作业务代码变化。
+
 ## 唯一待 Owner 执行的手工步骤
 
 WU040 的 Manual validation 明确要求“Codex 关闭后的重新登录”。当前已证明 SSH 断开后独立运行，但 **没有实际关闭 Codex Desktop**，状态保持 `NOT_PERFORMED`。请在本轮交付完成后：

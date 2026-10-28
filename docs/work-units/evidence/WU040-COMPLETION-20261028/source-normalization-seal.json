@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "source_commit": "74658829b71fdeed86e99e46828a04f54d59b29c",
+  "archive_sha256": "a97bc9cf7118763b47623dae3216cc587994b73cdc68ccbfc38aa001da63c613",
+  "actual_package_manifest_sha256": "3bd49e3c7c8b4af649fdf34f1824f0e8e331ceb67df3deff7dd22c615c2fd694",
+  "verified_files": 390,
+  "byte_equal_to_canonical_git": 34,
+  "only_LF_to_CRLF_export_representation": 356,
+  "other_differences": 0,
+  "canonical_inventory_sha256": "42ba04c390917e9779f70b4821a977f6e3fac65c7602cb97cb83fd7378433d7d",
+  "semantics": "Package hashes bind actual exported/deployed bytes; Git tree identifies canonical source, joined by exact line-ending normalization. ops/server has explicit eol=lf."
+}

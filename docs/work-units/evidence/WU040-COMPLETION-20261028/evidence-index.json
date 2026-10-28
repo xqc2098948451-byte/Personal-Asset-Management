@@ -143,6 +143,21 @@
       "path": "source-map-validation.json",
       "sha256": "34453b0f202a3ecee4e2eeaf642a4402bc047f75d32d90690c8473e3ee03f018",
       "bytes": 652
+    },
+    {
+      "path": "contracts-validation-final.json",
+      "sha256": "21947e9560c5b2201ac179657b9052c75b113262b8944e937eba98059c9fc294",
+      "bytes": 1029
+    },
+    {
+      "path": "verify_runtime_contracts_final.py",
+      "sha256": "e21ba56c19849d5fbf0df940829ca3db0018e792a2fed42cef295cf83257ea10",
+      "bytes": 4052
+    },
+    {
+      "path": "source-normalization-seal.json",
+      "sha256": "03fbafd644156d36e057653b979251e051b3546ca4784919f4224ea0b291d6b4",
+      "bytes": 709
     }
   ]
 }
