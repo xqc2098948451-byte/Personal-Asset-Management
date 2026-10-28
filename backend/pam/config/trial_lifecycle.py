@@ -86,7 +86,7 @@ def validate_trial_lifetime(profile, record, *, now, allow_expired=False):
     return window
 
 
-def _acceptance_hash(profile, evidence):
+def _acceptance_hash(profile, evidence, *, now=None):
     closed(evidence, 'schema_version kind scope_sha256 rc_manifest_sha256 owner_decision_sha256 gates formal_gate5 formal_gate6 formal_gate7 production_authorized')
     if (evidence['schema_version'] != 1 or evidence['kind'] != 'TrialAcceptanceEvidenceV1'
         or evidence['scope_sha256'] != profile.scope_sha256 or evidence['rc_manifest_sha256'] != profile.rc_manifest_sha256
@@ -95,14 +95,8 @@ def _acceptance_hash(profile, evidence):
         or evidence['formal_gate7'] != 'NOT_FORMALLY_PASSED' or evidence['production_authorized'] is not False
         or type(evidence['gates']) is not dict or set(evidence['gates']) != set(REQUIRED_GATES)):
         raise ValueError('Required trial acceptance is incomplete or unbound.')
-    for gate, item in evidence['gates'].items():
-        closed(item, 'result evidence_sha256')
-        raw = private_bytes(profile.config_root / 'trial-evidence' / (gate + '.json'))
-        actual = strict_json(raw)
-        if (item['result'] != 'PASS' or sha256(raw).hexdigest() != item['evidence_sha256']
-            or type(actual) is not dict or actual.get('result') != 'PASS' or actual.get('gate') != gate
-            or actual.get('scope_sha256') != profile.scope_sha256 or actual.get('rc_manifest_sha256') != profile.rc_manifest_sha256):
-            raise ValueError('Actual trial gate evidence mismatch.')
+    from .trial_evidence import validate_gate_receipts
+    validate_gate_receipts(profile, evidence['gates'], now=now or datetime.now(timezone.utc))
     return sha256(json.dumps(evidence, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
@@ -111,7 +105,7 @@ def commit_trial_start(profile, acceptance_evidence, *, clock):
     current = load_trial_profile(profile.config_root, profile.test_root, now=clock())
     if current.scope_sha256 != profile.scope_sha256 or current.profile_sha256 != profile.profile_sha256:
         raise ValueError('Trial profile changed before admission.')
-    acceptance_hash = _acceptance_hash(profile, acceptance_evidence)
+    acceptance_hash = _acceptance_hash(profile, acceptance_evidence, now=clock())
     marker = profile.config_root / 'STOP_REQUESTED'
     if marker.exists() or marker.is_symlink():
         raise ValueError('Trial STOP requested.')

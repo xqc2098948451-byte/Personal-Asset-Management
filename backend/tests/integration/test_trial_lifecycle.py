@@ -18,23 +18,7 @@ def test_calendar_month_clamps_in_shanghai(start, end):
         calendar_month_end(datetime(2026, 1, 1))
 
 
-def acceptance(root, profile):
-    from pam.config.trial_lifecycle import REQUIRED_GATES
-    from hashlib import sha256
-    evidence = root / 'config/trial-evidence'
-    evidence.mkdir(exist_ok=True)
-    results = {}
-    for gate in REQUIRED_GATES:
-        raw = json.dumps({'gate': gate, 'scope_sha256': profile.scope_sha256,
-            'rc_manifest_sha256': profile.rc_manifest_sha256, 'result': 'PASS'}).encode()
-        path = evidence / (gate + '.json')
-        path.write_bytes(raw)
-        path.chmod(0o600)
-        results[gate] = dict(result='PASS', evidence_sha256=sha256(raw).hexdigest())
-    return dict(schema_version=1, kind='TrialAcceptanceEvidenceV1', scope_sha256=profile.scope_sha256,
-        rc_manifest_sha256=profile.rc_manifest_sha256, owner_decision_sha256=profile.authority['owner_decision_sha256'],
-        gates=results, formal_gate5='BLOCKED_INDEPENDENT_COPY', formal_gate6='NOT_FORMALLY_PASSED',
-        formal_gate7='NOT_FORMALLY_PASSED', production_authorized=False)
+from tests.integration.trial_evidence_fixture import acceptance
 
 
 def test_start_requires_real_evidence_and_never_renews(trial_layout):

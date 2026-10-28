@@ -43,6 +43,18 @@ def trial_layout(tmp_path, monkeypatch):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(b'# synthetic sealed file')
         files.append(dict(path=name, sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
+    # The admission boundary reuses only this exact sealed stdlib policy module.
+    for name in ('test_release.py', 'release-candidate.schema.json'):
+        target = release / 'ops/server' / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((Path(__file__).resolve().parents[3] / 'ops/server' / name).read_bytes())
+        files.append(dict(path='ops/server/' + name, sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
+    for name in ('requirements-test-map.json','retention-test-map.json','rc02-cases.json'):
+        relative = 'docs/implementation/evidence/WU-041/' + name
+        target = release / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((Path(__file__).resolve().parents[3] / relative).read_bytes())
+        files.append(dict(path=relative, sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
     rc = write_json(release / 'rc-manifest.json', dict(schema_version=1, kind='PAMTrialCodeSeal',
         source_commit='a'*40, source_tree='b'*40, governance_commit='1caee7a1b9aa6d425953d7907eb2bc6d7886c3bd', files=files))
     seed = write_json(config / 'trial-seed-receipt.json', {'fixture': 'synthetic-only'})

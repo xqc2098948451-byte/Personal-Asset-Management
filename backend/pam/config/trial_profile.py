@@ -108,6 +108,8 @@ def validate_code_seal(release, raw):
         if hasher.hexdigest() != item['sha256']:
             raise ValueError('Running code differs from immutable RC seal.')
     required = {'backend/manage.py', 'backend/requirements.lock', 'backend/requirements-test.lock', 'backend/pyproject.toml', 'frontend/dist/index.html'}
+    required.update('docs/implementation/evidence/WU-041/' + name for name in
+        ('requirements-test-map.json', 'retention-test-map.json', 'rc02-cases.json'))
     for directory in ('backend/pam', 'frontend/dist', 'ops/server'):
         for path in (release / directory).rglob('*'):
             if path.is_symlink():
