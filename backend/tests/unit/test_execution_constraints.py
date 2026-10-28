@@ -52,6 +52,7 @@ import builtins, datetime, importlib.abc, json, os, pathlib, socket, sqlite3, sy
 from decimal import localcontext, ROUND_UP
 from pathlib import Path
 backend = Path.cwd().resolve()
+base_prefix, venv_prefix = Path(sys.base_prefix).resolve(), Path(sys.prefix).resolve()
 calendar_roots = tuple(Path(root).resolve() for root in zoneinfo.TZPATH)
 def forbidden(*args, **kwargs):
     raise AssertionError('Forbidden execution side effect')
@@ -66,9 +67,9 @@ def audit(event,args):
         path=Path(os.fsdecode(name)).resolve() if isinstance(name,(str,bytes)) else None
         if path is None or flags & (os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC):
             forbidden()
-        module_source = path.suffix in {'.py','.pyc','.pyd'} and any(path.is_relative_to(root) for root in (backend,Path(sys.base_prefix),Path(sys.prefix)))
+        module_source = path.suffix in {'.py','.pyc','.pyd'} and any(path.is_relative_to(root) for root in (backend,base_prefix,venv_prefix))
         calendar = (any(path.is_relative_to(root) for root in calendar_roots)
-            or 'tzdata' in path.parts and 'zoneinfo' in path.parts and path.is_relative_to(Path(sys.prefix)))
+            or 'tzdata' in path.parts and 'zoneinfo' in path.parts and path.is_relative_to(venv_prefix))
         if not (module_source or calendar):
             forbidden()
 sys.addaudithook(audit)
