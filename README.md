@@ -1,3 +1,11 @@
+# 2026-10-28 当前治理与实施入口
+
+已发布政策为Product V10 / Architecture V24 / Plan V21，Frontend V4不变；本地正式发布、远端核验待完成。按Owner最新决定，已受审集成的WU039 Phase1可满足WU040前置，当前工程验收和集成仍待收口，进度仍38/44。WU040真实完成后才更新为39/44；WU039整体、Gate5独立副本、完整RC自动化、用户验收及正式生产门槛不因此通过。详见[开发状态](docs/DEVELOPMENT_STATUS.md)和三份manifest。
+
+下方README为此前历史入口，旧版本/来源/未实施文字保留其原时点，当前事实以上方和开发状态最新段为准。
+
+---
+
 # Personal-Asset-Management
 
 2026-10-26 Linux-first 治理合同已完成本地正式发布：Product V8 / Architecture V22 / Implementation Plan V19 生效，进度仍为 WU001–WU038 集成（38/44）。[BCR-008](docs/changes/BCR-008-linux-server-first-acceptance.md)、[ACR-021](docs/architecture/changes/ACR-021-linux-server-first-testing.md)、[IPCR-018](docs/implementation/changes/IPCR-018-linux-server-first-testing.md) 要求在隔离 Linux 测试环境完成 Gate2–7 真实验收，Gate1 自动化、Gate8 用户本人使用和 Gate9 单独生产授权均保留。本 publication commit 创作时远端发布待独立审查与普通 main 推送；未运行 Linux Gate、未访问或部署服务器。下方旧版本/状态行属历史时点，最新事实见 [开发状态](docs/DEVELOPMENT_STATUS.md)。

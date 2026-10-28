@@ -1,3 +1,30 @@
+# 2026-10-28 WU040 Phase1完成准入治理发布 — LOCAL PUBLISHED / REMOTE PENDING
+
+Owner直接要求完成WU040并明确选择Phase1满足其前置，精确Work `25d392fd685d322447cdfc5f1b871bb4431c0c30` 经普通no-ff merge `0e91cd7a703958a0f9ae9a4e9a209c94b93cdfd7`集成，完整tree与受审候选相同；三类独立审查0实质发现。Product V10 / Architecture V24 / Plan V21生效（Frontend V4不变）；新发布只调整WU039→WU040边对WU040的完成验收。
+
+```text
+PROJECT_PROGRESS=38/44
+COMPLETED_WORK_UNITS=WU001-WU038
+WU039_PHASE1_INTEGRATED=YES
+WU039_INTEGRATED_COMPLETE=NO
+WU040_PHASE1_PREREQUISITE=SATISFIED
+WU040_STATUS=IMPLEMENTATION_ACCEPTANCE_AND_INTEGRATION_PENDING
+WU040_INTEGRATED_COMPLETE=NO
+FORMAL_GATE1=NOT_CLAIMED
+GATE5=BLOCKED_INDEPENDENT_COPY
+GATE8=USER_ONLY_UNCLAIMED
+GATE9=PRODUCTION_NOT_AUTHORIZED
+REQUIREMENTS=79
+WORK_UNITS=44
+DIRECT_DAG_EDGES=100
+```
+
+WU040自身工程、日志、RC/状态接口、实际维护映射、生命周期与升级回退验收及普通集成尚待本轮收口；只有通过后才能把完成集合记为WU001–038加WU040、39/44（88.64%）。既有受限测试环境在独立候选运行，不表示这些代码已合入本main。旧limited阶段“不自动main合并”仅在本轮已明确请求的治理/WU040集成范围被新授权替换；不成为生产或相邻WU授权。现有测试结果保持原受测提交与分段/等价继承范围，不追认为正式Gate1或单进程全量PASS。
+
+本publication commit不预报自身SHA和未来push结果，远端仍待独立状态审查/竞争检查/普通push/fresh核验；事后证据位于`D:/Asset Manage/wu040-completion-20261028/governance-publication-return.json`。以下旧段落保留原出版时点。
+
+---
+
 # 2026-10-28 WU039 Phase 1 implementation integration — LOCAL PUBLISHED / REMOTE PENDING
 
 Owner 授权将受审候选 `f6571b1dc97e520e1fb8435514810a91d3efa6cc` 的 WU039 Phase 1 代码能力经普通 no-ff merge `bee6bebda6fbb7f3aaf5d677b8fb852c3f9e43e8` 集成到本地 main；parents 依次为 `c7d4e2d359219d7b2e14669ce3c43bc41d253114` / `f6571b1dc97e520e1fb8435514810a91d3efa6cc`，完整 merge tree `5c7ece31ed5526de6e23e52b77edf4892760efae` 与候选一致，23 个变更文件 blob 精确相同。原始 Linux 全量测试 3447 通过、3 项既定跳过、0 失败、0 错误；fresh 独立集成审查 16/16 项通过、0 实质发现。证据位于 `D:/Asset Manage/wu039-phase1-final-integration-20261028/`，原始门禁位于 `D:/Asset Manage/wu039-phase1-fullgate-recovery-20261027/`。
