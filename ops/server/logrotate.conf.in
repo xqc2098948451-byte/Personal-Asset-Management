@@ -1,0 +1,10 @@
+# Only the two private operational outputs; no HTTP access log or business data.
+"@DATA_ROOT@/logs/web.log" "@DATA_ROOT@/logs/caddy.log" {
+    size 1M
+    rotate 3
+    missingok
+    notifempty
+    copytruncate
+    compress
+    delaycompress
+}

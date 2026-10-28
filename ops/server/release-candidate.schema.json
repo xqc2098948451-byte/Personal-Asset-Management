@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "release-candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "environment",
+    "recorded_at",
+    "source",
+    "runtime",
+    "bindings",
+    "lifetime",
+    "acceptance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "ReleaseCandidateManifest"
+    },
+    "environment": {
+      "const": "isolated_linux_test"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend_commit",
+        "backend_app_tree",
+        "frontend_commit",
+        "frontend_tree",
+        "backend_lock_sha256",
+        "frontend_lock_sha256",
+        "migration_files_sha256",
+        "calculator_files_sha256",
+        "adapter_files_sha256",
+        "dist_files_sha256",
+        "operational_templates_sha256"
+      ],
+      "properties": {
+        "backend_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "backend_app_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "frontend_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "frontend_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "backend_lock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "frontend_lock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "migration_files_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "calculator_files_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "adapter_files_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "dist_files_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "operational_templates_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python",
+        "sqlite",
+        "django",
+        "drf",
+        "waitress",
+        "caddy",
+        "caddy_binary_sha256"
+      ],
+      "properties": {
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sqlite": {
+          "type": "string",
+          "minLength": 1
+        },
+        "django": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drf": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waitress": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caddy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caddy_binary_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend_root",
+        "frontend_root",
+        "data_root",
+        "config_root",
+        "origin",
+        "api_listener",
+        "tls_listeners",
+        "rendered_config_sha256"
+      ],
+      "properties": {
+        "backend_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frontend_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "config_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "api_listener": {
+          "const": "127.0.0.1:18000"
+        },
+        "tls_listeners": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rendered_config_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "lifetime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "starts_at",
+        "expires_at"
+      ],
+      "properties": {
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wu039_phase1_predecessor",
+        "wu040_complete",
+        "formal_gate1",
+        "gate5",
+        "production_authorized"
+      ],
+      "properties": {
+        "wu039_phase1_predecessor": {
+          "const": "SATISFIED"
+        },
+        "wu040_complete": {
+          "type": "boolean"
+        },
+        "formal_gate1": {
+          "const": "NOT_CLAIMED"
+        },
+        "gate5": {
+          "const": "BLOCKED_INDEPENDENT_COPY"
+        },
+        "production_authorized": {
+          "const": false
+        }
+      }
+    }
+  }
+}

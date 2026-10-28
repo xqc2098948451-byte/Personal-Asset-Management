@@ -1,5 +1,5 @@
 [Unit]
-Description=PAM WU040 storage budget stop guard
+Description=PAM WU040 storage stop guard and bounded private log rotation
 
 [Service]
 Type=oneshot
@@ -7,4 +7,9 @@ WorkingDirectory=@RELEASE_ROOT@/backend
 Environment=PYTHONDONTWRITEBYTECODE=1
 UMask=0077
 NoNewPrivileges=yes
+MemoryMax=32M
+CPUQuota=5%
+TasksMax=8
+TimeoutStartSec=45s
 ExecStart=@VENV_ROOT@/bin/python -m pam.config.storage_guard --root @TEST_ROOT@
+ExecStartPost=/usr/sbin/logrotate --state @CONFIG_ROOT@/logrotate.state @CONFIG_ROOT@/logrotate.conf

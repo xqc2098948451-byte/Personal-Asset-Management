@@ -12,7 +12,9 @@ UMask=0077
 NoNewPrivileges=yes
 Environment=TMPDIR=@DATA_ROOT@/tmp
 MemoryMax=768M
-CPUQuota=75%
+CPUQuota=69%
+StandardOutput=append:@DATA_ROOT@/logs/web.log
+StandardError=inherit
 TasksMax=64
 LimitNOFILE=256
 LimitFSIZE=1073741824

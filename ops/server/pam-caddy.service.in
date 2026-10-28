@@ -15,6 +15,8 @@ NoNewPrivileges=no
 Environment=TMPDIR=@DATA_ROOT@/tmp
 MemoryMax=192M
 CPUQuota=25%
+StandardOutput=append:@DATA_ROOT@/logs/caddy.log
+StandardError=inherit
 TasksMax=32
 ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.lifetime --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@
 ExecStartPre=@CADDY_BIN@ validate --config @CONFIG_ROOT@/Caddyfile --adapter caddyfile
