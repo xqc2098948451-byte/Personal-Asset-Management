@@ -1,0 +1,9 @@
+# WU040完成设计
+
+沿用已批准的原生Linux方案及现有runtime候选bda890a；Owner已经明确选择Phase1满足WU040前置的方案。备选“只交工程、不改变正式计数”未被选择；不采用购买独立介质提前完成WU039的方案，因为Owner保留Phase2/Gate5决定。
+
+先发布精确局部准入变更，再补齐日志、RC/状态接口、实际维护图、非空持久状态跨release验证及回退。日志采用主机已有logrotate，仅轮转两个固定私有运维输出文件及固定数量副本；不新增HTTP access日志，不触碰DB/body/history/backup。现有storage guard定时检查成功后调用轮转；不增业务scheduler或来源动作。为web/Caddy/guard/expiry设置总计不超过1GiB/1CPU的有界资源分配。
+
+两个JSON schema约定ReleaseCandidateManifest/LinuxTestRuntimeStatus，产物来自真实脱敏事实，区分live后端、static产物、最终main与等价绑定；不能记录秘密或伪造全系统健康。升级/回退用新临时合成数据库保留非空policy/pins/body/checkpoint/prune intent/PRUNING，真实运行库只作已有授权的只读比较和受控release切换，不执行GC或自动migration。
+
+保留现有7天到期、IP/ACL、免费可信证书、500GB套餐、账号和费用边界。独立性补充systemd父进程/cgroup、SSH控制连接断开后的HTTPS登录证据；若未实际关闭桌面客户端，必须明确该手工动作未实测，不得写成已执行。严格手工步骤若成为唯一未闭合项，向Owner提供可执行收口步骤而非伪造完成。

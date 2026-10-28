@@ -1,3 +1,9 @@
+## 2026-10-28 WU040 Phase1完成准入候选 — 未发布
+
+[UDR-010](../decisions/UDR-010-wu040-phase1-completion.md) / [BCR-010](../changes/BCR-010-wu040-phase1-completion.md) / [ACR-023](../architecture/changes/ACR-023-wu040-phase1-completion.md) / [IPCR-020](changes/IPCR-020-wu040-phase1-completion.md)仅前瞻修订WU039→WU040边：WU039 Phase1代码已受审并集成main，可以满足WU040前置；WU040自身完整验收、审查和普通集成仍必须完成。治理发布不计完成，正式完成后集合只能为WU001–038加WU040，39/44；WU039整体仍未完成。
+
+WU041完整RC/完整冻结功能与前置、79需求/A–T及原Gate条件不变，不自动开始或通过WU041。Gate5仍阻断、独立副本和真实取回未交付，Gate8/9及生产/MMA-PREDEPLOY原门槛不变；无来源、scheduler、业务清理、真实备份恢复、额外费用或期限扩展授权。79需求、primary归属、44WU、100直接边保持。以下旧正文均保留原出版时点，只有新manifest发布后本候选生效。
+
 # Work Units
 
 2026-10-26 **IPCR-019 / Plan V20 治理候选（未发布）**：见 [UDR-002](../decisions/UDR-002-phased-local-backup.md) 与 [IPCR-019](changes/IPCR-019-phased-local-backup-admission.md)。WU039 Phase 1 本地一致性备份/加密能力/新目录恢复可形成受审阶段成果，但 WU039 仍非 `INTEGRATED_COMPLETE`；独立副本与从独立介质真实恢复留在 Phase 2。WU040 仅在 Phase 1 代码已受审集成且另获授权后可有限开展非生产测试准备，不取得完整 WU040/Gate PASS；WU041–044 原正式门禁保持。44 WU、100 直接边、完成 WU001–038=38/44 不变。下方 V19/历史段保留原冻结时点语义，当前发布权威仍是 Plan V19。

@@ -1,4 +1,73 @@
 {
+  "wu040_phase1_completion_policy_publication": {
+    "overlay_kind": "GOVERNANCE_PUBLICATION_STATUS",
+    "status_at_authoring": "LOCAL_PUBLISHED_REMOTE_PENDING",
+    "reviewed_work": "25d392fd685d322447cdfc5f1b871bb4431c0c30",
+    "reviewed_tree": "13bba47fffc79a1d19b03436d9f1e8dae37840a4",
+    "ordinary_no_ff_merge": "0e91cd7a703958a0f9ae9a4e9a209c94b93cdfd7",
+    "baseline_versions": {
+      "product": "PRODUCT_BASELINE_V10",
+      "architecture": "ARCHITECTURE_BASELINE_V24",
+      "implementation": "IMPLEMENTATION_PLAN_V21",
+      "frontend": "FRONTEND_BASELINE_V4_UNCHANGED"
+    },
+    "prerequisite": "WU039_PHASE1_REVIEWED_AND_INTEGRATED_MAIN_ACCEPTED_FOR_WU040_ONLY",
+    "WU039_complete": false,
+    "WU040_complete": false,
+    "WU040_state": "IMPLEMENTATION_ACCEPTANCE_AND_INTEGRATION_PENDING",
+    "progress": "38/44",
+    "prospective_progress": "39/44_ONLY_AFTER_WU040_COMPLETE",
+    "gate1": "NOT_CLAIMED_NO_AUTOMATIC_PASS",
+    "gate5": "BLOCKED_INDEPENDENT_COPY",
+    "gate8": "USER_ONLY_UNCLAIMED",
+    "gate9": "PRODUCTION_NOT_AUTHORIZED",
+    "runtime_changes_by_publication": false,
+    "review_receipt_sha256": {
+      "product": "22985d431a145a24c0f3076923a74292c353d0717b2572ff040c9dee307519bf",
+      "architecture": "bf84b5da0388205162c7cd16dd49d397411436877d9046dfe0dc2d405ddfb98b",
+      "plan": "63472065c4eaa154e1d27c3dcb989928fd2213a31902847d3a2ba52066aa2fe9"
+    }
+  },
+  "wu040_phase1_completion_policy_candidate": {
+    "overlay_kind": "GOVERNANCE_CANDIDATE_NOT_PUBLISHED",
+    "authority": "UDR-010 / BCR-010 / ACR-023 / IPCR-020",
+    "base_main": "4b2f02acedfb298d8fd0c3c2654a6f71823df41f",
+    "target_baselines": [
+      "PRODUCT_BASELINE_V10",
+      "ARCHITECTURE_BASELINE_V24",
+      "IMPLEMENTATION_PLAN_V21"
+    ],
+    "frontend": "FRONTEND_BASELINE_V4_UNCHANGED",
+    "edge_exception": {
+      "edge": "WU039->WU040",
+      "required_phase": "PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY",
+      "requires_main_integration": true,
+      "does_not_remove_edge": true
+    },
+    "current_completion": {
+      "WU039_complete": false,
+      "WU040_complete": false,
+      "completed": "WU001-WU038",
+      "progress": "38/44"
+    },
+    "prospective_completion": {
+      "condition": "WU040 own full acceptance, independent review and ordinary integration",
+      "completed": "WU001-WU038,WU040",
+      "progress": "39/44"
+    },
+    "gates": {
+      "Gate1": "NOT_CLAIMED_NO_AUTOMATIC_PASS",
+      "Gate5": "BLOCKED_INDEPENDENT_COPY",
+      "Gate8": "USER_ONLY_UNCLAIMED",
+      "Gate9": "PRODUCTION_NOT_AUTHORIZED"
+    },
+    "unchanged_counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_edges": 100
+    },
+    "runtime_actions": "NONE_BY_GOVERNANCE_PUBLICATION"
+  },
   "current_wu039_phase1_integration_publication": {
     "overlay_kind": "PHASE1_IMPLEMENTATION_STATUS_PUBLICATION",
     "precedence": "Latest WU039 Phase 1 code integration; UDR-002 policy and older overlays retain historical authoring-time meaning",
@@ -9885,6 +9954,11 @@
       "source_infrastructure"
     ],
     "allowed_top_level_keys": [
+      "wu040_phase1_completion_policy_candidate",
+      "wu040_phase1_completion_policy_publication",
+      "wu040_runtime_completion_reconciliation",
+      "wu040_completion_publication",
+
       "current_wu039_phase1_integration_publication",
       "udr002_phased_local_backup_publication",
       "udr002_phased_local_backup_candidate",

@@ -1,3 +1,29 @@
+# PRODUCT_BASELINE_V10 冻结清单
+
+## 2026-10-28 WU040 Phase1完成准入正式治理发布（本地，远端待核验）
+
+`PRODUCT_BASELINE_V10=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；前版`PRODUCT_BASELINE_V9`及历史清单原样继承。配套Product V10/BCR-010、Architecture V24/ACR-023、Plan V21/IPCR-020与UDR-010，Frontend V4不变。
+
+精确受审正文Work `25d392fd685d322447cdfc5f1b871bb4431c0c30` / tree `13bba47fffc79a1d19b03436d9f1e8dae37840a4`；普通no-ff merge `0e91cd7a703958a0f9ae9a4e9a209c94b93cdfd7`，parents `4b2f02acedfb298d8fd0c3c2654a6f71823df41f` / Work，merge tree与Work相同，17个受审文件blob一致。Product、Architecture/security、Plan/DAG审查均PASS/0实质发现，回执及SHA见`D:/Asset Manage/wu040-completion-20261028/`。
+
+仅WU039→WU040边对WU040的完成准入改为Phase1已受审集成足够；WU040自身工程/验收/审查/普通集成仍必须完成。当前仍38/44，WU039整体未完成；WU040完成后才可为WU001–038加WU040、39/44。79需求/primary、44WU、100边不变。
+
+不豁免WU041完整RC/完整功能与前置/79正反例/A–T，不自动开始或通过正式Gate1。Gate5仍BLOCKED_INDEPENDENT_COPY，Gate8用户本人、MMA-PREDEPLOY和独立Gate9生产授权保持。无来源/scheduler/业务GC/真实备份恢复/费用或期限扩展。
+
+下表仅绑定新delta正文，不自引用manifest；未改正文按前版冻结清单继承。旧完整manifest可在`4b2f02acedfb298d8fd0c3c2654a6f71823df41f:docs/BASELINE_MANIFEST.md`读取。MMA后续允许的publication/reconciliation层仅记录实际事实与等价证明，不改本次受审规范。
+
+| Frozen delta body | Git blob | Source Work |
+| --- | --- | --- |
+| `docs/PRODUCT_BOUNDARIES.md` | `664542e3ca712e197e1c0f224b3571b2bd1df35b` | `25d392fd685d322447cdfc5f1b871bb4431c0c30` |
+| `docs/REQUIREMENTS_TRACEABILITY.md` | `aa970341dcb98ff632f66182a5542ad396043bd7` | `25d392fd685d322447cdfc5f1b871bb4431c0c30` |
+| `docs/decisions/UDR-002-phased-local-backup.md` | `21dda6323e474e7b7b4bd8f24a4e9792efa4ca71` | `25d392fd685d322447cdfc5f1b871bb4431c0c30` |
+| `docs/decisions/UDR-010-wu040-phase1-completion.md` | `878d70c5cf8991730a573fbaded11e73ac2f2e5f` | `25d392fd685d322447cdfc5f1b871bb4431c0c30` |
+| `docs/changes/BCR-010-wu040-phase1-completion.md` | `f82f1f4229e59e1fefda79d18eba6c4ac5767124` | `25d392fd685d322447cdfc5f1b871bb4431c0c30` |
+
+本metadata提交不预报自身SHA、独立publication审查或未来push结果；待竞争检查、普通main push与fresh远端核验后，以仓库外`governance-publication-return.json`为REMOTE_PUBLISHED依据。
+
+---
+
 # PRODUCT_BASELINE_V9 冻结清单
 
 ## 2026-10-26 BCR-009 / Product V9 正式治理发布
