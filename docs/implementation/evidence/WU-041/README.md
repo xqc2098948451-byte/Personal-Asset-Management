@@ -70,4 +70,8 @@ pytest 使用 `--collect-only -q`；Vitest5 使用 native `list --staticParse=fa
 
 独立审查 round1 的修复回执位于外部 `review-release/`：Linux timeout 和等待异常均结束 owned process group 并回收直接子进程，保留 signal/timeout 原始结果；另有真实 Linux 后代生命周期测试，Windows 开发环境不能代替其执行。EQ-004 改绑实际中国低波红利 020602 持仓、active DCA、官方 admitted adapter 的合成 NAV/provenance/业务日期，以及未持有候选不进入持仓、定投、NAV 或中国全市场池的 API 边界。
 
+现有隔离 mount namespace 若没有 cgroup2 挂载，可显式设置正整数 `PAM_TEST_CGROUP_VIEW_PID`，仅通过同一非 root 用户的存活普通宿主启动 shell 的 `/proc/PID/root/sys/fs/cgroup` 只读观察真实 kernel 视图。直接 cgroup2 挂载优先；显式无效 bridge 始终拒绝。该 PID 必须在验证期间存活，不能用 PID 或 JSON 声明替代 kernel 证据，也不依赖 systemd user-manager、额外服务或特权 helper。runner 不挂载、不进入其他 namespace、不改网络或 cgroup 限制。
+
+观察先 pin proc/目录 FD，再核对 procfs、所有 UID、cgroup namespace、PID starttime 与前后 membership；用 `fstatfs` 的 cgroup2 magic 及 kernel mountinfo/fdinfo mount ID/root 绑定实际成员路径、目录和固定三个控制文件，拒绝路径穿越、symlink、额外挂载、歧义、无界/非法值及读取期间漂移。实际 `cgroup` 和 `resource_limits` 字段保持原形状，仍逐项比较 supplied root bounds；bridge 变量不进入 synthetic/application 子进程环境。Windows syscall 注入单测只证明控制流，不能冒充 Linux 原生验证。对应有限 RED/GREEN、实现审查和 raw file 索引在主任务的 `ci-preflight/kernel-view-compatibility-report.md` 与 `kernel-view-compatibility-files.json`，最终原生 preflight/完整测试由主任务另行执行。
+
 TEST-06 N 保留原义“显示配置问题”：现有未释放 REQUIRED_HISTORY_WINDOW pin 的窗口跨度超过该分类观测留存天数时，health/settings 的当前策略返回既有 `DEGRADED` 状态及 `RETENTION_WINDOW_CONFLICT` 原因，由现有 PolicyFacts 展示中文诊断。使用 GC 同一 strict-before 自然日口径，恰好覆盖窗口的天数、分类 override 和已释放窗口不误报；读取不改变 pin、窗口、策略、估值、风险或 DataStatus，也不缩窗口或停规则。

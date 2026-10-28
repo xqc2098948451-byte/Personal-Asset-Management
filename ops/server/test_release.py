@@ -540,13 +540,13 @@ def verify_host_attestation(attestation, scratch, source_commit):
             if fields[0] == "0" * 32 and fields[1] == "00" and fields[-1] != "lo" and int(fields[8], 16) & 1:
                 default_routes.append(fields[-1])
         actual["default_route"] = bool(default_routes)
-        cgroup_path = next(line.split(":", 2)[2] for line in Path("/proc/self/cgroup").read_text().splitlines() if line.startswith("0::"))
-        cgroup = Path("/sys/fs/cgroup") / cgroup_path.lstrip("/")
-        memory = (cgroup / "memory.max").read_text().strip()
-        quota, period = (cgroup / "cpu.max").read_text().split()
-        tasks = (cgroup / "pids.max").read_text().strip()
-        if "max" in (memory, quota, tasks): raise ValueError("unbounded execution cgroup")
-        actual["resource_limits"] = dict(memory_max_bytes=int(memory), cpu_quota_percent=int(quota) * 100 / int(period), tasks_max=int(tasks))
+        cgroup_path, actual["resource_limits"] = _observe_cgroup_limits()
+        # Observation comes only from pinned, verified kernel directories.
+        # Keep the canonical membership and existing closed consumer fields.
+        # An optional proc-root bridge grants no authority to application jobs.
+        # These reserved lines preserve reviewed source assertion positions.
+
+
         if not _closed(attestation["resource_limits"], "memory_max_bytes cpu_quota_percent tasks_max"):
             raise ValueError("closed resource limits required")
         for key in ("uid", "linux_namespace_id", "default_route", "resource_limits"):
@@ -1009,6 +1009,164 @@ def main(argv=None):
     parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args(argv)
     return run_trial_release(args.repo, args.scratch, args.manifest, args.host_attestation, validate_only=args.validate_only)
+
+
+def _linux_filesystem_type(fd):
+    """Linux fstatfs; oversized aligned storage accommodates supported ABIs."""
+    import ctypes
+    buffer = (ctypes.c_long * 64)()
+    library = ctypes.CDLL(None, use_errno=True)
+    function = library.fstatfs
+    function.argtypes = [ctypes.c_int, ctypes.c_void_p]
+    function.restype = ctypes.c_int
+    if function(fd, ctypes.byref(buffer)) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error))
+    return buffer[0]
+
+
+def _kernel_text(directory, name, limit=65536, cgroup_view=None):
+    """Read bounded fixed proc/control files without following file symlinks."""
+    import stat
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode): raise ValueError('nonregular kernel control file')
+        if cgroup_view is not None:
+            proc, current, root = cgroup_view
+            if _kernel_mount_root(proc, fd, current) != root: raise ValueError('kernel control mount changed')
+        data = b''
+        while True:
+            chunk = os.read(fd, min(65536, limit + 1 - len(data)))
+            data += chunk
+            if len(data) > limit: raise ValueError('oversized kernel observation')
+            if not chunk: return data.decode('ascii')
+    finally:
+        os.close(fd)
+
+
+def _kernel_membership(path):
+    if path == '/': return ()
+    parts = path.split('/')
+    if not path.startswith('/') or any(not part or part in ('.', '..') or
+            any(ord(char) < 33 or ord(char) > 126 or char == '\\' for char in part) for part in parts[1:]):
+        raise ValueError('unsafe absolute kernel cgroup membership')
+    return tuple(parts[1:])
+
+
+def _kernel_proc_identity(directory, uid):
+    metadata = os.fstat(directory)
+    if metadata.st_uid != uid or _linux_filesystem_type(directory) != 0x9fa0:
+        raise ValueError('kernel proc owner/filesystem differs from execution user')
+    status = [line.split()[1:] for line in _kernel_text(directory, 'status').splitlines() if line.startswith('Uid:')]
+    if len(status) != 1 or status[0] != [str(uid)] * 4:
+        raise ValueError('kernel proc real/effective/saved/fs UID differs')
+    text = _kernel_text(directory, 'stat')
+    end = text.rfind(') ')
+    fields = text[end + 2:].split()
+    if end < 0 or len(fields) < 20 or not fields[19].isdigit(): raise ValueError('invalid kernel PID identity')
+    rows = _kernel_text(directory, 'cgroup').splitlines()
+    if len(rows) != 1 or not rows[0].startswith('0::'): raise ValueError('ambiguous unified cgroup membership')
+    membership = rows[0][3:]
+    _kernel_membership(membership)
+    namespace = os.stat('ns/cgroup', dir_fd=directory)
+    return (metadata.st_dev, metadata.st_ino, metadata.st_uid, fields[19],
+        namespace.st_dev, namespace.st_ino, membership)
+
+
+def _kernel_mount_root(proc, mount, self_proc):
+    """Bind opened cgroup2 FD to the source namespace's kernel mount root."""
+    def unescape(value):
+        value = re.sub(r'\\(040|011|012|134)', lambda match: chr(int(match[1], 8)), value)
+        if '\\' in value: raise ValueError('ambiguous mountinfo escape')
+        return value
+    rows = []
+    for line in _kernel_text(proc, 'mountinfo', 1048576).splitlines():
+        halves = line.split(' - ')
+        if len(halves) != 2: raise ValueError('invalid kernel mountinfo')
+        fields, filesystem = halves[0].split(), halves[1].split()
+        if len(fields) < 6 or len(filesystem) < 3: raise ValueError('invalid kernel mountinfo fields')
+        if unescape(fields[4]) == '/sys/fs/cgroup': rows.append((fields[0], unescape(fields[3]), filesystem[0]))
+    ids = [line.split()[1:] for line in _kernel_text(self_proc, 'fdinfo/' + str(mount)).splitlines()
+        if line.startswith('mnt_id:')]
+    if len(rows) != 1 or len(ids) != 1 or len(ids[0]) != 1 or not ids[0][0].isdigit():
+        raise ValueError('ambiguous kernel cgroup mount identity')
+    mount_id, root, filesystem = rows[0]
+    if mount_id != ids[0][0] or filesystem != 'cgroup2' or _linux_filesystem_type(mount) != 0x63677270:
+        raise ValueError('opened view is not the declared genuine cgroup2 mount')
+    _kernel_membership(root)
+    return root
+
+
+def _read_kernel_cgroup(view_pid=None):
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        def directory(path, parent=None, follow=False):
+            flags = os.O_RDONLY | os.O_DIRECTORY | (0 if follow else os.O_NOFOLLOW)
+            fd = os.open(path, flags, **({} if parent is None else dict(dir_fd=parent)))
+            stack.callback(os.close, fd)
+            return fd
+        uid = os.getuid()
+        if uid == 0 or os.geteuid() != uid: raise ValueError('nonroot matching execution UID required')
+        self_path = '/proc/' + str(os.getpid())
+        current = directory(self_path)
+        before = _kernel_proc_identity(current, uid)
+        view_path = '/proc/' + str(view_pid) if view_pid is not None else self_path
+        view = directory(view_path) if view_pid is not None else current
+        view_before = _kernel_proc_identity(view, uid) if view_pid is not None else before
+        if before[4:6] != view_before[4:6]: raise ValueError('cgroup namespace differs from execution process')
+        if view_pid is None:
+            try: mount = directory('/sys/fs/cgroup')
+            except FileNotFoundError: return None
+        else:
+            # This one kernel proc root link is intentional; all descendants
+            # are opened relative to pinned directories with O_NOFOLLOW.
+            root = directory('root', view, follow=True)
+            mount = directory('cgroup', directory('fs', directory('sys', root)))
+        if _linux_filesystem_type(mount) != 0x63677270:
+            if view_pid is None and not os.listdir(mount): return None
+            raise ValueError('cgroup view is not genuine cgroup2')
+        mount_root = _kernel_mount_root(view, mount, current)
+        membership = _kernel_membership(before[6])
+        root_parts = _kernel_membership(mount_root)
+        if membership[:len(root_parts)] != root_parts: raise ValueError('cgroup mount root does not contain current membership')
+        group = mount
+        for part in membership[len(root_parts):]: group = directory(part, group)
+        if _kernel_mount_root(view, group, current) != mount_root: raise ValueError('membership crossed cgroup mount')
+        cgroup_view = (view, current, mount_root)
+        def positive(value):
+            if not re.fullmatch(r'[1-9][0-9]{0,18}', value) or int(value) > 9223372036854775807:
+                raise ValueError('unbounded or invalid execution cgroup limit')
+            return int(value)
+        memory = positive(_kernel_text(group, 'memory.max', 4096, cgroup_view).strip())
+        cpu = _kernel_text(group, 'cpu.max', 4096, cgroup_view).split()
+        if len(cpu) != 2: raise ValueError('invalid execution cpu.max')
+        quota, period = map(positive, cpu)
+        tasks = positive(_kernel_text(group, 'pids.max', 4096, cgroup_view).strip())
+        if _kernel_proc_identity(current, uid) != before or _kernel_proc_identity(view, uid) != view_before:
+            raise ValueError('PID identity/namespace/membership changed during kernel observation')
+        for path, identity in ((self_path, before), (view_path, view_before)):
+            metadata = os.stat(path, follow_symlinks=False)
+            if (metadata.st_dev, metadata.st_ino, metadata.st_uid) != identity[:3]:
+                raise ValueError('kernel PID path identity changed during observation')
+        if _kernel_mount_root(view, mount, current) != mount_root: raise ValueError('kernel cgroup mount root changed')
+        return before[6], dict(memory_max_bytes=memory, cpu_quota_percent=quota * 100 / period, tasks_max=tasks)
+
+
+def _observe_cgroup_limits():
+    configured = os.environ.get('PAM_TEST_CGROUP_VIEW_PID')
+    pid = None
+    if configured is not None:
+        if not re.fullmatch(r'[1-9][0-9]{0,9}', configured) or int(configured) > 2147483647:
+            raise ValueError('PAM_TEST_CGROUP_VIEW_PID must be an explicit positive kernel PID')
+        pid = int(configured)
+    direct = _read_kernel_cgroup()
+    # Explicit invalid bridge authority always fails closed, even when direct
+    # observation is available. Limits still prefer the ordinary kernel mount.
+    alternate = _read_kernel_cgroup(pid) if pid is not None else None
+    if direct is not None and alternate is not None and direct != alternate:
+        raise ValueError('kernel membership/limits changed between direct and bridge observations')
+    if direct is None and alternate is None: raise ValueError('direct cgroup2 mount absent; verified kernel view PID required')
+    return direct if direct is not None else alternate
 
 
 if __name__ == "__main__":

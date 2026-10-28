@@ -492,3 +492,250 @@ def test_qualification_index_ignores_real_unreadable_and_symlink_debug(tmp_path,
     assert (debug / 'symlink').is_symlink()
     assert {path: module.digest(path) for path in retained} == retained
     assert directory_bytes(tmp_path) == accounted
+
+
+@pytest.fixture
+def kernel_view(monkeypatch):
+    """Linux syscall boundary injection only; this is not native POSIX proof.
+
+    All cgroup parsing, identity checks, selection and limit validation run in
+    production code. The Windows development host cannot open Linux proc FDs.
+    """
+    import os
+    import posixpath
+    import stat
+    from types import SimpleNamespace
+    module = release_module()
+    state = SimpleNamespace(direct=False, uid=1006, owner=1006, namespace=77,
+        membership='/user.slice/trial.scope', start='12345', filesystem=0x63677270,
+        mount_root='/', mount_id='31', fd_mount_id='31', fake_control=None,
+        files={'memory.max': b'671088640\n', 'cpu.max': b'100000 100000\n', 'pids.max': b'128\n'},
+        opened=[], closed=[], snapshots=0, drift=None, direct_children=[], missing_direct=False,
+        view_membership='/user.slice/session-42.scope', view_uid=1006, duplicate_mount=False,
+        duplicate_membership=False, symlink_directory=False, nested_mount=False, control_mount=False)
+    descriptors = {}
+    next_fd = 100
+    def open_fd(path, flags, *, dir_fd=None):
+        nonlocal next_fd
+        if dir_fd is not None: path = posixpath.join(descriptors[dir_fd][0], path)
+        path = str(path)
+        if path == '/sys/fs/cgroup' and state.missing_direct: raise FileNotFoundError(path)
+        if path.startswith('/proc/999/root'):
+            path = '/bridge' + path[len('/proc/999/root'):]
+        if path.startswith('/proc/100/root'):
+            path = path[len('/proc/100/root'):] or '/'
+        if state.fake_control and path.endswith('/' + state.fake_control) and flags & 0x20000:
+            raise OSError('symlink control rejected by O_NOFOLLOW')
+        if state.symlink_directory and path.endswith('/trial.scope') and flags & 0x20000:
+            raise OSError('symlink membership directory rejected by O_NOFOLLOW')
+        is_directory = bool(flags & 0x10000)
+        data = b''
+        if not is_directory:
+            if path.endswith('/stat'):
+                state.snapshots += 1
+                if state.snapshots >= 3:
+                    if state.drift == 'pid': state.start = '54321'
+                    elif state.drift == 'membership': state.membership = '/other.scope'
+                    elif state.drift == 'namespace': state.namespace = 88
+                    elif state.drift == 'owner': state.owner = 1007
+                data = ('999 (host launch shell) S ' + '0 ' * 18 + state.start + '\n').encode()
+            elif path.endswith('/status'):
+                proc_uid = state.view_uid if path == '/proc/999/status' else 1006
+                data = ('Name:\tlaunch\nUid:\t' + '\t'.join([str(proc_uid)] * 4) + '\n').encode()
+            elif path.endswith('/cgroup'):
+                data = ('0::' + (state.view_membership if path == '/proc/999/cgroup' else state.membership) + '\n').encode()
+                if state.duplicate_membership: data += data
+            elif path.endswith('/mountinfo'):
+                data = (f'{state.mount_id} 20 0:28 {state.mount_root} /sys/fs/cgroup rw - cgroup2 cgroup rw\n').encode()
+                if state.duplicate_mount: data += data
+            elif '/fdinfo/' in path:
+                target = descriptors[int(path.rsplit('/', 1)[1])][0]
+                identity = ('32' if (state.nested_mount and target.endswith('/trial.scope')) or
+                    (state.control_mount and target.endswith('/memory.max')) else state.fd_mount_id)
+                data = ('pos:\t0\nmnt_id:\t' + identity + '\n').encode()
+            else:
+                name = posixpath.basename(path)
+                if name not in state.files: raise FileNotFoundError(path)
+                data = state.files[name]
+        next_fd += 1
+        descriptors[next_fd] = [path, data, is_directory]
+        state.opened.append((path, flags))
+        return next_fd
+    def metadata(path, *, dir_fd=None, follow_symlinks=True):
+        if dir_fd is not None: path = posixpath.join(descriptors[dir_fd][0], path)
+        if str(path).endswith('/ns/cgroup'):
+            return SimpleNamespace(st_ino=state.namespace, st_dev=2)
+        return SimpleNamespace(st_uid=state.owner, st_dev=1, st_ino=int(str(path).split('/')[-1]), st_mode=stat.S_IFDIR)
+    def fstat(fd):
+        path, _, directory = descriptors[fd]
+        return SimpleNamespace(st_uid=state.owner, st_dev=1,
+            st_ino=int(path.split('/')[-1]) if path in ('/proc/100', '/proc/999') else 400,
+            st_mode=stat.S_IFDIR if directory else stat.S_IFREG)
+    def read(fd, size):
+        result = descriptors[fd][1][:size]
+        descriptors[fd][1] = descriptors[fd][1][size:]
+        return result
+    def close(fd):
+        state.closed.append(fd)
+        del descriptors[fd]
+    def filesystem(fd):
+        path = descriptors[fd][0]
+        if path in ('/proc/100', '/proc/999'): return 0x9fa0
+        if path.startswith('/bridge'): return state.filesystem
+        return 0x63677270 if state.direct else 0x01021994
+    fake_os = SimpleNamespace(**{key: getattr(os, key) for key in dir(os)})
+    fake_os.open, fake_os.read, fake_os.close = open_fd, read, close
+    fake_os.fstat, fake_os.stat = fstat, metadata
+    fake_os.getuid = fake_os.geteuid = lambda: state.uid
+    fake_os.getpid = lambda: 100
+    fake_os.listdir = lambda fd: state.direct_children
+    fake_os.O_DIRECTORY, fake_os.O_NOFOLLOW = 0x10000, 0x20000
+    fake_os.O_NONBLOCK = 0x40000
+    fake_os.environ = {}
+    monkeypatch.setattr(module, 'os', fake_os)
+    monkeypatch.setattr(module, '_linux_filesystem_type', filesystem, raising=False)
+    return module, state, descriptors
+
+
+def test_kernel_cgroup_view_reads_actual_controls_through_pinned_bridge(kernel_view):
+    module, state, descriptors = kernel_view
+    module.os.environ['PAM_TEST_CGROUP_VIEW_PID'] = '999'
+    assert module._observe_cgroup_limits() == ('/user.slice/trial.scope', dict(
+        memory_max_bytes=671088640, cpu_quota_percent=100, tasks_max=128))
+    assert any(path == '/bridge/sys/fs/cgroup/user.slice/trial.scope/memory.max' for path, _ in state.opened)
+    assert not descriptors
+    assert all(flags & (module.os.O_WRONLY | module.os.O_RDWR) == 0 for _, flags in state.opened)
+
+
+def test_kernel_cgroup_view_prefers_present_direct_mount(kernel_view):
+    module, state, descriptors = kernel_view
+    state.direct = True
+    assert module._observe_cgroup_limits()[1]['memory_max_bytes'] == 671088640
+    assert any(path == '/sys/fs/cgroup/user.slice/trial.scope/memory.max' for path, _ in state.opened)
+    assert not descriptors
+
+
+@pytest.mark.parametrize('pid', ['', '0', '-1', '1.0', '../999', ' 999', '999\n', '01', '9' * 30])
+def test_kernel_cgroup_view_rejects_invalid_explicit_pid(kernel_view, pid):
+    module, state, descriptors = kernel_view
+    state.direct = True
+    module.os.environ['PAM_TEST_CGROUP_VIEW_PID'] = pid
+    with pytest.raises(ValueError): module._observe_cgroup_limits()
+    assert not descriptors
+
+
+@pytest.mark.parametrize('fault', ['filesystem', 'owner', 'namespace', 'mount_root', 'mount_id',
+    'pid_drift', 'membership_drift', 'namespace_drift', 'owner_drift', 'traversal', 'symlink',
+    'memory_unbounded', 'cpu_unbounded', 'tasks_unbounded', 'zero', 'negative', 'huge', 'extra_cpu', 'oversized',
+    'view_uid', 'duplicate_mount', 'duplicate_membership', 'symlink_directory', 'empty_path', 'relative_path',
+    'nested_mount', 'control_mount'])
+def test_kernel_cgroup_view_rejects_fabrication_and_observation_drift(kernel_view, fault):
+    module, state, descriptors = kernel_view
+    module.os.environ['PAM_TEST_CGROUP_VIEW_PID'] = '999'
+    if fault == 'filesystem': state.filesystem = 0x01021994
+    elif fault == 'owner': state.owner = 1007
+    elif fault == 'namespace':
+        original = module.os.stat
+        module.os.stat = lambda path, **kw: (__import__('types').SimpleNamespace(st_ino=88, st_dev=2)
+            if kw.get('dir_fd') and str(path) == 'ns/cgroup' and
+            any(p == '/proc/999' for p, _ in state.opened) else original(path, **kw))
+    elif fault == 'mount_root': state.mount_root = '/unrelated'
+    elif fault == 'mount_id': state.fd_mount_id = '32'
+    elif fault.endswith('_drift'): state.drift = fault.removesuffix('_drift')
+    elif fault == 'traversal': state.membership = '/user.slice/../trial.scope'
+    elif fault == 'symlink': state.fake_control = 'memory.max'
+    elif fault == 'memory_unbounded': state.files['memory.max'] = b'max\n'
+    elif fault == 'cpu_unbounded': state.files['cpu.max'] = b'max 100000\n'
+    elif fault == 'tasks_unbounded': state.files['pids.max'] = b'max\n'
+    elif fault == 'zero': state.files['cpu.max'] = b'100000 0\n'
+    elif fault == 'negative': state.files['pids.max'] = b'-128\n'
+    elif fault == 'huge': state.files['memory.max'] = b'9223372036854775808\n'
+    elif fault == 'extra_cpu': state.files['cpu.max'] = b'100000 100000 100000\n'
+    elif fault == 'oversized': state.files['pids.max'] = b'1' * 5000
+    elif fault == 'view_uid': state.view_uid = 1007
+    elif fault in ('duplicate_mount', 'duplicate_membership', 'symlink_directory', 'nested_mount', 'control_mount'): setattr(state, fault, True)
+    elif fault == 'empty_path': state.membership = ''
+    elif fault == 'relative_path': state.membership = 'user.slice/trial.scope'
+    with pytest.raises((ValueError, OSError)): module._observe_cgroup_limits()
+    assert not descriptors
+
+
+def test_kernel_cgroup_view_requires_bridge_when_direct_view_absent(kernel_view):
+    module, _, descriptors = kernel_view
+    with pytest.raises(ValueError): module._observe_cgroup_limits()
+    assert not descriptors
+
+
+def test_kernel_cgroup_view_supports_missing_direct_directory(kernel_view):
+    module, state, descriptors = kernel_view
+    state.missing_direct = True
+    module.os.environ['PAM_TEST_CGROUP_VIEW_PID'] = '999'
+    assert module._observe_cgroup_limits()[1]['tasks_max'] == 128
+    assert not descriptors
+
+
+def test_kernel_cgroup_view_rejects_membership_change_between_direct_and_bridge(kernel_view, monkeypatch):
+    module, _, _ = kernel_view
+    module.os.environ['PAM_TEST_CGROUP_VIEW_PID'] = '999'
+    limits = dict(memory_max_bytes=671088640, cpu_quota_percent=100, tasks_max=128)
+    observations = iter([('/first.scope', limits), ('/second.scope', limits)])
+    monkeypatch.setattr(module, '_read_kernel_cgroup', lambda *args: next(observations))
+    with pytest.raises(ValueError): module._observe_cgroup_limits()
+
+
+def test_kernel_cgroup_view_invalid_bridge_fails_even_with_direct_mount(kernel_view):
+    module, state, descriptors = kernel_view
+    state.direct, state.filesystem = True, 0x01021994
+    module.os.environ['PAM_TEST_CGROUP_VIEW_PID'] = '999'
+    with pytest.raises(ValueError): module._observe_cgroup_limits()
+    assert not descriptors
+
+
+def test_kernel_cgroup_view_mount_root_resolves_kernel_membership_suffix(kernel_view):
+    module, state, descriptors = kernel_view
+    state.mount_root = '/user.slice'
+    module.os.environ['PAM_TEST_CGROUP_VIEW_PID'] = '999'
+    assert module._observe_cgroup_limits()[0] == '/user.slice/trial.scope'
+    assert any(path == '/bridge/sys/fs/cgroup/trial.scope/cpu.max' for path, _ in state.opened)
+    assert not descriptors
+
+
+@pytest.mark.parametrize('field,value', [('memory_max_bytes', 1342177280), ('cpu_quota_percent', 200), ('tasks_max', 256)])
+def test_host_verification_uses_observed_kernel_limits_and_rejects_supplied_mismatch(kernel_view, tmp_path, monkeypatch, field, value):
+    module, state, _ = kernel_view
+    module.os.environ['PAM_TEST_CGROUP_VIEW_PID'] = '999'
+    monkeypatch.setattr(module.sys, 'platform', 'linux')
+    module.os.readlink = lambda path: 'net:[4026532223]'
+    original = Path.read_text
+    def read_text(path, *args, **kwargs):
+        if str(path).replace('\\', '/') in ('/proc/net/route', '/proc/net/ipv6_route'):
+            return 'Iface Destination Gateway Flags\n' if path.name == 'route' else ''
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'read_text', read_text)
+    attestation = dict(execution_id='kernel-observation', linux_namespace_id=4026532223,
+        default_route=False, uid=1006, resource_limits=dict(memory_max_bytes=671088640,
+        cpu_quota_percent=100, tasks_max=128), tool_versions={'python': '3.13'},
+        scratch_root=str(tmp_path), source_commit='a' * 40, recorded_at='2026-10-28T00:00:00Z')
+    valid = module.verify_host_attestation(attestation, tmp_path, 'a' * 40)
+    assert valid['verified'] is True and valid['actual']['cgroup'] == '/user.slice/trial.scope'
+    attestation['resource_limits'][field] = value
+    invalid = module.verify_host_attestation(attestation, tmp_path, 'a' * 40)
+    assert invalid['verified'] is False
+    assert invalid['actual']['resource_limits']['memory_max_bytes'] == 671088640
+    assert 'actual host resource_limits differs from root attestation' in invalid['errors']
+
+
+def test_kernel_cgroup_bridge_authority_does_not_cross_synthetic_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv('PAM_TEST_CGROUP_VIEW_PID', '999')
+    assert 'PAM_TEST_CGROUP_VIEW_PID' not in release_module()._synthetic_environment(tmp_path)
+
+
+@pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Native Linux fstatfs syscall smoke')
+def test_linux_fstatfs_observes_real_proc_kernel_filesystem():
+    import os
+    module = release_module()
+    descriptor = os.open('/proc/' + str(os.getpid()), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        assert module._linux_filesystem_type(descriptor) == 0x9fa0
+    finally:
+        os.close(descriptor)
