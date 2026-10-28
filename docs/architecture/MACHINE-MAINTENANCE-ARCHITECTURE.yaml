@@ -1,4 +1,43 @@
 {
+  "wu041_wu042_one_month_trial_policy_publication": {
+    "kind": "GOVERNANCE_PUBLICATION",
+    "status_at_authoring": "LOCAL_PUBLISHED_REMOTE_PENDING",
+    "reviewed_work": "95e0a7df6afb9e43e369148a2933e96b120bf5c0",
+    "reviewed_tree": "d45f843255a28dab567503d77a2d999e07762663",
+    "ordinary_main_merge": "a4bd6570cb8947c357a5220934315f0dd5c0a9d5",
+    "baselines": {
+      "product": 11,
+      "architecture": 25,
+      "plan": 22,
+      "frontend": 4
+    },
+    "progress": "39/44",
+    "completed_work_units": "WU001-WU038,WU040",
+    "WU041": "IMPLEMENTATION_AND_TRIAL_ACCEPTANCE_PENDING",
+    "WU042": "IMPLEMENTATION_AND_TRIAL_ACCEPTANCE_PENDING",
+    "trial_profile": "NON_PRODUCTION_ONE_MONTH_TRIAL_V1",
+    "trial_start": null,
+    "trial_expiry": null,
+    "trial_started": false,
+    "formal_gate1": "NOT_CLAIMED",
+    "formal_gate5": "BLOCKED_INDEPENDENT_COPY",
+    "formal_gate6_7": "NOT_FORMALLY_PASSED",
+    "gate8": "OWNER_ONLY_UNCLAIMED",
+    "gate9": "PRODUCTION_NOT_AUTHORIZED",
+    "runtime_changed": false,
+    "review_receipts_sha256": {
+      "product": "413b6ca3a44b151f51fd10bb362b1ac147f75ae392004b1fcb4a2800583108da",
+      "architecture": "a7eb49f3b2b6747b55a384a777457903deb44f7356817a6944db933f64d9998b",
+      "plan": "87475a2e1b1340a0e29ab78d2c7dc7d5f3892899b384113b840c49c1f6d918b9"
+    },
+    "owner_request_sha256": "1cebdc98f19831e4828da2320a263b7178be8ed09695371f233acc3da3b94017",
+    "implementation_plan_rulings": [
+      "Final trial signing sequenceG2 runtime,G3 sources,G4 persistence,G5_LOCAL restore,G6 UI,G7 fault/degraded; prepared harness ordering clarified before code",
+      "Emergency stop outside992MiB/99percent business slice; total1008/100",
+      "Central config TrialProfile stdlib only, no early ORM import"
+    ],
+    "publication_receipt": "D:/Asset Manage/wu041-wu042-trial-20261028/governance-publication-return.json"
+  },
   "wu041_wu042_one_month_trial_policy_candidate": {
     "kind": "GOVERNANCE_CANDIDATE_NOT_PUBLISHED",
     "authority": "UDR-011/BCR-011/ACR-024/IPCR-021",

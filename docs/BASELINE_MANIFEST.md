@@ -1,3 +1,27 @@
+# PRODUCT_BASELINE_V11 冻结清单
+
+## 2026-10-28 WU041/WU042 非生产trial与一个日历月观察治理发布
+
+`PRODUCT_BASELINE_V11=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`；前版PRODUCT_BASELINE_V10及历史规范继承。配套ProductV11/BCR011、ArchitectureV25/ACR024、PlanV22/IPCR021、UDR011，FrontendV4不变。Owner已明确选择trial-profile收口041/042、月末再逐项独立备份/用户验收/生产授权。
+
+受审Work `95e0a7df6afb9e43e369148a2933e96b120bf5c0` / tree `d45f843255a28dab567503d77a2d999e07762663` 经普通no-ff merge `a4bd6570cb8947c357a5220934315f0dd5c0a9d5` 集成本地main，parents为 `99e07c967917b9f6571ea59852955caa0729b9da` / Work，完整tree相同；三类独立治理审查PASS/0。当前仍39/44，工程与trial验收尚待完成，一个月未起算。真实trial验收/审查/集成后分别按profile计40/41of44，不表示formalGate1–9通过。正式Gate5仍BLOCKED_INDEPENDENT_COPY，WU039/043/044及生产/MMA-PREDEPLOY不因政策发布而完成。
+
+真实S在两个trial验收完成后按Owner本次预授权记录，E=S在Asia/Shanghai加一个日历月；当前S/E为空，不从治理/自动化时间起算。旧7日profile兼容、资源/来源/隐私与操作范围约束、所有实际工程和多周期/故障/恢复证据要求见受审正文。79/primary、44WU、100边、FrontendV4与业务规则不变。
+
+本表仅新规范delta，不自引用manifest；未变规范按前版及 `99e07c967917b9f6571ea59852955caa0729b9da:docs/BASELINE_MANIFEST.md` 继承。spec/三实施计划为受审执行设计，计划澄清不默改冻结合同。MMA以后仅允许明确publication/reconciliation事实层，不用旧map假称实际新部署。
+
+| Frozen delta body | Git blob | Source Work |
+| --- | --- | --- |
+| `docs/PRODUCT_BOUNDARIES.md` | `f827a86883df2d138355828f53b55086be508ff0` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/REQUIREMENTS_TRACEABILITY.md` | `2fa9f3b7a7b4d4218de7642065e2a85946539e41` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/decisions/UDR-002-phased-local-backup.md` | `eb126da50074dc551ed30210b271f92de2c48b47` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/decisions/UDR-011-one-month-nonproduction-trial.md` | `3f8dd42d2b98e8c378c8923fc5a29bc844dd991b` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+| `docs/changes/BCR-011-one-month-nonproduction-trial.md` | `24fffa224f49d4537c044d48529c0f47ce095f87` | `95e0a7df6afb9e43e369148a2933e96b120bf5c0` |
+
+本publication不预报自身SHA、后续独立审查和push结果；实际后续回执见 `D:/Asset Manage/wu041-wu042-trial-20261028/governance-publication-return.json`。
+
+---
+
 # PRODUCT_BASELINE_V10 冻结清单
 
 ## 2026-10-28 WU040 Phase1完成准入正式治理发布（本地，远端待核验）
