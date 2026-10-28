@@ -1,0 +1,6 @@
+[Unit]
+Description=Stop PAM WU040 at the approved test expiry without deleting data
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --user stop pam-caddy.service pam-web.service

@@ -90,10 +90,9 @@ def test_runtime_preflight_rejects_symlink_database(tmp_path):
 
 def test_preflight_rejects_unmigrated_database_without_writing(tmp_path):
     data = tmp_path / "data"
-    release = tmp_path / "release"
+    release = BACKEND.parent
     config = tmp_path / "config"
     data.mkdir()
-    release.mkdir()
     config.mkdir(mode=0o700)
     (config / "web.env").touch(mode=0o600)
     db = data / "test.sqlite3"
@@ -104,7 +103,8 @@ def test_preflight_rejects_unmigrated_database_without_writing(tmp_path):
                PAM_DB_PATH=str(db), PAM_DATA_ROOT=str(data), PAM_RELEASE_ROOT=str(release),
                PAM_CONFIG_ROOT=str(config),
                PAM_TEST_ORIGIN="https://localhost:8443")
-    result = subprocess.run([sys.executable, "-m", "pam.config.preflight"],
+    result = subprocess.run([sys.executable, "-m", "pam.config.preflight",
+                             "--release-root", str(release), "--config-root", str(config)],
                             cwd=BACKEND, env=env, text=True, capture_output=True)
     assert result.returncode != 0
     assert "schema" in result.stderr.lower()
@@ -113,10 +113,9 @@ def test_preflight_rejects_unmigrated_database_without_writing(tmp_path):
 
 def test_preflight_accepts_explicitly_migrated_synthetic_database(tmp_path):
     data = tmp_path / "data"
-    release = tmp_path / "release"
+    release = BACKEND.parent
     config = tmp_path / "config"
     data.mkdir(mode=0o700)
-    release.mkdir()
     config.mkdir(mode=0o700)
     (config / "web.env").touch(mode=0o600)
     db = data / "test.sqlite3"
@@ -131,7 +130,13 @@ def test_preflight_accepts_explicitly_migrated_synthetic_database(tmp_path):
                               cwd=BACKEND, env=env, text=True, capture_output=True)
     assert migrated.returncode == 0, migrated.stderr
     db.chmod(0o600)
-    accepted = subprocess.run([sys.executable, "-m", "pam.config.preflight"],
+    rejected = subprocess.run([sys.executable, "-m", "pam.config.preflight",
+                              "--release-root", str(release), "--config-root", str(tmp_path / "other-config")],
+                             cwd=BACKEND, env=env, text=True, capture_output=True)
+    assert rejected.returncode != 0
+    assert "binding" in rejected.stderr.lower()
+    accepted = subprocess.run([sys.executable, "-m", "pam.config.preflight",
+                              "--release-root", str(release), "--config-root", str(config)],
                               cwd=BACKEND, env=env, text=True, capture_output=True)
     assert accepted.returncode == 0, accepted.stderr
     assert "accepted" in accepted.stdout

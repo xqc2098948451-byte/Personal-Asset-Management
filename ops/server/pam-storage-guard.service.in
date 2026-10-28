@@ -1,0 +1,10 @@
+[Unit]
+Description=PAM WU040 storage budget stop guard
+
+[Service]
+Type=oneshot
+WorkingDirectory=@RELEASE_ROOT@/backend
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+ExecStart=@VENV_ROOT@/bin/python -m pam.config.storage_guard --root @TEST_ROOT@

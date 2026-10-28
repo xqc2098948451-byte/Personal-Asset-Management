@@ -1,0 +1,15 @@
+{
+  "profile": "isolated_linux_test",
+  "python": "3.13.16",
+  "caddy": "2.11.7",
+  "caddy_linux_amd64_binary_sha256": "678ade3bfc088749c81a681adc603333ee0bb023b6a6cfe3c0f58bef8ff854e9",
+  "caddy_release_checksums_algorithm": "sha512",
+  "public_protocols": ["HTTPS over TCP 443"],
+  "acme_profile": "shortlived",
+  "acme_challenge": "tls-alpn-01",
+  "application_scheduler": "disabled",
+  "storage_budget_type": "monitored_stop_not_hard_quota",
+  "code_runtime_budget_bytes": 4294967296,
+  "data_budget_bytes": 2147483648,
+  "minimum_free_bytes": 10737418240
+}

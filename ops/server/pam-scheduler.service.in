@@ -9,11 +9,11 @@ WorkingDirectory=@RELEASE_ROOT@/backend
 EnvironmentFile=@CONFIG_ROOT@/web.env
 UMask=0077
 NoNewPrivileges=yes
-PrivateTmp=yes
+Environment=TMPDIR=@DATA_ROOT@/tmp
 MemoryMax=384M
 CPUQuota=50%
 TasksMax=32
-ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.preflight
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.preflight --release-root @RELEASE_ROOT@ --config-root @CONFIG_ROOT@
 ExecStart=@VENV_ROOT@/bin/python manage.py run_scheduler
 Restart=no
 

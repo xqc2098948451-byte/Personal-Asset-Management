@@ -1,5 +1,6 @@
 """Read-only startup gate for the WU-040 isolated test database."""
 
+import argparse
 import os
 from pathlib import Path
 import sqlite3
@@ -40,6 +41,17 @@ def verify_database(db):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release-root", required=True)
+    parser.add_argument("--config-root", required=True)
+    args = parser.parse_args()
+    release_binding = Path(args.release_root).resolve()
+    config_binding = Path(args.config_root).resolve()
+    if (Path(os.environ["PAM_RELEASE_ROOT"]).resolve() != release_binding
+            or Path(os.environ["PAM_CONFIG_ROOT"]).resolve() != config_binding
+            or Path.cwd().resolve() != release_binding / "backend"
+            or Path(__file__).resolve().parents[2] != release_binding / "backend"):
+        raise ValueError("Unit release/config binding does not match the running code and environment.")
     if os.environ.get("DJANGO_SETTINGS_MODULE") != "pam.config.production":
         raise ValueError("Limited settings module required.")
     from django.conf import settings

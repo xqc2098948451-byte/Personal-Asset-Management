@@ -1,36 +1,52 @@
-# WU040 limited Linux test runtime candidate
+# WU040 limited Linux test runtime
 
-Status: **code/template candidate only**. This procedure does not authorize a host change, a public listener, TLS trust, a real backup, scheduler activation, source collection, migration of an existing database, or production deployment. The WU039 independent copy and Gate5 remain blocked.
+This is a non-production candidate. WU039 Phase 2, the independent copy and Gate5 remain blocked. A running test instance does not complete WU040 or Gate1–9.
 
-## Admission before any server write
+## Owner-approved profile
 
-Record the exact main SHA, approved test origin and allowed client addresses, trusted certificate issuer/profile, test period, storage quota, resource ceiling, dedicated account, and rollback owner. Verify host firewall **and** cloud security group with the authorized administrator. UDR-001 and the specific sudo/account/systemd/Caddy permissions must be explicit. Stop if any item is unknown. Existing `nginx` must not be reconfigured or replaced implicitly.
+Use the existing tencent-pam host, its public IPv4 on TCP 443, a free publicly trusted IP certificate and automatic renewal. No domain is required. The cloud firewall permits TCP 443 for ACME TLS-ALPN validation; Caddy restricts application HTTP requests to the approved current owner address and loopback. Waitress listens only on 127.0.0.1:18000. No HTTP redirect listener or HTTP/3 UDP listener is created. Actual addresses and the seven-day expiry are recorded in the private deployment manifest.
 
-The templates in `ops/server/` contain `@...@` tokens. Resolve them to reviewed absolute paths and an HTTPS origin with a trusted certificate. `Caddyfile.in` binds only `127.0.0.1`; an SSH tunnel may be used after TLS trust is approved. The origin, certificate SAN, `PAM_TEST_ORIGIN`, browser URL, and `PAM_HTTPS_URL` must agree. Do not use `curl -k`, `tls internal`, or a global CA import as a shortcut. A public listener needs a separate approved change.
+Use pamtest and /home/pamtest/pam-wu040. The browser receives a public certificate, without private CA installation or certificate-warning bypass. Caddy uses the explicit ACME shortlived profile with only tls-alpn-01. Verify issuance, chain, IP SAN, validity and renewal configuration before handing over the URL. The monthly traffic allowance is 500 GB as reported by Owner. No new cloud instance, disk, domain or paid subscription is authorized. Preserve the existing nginx service and unrelated configuration.
 
-## Isolated topology and permissions
+## Paths and permissions
 
-Choose actual paths only after host review. Use separate `release`, `data`, and `config` roots owned by the dedicated non-root test account. Suggested **roles**, not approved paths:
+| Role | Binding / permissions |
+| --- | --- |
+| Release | releases/<candidate-sha>/, pinned code and production frontend/dist; read-only after preparation |
+| Runtime | runtime/, independent Python 3.13 venv and verified Caddy 2.11.7 |
+| Data | data/, including sqlite/, evidence/body/, logs/, tmp/, backup-staging/, restore-tests/; private directories 0700 |
+| Config | separate config/ root 0700; web.env, Caddy configuration and manifests 0600 |
+| Secrets | separate secrets/ root 0700, files 0600; outside the static web root |
+| SQLite | new synthetic data/sqlite/pam-test.sqlite3, 0600, FK enabled, DELETE journal |
 
-| Role | Owner / mode | Web access |
-| --- | --- | --- |
-| Release and `frontend/dist` | test account, read-only after build | Caddy reads only `dist` |
-| Data root and `sqlite/`, `evidence/body/`, `backup-staging/`, `restore-tests/`, `logs/` | test account, `0700` | none |
-| Test SQLite | test account, `0600` | none |
-| Config root, `web.env`, certificate key | test account, `0700` root / `0600` files | none |
+Existing data is never migrated, replaced or imported. Rollback stops services and selects a previous reviewed release/config while preserving data. A schema mismatch stops instead of downgrading the database.
 
-The three unit templates cap web at 768 MiB/one CPU and Caddy at 192 MiB/half CPU, with bounded tasks and file size. A total data quota and free-space threshold must be configured and verified at the host filesystem level before deployment; the unit file's `LimitFSIZE` is only a per-file bound. Record the numeric quota and monitoring/stop policy in the deployment evidence. Do not derive it from the host's currently free space.
+## Bounded administrator preparation
 
-## Build and initialize a **new** synthetic test database
+admin-prepare.sh inspect reads linger, UFW/nft and port 443. After the verified Caddy binary is at the exact approved runtime path, admin-prepare.sh prepare checks its pinned SHA-256, makes that binary root-owned 0755, assigns only cap_net_bind_service=ep, enables lingering for pamtest, and adds TCP 443 only if UFW is already active. It never enables an inactive firewall, alters SSH, grants sudo, changes the system Python or modifies nginx.
 
-Use Python 3.13 in an independent venv. Install `backend/requirements.lock` with `pip install --require-hashes -r requirements.lock`; record Python, pip, Django, DRF and Waitress exact versions and binary hashes. Build with the version of Node/npm declared in `frontend/package.json`, `npm ci`, `npm run lint`, `npm run build`; record `dist` hashes. Do not serve Vite or a mock API.
+Caddy runs as pamtest using a user service. Its unit needs NoNewPrivileges=no to acquire the binary's sole file capability at exec; do not add namespace/seccomp options that prevent acquisition. Verify the process UID and effective capability set after start. The API and storage guard keep NoNewPrivileges=yes. No application process runs as root.
 
-Create `web.env` outside the release with a new random test-only secret. Set `DJANGO_SETTINGS_MODULE=pam.config.production`, `PAM_ENVIRONMENT=isolated_linux_test`, the reviewed roots and test origin. The configuration rejects a missing/short key, non-HTTPS origin, missing/relative DB, and colocated release/data. The preflight rejects root, wrong private owner/mode, SQLite corruption/FK error, a non-DELETE journal, and a migration set different from the pinned code. It opens SQLite read-only and does not migrate.
+Install only pam-web.service, pam-caddy.service, the stop-only storage guard and the test-expiry timer under ~/.config/systemd/user/. The application scheduler template stays uninstalled, disabled and unstarted. Infrastructure timers perform no collection, retention/GC, backup or restore.
 
-Only for a **verified new empty file** under the approved data root, create the file mode `0600`, then explicitly run `python manage.py migrate --noinput` using the test environment. Record the command, migration file hashes, `sqlite_master` schema digest, DB file SHA-256, owner/mode, and result in `synthetic-database-init.json`. Use `python manage.py bootstrap_owner` with hidden interactive input and a unique synthetic password. Never put it in shell arguments or evidence. No runtime unit or start script invokes either command. Never point these commands at an existing or production database.
+## Build and explicit synthetic initialization
 
-Run `python -m pam.config.preflight` from `backend/` with the same environment. Review `caddy validate` and `systemd-analyze verify` results for the resolved templates before installing any user units. The scheduler template has no install target, refuses manual start, and requires a separately approved activation marker; leave it uninstalled. Install and start only the approved web/Caddy user units. `ops/server/control.sh start|stop|status|health` controls those units; `health` uses the trusted TLS chain. After testing, stop services and verify ports/processes, retaining the authorized synthetic DB and evidence. Rollback means stop services and restore the prior release/config binding without changing data; a schema mismatch stops rather than downgrades the DB.
+Use Python 3.13.16 with an independent venv and hash-enforced backend/requirements.lock. Record interpreter, SQLite, Django, DRF, Waitress and binary hashes. Node is needed only on the build machine: use reviewed Node/npm, npm ci, npm run lint and npm run build, then transfer the hashed production dist. Do not run Vite or a mock API.
 
-## Verification boundaries
+Create a private test-only web.env with a random dedicated secret and actual reviewed roots/origin. With that protected environment, verify the DB path does not exist, create an empty 0600 file, and explicitly run python manage.py migrate --noinput. Save the command, migration hashes, SQLite schema digest, DB SHA-256 and permissions. Never run this operation on an existing database. Bootstrap the single synthetic owner through the existing management command with hidden password input. Passwords do not enter commands, logs, Git or receipts.
 
-Browser smoke must use the live HTTPS origin and real test API: login/logout, session/CSRF, all nine navigation pages, core DTOs, persistence across service restart, honest backup/scheduler/UNKNOWN status, and absence of data/log exposure. Confirm Caddy only listens on the approved loopback port and Waitress only on loopback. Save component versions, release/config/topology hashes, service start/stop/restart and negative test results. Linux runtime smoke is separate from Gate1–9 acceptance. WU039 Phase 2, independent backup/restore, source collection, scheduler activation, retention/GC and destructive recovery each require their own authorization.
+From the pinned release backend directory run python -m pam.config.preflight --release-root <exact-release> --config-root <exact-config>. It binds unit arguments, environment, actual module path and working directory; checks ownership/modes, existing SQLite integrity/FK/journal and the exact migration set; and performs no migration. Resolve every template token, validate Caddy configuration, and run systemd-analyze --user verify on rendered units before installation.
+
+## Lifecycle, budgets and expiry
+
+Web is capped at 768 MiB and 75% of one CPU; Caddy at 192 MiB and 25%. Total budget is below 1 GiB and one CPU. Code/runtime has a 4 GiB monitored budget, data/config/secrets 2 GiB, and host free space must remain at least 10 GiB. Per-file limit is 1 GiB. A once-per-minute storage guard stops only these test services on over-budget or measurement failure, without deleting data. This is not a filesystem hard quota; short overshoot between checks is possible.
+
+Export PAM_HTTPS_URL and, for host-local verification, PAM_HTTPS_RESOLVE=<public-ip>:443:127.0.0.1. Use sh ops/server/control.sh start|stop|status|health. Start reports success only after both units are active and trusted HTTPS /alive/ returns the exact constant. Failure stops units newly started by that invocation and preserves previously active ones. With Caddy admin off, configuration changes use a controlled restart rather than caddy reload.
+
+Start Web/Caddy explicitly for this first test period; do not enable their automatic boot start. Enable the storage guard and a fixed persistent expiry timer for seven days after handover. Expiry stops Web/Caddy while preserving data. A later restart or extension requires approved operator action. Two-month observation is not inferred from commits or installation; record actual start and obtain Owner confirmation separately.
+
+## Live verification and handover
+
+Use the real HTTPS origin and API for login/logout, Session/CSRF, all nine pages, DTO parsing, restart persistence, error recovery, honest backup/scheduler/UNKNOWN status and absence of private-directory exposure. Confirm listeners, process identity/capabilities/resource limits and final stop behavior. Preserve policy/pins/lifecycle/body/checkpoint state across restart. No cleanup operation is authorized.
+
+Record local and Linux targeted results separately. Owner requested no full-suite rerun in this phase. Independent code review and fresh candidate push verification remain required. Real source collection, application scheduler activation, actual backup/restore, destructive drills and formal production need separate authorization.
