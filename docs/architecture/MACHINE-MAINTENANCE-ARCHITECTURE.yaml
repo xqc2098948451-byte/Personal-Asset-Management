@@ -1,4 +1,249 @@
 {
+  "wu040_runtime_completion_reconciliation": {
+    "schema_version": 1,
+    "recorded_at": "2026-10-28T07:43:56.607119+00:00",
+    "scope": "Observed non-production implementation; final review/integration and Owner literal desktop-close acceptance pending",
+    "wu040_state": "IMPLEMENTED_DEPLOYED_MANUAL_ACCEPTANCE_PENDING",
+    "formal_progress": "38/44",
+    "completed_work_units": "WU001-WU038",
+    "authority": {
+      "product": 10,
+      "architecture": 24,
+      "plan": 21,
+      "frontend": 4,
+      "governance_main": "11e7ae81a792c2c66a02219b3c27632a2f2cca82",
+      "wu039_phase1_predecessor": "SATISFIED",
+      "wu039_whole_complete": false,
+      "gate1": "NOT_CLAIMED",
+      "gate5": "BLOCKED_INDEPENDENT_COPY",
+      "gate8": "OWNER_ONLY_UNCLAIMED",
+      "gate9": "PRODUCTION_NOT_AUTHORIZED",
+      "MMA_PREDEPLOY": "NOT_PASSED"
+    },
+    "version_binding": {
+      "actual_backend_commit": "74658829b71fdeed86e99e46828a04f54d59b29c",
+      "actual_backend_app_tree": "27ba971b75e6a88a1ce54e3216b3d9fbee3969e6",
+      "actual_frontend_commit": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
+      "actual_frontend_tree": "8c6735e5d7cf43069b7969834d74af9ece9892e2",
+      "application_tree_equals_prior_f52c8b7": true,
+      "frontend_tree_and_dist_equal_prior_520dd56": true,
+      "final_integrated_main": "PENDING_ACTUAL_ORDINARY_MERGE_AND_EQUIVALENCE_RECEIPT"
+    },
+    "component_paths": {
+      "settings": [
+        "backend/pam/config/production.py",
+        "backend/pam/config/runtime.py"
+      ],
+      "startup": [
+        "backend/pam/config/preflight.py"
+      ],
+      "lifetime": [
+        "backend/pam/config/lifetime.py",
+        "ops/server/pam-test-expiry.service.in",
+        "ops/server/pam-test-expiry.timer.in"
+      ],
+      "storage_and_log_guard": [
+        "backend/pam/config/storage_guard.py",
+        "ops/server/pam-storage-guard.service.in",
+        "ops/server/pam-storage-guard.timer.in",
+        "ops/server/logrotate.conf.in"
+      ],
+      "web_https": [
+        "backend/pam/config/wsgi.py",
+        "ops/server/pam-web.service.in",
+        "ops/server/pam-caddy.service.in",
+        "ops/server/Caddyfile.in"
+      ],
+      "control": [
+        "ops/server/control.sh"
+      ],
+      "retention_state": [
+        "backend/pam/market/retention.py",
+        "backend/pam/market/models.py",
+        "backend/pam/market/body_intents.py"
+      ],
+      "durable_job_state": [
+        "backend/pam/jobs/models.py",
+        "backend/pam/jobs/management/commands/run_scheduler.py"
+      ]
+    },
+    "public_interfaces": {
+      "http": [
+        "GET /alive/",
+        "/auth/csrf/",
+        "/auth/login/",
+        "/auth/logout/",
+        "/api/v1/system/health/",
+        "/api/v1/system/settings/",
+        "existing authorized asset/strategy/risk/history routes"
+      ],
+      "operator_cli": [
+        "python -m pam.config.preflight --release-root --config-root --data-root --test-root",
+        "python -m pam.config.storage_guard --root [--check-only]",
+        "python -m pam.config.lifetime --config-root --test-root",
+        "sh ops/server/control.sh start|stop|status|health"
+      ],
+      "ReleaseCandidateManifest": {
+        "schema": "ops/server/release-candidate.schema.json",
+        "artifact": "docs/work-units/evidence/WU040-COMPLETION-20261028/ReleaseCandidateManifest.json",
+        "sha256": "34013018015be9c39f2bacd34c8c823f13842eede4f047396b7cc94597dd6f7d"
+      },
+      "LinuxTestRuntimeStatus": {
+        "schema": "ops/server/linux-test-runtime-status.schema.json",
+        "artifact": "docs/work-units/evidence/WU040-COMPLETION-20261028/LinuxTestRuntimeStatus.json",
+        "sha256": "cac52b978fd2846ab828128bf49b248336e1685a64709446e78756f7bc5b4713"
+      },
+      "new_public_business_api": false
+    },
+    "runtime_dependencies": {
+      "python": "3.13.16",
+      "sqlite": "3.53.1",
+      "django": "5.2.18",
+      "drf": "3.18.3",
+      "waitress": "3.0.2",
+      "caddy": "2.11.7",
+      "caddy_binary_sha256": "678ade3bfc088749c81a681adc603333ee0bb023b6a6cfe3c0f58bef8ff854e9"
+    },
+    "source_and_adapter_registry": {
+      "paths": [
+        "backend/pam/market/registry.py",
+        "backend/pam/market/official_profiles.py",
+        "backend/pam/market/source_policy.py"
+      ],
+      "adapter_paths": [
+        "backend/pam/market/adapters/__init__.py",
+        "backend/pam/market/adapters/bond_contracts.py",
+        "backend/pam/market/adapters/chinabond_abc.py",
+        "backend/pam/market/adapters/fund_nav.py",
+        "backend/pam/market/adapters/fund_universe.py",
+        "backend/pam/market/adapters/purchase_constraints.py",
+        "backend/pam/market/adapters/references.py"
+      ],
+      "code_capability": "Existing owning WUs; unchanged admission",
+      "runtime_source_requests": 0,
+      "runtime_validation": "UNCHANGED_NOT_ACTIVATED"
+    },
+    "scheduler_jobs": {
+      "template": "ops/server/pam-scheduler.service.in",
+      "cli": "backend/pam/jobs/management/commands/run_scheduler.py",
+      "unit_installed": false,
+      "active": false,
+      "enabled_job_definitions": 0,
+      "live_job_runs": 0,
+      "lease": "NO_LEASE",
+      "activation": "SEPARATE_OPERATION_AUTHORIZATION_REQUIRED"
+    },
+    "configuration_and_storage": {
+      "observed_bindings": {
+        "backend_root": "/home/pamtest/pam-wu040/releases/74658829b71fdeed86e99e46828a04f54d59b29c/backend",
+        "frontend_root": "/home/pamtest/pam-wu040/releases/520dd56bef85cd7be11b1c1db61d1a3e194efc80/frontend/dist",
+        "data_root": "/home/pamtest/pam-wu040/data",
+        "config_root": "/home/pamtest/pam-wu040/config",
+        "origin": "https://110.42.240.113",
+        "api_listener": "127.0.0.1:18000",
+        "tls_listeners": [
+          "10.0.0.11:443",
+          "127.0.0.1:443"
+        ],
+        "rendered_config_sha256": {
+          "/home/pamtest/pam-wu040/config/web.env": "36d9f7c1aa1094ec7edac2fd51b13de839e5b550763023e4fa16235e7e9e88a9",
+          "/home/pamtest/pam-wu040/config/Caddyfile": "ee4bfd951deb7f10f878dce9fb78245eb122bca54a3bb21d9052497c85d78189",
+          "/home/pamtest/pam-wu040/config/test-lifetime.json": "679ed72c38daeb4e189c924145ed9212f8cabc1252a8e46d871b346ffeeae728",
+          "/home/pamtest/pam-wu040/config/logrotate.conf": "d8ce85ad6926d64e58527398ea4c069060b53818fdc6bab8a90714b837edaf8b",
+          "/home/pamtest/.config/systemd/user/pam-web.service": "f76222e2687b593bb952c4559d8ee270f32059b56c666fa6372f44c9066a4549",
+          "/home/pamtest/.config/systemd/user/pam-caddy.service": "a7211ff1f153ee2f51fed57e0c3a0e5a25ad437fcd28e17d65809e9d48dcaeee",
+          "/home/pamtest/.config/systemd/user/pam-storage-guard.service": "674983b0eeac7e8344c0e58a0f177c7fadc573a31d9fad8354b8b7927eb80ea0",
+          "/home/pamtest/.config/systemd/user/pam-test-expiry.service": "a520520ce8c93a7f94900c43c12b74d805dad939bf3346d559b26665c4bf2c01"
+        }
+      },
+      "sqlite": {
+        "path": "/home/pamtest/pam-wu040/data/sqlite/pam-test.sqlite3",
+        "mode": "0600",
+        "journal": "DELETE",
+        "foreign_keys": true,
+        "migration_count": 60,
+        "auto_migrate": false,
+        "auto_vacuum": false
+      },
+      "private_directories": {
+        "data": "/home/pamtest/pam-wu040/data",
+        "body": "/home/pamtest/pam-wu040/data/evidence/body",
+        "logs": "/home/pamtest/pam-wu040/data/logs",
+        "config": "/home/pamtest/pam-wu040/config",
+        "secrets": "/home/pamtest/pam-wu040/secrets",
+        "backup_staging": "/home/pamtest/pam-wu040/data/backup-staging",
+        "restore_tests": "/home/pamtest/pam-wu040/data/restore-tests"
+      },
+      "secret_values": "EXCLUDED",
+      "logs": {
+        "paths": [
+          "/home/pamtest/pam-wu040/data/logs/web.log",
+          "/home/pamtest/pam-wu040/data/logs/caddy.log"
+        ],
+        "rotation": "size_1MiB_rotate_3_copytruncate_compress_delaycompress",
+        "http_access_log_enabled": false
+      },
+      "lifetime": {
+        "starts_at": "2026-10-28T01:10:56+00:00",
+        "expires_at": "2026-11-04T01:10:56+00:00"
+      },
+      "resource_caps": {
+        "memory_total_mib": 1008,
+        "cpu_total_percent": 100,
+        "code_budget_gib": 4,
+        "private_budget_gib": 2,
+        "minimum_free_gib": 10
+      }
+    },
+    "health": {
+      "liveness": "PASS",
+      "database_integrity": "PASS",
+      "https_auth_api": "PASS",
+      "scheduler": "NO_LEASE",
+      "source_validation": "UNCHANGED_NOT_ACTIVATED"
+    },
+    "backup_and_recovery": {
+      "phase1_code": "IMPLEMENTED_INTEGRATED",
+      "actual_operational_backup_restore": "NOT_EXECUTED",
+      "independent_copy": "NOT_DELIVERED",
+      "gate5": "BLOCKED_INDEPENDENT_COPY",
+      "pruning_recovery": "Unchanged explicit retention recovery tests; no automatic live recovery/GC",
+      "release_rollback": "Stop Web/Caddy, restore exact previous units/config/release binding, preserve data; schema mismatch STOP"
+    },
+    "failure_modes": {
+      "schema_or_binding_mismatch": "Readonly startup rejection; no automatic migration/downgrade",
+      "expiry_or_over_budget": "Stop only test Web/Caddy; preserve data",
+      "guard_oom_timeout_or_command_failure": "OnFailure existing pam-test-expiry.service; OOMPolicy=stop",
+      "log_rotation": "Two literal paths, three numbered archives; copytruncate diagnostic-loss window disclosed"
+    },
+    "acceptance_evidence": {
+      "targeted_tests": {
+        "source_commit": "9a44603a72e280d7f75d8899d3fd1b41577c4245",
+        "passed": 107,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "later_7465882_difference": "Guard OnFailure/documentation only; actual failure/restore checked"
+      },
+      "live_stable_tables_schema_bodies_preserved": 89,
+      "https_authenticated_get_routes": 14,
+      "independence": {
+        "user_systemd_linger": true,
+        "ssh_disconnected_probe": "PASS",
+        "literal_codex_desktop_close": "NOT_PERFORMED"
+      },
+      "index": "docs/work-units/evidence/WU040-COMPLETION-20261028/evidence-index.json",
+      "full_regression": "Prior segmented/equivalent evidence retains original versions; no fresh full/Gate1 claim"
+    },
+    "limits": {
+      "manual_acceptance": "Owner must actually close Codex Desktop and re-login through independent browser",
+      "expiry_extension": false,
+      "new_fees": false,
+      "source_scheduler_gc_backup_restore_authorization": false,
+      "production_authorization": false,
+      "two_month_observation_start": "NOT_ESTABLISHED_BY_OWNER"
+    }
+  },
   "wu040_phase1_completion_policy_publication": {
     "overlay_kind": "GOVERNANCE_PUBLICATION_STATUS",
     "status_at_authoring": "LOCAL_PUBLISHED_REMOTE_PENDING",

@@ -1,3 +1,36 @@
+# 2026-10-28 WU040 工程已部署验证 — 待最终集成与 Owner 手工验收
+
+正式进度 **38/44（86.36%），WU001–WU038 已完成**。WU040 前置修订已发布（Product V10 / Architecture V24 / Plan V21；Frontend V4），工程收尾候选已部署，但不能提前计为完成。
+
+本轮 Linux 定向107/107通过；补齐固定私有日志轮转、RC/status接口和实际MMA映射，完成非空持久状态跨release、真实部署升级/回退及守卫失败停止/恢复核验，89张稳定表/结构/body不变。当前测试入口 [https://110.42.240.113](https://110.42.240.113) 保持原来源限制和2026-11-04 09:10:56（北京时间）到期。
+
+剩余 Owner 动作为：实际关闭 Codex Desktop，在独立浏览器退出并重新登录、检查总览和系统设置，然后反馈结果。该动作目前 NOT_PERFORMED；最终独立复审/普通集成也须另有真实回执。全部关闭后才可计39/44（完成集合为WU001–038加WU040）。WU039整体未完成、Gate5阻断、正式Gate1/8/9未通过，生产未授权。
+
+工程和证据详见[WU040收尾报告](work-units/WU040-COMPLETION-20261028.md)。以下旧条目保留原发布时点。
+
+---
+
+```text
+PROJECT_PROGRESS=38/44
+COMPLETED_WORK_UNITS=WU001-WU038
+WU039_PHASE1_INTEGRATED=YES
+WU039_INTEGRATED_COMPLETE=NO
+WU040_PHASE1_PREREQUISITE=SATISFIED
+WU040_ENGINEERING=IMPLEMENTED_DEPLOYED_TARGETED_VERIFIED
+WU040_FINAL_REVIEW_AND_INTEGRATION=PENDING
+WU040_LITERAL_CODEX_CLOSE_MANUAL=NOT_PERFORMED
+WU040_INTEGRATED_COMPLETE=NO
+FORMAL_GATE1=NOT_CLAIMED
+GATE5=BLOCKED_INDEPENDENT_COPY
+GATE8=OWNER_ONLY_UNCLAIMED
+GATE9=PRODUCTION_NOT_AUTHORIZED
+ACTUAL_OPERATIONAL_START=NOT_ESTABLISHED_BY_OWNER
+TWO_MONTH_REVIEW=NOT_STARTED
+REQUIREMENTS=79
+WORK_UNITS=44
+DIRECT_DAG_EDGES=100
+```
+
 # 2026-10-28 WU040 Phase1完成准入治理发布 — LOCAL PUBLISHED / REMOTE PENDING
 
 Owner直接要求完成WU040并明确选择Phase1满足其前置，精确Work `25d392fd685d322447cdfc5f1b871bb4431c0c30` 经普通no-ff merge `0e91cd7a703958a0f9ae9a4e9a209c94b93cdfd7`集成，完整tree与受审候选相同；三类独立审查0实质发现。Product V10 / Architecture V24 / Plan V21生效（Frontend V4不变）；新发布只调整WU039→WU040边对WU040的完成验收。

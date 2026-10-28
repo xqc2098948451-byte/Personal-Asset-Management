@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_private_rotation_bounds_archives_and_preserves_open_writers _______
+
+tmp_path = WindowsPath('C:/Users/xqc/AppData/Local/Temp/pytest-of-xqc/pytest-2627/test_private_rotation_bounds_a0')
+
+    def test_private_rotation_bounds_archives_and_preserves_open_writers(tmp_path):
+        template = SERVER / "logrotate.conf.in"
+>       assert template.is_file(), "The limited runtime needs explicit bounded log rotation"
+E       AssertionError: The limited runtime needs explicit bounded log rotation
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = WindowsPath('D:/Asset Manage/PAM-wu040-limited-linux-runtime-20261028/ops/server/logrotate.conf.in').is_file
+
+tests\integration\test_runtime_log_rotation.py:16: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/integration/test_runtime_log_rotation.py::test_private_rotation_bounds_archives_and_preserves_open_writers
+1 failed in 0.38s

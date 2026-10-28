@@ -1,0 +1,386 @@
+{
+  "recorded_at": "2026-10-28T07:38:10.934001+00:00",
+  "status": "PREPARED_NOT_DEPLOYED",
+  "previous_backend": "/home/pamtest/pam-wu040/releases/f52c8b789f7026713a3a74a127835d07b1eb3cad",
+  "candidate_backend": "/home/pamtest/pam-wu040/releases/74658829b71fdeed86e99e46828a04f54d59b29c",
+  "unchanged_caddy_config_sha256": "ee4bfd951deb7f10f878dce9fb78245eb122bca54a3bb21d9052497c85d78189",
+  "unchanged_lifetime_sha256": "679ed72c38daeb4e189c924145ed9212f8cabc1252a8e46d871b346ffeeae728",
+  "before_state": {
+    "accounts_accountconfirmation": {
+      "count": 1,
+      "sha256": "e4f3a011c41c19afb19f75e1fc66f2c9b62b9f679f343477f4a527d7cc15b0b9"
+    },
+    "accounts_bondholding": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "accounts_bondholdingrevision": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "accounts_bondinstrument": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "accounts_cashposition": {
+      "count": 1,
+      "sha256": "2d1ad2c4e6fd0986fe2d54557538eb4fb85fd7799ce95d126787bb1e98e1a51f"
+    },
+    "accounts_cashpositionrevision": {
+      "count": 1,
+      "sha256": "6008ba86cebc0546cc67e5ae453e26eb907ae08e97790a796902364727e02f76"
+    },
+    "accounts_dcaplan": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "accounts_dcaplanrevision": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "accounts_fundinstrument": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "accounts_holding": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "accounts_holdingrevision": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "backup_backuplease": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "backup_backuprecord": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "backup_restoretestrecord": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "calculation_calculatedmetric": {
+      "count": 23,
+      "sha256": "781cbe7c163c1d480b0978ea629910438abe412892fe838bc5d6f763a3516e89"
+    },
+    "calculation_captureclosure": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "calculation_currentassessment": {
+      "count": 1,
+      "sha256": "7698309612fc8fdb4dd2eb6bbced8b74e30a3ecddebe06f101be63ed4f182bf9"
+    },
+    "calculation_exactreplayevidence": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "calculation_finding": {
+      "count": 9,
+      "sha256": "186a0a401def76e6beedd3445a8f61a71d6677d01b646dcf13aa34df6b08d93e"
+    },
+    "calculation_inputcapture": {
+      "count": 1,
+      "sha256": "a9451700a1b0b7ad0a356414839c8248e5642132fa18f90ee2e304205046f5fb"
+    },
+    "calculation_resolvedriskevent": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "calculation_riskassessment": {
+      "count": 1,
+      "sha256": "7212b23c48045b5166e6782962d38cb550881fbb49964dfc2043e606018d1ec1"
+    },
+    "calculation_valuationrun": {
+      "count": 1,
+      "sha256": "29d2471d0d55af8113aa18608281260d1cadfc4bd2401a5be7aca70389a98c38"
+    },
+    "core_apimutationreceipt": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "core_coreaudit": {
+      "count": 1,
+      "sha256": "a85359e71b420cad98ad390b1a17fbe4d3cfe725a11bba2c796b75524aba1458"
+    },
+    "core_systemstate": {
+      "count": 1,
+      "sha256": "9989ca10a79d46b733a14186bdcc386fa7e159bf62742a156f75155270832b0e"
+    },
+    "django_content_type": {
+      "count": 93,
+      "sha256": "373e486d702fa457831189fee1633b246d7db98c458b0aff77fa4c1adc73bc44"
+    },
+    "django_migrations": {
+      "count": 60,
+      "sha256": "1a32c41eeb58ae8d40d719c5fc6ab580748211b660497432d87ba3719c942d04"
+    },
+    "history_historicalevidencerelease": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "history_historicalreplayevidence": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "history_historicalreport": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "history_historicalreportitem": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "history_historycorrectionrun": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "history_monthlysnapshot": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "history_monthlysnapshotitem": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "history_reportamendment": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "history_snapshotamendment": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jobs_jobattempt": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jobs_jobbatch": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jobs_jobdefinition": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jobs_jobrun": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jobs_maintenancerecord": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jobs_schedulerheartbeat": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jobs_schedulerlease": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jobs_systemsetting": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_activescope": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bodyreference": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondcollectionfailure": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondenrichmentrequest": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondinstrumentrevision": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondquotecurrent": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondquotepublication": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondquoterefreshstate": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondquoteside": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondquotesnapshot": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondrevisionevidence": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_bondsourceadmission": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_evidenceparse": {
+      "count": 1,
+      "sha256": "e106ea25d335991c0f7e57b4bed1c733a9377bb4f361385b7694ca58e7fbc492"
+    },
+    "market_fundmetadatarevision": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_funduniverseartifact": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_funduniversecurrent": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_funduniversemember": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_funduniversepublication": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_funduniversesnapshot": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_funduniversevalidationclosure": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_funduniversevalidationwindow": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_marketsource": {
+      "count": 1,
+      "sha256": "413d22432aea697dd49b799d62f1c1a3da9f05d3ba6997fa86a75cf853994298"
+    },
+    "market_marketstate": {
+      "count": 1,
+      "sha256": "12758068b5fe27d394ad6dd017784149315b3bf30843178c72cedc174a5ad760"
+    },
+    "market_observation": {
+      "count": 1,
+      "sha256": "1fa4f04f5eb678658d4b56945d16ee42b887761851c8cacd7de2e56d1e30b3a8"
+    },
+    "market_pinrelease": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_protectionowner": {
+      "count": 3,
+      "sha256": "864a492ce29e19976dbc498e62f89bb974a61aa74e124ce6dba93e8303ade48e"
+    },
+    "market_purchaseconstraintartifact": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_purchaseconstraintobservation": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_purchaseconstraintvalidationclosure": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_purchaseconstraintvalidationwindow": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_rawbody": {
+      "count": 1,
+      "sha256": "211051b76e2c529f8f9d1fa9f86fefbdf26ffdd1352336d3a7056ab9ee4f64f7"
+    },
+    "market_rawbodywriteintent": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_rawmarketevidence": {
+      "count": 1,
+      "sha256": "ddcab9884208ac89d7dbae2e02774ffcda18fa439d4cbb40d00cd4eb667b8b6e"
+    },
+    "market_retentionpin": {
+      "count": 2,
+      "sha256": "058a05fdf43417f2b78a046117484863bf53897b6b7b81f142e79d6e30be5c71"
+    },
+    "market_retentionpolicy": {
+      "count": 1,
+      "sha256": "c3f37093c4773061108f8cfedce8eff6da623b18f7c6aa72ff25656d761e6a94"
+    },
+    "market_sourceadmission": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_sourcerefreshattempt": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "market_sourcerefreshpolicy": {
+      "count": 2,
+      "sha256": "22e57c6146ae874ff34a16ba8ad4819171e7398f0f0159a0463be7eb608400ec"
+    },
+    "market_sourcerefreshstate": {
+      "count": 4,
+      "sha256": "095f8f545ab7d51871f03a5442473c7cedd05ca53606d57f2b9c197ab1afeb20"
+    },
+    "market_sourcevalidationrecord": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strategy_goaldefinition": {
+      "count": 1,
+      "sha256": "44e5604ae6f213eb790e21dbd3e09513151b8e4b9a6dbc894b469fce819e62d9"
+    },
+    "strategy_strategyactivation": {
+      "count": 1,
+      "sha256": "460e4634ad72f11eb9e80fae895ca0efac7838a5b06b148b43ad90f3061e6a2c"
+    },
+    "strategy_strategyparameter": {
+      "count": 65,
+      "sha256": "24853f7ffe0f9a48a62c97bed5ce0bdafcc67f489dd9e9228a697d8c3c1b06f6"
+    },
+    "strategy_strategyversion": {
+      "count": 1,
+      "sha256": "17bb3b2beab03e463a4c9519245ed9e23287a5db5a8fb2f63e02b77be0d52256"
+    },
+    "_schema": "dd80888b79529a5cb62ce4ac70b661f4f3fe569453fcc4f5034b21d128b1df00",
+    "_private_body_files": {
+      "0a/0a324afb8047bdce0c0be9c8958942f77371c8985a65ca0a1180f72d9f19ca60": "0a324afb8047bdce0c0be9c8958942f77371c8985a65ca0a1180f72d9f19ca60"
+    }
+  },
+  "staged_unit_sha256": {
+    "pam-web.service": "f76222e2687b593bb952c4559d8ee270f32059b56c666fa6372f44c9066a4549",
+    "pam-caddy.service": "a7211ff1f153ee2f51fed57e0c3a0e5a25ad437fcd28e17d65809e9d48dcaeee",
+    "pam-storage-guard.service": "674983b0eeac7e8344c0e58a0f177c7fadc573a31d9fad8354b8b7927eb80ea0",
+    "pam-test-expiry.service": "a520520ce8c93a7f94900c43c12b74d805dad939bf3346d559b26665c4bf2c01"
+  },
+  "actions_excluded": [
+    "migration",
+    "VACUUM",
+    "source",
+    "scheduler",
+    "GC",
+    "backup",
+    "restore",
+    "expiry_extension"
+  ]
+}

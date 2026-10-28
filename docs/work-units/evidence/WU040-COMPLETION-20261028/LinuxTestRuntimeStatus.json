@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kind": "LinuxTestRuntimeStatus",
+  "recorded_at": "2026-10-28T07:43:56.607119+00:00",
+  "release_manifest_sha256": "34013018015be9c39f2bacd34c8c823f13842eede4f047396b7cc94597dd6f7d",
+  "environment": "isolated_linux_test",
+  "units": {
+    "web": "active",
+    "caddy": "active",
+    "storage_guard_timer": "active",
+    "expiry_timer": "active",
+    "scheduler": "inactive"
+  },
+  "health": {
+    "liveness": "PASS",
+    "database_integrity": "PASS",
+    "https_auth_api": "PASS",
+    "scheduler": "NO_LEASE",
+    "source_validation": "UNCHANGED_NOT_ACTIVATED"
+  },
+  "resource_caps": {
+    "memory_total_mib": 1008,
+    "cpu_total_percent": 100,
+    "code_budget_gib": 4,
+    "private_budget_gib": 2,
+    "minimum_free_gib": 10
+  },
+  "operational_logs": {
+    "paths": [
+      "/home/pamtest/pam-wu040/data/logs/web.log",
+      "/home/pamtest/pam-wu040/data/logs/caddy.log"
+    ],
+    "rotation": "size_1MiB_rotate_3_copytruncate_compress_delaycompress",
+    "http_access_log_enabled": false
+  },
+  "independence": {
+    "user_systemd_linger": true,
+    "ssh_disconnected_probe": "PASS",
+    "literal_codex_desktop_close": "NOT_PERFORMED"
+  },
+  "activity": {
+    "enabled_jobs": 0,
+    "source_attempts": 0,
+    "live_job_runs": 0
+  },
+  "wu040_complete": false,
+  "gate5": "BLOCKED_INDEPENDENT_COPY",
+  "production_authorized": false
+}

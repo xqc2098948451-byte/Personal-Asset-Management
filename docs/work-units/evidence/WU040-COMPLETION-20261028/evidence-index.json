@@ -1,0 +1,148 @@
+{
+  "scope": "WU040 engineering completion; Owner desktop-close manual acceptance and final integration pending",
+  "wu040_complete": false,
+  "formal_progress": "38/44",
+  "backend_source": "74658829b71fdeed86e99e46828a04f54d59b29c",
+  "files": [
+    {
+      "path": "governance-publication-return.json",
+      "sha256": "08c5c8d597c35931952e7356e6edc2fbfd696ad7f3cf23db2ed022b910e18663",
+      "bytes": 898
+    },
+    {
+      "path": "ReleaseCandidateManifest.json",
+      "sha256": "34013018015be9c39f2bacd34c8c823f13842eede4f047396b7cc94597dd6f7d",
+      "bytes": 15404
+    },
+    {
+      "path": "LinuxTestRuntimeStatus.json",
+      "sha256": "cac52b978fd2846ab828128bf49b248336e1685a64709446e78756f7bc5b4713",
+      "bytes": 1369
+    },
+    {
+      "path": "guard-failure-recovery.json",
+      "sha256": "2caebcac05f0958ac88356ec3fb5996bded50f68a918a7bf7f52be41264f8c49",
+      "bytes": 929
+    },
+    {
+      "path": "rollout-prepared.json",
+      "sha256": "6b3bc66dc0917ed381f0384e85f23919716f90f5d3cb7191a4e65790d7fe5310",
+      "bytes": 14004
+    },
+    {
+      "path": "rollout-switch.json",
+      "sha256": "883e3c1c34b6c9cce8e3b30b887fd7e62a0ed957714ba9fbb28aa1b2d1af6e20",
+      "bytes": 841
+    },
+    {
+      "path": "rollout-rollback.json",
+      "sha256": "c2c2baae7a3ba56df0f082f1c2c779ef4315c4a29bf70d2b7c810c4c5783b0e5",
+      "bytes": 843
+    },
+    {
+      "path": "rollout-resume.json",
+      "sha256": "20e288e687603e4bc75b8bd69877d7d4ef90afa4d1027c3e9a826d6bdc6971d0",
+      "bytes": 841
+    },
+    {
+      "path": "live-check-after-disconnect.json",
+      "sha256": "cc650474bd51ae17c608dff0002b991a8dbb194599772ed256ab1b1f211fd4bf",
+      "bytes": 4028
+    },
+    {
+      "path": "before-ssh-disconnect.json",
+      "sha256": "d04384265973a3aee0331c5a821ad4331d747254c183b35a3ab8de3301b0b2a6",
+      "bytes": 1313
+    },
+    {
+      "path": "observed-resource-caps.json",
+      "sha256": "7c1b431f720a6cedb691e8704987d279f4b5e78024d98978147df89701782f8e",
+      "bytes": 387
+    },
+    {
+      "path": "targeted-linux-result.json",
+      "sha256": "b4a005a0b54616a384bc9546db1a313a8a9e1554ac548402d86b50c5c9804c5a",
+      "bytes": 1172
+    },
+    {
+      "path": "targeted-linux.xml",
+      "sha256": "964323685b37d1cae47143b5206315f5de605b8dc789800dca81e746bfe53823",
+      "bytes": 17052
+    },
+    {
+      "path": "targeted-linux.log",
+      "sha256": "8af80d8489948570a28b2b64b4a4bcbd1755140b26cc8e7596b4da83642db4c4",
+      "bytes": 191
+    },
+    {
+      "path": "targeted-launch-path-failure.json",
+      "sha256": "55c58e49bec16a0cf638a318a5cd4e7cd6ce33953cad2af5fb39f1034c05fd4c",
+      "bytes": 1159
+    },
+    {
+      "path": "targeted-launch-path-failure.log",
+      "sha256": "5b32a06bbbc163adba672d24ba53e98e2ecbf98a0231b4e2f2dc2a32b66a0d4c",
+      "bytes": 105
+    },
+    {
+      "path": "completion-source-manifest.json",
+      "sha256": "7a6a3abad472c977f4a5374fc9bdaa1470ea74c05f970523c0fdfa362cdbcf02",
+      "bytes": 61807
+    },
+    {
+      "path": "release-7465882-manifest.json",
+      "sha256": "3bd49e3c7c8b4af649fdf34f1824f0e8e331ceb67df3deff7dd22c615c2fd694",
+      "bytes": 61807
+    },
+    {
+      "path": "contracts-validation.json",
+      "sha256": "efdf731b74ee06e603abdd75d4133a9230feff4a249d7ad6afcb542e572da936",
+      "bytes": 649
+    },
+    {
+      "path": "logrotate-red.txt",
+      "sha256": "bd5a794b9fdce1b6a8272d2f8fd99c5bb30a6ff3045fdae44dd050c327ed33a0",
+      "bytes": 1162
+    },
+    {
+      "path": "release-preservation-local.txt",
+      "sha256": "594019f63b600b173c670be5b25a087a36336b9affaf6c1920e57f0f57a6b91d",
+      "bytes": 4916
+    },
+    {
+      "path": "release-preservation-local-r2.txt",
+      "sha256": "7f2cd4e90aa13f3032ec5e80224b05b76c8fd93a4fcaa8e38a463e338ef6f246",
+      "bytes": 101
+    },
+    {
+      "path": "source-binding.json",
+      "sha256": "672585e248a5a08b93dfcce7dfcb519a4661c84f6cc826b4f2de590ea3d38979",
+      "bytes": 362
+    },
+    {
+      "path": "rollout_r2.py",
+      "sha256": "28e997b19123ce5d1830dc83ce9a74bfcdde19103112864223cec0c5f9df4d13",
+      "bytes": 8319
+    },
+    {
+      "path": "check_guard_failure.py",
+      "sha256": "74f82414cc73a309dad1a8317db7839360b53435edbfeb082c5044511960c723",
+      "bytes": 3715
+    },
+    {
+      "path": "generate_runtime_contracts.py",
+      "sha256": "293e41fcc58a7bb5944d14663c7e8a299da697c6f45077e0839961f6fd34f789",
+      "bytes": 6544
+    },
+    {
+      "path": "verify_runtime_contracts.py",
+      "sha256": "4cca6a95b3cf88a5f9be7f135debc5faf38c626300d1665fa38c04d14efb30f0",
+      "bytes": 3705
+    },
+    {
+      "path": "source-map-validation.json",
+      "sha256": "34453b0f202a3ecee4e2eeaf642a4402bc047f75d32d90690c8473e3ee03f018",
+      "bytes": 652
+    }
+  ]
+}

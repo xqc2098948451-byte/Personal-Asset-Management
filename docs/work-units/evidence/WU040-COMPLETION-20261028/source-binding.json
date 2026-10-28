@@ -1,0 +1,7 @@
+{
+  "backend_commit": "74658829b71fdeed86e99e46828a04f54d59b29c",
+  "backend_app_tree": "27ba971b75e6a88a1ce54e3216b3d9fbee3969e6",
+  "frontend_commit": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
+  "frontend_tree": "8c6735e5d7cf43069b7969834d74af9ece9892e2",
+  "frontend_lock_sha256": "16ee335ef8f197a856403afe88b15db364fe2bbef23d1bb144f34bb12e249e0f"
+}

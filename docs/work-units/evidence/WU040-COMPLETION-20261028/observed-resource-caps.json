@@ -1,0 +1,18 @@
+{
+  "pam-web.service": {
+    "CPUQuotaPerSecUSec": "690ms",
+    "MemoryMax": "805306368"
+  },
+  "pam-caddy.service": {
+    "CPUQuotaPerSecUSec": "250ms",
+    "MemoryMax": "201326592"
+  },
+  "pam-storage-guard.service": {
+    "CPUQuotaPerSecUSec": "50ms",
+    "MemoryMax": "33554432"
+  },
+  "pam-test-expiry.service": {
+    "CPUQuotaPerSecUSec": "10ms",
+    "MemoryMax": "16777216"
+  }
+}

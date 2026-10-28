@@ -1,0 +1,76 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_release_switch_and_rollback_keep_nonempty_pending_state _________
+
+env = {'c': <module 'pam.market.contracts' from 'D:\\Asset Manage\\PAM-wu040-limited-linux-runtime-20261028\\backend\\pam\\m...t.evidence' from 'D:\\Asset Manage\\PAM-wu040-limited-linux-runtime-20261028\\backend\\pam\\market\\evidence.py'>, ...}
+tmp_path = WindowsPath('C:/Users/xqc/AppData/Local/Temp/pytest-of-xqc/pytest-2628/test_release_switch_and_rollba0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000278DA1AFA80>
+
+    def test_release_switch_and_rollback_keep_nonempty_pending_state(env, tmp_path, monkeypatch):
+        from pam.jobs.models import JobBatch, JobDefinition, JobRun
+    
+        protected = add(env, body=b'synthetic protected body')
+        env['r'].pin_inputs('test-owner', 'release-preservation', [protected.pk],
+            pin_class='CURRENT_CALCULATION', reason='synthetic release test', durable=True, require_body=True)
+        pending = add(env, when=date(2020, 2, 2), body=b'synthetic interrupted body')
+        decision = env['service'].body_candidate(pending.evidence.body_id, NOW)
+        assert decision.eligible
+        with monkeypatch.context() as patch:
+            def interrupted(_identity):
+                raise OSError('synthetic interruption before file removal')
+            patch.setattr(env['store'], '_remove', interrupted)
+            with pytest.raises(OSError, match='synthetic interruption'):
+                with env['service']._prepared_body_prune(decision):
+                    pytest.fail('The interruption must prevent body removal')
+        pending.evidence.body.refresh_from_db()
+        assert pending.evidence.body.availability == 'PRUNING'
+        assert pending.evidence.body.prune_intent is not None
+        assert env['store'].path(pending.evidence.body_id).is_file()
+        definition = JobDefinition.objects.create(job_key='synthetic-release-check',
+            handler_key='synthetic-disabled', enabled=False, start_at=NOW, interval_seconds=60)
+        run = JobRun.objects.create(definition=definition, scheduled_slot=NOW, status='RUNNING',
+            config_version=1, checkpoint={'next_batch': 2, 'synthetic': True})
+        JobBatch.objects.create(run=run, batch_key='first', checkpoint={'next_batch': 2},
+            result={'committed_synthetic_rows': 1}, committed_at=NOW)
+        connections.close_all()
+    
+        root = tmp_path / 'release-switch'
+        root.mkdir(mode=0o700)
+        process_env, old_backend, db, preflight = preflight_layout(root)
+        process_env.pop('PAM_AUTH_DB_PATH', None)
+        shutil.copyfile(env['db'], db)
+        db.chmod(0o600)
+        new_release = root / 'releases' / 'upgrade'
+        shutil.copytree(old_backend.parent, new_release)
+        expected = fingerprint(db, env['store'].root)
+        # Only backend roots change; the synthetic schema/data/body/config are durable.
+        for backend in (old_backend, new_release / 'backend', old_backend):
+            selected = backend.parent
+            runtime_env = {**process_env, 'PAM_RELEASE_ROOT': str(selected),
+                           'PYTHONDONTWRITEBYTECODE': '1'}
+            command = [str(selected) if value == str(old_backend.parent) else value for value in preflight]
+            checked = subprocess.run(command, cwd=backend, env=runtime_env, capture_output=True, text=True)
+            assert checked.returncode == 0, checked.stderr
+            with socket.socket() as probe:
+                probe.bind(('127.0.0.1', 0))
+                port = probe.getsockname()[1]
+            process = subprocess.Popen([sys.executable, '-m', 'waitress',
+                f'--listen=127.0.0.1:{port}', 'pam.config.wsgi:application'], cwd=backend,
+                env=runtime_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                for _ in range(200):
+                    assert process.poll() is None, 'Backend exited before readiness'
+                    try:
+                        with urlopen(f'http://127.0.0.1:{port}/alive/', timeout=1) as reply:
+                            assert json.load(reply) == {'status': 'alive'}
+                        break
+                    except OSError:
+                        time.sleep(0.05)
+                else:
+>                   pytest.fail('Backend readiness timed out')
+E                   Failed: Backend readiness timed out
+
+tests\integration\test_runtime_release_preservation.py:96: Failed
+=========================== short test summary info ===========================
+FAILED tests/integration/test_runtime_release_preservation.py::test_release_switch_and_rollback_keep_nonempty_pending_state
+1 failed in 17.71s
