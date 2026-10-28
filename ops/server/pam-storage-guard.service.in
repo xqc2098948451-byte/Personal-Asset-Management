@@ -1,5 +1,6 @@
 [Unit]
 Description=PAM WU040 storage stop guard and bounded private log rotation
+OnFailure=pam-test-expiry.service
 
 [Service]
 Type=oneshot
@@ -7,6 +8,7 @@ WorkingDirectory=@RELEASE_ROOT@/backend
 Environment=PYTHONDONTWRITEBYTECODE=1
 UMask=0077
 NoNewPrivileges=yes
+OOMPolicy=stop
 MemoryMax=32M
 CPUQuota=5%
 TasksMax=8
