@@ -52,7 +52,8 @@ def read_database(profile, *, now):
     with closing(sqlite3.connect(uri, uri=True, timeout=1)) as connection:
         connection.execute('PRAGMA query_only=ON')
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
-        lease = connection.execute('SELECT generation, heartbeat_at, expires_at FROM jobs_schedulerlease WHERE id=1').fetchone()
+        lease = connection.execute('SELECT generation, heartbeat_at, expires_at, owner FROM jobs_schedulerlease WHERE id=1').fetchone()
+        heartbeat = connection.execute('SELECT owner, generation, observed_at, status FROM jobs_schedulerheartbeat WHERE lease_id=1').fetchone()
         jobs = connection.execute('SELECT job_key, enabled, next_slot, last_success_at, last_success_data_date FROM jobs_jobdefinition LIMIT 13').fetchall()
         failures = connection.execute("SELECT COUNT(*) FROM jobs_jobrun WHERE status='FAILED'").fetchone()[0]
         valuation = connection.execute('SELECT data_generation, valuation_date, valuation_at, input_hash FROM calculation_valuationrun WHERE owner_id=? ORDER BY created_at DESC LIMIT 1', (profile.synthetic_owner_id,)).fetchone()
@@ -65,7 +66,7 @@ def read_database(profile, *, now):
         # Integrity is bounded by the same deadline. A timeout is UNKNOWN.
         integrity = connection.execute('PRAGMA quick_check(1)').fetchone()[0] == 'ok'
         foreign_keys = connection.execute('PRAGMA foreign_key_check').fetchone() is None
-    return dict(integrity=integrity and foreign_keys, lease=lease, jobs=jobs, failed_runs=failures,
+    return dict(integrity=integrity and foreign_keys, lease=lease, heartbeat=heartbeat, jobs=jobs, failed_runs=failures,
         valuation=valuation, snapshots=snapshots, source_opportunities=opportunities, backup_records=backup_records,
         restore=restore, backup_ids=backup_ids, restore_pairs=restore_pairs)
 
@@ -144,9 +145,18 @@ def collect_trial_status(profile, *, now, system_reader=read_system, db_reader=r
         status['database'] = 'OK' if db.get('integrity') is True else 'INTEGRITY_FAILED'
         status['failed_runs'] = _count(db.get('failed_runs'))
         lease = db.get('lease')
-        if lease and _count(lease[0]) is not None:
-            heartbeat = datetime.fromisoformat(lease[1]).replace(tzinfo=timezone.utc) if '+' not in lease[1] else datetime.fromisoformat(lease[1])
-            status['lease'] = 'CURRENT' if timedelta(0) <= now - heartbeat <= timedelta(seconds=15) else 'STALE'
+        heartbeat = db.get('heartbeat')
+        if lease and heartbeat:
+            status['lease'] = 'STALE'
+            def instant(value):
+                parsed = datetime.fromisoformat(value)
+                return parsed.replace(tzinfo=timezone.utc) if parsed.utcoffset() is None else parsed
+            lease_at, expires_at, observed_at = instant(lease[1]), instant(lease[2]), instant(heartbeat[2])
+            if (_count(lease[0]) is not None and lease[0] > 0 and type(lease[3]) is str and lease[3]
+                and heartbeat[0] == lease[3] and heartbeat[1] == lease[0] and heartbeat[3] == 'HEALTHY'
+                and expires_at > now and timedelta(0) <= now - lease_at <= timedelta(seconds=15)
+                and timedelta(0) <= now - observed_at <= timedelta(seconds=15) and lease_at == observed_at):
+                status['lease'] = 'CURRENT'
         expected_keys = {job['key'] for job in profile.jobs}
         for job in db.get('jobs', []):
             if job[0] not in expected_keys:
@@ -290,43 +300,112 @@ def append_status(profile, status):
         atomic_private_json(root / 'latest.json', _public_status(status))
 
 
-def write_daily_report(profile, status_samples, *, local_day):
+def _observation_window(profile):
+    from .trial_lifecycle import _window
+    path = profile.config_root / 'trial-start.json'
+    return _window(profile, strict_json(private_bytes(path))) if path.exists() else None
+
+
+def _day_slots(day, window):
+    midnight = datetime.combine(day, datetime.min.time(), tzinfo=SHANGHAI)
+    return {slot for slot in range(288) if window is None or
+        (midnight + timedelta(seconds=(slot+1)*300) > window.starts_at
+         and midnight + timedelta(seconds=slot*300) < window.expires_at)}
+
+
+def retained_samples(profile):
+    root = _report_root(profile)
+    for name in ('samples.jsonl.3','samples.jsonl.2','samples.jsonl.1','samples.jsonl'):
+        try:
+            raw = private_bytes(root / name, max_bytes=1048576)
+        except (OSError, ValueError):
+            continue
+        for line in raw.splitlines():
+            try:
+                record = strict_json(line)
+                if isinstance(record, dict):
+                    yield record
+            except (TypeError, ValueError):
+                continue
+
+
+def write_daily_report(profile, status_samples, *, local_day, _prior_slots=None):
     day = date.fromisoformat(local_day)
-    slots = {}
+    window = _observation_window(profile)
+    expected = _day_slots(day, window)
+    slots = dict(_prior_slots or {})
     source_dates, input_hashes = set(), set()
     for sample in status_samples:
-        value = _sample_summary(sample)
         try:
+            if not isinstance(sample, dict):
+                continue
+            value = _sample_summary(sample)
             instant = datetime.fromisoformat(value['sampled_at'])
             if instant.utcoffset() is None:
+                continue
+            if window and (not window.starts_at <= instant < window.expires_at
+                or sample.get('kind') != 'TrialRuntimeStatusV1' or sample.get('schema_version') != 1
+                or sample.get('scope_sha256') != profile.scope_sha256
+                or sample.get('rc_manifest_sha256') != profile.rc_manifest_sha256):
                 continue
             local = instant.astimezone(SHANGHAI)
             if local.date() != day:
                 continue
-            slot = (local.hour * 3600 + local.minute * 60 + local.second) // 300
-            # Conflicting duplicate observations count conservatively.
+            slot = (local.hour*3600 + local.minute*60 + local.second)//300
+            if slot not in expected:
+                continue
             previous = slots.get(slot)
-            slots[slot] = value['status'] if previous in (None, value['status']) else 'UNKNOWN'
+            slots[slot] = value['status'] if previous in (None,value['status']) else 'UNKNOWN'
             for item in sample.get('source_dates', [])[:12]:
-                if item.get('job') in ('fund-nav-refresh', 'bond-contract-refresh', 'bond-quote-refresh') and _date(item.get('accepted_date')):
-                    source_dates.add((item['job'], item['accepted_date']))
+                if item.get('job') in ('fund-nav-refresh','bond-contract-refresh','bond-quote-refresh') and _date(item.get('accepted_date')):
+                    source_dates.add((item['job'],item['accepted_date']))
             valuation = sample.get('valuation')
-            if isinstance(valuation, dict) and _hash(valuation.get('input_hash')):
+            if isinstance(valuation,dict) and _hash(valuation.get('input_hash')):
                 input_hashes.add(valuation['input_hash'])
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, AttributeError):
             continue
-    missing = 288 - len(slots)
+    missing = len(expected)-len(slots)
     unknown = sum(value != 'HEALTHY' for value in slots.values())
-    report = dict(schema_version=1, kind='TrialDailyReportV1', local_day=local_day,
-        scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
-        observed_slots=len(slots), unknown_slots=unknown, missing_slots=missing,
-        source_dates=[dict(job=job, accepted_date=day) for job, day in sorted(source_dates)[:100]],
+    report = dict(schema_version=1,kind='TrialDailyReportV1',local_day=local_day,
+        scope_sha256=profile.scope_sha256,rc_manifest_sha256=profile.rc_manifest_sha256,
+        window_starts_at=window.starts_at.isoformat() if window else None,
+        window_expires_at=window.expires_at.isoformat() if window else None,
+        expected_slots=len(expected),slots={str(k):v for k,v in sorted(slots.items())},
+        observed_slots=len(slots),unknown_slots=unknown,missing_slots=missing,
+        source_dates=[dict(job=job,accepted_date=value) for job,value in sorted(source_dates)[:100]],
         valuation_input_hashes=sorted(input_hashes)[:288],
         status='OBSERVATION_GAPS' if missing or unknown else 'OBSERVED_HEALTHY',
-        backup_scope='LOCAL_ONLY', notification='NOT_CONFIGURED', formal_gate5='BLOCKED_INDEPENDENT_COPY')
-    path = _report_root(profile) / (local_day + '.json')
-    atomic_private_json(path, report)
-    return ReportReceipt(path, sha256(path.read_bytes()).hexdigest())
+        backup_scope='LOCAL_ONLY',notification='NOT_CONFIGURED',formal_gate5='BLOCKED_INDEPENDENT_COPY')
+    path = _report_root(profile)/(local_day+'.json')
+    atomic_private_json(path,report)
+    return ReportReceipt(path,sha256(path.read_bytes()).hexdigest())
+
+
+def _read_daily(profile, day, window):
+    from .trial_profile import closed
+    record = strict_json(private_bytes(_report_root(profile)/(day.isoformat()+'.json')))
+    closed(record,'schema_version kind local_day scope_sha256 rc_manifest_sha256 window_starts_at window_expires_at expected_slots slots observed_slots unknown_slots missing_slots source_dates valuation_input_hashes status backup_scope notification formal_gate5')
+    expected = _day_slots(day,window)
+    if (type(record['schema_version']) is not int or record['schema_version'] != 1
+        or record['kind'] != 'TrialDailyReportV1' or record['local_day'] != day.isoformat()
+        or record['scope_sha256'] != profile.scope_sha256 or record['rc_manifest_sha256'] != profile.rc_manifest_sha256
+        or record['window_starts_at'] != window.starts_at.isoformat() or record['window_expires_at'] != window.expires_at.isoformat()
+        or record['backup_scope'] != 'LOCAL_ONLY' or record['notification'] != 'NOT_CONFIGURED'
+        or record['formal_gate5'] != 'BLOCKED_INDEPENDENT_COPY' or type(record['slots']) is not dict or len(record['slots']) > 288):
+        raise ValueError('Daily report binding rejected.')
+    slots = {}
+    for key,value in record['slots'].items():
+        if not re.fullmatch(r'0|[1-9][0-9]{0,2}',key) or int(key) not in expected or value not in STATES:
+            raise ValueError('Daily observation slot rejected.')
+        slots[int(key)] = value
+    counts = dict(expected_slots=len(expected),observed_slots=len(slots),
+        unknown_slots=sum(v != 'HEALTHY' for v in slots.values()),missing_slots=len(expected)-len(slots))
+    if any(type(record[key]) is not int or record[key] != value for key,value in counts.items()):
+        raise ValueError('Daily observation counts rejected.')
+    expected_status = 'OBSERVATION_GAPS' if counts['missing_slots'] or counts['unknown_slots'] else 'OBSERVED_HEALTHY'
+    if record['status'] != expected_status:
+        raise ValueError('Daily observation status rejected.')
+    return record,slots
 
 
 def write_incident(profile, status):
@@ -340,23 +419,49 @@ def write_incident(profile, status):
 
 def write_final_report(profile, *, stopped_at):
     root = _report_root(profile)
-    record = strict_json(private_bytes(profile.config_root / 'trial-start.json'))
-    start = datetime.fromisoformat(record['starts_at']).astimezone(SHANGHAI).date()
-    end = stopped_at.astimezone(SHANGHAI).date()
-    days, missing = 0, 0
-    while start <= end:
-        if (root / (start.isoformat() + '.json')).is_file():
-            days += 1
-        else:
-            missing += 1
-        start += timedelta(days=1)
-    report = dict(schema_version=1, kind='TrialFinalReportV1', scope_sha256=profile.scope_sha256,
-        rc_manifest_sha256=profile.rc_manifest_sha256, stopped_at=stopped_at.isoformat(),
-        daily_reports=days, missing_days=missing, status='OBSERVATION_GAPS' if missing else 'REPORTS_AVAILABLE',
-        formal_gate5='BLOCKED_INDEPENDENT_COPY', production_authorized=False, notification='NOT_CONFIGURED')
-    target = root / 'final.json'
-    atomic_private_json(target, report)
-    return ReportReceipt(target, sha256(target.read_bytes()).hexdigest())
+    window = _observation_window(profile)
+    if window is None or stopped_at.utcoffset() is None or stopped_at < window.expires_at:
+        raise ValueError('Final report requires the completed actual observation window.')
+    first = window.starts_at.astimezone(SHANGHAI).date()
+    last = (window.expires_at-timedelta(microseconds=1)).astimezone(SHANGHAI).date()
+    # The terminal partial day is not produced by the normal yesterday-only job.
+    prior = {}
+    try:
+        _,prior = _read_daily(profile,last,window)
+    except (OSError,ValueError,TypeError,KeyError):
+        path = root/(last.isoformat()+'.json')
+        if path.is_file() and not path.is_symlink():
+            # Preserve an invalid artifact instead of replacing its evidence.
+            # Rename also preserves oversized/unreadable artifacts without
+            # loading unbounded data or copying it under the private budget.
+            path.replace(root/('invalid-daily-'+uuid4().hex+'.json'))
+    write_daily_report(profile,retained_samples(profile),local_day=last.isoformat(),_prior_slots=prior)
+    totals = dict(expected_slots=0,observed_slots=0,unknown_slots=0,missing_slots=0)
+    valid_days = invalid_days = days = 0
+    day = first
+    while day <= last:
+        days += 1
+        expected = len(_day_slots(day,window))
+        try:
+            record,_ = _read_daily(profile,day,window)
+            for key in totals:
+                totals[key] += record[key]
+            valid_days += 1
+        except (OSError,ValueError,TypeError,KeyError):
+            invalid_days += 1
+            totals['expected_slots'] += expected
+            totals['missing_slots'] += expected
+        day += timedelta(days=1)
+    report = dict(schema_version=1,kind='TrialFinalReportV1',scope_sha256=profile.scope_sha256,
+        rc_manifest_sha256=profile.rc_manifest_sha256,stopped_at=stopped_at.isoformat(),
+        window_starts_at=window.starts_at.isoformat(),window_expires_at=window.expires_at.isoformat(),
+        days_in_window=days,daily_reports=valid_days,invalid_or_missing_days=invalid_days,
+        healthy_slots=totals['observed_slots']-totals['unknown_slots'],**totals,
+        status='OBSERVATION_GAPS' if totals['missing_slots'] or totals['unknown_slots'] else 'OBSERVED_HEALTHY',
+        formal_gate5='BLOCKED_INDEPENDENT_COPY',production_authorized=False,notification='NOT_CONFIGURED')
+    target = root/'final.json'
+    atomic_private_json(target,report)
+    return ReportReceipt(target,sha256(target.read_bytes()).hexdigest())
 
 
 def main():

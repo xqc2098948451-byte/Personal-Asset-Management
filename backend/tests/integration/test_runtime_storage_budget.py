@@ -67,3 +67,15 @@ def test_storage_guard_measurement_failure_requests_full_stop(monkeypatch, tmp_p
     monkeypatch.setattr(storage_guard.subprocess, 'run', lambda argv, **kw: calls.append(argv))
     assert storage_guard.main() == 1
     assert calls == [['systemctl', '--user', '--no-block', 'start', 'pam-test-expiry.service']]
+
+
+def test_stop_actor_covers_every_service_and_timer_without_stopping_itself():
+    import shlex
+    server = Path(__file__).resolve().parents[3] / 'ops/server'
+    command = next(line for line in (server/'trial-stop.sh').read_text().splitlines() if line.startswith('exec '))
+    targets = set(shlex.split(command)[4:])
+    assert targets == {'pam-web.service','pam-caddy.service','pam-scheduler.service','pam-trial-backup-check.service',
+        'pam-storage-guard.service','pam-storage-guard.timer','pam-trial-monitor.service','pam-trial-monitor.timer','pam-test-expiry.timer'}
+    assert 'pam-test-expiry.service' not in targets
+    from pam.config.trial_operator import STOP_UNITS
+    assert targets==set(STOP_UNITS)
