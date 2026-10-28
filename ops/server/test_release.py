@@ -39,6 +39,7 @@ PROGRESS_METADATA = {'docs/BASELINE_MANIFEST.md','docs/architecture/ARCHITECTURE
     'docs/implementation/IMPLEMENTATION_MANIFEST.md','docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.md',
     'docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml'}
 TRIAL_MMA_KEYS = {'wu041_wu042_trial_runtime_reconciliation','wu041_wu042_trial_completion_publication'}
+_NODE_TEST_WORKER_ENV = {"UV_THREADPOOL_SIZE": "1", "NODE_OPTIONS": "--v8-pool-size=1"}
 
 
 def digest(path):
@@ -793,7 +794,8 @@ def verify_bindings(repo: Path, supplied_manifest: dict, scratch: Path) -> dict:
             test_profile_sha256=digest(repo / "docs/implementation/evidence/WU-041/requirements-test-map.json"),
             tools=current_tool_versions(), synthetic_config=dict(environment="test", settings="pam.config.settings",
                 canonical_db_root=str(Path(scratch).resolve()), legacy_db="", jobs_enabled=False,
-                cleanup_enabled=False, settings_sha256=digest(repo / "backend/pam/config/settings.py")))
+                cleanup_enabled=False, settings_sha256=digest(repo / "backend/pam/config/settings.py"),
+                node_worker_environment=dict(_NODE_TEST_WORKER_ENV)))
         result["dependencies"] = _dependency_inventory(repo, result["tools"])
         errors.extend(result["dependencies"]["errors"])
         errors.extend(validate_runtime_versions(supplied_manifest['runtime'],result['tools']))
@@ -891,6 +893,8 @@ def _synthetic_environment(scratch):
         PAM_SECRET_KEY=secrets.token_hex(48), PAM_TEST_PYTHON=sys.executable,
         PAM_RELEASE_FIXTURE_ROOT=str(scratch / "fixtures"), PAM_TRANSPORT_MODE="loopback_http",
         PLAYWRIGHT_JUNIT_INCLUDE_PROJECT_IN_TEST_NAME="1", PLAYWRIGHT_JUNIT_STRIP_ANSI="1")
+    # Fixed test-child policy; never inherit arbitrary Node flags or alter the parent.
+    env.update(_NODE_TEST_WORKER_ENV)
     return env
 
 

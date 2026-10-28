@@ -739,3 +739,62 @@ def test_linux_fstatfs_observes_real_proc_kernel_filesystem():
         assert module._linux_filesystem_type(descriptor) == 0x9fa0
     finally:
         os.close(descriptor)
+
+
+@pytest.mark.parametrize('inherited', [None, {
+    'NODE_OPTIONS': '--require=/untrusted/inject.cjs --v8-pool-size=128',
+    'UV_THREADPOOL_SIZE': '1024',
+}])
+def test_synthetic_node_workers_are_bounded_without_mutating_parent(tmp_path, monkeypatch, inherited):
+    import os
+    for key in ('NODE_OPTIONS', 'UV_THREADPOOL_SIZE'):
+        if inherited is None:
+            monkeypatch.delenv(key, raising=False)
+        else:
+            monkeypatch.setenv(key, inherited[key])
+    parent = dict(os.environ)
+    child = release_module()._synthetic_environment(tmp_path)
+    assert child['UV_THREADPOOL_SIZE'] == '1'
+    assert child['NODE_OPTIONS'] == '--v8-pool-size=1'
+    assert dict(os.environ) == parent
+
+
+def test_native_node_child_uses_bounded_workers_with_compatible_receipt(tmp_path, monkeypatch):
+    module = release_module()
+    monkeypatch.setenv('NODE_OPTIONS', '--require=/untrusted/inject.cjs --v8-pool-size=128')
+    monkeypatch.setenv('UV_THREADPOOL_SIZE', '1024')
+    (tmp_path / 'logs').mkdir()
+    script = ('console.log(JSON.stringify({uv:process.env.UV_THREADPOOL_SIZE,'
+        'options:process.env.NODE_OPTIONS,allowed:process.allowedNodeEnvironmentFlags.has("--v8-pool-size")}))')
+    receipt = module._execute('bounded-node', [module._node_command(), '-e', script], tmp_path,
+        module._synthetic_environment(tmp_path), tmp_path, 'bounded-node-local', timeout=10)
+    assert receipt['exit_code'] == 0 and receipt['signal'] is None and receipt['timeout'] is False
+    observed = json.loads(Path(receipt['stdout']).read_text(encoding='utf-8'))
+    assert observed == {'uv': '1', 'options': '--v8-pool-size=1', 'allowed': True}
+    assert set(receipt['synthetic_env']) == {'PAM_ENVIRONMENT', 'DJANGO_SETTINGS_MODULE', 'PAM_DB_PATH',
+        'PAM_AUTH_DB_PATH', 'PAM_RELEASE_FIXTURE_ROOT', 'PAM_TRANSPORT_MODE', 'PAM_TEST_AGE_BIN', 'PAM_TEST_AGE_KEYGEN'}
+    assert receipt['stdout_sha256'] == module.digest(receipt['stdout'])
+    assert Path(receipt['stderr']).read_bytes() == b''
+
+
+def test_binding_records_fixed_node_worker_environment(tmp_path, monkeypatch):
+    module = release_module()
+    for name in ('ops/server/release-candidate.schema.json', 'backend/requirements-test.lock',
+            'docs/implementation/evidence/WU-041/requirements-test-map.json', 'backend/pam/config/settings.py'):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{}', encoding='utf-8')
+    (tmp_path / 'docs/implementation/evidence/WU-041/frozen-governance.json').write_text(json.dumps({
+        'source_governance_commit': 'c' * 40, 'files_sha256': {}}), encoding='utf-8')
+    source = {'backend_commit': 'a' * 40}
+    monkeypatch.setattr(module, 'source_bindings', lambda repo: source)
+    monkeypatch.setattr(module, '_git', lambda repo, *args: '' if args[0] == 'status' else
+        'backend/pam/config/settings.py\0' if args[0] == 'ls-files' else 'b' * 40)
+    monkeypatch.setattr(module, 'current_tool_versions', lambda: {})
+    monkeypatch.setattr(module, '_dependency_inventory', lambda *args: {'errors': []})
+    monkeypatch.setattr(module, 'validate_runtime_versions', lambda *args: [])
+    monkeypatch.setattr(module, 'validate_governance_evidence', lambda *args: {'errors': []})
+    bound = module.verify_bindings(tmp_path, {'source': source, 'runtime': {}}, tmp_path)
+    assert bound['status'] == 'VERIFIED', bound['errors']
+    assert bound['synthetic_config']['node_worker_environment'] == {
+        'UV_THREADPOOL_SIZE': '1', 'NODE_OPTIONS': '--v8-pool-size=1'}
