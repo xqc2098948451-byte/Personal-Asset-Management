@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.225" timestamp="2026-10-28T14:08:18.402672+08:00" hostname="VM-0-11-ubuntu"><testcase classname="tests.unit.test_execution_constraints" name="test_fresh_execution_flow_uses_no_business_io_environment_or_clock" time="0.105"><failure message="AssertionError: Traceback (most recent call last):&#10;    File &quot;&lt;string&gt;&quot;, line 35, in &lt;module&gt;&#10;    File &quot;/home/pamtest/pam-wu040/releases/validation-1cbf992-20261028/backend/pam/market/purchase_constraints.py&quot;, line 2, in &lt;module&gt;&#10;      from dataclasses import asdict, dataclass&#10;    File &quot;&lt;frozen importlib._bootstrap&gt;&quot;, line 1369, in _find_and_load&#10;    File &quot;&lt;frozen importlib._bootstrap&gt;&quot;, line 1340, in _find_and_load_unlocked&#10;    File &quot;&lt;frozen importlib._bootstrap&gt;&quot;, line 935, in _load_unlocked&#10;    File &quot;&lt;frozen importlib._bootstrap_external&gt;&quot;, line 1023, in exec_module&#10;    File &quot;&lt;frozen importlib._bootstrap_external&gt;&quot;, line 1119, in get_code&#10;    File &quot;&lt;frozen importlib._bootstrap_external&gt;&quot;, line 1218, in get_data&#10;    File &quot;&lt;string&gt;&quot;, line 24, in audit&#10;    File &quot;&lt;string&gt;&quot;, line 8, in forbidden&#10;  AssertionError: Forbidden execution side effect&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/home/pamtest/pam-wu040/runtime/venv/bin/python', '-B', '-c', '\nimport builtins, datetime, im...ring&gt;&quot;, line 24, in audit\n  File &quot;&lt;string&gt;&quot;, line 8, in forbidden\nAssertionError: Forbidden execution side effect\n').returncode">tests/unit/test_execution_constraints.py:102: in test_fresh_execution_flow_uses_no_business_io_environment_or_clock
+    assert result.returncode == 0, result.stdout+result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "&lt;string&gt;", line 35, in &lt;module&gt;
+E       File "/home/pamtest/pam-wu040/releases/validation-1cbf992-20261028/backend/pam/market/purchase_constraints.py", line 2, in &lt;module&gt;
+E         from dataclasses import asdict, dataclass
+E       File "&lt;frozen importlib._bootstrap&gt;", line 1369, in _find_and_load
+E       File "&lt;frozen importlib._bootstrap&gt;", line 1340, in _find_and_load_unlocked
+E       File "&lt;frozen importlib._bootstrap&gt;", line 935, in _load_unlocked
+E       File "&lt;frozen importlib._bootstrap_external&gt;", line 1023, in exec_module
+E       File "&lt;frozen importlib._bootstrap_external&gt;", line 1119, in get_code
+E       File "&lt;frozen importlib._bootstrap_external&gt;", line 1218, in get_data
+E       File "&lt;string&gt;", line 24, in audit
+E       File "&lt;string&gt;", line 8, in forbidden
+E     AssertionError: Forbidden execution side effect
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/home/pamtest/pam-wu040/runtime/venv/bin/python', '-B', '-c', '\nimport builtins, datetime, im...ring&gt;", line 24, in audit\n  File "&lt;string&gt;", line 8, in forbidden\nAssertionError: Forbidden execution side effect\n').returncode</failure></testcase></testsuite></testsuites>

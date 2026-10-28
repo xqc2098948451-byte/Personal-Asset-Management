@@ -1,0 +1,13 @@
+{
+  "status": "RED_REPRODUCED",
+  "exit_code": 1,
+  "paths": {
+    "prefix": "/home/pamtest/pam-wu040/runtime/venv",
+    "base_prefix": "/home/pamtest/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu",
+    "resolved_base": "/home/pamtest/.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu",
+    "stdlib_file": "/home/pamtest/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/dataclasses.py",
+    "resolved_stdlib_file": "/home/pamtest/.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/dataclasses.py",
+    "raw_contains": false,
+    "resolved_contains": true
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "recorded_at": "2026-10-28T05:52:30.339264+00:00",
+  "stage": "during",
+  "candidate": "1cbf9925c8929e82001c2f5cd89fc98e5601834f",
+  "verified_files": 559,
+  "source_file_mismatches": [],
+  "test_scope": {
+    "MemoryCurrent": "526319616",
+    "MemoryPeak": "611614720",
+    "CPUQuotaPerSecUSec": "1s",
+    "MemoryMax": "671088640",
+    "TasksMax": "128",
+    "ActiveState": "active"
+  },
+  "web": {
+    "MainPID": "3893942",
+    "MemoryCurrent": "113459200",
+    "MemoryPeak": "219172864",
+    "CPUQuotaPerSecUSec": "750ms",
+    "MemoryMax": "805306368",
+    "TasksMax": "64",
+    "ActiveState": "active"
+  },
+  "caddy": {
+    "MainPID": "3917070",
+    "MemoryCurrent": "14131200",
+    "MemoryPeak": "17805312",
+    "CPUQuotaPerSecUSec": "250ms",
+    "MemoryMax": "201326592",
+    "TasksMax": "32",
+    "ActiveState": "active"
+  },
+  "storage": {
+    "code_bytes": 574174808,
+    "private_bytes": 343710455,
+    "free_bytes": 33906524160,
+    "allowed": true
+  },
+  "lifetime": {
+    "test_root": "/home/pamtest/pam-wu040",
+    "starts_at": "2026-10-28T01:10:56+00:00",
+    "expires_at": "2026-11-04T01:10:56+00:00"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "status": "ALL_EXISTING_NODES_COVERED_WITH_EQUIVALENCE_AND_TARGETED_RETEST",
+  "applicable_commit": "4daabb030f1a6ed3db05d0775c136a338b034a89",
+  "collected": 3473,
+  "passed": 3470,
+  "skipped": 3,
+  "unresolved_node_failures": 0,
+  "missing_nodes": [],
+  "extra_nodes": [],
+  "duplicate_accepted_nodes": 0,
+  "accepted_segments": {
+    "accepted_prefix": 1927,
+    "continuation": 1509,
+    "final_purity_retest": 37
+  },
+  "fresh_final_tests": 37,
+  "raw_runs_preserved": {
+    "initial_full_exit": -15,
+    "observer_full_exit": 3,
+    "continuation_exit": 1,
+    "purity_final_exit": 0
+  },
+  "single_process_full_run_passed": false,
+  "cross_segment_session_order_qualified": false,
+  "formal_gate1_claimed": false,
+  "progress": "38/44",
+  "equivalence_seal_sha256": "4684e9832e34bc511b32af84d5ccd2d60a65d1133028a3daf138c53135bcb801",
+  "recorded_at": "2026-10-28T06:18:40.607000+00:00"
+}

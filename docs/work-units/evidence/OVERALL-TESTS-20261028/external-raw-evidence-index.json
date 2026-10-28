@@ -1,0 +1,211 @@
+{
+  "root": "D:\\Asset Manage\\overall-tests-status-20261028",
+  "files": [
+    {
+      "path": "backend/collected-nodes.log",
+      "bytes": 2479658,
+      "sha256": "0cf3a5e359eb8ed43c31a62b713fc041274929d09c0bcb4851b798814f1a51ed"
+    },
+    {
+      "path": "backend/continuation/continuation-selection.json",
+      "bytes": 5016912,
+      "sha256": "96ad8f23c4abcd0bc2a15b24361a296c6fc50684e6785a5bff156ca94bed7914"
+    },
+    {
+      "path": "backend/continuation/full-backend-result.json",
+      "bytes": 181212,
+      "sha256": "4a31c74969486624bc54f12c4f4f308eb0a0af57ee1cd723b60bfb2559d31033"
+    },
+    {
+      "path": "backend/continuation/full-backend.log",
+      "bytes": 205370,
+      "sha256": "2a308885722cb61f68ba3da50fa965f58a367dd01d757839c9f708423eba7e81"
+    },
+    {
+      "path": "backend/continuation/full-backend.xml",
+      "bytes": 246683,
+      "sha256": "852418d4d14915b7b9563dd95577a347eabcf57fd70fd742070c8791abd152f0"
+    },
+    {
+      "path": "backend/continuation/postflight-after.json",
+      "bytes": 1134,
+      "sha256": "bb500144fd65f2742a2c3424154bf89864e9bdc1b58d9f294a6df815694c2e24"
+    },
+    {
+      "path": "backend/continuation/postflight-during.json",
+      "bytes": 1127,
+      "sha256": "e28ecea770cf44fbebf30729985cc2ada3b2a29a866a868391a3717757906b0b"
+    },
+    {
+      "path": "backend/continuation/purity-red.xml",
+      "bytes": 3278,
+      "sha256": "e20254d9c57c15f013db70951b098b1f7e40b7fc353709a2f53ec8f6a968511d"
+    },
+    {
+      "path": "backend/continuation/purity-root-cause.json",
+      "bytes": 613,
+      "sha256": "09be5c076b23073c0cddfb1926cd7cb0ec22f2a47e879f7488d3a55cd648c97d"
+    },
+    {
+      "path": "backend/continuation/run_continuation.py",
+      "bytes": 6015,
+      "sha256": "1bcde35adcaf4abbbb447ee2b33f70d465513168c3f711c62a0a3a5f09eb65a3"
+    },
+    {
+      "path": "backend/final-run/dependency-versions.json",
+      "bytes": 672,
+      "sha256": "c4307076cd5345fda0e16a061a60608ce474a1c0c824ef80250438ec4c14717d"
+    },
+    {
+      "path": "backend/final-run/full-backend-result.json",
+      "bytes": 2191,
+      "sha256": "e0e84b4c54e8f9fb95942552f4055392b01ef9b6a1601cc623f178a04e60e096"
+    },
+    {
+      "path": "backend/final-run/full-backend.log",
+      "bytes": 10110,
+      "sha256": "61122eb27f3907b4845c3016afbc391df6b402a484c337663836885c425953ed"
+    },
+    {
+      "path": "backend/final-run/full-backend.xml",
+      "bytes": 2399524,
+      "sha256": "ef6cc1c077c07685fa2d3a90474a363c8627b741dead05c274c34ef04567e4a2"
+    },
+    {
+      "path": "backend/final-run/observer.py",
+      "bytes": 720,
+      "sha256": "eb869067b78f9d399cdbec3bc7468b8387ffc18d8849a43f76b3e568ea5d150d"
+    },
+    {
+      "path": "backend/final-run/run_full.py",
+      "bytes": 5742,
+      "sha256": "dee067f0d84b31461d7547657ab5b0f6be07cab702d9fe7b0d79f4060879fe57"
+    },
+    {
+      "path": "backend/final-run/source-manifest.json",
+      "bytes": 150849,
+      "sha256": "8630d210c0b9beaf0a62c42752d10df52fb8aa24f969bf408ee05125cdea5bdf"
+    },
+    {
+      "path": "backend/purity-final/aggregate-coverage.json",
+      "bytes": 929,
+      "sha256": "7e22d9376d2079642106c72eee55a04dc035554792f588a974a5fd08fdb9b9bb"
+    },
+    {
+      "path": "backend/purity-final/all-node-results.json",
+      "bytes": 3871709,
+      "sha256": "d18a4b67ed201bf4de5cf560ad422a72a1218ff5372c70836ecfe9bd3246544d"
+    },
+    {
+      "path": "backend/purity-final/collected-final.log",
+      "bytes": 2479658,
+      "sha256": "3d6fd2018ced307afbea03bdb3e96d9aa024650173cc2e86a23a0b18a398635e"
+    },
+    {
+      "path": "backend/purity-final/dependency-versions.json",
+      "bytes": 672,
+      "sha256": "c4307076cd5345fda0e16a061a60608ce474a1c0c824ef80250438ec4c14717d"
+    },
+    {
+      "path": "backend/purity-final/equivalence-seal.json",
+      "bytes": 766,
+      "sha256": "4684e9832e34bc511b32af84d5ccd2d60a65d1133028a3daf138c53135bcb801"
+    },
+    {
+      "path": "backend/purity-final/purity-final-result.json",
+      "bytes": 1342,
+      "sha256": "554d471649d87f423eed0ef8e0ab976dec21b571f5a87334ef435b19376c9e9a"
+    },
+    {
+      "path": "backend/purity-final/purity-final.log",
+      "bytes": 5236,
+      "sha256": "482a682f2f08cf1ab8db258b9d34c9b8640f75f8e2aa9cbbcce19665d7892ef9"
+    },
+    {
+      "path": "backend/purity-final/purity-final.xml",
+      "bytes": 5835,
+      "sha256": "f4539bb9d0826aadcca89cb578023268f223e23a8b5c165dcd11e2f0d057eaef"
+    },
+    {
+      "path": "backend/purity-final/run.py",
+      "bytes": 3624,
+      "sha256": "28a5eaf42bba32ea6050bc24dd107d4c6ee14ccc8cd2379fddbf6e56f0f0de01"
+    },
+    {
+      "path": "backend/purity-final/source-manifest.json",
+      "bytes": 150849,
+      "sha256": "7b474a0720f7b1306657a444b4bf96ed7f1985bfc85a99f238087defc58c779f"
+    },
+    {
+      "path": "backend/purity-win-native.xml",
+      "bytes": 5836,
+      "sha256": "c1b52eb1bf046fbd78703baeac5b14626219c18c42b622ed7cdea16b904121e1"
+    },
+    {
+      "path": "backend/purity-win.log",
+      "bytes": 4699,
+      "sha256": "d608b27c75fb33cbe8c64bd72701fd3408104f9ab44caf0dd161809478452abe"
+    },
+    {
+      "path": "backend/purity-win.xml",
+      "bytes": 14587,
+      "sha256": "bcbc538a169a9bacd6ff5c6ffc7cbf1b33bf8b8c8f8ef607fc1cea569da2b684"
+    },
+    {
+      "path": "backend/schema-check.json",
+      "bytes": 4207,
+      "sha256": "7576cab8266d25fe82d1e1c9939e9e3276bbfdf2961281fe5a3105576024dd7d"
+    },
+    {
+      "path": "backend/windows-entry-green.xml",
+      "bytes": 673,
+      "sha256": "ff66363d816fc1b9f28c13af1dec76ef406b92d0ac1827fe3e13f9a4230e896f"
+    },
+    {
+      "path": "frontend/frontend-summary.json",
+      "bytes": 8902,
+      "sha256": "b0c81fc78eae74b7c41fa3e46131c708c576e54f4eafe9b6ddc596d7e69565e2"
+    },
+    {
+      "path": "frontend/playwright-commands.json",
+      "bytes": 1553,
+      "sha256": "d5c53f3080884c382ef2bdadf48b375b695ae9b7d17978cf1ea7e06ef5a09805"
+    },
+    {
+      "path": "frontend/playwright-junit.xml",
+      "bytes": 12352,
+      "sha256": "aeac2535f1a13cec64cd19de0f126728e88b3879bb28232871cbc6d283482bed"
+    },
+    {
+      "path": "frontend/static-commands.json",
+      "bytes": 3486,
+      "sha256": "2ae9886166cdf6bccb1c4dce47784718841e55fdc0acf70c70a28af40e7f0082"
+    },
+    {
+      "path": "frontend/vitest-junit.xml",
+      "bytes": 74058,
+      "sha256": "2d2c6161c21edf51bd2c0e1900e0cb033e70cb807e6aacf6b60a63fd1573e481"
+    },
+    {
+      "path": "live-check-final.json",
+      "bytes": 3783,
+      "sha256": "23172a01bd1061db952b05971157f197674be366ac4d4458fc7d7a17f83839f8"
+    },
+    {
+      "path": "live-check.json",
+      "bytes": 3784,
+      "sha256": "eaedfda6faabc868c07e4cbbd27896c3ae970337ee9bcbfce895fa594c8653f7"
+    },
+    {
+      "path": "live-nine-pages.json",
+      "bytes": 3601,
+      "sha256": "2c9c3ae48735dcb9486c931a10d1232ac782d2cabec27255c7ad93a8fd2dc48b"
+    },
+    {
+      "path": "seal_final_coverage.py",
+      "bytes": 10361,
+      "sha256": "591f6b61e19f139c01ef6be9740c08e84dc7c959f81d960aab21aeae7fe0d6a1"
+    }
+  ],
+  "excludes": "databases, credentials, ephemeral TLS/age private keys"
+}

@@ -1,55 +1,56 @@
-# 整体现有套件测试与项目状态 — 2026-10-28
+# 整体现有用例回归与项目状态 — 2026-10-28
 
-## 范围与结论状态
+## 本轮结论
 
-Owner 指令：“开始整体测试，并更新一下仓库中的项目状态”。本轮执行完整现有自动套件与线上只读检查；后端完整进程因新增观察工具冲突中断；现按同一候选分段覆盖全部现有用例，续段仍RUNNING。未把准备性测试升级为 WU041/Gate1 正式通过，未合并或推送 main。
+Owner 指令：“开始整体测试，并更新一下仓库中的项目状态”。现已逐项核对全部3473个现有后端node：**3470通过、3个Windows专属skip**（Windows入口另3/3实测通过），无未解决node失败、缺漏、额外项或重复计数。证据采用分段执行、精确文件等价继承和定向重验；**单进程全量PASS、跨段session顺序资格及正式WU041/Gate1均未建立**。原始失败回执保持原退出码。
 
-| 项目 | 本轮结果 |
+| 验证 | 实际结果 |
 | --- | --- |
-| 前端 typecheck / lint / build | 全部 exit 0 |
-| Vitest | 19 文件，311 passed，0 failed / skipped |
-| Playwright | 15 spec，59 passed（app 51 / manual 8），0 failed / skipped / flaky |
-| Windows 开发入口补测 | 3 passed，分别验证默认/绝对/相对 Python 路径到达真实 Waitress bind |
-| 登录限流定向回归 | 原缺陷用例 RED；修复后 11 passed，原 403/429/503 断言保留 |
-| Linux 后端完整现有套件 | 原完整进程exit3/1930 call-pass/1 internal error；接受1929个完整结束node，续段1544项RUNNING，3473项覆盖待最终JUnit集合核验 |
-| 线上只读检查 | 14 GET API 正常；89 业务表及原始证据文件与基线一致；SQLite integrity=ok、外键违规 0、迁移 60 |
-| 线上页面检查 | 九页可达、九页首装饰标题 0；设置4/风险6/策略7分组默认折叠，75 策略字段仍存在 |
+| 前端typecheck / lint / build | 全部exit0 |
+| Vitest | 19文件，311 passed，无失败/skip |
+| Playwright | 15 spec，59 passed（app51/manual8），无失败/skip/flaky |
+| 后端最终接受集合 | 3473唯一node：3470 passed / 3 Windows专属skip |
+| 最终候选Linux定向重验 | execution_constraints文件33项＋估值/风险purity4项，37 passed |
+| Windows补充 | 开发入口3 passed；最终purity37 passed |
+| Django与迁移 | check、makemigrations --check --dry-run、新建合成库60迁移全部通过；integrity=ok、FK违规0 |
+| 线上前后只读检查 | 14 GET API正常，89业务表及原始body哈希与基线一致；60迁移、FK违规0、source/job/enabled jobs均0 |
+| 实际页面 | 九页可达，页首装饰标题已移除；设置4/风险6/策略7折叠分组，75策略字段保留 |
 
-## 精确版本与环境
+## 版本、来源与等价证明
 
-- 本轮 fresh 远端 main：`4b2f02acedfb298d8fd0c3c2654a6f71823df41f`。正式基线 V9/V23/V20，Frontend V4；项目完成数仍 38/44。
-- 前端测试提交及实际静态部署：`520dd56bef85cd7be11b1c1db61d1a3e194efc80`；frontend tree：`8c6735e5d7cf43069b7969834d74af9ece9892e2`。
-- 当前后端测试候选：`1cbf9925c8929e82001c2f5cd89fc98e5601834f`，相对 520dd56 只修改一处测试子进程数据库环境；应用 tree `backend/pam` 为 `27ba971b75e6a88a1ce54e3216b3d9fbee3969e6`，与实际部署后端 `f52c8b789f7026713a3a74a127835d07b1eb3cad` 相同。前端 tree 不变，未重新部署运行时代码。
-- Linux：Ubuntu 24.04 / kernel 6.8.0-124 / Python 3.13.16 / SQLite 3.53.1；559 个源码/测试数据文件按当前 Git blob 和 SHA-256 核验。只使用既有 `wu039-p1` 隔离网络命名空间、合成 IP 93.184.216.34/32 和 loopback，无默认路由；运行身份 pamtest，未使用 sudo 或修改主机网络。
-- 运行保护：独立 scratch DB/temp、MemoryMax 640MiB、CPUQuota 100%、TasksMax 128；私有目录达到1.8GiB或磁盘剩余不足10GiB主动停止，最长6小时。真实 web.env、当前业务库和实际备份目录未作为测试输入。通过用例的临时目录由 pytest 标准 retention 配置清理。
-- Windows 前端：Node 24.21.0 / npm 11.19.0 / Chromium 156.0.8078.4，真实后端 E2E 使用精确锁兼容 Python 3.13.16 和测试自建 SQLite。
+- 正式远端main：`4b2f02acedfb298d8fd0c3c2654a6f71823df41f`，基线Product V9 / Architecture V23 / Plan V20 / Frontend V4；完成集合WU001–038，**38/44（86.36%）**。本轮不merge/push main。
+- 实际部署后端 `f52c8b789f7026713a3a74a127835d07b1eb3cad`；部署和受测前端 `520dd56bef85cd7be11b1c1db61d1a3e194efc80`，frontend tree `8c6735e5d7cf43069b7969834d74af9ece9892e2`。
+- 主要后端分段在 `1cbf9925c8929e82001c2f5cd89fc98e5601834f` 执行；最后测试修复及37项fresh回归绑定 `4daabb030f1a6ed3db05d0775c136a338b034a89`。应用`backend/pam` tree始终为 `27ba971b75e6a88a1ce54e3216b3d9fbee3969e6`，与部署后端相同；frontend、ops、依赖锁和其他测试/数据均不变，未重新部署业务运行时代码。
+- 两个559文件快照中558个文件完全相同，唯一差异是`backend/tests/unit/test_execution_constraints.py`。该文件全部33项在最终候选fresh执行；受影响文件的旧33项全部退出最终接受集合。额外4项purity也以fresh结果替换旧结果。
+- 每项结果保留真实`tested_commit`、适用最终候选、测试文件blob与继承依据。最终接受来源为前缀1927项、续段1509项、fresh37项，共3473；前三次原运行的失败不会被改成PASS。见 [等价证明](evidence/OVERALL-TESTS-20261028/equivalence-seal.json)、[逐node结果](evidence/OVERALL-TESTS-20261028/all-node-results.json)及[聚合校验](evidence/OVERALL-TESTS-20261028/aggregate-coverage.json)。
 
-## 发现与修复
+## 失败、定位与修复
 
-初次 Linux 全量在第101项登录限流跨进程测试出现失败，按收集顺序定位后在 Windows 独立复现。测试继承父 `PAM_DB_PATH`，却只将 legacy `PAM_AUTH_DB_PATH` 改到 pytest 数据库，触发应用本来就应保留的数据库冲突拒绝。初次运行在确认根因后主动停止（exit=-15，576.682秒），不能作为完整套件结果。
+1. 初次运行在登录限流跨进程测试失败：父canonical数据库变量与子legacy路径冲突。单独RED复现后，`1cbf992`使子进程使用当前fixture的canonical路径并移除legacy变量，原403/429/503断言保留；11项定向回归通过。初次完整运行主动停止，exit=-15，不作为完整PASS。
+2. 原完整进程在1930个call-pass后，主代理新增observer写进度文件被SOURCE05安全fixture的`Path.write_text`禁令拦截。4307.906秒、exit3、1 internal error的日志/XML/result保留；仅接受1929项完整闭合node，从模块边界重跑其余1544项。移除observer后使用pytest原生`-vv`和预打开stdout，不改安全fixture。
+3. 续段完成为 **1540 passed / 1 failed / 3 skipped，exit1，4036.010秒**。唯一失败是纯计算隔离测试：uv的`sys.base_prefix`为符号链接，文件已resolve到真实目录，可信根却未resolve，合法`dataclasses.py`被误拒。Linux单node RED及路径证据确认后，`4daabb0`只规范化可信根；写、业务文件、网络、DB、环境、时钟和导入禁令以及原断言全部保留。最终Linux37/37、Windows37/37通过。
+4. Windows入口首次用外部venv junction时relative前置不满足，改用工作树内launcher后3/3通过；purity首次用外接`.pth`依赖环境时正确拒绝根外tzdata，改用已有完整受信venv后37/37通过。均保留原日志，没有放宽访问根来迁就外部依赖。
 
-修复提交 `1cbf992` 仅将该测试子环境绑定到当前 fixture 的 canonical 路径并移除 legacy 变量；未修改应用配置或认证代码，没有 mock、skip、删断言或放宽预期。11项登录限流回归通过，独立审查0项实质发现。修复后重新导出559文件精确快照并启动全部现有后端套件。主代理额外添加的观察插件没有改动fixture/marker/断言，但它在pytest call-report期间写进度文件，与SOURCE05安全fixture禁止`Path.write_text`的约束冲突，触发INTERNALERROR；因此该次完整进程不得登记PASS。
+## 环境与实际运行范围
 
-Windows 入口补测第一次复用外部环境的目录 junction，默认/绝对两项通过，relative 因 `.resolve()` 后路径在工作树之外而失败；这是运行环境前置不满足。随后使用工作树内独立 Python launcher、只读复用已核对依赖，三项全部通过，无源码修改。
+Linux为Ubuntu24.04 / kernel6.8.0-124 / Python3.13.16 / SQLite3.53.1。只复用既有`wu039-p1`网络命名空间，loopback含合成93.184.216.34/32，无默认路由；身份pamtest，无sudo或主机网络修改。源码/fixtures按Git blob与SHA-256核验，两段依赖版本与最终锁逐项相同，结束后559文件再次匹配。
 
-## 覆盖边界与遗留项
+完整段保护为MemoryMax640MiB、CPUQuota100%、TasksMax128，独立scratch DB/temp；私有目录1.8GiB、最小空闲10GiB和6小时保护。最终定向37项使用相同资源上限、独立新目录。当前业务库和web.env未作为自动套件输入；真实来源/调度/实际备份恢复未启动。线上只读探测前后89表及body哈希一致，web PID仍3893942。
 
-1. 这是“全现有套件”，不是全部冻结需求已经闭合。仓库尚无统一 `backend/tests/release/test_frozen_requirements.py` / `frontend/tests/release.spec.ts`，79需求正反例与TEST-06 A–T的完整RC映射仍需正式WU041完成。[IPCR-019](../implementation/changes/IPCR-019-phased-local-backup-admission.md)明确 Phase 1 准备性自动测试不能作为正式Gate1。
-2. 真实 Django/Waitress 会话、策略和人工确认链路由 auth-real/strategy/manual-confirmation 浏览器测试覆盖；history.spec 使用契约 fixture 和路由替换，不能冒称真实后端历史页面全链路。历史持久化/更正/恢复等后端断言以本轮最终 Linux JUnit 为准。浏览器套件仅 Chromium，没有跨浏览器资格结论。
-3. 线上检查证明当前受限试运行可访问及业务事实未被测试改写，不替代同RC真实来源多周期、scheduler运行、完整持久化/安全GC、真实备份恢复和人工技术验收。实际来源请求/JobRun/enabled jobs仍0；页面scheduler UNKNOWN/NO_LEASE与未安装运行的现状一致。
-4. Gate5继续 `BLOCKED_INDEPENDENT_COPY`；WU039/040整体不计完成，WU042正式Gate2–7未完成，WU043用户本人签署未发生，WU044生产未授权，MMA-PREDEPLOY未通过。测试部署许可不传递这些授权。
-5. 免费受信任IP证书和自动续期配置已生效；证书实际后续续期尚未发生。Web/Caddy未设置开机启动；试运行自动到期2026-11-04 09:10:56北京时间，期限/入口ACL/现有500GB月流量套餐不变，没有新付费资源。
-6. 非阻断构建提示：主JS 2374.84kB（gzip 772.38kB），超既有500kB chunk提示；jsdom canvas/ECharts尺寸及颜色环境提示保留在日志，浏览器断言通过。未在本轮引入无关打包重构。
+Windows前端使用Node24.21.0、npm11.19.0、Chromium156.0.8078.4和锁兼容Python3.13.16；真实Django/Waitress测试使用自建合成SQLite。现有主JS2374.84kB（gzip772.38kB）的chunk提示、jsdom canvas/ECharts尺寸提示及颜色环境提示非阻断，原日志保留。
 
-## 证据
+## 正式WU与Gate边界
 
-仓库内 [证据目录](evidence/OVERALL-TESTS-20261028/) 提供逐测试JUnit、精确前端命令/环境、线上检查和失败/修复记录。原始完整日志、159张Playwright截图、7个JSON artifact、合成测试数据库及源码压缩包留在仓库外 `D:/Asset Manage/overall-tests-status-20261028/`；数据库、凭据、临时TLS/age私钥不提交Git。最终证据索引、分段集合核验和结果在续段结束后补齐，不预写PASS或未来提交/推送结果。
+当前结果闭合“全现有node准备性覆盖”，不等于所有冻结需求已验收。79需求正反例和TEST-06 A–T统一RC映射尚未形成；计划中的release统一测试入口仍未实现。[IPCR-019](../implementation/changes/IPCR-019-phased-local-backup-admission.md)明确Phase1准备性自动测试不能作为正式Gate1。
 
+真实会话、策略和手工确认浏览器链路已测；`history.spec.ts`使用契约fixture，不能冒称真实后端历史页面整链路。浏览器仅Chromium；单进程完整会话顺序/跨段状态泄漏检查未认证。后端历史/恢复等已有断言通过，不代替正式人工或真实运营验收。
 
-## 观察工具中断与分段恢复
+WU039 Phase1已集成main，独立故障域副本未交付、真实运行备份/恢复未执行；WU040受限试运行可用但完整WU和候选集成未闭合。WU041正式Gate1未申报，WU042正式Gate2–7未完成，Gate5仍`BLOCKED_INDEPENDENT_COPY`；WU043须用户本人验收，WU044生产与MMA-PREDEPLOY尚未通过。
 
-- 原完整进程：`1cbf992`，4307.906秒，exit3；JUnit1931条记录包括1930个普通call-pass和1个`pytest/internal`错误，0产品断言failure。原始工具/日志/XML/result全部保留，不能改称PASS。
-- 中断发生在 `tests/collector/test_source05_security.py::test_reviewed_structural_shape_passes_only_exact_field_role_gate` 的报告期间；该node正常teardown尚不可确认，因此只接受此前1929个完整结束node。
-- 恢复选择清单包含原3473个精确参数化node、前缀1929项与续段1544项；从该模块首项重跑。新run使用同一559文件manifest、锁与Python，独立scratch/basetemp，移除`-p observer`，只使用pytest原生`-vv`写预先打开的stdout，不改动安全fixture。
-- 续段必须exit0，最终核对所有原node均覆盖、无额外项/缺漏/错误；边界旧call-pass不重复计数。三项Windows入口在Linux仍按原标记skip，并以Windows实测3/3补充。
-- 独立审查认可其作为准备性“全现有套件分段覆盖”的证据；这不等同单进程完整运行exit0，也不验证跨段session fixture/顺序/状态泄漏。正式WU041/Gate1仍未申报。
+试运行入口为[服务器HTTPS IP](https://110.42.240.113)，限制既定来源IP，免费受信任证书及自动续期已配置，未来实际续期尚未发生。Web/Caddy未设置开机启动，自动到期 **2026-11-04 09:10:56北京时间**。没有新增域名、付费资源或变更既有500GB月流量套餐；两个月观察期仍待真实记录及Owner确认，不从状态提交自动起算。
+
+## 证据与发布
+
+[证据索引](evidence/OVERALL-TESTS-20261028/evidence-index.json)记录Git canonical blob字节SHA-256和对象ID；[外部原始索引](evidence/OVERALL-TESTS-20261028/external-raw-evidence-index.json)记录原始字节，避免Windows行尾转换混淆回执。逐项JUnit、原失败日志、根因、等价证明和最终集合均保留。
+
+原始日志、159张Playwright截图、7个JSON artifact及合成测试材料位于仓库外`D:/Asset Manage/overall-tests-status-20261028/`。数据库、凭据、临时TLS/age私钥不进入Git。状态文档和证据仅通过候选分支交付，独立终审、提交和普通分支推送以实际回执为准，不预报未来结果。

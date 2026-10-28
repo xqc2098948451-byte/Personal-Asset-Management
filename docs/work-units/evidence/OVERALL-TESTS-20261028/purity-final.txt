@@ -1,0 +1,48 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.16, pytest-9.1.1, pluggy-1.6.0 -- /home/pamtest/pam-wu040/runtime/venv/bin/python
+django: version: 5.2.18, settings: pam.config.settings (from env)
+rootdir: /home/pamtest/pam-wu040/releases/validation-4daabb0-20261028/backend
+configfile: pyproject.toml
+plugins: django-4.14.0, anyio-4.15.1
+collecting ... collected 37 items
+
+tests/unit/test_execution_constraints.py::test_fresh_execution_flow_uses_no_business_io_environment_or_clock PASSED [  2%]
+tests/unit/test_execution_constraints.py::test_positive_limit_preserves_purchasability_but_constrains_execution[None-True-POSITIVE_PURCHASE_LIMIT] PASSED [  5%]
+tests/unit/test_execution_constraints.py::test_positive_limit_preserves_purchasability_but_constrains_execution[amount1-True-PLAN_WITHIN_LIMIT_SUBJECT_TO_AGGREGATION] PASSED [  8%]
+tests/unit/test_execution_constraints.py::test_positive_limit_preserves_purchasability_but_constrains_execution[amount2-False-PLAN_EXCEEDS_PURCHASE_LIMIT] PASSED [ 10%]
+tests/unit/test_execution_constraints.py::test_positive_limit_preserves_purchasability_but_constrains_execution[amount3-None-LIMIT_BOUNDARY_NOT_PROVEN] PASSED [ 13%]
+tests/unit/test_execution_constraints.py::test_other_exact_identity_or_channel_cannot_supply_a_constraint[changes0] PASSED [ 16%]
+tests/unit/test_execution_constraints.py::test_other_exact_identity_or_channel_cannot_supply_a_constraint[changes1] PASSED [ 18%]
+tests/unit/test_execution_constraints.py::test_other_exact_identity_or_channel_cannot_supply_a_constraint[changes2] PASSED [ 21%]
+tests/unit/test_execution_constraints.py::test_other_exact_identity_or_channel_cannot_supply_a_constraint[changes3] PASSED [ 24%]
+tests/unit/test_execution_constraints.py::test_other_exact_identity_or_channel_cannot_supply_a_constraint[changes4] PASSED [ 27%]
+tests/unit/test_execution_constraints.py::test_other_exact_identity_or_channel_cannot_supply_a_constraint[changes5] PASSED [ 29%]
+tests/unit/test_execution_constraints.py::test_full_suspension_blocks_only_execution PASSED [ 32%]
+tests/unit/test_execution_constraints.py::test_open_and_explicit_no_blocking_restriction_are_normal PASSED [ 35%]
+tests/unit/test_execution_constraints.py::test_resume_must_explicitly_supersede_exact_suspension_and_preserve_its_limit PASSED [ 37%]
+tests/unit/test_execution_constraints.py::test_later_positive_without_resumption_lineage_cannot_erase_suspension PASSED [ 40%]
+tests/unit/test_execution_constraints.py::test_current_official_suspension_has_precedence_over_old_positive PASSED [ 43%]
+tests/unit/test_execution_constraints.py::test_same_date_conflict_is_not_last_fetch_wins PASSED [ 45%]
+tests/unit/test_execution_constraints.py::test_explicit_announcement_correction_resolves_old_same_date_fact PASSED [ 48%]
+tests/unit/test_execution_constraints.py::test_failed_check_and_stale_fallback_keep_fact_and_date_but_never_claim_feasible[changes0] PASSED [ 51%]
+tests/unit/test_execution_constraints.py::test_failed_check_and_stale_fallback_keep_fact_and_date_but_never_claim_feasible[changes1] PASSED [ 54%]
+tests/unit/test_execution_constraints.py::test_unknown_is_explicit_and_not_available PASSED [ 56%]
+tests/unit/test_execution_constraints.py::test_future_effective_event_does_not_replace_current_constraint PASSED [ 59%]
+tests/unit/test_execution_constraints.py::test_missing_effective_date_is_not_filled_from_fetch_time PASSED [ 62%]
+tests/unit/test_execution_constraints.py::test_unknown_unit_and_boundary_are_not_guessed PASSED [ 64%]
+tests/unit/test_execution_constraints.py::test_invalid_plan_amount_is_rejected[amount0] PASSED [ 67%]
+tests/unit/test_execution_constraints.py::test_invalid_plan_amount_is_rejected[amount1] PASSED [ 70%]
+tests/unit/test_execution_constraints.py::test_invalid_plan_amount_is_rejected[amount2] PASSED [ 72%]
+tests/unit/test_execution_constraints.py::test_invalid_plan_amount_is_rejected[10.0] PASSED [ 75%]
+tests/unit/test_execution_constraints.py::test_domain_function_has_no_strategy_mutation_or_trading_inputs PASSED [ 78%]
+tests/unit/test_execution_constraints.py::test_resumption_without_a_resolved_predecessor_is_not_a_new_permission PASSED [ 81%]
+tests/unit/test_execution_constraints.py::test_cross_channel_predecessor_cannot_resolve_a_suspension PASSED [ 83%]
+tests/unit/test_execution_constraints.py::test_conditional_feasibility_exposes_exact_channel_and_aggregate_scope PASSED [ 86%]
+tests/unit/test_execution_constraints.py::test_source_business_date_uses_explicit_shanghai_timezone_at_midnight PASSED [ 89%]
+tests/calculation/test_purity.py::test_complete_calculation_flow_without_database_network_files_environment_or_clock PASSED [ 91%]
+tests/calculation/test_purity.py::test_calculation_imports_stay_inside_pure_stdlib_and_core_values_references PASSED [ 94%]
+tests/risk/test_purity.py::test_risk_complete_flow_without_db_network_files_environment_or_clock PASSED [ 97%]
+tests/risk/test_purity.py::test_risk_imports_remain_inside_stdlib_and_allowed_pure_modules PASSED [100%]
+
+- generated xml file: /home/pamtest/pam-wu040/data/overall-tests-20261028-r4/purity-final.xml -
+============================== 37 passed in 0.71s ==============================
