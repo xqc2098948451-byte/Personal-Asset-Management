@@ -1,4 +1,44 @@
 {
+  "wu040_phase1_completion_policy_candidate": {
+    "overlay_kind": "GOVERNANCE_CANDIDATE_NOT_PUBLISHED",
+    "authority": "UDR-010 / BCR-010 / ACR-023 / IPCR-020",
+    "base_main": "4b2f02acedfb298d8fd0c3c2654a6f71823df41f",
+    "target_baselines": [
+      "PRODUCT_BASELINE_V10",
+      "ARCHITECTURE_BASELINE_V24",
+      "IMPLEMENTATION_PLAN_V21"
+    ],
+    "frontend": "FRONTEND_BASELINE_V4_UNCHANGED",
+    "edge_exception": {
+      "edge": "WU039->WU040",
+      "required_phase": "PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY",
+      "requires_main_integration": true,
+      "does_not_remove_edge": true
+    },
+    "current_completion": {
+      "WU039_complete": false,
+      "WU040_complete": false,
+      "completed": "WU001-WU038",
+      "progress": "38/44"
+    },
+    "prospective_completion": {
+      "condition": "WU040 own full acceptance, independent review and ordinary integration",
+      "completed": "WU001-WU038,WU040",
+      "progress": "39/44"
+    },
+    "gates": {
+      "Gate1": "NOT_CLAIMED_NO_AUTOMATIC_PASS",
+      "Gate5": "BLOCKED_INDEPENDENT_COPY",
+      "Gate8": "USER_ONLY_UNCLAIMED",
+      "Gate9": "PRODUCTION_NOT_AUTHORIZED"
+    },
+    "unchanged_counts": {
+      "requirements": 79,
+      "work_units": 44,
+      "direct_edges": 100
+    },
+    "runtime_actions": "NONE_BY_GOVERNANCE_PUBLICATION"
+  },
   "current_wu039_phase1_integration_publication": {
     "overlay_kind": "PHASE1_IMPLEMENTATION_STATUS_PUBLICATION",
     "precedence": "Latest WU039 Phase 1 code integration; UDR-002 policy and older overlays retain historical authoring-time meaning",
@@ -9885,6 +9925,11 @@
       "source_infrastructure"
     ],
     "allowed_top_level_keys": [
+      "wu040_phase1_completion_policy_candidate",
+      "wu040_phase1_completion_policy_publication",
+      "wu040_runtime_completion_reconciliation",
+      "wu040_completion_publication",
+
       "current_wu039_phase1_integration_publication",
       "udr002_phased_local_backup_publication",
       "udr002_phased_local_backup_candidate",

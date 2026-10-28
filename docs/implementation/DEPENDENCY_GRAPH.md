@@ -1,3 +1,9 @@
+## 2026-10-28 WU040 Phase1完成准入候选 — 未发布
+
+[UDR-010](../decisions/UDR-010-wu040-phase1-completion.md) / [BCR-010](../changes/BCR-010-wu040-phase1-completion.md) / [ACR-023](../architecture/changes/ACR-023-wu040-phase1-completion.md) / [IPCR-020](changes/IPCR-020-wu040-phase1-completion.md)仅前瞻修订WU039→WU040边：WU039 Phase1代码已受审并集成main，可以满足WU040前置；WU040自身完整验收、审查和普通集成仍必须完成。治理发布不计完成，正式完成后集合只能为WU001–038加WU040，39/44；WU039整体仍未完成。
+
+WU041完整RC/完整冻结功能与前置、79需求/A–T及原Gate条件不变，不自动开始或通过WU041。Gate5仍阻断、独立副本和真实取回未交付，Gate8/9及生产/MMA-PREDEPLOY原门槛不变；无来源、scheduler、业务清理、真实备份恢复、额外费用或期限扩展授权。79需求、primary归属、44WU、100直接边保持。以下旧正文均保留原出版时点，只有新manifest发布后本候选生效。
+
 # Dependency DAG
 
 2026-10-26 **IPCR-019 阶段准入候选（未发布）**：44 节点/100 直接边不变，WU039→WU040→WU041→WU042→WU043→WU044 正式完成依赖仍按完整交付判定。仅在 WU039 Phase 1 代码受审集成及独立授权后，WU040 可在 `LIMITED_PHASE1_TEST_PREPARATION` 下开展非生产观察所需准备；不得将其视为 WU039/WU040 完成或向 WU041 正式放行。Gate5 继续要求 Phase 2 独立副本与真实取回，见 [IPCR-019](changes/IPCR-019-phased-local-backup-admission.md)。下方原 DAG 和旧时点说明保留。
