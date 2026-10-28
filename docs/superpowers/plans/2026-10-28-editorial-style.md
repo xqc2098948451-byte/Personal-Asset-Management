@@ -1,6 +1,6 @@
 # Editorial C style Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan inline. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan inline. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Apply the selected MagicPath C visual language while preserving every existing information field and operation.
 
@@ -30,22 +30,34 @@
 
 **Files:** `frontend/src/styles.css`, `frontend/src/features/read/read.css`, `frontend/src/features/manual/manual.css`; existing style blocks in StrategyView, HistoryView, RiskView, SettingsView, HistorySnapshot and OperationalState; presentation keys in `frontend/src/charts/options.ts`.
 
-- [ ] Record the live nine-page baseline and screenshots; record all Vue script/template hashes.
-- [ ] Define C palette and control tokens, restyle shared shell/cards/tables/badges/forms/login and responsive spacing.
-- [ ] Replace scoped legacy blue-gray surface/control colors with the shared tokens; retain selectors and behavior.
-- [ ] Apply the C chart palette/text/axes without changing data, legends, null gaps or accessible tables.
-- [ ] Run `npm run typecheck`, `npm run build`, `npm run lint` and selected existing display/interaction tests. Expected: exit0; no backend full-suite run.
-- [ ] Verify Vue template/script equality and a diff limited to styles/chart presentation/docs.
+- [x] Record the live nine-page baseline and screenshots; record all Vue script/template hashes.
+- [x] Define C palette and control tokens, restyle shared shell/cards/tables/badges/forms/login and responsive spacing.
+- [x] Replace scoped legacy blue-gray surface/control colors with the shared tokens; retain selectors and behavior.
+- [x] Apply the C chart palette/text/axes without changing data, legends, null gaps or accessible tables.
+- [x] Run `npm run build` (includes `vue-tsc --noEmit` typecheck), `npm run lint` and selected existing display/interaction tests. Expected: exit0; no backend full-suite run.
+- [x] Verify Vue template/script equality and a diff limited to styles/chart presentation/docs.
 
 ## Task 2: Review and deliver the test build
 
-- [ ] Perform one independent whole-change review, resolve material findings within scope.
-- [ ] Commit the isolated UI candidate and bind the built assets to its SHA.
-- [ ] Upload a read-only static build under the existing private WU040 root; change only Caddy's static root and restart Caddy. Keep the old root for rollback.
-- [ ] Verify the same real nine pages, labels/fields/section counts, login and confirmation UI; inspect desktop/mobile overflow and console errors.
-- [ ] Keep the working browser entry open, return screenshots and validation summary. Do not merge main or advance any WU/Gate status.
+- [x] Perform one independent whole-change review, resolve material findings within scope.
+- [x] Commit the isolated UI candidate and bind the built assets to its SHA.
+- [x] Upload a read-only static build under the existing private WU040 root; change only Caddy's static root and restart Caddy. Keep the old root for rollback.
+- [x] Verify the same real nine pages, labels/fields/section counts, login and confirmation UI; inspect desktop/mobile overflow and console errors.
+- [x] Keep the working browser entry open, return screenshots and validation summary. Do not merge main or advance any WU/Gate status.
 
 ## Execution notes
 
 - Native inline execution chosen because the visual tokens and scoped styles are tightly coupled; no parallel implementers.
 - Ruling: this is a reversible style-only change, so do not add CSS-mirroring tests or rerun all suites. Existing relevant frontend checks plus real-browser inspection are the verification boundary, following Owner's no-full-rerun direction.
+
+## Execution result
+
+- UI commit `72b72dca148248a8a58083e73d3e8802620b9d81`; frontend tree `2d2af7408235954a79c1d977736c1f35ea6ae2f7`.
+- Build/typecheck/lint passed; 7 selected Vitest files / 150 checks passed; 11 selected Playwright shell/visual checks passed. Existing jsdom canvas notices and color-environment notices are recorded; no new dependency added to silence them.
+- All 35 Vue script/template/custom blocks are unchanged. Chart semantic inputs, values, null gaps, legends and ARIA are unchanged.
+- Independent read-only code review: PASS; no critical, important or minor findings.
+- Real HTTPS: all nine pages match baseline headings/table headers/labels/buttons/statuses/disclosure counts; all nine pass 390px overflow/navigation checks.
+- Real drawer and second confirmation dialog inspected at desktop/mobile sizes; keyboard focus outline checked. Temporary synthetic preview cancelled without save. All persisted table and raw-body hashes match the original WU040 synthetic baseline.
+- Only Caddy's static `root *` line changed. Web PID remained `3893942`; backend release, web.env, test lifetime, TLS, ACL and proxy settings unchanged. Old root/config retained for rollback.
+- Evidence: `D:/Asset Manage/frontend-editorial-style-20261028/`. WU progress/Gates and production authorization unchanged.
+
