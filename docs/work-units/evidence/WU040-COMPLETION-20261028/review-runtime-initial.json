@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "review": "WU040 completion runtime initial read-only review",
+  "verdict": "FAIL",
+  "scope": "Engineering candidate plus external rollout script; not final WU040 closure",
+  "base": "11e7ae81a792c2c66a02219b3c27632a2f2cca82",
+  "head": "9a44603a72e280d7f75d8899d3fd1b41577c4245",
+  "tree": "aba9ca390f666c5f677e858954404b16306fe219",
+  "reviewed_at": "2026-10-28T07:37:59.1545093Z",
+  "rollout_sha256": "0fabdb1576d622878c11a0dbeac6e13075d5a6ca2e2bcbdda80354dcae654468",
+  "blockers": [
+    {
+      "id": "RUNTIME-01",
+      "priority": "P2",
+      "file": "ops/server/pam-storage-guard.service.in",
+      "lines": "10-15",
+      "title": "Guard process failure does not fail closed",
+      "detail": "MemoryMax/TasksMax/TimeoutStartSec can terminate or prevent the measurement process before its own stop branch runs; ExecStartPost logrotate failure likewise fails the guard unit while Web/Caddy remain active. The new unit lacks OnFailure/ExecStopPost handling. This defeats the documented stop-on-unavailable-measurement outer budget protection.",
+      "required_fix": "Add a bounded failure path that stops only pam-caddy.service and pam-web.service on guard startup/timeout/OOM/post-command failure, and verify failure behavior with isolated synthetic units. Normal successful guard execution must leave services running."
+    }
+  ],
+  "general_issues": [],
+  "pending_acceptance": [
+    "Actual switch/rollback/resume receipts were not supplied to this initial review.",
+    "RC/status/MMA and exact final-main equivalence binding are pending; schema definitions alone do not establish observed state.",
+    "Literal Codex Desktop close remains NOT_PERFORMED and cannot support WU040 complete/39-of-44 until the required Owner action is closed."
+  ],
+  "verification": [
+    "Read all 10 new-file/change diffs e68cd649..9a44603, full rollout.py, spec, plan and ledger.",
+    "Read original candidate runtime configuration and operating scripts, frontend behavioral diff and test-only fixes; inspected historical aggregate/equivalence evidence.",
+    "HEAD backend/pam tree equals deployed f52c8b7: 27ba971b75e6a88a1ce54e3216b3d9fbee3969e6.",
+    "HEAD frontend tree equals 520dd56: 8c6735e5d7cf43069b7969834d74af9ece9892e2.",
+    "Local supplied Linux receipt and JUnit agree: source 9a44603, 107 tests, 107 passed, 0 failures/errors/skips; reviewer did not rerun Linux services or tests.",
+    "Two JSON schema files parse; no secrets found in reviewed schemas/documentation.",
+    "git diff --check reports only preserved raw historical failure-output whitespace; do not rewrite historical raw receipts to silence it.",
+    "External rollout disabled-return-code defect has been corrected in inspected bytes.",
+    "Checkout was clean on read-only status inspection; no worktree/index/refs/HEAD mutation performed."
+  ],
+  "strengths": [
+    "Two literal private operational log paths, three archives, copytruncate race explicitly documented; no wildcard business-data deletion.",
+    "Upgrade/root-switch synthetic test preserves all rows/schema and external body hashes plus nonempty pins/checkpoint/prune intent/PRUNING without startup recovery.",
+    "Rollout pins exact old/new backend roots, snapshots private config, preserves frontend Caddy root and lifetime, runs read-only preflight, and stops services on caught rollout failure.",
+    "Gate1/5/8/9 boundaries and manual-close limitation are not prematurely released."
+  ],
+  "declined_to_judge": [
+    {
+      "behavior": "Real source/scheduler/GC, actual operational backup/restore and production",
+      "reason": "Explicitly outside authorized scope and gates remain unclaimed/blocked."
+    },
+    {
+      "behavior": "Literal desktop-close acceptance",
+      "reason": "Requires actual Owner action; structural systemd/SSH evidence is not a substitute."
+    },
+    {
+      "behavior": "Final RC/status/MMA artifact correctness and main integration",
+      "reason": "Artifacts and final exact integration revision not yet available; must be reviewed in follow-up."
+    },
+    {
+      "behavior": "Full regression rerun and single-process ordering qualification",
+      "reason": "Existing segmented evidence is scoped explicitly; this review neither reruns nor upgrades that qualification."
+    }
+  ]
+}

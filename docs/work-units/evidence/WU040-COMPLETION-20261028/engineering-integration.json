@@ -1,0 +1,24 @@
+{
+  "status": "ENGINEERING_LOCAL_MAIN_INTEGRATED_REMOTE_MAIN_PENDING",
+  "recorded_at": "2026-10-28T08:03:43.880956+00:00",
+  "base": "11e7ae81a792c2c66a02219b3c27632a2f2cca82",
+  "reviewed_candidate": "905f233eeacf9d6331453739a82fecdd18645d26",
+  "reviewed_tree": "23c7b2b0aa57aa4b4a37193b7ac5e0f9692fd3ed",
+  "ordinary_merge": "063b413c18ab8445718eb623c6b5e97e50c7ea27",
+  "merge_tree_equals_reviewed_candidate": true,
+  "candidate_remote_verified": true,
+  "main_push_performed": false,
+  "source_backend": "74658829b71fdeed86e99e46828a04f54d59b29c",
+  "source_static": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
+  "runtime_paths_equal_source_7465882": [
+    "backend/pam",
+    "frontend",
+    "ops/server"
+  ],
+  "review_sha256": "8db54d970cdb696d2d589c0e6869783569073df9e44b4e76ab9a1022fe825c61",
+  "formal_progress": "38/44",
+  "wu040_complete": false,
+  "literal_codex_close": "NOT_PERFORMED",
+  "gate5": "BLOCKED_INDEPENDENT_COPY",
+  "production_authorized": false
+}

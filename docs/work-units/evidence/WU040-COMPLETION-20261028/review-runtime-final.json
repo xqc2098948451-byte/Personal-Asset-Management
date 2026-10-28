@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "review": "WU040 final engineering integration candidate review",
+  "recorded_at": "2026-10-28T08:01:52.928133+00:00",
+  "verdict": "PASS",
+  "approval_scope": "Ordinary integration of engineering delivery only; maintain formal progress 38/44 and manual acceptance pending. This is not WU040 completion or Owner acceptance.",
+  "base": "11e7ae81a792c2c66a02219b3c27632a2f2cca82",
+  "head": "905f233eeacf9d6331453739a82fecdd18645d26",
+  "tree": "23c7b2b0aa57aa4b4a37193b7ac5e0f9692fd3ed",
+  "blocking_findings": [],
+  "general_findings": [],
+  "resolved_findings": [
+    {
+      "id": "RUNTIME-01",
+      "resolution": "74658829 adds OnFailure=pam-test-expiry.service and OOMPolicy=stop; existing handler stops only approved Web/Caddy. Provided actual exit-1 injection shows handler execution, both services inactive, exact override removal and restored normal guard/HTTPS.",
+      "evidence": "docs/work-units/evidence/WU040-COMPLETION-20261028/guard-failure-recovery.json",
+      "actual_oom_or_timeout_tested": false
+    }
+  ],
+  "independent_readonly_checks": [
+    "Exact head/tree confirmed; working tree clean. No worktree/index/ref/HEAD or service mutation performed.",
+    "31 evidence-index entries match both original local bytes and tracked Git blob lengths/SHA-256; original failure and first contracts-validation receipts retained.",
+    "390 actual package manifest entries verified against canonical source: 34 byte-identical, 356 only LF-to-CRLF export differences, zero other differences. Only guard template changed between original pytest package and deployed package.",
+    "Canonical/deployed final schema SHA-256 agrees with RC operational template hashes; previous Windows CRLF schema hashes explicitly retained separately.",
+    "RC migration/calculator/adapter/operational-template hashes agree with package; dependency locks and prior reviewed three-file frontend dist bindings checked.",
+    "Four rendered service-unit hashes independently reproduced from 74658829 templates and substitutions; match rollout-resume and RC observed config hashes.",
+    "HEAD backend/pam, frontend and ops trees equal deployed 74658829; backend app remains identical to f52c8b7 and frontend remains identical to 520dd56.",
+    "MMA previous 47 objects and original JSON suffix preserved; new overlay distinguishes actual live refs and future main pending equivalence.",
+    "Two artifact values validated against every keyword used by their closed schemas; no general-purpose JSON Schema conformance claim.",
+    "Supplied 107-test JUnit, result and text receipts agree, with true tested commit 9a44603 retained; no fresh full-suite or formal Gate1 claim.",
+    "Switch/rollback/resume receipts bind correct releases and retain 89 stable tables/schema/body plus original expiry/Caddy config.",
+    "Independent arithmetic of observed unit limits yields 1008MiB and 100% one CPU; no new scheduler/source/GC/real backup/production scope.",
+    "SSH-disconnect probe records stable systemd processes, trusted HTTPS/authenticated 14 GETs, ACL and private-path checks; Caddy /proc EACCES is explicitly disclosed.",
+    "RC/status/report/MMA all preserve WU040 false, 38/44 and literal Codex close NOT_PERFORMED; Gate1/5/8/9 remain unclaimed/blocked."
+  ],
+  "formal_state": {
+    "progress": "38/44",
+    "completed_work_units": "WU001-WU038",
+    "wu040_complete": false,
+    "literal_codex_close": "NOT_PERFORMED",
+    "formal_gate1": "NOT_CLAIMED",
+    "gate5": "BLOCKED_INDEPENDENT_COPY",
+    "gate8": "OWNER_ONLY_UNCLAIMED",
+    "gate9": "PRODUCTION_NOT_AUTHORIZED"
+  },
+  "declined_to_judge": [
+    {
+      "behavior": "Literal Codex Desktop close and subsequent independent-browser login",
+      "reason": "Owner manual action remains NOT_PERFORMED; this engineering PASS does not sign it or formally complete WU040."
+    },
+    {
+      "behavior": "Actual OOM/timeout resource-exhaustion injection",
+      "reason": "Not executed; accept configured systemd failure routing plus actual exit-code handler test within bounded authorization. No claim of empirical OOM/timeout testing."
+    },
+    {
+      "behavior": "Future main merge, publication and fresh remote equality",
+      "reason": "This review authorizes the exact engineering candidate; the actual merge/tree/blob and remote-ref receipts remain subsequent work."
+    },
+    {
+      "behavior": "Production, Gate1/5/8/9 approval, live source/scheduler/GC, real operational backup/restore and observation start",
+      "reason": "Outside current scope and explicitly remain blocked, unclaimed or Owner-only."
+    },
+    {
+      "behavior": "Fresh full-suite, cross-segment ordering, future certificate renewal and live host state after evidence timestamps",
+      "reason": "Not rerun/observed by this read-only reviewer; retain actual historical qualification and timestamp boundaries."
+    }
+  ],
+  "verification_mode": "Independent local read-only source, hashes, schemas and evidence consistency; no direct remote service action or Linux test rerun."
+}

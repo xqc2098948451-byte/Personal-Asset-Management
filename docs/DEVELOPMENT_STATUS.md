@@ -1,3 +1,36 @@
+# 2026-10-28 当前进度：WU040 工程已集成，手工验收待完成
+
+正式完成 **38/44（86.36%），WU001–WU038**。WU040 的部署、日志、发布/运行接口、维护图和定向工程验收已交付；精确候选 `905f233eeacf9d6331453739a82fecdd18645d26` 经独立审查 PASS/0 后普通 no-ff merge `063b413c18ab8445718eb623c6b5e97e50c7ea27` 集成本地 main，完整 tree 与受审候选相同。
+
+**WU040 尚不计完成：只缺 Owner 实际关闭 Codex Desktop 后，在独立浏览器重新登录并确认总览、系统设置可读取。** SSH 断开后的独立登录已实测，但不会替代这项合同手工动作。收到实际结果并闭合交付记录后，才可计为39/44（WU001–038加WU040）。WU039整体未完成、Gate5阻断、正式Gate1/8/9未通过，生产未授权。
+
+本轮 Linux 定向107/107通过；实际升级/回退/恢复保留89张稳定表、结构和body；守卫失败停止/恢复通过，最终工程复审无剩余阻断。实际后端7465882、前端520dd56；当前 main 与部署源码的 backend/frontend/ops 子树一致，部署路径未伪称改为本地main。此前分段回归/前端证据按真实版本保留，本轮未重跑全量。
+
+测试入口 [https://110.42.240.113](https://110.42.240.113) 保持既定来源限制、免费可信证书、原每月500GB套餐；到期仍为 **2026-11-04 09:10:56（北京时间）**。Product V10 / Architecture V24 / Plan V21 / Frontend V4 不变，观察期起点未由Owner确认。
+
+详见[WU040工程交付报告](work-units/WU040-COMPLETION-20261028.md)。本次publication不预报自身SHA、后续独立publication审查或远端推送结果；事后回执保存在 `D:/Asset Manage/wu040-completion-20261028/engineering-publication-return.json`。下方条目保留其原发布时点。
+
+```text
+PROJECT_PROGRESS=38/44
+PROJECT_PROGRESS_PERCENT=86.36%
+COMPLETED_WORK_UNITS=WU001-WU038
+WU039_PHASE1_INTEGRATED_REMOTE_PUBLISHED=YES
+WU039_INTEGRATED_COMPLETE=NO
+WU040_ENGINEERING_INTEGRATED=YES
+WU040_ENGINEERING_REVIEW=PASS_0_MATERIAL_FINDINGS
+WU040_LITERAL_CODEX_CLOSE_MANUAL=NOT_PERFORMED
+WU040_INTEGRATED_COMPLETE=NO
+FORMAL_GATE1=NOT_CLAIMED
+GATE5=BLOCKED_INDEPENDENT_COPY
+GATE8=OWNER_ONLY_UNCLAIMED
+GATE9=PRODUCTION_NOT_AUTHORIZED
+REQUIREMENTS=79
+WORK_UNITS=44
+DIRECT_DAG_EDGES=100
+```
+
+---
+
 # 2026-10-28 WU040 工程已部署验证 — 待最终集成与 Owner 手工验收
 
 正式进度 **38/44（86.36%），WU001–WU038 已完成**。WU040 前置修订已发布（Product V10 / Architecture V24 / Plan V21；Frontend V4），工程收尾候选已部署，但不能提前计为完成。

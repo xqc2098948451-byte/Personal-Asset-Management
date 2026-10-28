@@ -1,3 +1,11 @@
+# 当前工程交付集成结果（手工验收仍待完成）
+
+工程独立复审[PASS/0](evidence/WU040-COMPLETION-20261028/review-runtime-final.json)，受审Work `905f233eeacf9d6331453739a82fecdd18645d26` 已经普通no-ff merge `063b413c18ab8445718eb623c6b5e97e50c7ea27` 集成本地main；完整tree与Work一致，runtime/source子树等价检查通过。初审发现与修复、真实回退/恢复及所有原始失败仍保留。下方“待最终复审/集成”为候选报告编写时点，当前事实以本段及MMA publication为准。
+
+本次不代签Owner手工动作，**正式仍38/44、WU040未完成**。所需动作只有关闭Codex、独立浏览器重新登录并读取总览/系统设置后反馈。Owner无须提供任何凭据。publication review/远端结果不在编写时预报，实际后续回执位于 `D:/Asset Manage/wu040-completion-20261028/engineering-publication-return.json`。
+
+---
+
 # WU040 工程收尾与手工验收待办
 
 ## 当前结论

@@ -1,3 +1,11 @@
+# 2026-10-28 当前 WU040 工程集成绑定 — 手工验收待完成
+
+对应最高优先级 YAML `wu040_completion_publication`：受审Work `905f233eeacf9d6331453739a82fecdd18645d26` 经普通merge `063b413c18ab8445718eb623c6b5e97e50c7ea27` 集成本地main，tree与Work相同。backend、frontend、ops/server与实际部署源码7465882的canonical子树相同；实际静态产物仍为520dd56，精确导出行尾与dist绑定见既有seal。下层runtime reconciliation的“final main pending”只保留其候选编写时点，当前绑定由本publication明确覆盖。未来metadata descendant只有保持这些路径及受审runtime事实不变才可继承此等价关系。
+
+工程review PASS/0，实际运行核验已交付；**WU040=false、38/44、Codex关闭手工步骤NOT_PERFORMED**。WU039整体、Gate5阻断、Gate1/8/9和MMA-PREDEPLOY原门槛不变。本层不预报后续publication review/push结果，事后回执见工程报告。以下候选/历史层原件保留。
+
+---
+
 # 2026-10-28 WU040 实际运行核对层 — 待最终复审/集成与手工验收
 
 本层对应 YAML `wu040_runtime_completion_reconciliation`，覆盖下方历史部署计划/旧实施时点；只描述本次受限非生产实例。正式进度仍为 WU001–WU038，38/44；WU039 Phase1 满足前置，WU039 整体与 Gate5 仍未完成。
