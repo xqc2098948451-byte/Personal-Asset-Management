@@ -29,9 +29,10 @@ def test_private_rotation_bounds_archives_and_preserves_open_writers(tmp_path):
     config = tmp_path / "logrotate.conf"
     config.write_text(template.read_text().replace("@DATA_ROOT@", str(data)))
     state = tmp_path / "rotation.state"
-    for name in ("web.log", "caddy.log"):
+    names = ("web.log", "caddy.log", "scheduler.log", "monitor.log", "backup.log")
+    for name in names:
         (logs / name).touch(mode=0o600)
-    streams = [(logs / name).open("ab", buffering=0) for name in ("web.log", "caddy.log")]
+    streams = [(logs / name).open("ab", buffering=0) for name in names]
     try:
         for cycle in range(5):
             for stream in streams:
@@ -39,7 +40,7 @@ def test_private_rotation_bounds_archives_and_preserves_open_writers(tmp_path):
             result = subprocess.run([binary, "--state", str(state), str(config)],
                                     text=True, capture_output=True)
             assert result.returncode == 0, result.stderr
-            for name, stream in zip(("web.log", "caddy.log"), streams):
+            for name, stream in zip(names, streams):
                 assert (logs / name).stat().st_ino == os.fstat(stream.fileno()).st_ino
                 stream.write(b"writer survived rotation\n")
                 assert (logs / name).read_bytes() == b"writer survived rotation\n"

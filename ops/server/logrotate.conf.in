@@ -1,5 +1,5 @@
-# Only the two private operational outputs; no HTTP access log or business data.
-"@DATA_ROOT@/logs/web.log" "@DATA_ROOT@/logs/caddy.log" {
+# Fixed private operational outputs only; no business data, backups or evidence.
+"@DATA_ROOT@/logs/web.log" "@DATA_ROOT@/logs/caddy.log" "@DATA_ROOT@/logs/scheduler.log" "@DATA_ROOT@/logs/monitor.log" "@DATA_ROOT@/logs/backup.log" {
     size 1M
     rotate 3
     missingok

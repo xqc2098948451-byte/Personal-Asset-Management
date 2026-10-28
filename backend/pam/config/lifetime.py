@@ -18,12 +18,29 @@ def check_window(start, end, now):
 
 
 def validate_lifetime(config_root, test_root, now=None):
+    marker = Path(config_root) / 'STOP_REQUESTED'
+    if marker.exists() or marker.is_symlink():
+        raise ValueError('Test STOP requested.')
     path = Path(config_root) / 'test-lifetime.json'
     if not path.is_file() or path.is_symlink() or path.stat().st_size > 4096:
         raise ValueError('Explicit private test lifetime file required.')
     if os.name == 'posix' and (path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o077):
         raise ValueError('Test lifetime owner/mode rejected.')
-    record = json.loads(path.read_text(encoding='utf-8'))
+    from .trial_profile import strict_json
+    record = strict_json(path.read_bytes())
+    if type(record) is dict and record.get('schema_version') == 2:
+        from .trial_profile import load_trial_profile
+        from .trial_lifecycle import validate_trial_lifetime
+        profile = load_trial_profile(config_root, test_root)
+        return validate_trial_lifetime(profile, record, now=now or datetime.now(timezone.utc))
+    if (Path(config_root) / 'trial-start.json').exists():
+        raise ValueError('Cannot replace an admitted trial with a seven-day window.')
+    profile_path = Path(config_root) / 'trial-profile.json'
+    if profile_path.exists() or profile_path.is_symlink():
+        from .trial_profile import load_trial_profile
+        profile = load_trial_profile(config_root, test_root, now=now)
+        if profile.phase != 'validation':
+            raise ValueError('Observation requires the immutable month start record.')
     if (type(record) is not dict or set(record) != {'test_root', 'starts_at', 'expires_at'}
             or any(type(value) is not str for value in record.values())
             or not Path(record['test_root']).is_absolute()

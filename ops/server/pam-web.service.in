@@ -2,6 +2,7 @@
 Description=PAM isolated non-production test web API
 After=network.target
 AssertPathExists=@CONFIG_ROOT@/web.env
+OnFailure=pam-test-expiry.service
 
 [Service]
 Type=exec
@@ -11,8 +12,10 @@ Environment=PYTHONDONTWRITEBYTECODE=1
 UMask=0077
 NoNewPrivileges=yes
 Environment=TMPDIR=@DATA_ROOT@/tmp
-MemoryMax=768M
-CPUQuota=69%
+Slice=pam-trial.slice
+MemoryMax=512M
+CPUQuota=45%
+KillMode=control-group
 StandardOutput=append:@DATA_ROOT@/logs/web.log
 StandardError=inherit
 TasksMax=64

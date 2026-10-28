@@ -9,6 +9,8 @@ Environment=PYTHONDONTWRITEBYTECODE=1
 UMask=0077
 NoNewPrivileges=yes
 OOMPolicy=stop
+Slice=pam-trial.slice
+KillMode=control-group
 MemoryMax=32M
 CPUQuota=5%
 TasksMax=8

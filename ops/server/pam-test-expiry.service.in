@@ -9,4 +9,4 @@ MemoryMax=16M
 CPUQuota=1%
 TasksMax=8
 TimeoutStartSec=45s
-ExecStart=/usr/bin/systemctl --user stop pam-caddy.service pam-web.service
+ExecStart=/bin/sh @RELEASE_ROOT@/ops/server/trial-stop.sh

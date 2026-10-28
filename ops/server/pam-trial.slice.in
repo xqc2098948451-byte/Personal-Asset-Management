@@ -1,0 +1,9 @@
+[Unit]
+Description=All PAM trial business processes, with reserved emergency-stop capacity
+
+[Slice]
+MemoryAccounting=yes
+CPUAccounting=yes
+MemoryMax=992M
+CPUQuota=99%
+TasksMax=160

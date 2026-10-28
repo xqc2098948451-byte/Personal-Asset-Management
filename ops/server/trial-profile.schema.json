@@ -1,0 +1,770 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "PAMTrialProfile"
+    },
+    "environment": {
+      "const": "isolated_linux_test"
+    },
+    "phase": {
+      "enum": [
+        "validation",
+        "observation"
+      ]
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "governance_commit": {
+          "const": "1caee7a1b9aa6d425953d7907eb2bc6d7886c3bd"
+        },
+        "owner_request_sha256": {
+          "const": "1cebdc98f19831e4828da2320a263b7178be8ed09695371f233acc3da3b94017"
+        },
+        "actual_start_preauthorized": {
+          "const": true
+        },
+        "synthetic_only": {
+          "const": true
+        },
+        "governance_manifest_sha256": {
+          "const": "64c73d62451c0e5f21f1e9538e7fdf6ca3861739e7a66980955d7117f86f6a40"
+        },
+        "owner_decision_sha256": {
+          "const": "4c5e5d3df802eca9fd529942567b64dd85d8810623b5ca95982caf9d90e2d6e3"
+        },
+        "decision_reference": {
+          "const": "UDR011"
+        },
+        "trial_authorized": {
+          "const": true
+        },
+        "production_authorized": {
+          "const": false
+        },
+        "formal_gate5": {
+          "const": "BLOCKED_INDEPENDENT_COPY"
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authority_file_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "governance_commit",
+        "owner_request_sha256",
+        "actual_start_preauthorized",
+        "synthetic_only",
+        "governance_manifest_sha256",
+        "owner_decision_sha256",
+        "decision_reference",
+        "trial_authorized",
+        "production_authorized",
+        "formal_gate5",
+        "scope_sha256",
+        "authority_file_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "test_root": {
+          "const": "/home/pamtest/pam-wu040"
+        },
+        "release_root": {
+          "type": "string",
+          "pattern": "^/home/pamtest/pam-wu040/releases/[^/]+$"
+        },
+        "config_root": {
+          "const": "/home/pamtest/pam-wu040/config"
+        },
+        "data_root": {
+          "const": "/home/pamtest/pam-wu040/data"
+        },
+        "db_path": {
+          "const": "/home/pamtest/pam-wu040/data/sqlite/pam-test.sqlite3"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "https_origin": {
+          "const": "https://110.42.240.113"
+        },
+        "exercise_root": {
+          "const": "/home/pamtest/pam-wu040/data/trial-exercise"
+        }
+      },
+      "required": [
+        "test_root",
+        "release_root",
+        "config_root",
+        "data_root",
+        "db_path",
+        "rc_manifest_sha256",
+        "https_origin",
+        "exercise_root"
+      ],
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "classification": {
+          "const": "SYNTHETIC_ONLY"
+        },
+        "synthetic_owner_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "dataset_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "classification",
+        "synthetic_owner_id",
+        "dataset_manifest_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "fund-nav-refresh"
+              },
+              "handler": {
+                "const": "fund-nav-refresh"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": true
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "codes": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "016452",
+                        "000307",
+                        "020602",
+                        "021707",
+                        "019172",
+                        "017641"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "codes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "bond-contract-refresh"
+              },
+              "handler": {
+                "const": "bond-contract-refresh"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": false
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "codes": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "269953",
+                        "260016",
+                        "250420",
+                        "250220",
+                        "2604103",
+                        "2605682",
+                        "2603001"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 7,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "codes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "bond-quote-refresh"
+              },
+              "handler": {
+                "const": "bond-quote-refresh"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": false
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "request_day_mode": {
+                    "const": "ACTUAL_LOCAL_SLOT_DAY"
+                  },
+                  "receipt_mode": {
+                    "const": "MATCHED_TYPED_RECEIPT_V1"
+                  }
+                },
+                "required": [
+                  "request_day_mode",
+                  "receipt_mode"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "valuation-risk-refresh"
+              },
+              "handler": {
+                "const": "valuation-risk-refresh"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": true
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "synthetic_owner_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854775807
+                  },
+                  "trigger_mode": {
+                    "const": "ON_INPUT_GENERATION_CHANGE"
+                  }
+                },
+                "required": [
+                  "synthetic_owner_id",
+                  "trigger_mode"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "monthly-snapshot"
+              },
+              "handler": {
+                "const": "monthly-snapshot"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": false
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "synthetic_owner_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854775807
+                  },
+                  "period_mode": {
+                    "const": "PREVIOUS_MONTH_DAY6"
+                  }
+                },
+                "required": [
+                  "synthetic_owner_id",
+                  "period_mode"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "source01_codes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "016452",
+              "000307",
+              "020602",
+              "021707",
+              "019172",
+              "017641"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "source06_codes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "269953",
+              "260016",
+              "250420",
+              "250220",
+              "2604103",
+              "2605682",
+              "2603001"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "source05_profile": {
+          "enum": [
+            null,
+            "CHINABOND_ABC_0002/v1/strict-v2"
+          ]
+        },
+        "literal_targets_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "nav_max_runs_per_local_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "contract_max_runs_per_local_day": {
+          "const": 1
+        },
+        "quote_max_opportunities_per_local_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "source01_codes",
+        "source06_codes",
+        "source05_profile",
+        "literal_targets_sha256",
+        "nav_max_runs_per_local_day",
+        "contract_max_runs_per_local_day",
+        "quote_max_opportunities_per_local_day"
+      ],
+      "additionalProperties": false
+    },
+    "providers": {
+      "type": "object",
+      "properties": {
+        "valuation": {
+          "const": "TRIAL_ACCEPTED_INPUTS_V1"
+        },
+        "quote_date": {
+          "enum": [
+            null,
+            "MATCHED_TYPED_RECEIPT_V1"
+          ]
+        },
+        "quote_receipt_root": {
+          "enum": [
+            null,
+            "/home/pamtest/pam-wu040/config/quote-date-receipts"
+          ]
+        },
+        "timezone": {
+          "const": "Asia/Shanghai"
+        },
+        "source_calendar": {
+          "const": "NONE"
+        }
+      },
+      "required": [
+        "valuation",
+        "quote_date",
+        "quote_receipt_root",
+        "timezone",
+        "source_calendar"
+      ],
+      "additionalProperties": false
+    },
+    "backup": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "const": "LOCAL_ONLY"
+        },
+        "test_key_only": {
+          "const": true
+        },
+        "recipient": {
+          "type": "string",
+          "pattern": "^age1[023456789acdefghjklmnpqrstuvwxyz]{58}$"
+        },
+        "recipient_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "package_root": {
+          "const": "/home/pamtest/pam-wu040/data/trial-backups"
+        },
+        "restore_root": {
+          "const": "/home/pamtest/pam-wu040/data/trial-restores"
+        },
+        "max_ready_packages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "max_backup_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483648
+        },
+        "auto_delete": {
+          "const": false
+        }
+      },
+      "required": [
+        "mode",
+        "test_key_only",
+        "recipient",
+        "recipient_fingerprint",
+        "package_root",
+        "restore_root",
+        "max_ready_packages",
+        "max_backup_bytes",
+        "auto_delete"
+      ],
+      "additionalProperties": false
+    },
+    "monitor": {
+      "type": "object",
+      "properties": {
+        "interval_seconds": {
+          "const": 300
+        },
+        "daily_timezone": {
+          "const": "Asia/Shanghai"
+        },
+        "log_max_bytes": {
+          "const": 1048576
+        },
+        "log_backups": {
+          "const": 3
+        },
+        "report_root": {
+          "const": "/home/pamtest/pam-wu040/data/trial-reports"
+        },
+        "external_notification": {
+          "const": "NONE"
+        },
+        "channel_reference": {
+          "const": null
+        }
+      },
+      "required": [
+        "interval_seconds",
+        "daily_timezone",
+        "log_max_bytes",
+        "log_backups",
+        "report_root",
+        "external_notification",
+        "channel_reference"
+      ],
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "memory_total_mib": {
+          "const": 1008
+        },
+        "cpu_total_percent": {
+          "const": 100
+        },
+        "code_bytes": {
+          "const": 4294967296
+        },
+        "private_bytes": {
+          "const": 2147483648
+        },
+        "minimum_free_bytes": {
+          "const": 10737418240
+        },
+        "end_policy": {
+          "const": "ONE_CALENDAR_MONTH_FROM_ACTUAL_ACCEPTANCE"
+        },
+        "maximum_elapsed_seconds": {
+          "const": 2678400
+        }
+      },
+      "required": [
+        "memory_total_mib",
+        "cpu_total_percent",
+        "code_bytes",
+        "private_bytes",
+        "minimum_free_bytes",
+        "end_policy",
+        "maximum_elapsed_seconds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "environment",
+    "phase",
+    "profile_id",
+    "authority",
+    "binding",
+    "data",
+    "jobs",
+    "sources",
+    "providers",
+    "backup",
+    "monitor",
+    "limits"
+  ],
+  "additionalProperties": false
+}

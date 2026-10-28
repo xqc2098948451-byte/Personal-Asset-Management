@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "PAMTrialAuthority"
+    },
+    "governance_commit": {
+      "const": "1caee7a1b9aa6d425953d7907eb2bc6d7886c3bd"
+    },
+    "owner_request_sha256": {
+      "const": "1cebdc98f19831e4828da2320a263b7178be8ed09695371f233acc3da3b94017"
+    },
+    "actual_start_preauthorized": {
+      "const": true
+    },
+    "synthetic_only": {
+      "const": true
+    },
+    "governance_manifest_sha256": {
+      "const": "64c73d62451c0e5f21f1e9538e7fdf6ca3861739e7a66980955d7117f86f6a40"
+    },
+    "owner_decision_sha256": {
+      "const": "4c5e5d3df802eca9fd529942567b64dd85d8810623b5ca95982caf9d90e2d6e3"
+    },
+    "decision_reference": {
+      "const": "UDR011"
+    },
+    "trial_authorized": {
+      "const": true
+    },
+    "production_authorized": {
+      "const": false
+    },
+    "formal_gate5": {
+      "const": "BLOCKED_INDEPENDENT_COPY"
+    },
+    "scope_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "governance_commit",
+    "owner_request_sha256",
+    "actual_start_preauthorized",
+    "synthetic_only",
+    "governance_manifest_sha256",
+    "owner_decision_sha256",
+    "decision_reference",
+    "trial_authorized",
+    "production_authorized",
+    "formal_gate5",
+    "scope_sha256"
+  ],
+  "additionalProperties": false
+}
