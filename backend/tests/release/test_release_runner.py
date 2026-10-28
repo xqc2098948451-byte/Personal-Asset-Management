@@ -406,8 +406,58 @@ def test_qualification_index_is_closed_to_declared_outputs_and_excludes_private_
         entry['size'] == len(b'actual retained bytes') for entry in entries)
 
 
+@pytest.mark.parametrize('fail_assertion', [False, True], ids=['success', 'assertion_failure'])
+def test_permission_fault_fixture_restores_exact_directory_on_all_exits(tmp_path, monkeypatch, fail_assertion):
+    """Portable cleanup control flow; OS denial/symlink boundaries are injected.
+
+    The separate native test below proves actual nonroot POSIX permissions.
+    This test calls that same body to exercise its success and failure cleanup.
+    """
+    from types import SimpleNamespace
+    from pam.config.storage_guard import directory_bytes
+    import stat
+    directory = tmp_path / 'pytest/unreadable'
+    link = tmp_path / 'pytest/symlink'
+    observed = dict(mode=0o700, changes=[])
+    original_stat, original_chmod = Path.stat, Path.chmod
+    original_iterdir, original_is_symlink = Path.iterdir, Path.is_symlink
+    def chmod(path, mode, *args, **kwargs):
+        if path == directory:
+            observed['mode'] = mode; observed['changes'].append(mode)
+        else: return original_chmod(path, mode, *args, **kwargs)
+    def metadata(path, *args, **kwargs):
+        if path == directory: return SimpleNamespace(st_mode=stat.S_IFDIR | observed['mode'])
+        return original_stat(path, *args, **kwargs)
+    def enumerate_directory(path):
+        if path == directory and observed['mode'] == 0: raise PermissionError('injected POSIX boundary')
+        return original_iterdir(path)
+    module = release_module()
+    if fail_assertion:
+        def failed_index(_): raise AssertionError('injected index assertion failure')
+        monkeypatch.setattr(module, '_artifact_entries', failed_index)
+    monkeypatch.setitem(globals(), 'release_module', lambda: module)
+    monkeypatch.setattr(Path, 'chmod', chmod)
+    monkeypatch.setattr(Path, 'stat', metadata)
+    monkeypatch.setattr(Path, 'iterdir', enumerate_directory)
+    monkeypatch.setattr(Path, 'symlink_to', lambda *args, **kwargs: None)
+    monkeypatch.setattr(Path, 'is_symlink', lambda path: path == link or original_is_symlink(path))
+    # Undo traversal guards installed by the called test before real accounting.
+    with monkeypatch.context() as guards:
+        if fail_assertion:
+            with pytest.raises(AssertionError, match='injected index assertion failure'):
+                test_qualification_index_ignores_real_unreadable_and_symlink_debug(tmp_path, guards, False)
+        else: test_qualification_index_ignores_real_unreadable_and_symlink_debug(tmp_path, guards, False)
+    assert observed['changes'] == [0o000, 0o700] and observed['mode'] == 0o700
+    assert (directory / 'secret').read_bytes() == b'not qualification proof'
+    assert (tmp_path / 'outside-debug/unrelated').read_bytes() == b'not qualification proof'
+    assert directory_bytes(tmp_path) == len(b'native evidence') + 2 * len(b'not qualification proof')
+
+
 @pytest.mark.skipif(__import__('os').name != 'posix', reason='Native Linux symlink and unreadable directory metadata')
-def test_qualification_index_ignores_real_unreadable_and_symlink_debug(tmp_path, monkeypatch):
+@pytest.mark.parametrize('injected_failure', [False, True], ids=['success', 'assertion_failure'])
+def test_qualification_index_ignores_real_unreadable_and_symlink_debug(tmp_path, monkeypatch, injected_failure):
+    from contextlib import nullcontext
+    from pam.config.storage_guard import directory_bytes
     module = release_module()
     log = tmp_path / 'logs/backend.stdout.log'; log.parent.mkdir(); log.write_bytes(b'native evidence')
     debug = tmp_path / 'pytest'; debug.mkdir()
@@ -415,18 +465,30 @@ def test_qualification_index_ignores_real_unreadable_and_symlink_debug(tmp_path,
     (outside / 'unrelated').write_bytes(b'not qualification proof')
     (debug / 'symlink').symlink_to(outside, target_is_directory=True)
     unreadable = debug / 'unreadable'; unreadable.mkdir()
-    (unreadable / 'secret').write_bytes(b'not qualification proof'); unreadable.chmod(0o000)
-    assert (debug / 'symlink').is_symlink() and unreadable.stat().st_mode & 0o777 == 0
-    with pytest.raises(PermissionError):
-        list(unreadable.iterdir())  # Actual OS refusal, before traversal guards.
-    original_iterdir, original_rglob = Path.iterdir, Path.rglob
-    def guarded_iterdir(path):
-        assert not path.is_relative_to(debug), 'pytest directory must not be enumerated'
-        return original_iterdir(path)
-    def guarded_rglob(path, *args, **kwargs):
-        assert path != tmp_path and not path.is_relative_to(debug), 'pytest must not be recursively scanned'
-        return original_rglob(path, *args, **kwargs)
-    monkeypatch.setattr(Path, 'iterdir', guarded_iterdir)
-    monkeypatch.setattr(Path, 'rglob', guarded_rglob)
-    assert [row['path'] for row in module._artifact_entries(tmp_path)] == ['logs/backend.stdout.log']
-    assert (debug / 'symlink').is_symlink() and unreadable.stat().st_mode & 0o777 == 0
+    (unreadable / 'secret').write_bytes(b'not qualification proof')
+    retained = {path: module.digest(path) for path in (log, outside / 'unrelated', unreadable / 'secret')}
+    accounted = directory_bytes(tmp_path)
+    with (pytest.raises(AssertionError, match='injected permission-test assertion') if injected_failure else nullcontext()):
+        unreadable.chmod(0o000)
+        try:
+            assert (debug / 'symlink').is_symlink() and unreadable.stat().st_mode & 0o777 == 0
+            with pytest.raises(PermissionError):
+                list(unreadable.iterdir())  # Actual OS refusal, before traversal guards.
+            original_iterdir, original_rglob = Path.iterdir, Path.rglob
+            def guarded_iterdir(path):
+                assert not path.is_relative_to(debug), 'pytest directory must not be enumerated'
+                return original_iterdir(path)
+            def guarded_rglob(path, *args, **kwargs):
+                assert path != tmp_path and not path.is_relative_to(debug), 'pytest must not be recursively scanned'
+                return original_rglob(path, *args, **kwargs)
+            monkeypatch.setattr(Path, 'iterdir', guarded_iterdir)
+            monkeypatch.setattr(Path, 'rglob', guarded_rglob)
+            assert [row['path'] for row in module._artifact_entries(tmp_path)] == ['logs/backend.stdout.log']
+            assert (debug / 'symlink').is_symlink() and unreadable.stat().st_mode & 0o777 == 0
+            if injected_failure: raise AssertionError('injected permission-test assertion')
+        finally:
+            unreadable.chmod(0o700)  # End only this test-owned temporary permission fault.
+    assert unreadable.stat().st_mode & 0o777 == 0o700
+    assert (debug / 'symlink').is_symlink()
+    assert {path: module.digest(path) for path in retained} == retained
+    assert directory_bytes(tmp_path) == accounted
