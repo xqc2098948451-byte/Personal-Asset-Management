@@ -1,0 +1,32 @@
+{
+  "status": "WU040_ENGINEERING_MAIN_REMOTE_PUBLISHED_MANUAL_ACCEPTANCE_PENDING",
+  "recorded_at": "2026-10-28T08:15:50.699528+00:00",
+  "reviewed_work": "905f233eeacf9d6331453739a82fecdd18645d26",
+  "ordinary_merge": "063b413c18ab8445718eb623c6b5e97e50c7ea27",
+  "publication_commit": "d62c151a146e9e8e443712721761e299c573c2c2",
+  "publication_tree": "0aecd96c20a685e985d8b79914f205a2ece091ec",
+  "engineering_review_sha256": "8db54d970cdb696d2d589c0e6869783569073df9e44b4e76ab9a1022fe825c61",
+  "publication_review_sha256": "ea21e47b678a02916bc3a6a74058990c989c6e85007a25677be537e5870f6c62",
+  "ordinary_main_push": true,
+  "remote_main": "d62c151a146e9e8e443712721761e299c573c2c2",
+  "fresh_remote_verified": true,
+  "primary_worktree_clean": true,
+  "runtime_tree_bindings": {
+    "backend": "d17b25dbf55455b09006d84cce1be880815bc3b7",
+    "frontend": "8c6735e5d7cf43069b7969834d74af9ece9892e2",
+    "ops/server": "fedc2051fc564af3337910898f91322c27efbebf"
+  },
+  "actual_backend": "74658829b71fdeed86e99e46828a04f54d59b29c",
+  "actual_static": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
+  "client_browser_relogin_and_two_pages": "PASS_CODEX_STILL_OPEN",
+  "client_browser_receipt_sha256": "315ab0712c8060bf1507d3066282a1a8e78559d7a96bb8d02956c6c697f41554",
+  "client_screenshot_sha256": "1eb1632995259d7cd31ac3ec4959bc74bfc82d6a4f48008b21c947e59d5489da",
+  "formal_progress": "38/44",
+  "completed_work_units": "WU001-WU038",
+  "wu040_complete": false,
+  "literal_codex_close": "NOT_PERFORMED",
+  "gate1": "NOT_CLAIMED",
+  "gate5": "BLOCKED_INDEPENDENT_COPY",
+  "gate8": "OWNER_ONLY_UNCLAIMED",
+  "gate9": "PRODUCTION_NOT_AUTHORIZED"
+}

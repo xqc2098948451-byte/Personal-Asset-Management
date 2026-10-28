@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "review": "WU040 actual engineering integration and staged metadata publication independent review",
+  "recorded_at": "2026-10-28T08:09:35.925087+00:00",
+  "verdict": "PASS",
+  "approval_scope": "Ordinary commit of the exact reviewed staged metadata tree and ordinary main push only; engineering delivery, not WU040 completion or Owner manual acceptance. Re-observe remote after push; this receipt does not claim publication occurred.",
+  "head": "063b413c18ab8445718eb623c6b5e97e50c7ea27",
+  "staged_tree": "0aecd96c20a685e985d8b79914f205a2ece091ec",
+  "merge_tree": "23c7b2b0aa57aa4b4a37193b7ac5e0f9692fd3ed",
+  "merge_parents": [
+    "11e7ae81a792c2c66a02219b3c27632a2f2cca82",
+    "905f233eeacf9d6331453739a82fecdd18645d26"
+  ],
+  "reviewed_work": "905f233eeacf9d6331453739a82fecdd18645d26",
+  "engineering_review_sha256": "8db54d970cdb696d2d589c0e6869783569073df9e44b4e76ab9a1022fe825c61",
+  "blocking_findings": [],
+  "general_findings": [],
+  "material_finding_count": 0,
+  "fresh_remote_observation": {
+    "refs/heads/main": "11e7ae81a792c2c66a02219b3c27632a2f2cca82",
+    "refs/heads/wu040-completion-20261028": "905f233eeacf9d6331453739a82fecdd18645d26",
+    "main_push_performed_by_reviewer": false
+  },
+  "checks": [
+    "Exact ordinary merge parents verified; complete recursive ls-tree entries (paths, modes, all blobs) identical to reviewed Work; merge tree identical.",
+    "3936 staged entries read via ls-files --stage; recursively hashed Git trees entirely in memory. Computed staged tree equals candidate and existing tree object. No write-tree, index, worktree, refs or HEAD mutation.",
+    "Exactly 11 staged files, all documentation/evidence; no unstaged tracked diff. Runtime code/config/topology facts unchanged. Index SHA-256 unchanged throughout review.",
+    "All 36 evidence-index entries independently verified against staged Git raw blob byte lengths, SHA-256 and original external raw bytes; original 31 entries retained in order, no duplicates.",
+    "MMA adds only wu040_completion_publication as first top-level object; all original 48 objects and exact old JSON suffix retained. Existing closed top-level schema allows new key, all required/allowed-key checks pass.",
+    "README, DEVELOPMENT_STATUS, MMA human document and WU040 report preserve exact original body suffixes and identify old pending language as historical; current override replaces lower candidate final-main pending binding.",
+    "HEAD, reviewed Work, staged tree and actual code source 74658829 have identical backend/frontend/ops-server trees; frontend equals 520dd56 source. Actual backend and static source refs remain distinct; no whole-main deployment claim.",
+    "Engineering final review raw SHA-256, exact Work/tree, PASS and zero findings verified; integration receipt matches actual merge and remote candidate.",
+    "107-test JUnit has zero errors/failures/skips and agrees with result receipt/source 9a44603. Later source diff is guard template plus procedure documentation; OnFailure and OOMPolicy present. Exit-1 failure/stop/recovery receipt records handler success, inactive Web/Caddy, exact override removal and trusted HTTPS restoration.",
+    "Switch/rollback/resume receipts retain 89 stable tables and unchanged row/schema/body hashes, lifetime and static-root/ACL flags; no migration/GC/source/scheduler claim.",
+    "Current report/README/status/MMA retain 38/44, WU001-WU038, WU040 false and literal desktop-close NOT_PERFORMED. Historical full regression remains segmented/version-bound, not rerun or promoted to formal Gate1.",
+    "Gate5 independent-copy block, Gate8 Owner-only, Gate9 production not authorized, MMA-PREDEPLOY not passed and other scope exclusions retained. Remaining Owner action clearly stated; no future metadata commit SHA or push success predicted."
+  ],
+  "runtime_tree_bindings": {
+    "backend": "d17b25dbf55455b09006d84cce1be880815bc3b7",
+    "frontend": "8c6735e5d7cf43069b7969834d74af9ece9892e2",
+    "ops/server": "fedc2051fc564af3337910898f91322c27efbebf"
+  },
+  "index_sha256_before_after": "491f042428f5e0d7807f416315786bce07934a6a37b1907aa39ec32799e53dce",
+  "formal_state": {
+    "progress": "38/44",
+    "completed_work_units": "WU001-WU038",
+    "wu040_complete": false,
+    "literal_codex_close": "NOT_PERFORMED",
+    "formal_gate1": "NOT_CLAIMED",
+    "gate5": "BLOCKED_INDEPENDENT_COPY",
+    "gate8": "OWNER_ONLY_UNCLAIMED",
+    "gate9": "PRODUCTION_NOT_AUTHORIZED",
+    "MMA_PREDEPLOY": "NOT_PASSED"
+  },
+  "ordinary_metadata_commit_and_main_push_acceptable": true,
+  "declined_to_judge": [
+    "Owner literal Codex Desktop close and subsequent independent-browser login: unperformed; no sign-off and no 39/44.",
+    "Future metadata commit identity, main push outcome and remote equality: not performed or predicted by this review.",
+    "Fresh host state, new Linux tests, actual OOM/timeout injection, full-suite rerun or single-process/full Gate1: not executed by reviewer.",
+    "Production/source/scheduler/GC/real backup or restore, certificate renewal, expiry extension, paid resources or observation-period start: no authorization granted."
+  ],
+  "verification_mode": "Independent read-only repository, staged raw Git objects, in-memory tree computation, external receipts and read-only ls-remote. Only the two named external review receipts are written."
+}

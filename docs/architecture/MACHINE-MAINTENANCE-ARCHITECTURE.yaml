@@ -1,10 +1,10 @@
 {
   "wu040_completion_publication": {
-    "scope": "ENGINEERING_DELIVERY_ONLY_MANUAL_ACCEPTANCE_PENDING",
-    "formal_progress": "38/44",
-    "completed_work_units": "WU001-WU038",
-    "wu040_complete": false,
-    "literal_codex_close": "NOT_PERFORMED",
+    "scope": "WU040_FORMAL_COMPLETION_OWNER_MANUAL_ACCEPTANCE_CLOSED",
+    "formal_progress": "39/44",
+    "completed_work_units": "WU001-WU038,WU040",
+    "wu040_complete": true,
+    "literal_codex_close": "OWNER_CONFIRMED",
     "reviewed_work": "905f233eeacf9d6331453739a82fecdd18645d26",
     "reviewed_tree": "23c7b2b0aa57aa4b4a37193b7ac5e0f9692fd3ed",
     "ordinary_main_merge": "063b413c18ab8445718eb623c6b5e97e50c7ea27",
@@ -12,8 +12,13 @@
     "code_source": "74658829b71fdeed86e99e46828a04f54d59b29c",
     "static_source": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
     "current_binding_override": {
-      "wu040_runtime_completion_reconciliation.version_binding.final_integrated_main": "063b413c18ab8445718eb623c6b5e97e50c7ea27",
-      "wu040_runtime_completion_reconciliation.scope": "Engineering reviewed/integrated; manual acceptance pending"
+      "wu040_runtime_completion_reconciliation.version_binding.final_integrated_main": "d62c151a146e9e8e443712721761e299c573c2c2",
+      "wu040_runtime_completion_reconciliation.scope": "WU040 complete; Owner manual acceptance closed",
+      "wu040_runtime_completion_reconciliation.wu040_state": "INTEGRATED_COMPLETE",
+      "wu040_runtime_completion_reconciliation.formal_progress": "39/44",
+      "wu040_runtime_completion_reconciliation.completed_work_units": "WU001-WU038,WU040",
+      "wu040_runtime_completion_reconciliation.acceptance_evidence.independence.literal_codex_desktop_close": "OWNER_CONFIRMED",
+      "wu040_runtime_completion_reconciliation.limits.manual_acceptance": "CLOSED_OWNER_REPORTED"
     },
     "runtime_paths_equivalent": {
       "backend": "d17b25dbf55455b09006d84cce1be880815bc3b7",
@@ -26,7 +31,56 @@
     "gate8": "OWNER_ONLY_UNCLAIMED",
     "gate9": "PRODUCTION_NOT_AUTHORIZED",
     "MMA_PREDEPLOY": "NOT_PASSED",
-    "remote_receipt": "D:/Asset Manage/wu040-completion-20261028/engineering-publication-return.json"
+    "remote_receipt": "D:/Asset Manage/wu040-owner-acceptance-20261028/publication-return.json",
+    "wu040_state": "INTEGRATED_COMPLETE",
+    "recorded_at": "2026-10-28T08:33:26.109517+00:00",
+    "closure_base_main": "d62c151a146e9e8e443712721761e299c573c2c2",
+    "owner_manual_acceptance": {
+      "path": "docs/work-units/evidence/WU040-ACCEPTANCE-20261028/OwnerManualAcceptance.json",
+      "sha256": "e96e92ec8c0f9aeb317303cd918f8658a060f3a51e2a85f796bcff302ecf3d03",
+      "provenance": "OWNER_REPORTED",
+      "performed_at": "NOT_PROVIDED"
+    },
+    "current_runtime_artifacts": {
+      "ReleaseCandidateManifest.json": {
+        "path": "docs/work-units/evidence/WU040-ACCEPTANCE-20261028/ReleaseCandidateManifest.json",
+        "sha256": "9a3518b15b4e6a7c0f7153741074aa09e5a35647ee3d1f12c0a3ee075cf263dd"
+      },
+      "LinuxTestRuntimeStatus.json": {
+        "path": "docs/work-units/evidence/WU040-ACCEPTANCE-20261028/LinuxTestRuntimeStatus.json",
+        "sha256": "5bd037bf6c5bd3bc2007ff56a43ef38c2a6baef03014cededdbfbcc666399f2c"
+      }
+    },
+    "previous_engineering_publication": {
+      "scope": "ENGINEERING_DELIVERY_ONLY_MANUAL_ACCEPTANCE_PENDING",
+      "formal_progress": "38/44",
+      "completed_work_units": "WU001-WU038",
+      "wu040_complete": false,
+      "literal_codex_close": "NOT_PERFORMED",
+      "reviewed_work": "905f233eeacf9d6331453739a82fecdd18645d26",
+      "reviewed_tree": "23c7b2b0aa57aa4b4a37193b7ac5e0f9692fd3ed",
+      "ordinary_main_merge": "063b413c18ab8445718eb623c6b5e97e50c7ea27",
+      "merge_tree_equals_work": true,
+      "code_source": "74658829b71fdeed86e99e46828a04f54d59b29c",
+      "static_source": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
+      "current_binding_override": {
+        "wu040_runtime_completion_reconciliation.version_binding.final_integrated_main": "063b413c18ab8445718eb623c6b5e97e50c7ea27",
+        "wu040_runtime_completion_reconciliation.scope": "Engineering reviewed/integrated; manual acceptance pending"
+      },
+      "runtime_paths_equivalent": {
+        "backend": "d17b25dbf55455b09006d84cce1be880815bc3b7",
+        "frontend": "8c6735e5d7cf43069b7969834d74af9ece9892e2",
+        "ops/server": "fedc2051fc564af3337910898f91322c27efbebf"
+      },
+      "engineering_review_sha256": "8db54d970cdb696d2d589c0e6869783569073df9e44b4e76ab9a1022fe825c61",
+      "gate1": "NOT_CLAIMED",
+      "gate5": "BLOCKED_INDEPENDENT_COPY",
+      "gate8": "OWNER_ONLY_UNCLAIMED",
+      "gate9": "PRODUCTION_NOT_AUTHORIZED",
+      "MMA_PREDEPLOY": "NOT_PASSED",
+      "remote_receipt": "D:/Asset Manage/wu040-completion-20261028/engineering-publication-return.json"
+    },
+    "closure_publication_receipt": "D:/Asset Manage/wu040-owner-acceptance-20261028/publication-return.json"
   },
   "wu040_runtime_completion_reconciliation": {
     "schema_version": 1,

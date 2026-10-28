@@ -1,3 +1,40 @@
+# 2026-10-28 当前进度：WU040 完成，39/44（88.64%）
+
+Owner 在本对话按既定手工步骤反馈“验证完毕”：关闭 Codex Desktop 后，通过独立浏览器重新登录并读取总览、系统设置。该结果按 **Owner 实测确认**记录；不伪称由 Codex 执行了关闭客户端动作。工程代码已在 main `d62c151a146e9e8e443712721761e299c573c2c2` 集成并远端核验，独立工程/集成审查及本轮只读配置、运行状态核对均通过，WU040 最后一项手工验收现已闭合。
+
+**正式完成集合：WU001–WU038 加 WU040，共39/44（88.64%）。** WU039 仅 Phase1 已集成，独立副本未交付、整体未完成；WU041–044 未完成。WU040 完成只满足其相应技术前置，不自动通过 WU041 或 Gate1–9；Gate5 继续阻断，Gate8 仍须用户本人按原门禁验收，生产未授权。
+
+本次仅追加验收/项目状态和 RC/status 记录，没有业务代码、部署配置、schema 或拓扑变更，没有重跑全量测试。既有107项定向测试及分段全量、前端证据保留原受测版本。实际后端7465882、静态520dd56、原IP/ACL/每月500GB套餐和 **2026-11-04 09:10:56（北京时间）** 到期保持不变；两个月观察期仍未由Owner确认起点。
+
+详见[WU040验收闭合记录](work-units/WU040-ACCEPTANCE-20261028.md)。Product V10 / Architecture V24 / Plan V21 / Frontend V4 不变。当前变更的普通集成和远端结果以事后回执 `D:/Asset Manage/wu040-owner-acceptance-20261028/publication-return.json` 为准；以下旧段保留原时点，不再代表当前待验收状态。
+
+```text
+PROJECT_PROGRESS=39/44
+PROJECT_PROGRESS_PERCENT=88.64%
+COMPLETED_WORK_UNITS=WU001-WU038,WU040
+WU039_PHASE1_INTEGRATED_REMOTE_PUBLISHED=YES
+WU039_INTEGRATED_COMPLETE=NO
+WU040_ENGINEERING_INTEGRATED=YES
+WU040_LITERAL_CODEX_CLOSE_MANUAL=OWNER_CONFIRMED
+WU040_STATUS=INTEGRATED_COMPLETE
+WU040_INTEGRATED_COMPLETE=YES
+WU041_STATUS=FORMAL_COMPLETION_PENDING
+WU042_STATUS=FORMAL_COMPLETION_PENDING
+WU043_STATUS=OWNER_GATE8_NOT_SIGNED
+WU044_STATUS=PRODUCTION_NOT_AUTHORIZED
+FORMAL_GATE1=NOT_CLAIMED
+GATE5=BLOCKED_INDEPENDENT_COPY
+GATE8=OWNER_ONLY_UNCLAIMED
+GATE9=PRODUCTION_NOT_AUTHORIZED
+ACTUAL_OPERATIONAL_START=NOT_ESTABLISHED_BY_OWNER
+TWO_MONTH_REVIEW=NOT_STARTED
+REQUIREMENTS=79
+WORK_UNITS=44
+DIRECT_DAG_EDGES=100
+```
+
+---
+
 # 2026-10-28 当前进度：WU040 工程已集成，手工验收待完成
 
 正式完成 **38/44（86.36%），WU001–WU038**。WU040 的部署、日志、发布/运行接口、维护图和定向工程验收已交付；精确候选 `905f233eeacf9d6331453739a82fecdd18645d26` 经独立审查 PASS/0 后普通 no-ff merge `063b413c18ab8445718eb623c6b5e97e50c7ea27` 集成本地 main，完整 tree 与受审候选相同。

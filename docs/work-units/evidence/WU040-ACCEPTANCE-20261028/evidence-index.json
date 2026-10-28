@@ -1,0 +1,92 @@
+{
+  "scope": "WU040 Owner manual acceptance closure; no runtime/config changes",
+  "formal_progress": "39/44",
+  "completed_work_units": [
+    "WU001",
+    "WU002",
+    "WU003",
+    "WU004",
+    "WU005",
+    "WU006",
+    "WU007",
+    "WU008",
+    "WU009",
+    "WU010",
+    "WU011",
+    "WU012",
+    "WU013",
+    "WU014",
+    "WU015",
+    "WU016",
+    "WU017",
+    "WU018",
+    "WU019",
+    "WU020",
+    "WU021",
+    "WU022",
+    "WU023",
+    "WU024",
+    "WU025",
+    "WU026",
+    "WU027",
+    "WU028",
+    "WU029",
+    "WU030",
+    "WU031",
+    "WU032",
+    "WU033",
+    "WU034",
+    "WU035",
+    "WU036",
+    "WU037",
+    "WU038",
+    "WU040"
+  ],
+  "files": [
+    {
+      "path": "LinuxTestRuntimeStatus.json",
+      "sha256": "5bd037bf6c5bd3bc2007ff56a43ef38c2a6baef03014cededdbfbcc666399f2c",
+      "bytes": 1370
+    },
+    {
+      "path": "OwnerManualAcceptance.json",
+      "sha256": "e96e92ec8c0f9aeb317303cd918f8658a060f3a51e2a85f796bcff302ecf3d03",
+      "bytes": 1516
+    },
+    {
+      "path": "ReleaseCandidateManifest.json",
+      "sha256": "9a3518b15b4e6a7c0f7153741074aa09e5a35647ee3d1f12c0a3ee075cf263dd",
+      "bytes": 15403
+    },
+    {
+      "path": "engineering-publication-return.json",
+      "sha256": "f50cd257e86197066c12f8437947b5f5bcf6b8f78dac5d7b6c101b860bc6f8e5",
+      "bytes": 1675
+    },
+    {
+      "path": "live-readonly-check.json",
+      "sha256": "7daf720c29370595d1ebfb07a1865b44d63287e6c6b3c6d49c8cbf3c130e618e",
+      "bytes": 838
+    },
+    {
+      "path": "review-engineering-publication.json",
+      "sha256": "ea21e47b678a02916bc3a6a74058990c989c6e85007a25677be537e5870f6c62",
+      "bytes": 5434
+    },
+    {
+      "path": "review-engineering-publication.md",
+      "sha256": "e53b200c2741da8551ee405889752f8867ef8e00cb4fcf76ef74caf5f78197aa",
+      "bytes": 3039
+    },
+    {
+      "path": "validation.json",
+      "sha256": "cc901029d4bc4af99ae450c401e6cd8b3b9c1dc385941e7279d2fd4101de4750",
+      "bytes": 637
+    },
+    {
+      "path": "validate_acceptance.py",
+      "sha256": "bd1e24c0f9e1e605e8a74bfca066142231c270bb6d4cebbcdb627018c7da9a4f",
+      "bytes": 4278
+    }
+  ]
+}

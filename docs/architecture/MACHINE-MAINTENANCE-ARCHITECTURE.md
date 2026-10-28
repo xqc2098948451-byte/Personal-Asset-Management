@@ -1,3 +1,13 @@
+# 2026-10-28 当前运行验收：WU040 完成，39/44
+
+YAML `wu040_completion_publication` 的当前状态已更新为 `WU040_FORMAL_COMPLETION_OWNER_MANUAL_ACCEPTANCE_CLOSED`：Owner 在此前约定的客户端关闭/独立浏览器重新登录/总览与系统设置读取上下文中反馈“验证完毕”。人工结果来源为 Owner 报告，未伪称由 Codex 执行或提供精确操作时间。
+
+当前正式集合 WU001–WU038,WU040，共39/44。新 RC/status 验收件位于 `docs/work-units/evidence/WU040-ACCEPTANCE-20261028/`；顶层 `current_binding_override` 覆盖下层历史待验收字段，旧工程publication完整保留在 `previous_engineering_publication`，其他机器对象及原历史正文不改。源码/配置/拓扑仍与 main d62c151、实际backend7465882/static520dd56绑定；未来metadata descendant须保持等价路径。
+
+WU039整体、Gate5、正式Gate1、Gate8/9、MMA-PREDEPLOY和观察期起点保持原未完成/阻断/未授权状态。本次仅验收记录，不新增业务API、schema、作业、来源动作或费用；下方旧标题和待验收说明只保留其原时点。见[验收闭合记录](../work-units/WU040-ACCEPTANCE-20261028.md)。
+
+---
+
 # 2026-10-28 当前 WU040 工程集成绑定 — 手工验收待完成
 
 对应最高优先级 YAML `wu040_completion_publication`：受审Work `905f233eeacf9d6331453739a82fecdd18645d26` 经普通merge `063b413c18ab8445718eb623c6b5e97e50c7ea27` 集成本地main，tree与Work相同。backend、frontend、ops/server与实际部署源码7465882的canonical子树相同；实际静态产物仍为520dd56，精确导出行尾与dist绑定见既有seal。下层runtime reconciliation的“final main pending”只保留其候选编写时点，当前绑定由本publication明确覆盖。未来metadata descendant只有保持这些路径及受审runtime事实不变才可继承此等价关系。
