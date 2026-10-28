@@ -16,7 +16,7 @@ CPUQuota=75%
 TasksMax=64
 LimitNOFILE=256
 LimitFSIZE=1073741824
-ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.preflight --release-root @RELEASE_ROOT@ --config-root @CONFIG_ROOT@
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.preflight --release-root @RELEASE_ROOT@ --config-root @CONFIG_ROOT@ --data-root @DATA_ROOT@ --test-root @TEST_ROOT@
 ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.storage_guard --root @TEST_ROOT@ --check-only
 ExecStart=@VENV_ROOT@/bin/python -m waitress --listen=127.0.0.1:@API_PORT@ --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-proto pam.config.wsgi:application
 Restart=on-failure

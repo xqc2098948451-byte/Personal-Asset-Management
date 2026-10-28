@@ -42,6 +42,8 @@ def main():
         root = Path(args.root)
         if not root.is_absolute() or root.is_symlink():
             raise ValueError("Absolute real test root required.")
+        from .lifetime import validate_lifetime
+        validate_lifetime(root / 'config', root)
         code = sum(directory_bytes(root / part) for part in ("releases", "runtime"))
         private = sum(directory_bytes(root / part) for part in ("data", "config", "secrets"))
         free = shutil.disk_usage(root).free

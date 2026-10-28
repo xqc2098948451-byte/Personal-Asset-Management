@@ -6,7 +6,7 @@ AssertPathExists=@CONFIG_ROOT@/Caddyfile
 
 [Service]
 Type=exec
-WorkingDirectory=@RELEASE_ROOT@
+WorkingDirectory=@RELEASE_ROOT@/backend
 UMask=0077
 # The reviewed, root-owned binary has only cap_net_bind_service for TCP 443.
 NoNewPrivileges=no
@@ -16,6 +16,7 @@ Environment=TMPDIR=@DATA_ROOT@/tmp
 MemoryMax=192M
 CPUQuota=25%
 TasksMax=32
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.lifetime --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@
 ExecStartPre=@CADDY_BIN@ validate --config @CONFIG_ROOT@/Caddyfile --adapter caddyfile
 ExecStart=@CADDY_BIN@ run --config @CONFIG_ROOT@/Caddyfile --adapter caddyfile
 Environment=XDG_DATA_HOME=@DATA_ROOT@/caddy

@@ -1,0 +1,47 @@
+"""Reject operator starts outside the approved seven-day test window."""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import sys
+
+
+def check_window(start, end, now):
+    if any(value.utcoffset() is None for value in (start, end, now)):
+        raise ValueError('Aware test lifetime required.')
+    if not timedelta(0) < end - start <= timedelta(days=7):
+        raise ValueError('Test lifetime exceeds the seven-day authorization.')
+    if not start <= now < end:
+        raise ValueError('Test lifetime is expired or has not started.')
+
+
+def validate_lifetime(config_root, test_root, now=None):
+    path = Path(config_root) / 'test-lifetime.json'
+    if not path.is_file() or path.is_symlink() or path.stat().st_size > 4096:
+        raise ValueError('Explicit private test lifetime file required.')
+    if os.name == 'posix' and (path.stat().st_uid != os.getuid() or path.stat().st_mode & 0o077):
+        raise ValueError('Test lifetime owner/mode rejected.')
+    record = json.loads(path.read_text(encoding='utf-8'))
+    if set(record) != {'test_root', 'starts_at', 'expires_at'} or Path(record['test_root']).resolve() != Path(test_root).resolve():
+        raise ValueError('Test lifetime root binding rejected.')
+    check_window(datetime.fromisoformat(record['starts_at']), datetime.fromisoformat(record['expires_at']),
+                 now or datetime.now(timezone.utc))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--config-root', required=True)
+    parser.add_argument('--test-root', required=True)
+    args = parser.parse_args()
+    validate_lifetime(args.config_root, args.test_root)
+    print('PAM test lifetime accepted')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print(f'PAM test lifetime rejected: {exc}', file=sys.stderr)
+        sys.exit(1)

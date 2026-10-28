@@ -1,7 +1,10 @@
 """WU-040 limited runtime must fail closed before any server is started."""
 
 import os
+import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -9,6 +12,31 @@ import pytest
 
 
 BACKEND = Path(__file__).resolve().parents[2]
+
+
+def preflight_layout(tmp_path):
+    release = tmp_path / 'releases' / 'candidate'
+    backend = release / 'backend'
+    shutil.copytree(BACKEND / 'pam', backend / 'pam', ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copyfile(BACKEND / 'manage.py', backend / 'manage.py')
+    data, config = tmp_path / 'data', tmp_path / 'config'
+    data.mkdir(mode=0o700)
+    config.mkdir(mode=0o700)
+    (config / 'web.env').touch(mode=0o600)
+    start = datetime.now(timezone.utc) - timedelta(minutes=1)
+    lifetime = config / 'test-lifetime.json'
+    lifetime.write_text(json.dumps(dict(test_root=str(tmp_path), starts_at=start.isoformat(),
+        expires_at=(start + timedelta(days=7)).isoformat())), encoding='utf-8')
+    lifetime.chmod(0o600)
+    db = data / 'test.sqlite3'
+    db.touch(mode=0o600)
+    env = dict(os.environ, DJANGO_SETTINGS_MODULE='pam.config.production',
+        PAM_ENVIRONMENT='isolated_linux_test', PAM_SECRET_KEY='synthetic-runtime-key-' + 'x' * 48,
+        PAM_DB_PATH=str(db), PAM_DATA_ROOT=str(data), PAM_RELEASE_ROOT=str(release),
+        PAM_CONFIG_ROOT=str(config), PAM_TEST_ORIGIN='https://localhost:8443')
+    command = [sys.executable, '-m', 'pam.config.preflight', '--release-root', str(release),
+        '--config-root', str(config), '--data-root', str(data), '--test-root', str(tmp_path)]
+    return env, backend, db, command
 
 
 def load_settings(tmp_path, **overrides):
@@ -89,54 +117,23 @@ def test_runtime_preflight_rejects_symlink_database(tmp_path):
 
 
 def test_preflight_rejects_unmigrated_database_without_writing(tmp_path):
-    data = tmp_path / "data"
-    release = BACKEND.parent
-    config = tmp_path / "config"
-    data.mkdir()
-    config.mkdir(mode=0o700)
-    (config / "web.env").touch(mode=0o600)
-    db = data / "test.sqlite3"
-    db.touch()
-    env = dict(os.environ, DJANGO_SETTINGS_MODULE="pam.config.production",
-               PAM_ENVIRONMENT="isolated_linux_test",
-               PAM_SECRET_KEY="synthetic-runtime-key-" + "x" * 48,
-               PAM_DB_PATH=str(db), PAM_DATA_ROOT=str(data), PAM_RELEASE_ROOT=str(release),
-               PAM_CONFIG_ROOT=str(config),
-               PAM_TEST_ORIGIN="https://localhost:8443")
-    result = subprocess.run([sys.executable, "-m", "pam.config.preflight",
-                             "--release-root", str(release), "--config-root", str(config)],
-                            cwd=BACKEND, env=env, text=True, capture_output=True)
+    env, backend, db, command = preflight_layout(tmp_path)
+    result = subprocess.run(command, cwd=backend, env=env, text=True, capture_output=True)
     assert result.returncode != 0
     assert "schema" in result.stderr.lower()
     assert db.stat().st_size == 0
 
 
 def test_preflight_accepts_explicitly_migrated_synthetic_database(tmp_path):
-    data = tmp_path / "data"
-    release = BACKEND.parent
-    config = tmp_path / "config"
-    data.mkdir(mode=0o700)
-    config.mkdir(mode=0o700)
-    (config / "web.env").touch(mode=0o600)
-    db = data / "test.sqlite3"
-    db.touch(mode=0o600)
-    env = dict(os.environ, DJANGO_SETTINGS_MODULE="pam.config.production",
-               PAM_ENVIRONMENT="isolated_linux_test",
-               PAM_SECRET_KEY="synthetic-runtime-key-" + "x" * 48,
-               PAM_DB_PATH=str(db), PAM_DATA_ROOT=str(data), PAM_RELEASE_ROOT=str(release),
-               PAM_CONFIG_ROOT=str(config),
-               PAM_TEST_ORIGIN="https://localhost:8443")
+    env, backend, db, command = preflight_layout(tmp_path)
     migrated = subprocess.run([sys.executable, "manage.py", "migrate", "--noinput"],
-                              cwd=BACKEND, env=env, text=True, capture_output=True)
+                              cwd=backend, env=env, text=True, capture_output=True)
     assert migrated.returncode == 0, migrated.stderr
     db.chmod(0o600)
-    rejected = subprocess.run([sys.executable, "-m", "pam.config.preflight",
-                              "--release-root", str(release), "--config-root", str(tmp_path / "other-config")],
-                             cwd=BACKEND, env=env, text=True, capture_output=True)
+    rejected = subprocess.run(command, cwd=backend,
+        env={**env, 'PAM_DATA_ROOT': str(tmp_path / 'other-data')}, text=True, capture_output=True)
     assert rejected.returncode != 0
     assert "binding" in rejected.stderr.lower()
-    accepted = subprocess.run([sys.executable, "-m", "pam.config.preflight",
-                              "--release-root", str(release), "--config-root", str(config)],
-                              cwd=BACKEND, env=env, text=True, capture_output=True)
+    accepted = subprocess.run(command, cwd=backend, env=env, text=True, capture_output=True)
     assert accepted.returncode == 0, accepted.stderr
     assert "accepted" in accepted.stdout

@@ -44,14 +44,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release-root", required=True)
     parser.add_argument("--config-root", required=True)
+    parser.add_argument("--data-root", required=True)
+    parser.add_argument("--test-root", required=True)
     args = parser.parse_args()
+    if any(not Path(value).is_absolute() for value in (args.release_root, args.config_root, args.data_root, args.test_root)):
+        raise ValueError('Absolute unit binding paths required.')
     release_binding = Path(args.release_root).resolve()
     config_binding = Path(args.config_root).resolve()
+    data_binding = Path(args.data_root).resolve()
+    test_binding = Path(args.test_root).resolve()
     if (Path(os.environ["PAM_RELEASE_ROOT"]).resolve() != release_binding
             or Path(os.environ["PAM_CONFIG_ROOT"]).resolve() != config_binding
+            or Path(os.environ['PAM_DATA_ROOT']).resolve() != data_binding
+            or data_binding != test_binding / 'data'
+            or config_binding != test_binding / 'config'
+            or not release_binding.is_relative_to(test_binding / 'releases')
             or Path.cwd().resolve() != release_binding / "backend"
             or Path(__file__).resolve().parents[2] != release_binding / "backend"):
         raise ValueError("Unit release/config binding does not match the running code and environment.")
+    from .lifetime import validate_lifetime
+    validate_lifetime(config_binding, test_binding)
     if os.environ.get("DJANGO_SETTINGS_MODULE") != "pam.config.production":
         raise ValueError("Limited settings module required.")
     from django.conf import settings

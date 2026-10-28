@@ -23,7 +23,7 @@ Existing data is never migrated, replaced or imported. Rollback stops services a
 
 ## Bounded administrator preparation
 
-admin-prepare.sh inspect reads linger, UFW/nft and port 443. After the verified Caddy binary is at the exact approved runtime path, admin-prepare.sh prepare checks its pinned SHA-256, makes that binary root-owned 0755, assigns only cap_net_bind_service=ep, enables lingering for pamtest, and adds TCP 443 only if UFW is already active. It never enables an inactive firewall, alters SSH, grants sudo, changes the system Python or modifies nginx.
+admin-prepare.sh inspect reads linger, UFW/nft and port 443. After Caddy is at the exact approved runtime path, prepare opens the destination directory by stable file descriptor, checks a bounded snapshot of the binary against the pinned SHA-256, and stages the verified bytes in a root-private temporary directory. Only there does it set root ownership/0755 and cap_net_bind_service=ep; atomic same-filesystem replacement into the held destination directory finishes installation. No privileged path mutation follows the replacement. It also enables lingering and adds TCP 443 only if UFW is already active; it never enables an inactive firewall, alters SSH, grants sudo, changes system Python or modifies nginx.
 
 Caddy runs as pamtest using a user service. Its unit needs NoNewPrivileges=no to acquire the binary's sole file capability at exec; do not add namespace/seccomp options that prevent acquisition. Verify the process UID and effective capability set after start. The API and storage guard keep NoNewPrivileges=yes. No application process runs as root.
 
@@ -35,7 +35,7 @@ Use Python 3.13.16 with an independent venv and hash-enforced backend/requiremen
 
 Create a private test-only web.env with a random dedicated secret and actual reviewed roots/origin. With that protected environment, verify the DB path does not exist, create an empty 0600 file, and explicitly run python manage.py migrate --noinput. Save the command, migration hashes, SQLite schema digest, DB SHA-256 and permissions. Never run this operation on an existing database. Bootstrap the single synthetic owner through the existing management command with hidden password input. Passwords do not enter commands, logs, Git or receipts.
 
-From the pinned release backend directory run python -m pam.config.preflight --release-root <exact-release> --config-root <exact-config>. It binds unit arguments, environment, actual module path and working directory; checks ownership/modes, existing SQLite integrity/FK/journal and the exact migration set; and performs no migration. Resolve every template token, validate Caddy configuration, and run systemd-analyze --user verify on rendered units before installation.
+From the pinned release backend directory run python -m pam.config.preflight --release-root <exact-release> --config-root <exact-config> --data-root <exact-data> --test-root <exact-test-root>. It binds all unit arguments, the environment, actual module path, working directory and monitored layout; checks ownership/modes, existing SQLite integrity/FK/journal and the exact migration set; and performs no migration. Resolve every template token, validate Caddy configuration, and run systemd-analyze --user verify on rendered units before installation.
 
 ## Lifecycle, budgets and expiry
 
@@ -43,7 +43,7 @@ Web is capped at 768 MiB and 75% of one CPU; Caddy at 192 MiB and 25%. Total bud
 
 Export PAM_HTTPS_URL and, for host-local verification, PAM_HTTPS_RESOLVE=<public-ip>:443:127.0.0.1. Use sh ops/server/control.sh start|stop|status|health. Start reports success only after both units are active and trusted HTTPS /alive/ returns the exact constant. Failure stops units newly started by that invocation and preserves previously active ones. With Caddy admin off, configuration changes use a controlled restart rather than caddy reload.
 
-Start Web/Caddy explicitly for this first test period; do not enable their automatic boot start. Enable the storage guard and a fixed persistent expiry timer for seven days after handover. Expiry stops Web/Caddy while preserving data. A later restart or extension requires approved operator action. Two-month observation is not inferred from commits or installation; record actual start and obtain Owner confirmation separately.
+Start Web/Caddy explicitly for this first test period; do not enable their automatic boot start. A private test-lifetime.json binds the root, start and expiry timestamps to an interval of at most seven days. Both service entry points reject expired windows; the minute guard also stops expired services, alongside the fixed persistent expiry timer. Expiry preserves data. A later extension requires Owner approval and an explicit updated lifetime binding. These checks prevent accidental restarts; hostile tampering by the same OS account controlling its own user units is outside this test profile's threat model. Two-month observation is not inferred from commits or installation; record actual start and obtain Owner confirmation separately.
 
 ## Live verification and handover
 
