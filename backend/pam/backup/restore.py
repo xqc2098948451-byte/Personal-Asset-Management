@@ -830,7 +830,14 @@ def restore_local_backup(record, package_root, restore_root, target_name, *, own
         with closing(sqlite3.connect(unverified)) as restored:
             with restored:
                 restored.execute("DELETE FROM django_session")
-                restored.execute("UPDATE jobs_jobdefinition SET enabled=0")
+                # The configuration fence applies to the restored copy too. Disable
+                # only enabled definitions and advance their version exactly once.
+                # Never overflow a fenced version or bypass its existing trigger.
+                if restored.execute("SELECT 1 FROM jobs_jobdefinition WHERE enabled != 0 "
+                        "AND config_version >= 9223372036854775807 LIMIT 1").fetchone():
+                    raise RestoreInvalid("Restored job configuration version is exhausted.")
+                restored.execute("UPDATE jobs_jobdefinition SET enabled=0, "
+                    "config_version=config_version+1 WHERE enabled != 0")
                 restored.execute("UPDATE backup_backuplease SET active=0")
             if restored.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise RestoreInvalid("Restored database integrity failed.")
