@@ -1,3 +1,13 @@
+## 2026-10-28 一个日历月非生产试运行准入候选 — 未发布
+
+[UDR-011](../decisions/UDR-011-one-month-nonproduction-trial.md) / [BCR-011](../changes/BCR-011-one-month-nonproduction-trial.md) / [ACR-024](changes/ACR-024-one-month-nonproduction-trial.md) / [IPCR-021](../implementation/changes/IPCR-021-one-month-nonproduction-trial.md)根据Owner明确选择，为WU041/WU042建立独立trial验收序列及 `INTEGRATED_COMPLETE_TRIAL_PROFILE`，与正式Gate1–9严格区分。两WU分别实际验收/审查/集成后才可按profile记40/44、41/44；当前仍39/44。TRIAL_G5_LOCAL仅同机真实加密/新目录恢复，formalGate5仍BLOCKED_INDEPENDENT_COPY，WU039整体和WU043/044未完成。
+
+Owner预先授权在两trial验收后真实记录S并开始一个日历月，期末逐项落实独立备份、用户验收和生产授权；替换原两个月复审等待及七日profile对本轮明确月profile的限制，不改旧七日profile或正式生产门槛。月末无问题不自动完成其余WU。仅有界合成资料/既有准入来源/操作清单、现IP/ACL/资源/费用范围，实际能力/日期/多周期/故障和所有停止保护必须验证，不能靠新名称绕过缺工程。
+
+下方正文保留其原时点；新目标ProductV11/ArchV25/PlanV22仅在精确独立审查和普通集成、manifest发布后生效。79需求/primary、44WU、100边不变，FrontendV4及业务规则不变。
+
+---
+
 # 备份与恢复设计
 
 2026-10-26 **ACR-022 / Architecture V23 治理候选（未发布）**：Owner 决定 Phase 1 在 `tencent-pam` 使用 PAM 专用本地包，两个月实际运行后再决定独立介质，见 [UDR-002](../decisions/UDR-002-phased-local-backup.md)。本地包仍执行下方 BR-02/03 的 Online Backup、lease/PRUNING、manifest/hash、age 能力与新目录真实恢复；但 `LOCAL_ONLY` 绝不是下方 BR-01/04 所要求的独立故障域加密副本。Phase 1 可记阶段实现和本地恢复检查，不能记 WU039 完成或 Gate5 PASS；独立副本及其真实取回恢复完整义务保留在 Phase 2，正式生产前仍须满足。实际密钥责任、真实备份/恢复、自动删除和服务器部署另获授权。下方原冻结完整合同仍为已发布 V22 权威，直到 ACR-022 经审查及 Owner 正式集成。

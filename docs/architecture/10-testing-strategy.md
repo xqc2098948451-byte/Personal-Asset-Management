@@ -1,3 +1,13 @@
+## 2026-10-28 一个日历月非生产试运行准入候选 — 未发布
+
+[UDR-011](../decisions/UDR-011-one-month-nonproduction-trial.md) / [BCR-011](../changes/BCR-011-one-month-nonproduction-trial.md) / [ACR-024](changes/ACR-024-one-month-nonproduction-trial.md) / [IPCR-021](../implementation/changes/IPCR-021-one-month-nonproduction-trial.md)根据Owner明确选择，为WU041/WU042建立独立trial验收序列及 `INTEGRATED_COMPLETE_TRIAL_PROFILE`，与正式Gate1–9严格区分。两WU分别实际验收/审查/集成后才可按profile记40/44、41/44；当前仍39/44。TRIAL_G5_LOCAL仅同机真实加密/新目录恢复，formalGate5仍BLOCKED_INDEPENDENT_COPY，WU039整体和WU043/044未完成。
+
+Owner预先授权在两trial验收后真实记录S并开始一个日历月，期末逐项落实独立备份、用户验收和生产授权；替换原两个月复审等待及七日profile对本轮明确月profile的限制，不改旧七日profile或正式生产门槛。月末无问题不自动完成其余WU。仅有界合成资料/既有准入来源/操作清单、现IP/ACL/资源/费用范围，实际能力/日期/多周期/故障和所有停止保护必须验证，不能靠新名称绕过缺工程。
+
+下方正文保留其原时点；新目标ProductV11/ArchV25/PlanV22仅在精确独立审查和普通集成、manifest发布后生效。79需求/primary、44WU、100边不变，FrontendV4及业务规则不变。
+
+---
+
 # 测试与 Linux 验收设计
 
 2026-10-26 **ACR-022 / IPCR-019 Gate 候选（未发布）**：Phase 1 的本地包与新目录恢复可单独验证并记录 `LOCAL_RESTORE_CHECK`，但未有独立介质密文副本及实际取回时，Gate5=`BLOCKED_INDEPENDENT_COPY`，TEST-06 M/S/T 的完整真实验收不能删减。Gate1 完整自动化、同 RC Linux Gate2–7 顺序、Owner Gate8 与独立 Gate9 保留；受限观察不授正式 Gate PASS。见 [UDR-002](../decisions/UDR-002-phased-local-backup.md) 与 [ACR-022](changes/ACR-022-phased-local-backup-recovery.md)。下方 V22/旧阶段证据保留。
